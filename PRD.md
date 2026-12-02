@@ -1,7 +1,7 @@
-# [마스터 PRD] 고마워톡(Gomawartalk) AI 캠페인 & 모바일 웹진 자동생성 시스템 (2026-12-02_V4.3 최종 완성 통합본)
+# [마스터 PRD] 고마워톡(Gomawartalk) AI 캠페인 & 모바일 웹진 자동생성 시스템 (2026-12-02_V4.4 최종 완성 통합본)
 
 * **작성자:** 최성민 대표 (고마워브라더(주))
-* **작성일 및 버전:** 2026년 12월 2일 | **V4.3 (V2.2~V4.2 As-Built 100% 보존 + 전담 매니저 공식 이름 `고마워` & 원형 투명 공식 로고(`assets/gomawar-logo.png`)·라벤더-바이올렛-네이비 컬러 시스템 전면 적용 + 음성·구어체 추임새 완벽 제거기(`cleanSpeechFillers`)·스마트 의미 추출기(`[어 내]` 0%) + KGM '렉스' 2단 분리(`#chat-stream` 순차 채팅창 + `#bottom-action-sheet` 단일 CTA 바텀 시트) + Phase A 주관식 기획 확정 ➔ Phase B 5단계(`1/5~5/5`) 객관식 보기 선택 후 수정(Pick-and-Edit) UX 완성)**
+* **작성일 및 버전:** 2026년 12월 2일 | **V4.4 (V2.2~V4.3.1 As-Built 100% 보존 + Phase A `방향 잡기` vs Phase B `고마워톡 내용 채우기(1/5~5/5)` 상단 헤더 모드 분리 + Phase A 제미나이(Gemini)식 1줄➔다줄 자동 확장 슬림 채팅바·인라인 마이크/원형 `↑` 전송 버튼·`💡 예시 보기 ▾` 잘림 0% 해소 + `1.35초` 모드 전환 브릿지(`#phase-bridge-overlay`) + Phase B 깨끗한 새 화면 분리·`<` 뒤로가기 복원·플로팅 아이콘 0% 겹침 완성)**
 * **투입 대상:** Google Antigravity 에이전트 + GitHub (버전 관리 및 GitHub Pages 웹 호스팅)
 * **문서 목적:** 안티그래비티(Antigravity)가 기획 의도와 고마워톡 실제 어드민 구조를 100% 오해 없이 이해하고, 토큰 낭비 없이 범용 엔진(`engines/`)과 전용 데이터 카트리지(`data/`)를 분리하여 단계별로 완벽히 구현하기 위한 마스터 설계 명세서.
 
@@ -899,3 +899,25 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
    - `cancelActiveChatSequence()`(`chatSeqId` 카운터 + 활성 타이머 일괄 `clearTimeout` + 잔여 `• • •` 제거)로 뒤로가기(`<`)/초기화(`✕`)/단계 전환 시 잔여 말풍선·시트 꼬임 0% 차단. 자동화 배속 플래그 `window.__GMT_FAST_CHAT === true` 지원.
    - 잠금 파일(`Proposal.html`, `engines/RagInterviewEngine.js`, `LandingBuilder.html`, `Backend_Proxy.gs`) 100% 무변경.
 4. **검증 결과:** `tests/test_v40_essence_upgrade.js` **200 PASS / 0 FAIL** (`calcBubblePacing` 짧은 문장 vs 긴 문장 대기 시간 검증 포함) + 헤드리스 Chrome CDP 실시간 타임라인(인트로 `950ms+250ms` / Phase A 2번 `• • •` `~2.6s` / 바텀 시트 `~1.48s` 지연 등장 / `chatSeqId` 중도 취소 0잔여) **100% PASS**.
+
+---
+
+## 15. V4.4 As-Built 핀셋 동기화 — 앞단 `방향 잡기`(제미나이식 슬림 확장 채팅바) ➔ 1.35초 전환 브릿지 ➔ 뒷단 `고마워톡 내용 채우기(1/5~5/5)` 완전 분리 (2026-12-02)
+
+1. **상단 헤더(`#kgm-chat-header`) 모드 직관적 분리 (`InterviewBot.html`):**
+   - **앞단 Phase A (`방향 잡기`):** `0/5` 진행 숫자 및 게이지 바(`#hdr-progress-wrap`)를 숨기고 우측(`✕` 왼쪽)에 연보라 캡슐 배지 **`방향 잡기`**(`#hdr-mode-badge`, `#F2EEFF` / `#5336D6`, `font-weight: 700`) 표시, 서브 텍스트 `고마워톡 전담 매니저` 유지.
+   - **뒷단 Phase B (`고마워톡 내용 채우기`, `1/5~5/5`):** `방향 잡기` 배지를 숨기고 서브 텍스트를 **`고마워톡 내용 채우기`**로 전환하며 슬림 진행 게이지 바 및 **`1/5` ~ `5/5`** 카운터 표시.
+2. **앞단 Phase A 제미나이(Gemini)식 1줄➔다줄 자동 확장 채팅바(`.gemini-chat-bar`) 전면 교체:**
+   - 공간 낭비 요소 4종(`"편하게 말하거나 적어주세요"`, `"0자"` 배지, 가로형 `[🎙️ 음성으로 말하기]`, 가로형 `[고마워에게 이야기 전달하기 →]`) 완전 삭제.
+   - 초기 1줄 알약 형태(`min-height: 50px`, `border-radius: 26px`, `#DCD7F2` 보더 / 포커스 `#6342E8`, 1줄 플레이스홀더 **`고마워에게 말해주세요...`**)에서 입력·음성인식 길이에 맞춰 위로 다줄 자동 확장(`.is-multiline`, `border-radius: 20px`, `max-height: 132px`, `syncGeminiChatBarHeight`), 텍스트 삭제 시 1줄로 원복.
+   - 채팅바 우측 인라인 아이콘 2종: **`#btn-gemini-mic`**(`36×36px`, Web Speech API 토글 + 보라/코랄 파동 애니메이션) + 원형 **`#btn-gemini-send`**(`↑`, `36×36px`, 비어 있을 때 `#E4E1F0` 비활성 ➔ 1글자 이상 즉시 `#583CF0` 활성, Enter 전송 / Shift+Enter 줄바꿈).
+   - **첫 턴 한정 도우미 캡슐(`💡 예시 보기 ▾` + `📋 업종 목록에서 고르기`):** 채팅바 위 한 줄에 배치해 모바일(`390x844`) 잘림 0% 보장, 예시 선택 시 채팅바에 채움·자동 확장·`↑` 활성화, 첫 메시지 전송 즉시 DOM에서 영구 소멸.
+   - **방향 확정 & 인라인 보완 단순화:** 별도 `'내용 조금 수정·보완하기'` 토글 삭제 ➔ 하단 도크에 단일 확정 버튼 **`[이 방향으로 고마워톡 내용 채우기 →]`** + 바로 아래 **`보완·추가할 내용이 있다면 말해주세요...`** 슬림 제미나이 채팅바 배치.
+3. **1.35초 모드 전환 브릿지(`#phase-bridge-overlay`) & Phase B 깨끗한 새 화면 완전 분리:**
+   - 확정 버튼 클릭 시 `1,350ms`(`__GMT_FAST_CHAT` 배속 지원) 동안 `'고마워'` `64px` 원형 로고 + **`✓ 방향 잡기 완료`** + **`이제 고마워톡 내용 5가지만 골라 채워볼까요?`** + **`추천 보기를 톡 누르고, 내 사업장에 맞게 살짝 다듬기만 하면 끝나요.`** + 진행 바 자동 연출(`ensureStage3ExamplesBound({ silent: true })` 병렬 처리).
+   - 브릿지 종료 후 `#chat-stream`을 깨끗이 비우고(`resetChatStream()`) 새 화면에서 `1/5`부터 시작. Phase B(`1/5~5/5`)에서는 `.gemini-chat-bar`를 100% 숨기고 객관식 추천 보기 + `'선택 내용 다듬기'` + 단일 `[다음 (N/5) →]` 바텀 시트만 작동.
+   - `1/5`에서 상단 `<` 뒤로가기 클릭 시 `ST.phaseAChatSnapshotHtml` 기반으로 앞단 Phase A 확정 상태(이전 말풍선 + `방향 잡기` 헤더 + 확정 버튼 + 제미나이 채팅바)로 무손실 복원(`restorePhaseAConfirmFromPhaseB()`).
+   - 우측 플로팅 아이콘(`#flt-launcher`)을 KGM 상단 우측 안전 영역(`top: 98px` / Phase B `140px`, PC `62px`/`103px`, `38×38px`) 및 말풍선 우측 `44px` 안전 여백으로 정돈해 말풍선·하단 UI 겹침 0% 달성.
+4. **잠금 파일 및 불변식 준수 & 검증 결과:**
+   - `Proposal.html`, `engines/RagInterviewEngine.js`, `LandingBuilder.html`, `Backend_Proxy.gs` 4개 파일 100% 무변경. V4.3.1 `calcBubblePacing`, 원형 로고·컬러 시스템, 금지어 0건 불변식 100% 유지.
+   - `tests/test_v40_essence_upgrade.js` **210 PASS / 0 FAIL** + 헤드리스 Chrome CDP(`390x844` 모바일 & `1440x900` PC) 0px 잘림·다줄 확장/축소·1.35초 브릿지·Phase B 새 화면 분리·`<` 복원·플로팅 아이콘 0% 겹침 실측 **100% PASS**.

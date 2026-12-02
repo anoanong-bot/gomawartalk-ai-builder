@@ -263,6 +263,19 @@ button { cursor: pointer; border: none; background: none; }
   gap: 7px;
   flex-shrink: 0;
 }
+.hdr-mode-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  border-radius: 99px;
+  background: #F2EEFF;
+  color: #5336D6;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  letter-spacing: -0.015em;
+}
 .hdr-progress-wrap {
   display: inline-flex;
   align-items: center;
@@ -2059,18 +2072,29 @@ button { cursor: pointer; border: none; background: none; }
   justify-content: center;
 }
 #mobile-shell.is-kgm-active .flt-launcher {
-  top: 148px;
+  top: 98px;
   bottom: auto;
-  right: 12px;
+  right: 10px;
+}
+#mobile-shell.is-kgm-active.is-phase-b .flt-launcher {
+  top: 140px;
 }
 #mobile-shell.is-kgm-active .flt-fab,
 #mobile-shell.is-kgm-active .flt-fab-svg {
-  width: 42px;
-  height: 42px;
+  width: 38px;
+  height: 38px;
+}
+#mobile-shell.is-kgm-active .flt-fab {
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.26), 0 2px 6px rgba(15, 23, 42, 0.1);
 }
 @media (min-width: 1024px) {
   #mobile-shell.is-kgm-active .flt-launcher {
-    top: 112px;
+    top: 62px;
+    right: 12px;
+  }
+  #mobile-shell.is-kgm-active.is-phase-b .flt-launcher {
+    top: 103px;
+    right: 12px;
   }
 }
 .flt-launcher[hidden], .flt-launcher.is-gated { display: none !important; }
@@ -3309,6 +3333,7 @@ button { cursor: pointer; border: none; background: none; }
   align-items: flex-start;
   gap: 10px;
   width: 100%;
+  padding-right: 44px;
 }
 .chat-bot-avatar {
   width: 36px;
@@ -3436,6 +3461,7 @@ button { cursor: pointer; border: none; background: none; }
   justify-content: flex-end;
   gap: 6px;
   width: 100%;
+  padding-right: 44px;
   animation: fadeSlide 0.2s ease;
 }
 .chat-user-bubble {
@@ -3470,12 +3496,21 @@ button { cursor: pointer; border: none; background: none; }
   transform: translateY(0);
   transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1), transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
+#bottom-action-sheet.is-gemini-dock {
+  border-radius: 20px 20px 0 0;
+  padding: 10px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+  max-height: 68%;
+  overflow: visible;
+  gap: 8px;
+  box-shadow: 0 -6px 24px rgba(44, 53, 83, 0.08);
+}
 #bottom-action-sheet.is-sheet-hidden {
   opacity: 0;
   transform: translateY(20px);
   pointer-events: none;
 }
-#bottom-action-sheet.is-sheet-collapsed {
+#bottom-action-sheet.is-sheet-collapsed,
+#bottom-action-sheet.is-gemini-dock.is-sheet-collapsed {
   max-height: 0;
   padding-top: 0;
   padding-bottom: 0;
@@ -3484,7 +3519,250 @@ button { cursor: pointer; border: none; background: none; }
   opacity: 0;
   transform: translateY(20px);
   pointer-events: none;
+  overflow: hidden;
   transition: none;
+}
+/* ── V4.4 Phase A 제미나이(Gemini)식 슬림 자동 확장 채팅바 & 상단 도우미 캡슐 ── */
+.gemini-helper-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: nowrap;
+  width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.gemini-helper-row::-webkit-scrollbar { display: none; }
+.gemini-helper-pill {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  border-radius: 99px;
+  background: #F6F4FC;
+  border: 1px solid #E3DEF4;
+  color: #4A4660;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+.gemini-helper-pill:hover,
+.gemini-helper-pill:active,
+.gemini-helper-pill[aria-expanded="true"] {
+  background: #F2EEFF;
+  border-color: #B9A2F8;
+  color: #5336D6;
+}
+.gemini-examples-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 9px;
+  border-radius: 15px;
+  background: #FAF9FF;
+  border: 1px solid #E3DEF4;
+  box-shadow: 0 6px 18px rgba(44, 53, 83, 0.07);
+  animation: fadeSlide 0.18s ease;
+  max-height: 184px;
+  overflow-y: auto;
+}
+.gemini-chat-bar {
+  width: 100%;
+  min-height: 50px;
+  padding: 6px 7px 6px 16px;
+  border-radius: 26px;
+  background: #FFFFFF;
+  border: 1.5px solid #DCD7F2;
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  box-shadow: 0 2px 10px rgba(99, 66, 232, 0.05);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, border-radius 0.18s ease;
+}
+.gemini-chat-bar:focus-within {
+  border-color: #6342E8;
+  box-shadow: 0 0 0 3px rgba(99, 66, 232, 0.11);
+}
+.gemini-chat-bar.is-multiline {
+  flex-direction: column;
+  align-items: stretch;
+  border-radius: 20px;
+  padding: 10px 10px 8px 16px;
+  gap: 6px;
+}
+.gemini-ta {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  outline: none;
+  resize: none;
+  padding: 6px 0;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.48;
+  color: #1E2336;
+  min-height: 34px;
+  max-height: 132px;
+  overflow-y: hidden;
+  word-break: keep-all;
+  scrollbar-width: thin;
+  scrollbar-color: #DCD7F2 transparent;
+}
+.gemini-ta::-webkit-scrollbar { width: 4px; }
+.gemini-ta::-webkit-scrollbar-thumb { background: #DCD7F2; border-radius: 99px; }
+.gemini-chat-bar.is-multiline .gemini-ta {
+  flex: 0 0 auto;
+  width: 100%;
+  padding: 2px 4px 0 0;
+}
+.gemini-ta::placeholder {
+  color: #938DA8;
+  font-weight: 400;
+}
+.gemini-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+.gemini-chat-bar.is-multiline .gemini-bar-actions {
+  align-self: flex-end;
+}
+.gemini-mic-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: transparent;
+  color: #5C5775;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
+}
+.gemini-mic-btn:hover { background: #F2EEFF; color: #5336D6; }
+.gemini-mic-btn:active { transform: scale(0.93); }
+.gemini-mic-btn.is-recording {
+  background: linear-gradient(135deg, #6342E8 0%, #F43F5E 100%);
+  color: #FFFFFF;
+  animation: geminiMicPulse 1.2s ease-in-out infinite;
+}
+@keyframes geminiMicPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.44); }
+  50% { box-shadow: 0 0 0 8px rgba(99, 66, 232, 0); }
+}
+.gemini-send-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #583CF0;
+  color: #FFFFFF;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  box-shadow: 0 3px 10px rgba(88, 60, 240, 0.28);
+  transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+}
+.gemini-send-btn:hover:not(:disabled) { background: #4930D6; }
+.gemini-send-btn:active:not(:disabled) { transform: scale(0.92); }
+.gemini-send-btn:disabled {
+  background: #E4E1F0;
+  color: #A09AB8;
+  box-shadow: none;
+  cursor: default;
+}
+/* ── V4.4 Phase A ➔ Phase B 모드 전환 브릿지 화면 (1.35초) ── */
+.phase-bridge-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 960;
+  background: linear-gradient(180deg, #F7F5FF 0%, #FFFFFF 52%, #F5F4F9 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 24px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.phase-bridge-overlay.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+.phase-bridge-card {
+  width: 100%;
+  max-width: 340px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+  transform: translateY(10px);
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.phase-bridge-overlay.is-visible .phase-bridge-card {
+  transform: translateY(0);
+}
+.phase-bridge-logo {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #B9A2F8;
+  box-shadow: 0 10px 26px rgba(99, 66, 232, 0.2);
+  flex-shrink: 0;
+}
+.phase-bridge-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 14px;
+  border-radius: 99px;
+  background: #F2EEFF;
+  color: #5336D6;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+.phase-bridge-title {
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.4;
+  letter-spacing: -0.025em;
+  color: #1E2336;
+  word-break: keep-all;
+}
+.phase-bridge-sub {
+  font-size: 14.5px;
+  font-weight: 400;
+  line-height: 1.56;
+  color: #5C5775;
+  word-break: keep-all;
+}
+.phase-bridge-bar-track {
+  margin-top: 8px;
+  width: 180px;
+  height: 5px;
+  border-radius: 99px;
+  background: #E8E4F4;
+  overflow: hidden;
+}
+.phase-bridge-bar-fill {
+  width: 0%;
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #6342E8 0%, #8C6FF7 100%);
+}
+.phase-bridge-overlay.is-running .phase-bridge-bar-fill {
+  animation: phaseBridgeFill var(--bridge-ms, 1350ms) cubic-bezier(0.25, 0.9, 0.35, 1) forwards;
+}
+@keyframes phaseBridgeFill {
+  from { width: 0%; }
+  to { width: 100%; }
 }
 .sheet-scroll-body {
   flex: 1 1 auto;
@@ -4666,9 +4944,9 @@ button { cursor: pointer; border: none; background: none; }
     </div>
   </section>
 
-  <!-- ═════════ 2. V4.3 고마워 KGM식 54px 슬림 헤더 + 상단 채팅창(#chat-stream) + 하단 바텀 시트(#bottom-action-sheet) ═════════ -->
+  <!-- ═════════ 2. V4.4 고마워 KGM식 54px 슬림 헤더 + 상단 채팅창(#chat-stream) + 하단 바텀 시트(#bottom-action-sheet) ═════════ -->
   <section id="consult-app" hidden>
-    <header class="app-header">
+    <header class="app-header" id="kgm-chat-header">
       <div class="app-header-top">
         <div class="hdr-left">
           <button type="button" class="btn-header-back is-placeholder" id="btn-header-back" aria-label="이전 단계">‹</button>
@@ -4681,7 +4959,8 @@ button { cursor: pointer; border: none; background: none; }
           </div>
         </div>
         <div class="hdr-right">
-          <div class="hdr-progress-wrap" aria-label="진행 단계">
+          <span class="hdr-mode-badge" id="hdr-mode-badge" hidden>방향 잡기</span>
+          <div class="hdr-progress-wrap" id="hdr-progress-wrap" aria-label="진행 단계">
             <div class="hdr-progress-track">
               <div class="stage-bar-fill" id="stage-progress-fill"></div>
             </div>
@@ -5056,6 +5335,21 @@ button { cursor: pointer; border: none; background: none; }
     </main>
   </section>
 
+<!-- ═════════ V4.4 Phase A ➔ Phase B 모드 전환 브릿지 화면 (1.35초) ═════════ -->
+<div class="phase-bridge-overlay" id="phase-bridge-overlay" role="status" aria-live="polite" hidden>
+  <div class="phase-bridge-card">
+    <div class="phase-bridge-logo" aria-hidden="true">
+      <img src="assets/gomawar-logo.png" alt="고마워" class="gmt-logo-img" width="64" height="64">
+    </div>
+    <div class="phase-bridge-badge">✓ 방향 잡기 완료</div>
+    <h2 class="phase-bridge-title">이제 고마워톡 내용 5가지만 골라 채워볼까요?</h2>
+    <p class="phase-bridge-sub">추천 보기를 톡 누르고, 내 사업장에 맞게 살짝 다듬기만 하면 끝나요.</p>
+    <div class="phase-bridge-bar-track" aria-hidden="true">
+      <div class="phase-bridge-bar-fill" id="phase-bridge-bar-fill"></div>
+    </div>
+  </div>
+</div>
+
 <!-- ═════════ V3.0 단일 아이콘 모션 로딩 오버레이 (연필 드로잉 / 종이비행기 전송) ═════════ -->
 <div class="global-loading-overlay" id="global-loading-overlay" role="dialog" aria-modal="true" aria-live="polite" hidden>
   <div class="loading-card">
@@ -5327,6 +5621,8 @@ const ST = {
   phaseAExamplesOpen: false,
   phaseAHasSubmitted: false,
   phaseAConfirmed: false,
+  phaseAChatSnapshotHtml: '',
+  isPhaseBridgeActive: false,
   phaseBOptions: [],
   phaseBSelectedIdx: -1,
   chatSeq: 0,
@@ -5406,6 +5702,16 @@ const ST = {
 function syncHeaderBadge() {
   const badge = $('#partner-badge');
   if (!badge) return;
+  if (ST.stage === 'brain' || ST.stage === 'mode') {
+    badge.textContent = '고마워톡 전담 매니저';
+    badge.title = '고마워톡 전담 매니저';
+    return;
+  }
+  if (ST.stage === 3) {
+    badge.textContent = '고마워톡 내용 채우기';
+    badge.title = '고마워톡 내용 채우기';
+    return;
+  }
   const rawInput = String(ST.subIndustry || ($('#sub-industry-input') && $('#sub-industry-input').value) || '').trim();
   const cleanLabel = rawInput ? Consult.sanitizeSubIndustryLabel(rawInput, ST.sectorId).cleanLabel : '';
   const displayText = cleanLabel ? ('고마워톡 전담 매니저 · ' + cleanLabel) : '고마워톡 전담 매니저';
@@ -5506,7 +5812,7 @@ function syncFloatingWidgetVisibility() {
     (!authGate || authGate.hidden) &&
     (!blockedGate || blockedGate.hidden)
   );
-  const canShow = inConsultView && !LOADING_CTRL.active;
+  const canShow = inConsultView && !LOADING_CTRL.active && !ST.isPhaseBridgeActive;
   launcher.hidden = !canShow;
   launcher.classList.toggle('is-gated', !canShow);
   if (backdrop) {
@@ -6038,7 +6344,12 @@ function returnToAuthGate() {
   hideLoadingOverlay(false);
   hideKakaoAuthOverlay();
   $('#consult-app').hidden = true;
-  if ($('#mobile-shell')) $('#mobile-shell').classList.remove('is-kgm-active');
+  ST.isPhaseBridgeActive = false;
+  if ($('#phase-bridge-overlay')) {
+    $('#phase-bridge-overlay').hidden = true;
+    $('#phase-bridge-overlay').classList.remove('is-visible', 'is-running');
+  }
+  if ($('#mobile-shell')) $('#mobile-shell').classList.remove('is-kgm-active', 'is-phase-b');
   $('#quota-blocked-gate').hidden = true;
   $('#auth-gate').hidden = false;
   setKakaoLoginBtnState(false);
@@ -6064,7 +6375,12 @@ function showQuotaBlockedGate(quota) {
 
   $('#auth-gate').hidden = true;
   $('#consult-app').hidden = true;
-  if ($('#mobile-shell')) $('#mobile-shell').classList.remove('is-kgm-active');
+  ST.isPhaseBridgeActive = false;
+  if ($('#phase-bridge-overlay')) {
+    $('#phase-bridge-overlay').hidden = true;
+    $('#phase-bridge-overlay').classList.remove('is-visible', 'is-running');
+  }
+  if ($('#mobile-shell')) $('#mobile-shell').classList.remove('is-kgm-active', 'is-phase-b');
   $('#quota-blocked-gate').hidden = false;
   syncFloatingWidgetVisibility();
 
@@ -6434,10 +6750,7 @@ function handleHeaderBackClick() {
   if (ST.stage === 3) {
     if (ST.qNum > 1) { jumpToInterviewQuestion(ST.qNum - 1); return; }
     if (ST.brainBriefing) {
-      ST.phaseAMode = 'confirm';
-      goStage('brain');
-      renderBottomSheetPhaseAConfirm();
-      revealBottomSheet();
+      restorePhaseAConfirmFromPhaseB();
       return;
     }
     goStage(2);
@@ -6515,7 +6828,10 @@ function goStage(n) {
   const shellEl = $('#mobile-shell');
   if (kgmWs) kgmWs.hidden = !isKgmStage;
   if (stageVp) stageVp.hidden = isKgmStage;
-  if (shellEl) shellEl.classList.toggle('is-kgm-active', isKgmStage);
+  if (shellEl) {
+    shellEl.classList.toggle('is-kgm-active', isKgmStage);
+    shellEl.classList.toggle('is-phase-b', n === 3);
+  }
 
   ['mode', 'brain', 'quick', 1, 2, 3, 4, 5].forEach(k => {
     const pane = $('#stage-' + k);
@@ -6549,6 +6865,18 @@ function goStage(n) {
   const subEl = $('#stage-progress-sub');
   if (subEl) { subEl.textContent = ''; subEl.hidden = true; }
   $('#stage-progress-fill').style.width = pct + '%';
+
+  const modeBadgeEl = $('#hdr-mode-badge');
+  const progWrapEl = $('#hdr-progress-wrap');
+  const isPhaseAHeader = (n === 'brain' || n === 'mode');
+  if (modeBadgeEl) {
+    modeBadgeEl.hidden = !isPhaseAHeader;
+    if (isPhaseAHeader) modeBadgeEl.textContent = '방향 잡기';
+  }
+  if (progWrapEl) {
+    progWrapEl.hidden = isPhaseAHeader;
+  }
+  syncHeaderBadge();
 
   const progNumEl = $('#hdr-progress-num');
   if (progNumEl) {
@@ -6598,6 +6926,12 @@ function resetConsultFlow() {
   ST.phaseAExamplesOpen = false;
   ST.phaseAHasSubmitted = false;
   ST.phaseAConfirmed = false;
+  ST.phaseAChatSnapshotHtml = '';
+  ST.isPhaseBridgeActive = false;
+  if ($('#phase-bridge-overlay')) {
+    $('#phase-bridge-overlay').hidden = true;
+    $('#phase-bridge-overlay').classList.remove('is-visible', 'is-running');
+  }
   ST.phaseBOptions = [];
   ST.phaseBSelectedIdx = -1;
   cancelActiveChatSequence();
@@ -7827,6 +8161,7 @@ async function startStage3Interview() {
       ST.customQ1Text = pack.q1QuestionText;
     }
     $('#btn-submit-q').disabled = false;
+    resetChatStream();
     renderCurrentQuestionPack(pack);
   } finally {
     $('#btn-submit-q').disabled = false;
@@ -9123,8 +9458,12 @@ function stopVoiceInput() {
   }
   if (VOICE_CTRL.activeBtn) {
     VOICE_CTRL.activeBtn.classList.remove('is-recording');
-    const lbl = VOICE_CTRL.activeBtn.querySelector('span:last-child');
-    if (lbl) lbl.textContent = VOICE_CTRL.activeBtn.id === 'btn-q-voice' ? '말로 입력' : '눌러서 말하기 (무료 음성입력)';
+    if (VOICE_CTRL.activeBtn.id === 'btn-gemini-mic') {
+      if (typeof VOICE_CTRL.activeBtn.setAttribute === 'function') VOICE_CTRL.activeBtn.setAttribute('aria-pressed', 'false');
+    } else {
+      const lbl = VOICE_CTRL.activeBtn.querySelector('span:last-child');
+      if (lbl) lbl.textContent = VOICE_CTRL.activeBtn.id === 'btn-q-voice' ? '말로 입력' : '눌러서 말하기 (무료 음성입력)';
+    }
   }
   if (VOICE_CTRL.activeStatusEl) VOICE_CTRL.activeStatusEl.hidden = true;
   VOICE_CTRL.activeTargetId = '';
@@ -9162,8 +9501,12 @@ function toggleVoiceInput(targetId, btnEl, statusEl) {
 
     if (btnEl) {
       btnEl.classList.add('is-recording');
-      const lbl = btnEl.querySelector('span:last-child');
-      if (lbl) lbl.textContent = '듣고 있어요… (누르면 종료)';
+      if (btnEl.id === 'btn-gemini-mic') {
+        if (typeof btnEl.setAttribute === 'function') btnEl.setAttribute('aria-pressed', 'true');
+      } else {
+        const lbl = btnEl.querySelector('span:last-child');
+        if (lbl) lbl.textContent = '듣고 있어요… (누르면 종료)';
+      }
     }
     if (statusEl) statusEl.hidden = false;
 
@@ -9558,6 +9901,7 @@ function openKgmModeStage(freshChat) {
 function renderBottomSheetMode(tierLabel) {
   const sh = $('#bottom-action-sheet');
   if (!sh) return;
+  sh.classList.remove('is-gemini-dock');
   sh.innerHTML =
     '<div class="sheet-handle" aria-hidden="true"></div>' +
     '<div class="sheet-header-row">' +
@@ -9605,85 +9949,126 @@ function renderBrainExamples() {
   // V4.3: Phase A 바텀 시트 내부 접이식 '예시 보기 ▾' 토글로 통합됨 (제출 후 완전 소멸)
 }
 
-function renderBottomSheetPhaseAInput(mode) {
-  ST.phaseAMode = mode || 'input';
-  const sh = $('#bottom-action-sheet');
-  if (!sh) return;
-  const isRevise = ST.phaseAMode === 'revise';
-  const isFollowUp = ST.phaseAMode === 'followup';
-  const showExampleToggle = (ST.phaseAMode === 'input' && !ST.phaseAHasSubmitted);
-  const titleText = isRevise
-    ? '보완·수정하고 싶은 내용을 알려주세요'
-    : (isFollowUp ? '진행할 캠페인 내용을 들려주세요' : '편하게 말하거나 적어주세요');
-  const placeholderText = isRevise
-    ? '예) 여기에 조립비 할인 혜택도 넣어주고, 주말 상담 안내도 추가해 줘'
-    : (isFollowUp
-      ? '예) 올겨울 독감 예방접종 사전 예약을 받고 접수 확인 알림톡을 보내고 싶어요'
-      : '예) 용산에서 PC 조립하는 전문가인데 전국 고객에게 맞춤 PC 견적을 문의받고 견적서를 카톡으로 보내고 싶어요');
-  const ctaText = isRevise ? '수정 내용 반영하기 →' : '고마워에게 이야기 전달하기 →';
-
-  const exampleToggleHtml = showExampleToggle
-    ? '<div id="brain-examples-toggle-wrap" style="display:flex;flex-direction:column;gap:7px">' +
-        '<button type="button" class="sheet-example-toggle" id="btn-toggle-brain-examples" aria-expanded="' + (ST.phaseAExamplesOpen ? 'true' : 'false') + '">' +
-          '예시 보기 ' + (ST.phaseAExamplesOpen ? '▴' : '▾') +
+function buildGeminiChatBarHtml(placeholderText) {
+  return '' +
+    '<div class="voice-status-bar" id="brain-voice-status" hidden>' +
+      '<span class="voice-dot" aria-hidden="true"></span>' +
+      '<span id="brain-voice-status-text">듣고 있어요... 말씀이 끝나면 한 번 더 눌러주세요</span>' +
+    '</div>' +
+    '<div class="gemini-chat-bar" id="gemini-chat-bar">' +
+      '<textarea class="gemini-ta" id="brain-dump-textarea" rows="1" maxlength="700" placeholder="' + esc(placeholderText || '고마워에게 말해주세요...') + '"></textarea>' +
+      '<div class="gemini-bar-actions">' +
+        '<button type="button" class="gemini-mic-btn" id="btn-gemini-mic" data-voice-target="brain-dump-textarea" aria-label="음성으로 말하기" aria-pressed="false" title="음성으로 말하기">' +
+          '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+            '<rect x="9" y="2.5" width="6" height="11.5" rx="3"/>' +
+            '<path d="M5.5 10.5v.5a6.5 6.5 0 0 0 13 0v-.5"/>' +
+            '<line x1="12" y1="17.5" x2="12" y2="21.5"/>' +
+            '<line x1="9" y1="21.5" x2="15" y2="21.5"/>' +
+          '</svg>' +
         '</button>' +
-        '<div class="sheet-example-list" id="brain-example-chips"' + (ST.phaseAExamplesOpen ? '' : ' hidden') + '>' +
-          BRAIN_DUMP_EXAMPLES.map((ex, i) =>
-            '<button type="button" class="sheet-example-btn" data-brain-ex-fill="' + i + '">' + esc(ex.title) + '</button>'
-          ).join('') +
-        '</div>' +
-      '</div>'
-    : '';
-
-  const secondaryHtml = isRevise
-    ? '<button type="button" class="sheet-secondary-btn" id="btn-phase-a-revise-cancel">이전 정리안으로 돌아가기</button>'
-    : (ST.phaseAMode === 'input'
-      ? '<button type="button" class="sheet-secondary-btn" id="btn-brain-to-sectors">직접 적기 막막해요 — 업종 목록에서 골라 시작할래요 →</button>'
-      : '');
-
-  sh.innerHTML =
-    '<div class="sheet-handle" aria-hidden="true"></div>' +
-    '<div class="sheet-header-row">' +
-      '<span class="sheet-title">' + esc(titleText) + '</span>' +
-      '<span class="sheet-sub-pill" id="brain-char-count">0자</span>' +
-    '</div>' +
-    '<div class="sheet-scroll-body">' +
-      '<button type="button" class="voice-btn" id="btn-brain-voice" data-voice-target="brain-dump-textarea">' +
-        '<span>🎙️</span><span id="brain-voice-label">음성으로 말하기</span>' +
-      '</button>' +
-      '<div class="voice-status-bar" id="brain-voice-status" hidden>' +
-        '<span class="voice-dot" aria-hidden="true"></span>' +
-        '<span id="brain-voice-status-text">듣고 있어요... 말씀이 끝나면 한 번 더 눌러주세요</span>' +
+        '<button type="button" class="gemini-send-btn" id="btn-gemini-send" aria-label="전송하기" title="전송하기" disabled>' +
+          '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+            '<line x1="12" y1="19" x2="12" y2="5"/>' +
+            '<polyline points="6 11 12 5 18 11"/>' +
+          '</svg>' +
+        '</button>' +
       '</div>' +
-      '<textarea class="sheet-ta" id="brain-dump-textarea" maxlength="700" placeholder="' + esc(placeholderText) + '"></textarea>' +
-      exampleToggleHtml +
-    '</div>' +
-    '<div class="sheet-footer">' +
-      '<button type="button" class="sheet-primary-btn" id="btn-analyze-brain" disabled>' + esc(ctaText) + '</button>' +
-      secondaryHtml +
     '</div>';
+}
 
+function syncGeminiChatBarHeight(ta, barEl, sendBtn) {
+  if (!ta) return;
+  const val = ta.value || '';
+  if (!val) {
+    if (barEl) barEl.classList.remove('is-multiline');
+    ta.style.height = '34px';
+    ta.style.overflowY = 'hidden';
+    if (sendBtn) sendBtn.disabled = true;
+    return;
+  }
+  ta.style.height = 'auto';
+  let rawScrollH = ta.scrollHeight || 34;
+  const isMulti = (val.indexOf('\n') !== -1) || (rawScrollH > 44);
+  if (barEl) {
+    const prevMulti = barEl.classList.contains('is-multiline');
+    barEl.classList.toggle('is-multiline', isMulti);
+    if (prevMulti !== isMulti) {
+      ta.style.height = 'auto';
+      rawScrollH = ta.scrollHeight || 34;
+    }
+  }
+  const nextH = Math.max(34, Math.min(132, rawScrollH));
+  ta.style.height = nextH + 'px';
+  ta.style.overflowY = rawScrollH > 132 ? 'auto' : 'hidden';
+  if (sendBtn) sendBtn.disabled = val.trim().length < 1;
+}
+
+function bindGeminiChatBarEvents(opts) {
+  opts = opts || {};
   const ta = $('#brain-dump-textarea');
-  const sendBtn = $('#btn-analyze-brain');
-  const cntEl = $('#brain-char-count');
+  const barEl = $('#gemini-chat-bar');
+  const sendBtn = $('#btn-gemini-send');
+  const micBtn = $('#btn-gemini-mic');
+  const statusEl = $('#brain-voice-status');
 
   if (ta) {
+    syncGeminiChatBarHeight(ta, barEl, sendBtn);
     ta.addEventListener('input', () => {
-      const val = (ta.value || '').trim();
-      if (cntEl) cntEl.textContent = (ta.value || '').length + '자';
-      if (sendBtn) sendBtn.disabled = val.length < 3;
-      if (!isRevise && !isFollowUp) ST.brainDumpText = val;
+      syncGeminiChatBarHeight(ta, barEl, sendBtn);
+      if (opts.syncBrainDumpText) {
+        ST.brainDumpText = (ta.value || '').trim();
+      }
     });
     ta.addEventListener('keydown', e => {
-      if (e.key === 'Enter' && !e.shiftKey) {
+      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) {
         e.preventDefault();
         if (sendBtn && !sendBtn.disabled) runBrainDumpAnalysis();
       }
     });
   }
-  if ($('#btn-brain-voice')) {
-    $('#btn-brain-voice').onclick = () => toggleVoiceInput('brain-dump-textarea', $('#btn-brain-voice'), $('#brain-voice-status'));
+  if (micBtn) {
+    micBtn.onclick = () => toggleVoiceInput('brain-dump-textarea', micBtn, statusEl);
   }
+  if (sendBtn) {
+    sendBtn.onclick = () => {
+      if (!sendBtn.disabled) runBrainDumpAnalysis();
+    };
+  }
+}
+
+function renderBottomSheetPhaseAInput(mode) {
+  ST.phaseAMode = mode || 'input';
+  const sh = $('#bottom-action-sheet');
+  if (!sh) return;
+  sh.classList.add('is-gemini-dock');
+  const isRevise = ST.phaseAMode === 'revise';
+  const isFollowUp = ST.phaseAMode === 'followup';
+  const showFirstTurnHelpers = (ST.phaseAMode === 'input' && !ST.phaseAHasSubmitted);
+  const placeholderText = isRevise
+    ? '보완·추가할 내용이 있다면 말해주세요...'
+    : '고마워에게 말해주세요...';
+
+  const helperHtml = showFirstTurnHelpers
+    ? '<div class="gemini-examples-card" id="brain-example-chips"' + (ST.phaseAExamplesOpen ? '' : ' hidden') + '>' +
+        BRAIN_DUMP_EXAMPLES.map((ex, i) =>
+          '<button type="button" class="sheet-example-btn" data-brain-ex-fill="' + i + '">' + esc(ex.title) + '</button>'
+        ).join('') +
+      '</div>' +
+      '<div class="gemini-helper-row" id="brain-examples-toggle-wrap">' +
+        '<button type="button" class="gemini-helper-pill" id="btn-toggle-brain-examples" aria-expanded="' + (ST.phaseAExamplesOpen ? 'true' : 'false') + '">' +
+          '💡 예시 보기 ' + (ST.phaseAExamplesOpen ? '▴' : '▾') +
+        '</button>' +
+        '<button type="button" class="gemini-helper-pill" id="btn-brain-to-sectors">📋 업종 목록에서 고르기</button>' +
+      '</div>'
+    : '';
+
+  sh.innerHTML =
+    helperHtml +
+    buildGeminiChatBarHtml(placeholderText);
+
+  bindGeminiChatBarEvents({ syncBrainDumpText: !isRevise && !isFollowUp });
+
+  const ta = $('#brain-dump-textarea');
   if ($('#btn-toggle-brain-examples')) {
     $('#btn-toggle-brain-examples').onclick = () => {
       ST.phaseAExamplesOpen = !ST.phaseAExamplesOpen;
@@ -9691,24 +10076,29 @@ function renderBottomSheetPhaseAInput(mode) {
       const tgl = $('#btn-toggle-brain-examples');
       if (listEl) listEl.hidden = !ST.phaseAExamplesOpen;
       if (tgl) {
-        tgl.textContent = '예시 보기 ' + (ST.phaseAExamplesOpen ? '▴' : '▾');
+        tgl.textContent = '💡 예시 보기 ' + (ST.phaseAExamplesOpen ? '▴' : '▾');
         tgl.setAttribute('aria-expanded', ST.phaseAExamplesOpen ? 'true' : 'false');
       }
+      scrollChatToBottom();
     };
   }
   $$('[data-brain-ex-fill]', sh).forEach(btn => {
     btn.onclick = () => {
       const ex = BRAIN_DUMP_EXAMPLES[Number(btn.dataset.brainExFill)];
       if (!ex || !ta) return;
+      ST.phaseAExamplesOpen = false;
+      const listEl = $('#brain-example-chips');
+      const tgl = $('#btn-toggle-brain-examples');
+      if (listEl) listEl.hidden = true;
+      if (tgl) {
+        tgl.textContent = '💡 예시 보기 ▾';
+        tgl.setAttribute('aria-expanded', 'false');
+      }
       ta.value = ex.text;
       ta.dispatchEvent(new Event('input'));
       ta.focus();
     };
   });
-  if (sendBtn) sendBtn.onclick = () => runBrainDumpAnalysis();
-  if ($('#btn-phase-a-revise-cancel')) {
-    $('#btn-phase-a-revise-cancel').onclick = () => { renderBottomSheetPhaseAConfirm(); revealBottomSheet(true); };
-  }
   if ($('#btn-brain-to-sectors')) {
     $('#btn-brain-to-sectors').onclick = () => {
       renderStage1Sectors();
@@ -9722,22 +10112,16 @@ function renderBottomSheetPhaseAConfirm() {
   ST.phaseAMode = 'confirm';
   const sh = $('#bottom-action-sheet');
   if (!sh) return;
-  const sub = ST.subIndustry || '맞춤 캠페인';
+  sh.classList.add('is-gemini-dock');
   sh.innerHTML =
-    '<div class="sheet-handle" aria-hidden="true"></div>' +
-    '<div class="sheet-header-row">' +
-      '<span class="sheet-title">캠페인 방향 확정</span>' +
-      '<span class="sheet-sub-pill">' + esc(sub) + '</span>' +
-    '</div>' +
-    '<button type="button" class="sheet-primary-btn" id="btn-phase-a-confirm">네, 이 내용으로 5단계 세팅하기 →</button>' +
-    '<button type="button" class="sheet-secondary-btn" id="btn-phase-a-revise">내용 조금 수정·보완하기</button>';
+    '<button type="button" class="sheet-primary-btn" id="btn-phase-a-confirm">이 방향으로 고마워톡 내용 채우기 →</button>' +
+    buildGeminiChatBarHtml('보완·추가할 내용이 있다면 말해주세요...');
 
   if ($('#btn-phase-a-confirm')) {
     $('#btn-phase-a-confirm').onclick = () => proceedFromBrainBriefingToPinpointQ();
   }
-  if ($('#btn-phase-a-revise')) {
-    $('#btn-phase-a-revise').onclick = () => { renderBottomSheetPhaseAInput('revise'); revealBottomSheet(true); };
-  }
+  bindGeminiChatBarEvents({ syncBrainDumpText: false });
+
   const hdrBack = $('#btn-header-back');
   if (hdrBack) hdrBack.classList.remove('is-placeholder');
   scrollChatToBottom();
@@ -9747,18 +10131,20 @@ async function runBrainDumpAnalysis(overrideText) {
   stopVoiceInput();
   const ta = $('#brain-dump-textarea');
   const rawInput = String(overrideText !== undefined ? overrideText : (ta ? ta.value : ST.brainDumpText) || '').trim();
-  if (rawInput.length < 3) {
-    showBotToast('어떤 고객에게 무엇을 알리고 싶으신지 한 줄 이상 편하게 들려주세요!');
+  if (rawInput.length < 1) {
+    showBotToast('어떤 고객에게 무엇을 알리고 싶으신지 편하게 들려주세요!');
     if (ta) ta.focus();
     return null;
   }
 
-  const wasRevise = ST.phaseAMode === 'revise';
+  const wasRevise = (ST.phaseAMode === 'revise' || ST.phaseAMode === 'confirm');
   const wasFollowUp = ST.phaseAMode === 'followup';
 
   // 사용자가 입력 후 전송하면 예시 UI는 화면에서 영구 소멸 + 분석·응답 중 바텀 시트 숨김!
   ST.phaseAHasSubmitted = true;
   ST.phaseAExamplesOpen = false;
+  if ($('#brain-examples-toggle-wrap')) $('#brain-examples-toggle-wrap').remove();
+  if ($('#brain-example-chips')) $('#brain-example-chips').remove();
   appendUserChatBubble(rawInput);
   hideBottomSheet();
 
@@ -9872,7 +10258,11 @@ async function runBrainDumpAnalysis(overrideText) {
     return res;
   } catch (err) {
     hideLoadingOverlay(false);
-    renderBottomSheetPhaseAInput(wasRevise ? 'revise' : (wasFollowUp ? 'followup' : 'input'));
+    if (ST.brainBriefing && wasRevise) {
+      renderBottomSheetPhaseAConfirm();
+    } else {
+      renderBottomSheetPhaseAInput(wasFollowUp ? 'followup' : 'input');
+    }
     revealBottomSheet(true);
     showBotToast('이야기를 정리하는 중 잠시 문제가 생겼어요. 다시 시도해 주세요.');
     return null;
@@ -9880,17 +10270,104 @@ async function runBrainDumpAnalysis(overrideText) {
 }
 
 function renderBrainBriefingCard(res) {
-  // V4.3: 브리핑 카드 대신 상단 #chat-stream 말풍선 + 하단 #bottom-action-sheet 단일 결정 시트로 표시
+  // V4.4: 브리핑 카드 대신 상단 #chat-stream 말풍선 + 하단 #bottom-action-sheet 확정 버튼 및 제미나이 채팅바로 표시
   if (res) renderBottomSheetPhaseAConfirm();
 }
 
+function showPhaseTransitionBridge(durationMs) {
+  const ov = $('#phase-bridge-overlay');
+  const rawMs = Number(durationMs) || (typeof window !== 'undefined' && Number(window.__GMT_BRIDGE_MS)) || 1350;
+  const effectiveMs = (typeof window !== 'undefined' && window.__GMT_FAST_CHAT === true)
+    ? Math.max(40, Math.min(120, Math.round(rawMs * 0.06)))
+    : rawMs;
+
+  if (!ov) return Promise.resolve();
+
+  ST.isPhaseBridgeActive = true;
+  syncFloatingWidgetVisibility();
+  ov.style.setProperty('--bridge-ms', effectiveMs + 'ms');
+  ov.classList.remove('is-visible', 'is-running');
+  ov.hidden = false;
+  try { void ov.offsetHeight; } catch (e) {}
+  ov.classList.add('is-visible', 'is-running');
+
+  return new Promise(resolve => {
+    setTimeout(() => resolve(), effectiveMs);
+  });
+}
+
+function hidePhaseTransitionBridge() {
+  const ov = $('#phase-bridge-overlay');
+  ST.isPhaseBridgeActive = false;
+  if (!ov) {
+    syncFloatingWidgetVisibility();
+    return;
+  }
+  ov.classList.remove('is-visible', 'is-running');
+  const fadeMs = (typeof window !== 'undefined' && window.__GMT_FAST_CHAT === true) ? 0 : 220;
+  if (fadeMs <= 0) {
+    ov.hidden = true;
+    syncFloatingWidgetVisibility();
+    return;
+  }
+  setTimeout(() => {
+    if (!ST.isPhaseBridgeActive) {
+      ov.hidden = true;
+      syncFloatingWidgetVisibility();
+    }
+  }, fadeMs);
+}
+
+function restorePhaseAConfirmFromPhaseB() {
+  stopVoiceInput();
+  cancelActiveChatSequence();
+  ST.phaseAMode = 'confirm';
+  ST.chatInitialized = true;
+  const cs = $('#chat-stream');
+  if (cs) {
+    if (ST.phaseAChatSnapshotHtml) {
+      cs.innerHTML = ST.phaseAChatSnapshotHtml;
+    } else {
+      resetChatStream();
+      ensureChatDateCapsule();
+      const summaryLine = (ST.brainBriefing && (ST.brainBriefing.gomawarSummary || ST.brainBriefing.summaryLine1))
+        ? formatGomawarHtml(ST.brainBriefing.gomawarSummary || ST.brainBriefing.summaryLine1)
+        : ('<span class="kw-accent">' + esc(ST.subIndustry || '맞춤 캠페인') + '</span> 방향으로 정리된 상태예요.');
+      appendBotChatSequence([
+        '<div class="chat-summary-chip">✨ ' + esc(ST.subIndustry || '맞춤 캠페인') + '</div><div>' + summaryLine + '</div>',
+        '파트너님, 제가 정리한 <span class="kw-accent">이 캠페인 방향</span>이 맞으신가요? 보완하고 싶은 점이 있다면 아래에 바로 말씀해 주세요!'
+      ], { instant: true, skipSheetDelay: true, keepSheet: true });
+    }
+  }
+  goStage('brain');
+  renderBottomSheetPhaseAConfirm();
+  revealBottomSheet(true);
+  scrollChatToBottom();
+}
+
 async function proceedFromBrainBriefingToPinpointQ() {
-  if (!ST.brainBriefing) return;
+  if (!ST.brainBriefing || ST.isPhaseBridgeActive) return;
+  stopVoiceInput();
+  cancelActiveChatSequence();
   ST.phaseAConfirmed = true;
-  appendUserChatBubble('네, 이 내용으로 5단계 세팅할게요!');
-  // Phase B는 1/5 신청페이지부터 5/5 날짜지정까지 객관식 추천 보기 선택 + 수정으로 명확히 진행!
+
+  // 뒤로가기(<) 복원을 위해 앞단 Phase A 대화 말풍선 전체 스냅샷 보존
+  const cs = $('#chat-stream');
+  if (cs && cs.innerHTML.trim()) {
+    ST.phaseAChatSnapshotHtml = cs.innerHTML;
+  }
+  hideBottomSheet();
+
+  // 약 1.35초 모드 전환 브릿지 화면 연출과 동시에 Phase B 추천 보기 백그라운드 바인딩
+  await Promise.all([
+    showPhaseTransitionBridge(1350),
+    ensureStage3ExamplesBound({ silent: true })
+  ]);
+
+  // 앞단 Phase A의 긴 주관식 스크롤을 깨끗이 비우고 새 화면에서 1/5부터 산뜻하게 시작!
+  resetChatStream();
   ST.qNum = 1;
-  await ensureStage3ExamplesBound();
+  hidePhaseTransitionBridge();
   jumpToInterviewQuestion(1);
 }
 
@@ -9911,16 +10388,20 @@ function buildStage3ExampleCtx() {
   };
 }
 
-async function ensureStage3ExamplesBound() {
+async function ensureStage3ExamplesBound(opts) {
+  opts = opts || {};
+  const silent = !!opts.silent;
   const ctx = buildStage3ExampleCtx();
   let batch = null;
-  showLoadingOverlay('5단계 맞춤 추천 보기를 준비하고 있어요', { subject: ST.subIndustry || '맞춤 캠페인', icon: '✏️', context: 'questions' });
+  if (!silent) {
+    showLoadingOverlay('5단계 맞춤 추천 보기를 준비하고 있어요', { subject: ST.subIndustry || '맞춤 캠페인', icon: '✏️', context: 'questions' });
+  }
   try {
     batch = await Consult.generateConsultExamplesBatch(ctx);
   } catch (e) {
     batch = null;
   } finally {
-    hideLoadingOverlay(true);
+    if (!silent) hideLoadingOverlay(true);
   }
   const map = {};
   for (let q = 1; q <= Consult.TOTAL_Q; q++) {
@@ -9987,6 +10468,7 @@ function renderPhaseBQuestionInKgm(pack) {
 function renderBottomSheetPhaseB(qNum, existingOverride) {
   const sh = $('#bottom-action-sheet');
   if (!sh) return;
+  sh.classList.remove('is-gemini-dock');
   const options = ST.phaseBOptions || [];
   const selIdx = ST.phaseBSelectedIdx;
   const selOpt = (selIdx >= 0 && options[selIdx]) ? options[selIdx] : null;
@@ -10389,6 +10871,7 @@ function renderQuickStep(stepNum) {
 function renderBottomSheetQuick1() {
   const sh = $('#bottom-action-sheet');
   if (!sh) return;
+  sh.classList.remove('is-gemini-dock');
   sh.innerHTML =
     '<div class="sheet-handle" aria-hidden="true"></div>' +
     '<div class="sheet-header-row">' +
@@ -10433,6 +10916,7 @@ function renderBottomSheetQuick1() {
 function renderBottomSheetQuick2() {
   const sh = $('#bottom-action-sheet');
   if (!sh) return;
+  sh.classList.remove('is-gemini-dock');
   sh.innerHTML =
     '<div class="sheet-handle" aria-hidden="true"></div>' +
     '<div class="sheet-header-row"><span class="sheet-title">2/3 · 발송 방식 &amp; 일시 선택</span><span class="sheet-sub-pill">최대 3건</span></div>' +
@@ -10458,6 +10942,7 @@ function renderBottomSheetQuick2() {
 function renderBottomSheetQuick3() {
   const sh = $('#bottom-action-sheet');
   if (!sh) return;
+  sh.classList.remove('is-gemini-dock');
   sh.innerHTML =
     '<div class="sheet-handle" aria-hidden="true"></div>' +
     '<div class="sheet-header-row"><span class="sheet-title">3/3 · 상호명 및 최종 초안 확인</span><span class="sheet-sub-pill">' + ST.quickItems.length + '건</span></div>' +
@@ -11249,6 +11734,10 @@ window.BOT = {
   runBrainDumpAnalysis,
   renderBrainBriefingCard,
   proceedFromBrainBriefingToPinpointQ,
+  showPhaseTransitionBridge,
+  hidePhaseTransitionBridge,
+  restorePhaseAConfirmFromPhaseB,
+  syncGeminiChatBarHeight,
   openKgmModeStage,
   openPhaseABrainStage,
   renderBottomSheetPhaseAInput,

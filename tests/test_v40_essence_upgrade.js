@@ -177,7 +177,7 @@ async function run() {
   // [5] Phase 3 Voice Recognition Safety + Phase 1/2/3/4 InterviewBot & Proposal UI Runtime Checks
   logs.push('\n[5] Phase 3 Voice Safety & Phase 4 PC Split-Screen 4-SVG Showcase');
   assert(botHtml.includes('window.SpeechRecognition || window.webkitSpeechRecognition') && botHtml.includes("rec.lang = 'ko-KR'"), 'Phase 3: Zero-cost browser SpeechRecognition (ko-KR) implemented');
-  assert(botHtml.includes('듣고 있어요... 말씀이 끝나면 한 번 더 눌러주세요') && botHtml.includes('직접 적기 막막해요 — 업종 목록에서 골라 시작할래요 →'), 'Phase 3: Voice listening prompt & sector fallback link present');
+  assert(botHtml.includes('듣고 있어요... 말씀이 끝나면 한 번 더 눌러주세요') && botHtml.includes('📋 업종 목록에서 고르기'), 'Phase 3 / V4.4: Voice listening prompt & compact sector fallback pill present');
 
   // Runtime test of toggleVoiceInput when SpeechRecognition is unsupported vs supported
   const voiceCode = botHtml.match(/const VOICE_CTRL = \{[\s\S]*?function toggleVoiceInput\(targetId, btnEl, statusEl\) \{[\s\S]*?\n\}/)[0];
@@ -421,7 +421,7 @@ async function run() {
   assert(botHtml.includes('border-radius: 50%') && botHtml.includes('object-fit: cover') && botHtml.includes('overflow: hidden'), 'V4.3 Logo: Circular clipping rules prevent any dark rectangular corners');
   assert(botHtml.includes('#F5F4F9') && botHtml.includes('#6342E8') && botHtml.includes('#2C3553') && botHtml.includes('#F2EEFF') && botHtml.includes('#5336D6'), 'V4.3 Theme: Gomawar logo-harmonized lavender/violet/navy color system applied');
   assert(botHtml.includes('id="kgm-workspace"') && botHtml.includes('id="chat-stream"') && botHtml.includes('id="bottom-action-sheet"'), 'V4.3 Layout: Top #chat-stream + Bottom #bottom-action-sheet 2-zone split present');
-  assert(botHtml.includes('id="btn-phase-a-confirm"') && botHtml.includes('네, 이 내용으로 5단계 세팅하기 →') && botHtml.includes('내용 조금 수정·보완하기'), 'V4.3 Phase A: Single primary confirm CTA + secondary revise link present');
+  assert(botHtml.includes('id="btn-phase-a-confirm"') && botHtml.includes('이 방향으로 고마워톡 내용 채우기 →') && botHtml.includes('보완·추가할 내용이 있다면 말해주세요...') && !botHtml.includes('내용 조금 수정·보완하기'), 'V4.4 Phase A: Single confirm CTA + inline Gemini revision chat bar (old revise toggle removed)');
   assert(botHtml.includes('id="sheet-edit-textarea"') && botHtml.includes('id="btn-sheet-phase-b-next"') && botHtml.includes("const nextLabel = '다음 (' + qNum + '/5) →';"), 'V4.3 Phase B: Pick-and-Edit drawer & single [다음 (N/5) →] CTA implemented');
   assert(botHtml.includes('ST.stage === \'mode\' || ST.stage === \'brain\' || ST.stage === 3 || ST.stage === \'quick\'') && botHtml.includes('if (bar) bar.hidden = true;'), 'V4.3 Single CTA: Legacy #sticky-cta-bar is strictly hidden in KGM stages (0 duplicate buttons)');
 
@@ -454,6 +454,25 @@ async function run() {
   assert(shortPair.steps[1].nextDotsMs >= 950 && shortPair.steps[1].nextDotsMs <= 1250, 'V4.3.1 Pacing: Short 1st->2nd bubble nextDotsMs ~1.0s (' + shortPair.steps[1].nextDotsMs + 'ms)');
   assert(longPair.steps[1].nextDotsMs >= 2200 && longPair.steps[1].nextDotsMs <= 2600 && longPair.steps[1].nextDotsMs > shortPair.steps[1].nextDotsMs, 'V4.3.1 Pacing: Long Phase A briefing nextDotsMs gives 2.2~2.6s reading time (' + longPair.steps[1].nextDotsMs + 'ms)');
   assert(shortPair.sheetDelayMs >= 550 && longPair.sheetDelayMs > shortPair.sheetDelayMs && longPair.sheetDelayMs <= 1500, 'V4.3.1 Pacing: Bottom-sheet delay scales with last bubble length (' + shortPair.sheetDelayMs + 'ms < ' + longPair.sheetDelayMs + 'ms)');
+
+  // [10] V4.4: Header Mode Separation, Gemini Auto-Expanding Chat Bar, 1.35s Transition Bridge & Clean Phase B Separation
+  logs.push('\n[10] V4.4: Header Mode Separation, Gemini Slim Chat Bar, 1.35s Bridge & Clean Phase B Separation');
+  const phaseAInputFnMatch = botHtml.match(/function renderBottomSheetPhaseAInput\(mode\) \{[\s\S]*?\r?\n\}\r?\n\r?\nfunction renderBottomSheetPhaseAConfirm/);
+  const phaseAInputFnSrc = phaseAInputFnMatch ? phaseAInputFnMatch[0] : '';
+  assert(!!phaseAInputFnSrc, 'V4.4 Phase A: renderBottomSheetPhaseAInput extracted cleanly');
+  assert(!phaseAInputFnSrc.includes('편하게 말하거나 적어주세요') && !phaseAInputFnSrc.includes('고마워에게 이야기 전달하기 →') && !phaseAInputFnSrc.includes('brain-char-count') && !phaseAInputFnSrc.includes('btn-brain-voice'), 'V4.4 Phase A: 4 legacy bloat elements (top label, 0자 badge, wide voice button, wide submit button) completely removed');
+  assert(botHtml.includes('class="gemini-chat-bar"') && botHtml.includes('고마워에게 말해주세요...') && botHtml.includes('id="btn-gemini-mic"') && botHtml.includes('id="btn-gemini-send"') && botHtml.includes('function syncGeminiChatBarHeight('), 'V4.4 Gemini Bar: .gemini-chat-bar, 1-line placeholder, inline #btn-gemini-mic, circular #btn-gemini-send & auto-resize helper present');
+  assert(botHtml.includes('min-height: 50px;') && botHtml.includes('border-radius: 26px;') && botHtml.includes('max-height: 132px;') && botHtml.includes('.gemini-chat-bar.is-multiline') && botHtml.includes('border-radius: 20px;'), 'V4.4 Gemini Bar CSS: 50px pill (26px radius) -> auto-expand up to 132px (20px radius) styled');
+  assert(botHtml.includes('💡 예시 보기 ') && botHtml.includes('📋 업종 목록에서 고르기') && phaseAInputFnSrc.includes('!ST.phaseAHasSubmitted'), 'V4.4 Phase A Helpers: First-turn-only [💡 예시 보기 ▾] & [📋 업종 목록에서 고르기] pills vanish permanently after 1st submit');
+  assert(botHtml.includes('id="kgm-chat-header"') && botHtml.includes('id="hdr-mode-badge"') && botHtml.includes('>방향 잡기<') && botHtml.includes('id="hdr-progress-wrap"') && botHtml.includes("badge.textContent = '고마워톡 내용 채우기';"), 'V4.4 Header Modes: #kgm-chat-header switches between Phase A [방향 잡기] badge and Phase B [고마워톡 내용 채우기] + 1/5~5/5');
+  assert(botHtml.includes('id="phase-bridge-overlay"') && botHtml.includes('✓ 방향 잡기 완료') && botHtml.includes('이제 고마워톡 내용 5가지만 골라 채워볼까요?') && botHtml.includes('추천 보기를 톡 누르고, 내 사업장에 맞게 살짝 다듬기만 하면 끝나요.') && botHtml.includes('showPhaseTransitionBridge(1350)'), 'V4.4 Transition Bridge: 1.35s #phase-bridge-overlay with all 3 finalized copy lines present');
+  const proceedFnMatch = botHtml.match(/async function proceedFromBrainBriefingToPinpointQ\(\) \{[\s\S]*?\n\}/);
+  const proceedFnSrc = proceedFnMatch ? proceedFnMatch[0] : '';
+  assert(proceedFnSrc.includes('ST.phaseAChatSnapshotHtml') && proceedFnSrc.includes('showPhaseTransitionBridge(1350)') && proceedFnSrc.includes('resetChatStream();') && proceedFnSrc.includes('jumpToInterviewQuestion(1);'), 'V4.4 Clean Phase B Entry: Snapshots Phase A chat, plays 1.35s bridge, clears #chat-stream, starts cleanly at 1/5');
+  const phaseBFnMatch = botHtml.match(/function renderBottomSheetPhaseB\(qNum, existingOverride\) \{[\s\S]*?\r?\n\}\r?\n\r?\nasync function submitPhaseBAnswer/);
+  const phaseBFnSrc = phaseBFnMatch ? phaseBFnMatch[0] : '';
+  assert(phaseBFnSrc.includes("sh.classList.remove('is-gemini-dock')") && !phaseBFnSrc.includes('gemini-chat-bar') && !phaseBFnSrc.includes('btn-gemini-send'), 'V4.4 Phase B Isolation: Gemini chat bar is 100% excluded from Phase B 1/5~5/5');
+  assert(botHtml.includes('function restorePhaseAConfirmFromPhaseB()') && botHtml.includes('restorePhaseAConfirmFromPhaseB();') && botHtml.includes('#mobile-shell.is-kgm-active.is-phase-b .flt-launcher') && botHtml.includes('padding-right: 44px;'), 'V4.4 Back-Restore & Non-Overlap: 1/5 back restores Phase A confirm state cleanly & #flt-launcher keeps 0% chat overlap');
 
   logs.push('\n=== V4.0 SUMMARY: ' + pass + ' PASS / ' + fail + ' FAIL ===');
   process.stdout.write(logs.join('\n') + '\n');

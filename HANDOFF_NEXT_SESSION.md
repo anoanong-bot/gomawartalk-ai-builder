@@ -1,11 +1,11 @@
 # 🤝 다음 세션 인수인계서 (`HANDOFF_NEXT_SESSION.md`)
 
-- **최종 갱신일시:** 2026-12-02 (KST · **V4.3.1 KGM 글자 수 비례 `• • •` 타이핑·읽기 호흡 엔진(`calcBubblePacing`) + 인트로 `950ms+250ms` 순차 등장 + 바텀 시트 지연 슬라이드 업 & `chatSeqId` 취소 가드 완성**)
-- **기준 버전:** Master PRD V4.3.1 / `InterviewBot.html` V4.3.1 / `Proposal.html` V4.2 (잠금) / `LandingBuilder.html` V4.0 (잠금) / `engines/RagInterviewEngine.js` V4.3 (잠금) / `data/GomawartalkManual.js` V4.2 / `Backend_Proxy.gs` V2.9-1 (잠금) (V2.2~V4.3 As-Built 100% 무손실 보존)
+- **최종 갱신일시:** 2026-12-02 (KST · **V4.4 Phase A `방향 잡기`(제미나이식 1줄➔다줄 자동 확장 채팅바) ➔ 1.35초 모드 전환 브릿지(`#phase-bridge-overlay`) ➔ Phase B `고마워톡 내용 채우기(1/5~5/5)` 새 화면 완전 분리 & 플로팅 아이콘 겹침 0% 최종 마감**)
+- **기준 버전:** Master PRD V4.4 / `InterviewBot.html` V4.4 / `Proposal.html` V4.2 (잠금) / `LandingBuilder.html` V4.0 (잠금) / `engines/RagInterviewEngine.js` V4.3 (잠금) / `data/GomawartalkManual.js` V4.2 / `Backend_Proxy.gs` V2.9-1 (잠금) (V2.2~V4.3.1 As-Built 100% 무손실 보존)
 - **본체 프로젝트 완공 목표일:** **2026년 11월 30일(월)** *(개발 팀장님 본체 어드민 내 구글 폼·시트 연동 마감일 **12월 7일**과 별도 구분)*
 - **핵심 워크스페이스:** `c:\gomawartalk-ai-builder`
 - **실서버 배포 URL:** `https://anoanong-bot.github.io/gomawartalk-ai-builder/`
-- **코드 검증 상태:** 전 파일 V8 구문 · 보안(비밀키 0건, 금지어 0건, 구형 모델 0건, `대표님`/`사장님` 0건, `홍보톡`/`홍보·소식` 0건, `미친추`/`미친구` 0건, `미니 프로그램`/`전문가 인터뷰` 0건, `200만`/`300만` 0건, `첫카톡` 0건, `신청화면` 0건, GAS 백틱 0건) · **`tests/test_v40_essence_upgrade.js`(200/200)** + 헤드리스 Chrome CDP 실시간 타이밍 실측 검증 **100% PASS**
+- **코드 검증 상태:** 전 파일 V8 구문 · 보안(비밀키 0건, 금지어 0건, 구형 모델 0건, `대표님`/`사장님` 0건, `홍보톡`/`홍보·소식` 0건, `미친추`/`미친구` 0건, `미니 프로그램`/`전문가 인터뷰` 0건, `200만`/`300만` 0건, `첫카톡` 0건, `신청화면` 0건, GAS 백틱 0건) · **`tests/test_v40_essence_upgrade.js`(210/210)** + 헤드리스 Chrome CDP(`390x844` 모바일 & `1440x900` PC) 실측 검증 **100% PASS**
 
 ---
 
@@ -279,3 +279,29 @@
 - [ ] 실전 스마트폰(카톡 인앱 브라우저 포함)에서 V4.3.1 인트로 ➔ Phase A ➔ Phase B `1/5~5/5` 읽기 호흡 및 바텀 시트 타이밍 체감 확인
 - [ ] 기존 P0 과제: `Backend_Proxy.gs` 카카오 로그인 `phone_number` 폴백 정밀 파싱 및 모바일 `-401` 유동 IP 영구 해결
 - [ ] 원격 저장소(`origin/master`) Push 및 GitHub Pages 실서버 반영 확인
+
+---
+
+## 8. [2026-12-02 V4.4 완료] 앞단 `방향 잡기`(제미나이식 슬림 자동 확장 채팅바) ➔ 1.35초 전환 브릿지 ➔ 뒷단 `고마워톡 내용 채우기(1/5~5/5)` 완전 분리 (`InterviewBot.html`)
+
+### 완료된 기능
+- **상단 헤더(`#kgm-chat-header`) 모드 분리:**
+  - Phase A(`방향 잡기`): 어색한 `0/5` 및 진행 바 숨김 ➔ 우측 연보라 캡슐 배지 **`방향 잡기`**(`#hdr-mode-badge`) + 서브 `고마워톡 전담 매니저`.
+  - Phase B(`1/5~5/5`): `방향 잡기` 배지 숨김 ➔ 서브 **`고마워톡 내용 채우기`** + 슬림 진행 게이지 바 및 **`1/5`~`5/5`** 카운터 노출.
+- **Phase A 제미나이(Gemini)식 슬림 자동 확장 채팅바(`.gemini-chat-bar`) & `예시 보기` 잘림 0% 해소:**
+  - 기존 불필요 요소 4종(`편하게 말하거나 적어주세요`, `0자` 배지, 가로형 음성 버튼, 가로형 제출 버튼) 완전 삭제.
+  - 1줄 알약 형태(`min-height: 50px`, `border-radius: 26px`, `고마워에게 말해주세요...`) ➔ 다줄 입력·음성 인식 시 위로 자동 확장(`.is-multiline`, `border-radius: 20px`, `max-height: 132px`) ➔ 삭제 시 1줄 원복 + 인라인 마이크(`#btn-gemini-mic`, 파동 애니메이션) + 원형 `↑` 전송 버튼(`#btn-gemini-send`, `#E4E1F0` ➔ `#583CF0`, Enter 전송 / Shift+Enter 줄바꿈).
+  - 첫 턴 한정 상단 한 줄 캡슐 **`💡 예시 보기 ▾`** + **`📋 업종 목록에서 고르기`** 배치(모바일 `390x844` 잘림 0%, 첫 전송 즉시 DOM 영구 소멸).
+  - 방향 제안 후 확정 도크 단순화: **`[이 방향으로 고마워톡 내용 채우기 →]`** 1개 + 바로 아래 **`보완·추가할 내용이 있다면 말해주세요...`** 제미나이 채팅바 배치(별도 수정 토글 버튼 삭제).
+- **1.35초 모드 전환 브릿지(`#phase-bridge-overlay`) & Phase B 깨끗한 새 화면 완전 분리:**
+  - 확정 클릭 시 `1,350ms` 전환 브릿지(`64px` 원형 로고 + `✓ 방향 잡기 완료` + `이제 고마워톡 내용 5가지만 골라 채워볼까요?` + `추천 보기를 톡 누르고, 내 사업장에 맞게 살짝 다듬기만 하면 끝나요.` + 진행 바) 연출과 병렬로 추천 보기 바인딩(`ensureStage3ExamplesBound({ silent: true })`).
+  - 브릿지 후 `#chat-stream`을 깨끗이 비우고 새 화면에서 `1/5` 시작, Phase B에서는 `.gemini-chat-bar` 100% 비노출(기존 객관식 추천 보기 + `'선택 내용 다듬기'` + 단일 `[다음 (N/5) →]`만 작동).
+  - `1/5` 상단 `<` 뒤로가기 시 Phase A 스냅샷(`phaseAChatSnapshotHtml`)으로 대화 말풍선 + `방향 잡기` 헤더 + 확정 버튼 + 제미나이 채팅바 무손실 복원(`restorePhaseAConfirmFromPhaseB()`).
+  - 우측 플로팅 아이콘(`#flt-launcher`) KGM 상단 우측 안전 영역 재배치 + 말풍선 우측 `44px` 여백 확보로 겹침 0% 달성.
+- **잠금 파일 및 V4.3.1 불변식 100% 보존:** `Proposal.html`, `engines/RagInterviewEngine.js`, `LandingBuilder.html`, `Backend_Proxy.gs` 무변경. `calcBubblePacing`, 원형 로고·컬러 시스템, 금지어 0건 유지.
+- **검증:** `tests/test_v40_essence_upgrade.js` **210 PASS / 0 FAIL** + 헤드리스 Chrome CDP(`390x844` 모바일 & `1440x900` PC) 실측 시각·기하 검증 **100% PASS**.
+
+### 다음 세션 체크리스트
+- [ ] 원격 저장소(`origin/master`) Push 및 GitHub Pages 실서버 반영 후 스마트폰 카톡 인앱 브라우저에서 V4.4 Phase A(제미나이 채팅바) ➔ 1.35초 브릿지 ➔ Phase B `1/5~5/5` 최종 체감 검수
+- [ ] 기존 P0 과제: `Backend_Proxy.gs` 카카오 로그인 `phone_number` 폴백 정밀 파싱 및 모바일 `-401` 유동 IP 영구 해결
+- [ ] Wave 1 외부 스토어 공식 앱(Track B) 착수 준비

@@ -70,13 +70,13 @@ async function run() {
   new vm.Script(extractInlineScripts(propHtml)[0], { filename: 'Proposal.html' });
   assert(true, 'All V4.0 scripts pass V8 syntax compilation');
 
-  // [2] Phase 1 & V4.2: KGM Rex Intro, Mascot SVG, Balanced Typography, Chat Bubbles & Draft Recovery
-  logs.push('\n[2] Phase 1 & V4.2: KGM Rex Intro, Mascot SVG, Balanced Typography, Smart Resume & Local 3-Tier Prepass');
-  assert(botHtml.includes('안녕하세요! 카톡 CRM 고민 같이 들어 드리는 <span class="kw-accent">전담 매니저</span>예요.'), 'V4.2 KGM: Intro welcome speech bubble with .kw-accent keyword highlight present');
-  assert(botHtml.includes('class="gmt-mascot-svg"') && botHtml.includes('function getManagerAvatarSvg(') && botHtml.includes('function playIntroBubbleTyping()') && botHtml.includes('function playKgmChatTyping('), 'V4.2 KGM: Mascot SVG + 0.5s intro typing + 0.3s chat bubble typing helpers present');
+  // [2] Phase 1 & V4.2~V4.3: Gomawar Official Logo Intro, Balanced Typography, Chat Bubbles & Draft Recovery
+  logs.push('\n[2] Phase 1 & V4.2~V4.3: Gomawar Intro, Official Logo, Balanced Typography, Smart Resume & Local 3-Tier Prepass');
+  assert(botHtml.includes('안녕하세요! 카톡 CRM 고민 같이 들어 드리는 고마워톡 전담 매니저 <span class="kw-accent">고마워</span>예요.'), 'V4.3 Gomawar: Intro welcome speech bubble with 고마워 & .kw-accent highlight present');
+  assert(botHtml.includes('assets/gomawar-logo.png') && botHtml.includes('function getManagerAvatarSvg(') && botHtml.includes('function playIntroBubbleTyping()') && botHtml.includes('function playKgmChatTyping('), 'V4.3 Gomawar: Official circular logo asset + intro typing + chat typing helpers present');
   assert(botHtml.includes('우리 사업장 맞춤 자동 카톡,<br>먼저 만나볼 준비, 되셨나요?'), 'V4.2 KGM: 22px balanced intro headline present');
   assert(botHtml.includes('누르면 이렇게 진행돼요') && botHtml.includes('편하게 이야기 들려주기') && botHtml.includes('>2분<') && botHtml.includes('전담 매니저 초안 세팅') && botHtml.includes('내 카톡으로 완성본 도착') && botHtml.includes('직접 수정'), 'V4.2 KGM: 3-row reassurance card with pointer tail & role-separated 전담 매니저 copy present');
-  assert(botHtml.includes('id="hdr-progress-num"') && botHtml.includes('class="kgm-chat-block"') && botHtml.includes('class="kw-accent"') && botHtml.includes('고마워톡 캠페인 설계'), 'V4.2 KGM: Slim 54px header, progress counter, chat bubble layout & .kw-accent highlights present');
+  assert(botHtml.includes('id="hdr-progress-num"') && botHtml.includes('id="chat-stream"') && botHtml.includes('id="bottom-action-sheet"') && botHtml.includes('class="kw-accent"') && botHtml.includes('고마워톡 전담 매니저'), 'V4.3 Gomawar: Slim 54px header, progress counter, KGM #chat-stream + #bottom-action-sheet & .kw-accent highlights present');
   assert(botHtml.includes('id="btn-resume-draft"') && botHtml.includes('대화 이어하기 →') && botHtml.includes('이전에 작성하던 내역부터 바로 이어갑니다') && botHtml.includes('처음부터 새로 하기'), 'Phase 1: Smart resume draft button & start-fresh link present');
   assert(botHtml.includes('카카오로 3초 만에 시작하기 →') && botHtml.includes('class="btn-kakao-auth-sub"'), 'V4.2 KGM: 2-tier Kakao 3-second start button present');
   assert(botHtml.includes('id="btn-quick-test-lead"') && botHtml.includes('id="btn-quick-test-starter"') && botHtml.includes('id="btn-quick-test-pro"') && botHtml.includes('id="btn-admin-open-proposal"'), 'Phase 1: Local 3-tier 1-click prepass bar & Proposal developer shortcut present');
@@ -372,6 +372,58 @@ async function run() {
   assert(/verifyUserAndQuota/.test(gsSrc) && botHtml.includes('verifyUserAndQuotaWithBackend({') && botHtml.includes('카카오로 3초 만에 시작하기'), 'V4.1: Kakao login -> ?code= -> Backend_Proxy verifyUserAndQuota plumbing intact');
   const propIds = ['pc-app-frame'];
   assert(propIds.every(i => propHtml.includes(i)), 'V4.1: Proposal.html frame intact');
+
+  // [8] V4.3: Gomawar Brand/Logo/Palette, Speech Filler Sanitizer, KGM Split Chat+Sheet & Phase A/B Pick-and-Edit
+  logs.push('\n[8] V4.3: Gomawar Identity, Speech Filler Sanitizer ([어 내] 0%), KGM Split Sheet & Phase B Pick-and-Edit');
+  const pcSpeech = '어 내 하고 싶은 거는 용산에서 PC 조립하는 전문가인데 전국 어디서나 PC 견적을 문의하고 맞춤 PC 견적을 자동으로 보내고 견적서를 보내는 그런 카톡 crm을 만들고 싶어';
+  const cleanedSpeech = Consult.cleanSpeechFillers(pcSpeech);
+  assert(!/어\s*내|하고\s*싶은\s*거는|그런\s*카톡\s*crm/.test(cleanedSpeech) && /PC/.test(cleanedSpeech) && /견적/.test(cleanedSpeech), 'V4.3: cleanSpeechFillers strips fillers/preambles while preserving PC & 견적 core');
+  const pcRes = await Consult.analyzeBrainDump(pcSpeech, { mode: 'partner', proxyUrl: '' });
+  const pcAllOut = [pcRes.subIndustry, pcRes.badgeLabel, pcRes.gomawarSummary, pcRes.goalSummary, pcRes.cleanTopic, pcRes.prefilledAnswers[1] || ''].join(' ');
+  assert(!/어\s*내|하고\s*싶은/.test(pcAllOut), 'V4.3: Zero [어 내] / [하고 싶은] filler leaks in subIndustry, summary, badge or Q1 draft');
+  assert(/PC/.test(pcRes.subIndustry) && /견적/.test(pcRes.subIndustry), 'V4.3: PC voice speech produces refined PC/견적 badge (' + pcRes.subIndustry + ')');
+  assert(/용산/.test(pcRes.gomawarSummary) && /전국/.test(pcRes.gomawarSummary) && /견적/.test(pcRes.gomawarSummary), 'V4.3: Gomawar summary accurately synthesizes 용산 PC + 전국 맞춤 견적 + 견적서 자동 발송');
+  assert(pcRes.needsTopicFollowUp === false, 'V4.3: Complete PC voice speech proceeds directly to Phase A confirmation (needsTopicFollowUp=false)');
+
+  const sanOther = Consult.sanitizeSubIndustryLabel(pcSpeech, 'other');
+  assert(!/어\s*내/.test(sanOther.cleanLabel) && /PC/.test(sanOther.cleanLabel), 'V4.3: sanitizeSubIndustryLabel never returns [어 내] even for sector=other (' + sanOther.cleanLabel + ')');
+  const unknownSpeech = Consult.sanitizeSubIndustryLabel('어 음 내가 하고 싶은 건 대구에서 수제 가죽공방 운영하는데 원데이 클래스 예약받고 싶어', 'other');
+  assert(!/어\s*음|내가|하고\s*싶은/.test(unknownSpeech.cleanLabel) && unknownSpeech.cleanLabel.length >= 2, 'V4.3: Unknown domain speech also strips fillers cleanly (' + unknownSpeech.cleanLabel + ')');
+
+  const hospFollow = Consult.localAnalyzeBrainDump('나는 병원으로 하는데', { mode: 'partner' });
+  assert(hospFollow.needsTopicFollowUp === true && /병의원/.test(hospFollow.gomawarFollowUp) && /진료|검진/.test(hospFollow.gomawarFollowUp), 'V4.3: Industry-only speech triggers natural Gomawar follow-up question');
+
+  // Phase B 1/5 ~ 5/5 Pick-and-Edit options check
+  for (let q = 1; q <= 5; q++) {
+    const stepOpt = Consult.buildPhaseBStepOptions(q, {
+      sectorId: pcRes.sectorId,
+      subIndustry: pcRes.subIndustry,
+      customScenarioInput: pcRes.cleanTopic,
+      prefilledAnswer: pcRes.prefilledAnswers[q] || ''
+    });
+    const nonSkip = stepOpt.options.filter(o => !o.isSkip);
+    const hasSkip = stepOpt.options.some(o => o.isSkip);
+    assert(nonSkip.length === 3, 'V4.3 Phase B: Step ' + q + '/5 provides 3 tailored multiple-choice options');
+    if (q === 2 || q === 4 || q === 5) {
+      assert(hasSkip === true, 'V4.3 Phase B: Optional step ' + q + '/5 includes 건너뛰기 option');
+    }
+    if (q === 3) {
+      assert(nonSkip.every(o => !/쿠폰|할인권|할인/.test(o.text)), 'V4.3 Phase B: Step 3/5 first Alimtalk options have 0 coupon/discount words');
+    }
+    if (q === 5) {
+      assert(nonSkip.every(o => !!o.suggestedDate && !!o.suggestedTime24), 'V4.3 Phase B: Step 5/5 options include smart suggestedDate & suggestedTime24');
+    }
+  }
+
+  // Logo asset, Gomawar brand identity, theme palette & KGM split-sheet UI checks
+  assert(fs.existsSync(path.join(ROOT, 'assets', 'gomawar-logo.png')), 'V4.3 Asset: assets/gomawar-logo.png exists');
+  assert(botHtml.includes('<span class="hdr-name">고마워</span>') && botHtml.includes('고마워톡 전담 매니저'), 'V4.3 Brand: Official manager name 고마워 & subtitle 고마워톡 전담 매니저 applied');
+  assert(botHtml.includes('border-radius: 50%') && botHtml.includes('object-fit: cover') && botHtml.includes('overflow: hidden'), 'V4.3 Logo: Circular clipping rules prevent any dark rectangular corners');
+  assert(botHtml.includes('#F5F4F9') && botHtml.includes('#6342E8') && botHtml.includes('#2C3553') && botHtml.includes('#F2EEFF') && botHtml.includes('#5336D6'), 'V4.3 Theme: Gomawar logo-harmonized lavender/violet/navy color system applied');
+  assert(botHtml.includes('id="kgm-workspace"') && botHtml.includes('id="chat-stream"') && botHtml.includes('id="bottom-action-sheet"'), 'V4.3 Layout: Top #chat-stream + Bottom #bottom-action-sheet 2-zone split present');
+  assert(botHtml.includes('id="btn-phase-a-confirm"') && botHtml.includes('네, 이 내용으로 5단계 세팅하기 →') && botHtml.includes('내용 조금 수정·보완하기'), 'V4.3 Phase A: Single primary confirm CTA + secondary revise link present');
+  assert(botHtml.includes('id="sheet-edit-textarea"') && botHtml.includes('id="btn-sheet-phase-b-next"') && botHtml.includes("const nextLabel = '다음 (' + qNum + '/5) →';"), 'V4.3 Phase B: Pick-and-Edit drawer & single [다음 (N/5) →] CTA implemented');
+  assert(botHtml.includes('ST.stage === \'mode\' || ST.stage === \'brain\' || ST.stage === 3 || ST.stage === \'quick\'') && botHtml.includes('if (bar) bar.hidden = true;'), 'V4.3 Single CTA: Legacy #sticky-cta-bar is strictly hidden in KGM stages (0 duplicate buttons)');
 
   logs.push('\n=== V4.0 SUMMARY: ' + pass + ' PASS / ' + fail + ' FAIL ===');
   process.stdout.write(logs.join('\n') + '\n');

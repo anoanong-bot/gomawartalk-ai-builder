@@ -1,11 +1,11 @@
 # 🤝 다음 세션 인수인계서 (`HANDOFF_NEXT_SESSION.md`)
 
-- **최종 갱신일시:** 2026-12-02 (KST · **V4.2 KGM '렉스' 챗봇 UI · 밸런스 타이포그래피 · 모바일 1줄 훅-반전 배너 · PC 좌측 안내판 정돈 · 역할 분리(`전담 매니저` vs `전문가`) & `'맞춤 프로그램'` 용어 통일 완료**)
-- **기준 버전:** Master PRD V4.2 / `InterviewBot.html` V4.2 / `Proposal.html` V4.2 / `LandingBuilder.html` V4.0 / `engines/RagInterviewEngine.js` V4.2 / `data/GomawartalkManual.js` V4.2 / `Backend_Proxy.gs` V2.9-1 (V2.2~V4.1 As-Built 100% 무손실 보존)
+- **최종 갱신일시:** 2026-12-02 (KST · **V4.3 전담 매니저 `고마워` 공식 원형 로고·컬러 시스템 + 음성 추임새 제거기(`[어 내]` 0%) + KGM 2단 분리(`#chat-stream` + `#bottom-action-sheet`) & Phase A 주관식 확정 ➔ Phase B 5단계(`1/5~5/5`) 객관식 선택 후 수정(Pick-and-Edit) UX 완성**)
+- **기준 버전:** Master PRD V4.3 / `InterviewBot.html` V4.3 / `Proposal.html` V4.2 (잠금) / `LandingBuilder.html` V4.0 (잠금) / `engines/RagInterviewEngine.js` V4.3 / `data/GomawartalkManual.js` V4.2 / `Backend_Proxy.gs` V2.9-1 (잠금) (V2.2~V4.2 As-Built 100% 무손실 보존)
 - **본체 프로젝트 완공 목표일:** **2026년 11월 30일(월)** *(개발 팀장님 본체 어드민 내 구글 폼·시트 연동 마감일 **12월 7일**과 별도 구분)*
 - **핵심 워크스페이스:** `c:\gomawartalk-ai-builder`
 - **실서버 배포 URL:** `https://anoanong-bot.github.io/gomawartalk-ai-builder/`
-- **코드 검증 상태:** 전 파일 V8 구문 · 보안(비밀키 0건, 금지어 0건, 구형 모델 0건, `대표님`/`사장님` 0건, `홍보톡`/`홍보·소식` 0건, `미친추`/`미친구` 0건, `미니 프로그램`/`전문가 인터뷰` 0건, `200만`/`300만` 0건, `첫카톡` 0건, `신청화면` 0건, GAS 백틱 0건) · **`tests/test_v40_essence_upgrade.js`(164/164)** + 헤드리스 Chrome CDP(`390x844` 모바일 & `1440x900` PC) 실측 검증 **100% PASS**
+- **코드 검증 상태:** 전 파일 V8 구문 · 보안(비밀키 0건, 금지어 0건, 구형 모델 0건, `대표님`/`사장님` 0건, `홍보톡`/`홍보·소식` 0건, `미친추`/`미친구` 0건, `미니 프로그램`/`전문가 인터뷰` 0건, `200만`/`300만` 0건, `첫카톡` 0건, `신청화면` 0건, GAS 백틱 0건) · **`tests/test_v40_essence_upgrade.js`(190/190)** + 헤드리스 Chrome CDP(`390x844` 모바일 & `1440x900` PC) 실측 검증 **100% PASS**
 
 ---
 
@@ -236,3 +236,27 @@
 - [ ] 실전 스마트폰(카톡 인앱 브라우저 포함)에서 모바일 1줄 훅 배너 ➔ 반전 패널 ➔ 맞춤구축 상담 진입 및 KGM 인트로·대화 UI 최종 체감 검수
 - [ ] 기존 P0 과제: `Backend_Proxy.gs` 카카오 로그인 `phone_number` 폴백 정밀 파싱 및 모바일 `-401` 유동 IP 영구 해결
 - [ ] 실서버 원격 Push 확인 (`origin/master` GitHub Pages 반영 상태 점검)
+
+---
+
+## 6. [2026-12-02 V4.3 완료] `고마워` 공식 로고/테마 · 음성 추임새 제거기 · KGM 2단 분리 채팅+바텀 시트 5단계 선택·수정 UX
+
+### 완료된 기능
+- **전담 매니저 `고마워` 브랜드 아이덴티티 & 원형 투명 로고 에셋 (`assets/gomawar-logo.png`, `InterviewBot.html`):**
+  - 공식 로고(연보라 원형 `#B9A2F8` + 미소 짓는 흰색 손 + 네이비 라인 `#2C3553`)를 외곽 투명 원형 PNG(`assets/gomawar-logo.png`, 256×256)로 저장하고 `border-radius: 50%; overflow: hidden; object-fit: cover;` 적용(검은 사각 모서리 0%). 인트로(`80px`) · 헤더/말풍선(`36px`) 통일.
+  - 헤더 `고마워` / 서브 `고마워톡 전담 매니저`, 말풍선 발신명 `고마워` 통일.
+  - 고마워톡 로고 조화 컬러 팔레트 전면 적용: 배경 `#F5F4F9`, `.kw-accent` `#6342E8` bold, 메인 CTA `#2C3553`, 포인트 배지/선택 카드 `#F2EEFF` / `#5336D6`.
+- **음성·구어체 추임새 제거 & 스마트 의미 추출기 (`engines/RagInterviewEngine.js`):**
+  - `Consult.cleanSpeechFillers()` 신설 및 앞 2어절 기계 절단 로직 완전 삭제 + `Consult.extractSmartBusinessProfile()` 도입.
+  - 실제 PC 조립 음성 발화(`"어 내 하고 싶은 거는 용산에서 PC 조립하는 전문가인데..."`) 입력 시 `[어 내]` 0% ➔ 배지 **`조립 PC · 전국 맞춤 견적`** & 고마워 정리 문장 자연 생성 확인. 업종만 발화(`"나는 병원으로 하는데"`) 시 `needsTopicFollowUp: true`로 자연 되묻기 지원.
+- **KGM 2단 분리(`#chat-stream` + `#bottom-action-sheet`) & Phase A ➔ Phase B 선택·수정 UX (`InterviewBot.html` · `engines/RagInterviewEngine.js`):**
+  - 상단 `#chat-stream`(날짜 캡슐 + `0.35초` `• • •` 순차 타이핑 말풍선 + 우측 사용자 말풍선)과 하단 `#bottom-action-sheet`(내부 스크롤 + 하단 고정 단일 메인 CTA 버튼 1개, 중복 버튼 0개) 완전 분리.
+  - **Phase A:** 음성+주관식 입력 + 접이식 `'예시 보기 ▾'`(전송 후 영구 소멸) ➔ 고마워 2말풍선 제안·확인 ➔ `[네, 이 내용으로 5단계 세팅하기 →]` / `내용 조금 수정·보완하기` 반복 반영.
+  - **Phase B (`1/5 ~ 5/5`):** `Consult.buildPhaseBStepOptions()`로 전 단계 맞춤 추천 보기 3종(+ `2/5`·`4/5`·`5/5` `'건너뛰기'`) 라디오 카드 제시 ➔ 카드 터치 시 바로 아래 `'선택 내용 다듬기'` 수정 드로어(`4/5` 간격 필 / `5/5` 날짜·시각 픽커 포함) 오픈 ➔ 단일 `[다음 (N/5) →]` 진행(유료 파트너 단발·시리즈 퀵 모드도 동일 KGM 채팅+바텀 시트 톤으로 통합).
+- **잠금 파일 무변경 준수:** `Proposal.html`, `LandingBuilder.html`, `Backend_Proxy.gs` 100% 무변경 유지.
+- **검증:** `tests/test_v40_essence_upgrade.js` **190 PASS / 0 FAIL** + 헤드리스 Chrome CDP(`390x844` 모바일 & `1440x900` PC) 인트로·Phase A 제안 확인·Phase B `1/5`/`5/5` 선택+수정 화면 실측 시각 검증 완료.
+
+### 다음 세션 체크리스트
+- [ ] 실전 스마트폰(카톡 인앱 브라우저 포함)에서 Phase A 음성 입력 ➔ 수정·보완 ➔ Phase B `1/5~5/5` 선택·수정 ➔ Stage 4/5 제출 E2E 체감 검수
+- [ ] 기존 P0 과제: `Backend_Proxy.gs` 카카오 로그인 `phone_number` 폴백 정밀 파싱 및 모바일 `-401` 유동 IP 영구 해결
+- [ ] 원격 저장소(`origin/master`) Push 및 GitHub Pages 실서버 반영 확인

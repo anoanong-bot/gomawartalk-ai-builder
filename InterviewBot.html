@@ -15,9 +15,17 @@
 
 <style>
 :root {
-  --blue: #3182F6;
-  --blue-dk: #1B64DA;
-  --blue-lt: #E8F3FF;
+  --gmt-purple: #6342E8;
+  --gmt-purple-dk: #5336D6;
+  --gmt-purple-btn: #583CF0;
+  --gmt-navy: #2C3553;
+  --gmt-navy-dk: #1F2740;
+  --gmt-lilac: #F2EEFF;
+  --gmt-lilac-bd: #D9CEFF;
+  --gmt-bg: #F5F4F9;
+  --blue: #583CF0;
+  --blue-dk: #5336D6;
+  --blue-lt: #F2EEFF;
   --kakao-yellow: #FEE500;
   --kakao-text: #191919;
   --green: #059669;
@@ -29,22 +37,22 @@
   --red: #E11D48;
   --red-lt: #FFF1F2;
   --red-bd: #FECDD3;
-  --bg-page: #E2E8F0;
-  --bg-app: #F4F6F9;
+  --bg-page: #EAE7F4;
+  --bg-app: #F5F4F9;
   --card: #FFFFFF;
-  --g50: #F8FAFC;
-  --g100: #F2F4F6;
-  --g200: #E5E8EB;
-  --g300: #D1D6DB;
-  --g400: #B0B8C1;
-  --g500: #8B95A1;
-  --g700: #4E5968;
-  --g900: #191F28;
+  --g50: #F8F7FC;
+  --g100: #EFEDF6;
+  --g200: #E4E1EE;
+  --g300: #D1CDE0;
+  --g400: #A5A0B8;
+  --g500: #7B7691;
+  --g700: #4A4660;
+  --g900: #1E2336;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 html, body {
   height: 100%;
-  background: #E8E7E1;
+  background: #EAE7F4;
   color: var(--g900);
   font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
   font-size: 15px;
@@ -56,7 +64,14 @@ html, body {
 button, input, textarea, select { font: inherit; color: inherit; word-break: keep-all; }
 button { cursor: pointer; border: none; background: none; }
 [hidden] { display: none !important; }
-.kw-accent { color: #2563EB; font-weight: 700; }
+.kw-accent { color: #6342E8; font-weight: 700; }
+.gmt-logo-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
 
 /* ═════════ 모바일 앱 전용 중앙 컨테이너 (max-width: 480px, 100dvh) ═════════ */
 #mobile-shell {
@@ -65,22 +80,22 @@ button { cursor: pointer; border: none; background: none; }
   height: 100vh;
   height: 100dvh;
   margin: 0 auto;
-  background: #F3F2EE;
+  background: #F5F4F9;
   display: flex;
   flex-direction: column;
   position: relative;
-  box-shadow: 0 0 40px rgba(15, 23, 42, 0.12);
+  box-shadow: 0 0 40px rgba(44, 53, 83, 0.14);
   overflow: hidden;
 }
 
-/* ═════════ 1. 선(先) 파트너 인증 게이트 (V4.2 KGM '렉스' 벤치마킹 웜 아이보리 인트로) ═════════ */
+/* ═════════ 1. 선(先) 파트너 인증 게이트 (V4.3 고마워 로고 · 소프트 라벤더 인트로) ═════════ */
 #auth-gate {
   flex: 1;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   padding: 28px 22px calc(24px + env(safe-area-inset-bottom, 0px));
-  background: #F3F2EE;
+  background: #F5F4F9;
   overflow-y: auto;
 }
 .auth-hero {
@@ -164,20 +179,20 @@ button { cursor: pointer; border: none; background: none; }
 }
 .btn-admin-pass:hover { background: #0F172A; }
 
-/* ═════════ 2. V4.2 KGM 스타일 컨설턴트 앱 프레임 (슬림 54px 헤더 + 웜 아이보리 대화 캔버스) ═════════ */
+/* ═════════ 2. V4.3 고마워 KGM식 컨설턴트 앱 프레임 (슬림 54px 헤더 + 소프트 라벤더 그레이 대화 캔버스) ═════════ */
 #consult-app {
   flex: 1;
   display: flex;
   flex-direction: column;
   min-height: 0;
-  background: #F3F2EE;
+  background: #F5F4F9;
 }
 .app-header {
   background: #FFFFFF;
   padding: 0 12px;
-  border-bottom: 1px solid #E5E7EB;
+  border-bottom: 1px solid #EAE7F4;
   flex-shrink: 0;
-  z-index: 10;
+  z-index: 20;
 }
 .app-header-top {
   height: 54px;
@@ -198,7 +213,7 @@ button { cursor: pointer; border: none; background: none; }
   height: 34px;
   border-radius: 10px;
   background: transparent;
-  color: #334155;
+  color: #2C3553;
   font-size: 20px;
   font-weight: 600;
   display: grid;
@@ -206,15 +221,15 @@ button { cursor: pointer; border: none; background: none; }
   flex-shrink: 0;
   transition: background 0.14s ease;
 }
-.btn-header-back:hover, .btn-header-back:active { background: #F1F5F9; }
+.btn-header-back:hover, .btn-header-back:active { background: #F2EEFF; }
 .btn-header-back.is-placeholder { visibility: hidden; pointer-events: none; }
 .hdr-avatar {
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   flex-shrink: 0;
   overflow: hidden;
-  background: #D6E2F2;
+  background: #B9A2F8;
   display: grid;
   place-items: center;
 }
@@ -225,9 +240,9 @@ button { cursor: pointer; border: none; background: none; }
   gap: 1px;
 }
 .hdr-name {
-  font-size: 14.5px;
+  font-size: 15px;
   font-weight: 800;
-  color: #0F172A;
+  color: #1E2336;
   line-height: 1.22;
   white-space: nowrap;
   overflow: hidden;
@@ -236,7 +251,7 @@ button { cursor: pointer; border: none; background: none; }
 .hdr-sub {
   font-size: 12px;
   font-weight: 500;
-  color: #64748B;
+  color: #6B6682;
   line-height: 1.22;
   white-space: nowrap;
   overflow: hidden;
@@ -254,16 +269,16 @@ button { cursor: pointer; border: none; background: none; }
   gap: 6px;
 }
 .hdr-progress-track {
-  width: 56px;
+  width: 44px;
   height: 5px;
   border-radius: 99px;
-  background: #E5E7EB;
+  background: #E8E4F3;
   overflow: hidden;
 }
 .hdr-progress-num {
   font-size: 12.5px;
   font-weight: 700;
-  color: #475569;
+  color: #4A4660;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -513,7 +528,7 @@ button { cursor: pointer; border: none; background: none; }
 .stage-bar-track { height: 5px; border-radius: 99px; background: #E5E7EB; overflow: hidden; }
 .stage-bar-fill {
   height: 100%; width: 20%; border-radius: 99px;
-  background: linear-gradient(90deg, #2563EB 0%, #3B82F6 100%);
+  background: linear-gradient(90deg, #6342E8 0%, #7C5DF5 100%);
   transition: width 0.28s ease;
 }
 .course-bar {
@@ -524,17 +539,17 @@ button { cursor: pointer; border: none; background: none; }
   scrollbar-width: none;
   -ms-overflow-style: none;
   padding: 6px 0 9px;
-  border-top: 1px solid #F1F5F9;
+  border-top: 1px solid #F1EEF9;
 }
 .course-bar::-webkit-scrollbar { display: none; }
 .course-chip {
   flex-shrink: 0;
   padding: 5px 11px;
   border-radius: 99px;
-  background: #F4F5F7;
-  border: 1px solid #E2E8F0;
-  color: #475569;
-  font-size: 13px;
+  background: #F5F4F9;
+  border: 1px solid #E4E1EE;
+  color: #5C5775;
+  font-size: 12.5px;
   font-weight: 700;
   line-height: 1.25;
   white-space: nowrap;
@@ -542,21 +557,21 @@ button { cursor: pointer; border: none; background: none; }
 }
 .course-chip:active { transform: scale(0.97); }
 .course-chip.done {
-  background: var(--green-lt);
-  border-color: var(--green-bd);
-  color: #065F46;
+  background: #F2EEFF;
+  border-color: #D9CEFF;
+  color: #5336D6;
 }
 .course-chip.active {
-  background: #2563EB;
-  border-color: #2563EB;
+  background: #2C3553;
+  border-color: #2C3553;
   color: #FFFFFF;
-  box-shadow: 0 3px 8px rgba(37, 99, 235, 0.24);
+  box-shadow: 0 3px 8px rgba(44, 53, 83, 0.22);
 }
 .course-sep {
   flex-shrink: 0;
   font-size: 12px;
   font-weight: 700;
-  color: #CBD5E1;
+  color: #CBC6DC;
   user-select: none;
 }
 
@@ -568,7 +583,7 @@ button { cursor: pointer; border: none; background: none; }
   overflow-y: auto;
   padding: 0;
   scroll-behavior: smooth;
-  background: #F3F2EE;
+  background: #F5F4F9;
 }
 .stage-pane {
   flex: 1 0 auto;
@@ -654,7 +669,7 @@ button { cursor: pointer; border: none; background: none; }
   height: 52px;
   padding: 0 16px;
   border-radius: 14px;
-  background: #2563EB;
+  background: #2C3553;
   color: #FFFFFF;
   font-size: 16px;
   font-weight: 700;
@@ -665,9 +680,10 @@ button { cursor: pointer; border: none; background: none; }
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  box-shadow: 0 5px 15px rgba(37, 99, 235, 0.24);
-  transition: transform 0.12s ease, opacity 0.15s ease;
+  box-shadow: 0 6px 16px rgba(44, 53, 83, 0.22);
+  transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
 }
+.btn-primary:hover:not(:disabled) { background: #1F2740; }
 .btn-primary:active { transform: scale(0.985); }
 .btn-primary:disabled { background: var(--g300); box-shadow: none; cursor: not-allowed; }
 .btn-secondary {
@@ -2042,6 +2058,21 @@ button { cursor: pointer; border: none; background: none; }
   align-items: center;
   justify-content: center;
 }
+#mobile-shell.is-kgm-active .flt-launcher {
+  top: 148px;
+  bottom: auto;
+  right: 12px;
+}
+#mobile-shell.is-kgm-active .flt-fab,
+#mobile-shell.is-kgm-active .flt-fab-svg {
+  width: 42px;
+  height: 42px;
+}
+@media (min-width: 1024px) {
+  #mobile-shell.is-kgm-active .flt-launcher {
+    top: 112px;
+  }
+}
 .flt-launcher[hidden], .flt-launcher.is-gated { display: none !important; }
 .flt-sheet-backdrop.is-gated { display: none !important; }
 .flt-fab {
@@ -2917,8 +2948,8 @@ button { cursor: pointer; border: none; background: none; }
   height: 80px;
   border-radius: 50%;
   flex-shrink: 0;
-  background: #D0DEF1;
-  box-shadow: 0 8px 22px rgba(37, 99, 235, 0.14);
+  background: #B9A2F8;
+  box-shadow: 0 10px 26px rgba(99, 66, 232, 0.22);
   display: grid;
   place-items: center;
   overflow: hidden;
@@ -3028,7 +3059,7 @@ button { cursor: pointer; border: none; background: none; }
 .auth-reassure-head {
   font-size: 13.5px;
   font-weight: 800;
-  color: #2563EB;
+  color: #6342E8;
   letter-spacing: -0.015em;
 }
 .auth-reassure-row {
@@ -3038,7 +3069,7 @@ button { cursor: pointer; border: none; background: none; }
   gap: 10px;
   font-size: 15.5px;
   font-weight: 700;
-  color: #1E293B;
+  color: #1E2336;
   line-height: 1.4;
   word-break: keep-all;
 }
@@ -3052,7 +3083,7 @@ button { cursor: pointer; border: none; background: none; }
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: #5E74A8;
+  background: #2C3553;
   color: #FFFFFF;
   font-size: 12.5px;
   font-weight: 900;
@@ -3064,22 +3095,22 @@ button { cursor: pointer; border: none; background: none; }
   flex-shrink: 0;
   font-size: 13.5px;
   font-weight: 700;
-  color: #2563EB;
+  color: #6342E8;
   white-space: nowrap;
 }
 .auth-reassure-pill {
   flex-shrink: 0;
   padding: 3px 10px;
   border-radius: 99px;
-  background: #EFF6FF;
-  color: #1D4ED8;
+  background: #F2EEFF;
+  color: #5336D6;
   font-size: 12.5px;
   font-weight: 700;
   white-space: nowrap;
 }
 .auth-reassure-pill.soft {
-  background: #EFECE4;
-  color: #6B5B45;
+  background: #F2EEFF;
+  color: #5336D6;
 }
 .auth-resume-wrap {
   display: flex;
@@ -3091,7 +3122,7 @@ button { cursor: pointer; border: none; background: none; }
   min-height: 58px;
   padding: 11px 16px;
   border-radius: 15px;
-  background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+  background: linear-gradient(135deg, #2C3553 0%, #3E4870 100%);
   color: #FFFFFF;
   font-size: 16.5px;
   font-weight: 800;
@@ -3100,7 +3131,7 @@ button { cursor: pointer; border: none; background: none; }
   align-items: center;
   justify-content: center;
   gap: 2px;
-  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.25);
+  box-shadow: 0 8px 20px rgba(44, 53, 83, 0.25);
 }
 .btn-resume-draft:active { transform: scale(0.985); }
 .btn-resume-sub {
@@ -3159,13 +3190,13 @@ button { cursor: pointer; border: none; background: none; }
   opacity: 0.85;
 }
 
-/* ═════════ V4.2 KGM식 대화 말풍선 컴포넌트 (본 인터뷰 전 단계 공통) ═════════ */
+/* ═════════ V4.3 KGM식 상단 순차 채팅창 + 하단 고정 바텀 시트 2단 분리 워크스페이스 ═════════ */
 .kgm-stage-pill {
   align-self: center;
   padding: 4px 13px;
   border-radius: 99px;
-  background: #E4E2DC;
-  color: #646058;
+  background: #E6E2F2;
+  color: #5C5775;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: -0.01em;
@@ -3177,11 +3208,11 @@ button { cursor: pointer; border: none; background: none; }
   width: 100%;
 }
 .kgm-avatar {
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   flex-shrink: 0;
-  background: #D0DEF1;
+  background: #B9A2F8;
   overflow: hidden;
   display: grid;
   place-items: center;
@@ -3197,32 +3228,548 @@ button { cursor: pointer; border: none; background: none; }
 }
 .kgm-sender-name {
   font-size: 12.5px;
-  font-weight: 600;
-  color: #64748B;
+  font-weight: 700;
+  color: #5C5775;
   line-height: 1.2;
   padding-left: 2px;
 }
 .kgm-bubble {
   max-width: 100%;
   background: #FFFFFF;
-  border: 1px solid rgba(15, 23, 42, 0.04);
+  border: 1px solid rgba(44, 53, 83, 0.05);
   border-radius: 16px;
   border-top-left-radius: 4px;
   padding: 12px 15px;
-  font-size: 15.5px;
+  font-size: 15px;
   font-weight: 400;
-  color: #1E293B;
-  line-height: 1.55;
+  color: #1E2336;
+  line-height: 1.56;
   word-break: keep-all;
-  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.045);
+  box-shadow: 0 2px 10px rgba(44, 53, 83, 0.05);
   animation: fadeSlide 0.22s ease;
 }
 .kgm-bubble.sub {
   font-size: 14px;
-  color: #475569;
+  color: #4A4660;
   padding: 10px 14px;
 }
-.kgm-bubble strong { color: #2563EB; font-weight: 700; }
+.kgm-bubble strong { color: #6342E8; font-weight: 700; }
+
+#kgm-workspace {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #F5F4F9;
+  position: relative;
+  overflow: hidden;
+}
+#chat-stream {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px 15px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  scroll-behavior: smooth;
+  background: #F5F4F9;
+}
+.chat-date-pill {
+  align-self: center;
+  padding: 5px 14px;
+  border-radius: 99px;
+  background: #E6E3F1;
+  color: #5B5672;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin-bottom: 2px;
+}
+.chat-bot-group {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+}
+.chat-bot-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: #B9A2F8;
+  margin-top: 2px;
+}
+.chat-bot-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+}
+.chat-bot-name {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #5C5775;
+  padding-left: 2px;
+  line-height: 1.2;
+}
+.chat-bubble-line {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  max-width: 92%;
+}
+.chat-bot-bubble {
+  background: #FFFFFF;
+  border: 1px solid rgba(44, 53, 83, 0.055);
+  border-radius: 16px;
+  border-top-left-radius: 4px;
+  padding: 12px 15px;
+  font-size: 15px;
+  font-weight: 400;
+  color: #1E2336;
+  line-height: 1.56;
+  word-break: keep-all;
+  box-shadow: 0 2px 10px rgba(44, 53, 83, 0.05);
+  animation: fadeSlide 0.22s ease;
+}
+.chat-bot-bubble strong { color: #6342E8; font-weight: 700; }
+.chat-step-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: 99px;
+  background: #F2EEFF;
+  color: #5336D6;
+  font-size: 11.5px;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+.chat-summary-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 11px;
+  border-radius: 99px;
+  background: #F2EEFF;
+  color: #5336D6;
+  font-size: 12.5px;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+.chat-flow-mini {
+  margin-top: 9px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #F8F7FC;
+  border: 1px solid #EAE6F7;
+  font-size: 13.5px;
+  color: #4A4660;
+  line-height: 1.52;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.chat-advice-note {
+  margin-top: 8px;
+  padding: 9px 11px;
+  border-radius: 11px;
+  background: #FFFBEB;
+  border: 1px solid #FDE68A;
+  color: #92400E;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.48;
+}
+.chat-time {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 500;
+  color: #8E89A3;
+  white-space: nowrap;
+  padding-bottom: 2px;
+}
+.chat-typing-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 11px 16px;
+  border-radius: 16px;
+  border-top-left-radius: 4px;
+  background: #FFFFFF;
+  box-shadow: 0 2px 10px rgba(44, 53, 83, 0.05);
+}
+.chat-typing-dots span {
+  width: 6.5px;
+  height: 6.5px;
+  border-radius: 50%;
+  background: #B9A2F8;
+  animation: kgmTypingBounce 0.85s ease-in-out infinite;
+}
+.chat-typing-dots span:nth-child(2) { animation-delay: 0.14s; background: #6342E8; }
+.chat-typing-dots span:nth-child(3) { animation-delay: 0.28s; background: #B9A2F8; }
+.chat-user-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 6px;
+  width: 100%;
+  animation: fadeSlide 0.2s ease;
+}
+.chat-user-bubble {
+  max-width: 82%;
+  background: #2C3553;
+  color: #FFFFFF;
+  border-radius: 16px 4px 16px 16px;
+  padding: 11px 14px;
+  font-size: 14.5px;
+  font-weight: 500;
+  line-height: 1.52;
+  word-break: keep-all;
+  box-shadow: 0 3px 12px rgba(44, 53, 83, 0.16);
+}
+
+/* 하단 고정 바텀 시트 (#bottom-action-sheet: 내부 스크롤 + 하단 단일 CTA 항상 고정 노출) */
+#bottom-action-sheet {
+  flex-shrink: 0;
+  width: 100%;
+  background: #FFFFFF;
+  border-radius: 24px 24px 0 0;
+  border-top: 1px solid rgba(99, 66, 232, 0.1);
+  box-shadow: 0 -10px 32px rgba(44, 53, 83, 0.11);
+  padding: 12px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+  max-height: 62%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 40;
+  animation: sheetSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sheet-scroll-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-right: 2px;
+}
+.sheet-footer {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px solid #F1EEF9;
+  background: #FFFFFF;
+}
+@keyframes sheetSlideUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.sheet-handle {
+  width: 36px;
+  height: 4px;
+  border-radius: 99px;
+  background: #E4E1EE;
+  align-self: center;
+  margin-bottom: 2px;
+  flex-shrink: 0;
+}
+.sheet-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sheet-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: #1E2336;
+}
+.sheet-sub-pill {
+  padding: 3px 9px;
+  border-radius: 99px;
+  background: #F2EEFF;
+  color: #5336D6;
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.sheet-primary-btn {
+  width: 100%;
+  min-height: 52px;
+  height: 52px;
+  padding: 0 16px;
+  border-radius: 14px;
+  background: #2C3553;
+  color: #FFFFFF;
+  font-size: 15.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+  box-shadow: 0 6px 16px rgba(44, 53, 83, 0.22);
+  transition: background 0.15s ease, transform 0.12s ease;
+  flex-shrink: 0;
+}
+.sheet-primary-btn:hover:not(:disabled) { background: #1F2740; }
+.sheet-primary-btn:active:not(:disabled) { transform: scale(0.985); }
+.sheet-primary-btn:disabled { background: #D1CDE0; color: #FFFFFF; box-shadow: none; cursor: not-allowed; }
+.sheet-secondary-btn {
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 11px;
+  background: transparent;
+  color: #5C5775;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  flex-shrink: 0;
+}
+.sheet-secondary-btn:hover { color: #5336D6; }
+.sheet-ta {
+  width: 100%;
+  min-height: 82px;
+  max-height: 140px;
+  padding: 11px 13px;
+  border-radius: 13px;
+  border: 1.5px solid #E4E1EE;
+  background: #F8F7FC;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #1E2336;
+  resize: none;
+  outline: none;
+}
+.sheet-ta:focus { border-color: #6342E8; background: #FFFFFF; box-shadow: 0 0 0 3px rgba(99, 66, 232, 0.1); }
+.sheet-example-toggle {
+  align-self: flex-start;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: #F5F4F9;
+  color: #5C5775;
+  font-size: 12.5px;
+  font-weight: 700;
+  border: 1px solid #E4E1EE;
+}
+.sheet-example-toggle:hover { border-color: #6342E8; color: #5336D6; background: #F2EEFF; }
+.sheet-example-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sheet-example-btn {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 11px;
+  background: #F8F7FC;
+  border: 1px solid #E6E2F2;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 600;
+  color: #2C3553;
+  line-height: 1.42;
+}
+.sheet-example-btn:hover { border-color: #6342E8; background: #F2EEFF; color: #5336D6; }
+
+/* Phase B 객관식 라디오 카드 + 선택 바탕 수정(Pick-and-Edit) 드로어 */
+.sheet-radio-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sheet-radio-card {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 13px;
+  background: #FFFFFF;
+  border: 1.5px solid #E4E1EE;
+  text-align: left;
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  transition: all 0.15s ease;
+}
+.sheet-radio-card:hover { border-color: #B9A2F8; background: #FAF9FF; }
+.sheet-radio-card.selected {
+  border-color: #6342E8;
+  background: #F2EEFF;
+  box-shadow: 0 4px 14px rgba(99, 66, 232, 0.12);
+}
+.sheet-radio-card.is-skip {
+  border-style: dashed;
+  background: #FAF9FC;
+}
+.sheet-radio-card.is-skip.selected {
+  border-style: solid;
+  border-color: #6342E8;
+  background: #F2EEFF;
+}
+.sheet-radio-dot {
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  border: 2px solid #C5BFE0;
+  background: #FFFFFF;
+  flex-shrink: 0;
+  margin-top: 2px;
+  display: grid;
+  place-items: center;
+}
+.sheet-radio-card.selected .sheet-radio-dot {
+  border-color: #6342E8;
+  background: #6342E8;
+}
+.sheet-radio-card.selected .sheet-radio-dot::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #FFFFFF;
+}
+.sheet-radio-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.sheet-radio-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.sheet-radio-badge {
+  padding: 1px 7px;
+  border-radius: 99px;
+  background: #F2EEFF;
+  color: #5336D6;
+  font-size: 11px;
+  font-weight: 800;
+}
+.sheet-radio-card.selected .sheet-radio-badge {
+  background: #6342E8;
+  color: #FFFFFF;
+}
+.sheet-radio-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: #1E2336;
+  line-height: 1.35;
+}
+.sheet-radio-card.selected .sheet-radio-title { color: #3D25A8; }
+.sheet-radio-preview {
+  font-size: 13px;
+  font-weight: 400;
+  color: #5C5775;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.sheet-edit-drawer {
+  padding: 12px;
+  border-radius: 14px;
+  background: #F8F7FC;
+  border: 1.5px solid #D9CEFF;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: fadeSlide 0.18s ease;
+}
+.sheet-edit-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #5336D6;
+}
+.sheet-interval-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.sheet-interval-pill {
+  padding: 5px 10px;
+  border-radius: 99px;
+  background: #FFFFFF;
+  border: 1px solid #D9CEFF;
+  color: #4A4660;
+  font-size: 12px;
+  font-weight: 700;
+}
+.sheet-interval-pill.active {
+  background: #6342E8;
+  border-color: #6342E8;
+  color: #FFFFFF;
+}
+.sheet-date-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.sheet-date-in {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid #D5CFE6;
+  background: #FFFFFF;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #1E2336;
+}
+.sheet-guardrail-box {
+  padding: 11px 12px;
+  border-radius: 12px;
+  background: #FFFBEB;
+  border: 1px solid #FCD34D;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 13px;
+  color: #92400E;
+}
+.sheet-alt-btn {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #FFFFFF;
+  border: 1px solid #F59E0B;
+  color: #78350F;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: left;
+}
+.voice-btn {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 14px;
+  border-radius: 12px;
+  background: #F2EEFF;
+  border: 1px solid #D9CEFF;
+  color: #5336D6;
+  font-size: 14px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition: all 0.16s ease;
+}
 .kgm-typing-bubble {
   display: none;
   align-items: center;
@@ -3394,13 +3941,13 @@ button { cursor: pointer; border: none; background: none; }
 }
 .voice-btn {
   width: 100%;
-  min-height: 46px;
-  padding: 10px 14px;
+  min-height: 44px;
+  padding: 9px 14px;
   border-radius: 12px;
-  background: #EFF6FF;
-  border: 1px solid #BFDBFE;
-  color: #1D4ED8;
-  font-size: 14.5px;
+  background: #F2EEFF;
+  border: 1px solid #D9CEFF;
+  color: #5336D6;
+  font-size: 14px;
   font-weight: 700;
   display: flex;
   align-items: center;
@@ -3613,8 +4160,8 @@ button { cursor: pointer; border: none; background: none; }
   width: 100%;
   height: 38px;
   padding: 0 14px;
-  background: #243044;
-  color: #F1F5F9;
+  background: #2C3553;
+  color: #F5F4F9;
   font-size: 13px;
   font-weight: 700;
   letter-spacing: -0.015em;
@@ -3628,7 +4175,7 @@ button { cursor: pointer; border: none; background: none; }
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   transition: background 0.16s ease;
 }
-.mobile-hook-bar:active { background: #1B2536; }
+.mobile-hook-bar:active { background: #1F2740; }
 .mobile-hook-bar .hook-chev {
   display: inline-block;
   font-size: 12px;
@@ -3694,7 +4241,7 @@ button { cursor: pointer; border: none; background: none; }
   color: #0F172A;
   word-break: keep-all;
 }
-.mobile-hook-title .hook-accent { color: #2563EB; }
+.mobile-hook-title .hook-accent { color: #6342E8; }
 .mobile-hook-sub {
   font-size: 14px;
   font-weight: 600;
@@ -3744,7 +4291,7 @@ button { cursor: pointer; border: none; background: none; }
   min-height: 48px;
   padding: 12px 16px;
   border-radius: 13px;
-  background: #2563EB;
+  background: #2C3553;
   color: #FFFFFF;
   font-size: 14.5px;
   font-weight: 700;
@@ -3752,7 +4299,7 @@ button { cursor: pointer; border: none; background: none; }
   align-items: center;
   justify-content: center;
   gap: 6px;
-  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.22);
+  box-shadow: 0 6px 16px rgba(44, 53, 83, 0.22);
 }
 .mobile-hook-cta:active { transform: scale(0.985); }
 
@@ -3771,7 +4318,7 @@ button { cursor: pointer; border: none; background: none; }
     display: none !important;
   }
   html, body {
-    background: radial-gradient(circle at 18% 20%, #EFF6FF 0%, #E7E9EE 54%, #DCE1EA 100%);
+    background: radial-gradient(circle at 18% 20%, #F2EEFF 0%, #EAE7F5 54%, #DFDCED 100%);
   }
   #pc-split-layout {
     max-width: 1380px;
@@ -3802,7 +4349,7 @@ button { cursor: pointer; border: none; background: none; }
     color: #1E293B;
     word-break: keep-all;
   }
-  .pc-headline .pc-hl-accent { color: #2563EB; }
+  .pc-headline .pc-hl-accent { color: #6342E8; }
   .pc-sub {
     font-size: 14.5px;
     font-weight: 600;
@@ -3864,10 +4411,10 @@ button { cursor: pointer; border: none; background: none; }
     transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
   }
   .pc-path-note:hover {
-    border-color: #2563EB;
+    border-color: #6342E8;
     background: #FFFFFF;
-    color: #1E293B;
-    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.1);
+    color: #1E2336;
+    box-shadow: 0 4px 14px rgba(99, 66, 232, 0.12);
   }
   #mobile-shell {
     flex: 0 0 440px;
@@ -3947,42 +4494,12 @@ button { cursor: pointer; border: none; background: none; }
     <div class="auth-hero">
       <div class="rex-welcome-col">
         <div class="rex-avatar-wrap" id="rex-intro-avatar" aria-hidden="true">
-          <svg class="gmt-mascot-svg" width="80" height="80" viewBox="0 0 80 80" fill="none">
-            <circle cx="40" cy="40" r="40" fill="#CFDDF0"/>
-            <!-- 상단 안테나 & 우측 톡 헤드셋 포인트 -->
-            <line x1="29" y1="21" x2="29" y2="16.5" stroke="#1E293B" stroke-width="2.6" stroke-linecap="round"/>
-            <line x1="51" y1="21" x2="51" y2="16.5" stroke="#1E293B" stroke-width="2.6" stroke-linecap="round"/>
-            <circle cx="29" cy="15.5" r="2.1" fill="#2563EB"/>
-            <circle cx="51" cy="15.5" r="2.1" fill="#2563EB"/>
-            <path d="M60.5 39.5C64.5 39.5 66.5 36.2 66.5 32.2V29.5" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round"/>
-            <rect x="62.2" y="22.8" width="8.6" height="7.6" rx="2.8" fill="#3B82F6" stroke="#1E293B" stroke-width="2"/>
-            <circle cx="65.2" cy="26.6" r="1" fill="#FFFFFF"/>
-            <circle cx="67.8" cy="26.6" r="1" fill="#FFFFFF"/>
-            <!-- 하단 발/받침 포인트 -->
-            <rect x="24" y="57.5" width="7.5" height="6" rx="3.2" fill="#1E293B"/>
-            <rect x="48.5" y="57.5" width="7.5" height="6" rx="3.2" fill="#1E293B"/>
-            <!-- 본체 라운드 화이트 바디 -->
-            <rect x="17" y="21" width="46" height="39" rx="14.5" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.8"/>
-            <!-- 라운드 스카이 스크린 페이스 -->
-            <rect x="23" y="26.5" width="34" height="19" rx="9" fill="#EBF4FF" stroke="#1E293B" stroke-width="2.2"/>
-            <!-- 반짝이는 눈매 -->
-            <circle cx="33.5" cy="36" r="3.6" fill="#1E293B"/>
-            <circle cx="46.5" cy="36" r="3.6" fill="#1E293B"/>
-            <circle cx="32.2" cy="34.7" r="1.25" fill="#FFFFFF"/>
-            <circle cx="45.2" cy="34.7" r="1.25" fill="#FFFFFF"/>
-            <!-- 은은한 볼터치 & 친근한 미소 -->
-            <ellipse cx="26.5" cy="49.2" rx="4.2" ry="2.4" fill="#F9A8B8" fill-opacity="0.72"/>
-            <ellipse cx="53.5" cy="49.2" rx="4.2" ry="2.4" fill="#F9A8B8" fill-opacity="0.72"/>
-            <path d="M35.5 48.2C37 51.6 43 51.6 44.5 48.2" stroke="#1E293B" stroke-width="2.4" stroke-linecap="round"/>
-            <!-- 하단 소프트 라이트 포인트 -->
-            <rect x="23" y="53.2" width="7" height="3.2" rx="1.6" fill="#FDE047" stroke="#1E293B" stroke-width="1.3"/>
-            <rect x="50" y="53.2" width="7" height="3.2" rx="1.6" fill="#FDE047" stroke="#1E293B" stroke-width="1.3"/>
-          </svg>
+          <img src="assets/gomawar-logo.png" alt="고마워톡 전담 매니저 고마워" class="gmt-logo-img" width="80" height="80">
         </div>
 
         <div class="rex-speech-bubble is-typing" id="rex-intro-bubble" role="status" aria-live="polite">
           <span class="rex-typing-dots" id="rex-intro-typing" aria-hidden="true"><span></span><span></span><span></span></span>
-          <span class="rex-bubble-msg" id="rex-intro-msg">안녕하세요! 카톡 CRM 고민 같이 들어 드리는 <span class="kw-accent">전담 매니저</span>예요.</span>
+          <span class="rex-bubble-msg" id="rex-intro-msg">안녕하세요! 카톡 CRM 고민 같이 들어 드리는 고마워톡 전담 매니저 <span class="kw-accent">고마워</span>예요.</span>
         </div>
       </div>
 
@@ -4112,16 +4629,18 @@ button { cursor: pointer; border: none; background: none; }
     </div>
   </section>
 
-  <!-- ═════════ 2. V4.2 KGM식 54px 슬림 헤더 + 대화형 말풍선 컨설턴트 앱 ═════════ -->
+  <!-- ═════════ 2. V4.3 고마워 KGM식 54px 슬림 헤더 + 상단 채팅창(#chat-stream) + 하단 바텀 시트(#bottom-action-sheet) ═════════ -->
   <section id="consult-app" hidden>
     <header class="app-header">
       <div class="app-header-top">
         <div class="hdr-left">
           <button type="button" class="btn-header-back is-placeholder" id="btn-header-back" aria-label="이전 단계">‹</button>
-          <div class="hdr-avatar" id="hdr-manager-avatar" aria-hidden="true"></div>
+          <div class="hdr-avatar" id="hdr-manager-avatar" aria-hidden="true">
+            <img src="assets/gomawar-logo.png" alt="고마워" class="gmt-logo-img" width="36" height="36">
+          </div>
           <div class="hdr-identity">
-            <span class="hdr-name">전담 매니저</span>
-            <span class="hdr-sub" id="partner-badge">고마워톡 캠페인 설계</span>
+            <span class="hdr-name">고마워</span>
+            <span class="hdr-sub" id="partner-badge">고마워톡 전담 매니저</span>
           </div>
         </div>
         <div class="hdr-right">
@@ -4129,7 +4648,7 @@ button { cursor: pointer; border: none; background: none; }
             <div class="hdr-progress-track">
               <div class="stage-bar-fill" id="stage-progress-fill"></div>
             </div>
-            <span class="hdr-progress-num" id="hdr-progress-num">1/5</span>
+            <span class="hdr-progress-num" id="hdr-progress-num">0/5</span>
           </div>
           <div class="header-btns">
             <button type="button" class="hbtn" id="btn-top-ai-cfg" hidden>🔑 AI</button>
@@ -4152,167 +4671,18 @@ button { cursor: pointer; border: none; background: none; }
       </div>
     </header>
 
+    <!-- ── V4.3 KGM식 2단 분리 워크스페이스: 상단 순차 채팅창 + 하단 고정 바텀 시트 ── -->
+    <div id="kgm-workspace" hidden>
+      <div id="chat-stream" role="log" aria-live="polite"></div>
+      <div id="bottom-action-sheet" role="region" aria-label="현재 단계 입력 및 선택"></div>
+    </div>
+
     <main class="stage-viewport" id="stage-viewport">
 
-      <!-- ── V4.2 유료 파트너 전용 시작 모드 선택 화면 (KGM 대화형 말풍선) ── -->
-      <section class="stage-pane" id="stage-mode" hidden>
-        <div class="kgm-stage-pill" id="mode-tier-badge">⭐ 유료 파트너 전용</div>
-        <div class="kgm-chat-block" data-kgm-chat="mode">
-          <div class="kgm-avatar" data-manager-avatar="34" aria-hidden="true"></div>
-          <div class="kgm-chat-col">
-            <div class="kgm-sender-name">전담 매니저</div>
-            <div class="kgm-typing-bubble" aria-hidden="true"><span></span><span></span><span></span></div>
-            <div class="kgm-bubble">안녕하세요! 카톡 CRM 설계를 도와드리는 <span class="kw-accent">전담 매니저</span>예요.</div>
-            <div class="kgm-bubble">파트너님, 오늘은 어떤 <span class="kw-accent">캠페인 세팅</span>을 요청하실 건가요?</div>
-          </div>
-        </div>
-
-        <div class="mode-choice-stack">
-          <button type="button" class="mode-choice-card" id="btn-mode-full">
-            <div class="mode-choice-title">🚀 신규 고객 모집 풀 캠페인 세팅</div>
-            <div class="mode-choice-desc">신청페이지부터 후속 광고까지 한 번에</div>
-          </button>
-
-          <button type="button" class="mode-choice-card quick" id="btn-mode-quick">
-            <div class="mode-choice-top">
-              <span class="mode-choice-badge partner">파트너 전용 · 1분 완성</span>
-            </div>
-            <div class="mode-choice-title">⚡ 단발 · 시리즈 메시지만 빠르게 세팅</div>
-            <div class="mode-choice-desc">기존 고객에게 보낼 공지·안내 메시지만</div>
-          </button>
-        </div>
-      </section>
-
-      <!-- ── V4.2 캠페인 첫 관문 — 자유 이야기 보드(브레인 덤프) + KGM 말풍선 + 무료 음성인식(🎙️) ── -->
-      <section class="stage-pane" id="stage-brain" hidden>
-        <div class="kgm-stage-pill" id="brain-stage-pill">1단계 · 캠페인 이야기</div>
-        <div class="kgm-chat-block" data-kgm-chat="brain">
-          <div class="kgm-avatar" data-manager-avatar="34" aria-hidden="true"></div>
-          <div class="kgm-chat-col">
-            <div class="kgm-sender-name">전담 매니저</div>
-            <div class="kgm-typing-bubble" aria-hidden="true"><span></span><span></span><span></span></div>
-            <div class="kgm-bubble" id="brain-heading">시작 전에 맞춤 설계에 필요한 <span class="kw-accent">핵심 이야기</span>만 편하게 들려주세요.</div>
-            <div class="kgm-bubble">두서없어도 괜찮아요! 어떤 고객에게 무엇을 <span class="kw-accent">알리거나 신청받고</span> 싶으신지 적거나 말로 들려주세요.</div>
-          </div>
-        </div>
-
-        <div class="brain-board-card">
-          <button type="button" class="voice-btn" id="btn-brain-voice" data-voice-target="brain-dump-textarea">
-            <span>🎙️</span>
-            <span id="brain-voice-label">눌러서 말하기 (무료 음성입력)</span>
-          </button>
-          <div class="voice-status-bar" id="brain-voice-status" hidden>
-            <span class="voice-dot" aria-hidden="true"></span>
-            <span id="brain-voice-status-text">듣고 있어요... 말씀이 끝나면 한 번 더 눌러주세요</span>
-          </div>
-          <textarea class="brain-ta" id="brain-dump-textarea" maxlength="700" placeholder="예) 3040 직장인 대상으로 6주 복근 완성 체험을 모집하고 싶어요. 신청 시 고민 부위를 물어보고, 즉시 안내 알림톡을 보낸 뒤 다음 날 첫 방문 할인 쿠폰 광고를 보내고 싶어요."></textarea>
-          <div class="composer-meta-row">
-            <span style="font-size:13px;color:#64748B">💡 500자 내외 권장</span>
-            <span id="brain-char-count">0 / 500자</span>
-          </div>
-        </div>
-
-        <!-- 막막한 분을 위한 1줄 접이식 예시 칩 3개 -->
-        <div class="examples-wrap" id="brain-examples-wrap">
-          <div class="examples-caption">👇 어떻게 말할지 막막하다면 예시를 눌러 채워보세요</div>
-          <div id="brain-example-chips" style="display:flex;flex-direction:column;gap:8px"></div>
-        </div>
-
-        <!-- AI 컨설팅 브리핑 카드 (분석 완료 시 노출) -->
-        <div class="briefing-card" id="brain-briefing-panel" hidden></div>
-
-        <!-- 보조 전환 링크: 기존 V3.4 7대 업종 목록으로 100% 호환 이동 -->
-        <button type="button" class="brain-fallback-link" id="btn-brain-to-sectors">
-          직접 적기 막막해요 — 업종 목록에서 골라 시작할래요 →
-        </button>
-      </section>
-
-      <!-- ── V4.2 유료 파트너 전용 단발·시리즈 메시지 퀵 모드 (3단계 1분 완성) ── -->
-      <section class="stage-pane" id="stage-quick" hidden>
-        <div class="quick-step-pills" id="quick-step-pills">
-          <span class="quick-step-pill active" id="qpill-1">1. 내용 입력</span>
-          <span class="quick-step-pill" id="qpill-2">2. 발송 시점</span>
-          <span class="quick-step-pill" id="qpill-3">3. 요약·제출</span>
-        </div>
-
-        <!-- Q-Quick 1: 무엇을 보내고 싶으신가요? -->
-        <div id="quick-step-1" style="display:flex;flex-direction:column;gap:12px">
-          <div class="kgm-chat-block" data-kgm-chat="quick1">
-            <div class="kgm-avatar" data-manager-avatar="34" aria-hidden="true"></div>
-            <div class="kgm-chat-col">
-              <div class="kgm-sender-name">전담 매니저</div>
-              <div class="kgm-typing-bubble" aria-hidden="true"><span></span><span></span><span></span></div>
-              <div class="kgm-bubble">기존 고객에게 보낼 <span class="kw-accent">메시지 내용</span>을 편하게 알려주세요.</div>
-              <div class="kgm-bubble sub">카카오 규정에 맞춰 <span class="kw-accent">알림톡</span>과 <span class="kw-accent">광고</span>를 자동 판별해 초안을 만들어 드려요.</div>
-            </div>
-          </div>
-          <div class="brain-board-card">
-            <button type="button" class="voice-btn" id="btn-quick-voice" data-voice-target="quick-msg-input">
-              <span>🎙️</span>
-              <span id="quick-voice-label">눌러서 말하기 (무료 음성입력)</span>
-            </button>
-            <div class="voice-status-bar" id="quick-voice-status" hidden>
-              <span class="voice-dot" aria-hidden="true"></span>
-              <span>듣고 있어요... 말씀이 끝나면 한 번 더 눌러주세요</span>
-            </div>
-            <textarea class="brain-ta" id="quick-msg-input" maxlength="600" placeholder="예) 추석 연휴 휴무 안내 알림톡 하나랑, 연휴 끝나고 가을 이벤트 광고 메시지 하나 세팅해 주세요"></textarea>
-            <div class="composer-meta-row">
-              <span style="font-size:13px;color:#64748B">⚡ 최대 3건까지 한 번에 요청 가능</span>
-              <span id="quick-char-count">0자</span>
-            </div>
-          </div>
-          <div class="examples-wrap">
-            <div class="examples-caption">👇 자주 요청하시는 단발·시리즈 예시</div>
-            <div id="quick-example-chips" style="display:flex;flex-direction:column;gap:8px"></div>
-          </div>
-        </div>
-
-        <!-- Q-Quick 2: 발송 방식 & 시점 선택 -->
-        <div id="quick-step-2" style="display:flex;flex-direction:column;gap:12px" hidden>
-          <div class="kgm-chat-block" data-kgm-chat="quick2">
-            <div class="kgm-avatar" data-manager-avatar="34" aria-hidden="true"></div>
-            <div class="kgm-chat-col">
-              <div class="kgm-sender-name">전담 매니저</div>
-              <div class="kgm-typing-bubble" aria-hidden="true"><span></span><span></span><span></span></div>
-              <div class="kgm-bubble">원하시는 <span class="kw-accent">발송 방식과 일시</span>를 골라주세요.</div>
-              <div class="kgm-bubble sub" id="quick-guide-summary">카카오 규정에 맞춰 메시지를 자동 분류했어요.</div>
-            </div>
-          </div>
-          <div class="quick-delivery-grid">
-            <button type="button" class="quick-delivery-btn selected" id="btn-quick-deliv-date">
-              <span>🗓️ 특정 날짜·시각 지정 발송 (최대 3슬롯)</span>
-              <span class="quick-delivery-sub">기존 고객 전체에게 원하는 날짜·시각 정각에 동시 발송합니다.</span>
-            </button>
-            <button type="button" class="quick-delivery-btn" id="btn-quick-deliv-interval">
-              <span>⏱️ 기존 캠페인에 간격발송 추가</span>
-              <span class="quick-delivery-sub">신규 신청 고객 대상으로 N일 뒤 자동 발송 회차를 추가합니다.</span>
-            </button>
-          </div>
-          <div id="quick-interval-notice" class="q5-unlimited-notice" hidden>
-            ⚠️ 이미 기존 마지막 회차까지 수신 완료한 과거 고객에게는 간격발송이 나가지 않으므로, 과거 신청자 전체에게 보내시려면 [특정 날짜·시각 지정 발송]을 권장해 드립니다.
-          </div>
-          <div id="quick-schedule-list" style="display:flex;flex-direction:column;gap:10px"></div>
-        </div>
-
-        <!-- Q-Quick 3: 요약 확인 & 즉시 세팅 요청 제출 -->
-        <div id="quick-step-3" style="display:flex;flex-direction:column;gap:12px" hidden>
-          <div class="kgm-chat-block" data-kgm-chat="quick3">
-            <div class="kgm-avatar" data-manager-avatar="34" aria-hidden="true"></div>
-            <div class="kgm-chat-col">
-              <div class="kgm-sender-name">전담 매니저</div>
-              <div class="kgm-typing-bubble" aria-hidden="true"><span></span><span></span><span></span></div>
-              <div class="kgm-bubble">정리된 <span class="kw-accent">메시지 초안</span>을 확인하고 세팅을 요청해 주세요.</div>
-              <div class="kgm-bubble sub">카드를 누르면 원고와 버튼명을 바로 수정하실 수 있어요.</div>
-            </div>
-          </div>
-          <div class="card" style="padding:14px">
-            <label class="sub-label" for="quick-brand-input">표시할 상호명 · 채널명</label>
-            <input type="text" class="field-input" id="quick-brand-input" placeholder="예) 장희지 수학학원">
-          </div>
-          <div id="quick-summary-accordions" class="sum-acc-list"></div>
-          <div id="quick-submit-err" class="auth-msg-box err" hidden></div>
-        </div>
-      </section>
+      <!-- V4.3: mode / brain(Phase A) / quick / 3(Phase B)는 상단 #kgm-workspace(#chat-stream + #bottom-action-sheet)에서 단일 렌더링 -->
+      <section class="stage-pane" id="stage-mode" hidden></section>
+      <section class="stage-pane" id="stage-brain" hidden></section>
+      <section class="stage-pane" id="stage-quick" hidden></section>
 
       <!-- ── STEP 1: 6대 비즈니스 분야 선택 + 7번째 기타 업종 + 1줄 세부 업종 ── -->
       <section class="stage-pane" id="stage-1" hidden>
@@ -4320,7 +4690,7 @@ button { cursor: pointer; border: none; background: none; }
         <div class="kgm-chat-block" data-kgm-chat="1">
           <div class="kgm-avatar" data-manager-avatar="34" aria-hidden="true"></div>
           <div class="kgm-chat-col">
-            <div class="kgm-sender-name">전담 매니저</div>
+            <div class="kgm-sender-name">고마워</div>
             <div class="kgm-typing-bubble" aria-hidden="true"><span></span><span></span><span></span></div>
             <div class="kgm-bubble" id="s1-heading">어떤 <span class="kw-accent">분야의 일</span>을 하고 계신가요?</div>
             <div class="kgm-bubble sub">분야를 고르시면 우리 업종에 맞는 <span class="kw-accent">카톡 흐름 6가지</span>를 바로 보여드려요.</div>
@@ -4347,7 +4717,7 @@ button { cursor: pointer; border: none; background: none; }
         <div class="kgm-chat-block" data-kgm-chat="2">
           <div class="kgm-avatar" data-manager-avatar="34" aria-hidden="true"></div>
           <div class="kgm-chat-col">
-            <div class="kgm-sender-name">전담 매니저</div>
+            <div class="kgm-sender-name">고마워</div>
             <div class="kgm-typing-bubble" aria-hidden="true"><span></span><span></span><span></span></div>
             <div class="kgm-bubble">원하시는 <span class="kw-accent">카톡 운영 흐름</span>을 골라주세요.</div>
             <div class="kgm-bubble sub">카드를 한 번 누르면 미리보기, 한 번 더 누르면 바로 시작돼요.</div>
@@ -4395,7 +4765,7 @@ button { cursor: pointer; border: none; background: none; }
         <div class="question-card kgm-chat-block" id="stage3-kgm-chat" data-kgm-chat="3">
           <div class="kgm-avatar" data-manager-avatar="34" aria-hidden="true"></div>
           <div class="kgm-chat-col">
-            <div class="kgm-sender-name">전담 매니저</div>
+            <div class="kgm-sender-name">고마워</div>
             <div class="kgm-typing-bubble" aria-hidden="true"><span></span><span></span><span></span></div>
             <div class="kgm-bubble q-text" id="q-question-text"></div>
             <div class="kgm-bubble sub q-purpose-guide" id="q-purpose-guide" hidden></div>
@@ -4454,7 +4824,7 @@ button { cursor: pointer; border: none; background: none; }
         <div class="kgm-chat-block" data-kgm-chat="4">
           <div class="kgm-avatar" data-manager-avatar="34" aria-hidden="true"></div>
           <div class="kgm-chat-col">
-            <div class="kgm-sender-name">전담 매니저</div>
+            <div class="kgm-sender-name">고마워</div>
             <div class="kgm-typing-bubble" aria-hidden="true"><span></span><span></span><span></span></div>
             <div class="kgm-bubble">마지막으로 <span class="kw-accent">상호명과 브랜드 스타일</span>을 담아주세요.</div>
             <div class="kgm-bubble sub">상호명만 적어주시면 로고나 사진이 없어도 깔끔하게 세팅해 드려요.</div>
@@ -4916,6 +5286,14 @@ const ST = {
   campaignMode: 'FULL_SET', // 'FULL_SET' | 'QUICK_MESSAGE'
   brainDumpText: '',
   brainBriefing: null,
+  phaseAMode: 'input', // 'input' | 'followup' | 'confirm' | 'revise'
+  phaseAExamplesOpen: false,
+  phaseAHasSubmitted: false,
+  phaseAConfirmed: false,
+  phaseBOptions: [],
+  phaseBSelectedIdx: -1,
+  chatSeq: 0,
+  chatInitialized: false,
   prefilledQMap: { 1: false, 2: false, 3: false, 4: false, 5: false },
   missingQList: [],
   quickStep: 1, // 1..3
@@ -4993,9 +5371,7 @@ function syncHeaderBadge() {
   if (!badge) return;
   const rawInput = String(ST.subIndustry || ($('#sub-industry-input') && $('#sub-industry-input').value) || '').trim();
   const cleanLabel = rawInput ? Consult.sanitizeSubIndustryLabel(rawInput, ST.sectorId).cleanLabel : '';
-  const safeBiz = String(ST.brandName || ST.partnerInfo.businessName || '').trim();
-  const label = cleanLabel || (safeBiz && !/(?:\uB300\uD45C\uB2D8|\uC0AC\uC7A5\uB2D8|\uD30C\uD2B8\uB108\uB2D8)\s*$/.test(safeBiz) ? safeBiz : '');
-  const displayText = label ? ('고마워톡 캠페인 설계 · ' + label) : '고마워톡 캠페인 설계';
+  const displayText = cleanLabel ? ('고마워톡 전담 매니저 · ' + cleanLabel) : '고마워톡 전담 매니저';
   badge.textContent = displayText;
   badge.title = displayText;
 }
@@ -5575,12 +5951,11 @@ function resumeInterviewDraft() {
   syncHeaderBadge();
   syncFloatingWidgetVisibility();
 
+  resetChatStream();
   if (ST.campaignMode === 'QUICK_MESSAGE' || d.stage === 'quick') {
-    if ($('#quick-msg-input')) $('#quick-msg-input').value = ST.quickRawText;
     goStage('quick');
     renderQuickStep(ST.quickStep);
   } else if (d.stage === 3) {
-    goStage(3);
     renderCurrentQuestion();
   } else if (d.stage === 4) {
     renderStage4BrandAssets();
@@ -5595,9 +5970,11 @@ function resumeInterviewDraft() {
     renderStage1Sectors();
     goStage(1);
   } else {
-    if ($('#brain-dump-textarea')) $('#brain-dump-textarea').value = ST.brainDumpText;
-    if (ST.brainBriefing) renderBrainBriefingCard(ST.brainBriefing);
-    goStage('brain');
+    openPhaseABrainStage(true);
+    if (ST.brainBriefing && !ST.brainBriefing.needsTopicFollowUp) {
+      ST.phaseAHasSubmitted = true;
+      renderBottomSheetPhaseAConfirm();
+    }
   }
   showBotToast('이전 대화 내역부터 바로 이어서 시작해요!');
   return true;
@@ -5615,6 +5992,7 @@ function returnToAuthGate() {
   hideLoadingOverlay(false);
   hideKakaoAuthOverlay();
   $('#consult-app').hidden = true;
+  if ($('#mobile-shell')) $('#mobile-shell').classList.remove('is-kgm-active');
   $('#quota-blocked-gate').hidden = true;
   $('#auth-gate').hidden = false;
   setKakaoLoginBtnState(false);
@@ -5640,6 +6018,7 @@ function showQuotaBlockedGate(quota) {
 
   $('#auth-gate').hidden = true;
   $('#consult-app').hidden = true;
+  if ($('#mobile-shell')) $('#mobile-shell').classList.remove('is-kgm-active');
   $('#quota-blocked-gate').hidden = false;
   syncFloatingWidgetVisibility();
 
@@ -5982,20 +6361,35 @@ function handleHeaderBackClick() {
       renderQuickStep(ST.quickStep - 1);
       return;
     }
-    if (isPaidTier(ST.quota && ST.quota.tier)) { goStage('mode'); return; }
+    if (isPaidTier(ST.quota && ST.quota.tier)) { openKgmModeStage(true); return; }
     returnToAuthGate();
     return;
   }
   if (ST.stage === 'brain') {
-    if (isPaidTier(ST.quota && ST.quota.tier)) { goStage('mode'); return; }
+    if (ST.phaseAMode === 'revise' && ST.brainBriefing) {
+      ST.phaseAMode = 'confirm';
+      renderBottomSheetPhaseAConfirm();
+      return;
+    }
+    if (ST.phaseAMode === 'confirm') {
+      ST.phaseAMode = 'input';
+      renderBottomSheetPhaseAInput('input');
+      return;
+    }
+    if (isPaidTier(ST.quota && ST.quota.tier)) { openKgmModeStage(true); return; }
     returnToAuthGate();
     return;
   }
-  if (ST.stage === 1) { goStage('brain'); return; }
+  if (ST.stage === 1) { openPhaseABrainStage(false); return; }
   if (ST.stage === 2) { goStage(1); return; }
   if (ST.stage === 3) {
     if (ST.qNum > 1) { jumpToInterviewQuestion(ST.qNum - 1); return; }
-    if (ST.brainBriefing) { goStage('brain'); return; }
+    if (ST.brainBriefing) {
+      ST.phaseAMode = 'confirm';
+      goStage('brain');
+      renderBottomSheetPhaseAConfirm();
+      return;
+    }
     goStage(2);
     return;
   }
@@ -6014,46 +6408,11 @@ function updateStickyCtaBar() {
     const r = $('#cta-row-' + i);
     if (r) r.hidden = true;
   });
-  cap.hidden = true;
-  cap.textContent = '';
+  if (cap) { cap.hidden = true; cap.textContent = ''; }
 
-  if (ST.stage === 'mode') {
-    bar.hidden = true;
-    return;
-  }
-
-  if (ST.stage === 'brain') {
-    bar.hidden = false;
-    if ($('#cta-row-brain')) $('#cta-row-brain').hidden = false;
-    const raw = (($('#brain-dump-textarea') && $('#brain-dump-textarea').value) || ST.brainDumpText || '').trim();
-    const btn = $('#btn-analyze-brain');
-    if (btn) {
-      btn.disabled = raw.length < 4;
-      btn.textContent = ST.brainBriefing ? '다시 분석하고 브리핑 갱신하기 →' : '내 이야기로 맞춤 캠페인 설계하기 →';
-    }
-    return;
-  }
-
-  if (ST.stage === 'quick') {
-    if (ST.submitted) { bar.hidden = true; return; }
-    bar.hidden = false;
-    if ($('#cta-row-quick')) $('#cta-row-quick').hidden = false;
-    const prevBtn = $('#btn-quick-prev');
-    const nextBtn = $('#btn-quick-next');
-    if (prevBtn) prevBtn.hidden = ST.quickStep <= 1;
-    if (nextBtn) {
-      if (ST.quickStep === 1) {
-        const raw = (($('#quick-msg-input') && $('#quick-msg-input').value) || ST.quickRawText || '').trim();
-        nextBtn.disabled = raw.length < 4;
-        nextBtn.textContent = 'AI가 메시지 분류·초안 만들기 →';
-      } else if (ST.quickStep === 2) {
-        nextBtn.disabled = !ST.quickItems.length;
-        nextBtn.textContent = '요약 확인하고 제출 준비하기 →';
-      } else {
-        nextBtn.disabled = ST.isSubmitting || !ST.quickItems.length;
-        nextBtn.textContent = '⚡ 단발·시리즈 세팅 요청 제출하기';
-      }
-    }
+  // V4.3: KGM 2단 분리 워크스페이스(mode / brain / 3 / quick)에서는 #bottom-action-sheet의 단일 메인 버튼만 노출 (중복 버튼 0개 보장!)
+  if (ST.stage === 'mode' || ST.stage === 'brain' || ST.stage === 3 || ST.stage === 'quick') {
+    if (bar) bar.hidden = true;
     return;
   }
 
@@ -6083,12 +6442,6 @@ function updateStickyCtaBar() {
     return;
   }
 
-  if (ST.stage === 3) {
-    bar.hidden = false;
-    $('#cta-row-3').hidden = false;
-    return;
-  }
-
   if (ST.stage === 4) {
     bar.hidden = false;
     $('#cta-row-4').hidden = false;
@@ -6105,11 +6458,26 @@ function updateStickyCtaBar() {
 function goStage(n) {
   stopVoiceInput();
   ST.stage = n;
+  const isKgmStage = (n === 'mode' || n === 'brain' || n === 3 || n === 'quick');
+  const kgmWs = $('#kgm-workspace');
+  const stageVp = $('#stage-viewport');
+  const shellEl = $('#mobile-shell');
+  if (kgmWs) kgmWs.hidden = !isKgmStage;
+  if (stageVp) stageVp.hidden = isKgmStage;
+  if (shellEl) shellEl.classList.toggle('is-kgm-active', isKgmStage);
+
   ['mode', 'brain', 'quick', 1, 2, 3, 4, 5].forEach(k => {
     const pane = $('#stage-' + k);
     if (pane) pane.hidden = (k !== n);
   });
-  let pct = typeof n === 'number' ? (n * 20) : (n === 'mode' ? 10 : (n === 'brain' ? 18 : Math.round((ST.quickStep / 3) * 100)));
+
+  let pct = 10;
+  if (n === 'mode') pct = 10;
+  else if (n === 'brain') pct = ST.phaseAMode === 'confirm' ? 16 : 10;
+  else if (n === 'quick') pct = Math.round(((ST.quickStep || 1) / 3) * 100);
+  else if (n === 3) pct = Math.round(((ST.qNum || 1) / Consult.TOTAL_Q) * 100);
+  else if (typeof n === 'number') pct = Math.min(100, n * 20);
+
   let labelText = STAGE_LABELS[n] || '';
   if (n === 'quick') {
     labelText = '⚡ 단발·시리즈 퀵 모드 · ' + ST.quickStep + ' / 3';
@@ -6117,14 +6485,13 @@ function goStage(n) {
   const progTop = $('#stage-progress-top');
   const courseBar = $('#q-course-bar');
   if (n === 3) {
-    pct = 40 + Math.round((ST.qNum / Consult.TOTAL_Q) * 20);
     const meta = Consult.Q_META[ST.qNum - 1] || Consult.Q_META[0];
     labelText = meta ? meta.courseLabel : '① 신청페이지';
     if (progTop) progTop.hidden = true;
     if (courseBar) courseBar.hidden = false;
     renderCourseBar();
   } else {
-    if (progTop) progTop.hidden = false;
+    if (progTop) progTop.hidden = true;
     if (courseBar) courseBar.hidden = true;
   }
   $('#stage-progress-label').textContent = labelText;
@@ -6138,28 +6505,32 @@ function goStage(n) {
       progNumEl.textContent = (ST.quickStep || 1) + '/3';
     } else if (n === 3) {
       progNumEl.textContent = (ST.qNum || 1) + '/' + Consult.TOTAL_Q;
+    } else if (n === 'mode' || n === 'brain') {
+      progNumEl.textContent = '0/5';
     } else if (typeof n === 'number') {
       progNumEl.textContent = n + '/5';
     } else {
-      progNumEl.textContent = '1/5';
+      progNumEl.textContent = '0/5';
     }
   }
-  playKgmChatTyping(n === 'quick' ? ('quick' + (ST.quickStep || 1)) : String(n));
+  if (!isKgmStage) {
+    playKgmChatTyping(String(n));
+  }
 
   const hdrBack = $('#btn-header-back');
   if (hdrBack) {
-    const isRoot = (n === 'mode') || (n === 'brain' && !isPaidTier(ST.quota && ST.quota.tier));
+    const isRoot = (n === 'mode') || (n === 'brain' && ST.phaseAMode === 'input' && !isPaidTier(ST.quota && ST.quota.tier));
     hdrBack.classList.toggle('is-placeholder', isRoot);
   }
 
-  $('#stage-viewport').scrollTop = 0;
+  if (!isKgmStage && stageVp) stageVp.scrollTop = 0;
   if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
     window.scrollTo(0, 0);
   }
   if (typeof requestAnimationFrame === 'function') {
     requestAnimationFrame(() => {
-      if ($('#stage-viewport')) $('#stage-viewport').scrollTop = 0;
-      if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') window.scrollTo(0, 0);
+      if (!isKgmStage && $('#stage-viewport')) $('#stage-viewport').scrollTop = 0;
+      if (isKgmStage) scrollChatToBottom();
       if (n === 3) centerActiveCourseChip();
     });
   }
@@ -6172,6 +6543,14 @@ function resetConsultFlow() {
   ST.campaignMode = 'FULL_SET';
   ST.brainDumpText = '';
   ST.brainBriefing = null;
+  ST.phaseAMode = 'input';
+  ST.phaseAExamplesOpen = false;
+  ST.phaseAHasSubmitted = false;
+  ST.phaseAConfirmed = false;
+  ST.phaseBOptions = [];
+  ST.phaseBSelectedIdx = -1;
+  ST.chatSeq++;
+  ST.chatInitialized = false;
   ST.prefilledQMap = { 1: false, 2: false, 3: false, 4: false, 5: false };
   ST.missingQList = [];
   ST.quickStep = 1;
@@ -6231,11 +6610,6 @@ function resetConsultFlow() {
     ? (esc(ST.partnerInfo.ownerName) + ' 님, 어떤 <span class="kw-accent">분야의 일</span>을 하고 계신가요?')
     : '어떤 <span class="kw-accent">분야의 일</span>을 하고 계신가요?';
   $('#sub-industry-input').value = '';
-  if ($('#brain-dump-textarea')) $('#brain-dump-textarea').value = '';
-  if ($('#brain-char-count')) $('#brain-char-count').textContent = '0 / 500자';
-  if ($('#brain-briefing-panel')) { $('#brain-briefing-panel').hidden = true; $('#brain-briefing-panel').innerHTML = ''; }
-  if ($('#quick-msg-input')) $('#quick-msg-input').value = '';
-  if ($('#quick-char-count')) $('#quick-char-count').textContent = '0자';
   syncHeaderBadge();
   $('#sub-industry-box').hidden = true;
   $('#flow-ai-panel').hidden = true;
@@ -6244,20 +6618,13 @@ function resetConsultFlow() {
   $('#submit-done-card').hidden = true;
   $('#summary-confirm-card').hidden = false;
   renderStage1Sectors();
-  renderBrainExamples();
-  renderQuickExamples();
+  resetChatStream();
 
-  // V4.0 Phase 2: 유료 파트너(Starter/Pro)는 풀 캠페인 vs 단발·시리즈 퀵 모드 분기 화면 노출, 가망고객은 자동 스킵 후 자유 이야기 보드 직행!
+  // V4.3: 유료 파트너(Starter/Pro)는 KGM 채팅+바텀시트 모드 선택으로, 가망고객은 Phase A 열린 컨설팅으로 직행!
   if (isPaidTier(ST.quota && ST.quota.tier)) {
-    const mBadge = $('#mode-tier-badge');
-    if (mBadge) {
-      mBadge.textContent = ST.quota.tier === 'Pro'
-        ? '👑 Pro 전용 · 내 로고 맞춤 알림톡 활성'
-        : '⭐ Starter 전용 메뉴';
-    }
-    goStage('mode');
+    openKgmModeStage(true);
   } else {
-    goStage('brain');
+    openPhaseABrainStage(true);
   }
 }
 
@@ -7362,40 +7729,9 @@ function renderCurrentQuestionPack(pack) {
   ST.currentQPack = pack;
   ST.openExampleIdx = -1;
   ST.guardrail = null;
-  renderGuardrailBox(null);
-  renderQDots();
-  renderPrevAnswersTray();
-
-  const meta = Consult.Q_META[pack.qNum - 1] || Consult.Q_META[0];
-  $('#q-step-badge').textContent = (meta && meta.courseLabel) || ('① 신청페이지');
-  $('#q-question-text').innerHTML = highlightQuestionKeywords(Toss.toHtml(pack.questionText), pack.qNum);
-  // ★ V3.4 ① 신청페이지 vs ② 신청질문 1줄 목적 가이드 표시
-  const purposeGuideEl = $('#q-purpose-guide');
-  const guideText = String(pack.guideLine || (meta && meta.guideLine) || '').trim();
-  if (purposeGuideEl) {
-    purposeGuideEl.textContent = guideText;
-    purposeGuideEl.hidden = !guideText;
-  }
-  // 기획자용 부연 해설 DOM ID는 호환 유지하되 빈 텍스트·숨김 처리
-  const hintEl = $('#q-usage-hint');
-  if (hintEl) { hintEl.textContent = ''; hintEl.hidden = true; }
-
-  // V2.7: 문항별 스마트 컨트롤(Q2 패스 칩 / Q4 간격 프리셋 / Q5 3대 카드·달력 픽커) 및 자동 토스 배지 렌더링
-  renderSmartControlsForQ(pack.qNum);
-
-  // V3.0 입력창 아래쪽: 1줄 요약 타이틀 아코디언 예시 3종 (기본 모두 접힘 -> 클릭 시 펼침 + [이 내용 선택])
-  renderExampleAccordionList(pack);
-
-  const ta = $('#interview-textarea');
-  ta.value = ST.answers[pack.qNum] || '';
-  $('#tap-edit-toast').textContent = '';
-  autoResizeTextarea(ta);
-  updateMsgTypeBadgeForQ(pack.qNum);
-
-  $('#btn-prev-q').hidden = pack.qNum <= 1;
-  $('#btn-submit-q').textContent = Q_PREVIEW_CTAS[pack.qNum] || '다음 질문 →';
-
+  if ($('#interview-textarea')) $('#interview-textarea').value = ST.answers[pack.qNum] || '';
   goStage(3);
+  renderPhaseBQuestionInKgm(pack);
 }
 
 async function startStage3Interview() {
@@ -8833,74 +9169,395 @@ const BRAIN_DUMP_EXAMPLES = [
   }
 ];
 
-function renderBrainExamples() {
-  const wrap = $('#brain-example-chips');
-  if (!wrap) return;
-  wrap.innerHTML = BRAIN_DUMP_EXAMPLES.map((ex, i) =>
-    '<div class="example-acc-item" data-brain-ex-card="' + i + '">' +
-      '<button type="button" class="example-acc-head" data-brain-ex-toggle="' + i + '">' +
-        '<span class="example-acc-title">' + esc(ex.title) + '</span>' +
-        '<span class="example-acc-chev">▾</span>' +
-      '</button>' +
-      '<div class="example-acc-body" data-brain-ex-body="' + i + '" hidden>' +
-        '<div class="example-acc-text">' + esc(ex.text) + '</div>' +
-        '<button type="button" class="btn-select-example" data-brain-ex-fill="' + i + '">이 이야기 채우기</button>' +
-      '</div>' +
-    '</div>'
-  ).join('');
+/* ═══════════════════════════════════════════════════════════════════════
+   V4.3 고마워(공식 로고) + KGM '렉스' 2단 분리 채팅창(#chat-stream) & 바텀 시트(#bottom-action-sheet)
+   - Phase A: 열린 주관식 컨설팅 & 캠페인 방향 확정 (수정·보완 반복 지원)
+   - Phase B: 5단계(1/5 ~ 5/5) 전원 객관식 추천 보기 선택 + 선택한 보기 바탕 수정(Pick-and-Edit)
+   - Quick Mode: 유료 파트너 단발·시리즈 퀵 세팅도 동일 KGM 채팅+바텀 시트 톤 유지
+   ═══════════════════════════════════════════════════════════════════════ */
 
-  $$('[data-brain-ex-toggle]', wrap).forEach(btn => {
-    btn.onclick = () => {
-      const idx = Number(btn.dataset.brainExToggle);
-      const card = wrap.querySelector('[data-brain-ex-card="' + idx + '"]');
-      const body = wrap.querySelector('[data-brain-ex-body="' + idx + '"]');
-      if (!card || !body) return;
-      const open = body.hidden;
-      body.hidden = !open;
-      card.classList.toggle('open', open);
-    };
+function formatKoreanDateCapsule() {
+  const now = new Date();
+  const days = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
+  return (now.getMonth() + 1) + '월 ' + now.getDate() + '일 ' + days[now.getDay()];
+}
+
+function formatKoreanTimeNow() {
+  const now = new Date();
+  const h = now.getHours();
+  const m = String(now.getMinutes()).padStart(2, '0');
+  const ampm = h < 12 ? '오전' : '오후';
+  const h12 = h % 12 === 0 ? 12 : (h % 12);
+  return ampm + ' ' + h12 + ':' + m;
+}
+
+function formatGomawarHtml(md) {
+  let s = esc(String(md == null ? '' : md));
+  s = s.replace(/\*\*([^*]+)\*\*/g, '<span class="kw-accent">$1</span>');
+  s = s.replace(/\n/g, '<br>');
+  return s;
+}
+
+function scrollChatToBottom() {
+  const cs = $('#chat-stream');
+  if (!cs) return;
+  cs.scrollTop = cs.scrollHeight;
+  if (typeof requestAnimationFrame === 'function') {
+    requestAnimationFrame(() => { if (cs) cs.scrollTop = cs.scrollHeight; });
+  }
+}
+
+function resetChatStream() {
+  ST.chatSeq++;
+  ST.chatInitialized = false;
+  const cs = $('#chat-stream');
+  if (cs) cs.innerHTML = '';
+  const sh = $('#bottom-action-sheet');
+  if (sh) sh.innerHTML = '';
+}
+
+function ensureChatDateCapsule() {
+  const cs = $('#chat-stream');
+  if (!cs) return;
+  if (!cs.querySelector('.chat-date-pill')) {
+    const pill = document.createElement('div');
+    pill.className = 'chat-date-pill';
+    pill.textContent = formatKoreanDateCapsule();
+    cs.appendChild(pill);
+  }
+}
+
+function appendUserChatBubble(text) {
+  const cs = $('#chat-stream');
+  if (!cs || !String(text || '').trim()) return;
+  ensureChatDateCapsule();
+  const row = document.createElement('div');
+  row.className = 'chat-user-row';
+  row.innerHTML =
+    '<span class="chat-time">' + esc(formatKoreanTimeNow()) + '</span>' +
+    '<div class="chat-user-bubble">' + esc(String(text).trim()).replace(/\n/g, '<br>') + '</div>';
+  cs.appendChild(row);
+  scrollChatToBottom();
+}
+
+function appendBotChatSequence(bubbles, opts) {
+  opts = opts || {};
+  const list = Array.isArray(bubbles) ? bubbles.filter(Boolean) : [bubbles].filter(Boolean);
+  const cs = $('#chat-stream');
+  if (!cs || !list.length) return Promise.resolve();
+  ensureChatDateCapsule();
+
+  const mySeq = ST.chatSeq;
+  const delayMs = opts.instant ? 0 : (Number(opts.delayMs) || 350);
+
+  const grp = document.createElement('div');
+  grp.className = 'chat-bot-group';
+  grp.innerHTML =
+    '<div class="chat-bot-avatar" aria-hidden="true">' + getManagerAvatarSvg(36) + '</div>' +
+    '<div class="chat-bot-col">' +
+      '<div class="chat-bot-name">고마워</div>' +
+    '</div>';
+  cs.appendChild(grp);
+  const col = grp.querySelector('.chat-bot-col');
+  scrollChatToBottom();
+
+  return new Promise(resolve => {
+    let idx = 0;
+    function showNext() {
+      if (ST.chatSeq !== mySeq) { resolve(); return; }
+      if (idx >= list.length) { resolve(); return; }
+
+      const isLast = (idx === list.length - 1);
+      const htmlContent = list[idx];
+      idx++;
+
+      if (delayMs <= 0) {
+        const line = document.createElement('div');
+        line.className = 'chat-bubble-line';
+        line.innerHTML =
+          '<div class="chat-bot-bubble">' + htmlContent + '</div>' +
+          (isLast ? '<span class="chat-time">' + esc(formatKoreanTimeNow()) + '</span>' : '');
+        col.appendChild(line);
+        scrollChatToBottom();
+        showNext();
+        return;
+      }
+
+      const dots = document.createElement('div');
+      dots.className = 'chat-typing-dots';
+      dots.setAttribute('aria-hidden', 'true');
+      dots.innerHTML = '<span></span><span></span><span></span>';
+      col.appendChild(dots);
+      scrollChatToBottom();
+
+      setTimeout(() => {
+        if (dots.parentNode) dots.parentNode.removeChild(dots);
+        if (ST.chatSeq !== mySeq) { resolve(); return; }
+        const line = document.createElement('div');
+        line.className = 'chat-bubble-line';
+        line.innerHTML =
+          '<div class="chat-bot-bubble">' + htmlContent + '</div>' +
+          (isLast ? '<span class="chat-time">' + esc(formatKoreanTimeNow()) + '</span>' : '');
+        col.appendChild(line);
+        scrollChatToBottom();
+        showNext();
+      }, delayMs);
+    }
+    showNext();
   });
-  $$('[data-brain-ex-fill]', wrap).forEach(btn => {
+}
+
+/* ── 유료 파트너 모드 선택 (KGM 채팅창 + 바텀 시트) ── */
+function openKgmModeStage(freshChat) {
+  if (freshChat) resetChatStream();
+  goStage('mode');
+  const tierLabel = (ST.quota && ST.quota.tier === 'Pro')
+    ? '👑 Pro 전용 · 내 로고 맞춤 알림톡 활성'
+    : '⭐ Starter 파트너 전용';
+  appendBotChatSequence([
+    '안녕하세요! 고마워톡 전담 매니저 <span class="kw-accent">고마워</span>예요.',
+    '파트너님, 오늘은 어떤 <span class="kw-accent">캠페인 세팅</span>을 도와드릴까요?'
+  ]).then(() => {
+    if (ST.stage === 'mode') renderBottomSheetMode(tierLabel);
+  });
+  ST.chatInitialized = true;
+}
+
+function renderBottomSheetMode(tierLabel) {
+  const sh = $('#bottom-action-sheet');
+  if (!sh) return;
+  sh.innerHTML =
+    '<div class="sheet-handle" aria-hidden="true"></div>' +
+    '<div class="sheet-header-row">' +
+      '<span class="sheet-title">진행 방식을 선택해 주세요</span>' +
+      '<span class="sheet-sub-pill" id="mode-tier-badge">' + esc(tierLabel || '⭐ 유료 파트너 전용') + '</span>' +
+    '</div>' +
+    '<div class="mode-choice-stack">' +
+      '<button type="button" class="mode-choice-card" id="btn-mode-full">' +
+        '<div class="mode-choice-title">🚀 신규 고객 모집 풀 캠페인 세팅</div>' +
+        '<div class="mode-choice-desc">신청페이지부터 첫 알림톡·후속 광고까지 한 번에</div>' +
+      '</button>' +
+      '<button type="button" class="mode-choice-card quick" id="btn-mode-quick">' +
+        '<div class="mode-choice-top"><span class="mode-choice-badge partner">파트너 전용 · 1분 완성</span></div>' +
+        '<div class="mode-choice-title">⚡ 단발 · 시리즈 메시지만 빠르게 세팅</div>' +
+        '<div class="mode-choice-desc">기존 고객에게 보낼 공지·안내 메시지만</div>' +
+      '</button>' +
+    '</div>';
+  if ($('#btn-mode-full')) $('#btn-mode-full').onclick = () => startFullCampaignFlow();
+  if ($('#btn-mode-quick')) $('#btn-mode-quick').onclick = () => startQuickMessageFlow();
+}
+
+/* ── Phase A: 열린 주관식 컨설팅 & 캠페인 최종안 확정 ── */
+function openPhaseABrainStage(freshChat) {
+  if (freshChat) resetChatStream();
+  ST.campaignMode = 'FULL_SET';
+  ST.phaseAMode = 'input';
+  ST.phaseAExamplesOpen = false;
+  goStage('brain');
+  const bubbles = ST.chatInitialized
+    ? ['이번에 <span class="kw-accent">어떤 고객</span>에게 <span class="kw-accent">무엇을 알리거나 신청</span>받고 싶으신가요? 평소 말하듯 편하게 들려주세요.']
+    : [
+        '안녕하세요! 고마워톡 전담 매니저 <span class="kw-accent">고마워</span>예요.',
+        '이번에 <span class="kw-accent">어떤 고객</span>에게 <span class="kw-accent">무엇을 알리거나 신청</span>받고 싶으신가요? 평소 말하듯 편하게 들려주세요.'
+      ];
+  ST.chatInitialized = true;
+  appendBotChatSequence(bubbles).then(() => {
+    if (ST.stage === 'brain') renderBottomSheetPhaseAInput('input');
+  });
+}
+
+function renderBrainExamples() {
+  // V4.3: Phase A 바텀 시트 내부 접이식 '예시 보기 ▾' 토글로 통합됨 (제출 후 완전 소멸)
+}
+
+function renderBottomSheetPhaseAInput(mode) {
+  ST.phaseAMode = mode || 'input';
+  const sh = $('#bottom-action-sheet');
+  if (!sh) return;
+  const isRevise = ST.phaseAMode === 'revise';
+  const isFollowUp = ST.phaseAMode === 'followup';
+  const showExampleToggle = (ST.phaseAMode === 'input' && !ST.phaseAHasSubmitted);
+  const titleText = isRevise
+    ? '보완·수정하고 싶은 내용을 알려주세요'
+    : (isFollowUp ? '진행할 캠페인 내용을 들려주세요' : '편하게 말하거나 적어주세요');
+  const placeholderText = isRevise
+    ? '예) 여기에 조립비 할인 혜택도 넣어주고, 주말 상담 안내도 추가해 줘'
+    : (isFollowUp
+      ? '예) 올겨울 독감 예방접종 사전 예약을 받고 접수 확인 알림톡을 보내고 싶어요'
+      : '예) 용산에서 PC 조립하는 전문가인데 전국 고객에게 맞춤 PC 견적을 문의받고 견적서를 카톡으로 보내고 싶어요');
+  const ctaText = isRevise ? '수정 내용 반영하기 →' : '고마워에게 이야기 전달하기 →';
+
+  const exampleToggleHtml = showExampleToggle
+    ? '<div id="brain-examples-toggle-wrap" style="display:flex;flex-direction:column;gap:7px">' +
+        '<button type="button" class="sheet-example-toggle" id="btn-toggle-brain-examples" aria-expanded="' + (ST.phaseAExamplesOpen ? 'true' : 'false') + '">' +
+          '예시 보기 ' + (ST.phaseAExamplesOpen ? '▴' : '▾') +
+        '</button>' +
+        '<div class="sheet-example-list" id="brain-example-chips"' + (ST.phaseAExamplesOpen ? '' : ' hidden') + '>' +
+          BRAIN_DUMP_EXAMPLES.map((ex, i) =>
+            '<button type="button" class="sheet-example-btn" data-brain-ex-fill="' + i + '">' + esc(ex.title) + '</button>'
+          ).join('') +
+        '</div>' +
+      '</div>'
+    : '';
+
+  const secondaryHtml = isRevise
+    ? '<button type="button" class="sheet-secondary-btn" id="btn-phase-a-revise-cancel">이전 정리안으로 돌아가기</button>'
+    : (ST.phaseAMode === 'input'
+      ? '<button type="button" class="sheet-secondary-btn" id="btn-brain-to-sectors">직접 적기 막막해요 — 업종 목록에서 골라 시작할래요 →</button>'
+      : '');
+
+  sh.innerHTML =
+    '<div class="sheet-handle" aria-hidden="true"></div>' +
+    '<div class="sheet-header-row">' +
+      '<span class="sheet-title">' + esc(titleText) + '</span>' +
+      '<span class="sheet-sub-pill" id="brain-char-count">0자</span>' +
+    '</div>' +
+    '<div class="sheet-scroll-body">' +
+      '<button type="button" class="voice-btn" id="btn-brain-voice" data-voice-target="brain-dump-textarea">' +
+        '<span>🎙️</span><span id="brain-voice-label">음성으로 말하기</span>' +
+      '</button>' +
+      '<div class="voice-status-bar" id="brain-voice-status" hidden>' +
+        '<span class="voice-dot" aria-hidden="true"></span>' +
+        '<span id="brain-voice-status-text">듣고 있어요... 말씀이 끝나면 한 번 더 눌러주세요</span>' +
+      '</div>' +
+      '<textarea class="sheet-ta" id="brain-dump-textarea" maxlength="700" placeholder="' + esc(placeholderText) + '"></textarea>' +
+      exampleToggleHtml +
+    '</div>' +
+    '<div class="sheet-footer">' +
+      '<button type="button" class="sheet-primary-btn" id="btn-analyze-brain" disabled>' + esc(ctaText) + '</button>' +
+      secondaryHtml +
+    '</div>';
+
+  const ta = $('#brain-dump-textarea');
+  const sendBtn = $('#btn-analyze-brain');
+  const cntEl = $('#brain-char-count');
+
+  if (ta) {
+    ta.addEventListener('input', () => {
+      const val = (ta.value || '').trim();
+      if (cntEl) cntEl.textContent = (ta.value || '').length + '자';
+      if (sendBtn) sendBtn.disabled = val.length < 3;
+      if (!isRevise && !isFollowUp) ST.brainDumpText = val;
+    });
+    ta.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        if (sendBtn && !sendBtn.disabled) runBrainDumpAnalysis();
+      }
+    });
+  }
+  if ($('#btn-brain-voice')) {
+    $('#btn-brain-voice').onclick = () => toggleVoiceInput('brain-dump-textarea', $('#btn-brain-voice'), $('#brain-voice-status'));
+  }
+  if ($('#btn-toggle-brain-examples')) {
+    $('#btn-toggle-brain-examples').onclick = () => {
+      ST.phaseAExamplesOpen = !ST.phaseAExamplesOpen;
+      const listEl = $('#brain-example-chips');
+      const tgl = $('#btn-toggle-brain-examples');
+      if (listEl) listEl.hidden = !ST.phaseAExamplesOpen;
+      if (tgl) {
+        tgl.textContent = '예시 보기 ' + (ST.phaseAExamplesOpen ? '▴' : '▾');
+        tgl.setAttribute('aria-expanded', ST.phaseAExamplesOpen ? 'true' : 'false');
+      }
+    };
+  }
+  $$('[data-brain-ex-fill]', sh).forEach(btn => {
     btn.onclick = () => {
       const ex = BRAIN_DUMP_EXAMPLES[Number(btn.dataset.brainExFill)];
-      const ta = $('#brain-dump-textarea');
       if (!ex || !ta) return;
       ta.value = ex.text;
       ta.dispatchEvent(new Event('input'));
       ta.focus();
-      showBotToast('예시 이야기가 채워졌어요! 우리 브랜드에 맞게 고쳐보세요.');
     };
   });
+  if (sendBtn) sendBtn.onclick = () => runBrainDumpAnalysis();
+  if ($('#btn-phase-a-revise-cancel')) {
+    $('#btn-phase-a-revise-cancel').onclick = () => renderBottomSheetPhaseAConfirm();
+  }
+  if ($('#btn-brain-to-sectors')) {
+    $('#btn-brain-to-sectors').onclick = () => {
+      renderStage1Sectors();
+      goStage(1);
+    };
+  }
+  scrollChatToBottom();
+}
+
+function renderBottomSheetPhaseAConfirm() {
+  ST.phaseAMode = 'confirm';
+  const sh = $('#bottom-action-sheet');
+  if (!sh) return;
+  const sub = ST.subIndustry || '맞춤 캠페인';
+  sh.innerHTML =
+    '<div class="sheet-handle" aria-hidden="true"></div>' +
+    '<div class="sheet-header-row">' +
+      '<span class="sheet-title">캠페인 방향 확정</span>' +
+      '<span class="sheet-sub-pill">' + esc(sub) + '</span>' +
+    '</div>' +
+    '<button type="button" class="sheet-primary-btn" id="btn-phase-a-confirm">네, 이 내용으로 5단계 세팅하기 →</button>' +
+    '<button type="button" class="sheet-secondary-btn" id="btn-phase-a-revise">내용 조금 수정·보완하기</button>';
+
+  if ($('#btn-phase-a-confirm')) {
+    $('#btn-phase-a-confirm').onclick = () => proceedFromBrainBriefingToPinpointQ();
+  }
+  if ($('#btn-phase-a-revise')) {
+    $('#btn-phase-a-revise').onclick = () => renderBottomSheetPhaseAInput('revise');
+  }
+  const hdrBack = $('#btn-header-back');
+  if (hdrBack) hdrBack.classList.remove('is-placeholder');
+  scrollChatToBottom();
 }
 
 async function runBrainDumpAnalysis(overrideText) {
   stopVoiceInput();
   const ta = $('#brain-dump-textarea');
-  const raw = String(overrideText !== undefined ? overrideText : (ta ? ta.value : ST.brainDumpText) || '').trim();
-  if (raw.length < 4) {
-    showBotToast('어떤 고객에게 무엇을 알리고 싶으신지 한 줄 이상 편하게 적어주세요!');
+  const rawInput = String(overrideText !== undefined ? overrideText : (ta ? ta.value : ST.brainDumpText) || '').trim();
+  if (rawInput.length < 3) {
+    showBotToast('어떤 고객에게 무엇을 알리고 싶으신지 한 줄 이상 편하게 들려주세요!');
     if (ta) ta.focus();
     return null;
   }
-  ST.brainDumpText = raw;
-  showLoadingOverlay('전담 매니저가 이야기를 분석하고 있어요', {
-    subject: ST.brandName || '맞춤 캠페인',
+
+  const wasRevise = ST.phaseAMode === 'revise';
+  const wasFollowUp = ST.phaseAMode === 'followup';
+
+  // 사용자가 입력 후 전송하면 예시 UI는 화면에서 영구 소멸!
+  ST.phaseAHasSubmitted = true;
+  ST.phaseAExamplesOpen = false;
+  appendUserChatBubble(rawInput);
+
+  // 수정·보완 또는 업종만 말한 뒤 이어 말하기인 경우 기존 맥락과 자연스럽게 결합
+  const combinedRaw = (wasRevise || wasFollowUp) && ST.brainDumpText
+    ? (ST.brainDumpText + ' ' + rawInput).trim()
+    : rawInput;
+  ST.brainDumpText = combinedRaw;
+
+  // 로딩창 배지에는 추임새가 완벽 제거된 깔끔한 미리보기 라벨만 사용 ([어 내] 0% 보장!)
+  const quickPreview = Consult.localAnalyzeBrainDump(combinedRaw, { sectorId: ST.sectorId, subIndustry: ST.subIndustry });
+  const safeLoadingBadge = (quickPreview && quickPreview.subIndustry && quickPreview.subIndustry !== '맞춤 캠페인')
+    ? quickPreview.subIndustry
+    : '이야기 핵심 정리 중';
+
+  showLoadingOverlay('고마워가 이야기를 정리하고 있어요', {
+    subject: safeLoadingBadge,
     motion: 'pencil',
-    startPct: 20,
+    startPct: 24,
     echoSteps: [
-      '입력하신 이야기 핵심 의도 파악 중',
+      '음성·구어체 핵심 비즈니스 의도 파악 중',
       '고마워톡 기능·카카오 규정 정밀 점검 중',
-      '5단 코스 초안 자동 세팅 중'
+      '맞춤 캠페인 기획 방향 정리 중'
     ]
   });
+
   try {
-    const res = await Consult.analyzeBrainDump(raw, {
+    const res = await Consult.analyzeBrainDump(combinedRaw, {
       mode: getAiMode(),
       proxyUrl: getProxyUrl(),
       token: ST.partnerToken || ST.userToken,
       sectorId: ST.sectorId,
       subIndustry: ST.subIndustry
     });
+
     ST.brainBriefing = res;
     ST.sectorId = res.sectorId || ST.sectorId || 'other';
     ST.subIndustry = res.subIndustry || ST.subIndustry || '맞춤 캠페인';
@@ -8916,7 +9573,6 @@ async function runBrainDumpAnalysis(overrideText) {
       ST.answers[1] = '';
     }
 
-    // 5단 코스 자동 초안 채움(Smart Pre-fill)
     for (let q = 1; q <= 5; q++) {
       if (res.prefilledAnswers && res.prefilledAnswers[q]) {
         ST.answers[q] = res.prefilledAnswers[q];
@@ -8933,87 +9589,65 @@ async function runBrainDumpAnalysis(overrideText) {
       applyBrandColorTheme(defCol.id, defCol.label, defCol.primary, defCol.secondary, false);
     }
     syncHeaderBadge();
-    renderBrainBriefingCard(res);
-    updateStickyCtaBar();
+    hideLoadingOverlay(true);
+
+    // 업종만 말하고 캠페인 내용이 없을 때는 고마워가 자연스럽게 되물어 내용을 마저 듣기!
+    if (res.needsTopicFollowUp) {
+      const followUpHtml = formatGomawarHtml(
+        res.gomawarFollowUp || ('**' + ST.subIndustry + '**을 운영하시는군요! 이번 캠페인으로 어떤 고객에게 무엇을 안내하거나 신청받고 싶으신가요?')
+      );
+      await appendBotChatSequence([followUpHtml]);
+      renderBottomSheetPhaseAInput('followup');
+      saveInterviewDraft();
+      return res;
+    }
+
+    // 말풍선 1 (찰떡 이해 & 맞춤 제안) + 말풍선 2 (확정 질문) 순차 출력
+    const adviceList = Array.isArray(res.adviceList) ? res.adviceList : [];
+    const adviceNoteHtml = adviceList.length
+      ? '<div class="chat-advice-note">💡 ' + esc(adviceList[0].coachingCopy || ('대신 고마워톡의 [' + adviceList[0].alternativeTitle + ']으로 구성하면 훨씬 안정적이에요!')) + '</div>'
+      : '';
+
+    const flowMiniHtml =
+      '<div class="chat-flow-mini">' +
+        '<div><strong>① 모집 주제</strong> · ' + esc(res.cleanTopic || (ST.subIndustry + ' 맞춤 신청')) + '</div>' +
+        '<div><strong>② 카톡 흐름</strong> · 신청 즉시 <span class="kw-accent">첫 알림톡</span> ➔ 후속 <span class="kw-accent">맞춤 자동 카톡</span></div>' +
+      '</div>';
+
+    const bubble1 =
+      '<div class="chat-summary-chip">✨ ' + esc(ST.subIndustry) + '</div>' +
+      '<div>' + formatGomawarHtml(res.gomawarSummary || res.summaryLine1 || '') + '</div>' +
+      flowMiniHtml +
+      adviceNoteHtml;
+
+    const bubble2 = wasRevise
+      ? '말씀하신 보완 사항을 반영해 다시 정리했어요! 파트너님, <span class="kw-accent">이 캠페인 방향</span>이 맞으신가요?'
+      : '파트너님, 제가 정리한 <span class="kw-accent">이 캠페인 방향</span>이 맞으신가요? 보완하고 싶은 점이 있다면 편하게 더 말씀해 주세요!';
+
+    await appendBotChatSequence([bubble1, bubble2]);
+    renderBottomSheetPhaseAConfirm();
     saveInterviewDraft();
     return res;
-  } finally {
-    hideLoadingOverlay(true);
-    const panel = $('#brain-briefing-panel');
-    if (panel && !panel.hidden && typeof panel.scrollIntoView === 'function') {
-      setTimeout(() => { try { panel.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {} }, 180);
-    }
+  } catch (err) {
+    hideLoadingOverlay(false);
+    showBotToast('이야기를 정리하는 중 잠시 문제가 생겼어요. 다시 시도해 주세요.');
+    return null;
   }
 }
 
 function renderBrainBriefingCard(res) {
-  const panel = $('#brain-briefing-panel');
-  if (!panel || !res) return;
-  panel.hidden = false;
-
-  const adviceList = Array.isArray(res.adviceList) ? res.adviceList : [];
-  const adviceHtml = adviceList.length
-    ? '<div class="briefing-advice-box">' +
-        '<div>💡 고마워톡 기능 · 카카오 규정 맞춤 조언</div>' +
-        adviceList.map(a =>
-          '<div style="background:#FFFFFF;padding:12px 13px;border-radius:12px;color:#78350F;font-weight:500">' +
-            esc(a.coachingCopy || ('파트너님, [' + a.unsupportedItem + '] 대신 고마워톡의 [' + a.alternativeTitle + ']으로 구성해 드릴게요!')) +
-          '</div>'
-        ).join('') +
-      '</div>'
-    : '<div class="briefing-advice-box ok">✅ 말씀해 주신 내용이 고마워톡 기능 및 카카오 알림톡·광고 규정과 100% 잘 맞아요!</div>';
-
-  const courseRows = Consult.Q_META.map(m => {
-    const filled = !!(res.prefilledMap && res.prefilledMap[m.n]);
-    return '<div class="briefing-course-row">' +
-      '<span>' + esc(m.courseLabel) + '</span>' +
-      '<span class="briefing-course-pill ' + (filled ? 'filled' : 'need') + '">' + (filled ? '✓ 초안 채움' : '보충 필요') + '</span>' +
-    '</div>';
-  }).join('');
-
-  const missingCnt = Array.isArray(res.missingQuestions) ? res.missingQuestions.length : 0;
-  const ctaLabel = missingCnt > 0
-    ? ('좋아요! 부족한 ' + missingCnt + '가지만 더 채우기 →')
-    : '좋아요! 채워진 초안 확인하고 다음으로 →';
-
-  panel.innerHTML =
-    '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">' +
-      '<span class="mode-choice-badge">✨ 전담 매니저 컨설팅 브리핑</span>' +
-      '<span class="context-tag">' + esc(res.subIndustry || '맞춤 업종') + '</span>' +
-    '</div>' +
-    '<div>' +
-      '<div class="briefing-sec-title">① 핵심 의도 요약</div>' +
-      '<div class="briefing-summary-box">' + esc(res.goalSummary || '') + '</div>' +
-    '</div>' +
-    '<div>' +
-      '<div class="briefing-sec-title">② 고마워톡 기능 · 규정 맞춤 조언</div>' +
-      adviceHtml +
-    '</div>' +
-    '<div>' +
-      '<div class="briefing-sec-title">③ 5단 코스 자동 초안 채움 현황</div>' +
-      '<div class="briefing-course-list">' + courseRows + '</div>' +
-    '</div>' +
-    '<button type="button" class="btn-primary" id="btn-brain-proceed-q" style="margin-top:4px">' + esc(ctaLabel) + '</button>';
-
-  const goBtn = $('#btn-brain-proceed-q');
-  if (goBtn) {
-    goBtn.onclick = () => proceedFromBrainBriefingToPinpointQ();
-  }
+  // V4.3: 브리핑 카드 대신 상단 #chat-stream 말풍선 + 하단 #bottom-action-sheet 단일 결정 시트로 표시
+  if (res) renderBottomSheetPhaseAConfirm();
 }
 
 async function proceedFromBrainBriefingToPinpointQ() {
   if (!ST.brainBriefing) return;
-  const firstMissing = (Array.isArray(ST.missingQList) && ST.missingQList.length > 0)
-    ? Number(ST.missingQList[0])
-    : 1;
-  ST.qNum = Math.max(1, Math.min(Consult.TOTAL_Q, firstMissing));
-  // STEP 3 진입 전 감지된 업종 팩의 Q1~Q5 맞춤 예시 15개를 100% 강제 로드·바인딩
+  ST.phaseAConfirmed = true;
+  appendUserChatBubble('네, 이 내용으로 5단계 세팅할게요!');
+  // Phase B는 1/5 신청페이지부터 5/5 날짜지정까지 객관식 추천 보기 선택 + 수정으로 명확히 진행!
+  ST.qNum = 1;
   await ensureStage3ExamplesBound();
-  goStage(3);
-  renderCurrentQuestion();
-  if (ST.missingQList.length > 0) {
-    showBotToast('이미 말씀하신 코스는 초안을 채워뒀어요! 부족한 항목부터 바로 이어갑니다.');
-  }
+  jumpToInterviewQuestion(1);
 }
 
 function buildStage3ExampleCtx() {
@@ -9036,7 +9670,7 @@ function buildStage3ExampleCtx() {
 async function ensureStage3ExamplesBound() {
   const ctx = buildStage3ExampleCtx();
   let batch = null;
-  showLoadingOverlay('맞춤 예시를 준비하고 있어요', { subject: ST.subIndustry || '맞춤 캠페인', icon: '✏️', context: 'questions' });
+  showLoadingOverlay('5단계 맞춤 추천 보기를 준비하고 있어요', { subject: ST.subIndustry || '맞춤 캠페인', icon: '✏️', context: 'questions' });
   try {
     batch = await Consult.generateConsultExamplesBatch(ctx);
   } catch (e) {
@@ -9060,7 +9694,382 @@ function renderCurrentQuestion() {
   jumpToInterviewQuestion(ST.qNum || 1);
 }
 
-/* ── V4.0 Phase 2: 유료 파트너 전용 단발·시리즈 메시지 퀵 모드 (3단계 1분 완성) ── */
+/* ── Phase B: 고마워톡 5대 단계(1/5 ~ 5/5) 객관식 보기 선택 + 선택 바탕 수정(Pick-and-Edit) ── */
+const PHASE_B_CHAT_PROMPTS = {
+  1: '먼저 <span class="kw-accent">① 신청페이지</span>에 담을 핵심 주제를 골라볼게요. 아래 추천 보기 중 가장 마음에 드는 것을 선택해 주세요!',
+  2: '다음은 <span class="kw-accent">② 신청질문</span>이에요. 신청할 때 객관식 질문을 하나 넣어두면 고객 유형별로 다른 카톡을 보낼 수 있어요!',
+  3: '이제 신청 직후 1초 만에 나가는 <span class="kw-accent">③ 첫 알림톡</span>을 정해볼게요. (카카오 규정상 순수 접수 확인·정보 안내로 깔끔하게 세팅해 드려요)',
+  4: '신청한 날을 기준으로 <span class="kw-accent">④ 며칠 뒤 자동 광고</span>를 챙겨드릴까요? 아래 추천 흐름 중 골라보세요!',
+  5: '마지막으로 <span class="kw-accent">⑤ 특정 날짜 지정 발송</span>이 필요하신가요? 원하시는 시기·목적을 고르시면 날짜와 시간도 바로 다듬으실 수 있어요.'
+};
+
+function renderPhaseBQuestionInKgm(pack) {
+  const qNum = Number(pack && pack.qNum) || ST.qNum || 1;
+  ST.qNum = qNum;
+  const meta = Consult.Q_META[qNum - 1] || Consult.Q_META[0];
+  const ctx = Object.assign(buildStage3ExampleCtx(), {
+    customExamplesMap: ST.customExamplesMap,
+    customQ1Text: ST.customQ1Text,
+    answers: ST.answers,
+    prefilledAnswer: ST.answers[qNum] || ''
+  });
+  const built = Consult.buildPhaseBStepOptions(qNum, ctx);
+  ST.phaseBOptions = built.options || [];
+
+  // 기존에 이미 고른 답변이 있으면 일치하는 보기 자동 선택, 없으면 첫 선택 대기(-1)
+  let initIdx = -1;
+  const existing = String(ST.answers[qNum] || '').trim();
+  if (existing) {
+    if (/건너뛰기|안 보냄|추가 질문 없이/.test(existing)) {
+      initIdx = ST.phaseBOptions.findIndex(o => o.isSkip);
+    } else {
+      const exactIdx = ST.phaseBOptions.findIndex(o => !o.isSkip && o.text.trim() === existing);
+      initIdx = exactIdx >= 0 ? exactIdx : 0;
+    }
+  }
+  ST.phaseBSelectedIdx = initIdx;
+
+  const stepTag = '<div class="chat-step-tag">' + qNum + '/5 · ' + esc((meta && meta.label) || '') + '</div>';
+  const qPrompt = PHASE_B_CHAT_PROMPTS[qNum] || highlightQuestionKeywords(Toss.toHtml(pack.questionText), qNum);
+
+  appendBotChatSequence([stepTag + '<div>' + qPrompt + '</div>']).then(() => {
+    if (ST.stage === 3 && ST.qNum === qNum) {
+      renderBottomSheetPhaseB(qNum, existing);
+    }
+  });
+}
+
+function renderBottomSheetPhaseB(qNum, existingOverride) {
+  const sh = $('#bottom-action-sheet');
+  if (!sh) return;
+  const options = ST.phaseBOptions || [];
+  const selIdx = ST.phaseBSelectedIdx;
+  const selOpt = (selIdx >= 0 && options[selIdx]) ? options[selIdx] : null;
+  const meta = Consult.Q_META[qNum - 1] || Consult.Q_META[0];
+
+  const cardsHtml = options.map((opt, idx) => {
+    const isSel = idx === selIdx;
+    return '<button type="button" class="sheet-radio-card' + (isSel ? ' selected' : '') + (opt.isSkip ? ' is-skip' : '') + '" data-pb-opt="' + idx + '">' +
+      '<span class="sheet-radio-dot" aria-hidden="true"></span>' +
+      '<span class="sheet-radio-body">' +
+        '<span class="sheet-radio-top">' +
+          '<span class="sheet-radio-badge">' + esc(opt.badge) + '</span>' +
+          '<span class="sheet-radio-title">' + esc(opt.title) + '</span>' +
+        '</span>' +
+        (opt.isSkip ? '' : '<span class="sheet-radio-preview">' + esc(opt.text) + '</span>') +
+      '</span>' +
+    '</button>';
+  }).join('');
+
+  // 선택한 보기를 바탕으로 즉시 수정 가능한 드로어 (비건너뛰기 옵션 선택 시 자동 오픈!)
+  let editDrawerHtml = '';
+  if (selOpt && !selOpt.isSkip) {
+    const currentText = (existingOverride !== undefined && existingOverride !== null && existingOverride !== '')
+      ? existingOverride
+      : (selOpt.editedText !== undefined ? selOpt.editedText : selOpt.text);
+    selOpt.editedText = currentText;
+
+    let extraControls = '';
+    if (qNum === 4) {
+      const curPreset = ST.intervalConfig.preset || selOpt.intervalPreset || 'D1_D3';
+      const presets4 = [
+        { id: 'D1_D3', lbl: '1일 · 3일 뒤' },
+        { id: 'D3', lbl: '3일 뒤' },
+        { id: 'D7', lbl: '7일 뒤' },
+        { id: 'D30', lbl: '30일 뒤' }
+      ];
+      extraControls =
+        '<div class="sheet-interval-pills">' +
+          presets4.map(p =>
+            '<button type="button" class="sheet-interval-pill' + (curPreset === p.id ? ' active' : '') + '" data-pb-q4-preset="' + p.id + '">' + esc(p.lbl) + '</button>'
+          ).join('') +
+        '</div>';
+    } else if (qNum === 5) {
+      const slots = ensureQ5Slots();
+      const s0 = slots[0];
+      if (!s0.date && selOpt.suggestedDate) s0.date = selOpt.suggestedDate;
+      if (!s0.time24 && selOpt.suggestedTime24) s0.time24 = selOpt.suggestedTime24;
+      const nightCheck = Consult.checkNightPolicyForMessage(5, currentText, [s0.time24 || '10:00']);
+      const nightWarn = nightCheck.blocked
+        ? '<div class="sheet-guardrail-box">' +
+            '<div>⚠️ 광고 메시지는 카카오 규정상 오후 8시~오전 8시 발송이 제한돼요.</div>' +
+            '<div style="display:flex;gap:6px">' +
+              '<button type="button" class="sheet-alt-btn" data-pb-q5-fix="09:00">오전 9:00으로 맞추기</button>' +
+              '<button type="button" class="sheet-alt-btn" data-pb-q5-fix="19:30">오후 7:30으로 맞추기</button>' +
+            '</div>' +
+          '</div>'
+        : '';
+      extraControls =
+        '<div class="sheet-date-row">' +
+          '<input type="date" class="sheet-date-in" id="sheet-q5-date" value="' + esc(s0.date || selOpt.suggestedDate || '') + '" aria-label="발송 날짜">' +
+          '<input type="time" class="sheet-date-in" id="sheet-q5-time" value="' + esc(s0.time24 || selOpt.suggestedTime24 || '10:00') + '" aria-label="발송 시각">' +
+        '</div>' +
+        nightWarn;
+    }
+
+    const guardHtml = ST.guardrail
+      ? '<div class="sheet-guardrail-box">' +
+          '<div>⚠️ ' + esc(ST.guardrail.exactMessage || ('고마워톡에서는 [' + ST.guardrail.reason + '] 기능은 지원하지 않아요.')) + '</div>' +
+          (ST.guardrail.alternatives || []).slice(0, 2).map((a, ai) =>
+            '<button type="button" class="sheet-alt-btn" data-pb-alt="' + ai + '">✏️ 대안 적용: ' + esc(a.label) + '</button>'
+          ).join('') +
+        '</div>'
+      : '';
+
+    editDrawerHtml =
+      '<div class="sheet-edit-drawer" id="sheet-edit-drawer">' +
+        '<div class="sheet-edit-head">' +
+          '<span>✏️ 선택 내용 다듬기 (그대로 다음 눌러도 돼요)</span>' +
+          '<button type="button" class="sheet-example-toggle" id="btn-sheet-voice" data-voice-target="sheet-edit-textarea">🎙️ 말로 수정</button>' +
+        '</div>' +
+        extraControls +
+        '<textarea class="sheet-ta" id="sheet-edit-textarea" rows="3">' + esc(currentText) + '</textarea>' +
+        guardHtml +
+      '</div>';
+  }
+
+  const nextLabel = '다음 (' + qNum + '/5) →';
+  const canProceed = !!selOpt;
+
+  sh.innerHTML =
+    '<div class="sheet-handle" aria-hidden="true"></div>' +
+    '<div class="sheet-header-row">' +
+      '<span class="sheet-title">' + esc((meta && meta.courseLabel) || (qNum + '단계 선택')) + '</span>' +
+      '<span class="sheet-sub-pill">' + qNum + '/5 · 선택 후 수정 가능</span>' +
+    '</div>' +
+    '<div class="sheet-scroll-body" id="sheet-scroll-body">' +
+      '<div class="sheet-radio-list" id="sheet-radio-list">' + cardsHtml + '</div>' +
+      editDrawerHtml +
+    '</div>' +
+    '<div class="sheet-footer">' +
+      '<button type="button" class="sheet-primary-btn" id="btn-sheet-phase-b-next"' + (canProceed ? '' : ' disabled') + '>' + esc(nextLabel) + '</button>' +
+    '</div>';
+
+  // 선택 후 수정 드로어가 열려 있으면 시트 내부를 부드럽게 내려 수정칸이 바로 보이게 정렬
+  if (selOpt && !selOpt.isSkip) {
+    const sb = $('#sheet-scroll-body');
+    const dr = $('#sheet-edit-drawer');
+    if (sb && dr) {
+      setTimeout(() => { try { sb.scrollTop = sb.scrollHeight; } catch (e) {} }, 40);
+    }
+  }
+
+  // 라디오 보기 카드 클릭 ➔ 즉시 선택 + 하단 수정 칸 자동 채움
+  $$('[data-pb-opt]', sh).forEach(btn => {
+    btn.onclick = () => {
+      const idx = Number(btn.dataset.pbOpt);
+      ST.phaseBSelectedIdx = idx;
+      ST.guardrail = null;
+      const opt = ST.phaseBOptions[idx];
+      if (opt && !opt.isSkip) {
+        if (qNum === 2) ST.skipFormQuestion = false;
+        if (qNum === 4) {
+          ST.intervalConfig = Object.assign({}, ST.intervalConfig, {
+            enabled: true,
+            preset: opt.intervalPreset || 'D1_D3',
+            label: opt.intervalLabel || '1일 · 3일 뒤 연속 챙기기',
+            days: opt.intervalDays || [1, 3],
+            message_hint: opt.editedText || opt.text
+          });
+        }
+        if (qNum === 5) {
+          ST.dateReservation.mode = 'ONCE';
+          const slots = ensureQ5Slots();
+          slots[0].date = opt.suggestedDate || slots[0].date;
+          slots[0].time24 = opt.suggestedTime24 || slots[0].time24 || '10:00';
+          slots[0].timeKo = Consult.formatTime24ToKo(slots[0].time24);
+          slots[0].message_hint = opt.editedText || opt.text;
+          syncQ5LegacyFlatFields();
+        }
+      } else if (opt && opt.isSkip) {
+        if (qNum === 2) ST.skipFormQuestion = true;
+        if (qNum === 4) ST.intervalConfig.preset = 'SKIP';
+        if (qNum === 5) ST.dateReservation.mode = 'SKIP';
+      }
+      renderBottomSheetPhaseB(qNum, opt && !opt.isSkip ? (opt.editedText || opt.text) : '');
+    };
+  });
+
+  const editTa = $('#sheet-edit-textarea');
+  if (editTa && selOpt) {
+    editTa.addEventListener('input', () => {
+      selOpt.editedText = editTa.value;
+      ST.userEditedQ[qNum] = true;
+      if ($('#interview-textarea')) $('#interview-textarea').value = editTa.value;
+      if (qNum === 5) {
+        const slots = ensureQ5Slots();
+        slots[0].message_hint = editTa.value.trim();
+        syncQ5LegacyFlatFields();
+      }
+    });
+  }
+  if ($('#btn-sheet-voice')) {
+    $('#btn-sheet-voice').onclick = () => toggleVoiceInput('sheet-edit-textarea', $('#btn-sheet-voice'), null);
+  }
+  $$('[data-pb-q4-preset]', sh).forEach(pBtn => {
+    pBtn.onclick = () => {
+      const pid = pBtn.dataset.pbQ4Preset;
+      const presetMap = {
+        D1_D3: { label: '1일 · 3일 뒤 연속 챙기기', days: [1, 3] },
+        D3: { label: '3일 뒤 맞춤 후속 발송', days: [3] },
+        D7: { label: '7일(일주일) 뒤 리마인드', days: [7] },
+        D30: { label: '30일(한 달) 뒤 정기 챙기기', days: [30] }
+      };
+      const info = presetMap[pid] || presetMap.D1_D3;
+      ST.intervalConfig = Object.assign({}, ST.intervalConfig, {
+        enabled: true, preset: pid, label: info.label, days: info.days
+      });
+      renderBottomSheetPhaseB(qNum, editTa ? editTa.value : selOpt.text);
+    };
+  });
+  if ($('#sheet-q5-date')) {
+    $('#sheet-q5-date').onchange = e => {
+      const slots = ensureQ5Slots();
+      slots[0].date = e.target.value;
+      syncQ5LegacyFlatFields();
+      renderBottomSheetPhaseB(qNum, editTa ? editTa.value : selOpt.text);
+    };
+  }
+  if ($('#sheet-q5-time')) {
+    $('#sheet-q5-time').onchange = e => {
+      const slots = ensureQ5Slots();
+      slots[0].time24 = e.target.value || '10:00';
+      slots[0].timeKo = Consult.formatTime24ToKo(slots[0].time24);
+      syncQ5LegacyFlatFields();
+      renderBottomSheetPhaseB(qNum, editTa ? editTa.value : selOpt.text);
+    };
+  }
+  $$('[data-pb-q5-fix]', sh).forEach(fBtn => {
+    fBtn.onclick = () => {
+      const slots = ensureQ5Slots();
+      slots[0].time24 = fBtn.dataset.pbQ5Fix || '09:00';
+      slots[0].timeKo = Consult.formatTime24ToKo(slots[0].time24);
+      syncQ5LegacyFlatFields();
+      ST.guardrail = null;
+      renderBottomSheetPhaseB(qNum, editTa ? editTa.value : selOpt.text);
+      showBotToast('발송 시각이 안전한 시간대로 변경되었어요!');
+    };
+  });
+  $$('[data-pb-alt]', sh).forEach(aBtn => {
+    aBtn.onclick = () => {
+      const alt = ST.guardrail && ST.guardrail.alternatives && ST.guardrail.alternatives[Number(aBtn.dataset.pbAlt)];
+      if (!alt || !selOpt) return;
+      selOpt.editedText = alt.draftText || alt.detail;
+      ST.guardrail = null;
+      renderBottomSheetPhaseB(qNum, selOpt.editedText);
+    };
+  });
+
+  if ($('#btn-sheet-phase-b-next')) {
+    $('#btn-sheet-phase-b-next').onclick = () => submitPhaseBAnswer();
+  }
+  scrollChatToBottom();
+}
+
+async function submitPhaseBAnswer() {
+  if (ST.isBusy) return;
+  const qNum = ST.qNum || 1;
+  const selOpt = (ST.phaseBSelectedIdx >= 0 && ST.phaseBOptions[ST.phaseBSelectedIdx]) ? ST.phaseBOptions[ST.phaseBSelectedIdx] : null;
+  if (!selOpt) {
+    showBotToast('추천 보기 중 하나를 먼저 선택해 주세요!');
+    return;
+  }
+
+  let finalText = '';
+  let q5TimeList = [];
+
+  if (selOpt.isSkip) {
+    finalText = selOpt.text;
+    if (qNum === 2) ST.skipFormQuestion = true;
+    if (qNum === 4) ST.intervalConfig.preset = 'SKIP';
+    if (qNum === 5) ST.dateReservation.mode = 'SKIP';
+    ST.answers[qNum] = finalText;
+    appendUserChatBubble(selOpt.title);
+    if (qNum >= Consult.TOTAL_Q) {
+      renderStage4BrandAssets();
+      goStage(4);
+      return;
+    }
+    jumpToInterviewQuestion(qNum + 1);
+    return;
+  }
+
+  const editTa = $('#sheet-edit-textarea');
+  finalText = String((editTa ? editTa.value : selOpt.editedText) || selOpt.text || '').trim();
+  if (qNum === 3 && finalText && typeof Consult.stripAlimtalkChannelAddSolicitation === 'function') {
+    finalText = Consult.stripAlimtalkChannelAddSolicitation(finalText);
+  }
+  if (qNum === 4) {
+    ST.intervalConfig.enabled = true;
+    if (!ST.intervalConfig.preset || ST.intervalConfig.preset === 'SKIP') {
+      ST.intervalConfig.preset = selOpt.intervalPreset || 'D1_D3';
+      ST.intervalConfig.label = selOpt.intervalLabel || '1일 · 3일 뒤 연속 챙기기';
+      ST.intervalConfig.days = selOpt.intervalDays || [1, 3];
+    }
+    ST.intervalConfig.message_hint = finalText;
+  }
+  if (qNum === 5) {
+    ST.dateReservation.mode = 'ONCE';
+    const slots = ensureQ5Slots();
+    if ($('#sheet-q5-date') && $('#sheet-q5-date').value) slots[0].date = $('#sheet-q5-date').value;
+    if ($('#sheet-q5-time') && $('#sheet-q5-time').value) {
+      slots[0].time24 = $('#sheet-q5-time').value;
+      slots[0].timeKo = Consult.formatTime24ToKo(slots[0].time24);
+    }
+    slots[0].message_hint = finalText;
+    syncQ5LegacyFlatFields();
+    const nightCheck = Consult.checkNightPolicyForMessage(5, finalText, [slots[0].time24 || '10:00']);
+    if (nightCheck.blocked) {
+      ST.guardrail = {
+        ruleId: 'night_friendtalk',
+        exactMessage: nightCheck.message,
+        alternatives: [
+          { label: '오후 7:30으로 맞추기', detail: '허용 시각 오후 7:30 발송', draftText: finalText },
+          { label: '오전 9:00으로 맞추기', detail: '허용 시각 오전 9:00 발송', draftText: finalText }
+        ]
+      };
+      renderBottomSheetPhaseB(qNum, finalText);
+      return;
+    }
+    q5TimeList = [slots[0].time24 || '10:00'];
+    finalText = buildQ5SummaryString();
+  }
+
+  // 실시간 고마워톡 매뉴얼 검문소 (로컬 즉시 체크)
+  const localCheck = Consult.checkFeasibilityLocal(finalText, { qNum: qNum, time24List: q5TimeList });
+  if (!localCheck.feasible) {
+    ST.guardrail = {
+      ruleId: localCheck.ruleId,
+      title: localCheck.title,
+      reason: localCheck.reason,
+      exactMessage: localCheck.exactMessage || '',
+      alternatives: localCheck.alternatives || []
+    };
+    renderBottomSheetPhaseB(qNum, editTa ? editTa.value : finalText);
+    return;
+  }
+
+  ST.answers[qNum] = finalText;
+  if ($('#interview-textarea')) $('#interview-textarea').value = finalText;
+  ST.guardrail = null;
+  if (qNum >= 1 && qNum <= 3) applyAutoTossFromText(qNum, finalText);
+
+  appendUserChatBubble(finalText);
+  saveInterviewDraft();
+
+  if (qNum >= Consult.TOTAL_Q) {
+    await appendBotChatSequence([
+      '5가지 핵심 내용을 완벽하게 정리해 주셨어요! 이제 <span class="kw-accent">브랜드 상호명과 스타일</span>만 확인하면 바로 완성돼요.'
+    ]);
+    renderStage4BrandAssets();
+    goStage(4);
+    return;
+  }
+
+  jumpToInterviewQuestion(qNum + 1);
+}
+
+/* ── V4.3 유료 파트너 전용 단발·시리즈 메시지 퀵 모드 (KGM 채팅창 + 바텀 시트 통일) ── */
 const QUICK_EXAMPLES = [
   {
     title: '🌕 추석 휴무 공지 알림톡 + 연휴 후 가을 이벤트 광고',
@@ -9077,59 +10086,132 @@ const QUICK_EXAMPLES = [
 ];
 
 function renderQuickExamples() {
-  const wrap = $('#quick-example-chips');
-  if (!wrap) return;
-  wrap.innerHTML = QUICK_EXAMPLES.map((ex, i) =>
-    '<button type="button" class="example-acc-item" data-qex-fill="' + i + '" style="padding:14px 16px;text-align:left">' +
-      '<div class="example-acc-title" style="white-space:normal">' + esc(ex.title) + '</div>' +
-      '<div style="font-size:16px;color:#475569;margin-top:4px;font-weight:400">' + esc(ex.text) + '</div>' +
-    '</button>'
-  ).join('');
-  $$('[data-qex-fill]', wrap).forEach(btn => {
-    btn.onclick = () => {
-      const ex = QUICK_EXAMPLES[Number(btn.dataset.qexFill)];
-      const ta = $('#quick-msg-input');
-      if (!ex || !ta) return;
-      ta.value = ex.text;
-      ta.dispatchEvent(new Event('input'));
-      ta.focus();
-    };
-  });
+  // V4.3: 퀵 모드 바텀 시트 내부에 통합됨
 }
 
 function startFullCampaignFlow() {
   ST.campaignMode = 'FULL_SET';
-  goStage('brain');
+  appendUserChatBubble('🚀 신규 고객 모집 풀 캠페인 세팅할게요');
+  openPhaseABrainStage(false);
 }
 
 function startQuickMessageFlow() {
   ST.campaignMode = 'QUICK_MESSAGE';
   ST.quickStep = 1;
+  appendUserChatBubble('⚡ 단발 · 시리즈 메시지만 빠르게 세팅할게요');
   goStage('quick');
   renderQuickStep(1);
 }
 
 function renderQuickStep(stepNum) {
   ST.quickStep = Math.max(1, Math.min(3, Number(stepNum) || 1));
-  [1, 2, 3].forEach(i => {
-    const pane = $('#quick-step-' + i);
-    if (pane) pane.hidden = (i !== ST.quickStep);
-    const pill = $('#qpill-' + i);
-    if (pill) {
-      pill.classList.toggle('active', i === ST.quickStep);
-      pill.classList.toggle('done', i < ST.quickStep);
-    }
-  });
   $('#stage-progress-label').textContent = '⚡ 단발·시리즈 퀵 모드 · ' + ST.quickStep + ' / 3';
   $('#stage-progress-fill').style.width = Math.round((ST.quickStep / 3) * 100) + '%';
   if ($('#hdr-progress-num')) $('#hdr-progress-num').textContent = ST.quickStep + '/3';
-  playKgmChatTyping('quick' + ST.quickStep);
 
-  if (ST.quickStep === 2) renderQuickScheduleCards();
-  if (ST.quickStep === 3) renderQuickSummaryAccordions();
-  updateStickyCtaBar();
+  if (ST.quickStep === 1) {
+    appendBotChatSequence([
+      '기존 고객에게 보낼 <span class="kw-accent">메시지 내용</span>을 편하게 알려주세요. 카카오 규정에 맞춰 <span class="kw-accent">알림톡</span>과 <span class="kw-accent">광고</span>를 자동 분류해 드려요.'
+    ]).then(() => renderBottomSheetQuick1());
+  } else if (ST.quickStep === 2) {
+    appendBotChatSequence([
+      esc(ST.quickGuideSummary || '카카오 규정에 맞춰 메시지를 자동 분류했어요.') + ' 원하시는 <span class="kw-accent">발송 방식과 일시</span>를 골라주세요.'
+    ]).then(() => renderBottomSheetQuick2());
+  } else {
+    appendBotChatSequence([
+      '정리된 <span class="kw-accent">메시지 초안</span>을 확인하고 세팅 요청을 눌러주세요!'
+    ]).then(() => renderBottomSheetQuick3());
+  }
   saveInterviewDraft();
-  if ($('#stage-viewport')) $('#stage-viewport').scrollTop = 0;
+}
+
+function renderBottomSheetQuick1() {
+  const sh = $('#bottom-action-sheet');
+  if (!sh) return;
+  sh.innerHTML =
+    '<div class="sheet-handle" aria-hidden="true"></div>' +
+    '<div class="sheet-header-row">' +
+      '<span class="sheet-title">1/3 · 보낼 메시지 내용 입력</span>' +
+      '<span class="sheet-sub-pill" id="quick-char-count">0자</span>' +
+    '</div>' +
+    '<button type="button" class="voice-btn" id="btn-quick-voice" data-voice-target="quick-msg-input">' +
+      '<span>🎙️</span><span id="quick-voice-label">음성으로 말하기</span>' +
+    '</button>' +
+    '<div class="voice-status-bar" id="quick-voice-status" hidden>' +
+      '<span class="voice-dot" aria-hidden="true"></span><span>듣고 있어요... 말씀이 끝나면 한 번 더 눌러주세요</span>' +
+    '</div>' +
+    '<textarea class="sheet-ta" id="quick-msg-input" maxlength="600" placeholder="예) 추석 연휴 휴무 안내 알림톡 하나랑, 연휴 끝나고 가을 이벤트 광고 메시지 하나 세팅해 주세요">' + esc(ST.quickRawText || '') + '</textarea>' +
+    '<div class="sheet-example-list">' +
+      QUICK_EXAMPLES.map((ex, i) => '<button type="button" class="sheet-example-btn" data-qex-fill="' + i + '">' + esc(ex.title) + '</button>').join('') +
+    '</div>' +
+    '<button type="button" class="sheet-primary-btn" id="btn-quick-sheet-next"' + ((ST.quickRawText || '').length < 4 ? ' disabled' : '') + '>메시지 자동 분류·초안 만들기 →</button>';
+
+  const ta = $('#quick-msg-input');
+  const nextBtn = $('#btn-quick-sheet-next');
+  if (ta) {
+    ta.addEventListener('input', () => {
+      ST.quickRawText = (ta.value || '').trim();
+      if ($('#quick-char-count')) $('#quick-char-count').textContent = (ta.value || '').length + '자';
+      if (nextBtn) nextBtn.disabled = ST.quickRawText.length < 4;
+      saveInterviewDraft();
+    });
+  }
+  if ($('#btn-quick-voice')) $('#btn-quick-voice').onclick = () => toggleVoiceInput('quick-msg-input', $('#btn-quick-voice'), $('#quick-voice-status'));
+  $$('[data-qex-fill]', sh).forEach(btn => {
+    btn.onclick = () => {
+      const ex = QUICK_EXAMPLES[Number(btn.dataset.qexFill)];
+      if (!ex || !ta) return;
+      ta.value = ex.text;
+      ta.dispatchEvent(new Event('input'));
+    };
+  });
+  if (nextBtn) nextBtn.onclick = () => runQuickAnalyze();
+  scrollChatToBottom();
+}
+
+function renderBottomSheetQuick2() {
+  const sh = $('#bottom-action-sheet');
+  if (!sh) return;
+  sh.innerHTML =
+    '<div class="sheet-handle" aria-hidden="true"></div>' +
+    '<div class="sheet-header-row"><span class="sheet-title">2/3 · 발송 방식 &amp; 일시 선택</span><span class="sheet-sub-pill">최대 3건</span></div>' +
+    '<div class="sheet-scroll-body">' +
+      '<div class="quick-delivery-grid">' +
+        '<button type="button" class="quick-delivery-btn" id="btn-quick-deliv-date"><span>🗓️ 특정 날짜·시각 지정 발송</span><span class="quick-delivery-sub">기존 고객 전체에게 원하는 날짜·시각 정각 동시 발송</span></button>' +
+        '<button type="button" class="quick-delivery-btn" id="btn-quick-deliv-interval"><span>⏱️ 기존 캠페인 간격발송 추가</span><span class="quick-delivery-sub">신규 신청 고객 대상 N일 뒤 자동 발송 추가</span></button>' +
+      '</div>' +
+      '<div id="quick-interval-notice" class="q5-unlimited-notice" hidden>⚠️ 과거 신청자 전체에게 보내시려면 [특정 날짜·시각 지정 발송]을 권장해 드려요.</div>' +
+      '<div id="quick-schedule-list" style="display:flex;flex-direction:column;gap:8px"></div>' +
+    '</div>' +
+    '<div class="sheet-footer">' +
+      '<button type="button" class="sheet-primary-btn" id="btn-quick-sheet-next">초안 확인하고 제출하기 →</button>' +
+    '</div>';
+
+  if ($('#btn-quick-deliv-date')) $('#btn-quick-deliv-date').onclick = () => { ST.quickDeliveryType = 'DATE'; renderQuickScheduleCards(); saveInterviewDraft(); };
+  if ($('#btn-quick-deliv-interval')) $('#btn-quick-deliv-interval').onclick = () => { ST.quickDeliveryType = 'INTERVAL'; renderQuickScheduleCards(); saveInterviewDraft(); };
+  if ($('#btn-quick-sheet-next')) $('#btn-quick-sheet-next').onclick = () => renderQuickStep(3);
+  renderQuickScheduleCards();
+  scrollChatToBottom();
+}
+
+function renderBottomSheetQuick3() {
+  const sh = $('#bottom-action-sheet');
+  if (!sh) return;
+  sh.innerHTML =
+    '<div class="sheet-handle" aria-hidden="true"></div>' +
+    '<div class="sheet-header-row"><span class="sheet-title">3/3 · 상호명 및 최종 초안 확인</span><span class="sheet-sub-pill">' + ST.quickItems.length + '건</span></div>' +
+    '<div class="sheet-scroll-body">' +
+      '<input type="text" class="field-input" id="quick-brand-input" placeholder="표시할 상호명 · 채널명 (예: 장희지 수학학원)" value="' + esc(ST.brandName || ST.partnerInfo.businessName || '') + '">' +
+      '<div id="quick-summary-accordions" class="sum-acc-list"></div>' +
+      '<div id="quick-submit-err" class="auth-msg-box err" hidden></div>' +
+    '</div>' +
+    '<div class="sheet-footer">' +
+      '<button type="button" class="sheet-primary-btn" id="btn-quick-sheet-next">⚡ 단발·시리즈 세팅 요청 제출하기</button>' +
+    '</div>';
+
+  if ($('#btn-quick-sheet-next')) $('#btn-quick-sheet-next').onclick = () => submitQuickMessageCampaign();
+  renderQuickSummaryAccordions();
+  scrollChatToBottom();
 }
 
 async function runQuickAnalyze(overrideText) {
@@ -9142,7 +10224,8 @@ async function runQuickAnalyze(overrideText) {
     return null;
   }
   ST.quickRawText = raw;
-  showLoadingOverlay('카카오 규정에 맞춰 메시지를 분류·작성 중이에요', {
+  appendUserChatBubble(raw);
+  showLoadingOverlay('고마워가 카카오 규정에 맞춰 분류 중이에요', {
     subject: ST.brandName || ST.partnerInfo.businessName || '단발·시리즈 퀵 세팅',
     motion: 'pencil',
     startPct: 22,
@@ -9168,8 +10251,6 @@ async function runQuickAnalyze(overrideText) {
 }
 
 function renderQuickScheduleCards() {
-  const sumEl = $('#quick-guide-summary');
-  if (sumEl) sumEl.textContent = ST.quickGuideSummary || '카카오 규정에 맞춰 메시지를 자동 분류했어요.';
   const dateBtn = $('#btn-quick-deliv-date');
   const intBtn = $('#btn-quick-deliv-interval');
   const notice = $('#quick-interval-notice');
@@ -9193,20 +10274,19 @@ function renderQuickScheduleCards() {
         '</div>'
       : '';
     const scheduleInputs = isInterval
-      ? '<div style="display:flex;gap:8px;align-items:center">' +
-          '<select class="picker-select" data-qint-days="' + idx + '">' +
+      ? '<div class="sheet-date-row">' +
+          '<select class="sheet-date-in" data-qint-days="' + idx + '">' +
             [1, 3, 7, 14, 30].map(d => '<option value="' + d + '"' + (Number(it.intervalDays) === d ? ' selected' : '') + '>' + d + '일 뒤 발송</option>').join('') +
           '</select>' +
-          '<input type="time" class="picker-date-in" data-qtime="' + idx + '" value="' + esc(it.sendTime24 || '10:00') + '">' +
+          '<input type="time" class="sheet-date-in" data-qtime="' + idx + '" value="' + esc(it.sendTime24 || '10:00') + '">' +
         '</div>'
-      : '<div style="display:flex;gap:8px;align-items:center">' +
-          '<input type="date" class="picker-date-in" data-qdate="' + idx + '" value="' + esc(it.sendDate || '') + '">' +
-          '<input type="time" class="picker-date-in" data-qtime="' + idx + '" value="' + esc(it.sendTime24 || '10:00') + '">' +
+      : '<div class="sheet-date-row">' +
+          '<input type="date" class="sheet-date-in" data-qdate="' + idx + '" value="' + esc(it.sendDate || '') + '">' +
+          '<input type="time" class="sheet-date-in" data-qtime="' + idx + '" value="' + esc(it.sendTime24 || '10:00') + '">' +
         '</div>';
-    return '<div class="quick-msg-card ' + (isAlim ? 'alimtalk' : 'ad') + '">' +
+    return '<div class="quick-msg-card ' + (isAlim ? 'alimtalk' : 'ad') + '" style="padding:11px 12px;gap:7px">' +
       '<span class="msg-type-badge ' + (isAlim ? 'info' : 'promo') + '">' + esc(it.typeBadge || it.typeLabel) + '</span>' +
-      '<div style="font-size:18.5px;font-weight:800;color:#0F172A">' + (idx + 1) + '. ' + esc(it.title) + '</div>' +
-      '<div style="font-size:16px;color:#475569;line-height:1.5">' + esc(it.complianceNote || '') + '</div>' +
+      '<div style="font-size:14.5px;font-weight:800;color:#1E2336">' + (idx + 1) + '. ' + esc(it.title) + '</div>' +
       scheduleInputs +
       warnHtml +
     '</div>';
@@ -9252,11 +10332,11 @@ function renderQuickSummaryAccordions() {
       : ((it.sendDate || '') + ' ' + Consult.formatTime24ToKo(it.sendTime24 || '10:00'));
     const bodyHtml = isOpen
       ? '<div class="sum-acc-body">' +
-          '<div style="font-size:16px;font-weight:800;color:#1D4ED8">⏰ 발송 일정: ' + esc(schedLabel) + '</div>' +
+          '<div style="font-size:13.5px;font-weight:800;color:#5336D6">⏰ 발송 일정: ' + esc(schedLabel) + '</div>' +
           '<textarea class="sum-inline-ta" data-qbody-edit="' + idx + '">' + esc(it.body || '') + '</textarea>' +
           '<div style="display:flex;gap:8px;align-items:center">' +
-            '<span style="font-size:16px;font-weight:700;color:#475569;flex-shrink:0">버튼명:</span>' +
-            '<input type="text" class="field-input" style="padding:10px 12px;font-size:16.5px" data-qbtn-edit="' + idx + '" value="' + esc(it.buttonName || '자세히 보기') + '">' +
+            '<span style="font-size:13.5px;font-weight:700;color:#4A4660;flex-shrink:0">버튼명:</span>' +
+            '<input type="text" class="field-input" style="padding:8px 10px;font-size:14px" data-qbtn-edit="' + idx + '" value="' + esc(it.buttonName || '자세히 보기') + '">' +
           '</div>' +
         '</div>'
       : '';
@@ -9287,7 +10367,6 @@ function renderQuickSummaryAccordions() {
 
 async function submitQuickMessageCampaign() {
   if (ST.isSubmitting || ST.isSubmitted) return null;
-  // 야간 광고 제한 최종 가드
   for (let i = 0; i < ST.quickItems.length; i++) {
     const it = ST.quickItems[i];
     if (it.category !== 'ALIMTALK_INFO' && Consult.isNightRestrictedTime(it.sendTime24 || '10:00')) {
@@ -9415,40 +10494,17 @@ async function submitQuickMessageCampaign() {
   }
 }
 
-/* ── V4.2 KGM 매니저 마스코트 SVG · 타이핑 말풍선(0.5s / 0.3s) · 핵심어 강조 · 모바일 1줄 훅-반전 패널 ── */
+/* ── V4.3 고마워톡 공식 원형 로고 아바타 · 타이핑 말풍선(0.35s) · 핵심어 강조 · 모바일 1줄 훅-반전 패널 ── */
 function getManagerAvatarSvg(size) {
-  const s = Number(size) || 34;
-  return '<svg class="gmt-mascot-svg" width="' + s + '" height="' + s + '" viewBox="0 0 80 80" fill="none">' +
-    '<circle cx="40" cy="40" r="40" fill="#CFDDF0"/>' +
-    '<line x1="29" y1="21" x2="29" y2="16.5" stroke="#1E293B" stroke-width="2.6" stroke-linecap="round"/>' +
-    '<line x1="51" y1="21" x2="51" y2="16.5" stroke="#1E293B" stroke-width="2.6" stroke-linecap="round"/>' +
-    '<circle cx="29" cy="15.5" r="2.1" fill="#2563EB"/>' +
-    '<circle cx="51" cy="15.5" r="2.1" fill="#2563EB"/>' +
-    '<path d="M60.5 39.5C64.5 39.5 66.5 36.2 66.5 32.2V29.5" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round"/>' +
-    '<rect x="62.2" y="22.8" width="8.6" height="7.6" rx="2.8" fill="#3B82F6" stroke="#1E293B" stroke-width="2"/>' +
-    '<circle cx="65.2" cy="26.6" r="1" fill="#FFFFFF"/>' +
-    '<circle cx="67.8" cy="26.6" r="1" fill="#FFFFFF"/>' +
-    '<rect x="24" y="57.5" width="7.5" height="6" rx="3.2" fill="#1E293B"/>' +
-    '<rect x="48.5" y="57.5" width="7.5" height="6" rx="3.2" fill="#1E293B"/>' +
-    '<rect x="17" y="21" width="46" height="39" rx="14.5" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.8"/>' +
-    '<rect x="23" y="26.5" width="34" height="19" rx="9" fill="#EBF4FF" stroke="#1E293B" stroke-width="2.2"/>' +
-    '<circle cx="33.5" cy="36" r="3.6" fill="#1E293B"/>' +
-    '<circle cx="46.5" cy="36" r="3.6" fill="#1E293B"/>' +
-    '<circle cx="32.2" cy="34.7" r="1.25" fill="#FFFFFF"/>' +
-    '<circle cx="45.2" cy="34.7" r="1.25" fill="#FFFFFF"/>' +
-    '<ellipse cx="26.5" cy="49.2" rx="4.2" ry="2.4" fill="#F9A8B8" fill-opacity="0.72"/>' +
-    '<ellipse cx="53.5" cy="49.2" rx="4.2" ry="2.4" fill="#F9A8B8" fill-opacity="0.72"/>' +
-    '<path d="M35.5 48.2C37 51.6 43 51.6 44.5 48.2" stroke="#1E293B" stroke-width="2.4" stroke-linecap="round"/>' +
-    '<rect x="23" y="53.2" width="7" height="3.2" rx="1.6" fill="#FDE047" stroke="#1E293B" stroke-width="1.3"/>' +
-    '<rect x="50" y="53.2" width="7" height="3.2" rx="1.6" fill="#FDE047" stroke="#1E293B" stroke-width="1.3"/>' +
-  '</svg>';
+  const s = Number(size) || 36;
+  return '<img src="assets/gomawar-logo.png" alt="고마워" class="gmt-logo-img" width="' + s + '" height="' + s + '">';
 }
 
 function mountManagerAvatars() {
   const hdrAv = $('#hdr-manager-avatar');
-  if (hdrAv) hdrAv.innerHTML = getManagerAvatarSvg(34);
+  if (hdrAv) hdrAv.innerHTML = getManagerAvatarSvg(36);
   $$('[data-manager-avatar]').forEach(el => {
-    const sz = Number(el.dataset.managerAvatar) || 34;
+    const sz = Number(el.dataset.managerAvatar) || 36;
     el.innerHTML = getManagerAvatarSvg(sz);
   });
 }
@@ -9856,6 +10912,14 @@ window.BOT = {
   runBrainDumpAnalysis,
   renderBrainBriefingCard,
   proceedFromBrainBriefingToPinpointQ,
+  openKgmModeStage,
+  openPhaseABrainStage,
+  renderBottomSheetPhaseAInput,
+  renderBottomSheetPhaseAConfirm,
+  renderBottomSheetPhaseB,
+  submitPhaseBAnswer,
+  appendBotChatSequence,
+  appendUserChatBubble,
   openCustomConsultFromPcShowcase,
   toggleMobileHookPanel,
   playIntroBubbleTyping,

@@ -2964,7 +2964,31 @@
     return t;
   };
 
-  // 사용자 자유 입력문 스마트 정제 & [핵심 업종 명사(최대 12자) / 캠페인 목표] 분리 엔진
+  // ── V4.3 음성 추임새·구어체 군더더기 완벽 제거기 (말하듯 입력해도 핵심 비즈니스 의미만 정밀 보존)
+  var SPEECH_LEAD_FILLER_RE = /^(?:(?:어+|음+|아+|에+|으+|그+|그게|저기|저기요|있잖아|있잖아요|일단|사실|솔직히|말하자면|뭐랄까|그러니까|근까|근데|그런데|그래서|그리고|네|예|음\.\.\.|어\.\.\.)[\s,]+)+/i;
+  var SPEECH_SELF_PREAMBLE_RE = /^(?:(?:내|내가|나는|난|제|제가|저는|전|저희|저희는|저희가|우리|우리는|우리가|우린)[\s,]+)?(?:(?:지금|이번에|앞으로|딱|좀|한번)\s+)?(?:(?:하고\s*싶은|하려는|할려는|해보고\s*싶은|만들고\s*싶은|원하는|생각하고\s*있는|고민하고\s*있는)\s*(?:거는|건|게|것은|것|내용은|캠페인은))[\s,:]+/i;
+  var SPEECH_MID_FILLER_RE = /(?:^|\s)(?:어+|음+|아+|그게|저기요?|있잖아요?|말하자면|뭐랄까|그러니까|근까)(?=\s|$)/g;
+  var SPEECH_TRAILING_CRM_RE = /\s*(?:그런|이런|요런|저런)?\s*(?:카톡|카카오톡|카카오)?\s*(?:crm|씨알엠|자동화|캠페인|시스템|서비스|프로그램|봇|챗봇)(?:을|를|이|가)?\s*(?:만들고\s*싶[어어요습다]*|하고\s*싶[어어요습다]*|해보고\s*싶[어어요습다]*|구축하고\s*싶[어어요습다]*|돌리고\s*싶[어어요습다]*|운영하고\s*싶[어어요습다]*|세팅하고\s*싶[어어요습다]*|부탁[해요드립니다]*)?\s*[.!~]*$/i;
+  var LABEL_STOPWORD_RE = /^(?:어|어어|음|음음|아|아아|그|그게|내|내가|나|나는|난|제|제가|저|저는|전|저기|저희|저희는|저희가|우리|우리는|우리가|우린|있잖아|있잖아요|일단|사실|솔직히|말하자면|뭐랄까|그러니까|근데|그런데|그래서|그리고|하고|싶은|싶어|싶어요|싶습니다|거는|건|게|것은|것|하려는|할려는|원하는|만들고|그런|이런|저런|어디서나|자동으로|보내고|보내주고|문의하고|받고|알리고|하는|있는|되는|카톡|카카오톡|crm|씨알엠|작은|조그만|이번에|새로|현재|지금|혼자|직접|열심히|전문가인데|전문가인데요|전문가입니다|운영하는데|운영해요|운영합니다|하는데|하는데요|인데요|입니다|이에요|예요)$/i;
+
+  CONSULT.cleanSpeechFillers = function (rawText) {
+    var s = String(rawText == null ? '' : rawText).replace(/\s+/g, ' ').trim();
+    if (!s) return '';
+    for (var pass = 0; pass < 3; pass++) {
+      var prev = s;
+      s = s.replace(SPEECH_LEAD_FILLER_RE, '').trim();
+      s = s.replace(SPEECH_SELF_PREAMBLE_RE, '').trim();
+      s = s.replace(/^(?:내|내가|나는|난|제|제가|저는|전|저희는|저희가|우리는|우리가|우린)\s+(?=(?:하고\s*싶은|하려는|할려는|원하는|만들고\s*싶은))/i, '').trim();
+      if (s === prev) break;
+    }
+    s = s.replace(SPEECH_MID_FILLER_RE, ' ').replace(/\s+/g, ' ').trim();
+    s = s.replace(SPEECH_TRAILING_CRM_RE, '').trim();
+    s = s.replace(/\s*(?:만들고|하고|해보고|구축하고|진행하고)\s*싶(?:어|어요|습니다|다)?\s*[.!~]*$/i, '').trim();
+    s = s.replace(/\s+(?:그런|이런|요런)\s*$/g, '').trim();
+    return s.replace(/^[,.\s]+|[,.\s]+$/g, '').trim();
+  };
+
+  // 사용자 자유 입력문 스마트 정제 & [핵심 업종 명사 / 캠페인 목표] 의미 기반 추출 엔진 (앞 2어절 기계 절단 완전 폐기!)
   CONSULT.sanitizeSubIndustryLabel = function (rawInput, sectorId) {
     var raw = String(rawInput == null ? '' : rawInput).replace(/\s+/g, ' ').trim();
     var sec = CONSULT.getSector(sectorId);
@@ -2973,13 +2997,14 @@
       return { cleanLabel: fallbackShort, extractedGoal: '', isConversational: false, isPolitics: false };
     }
 
-    var isPolitics = CONSULT.isPoliticsDomain(raw);
+    var cleaned = CONSULT.cleanSpeechFillers(raw) || raw;
+    var isPolitics = CONSULT.isPoliticsDomain(cleaned);
     var convRe = /(목표(야|예요|이에요|입니다)?|하고\s*싶(어|어요|습니다|다)?|모으고\s*싶|늘리고\s*싶|알리고\s*싶|운영\s*(중|하고|해요|합니다)|하는데|하고\s*있|준비\s*(중|하고)|당선|출마|입니다$|이에요$|예요$|거야$|이야$|어요$|아요$|해요$|야$|해$)/;
     var isConv = convRe.test(raw) || raw.length > 14;
 
     var extractedGoal = '';
     if (isConv) {
-      extractedGoal = raw
+      extractedGoal = cleaned
         .replace(/^(정치인|사업가|자영업자|대표|원장)\s+/g, '')
         .replace(/\s*목표야$/g, '을 목표로 캠페인을 진행하고 싶어요.')
         .replace(/\s*목표예요$/g, '을 목표로 캠페인을 진행하고 싶어요.')
@@ -2993,48 +3018,78 @@
       }
     }
 
-    var label = raw;
-    // 1) 목표·서술 구절 뒤쪽 잘라내기
-    label = label
-      .replace(/\s*(당선|출마|홍보|모집|확보|유치|증대|달성|구축)?\s*목표(야|예요|이에요|입니다|로|임)?.*$/g, '')
-      .replace(/\s*(단골|고객|회원|수강생|유권자|지지자|참석자|문의|예약)?\s*(을|를)?\s*(모으고|늘리고|알리고|홍보하고|만들고|하고)\s*싶.*$/g, '')
-      .replace(/\s*(운영\s*(중|하고|해요|합니다)|하는데|하고\s*있(어|어요|습니다)|준비\s*중).*$/g, '')
-      .replace(/(입니다|이에요|예요|거야|이야|어요|아요|해요|할래요|할래|야|해)\s*[.!?]*$/g, '')
-      .trim();
+    // 1) 스마트 도메인 의미 매칭 우선 (문장 전체에서 핵심 사업·주제 라벨 추출)
+    var smartDet = detectSectorFromBrainDump(cleaned);
+    if (smartDet && smartDet.subIndustry) {
+      return {
+        cleanLabel: smartDet.subIndustry,
+        extractedGoal: extractedGoal,
+        isConversational: isConv,
+        isPolitics: isPolitics
+      };
+    }
 
-    // 2) 불필요한 수식어·조사 정리 ("남양주에서 작은 카페" -> "남양주 카페")
-    label = label
-      .replace(/([가-힣]{2,6})에서\s+/g, '$1 ')
-      .replace(/(?:^|\s)(작은|조그만|우리|저희|이번에|새로|현재|지금|혼자|직접|열심히)\s+/g, ' ')
-      .replace(/\s+/g, ' ')
-      .trim();
-
-    // 3) 정치/선거 도메인 명사 정제 ("정치인 남양주 시장" -> "남양주 시장 후보")
+    var label = cleaned;
+    // 2) 정치/선거 도메인 명사 정제 ("정치인 남양주 시장" -> "남양주 시장 후보")
     if (isPolitics) {
-      label = label.replace(/^정치인\s+/g, '').trim();
+      label = label
+        .replace(/\s*(당선|출마|홍보|모집|확보|유치|증대|달성|구축)?\s*목표(야|예요|이에요|입니다|로|임)?.*$/g, '')
+        .replace(/^정치인\s+/g, '')
+        .replace(/(입니다|이에요|예요|거야|이야|어요|아요|해요|할래요|할래|야|해)\s*[.!?]*$/g, '')
+        .trim();
       if (/(시장|구청장|군수|도지사|국회의원|시의원|도의원|구의원|의원)$/.test(label) && !/(후보|캠프|의원실)$/.test(label)) {
         label = label + ' 후보';
       }
       if (!label || label === '정치' || label === '선거') {
         label = '선거·의정 캠프';
       }
+      return {
+        cleanLabel: tFirst(label, 16),
+        extractedGoal: extractedGoal,
+        isConversational: isConv,
+        isPolitics: true
+      };
     }
 
-    // 4) 끝 조사 제거 & 최대 12자 깔끔 절단
-    label = label.replace(/\s*(을|를|이|가|은|는|의|에|로|으로|와|과|도)$/g, '').trim();
-    if (!label) label = fallbackShort;
-    var chars = Array.from(label);
-    if (chars.length > 12) {
-      var words = label.split(/\s+/);
+    // 3) 구어체 종결·서술부 정리 (문장 앞의 '하고 싶은 거는'은 이미 cleanSpeechFillers로 제거됨)
+    label = label
+      .replace(/^(?:나는|난|저는|전|저희는|저희가|저희|제가|우리는|우리가|내가|우린)\s+/g, '')
+      .replace(/\s*(당선|출마|홍보|모집|확보|유치|증대|달성|구축)?\s*목표(야|예요|이에요|입니다|로|임)?$/g, '')
+      .replace(/\s*(운영\s*(중|하고|해요|합니다)|하는데요?|하고\s*있(어|어요|습니다)|준비\s*중|전문가인데요?|전문가입니다|업체인데요?|업체입니다).*$/g, '')
+      .replace(/(입니다|이에요|예요|인데요?|거야|이야|어요|아요|해요|할래요|할래|야|해)\s*[.!?]*$/g, '')
+      .replace(/([가-힣]{2,6})에서\s+/g, '$1 ')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    // 4) 의미 있는 핵심 명사 토큰만 선별 (추임새·대명사·서술어 조각 0% 보장)
+    var tokens = label.split(/\s+/).map(function (tok) {
+      return tok
+        .replace(/^[,/·(「'"“‘]+|[,/·)「'"”’]+$/g, '')
+        .replace(/(?:에서|으로|로|까지|부터|에게|한테)$/, '')
+        .replace(/(?:을|를|이|가|은|는|의|에|와|과|도)$/, '');
+    }).filter(function (tok) {
+      if (!tok || tok.length < 2) return false;
+      if (LABEL_STOPWORD_RE.test(tok)) return false;
+      if (/(?:하고|하는|되는|보내고|받고|문의하고|만들고|싶은|싶어|인데|인데요|해요|합니다|해요|려고)$/.test(tok)) return false;
+      return true;
+    });
+
+    if (tokens.length) {
       var built = '';
-      for (var w = 0; w < words.length; w++) {
-        var next = built ? (built + ' ' + words[w]) : words[w];
-        if (Array.from(next).length <= 12) built = next;
+      for (var w = 0; w < tokens.length && w < 3; w++) {
+        var next = built ? (built + ' ' + tokens[w]) : tokens[w];
+        if (Array.from(next).length <= 16) built = next;
         else break;
       }
-      label = built || chars.slice(0, 12).join('');
+      label = built || tokens[0];
+    } else {
+      label = fallbackShort;
     }
+
     label = label.replace(/\s*(을|를|이|가|은|는|의|에|로|와|과)$/g, '').trim() || fallbackShort;
+    if (LABEL_STOPWORD_RE.test(label) || Array.from(label).length < 2) {
+      label = fallbackShort;
+    }
 
     return {
       cleanLabel: label,
@@ -3333,12 +3388,75 @@
 
   // ── 2) Step 2: 파트너 주관식 목표 100% 보존 AI 맞춤 운영 흐름 생성 (정형 객관식으로 덮어쓰기 금지!)
   CONSULT.buildCustomScenarioExamples = function (goalText, subLabel, isPolitics) {
-    var rawGoal = String(goalText || '').replace(/\s+/g, ' ').trim();
+    var rawGoal = CONSULT.cleanSpeechFillers(goalText || '');
     var sub = String(subLabel || '우리 브랜드').trim();
     var topic = rawGoal
       .replace(/(?:을|를)?\s*(?:하고\s*싶어요|만들고\s*싶어요|늘리고\s*싶어요|알리고\s*싶어요|진행하고\s*싶어요|목표예요|목표입니다)\.?$/g, '')
       .trim() || rawGoal || sub;
     var shortTopic = tFirst(topic, 26);
+    var hay = (rawGoal + ' ' + sub);
+    var isPcQuote = /조립\s*PC|PC\s*조립|맞춤\s*PC|게이밍\s*PC|PC\s*견적|컴퓨터\s*조립|컴퓨터\s*견적/i.test(hay);
+    var isGeneralQuote = !isPcQuote && /견적|인테리어|리모델링|시공|설치|청소|이사|정비|수리|제작\s*문의/i.test(hay);
+
+    if (isPcQuote) {
+      return {
+        1: [
+          "전국 어디서나 용도와 예산만 고르면 1분 만에 맞춤 조립 PC 견적서를 카톡으로 받아보는 신청페이지",
+          "게이밍·영상편집·사무용별 가성비 추천 사양과 투명한 부품 견적을 비교해 주는 맞춤 PC 상담 신청페이지",
+          "용산 전문가가 직접 검수·안전 배송·A/S까지 책임지는 전국 맞춤 조립 PC 무료 견적 신청페이지"
+        ],
+        2: [
+          "주로 사용하실 PC 용도를 선택해 주세요 — '고성능 게이밍' / '영상편집·디자인 작업' / '사무·가성비 입문'",
+          "생각하시는 PC 예산대를 선택해 주세요 — '100만 원 이하 실속형' / '150만 원대 인기형' / '프리미엄 하이엔드'",
+          "희망하시는 견적 안내 방식을 선택해 주세요 — '카톡 견적서 바로 받기' / '부품 비교 상담 희망' / '당일 출고 가능 모델 추천'"
+        ],
+        3: [
+          "맞춤 PC 견적 문의가 정상 접수되었습니다. 선택하신 용도·예산 기준 견적 안내 절차와 예상 회신 시간을 첫 알림톡으로 바로 보내드릴게요.",
+          "조립 PC 견적 신청이 완료되었습니다. 담당 전문가 배정 안내와 부품 호환·안전 배송 기준 안내 링크를 1초 만에 발송할게요.",
+          "견적 접수가 확인되었습니다. 신청 내역 확인 링크와 자주 묻는 조립·배송·A/S 안내 페이지를 첫 알림톡으로 보내드릴게요."
+        ],
+        4: [
+          "1일 뒤 용도별 인기 조립 PC 추천 사양 가이드를 보내고, 3일 뒤 실제 전국 출고 후기와 조립비 우대 혜택 광고를 자동 발송합니다.",
+          "3일 뒤 예산별 가성비 부품 조합 비교와 실제 구매 고객 후기, 1:1 재견적 상담 안내 광고를 보내드립니다.",
+          "7일 뒤 이번 달 추천 조립 PC 스펙표와 전국 안전 배송·A/S 보장 혜택 안내 광고를 자동으로 챙겨드립니다."
+        ],
+        5: [
+          "이번 주 금요일 오전 10시에 주말 한정 인기 조립 PC 특가 및 무료 조립 혜택 마감 안내를 신청자 전원에게 동시 발송합니다.",
+          "다음 주 월요일 오전 9시 30분에 신규 그래픽카드·CPU 입고 소식과 빠른 출고 예약 안내를 전원에게 발송합니다.",
+          "이달 말일 오전 10시에 월말 한정 가성비 PC 구성 및 무료 안전 배송 마감 리마인드 광고를 예약 발송합니다."
+        ]
+      };
+    }
+
+    if (isGeneralQuote) {
+      return {
+        1: [
+          "조건과 희망 일정만 선택하면 1분 만에 투명한 '" + shortTopic + "' 맞춤 견적서를 카톡으로 받아보는 신청페이지",
+          "'" + shortTopic + "' 실제 시공·진행 사례와 항목별 예상 비용을 한눈에 보고 무료 상담을 신청하는 페이지",
+          "불필요한 추가 비용 없이 전문가와 1:1로 비교해 보는 '" + shortTopic + "' 무료 견적·상담 신청페이지"
+        ],
+        2: [
+          "가장 원하시는 서비스 범위를 선택해 주세요 — '전체 맞춤 진행' / '부분·핵심 항목만' / '비용 비교 먼저'",
+          "생각하시는 진행 시기를 선택해 주세요 — '이번 달 빠른 진행' / '1~2개월 이내' / '사전 예산 확인 단계'",
+          "희망하시는 안내 방식을 선택해 주세요 — '카톡 견적서 먼저 받기' / '전화 1:1 상담' / '현장·방문 실측 예약'"
+        ],
+        3: [
+          "'" + shortTopic + "' 견적 문의가 정상 접수되었습니다. 접수 내역 확인과 예상 견적 안내 절차를 첫 알림톡으로 바로 보내드릴게요.",
+          "신청이 완료되었습니다. 담당 전문가 확인 후 안내드리는 절차와 사전 체크리스트 링크를 첫 알림톡으로 1초 만에 발송할게요.",
+          "상담 접수가 확정되었습니다. 신청 내역 확인 링크와 자주 묻는 진행 절차·일정 안내를 첫 알림톡으로 전해드릴게요."
+        ],
+        4: [
+          "1일 뒤 '" + shortTopic + "' 견적 볼 때 꼭 확인할 체크 포인트를 보내고, 3일 뒤 실제 진행 사례와 특별 우대 혜택 광고를 자동 발송합니다.",
+          "3일 뒤 실제 고객 후기와 예산별 추천 구성 비교, 빠른 일정 확보 안내 광고를 자동으로 챙겨드립니다.",
+          "7일 뒤 이달 추천 패키지 안내와 1:1 재견적·상담 예약 혜택 광고를 자동 발송합니다."
+        ],
+        5: [
+          "이번 주 금요일 오전 10시에 이달 예약 마감 임박 안내와 우선 상담 혜택을 신청자 전원에게 동시 발송합니다.",
+          "다음 주 월요일 오전 9시 30분에 신규 시즌 일정 오픈 소식과 빠른 접수 링크를 전원에게 발송합니다.",
+          "이달 말일 오전 10시에 월말 한정 특별 우대 혜택 마감 리마인드 광고를 신청자 전원에게 예약 발송합니다."
+        ]
+      };
+    }
 
     var q1List = isPolitics
       ? [
@@ -3347,25 +3465,25 @@
           "'" + shortTopic + "' 진행 경과와 현장 활동 소식을 카톡으로 정기 전달하는 소통 신청페이지"
         ]
       : [
-          "혼자 시작하면 작심삼일로 끝나는 고객을 위해 '" + shortTopic + "' 핵심 과정과 신청 혜택을 안내하는 신청페이지",
-          "'" + shortTopic + "'에 관심 있지만 시작이 망설여지는 고객을 위한 무료 사전 진단·상담 모집 신청페이지",
-          "'" + shortTopic + "' 실제 성공 사례와 단계별 로드맵을 보여주고 1초 간편 신청을 받는 모집 신청페이지"
+          "'" + shortTopic + "'에 관심 있는 고객을 위해 핵심 안내와 간편 신청 혜택을 한눈에 보여주는 신청페이지",
+          "'" + shortTopic + "'을 고민 중인 고객이 부담 없이 1분 만에 무료 상담·체험을 신청하는 페이지",
+          "'" + shortTopic + "' 실제 후기와 진행 과정을 보여주고 1초 간편 신청을 받는 모집 신청페이지"
         ];
 
     var q2List;
-    if (/복근|바디프로필|헬스|피트니스|다이어트|운동|요가|필라테스|\bPT\b|식단/i.test(rawGoal + ' ' + sub)) {
+    if (/복근|바디프로필|헬스|피트니스|다이어트|운동|요가|필라테스|\bPT\b|식단/i.test(hay)) {
       q2List = [
         "현재 운동 경험을 선택해 주세요 — '운동이 처음인 입문자' / '헬스장 유경험자' / '바디프로필·대회 준비'",
         "가장 집중하고 싶은 목표를 선택해 주세요 — '6주 복근·체지방 감량' / '탄탄한 바디라인·근력' / '식단·루틴 밀착 관리'",
         "희망하시는 참여 시간대를 선택해 주세요 — '출근 전 오전반' / '퇴근 후 저녁반' / '주말 집중반'"
       ];
-    } else if (/학원|강의|클래스|특강|교육|수학|영어|한국어|입시|코딩|세미나|수강생/i.test(rawGoal + ' ' + sub)) {
+    } else if (/학원|강의|클래스|특강|교육|수학|영어|한국어|입시|코딩|세미나|수강생/i.test(hay)) {
       q2List = [
         "현재 실력·경험 단계를 선택해 주세요 — '완전 처음 입문자' / '기초 경험 있음' / '실전 심화 목표'",
         "가장 해결하고 싶은 고민을 선택해 주세요 — '기초 개념 정리' / '실전 적용·피드백' / '단기 성과 달성'",
         "희망하시는 수강 방식을 선택해 주세요 — '현장 오프라인 참여' / '온라인 라이브 참여' / '상담 먼저 받기'"
       ];
-    } else if (/사과|과일|농원|식품|쇼핑몰|브랜드|상품|공구|구매|매장|카페/i.test(rawGoal + ' ' + sub)) {
+    } else if (/사과|과일|농원|식품|쇼핑몰|브랜드|상품|공구|구매|매장|카페/i.test(hay)) {
       q2List = [
         "가장 관심 있는 구성을 선택해 주세요 — '가성비 실속 구성' / '프리미엄 선물 구성' / '정기 배송 체험'",
         "주로 이용하시는 목적을 선택해 주세요 — '본인·가족용' / '지인·거래처 선물용' / '첫 체험 먼저'",
@@ -3398,9 +3516,9 @@
     ];
 
     var q5List = [
-      "12월 15일 오전 9시 30분에 '" + shortTopic + "' 마감 임박 안내와 우선 신청 링크를 전원에게 동시 발송하고 싶어요.",
-      "12월 20일 오전 10시에 '" + shortTopic + "' 시작 전 최종 일정과 준비물 안내를 한 번에 보내고 싶어요.",
-      "12월 28일 오전 9시에 '" + shortTopic + "' 얼리버드 특별 혜택 마감 안내를 신청자 전원에게 예약 발송하고 싶어요."
+      "이번 주 금요일 오전 9시 30분에 '" + shortTopic + "' 마감 임박 안내와 우선 신청 링크를 전원에게 동시 발송하고 싶어요.",
+      "다음 주 수요일 오전 10시에 '" + shortTopic + "' 시작 전 최종 일정과 준비물 안내를 한 번에 보내고 싶어요.",
+      "이달 말일 오전 9시에 '" + shortTopic + "' 얼리버드 특별 혜택 마감 안내를 신청자 전원에게 예약 발송하고 싶어요."
     ];
 
     return { 1: q1List, 2: q2List, 3: q3List, 4: q4List, 5: q5List };
@@ -4463,9 +4581,28 @@
   //        - 유료 파트너 전용 단발·시리즈 퀵 모드 (알림톡 vs 광고 자동 판별 + 날짜/간격 발송 직렬화)
   // ─────────────────────────────────────────────────────────────
   function detectSectorFromBrainDump(text) {
-    var s = String(text || '');
+    var s = CONSULT.cleanSpeechFillers(text || '') || String(text || '');
     if (/국회의원|시장\s*후보|구청장|시의원|도의원|군수|선거|공약|의정|캠프|후보자|지역구/.test(s)) {
       return { sectorId: 'community', subIndustry: '정치·의정 캠프' };
+    }
+    if (/조립\s*PC|PC\s*조립|맞춤\s*PC|게이밍\s*PC|PC\s*견적|컴퓨터\s*조립|컴퓨터\s*견적|컴퓨터\s*수리|노트북\s*견적/i.test(s)) {
+      var pcLbl = /전국/.test(s) ? '조립 PC · 전국 맞춤 견적' : (/견적/.test(s) ? '조립 PC · 맞춤 견적' : '조립 PC 전문');
+      return { sectorId: 'ecommerce', subIndustry: pcLbl };
+    }
+    if (/인테리어|리모델링|도배|장판|타일|욕실\s*시공|주방\s*시공|건축\s*시공|간판\s*제작/.test(s)) {
+      return { sectorId: 'local_store', subIndustry: /견적/.test(s) ? '인테리어 · 맞춤 견적' : '인테리어·시공' };
+    }
+    if (/입주\s*청소|이사\s*청소|에어컨\s*청소|줄눈|방역|해충|포장\s*이사|용달/.test(s)) {
+      return { sectorId: 'local_store', subIndustry: /이사/.test(s) ? '이사·운송 견적' : '청소·홈케어' };
+    }
+    if (/자동차|중고차|신차|렌터카|리스|자동차\s*정비|카센터|디테일링|세차|썬팅|블랙박스/.test(s)) {
+      return { sectorId: 'local_store', subIndustry: /중고차|신차|리스|렌터카/.test(s) ? '자동차 상담·견적' : '자동차 정비·케어' };
+    }
+    if (/웨딩|결혼식|스튜디오|사진관|프로필\s*촬영|가족사진|돌잔치|꽃집|플라워/.test(s)) {
+      return { sectorId: 'local_store', subIndustry: /웨딩|결혼/.test(s) ? '웨딩·예식 상담' : '스튜디오·촬영' };
+    }
+    if (/애견|반려견|반려묘|강아지|고양이|펫|동물병원|애견\s*미용|애견\s*유치원/.test(s)) {
+      return { sectorId: 'local_store', subIndustry: '반려동물·펫 케어' };
     }
     if (/교회|집회|부흥회|예배|목사|성도|사찰|성당|후원|협회|동호회|커뮤니티|동창회|모임/.test(s)) {
       return { sectorId: 'community', subIndustry: /교회|집회|예배|성도/.test(s) ? '교회·신앙 모임' : '협회·커뮤니티' };
@@ -4476,11 +4613,11 @@
     if (/치과|병원|의원|한의원|피부과|성형외과|산부인과|약국|검진|진료|내원/.test(s)) {
       return { sectorId: 'professional', subIndustry: /치과/.test(s) ? '치과 병의원' : (/한의원/.test(s) ? '한의원' : '병의원·클리닉') };
     }
-    if (/세무|회계|법무|변호사|노무|변리사|특허|부동산|보험|컨설팅|절세|기장/.test(s)) {
-      return { sectorId: 'professional', subIndustry: /세무|회계|절세/.test(s) ? '세무·회계 전문' : '전문직 컨설팅' };
+    if (/세무|회계|법무|변호사|노무|변리사|특허|부동산|분양|보험|컨설팅|절세|기장/.test(s)) {
+      return { sectorId: 'professional', subIndustry: /세무|회계|절세/.test(s) ? '세무·회계 전문' : (/부동산|분양/.test(s) ? '부동산·분양 상담' : '전문직 컨설팅') };
     }
-    if (/카페|식당|음식점|베이커리|빵집|네일|미용실|헤어|뷰티|피부관리|헬스|PT|필라테스|요가|복근|매장|가게|점포/.test(s)) {
-      return { sectorId: 'local_store', subIndustry: /헬스|PT|필라테스|요가|복근/.test(s) ? 'PT·피트니스' : (/카페|베이커리/.test(s) ? '카페·베이커리' : '오프라인 매장') };
+    if (/카페|식당|음식점|베이커리|빵집|네일|미용실|헤어|뷰티|피부관리|헬스|PT|필라테스|요가|복근|매장|가게|점포|공방/.test(s)) {
+      return { sectorId: 'local_store', subIndustry: /헬스|PT|필라테스|요가|복근/.test(s) ? 'PT·피트니스' : (/카페|베이커리/.test(s) ? '카페·베이커리' : (/공방/.test(s) ? '원데이·공방 클래스' : '오프라인 매장')) };
     }
     if (/쇼핑몰|스마트스토어|농원|사과|과일|농산물|커머스|프리오더|공구|공동구매|신상|브랜드|굿즈|택배|배송/.test(s)) {
       return { sectorId: 'ecommerce', subIndustry: /사과|과일|농원|농산물/.test(s) ? '산지직송 농수산' : '온라인 커머스·브랜드' };
@@ -4491,30 +4628,36 @@
     return { sectorId: 'other', subIndustry: '' };
   }
 
-  // ── V4.1 1인칭 구어체 정제 필터: "나는 병원으로 하는데 ~하려고 해" 같은 독백을 고객 노출용 캠페인 문구로만 정제
-  //    (업종·신분만 말하고 주제가 없으면 hasTopic=false -> ① 신청페이지 빈칸 유지)
-  var COLLOQ_IDENT_RE = /병원|의원|치과|한의원|약국|클리닉|세무|회계|법무|변호사|노무|법률|인테리어|시공|업체|회사|학원|교습소|공부방|카페|식당|음식점|가게|매장|사업|사무소|미용|네일|헤어|헬스|필라테스|요가|쇼핑몰|스토어|농원|교회|원장|사장|업종|운영|의사|강사|디자이너|설계사|부동산|중개|전문직|프리랜서|자영업|[가-힣]{1,6}사$/;
-  var COLLOQ_STOP_RE = /^(?:저|나|제|우리|저희|그냥|좀|이번|지금|요즘|하려고|해요|하는데|있어요|있는데|합니다|입니다|해서|하고|및|으로|로)$/;
-  var COLLOQ_ENDW_RE = /^(?:하는데요?|운영하는데요?|운영해요|운영합니다|운영하고|일하는데요?|입니다|이에요|예요|인데요?)$/;
+  // ── V4.1~V4.3 1인칭 구어체 정제 필터: "나는 병원으로 하는데 ~하려고 해" / "어 내 하고 싶은 거는 용산에서 PC 조립하는 전문가인데..." 정제
+  //    (업종·신분만 말하고 주제가 없으면 hasTopic=false -> ① 신청페이지 빈칸 유지 & 고마워 되묻기)
+  var COLLOQ_IDENT_RE = /병원|의원|치과|한의원|약국|클리닉|세무|회계|법무|변호사|노무|법률|인테리어|시공|업체|회사|학원|교습소|공부방|카페|식당|음식점|가게|매장|사업|사무소|미용|네일|헤어|헬스|필라테스|요가|쇼핑몰|스토어|농원|교회|원장|사장|업종|운영|의사|강사|디자이너|설계사|부동산|중개|전문직|프리랜서|자영업|전문가|공방|스튜디오|[가-힣]{1,6}사$/;
+  var COLLOQ_STOP_RE = /^(?:어|음|아|그|그게|내|내가|저|나|제|우리|저희|그냥|좀|이번|지금|요즘|하려고|해요|하는데|있어요|있는데|합니다|입니다|해서|하고|싶은|거는|건|게|그런|및|으로|로)$/;
+  var COLLOQ_ENDW_RE = /^(?:하는데요?|운영하는데요?|운영해요|운영합니다|운영하고|일하는데요?|입니다|이에요|예요|인데요?|전문가인데요?|전문가입니다)$/;
   var COLLOQ_SUFW_RE = /(?:으로|로)?(?:하는데요?|운영하는데요?|운영해요|운영합니다|운영중이에요|운영중입니다|인데요?|입니다|이에요|예요|이라서요?|이라|이고요?|이구요)$/;
-  var COLLOQ_TAIL_RE = /\s*(?:(?:받|하|해|드리)?(?:으려고|려고)\s*(?:해요?|합니다|하는데요?|요)?|(?:받|하)?고\s*싶[어습][가-힣]*|(?:할|을)까\s*(?:합니다|해요?|싶[어습][가-힣]*)|해\s*주세요|해주세요|해\s*줘요?|부탁\s*(?:드립니다|드려요|해요)|하려는데요?|하고자\s*합니다|하는데요?|합니다|해요|할게요|싶어요|싶습니다|예요|이에요|입니다|인데요?)\s*[.!~]*\s*$/;
-  var COLLOQ_FIRST_PERSON_RE = /(?:^|\s)(?:나는|난|저는|저희는|저희가|제가|우리는|우리가)\s|하는데요?\s*$|려고요|할까\s*합니다|해\s*주세요|해주세요/;
+  var COLLOQ_TAIL_RE = /\s*(?:(?:받|하|해|드리)?(?:으려고|려고)\s*(?:해요?|합니다|하는데요?|요)?|(?:받|하|만들)?고\s*싶[어습][가-힣]*|(?:할|을)까\s*(?:합니다|해요?|싶[어습][가-힣]*)|해\s*주세요|해주세요|해\s*줘요?|부탁\s*(?:드립니다|드려요|해요)|하려는데요?|하고자\s*합니다|하는데요?|합니다|해요|할게요|싶어요|싶습니다|예요|이에요|입니다|인데요?)\s*[.!~]*\s*$/;
+  var COLLOQ_FIRST_PERSON_RE = /(?:^|\s)(?:나는|난|저는|저희는|저희가|제가|우리는|우리가|어\s+내)\s|하는데요?\s*$|려고요|할까\s*합니다|해\s*주세요|해주세요|하고\s*싶은\s*거는/;
 
   function stripColloquialSentence(s) {
-    s = String(s || '').trim().replace(/^(?:(?:그래서|그리고|그런데|근데|음+|어+|아+|네)\s+)+/, '');
+    s = CONSULT.cleanSpeechFillers(s || '');
     s = s.replace(/^(?:나는|난|저는|전|저희는|저희가|저희|제가|우리는|우리가|내가|우린)\s+/, '');
-    var words = s.split(' ');
-    for (var i = 0; i < Math.min(words.length, 5); i++) {
-      var stem = null;
-      if (COLLOQ_ENDW_RE.test(words[i].replace(/,$/, ''))) stem = '';
-      else if (COLLOQ_SUFW_RE.test(words[i].replace(/,$/, ''))) stem = words[i].replace(/,$/, '').replace(COLLOQ_SUFW_RE, '');
-      if (stem === null) continue;
-      var lead = words.slice(0, i).concat(stem ? [stem] : []).map(function (x) {
-        return x.replace(/(?:으로|로)$/, '').replace(/(?:은|는|이|가|도|을|를)$/, '');
-      });
-      if (lead.length && lead.every(function (x) { return COLLOQ_IDENT_RE.test(x); })) {
-        s = words.slice(i + 1).join(' ').replace(/^[,\s]+/, '');
-        break;
+    // "용산에서 PC 조립하는 전문가인데 전국 어디서나 ..." 처럼 '전문가인데/운영하는데' 앞 신분 소개절과 뒤 본론 분리
+    var identSplit = s.match(/^(.{2,36}?(?:전문가|업체|매장|가게|사무소|병원|치과|한의원|학원|공방|대표|원장)(?:인데요?|입니다|이에요|예요|이고요?))\s+(.{4,})$/);
+    if (identSplit && identSplit[2]) {
+      s = identSplit[2].trim();
+    } else {
+      var words = s.split(' ');
+      for (var i = 0; i < Math.min(words.length, 5); i++) {
+        var stem = null;
+        if (COLLOQ_ENDW_RE.test(words[i].replace(/,$/, ''))) stem = '';
+        else if (COLLOQ_SUFW_RE.test(words[i].replace(/,$/, ''))) stem = words[i].replace(/,$/, '').replace(COLLOQ_SUFW_RE, '');
+        if (stem === null) continue;
+        var lead = words.slice(0, i).concat(stem ? [stem] : []).map(function (x) {
+          return x.replace(/(?:으로|로)$/, '').replace(/(?:은|는|이|가|도|을|를)$/, '');
+        });
+        if (lead.length && lead.every(function (x) { return COLLOQ_IDENT_RE.test(x); })) {
+          s = words.slice(i + 1).join(' ').replace(/^[,\s]+/, '');
+          break;
+        }
       }
     }
     for (var k = 0; k < 3; k++) {
@@ -4522,26 +4665,97 @@
       if (next === s) break;
       s = next;
     }
-    s = s.replace(/([가-힣A-Za-z0-9]{2,})[을를]$/, '$1').replace(/([가-힣A-Za-z0-9]{2,})하$/, '$1').replace(/알리$/, '안내').replace(/모으$/, '모집');
-    s = s.replace(/([가-힣A-Za-z0-9]{2,})[을를]\s+(모집|예약|접수|신청|안내|발송|진행|운영|개최|판매|오픈)/g, '$1 $2');
+    s = s
+      .replace(/보내는\s*$/, '자동 발송')
+      .replace(/보내고\s*$/, '자동 발송')
+      .replace(/문의하고\s*$/, '견적 문의')
+      .replace(/([가-힣A-Za-z0-9]{2,})[을를]$/, '$1')
+      .replace(/([가-힣A-Za-z0-9]{2,})하$/, '$1')
+      .replace(/알리$/, '안내')
+      .replace(/모으$/, '모집');
+    s = s.replace(/([가-힣A-Za-z0-9]{2,})[을를]\s+(모집|예약|접수|신청|안내|발송|진행|운영|개최|판매|오픈|문의)/g, '$1 $2');
     return s.replace(/\s+/g, ' ').replace(/^[,.\s]+|[,.\s]+$/g, '').trim();
   }
 
+  // V4.3 스마트 비즈니스 의미 추출기 (지역 · 아이템 · 타겟 · 핵심 행동 · 고마워 찰떡 요약 생성)
+  CONSULT.extractSmartBusinessProfile = function (rawText, det, cleanTopic) {
+    var cleaned = CONSULT.cleanSpeechFillers(rawText || '');
+    var regionMatch = cleaned.match(/(용산|강남|서초|송파|마포|홍대|성수|여의도|분당|판교|일산|수원|용인|인천|부천|안양|남양주|대전|대구|부산|광주|울산|세종|제주|청주|천안|창원|전주|포항|김해|양산|서울|경기)(?:구|시|동|역)?(?:에서|에|의|\s)/);
+    var region = regionMatch ? regionMatch[1] : '';
+    var isNationwide = /전국|어디서나|비대면|택배|온라인/.test(cleaned);
+    var hasQuote = /견적서|견적|사양|비교/.test(cleaned);
+    var isPc = /조립\s*PC|PC\s*조립|맞춤\s*PC|게이밍\s*PC|PC\s*견적|컴퓨터\s*조립|컴퓨터\s*견적/i.test(cleaned);
+
+    var subLabel = (det && det.subIndustry) ? det.subIndustry : '';
+    if (!subLabel) {
+      var parsedLbl = CONSULT.sanitizeSubIndustryLabel(cleaned, det ? det.sectorId : 'other');
+      subLabel = (parsedLbl && parsedLbl.cleanLabel) ? parsedLbl.cleanLabel : '맞춤 캠페인';
+    }
+
+    var gomawarSummary = '';
+    var gomawarFollowUp = '';
+    var needsTopicFollowUp = !cleanTopic;
+
+    if (needsTopicFollowUp) {
+      var shortBiz = subLabel.replace(/·클리닉$/, '').replace(/·컨설팅$/, '').trim() || '사업장';
+      var askHint = /병의원|치과|한의원/.test(subLabel)
+        ? '어떤 진료·검진 신청이나 안내를 진행하고 싶으신가요?'
+        : (/학원|교육/.test(subLabel)
+          ? '어떤 설명회·레벨테스트나 특강 모집을 진행하고 싶으신가요?'
+          : (/세무|회계|법무|전문직/.test(subLabel)
+            ? '어떤 상담 신청이나 절세·기장 안내를 진행하고 싶으신가요?'
+            : '이번 캠페인으로 어떤 고객에게 무엇을 안내하거나 신청받고 싶으신가요?'));
+      gomawarFollowUp = '**' + shortBiz + '**을 운영하시는군요! 이번 캠페인으로 ' + askHint;
+      gomawarSummary = gomawarFollowUp;
+    } else if (isPc && hasQuote) {
+      var locPrefix = region ? (region + ' ') : '';
+      var tgtText = isNationwide ? '전국 고객에게 맞춤 PC 견적 신청' : '고객에게 맞춤 PC 견적 신청';
+      var sendText = /견적서/.test(cleaned) ? '견적서와 안내 메시지' : '맞춤 견적 안내 메시지';
+      gomawarSummary = locPrefix + '조립 PC 전문점으로서 **' + tgtText + '**을 받고, 카카오톡으로 **' + sendText + '**를 자동 발송하는 캠페인이시군요!';
+    } else if (hasQuote) {
+      var qLoc = region ? (region + ' ') : '';
+      var qTgt = isNationwide ? '전국 고객에게' : '관심 고객에게';
+      gomawarSummary = qLoc + '**' + subLabel + '** 사업장으로서 ' + qTgt + ' **맞춤 견적 문의**를 받고, 카카오톡으로 **견적 안내와 후속 메시지**를 자동 발송하는 캠페인이시군요!';
+    } else {
+      var sLoc = region ? (region + ' ') : '';
+      var shortTopicClean = tFirst(cleanTopic, 42);
+      gomawarSummary = sLoc + '**' + subLabel + '**에서 **' + shortTopicClean + '** 중심으로 고객 신청을 받고, 카카오톡으로 **첫 알림톡과 후속 안내**를 자동 발송하는 캠페인이시군요!';
+    }
+
+    return {
+      cleanedSpeech: cleaned,
+      region: region,
+      isNationwide: isNationwide,
+      hasQuote: hasQuote,
+      isPc: isPc,
+      badgeLabel: subLabel,
+      needsTopicFollowUp: needsTopicFollowUp,
+      gomawarSummary: CONSULT.cleanPartnerText(gomawarSummary),
+      gomawarFollowUp: CONSULT.cleanPartnerText(gomawarFollowUp)
+    };
+  };
+
   CONSULT.extractCampaignTopic = function (rawText) {
-    var t = String(rawText == null ? '' : rawText).replace(/\s+/g, ' ').trim();
+    var t = CONSULT.cleanSpeechFillers(rawText == null ? '' : rawText);
     if (!t) return { topic: '', hasTopic: false };
+    // PC 조립·견적 발화 전용 클린 토픽 재작성 (원문 잘림/추임새 잔류 0%)
+    if (/조립\s*PC|PC\s*조립|맞춤\s*PC|PC\s*견적|컴퓨터\s*조립|컴퓨터\s*견적/i.test(t) && /견적|문의|신청|상담|발송|보내/.test(t)) {
+      var pcScope = /전국|어디서나/.test(t) ? '전국 ' : '';
+      var pcLoc = /용산/.test(t) ? '용산 전문가 ' : '';
+      return { topic: pcLoc + pcScope + '맞춤 조립 PC 견적 신청 및 견적서 자동 안내', hasTopic: true };
+    }
     var sentences = t.split(/[.!?]+\s*|\n+/);
     for (var i = 0; i < sentences.length; i++) {
       var s = stripColloquialSentence(sentences[i]);
       if (!s) continue;
       var core = s.replace(/[^가-힣A-Za-z0-9\s]/g, ' ').split(/\s+/).filter(function (w) {
         if (!w || COLLOQ_STOP_RE.test(w)) return false;
-        var bare = w.replace(/(?:으로|로)$/, '').replace(/(?:은|는|이|가|도|을|를)$/, '');
+        var bare = w.replace(/(?:으로|로|에서)$/, '').replace(/(?:은|는|이|가|도|을|를)$/, '');
         return !COLLOQ_IDENT_RE.test(bare);
       });
       if (core.join('').length < 2) continue;
       if (/(?:예약|접수|신청|모집)$/.test(s)) s += ' 및 안내';
-      else if (!/(?:안내|이벤트|행사|상담|체험|특강|설명회|할인|오픈|캠페인|소식|가이드|진단|검진|접종)$/.test(s)) s += ' 안내';
+      else if (!/(?:안내|이벤트|행사|상담|체험|특강|설명회|할인|오픈|캠페인|소식|가이드|진단|검진|접종|발송)$/.test(s)) s += ' 안내';
       return { topic: tFirst(CONSULT.cleanPartnerText(s), 80), hasTopic: true };
     }
     return { topic: '', hasTopic: false };
@@ -4550,18 +4764,23 @@
   CONSULT.localAnalyzeBrainDump = function (rawText, ctx) {
     ctx = ctx || {};
     var text = String(rawText || '').replace(/\s+/g, ' ').trim();
+    var cleanedSpeech = CONSULT.cleanSpeechFillers(text);
     var topicInfo = CONSULT.extractCampaignTopic(text);
     var cleanTopic = topicInfo.hasTopic ? topicInfo.topic : '';
-    var det = detectSectorFromBrainDump(text);
-    var sectorId = ctx.sectorId || det.sectorId || 'other';
+    var det = detectSectorFromBrainDump(cleanedSpeech || text);
+    var sectorId = (det.sectorId && det.sectorId !== 'other') ? det.sectorId : (ctx.sectorId || det.sectorId || 'other');
     var secObj = CONSULT.getSector(sectorId);
-    var subLabel = det.subIndustry || ctx.subIndustry || (secObj ? secObj.shortTitle : '맞춤 캠페인');
-    if (sectorId === 'other' && text) {
-      var parsedLbl = CONSULT.sanitizeSubIndustryLabel(text, 'other');
+    var subLabel = det.subIndustry || ctx.subIndustry || (secObj && secObj.id !== 'other' ? secObj.shortTitle : '');
+    if (!subLabel || LABEL_STOPWORD_RE.test(subLabel)) {
+      var parsedLbl = CONSULT.sanitizeSubIndustryLabel(cleanedSpeech || text, sectorId);
       if (parsedLbl && parsedLbl.cleanLabel && parsedLbl.cleanLabel.length >= 2) {
         subLabel = parsedLbl.cleanLabel;
+      } else {
+        subLabel = (secObj ? secObj.shortTitle : '맞춤 캠페인');
       }
     }
+    var bizProfile = CONSULT.extractSmartBusinessProfile(text, { sectorId: sectorId, subIndustry: subLabel }, cleanTopic);
+    subLabel = bizProfile.badgeLabel || subLabel;
 
     // 1. 고마워톡 기능·카카오 규정 정밀 스캔 (다중 항목 전부 수집)
     var adviceList = [];
@@ -4617,7 +4836,7 @@
       (parsedSurvey && parsedSurvey.hasExplicitOptions) ||
       /(?:질문|설문|객관식|선택지|분기|유형별|수준별|학년별|관심사별|고민별|구분해서|나누어|나눠서)/.test(text)
     );
-    var hasFirstMsgSignal = /(?:즉시|바로\s*(?:안내|발송|보내|전송|지급)|첫\s*알림톡|접수\s*확인|환영|가이드|PDF|자료집|체크리스트|오시는\s*길|입장권|예약\s*확인|링크\s*발송)/.test(text) || mentionsFirstAlimtalkPromo;
+    var hasFirstMsgSignal = /(?:즉시|바로\s*(?:안내|발송|보내|전송|지급)|첫\s*알림톡|접수\s*확인|환영|가이드|PDF|자료집|체크리스트|오시는\s*길|입장권|예약\s*확인|링크\s*발송|견적서(?:를|도)?\s*(?:자동으로\s*)?(?:보내|발송))/.test(text) || mentionsFirstAlimtalkPromo;
     var hasIntervalSignal = !!(
       tossHints.interval ||
       /(?:후속|며칠\s*뒤|다음\s*날|익일|1일\s*뒤|3일\s*뒤|일주일|매주|매월|연재|칼럼|리마인드|쿠폰|할인|이벤트|혜택|방문\s*유도|재방문|상담\s*유도)/.test(text)
@@ -4646,10 +4865,10 @@
 
     // Q3 (③ 첫 알림톡): 즉시 안내 신호 시 카카오 규정 준수 정보성 원고로 안전 정제해 채움
     if (hasFirstMsgSignal) {
-      var cleanQ3 = stripAlimtalkPromoCopy(
-        '신청 즉시 접수 확인과 ' + tFirst(subLabel + ' 핵심 안내·이용 방법', 36) + '을 순수 정보성 첫 알림톡으로 자동 발송합니다.',
-        subLabel
-      );
+      var q3Raw = bizProfile.isPc
+        ? '맞춤 조립 PC 견적 문의가 정상 접수되었습니다. 선택하신 용도·예산에 맞춘 견적서 확인 절차와 예상 회신 안내를 첫 알림톡으로 바로 보내드립니다.'
+        : ('신청 즉시 접수 확인과 ' + tFirst(subLabel + ' 핵심 안내·이용 방법', 36) + '을 순수 정보성 첫 알림톡으로 자동 발송합니다.');
+      var cleanQ3 = stripAlimtalkPromoCopy(q3Raw, subLabel);
       prefilledAnswers[3] = cleanQ3;
       prefilledMap[3] = true;
     }
@@ -4698,20 +4917,26 @@
       if (!prefilledMap[q]) missingQuestions.push(q);
     }
 
-    // 3. 핵심 의도 2줄 요약
+    // 3. 핵심 의도 2줄 요약 & 고마워 대화형 요약
     var summaryLine1 = cleanTopic
-      ? ('[' + subLabel + '] ' + tFirst(cleanTopic, 44) + ' 중심으로 고객을 모으는 맞춤 캠페인입니다.')
+      ? bizProfile.gomawarSummary.replace(/\*\*/g, '')
       : ('[' + subLabel + '] 업종으로 확인했어요. 이번에 모집·안내할 내용은 ① 신청페이지에서 함께 정해 볼게요.');
     var summaryLine2 = (promoOffer && promoOffer.hasPromo)
       ? ('첫 알림톡으로 안전하게 접수를 확인하고, 후속 광고에서 ' + promoOffer.phrase + '로 전환을 높이는 흐름으로 정리했습니다.')
       : (hasDateSignal
         ? ('신청 즉시 첫 알림톡으로 신뢰를 쌓고, 지정하신 일정(' + suggestedDateReservation.date + ')에 맞춰 자동 발송되도록 설계했습니다.')
-        : '신청페이지로 고객을 모은 뒤 즉시 첫 알림톡과 후속 자동 카톡으로 자연스럽게 전환되는 흐름으로 정리했습니다.');
+        : '신청페이지로 고객을 모은 뒤 즉시 첫 알림톡과 후속 자동 카톡으로 자연스럽게 연결되는 흐름으로 정리했습니다.');
 
     return {
       source: 'local',
       sectorId: sectorId,
       subIndustry: subLabel,
+      badgeLabel: subLabel,
+      cleanedSpeech: cleanedSpeech,
+      businessProfile: bizProfile,
+      needsTopicFollowUp: bizProfile.needsTopicFollowUp,
+      gomawarSummary: bizProfile.gomawarSummary,
+      gomawarFollowUp: bizProfile.gomawarFollowUp,
       goalSummary: summaryLine1 + '\n' + summaryLine2,
       summaryLine1: summaryLine1,
       summaryLine2: summaryLine2,
@@ -4746,21 +4971,25 @@
     }
 
     var sys = [
-      '당신은 고마워톡 전담 캠페인 컨설턴트입니다. 파트너님의 자유 이야기(음성·주관식 메모)를 읽고:',
-      '1) 파악된 업종·타겟·캠페인 목표를 2줄로 깔끔하게 요약하세요.',
+      '당신은 고마워톡 전담 매니저 "고마워"입니다. 파트너님이 음성이나 구어체로 편하게 말한 자유 이야기를 찰떡같이 이해하고 품격 있게 정리해 주세요.',
+      '0) "어", "음", "아", "그", "내", "내가", "제가", "저는", "하고 싶은 거는", "그런 카톡 crm을 만들고 싶어" 같은 음성 추임새·대명사·구어체 군더더기는 100% 걷어내세요. subIndustry 배지나 요약문에 절대 추임새·대명사 조각("어 내", "하고 싶은" 등)을 넣지 마세요!',
+      '1) subIndustry는 실제 사업 아이템·핵심 목적을 담은 16자 이내 세련된 라벨(예: "조립 PC · 전국 맞춤 견적", "치과 임플란트 상담")로 작성하고, gomawarSummary는 고마워가 파트너님께 확인하는 자연스러운 1~2문장(핵심어 1~2개만 **굵게**)으로 작성하세요.',
       '2) 고마워톡 기능 및 카카오 규정(알림톡은 순수 정보성·쿠폰/할인어 불가·24시간 가능, 광고는 쿠폰/혜택/이미지 가능·오후 8시~오전 8시 제한, 실시간 개인 영상 렌더링·카톡방 1:1 AI 채팅·자체 카드결제·신청폼 파일첨부 불가)에 비추어 미지원 항목이 있으면 반드시 다정한 대안을 제안하세요.',
       '3) 5단 코스(1:신청페이지, 2:신청질문, 3:첫 알림톡, 4:며칠뒤 자동, 5:날짜지정) 중 자유 이야기에서 이미 파악된 항목만 고품질 초안으로 채우고, 언급되지 않은 항목은 빈 문자열("")로 비워 두세요.',
-      '3-1) 업종·신분만 말하고(예: "나는 병원으로 하는데", "치과 운영해요", "세무사입니다") 모집·안내할 구체적 주제·혜택·대상이 없으면 drafts의 "1"은 반드시 빈 문자열("")로 두세요. 절대 지어내지 마세요.',
-      '3-2) drafts 문장에는 "나는 ~하는데", "저는 ~인데요", "저희가 ~하는데", "~하려고요", "~할까 합니다", "~해 주세요" 같은 1인칭 구어체 어미를 절대 남기지 말고, 고객에게 그대로 보여줄 깔끔한 캠페인 문구(예: "올겨울 독감 예방접종 사전 예약 및 안내")로만 정제해서 쓰세요.',
+      '3-1) 업종·신분만 말하고(예: "나는 병원으로 하는데", "치과 운영해요", "세무사입니다") 모집·안내할 구체적 주제·혜택·대상이 없으면 drafts의 "1"은 반드시 빈 문자열("")로 두고, gomawarSummary에서 업종을 확인하며 어떤 캠페인을 진행하고 싶은지 자연스럽게 되물어 주세요.',
+      '3-2) drafts 문장에는 "나는 ~하는데", "저는 ~인데요", "어 내 ~", "~하려고요", "~할까 합니다", "~해 주세요" 같은 1인칭 구어체를 절대 남기지 말고, 고객에게 그대로 보여줄 깔끔한 캠페인 문구로만 정제해서 쓰세요.',
       '금지어(' + TOSS_BANNED_LIT + ') 절대 사용 금지. 호칭은 항상 "파트너님"으로 통일하고 공식 용어(신청페이지, 첫 알림톡, 알림톡, 광고, 채널 추가 전)만 사용하세요.',
-      '출력 JSON만: {"sectorId":"online_edu|academy|professional|local_store|ecommerce|community|other","subIndustry":"12자이내업종","summaryLine1":"1줄요약","summaryLine2":"2줄요약","advice":[{"unsupportedItem":"...","alternativeTitle":"...","coachingCopy":"파트너님, [...]은 지원되지 않지만 대신 고마워톡의 [...]으로 구성하면 효과가 훨씬 뛰어납니다!"}],"drafts":{"1":"...","2":"...","3":"...","4":"...","5":"..."}}'
+      '출력 JSON만: {"sectorId":"online_edu|academy|professional|local_store|ecommerce|community|other","subIndustry":"16자이내업종주제","gomawarSummary":"고마워의 1~2문장 정리(**핵심어** 강조 포함)","summaryLine1":"1줄요약","summaryLine2":"2줄요약","advice":[{"unsupportedItem":"...","alternativeTitle":"...","coachingCopy":"파트너님, [...]은 지원되지 않지만 대신 고마워톡의 [...]으로 구성하면 효과가 훨씬 뛰어납니다!"}],"drafts":{"1":"...","2":"...","3":"...","4":"...","5":"..."}}'
     ].join('\n');
 
-    var user = '[파트너님 자유 이야기]\n' + String(rawText || '').trim() + '\n\n[로컬 규정 체크 참고]\n' + JSON.stringify({
-      detectedSector: local.sectorId,
-      detectedSub: local.subIndustry,
-      localWarnings: local.adviceList.map(function (a) { return a.unsupportedItem + ' -> ' + a.alternativeTitle; })
-    }) + '\n\nJSON만 출력하세요.';
+    var user = '[파트너님 자유 이야기]\n' + String(rawText || '').trim() +
+      '\n\n[추임새 제거 핵심문]\n' + (local.cleanedSpeech || '') +
+      '\n\n[로컬 규정 체크 참고]\n' + JSON.stringify({
+        detectedSector: local.sectorId,
+        detectedSub: local.subIndustry,
+        needsTopicFollowUp: local.needsTopicFollowUp,
+        localWarnings: local.adviceList.map(function (a) { return a.unsupportedItem + ' -> ' + a.alternativeTitle; })
+      }) + '\n\nJSON만 출력하세요.';
 
     return Promise.resolve().then(function () {
       return TOSS.callAI({
@@ -4772,7 +5001,16 @@
       if (!o || typeof o !== 'object') return local;
       var merged = Object.assign({}, local, { source: 'ai' });
       if (o.sectorId && CONSULT.getSector(o.sectorId)) merged.sectorId = o.sectorId;
-      if (o.subIndustry) merged.subIndustry = CONSULT.cleanPartnerText(tFirst(String(o.subIndustry).trim(), 16));
+      if (o.subIndustry) {
+        var cleanAiSub = CONSULT.cleanSpeechFillers(String(o.subIndustry).trim());
+        if (cleanAiSub && cleanAiSub.length >= 2 && !LABEL_STOPWORD_RE.test(cleanAiSub)) {
+          merged.subIndustry = CONSULT.cleanPartnerText(tFirst(cleanAiSub, 18));
+          merged.badgeLabel = merged.subIndustry;
+        }
+      }
+      if (o.gomawarSummary && String(o.gomawarSummary).trim().length >= 8) {
+        merged.gomawarSummary = CONSULT.cleanPartnerText(String(o.gomawarSummary).trim());
+      }
       if (o.summaryLine1) merged.summaryLine1 = CONSULT.cleanPartnerText(String(o.summaryLine1).trim());
       if (o.summaryLine2) merged.summaryLine2 = CONSULT.cleanPartnerText(String(o.summaryLine2).trim());
       merged.goalSummary = [merged.summaryLine1, merged.summaryLine2].filter(Boolean).join('\n');
@@ -5137,6 +5375,125 @@
     return sanitizeObject(master);
   };
 
+  // ── V4.3 Phase B (1/5 ~ 5/5) 객관식 보기 선택 + 선택 바탕 수정(Pick-and-Edit) 전용 옵션 빌더
+  CONSULT.buildPhaseBStepOptions = function (qNum, ctx) {
+    ctx = ctx || {};
+    var pack = CONSULT.buildLocalQuestionPack(qNum, ctx);
+    var chips = (pack && Array.isArray(pack.exampleChips) ? pack.exampleChips : []).slice(0, 3);
+    var prefilled = ctx.prefilledAnswer ? String(ctx.prefilledAnswer).trim() : '';
+    var sub = String(ctx.subIndustry || '맞춤 캠페인').trim();
+
+    // Phase A에서 이미 도출된 맞춤 초안이 있고 기존 보기와 다르면 1번 추천 보기로 승격 (중복 제거)
+    if (prefilled && prefilled.length >= 6 && !/건너뛰기|안 보냄|추가 질문 없이/.test(prefilled)) {
+      var cleanPre = qNum === 3 ? sanitizeQ3ExampleChip(stripAlimtalkPromoCopy(prefilled, sub)) : prefilled;
+      var dupIdx = chips.findIndex(function (c) { return c.trim() === cleanPre.trim(); });
+      if (dupIdx === -1) {
+        chips = [cleanPre].concat(chips.slice(0, 2));
+      } else if (dupIdx > 0) {
+        chips.splice(dupIdx, 1);
+        chips.unshift(cleanPre);
+      }
+    }
+
+    var q4Presets = [
+      { preset: 'D1_D3', label: '1일 · 3일 뒤 연속 발송', days: [1, 3] },
+      { preset: 'D3', label: '3일 뒤 맞춤 후속 발송', days: [3] },
+      { preset: 'D7', label: '7일(일주일) 뒤 리마인드', days: [7] }
+    ];
+    var q5Badges = ['마감·혜택 안내', '사전·일정 안내', '시즌·월말 안내'];
+    var q5Offsets = [3, 7, 14];
+    var q5Times = ['10:00', '09:30', '10:00'];
+
+    var trimWordSafe = function (s, maxLen) {
+      var chars = Array.from(String(s || '').trim());
+      if (chars.length <= maxLen) return chars.join('');
+      var cut = chars.slice(0, maxLen).join('');
+      var sp = cut.lastIndexOf(' ');
+      return (sp >= Math.floor(maxLen * 0.55) ? cut.slice(0, sp) : cut).trim() + '…';
+    };
+
+    var makeCardTitle = function (text, idx) {
+      var raw = String(text || '').replace(/\s+/g, ' ').trim();
+      if (qNum === 2) {
+        var parts = raw.split(/\s*—\s*/);
+        return trimWordSafe(parts[0] || raw, 28);
+      }
+      if (qNum === 4) {
+        return q4Presets[idx] ? q4Presets[idx].label : ('추천 간격 ' + (idx + 1));
+      }
+      if (qNum === 5) {
+        return q5Badges[idx] || ('추천 일정 ' + (idx + 1));
+      }
+      var first = raw.split(/[.!?]\s+/)[0] || raw;
+      return trimWordSafe(first, 28);
+    };
+
+    var options = chips.slice(0, 3).map(function (txt, idx) {
+      var badge = idx === 0 ? '✨ 추천 1' : ('추천 ' + (idx + 1));
+      var opt = {
+        id: 'opt_' + qNum + '_' + idx,
+        index: idx,
+        badge: badge,
+        title: makeCardTitle(txt, idx),
+        text: txt,
+        isSkip: false
+      };
+      if (qNum === 4) {
+        var p4 = q4Presets[idx] || q4Presets[0];
+        var h4 = CONSULT.autoTossScheduleHints(txt);
+        opt.intervalPreset = (h4 && h4.interval && h4.interval.preset) ? h4.interval.preset : p4.preset;
+        opt.intervalLabel = (h4 && h4.interval && h4.interval.label) ? h4.interval.label : p4.label;
+        opt.intervalDays = (h4 && h4.interval && h4.interval.days) ? h4.interval.days : p4.days;
+      }
+      if (qNum === 5) {
+        var h5 = CONSULT.autoTossScheduleHints(txt);
+        opt.suggestedDate = (h5 && h5.dateReservation && h5.dateReservation.date)
+          ? h5.dateReservation.date
+          : defaultFutureDateStr(q5Offsets[idx] || 4);
+        opt.suggestedTime24 = (h5 && h5.dateReservation && h5.dateReservation.time24)
+          ? h5.dateReservation.time24
+          : (q5Times[idx] || '10:00');
+      }
+      return opt;
+    });
+
+    if (qNum === 2) {
+      options.push({
+        id: 'skip',
+        index: 3,
+        badge: '선택',
+        title: '건너뛰기 (질문 없이 이름·연락처만 받기)',
+        text: '추가 질문 없이 이름·연락처만 간단히 받기',
+        isSkip: true
+      });
+    } else if (qNum === 4) {
+      options.push({
+        id: 'skip',
+        index: 3,
+        badge: '선택',
+        title: '건너뛰기 (며칠 뒤 자동 카톡 안 보냄)',
+        text: '며칠 뒤 자동 카톡은 안 보냄 (건너뛰기)',
+        isSkip: true,
+        intervalPreset: 'SKIP'
+      });
+    } else if (qNum === 5) {
+      options.push({
+        id: 'skip',
+        index: 3,
+        badge: '선택',
+        title: '건너뛰기 (특정 날짜 지정 발송 안 함)',
+        text: '날짜 지정 카톡은 안 보냄 (건너뛰기)',
+        isSkip: true
+      });
+    }
+
+    return {
+      qNum: qNum,
+      pack: pack,
+      options: options
+    };
+  };
+
   // 정적 헬퍼 노출
   RagInterviewEngine.DEFAULT_MODEL = DEFAULT_MODEL;
   RagInterviewEngine.DEFAULT_PROXY_URL = DEFAULT_PROXY_URL;
@@ -5157,6 +5514,9 @@
   RagInterviewEngine.extractPromoOfferFromAnswers = extractPromoOfferFromAnswers;
   RagInterviewEngine.stripAlimtalkPromoCopy = stripAlimtalkPromoCopy;
   RagInterviewEngine.sanitizeQ3ExampleChip = sanitizeQ3ExampleChip;
+  RagInterviewEngine.cleanSpeechFillers = CONSULT.cleanSpeechFillers;
+  RagInterviewEngine.extractSmartBusinessProfile = CONSULT.extractSmartBusinessProfile;
+  RagInterviewEngine.buildPhaseBStepOptions = CONSULT.buildPhaseBStepOptions;
   RagInterviewEngine.autoTossScheduleHints = CONSULT.autoTossScheduleHints;
   RagInterviewEngine.callGemini = callGemini;
   RagInterviewEngine.generateImage = generateImage;

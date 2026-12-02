@@ -2972,11 +2972,85 @@ button { cursor: pointer; border: none; background: none; }
   height: 80px;
   border-radius: 50%;
   flex-shrink: 0;
-  background: #B9A2F8;
+  background: #C9ACFF;
   box-shadow: 0 10px 26px rgba(99, 66, 232, 0.22);
   display: grid;
   place-items: center;
   overflow: hidden;
+}
+/* ── V4.4.2 고마워 캐릭터 로고 2단 마이크로 애니메이션 (오른쪽 눈 찡긋 윙크 ➔ 손바닥 인사 3회) ── */
+.gomawar-anim-logo {
+  position: relative;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #C9ACFF;
+  isolation: isolate;
+  -webkit-mask-image: -webkit-radial-gradient(white, black);
+}
+.rex-avatar-wrap.gomawar-anim-logo {
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.14s ease, box-shadow 0.18s ease;
+}
+.rex-avatar-wrap.gomawar-anim-logo:active {
+  transform: scale(0.95);
+}
+.gomawar-anim-stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: 52% 84%;
+  transform: scale(0.94);
+  pointer-events: none;
+}
+.gomawar-anim-hand {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: 52% 84%;
+  will-change: transform;
+  pointer-events: none;
+}
+.gomawar-hand-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+.gomawar-wink-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
+}
+.gomawar-anim-logo.is-greeting .gomawar-anim-hand {
+  animation: gomawarPalmGreet 1.5s cubic-bezier(0.42, 0, 0.58, 1) 1 both;
+}
+.gomawar-anim-logo.is-greeting .gomawar-wink-overlay {
+  animation: gomawarRightWink 1.5s linear 1 both;
+}
+@keyframes gomawarRightWink {
+  0%, 11% { opacity: 0; }
+  13%, 31% { opacity: 1; }
+  33.5%, 100% { opacity: 0; }
+}
+@keyframes gomawarPalmGreet {
+  0%, 11% { transform: scale(1) rotate(0deg); }
+  22% { transform: scale(1.03) rotate(2deg); }
+  33.5%, 35% { transform: scale(1) rotate(0deg); }
+  46% { transform: scale(1) rotate(14deg); }
+  57% { transform: scale(1) rotate(-11deg); }
+  68% { transform: scale(1) rotate(13deg); }
+  79% { transform: scale(1) rotate(-8deg); }
+  89% { transform: scale(1) rotate(4deg); }
+  97%, 100% { transform: scale(1) rotate(0deg); }
 }
 .rex-speech-bubble {
   position: relative;
@@ -3707,7 +3781,7 @@ button { cursor: pointer; border: none; background: none; }
   box-shadow: none;
   cursor: default;
 }
-/* ── V4.4 Phase A ➔ Phase B 모드 전환 브릿지 화면 (1.35초) ── */
+/* ── V4.4.2 Phase A ➔ Phase B 모드 전환 브릿지 화면 (1.85초) ── */
 .phase-bridge-overlay {
   position: absolute;
   inset: 0;
@@ -3744,7 +3818,7 @@ button { cursor: pointer; border: none; background: none; }
   height: 64px;
   border-radius: 50%;
   overflow: hidden;
-  background: #B9A2F8;
+  background: #C9ACFF;
   box-shadow: 0 10px 26px rgba(99, 66, 232, 0.2);
   flex-shrink: 0;
 }
@@ -3790,7 +3864,7 @@ button { cursor: pointer; border: none; background: none; }
   background: linear-gradient(90deg, #6342E8 0%, #8C6FF7 100%);
 }
 .phase-bridge-overlay.is-running .phase-bridge-bar-fill {
-  animation: phaseBridgeFill var(--bridge-ms, 1350ms) cubic-bezier(0.25, 0.9, 0.35, 1) forwards;
+  animation: phaseBridgeFill var(--bridge-ms, 1850ms) cubic-bezier(0.25, 0.9, 0.35, 1) forwards;
 }
 @keyframes phaseBridgeFill {
   from { width: 0%; }
@@ -4769,8 +4843,16 @@ button { cursor: pointer; border: none; background: none; }
   <section id="auth-gate" class="is-intro-staging">
     <div class="auth-hero">
       <div class="rex-welcome-col">
-        <div class="rex-avatar-wrap" id="rex-intro-avatar" aria-hidden="true">
-          <img src="assets/gomawar-logo.png" alt="고마워톡 전담 매니저 고마워" class="gmt-logo-img" width="80" height="80">
+        <div class="rex-avatar-wrap gomawar-anim-logo" id="rex-intro-avatar" role="button" tabindex="0" aria-label="고마워 인사 다시 보기">
+          <div class="gomawar-anim-stage" aria-hidden="true">
+            <div class="gomawar-anim-hand">
+              <img src="assets/gomawar-hand-only.png?v=4.4.2" alt="고마워톡 전담 매니저 고마워" class="gomawar-hand-img" width="80" height="80">
+              <svg class="gomawar-wink-overlay" viewBox="0 0 256 256" fill="none" aria-hidden="true">
+                <ellipse cx="149.6" cy="152" rx="10.2" ry="9.4" fill="#FFFFFF"/>
+                <path d="M140.4 154.6 Q149.6 143.6 158.8 154.6" stroke="#314064" stroke-width="7.8" stroke-linecap="round" fill="none"/>
+              </svg>
+            </div>
+          </div>
         </div>
 
         <div class="rex-speech-bubble is-typing" id="rex-intro-bubble" role="status" aria-live="polite">
@@ -5293,11 +5375,19 @@ button { cursor: pointer; border: none; background: none; }
     </main>
   </section>
 
-<!-- ═════════ V4.4 Phase A ➔ Phase B 모드 전환 브릿지 화면 (1.35초) ═════════ -->
+<!-- ═════════ V4.4.2 Phase A ➔ Phase B 모드 전환 브릿지 화면 (1.85초) ═════════ -->
 <div class="phase-bridge-overlay" id="phase-bridge-overlay" role="status" aria-live="polite" hidden>
   <div class="phase-bridge-card">
-    <div class="phase-bridge-logo" aria-hidden="true">
-      <img src="assets/gomawar-logo.png" alt="고마워" class="gmt-logo-img" width="64" height="64">
+    <div class="phase-bridge-logo gomawar-anim-logo" id="phase-bridge-logo" aria-hidden="true">
+      <div class="gomawar-anim-stage">
+        <div class="gomawar-anim-hand">
+          <img src="assets/gomawar-hand-only.png?v=4.4.2" alt="고마워" class="gomawar-hand-img" width="64" height="64">
+          <svg class="gomawar-wink-overlay" viewBox="0 0 256 256" fill="none" aria-hidden="true">
+            <ellipse cx="149.6" cy="152" rx="10.2" ry="9.4" fill="#FFFFFF"/>
+            <path d="M140.4 154.6 Q149.6 143.6 158.8 154.6" stroke="#314064" stroke-width="7.8" stroke-linecap="round" fill="none"/>
+          </svg>
+        </div>
+      </div>
     </div>
     <div class="phase-bridge-badge">✓ 방향 잡기 완료</div>
     <h2 class="phase-bridge-title">이제 고마워톡 내용 5가지만 골라 채워볼까요?</h2>
@@ -6367,6 +6457,7 @@ function returnToAuthGate() {
     $('#phase-bridge-overlay').hidden = true;
     $('#phase-bridge-overlay').classList.remove('is-visible', 'is-running');
   }
+  if ($('#phase-bridge-logo')) $('#phase-bridge-logo').classList.remove('is-greeting');
   if ($('#mobile-shell')) $('#mobile-shell').classList.remove('is-kgm-active', 'is-phase-b');
   $('#quota-blocked-gate').hidden = true;
   $('#auth-gate').hidden = false;
@@ -6398,6 +6489,7 @@ function showQuotaBlockedGate(quota) {
     $('#phase-bridge-overlay').hidden = true;
     $('#phase-bridge-overlay').classList.remove('is-visible', 'is-running');
   }
+  if ($('#phase-bridge-logo')) $('#phase-bridge-logo').classList.remove('is-greeting');
   if ($('#mobile-shell')) $('#mobile-shell').classList.remove('is-kgm-active', 'is-phase-b');
   $('#quota-blocked-gate').hidden = false;
   syncFloatingWidgetVisibility();
@@ -6947,6 +7039,7 @@ function resetConsultFlow() {
     $('#phase-bridge-overlay').hidden = true;
     $('#phase-bridge-overlay').classList.remove('is-visible', 'is-running');
   }
+  if ($('#phase-bridge-logo')) $('#phase-bridge-logo').classList.remove('is-greeting');
   ST.phaseBOptions = [];
   ST.phaseBSelectedIdx = -1;
   ST.phaseBEditDrawerOpen = false;
@@ -10191,7 +10284,7 @@ function renderBrainBriefingCard(res) {
 
 function showPhaseTransitionBridge(durationMs) {
   const ov = $('#phase-bridge-overlay');
-  const rawMs = Number(durationMs) || (typeof window !== 'undefined' && Number(window.__GMT_BRIDGE_MS)) || 1350;
+  const rawMs = Number(durationMs) || (typeof window !== 'undefined' && Number(window.__GMT_BRIDGE_MS)) || 1850;
   const effectiveMs = (typeof window !== 'undefined' && window.__GMT_FAST_CHAT === true)
     ? Math.max(40, Math.min(120, Math.round(rawMs * 0.06)))
     : rawMs;
@@ -10205,6 +10298,7 @@ function showPhaseTransitionBridge(durationMs) {
   ov.hidden = false;
   try { void ov.offsetHeight; } catch (e) {}
   ov.classList.add('is-visible', 'is-running');
+  triggerGomawarLogoAnim($('#phase-bridge-logo'));
 
   return new Promise(resolve => {
     setTimeout(() => resolve(), effectiveMs);
@@ -10214,6 +10308,7 @@ function showPhaseTransitionBridge(durationMs) {
 function hidePhaseTransitionBridge() {
   const ov = $('#phase-bridge-overlay');
   ST.isPhaseBridgeActive = false;
+  if ($('#phase-bridge-logo')) $('#phase-bridge-logo').classList.remove('is-greeting');
   if (!ov) {
     syncFloatingWidgetVisibility();
     return;
@@ -10271,9 +10366,9 @@ async function proceedFromBrainBriefingToPinpointQ() {
   }
   hideBottomSheet();
 
-  // 약 1.35초 모드 전환 브릿지 화면 연출과 동시에 Phase B 추천 보기 백그라운드 바인딩
+  // 약 1.85초 모드 전환 브릿지 화면 연출(윙크 ➔ 손 인사 3회 ➔ 밝은 미소 안착)과 동시에 Phase B 추천 보기 백그라운드 바인딩
   await Promise.all([
-    showPhaseTransitionBridge(1350),
+    showPhaseTransitionBridge(1850),
     ensureStage3ExamplesBound({ silent: true })
   ]);
 
@@ -11186,11 +11281,19 @@ function mountManagerAvatars() {
   });
 }
 
+function triggerGomawarLogoAnim(logoEl) {
+  if (!logoEl) return;
+  logoEl.classList.remove('is-greeting');
+  try { void logoEl.offsetWidth; } catch (e) {}
+  logoEl.classList.add('is-greeting');
+}
+
 let introTypingTimer = null;
 let introRevealTimer = null;
 function playIntroBubbleTyping() {
   const gate = $('#auth-gate');
   const bubble = $('#rex-intro-bubble');
+  triggerGomawarLogoAnim($('#rex-intro-avatar'));
   if (!bubble) return;
   if (introTypingTimer) { clearTimeout(introTypingTimer); introTypingTimer = null; }
   if (introRevealTimer) { clearTimeout(introRevealTimer); introRevealTimer = null; }
@@ -11331,6 +11434,16 @@ function initPcShowcase() {
   }
   if (pcNoteBtn) {
     pcNoteBtn.onclick = () => openCustomConsultFromPcShowcase();
+  }
+  const introAvatar = $('#rex-intro-avatar');
+  if (introAvatar) {
+    introAvatar.onclick = () => triggerGomawarLogoAnim(introAvatar);
+    introAvatar.onkeydown = (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        triggerGomawarLogoAnim(introAvatar);
+      }
+    };
   }
   playIntroBubbleTyping();
 }
@@ -11676,6 +11789,7 @@ window.BOT = {
   openCustomConsultFromPcShowcase,
   toggleMobileHookPanel,
   playIntroBubbleTyping,
+  triggerGomawarLogoAnim,
   playKgmChatTyping,
   syncFloatingWidgetVisibility,
   selectSector,

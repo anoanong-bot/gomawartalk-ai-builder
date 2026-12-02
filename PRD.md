@@ -941,3 +941,19 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
 4. **잠금 파일 및 불변식 준수 & 검증 결과:**
    - `Proposal.html`, `LandingBuilder.html`, `Backend_Proxy.gs` 3개 잠금 파일 100% 무변경. V4.3.1 `calcBubblePacing`, `'고마워'` 원형 로고·컬러 시스템, `방향 잡기 ➔ 1.35초 전환 브릿지 ➔ 고마워톡 내용 채우기` 구조, 금지어 0건 불변식 100% 유지.
    - `tests/test_v40_essence_upgrade.js` **228 PASS / 0 FAIL** + 헤드리스 Chrome CDP(`390x844` 모바일) 실측(Phase A 마이크 0건 / Phase B `1/5~5/5` 전 단계 `scrollTop === 0` & `'✨ 추천 1'` 스크롤 없이 즉시 뷰포트 노출 / `5/5` 요약 `📋`·`💬`·`⏰` 3칩 및 아코디언 `[object Object]` 0건) **100% PASS**.
+
+---
+
+## 17. V4.4.2 As-Built 핀셋 동기화 — `'고마워'` 로고 KGM식 2단 캐릭터 마이크로 애니메이션(오른쪽 눈 윙크 ➔ 손바닥 인사 3회) & 전환 브릿지 `1,850ms` 동기화 (2026-12-03)
+
+1. **원본 픽셀 100% 보존 레이어 분리 (`assets/gomawar-hand-only.png`, `InterviewBot.html`):**
+   - `assets/gomawar-logo.png`(`256×256`) 실측 픽셀 분석으로 외곽 원형 배경색 **`#C9ACFF`**와 눈·입 다크 네이비 **`#314064`**, 오른쪽 눈 중심 좌표 **`(149.6, 152.0)`**을 정밀 추출.
+   - 외곽 연보라 배경만 안티앨리어싱 언블렌딩 투명화하고 손바닥·외곽선·눈·입 원본 픽셀을 100% 보존한 투명 PNG **`assets/gomawar-hand-only.png`**(`256×256` RGBA, `?v=4.4.2` 캐시 무효화)를 생성해 `.gomawar-anim-logo`(`background: #C9ACFF; border-radius: 50%; overflow: hidden;`) 내부 `.gomawar-anim-stage`(`scale(0.94)`, `transform-origin: 52% 84%`)에 배치(회전 최대 반경 `112.74/128px`, 손가락 잘림 0px).
+   - 손바닥과 동일 그룹(`.gomawar-anim-hand`) 내부에 `.gomawar-wink-overlay`(`viewBox="0 0 256 256"`, `#FFFFFF` 마스크 타원 `cx="149.6" cy="152" rx="10.2" ry="9.4"` + `#314064` 곡선 `⌒` `stroke-width="7.8"`)를 겹쳐 평상시 `opacity: 0` ➔ 윙크 구간에만 `opacity: 1` 전환.
+2. **2단 캐릭터 모션 안무 & 적용 범위 2곳 한정 (`InterviewBot.html`):**
+   - **1단계 오른쪽 눈 찡긋 윙크 (`~0.18s ~ 0.50s`):** `@keyframes gomawarRightWink`로 약 `280~300ms` 윙크 + 손바닥 전체 `scale(1.03) rotate(2deg)` 탄성 부여.
+   - **2단계 손바닥 인사 3회 (`~0.52s ~ 1.45s`):** `@keyframes gomawarPalmGreet`(`cubic-bezier(0.42, 0, 0.58, 1)`, `transform-origin: 52% 84%`)로 `0deg ➔ +14deg ➔ -11deg ➔ +13deg ➔ -8deg ➔ +4deg ➔ 0deg` 후 정중앙 밝은 미소 안착.
+   - **적용 2곳 한정:** ① 첫 로그인 인트로 `#auth-gate` 상단 `80px` 로고(`#rex-intro-avatar`, 첫 진입 자동 재생 + 터치/클릭·Enter/Space 재실행), ② 모드 전환 브릿지 `#phase-bridge-overlay` 중앙 `64px` 로고(`#phase-bridge-logo`, 오픈 시마다 자동 재생). 본 채팅창·헤더 `36px` 작은 아바타는 시선 분산 방지를 위해 기존 정적 `assets/gomawar-logo.png` 유지.
+3. **모드 전환 브릿지 `1,850ms` 호흡 동기화 & 검증 결과:**
+   - `#phase-bridge-overlay` 유지 시간과 하단 프로그레스 바(`--bridge-ms`)를 `1,350ms` ➔ **`1,850ms`(`1.85초`)**로 동기화(`window.__GMT_FAST_CHAT === true` 테스트 배속 모드 유지).
+   - 잠금 파일 4종(`Proposal.html`, `engines/RagInterviewEngine.js`, `LandingBuilder.html`, `Backend_Proxy.gs`) 100% 무변경. `tests/test_v40_essence_upgrade.js` **239 PASS / 0 FAIL** + 헤드리스 Chrome CDP(`390x844` 모바일, 3× 확대 프레임 포함) 눈 뜬 상태·윙크(`330ms`)·좌우 흔들기(`690ms`/`855ms`)·클릭 재실행·브릿지 `1.85s` 실측 시각 검증 **100% PASS**.

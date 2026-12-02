@@ -435,10 +435,10 @@ async function run() {
   assert(botHtml.includes('min-height: 50px;') && botHtml.includes('border-radius: 26px;') && botHtml.includes('max-height: 132px;') && botHtml.includes('.gemini-chat-bar.is-multiline') && botHtml.includes('border-radius: 20px;'), 'V4.4 Gemini Bar CSS: 50px pill (26px radius) -> auto-expand up to 132px (20px radius) styled');
   assert(botHtml.includes('💡 예시 보기 ') && botHtml.includes('📋 업종 목록에서 고르기') && phaseAInputFnSrc.includes('!ST.phaseAHasSubmitted'), 'V4.4 Phase A Helpers: First-turn-only [💡 예시 보기 ▾] & [📋 업종 목록에서 고르기] pills vanish permanently after 1st submit');
   assert(botHtml.includes('id="kgm-chat-header"') && botHtml.includes('id="hdr-mode-badge"') && botHtml.includes('>방향 잡기<') && botHtml.includes('id="hdr-progress-wrap"') && botHtml.includes("badge.textContent = '고마워톡 내용 채우기';"), 'V4.4 Header Modes: #kgm-chat-header switches between Phase A [방향 잡기] badge and Phase B [고마워톡 내용 채우기] + 1/5~5/5');
-  assert(botHtml.includes('id="phase-bridge-overlay"') && botHtml.includes('✓ 방향 잡기 완료') && botHtml.includes('이제 고마워톡 내용 5가지만 골라 채워볼까요?') && botHtml.includes('추천 보기를 톡 누르고, 내 사업장에 맞게 살짝 다듬기만 하면 끝나요.') && botHtml.includes('showPhaseTransitionBridge(1350)'), 'V4.4 Transition Bridge: 1.35s #phase-bridge-overlay with all 3 finalized copy lines present');
+  assert(botHtml.includes('id="phase-bridge-overlay"') && botHtml.includes('✓ 방향 잡기 완료') && botHtml.includes('이제 고마워톡 내용 5가지만 골라 채워볼까요?') && botHtml.includes('추천 보기를 톡 누르고, 내 사업장에 맞게 살짝 다듬기만 하면 끝나요.') && botHtml.includes('showPhaseTransitionBridge(1850)'), 'V4.4.2 Transition Bridge: 1.85s #phase-bridge-overlay with all 3 finalized copy lines present');
   const proceedFnMatch = botHtml.match(/async function proceedFromBrainBriefingToPinpointQ\(\) \{[\s\S]*?\n\}/);
   const proceedFnSrc = proceedFnMatch ? proceedFnMatch[0] : '';
-  assert(proceedFnSrc.includes('ST.phaseAChatSnapshotHtml') && proceedFnSrc.includes('showPhaseTransitionBridge(1350)') && proceedFnSrc.includes('resetChatStream();') && proceedFnSrc.includes('jumpToInterviewQuestion(1);'), 'V4.4 Clean Phase B Entry: Snapshots Phase A chat, plays 1.35s bridge, clears #chat-stream, starts cleanly at 1/5');
+  assert(proceedFnSrc.includes('ST.phaseAChatSnapshotHtml') && proceedFnSrc.includes('showPhaseTransitionBridge(1850)') && proceedFnSrc.includes('resetChatStream();') && proceedFnSrc.includes('jumpToInterviewQuestion(1);'), 'V4.4.2 Clean Phase B Entry: Snapshots Phase A chat, plays 1.85s bridge, clears #chat-stream, starts cleanly at 1/5');
   const phaseBFnMatch = botHtml.match(/function renderBottomSheetPhaseB\(qNum, existingOverride, opts\) \{[\s\S]*?\r?\n\}\r?\n\r?\nasync function submitPhaseBAnswer/);
   const phaseBFnSrc = phaseBFnMatch ? phaseBFnMatch[0] : '';
   assert(phaseBFnSrc.includes("sh.classList.remove('is-gemini-dock')") && !phaseBFnSrc.includes('gemini-chat-bar') && !phaseBFnSrc.includes('btn-gemini-send'), 'V4.4 Phase B Isolation: Gemini chat bar is 100% excluded from Phase B 1/5~5/5');
@@ -540,6 +540,28 @@ async function run() {
     const pb = Consult.buildPhaseBStepOptions(q, { sectorId: 'academy', subIndustry: '수학 공부방', prefilledAnswer: '중등 수학 체험 모집' });
     assert(pb.options[0] && pb.options[0].isRecommended === true && pb.options[0].badge.includes('추천 1'), 'V4.4.1 Phase B Step ' + q + '/5: Recommended option strictly pinned at index 0');
   }
+
+  // [12] V4.4.2: KGM-style Right-Eye Wink -> 3x Palm Wave Logo Micro-Animation (#auth-gate & #phase-bridge-overlay) + 1,850ms Bridge Sync
+  logs.push('\n[12] V4.4.2: Gomawar Character Logo Wink -> 3x Palm Wave Animation & 1,850ms Bridge Sync');
+  const handPngPath = path.join(ROOT, 'assets', 'gomawar-hand-only.png');
+  assert(fs.existsSync(handPngPath), 'V4.4.2 Asset: assets/gomawar-hand-only.png transparent hand layer exists');
+  const handBuf = fs.readFileSync(handPngPath);
+  const handW = handBuf.readUInt32BE(16);
+  const handH = handBuf.readUInt32BE(20);
+  const handColorType = handBuf[25];
+  assert(handBuf[0] === 0x89 && handBuf[1] === 0x50 && handW === 256 && handH === 256 && handColorType === 6, 'V4.4.2 Asset: gomawar-hand-only.png is valid 256x256 RGBA PNG (' + handW + 'x' + handH + ', type ' + handColorType + ')');
+
+  assert(botHtml.includes('.gomawar-anim-logo') && botHtml.includes('background: #C9ACFF;') && botHtml.includes('transform-origin: 52% 84%;') && botHtml.includes('transform: scale(0.94);'), 'V4.4.2 CSS: .gomawar-anim-logo exact #C9ACFF bg, 52% 84% wrist pivot & 0.94 safe scale applied');
+  assert(botHtml.includes('@keyframes gomawarRightWink') && botHtml.includes('@keyframes gomawarPalmGreet') && botHtml.includes('scale(1.03) rotate(2deg)') && botHtml.includes('rotate(14deg)') && botHtml.includes('rotate(-11deg)') && botHtml.includes('rotate(13deg)') && botHtml.includes('rotate(-8deg)') && botHtml.includes('rotate(4deg)'), 'V4.4.2 Keyframes: Right-eye wink + 3x palm wave choreography keyframes complete');
+  assert(botHtml.includes('class="rex-avatar-wrap gomawar-anim-logo" id="rex-intro-avatar"') && botHtml.includes('class="phase-bridge-logo gomawar-anim-logo" id="phase-bridge-logo"'), 'V4.4.2 Targets: Animated logo mounted on #rex-intro-avatar (80px) & #phase-bridge-logo (64px)');
+  const animLogoDomCount = (botHtml.match(/class="[^"]*\bgomawar-anim-logo\b[^"]*"/g) || []).length;
+  assert(animLogoDomCount === 2, 'V4.4.2 Scope: Exactly 2 animated logo containers (#auth-gate & #phase-bridge-overlay only, got ' + animLogoDomCount + ')');
+  assert((botHtml.match(/assets\/gomawar-hand-only\.png\?v=4\.4\.2/g) || []).length === 2, 'V4.4.2 Cache Bust: Both animated logos reference assets/gomawar-hand-only.png?v=4.4.2');
+  assert((botHtml.match(/<ellipse cx="149\.6" cy="152" rx="10\.2" ry="9\.4" fill="#FFFFFF"\/>/g) || []).length === 2 && (botHtml.match(/stroke="#314064"/g) || []).length === 2, 'V4.4.2 Wink Overlay: Pixel-matched right-eye mask (149.6, 152) & #314064 wink arc mounted in both hand groups');
+  assert(botHtml.includes('function triggerGomawarLogoAnim(logoEl)') && botHtml.includes("triggerGomawarLogoAnim($('#rex-intro-avatar'))") && botHtml.includes("triggerGomawarLogoAnim($('#phase-bridge-logo'))") && botHtml.includes('introAvatar.onclick = () => triggerGomawarLogoAnim(introAvatar)'), 'V4.4.2 Triggers: Auto-play on intro & bridge open + tap/click replay on intro avatar wired');
+  assert(botHtml.includes('var(--bridge-ms, 1850ms)') && botHtml.includes('|| 1850;') && botHtml.includes('showPhaseTransitionBridge(1850)') && !botHtml.includes('1350'), 'V4.4.2 Bridge Sync: Phase bridge duration & progress bar synced to 1,850ms (0 legacy 1350ms left)');
+  const smallAvatarFnMatch = botHtml.match(/function getManagerAvatarSvg\(size\) \{[\s\S]*?\n\}/);
+  assert(!!smallAvatarFnMatch && smallAvatarFnMatch[0].includes('assets/gomawar-logo.png') && !smallAvatarFnMatch[0].includes('gomawar-anim-logo'), 'V4.4.2 Static Small Avatars: 36px header & chat bubble avatars remain static gomawar-logo.png');
 
   logs.push('\n=== V4.0 SUMMARY: ' + pass + ' PASS / ' + fail + ' FAIL ===');
   process.stdout.write(logs.join('\n') + '\n');

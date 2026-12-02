@@ -1,11 +1,11 @@
 # 🤝 다음 세션 인수인계서 (`HANDOFF_NEXT_SESSION.md`)
 
-- **최종 갱신일시:** 2026-12-02 (KST · **V4.4.1 실전 스마트폰 배포 3대 핫픽스 최종 마감 — 음성인식 UI 전면 제거 · `5/5` 완료 요약 `[object Object]` 100% 박멸 · Phase B(`1/5~5/5`) 상단 질문 컴팩트화 & `추천 1` 최상단 `scrollTop = 0` 고정 · `?v=4.4.1` 캐시 무효화**)
-- **기준 버전:** Master PRD V4.4.1 / `InterviewBot.html` V4.4.1 / `engines/RagInterviewEngine.js` V4.4.1 / `Proposal.html` V4.2 (잠금) / `LandingBuilder.html` V4.0 (잠금) / `data/GomawartalkManual.js` V4.2 / `Backend_Proxy.gs` V2.9-1 (잠금) (V2.2~V4.4 As-Built 100% 무손실 보존)
+- **최종 갱신일시:** 2026-12-03 (KST · **V4.4.2 `'고마워'` 캐릭터 로고 KGM식 2단 마이크로 애니메이션(오른쪽 눈 찡긋 윙크 ➔ 손바닥 인사 3회) 인트로·전환 브릿지 2곳 적용 & 전환 브릿지 `1,850ms` 동기화**)
+- **기준 버전:** Master PRD V4.4.2 / `InterviewBot.html` V4.4.2 / `assets/gomawar-hand-only.png` V4.4.2 / `engines/RagInterviewEngine.js` V4.4.1 (잠금) / `Proposal.html` V4.2 (잠금) / `LandingBuilder.html` V4.0 (잠금) / `data/GomawartalkManual.js` V4.2 / `Backend_Proxy.gs` V2.9-1 (잠금) (V2.2~V4.4.1 As-Built 100% 무손실 보존)
 - **본체 프로젝트 완공 목표일:** **2026년 11월 30일(월)** *(개발 팀장님 본체 어드민 내 구글 폼·시트 연동 마감일 **12월 7일**과 별도 구분)*
 - **핵심 워크스페이스:** `c:\gomawartalk-ai-builder`
 - **실서버 배포 URL:** `https://anoanong-bot.github.io/gomawartalk-ai-builder/`
-- **코드 검증 상태:** 전 파일 V8 구문 · 보안(비밀키 0건, 금지어 0건, 구형 모델 0건, `대표님`/`사장님` 0건, `홍보톡`/`홍보·소식` 0건, `미친추`/`미친구` 0건, `미니 프로그램`/`전문가 인터뷰` 0건, `200만`/`300만` 0건, `첫카톡` 0건, `신청화면` 0건, GAS 백틱 0건) · **`tests/test_v40_essence_upgrade.js`(228/228)** + 헤드리스 Chrome CDP(`390x844` 모바일) 실측 검증 **100% PASS**
+- **코드 검증 상태:** 전 파일 V8 구문 · 보안(비밀키 0건, 금지어 0건, 구형 모델 0건, `대표님`/`사장님` 0건, `홍보톡`/`홍보·소식` 0건, `미친추`/`미친구` 0건, `미니 프로그램`/`전문가 인터뷰` 0건, `200만`/`300만` 0건, `첫카톡` 0건, `신청화면` 0건, GAS 백틱 0건) · **`tests/test_v40_essence_upgrade.js`(239/239)** + 헤드리스 Chrome CDP(`390x844` 모바일, 3× 확대 포함) 타임스탬프 프레임 실측 검증 **100% PASS**
 
 ---
 
@@ -328,5 +328,27 @@
 
 ### 다음 세션 체크리스트
 - [ ] 원격 저장소(`origin/master`) Push 및 GitHub Pages 실서버 반영 후 스마트폰에서 V4.4.1(마이크 제거 · Phase B 첫 화면 추천 1 즉시 노출 · `5/5` 요약 칩 3종 정상 한글 출력) 최종 확인
+- [ ] 기존 P0 과제: `Backend_Proxy.gs` 카카오 로그인 `phone_number` 폴백 정밀 파싱 및 모바일 `-401` 유동 IP 영구 해결
+- [ ] Wave 1 외부 스토어 공식 앱(Track B) 착수 준비
+
+---
+
+## 10. [2026-12-03 V4.4.2 완료] `'고마워'` 캐릭터 로고 2단 마이크로 애니메이션(오른쪽 눈 윙크 ➔ 손바닥 인사 3회) & 전환 브릿지 `1,850ms` 동기화 (`InterviewBot.html` · `assets/gomawar-hand-only.png`)
+
+### 완료된 기능
+- **원본 로고 픽셀 100% 보존 레이어 분리 (`assets/gomawar-hand-only.png`):**
+  - `assets/gomawar-logo.png`(`256×256`) 픽셀 정밀 분석으로 원형 배경색 **`#C9ACFF`**, 다크 네이비 **`#314064`**, 오른쪽 눈 중심 **`(149.6, 152.0)`**을 추출.
+  - 외곽 연보라 배경만 안티앨리어싱 언블렌딩 투명화한 투명 손바닥 PNG(`assets/gomawar-hand-only.png`, `256×256` RGBA, `?v=4.4.2`)를 `.gomawar-anim-logo`(`#C9ACFF`, `border-radius: 50%; overflow: hidden`) 내부 `scale(0.94)` / `transform-origin: 52% 84%`로 배치해 좌우 흔들림 시 손가락 잘림 0px 확보.
+  - 손바닥과 동일 그룹(`.gomawar-anim-hand`) 내부에 `.gomawar-wink-overlay`(`#FFFFFF` 마스크 타원 `cx="149.6" cy="152" rx="10.2" ry="9.4"` + `#314064` `⌒` 윙크 라인) 배치로 윙크 시 이음새·잔상 0px 구현.
+- **2단 캐릭터 모션 안무 & 적용 2곳 한정 (`InterviewBot.html`):**
+  - 1단계(`~0.18s~0.50s`): 오른쪽 눈 `찡긋(⌒)` 윙크 + 손바닥 `scale(1.03) rotate(2deg)` 탄성 ➔ 2단계(`~0.52s~1.45s`): 손목 하단 축 인사 흔들기 3회(`0deg ➔ +14deg ➔ -11deg ➔ +13deg ➔ -8deg ➔ +4deg ➔ 0deg`, `cubic-bezier(0.42, 0, 0.58, 1)`).
+  - `#auth-gate` `80px` 로고(`#rex-intro-avatar`, 진입 자동 재생 + 터치/클릭 재실행)와 `#phase-bridge-overlay` `64px` 로고(`#phase-bridge-logo`, 오픈 시마다 자동 재생) 딱 2곳만 적용, 본 채팅창·헤더 `36px` 아바타는 기존 정적 로고 유지.
+- **전환 브릿지 `1,850ms` 동기화 & 검증:**
+  - `#phase-bridge-overlay` 노출 시간 및 하단 프로그레스 바를 `1,350ms` ➔ **`1,850ms`**로 동기화(`window.__GMT_FAST_CHAT === true` 배속 모드 유지).
+  - 잠금 파일 4종(`Proposal.html`, `engines/RagInterviewEngine.js`, `LandingBuilder.html`, `Backend_Proxy.gs`) 100% 무변경.
+  - `tests/test_v40_essence_upgrade.js` **239 PASS / 0 FAIL** + 헤드리스 Chrome CDP(`390x844` 모바일, 3× 확대 프레임 포함) 실측 시각 검증 **100% PASS**.
+
+### 다음 세션 체크리스트
+- [ ] 원격 저장소(`origin/master`) Push 및 GitHub Pages 실서버 반영 후 스마트폰에서 V4.4.2 인트로/브릿지 윙크·손 흔들기 모션 및 `1.85초` 브릿지 호흡 실기기 확인
 - [ ] 기존 P0 과제: `Backend_Proxy.gs` 카카오 로그인 `phone_number` 폴백 정밀 파싱 및 모바일 `-401` 유동 IP 영구 해결
 - [ ] Wave 1 외부 스토어 공식 앱(Track B) 착수 준비

@@ -49,12 +49,12 @@ html {
 body {
   min-height: 100vh;
   background:
-    radial-gradient(circle at 18% 8%, rgba(124, 58, 237, 0.06), transparent 36%),
-    radial-gradient(circle at 84% 28%, rgba(37, 99, 235, 0.06), transparent 40%),
+    radial-gradient(circle at 18% 8%, rgba(124, 58, 237, 0.05), transparent 36%),
+    radial-gradient(circle at 84% 28%, rgba(37, 99, 235, 0.05), transparent 40%),
     linear-gradient(180deg, #EDF1F7 0%, #F4F7FB 60%, #EAEFF7 100%);
   color: var(--g900);
   font-family: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
-  font-size: 18px;
+  font-size: 15.5px;
   line-height: 1.55;
   letter-spacing: -0.02em;
   word-break: keep-all;
@@ -3385,15 +3385,188 @@ button { cursor: pointer; border: none; background: none; }
 }
 .vip-submit-btn:disabled { opacity: 0.6; }
 
-/* ═════════ V4.0 Phase 4: PC 데스크톱(>=1024px) 스플릿 쇼케이스 (좌측 60% 앞단 미니 프로그램 4종 SVG · 모바일 0px 변화) ═════════ */
+/* ═════════ V4.2 모바일 1줄 훅-반전 패널(<1024px) & PC 좌측 정적 서브 안내판(>=1024px) & 밸런스 타이포 ═════════ */
+.cover-title { font-size: 22px; line-height: 1.36; }
+.cover-sub { font-size: 14.5px; line-height: 1.48; }
+.sp-title { font-size: 14px; }
+.sim-step-pill .sp-lbl { font-size: 13px; }
+.sp-spotlight-badge, .sp-type-pill { font-size: 12px; }
+.remote-caption { font-size: 14px; }
+.remote-branch-btn { font-size: 14px; }
+.btn-sim-rescue-toggle { min-height: 48px; font-size: 14.5px; }
+.sec-title { font-size: 21px !important; }
+.sec-desc { font-size: 14.5px !important; }
+.btn-confirm-submit, .btn-sticky-go { font-size: 16.5px; }
+.pc-showcase-pane { display: none; }
+.mobile-hook-wrap {
+  position: relative;
+  z-index: 125;
+  width: 100%;
+}
+.mobile-hook-bar {
+  width: 100%;
+  height: 38px;
+  padding: 0 14px;
+  background: #243044;
+  color: #F1F5F9;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  transition: background 0.16s ease;
+}
+.mobile-hook-bar:active { background: #1B2536; }
+.mobile-hook-bar .hook-chev {
+  display: inline-block;
+  font-size: 12px;
+  opacity: 0.85;
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mobile-hook-wrap.is-open .mobile-hook-bar .hook-chev {
+  transform: rotate(180deg);
+}
+.mobile-hook-scrim {
+  position: fixed;
+  inset: 38px 0 0 0;
+  z-index: 115;
+  background: rgba(15, 23, 42, 0.42);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.24s ease;
+}
+.mobile-hook-scrim.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+.mobile-hook-panel {
+  position: fixed;
+  top: 38px;
+  left: 50%;
+  width: 100%;
+  max-width: 520px;
+  z-index: 130;
+  background: #FFFFFF;
+  border-bottom: 1px solid #E2E8F0;
+  border-radius: 0 0 22px 22px;
+  box-shadow: 0 18px 42px rgba(15, 23, 42, 0.2);
+  max-height: 0;
+  opacity: 0;
+  transform: translate(-50%, -10px);
+  overflow: hidden;
+  pointer-events: none;
+  transition:
+    max-height 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mobile-hook-wrap.is-open .mobile-hook-panel {
+  max-height: calc(100dvh - 50px);
+  opacity: 1;
+  transform: translate(-50%, 0);
+  pointer-events: auto;
+  overflow-y: auto;
+}
+.mobile-hook-inner {
+  padding: 20px 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.mobile-hook-title {
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.42;
+  letter-spacing: -0.025em;
+  color: #0F172A;
+  word-break: keep-all;
+}
+.mobile-hook-title .hook-accent { color: #2563EB; }
+.mobile-hook-sub {
+  font-size: 14px;
+  font-weight: 600;
+  color: #334155;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+.mobile-hook-desc {
+  font-size: 13px;
+  font-weight: 400;
+  color: #64748B;
+  line-height: 1.56;
+  word-break: keep-all;
+}
+.mobile-hook-list {
+  list-style: none;
+  margin: 4px 0 6px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.mobile-hook-list li {
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+}
+.mobile-hook-list li b {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  color: #0F172A;
+  line-height: 1.38;
+}
+.mobile-hook-list li span {
+  display: block;
+  margin-top: 4px;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: #64748B;
+  line-height: 1.48;
+  word-break: keep-all;
+}
+.mobile-hook-cta {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 16px;
+  border-radius: 13px;
+  background: #2563EB;
+  color: #FFFFFF;
+  font-size: 14.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.22);
+}
+.mobile-hook-cta:active { transform: scale(0.985); }
+
+@media (max-width: 1023px) {
+  .pc-showcase-pane { display: none !important; }
+}
+
 .pc-split-layout { width: 100%; }
 .pc-app-frame { display: contents; }
 @media (min-width: 1024px) {
   .pc-rail { display: none !important; }
+  .mobile-hook-wrap,
+  .mobile-hook-scrim {
+    display: none !important;
+  }
   html, body {
     height: 100%;
     overflow: hidden;
-    background: radial-gradient(circle at 18% 20%, #EFF6FF 0%, #E2E8F0 52%, #CBD5E1 100%);
+    background: radial-gradient(circle at 18% 20%, #EFF6FF 0%, #E7E9EE 54%, #DCE1EA 100%);
   }
   .pc-split-layout {
     max-width: 1380px;
@@ -3403,41 +3576,40 @@ button { cursor: pointer; border: none; background: none; }
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 36px;
+    gap: 40px;
   }
   .pc-showcase-pane {
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 14px;
-    flex: 0 1 360px;
-    max-width: 380px;
+    gap: 12px;
+    flex: 0 1 390px;
+    max-width: 400px;
     min-width: 0;
     height: min(92vh, 860px);
     padding: 8px 12px;
   }
-  .pc-tag {
-    align-self: flex-start;
-    padding: 4px 10px;
-    border-radius: 6px;
-    background: #E5E7EB;
-    color: #6B7280;
-    font-size: 13px;
-    font-weight: 700;
-  }
   .pc-headline {
     font-size: 21px;
-    font-weight: 700;
-    line-height: 1.45;
-    letter-spacing: -0.02em;
-    color: #4B5563;
+    font-weight: 800;
+    line-height: 1.44;
+    letter-spacing: -0.025em;
+    color: #1E293B;
     word-break: keep-all;
   }
+  .pc-headline .pc-hl-accent { color: #2563EB; }
   .pc-sub {
-    font-size: 14px;
+    font-size: 14.5px;
+    font-weight: 600;
+    color: #334155;
+    line-height: 1.52;
+    word-break: keep-all;
+  }
+  .pc-desc {
+    font-size: 13.5px;
     font-weight: 400;
-    color: #6B7280;
-    line-height: 1.55;
+    color: #64748B;
+    line-height: 1.58;
     word-break: keep-all;
   }
   .pc-mini-list {
@@ -3446,28 +3618,51 @@ button { cursor: pointer; border: none; background: none; }
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 9px;
   }
   .pc-mini-list li {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    padding: 10px 12px;
-    border-radius: 10px;
-    background: rgba(255,255,255,0.55);
-    border: 1px solid #E5E7EB;
+    display: block;
+    padding: 11px 13px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid #E2E8F0;
   }
-  .pc-mini-list li b { font-size: 14px; font-weight: 700; color: #4B5563; }
-  .pc-mini-list li span { font-size: 13px; color: #6B7280; line-height: 1.45; word-break: keep-all; }
+  .pc-mini-list li b {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    color: #1E293B;
+    line-height: 1.38;
+  }
+  .pc-mini-list li span {
+    display: block;
+    margin-top: 4px;
+    font-size: 13px;
+    font-weight: 400;
+    color: #64748B;
+    line-height: 1.48;
+    word-break: keep-all;
+  }
   .pc-path-note {
     margin-top: 4px;
-    padding: 10px 12px;
-    border-radius: 10px;
-    background: #F3F4F6;
-    color: #6B7280;
+    width: 100%;
+    text-align: left;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px solid #CBD5E1;
+    color: #475569;
     font-size: 13px;
-    line-height: 1.55;
+    font-weight: 500;
+    line-height: 1.56;
     word-break: keep-all;
+    transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+  }
+  .pc-path-note:hover {
+    border-color: #2563EB;
+    background: #FFFFFF;
+    color: #1E293B;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.1);
   }
   .pc-app-frame {
     display: flex;
@@ -3539,18 +3734,20 @@ button { cursor: pointer; border: none; background: none; }
 
 <div class="pc-split-layout" id="pc-split-layout">
 
-  <!-- ═════════ V4.0 Phase 4: PC 데스크톱(>=1024px) 좌측 60% 맞춤형 앞단 미니 프로그램 4종 SVG 쇼케이스 ═════════ -->
-  <aside class="pc-showcase-pane" id="pc-showcase-pane" aria-label="맞춤형 앞단 프로그램 안내">
-    <span class="pc-tag">맞춤형 앞단 프로그램 연동</span>
-    <h2 class="pc-headline">단순 신청폼을 넘어,<br>우리 사업장에 딱 맞춘 미니 프로그램으로 고객을 모으세요</h2>
-    <p class="pc-sub">고객이 직접 참여하고 진단한 결과가 카카오톡 맞춤 메시지로 이어집니다.</p>
+  <!-- ═════════ V4.2 PC 데스크톱(>=1024px) 좌측 정적 서브 안내판 (맞춤 프로그램 안내) ═════════ -->
+  <aside class="pc-showcase-pane" id="pc-showcase-pane" aria-label="우리 사업장 맞춤 프로그램 안내">
+    <h2 class="pc-headline">단순 랜딩페이지를 넘어,<br><span class="pc-hl-accent">전문가가 우리 사업장 맞춤 프로그램</span>을 만들어 드립니다</h2>
+    <p class="pc-sub">우리 사업장만의 맞춤 프로그램으로 고객을 모으고, 카카오톡 메시지로 한 번에 이어가세요.</p>
+    <p class="pc-desc">단순 신청 폼 대신 사업장에 맞춘 참여형 프로그램으로 고객 접점을 넓히고, 반응에 따른 카톡 발송으로 연결합니다. 견적·진단·챌린지·QR 접수 같은 형태로 폭넓게 활용할 수 있습니다.</p>
     <ul class="pc-mini-list">
       <li><b>🧮 실시간 자동 견적</b><span>옵션 선택 시 예상 견적 산출 및 카톡 발송</span></li>
-      <li><b>🩺 1분 자가진단</b><span>문항 체크 결과별 맞춤 처방 카톡 분기</span></li>
-      <li><b>🏃 챌린지 · 출석 스탬프</b><span>참여 횟수 달성 시 리워드 광고 자동 발송</span></li>
-      <li><b>🎯 미니 게임 · 현장 QR 1초 접수</b><span>이벤트·현장 스캔 즉시 첫 알림톡 발송</span></li>
+      <li><b>🩺 1분 자가진단</b><span>문항 체크 결과별 맞춤 안내 카톡 분기</span></li>
+      <li><b>🏃 챌린지 · 출석 스탬프</b><span>참여 횟수 달성 시 혜택 광고 자동 발송</span></li>
+      <li><b>🎯 현장 QR 1초 접수</b><span>이벤트·현장 스캔 즉시 첫 알림톡 발송</span></li>
     </ul>
-    <p class="pc-path-note">💡 위와 같은 맞춤 미니 프로그램 제작이 필요하신가요?<br>오른쪽 모바일 화면 우측 하단의 파란 말풍선(💬) 아이콘을 눌러 [견적·오류접수 ➔ 맞춤구축 상담]에서 신청하실 수 있어요.</p>
+    <button type="button" class="pc-path-note" id="btn-pc-custom-note">
+      💡 우리 사업장 맞춤 프로그램 제작이 필요하신가요?<br>오른쪽 화면 우측 하단의 말풍선(💬) 아이콘에서 바로 문의하실 수 있어요.
+    </button>
   </aside>
 
 <div class="pc-app-frame" id="pc-app-frame">
@@ -3558,6 +3755,29 @@ button { cursor: pointer; border: none; background: none; }
 <div class="floating-toast" id="floating-toast" role="status" aria-live="polite"></div>
 
 <main class="proposal-shell">
+
+  <!-- V4.2 모바일(<1024px) 최상단 1줄 훅(Hook) 티저 바 + 스르륵 반전(Reveal) 드롭다운 패널 -->
+  <div class="mobile-hook-wrap" id="mobile-hook-wrap">
+    <button type="button" class="mobile-hook-bar" id="btn-mobile-hook-toggle" aria-expanded="false" aria-controls="mobile-hook-panel">
+      <span>✨ 랜딩을 넘는 맞춤 프로그램</span>
+      <span class="hook-chev" aria-hidden="true">▾</span>
+    </button>
+    <div class="mobile-hook-panel" id="mobile-hook-panel" role="region" aria-label="우리 사업장 맞춤 프로그램 안내">
+      <div class="mobile-hook-inner">
+        <h2 class="mobile-hook-title">단순 랜딩페이지를 넘어, <span class="hook-accent">전문가가 우리 사업장 맞춤 프로그램</span>을 만들어 드립니다</h2>
+        <p class="mobile-hook-sub">우리 사업장만의 맞춤 프로그램으로 고객을 모으고, 카카오톡 메시지로 한 번에 이어가세요.</p>
+        <p class="mobile-hook-desc">단순 신청 폼 대신 사업장에 맞춘 참여형 프로그램으로 고객 접점을 넓히고, 반응에 따른 카톡 발송으로 연결합니다. 견적·진단·챌린지·QR 접수 같은 형태로 폭넓게 활용할 수 있습니다.</p>
+        <ul class="mobile-hook-list">
+          <li><b>🧮 실시간 자동 견적</b><span>옵션 선택 시 예상 견적 산출 및 카톡 발송</span></li>
+          <li><b>🩺 1분 자가진단</b><span>문항 체크 결과별 맞춤 안내 카톡 분기</span></li>
+          <li><b>🏃 챌린지 · 출석 스탬프</b><span>참여 횟수 달성 시 혜택 광고 자동 발송</span></li>
+          <li><b>🎯 현장 QR 1초 접수</b><span>이벤트·현장 스캔 즉시 첫 알림톡 발송</span></li>
+        </ul>
+        <button type="button" class="mobile-hook-cta" id="btn-mobile-hook-consult">맞춤 프로그램 제작 문의하기 →</button>
+      </div>
+    </div>
+  </div>
+  <div class="mobile-hook-scrim" id="mobile-hook-scrim" aria-hidden="true"></div>
 
   <!-- 상단 고정 바 (실제 고마워톡 랜딩페이지 규격: 56px 화이트 · 좌 [로고] 브랜드명 · 우 34px 연회색 원형 프로필 실루엣 아이콘) -->
   <header class="top-bar">
@@ -3681,7 +3901,7 @@ button { cursor: pointer; border: none; background: none; }
                       <div class="s1-glass-top-row">
                         <button type="button" class="btn-s1-close-curtain" id="btn-s1-close-curtain">커튼 닫기</button>
                       </div>
-                      <div class="s1-glass-title">세팅 확정 시 전문가가 검수 후<br>실제 세팅해 드려요</div>
+                      <div class="s1-glass-title">세팅 확정 시 전담 매니저가 검수 후<br>실제 세팅해 드려요</div>
                       <button type="button" class="btn-s1-go-step2" id="btn-s1-go-step2">② 신청폼 보기 →</button>
                     </div>
                   </div>
@@ -3947,10 +4167,10 @@ button { cursor: pointer; border: none; background: none; }
         <div class="diff-card">
           <div class="diff-card-head c3">
             <div class="diff-icon-badge">✨</div>
-            <h4>전문가 초기 세팅 &amp; 직접 수정 가능</h4>
+            <h4>전담 매니저 초기 세팅 &amp; 직접 수정 가능</h4>
           </div>
           <div class="diff-copy">
-            <p>세팅 확정 시 전담 전문가가 처음부터<br>신청페이지와 자동 카톡을 완성해 드려요.<br>오픈 후에도 관리자에서 직접 바꿀 수 있어요.</p>
+            <p>세팅 확정 시 전담 매니저가 처음부터<br>신청페이지와 자동 카톡을 완성해 드려요.<br>오픈 후에도 관리자에서 직접 바꿀 수 있어요.</p>
           </div>
         </div>
       </div>
@@ -3968,7 +4188,7 @@ button { cursor: pointer; border: none; background: none; }
         <div class="tier-status-badge starter" id="starter-tier-badge" hidden></div>
         <div class="tier-status-badge pro" id="pro-partner-badge" hidden></div>
         <h2 class="sec-title" id="confirm-sec-title">세팅 확정 신청</h2>
-        <p class="sec-desc" id="confirm-sec-desc">전문가가 검수 후 초기 세팅을 바로 도와드려요.</p>
+        <p class="sec-desc" id="confirm-sec-desc">전담 매니저가 검수 후 초기 세팅을 바로 도와드려요.</p>
       </div>
 
       <div class="already-confirmed-banner" id="already-confirmed-banner" hidden>
@@ -4029,7 +4249,7 @@ button { cursor: pointer; border: none; background: none; }
               <input type="radio" name="setting_mode" value="AS_IS" checked>
               <div class="mode-radio-text">
                 <b>설계안 그대로 세팅</b>
-                <small>전문가가 검수 후 위 흐름대로 초기 세팅을 진행합니다.</small>
+                <small>전담 매니저가 검수 후 위 흐름대로 초기 세팅을 진행합니다.</small>
               </div>
             </label>
 
@@ -4056,12 +4276,12 @@ button { cursor: pointer; border: none; background: none; }
       <div class="confirm-done-card" id="confirm-done-card" hidden>
         <div class="done-check-icon">✓</div>
         <h3 style="font-size:23px;font-weight:800;color:#0F172A;line-height:1.38;letter-spacing:-0.025em" id="done-title">세팅 확정 신청이 접수되었습니다</h3>
-        <p style="font-size:17.5px;font-weight:400;color:#475569;line-height:1.58" id="done-desc">
-          담당 전문가에게 즉시 알림이 전송되었습니다.
+        <p style="font-size:15.5px;font-weight:400;color:#475569;line-height:1.58" id="done-desc">
+          담당 전담 매니저에게 즉시 알림이 전송되었습니다.
         </p>
         <div class="done-assurance-card" id="done-assurance-card">
           <div class="done-assurance-title">✨ 초기 세팅 후 파트너님만의 캠페인으로 완성하세요</div>
-          <div class="done-assurance-body">지금 보신 설계안은 빠른 시작을 돕는 초안입니다. 전문가가 검수해 초기 세팅을 마친 뒤, 고마워톡 파트너센터에서 문구와 이미지를 언제든 수정·보완해 파트너님만의 완전한 캠페인을 만드실 수 있습니다.</div>
+          <div class="done-assurance-body">지금 보신 설계안은 빠른 시작을 돕는 초안입니다. 전담 매니저가 검수해 초기 세팅을 마친 뒤, 고마워톡 파트너센터에서 문구와 이미지를 언제든 수정·보완해 파트너님만의 완전한 캠페인을 만드실 수 있습니다.</div>
         </div>
         <div class="done-summary-acc" id="done-summary-box">
           <button type="button" class="done-summary-acc-head" id="btn-done-summary-toggle" aria-expanded="false" aria-controls="done-meta-box">
@@ -4180,10 +4400,10 @@ button { cursor: pointer; border: none; background: none; }
       </div>
     </div>
 
-    <!-- 탭 2: 맞춤구축 상담 (신뢰 우선 · 1:1 전화 인터뷰 · 최종 버튼에만 최소 견적 100만 원+ 1회 표기) -->
+    <!-- 탭 2: 맞춤구축 상담 (신뢰 우선 · 1:1 전화 상담 · 최종 버튼에만 최소 견적 100만 원+ 1회 표기) -->
     <div class="flt-panel" id="flt-panel-vip" hidden>
       <div class="vip-intro-banner">
-        맞춤 견적 프로그램, 우리 가게 스탬프 적립, 외부 DB·API 연동 등 원하시는 내용을 편하게 남겨주세요. 전문가가 전화 인터뷰 후 꼭 필요한 범위만 알맞은 견적으로 제안해 드립니다.
+        맞춤 견적 프로그램, 우리 가게 스탬프 적립, 외부 DB·API 연동 등 원하시는 내용을 편하게 남겨주세요. 전문가가 1:1 전화 상담 후 꼭 필요한 범위만 알맞은 견적으로 제안해 드립니다.
       </div>
       <div>
         <span class="vip-field-lbl">1. 희망하시는 구축 항목 (복수 선택 가능)</span>
@@ -4205,7 +4425,7 @@ button { cursor: pointer; border: none; background: none; }
           <input type="tel" class="vip-in" id="flt-vip-phone" placeholder="010-0000-0000" autocomplete="tel">
         </div>
       </div>
-      <button type="button" class="vip-submit-btn" id="btn-flt-vip-submit">전문가 전화 인터뷰 신청 (최소 견적 100만 원+)</button>
+      <button type="button" class="vip-submit-btn" id="btn-flt-vip-submit">전문가 1:1 전화 상담 신청 (최소 견적 100만 원+)</button>
       <div class="flt-report-status" id="flt-vip-status" hidden></div>
     </div>
 
@@ -6758,10 +6978,14 @@ function updateSimChrome() {
     resumeBtn.hidden = !!STATE.simAutoPlay;
   }
 
-  // 현재 활성 단계 카드를 가로 바 중앙으로 자동 스크롤 정렬
+  // 현재 활성 단계 카드를 가로 바 중앙으로만 자동 스크롤 정렬 (세로 페이지 스크롤 간섭 0%)
   const activePill = $('[data-sim-step="' + step + '"]');
-  if (activePill && typeof activePill.scrollIntoView === 'function') {
-    try { activePill.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } catch (e) {}
+  const stepsRow = $('#sim-steps-row');
+  if (stepsRow && activePill && typeof stepsRow.scrollTo === 'function') {
+    try {
+      const targetLeft = Math.max(0, (activePill.offsetLeft || 0) - ((stepsRow.clientWidth || 0) - (activePill.offsetWidth || 0)) / 2);
+      stepsRow.scrollTo({ left: targetLeft, behavior: 'smooth' });
+    } catch (e) {}
   }
 
   const statusBar = $('#sim-status-bar');
@@ -7040,7 +7264,7 @@ function applyTierBranchUI() {
   if (starterBadge) starterBadge.hidden = true;
   if (proBadge) proBadge.hidden = true;
   if (secTitle) secTitle.textContent = '세팅 확정 신청';
-  if (secDesc) secDesc.textContent = '전문가가 검수 후 초기 세팅을 바로 도와드려요.';
+  if (secDesc) secDesc.textContent = '전담 매니저가 검수 후 초기 세팅을 바로 도와드려요.';
   if (submitBtn) submitBtn.textContent = '세팅 확정 신청하기';
   if (stickyBtn) stickyBtn.textContent = '세팅 확정 신청하기';
 
@@ -7769,11 +7993,11 @@ async function submitConfirmProposal() {
     : '설계안 그대로 세팅 (가장 빠름)';
   const friendlyStatus = serverResult.confirmStatus === '세팅완료'
     ? '세팅 완료'
-    : '전문가 검수 대기 (접수 완료)';
+    : '전담 매니저 검수 대기 (접수 완료)';
 
   if (isSimulated) {
     $('#done-title').textContent = '세팅 확정 신청이 접수되었습니다';
-    $('#done-desc').textContent = '로컬 미리보기 상태입니다. 실서버에서는 담당 전문가에게 접수 알림이 즉시 전송되어 검수를 시작합니다.';
+    $('#done-desc').textContent = '로컬 미리보기 상태입니다. 실서버에서는 담당 전담 매니저에게 접수 알림이 즉시 전송되어 검수를 시작합니다.';
   }
 
   $('#done-meta-box').innerHTML =
@@ -7798,7 +8022,7 @@ const FLT_REASON_LABELS = {
   ui_bug: '📱 버튼·화면 작동이 이상해요',
   feature_wish: '💡 이런 기능도 원해요'
 };
-const VIP_CUSTOM_QUOTE_ANSWER = '기본 캠페인 자동화는 현재 플랜만으로 충분히 경제적으로 운영하실 수 있습니다. 만약 우리 매장 맞춤 견적 계산기, 스탬프·적립 프로그램, 외부 결제·DB 연동이 필요하시다면 검증된 전담 개발팀이 거품 없이 합리적으로 제작해 카톡에 바로 연결해 드립니다. 먼저 전문가가 1:1 전화 인터뷰로 꼭 필요한 기능만 파악해 알맞은 견적을 안내해 드려요.';
+const VIP_CUSTOM_QUOTE_ANSWER = '기본 캠페인 자동화는 현재 플랜만으로 충분히 경제적으로 운영하실 수 있습니다. 만약 우리 매장 맞춤 견적 계산기, 스탬프·적립 프로그램, 외부 결제·DB 연동이 필요하시다면 검증된 전문가가 거품 없이 합리적으로 제작해 카톡에 바로 연결해 드립니다. 먼저 전문가가 1:1 전화 상담으로 꼭 필요한 기능만 파악해 알맞은 견적을 안내해 드려요.';
 
 function isVipCustomQuoteQuestion(q) {
   return /견적\s*프로그램|견적\s*계산기|스탬프|적립\s*프로그램|결제.*연동|API\s*연동|외부\s*DB|외부\s*연동|자사몰|CRM|풀파워|모든\s*카톡.*다르게|답변별로\s*모든|전\s*구간.*분기|정밀\s*다중\s*분기|맞춤\s*구축|맞춤구축|맞춤\s*제작|별도\s*견적/i.test(String(q || ''));
@@ -7960,7 +8184,7 @@ async function askProposalQA(questionText) {
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({
           action: 'chat',
-          systemPrompt: '당신은 고마워톡 전문 컨설턴트입니다. 고객 호칭은 반드시 파트너님으로 통일하고, 메시지 유형은 알림톡(정보성 24시간 도달)과 광고(채널친구 증식용 이미지/캐러셀, 20:00~08:00 제한) 두 가지로만 설명하세요. Starter(연 24만원/월 2회), Pro(연 40만원/월 10회/로고 맞춤 알림톡), 마케팅 수신동의·M형, 구글폼 연동에 대해 3문장 이내 쉬운 한국어 존댓말로 답변하세요. 맞춤 견적 계산기·스탬프/적립 프로그램·외부 결제/DB 연동 문의 시에는 가격 숫자를 언급하지 말고 검증된 전담 개발팀이 1:1 전화 인터뷰로 꼭 필요한 기능만 파악해 거품 없이 합리적으로 제작·연동해 드린다고 안내하세요. 금지어를 쓰지 마세요.',
+          systemPrompt: '당신은 고마워톡 전담 매니저입니다. 고객 호칭은 반드시 파트너님으로 통일하고, 메시지 유형은 알림톡(정보성 24시간 도달)과 광고(채널친구 증식용 이미지/캐러셀, 20:00~08:00 제한) 두 가지로만 설명하세요. Starter(연 24만원/월 2회), Pro(연 40만원/월 10회/로고 맞춤 알림톡), 마케팅 수신동의·M형, 구글폼 연동에 대해 3문장 이내 쉬운 한국어 존댓말로 답변하세요. 맞춤 견적 계산기·스탬프/적립 프로그램·외부 결제/DB 연동 문의 시에는 가격 숫자를 언급하지 말고 검증된 전문가가 1:1 전화 상담으로 꼭 필요한 기능만 파악해 거품 없이 합리적으로 제작·연동해 드린다고 안내하세요. 금지어를 쓰지 마세요.',
           userText: q,
           temperature: 0.3,
           maxOutputTokens: 512,
@@ -7975,7 +8199,7 @@ async function askProposalQA(questionText) {
   }
 
   const showProCompareCard = /공용\s*알림톡|내\s*로고|맞춤\s*알림톡|Starter\s*vs\s*Pro/i.test(q);
-  const showVipGoBtn = isVipQ || /1:1\s*전화\s*인터뷰|맞춤\s*견적\s*계산기|전담\s*개발팀/.test(ans);
+  const showVipGoBtn = isVipQ || /1:1\s*전화\s*상담|맞춤\s*견적\s*계산기|맞춤\s*프로그램|전담\s*개발팀/.test(ans);
   const memoLine = shortText(q + ' 반영 요청', 80);
   bEl.innerHTML = '<div>' + esc(ans).replace(/\r?\n/g, '<br>') + '</div>' +
     (showProCompareCard ? buildProAlimtalkMiniCompareHtml() : '') +
@@ -8033,16 +8257,16 @@ async function submitVipCustomQuote() {
     action: 'report_issue',
     issueType: 'VIP_CUSTOM_QUOTE',
     reasonType: 'VIP_CUSTOM_QUOTE',
-    reasonLabel: '🛠️ 맞춤 제작·연동 문의 (100만 원+ · 전화인터뷰 요청)',
+    reasonLabel: '🛠️ 맞춤 프로그램 제작·연동 문의 (100만 원+ · 1:1 전화 상담)',
     selectedItems,
     memo: desc,
     contactName,
     contactPhone,
-    minEstimateLabel: '100만 원+ · 전화인터뷰 요청',
+    minEstimateLabel: '100만 원+ · 1:1 전화 상담',
     blackbox_snapshot: snapshot
   };
 
-  if (btn) { btn.disabled = true; btn.textContent = '⏳ 전화 인터뷰 신청을 접수 중이에요…'; }
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ 1:1 전화 상담 신청을 접수 중이에요…'; }
   const proxyUrl = getProxyUrl();
   let resData = null;
   try {
@@ -8073,15 +8297,15 @@ async function submitVipCustomQuote() {
     if ($('#flt-vip-desc')) $('#flt-vip-desc').value = '';
     if (statusEl) {
       statusEl.hidden = false;
-      statusEl.textContent = '✅ 전문가 1:1 전화 인터뷰 신청이 접수되었습니다! 담당 전문가가 빠르게 연락드리겠습니다.';
+      statusEl.textContent = '✅ 전문가 1:1 전화 상담 신청이 접수되었습니다! 담당 전문가가 빠르게 연락드리겠습니다.';
     }
-    showToast('🛠️ 전문가 전화 인터뷰 신청이 접수되었어요!');
+    showToast('🛠️ 전문가 1:1 전화 상담 신청이 접수되었어요!');
     return { ok: true, payload, response: resData };
   } catch (err) {
     showVipErr('⚠️ 전송 중 오류가 발생했어요: ' + (err.message || err));
     return { ok: false, payload, error: err.message || String(err) };
   } finally {
-    if (btn) { btn.disabled = false; btn.textContent = '전문가 전화 인터뷰 신청 (최소 견적 100만 원+)'; }
+    if (btn) { btn.disabled = false; btn.textContent = '전문가 1:1 전화 상담 신청 (최소 견적 100만 원+)'; }
   }
 }
 
@@ -8233,13 +8457,41 @@ function bindFloatingWidgetEvents() {
   }
 }
 
-/* ═══════════════ V4.0 Phase 4: PC 데스크톱(>=1024px) 좌측 4종 애니메이션 SVG 쇼케이스 ═══════════════ */
+/* ═══════════════ V4.2 모바일 1줄 훅-반전 패널 & PC 좌측 안내판 연결 컨트롤러 ═══════════════ */
+
+function toggleMobileHookPanel(forceOpen) {
+  const wrap = $('#mobile-hook-wrap');
+  const scrim = $('#mobile-hook-scrim');
+  const btn = $('#btn-mobile-hook-toggle');
+  if (!wrap) return false;
+  const next = forceOpen === undefined ? !wrap.classList.contains('is-open') : !!forceOpen;
+  wrap.classList.toggle('is-open', next);
+  if (scrim) scrim.classList.toggle('is-open', next);
+  if (btn) btn.setAttribute('aria-expanded', next ? 'true' : 'false');
+  return next;
+}
 
 function openCustomConsultFromPcShowcase() {
   openFloatingWidget('vip');
 }
 
-function initPcShowcase() {}
+function initPcShowcase() {
+  const hookToggle = $('#btn-mobile-hook-toggle');
+  const hookScrim = $('#mobile-hook-scrim');
+  const hookConsult = $('#btn-mobile-hook-consult');
+  const pcNoteBtn = $('#btn-pc-custom-note');
+  if (hookToggle) hookToggle.onclick = () => toggleMobileHookPanel();
+  if (hookScrim) hookScrim.onclick = () => toggleMobileHookPanel(false);
+  if (hookConsult) {
+    hookConsult.onclick = () => {
+      toggleMobileHookPanel(false);
+      openCustomConsultFromPcShowcase();
+    };
+  }
+  if (pcNoteBtn) {
+    pcNoteBtn.onclick = () => openCustomConsultFromPcShowcase();
+  }
+}
 
 /* ═══════════════ 초기화 & 외부 테스트 인터페이스 (window.PROPOSAL) ═══════════════ */
 bindSimulatorEvents();
@@ -8254,6 +8506,7 @@ window.PROPOSAL = {
   demoCampaign: DEMO_CAMPAIGN,
   reload: () => loadProposalData().then(renderProposal),
   openCustomConsultFromPcShowcase,
+  toggleMobileHookPanel,
   goSimStep,
   setStep1CurtainOpen,
   LANDING_POSTER_THEMES,

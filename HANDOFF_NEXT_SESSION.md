@@ -1,11 +1,11 @@
 # 🤝 다음 세션 인수인계서 (`HANDOFF_NEXT_SESSION.md`)
 
-- **최종 갱신일시:** 2026-12-02 (KST · V4.0 캠페인 본질 혁신 4대 페이즈 완결 — KGM '렉스' 벤치마킹 전담 매니저 웰컴 인트로·스마트 `[대화 이어하기 →]`·로컬 3등급 1초 프리패스 + 유료 파트너 전용 단발·시리즈 메시지 퀵 모드 & `LandingBuilder.html` 조종석 자동 포커스 연동 + 토큰 0원 브라우저 음성인식(`SpeechRecognition`)·자유 이야기 브레인 덤프 AI 컨설팅·불가 기능 실시간 교정·5단 코스 자동 초안 채움 & 빈칸 점프 + PC 데스크톱(`>=1024px`) 좌측 60% 맞춤형 앞단 미니 프로그램 4종 애니메이션 SVG 스플릿 쇼케이스 완성)
-- **기준 버전:** Master PRD V4.0 / `InterviewBot.html` V4.0 / `Proposal.html` V4.0 / `LandingBuilder.html` V4.0 / `engines/RagInterviewEngine.js` V4.0 / `data/GomawartalkManual.js` V3.4 / `Backend_Proxy.gs` V2.9-1 (V2.2~V3.4 As-Built 100% 무손실 보존)
+- **최종 갱신일시:** 2026-12-02 (KST · **V4.2 KGM '렉스' 챗봇 UI · 밸런스 타이포그래피 · 모바일 1줄 훅-반전 배너 · PC 좌측 안내판 정돈 · 역할 분리(`전담 매니저` vs `전문가`) & `'맞춤 프로그램'` 용어 통일 완료**)
+- **기준 버전:** Master PRD V4.2 / `InterviewBot.html` V4.2 / `Proposal.html` V4.2 / `LandingBuilder.html` V4.0 / `engines/RagInterviewEngine.js` V4.2 / `data/GomawartalkManual.js` V4.2 / `Backend_Proxy.gs` V2.9-1 (V2.2~V4.1 As-Built 100% 무손실 보존)
 - **본체 프로젝트 완공 목표일:** **2026년 11월 30일(월)** *(개발 팀장님 본체 어드민 내 구글 폼·시트 연동 마감일 **12월 7일**과 별도 구분)*
 - **핵심 워크스페이스:** `c:\gomawartalk-ai-builder`
 - **실서버 배포 URL:** `https://anoanong-bot.github.io/gomawartalk-ai-builder/`
-- **코드 검증 상태:** 전 파일 V8 구문 · 보안(비밀키 0건, 금지어 0건, 구형 모델 0건, `대표님`/`사장님` 0건, `홍보톡`/`홍보·소식` 0건, `미친추`/`미친구` 0건, `Starter 파트너` 0건, `200만 원`/`300만` 0건, `첫카톡` 0건, `신청화면` 0건, GAS 백틱 0건) · `test_v25_widget_sockets.js`(264/264) · `test_subindustry_examples.js` · `test_proposal_sim.js` · `test_v23_3.js` · `test_v23_full_e2e.js` · **`tests/test_v40_essence_upgrade.js`(76/76)** **전원 100% PASS**
+- **코드 검증 상태:** 전 파일 V8 구문 · 보안(비밀키 0건, 금지어 0건, 구형 모델 0건, `대표님`/`사장님` 0건, `홍보톡`/`홍보·소식` 0건, `미친추`/`미친구` 0건, `미니 프로그램`/`전문가 인터뷰` 0건, `200만`/`300만` 0건, `첫카톡` 0건, `신청화면` 0건, GAS 백틱 0건) · **`tests/test_v40_essence_upgrade.js`(164/164)** + 헤드리스 Chrome CDP(`390x844` 모바일 & `1440x900` PC) 실측 검증 **100% PASS**
 
 ---
 
@@ -211,3 +211,28 @@
 - [ ] 실서버 HTTPS(`https://anoanong-bot.github.io/gomawartalk-ai-builder/InterviewBot.html`)에서 PC·스마트폰 카카오 로그인 ➔ `?code=` 복귀 ➔ 본 화면 진입 실기기 확인
 - [ ] 위 기존 P0(`phone_number` 폴백 / `-401` 유동 IP) 지속
 - [ ] `git`이 PATH에 없는 PC: GitHub Desktop 내장 git(`%LOCALAPPDATA%\GitHubDesktop\app-*\resources\app\git\cmd\git.exe`) 사용
+
+---
+
+## 5. [2026-12-02 V4.2 완료] KGM '렉스' 챗봇 UI · 밸런스 타이포 · 모바일 1줄 훅-반전 배너 · 용어/역할 통일
+
+### 완료된 기능
+- **역할 명확 분리 & 용어 통일 (`InterviewBot.html` · `Proposal.html` · `engines/RagInterviewEngine.js` · `data/GomawartalkManual.js`):**
+  - CRM 캠페인 설계·초안 세팅 = `전담 매니저`, 사업장 전용 프로그램 제작·1:1 상담 = `전문가` (`전문가 인터뷰` 0건 ➔ `1:1 전화 상담`).
+  - `'미니 프로그램'` 전면 폐지(0건) ➔ `'맞춤 프로그램'` 통일. 기존 금지어 전체 0건 유지, `Proposal.html` 확정 폼 필수 14개 DOM ID & 카카오 로그인 콜백 로직 100% 보존.
+- **모바일(`< 1024px`) 레이아웃 깨짐 수정 & 최상단 1줄 훅-반전 패널 (`InterviewBot.html` · `Proposal.html` 공통):**
+  - `@media (max-width: 1023px)`에서 `.pc-showcase-pane { display: none !important; }`로 모바일 상단 밀림·글자 붙음 버그 완전 해결.
+  - 최상단 `38px` 1줄 티저 바(`✨ 랜딩을 넘는 맞춤 프로그램 ▾`) ➔ 터치 시 `0.28s cubic-bezier` 스르륵 반전 패널 오픈(4종 예시 `display: block` 분리 + `[맞춤 프로그램 제작 문의하기 →]` 클릭 시 패널 닫힘 & `#flt-sheet` `맞춤구축 상담` 탭 직행).
+  - `Proposal.html` 초기 로드 시 `activePill.scrollIntoView` 세로 점프 및 `.mobile-hook-wrap` `z-index` 스태킹 버그까지 헤드리스 Chrome CDP 실측으로 교정 완료.
+- **PC(`>= 1024px`) 좌측 정적 서브 안내판 교정 (`InterviewBot.html` · `Proposal.html` 공통):**
+  - 상단 회색 캡슐 배지(`.pc-tag`) 삭제, 통일 카피 + `display: block` 분리 4종 예시 카드 + 클릭 가능한 하단 안내 카드(`#btn-pc-custom-note` ➔ `#flt-sheet` `맞춤구축 상담` 탭 직행).
+- **KGM '렉스' 챗봇 벤치마킹 세련화 (`InterviewBot.html`):**
+  - 고퀄리티 스마트 매니저 마스코트 SVG(`80px` 인트로 & `34px` 헤더/말풍선 아바타) 전면 교체, 과도한 빅폰트 해제 ➔ 밸런스 타이포그래피(`22px` 타이틀 / `15.5px` 본문 / `.kw-accent` 핵심어 컬러 강조).
+  - 웜 아이보리(`#F3F2EE`) 인트로 + `0.5초` 점 3개 타이핑 말풍선(`▲` 꼬리) + `▼` 꼬리 3줄 진행 카드 + 2단 일체형 시작 버튼.
+  - 본 인터뷰 `54px` 슬림 헤더(`<` + `34px` 아바타 + `전담 매니저`/`고마워톡 캠페인 설계` | `56px` 게이지 + `1/5` + `✕`) + 전 단계 `0.3초` 타이핑 화이트 라운드 말풍선 UI 적용.
+- **검증:** `tests/test_v40_essence_upgrade.js` **164 PASS / 0 FAIL** + 헤드리스 Chrome CDP `390x844` / `1440x900` 시각·인터랙션 100% PASS.
+
+### 다음 세션 체크리스트
+- [ ] 실전 스마트폰(카톡 인앱 브라우저 포함)에서 모바일 1줄 훅 배너 ➔ 반전 패널 ➔ 맞춤구축 상담 진입 및 KGM 인트로·대화 UI 최종 체감 검수
+- [ ] 기존 P0 과제: `Backend_Proxy.gs` 카카오 로그인 `phone_number` 폴백 정밀 파싱 및 모바일 `-401` 유동 IP 영구 해결
+- [ ] 실서버 원격 Push 확인 (`origin/master` GitHub Pages 반영 상태 점검)

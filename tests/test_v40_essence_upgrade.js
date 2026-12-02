@@ -52,7 +52,10 @@ async function run() {
     ['\uC2E0\uCCAD\uD654\uBA74', 'legacy-apply-screen'],
     ['\uD64D\uBCF4\uD1A1', 'legacy-promo-talk'],
     ['300\uB9CC', 'legacy-300m'],
-    ['200\uB9CC', 'legacy-200m']
+    ['200\uB9CC', 'legacy-200m'],
+    ['\uBBF8\uB2C8 \uD504\uB85C\uADF8\uB7A8', 'legacy-mini-program-spaced'],
+    ['\uBBF8\uB2C8\uD504\uB85C\uADF8\uB7A8', 'legacy-mini-program-compact'],
+    ['\uC804\uBB38\uAC00 \uC778\uD130\uBDF0', 'confusing-expert-interview']
   ];
   forbiddenChecks.forEach(([word, tag]) => {
     assert(allCode.indexOf(word) === -1, '0 occurrences of forbidden term (' + tag + ') across code & data');
@@ -67,13 +70,15 @@ async function run() {
   new vm.Script(extractInlineScripts(propHtml)[0], { filename: 'Proposal.html' });
   assert(true, 'All V4.0 scripts pass V8 syntax compilation');
 
-  // [2] Phase 1: KGM Intro, Draft Recovery & Local 3-Tier Prepass
-  logs.push('\n[2] Phase 1: KGM Rex Intro, Smart Resume & Local 3-Tier Prepass');
-  assert(botHtml.includes('안녕하세요! 캠페인 고민을 함께 들어드리는 고마워톡 전담 매니저예요.'), 'Phase 1: Rex welcome speech bubble copy present');
-  assert(botHtml.includes('우리 브랜드 맞춤 자동 카톡,<br>가볍게 이야기 나누며 시작해 볼까요?'), 'Phase 1: 25px friendly headline present');
-  assert(botHtml.includes('누르면 이렇게 진행돼요') && botHtml.includes('평소 말하듯 편하게 이야기하기') && botHtml.includes('약 2분') && botHtml.includes('전담 전문가 검수 및 초기 초안 세팅') && botHtml.includes('내 카카오톡으로 완성 링크 도착') && botHtml.includes('직접 수정 가능'), 'Phase 1: 3-row reassurance card with badges present');
+  // [2] Phase 1 & V4.2: KGM Rex Intro, Mascot SVG, Balanced Typography, Chat Bubbles & Draft Recovery
+  logs.push('\n[2] Phase 1 & V4.2: KGM Rex Intro, Mascot SVG, Balanced Typography, Smart Resume & Local 3-Tier Prepass');
+  assert(botHtml.includes('안녕하세요! 카톡 CRM 고민 같이 들어 드리는 <span class="kw-accent">전담 매니저</span>예요.'), 'V4.2 KGM: Intro welcome speech bubble with .kw-accent keyword highlight present');
+  assert(botHtml.includes('class="gmt-mascot-svg"') && botHtml.includes('function getManagerAvatarSvg(') && botHtml.includes('function playIntroBubbleTyping()') && botHtml.includes('function playKgmChatTyping('), 'V4.2 KGM: Mascot SVG + 0.5s intro typing + 0.3s chat bubble typing helpers present');
+  assert(botHtml.includes('우리 사업장 맞춤 자동 카톡,<br>먼저 만나볼 준비, 되셨나요?'), 'V4.2 KGM: 22px balanced intro headline present');
+  assert(botHtml.includes('누르면 이렇게 진행돼요') && botHtml.includes('편하게 이야기 들려주기') && botHtml.includes('>2분<') && botHtml.includes('전담 매니저 초안 세팅') && botHtml.includes('내 카톡으로 완성본 도착') && botHtml.includes('직접 수정'), 'V4.2 KGM: 3-row reassurance card with pointer tail & role-separated 전담 매니저 copy present');
+  assert(botHtml.includes('id="hdr-progress-num"') && botHtml.includes('class="kgm-chat-block"') && botHtml.includes('class="kw-accent"') && botHtml.includes('고마워톡 캠페인 설계'), 'V4.2 KGM: Slim 54px header, progress counter, chat bubble layout & .kw-accent highlights present');
   assert(botHtml.includes('id="btn-resume-draft"') && botHtml.includes('대화 이어하기 →') && botHtml.includes('이전에 작성하던 내역부터 바로 이어갑니다') && botHtml.includes('처음부터 새로 하기'), 'Phase 1: Smart resume draft button & start-fresh link present');
-  assert(botHtml.includes('카카오로 3초 만에 시작하기'), 'Phase 1: Kakao 3-second start button copy present');
+  assert(botHtml.includes('카카오로 3초 만에 시작하기 →') && botHtml.includes('class="btn-kakao-auth-sub"'), 'V4.2 KGM: 2-tier Kakao 3-second start button present');
   assert(botHtml.includes('id="btn-quick-test-lead"') && botHtml.includes('id="btn-quick-test-starter"') && botHtml.includes('id="btn-quick-test-pro"') && botHtml.includes('id="btn-admin-open-proposal"'), 'Phase 1: Local 3-tier 1-click prepass bar & Proposal developer shortcut present');
 
   // [3] Phase 2 & 3 Engine Runtime Tests (RagInterviewEngine.Consult)
@@ -205,26 +210,36 @@ async function run() {
   voiceSupported.stopVoiceInput();
   assert(mockStatus.hidden === true, 'Phase 3: stopVoiceInput cleanly resets listening status');
 
-  // Phase 4 (V4.1 톤다운): PC 좌측 정적 서브 안내판 — 양쪽 HTML 공통 검증
+  // Phase 4 (V4.2): 모바일 1줄 훅-반전 배너 + PC 좌측 정적 서브 안내판 — 양쪽 HTML 공통 검증
   const showcaseMustHave = [
+    '@media (max-width: 1023px)',
     '@media (min-width: 1024px)',
-    '맞춤형 앞단 프로그램 연동',
-    '단순 신청폼을 넘어,<br>우리 사업장에 딱 맞춘 미니 프로그램으로 고객을 모으세요',
-    '고객이 직접 참여하고 진단한 결과가 카카오톡 맞춤 메시지로 이어집니다.',
+    '.pc-showcase-pane { display: none !important; }',
+    'height: 38px;',
+    '✨ 랜딩을 넘는 맞춤 프로그램',
+    '0.28s cubic-bezier',
+    '단순 랜딩페이지를 넘어,',
+    '전문가가 우리 사업장 맞춤 프로그램',
+    '우리 사업장만의 맞춤 프로그램으로 고객을 모으고, 카카오톡 메시지로 한 번에 이어가세요.',
+    '단순 신청 폼 대신 사업장에 맞춘 참여형 프로그램으로 고객 접점을 넓히고, 반응에 따른 카톡 발송으로 연결합니다. 견적·진단·챌린지·QR 접수 같은 형태로 폭넓게 활용할 수 있습니다.',
     '🧮 실시간 자동 견적', '옵션 선택 시 예상 견적 산출 및 카톡 발송',
-    '🩺 1분 자가진단', '문항 체크 결과별 맞춤 처방 카톡 분기',
-    '🏃 챌린지 · 출석 스탬프', '참여 횟수 달성 시 리워드 광고 자동 발송',
-    '🎯 미니 게임 · 현장 QR 1초 접수', '이벤트·현장 스캔 즉시 첫 알림톡 발송',
-    '💡 위와 같은 맞춤 미니 프로그램 제작이 필요하신가요?<br>오른쪽 모바일 화면 우측 하단의 파란 말풍선(💬) 아이콘을 눌러 [견적·오류접수 ➔ 맞춤구축 상담]에서 신청하실 수 있어요.'
+    '🩺 1분 자가진단', '문항 체크 결과별 맞춤 안내 카톡 분기',
+    '🏃 챌린지 · 출석 스탬프', '참여 횟수 달성 시 혜택 광고 자동 발송',
+    '🎯 현장 QR 1초 접수', '이벤트·현장 스캔 즉시 첫 알림톡 발송',
+    '맞춤 프로그램 제작 문의하기 →',
+    '💡 우리 사업장 맞춤 프로그램 제작이 필요하신가요?<br>오른쪽 화면 우측 하단의 말풍선(💬) 아이콘에서 바로 문의하실 수 있어요.',
+    'id="btn-mobile-hook-toggle"',
+    'id="btn-mobile-hook-consult"',
+    'id="btn-pc-custom-note"'
   ];
   showcaseMustHave.forEach(s => {
-    assert(botHtml.includes(s), 'Phase 4 InterviewBot.html contains calm PC side-note element: ' + s.slice(0, 30));
-    assert(propHtml.includes(s), 'Phase 4 Proposal.html contains calm PC side-note element: ' + s.slice(0, 30));
+    assert(botHtml.includes(s), 'V4.2 InterviewBot.html contains mobile-hook / PC side-note element: ' + s.slice(0, 34));
+    assert(propHtml.includes(s), 'V4.2 Proposal.html contains mobile-hook / PC side-note element: ' + s.slice(0, 34));
   });
-  const showcaseMustNotHave = ['GOMAWARTALK INTERACTIVE FRONT-END', 'btn-pc-custom-consult', '우리 회사 전용 앞단 프로그램 제작 상담받기', 'data-pc-slide', 'pc-svg-caption', 'svg-anim-', 'pc-svg-tab'];
+  const showcaseMustNotHave = ['GOMAWARTALK INTERACTIVE FRONT-END', 'btn-pc-custom-consult', '우리 회사 전용 앞단 프로그램 제작 상담받기', 'data-pc-slide', 'pc-svg-caption', 'svg-anim-', 'pc-svg-tab', '맞춤형 앞단 프로그램 연동', 'pc-tag'];
   showcaseMustNotHave.forEach(s => {
-    assert(!botHtml.includes(s), 'Phase 4 InterviewBot.html removed distraction element: ' + s);
-    assert(!propHtml.includes(s), 'Phase 4 Proposal.html removed distraction element: ' + s);
+    assert(!botHtml.includes(s), 'V4.2 InterviewBot.html removed legacy/distraction element: ' + s);
+    assert(!propHtml.includes(s), 'V4.2 Proposal.html removed legacy/distraction element: ' + s);
   });
   assert(!/id="stage-mode"[\s\S]{0,900}풀 패키지/.test(botHtml) && !botHtml.includes('신규 모집 풀 캠페인과 기존 고객 대상 빠른 메시지 요청 중'), 'Phase 2 diet: redundant gray sub-line & 풀 패키지 badge removed from mode-choice screen');
   assert(botHtml.includes('#mobile-shell .flt-launcher') && propHtml.includes('.pc-app-frame .flt-launcher'), 'Phase 4: PC fixed overlays scoped safely inside right app frame in both pages');
@@ -257,8 +272,20 @@ async function run() {
   pBox.window = pBox;
   vm.createContext(pBox);
   vm.runInContext(propInlineJs, pBox);
+  pBox.PROPOSAL.toggleMobileHookPanel(true);
+  assert(pEls['#mobile-hook-wrap'].classList.contains('is-open') === true, 'V4.2 Runtime: Proposal mobile 1-line hook bar expands reveal panel');
+  pBox.PROPOSAL.toggleMobileHookPanel(false);
+  assert(pEls['#mobile-hook-wrap'].classList.contains('is-open') === false, 'V4.2 Runtime: Proposal mobile reveal panel closes cleanly');
   pBox.PROPOSAL.openCustomConsultFromPcShowcase();
   assert(pEls['#flt-sheet-backdrop'].hidden === false && pEls['#flt-panel-vip'].hidden === false && pEls['#flt-panel-qa'].hidden === true, 'Phase 4 Runtime: bottom-right bubble route opens #flt-sheet directly on 맞춤구축 상담(vip) tab');
+
+  const propConfirm14Ids = [
+    'sec-confirm', 'confirm-form-card', 'confirm-plan-block', 'plan-select-stack',
+    'starter-tier-badge', 'pro-partner-badge', 'starter-upgrade-card', 'pro-quick-action-row',
+    'confirm-mode-block', 'mode-radio-stack', 'memo-box-wrap', 'confirm-memo-input',
+    'btn-confirm-submit', 'confirm-done-card'
+  ];
+  assert(propConfirm14Ids.every(id => propHtml.includes('id="' + id + '"')), 'V4.2: All 14 required Proposal.html confirm-form DOM IDs 100% preserved');
 
   // [7] V4.1: colloquial monologue filter & Q2 example guarantee
   logs.push('\n[7] V4.1: 1st-person colloquial filter, industry-only gating \u0026 Q2 examples');

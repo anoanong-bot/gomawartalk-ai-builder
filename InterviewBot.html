@@ -44,10 +44,10 @@
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 html, body {
   height: 100%;
-  background: var(--bg-page);
+  background: #E8E7E1;
   color: var(--g900);
   font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
-  font-size: 18px;
+  font-size: 15px;
   line-height: 1.55;
   letter-spacing: -0.02em;
   word-break: keep-all;
@@ -56,6 +56,7 @@ html, body {
 button, input, textarea, select { font: inherit; color: inherit; word-break: keep-all; }
 button { cursor: pointer; border: none; background: none; }
 [hidden] { display: none !important; }
+.kw-accent { color: #2563EB; font-weight: 700; }
 
 /* ═════════ 모바일 앱 전용 중앙 컨테이너 (max-width: 480px, 100dvh) ═════════ */
 #mobile-shell {
@@ -64,7 +65,7 @@ button { cursor: pointer; border: none; background: none; }
   height: 100vh;
   height: 100dvh;
   margin: 0 auto;
-  background: #F6F8FA;
+  background: #F3F2EE;
   display: flex;
   flex-direction: column;
   position: relative;
@@ -72,151 +73,225 @@ button { cursor: pointer; border: none; background: none; }
   overflow: hidden;
 }
 
-/* ═════════ 1. 선(先) 파트너 인증 게이트 (비인증자 AI 토큰 소모 100% 차단) ═════════ */
+/* ═════════ 1. 선(先) 파트너 인증 게이트 (V4.2 KGM '렉스' 벤치마킹 웜 아이보리 인트로) ═════════ */
 #auth-gate {
   flex: 1;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 36px 24px calc(28px + env(safe-area-inset-bottom, 0px));
-  background: #FFFFFF;
+  padding: 28px 22px calc(24px + env(safe-area-inset-bottom, 0px));
+  background: #F3F2EE;
   overflow-y: auto;
 }
-.auth-hero { margin-top: 8px; }
-.auth-badge {
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 8px 15px; border-radius: 99px;
-  background: var(--blue-lt); color: var(--blue-dk);
-  font-size: 16px; font-weight: 800; margin-bottom: 18px;
-  word-break: keep-all;
+.auth-hero {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
+.auth-badge { display: none; }
 .auth-title {
-  font-size: 28px; font-weight: 800; line-height: 1.36; letter-spacing: -0.025em;
-  color: #0F172A; word-break: keep-all;
+  font-size: 22px; font-weight: 800; line-height: 1.36; letter-spacing: -0.025em;
+  color: #111827; word-break: keep-all;
 }
 .auth-desc {
-  margin-top: 14px; font-size: 18px; font-weight: 400; color: #334155;
-  line-height: 1.58; word-break: keep-all;
+  margin-top: 10px; font-size: 15px; font-weight: 400; color: #475569;
+  line-height: 1.55; word-break: keep-all;
 }
 .auth-steps-card {
-  margin-top: 24px; padding: 20px 18px; border-radius: 20px;
-  background: #F5F7FA; display: flex; flex-direction: column; gap: 15px;
+  margin-top: 18px; padding: 16px; border-radius: 18px;
+  background: #FFFFFF; display: flex; flex-direction: column; gap: 12px;
 }
 .auth-step-row {
-  display: flex; align-items: center; gap: 13px;
-  font-size: 18px; font-weight: 600; color: #0F172A;
+  display: flex; align-items: center; gap: 11px;
+  font-size: 15px; font-weight: 600; color: #1E293B;
   line-height: 1.45; word-break: keep-all;
 }
 .auth-step-num {
-  width: 32px; height: 32px; border-radius: 50%;
-  background: #FFFFFF; color: var(--blue); font-weight: 800; font-size: 16px;
-  display: grid; place-items: center; box-shadow: 0 2px 6px rgba(0,0,0,0.07); flex-shrink: 0;
+  width: 26px; height: 26px; border-radius: 50%;
+  background: #EFF6FF; color: #2563EB; font-weight: 800; font-size: 13.5px;
+  display: grid; place-items: center; flex-shrink: 0;
 }
-.auth-actions { margin-top: 28px; display: flex; flex-direction: column; gap: 12px; }
+.auth-actions {
+  width: 100%;
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
 .btn-kakao-auth {
-  width: 100%; height: 60px; border-radius: 16px;
+  width: 100%; min-height: 58px; padding: 11px 16px; border-radius: 15px;
   background: var(--kakao-yellow); color: var(--kakao-text);
-  font-size: 19.5px; font-weight: 800;
-  display: flex; align-items: center; justify-content: center; gap: 10px;
-  box-shadow: 0 8px 20px rgba(254, 229, 0, 0.36);
+  font-size: 16.5px; font-weight: 800;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  box-shadow: 0 8px 20px rgba(254, 229, 0, 0.34);
   transition: transform 0.12s ease;
 }
-.btn-kakao-auth:active { transform: scale(0.98); }
+.btn-kakao-auth-main {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  font-size: 16.5px; font-weight: 800; line-height: 1.28;
+}
+.btn-kakao-auth-sub {
+  font-size: 12.5px; font-weight: 600; color: rgba(25, 25, 25, 0.72); line-height: 1.3;
+}
+.btn-kakao-auth:active { transform: scale(0.985); }
 .btn-kakao-auth:disabled { opacity: 0.6; cursor: not-allowed; }
 .auth-msg-box {
-  padding: 15px 16px; border-radius: 15px; font-size: 17px; font-weight: 700;
-  line-height: 1.55; word-break: keep-all;
+  padding: 12px 14px; border-radius: 13px; font-size: 14px; font-weight: 600;
+  line-height: 1.5; word-break: keep-all;
 }
 .auth-msg-box.err { background: var(--red-lt); color: var(--red); border: 1px solid var(--red-bd); }
 .auth-msg-box.info { background: var(--blue-lt); color: var(--blue-dk); }
 
 /* 로컬(file://, localhost) 및 ?admin=1 관리자 전용 프리패스 영역 */
 .admin-freepass-box {
-  margin-top: 18px; padding: 16px; border-radius: 16px;
-  background: #F8FAFC; border: 1.5px dashed #CBD5E1;
-  display: flex; flex-direction: column; gap: 10px;
+  margin-top: 16px; padding: 14px; border-radius: 15px;
+  background: rgba(255, 255, 255, 0.85); border: 1.5px dashed #CBD5E1;
+  display: flex; flex-direction: column; gap: 8px;
 }
 .admin-freepass-head {
   display: flex; align-items: center; justify-content: space-between;
-  font-size: 16px; font-weight: 800; color: #475569;
+  font-size: 13.5px; font-weight: 800; color: #475569;
 }
 .admin-input-row { display: flex; gap: 8px; }
 .admin-in {
-  flex: 1; min-width: 0; padding: 11px 12px; border-radius: 11px;
-  border: 1px solid var(--g300); background: #FFFFFF; font-size: 16px;
+  flex: 1; min-width: 0; padding: 9px 11px; border-radius: 10px;
+  border: 1px solid var(--g300); background: #FFFFFF; font-size: 14px;
 }
 .btn-admin-pass {
-  width: 100%; min-height: 50px; padding: 12px 14px; border-radius: 13px;
-  background: #1E293B; color: #FFFFFF; font-size: 16px; font-weight: 800; text-align: center;
+  width: 100%; min-height: 44px; padding: 10px 12px; border-radius: 11px;
+  background: #1E293B; color: #FFFFFF; font-size: 14px; font-weight: 700; text-align: center;
 }
 .btn-admin-pass:hover { background: #0F172A; }
 
-/* ═════════ 2. 5단계 컨설턴트 앱 프레임 (50대+ 미니멀 클린 UI) ═════════ */
+/* ═════════ 2. V4.2 KGM 스타일 컨설턴트 앱 프레임 (슬림 54px 헤더 + 웜 아이보리 대화 캔버스) ═════════ */
 #consult-app {
   flex: 1;
   display: flex;
   flex-direction: column;
   min-height: 0;
-  background: #F6F8FA;
+  background: #F3F2EE;
 }
 .app-header {
   background: #FFFFFF;
-  padding: 12px 16px 14px;
-  border-bottom: 1px solid var(--g200);
+  padding: 0 12px;
+  border-bottom: 1px solid #E5E7EB;
   flex-shrink: 0;
   z-index: 10;
 }
 .app-header-top {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: 8px;
-}
-.btn-header-back {
-  min-height: 44px;
-  padding: 0 13px;
-  border-radius: 12px;
-  background: var(--g100);
-  color: var(--g900);
-  font-size: 16px;
-  font-weight: 800;
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  white-space: nowrap;
-}
-.btn-header-back:active { background: var(--g200); }
-.btn-header-back.is-placeholder { visibility: hidden; pointer-events: none; }
-.app-title-wrap {
+  height: 54px;
   display: flex;
   align-items: center;
-  justify-content: center;
-  min-width: 0;
+  justify-content: space-between;
+  gap: 8px;
 }
-.partner-pill {
-  padding: 6px 14px;
-  border-radius: 99px;
-  background: var(--blue-lt);
-  color: var(--blue-dk);
-  font-size: 16.5px;
+.hdr-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+.btn-header-back {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: transparent;
+  color: #334155;
+  font-size: 20px;
+  font-weight: 600;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  transition: background 0.14s ease;
+}
+.btn-header-back:hover, .btn-header-back:active { background: #F1F5F9; }
+.btn-header-back.is-placeholder { visibility: hidden; pointer-events: none; }
+.hdr-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  overflow: hidden;
+  background: #D6E2F2;
+  display: grid;
+  place-items: center;
+}
+.hdr-identity {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
+}
+.hdr-name {
+  font-size: 14.5px;
   font-weight: 800;
-  line-height: 1.25;
+  color: #0F172A;
+  line-height: 1.22;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 210px;
 }
-.header-btns { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-.hbtn {
-  min-height: 44px;
-  padding: 7px 12px;
-  border-radius: 12px;
-  background: var(--g100);
-  color: var(--g700);
-  font-size: 16px;
-  font-weight: 800;
+.hdr-sub {
+  font-size: 12px;
+  font-weight: 500;
+  color: #64748B;
+  line-height: 1.22;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hdr-right {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+.hdr-progress-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.hdr-progress-track {
+  width: 56px;
+  height: 5px;
+  border-radius: 99px;
+  background: #E5E7EB;
+  overflow: hidden;
+}
+.hdr-progress-num {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #475569;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+.app-title-wrap { display: none; }
+.partner-pill { display: inline; }
+.header-btns { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.hbtn {
+  min-height: 34px;
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: #F1F5F9;
+  color: #475569;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.hbtn.hdr-reset-icon {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  background: transparent;
+  color: #475569;
+  font-size: 17px;
+  font-weight: 600;
+  display: grid;
+  place-items: center;
+}
+.hbtn.hdr-reset-icon:hover, .hbtn.hdr-reset-icon:active { background: #F1F5F9; color: #0F172A; }
 .hbtn:active { background: var(--g200); }
 
 /* V2.3 상단 등급 및 잔여 횟수 배지 */
@@ -430,15 +505,15 @@ button { cursor: pointer; border: none; background: none; }
   text-align: center;
 }
 
-/* 5단계 진행률 바 & STEP 3 상단 5단 한글 코스 바 (50+ 빅폰트 최소 16px) */
-.stage-progress-wrap { margin-top: 12px; display: flex; flex-direction: column; gap: 9px; }
-.stage-progress-top { display: flex; align-items: center; justify-content: space-between; font-size: 17px; font-weight: 800; }
-.stage-progress-label { color: var(--g900); font-size: 17.5px; font-weight: 800; letter-spacing: -0.02em; }
-.stage-progress-sub { color: var(--blue-dk); font-size: 16px; font-weight: 800; }
-.stage-bar-track { height: 8px; border-radius: 99px; background: var(--g200); overflow: hidden; }
+/* V4.2 슬림 진행률 바 & STEP 3 상단 5단 한글 코스 바 */
+.stage-progress-wrap { margin-top: 0; display: flex; flex-direction: column; gap: 0; }
+.stage-progress-top { display: none; }
+.stage-progress-label { color: var(--g900); font-size: 14px; font-weight: 700; letter-spacing: -0.02em; }
+.stage-progress-sub { color: var(--blue-dk); font-size: 13px; font-weight: 700; }
+.stage-bar-track { height: 5px; border-radius: 99px; background: #E5E7EB; overflow: hidden; }
 .stage-bar-fill {
   height: 100%; width: 20%; border-radius: 99px;
-  background: linear-gradient(90deg, #1B64DA 0%, #3182F6 60%, #60A5FA 100%);
+  background: linear-gradient(90deg, #2563EB 0%, #3B82F6 100%);
   transition: width 0.28s ease;
 }
 .course-bar {
@@ -448,18 +523,19 @@ button { cursor: pointer; border: none; background: none; }
   overflow-x: auto;
   scrollbar-width: none;
   -ms-overflow-style: none;
-  padding: 3px 0;
+  padding: 6px 0 9px;
+  border-top: 1px solid #F1F5F9;
 }
 .course-bar::-webkit-scrollbar { display: none; }
 .course-chip {
   flex-shrink: 0;
-  padding: 8px 13px;
+  padding: 5px 11px;
   border-radius: 99px;
-  background: #F1F5F9;
-  border: 1px solid #CBD5E1;
-  color: #334155;
-  font-size: 16px;
-  font-weight: 800;
+  background: #F4F5F7;
+  border: 1px solid #E2E8F0;
+  color: #475569;
+  font-size: 13px;
+  font-weight: 700;
   line-height: 1.25;
   white-space: nowrap;
   transition: all 0.14s ease;
@@ -471,16 +547,16 @@ button { cursor: pointer; border: none; background: none; }
   color: #065F46;
 }
 .course-chip.active {
-  background: var(--blue);
-  border-color: var(--blue);
+  background: #2563EB;
+  border-color: #2563EB;
   color: #FFFFFF;
-  box-shadow: 0 3px 10px rgba(49, 130, 246, 0.26);
+  box-shadow: 0 3px 8px rgba(37, 99, 235, 0.24);
 }
 .course-sep {
   flex-shrink: 0;
-  font-size: 16px;
-  font-weight: 800;
-  color: #94A3B8;
+  font-size: 12px;
+  font-weight: 700;
+  color: #CBD5E1;
   user-select: none;
 }
 
@@ -492,13 +568,14 @@ button { cursor: pointer; border: none; background: none; }
   overflow-y: auto;
   padding: 0;
   scroll-behavior: smooth;
+  background: #F3F2EE;
 }
 .stage-pane {
   flex: 1 0 auto;
-  padding: 28px 18px 44px;
+  padding: 18px 16px 40px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 14px;
   animation: fadeSlide 0.2s ease;
 }
 
@@ -508,19 +585,19 @@ button { cursor: pointer; border: none; background: none; }
   bottom: 0;
   z-index: 50;
   margin-top: auto;
-  background: rgba(255, 255, 255, 0.94);
+  background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-top: 1px solid rgba(15, 23, 42, 0.08);
-  padding: 14px 18px calc(16px + env(safe-area-inset-bottom, 0px));
-  box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.06);
+  padding: 12px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.05);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 .sticky-cta-caption {
-  font-size: 16px;
-  font-weight: 800;
+  font-size: 13.5px;
+  font-weight: 700;
   color: var(--blue-dk);
   text-align: center;
   white-space: nowrap;
@@ -529,7 +606,7 @@ button { cursor: pointer; border: none; background: none; }
 }
 .sticky-cta-row {
   display: flex;
-  gap: 10px;
+  gap: 8px;
   align-items: center;
 }
 @keyframes fadeSlide {
@@ -538,48 +615,48 @@ button { cursor: pointer; border: none; background: none; }
 }
 
 .stage-heading {
-  font-size: 25px; font-weight: 800; line-height: 1.38; letter-spacing: -0.025em;
-  color: #0F172A; word-break: keep-all;
+  font-size: 20px; font-weight: 800; line-height: 1.38; letter-spacing: -0.025em;
+  color: #111827; word-break: keep-all;
 }
 .stage-sub {
-  font-size: 18px; font-weight: 400; color: #475569; line-height: 1.58;
-  margin-top: 8px; word-break: keep-all;
+  font-size: 14px; font-weight: 400; color: #64748B; line-height: 1.55;
+  margin-top: 5px; word-break: keep-all;
 }
 .back-row {
   display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
 }
 .btn-back {
   display: inline-flex; align-items: center; gap: 4px;
-  font-size: 16px; font-weight: 800; color: var(--g700);
-  padding: 8px 13px; border-radius: 10px; background: #FFFFFF; border: 1px solid var(--g200);
+  font-size: 13.5px; font-weight: 700; color: var(--g700);
+  padding: 7px 12px; border-radius: 10px; background: #FFFFFF; border: 1px solid var(--g200);
 }
 .btn-back:active { background: var(--g100); }
 .context-tag {
-  font-size: 16px; font-weight: 800; color: var(--blue-dk);
-  background: var(--blue-lt); padding: 6px 13px; border-radius: 99px;
+  font-size: 13px; font-weight: 700; color: var(--blue-dk);
+  background: var(--blue-lt); padding: 4px 11px; border-radius: 99px;
   max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 
-/* 공통 카드 & 메인 CTA (미니멀 클린 카드 + 60px / 19px 굵게) */
+/* 공통 카드 & 메인 CTA */
 .card {
   background: #FFFFFF;
-  border-radius: 20px;
-  padding: 22px 20px;
+  border-radius: 18px;
+  padding: 18px 16px;
   border: 1px solid rgba(15, 23, 42, 0.06);
-  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 .btn-primary {
   width: 100%;
-  min-height: 56px;
-  height: 56px;
+  min-height: 52px;
+  height: 52px;
   padding: 0 16px;
-  border-radius: 15px;
-  background: var(--blue);
+  border-radius: 14px;
+  background: #2563EB;
   color: #FFFFFF;
-  font-size: 18.5px;
+  font-size: 16px;
   font-weight: 700;
   text-align: center;
   display: inline-flex;
@@ -588,21 +665,21 @@ button { cursor: pointer; border: none; background: none; }
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  box-shadow: 0 6px 18px rgba(49, 130, 246, 0.26);
+  box-shadow: 0 5px 15px rgba(37, 99, 235, 0.24);
   transition: transform 0.12s ease, opacity 0.15s ease;
 }
 .btn-primary:active { transform: scale(0.985); }
 .btn-primary:disabled { background: var(--g300); box-shadow: none; cursor: not-allowed; }
 .btn-secondary {
   width: 100%;
-  min-height: 54px;
-  padding: 13px 16px;
-  border-radius: 14px;
+  min-height: 48px;
+  padding: 11px 14px;
+  border-radius: 13px;
   background: #FFFFFF;
   border: 1.5px solid var(--g200);
   color: var(--g700);
-  font-size: 17.5px;
-  font-weight: 800;
+  font-size: 15px;
+  font-weight: 700;
   text-align: center;
 }
 .btn-secondary:hover { border-color: var(--blue); color: var(--blue-dk); background: var(--blue-lt); }
@@ -2827,170 +2904,237 @@ button { cursor: pointer; border: none; background: none; }
   letter-spacing: -0.02em;
 }
 
-/* ═════════ V4.0 Phase 1: KGM '렉스' 벤치마킹 전담 매니저 웰컴 인트로 + 이어하기 + 로컬 3등급 프리패스 ═════════ */
-.rex-welcome-row {
+/* ═════════ V4.2 KGM '렉스' 벤치마킹 전담 매니저 인트로 · 대화형 말풍선 · 밸런스 타이포그래피 · 모바일 훅-반전 배너 · PC 좌측 안내판 ═════════ */
+.rex-welcome-col {
+  width: 100%;
   display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  margin-bottom: 16px;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
 }
 .rex-avatar-wrap {
-  width: 60px;
-  height: 60px;
+  width: 80px;
+  height: 80px;
   border-radius: 50%;
   flex-shrink: 0;
-  background: linear-gradient(145deg, #DBEAFE 0%, #EFF6FF 100%);
-  border: 2px solid #93C5FD;
-  box-shadow: 0 6px 16px rgba(49, 130, 246, 0.18);
+  background: #D0DEF1;
+  box-shadow: 0 8px 22px rgba(37, 99, 235, 0.14);
   display: grid;
   place-items: center;
   overflow: hidden;
 }
 .rex-speech-bubble {
   position: relative;
-  flex: 1;
-  min-width: 0;
-  background: #F0F7FF;
-  border: 1.5px solid #BFDBFE;
+  margin-top: 14px;
+  max-width: 312px;
+  min-width: 220px;
+  min-height: 62px;
+  background: #FFFFFF;
+  border: 1px solid rgba(15, 23, 42, 0.05);
   border-radius: 18px;
-  border-top-left-radius: 6px;
-  padding: 13px 15px;
-  font-size: 16.5px;
-  font-weight: 700;
-  color: #1E3A8A;
-  line-height: 1.48;
+  padding: 13px 18px;
+  font-size: 15.5px;
+  font-weight: 400;
+  color: #1E293B;
+  line-height: 1.52;
+  text-align: center;
   word-break: keep-all;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.rex-speech-bubble::before {
+  content: '';
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  transform: translateX(-50%) rotate(45deg);
+  width: 14px;
+  height: 14px;
+  background: #FFFFFF;
+  border-top: 1px solid rgba(15, 23, 42, 0.05);
+  border-left: 1px solid rgba(15, 23, 42, 0.05);
+}
+.rex-typing-dots {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 4px;
+}
+.rex-typing-dots span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #CBD5E1;
+  animation: kgmTypingBounce 0.9s ease-in-out infinite;
+}
+.rex-typing-dots span:nth-child(2) { animation-delay: 0.15s; background: #94A3B8; }
+.rex-typing-dots span:nth-child(3) { animation-delay: 0.3s; background: #CBD5E1; }
+.rex-speech-bubble.is-typing .rex-typing-dots { display: inline-flex; }
+.rex-speech-bubble.is-typing .rex-bubble-msg { display: none; }
+.rex-bubble-msg {
+  animation: fadeSlide 0.24s ease;
+}
+@keyframes kgmTypingBounce {
+  0%, 80%, 100% { transform: translateY(0); opacity: 0.45; }
+  40% { transform: translateY(-4px); opacity: 1; }
 }
 .auth-rex-title {
-  font-size: 25px;
+  margin-top: 22px;
+  font-size: 22px;
   font-weight: 800;
-  line-height: 1.38;
+  line-height: 1.36;
   letter-spacing: -0.025em;
-  color: #0F172A;
+  color: #111827;
+  text-align: center;
   word-break: keep-all;
 }
 .auth-rex-sub {
-  margin-top: 8px;
-  font-size: 16px;
-  font-weight: 500;
+  margin-top: 6px;
+  font-size: 13.5px;
+  font-weight: 400;
   color: #64748B;
   line-height: 1.48;
+  text-align: center;
   word-break: keep-all;
 }
 .auth-reassure-card {
+  position: relative;
+  width: 100%;
   margin-top: 18px;
-  padding: 18px 18px;
-  border-radius: 20px;
+  padding: 17px 18px 18px;
+  border-radius: 18px;
   background: #FFFFFF;
-  border: 1.5px solid #E2E8F0;
+  border: 1px solid rgba(15, 23, 42, 0.05);
   box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
   display: flex;
   flex-direction: column;
-  gap: 13px;
+  gap: 11px;
+}
+.auth-reassure-card::after {
+  content: '';
+  position: absolute;
+  bottom: -7px;
+  left: 50%;
+  transform: translateX(-50%) rotate(45deg);
+  width: 14px;
+  height: 14px;
+  background: #FFFFFF;
+  border-right: 1px solid rgba(15, 23, 42, 0.05);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.05);
 }
 .auth-reassure-head {
-  font-size: 16px;
+  font-size: 13.5px;
   font-weight: 800;
-  color: #3182F6;
-  letter-spacing: -0.02em;
+  color: #2563EB;
+  letter-spacing: -0.015em;
 }
 .auth-reassure-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  font-size: 17.5px;
+  font-size: 15.5px;
   font-weight: 700;
-  color: #0F172A;
-  line-height: 1.42;
+  color: #1E293B;
+  line-height: 1.4;
   word-break: keep-all;
 }
 .auth-reassure-left {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
   min-width: 0;
 }
 .auth-reassure-chk {
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
-  background: #ECFDF5;
-  color: #059669;
-  font-size: 16px;
+  background: #5E74A8;
+  color: #FFFFFF;
+  font-size: 12.5px;
   font-weight: 900;
   display: grid;
   place-items: center;
   flex-shrink: 0;
 }
+.auth-reassure-time {
+  flex-shrink: 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #2563EB;
+  white-space: nowrap;
+}
 .auth-reassure-pill {
   flex-shrink: 0;
-  padding: 4px 10px;
+  padding: 3px 10px;
   border-radius: 99px;
   background: #EFF6FF;
   color: #1D4ED8;
-  font-size: 16px;
-  font-weight: 800;
+  font-size: 12.5px;
+  font-weight: 700;
   white-space: nowrap;
 }
-.auth-reassure-pill.green {
-  background: #ECFDF5;
-  color: #065F46;
+.auth-reassure-pill.soft {
+  background: #EFECE4;
+  color: #6B5B45;
 }
 .auth-resume-wrap {
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 8px;
 }
 .btn-resume-draft {
   width: 100%;
-  min-height: 62px;
-  padding: 14px 18px;
-  border-radius: 16px;
+  min-height: 58px;
+  padding: 11px 16px;
+  border-radius: 15px;
   background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
   color: #FFFFFF;
-  font-size: 19px;
+  font-size: 16.5px;
   font-weight: 800;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 2px;
-  box-shadow: 0 8px 22px rgba(37, 99, 235, 0.28);
+  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.25);
 }
 .btn-resume-draft:active { transform: scale(0.985); }
 .btn-resume-sub {
-  font-size: 16px;
+  font-size: 12.5px;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.9);
+  color: rgba(255, 255, 255, 0.88);
 }
 .btn-discard-draft {
   align-self: center;
-  padding: 8px 14px;
-  font-size: 16.5px;
-  font-weight: 700;
-  color: #475569;
+  padding: 6px 12px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #64748B;
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 .admin-tier-bar {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px;
 }
 .btn-admin-tier {
   width: 100%;
-  min-height: 48px;
-  padding: 11px 14px;
-  border-radius: 13px;
-  font-size: 16px;
+  min-height: 42px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  font-size: 13.5px;
   font-weight: 800;
   text-align: left;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  border: 1.5px solid transparent;
+  border: 1px solid transparent;
   transition: transform 0.12s ease;
 }
 .btn-admin-tier:active { transform: scale(0.985); }
@@ -3010,31 +3154,135 @@ button { cursor: pointer; border: none; background: none; }
   color: #065F46;
 }
 .admin-tier-sub {
-  font-size: 16px;
+  font-size: 12px;
   font-weight: 600;
   opacity: 0.85;
 }
 
-/* ═════════ V4.0 Phase 2: 유료 파트너 모드 선택 & 단발·시리즈 퀵 모드 ═════════ */
+/* ═════════ V4.2 KGM식 대화 말풍선 컴포넌트 (본 인터뷰 전 단계 공통) ═════════ */
+.kgm-stage-pill {
+  align-self: center;
+  padding: 4px 13px;
+  border-radius: 99px;
+  background: #E4E2DC;
+  color: #646058;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.kgm-chat-block {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+}
+.kgm-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: #D0DEF1;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  margin-top: 2px;
+}
+.kgm-chat-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+}
+.kgm-sender-name {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #64748B;
+  line-height: 1.2;
+  padding-left: 2px;
+}
+.kgm-bubble {
+  max-width: 100%;
+  background: #FFFFFF;
+  border: 1px solid rgba(15, 23, 42, 0.04);
+  border-radius: 16px;
+  border-top-left-radius: 4px;
+  padding: 12px 15px;
+  font-size: 15.5px;
+  font-weight: 400;
+  color: #1E293B;
+  line-height: 1.55;
+  word-break: keep-all;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.045);
+  animation: fadeSlide 0.22s ease;
+}
+.kgm-bubble.sub {
+  font-size: 14px;
+  color: #475569;
+  padding: 10px 14px;
+}
+.kgm-bubble strong { color: #2563EB; font-weight: 700; }
+.kgm-typing-bubble {
+  display: none;
+  align-items: center;
+  gap: 5px;
+  padding: 11px 16px;
+  border-radius: 16px;
+  border-top-left-radius: 4px;
+  background: #FFFFFF;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.045);
+}
+.kgm-typing-bubble span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #94A3B8;
+  animation: kgmTypingBounce 0.85s ease-in-out infinite;
+}
+.kgm-typing-bubble span:nth-child(2) { animation-delay: 0.14s; }
+.kgm-typing-bubble span:nth-child(3) { animation-delay: 0.28s; }
+.kgm-chat-block.is-typing .kgm-typing-bubble { display: inline-flex; }
+.kgm-chat-block.is-typing .kgm-bubble { display: none; }
+
+/* ═════════ V4.2 밸런스 타이포그래피 오버라이드 (선택지 · 입력창 · 예시 아코디언) ═════════ */
+#stage-3.stage-pane {
+  background: #F3F2EE;
+  padding: 16px 16px 148px;
+  gap: 14px;
+}
+.q-text {
+  font-size: 15.5px;
+  font-weight: 400;
+  line-height: 1.55;
+  letter-spacing: -0.015em;
+  color: #1E293B;
+}
+.q-purpose-guide {
+  font-size: 13.5px;
+  font-weight: 400;
+  color: #64748B;
+  line-height: 1.5;
+}
 .mode-choice-stack {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
 }
 .mode-choice-card {
   width: 100%;
-  padding: 22px 20px;
-  border-radius: 20px;
+  padding: 16px 16px;
+  border-radius: 16px;
   background: #FFFFFF;
-  border: 2px solid #E2E8F0;
+  border: 1.5px solid #E2E8F0;
   text-align: left;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+  gap: 6px;
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
   transition: all 0.15s ease;
 }
-.mode-choice-card:hover { border-color: #3182F6; transform: translateY(-1px); }
+.mode-choice-card:hover { border-color: #2563EB; transform: translateY(-1px); }
 .mode-choice-card.quick {
   border-color: #10B981;
   background: linear-gradient(180deg, #FFFFFF 0%, #F0FDF9 100%);
@@ -3050,10 +3298,10 @@ button { cursor: pointer; border: none; background: none; }
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 5px 12px;
+  padding: 3px 10px;
   border-radius: 99px;
-  font-size: 16px;
-  font-weight: 800;
+  font-size: 12.5px;
+  font-weight: 700;
   background: #EFF6FF;
   color: #1D4ED8;
 }
@@ -3062,16 +3310,16 @@ button { cursor: pointer; border: none; background: none; }
   color: #065F46;
 }
 .mode-choice-title {
-  font-size: 21px;
+  font-size: 16px;
   font-weight: 800;
   color: #0F172A;
   line-height: 1.38;
 }
 .mode-choice-desc {
-  font-size: 17px;
+  font-size: 13.5px;
   font-weight: 400;
-  color: #475569;
-  line-height: 1.56;
+  color: #64748B;
+  line-height: 1.48;
 }
 .quick-step-pills {
   display: flex;
@@ -3080,12 +3328,12 @@ button { cursor: pointer; border: none; background: none; }
 }
 .quick-step-pill {
   flex: 1;
-  padding: 8px 6px;
-  border-radius: 12px;
-  background: #E2E8F0;
+  padding: 7px 6px;
+  border-radius: 10px;
+  background: #E5E7EB;
   color: #475569;
-  font-size: 16px;
-  font-weight: 800;
+  font-size: 13px;
+  font-weight: 700;
   text-align: center;
   white-space: nowrap;
 }
@@ -3093,34 +3341,34 @@ button { cursor: pointer; border: none; background: none; }
 .quick-step-pill.done { background: #D1FAE5; color: #065F46; }
 .quick-msg-card {
   background: #FFFFFF;
-  border: 1.5px solid #CBD5E1;
-  border-radius: 18px;
-  padding: 18px 16px;
+  border: 1px solid #E2E8F0;
+  border-radius: 16px;
+  padding: 15px 14px;
   display: flex;
   flex-direction: column;
-  gap: 11px;
+  gap: 10px;
 }
 .quick-msg-card.alimtalk { border-color: #93C5FD; background: #FAFCFF; }
 .quick-msg-card.ad { border-color: #FCD34D; background: #FFFDF7; }
 .quick-delivery-grid {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 9px;
 }
 .quick-delivery-btn {
   width: 100%;
-  min-height: 60px;
-  padding: 15px 16px;
-  border-radius: 16px;
+  min-height: 54px;
+  padding: 13px 15px;
+  border-radius: 14px;
   background: #FFFFFF;
-  border: 1.5px solid #CBD5E1;
+  border: 1.5px solid #E2E8F0;
   text-align: left;
-  font-size: 18px;
-  font-weight: 800;
+  font-size: 15.5px;
+  font-weight: 700;
   color: #0F172A;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
 }
 .quick-delivery-btn.selected {
   border-color: #059669;
@@ -3128,43 +3376,43 @@ button { cursor: pointer; border: none; background: none; }
   color: #065F46;
 }
 .quick-delivery-sub {
-  font-size: 16px;
+  font-size: 13.5px;
   font-weight: 400;
-  color: #475569;
+  color: #64748B;
 }
 
-/* ═════════ V4.0 Phase 3: 무료 음성(🎙️) + 자유 이야기 브레인 덤프 + AI 컨설팅 브리핑 ═════════ */
+/* ═════════ V4.2 자유 이야기 보드 + 음성입력 + 브리핑 카드 ═════════ */
 .brain-board-card {
   background: #FFFFFF;
-  border: 1.5px solid #BFDBFE;
-  border-radius: 22px;
-  padding: 18px 16px;
-  box-shadow: 0 8px 24px rgba(49, 130, 246, 0.08);
+  border: 1px solid rgba(15, 23, 42, 0.07);
+  border-radius: 18px;
+  padding: 14px;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 .voice-btn {
   width: 100%;
-  min-height: 54px;
-  padding: 12px 16px;
-  border-radius: 14px;
+  min-height: 46px;
+  padding: 10px 14px;
+  border-radius: 12px;
   background: #EFF6FF;
-  border: 1.5px solid #93C5FD;
+  border: 1px solid #BFDBFE;
   color: #1D4ED8;
-  font-size: 17.5px;
-  font-weight: 800;
+  font-size: 14.5px;
+  font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 9px;
+  gap: 7px;
   transition: all 0.16s ease;
 }
 .voice-btn:active { transform: scale(0.985); }
 .voice-btn.compact {
-  min-height: 46px;
-  padding: 8px 14px;
-  font-size: 16px;
+  min-height: 36px;
+  padding: 6px 11px;
+  font-size: 13px;
 }
 .voice-btn.is-recording {
   background: #FFF1F2;
@@ -3177,19 +3425,19 @@ button { cursor: pointer; border: none; background: none; }
   50% { box-shadow: 0 0 0 10px rgba(225, 29, 72, 0); }
 }
 .voice-status-bar {
-  padding: 10px 14px;
-  border-radius: 12px;
+  padding: 9px 12px;
+  border-radius: 10px;
   background: #FFF1F2;
   color: #BE123C;
-  font-size: 16px;
-  font-weight: 700;
+  font-size: 13.5px;
+  font-weight: 600;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
 }
 .voice-dot {
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: #E11D48;
   flex-shrink: 0;
@@ -3201,69 +3449,69 @@ button { cursor: pointer; border: none; background: none; }
 }
 .brain-ta {
   width: 100%;
-  min-height: 142px;
-  padding: 14px 14px;
-  border-radius: 14px;
-  border: 1.5px solid #CBD5E1;
+  min-height: 118px;
+  padding: 12px 13px;
+  border-radius: 12px;
+  border: 1px solid #E2E8F0;
   background: #F8FAFC;
-  font-size: 18.5px;
-  line-height: 1.58;
-  color: #0F172A;
+  font-size: 15.5px;
+  line-height: 1.55;
+  color: #1E293B;
   resize: vertical;
   outline: none;
 }
-.brain-ta:focus { border-color: #3182F6; background: #FFFFFF; }
+.brain-ta:focus { border-color: #2563EB; background: #FFFFFF; }
 .brain-fallback-link {
   width: 100%;
-  padding: 14px 14px;
-  border-radius: 14px;
-  background: #FFFFFF;
-  border: 1.5px dashed #CBD5E1;
+  padding: 12px 14px;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px dashed #CBD5E1;
   color: #475569;
-  font-size: 16.5px;
+  font-size: 13.5px;
   font-weight: 700;
   text-align: center;
 }
-.brain-fallback-link:hover { border-color: #3182F6; color: #1D4ED8; background: #F8FAFC; }
+.brain-fallback-link:hover { border-color: #2563EB; color: #1D4ED8; background: #FFFFFF; }
 .briefing-card {
   background: #FFFFFF;
-  border: 2px solid #3182F6;
-  border-radius: 22px;
-  padding: 20px 18px;
-  box-shadow: 0 12px 30px rgba(49, 130, 246, 0.14);
+  border: 1.5px solid #93C5FD;
+  border-radius: 18px;
+  padding: 16px;
+  box-shadow: 0 8px 24px rgba(37, 99, 235, 0.1);
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: 12px;
   animation: fadeSlide 0.22s ease;
 }
 .briefing-sec-title {
-  font-size: 17px;
+  font-size: 13.5px;
   font-weight: 800;
   color: #1D4ED8;
-  margin-bottom: 5px;
+  margin-bottom: 4px;
 }
 .briefing-summary-box {
-  padding: 14px 15px;
-  border-radius: 14px;
+  padding: 12px 13px;
+  border-radius: 12px;
   background: #F8FAFC;
-  font-size: 17.5px;
+  font-size: 14.5px;
   font-weight: 500;
-  color: #0F172A;
-  line-height: 1.56;
+  color: #1E293B;
+  line-height: 1.55;
   white-space: pre-line;
 }
 .briefing-advice-box {
-  padding: 15px 15px;
-  border-radius: 15px;
+  padding: 12px 13px;
+  border-radius: 13px;
   background: #FFFBEB;
-  border: 1.5px solid #F59E0B;
+  border: 1px solid #FCD34D;
   color: #92400E;
-  font-size: 17px;
+  font-size: 14px;
   font-weight: 600;
-  line-height: 1.56;
+  line-height: 1.55;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px;
 }
 .briefing-advice-box.ok {
   background: #ECFDF5;
@@ -3273,48 +3521,257 @@ button { cursor: pointer; border: none; background: none; }
 .briefing-course-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 .briefing-course-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 11px 13px;
-  border-radius: 13px;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: 11px;
   background: #F8FAFC;
-  font-size: 16.5px;
+  font-size: 14px;
   font-weight: 700;
-  color: #0F172A;
+  color: #1E293B;
 }
 .briefing-course-pill {
   flex-shrink: 0;
-  padding: 4px 10px;
+  padding: 3px 9px;
   border-radius: 99px;
-  font-size: 16px;
-  font-weight: 800;
+  font-size: 12.5px;
+  font-weight: 700;
 }
 .briefing-course-pill.filled { background: #ECFDF5; color: #065F46; border: 1px solid #A7F3D0; }
 .briefing-course-pill.need { background: #FFFBEB; color: #B45309; border: 1px solid #FDE68A; }
 .course-prefill-tag {
   display: inline-block;
-  margin-left: 5px;
-  padding: 1px 6px;
+  margin-left: 4px;
+  padding: 1px 5px;
   border-radius: 99px;
   background: #059669;
   color: #FFFFFF;
-  font-size: 16px;
-  font-weight: 800;
+  font-size: 11px;
+  font-weight: 700;
 }
 
-/* ═════════ V4.0 Phase 4: PC 데스크톱(>=1024px) 스플릿 쇼케이스 (좌측 60% 앞단 미니 프로그램 4종 애니메이션 SVG) ═════════ */
+/* 밸런스 타이포 보정 (입력창 · 예시 아코디언 · 선택 카드) */
+.answer-composer-card {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 16px;
+  padding: 13px 14px;
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+}
+#interview-textarea {
+  min-height: 98px;
+  font-size: 15.5px;
+  line-height: 1.55;
+}
+#interview-textarea::placeholder { font-size: 14.5px; }
+.composer-meta-row { font-size: 13px; }
+.tap-edit-toast { font-size: 12.5px; }
+.examples-caption { font-size: 13.5px; font-weight: 700; color: #64748B; }
+.example-acc-item { background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 14px; }
+.example-acc-head { min-height: 46px; padding: 11px 14px; }
+.example-acc-title { font-size: 14.5px; font-weight: 700; color: #1E293B; }
+.example-acc-chev { font-size: 13px; }
+.example-acc-text { font-size: 14.5px; color: #334155; line-height: 1.55; }
+.btn-select-example { min-height: 38px; padding: 7px 14px; border-radius: 10px; font-size: 13.5px; }
+.btn-one-touch-pass, .interval-preset-btn, .q5-mode-card {
+  min-height: 50px; padding: 12px 14px; border-radius: 14px; font-size: 15px; background: #FFFFFF;
+}
+.q5-mode-sub { font-size: 13px; }
+.analogy-badge, .auto-toss-banner, .q5-unlimited-notice { font-size: 13.5px; padding: 12px 14px; border-radius: 13px; }
+.msg-type-badge { font-size: 12.5px; padding: 6px 12px; }
+.sector-card { padding: 15px 14px; border-radius: 15px; gap: 6px; }
+.sector-icon { font-size: 24px; }
+.sector-num { font-size: 12.5px; }
+.sector-title { font-size: 15.5px; }
+.sector-other-desc { font-size: 13px; }
+.field-input { padding: 12px 14px; border-radius: 12px; font-size: 15.5px; }
+.sub-label { font-size: 15px; }
+.quick-sub-chip { padding: 7px 12px; font-size: 13.5px; }
+.flow-card { padding: 15px 15px; border-radius: 16px; gap: 9px; }
+.flow-title { font-size: 16px; }
+.flow-badge { font-size: 12.5px; padding: 4px 10px; }
+.flow-pill { font-size: 13px; padding: 5px 10px; }
+.flow-summary, .pipe-row { font-size: 14px; }
+.pipe-tag { font-size: 12.5px; padding: 3px 8px; }
+.btn-ai-banner { min-height: 48px; padding: 11px 14px; font-size: 14.5px; }
+.btn-prev-q { width: 48px; height: 52px; min-height: 52px; font-size: 19px; border-radius: 14px; }
+
+/* ═════════ V4.2 모바일 최상단 1줄 훅(Hook) 티저 바 + 스르륵 반전(Reveal) 패널 (<1024px 전용) ═════════ */
+.pc-showcase-pane { display: none; }
+.mobile-hook-wrap {
+  position: relative;
+  z-index: 120;
+  flex-shrink: 0;
+  width: 100%;
+}
+.mobile-hook-bar {
+  width: 100%;
+  height: 38px;
+  padding: 0 14px;
+  background: #243044;
+  color: #F1F5F9;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  transition: background 0.16s ease;
+}
+.mobile-hook-bar:active { background: #1B2536; }
+.mobile-hook-bar .hook-chev {
+  display: inline-block;
+  font-size: 12px;
+  opacity: 0.85;
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mobile-hook-wrap.is-open .mobile-hook-bar .hook-chev {
+  transform: rotate(180deg);
+}
+.mobile-hook-scrim {
+  position: absolute;
+  inset: 38px 0 0 0;
+  z-index: 115;
+  background: rgba(15, 23, 42, 0.42);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.24s ease;
+}
+.mobile-hook-scrim.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+.mobile-hook-panel {
+  position: absolute;
+  top: 38px;
+  left: 0;
+  right: 0;
+  z-index: 130;
+  background: #FFFFFF;
+  border-bottom: 1px solid #E2E8F0;
+  border-radius: 0 0 22px 22px;
+  box-shadow: 0 18px 42px rgba(15, 23, 42, 0.2);
+  max-height: 0;
+  opacity: 0;
+  transform: translateY(-10px);
+  overflow: hidden;
+  pointer-events: none;
+  transition:
+    max-height 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mobile-hook-wrap.is-open .mobile-hook-panel {
+  max-height: calc(100dvh - 54px);
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+  overflow-y: auto;
+}
+.mobile-hook-inner {
+  padding: 20px 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.mobile-hook-title {
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.42;
+  letter-spacing: -0.025em;
+  color: #0F172A;
+  word-break: keep-all;
+}
+.mobile-hook-title .hook-accent { color: #2563EB; }
+.mobile-hook-sub {
+  font-size: 14px;
+  font-weight: 600;
+  color: #334155;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+.mobile-hook-desc {
+  font-size: 13px;
+  font-weight: 400;
+  color: #64748B;
+  line-height: 1.56;
+  word-break: keep-all;
+}
+.mobile-hook-list {
+  list-style: none;
+  margin: 4px 0 6px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.mobile-hook-list li {
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+}
+.mobile-hook-list li b {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  color: #0F172A;
+  line-height: 1.38;
+}
+.mobile-hook-list li span {
+  display: block;
+  margin-top: 4px;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: #64748B;
+  line-height: 1.48;
+  word-break: keep-all;
+}
+.mobile-hook-cta {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 16px;
+  border-radius: 13px;
+  background: #2563EB;
+  color: #FFFFFF;
+  font-size: 14.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.22);
+}
+.mobile-hook-cta:active { transform: scale(0.985); }
+
+@media (max-width: 1023px) {
+  .pc-showcase-pane { display: none !important; }
+}
+
+/* ═════════ V4.2 PC 데스크톱(>=1024px) 좌측 정적 서브 안내판 + 우측 모바일 앱 프레임 ═════════ */
 #pc-split-layout {
   width: 100%;
   height: 100%;
 }
 @media (min-width: 1024px) {
+  .mobile-hook-wrap,
+  .mobile-hook-scrim {
+    display: none !important;
+  }
   html, body {
-    background: radial-gradient(circle at 18% 20%, #EFF6FF 0%, #E2E8F0 52%, #CBD5E1 100%);
+    background: radial-gradient(circle at 18% 20%, #EFF6FF 0%, #E7E9EE 54%, #DCE1EA 100%);
   }
   #pc-split-layout {
     max-width: 1380px;
@@ -3324,41 +3781,40 @@ button { cursor: pointer; border: none; background: none; }
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 36px;
+    gap: 40px;
   }
   .pc-showcase-pane {
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 14px;
-    flex: 0 1 360px;
-    max-width: 380px;
+    gap: 12px;
+    flex: 0 1 390px;
+    max-width: 400px;
     min-width: 0;
     height: min(92vh, 860px);
     padding: 8px 12px;
   }
-  .pc-tag {
-    align-self: flex-start;
-    padding: 4px 10px;
-    border-radius: 6px;
-    background: #E5E7EB;
-    color: #6B7280;
-    font-size: 13px;
-    font-weight: 700;
-  }
   .pc-headline {
     font-size: 21px;
-    font-weight: 700;
-    line-height: 1.45;
-    letter-spacing: -0.02em;
-    color: #4B5563;
+    font-weight: 800;
+    line-height: 1.44;
+    letter-spacing: -0.025em;
+    color: #1E293B;
     word-break: keep-all;
   }
+  .pc-headline .pc-hl-accent { color: #2563EB; }
   .pc-sub {
-    font-size: 14px;
+    font-size: 14.5px;
+    font-weight: 600;
+    color: #334155;
+    line-height: 1.52;
+    word-break: keep-all;
+  }
+  .pc-desc {
+    font-size: 13.5px;
     font-weight: 400;
-    color: #6B7280;
-    line-height: 1.55;
+    color: #64748B;
+    line-height: 1.58;
     word-break: keep-all;
   }
   .pc-mini-list {
@@ -3367,38 +3823,61 @@ button { cursor: pointer; border: none; background: none; }
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 9px;
   }
   .pc-mini-list li {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    padding: 10px 12px;
-    border-radius: 10px;
-    background: rgba(255,255,255,0.55);
-    border: 1px solid #E5E7EB;
+    display: block;
+    padding: 11px 13px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid #E2E8F0;
   }
-  .pc-mini-list li b { font-size: 14px; font-weight: 700; color: #4B5563; }
-  .pc-mini-list li span { font-size: 13px; color: #6B7280; line-height: 1.45; word-break: keep-all; }
-  .pc-path-note {
+  .pc-mini-list li b {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    color: #1E293B;
+    line-height: 1.38;
+  }
+  .pc-mini-list li span {
+    display: block;
     margin-top: 4px;
-    padding: 10px 12px;
-    border-radius: 10px;
-    background: #F3F4F6;
-    color: #6B7280;
     font-size: 13px;
-    line-height: 1.55;
+    font-weight: 400;
+    color: #64748B;
+    line-height: 1.48;
     word-break: keep-all;
   }
+  .pc-path-note {
+    margin-top: 4px;
+    width: 100%;
+    text-align: left;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px solid #CBD5E1;
+    color: #475569;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.56;
+    word-break: keep-all;
+    transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+  }
+  .pc-path-note:hover {
+    border-color: #2563EB;
+    background: #FFFFFF;
+    color: #1E293B;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.1);
+  }
   #mobile-shell {
-    flex: 0 0 460px;
-    width: 460px;
-    max-width: 460px;
+    flex: 0 0 440px;
+    width: 440px;
+    max-width: 440px;
     height: min(92vh, 860px);
     margin: 0;
     border-radius: 28px;
     border: 1.5px solid rgba(15, 23, 42, 0.12);
-    box-shadow: 0 26px 70px rgba(15, 23, 42, 0.22);
+    box-shadow: 0 26px 70px rgba(15, 23, 42, 0.2);
     overflow: hidden;
     position: relative;
   }
@@ -3416,75 +3895,111 @@ button { cursor: pointer; border: none; background: none; }
     transform: none;
   }
 }
-
-/* 순수 CSS 키프레임 애니메이션 (4종 앞단 미니 프로그램 SVG) */
 </style>
 </head>
 <body>
 
 <div id="pc-split-layout">
 
-  <!-- ═════════ V4.0 Phase 4: PC 데스크톱(>=1024px) 좌측 60% 맞춤형 앞단 미니 프로그램 4종 SVG 쇼케이스 ═════════ -->
-  <aside class="pc-showcase-pane" id="pc-showcase-pane" aria-label="맞춤형 앞단 프로그램 안내">
-    <span class="pc-tag">맞춤형 앞단 프로그램 연동</span>
-    <h2 class="pc-headline">단순 신청폼을 넘어,<br>우리 사업장에 딱 맞춘 미니 프로그램으로 고객을 모으세요</h2>
-    <p class="pc-sub">고객이 직접 참여하고 진단한 결과가 카카오톡 맞춤 메시지로 이어집니다.</p>
+  <!-- ═════════ V4.2 PC 데스크톱(>=1024px) 좌측 정적 서브 안내판 (맞춤 프로그램 안내) ═════════ -->
+  <aside class="pc-showcase-pane" id="pc-showcase-pane" aria-label="우리 사업장 맞춤 프로그램 안내">
+    <h2 class="pc-headline">단순 랜딩페이지를 넘어,<br><span class="pc-hl-accent">전문가가 우리 사업장 맞춤 프로그램</span>을 만들어 드립니다</h2>
+    <p class="pc-sub">우리 사업장만의 맞춤 프로그램으로 고객을 모으고, 카카오톡 메시지로 한 번에 이어가세요.</p>
+    <p class="pc-desc">단순 신청 폼 대신 사업장에 맞춘 참여형 프로그램으로 고객 접점을 넓히고, 반응에 따른 카톡 발송으로 연결합니다. 견적·진단·챌린지·QR 접수 같은 형태로 폭넓게 활용할 수 있습니다.</p>
     <ul class="pc-mini-list">
       <li><b>🧮 실시간 자동 견적</b><span>옵션 선택 시 예상 견적 산출 및 카톡 발송</span></li>
-      <li><b>🩺 1분 자가진단</b><span>문항 체크 결과별 맞춤 처방 카톡 분기</span></li>
-      <li><b>🏃 챌린지 · 출석 스탬프</b><span>참여 횟수 달성 시 리워드 광고 자동 발송</span></li>
-      <li><b>🎯 미니 게임 · 현장 QR 1초 접수</b><span>이벤트·현장 스캔 즉시 첫 알림톡 발송</span></li>
+      <li><b>🩺 1분 자가진단</b><span>문항 체크 결과별 맞춤 안내 카톡 분기</span></li>
+      <li><b>🏃 챌린지 · 출석 스탬프</b><span>참여 횟수 달성 시 혜택 광고 자동 발송</span></li>
+      <li><b>🎯 현장 QR 1초 접수</b><span>이벤트·현장 스캔 즉시 첫 알림톡 발송</span></li>
     </ul>
-    <p class="pc-path-note">💡 위와 같은 맞춤 미니 프로그램 제작이 필요하신가요?<br>오른쪽 모바일 화면 우측 하단의 파란 말풍선(💬) 아이콘을 눌러 [견적·오류접수 ➔ 맞춤구축 상담]에서 신청하실 수 있어요.</p>
+    <button type="button" class="pc-path-note" id="btn-pc-custom-note">
+      💡 우리 사업장 맞춤 프로그램 제작이 필요하신가요?<br>오른쪽 화면 우측 하단의 말풍선(💬) 아이콘에서 바로 문의하실 수 있어요.
+    </button>
   </aside>
 
 <div id="mobile-shell">
 
-  <!-- ═════════ 1. V4.0 KGM '렉스' 벤치마킹 전담 매니저 웰컴 인트로 + 스마트 이어하기 + 로컬 3등급 프리패스 ═════════ -->
+  <!-- ═════════ V4.2 모바일(<1024px) 최상단 1줄 훅(Hook) 티저 바 + 스르륵 반전(Reveal) 드롭다운 패널 ═════════ -->
+  <div class="mobile-hook-wrap" id="mobile-hook-wrap">
+    <button type="button" class="mobile-hook-bar" id="btn-mobile-hook-toggle" aria-expanded="false" aria-controls="mobile-hook-panel">
+      <span>✨ 랜딩을 넘는 맞춤 프로그램</span>
+      <span class="hook-chev" aria-hidden="true">▾</span>
+    </button>
+    <div class="mobile-hook-panel" id="mobile-hook-panel" role="region" aria-label="우리 사업장 맞춤 프로그램 안내">
+      <div class="mobile-hook-inner">
+        <h2 class="mobile-hook-title">단순 랜딩페이지를 넘어, <span class="hook-accent">전문가가 우리 사업장 맞춤 프로그램</span>을 만들어 드립니다</h2>
+        <p class="mobile-hook-sub">우리 사업장만의 맞춤 프로그램으로 고객을 모으고, 카카오톡 메시지로 한 번에 이어가세요.</p>
+        <p class="mobile-hook-desc">단순 신청 폼 대신 사업장에 맞춘 참여형 프로그램으로 고객 접점을 넓히고, 반응에 따른 카톡 발송으로 연결합니다. 견적·진단·챌린지·QR 접수 같은 형태로 폭넓게 활용할 수 있습니다.</p>
+        <ul class="mobile-hook-list">
+          <li><b>🧮 실시간 자동 견적</b><span>옵션 선택 시 예상 견적 산출 및 카톡 발송</span></li>
+          <li><b>🩺 1분 자가진단</b><span>문항 체크 결과별 맞춤 안내 카톡 분기</span></li>
+          <li><b>🏃 챌린지 · 출석 스탬프</b><span>참여 횟수 달성 시 혜택 광고 자동 발송</span></li>
+          <li><b>🎯 현장 QR 1초 접수</b><span>이벤트·현장 스캔 즉시 첫 알림톡 발송</span></li>
+        </ul>
+        <button type="button" class="mobile-hook-cta" id="btn-mobile-hook-consult">맞춤 프로그램 제작 문의하기 →</button>
+      </div>
+    </div>
+  </div>
+  <div class="mobile-hook-scrim" id="mobile-hook-scrim" aria-hidden="true"></div>
+
+  <!-- ═════════ 1. V4.2 KGM '렉스' 벤치마킹 전담 매니저 웰컴 인트로 + 스마트 이어하기 + 로컬 3등급 프리패스 ═════════ -->
   <section id="auth-gate">
     <div class="auth-hero">
-      <div class="auth-badge">💬 고마워톡 맞춤 캠페인 설계</div>
-
-      <div class="rex-welcome-row">
-        <div class="rex-avatar-wrap" aria-hidden="true">
-          <svg width="56" height="56" viewBox="0 0 64 64" fill="none">
-            <defs>
-              <linearGradient id="rexBgGrad" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#60A5FA"/>
-                <stop offset="100%" stop-color="#2563EB"/>
-              </linearGradient>
-            </defs>
-            <circle cx="32" cy="32" r="30" fill="url(#rexBgGrad)"/>
-            <path d="M16 54C18 45 24 41 32 41C40 41 46 45 48 54" fill="#FFFFFF" fill-opacity="0.95"/>
-            <circle cx="32" cy="27" r="12.5" fill="#FDE6C9"/>
-            <path d="M19.5 25C20.5 16.5 26 13 32 13C38.5 13 43.5 16.5 44.5 25C41.5 22 37.5 20.5 32 20.5C26.5 20.5 22.5 22 19.5 25Z" fill="#1E293B"/>
-            <circle cx="27.5" cy="27.5" r="1.8" fill="#0F172A"/>
-            <circle cx="36.5" cy="27.5" r="1.8" fill="#0F172A"/>
-            <path d="M27.5 32.5C29 34.8 35 34.8 36.5 32.5" stroke="#B45309" stroke-width="2.2" stroke-linecap="round"/>
-            <path d="M44.5 27.5H46.5C47.6 27.5 48.5 28.4 48.5 29.5V31.5C48.5 33.7 46.7 35.5 44.5 35.5H39" stroke="#FEE500" stroke-width="2.2" stroke-linecap="round"/>
-            <circle cx="38.5" cy="35.5" r="2" fill="#FEE500"/>
+      <div class="rex-welcome-col">
+        <div class="rex-avatar-wrap" id="rex-intro-avatar" aria-hidden="true">
+          <svg class="gmt-mascot-svg" width="80" height="80" viewBox="0 0 80 80" fill="none">
+            <circle cx="40" cy="40" r="40" fill="#CFDDF0"/>
+            <!-- 상단 안테나 & 우측 톡 헤드셋 포인트 -->
+            <line x1="29" y1="21" x2="29" y2="16.5" stroke="#1E293B" stroke-width="2.6" stroke-linecap="round"/>
+            <line x1="51" y1="21" x2="51" y2="16.5" stroke="#1E293B" stroke-width="2.6" stroke-linecap="round"/>
+            <circle cx="29" cy="15.5" r="2.1" fill="#2563EB"/>
+            <circle cx="51" cy="15.5" r="2.1" fill="#2563EB"/>
+            <path d="M60.5 39.5C64.5 39.5 66.5 36.2 66.5 32.2V29.5" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round"/>
+            <rect x="62.2" y="22.8" width="8.6" height="7.6" rx="2.8" fill="#3B82F6" stroke="#1E293B" stroke-width="2"/>
+            <circle cx="65.2" cy="26.6" r="1" fill="#FFFFFF"/>
+            <circle cx="67.8" cy="26.6" r="1" fill="#FFFFFF"/>
+            <!-- 하단 발/받침 포인트 -->
+            <rect x="24" y="57.5" width="7.5" height="6" rx="3.2" fill="#1E293B"/>
+            <rect x="48.5" y="57.5" width="7.5" height="6" rx="3.2" fill="#1E293B"/>
+            <!-- 본체 라운드 화이트 바디 -->
+            <rect x="17" y="21" width="46" height="39" rx="14.5" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.8"/>
+            <!-- 라운드 스카이 스크린 페이스 -->
+            <rect x="23" y="26.5" width="34" height="19" rx="9" fill="#EBF4FF" stroke="#1E293B" stroke-width="2.2"/>
+            <!-- 반짝이는 눈매 -->
+            <circle cx="33.5" cy="36" r="3.6" fill="#1E293B"/>
+            <circle cx="46.5" cy="36" r="3.6" fill="#1E293B"/>
+            <circle cx="32.2" cy="34.7" r="1.25" fill="#FFFFFF"/>
+            <circle cx="45.2" cy="34.7" r="1.25" fill="#FFFFFF"/>
+            <!-- 은은한 볼터치 & 친근한 미소 -->
+            <ellipse cx="26.5" cy="49.2" rx="4.2" ry="2.4" fill="#F9A8B8" fill-opacity="0.72"/>
+            <ellipse cx="53.5" cy="49.2" rx="4.2" ry="2.4" fill="#F9A8B8" fill-opacity="0.72"/>
+            <path d="M35.5 48.2C37 51.6 43 51.6 44.5 48.2" stroke="#1E293B" stroke-width="2.4" stroke-linecap="round"/>
+            <!-- 하단 소프트 라이트 포인트 -->
+            <rect x="23" y="53.2" width="7" height="3.2" rx="1.6" fill="#FDE047" stroke="#1E293B" stroke-width="1.3"/>
+            <rect x="50" y="53.2" width="7" height="3.2" rx="1.6" fill="#FDE047" stroke="#1E293B" stroke-width="1.3"/>
           </svg>
         </div>
-        <div class="rex-speech-bubble">
-          안녕하세요! 캠페인 고민을 함께 들어드리는 고마워톡 전담 매니저예요.
+
+        <div class="rex-speech-bubble is-typing" id="rex-intro-bubble" role="status" aria-live="polite">
+          <span class="rex-typing-dots" id="rex-intro-typing" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span class="rex-bubble-msg" id="rex-intro-msg">안녕하세요! 카톡 CRM 고민 같이 들어 드리는 <span class="kw-accent">전담 매니저</span>예요.</span>
         </div>
       </div>
 
-      <h1 class="auth-rex-title">우리 브랜드 맞춤 자동 카톡,<br>가볍게 이야기 나누며 시작해 볼까요?</h1>
-      <p class="auth-rex-sub">카카오톡 자동 홍보 설계 · 전문가 검토 후 24시간 내 카톡 발송</p>
+      <h1 class="auth-rex-title">우리 사업장 맞춤 자동 카톡,<br>먼저 만나볼 준비, 되셨나요?</h1>
 
       <div class="auth-reassure-card" id="auth-reassure-card">
         <div class="auth-reassure-head">누르면 이렇게 진행돼요</div>
         <div class="auth-reassure-row">
-          <span class="auth-reassure-left"><span class="auth-reassure-chk">✓</span><span>평소 말하듯 편하게 이야기하기</span></span>
-          <span class="auth-reassure-pill">약 2분</span>
+          <span class="auth-reassure-left"><span class="auth-reassure-chk">✓</span><span>편하게 이야기 들려주기</span></span>
+          <span class="auth-reassure-time">2분</span>
         </div>
         <div class="auth-reassure-row">
-          <span class="auth-reassure-left"><span class="auth-reassure-chk">✓</span><span>전담 전문가 검수 및 초기 초안 세팅</span></span>
+          <span class="auth-reassure-left"><span class="auth-reassure-chk">✓</span><span>전담 매니저 초안 세팅</span></span>
         </div>
         <div class="auth-reassure-row">
-          <span class="auth-reassure-left"><span class="auth-reassure-chk">✓</span><span>내 카카오톡으로 완성 링크 도착</span></span>
-          <span class="auth-reassure-pill green">직접 수정 가능</span>
+          <span class="auth-reassure-left"><span class="auth-reassure-chk">✓</span><span>내 카톡으로 완성본 도착</span></span>
+          <span class="auth-reassure-pill soft">직접 수정</span>
         </div>
       </div>
 
@@ -3499,8 +4014,8 @@ button { cursor: pointer; border: none; background: none; }
         </div>
 
         <button type="button" class="btn-kakao-auth" id="btn-kakao-login">
-          <span>💬</span>
-          <span>카카오로 3초 만에 시작하기</span>
+          <span class="btn-kakao-auth-main"><span>💬</span><span>카카오로 3초 만에 시작하기 →</span></span>
+          <span class="btn-kakao-auth-sub">전담 매니저 초안 세팅 · 24시간 내 카톡 도착</span>
         </button>
         <div id="auth-status-box" class="auth-msg-box" hidden></div>
       </div>
@@ -3540,7 +4055,7 @@ button { cursor: pointer; border: none; background: none; }
     </div>
 
     <!-- 고마워톡 공식 웹페이지 접이식 푸터 (첫 로그인 화면 하단) -->
-    <footer class="gmt-official-footer" style="margin:24px -24px -28px;width:calc(100% + 48px)">
+    <footer class="gmt-official-footer" style="margin:20px -22px -24px;width:calc(100% + 44px)">
       <div class="gmt-footer-bar">
         <span class="gmt-footer-host">호스팅서비스 제공 : 고마워브라더(주)</span>
         <span class="gmt-footer-links">
@@ -3570,7 +4085,7 @@ button { cursor: pointer; border: none; background: none; }
         <span class="quota-pill tier-empty" id="blocked-quota-pill">무료 체험 잔여: 0/2회</span>
       </div>
       <h1 class="blocked-title" id="blocked-title">무료 캠페인 설계 체험(2회)을 모두 완료하셨습니다</h1>
-      <p class="blocked-desc" id="blocked-desc">고마워톡을 도입하시면 담당 전문가가 업종 맞춤 신청페이지와 알림톡·광고 메시지 어드민 초기 세팅을 완료해 드리며, 이후 관리자 페이지에서 파트너님이 직접 수정하실 수 있습니다.</p>
+      <p class="blocked-desc" id="blocked-desc">고마워톡을 도입하시면 전담 매니저가 업종 맞춤 신청페이지와 알림톡·광고 메시지 어드민 초기 세팅을 완료해 드리며, 이후 관리자 페이지에서 파트너님이 직접 수정하실 수 있습니다.</p>
 
       <div class="blocked-plan-grid">
         <div class="blocked-plan-card">
@@ -3578,7 +4093,7 @@ button { cursor: pointer; border: none; background: none; }
             <span>⭐ Starter 플랜</span>
             <span class="blocked-plan-price">연 24만 원</span>
           </div>
-          <div class="blocked-plan-sub">매월 2회 캠페인 전문가 제작 · 영업일 3일 이내 어드민 세팅 완료</div>
+          <div class="blocked-plan-sub">매월 2회 캠페인 전담 매니저 초안 세팅 · 영업일 3일 이내 완료</div>
         </div>
         <div class="blocked-plan-card pro">
           <div class="blocked-plan-head">
@@ -3597,44 +4112,59 @@ button { cursor: pointer; border: none; background: none; }
     </div>
   </section>
 
-  <!-- ═════════ 2. 5단계 컨설턴트 인터뷰 앱 (슬림 1줄 헤더 + 8px 진행 바) ═════════ -->
+  <!-- ═════════ 2. V4.2 KGM식 54px 슬림 헤더 + 대화형 말풍선 컨설턴트 앱 ═════════ -->
   <section id="consult-app" hidden>
     <header class="app-header">
       <div class="app-header-top">
-        <button type="button" class="btn-header-back is-placeholder" id="btn-header-back">← 이전</button>
-        <div class="app-title-wrap">
-          <span class="partner-pill" id="partner-badge">파트너</span>
+        <div class="hdr-left">
+          <button type="button" class="btn-header-back is-placeholder" id="btn-header-back" aria-label="이전 단계">‹</button>
+          <div class="hdr-avatar" id="hdr-manager-avatar" aria-hidden="true"></div>
+          <div class="hdr-identity">
+            <span class="hdr-name">전담 매니저</span>
+            <span class="hdr-sub" id="partner-badge">고마워톡 캠페인 설계</span>
+          </div>
         </div>
-        <div class="header-btns">
-          <button type="button" class="hbtn" id="btn-top-ai-cfg" hidden>🔑 AI</button>
-          <button type="button" class="hbtn" id="btn-reset">처음부터</button>
+        <div class="hdr-right">
+          <div class="hdr-progress-wrap" aria-label="진행 단계">
+            <div class="hdr-progress-track">
+              <div class="stage-bar-fill" id="stage-progress-fill"></div>
+            </div>
+            <span class="hdr-progress-num" id="hdr-progress-num">1/5</span>
+          </div>
+          <div class="header-btns">
+            <button type="button" class="hbtn" id="btn-top-ai-cfg" hidden>🔑 AI</button>
+            <button type="button" class="hbtn hdr-reset-icon" id="btn-reset" aria-label="처음부터 다시 하기" title="처음부터">✕</button>
+          </div>
         </div>
       </div>
-      <!-- 호환성 유지용 숨김 컨테이너 (잔여 횟수는 첫 화면 및 STEP 5에만 간결 노출) -->
+      <!-- 호환성 유지용 숨김 컨테이너 -->
       <div class="quota-bar-row" id="quota-bar-row" hidden>
         <span class="quota-pill tier-lead" id="quota-badge">🎯 무료 체험 잔여: 2/2회</span>
         <span class="quota-sub-hint" id="quota-sub-hint" hidden></span>
       </div>
       <div class="stage-progress-wrap">
-        <div class="stage-progress-top" id="stage-progress-top">
+        <div class="stage-progress-top" id="stage-progress-top" hidden>
           <span class="stage-progress-label" id="stage-progress-label">1단계 · 업종 선택</span>
           <span class="stage-progress-sub" id="stage-progress-sub" hidden></span>
         </div>
-        <!-- V2.7 STEP 3 상단 고정 5단 한글 코스 바 (맹목적 '질문 1/5' 대체, 추가 면적 소모 제로) -->
+        <!-- V2.7 STEP 3 상단 고정 5단 한글 코스 바 -->
         <nav class="course-bar" id="q-course-bar" aria-label="5단계 질문 코스" hidden></nav>
-        <div class="stage-bar-track">
-          <div class="stage-bar-fill" id="stage-progress-fill"></div>
-        </div>
       </div>
     </header>
 
     <main class="stage-viewport" id="stage-viewport">
 
-      <!-- ── V4.0 Phase 2: 유료 파트너 전용 시작 모드 선택 화면 (Starter / Pro 전용) ── -->
+      <!-- ── V4.2 유료 파트너 전용 시작 모드 선택 화면 (KGM 대화형 말풍선) ── -->
       <section class="stage-pane" id="stage-mode" hidden>
-        <div>
-          <span class="mode-choice-badge partner" id="mode-tier-badge">⭐ 유료 파트너 전용</span>
-          <h2 class="stage-heading" style="margin-top:10px">파트너님, 어떤 세팅을<br>요청하실 건가요?</h2>
+        <div class="kgm-stage-pill" id="mode-tier-badge">⭐ 유료 파트너 전용</div>
+        <div class="kgm-chat-block" data-kgm-chat="mode">
+          <div class="kgm-avatar" data-manager-avatar="34" aria-hidden="true"></div>
+          <div class="kgm-chat-col">
+            <div class="kgm-sender-name">전담 매니저</div>
+            <div class="kgm-typing-bubble" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div class="kgm-bubble">안녕하세요! 카톡 CRM 설계를 도와드리는 <span class="kw-accent">전담 매니저</span>예요.</div>
+            <div class="kgm-bubble">파트너님, 오늘은 어떤 <span class="kw-accent">캠페인 세팅</span>을 요청하실 건가요?</div>
+          </div>
         </div>
 
         <div class="mode-choice-stack">
@@ -3653,11 +4183,17 @@ button { cursor: pointer; border: none; background: none; }
         </div>
       </section>
 
-      <!-- ── V4.0 Phase 3: 캠페인 첫 관문 — 자유 이야기 보드(브레인 덤프) + 무료 음성인식(🎙️) + AI 컨설팅 브리핑 ── -->
+      <!-- ── V4.2 캠페인 첫 관문 — 자유 이야기 보드(브레인 덤프) + KGM 말풍선 + 무료 음성인식(🎙️) ── -->
       <section class="stage-pane" id="stage-brain" hidden>
-        <div>
-          <h2 class="stage-heading" id="brain-heading">이번에 어떤 고객에게 무엇을<br>알리거나 신청받고 싶으신가요?</h2>
-          <p class="stage-sub" style="font-size:17.5px">두서없어도 괜찮아요! 생각나는 대로 편하게 적거나 마이크를 눌러 말씀해 주시면 전담 AI가 맞춤 흐름으로 정리해 드려요.</p>
+        <div class="kgm-stage-pill" id="brain-stage-pill">1단계 · 캠페인 이야기</div>
+        <div class="kgm-chat-block" data-kgm-chat="brain">
+          <div class="kgm-avatar" data-manager-avatar="34" aria-hidden="true"></div>
+          <div class="kgm-chat-col">
+            <div class="kgm-sender-name">전담 매니저</div>
+            <div class="kgm-typing-bubble" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div class="kgm-bubble" id="brain-heading">시작 전에 맞춤 설계에 필요한 <span class="kw-accent">핵심 이야기</span>만 편하게 들려주세요.</div>
+            <div class="kgm-bubble">두서없어도 괜찮아요! 어떤 고객에게 무엇을 <span class="kw-accent">알리거나 신청받고</span> 싶으신지 적거나 말로 들려주세요.</div>
+          </div>
         </div>
 
         <div class="brain-board-card">
@@ -3671,7 +4207,7 @@ button { cursor: pointer; border: none; background: none; }
           </div>
           <textarea class="brain-ta" id="brain-dump-textarea" maxlength="700" placeholder="예) 3040 직장인 대상으로 6주 복근 완성 체험을 모집하고 싶어요. 신청 시 고민 부위를 물어보고, 즉시 안내 알림톡을 보낸 뒤 다음 날 첫 방문 할인 쿠폰 광고를 보내고 싶어요."></textarea>
           <div class="composer-meta-row">
-            <span style="font-size:16px;color:#475569">💡 500자 내외 권장</span>
+            <span style="font-size:13px;color:#64748B">💡 500자 내외 권장</span>
             <span id="brain-char-count">0 / 500자</span>
           </div>
         </div>
@@ -3679,7 +4215,7 @@ button { cursor: pointer; border: none; background: none; }
         <!-- 막막한 분을 위한 1줄 접이식 예시 칩 3개 -->
         <div class="examples-wrap" id="brain-examples-wrap">
           <div class="examples-caption">👇 어떻게 말할지 막막하다면 예시를 눌러 채워보세요</div>
-          <div id="brain-example-chips" style="display:flex;flex-direction:column;gap:9px"></div>
+          <div id="brain-example-chips" style="display:flex;flex-direction:column;gap:8px"></div>
         </div>
 
         <!-- AI 컨설팅 브리핑 카드 (분석 완료 시 노출) -->
@@ -3691,7 +4227,7 @@ button { cursor: pointer; border: none; background: none; }
         </button>
       </section>
 
-      <!-- ── V4.0 Phase 2: 유료 파트너 전용 단발·시리즈 메시지 퀵 모드 (3단계 1분 완성) ── -->
+      <!-- ── V4.2 유료 파트너 전용 단발·시리즈 메시지 퀵 모드 (3단계 1분 완성) ── -->
       <section class="stage-pane" id="stage-quick" hidden>
         <div class="quick-step-pills" id="quick-step-pills">
           <span class="quick-step-pill active" id="qpill-1">1. 내용 입력</span>
@@ -3700,10 +4236,15 @@ button { cursor: pointer; border: none; background: none; }
         </div>
 
         <!-- Q-Quick 1: 무엇을 보내고 싶으신가요? -->
-        <div id="quick-step-1" style="display:flex;flex-direction:column;gap:14px">
-          <div>
-            <h2 class="stage-heading">기존 고객에게 무엇을<br>보내고 싶으신가요?</h2>
-            <p class="stage-sub">편하게 적거나 말씀해 주시면 카카오 규정에 맞춰 <strong>알림톡</strong>과 <strong>광고</strong>를 자동 판별해 초안을 만들어 드려요.</p>
+        <div id="quick-step-1" style="display:flex;flex-direction:column;gap:12px">
+          <div class="kgm-chat-block" data-kgm-chat="quick1">
+            <div class="kgm-avatar" data-manager-avatar="34" aria-hidden="true"></div>
+            <div class="kgm-chat-col">
+              <div class="kgm-sender-name">전담 매니저</div>
+              <div class="kgm-typing-bubble" aria-hidden="true"><span></span><span></span><span></span></div>
+              <div class="kgm-bubble">기존 고객에게 보낼 <span class="kw-accent">메시지 내용</span>을 편하게 알려주세요.</div>
+              <div class="kgm-bubble sub">카카오 규정에 맞춰 <span class="kw-accent">알림톡</span>과 <span class="kw-accent">광고</span>를 자동 판별해 초안을 만들어 드려요.</div>
+            </div>
           </div>
           <div class="brain-board-card">
             <button type="button" class="voice-btn" id="btn-quick-voice" data-voice-target="quick-msg-input">
@@ -3716,21 +4257,26 @@ button { cursor: pointer; border: none; background: none; }
             </div>
             <textarea class="brain-ta" id="quick-msg-input" maxlength="600" placeholder="예) 추석 연휴 휴무 안내 알림톡 하나랑, 연휴 끝나고 가을 이벤트 광고 메시지 하나 세팅해 주세요"></textarea>
             <div class="composer-meta-row">
-              <span style="font-size:16px;color:#475569">⚡ 최대 3건까지 한 번에 요청 가능</span>
+              <span style="font-size:13px;color:#64748B">⚡ 최대 3건까지 한 번에 요청 가능</span>
               <span id="quick-char-count">0자</span>
             </div>
           </div>
           <div class="examples-wrap">
             <div class="examples-caption">👇 자주 요청하시는 단발·시리즈 예시</div>
-            <div id="quick-example-chips" style="display:flex;flex-direction:column;gap:9px"></div>
+            <div id="quick-example-chips" style="display:flex;flex-direction:column;gap:8px"></div>
           </div>
         </div>
 
         <!-- Q-Quick 2: 발송 방식 & 시점 선택 -->
-        <div id="quick-step-2" style="display:flex;flex-direction:column;gap:14px" hidden>
-          <div>
-            <h2 class="stage-heading">발송 방식과 일시를<br>골라주세요</h2>
-            <p class="stage-sub" id="quick-guide-summary">카카오 규정에 맞춰 메시지를 자동 분류했어요.</p>
+        <div id="quick-step-2" style="display:flex;flex-direction:column;gap:12px" hidden>
+          <div class="kgm-chat-block" data-kgm-chat="quick2">
+            <div class="kgm-avatar" data-manager-avatar="34" aria-hidden="true"></div>
+            <div class="kgm-chat-col">
+              <div class="kgm-sender-name">전담 매니저</div>
+              <div class="kgm-typing-bubble" aria-hidden="true"><span></span><span></span><span></span></div>
+              <div class="kgm-bubble">원하시는 <span class="kw-accent">발송 방식과 일시</span>를 골라주세요.</div>
+              <div class="kgm-bubble sub" id="quick-guide-summary">카카오 규정에 맞춰 메시지를 자동 분류했어요.</div>
+            </div>
           </div>
           <div class="quick-delivery-grid">
             <button type="button" class="quick-delivery-btn selected" id="btn-quick-deliv-date">
@@ -3745,16 +4291,21 @@ button { cursor: pointer; border: none; background: none; }
           <div id="quick-interval-notice" class="q5-unlimited-notice" hidden>
             ⚠️ 이미 기존 마지막 회차까지 수신 완료한 과거 고객에게는 간격발송이 나가지 않으므로, 과거 신청자 전체에게 보내시려면 [특정 날짜·시각 지정 발송]을 권장해 드립니다.
           </div>
-          <div id="quick-schedule-list" style="display:flex;flex-direction:column;gap:12px"></div>
+          <div id="quick-schedule-list" style="display:flex;flex-direction:column;gap:10px"></div>
         </div>
 
         <!-- Q-Quick 3: 요약 확인 & 즉시 세팅 요청 제출 -->
-        <div id="quick-step-3" style="display:flex;flex-direction:column;gap:14px" hidden>
-          <div>
-            <h2 class="stage-heading">메시지 초안을 확인하고<br>세팅을 요청해 주세요</h2>
-            <p class="stage-sub">카드를 누르면 원고와 버튼명을 바로 수정하실 수 있어요.</p>
+        <div id="quick-step-3" style="display:flex;flex-direction:column;gap:12px" hidden>
+          <div class="kgm-chat-block" data-kgm-chat="quick3">
+            <div class="kgm-avatar" data-manager-avatar="34" aria-hidden="true"></div>
+            <div class="kgm-chat-col">
+              <div class="kgm-sender-name">전담 매니저</div>
+              <div class="kgm-typing-bubble" aria-hidden="true"><span></span><span></span><span></span></div>
+              <div class="kgm-bubble">정리된 <span class="kw-accent">메시지 초안</span>을 확인하고 세팅을 요청해 주세요.</div>
+              <div class="kgm-bubble sub">카드를 누르면 원고와 버튼명을 바로 수정하실 수 있어요.</div>
+            </div>
           </div>
-          <div class="card" style="padding:16px">
+          <div class="card" style="padding:14px">
             <label class="sub-label" for="quick-brand-input">표시할 상호명 · 채널명</label>
             <input type="text" class="field-input" id="quick-brand-input" placeholder="예) 장희지 수학학원">
           </div>
@@ -3765,9 +4316,15 @@ button { cursor: pointer; border: none; background: none; }
 
       <!-- ── STEP 1: 6대 비즈니스 분야 선택 + 7번째 기타 업종 + 1줄 세부 업종 ── -->
       <section class="stage-pane" id="stage-1" hidden>
-        <div>
-          <h2 class="stage-heading" id="s1-heading">어떤 분야의 일을 하고 계신가요?</h2>
-          <p class="stage-sub">분야를 고르시면 맞춤 카톡 흐름 6가지를 바로 보여드려요.</p>
+        <div class="kgm-stage-pill">1단계 · 업종 선택</div>
+        <div class="kgm-chat-block" data-kgm-chat="1">
+          <div class="kgm-avatar" data-manager-avatar="34" aria-hidden="true"></div>
+          <div class="kgm-chat-col">
+            <div class="kgm-sender-name">전담 매니저</div>
+            <div class="kgm-typing-bubble" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div class="kgm-bubble" id="s1-heading">어떤 <span class="kw-accent">분야의 일</span>을 하고 계신가요?</div>
+            <div class="kgm-bubble sub">분야를 고르시면 우리 업종에 맞는 <span class="kw-accent">카톡 흐름 6가지</span>를 바로 보여드려요.</div>
+          </div>
         </div>
 
         <div class="sector-grid" id="sector-grid"></div>
@@ -3786,9 +4343,15 @@ button { cursor: pointer; border: none; background: none; }
           <span class="context-tag" id="s2-context-tag"></span>
         </div>
 
-        <div>
-          <h2 class="stage-heading">원하는 카톡 홍보 흐름을<br>골라주세요</h2>
-          <p class="stage-sub">카드를 한 번 누르면 미리보기, 한 번 더 누르면 바로 시작돼요.</p>
+        <div class="kgm-stage-pill">2단계 · 카톡 흐름 선택</div>
+        <div class="kgm-chat-block" data-kgm-chat="2">
+          <div class="kgm-avatar" data-manager-avatar="34" aria-hidden="true"></div>
+          <div class="kgm-chat-col">
+            <div class="kgm-sender-name">전담 매니저</div>
+            <div class="kgm-typing-bubble" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div class="kgm-bubble">원하시는 <span class="kw-accent">카톡 운영 흐름</span>을 골라주세요.</div>
+            <div class="kgm-bubble sub">카드를 한 번 누르면 미리보기, 한 번 더 누르면 바로 시작돼요.</div>
+          </div>
         </div>
 
         <!-- ★ 상단 컴팩트 AI 흐름 추천 배너 (1번 카드 위 배치) -->
@@ -3798,9 +4361,9 @@ button { cursor: pointer; border: none; background: none; }
         </button>
 
         <div class="ai-rec-card" id="flow-ai-panel" hidden>
-          <div style="font-size:18px;font-weight:800;color:var(--g900)">✨ 이루고 싶은 목표를 한 줄로 적어주세요</div>
+          <div style="font-size:15px;font-weight:800;color:var(--g900)">✨ 이루고 싶은 목표를 한 줄로 적어주세요</div>
           <textarea class="field-input" id="flow-goal-input" rows="2" placeholder="예) 신규 상담 문의를 늘리고 단골을 만들고 싶어요"></textarea>
-          <button type="button" class="btn-primary" id="btn-run-flow-ai" style="min-height:58px;font-size:18.5px;padding:14px">✨ AI 맞춤 흐름 추천받기</button>
+          <button type="button" class="btn-primary" id="btn-run-flow-ai">✨ AI 맞춤 흐름 추천받기</button>
           <div class="ai-rec-result" id="flow-ai-result" hidden></div>
         </div>
 
@@ -3809,7 +4372,7 @@ button { cursor: pointer; border: none; background: none; }
         <div class="flow-list" id="flow-list"></div>
       </section>
 
-      <!-- ── STEP 3: V2.7 토스식 오픈 캔버스 (5대 탭 1:1 매칭 + 입력창 상단 우선 + 간격/날짜 스마트 선택기 + 자동 토스) ── -->
+      <!-- ── STEP 3: V4.2 KGM 대화형 말풍선 + 5단 한글 코스 + 입력창·예시 아코디언 ── -->
       <section class="stage-pane" id="stage-3" hidden>
         <div class="interview-top-bar" hidden>
           <button type="button" class="btn-back" id="btn-back-to-s2">← 흐름 변경</button>
@@ -3818,7 +4381,6 @@ button { cursor: pointer; border: none; background: none; }
 
         <div class="q-dots" id="q-dots" hidden></div>
 
-        <!-- 완료된 이전 답변 확인 & 바로 수정 트레이 (하위 호환 유지, 상단 코스 바로 대체되어 기본 숨김) -->
         <div class="prev-answers-box" id="prev-answers-box" hidden>
           <button type="button" class="prev-answers-head" id="btn-toggle-prev">
             <span id="prev-answers-title">이전 답변 보기 (0개)</span>
@@ -3827,14 +4389,18 @@ button { cursor: pointer; border: none; background: none; }
           <div class="prev-answers-body" id="prev-answers-body" hidden></div>
         </div>
 
-        <!-- 1) 오픈 화이트 큰 질문 타이틀 (22px 굵게 · 중첩 테두리 제거) -->
-        <div class="question-card">
-          <div class="q-meta-row" hidden>
-            <span class="q-badge" id="q-step-badge">① 신청페이지</span>
+        <div class="kgm-stage-pill" id="q-step-badge">① 신청페이지</div>
+
+        <!-- 1) KGM식 매니저 말풍선 질문 (0.3s 타이핑 모션 + 핵심어 컬러 강조) -->
+        <div class="question-card kgm-chat-block" id="stage3-kgm-chat" data-kgm-chat="3">
+          <div class="kgm-avatar" data-manager-avatar="34" aria-hidden="true"></div>
+          <div class="kgm-chat-col">
+            <div class="kgm-sender-name">전담 매니저</div>
+            <div class="kgm-typing-bubble" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div class="kgm-bubble q-text" id="q-question-text"></div>
+            <div class="kgm-bubble sub q-purpose-guide" id="q-purpose-guide" hidden></div>
+            <div class="q-usage-hint" id="q-usage-hint" hidden></div>
           </div>
-          <div class="q-text" id="q-question-text"></div>
-          <div class="q-purpose-guide" id="q-purpose-guide"></div>
-          <div class="q-usage-hint" id="q-usage-hint" hidden></div>
         </div>
 
         <!-- 2) 스마트 자동 토스(Auto-Toss) 알림 배지 (Q4/Q5 선입력 감지 시에만 노출) -->
@@ -3857,12 +4423,12 @@ button { cursor: pointer; border: none; background: none; }
         <!-- 4-B) 카카오 메시지 성격 자동 분류 배지 (알림톡 vs 광고 20:00~08:00 안내) -->
         <div class="msg-type-badge" id="q-msg-type-badge" hidden></div>
 
-        <!-- 5) 입력창 상단 우선(Input-First): 스크롤 없이 한눈에 들어오는 18px 답변 입력창 + 무료 음성입력 -->
+        <!-- 5) 깔끔한 화이트 카드 입력창 + 무료 음성입력 -->
         <div class="answer-composer-card" id="answer-composer-card">
           <div class="composer-top-label" id="composer-top-label" hidden></div>
           <textarea id="interview-textarea" placeholder="편하게 적어주시거나 아래 예시를 눌러 바로 채워보세요"></textarea>
           <div class="composer-meta-row">
-            <button type="button" class="voice-btn compact" id="btn-q-voice" data-voice-target="interview-textarea" style="width:auto;min-height:40px;padding:6px 12px">
+            <button type="button" class="voice-btn compact" id="btn-q-voice" data-voice-target="interview-textarea" style="width:auto;min-height:36px;padding:5px 11px">
               <span>🎙️</span><span>말로 입력</span>
             </button>
             <span class="tap-edit-toast" id="tap-edit-toast"></span>
@@ -3873,7 +4439,7 @@ button { cursor: pointer; border: none; background: none; }
         <!-- 6) 입력창 아래쪽: Tap-to-Edit 업종·맥락 맞춤 예시 카드 3종 -->
         <div class="examples-wrap" id="examples-wrap">
           <div class="examples-caption">👇 막막하시면 예시를 눌러 바로 채워보세요</div>
-          <div id="example-chips-list" style="display:flex;flex-direction:column;gap:10px"></div>
+          <div id="example-chips-list" style="display:flex;flex-direction:column;gap:8px"></div>
         </div>
       </section>
 
@@ -3884,9 +4450,15 @@ button { cursor: pointer; border: none; background: none; }
           <span class="context-tag">4단계 · 브랜드 스타일</span>
         </div>
 
-        <div>
-          <h2 class="stage-heading">브랜드 스타일을<br>미리 담아주세요 🎨</h2>
-          <p class="stage-sub">상호명만 적어주시면 로고나 사진이 없어도 깔끔하게 만들어 드려요.</p>
+        <div class="kgm-stage-pill">4단계 · 브랜드 스타일</div>
+        <div class="kgm-chat-block" data-kgm-chat="4">
+          <div class="kgm-avatar" data-manager-avatar="34" aria-hidden="true"></div>
+          <div class="kgm-chat-col">
+            <div class="kgm-sender-name">전담 매니저</div>
+            <div class="kgm-typing-bubble" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div class="kgm-bubble">마지막으로 <span class="kw-accent">상호명과 브랜드 스타일</span>을 담아주세요.</div>
+            <div class="kgm-bubble sub">상호명만 적어주시면 로고나 사진이 없어도 깔끔하게 세팅해 드려요.</div>
+          </div>
         </div>
 
         <!-- 4-1. 표시할 상호명 · 브랜드명 (필수) -->
@@ -4213,10 +4785,10 @@ button { cursor: pointer; border: none; background: none; }
       </div>
     </div>
 
-    <!-- 탭 2: 맞춤구축 상담 (신뢰 우선 · 1:1 전화 인터뷰 · 최종 버튼에만 최소 견적 100만 원+ 1회 표기) -->
+    <!-- 탭 2: 맞춤구축 상담 (신뢰 우선 · 1:1 전화 상담 · 최종 버튼에만 최소 견적 100만 원+ 1회 표기) -->
     <div class="flt-panel" id="flt-panel-vip" hidden>
       <div class="vip-intro-banner">
-        맞춤 견적 프로그램, 우리 가게 스탬프 적립, 외부 DB·API 연동 등 원하시는 내용을 편하게 남겨주세요. 전문가가 전화 인터뷰 후 꼭 필요한 범위만 알맞은 견적으로 제안해 드립니다.
+        맞춤 견적 프로그램, 우리 가게 스탬프 적립, 외부 DB·API 연동 등 원하시는 내용을 편하게 남겨주세요. 전문가가 1:1 전화 상담 후 꼭 필요한 범위만 알맞은 견적으로 제안해 드립니다.
       </div>
       <div>
         <span class="vip-field-lbl">1. 희망하시는 구축 항목 (복수 선택 가능)</span>
@@ -4238,7 +4810,7 @@ button { cursor: pointer; border: none; background: none; }
           <input type="tel" class="vip-in" id="flt-vip-phone" placeholder="010-0000-0000" autocomplete="tel">
         </div>
       </div>
-      <button type="button" class="vip-submit-btn" id="btn-flt-vip-submit">전문가 전화 인터뷰 신청 (최소 견적 100만 원+)</button>
+      <button type="button" class="vip-submit-btn" id="btn-flt-vip-submit">전문가 1:1 전화 상담 신청 (최소 견적 100만 원+)</button>
       <div class="flt-report-status" id="flt-vip-status" hidden></div>
     </div>
 
@@ -4422,9 +4994,10 @@ function syncHeaderBadge() {
   const rawInput = String(ST.subIndustry || ($('#sub-industry-input') && $('#sub-industry-input').value) || '').trim();
   const cleanLabel = rawInput ? Consult.sanitizeSubIndustryLabel(rawInput, ST.sectorId).cleanLabel : '';
   const safeBiz = String(ST.brandName || ST.partnerInfo.businessName || '').trim();
-  const label = cleanLabel || (safeBiz && !/(?:\uB300\uD45C\uB2D8|\uC0AC\uC7A5\uB2D8|\uD30C\uD2B8\uB108\uB2D8)\s*$/.test(safeBiz) ? safeBiz : '') || '업종 선택';
-  badge.textContent = label;
-  badge.title = label;
+  const label = cleanLabel || (safeBiz && !/(?:\uB300\uD45C\uB2D8|\uC0AC\uC7A5\uB2D8|\uD30C\uD2B8\uB108\uB2D8)\s*$/.test(safeBiz) ? safeBiz : '');
+  const displayText = label ? ('고마워톡 캠페인 설계 · ' + label) : '고마워톡 캠페인 설계';
+  badge.textContent = displayText;
+  badge.title = displayText;
 }
 
 function getProxyUrl() {
@@ -4784,7 +5357,7 @@ function showLoadingOverlay(title, opts) {
     LOADING_CTRL.titlePhases = [
       initialTitle,
       '맞춤 카톡 흐름을 조립하고 있어요',
-      '전담 캠페인 전문가팀에 전달 중이에요'
+      '전담 매니저에게 전달 중이에요'
     ];
   } else if (opts.context === 'summary') {
     LOADING_CTRL.titlePhases = [
@@ -4861,8 +5434,8 @@ function setKakaoLoginBtnState(isConnecting) {
   if (!loginBtn) return;
   loginBtn.disabled = !!isConnecting;
   loginBtn.innerHTML = isConnecting
-    ? '<span>💬</span><span>카카오 연결 중...</span>'
-    : '<span>💬</span><span>카카오로 3초 만에 시작하기</span>';
+    ? '<span class="btn-kakao-auth-main"><span>💬</span><span>카카오 연결 중...</span></span><span class="btn-kakao-auth-sub">잠시만 기다려 주세요</span>'
+    : '<span class="btn-kakao-auth-main"><span>💬</span><span>카카오로 3초 만에 시작하기 →</span></span><span class="btn-kakao-auth-sub">전담 매니저 초안 세팅 · 24시간 내 카톡 도착</span>';
 }
 
 function showKakaoAuthOverlay(msg) {
@@ -5047,6 +5620,7 @@ function returnToAuthGate() {
   setKakaoLoginBtnState(false);
   refreshAuthGateDraftUi();
   syncFloatingWidgetVisibility();
+  playIntroBubbleTyping();
 }
 
 function showAuthMessage(text, isErr) {
@@ -5093,7 +5667,7 @@ function showQuotaBlockedGate(quota) {
   } else {
     if (iconEl) iconEl.textContent = '🎯';
     if (titleEl) titleEl.textContent = '무료 캠페인 설계 체험(2회)을 모두 완료하셨습니다';
-    if (descEl) descEl.textContent = q.message || '고마워톡을 도입하시면 전문가가 업종 맞춤 초기 세팅 및 채널 어드민 구축을 완료해 드립니다.';
+    if (descEl) descEl.textContent = q.message || '고마워톡을 도입하시면 전담 매니저가 업종 맞춤 초기 세팅 및 채널 어드민 구축을 완료해 드립니다.';
     if (ctaEl) ctaEl.textContent = '🚀 고마워톡 도입 / 플랜 신청 문의하기';
   }
 }
@@ -5353,7 +5927,7 @@ function buildMockQuotaForAdminTier(tierMode) {
     return {
       tier: '가망고객', quotaType: 'TOTAL', limit: 2, used: 2, remaining: 0, allowed: false,
       totalUsed: 2, monthlyUsed: 2, currentMonth: ym,
-      message: '무료 캠페인 설계 체험(2회)을 모두 완료하셨습니다. 고마워톡 Starter 또는 Pro 플랜 도입 시 전문가가 초기 세팅을 완료해 드립니다.',
+      message: '무료 캠페인 설계 체험(2회)을 모두 완료하셨습니다. 고마워톡 Starter 또는 Pro 플랜 도입 시 전담 매니저가 초기 세팅을 완료해 드립니다.',
       ctaType: 'UPGRADE_FROM_LEAD'
     };
   }
@@ -5558,6 +6132,20 @@ function goStage(n) {
   if (subEl) { subEl.textContent = ''; subEl.hidden = true; }
   $('#stage-progress-fill').style.width = pct + '%';
 
+  const progNumEl = $('#hdr-progress-num');
+  if (progNumEl) {
+    if (n === 'quick') {
+      progNumEl.textContent = (ST.quickStep || 1) + '/3';
+    } else if (n === 3) {
+      progNumEl.textContent = (ST.qNum || 1) + '/' + Consult.TOTAL_Q;
+    } else if (typeof n === 'number') {
+      progNumEl.textContent = n + '/5';
+    } else {
+      progNumEl.textContent = '1/5';
+    }
+  }
+  playKgmChatTyping(n === 'quick' ? ('quick' + (ST.quickStep || 1)) : String(n));
+
   const hdrBack = $('#btn-header-back');
   if (hdrBack) {
     const isRoot = (n === 'mode') || (n === 'brain' && !isPaidTier(ST.quota && ST.quota.tier));
@@ -5639,9 +6227,9 @@ function resetConsultFlow() {
   };
   ST.summaryOpenIdx = 0;
   ST.summaryEditIdx = 0;
-  $('#s1-heading').textContent = ST.partnerInfo.ownerName
-    ? (ST.partnerInfo.ownerName + ' 님, 어떤 분야의 일을 하고 계신가요?')
-    : '어떤 분야의 일을 하고 계신가요?';
+  $('#s1-heading').innerHTML = ST.partnerInfo.ownerName
+    ? (esc(ST.partnerInfo.ownerName) + ' 님, 어떤 <span class="kw-accent">분야의 일</span>을 하고 계신가요?')
+    : '어떤 <span class="kw-accent">분야의 일</span>을 하고 계신가요?';
   $('#sub-industry-input').value = '';
   if ($('#brain-dump-textarea')) $('#brain-dump-textarea').value = '';
   if ($('#brain-char-count')) $('#brain-char-count').textContent = '0 / 500자';
@@ -6780,7 +7368,7 @@ function renderCurrentQuestionPack(pack) {
 
   const meta = Consult.Q_META[pack.qNum - 1] || Consult.Q_META[0];
   $('#q-step-badge').textContent = (meta && meta.courseLabel) || ('① 신청페이지');
-  $('#q-question-text').innerHTML = Toss.toHtml(pack.questionText);
+  $('#q-question-text').innerHTML = highlightQuestionKeywords(Toss.toHtml(pack.questionText), pack.qNum);
   // ★ V3.4 ① 신청페이지 vs ② 신청질문 1줄 목적 가이드 표시
   const purposeGuideEl = $('#q-purpose-guide');
   const guideText = String(pack.guideLine || (meta && meta.guideLine) || '').trim();
@@ -7043,7 +7631,7 @@ async function askFeatureQA(questionText) {
   const plainAns = String(ans || '').replace(/\*\*/g, '').replace(/\s+/g, ' ').trim();
   const pinSummary = shortLine(q + ' → ' + plainAns, 72);
   const pinId = 'pin_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-  const isVipQ = (Consult.isVipCustomQuoteQuestion && Consult.isVipCustomQuoteQuestion(q)) || /1:1\s*전화\s*인터뷰|맞춤\s*견적\s*계산기|전담\s*개발팀/.test(plainAns);
+  const isVipQ = (Consult.isVipCustomQuoteQuestion && Consult.isVipCustomQuoteQuestion(q)) || /1:1\s*전화\s*상담|맞춤\s*견적\s*계산기|맞춤\s*프로그램|전담\s*개발팀/.test(plainAns);
   const vipBtnHtml = isVipQ
     ? '<button type="button" class="qa-vip-go-btn">🛠️ 전문가 맞춤 제작 · 연동 상담 신청 →</button>'
     : '';
@@ -7228,16 +7816,16 @@ async function submitVipCustomQuote() {
     action: 'report_issue',
     issueType: 'VIP_CUSTOM_QUOTE',
     reasonType: 'VIP_CUSTOM_QUOTE',
-    reasonLabel: '🛠️ 맞춤 제작·연동 문의 (100만 원+ · 전화인터뷰 요청)',
+    reasonLabel: '🛠️ 맞춤 프로그램 제작·연동 문의 (100만 원+ · 1:1 전화 상담)',
     selectedItems,
     memo: desc,
     contactName,
     contactPhone,
-    minEstimateLabel: '100만 원+ · 전화인터뷰 요청',
+    minEstimateLabel: '100만 원+ · 1:1 전화 상담',
     blackbox_snapshot: snapshot
   };
 
-  if (btn) { btn.disabled = true; btn.textContent = '⏳ 전화 인터뷰 신청을 접수 중이에요…'; }
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ 1:1 전화 상담 신청을 접수 중이에요…'; }
   const proxyUrl = getProxyUrl();
   let res = null;
   try {
@@ -7252,15 +7840,15 @@ async function submitVipCustomQuote() {
     if ($('#flt-vip-desc')) $('#flt-vip-desc').value = '';
     if (statusEl) {
       statusEl.hidden = false;
-      statusEl.textContent = '✅ 전문가 1:1 전화 인터뷰 신청이 접수되었습니다! 담당 전문가가 빠르게 연락드리겠습니다.';
+      statusEl.textContent = '✅ 전문가 1:1 전화 상담 신청이 접수되었습니다! 담당 전문가가 빠르게 연락드리겠습니다.';
     }
-    showBotToast('🛠️ 전문가 전화 인터뷰 신청이 접수되었어요!');
+    showBotToast('🛠️ 전문가 1:1 전화 상담 신청이 접수되었어요!');
     return { ok: true, payload, response: res };
   } catch (err) {
     showVipErr('⚠️ 전송 중 일시적 오류가 발생했어요: ' + (err.message || err));
     return { ok: false, payload, error: err.message || String(err) };
   } finally {
-    if (btn) { btn.disabled = false; btn.textContent = '전문가 전화 인터뷰 신청 (최소 견적 100만 원+)'; }
+    if (btn) { btn.disabled = false; btn.textContent = '전문가 1:1 전화 상담 신청 (최소 견적 100만 원+)'; }
   }
 }
 
@@ -7949,7 +8537,7 @@ async function generateAndSubmitCampaign() {
     ST.lastGeneratedCampaign = master;
     Engine.saveBridgeCampaign(master);
 
-    updateLoadingOverlayText('전담 캠페인 전문가팀에 전달 중이에요', { motion: 'plane', icon: '🚀', pct: 68, context: 'submit' });
+    updateLoadingOverlayText('전담 매니저에게 전달 중이에요', { motion: 'plane', icon: '🚀', pct: 68, context: 'submit' });
 
     let cloudResult = null;
     const proxyUrl = getProxyUrl();
@@ -8041,7 +8629,7 @@ async function generateAndSubmitCampaign() {
     const summaryWrap = $('#summary-confirm-card');
     if (summaryWrap) summaryWrap.hidden = true;
 
-    // Step 3: 고객 화면 직접 제안서 링크 제거 ➔ 전문가 검토 후 24시간 내 카톡 발송 땡큐 페이지
+    // Step 3: 고객 화면 직접 제안서 링크 제거 ➔ 전담 매니저 검토 후 24시간 내 카톡 발송 땡큐 페이지
     const doneCard = $('#submit-done-card');
     doneCard.hidden = false;
     doneCard.innerHTML =
@@ -8051,15 +8639,15 @@ async function generateAndSubmitCampaign() {
       '</div>' +
       '<div class="ty-process-card">' +
         '<div class="ty-step-row done"><span>✓</span><span>1. 요청 접수 완료</span></div>' +
-        '<div class="ty-step-row active"><span>🔍</span><span>2. 전담 전문가 검토·설계 중</span><span class="ty-pulse-dot" aria-hidden="true"></span></div>' +
+        '<div class="ty-step-row active"><span>🔍</span><span>2. 전담 매니저 검토·설계 중</span><span class="ty-pulse-dot" aria-hidden="true"></span></div>' +
         '<div class="ty-step-row"><span>💬</span><span>3. 24시간 내 카톡 발송</span></div>' +
       '</div>' +
       '<div class="ty-delivery-box">' +
-        '전담 전문가가 업종과 카카오 규정에 맞춰 꼼꼼히 검토한 뒤, <strong>영업일 기준 24시간 이내</strong>에 카카오 로그인하신 계정의 카카오톡으로 맞춤 시연 제안서를 보내드립니다.' +
+        '전담 매니저가 업종과 카카오 규정에 맞춰 꼼꼼히 검토한 뒤, <strong>영업일 기준 24시간 이내</strong>에 카카오 로그인하신 계정의 카카오톡으로 맞춤 시연 제안서를 보내드립니다.' +
       '</div>' +
       '<div class="ty-reassure-box" id="ty-reassure-box">' +
         '<div class="ty-reassure-title">✨ 초기 세팅 후 파트너님만의 캠페인으로 완성하세요</div>' +
-        '<div class="ty-reassure-body">지금 보신 설계안은 빠른 시작을 돕는 초안입니다. 전문가가 검수해 초기 세팅을 마친 뒤, 고마워톡 파트너센터에서 문구와 이미지를 언제든 수정·보완해 파트너님만의 완전한 캠페인을 만드실 수 있습니다.</div>' +
+        '<div class="ty-reassure-body">지금 보신 설계안은 빠른 시작을 돕는 초안입니다. 전담 매니저가 검수해 초기 세팅을 마친 뒤, 고마워톡 파트너센터에서 문구와 이미지를 언제든 수정·보완해 파트너님만의 완전한 캠페인을 만드실 수 있습니다.</div>' +
       '</div>' +
       '<button type="button" class="btn-thankyou-home" id="btn-thankyou-home">처음 화면으로 돌아가기</button>' +
       adminBtnsHtml;
@@ -8124,7 +8712,7 @@ async function generateAndSubmitCampaign() {
  *  - 무료 브라우저 음성인식(SpeechRecognition, 토큰 0원)
  *  - 자유 이야기 브레인 덤프 + AI 컨설팅 브리핑 + 5단 코스 자동 초안 채움 & 빈칸 점프
  *  - 유료 파트너 전용 단발·시리즈 메시지 퀵 모드 (3단계 1분 완성)
- *  - PC 데스크톱(>=1024px) 좌측 4종 앞단 미니 프로그램 SVG 쇼케이스 자동 순환
+ *  - PC 데스크톱(>=1024px) 좌측 정적 서브 안내판 & 모바일 1줄 훅-반전 패널 (맞춤 프로그램 안내)
  * ═══════════════════════════════════════════════════════════════════════════ */
 const VOICE_CTRL = {
   recognition: null,
@@ -8534,6 +9122,8 @@ function renderQuickStep(stepNum) {
   });
   $('#stage-progress-label').textContent = '⚡ 단발·시리즈 퀵 모드 · ' + ST.quickStep + ' / 3';
   $('#stage-progress-fill').style.width = Math.round((ST.quickStep / 3) * 100) + '%';
+  if ($('#hdr-progress-num')) $('#hdr-progress-num').textContent = ST.quickStep + '/3';
+  playKgmChatTyping('quick' + ST.quickStep);
 
   if (ST.quickStep === 2) renderQuickScheduleCards();
   if (ST.quickStep === 3) renderQuickSummaryAccordions();
@@ -8720,7 +9310,7 @@ async function submitQuickMessageCampaign() {
     startPct: 28,
     echoSteps: [
       '요청 메시지 ' + ST.quickItems.length + '건 조종석 규격으로 정리 중',
-      '전담 전문가팀에 전달 중'
+      '전담 매니저에게 전달 중'
     ]
   });
 
@@ -8779,12 +9369,12 @@ async function submitQuickMessageCampaign() {
       '</div>' +
       '<div class="ty-process-card">' +
         '<div class="ty-step-row done"><span>✓</span><span>1. 신청페이지 생략 · 메시지 ' + ST.quickItems.length + '건 접수 완료</span></div>' +
-        '<div class="ty-step-row active"><span>🔍</span><span>2. 전담 전문가 카카오 규정 검수·세팅 중</span><span class="ty-pulse-dot" aria-hidden="true"></span></div>' +
+        '<div class="ty-step-row active"><span>🔍</span><span>2. 전담 매니저 카카오 규정 검수·세팅 중</span><span class="ty-pulse-dot" aria-hidden="true"></span></div>' +
         '<div class="ty-step-row"><span>💬</span><span>3. 세팅 완료 후 파트너센터 알림 발송</span></div>' +
       '</div>' +
       '<div class="ty-reassure-box" id="ty-reassure-box">' +
         '<div class="ty-reassure-title">✨ 초기 세팅 후 파트너님만의 캠페인으로 완성하세요</div>' +
-        '<div class="ty-reassure-body">지금 보신 설계안은 빠른 시작을 돕는 초안입니다. 전문가가 검수해 초기 세팅을 마친 뒤, 고마워톡 파트너센터에서 문구와 이미지를 언제든 수정·보완해 파트너님만의 완전한 캠페인을 만드실 수 있습니다.</div>' +
+        '<div class="ty-reassure-body">지금 보신 설계안은 빠른 시작을 돕는 초안입니다. 전담 매니저가 검수해 초기 세팅을 마친 뒤, 고마워톡 파트너센터에서 문구와 이미지를 언제든 수정·보완해 파트너님만의 완전한 캠페인을 만드실 수 있습니다.</div>' +
       '</div>' +
       '<button type="button" class="btn-thankyou-home" id="btn-thankyou-home">처음 화면으로 돌아가기</button>' +
       adminBtns;
@@ -8825,9 +9415,122 @@ async function submitQuickMessageCampaign() {
   }
 }
 
-/* ── V4.0 Phase 4: PC 데스크톱(>=1024px) 4종 애니메이션 SVG 쇼케이스 컨트롤러 ── */
+/* ── V4.2 KGM 매니저 마스코트 SVG · 타이핑 말풍선(0.5s / 0.3s) · 핵심어 강조 · 모바일 1줄 훅-반전 패널 ── */
+function getManagerAvatarSvg(size) {
+  const s = Number(size) || 34;
+  return '<svg class="gmt-mascot-svg" width="' + s + '" height="' + s + '" viewBox="0 0 80 80" fill="none">' +
+    '<circle cx="40" cy="40" r="40" fill="#CFDDF0"/>' +
+    '<line x1="29" y1="21" x2="29" y2="16.5" stroke="#1E293B" stroke-width="2.6" stroke-linecap="round"/>' +
+    '<line x1="51" y1="21" x2="51" y2="16.5" stroke="#1E293B" stroke-width="2.6" stroke-linecap="round"/>' +
+    '<circle cx="29" cy="15.5" r="2.1" fill="#2563EB"/>' +
+    '<circle cx="51" cy="15.5" r="2.1" fill="#2563EB"/>' +
+    '<path d="M60.5 39.5C64.5 39.5 66.5 36.2 66.5 32.2V29.5" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round"/>' +
+    '<rect x="62.2" y="22.8" width="8.6" height="7.6" rx="2.8" fill="#3B82F6" stroke="#1E293B" stroke-width="2"/>' +
+    '<circle cx="65.2" cy="26.6" r="1" fill="#FFFFFF"/>' +
+    '<circle cx="67.8" cy="26.6" r="1" fill="#FFFFFF"/>' +
+    '<rect x="24" y="57.5" width="7.5" height="6" rx="3.2" fill="#1E293B"/>' +
+    '<rect x="48.5" y="57.5" width="7.5" height="6" rx="3.2" fill="#1E293B"/>' +
+    '<rect x="17" y="21" width="46" height="39" rx="14.5" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.8"/>' +
+    '<rect x="23" y="26.5" width="34" height="19" rx="9" fill="#EBF4FF" stroke="#1E293B" stroke-width="2.2"/>' +
+    '<circle cx="33.5" cy="36" r="3.6" fill="#1E293B"/>' +
+    '<circle cx="46.5" cy="36" r="3.6" fill="#1E293B"/>' +
+    '<circle cx="32.2" cy="34.7" r="1.25" fill="#FFFFFF"/>' +
+    '<circle cx="45.2" cy="34.7" r="1.25" fill="#FFFFFF"/>' +
+    '<ellipse cx="26.5" cy="49.2" rx="4.2" ry="2.4" fill="#F9A8B8" fill-opacity="0.72"/>' +
+    '<ellipse cx="53.5" cy="49.2" rx="4.2" ry="2.4" fill="#F9A8B8" fill-opacity="0.72"/>' +
+    '<path d="M35.5 48.2C37 51.6 43 51.6 44.5 48.2" stroke="#1E293B" stroke-width="2.4" stroke-linecap="round"/>' +
+    '<rect x="23" y="53.2" width="7" height="3.2" rx="1.6" fill="#FDE047" stroke="#1E293B" stroke-width="1.3"/>' +
+    '<rect x="50" y="53.2" width="7" height="3.2" rx="1.6" fill="#FDE047" stroke="#1E293B" stroke-width="1.3"/>' +
+  '</svg>';
+}
 
-function initPcShowcase() {}
+function mountManagerAvatars() {
+  const hdrAv = $('#hdr-manager-avatar');
+  if (hdrAv) hdrAv.innerHTML = getManagerAvatarSvg(34);
+  $$('[data-manager-avatar]').forEach(el => {
+    const sz = Number(el.dataset.managerAvatar) || 34;
+    el.innerHTML = getManagerAvatarSvg(sz);
+  });
+}
+
+let introTypingTimer = null;
+function playIntroBubbleTyping() {
+  const bubble = $('#rex-intro-bubble');
+  if (!bubble) return;
+  if (introTypingTimer) { clearTimeout(introTypingTimer); introTypingTimer = null; }
+  bubble.classList.add('is-typing');
+  introTypingTimer = setTimeout(() => {
+    bubble.classList.remove('is-typing');
+    introTypingTimer = null;
+  }, 500);
+}
+
+const kgmChatTimers = {};
+function playKgmChatTyping(stageKey) {
+  const key = String(stageKey || '');
+  const block = document.querySelector('.kgm-chat-block[data-kgm-chat="' + key + '"]');
+  if (!block) return;
+  if (kgmChatTimers[key]) { clearTimeout(kgmChatTimers[key]); delete kgmChatTimers[key]; }
+  block.classList.add('is-typing');
+  kgmChatTimers[key] = setTimeout(() => {
+    block.classList.remove('is-typing');
+    delete kgmChatTimers[key];
+  }, 300);
+}
+
+function highlightQuestionKeywords(html, qNum) {
+  let out = String(html || '');
+  if (!out || out.indexOf('kw-accent') !== -1) return out;
+  const kwByQ = {
+    1: ['신청페이지', '핵심 혜택', '어떤 고객', '무엇을 알리고'],
+    2: ['신청질문', '객관식 질문', '질문', '유형'],
+    3: ['첫 알림톡', '신청 즉시', '접수 확인'],
+    4: ['며칠 뒤', '후속 광고', '자동 발송', '자동 카톡'],
+    5: ['특정 날짜', '날짜·시각', '정각', '날짜지정']
+  };
+  const list = kwByQ[qNum] || ['핵심', '맞춤'];
+  let hits = 0;
+  for (let i = 0; i < list.length && hits < 2; i++) {
+    const kw = list[i];
+    if (out.indexOf(kw) !== -1) {
+      out = out.replace(kw, '<span class="kw-accent">' + kw + '</span>');
+      hits++;
+    }
+  }
+  return out;
+}
+
+function toggleMobileHookPanel(forceOpen) {
+  const wrap = $('#mobile-hook-wrap');
+  const scrim = $('#mobile-hook-scrim');
+  const btn = $('#btn-mobile-hook-toggle');
+  if (!wrap) return false;
+  const next = forceOpen === undefined ? !wrap.classList.contains('is-open') : !!forceOpen;
+  wrap.classList.toggle('is-open', next);
+  if (scrim) scrim.classList.toggle('is-open', next);
+  if (btn) btn.setAttribute('aria-expanded', next ? 'true' : 'false');
+  return next;
+}
+
+function initPcShowcase() {
+  mountManagerAvatars();
+  const hookToggle = $('#btn-mobile-hook-toggle');
+  const hookScrim = $('#mobile-hook-scrim');
+  const hookConsult = $('#btn-mobile-hook-consult');
+  const pcNoteBtn = $('#btn-pc-custom-note');
+  if (hookToggle) hookToggle.onclick = () => toggleMobileHookPanel();
+  if (hookScrim) hookScrim.onclick = () => toggleMobileHookPanel(false);
+  if (hookConsult) {
+    hookConsult.onclick = () => {
+      toggleMobileHookPanel(false);
+      openCustomConsultFromPcShowcase();
+    };
+  }
+  if (pcNoteBtn) {
+    pcNoteBtn.onclick = () => openCustomConsultFromPcShowcase();
+  }
+  playIntroBubbleTyping();
+}
 
 /* ═══════════════ 이벤트 바인딩 ═══════════════ */
 $('#btn-kakao-login').onclick = handleKakaoLoginClick;
@@ -9152,7 +9855,11 @@ window.BOT = {
   submitQuickMessageCampaign,
   runBrainDumpAnalysis,
   renderBrainBriefingCard,
-  proceedFromBrainBriefingToPinpointQ,  openCustomConsultFromPcShowcase,
+  proceedFromBrainBriefingToPinpointQ,
+  openCustomConsultFromPcShowcase,
+  toggleMobileHookPanel,
+  playIntroBubbleTyping,
+  playKgmChatTyping,
   syncFloatingWidgetVisibility,
   selectSector,
   proceedToStage2,

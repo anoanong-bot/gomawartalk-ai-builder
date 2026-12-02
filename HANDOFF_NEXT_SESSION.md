@@ -1,11 +1,11 @@
 # 🤝 다음 세션 인수인계서 (`HANDOFF_NEXT_SESSION.md`)
 
-- **최종 갱신일시:** 2026-12-02 (KST · **V4.4 Phase A `방향 잡기`(제미나이식 1줄➔다줄 자동 확장 채팅바) ➔ 1.35초 모드 전환 브릿지(`#phase-bridge-overlay`) ➔ Phase B `고마워톡 내용 채우기(1/5~5/5)` 새 화면 완전 분리 & 플로팅 아이콘 겹침 0% 최종 마감**)
-- **기준 버전:** Master PRD V4.4 / `InterviewBot.html` V4.4 / `Proposal.html` V4.2 (잠금) / `LandingBuilder.html` V4.0 (잠금) / `engines/RagInterviewEngine.js` V4.3 (잠금) / `data/GomawartalkManual.js` V4.2 / `Backend_Proxy.gs` V2.9-1 (잠금) (V2.2~V4.3.1 As-Built 100% 무손실 보존)
+- **최종 갱신일시:** 2026-12-02 (KST · **V4.4.1 실전 스마트폰 배포 3대 핫픽스 최종 마감 — 음성인식 UI 전면 제거 · `5/5` 완료 요약 `[object Object]` 100% 박멸 · Phase B(`1/5~5/5`) 상단 질문 컴팩트화 & `추천 1` 최상단 `scrollTop = 0` 고정 · `?v=4.4.1` 캐시 무효화**)
+- **기준 버전:** Master PRD V4.4.1 / `InterviewBot.html` V4.4.1 / `engines/RagInterviewEngine.js` V4.4.1 / `Proposal.html` V4.2 (잠금) / `LandingBuilder.html` V4.0 (잠금) / `data/GomawartalkManual.js` V4.2 / `Backend_Proxy.gs` V2.9-1 (잠금) (V2.2~V4.4 As-Built 100% 무손실 보존)
 - **본체 프로젝트 완공 목표일:** **2026년 11월 30일(월)** *(개발 팀장님 본체 어드민 내 구글 폼·시트 연동 마감일 **12월 7일**과 별도 구분)*
 - **핵심 워크스페이스:** `c:\gomawartalk-ai-builder`
 - **실서버 배포 URL:** `https://anoanong-bot.github.io/gomawartalk-ai-builder/`
-- **코드 검증 상태:** 전 파일 V8 구문 · 보안(비밀키 0건, 금지어 0건, 구형 모델 0건, `대표님`/`사장님` 0건, `홍보톡`/`홍보·소식` 0건, `미친추`/`미친구` 0건, `미니 프로그램`/`전문가 인터뷰` 0건, `200만`/`300만` 0건, `첫카톡` 0건, `신청화면` 0건, GAS 백틱 0건) · **`tests/test_v40_essence_upgrade.js`(210/210)** + 헤드리스 Chrome CDP(`390x844` 모바일 & `1440x900` PC) 실측 검증 **100% PASS**
+- **코드 검증 상태:** 전 파일 V8 구문 · 보안(비밀키 0건, 금지어 0건, 구형 모델 0건, `대표님`/`사장님` 0건, `홍보톡`/`홍보·소식` 0건, `미친추`/`미친구` 0건, `미니 프로그램`/`전문가 인터뷰` 0건, `200만`/`300만` 0건, `첫카톡` 0건, `신청화면` 0건, GAS 백틱 0건) · **`tests/test_v40_essence_upgrade.js`(228/228)** + 헤드리스 Chrome CDP(`390x844` 모바일) 실측 검증 **100% PASS**
 
 ---
 
@@ -303,5 +303,30 @@
 
 ### 다음 세션 체크리스트
 - [ ] 원격 저장소(`origin/master`) Push 및 GitHub Pages 실서버 반영 후 스마트폰 카톡 인앱 브라우저에서 V4.4 Phase A(제미나이 채팅바) ➔ 1.35초 브릿지 ➔ Phase B `1/5~5/5` 최종 체감 검수
+- [ ] 기존 P0 과제: `Backend_Proxy.gs` 카카오 로그인 `phone_number` 폴백 정밀 파싱 및 모바일 `-401` 유동 IP 영구 해결
+- [ ] Wave 1 외부 스토어 공식 앱(Track B) 착수 준비
+
+---
+
+## 9. [2026-12-02 V4.4.1 완료] 실전 스마트폰 배포 3대 핫픽스 — 음성인식 UI 전면 제거 · `5/5` 요약 `[object Object]` 100% 박멸 · Phase B 상단 시야/`scrollTop = 0` 고정 (`InterviewBot.html` · `engines/RagInterviewEngine.js`)
+
+### 완료된 기능
+- **1. 음성인식(마이크) 기능 전면 제거 — 텍스트 입력 & 선택 집중 (`InterviewBot.html`):**
+  - `.gemini-chat-bar` 우측 인라인 마이크 버튼(`#btn-gemini-mic`) 및 녹음 파동 UI(`.voice-status-bar`, `.voice-dot`), Phase B `#btn-sheet-voice`, 퀵 모드 `#btn-quick-voice`, 레거시 `#btn-q-voice`, `VOICE_CTRL`·`SpeechRecognition` 코드 전면 삭제(화면·코드 내 마이크 아이콘/음성 버튼 0건).
+  - 제미나이 채팅바는 1줄➔다줄 자동 확장 `<textarea>` + 우측 끝 원형 전송 버튼(`#btn-gemini-send`, `↑`)만 깔끔하게 유지, 플레이스홀더를 **`고마워에게 편하게 적어주세요...`** / 보완 시 **`보완·추가할 내용을 적어주세요...`**로 정돈.
+- **2. `5/5` 최종 요약 화면 `[object Object]` 버그 100% 박멸 (`InterviewBot.html` · `engines/RagInterviewEngine.js`):**
+  - 실전 재현 원인(`CONSULT.localAnalyzeBrainDump`의 `customScenarioData.pills` 객체 배열이 `CONSULT.buildFlowPills`의 `tFirst(p)`에서 `String(p)` ➔ `"[object Object]"`로 변환)을 근본 수정.
+  - 범용 정규화 헬퍼 **`toCleanDisplayText(val, fallback)`** 및 `normalizeAnswersMap()`을 `RagInterviewEngine.js`·`InterviewBot.html` 전 구간(`tFirst`, `sanitizeText`, `cleanPartnerText`, `buildFlowPills`, `formatConsultAnswers`, `localSummary`, `summarize`, `assembleCampaign`, `generateCampaign`, `shortLine`, `renderStage5SummaryCard`, `enterStage5Summary`, `generateAndSubmitCampaign`, `buildCampaignMasterJson`)에 적용해 객체/배열 답변(`q1~q5`)·간격·날짜지정 객체가 들어와도 요약 칩(`📋`·`💬`·`⏰`), `①~⑤ 상세/수정 ▾` 아코디언, 제출 JSON 어디에도 `"[object Object]"` 0건 보장.
+- **3. Phase B (`1/5 ~ 5/5`) 상단 질문 말풍선 컴팩트화 + 선택지 시트 최대 상향 & `'✨ 추천 1'` 최상단 고정 (`InterviewBot.html` · `engines/RagInterviewEngine.js`):**
+  - `#mobile-shell.is-phase-b #chat-stream`: 날짜 캡슐·이전 말풍선 누적·불필요 여백 제거 후 현재 단계 핵심 1~2줄 질문 말풍선 1개만 컴팩트 노출(`~74px`).
+  - `#mobile-shell.is-phase-b #bottom-action-sheet:not(.is-sheet-collapsed)`: `max-height: calc(100dvh - 175px)` 적용으로 상단 질문 말풍선 바로 아래까지 바텀 시트 최대 확보(`390x844` 기준 `~632px`, 0% 겹침).
+  - 전 단계(`1/5 ~ 5/5`)에서 `'✨ 추천 1'` 핵심 보기를 index 0에 고정하고, 단계 진입(및 재방문) 시 `'선택 내용 다듬기'` 드로어를 접어 둔 채(`phaseBEditDrawerOpen = false`) 객관식 카드 목록만 먼저 표시하며 `resetPhaseBSheetScrollTop()`으로 `scrollTop = 0` 강제 고정(초기 자동 포커스·하단 스크롤 납치 전면 제거). 보기를 터치할 때만 `'선택 내용 다듬기'` 드로어가 열림.
+  - 모바일 캐시 무효화 쿼리 적용: `<script src="engines/RagInterviewEngine.js?v=4.4.1"></script>`.
+- **4. 잠금 파일 무변경 & 검증 결과:**
+  - `Proposal.html`, `LandingBuilder.html`, `Backend_Proxy.gs` 3개 파일 100% 무변경. V4.3.1~V4.4 불변식(`calcBubblePacing`, 원형 로고·컬러, 1.35초 전환 브릿지, 금지어 0건) 100% 보존.
+  - `tests/test_v40_essence_upgrade.js` **228 PASS / 0 FAIL** + 헤드리스 Chrome CDP(`390x844` 모바일) 실측·스크린샷 시각 검증 **100% PASS**.
+
+### 다음 세션 체크리스트
+- [ ] 원격 저장소(`origin/master`) Push 및 GitHub Pages 실서버 반영 후 스마트폰에서 V4.4.1(마이크 제거 · Phase B 첫 화면 추천 1 즉시 노출 · `5/5` 요약 칩 3종 정상 한글 출력) 최종 확인
 - [ ] 기존 P0 과제: `Backend_Proxy.gs` 카카오 로그인 `phone_number` 폴백 정밀 파싱 및 모바일 `-401` 유동 IP 영구 해결
 - [ ] Wave 1 외부 스토어 공식 앱(Track B) 착수 준비

@@ -125,10 +125,84 @@
   }
 
   // ─────────────────────────────────────────────────────────────
-  // 2. 금지어 정화 & 알림톡 채널추가 유도 문구 차단 & JSON 안전 추출기
+  // 2. 금지어 정화 & 범용 표시 문자열 정규화(toCleanDisplayText) & 알림톡 채널추가 유도 문구 차단 & JSON 안전 추출기
   // ─────────────────────────────────────────────────────────────
+  // ★ V4.4.1: 어떤 형태의 객체·중첩 배열(질문/간격/날짜지정/칩 객체 등)이 들어와도 "[object Object]" 없이 사람이 읽을 핵심 텍스트만 안전 추출
+  function toCleanDisplayText(val, fallback, _depth) {
+    var fb = (fallback !== undefined && fallback !== null) ? String(fallback).replace(/\[object Object\]/g, '').trim() : '';
+    var depth = _depth || 0;
+    if (val == null || depth > 6) return fb;
+    if (typeof val === 'string') {
+      var s = val.replace(/\[object Object\]/g, '').replace(/\s+/g, ' ').trim();
+      return s || fb;
+    }
+    if (typeof val === 'number' || typeof val === 'boolean') {
+      return String(val);
+    }
+    if (Array.isArray(val)) {
+      var arrParts = [];
+      for (var i = 0; i < val.length; i++) {
+        var itemStr = toCleanDisplayText(val[i], '', depth + 1);
+        if (itemStr && arrParts.indexOf(itemStr) === -1) arrParts.push(itemStr);
+      }
+      return arrParts.join(' · ') || fb;
+    }
+    if (typeof val === 'object') {
+      if (Array.isArray(val.slots) && val.slots.length > 0) {
+        var slotStrs = val.slots.map(function (sl) {
+          return toCleanDisplayText(sl, '', depth + 1);
+        }).filter(Boolean);
+        if (slotStrs.length) return slotStrs.join(' / ');
+      }
+      if (val.question !== undefined && val.question !== null) {
+        var qStr = toCleanDisplayText(val.question, '', depth + 1);
+        var opts = Array.isArray(val.options) ? val.options : (Array.isArray(val.choices) ? val.choices : null);
+        if (qStr && opts && opts.length) {
+          var optStrs = opts.map(function (o) {
+            var ot = toCleanDisplayText(o, '', depth + 1);
+            return ot ? ("'" + ot + "'") : '';
+          }).filter(Boolean);
+          if (optStrs.length) return qStr + ' — ' + optStrs.join(' / ');
+        }
+        if (qStr) return qStr;
+      }
+      if (val.date) {
+        var dtStr = String(val.date).trim();
+        var tmStr = toCleanDisplayText(val.timeKo || val.time || val.time24 || '', '', depth + 1);
+        var msgStr = toCleanDisplayText(val.message || val.message_hint || val.body || val.text || val.title || val.label || '', '', depth + 1);
+        var head = [dtStr, tmStr].filter(Boolean).join(' ');
+        if (head && msgStr) return head + ' — ' + msgStr;
+        if (head) return head;
+      }
+      if (Array.isArray(val.days) && val.days.length > 0) {
+        var daysLabel = val.days.map(function (d) { return String(d) + '일'; }).join(' · ') + ' 뒤';
+        var lblStr = toCleanDisplayText(val.label || val.title || '', '', depth + 1);
+        var hintStr = toCleanDisplayText(val.message_hint || val.message || val.body || val.text || '', '', depth + 1);
+        if (hintStr) return (lblStr && hintStr.indexOf(lblStr) === -1) ? (lblStr + ' — ' + hintStr) : hintStr;
+        if (lblStr) return lblStr;
+        return daysLabel + ' 자동 발송';
+      }
+      var keys = ['text', 'body', 'message', 'message_hint', 'label', 'title', 'name', 'value', 'summary', 'headline', 'content', 'draftText', 'description'];
+      for (var k = 0; k < keys.length; k++) {
+        if (val[keys[k]] !== undefined && val[keys[k]] !== null) {
+          var extracted = toCleanDisplayText(val[keys[k]], '', depth + 1);
+          if (extracted) return extracted;
+        }
+      }
+      if (typeof val.days === 'number') return val.days + '일 뒤 자동 발송';
+      if (val.time || val.timeKo || val.time24) {
+        return toCleanDisplayText(val.timeKo || val.time || val.time24, fb, depth + 1);
+      }
+      return fb;
+    }
+    return fb;
+  }
+
   function sanitizeText(str) {
-    return String(str == null ? '' : str).replace(BANNED_RE, '정기 칼럼·소식');
+    var base = (typeof str === 'object' && str !== null)
+      ? toCleanDisplayText(str, '')
+      : String(str == null ? '' : str);
+    return base.replace(/\[object Object\]/g, '').replace(BANNED_RE, '정기 칼럼·소식');
   }
 
   // 카카오 알림톡 심사 규정 준수: 알림톡 본문 내 '채널 추가 유도 문구' 100% 제거
@@ -200,7 +274,7 @@
   // ★ V3.2 단어 경계 기반 안전 추출: 글자 수 자르기({0,24})로 '단골' → '골'처럼 앞글자가 잘리는 버그 원천 차단!
   function extractPromoOfferFromAnswers(answersObj) {
     var A = answersObj || {};
-    var sources = [A[3], A[1], A[4], A[5], A[8]].filter(Boolean).map(function (v) { return String(v).trim(); });
+    var sources = [A[3], A[1], A[4], A[5], A[8]].map(function (v) { return toCleanDisplayText(v, ''); }).filter(Boolean);
     var kwRe = /(?:\d{1,3}(?:,\d{3})*\s*(?:%|원|천원|만원)\s*)?(?:할인\s*쿠폰|웰컴\s*쿠폰|감사\s*쿠폰|재방문\s*쿠폰|카톡\s*쿠폰|무료\s*증정권|무료\s*증정|사이즈업\s*쿠폰|1\+1\s*쿠폰|쿠폰|할인권|사이즈업|1\+1|\d{1,3}(?:,\d{3})*\s*(?:%|원|천원|만원)\s*할인|특가\s*혜택|특가|체험권|우대권|사은품)/;
     var leadingStopRe = /^(?:신청|즉시|가입|가입시|초대해서|드리는|보내드릴게요|발송할게요|위해|위한|및|또는|그리고|고객님께|분들께|을|를|은|는|이|가|과|와|의|로|으로)$/;
     var trailingVerbRe = /^(?:바로|즉시|보내|발송|드리|제공|지급|안내|드립니다|드릴게요|할게요|하고|합니다|해요|해|증정합니다|받아가세요|챙겨가세요)/;
@@ -986,15 +1060,15 @@
     [new RegExp(TOSS_BANNED_LIT, 'g'), '정기 소식']
   ];
 
-  function tCp(s) { return Array.from(String(s == null ? '' : s)); }
+  function tCp(s) { return Array.from(typeof s === 'object' && s !== null ? toCleanDisplayText(s, '') : String(s == null ? '' : s)); }
   function tLen(s) { return tCp(s).length; }
   function tFirst(s, n) {
-    var a = tCp(String(s == null ? '' : s).replace(/\s+/g, ' ').trim());
+    var a = tCp(toCleanDisplayText(s, ''));
     return a.length > n ? a.slice(0, n).join('') : a.join('');
   }
 
   TOSS.cleanJargon = function (text) {
-    var t = String(text == null ? '' : text);
+    var t = (typeof text === 'object' && text !== null) ? toCleanDisplayText(text, '') : String(text == null ? '' : text).replace(/\[object Object\]/g, '');
     TOSS_JARGON.forEach(function (r) { t = t.replace(r[0], r[1]); });
     return t;
   };
@@ -1110,7 +1184,8 @@
 
   TOSS.formatAnswers = function (answers) {
     return TOSS.STEPS.map(function (s) {
-      return (answers && answers[s.n]) ? ('Step ' + s.n + ' ' + s.label + ': ' + answers[s.n]) : null;
+      var cleanVal = answers ? toCleanDisplayText(answers[s.n], '') : '';
+      return cleanVal ? ('Step ' + s.n + ' ' + s.label + ': ' + cleanVal) : null;
     }).filter(Boolean).join('\n') || '(아직 받은 답 없음)';
   };
 
@@ -1265,10 +1340,11 @@
 
   // ── 기획 요약 카드 (타겟 / 핵심 카피 컨셉 / 첫 혜택 / 신청 질문 / 카톡 발송 흐름)
   TOSS.localSummary = function (A) {
-    var qs = String(A[7] || '').split(/\s*\/\s*|\n/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 2);
+    A = A || {};
+    var qs = toCleanDisplayText(A[7], '').split(/\s*\/\s*|\n/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 2);
     return {
       target: tFirst(A[2] || '-', 40),
-      concept: tFirst((A[4] ? ('"' + tFirst(A[4], 22) + '" 고민을 ') : '') + (A[1] || '핵심 주제') + '로 해결해 드려요', 60),
+      concept: tFirst((toCleanDisplayText(A[4], '') ? ('"' + tFirst(A[4], 22) + '" 고민을 ') : '') + (toCleanDisplayText(A[1], '') || '핵심 주제') + '로 해결해 드려요', 60),
       gift: tFirst(A[5] || '-', 40),
       questions: qs.length ? qs : ['(신청 질문 미선택)'],
       flow: tFirst(A[8] || '-', 40)
@@ -1357,11 +1433,11 @@
 
   TOSS.fallbackContent = function (A, partner) {
     A = A || {};
-    var topic = String(A[1] || '맞춤 캠페인'), target = String(A[2] || ''), pain = String(A[4] || ''), gift = String(A[5] || '핵심 자료');
-    var proof = String(A[6] || ''), flow = String(A[8] || '');
+    var topic = toCleanDisplayText(A[1], '맞춤 캠페인'), target = toCleanDisplayText(A[2], ''), pain = toCleanDisplayText(A[4], ''), gift = toCleanDisplayText(A[5], '핵심 자료');
+    var proof = toCleanDisplayText(A[6], ''), flow = toCleanDisplayText(A[8], '');
     var painItems = pain.split(/\s*[\n,/·]\s*/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 3);
     ['혼자서는 어디서부터 시작할지 막막해요', '시간과 노력을 들여도 결과가 아쉬워요'].forEach(function (g) { if (painItems.length < 3) painItems.push(g); });
-    var qList = String(A[7] || '').split(/\s*\/\s*|\n/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 2);
+    var qList = toCleanDisplayText(A[7], '').split(/\s*\/\s*|\n/).map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 2);
     if (!qList.length) qList = ['신청 목적이 무엇인가요?'];
     var themeEn = Engine_buildPrompt(topic + ' ' + target);
     return {
@@ -2897,8 +2973,10 @@
     [new RegExp(TOSS_BANNED_LIT, 'g'), '정기 칼럼·소식']
   ];
 
+  CONSULT.toCleanDisplayText = toCleanDisplayText;
+
   CONSULT.cleanPartnerText = function (text) {
-    var t = TOSS.cleanJargon(String(text == null ? '' : text));
+    var t = TOSS.cleanJargon(toCleanDisplayText(text, ''));
     CONSULT_JARGON.forEach(function (r) { t = t.replace(r[0], r[1]); });
     return sanitizeText(t);
   };
@@ -3121,15 +3199,17 @@
 
   CONSULT.buildFlowPills = function (flow) {
     var icons = ['📋', '💬', '⏰'];
+    var fallbacks = ['간편 신청 체크', '즉시 첫 안내 카톡', '후속 자동 카톡'];
     if (flow && Array.isArray(flow.pills) && flow.pills.length === 3) {
       return flow.pills.map(function (p, i) {
-        return { icon: icons[i], text: CONSULT.cleanPartnerText(tFirst(p, 15)) };
+        var cleanPill = toCleanDisplayText(p, fallbacks[i]);
+        return { icon: icons[i], text: CONSULT.cleanPartnerText(tFirst(cleanPill, 15)) || fallbacks[i] };
       });
     }
     var pipe = (flow && Array.isArray(flow.pipeline)) ? flow.pipeline : [];
     return [0, 1, 2].map(function (i) {
-      var raw = (pipe[i] && pipe[i].text) || (['간편 신청 체크', '즉시 첫 안내 카톡', '후속 자동 카톡'][i]);
-      return { icon: icons[i], text: CONSULT.cleanPartnerText(shortenPill(raw, 13)) };
+      var raw = toCleanDisplayText(pipe[i], fallbacks[i]);
+      return { icon: icons[i], text: CONSULT.cleanPartnerText(shortenPill(raw, 13)) || fallbacks[i] };
     });
   };
 
@@ -3729,7 +3809,8 @@
 
   CONSULT.formatConsultAnswers = function (answers) {
     return CONSULT.Q_META.map(function (m) {
-      return (answers && answers[m.n]) ? ('Q' + m.n + ' [' + m.label + ']: ' + answers[m.n]) : null;
+      var cleanVal = answers ? toCleanDisplayText(answers[m.n], '') : '';
+      return cleanVal ? ('Q' + m.n + ' [' + m.label + ']: ' + cleanVal) : null;
     }).filter(Boolean).join('\n') || '(아직 입력된 답변 없음)';
   };
 
@@ -4082,33 +4163,44 @@
     ctx = ctx || {};
     var sec = CONSULT.getSector(ctx.sectorId);
     var flow = CONSULT.getFlow(ctx.sectorId, ctx.flowId, ctx.customFlows, ctx.subIndustry, ctx.customScenarioData);
-    var customGoal = String(ctx.customScenarioInput || (ctx.customScenarioData && ctx.customScenarioData.goalText) || '').trim();
+    var customGoal = toCleanDisplayText(ctx.customScenarioInput || (ctx.customScenarioData && ctx.customScenarioData.goalText), '');
     var A = ctx.answers || {};
     var intCfg = ctx.intervalConfig || null;
     var dateRes = ctx.dateReservation || null;
-    var q2Txt = String(A[2] || '추가 질문 없이 이름·연락처만 간단히 받기');
-    var q4Txt = String(A[4] || (intCfg && intCfg.enabled === false ? '며칠 뒤 자동 카톡은 안 보냄 (건너뛰기)' : (intCfg && intCfg.label ? intCfg.label : '1일 · 3일 뒤 자동 후속 안부 카톡')));
+    var a1Txt = toCleanDisplayText(A[1], '');
+    var a2Txt = toCleanDisplayText(A[2], '');
+    var a3Txt = toCleanDisplayText(A[3], '');
+    var a4Txt = toCleanDisplayText(A[4], '');
+    var a5Txt = toCleanDisplayText(A[5], '');
+    var q2Txt = a2Txt || '추가 질문 없이 이름·연락처만 간단히 받기';
+    var q4Fallback = (intCfg && intCfg.enabled === false)
+      ? '며칠 뒤 자동 카톡은 안 보냄 (건너뛰기)'
+      : toCleanDisplayText(intCfg, '1일 · 3일 뒤 자동 후속 안부 카톡');
+    var q4Txt = a4Txt || q4Fallback;
     var dateSlots = (dateRes && Array.isArray(dateRes.slots)) ? dateRes.slots.filter(function (sl) { return sl && sl.date; }).slice(0, 3) : [];
     var q5Fallback = '날짜 지정 카톡은 안 보냄 (건너뛰기)';
     if (dateRes && dateRes.mode !== 'SKIP') {
       if (dateSlots.length > 0) {
         q5Fallback = dateSlots.map(function (sl, idx) {
           var tKo = sl.timeKo || CONSULT.formatTime24ToKo(sl.time24 || '09:00');
-          return (idx + 1) + '차: ' + sl.date + ' ' + tKo + (sl.message || sl.message_hint ? (' — ' + (sl.message || sl.message_hint)) : '');
+          var slMsg = toCleanDisplayText(sl.message || sl.message_hint || sl.text || sl.body, '');
+          return (idx + 1) + '차: ' + sl.date + ' ' + tKo + (slMsg ? (' — ' + slMsg) : '');
         }).join(' / ');
       } else if (dateRes.date) {
-        q5Fallback = dateRes.date + ' ' + (dateRes.timeKo || dateRes.time24 || '') + (dateRes.message_hint ? (' — ' + dateRes.message_hint) : '');
+        var singleMsg = toCleanDisplayText(dateRes.message || dateRes.message_hint || dateRes.text || dateRes.body, '');
+        q5Fallback = dateRes.date + ' ' + (dateRes.timeKo || dateRes.time24 || '') + (singleMsg ? (' — ' + singleMsg) : '');
       }
     }
-    var q5Txt = String(A[5] || q5Fallback);
+    var q5Txt = a5Txt || q5Fallback;
     var flowTxt = [q4Txt, q5Txt].filter(Boolean).join(' / ');
+    var subClean = toCleanDisplayText(ctx.subIndustry, '');
     return {
-      sectorLine: (sec ? (sec.icon + ' ' + sec.title) : '') + (ctx.subIndustry ? (' · ' + ctx.subIndustry) : ''),
-      flowTitle: flow ? flow.title : (customGoal ? (tFirst(customGoal, 22) + ' 맞춤 자동화 흐름') : '맞춤 카카오 운영 흐름'),
-      goalTopic: tFirst(A[1] || customGoal || ctx.subIndustry || '맞춤 신청페이지', 75),
+      sectorLine: (sec ? (sec.icon + ' ' + sec.title) : '') + (subClean ? (' · ' + subClean) : ''),
+      flowTitle: flow ? toCleanDisplayText(flow.title, '맞춤 카카오 운영 흐름') : (customGoal ? (tFirst(customGoal, 22) + ' 맞춤 자동화 흐름') : '맞춤 카카오 운영 흐름'),
+      goalTopic: tFirst(a1Txt || customGoal || subClean || '맞춤 신청페이지', 75),
       formQ: tFirst(q2Txt, 80),
       targetPain: tFirst(q2Txt, 80),
-      firstGift: tFirst(A[3] || '신청 즉시 발송되는 환영·접수확인 첫 알림톡', 75),
+      firstGift: tFirst(a3Txt || '신청 즉시 발송되는 환영·접수확인 첫 알림톡', 75),
       intervalAuto: tFirst(q4Txt, 80),
       trustProof: tFirst(q4Txt, 80),
       dateReserve: tFirst(q5Txt, 80),
@@ -4121,7 +4213,7 @@
     var local = CONSULT.localSummary(ctx);
     if (!CONSULT.hasAiAvailable(ctx)) {
       if (revisionText) {
-        local.goalTopic = tFirst(local.goalTopic + ' · ' + revisionText, 85);
+        local.goalTopic = tFirst(local.goalTopic + ' · ' + toCleanDisplayText(revisionText, ''), 85);
       }
       return Promise.resolve(local);
     }
@@ -4135,8 +4227,8 @@
     var user = '[분야/세부업종] ' + local.sectorLine +
       '\n[선택 운영 흐름] ' + local.flowTitle +
       '\n[5단계 답변]\n' + CONSULT.formatConsultAnswers(ctx.answers) +
-      (ctx.notes && ctx.notes.length ? ('\n[수정 메모]\n' + ctx.notes.join('\n')) : '') +
-      (revisionText ? ('\n[방금 요청한 수정 사항 — 반드시 반영]\n' + revisionText) : '') +
+      (ctx.notes && ctx.notes.length ? ('\n[수정 메모]\n' + ctx.notes.map(function (n) { return toCleanDisplayText(n, ''); }).filter(Boolean).join('\n')) : '') +
+      (revisionText ? ('\n[방금 요청한 수정 사항 — 반드시 반영]\n' + toCleanDisplayText(revisionText, '')) : '') +
       '\n\nJSON만 출력하세요.';
 
     return TOSS.callAI({
@@ -4144,17 +4236,17 @@
       system: sys, user: user, temperature: 0.3, maxOutputTokens: 1024
     }).then(function (raw) {
       var o = extractJson(raw);
-      if (!o || !o.goalTopic) return local;
-      var formQVal = CONSULT.cleanPartnerText(o.formQ || o.targetPain || local.formQ);
-      var intVal = CONSULT.cleanPartnerText(o.intervalAuto || o.trustProof || local.intervalAuto);
-      var dateVal = CONSULT.cleanPartnerText(o.dateReserve || o.formAndFlow || local.dateReserve);
+      if (!o || !toCleanDisplayText(o.goalTopic, '')) return local;
+      var formQVal = CONSULT.cleanPartnerText(toCleanDisplayText(o.formQ || o.targetPain, local.formQ));
+      var intVal = CONSULT.cleanPartnerText(toCleanDisplayText(o.intervalAuto || o.trustProof, local.intervalAuto));
+      var dateVal = CONSULT.cleanPartnerText(toCleanDisplayText(o.dateReserve || o.formAndFlow, local.dateReserve));
       return {
         sectorLine: local.sectorLine,
         flowTitle: local.flowTitle,
-        goalTopic: CONSULT.cleanPartnerText(o.goalTopic),
+        goalTopic: CONSULT.cleanPartnerText(toCleanDisplayText(o.goalTopic, local.goalTopic)),
         formQ: formQVal,
         targetPain: formQVal,
-        firstGift: CONSULT.cleanPartnerText(o.firstGift || local.firstGift),
+        firstGift: CONSULT.cleanPartnerText(toCleanDisplayText(o.firstGift, local.firstGift)),
         intervalAuto: intVal,
         trustProof: intVal,
         dateReserve: dateVal,
@@ -4169,10 +4261,17 @@
   // ── 6) 100% 제로베이스 CampaignMaster.json V2.0 생성 + 5대 탭 스케줄(간격·날짜지정) & 브랜드 에셋 연동
   CONSULT.assembleCampaign = function (aiJson, ctx) {
     ctx = ctx || {};
-    var A = ctx.answers || {};
+    var rawA = ctx.answers || {};
+    var A = {
+      1: toCleanDisplayText(rawA[1], ''),
+      2: toCleanDisplayText(rawA[2], ''),
+      3: toCleanDisplayText(rawA[3], ''),
+      4: toCleanDisplayText(rawA[4], ''),
+      5: toCleanDisplayText(rawA[5], '')
+    };
     var partner = ctx.partner || {};
     var sec = CONSULT.getSector(ctx.sectorId);
-    var customGoal = String(ctx.customScenarioInput || (ctx.customScenarioData && ctx.customScenarioData.goalText) || '').trim();
+    var customGoal = toCleanDisplayText(ctx.customScenarioInput || (ctx.customScenarioData && ctx.customScenarioData.goalText), '');
     var flow = CONSULT.getFlow(ctx.sectorId, ctx.flowId, ctx.customFlows, ctx.subIndustry, ctx.customScenarioData);
     var brand = ctx.brandAssets || {};
     var photos = Array.isArray(brand.photos) ? brand.photos.filter(Boolean).slice(0, 3) : [];
@@ -4525,9 +4624,16 @@
   CONSULT.generateCampaign = function (ctx) {
     ctx = ctx || {};
     var sec = CONSULT.getSector(ctx.sectorId);
-    var customGoal = String(ctx.customScenarioInput || (ctx.customScenarioData && ctx.customScenarioData.goalText) || '').trim();
+    var customGoal = toCleanDisplayText(ctx.customScenarioInput || (ctx.customScenarioData && ctx.customScenarioData.goalText), '');
     var flow = CONSULT.getFlow(ctx.sectorId, ctx.flowId, ctx.customFlows, ctx.subIndustry, ctx.customScenarioData);
-    var A = ctx.answers || {};
+    var rawA = ctx.answers || {};
+    var A = {
+      1: toCleanDisplayText(rawA[1], ''),
+      2: toCleanDisplayText(rawA[2], ''),
+      3: toCleanDisplayText(rawA[3], ''),
+      4: toCleanDisplayText(rawA[4], ''),
+      5: toCleanDisplayText(rawA[5], '')
+    };
 
     var mappedAnswers = {
       1: '[' + (sec ? sec.shortTitle : '') + ' · ' + (ctx.subIndustry || '') + '] ' + (A[1] || customGoal || ''),
@@ -4954,9 +5060,9 @@
         flowTitle: tFirst(subLabel + ' 맞춤 자동 카톡', 28),
         reason: summaryLine1,
         pills: [
-          { icon: '📋', text: tFirst(subLabel + ' 신청', 14) },
-          { icon: '💬', text: '즉시 첫 알림톡' },
-          { icon: '⏰', text: hasDateSignal ? '정각 예약·자동 발송' : '후속 맞춤 광고' }
+          tFirst(subLabel + ' 신청', 14),
+          '즉시 첫 알림톡',
+          hasDateSignal ? '정각 예약·자동 발송' : '후속 맞춤 광고'
         ],
         useWebzine: /칼럼|연재|웹진|주보|스토리/.test(text)
       }
@@ -5375,13 +5481,16 @@
     return sanitizeObject(master);
   };
 
-  // ── V4.3 Phase B (1/5 ~ 5/5) 객관식 보기 선택 + 선택 바탕 수정(Pick-and-Edit) 전용 옵션 빌더
+  // ── V4.3 / V4.4.1 Phase B (1/5 ~ 5/5) 객관식 보기 선택 + 선택 바탕 수정(Pick-and-Edit) 전용 옵션 빌더
   CONSULT.buildPhaseBStepOptions = function (qNum, ctx) {
     ctx = ctx || {};
     var pack = CONSULT.buildLocalQuestionPack(qNum, ctx);
-    var chips = (pack && Array.isArray(pack.exampleChips) ? pack.exampleChips : []).slice(0, 3);
-    var prefilled = ctx.prefilledAnswer ? String(ctx.prefilledAnswer).trim() : '';
-    var sub = String(ctx.subIndustry || '맞춤 캠페인').trim();
+    var chips = (pack && Array.isArray(pack.exampleChips) ? pack.exampleChips : [])
+      .map(function (c) { return toCleanDisplayText(c, ''); })
+      .filter(Boolean)
+      .slice(0, 3);
+    var prefilled = toCleanDisplayText(ctx.prefilledAnswer, '');
+    var sub = toCleanDisplayText(ctx.subIndustry, '맞춤 캠페인');
 
     // Phase A에서 이미 도출된 맞춤 초안이 있고 기존 보기와 다르면 1번 추천 보기로 승격 (중복 제거)
     if (prefilled && prefilled.length >= 6 && !/건너뛰기|안 보냄|추가 질문 없이/.test(prefilled)) {
@@ -5429,13 +5538,15 @@
     };
 
     var options = chips.slice(0, 3).map(function (txt, idx) {
+      var cleanTxt = toCleanDisplayText(txt, '');
       var badge = idx === 0 ? '✨ 추천 1' : ('추천 ' + (idx + 1));
       var opt = {
         id: 'opt_' + qNum + '_' + idx,
         index: idx,
         badge: badge,
-        title: makeCardTitle(txt, idx),
-        text: txt,
+        isRecommended: idx === 0,
+        title: makeCardTitle(cleanTxt, idx),
+        text: cleanTxt,
         isSkip: false
       };
       if (qNum === 4) {
@@ -5524,6 +5635,7 @@
   RagInterviewEngine.buildEnglishImagePrompt = buildEnglishImagePrompt;
   RagInterviewEngine.ensureImagePromptSuffix = ensureImagePromptSuffix;
   RagInterviewEngine.extractJson = extractJson;
+  RagInterviewEngine.toCleanDisplayText = toCleanDisplayText;
   RagInterviewEngine.sanitizeText = sanitizeText;
   RagInterviewEngine.sanitizeObject = sanitizeObject;
   RagInterviewEngine.detectQuestionIntent = detectQuestionIntent;

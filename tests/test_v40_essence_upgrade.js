@@ -174,41 +174,11 @@ async function run() {
   const rInt = makeLbRunner(intState)(true);
   assert(rInt === true && qmBannerEl.hidden === false && lbSwitchedTab === 'tab4' && intState.t4.quick_single_mode === true && t4Rendered === 1, 'Phase 2: LandingBuilder shows quick banner, enables tab4 quick mode & focuses tab4 for INTERVAL');
 
-  // [5] Phase 3 Voice Recognition Safety + Phase 1/2/3/4 InterviewBot & Proposal UI Runtime Checks
-  logs.push('\n[5] Phase 3 Voice Safety & Phase 4 PC Split-Screen 4-SVG Showcase');
-  assert(botHtml.includes('window.SpeechRecognition || window.webkitSpeechRecognition') && botHtml.includes("rec.lang = 'ko-KR'"), 'Phase 3: Zero-cost browser SpeechRecognition (ko-KR) implemented');
-  assert(botHtml.includes('듣고 있어요... 말씀이 끝나면 한 번 더 눌러주세요') && botHtml.includes('📋 업종 목록에서 고르기'), 'Phase 3 / V4.4: Voice listening prompt & compact sector fallback pill present');
-
-  // Runtime test of toggleVoiceInput when SpeechRecognition is unsupported vs supported
-  const voiceCode = botHtml.match(/const VOICE_CTRL = \{[\s\S]*?function toggleVoiceInput\(targetId, btnEl, statusEl\) \{[\s\S]*?\n\}/)[0];
-  let lastToast = '';
-  const mockTa = { value: '기존 내용', dispatchEvent: () => {} };
-  const mockStatus = { hidden: true };
-  const mockBtn = { id: 'btn-brain-voice', classList: { add: () => {}, remove: () => {} }, querySelector: () => ({ textContent: '' }) };
-
-  // Case A: Unsupported browser -> graceful toast, no exception
-  const voiceUnsupported = new Function('window', 'document', 'showBotToast', 'Event', voiceCode + '\nreturn { isSpeechRecognitionSupported, toggleVoiceInput, stopVoiceInput };')(
-    {}, { getElementById: () => mockTa }, msg => { lastToast = msg; }, function Ev(t) { this.type = t; }
-  );
-  const resUnsup = voiceUnsupported.toggleVoiceInput('brain-dump-textarea', mockBtn, mockStatus);
-  assert(resUnsup.started === false && resUnsup.supported === false && lastToast.includes('키보드'), 'Phase 3: Unsupported browser gracefully shows keyboard voice toast with 0 errors');
-
-  // Case B: Supported browser -> starts recognition & appends spoken Korean transcript cleanly
-  let createdRec = null;
-  function MockSpeechRec() {
-    createdRec = this;
-    this.start = () => {};
-    this.stop = () => {};
-  }
-  const voiceSupported = new Function('window', 'document', 'showBotToast', 'Event', voiceCode + '\nreturn { isSpeechRecognitionSupported, toggleVoiceInput, stopVoiceInput };')(
-    { webkitSpeechRecognition: MockSpeechRec }, { getElementById: () => mockTa }, msg => { lastToast = msg; }, function Ev(t) { this.type = t; }
-  );
-  const resSup = voiceSupported.toggleVoiceInput('brain-dump-textarea', mockBtn, mockStatus);
-  assert(resSup.started === true && createdRec && createdRec.lang === 'ko-KR' && mockStatus.hidden === false, 'Phase 3: Supported browser starts ko-KR SpeechRecognition & shows listening bar');
-  createdRec.onresult({ resultIndex: 0, results: [{ isFinal: true, 0: { transcript: '가을 이벤트 쿠폰 발송' } }] });
-  assert(mockTa.value === '기존 내용 가을 이벤트 쿠폰 발송', 'Phase 3: Voice transcript appends naturally to textarea');
-  voiceSupported.stopVoiceInput();
-  assert(mockStatus.hidden === true, 'Phase 3: stopVoiceInput cleanly resets listening status');
+  // [5] V4.4.1 Voice UI Complete Removal + Phase 4 PC Split-Screen Showcase
+  logs.push('\n[5] V4.4.1 Voice UI Removal & Phase 4 PC Split-Screen Showcase');
+  assert(!botHtml.includes('id="btn-gemini-mic"') && !botHtml.includes('gemini-mic-btn') && !botHtml.includes('btn-quick-voice') && !botHtml.includes('btn-sheet-voice') && !botHtml.includes('btn-q-voice'), 'V4.4.1 Voice Removal: 0 mic/voice buttons anywhere in InterviewBot.html');
+  assert(!botHtml.includes('SpeechRecognition') && !botHtml.includes('VOICE_CTRL') && !botHtml.includes('voice-status-bar') && !botHtml.includes('🎙️'), 'V4.4.1 Voice Removal: 0 SpeechRecognition / voice recording pulse UI / mic icons left in InterviewBot.html');
+  assert(botHtml.includes('📋 업종 목록에서 고르기'), 'V4.4.1 Phase A: Compact sector fallback pill preserved');
 
   // Phase 4 (V4.2): 모바일 1줄 훅-반전 배너 + PC 좌측 정적 서브 안내판 — 양쪽 HTML 공통 검증
   const showcaseMustHave = [
@@ -421,7 +391,7 @@ async function run() {
   assert(botHtml.includes('border-radius: 50%') && botHtml.includes('object-fit: cover') && botHtml.includes('overflow: hidden'), 'V4.3 Logo: Circular clipping rules prevent any dark rectangular corners');
   assert(botHtml.includes('#F5F4F9') && botHtml.includes('#6342E8') && botHtml.includes('#2C3553') && botHtml.includes('#F2EEFF') && botHtml.includes('#5336D6'), 'V4.3 Theme: Gomawar logo-harmonized lavender/violet/navy color system applied');
   assert(botHtml.includes('id="kgm-workspace"') && botHtml.includes('id="chat-stream"') && botHtml.includes('id="bottom-action-sheet"'), 'V4.3 Layout: Top #chat-stream + Bottom #bottom-action-sheet 2-zone split present');
-  assert(botHtml.includes('id="btn-phase-a-confirm"') && botHtml.includes('이 방향으로 고마워톡 내용 채우기 →') && botHtml.includes('보완·추가할 내용이 있다면 말해주세요...') && !botHtml.includes('내용 조금 수정·보완하기'), 'V4.4 Phase A: Single confirm CTA + inline Gemini revision chat bar (old revise toggle removed)');
+  assert(botHtml.includes('id="btn-phase-a-confirm"') && botHtml.includes('이 방향으로 고마워톡 내용 채우기 →') && botHtml.includes('보완·추가할 내용을 적어주세요...') && !botHtml.includes('내용 조금 수정·보완하기'), 'V4.4.1 Phase A: Single confirm CTA + text-only Gemini revision chat bar (old revise toggle removed)');
   assert(botHtml.includes('id="sheet-edit-textarea"') && botHtml.includes('id="btn-sheet-phase-b-next"') && botHtml.includes("const nextLabel = '다음 (' + qNum + '/5) →';"), 'V4.3 Phase B: Pick-and-Edit drawer & single [다음 (N/5) →] CTA implemented');
   assert(botHtml.includes('ST.stage === \'mode\' || ST.stage === \'brain\' || ST.stage === 3 || ST.stage === \'quick\'') && botHtml.includes('if (bar) bar.hidden = true;'), 'V4.3 Single CTA: Legacy #sticky-cta-bar is strictly hidden in KGM stages (0 duplicate buttons)');
 
@@ -461,7 +431,7 @@ async function run() {
   const phaseAInputFnSrc = phaseAInputFnMatch ? phaseAInputFnMatch[0] : '';
   assert(!!phaseAInputFnSrc, 'V4.4 Phase A: renderBottomSheetPhaseAInput extracted cleanly');
   assert(!phaseAInputFnSrc.includes('편하게 말하거나 적어주세요') && !phaseAInputFnSrc.includes('고마워에게 이야기 전달하기 →') && !phaseAInputFnSrc.includes('brain-char-count') && !phaseAInputFnSrc.includes('btn-brain-voice'), 'V4.4 Phase A: 4 legacy bloat elements (top label, 0자 badge, wide voice button, wide submit button) completely removed');
-  assert(botHtml.includes('class="gemini-chat-bar"') && botHtml.includes('고마워에게 말해주세요...') && botHtml.includes('id="btn-gemini-mic"') && botHtml.includes('id="btn-gemini-send"') && botHtml.includes('function syncGeminiChatBarHeight('), 'V4.4 Gemini Bar: .gemini-chat-bar, 1-line placeholder, inline #btn-gemini-mic, circular #btn-gemini-send & auto-resize helper present');
+  assert(botHtml.includes('class="gemini-chat-bar"') && botHtml.includes('고마워에게 편하게 적어주세요...') && !botHtml.includes('id="btn-gemini-mic"') && botHtml.includes('id="btn-gemini-send"') && botHtml.includes('function syncGeminiChatBarHeight('), 'V4.4.1 Gemini Bar: .gemini-chat-bar, text-focused placeholder, circular #btn-gemini-send (no mic) & auto-resize helper present');
   assert(botHtml.includes('min-height: 50px;') && botHtml.includes('border-radius: 26px;') && botHtml.includes('max-height: 132px;') && botHtml.includes('.gemini-chat-bar.is-multiline') && botHtml.includes('border-radius: 20px;'), 'V4.4 Gemini Bar CSS: 50px pill (26px radius) -> auto-expand up to 132px (20px radius) styled');
   assert(botHtml.includes('💡 예시 보기 ') && botHtml.includes('📋 업종 목록에서 고르기') && phaseAInputFnSrc.includes('!ST.phaseAHasSubmitted'), 'V4.4 Phase A Helpers: First-turn-only [💡 예시 보기 ▾] & [📋 업종 목록에서 고르기] pills vanish permanently after 1st submit');
   assert(botHtml.includes('id="kgm-chat-header"') && botHtml.includes('id="hdr-mode-badge"') && botHtml.includes('>방향 잡기<') && botHtml.includes('id="hdr-progress-wrap"') && botHtml.includes("badge.textContent = '고마워톡 내용 채우기';"), 'V4.4 Header Modes: #kgm-chat-header switches between Phase A [방향 잡기] badge and Phase B [고마워톡 내용 채우기] + 1/5~5/5');
@@ -469,10 +439,107 @@ async function run() {
   const proceedFnMatch = botHtml.match(/async function proceedFromBrainBriefingToPinpointQ\(\) \{[\s\S]*?\n\}/);
   const proceedFnSrc = proceedFnMatch ? proceedFnMatch[0] : '';
   assert(proceedFnSrc.includes('ST.phaseAChatSnapshotHtml') && proceedFnSrc.includes('showPhaseTransitionBridge(1350)') && proceedFnSrc.includes('resetChatStream();') && proceedFnSrc.includes('jumpToInterviewQuestion(1);'), 'V4.4 Clean Phase B Entry: Snapshots Phase A chat, plays 1.35s bridge, clears #chat-stream, starts cleanly at 1/5');
-  const phaseBFnMatch = botHtml.match(/function renderBottomSheetPhaseB\(qNum, existingOverride\) \{[\s\S]*?\r?\n\}\r?\n\r?\nasync function submitPhaseBAnswer/);
+  const phaseBFnMatch = botHtml.match(/function renderBottomSheetPhaseB\(qNum, existingOverride, opts\) \{[\s\S]*?\r?\n\}\r?\n\r?\nasync function submitPhaseBAnswer/);
   const phaseBFnSrc = phaseBFnMatch ? phaseBFnMatch[0] : '';
   assert(phaseBFnSrc.includes("sh.classList.remove('is-gemini-dock')") && !phaseBFnSrc.includes('gemini-chat-bar') && !phaseBFnSrc.includes('btn-gemini-send'), 'V4.4 Phase B Isolation: Gemini chat bar is 100% excluded from Phase B 1/5~5/5');
   assert(botHtml.includes('function restorePhaseAConfirmFromPhaseB()') && botHtml.includes('restorePhaseAConfirmFromPhaseB();') && botHtml.includes('#mobile-shell.is-kgm-active.is-phase-b .flt-launcher') && botHtml.includes('padding-right: 44px;'), 'V4.4 Back-Restore & Non-Overlap: 1/5 back restores Phase A confirm state cleanly & #flt-launcher keeps 0% chat overlap');
+
+  // [11] V4.4.1: toCleanDisplayText ([object Object] 0%), Phase B Top Recommended + scrollTop=0 & Cache-Busting ?v=4.4.1
+  logs.push('\n[11] V4.4.1: [object Object] Eradication (toCleanDisplayText), Phase B Compact Header + Scroll-Top & ?v=4.4.1');
+  assert(botHtml.includes('engines/RagInterviewEngine.js?v=4.4.1'), 'V4.4.1 Cache Bust: RagInterviewEngine.js loaded with ?v=4.4.1 query');
+  assert(typeof engBox.RagInterviewEngine.toCleanDisplayText === 'function' && typeof Consult.toCleanDisplayText === 'function', 'V4.4.1 Normalizer: toCleanDisplayText exported on RagInterviewEngine & Consult');
+
+  const toClean = engBox.RagInterviewEngine.toCleanDisplayText;
+  assert(toClean({ icon: '📋', text: '수학 공부방 신청' }) === '수학 공부방 신청', 'V4.4.1 Normalizer: Extracts .text from pill object cleanly');
+  assert(toClean({ question: '자녀 학년이 어떻게 되나요?', options: ['초등', '중등', '고등'] }) === "자녀 학년이 어떻게 되나요? — '초등' / '중등' / '고등'", 'V4.4.1 Normalizer: Formats q2 question+options object cleanly');
+  assert(toClean({ days: [1, 3], label: '1일 · 3일 뒤 연속 발송', message_hint: '첫 방문 무료 체험 안내' }).includes('첫 방문 무료 체험 안내'), 'V4.4.1 Normalizer: Formats q4 interval object cleanly');
+  assert(toClean({ date: '2026-12-20', time: '10:00', message: '입시 설명회 당일 안내' }) === '2026-12-20 10:00 — 입시 설명회 당일 안내', 'V4.4.1 Normalizer: Formats q5 date+time+message object cleanly');
+  assert(toClean([{ label: '항목 A' }, { body: '항목 B' }]) === '항목 A · 항목 B', 'V4.4.1 Normalizer: Flattens nested object array cleanly');
+  assert(toClean({}, '기본 문구') === '기본 문구' && !toClean({ a: {} }).includes('[object Object]'), 'V4.4.1 Normalizer: Empty/unknown object never yields [object Object]');
+
+  // Test buildFlowPills with object-shaped pills (exact production root cause!)
+  const objPills = Consult.buildFlowPills({
+    pills: [
+      { icon: '📋', text: '수학 공부방 신청' },
+      { icon: '💬', text: '즉시 첫 알림톡' },
+      { icon: '⏰', text: '후속 맞춤 광고' }
+    ]
+  });
+  assert(objPills.length === 3 && objPills.every(p => p.text && !p.text.includes('[object Object]')), 'V4.4.1 Summary Chips: buildFlowPills handles {icon, text} objects with 0 [object Object]');
+
+  // Test localSummary & assembleCampaign with object-typed q2/q4/q5 + object-typed customScenarioData.pills
+  const objSummaryCtx = {
+    sectorId: 'academy',
+    subIndustry: '수학 공부방',
+    flowId: 'CUSTOM_AI_FLOW',
+    customScenarioData: {
+      flowId: 'CUSTOM_AI_FLOW',
+      isCustomScenario: true,
+      flowTitle: '수학 공부방 맞춤 자동 카톡',
+      pills: [
+        { icon: '📋', text: '수학 공부방 신청' },
+        { icon: '💬', text: '즉시 첫 알림톡' },
+        { icon: '⏰', text: '후속 맞춤 광고' }
+      ]
+    },
+    answers: {
+      1: { title: '중등 수학 내신 완성 체험 수업 모집' },
+      2: { question: '자녀 학년이 어떻게 되나요?', options: ['초등 고학년', '중학생', '고등학생'] },
+      3: { body: '[수학 공부방] 파트너님 체험 수업 신청이 접수되었어요.' },
+      4: { days: [1, 3], label: '1일 · 3일 뒤 연속 발송', message_hint: '학습 진단표와 수강 혜택 안내' },
+      5: { date: '2026-12-20', time: '10:00', message: '겨울방학 특강 설명회 입장 안내' }
+    }
+  };
+  const objSum = Consult.localSummary(objSummaryCtx);
+  const objSumJson = JSON.stringify(objSum);
+  assert(!objSumJson.includes('[object Object]') && objSum.formQ.includes('자녀 학년이 어떻게 되나요?') && objSum.intervalAuto.includes('학습 진단표') && objSum.dateReserve.includes('2026-12-20'), 'V4.4.1 localSummary: Object-shaped q1~q5 answers produce 0 [object Object] and readable Korean summary');
+
+  const objMaster = Consult.assembleCampaign(null, objSummaryCtx);
+  assert(!JSON.stringify(objMaster).includes('[object Object]'), 'V4.4.1 assembleCampaign: Serialized CampaignMaster payload contains 0 [object Object]');
+
+  // Runtime DOM test of renderStage5SummaryCard with object-shaped q1~q5 + {icon, text} pills
+  const sumCardFnMatch = botHtml.match(/const SUM_ROWS_META = \[[\s\S]*?function renderStage5SummaryCard\(\) \{[\s\S]*?\r?\n\}/);
+  assert(!!sumCardFnMatch, 'V4.4.1 Summary UI: renderStage5SummaryCard extracted cleanly');
+  const mockHeroEl = { style: {}, innerHTML: '' };
+  const mockItemsWrap = { innerHTML: '' };
+  const mockBrandBar = { innerHTML: '' };
+  const mockST5 = {
+    isSubmitting: false, isSubmitted: false,
+    sectorId: 'academy', subIndustry: '수학 공부방', flowId: 'CUSTOM_AI_FLOW',
+    customScenarioInput: '중등 수학 내신 체험 모집',
+    customScenarioData: objSummaryCtx.customScenarioData,
+    customFlows: null,
+    answers: objSummaryCtx.answers,
+    skipFormQuestion: false,
+    intervalConfig: { enabled: true, preset: 'D1_D3', label: '1일 · 3일 뒤 연속 발송', days: [1, 3] },
+    dateReservation: { mode: 'ONCE', date: '2026-12-20', time24: '10:00', timeKo: '오전 10:00', message_hint: '겨울방학 특강 설명회 입장 안내' },
+    summary: null, summaryOpenIdx: 2, summaryEditIdx: 0,
+    brandAssets: { primaryColor: '#182232', colorThemeLabel: '차콜 네이비', logoBase64: null, photos: [] }
+  };
+  const renderSumRunner = new Function(
+    'ST', 'Consult', 'toCleanDisplayText', 'normalizeAnswersMap', '$', '$$', 'esc', 'renderStage5PinnedNotes',
+    sumCardFnMatch[0] + '\nreturn renderStage5SummaryCard;'
+  )(
+    mockST5,
+    Consult,
+    toClean,
+    raw => ({ 1: toClean(raw[1], ''), 2: toClean(raw[2], ''), 3: toClean(raw[3], ''), 4: toClean(raw[4], ''), 5: toClean(raw[5], '') }),
+    sel => sel === '#summary-hero-card' ? mockHeroEl : (sel === '#summary-items-wrap' ? mockItemsWrap : (sel === '#summary-brand-bar' ? mockBrandBar : null)),
+    () => [],
+    s => String(s == null ? '' : s),
+    () => {}
+  );
+  renderSumRunner();
+  assert(!mockHeroEl.innerHTML.includes('[object Object]') && !mockItemsWrap.innerHTML.includes('[object Object]'), 'V4.4.1 Summary UI Runtime: 0 [object Object] in #summary-hero-card chips & #summary-items-wrap accordions');
+  assert(mockHeroEl.innerHTML.includes('📋 자녀 학년이 어떻게 되') && mockHeroEl.innerHTML.includes('💬 [수학 공부방]') && mockHeroEl.innerHTML.includes('⏰ 1일 · 3일 뒤'), 'V4.4.1 Summary UI Runtime: All 3 hero chips (📋, 💬, ⏰) render clean Korean copy from object answers');
+
+  // Phase B layout & scroll-top structural verification
+  assert(botHtml.includes('max-height: calc(100dvh - 175px);') && botHtml.includes('#mobile-shell.is-phase-b #chat-stream') && botHtml.includes('#mobile-shell.is-phase-b #chat-stream .chat-date-pill'), 'V4.4.1 Phase B CSS: Compact question bubble (no date capsule) + max-height: calc(100dvh - 175px) bottom sheet applied');
+  assert(botHtml.includes('phaseBEditDrawerOpen: false') && phaseBFnSrc.includes('resetPhaseBSheetScrollTop()') && !phaseBFnSrc.includes('sb.scrollTop = sb.scrollHeight') && !phaseBFnSrc.includes('.focus()') && !phaseBFnSrc.includes('scrollIntoView'), 'V4.4.1 Phase B Scroll: Edit drawer closed on entry, scrollTop=0 enforced, 0 auto-focus/scrollIntoView/scrollHeight hijacks');
+  for (let q = 1; q <= 5; q++) {
+    const pb = Consult.buildPhaseBStepOptions(q, { sectorId: 'academy', subIndustry: '수학 공부방', prefilledAnswer: '중등 수학 체험 모집' });
+    assert(pb.options[0] && pb.options[0].isRecommended === true && pb.options[0].badge.includes('추천 1'), 'V4.4.1 Phase B Step ' + q + '/5: Recommended option strictly pinned at index 0');
+  }
 
   logs.push('\n=== V4.0 SUMMARY: ' + pass + ' PASS / ' + fail + ' FAIL ===');
   process.stdout.write(logs.join('\n') + '\n');

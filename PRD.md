@@ -921,3 +921,23 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
 4. **잠금 파일 및 불변식 준수 & 검증 결과:**
    - `Proposal.html`, `engines/RagInterviewEngine.js`, `LandingBuilder.html`, `Backend_Proxy.gs` 4개 파일 100% 무변경. V4.3.1 `calcBubblePacing`, 원형 로고·컬러 시스템, 금지어 0건 불변식 100% 유지.
    - `tests/test_v40_essence_upgrade.js` **210 PASS / 0 FAIL** + 헤드리스 Chrome CDP(`390x844` 모바일 & `1440x900` PC) 0px 잘림·다줄 확장/축소·1.35초 브릿지·Phase B 새 화면 분리·`<` 복원·플로팅 아이콘 0% 겹침 실측 **100% PASS**.
+
+---
+
+## 16. V4.4.1 As-Built 핀셋 동기화 — 실전 스마트폰 배포 3대 핫픽스 (음성인식 UI 전면 제거 · `5/5` 요약 `[object Object]` 100% 박멸 · Phase B 상단 시야 및 `scrollTop = 0` 고정) (2026-12-02)
+
+1. **음성인식(마이크) UI 및 Web Speech API 전면 제거 — 텍스트 입력 & 선택 집중 (`InterviewBot.html`):**
+   - 모바일 음성인식 오인식(`'공부방'` ➔ `'공방'`/`'호빵'`)으로 인한 정정 발화·API 토큰 낭비를 원천 차단하기 위해 `.gemini-chat-bar` 내 `#btn-gemini-mic` 버튼과 녹음 파동 UI(`.voice-status-bar`, `.voice-dot`, `.gemini-mic-btn`), Phase B `#btn-sheet-voice`, 퀵 모드 `#btn-quick-voice`, 레거시 `#btn-q-voice`, `VOICE_CTRL`·`SpeechRecognition` 로직을 전면 제거(화면·코드 내 마이크 아이콘·음성 입력 버튼 0건).
+   - `.gemini-chat-bar` 내부에는 1줄➔다줄 자동 확장 `<textarea>` + 우측 끝 원형 전송 버튼(`#btn-gemini-send`, `↑`)만 유지하고, 플레이스홀더를 **`고마워에게 편하게 적어주세요...`** / 보완 시 **`보완·추가할 내용을 적어주세요...`**로 자연스럽게 정돈.
+2. **`5/5` 최종 요약 화면 `[object Object]` 출력 버그 100% 박멸 (`InterviewBot.html` · `engines/RagInterviewEngine.js`):**
+   - **근본 원인 해소:** `CONSULT.localAnalyzeBrainDump`의 `customScenarioData.pills`가 `{ icon, text }` 객체 배열로 생성된 뒤 `CONSULT.buildFlowPills`의 `tFirst(p, 15)`에서 `String(p)`로 강제 변환되어 `📋 [object Objec...` / `⏰ [object Objec...`가 노출되던 결함을 완전 수정(`customScenarioData.pills` 문자열화 + `buildFlowPills` 객체 안전 추출).
+   - **전 구간 범용 정규화 헬퍼 `toCleanDisplayText(val, fallback)` 신설 및 공통 적용:** `RagInterviewEngine.toCleanDisplayText` / `Consult.toCleanDisplayText` / `InterviewBot.html` `toCleanDisplayText` · `normalizeAnswersMap` 도입. 문자열·숫자·배열·객체(`{ text, body, message, message_hint, label, question, options, title, days, date, time, timeKo, time24, slots }` 등) 어떤 형태가 들어와도 사람이 읽는 핵심 한글 문구만 추출하고 `"[object Object]"` 문자열 생성을 원천 차단(`tFirst`, `sanitizeText`, `cleanPartnerText`, `buildFlowPills`, `formatConsultAnswers`, `localSummary`, `summarize`, `assembleCampaign`, `generateCampaign`, `shortLine`, `renderStage5SummaryCard`, `enterStage5Summary`, `generateAndSubmitCampaign`, `buildCampaignMasterJson` 전수 적용).
+   - `renderStage5SummaryCard()`의 상단 다크 네이비 히어로 3개 칩(`📋` 2단계 신청질문/신청 주제 · `💬` 3단계 첫 알림톡 · `⏰` 4·5단계 후속/날짜지정)과 `①~⑤ 상세/수정 ▾` 아코디언 전 구간에서 객체형 답변 입력 시에도 `[object Object]` 0건 보장.
+3. **Phase B (`1/5 ~ 5/5`) 상단 질문 말풍선 컴팩트화 · 바텀 시트 높이 최대 확보 · `'추천 1'` 최상단 고정 & `scrollTop = 0` (`InterviewBot.html` · `engines/RagInterviewEngine.js`):**
+   - **상단 `#chat-stream` 컴팩트 유지:** `#mobile-shell.is-phase-b`에서 날짜 캡슐(`.chat-date-pill`)·발신자명·시간·이전 대화 누적을 제거하고 현재 단계 핵심 1~2줄 질문 말풍선 1개만 표시(`height: ~74px`).
+   - **바텀 시트 최대 상향:** `#mobile-shell.is-phase-b #bottom-action-sheet:not(.is-sheet-collapsed)`에 `max-height: calc(100dvh - 175px)` 및 컴팩트 패딩 적용(`390x844` 기준 `~632px` 높이 확보, 상단 질문 말풍선과 0% 겹침).
+   - **`'✨ 추천 1'` index 0 고정 & 초기 `scrollTop = 0` 강제:** `buildPhaseBStepOptions` + `renderPhaseBQuestionInKgm`에서 핵심 추천 보기를 항상 맨 위(`index 0`)에 고정하고, 단계 진입(및 되돌아옴) 시 `ST.phaseBEditDrawerOpen = false`로 `'선택 내용 다듬기'` 드로어를 접어 둔 채 객관식 보기 카드 목록만 먼저 노출하며 `resetPhaseBSheetScrollTop()`으로 시트·내부 목록 `scrollTop = 0`을 강제 고정(초기 자동 `.focus()` / `scrollIntoView()` / `scrollHeight` 하단 강제 이동 전면 제거). 파트너가 보기를 터치할 때만 `'선택 내용 다듬기'` 드로어가 부드럽게 오픈.
+   - **모바일 캐시 무효화:** `InterviewBot.html` 내 `<script src="engines/RagInterviewEngine.js?v=4.4.1"></script>` 쿼리 적용.
+4. **잠금 파일 및 불변식 준수 & 검증 결과:**
+   - `Proposal.html`, `LandingBuilder.html`, `Backend_Proxy.gs` 3개 잠금 파일 100% 무변경. V4.3.1 `calcBubblePacing`, `'고마워'` 원형 로고·컬러 시스템, `방향 잡기 ➔ 1.35초 전환 브릿지 ➔ 고마워톡 내용 채우기` 구조, 금지어 0건 불변식 100% 유지.
+   - `tests/test_v40_essence_upgrade.js` **228 PASS / 0 FAIL** + 헤드리스 Chrome CDP(`390x844` 모바일) 실측(Phase A 마이크 0건 / Phase B `1/5~5/5` 전 단계 `scrollTop === 0` & `'✨ 추천 1'` 스크롤 없이 즉시 뷰포트 노출 / `5/5` 요약 `📋`·`💬`·`⏰` 3칩 및 아코디언 `[object Object]` 0건) **100% PASS**.

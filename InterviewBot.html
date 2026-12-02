@@ -11,7 +11,7 @@
 <!-- 고마워톡 로컬 지식 카트리지 & 5단계 컨설턴트 인터뷰 엔진 (file:// 더블클릭 100% 호환) -->
 <script src="data/GomawartalkManual.js"></script>
 <script src="data/AlimtalkTemplates.js"></script>
-<script src="engines/RagInterviewEngine.js"></script>
+<script src="engines/RagInterviewEngine.js?v=4.4.1"></script>
 
 <style>
 :root {
@@ -3522,6 +3522,60 @@ button { cursor: pointer; border: none; background: none; }
   overflow: hidden;
   transition: none;
 }
+/* ── V4.4.1 Phase B (1/5~5/5): 상단 질문 말풍선 컴팩트 유지 + 하단 선택지 바텀 시트 높이 최대 확보 ── */
+#mobile-shell.is-phase-b #chat-stream {
+  flex: 0 1 auto;
+  min-height: 66px;
+  max-height: 108px;
+  padding: 8px 12px 6px;
+  gap: 4px;
+  overflow-y: auto;
+}
+#mobile-shell.is-phase-b #chat-stream .chat-date-pill {
+  display: none;
+}
+#mobile-shell.is-phase-b #chat-stream .chat-bot-group {
+  padding-right: 4px;
+  gap: 8px;
+  align-items: center;
+}
+#mobile-shell.is-phase-b #chat-stream .chat-bot-avatar {
+  width: 30px;
+  height: 30px;
+  margin-top: 0;
+}
+#mobile-shell.is-phase-b #chat-stream .chat-bot-col {
+  gap: 3px;
+}
+#mobile-shell.is-phase-b #chat-stream .chat-bot-name,
+#mobile-shell.is-phase-b #chat-stream .chat-time {
+  display: none;
+}
+#mobile-shell.is-phase-b #chat-stream .chat-bubble-line {
+  max-width: 100%;
+}
+#mobile-shell.is-phase-b #chat-stream .chat-bot-bubble {
+  padding: 8px 12px;
+  font-size: 13.5px;
+  line-height: 1.42;
+  border-radius: 14px;
+  border-top-left-radius: 4px;
+}
+#mobile-shell.is-phase-b #chat-stream .chat-step-tag {
+  margin-bottom: 3px;
+  padding: 1px 8px;
+  font-size: 11px;
+}
+#mobile-shell.is-phase-b #bottom-action-sheet:not(.is-sheet-collapsed) {
+  flex: 1 1 auto;
+  max-height: calc(100dvh - 175px);
+  min-height: 0;
+  padding: 9px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+  gap: 6px;
+}
+#mobile-shell.is-phase-b #bottom-action-sheet .sheet-scroll-body {
+  overscroll-behavior: contain;
+}
 /* ── V4.4 Phase A 제미나이(Gemini)식 슬림 자동 확장 채팅바 & 상단 도우미 캡슐 ── */
 .gemini-helper-row {
   display: flex;
@@ -3632,28 +3686,6 @@ button { cursor: pointer; border: none; background: none; }
 }
 .gemini-chat-bar.is-multiline .gemini-bar-actions {
   align-self: flex-end;
-}
-.gemini-mic-btn {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: transparent;
-  color: #5C5775;
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
-}
-.gemini-mic-btn:hover { background: #F2EEFF; color: #5336D6; }
-.gemini-mic-btn:active { transform: scale(0.93); }
-.gemini-mic-btn.is-recording {
-  background: linear-gradient(135deg, #6342E8 0%, #F43F5E 100%);
-  color: #FFFFFF;
-  animation: geminiMicPulse 1.2s ease-in-out infinite;
-}
-@keyframes geminiMicPulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.44); }
-  50% { box-shadow: 0 0 0 8px rgba(99, 66, 232, 0); }
 }
 .gemini-send-btn {
   width: 36px;
@@ -4068,22 +4100,6 @@ button { cursor: pointer; border: none; background: none; }
   font-weight: 700;
   text-align: left;
 }
-.voice-btn {
-  width: 100%;
-  min-height: 44px;
-  padding: 9px 14px;
-  border-radius: 12px;
-  background: #F2EEFF;
-  border: 1px solid #D9CEFF;
-  color: #5336D6;
-  font-size: 14px;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  transition: all 0.16s ease;
-}
 .kgm-typing-bubble {
   display: none;
   align-items: center;
@@ -4243,7 +4259,7 @@ button { cursor: pointer; border: none; background: none; }
   color: #64748B;
 }
 
-/* ═════════ V4.2 자유 이야기 보드 + 음성입력 + 브리핑 카드 ═════════ */
+/* ═════════ V4.2 자유 이야기 보드 + 브리핑 카드 ═════════ */
 .brain-board-card {
   background: #FFFFFF;
   border: 1px solid rgba(15, 23, 42, 0.07);
@@ -4253,61 +4269,6 @@ button { cursor: pointer; border: none; background: none; }
   display: flex;
   flex-direction: column;
   gap: 10px;
-}
-.voice-btn {
-  width: 100%;
-  min-height: 44px;
-  padding: 9px 14px;
-  border-radius: 12px;
-  background: #F2EEFF;
-  border: 1px solid #D9CEFF;
-  color: #5336D6;
-  font-size: 14px;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  transition: all 0.16s ease;
-}
-.voice-btn:active { transform: scale(0.985); }
-.voice-btn.compact {
-  min-height: 36px;
-  padding: 6px 11px;
-  font-size: 13px;
-}
-.voice-btn.is-recording {
-  background: #FFF1F2;
-  border-color: #E11D48;
-  color: #BE123C;
-  animation: voicePulseRing 1.3s ease-in-out infinite;
-}
-@keyframes voicePulseRing {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.34); }
-  50% { box-shadow: 0 0 0 10px rgba(225, 29, 72, 0); }
-}
-.voice-status-bar {
-  padding: 9px 12px;
-  border-radius: 10px;
-  background: #FFF1F2;
-  color: #BE123C;
-  font-size: 13.5px;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  gap: 7px;
-}
-.voice-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #E11D48;
-  flex-shrink: 0;
-  animation: voiceBlink 0.9s infinite;
-}
-@keyframes voiceBlink {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.35; transform: scale(1.25); }
 }
 .brain-ta {
   width: 100%;
@@ -5109,14 +5070,11 @@ button { cursor: pointer; border: none; background: none; }
         <!-- 4-B) 카카오 메시지 성격 자동 분류 배지 (알림톡 vs 광고 20:00~08:00 안내) -->
         <div class="msg-type-badge" id="q-msg-type-badge" hidden></div>
 
-        <!-- 5) 깔끔한 화이트 카드 입력창 + 무료 음성입력 -->
+        <!-- 5) 깔끔한 화이트 카드 입력창 -->
         <div class="answer-composer-card" id="answer-composer-card">
           <div class="composer-top-label" id="composer-top-label" hidden></div>
           <textarea id="interview-textarea" placeholder="편하게 적어주시거나 아래 예시를 눌러 바로 채워보세요"></textarea>
           <div class="composer-meta-row">
-            <button type="button" class="voice-btn compact" id="btn-q-voice" data-voice-target="interview-textarea" style="width:auto;min-height:36px;padding:5px 11px">
-              <span>🎙️</span><span>말로 입력</span>
-            </button>
             <span class="tap-edit-toast" id="tap-edit-toast"></span>
             <span id="textarea-char-count">0자</span>
           </div>
@@ -5590,6 +5548,66 @@ function normalizeKakaoPhone(rawPhone) {
   return Toss.normalizePhone(rawPhone);
 }
 
+// ★ V4.4.1: 어떤 형태의 객체·배열(q1~q5, 질문/간격/날짜지정/칩 객체 등)도 "[object Object]" 없이 사람이 읽는 핵심 문자열로 정규화
+function toCleanDisplayText(val, fallback) {
+  if (Engine && typeof Engine.toCleanDisplayText === 'function') {
+    return Engine.toCleanDisplayText(val, fallback);
+  }
+  const fb = (fallback !== undefined && fallback !== null) ? String(fallback).replace(/\[object Object\]/g, '').trim() : '';
+  if (val == null) return fb;
+  if (typeof val === 'string') return val.replace(/\[object Object\]/g, '').replace(/\s+/g, ' ').trim() || fb;
+  if (typeof val === 'number' || typeof val === 'boolean') return String(val);
+  if (Array.isArray(val)) {
+    return val.map(item => toCleanDisplayText(item, '')).filter(Boolean).join(' · ') || fb;
+  }
+  if (typeof val === 'object') {
+    if (Array.isArray(val.slots) && val.slots.length) {
+      const s = val.slots.map(sl => toCleanDisplayText(sl, '')).filter(Boolean).join(' / ');
+      if (s) return s;
+    }
+    if (val.question) {
+      const q = toCleanDisplayText(val.question, '');
+      const opts = Array.isArray(val.options) ? val.options : (Array.isArray(val.choices) ? val.choices : null);
+      if (q && opts && opts.length) {
+        const os = opts.map(o => toCleanDisplayText(o, '')).filter(Boolean).map(o => "'" + o + "'").join(' / ');
+        if (os) return q + ' — ' + os;
+      }
+      if (q) return q;
+    }
+    if (val.date) {
+      const head = [String(val.date).trim(), toCleanDisplayText(val.timeKo || val.time || val.time24 || '', '')].filter(Boolean).join(' ');
+      const msg = toCleanDisplayText(val.message || val.message_hint || val.body || val.text || val.title || val.label || '', '');
+      if (head && msg) return head + ' — ' + msg;
+      if (head) return head;
+    }
+    if (Array.isArray(val.days) && val.days.length) {
+      const dLbl = val.days.map(d => String(d) + '일').join(' · ') + ' 뒤';
+      const lbl = toCleanDisplayText(val.label || val.title || '', '');
+      const hint = toCleanDisplayText(val.message_hint || val.message || val.body || val.text || '', '');
+      if (hint) return (lbl && hint.indexOf(lbl) === -1) ? (lbl + ' — ' + hint) : hint;
+      return lbl || (dLbl + ' 자동 발송');
+    }
+    const keys = ['text', 'body', 'message', 'message_hint', 'label', 'title', 'name', 'value', 'summary', 'headline', 'content', 'draftText', 'description'];
+    for (let i = 0; i < keys.length; i++) {
+      if (val[keys[i]] !== undefined && val[keys[i]] !== null) {
+        const ex = toCleanDisplayText(val[keys[i]], '');
+        if (ex) return ex;
+      }
+    }
+    return fb;
+  }
+  return fb;
+}
+
+function normalizeAnswersMap(rawAnswers) {
+  const src = rawAnswers || {};
+  const out = {};
+  for (let i = 1; i <= 5; i++) {
+    out[i] = toCleanDisplayText(src[i], '');
+  }
+  return out;
+}
+
 /* ═══════════════ 5단계 컨설턴트 상태 ═══════════════ */
 const ST = {
   verified: false,
@@ -5625,6 +5643,7 @@ const ST = {
   isPhaseBridgeActive: false,
   phaseBOptions: [],
   phaseBSelectedIdx: -1,
+  phaseBEditDrawerOpen: false,
   chatSeq: 0,
   chatInitialized: false,
   prefilledQMap: { 1: false, 2: false, 3: false, 4: false, 5: false },
@@ -6332,7 +6351,6 @@ function resumeInterviewDraft() {
 }
 
 function returnToAuthGate() {
-  stopVoiceInput();
   cancelActiveChatSequence();
   ST.verified = false;
   ST.isSubmitting = false;
@@ -6717,7 +6735,6 @@ const STAGE_LABELS = {
 };
 
 function handleHeaderBackClick() {
-  stopVoiceInput();
   cancelActiveChatSequence();
   if (ST.stage === 'quick') {
     if (ST.quickStep > 1) {
@@ -6819,7 +6836,6 @@ function updateStickyCtaBar() {
 }
 
 function goStage(n) {
-  stopVoiceInput();
   cancelActiveChatSequence();
   ST.stage = n;
   const isKgmStage = (n === 'mode' || n === 'brain' || n === 3 || n === 'quick');
@@ -6918,7 +6934,6 @@ function goStage(n) {
 }
 
 function resetConsultFlow() {
-  stopVoiceInput();
   ST.campaignMode = 'FULL_SET';
   ST.brainDumpText = '';
   ST.brainBriefing = null;
@@ -6934,6 +6949,7 @@ function resetConsultFlow() {
   }
   ST.phaseBOptions = [];
   ST.phaseBSelectedIdx = -1;
+  ST.phaseBEditDrawerOpen = false;
   cancelActiveChatSequence();
   ST.chatInitialized = false;
   ST.prefilledQMap = { 1: false, 2: false, 3: false, 4: false, 5: false };
@@ -8114,7 +8130,7 @@ function renderCurrentQuestionPack(pack) {
   ST.currentQPack = pack;
   ST.openExampleIdx = -1;
   ST.guardrail = null;
-  if ($('#interview-textarea')) $('#interview-textarea').value = ST.answers[pack.qNum] || '';
+  if ($('#interview-textarea')) $('#interview-textarea').value = toCleanDisplayText(ST.answers[pack.qNum], '');
   goStage(3);
   renderPhaseBQuestionInKgm(pack);
 }
@@ -8945,21 +8961,22 @@ async function enterStage5Summary(revisionText) {
     startPct: 18
   });
 
+  const cleanAnswers = normalizeAnswersMap(ST.answers);
   const sumTask = Consult.summarize({
     mode: getAiMode(),
     proxyUrl: getProxyUrl(),
     token: ST.partnerToken,
     sectorId: ST.sectorId,
-    subIndustry: ST.subIndustry,
-    customScenarioInput: ST.customScenarioInput,
+    subIndustry: toCleanDisplayText(ST.subIndustry, ''),
+    customScenarioInput: toCleanDisplayText(ST.customScenarioInput, ''),
     customScenarioData: ST.customScenarioData,
     flowId: ST.flowId,
     customFlows: ST.customFlows,
-    answers: ST.answers,
+    answers: cleanAnswers,
     skipFormQuestion: ST.skipFormQuestion,
     intervalConfig: ST.intervalConfig,
     dateReservation: ST.dateReservation,
-    notes: ST.notes.concat(ST.pinnedConsultNotes.map(x => x.text))
+    notes: ST.notes.concat(ST.pinnedConsultNotes.map(x => toCleanDisplayText(x, ''))).filter(Boolean)
   }, revisionText);
   ST.summaryPromise = sumTask;
 
@@ -8976,7 +8993,7 @@ async function enterStage5Summary(revisionText) {
   } catch (e) {
     if (mySeq !== ST.genSeq || ST.isSubmitting || ST.isSubmitted) return;
     ST.summary = Consult.localSummary({
-      sectorId: ST.sectorId, subIndustry: ST.subIndustry, customScenarioInput: ST.customScenarioInput, customScenarioData: ST.customScenarioData, flowId: ST.flowId, customFlows: ST.customFlows, answers: ST.answers
+      sectorId: ST.sectorId, subIndustry: toCleanDisplayText(ST.subIndustry, ''), customScenarioInput: toCleanDisplayText(ST.customScenarioInput, ''), customScenarioData: ST.customScenarioData, flowId: ST.flowId, customFlows: ST.customFlows, answers: cleanAnswers, skipFormQuestion: ST.skipFormQuestion, intervalConfig: ST.intervalConfig, dateReservation: ST.dateReservation
     });
     goStage(5);
     $('#submit-done-card').hidden = true;
@@ -9004,35 +9021,48 @@ const SUM_ROWS_META = [
 
 function shortLine(text, max) {
   max = max || 28;
-  const s = String(text || '').replace(/\s+/g, ' ').trim();
+  const s = toCleanDisplayText(text, '');
   const chars = Array.from(s);
   return chars.length > max ? (chars.slice(0, max).join('') + '…') : (s || '내용을 입력해 주세요');
 }
 
 function renderStage5SummaryCard() {
   if (ST.isSubmitting || ST.isSubmitted) return;
+  const cleanAnswers = normalizeAnswersMap(ST.answers);
   const sum = ST.summary || Consult.localSummary({
-    sectorId: ST.sectorId, subIndustry: ST.subIndustry, customScenarioInput: ST.customScenarioInput, customScenarioData: ST.customScenarioData, flowId: ST.flowId, customFlows: ST.customFlows,
-    answers: ST.answers, skipFormQuestion: ST.skipFormQuestion, intervalConfig: ST.intervalConfig, dateReservation: ST.dateReservation
+    sectorId: ST.sectorId, subIndustry: toCleanDisplayText(ST.subIndustry, ''), customScenarioInput: toCleanDisplayText(ST.customScenarioInput, ''), customScenarioData: ST.customScenarioData, flowId: ST.flowId, customFlows: ST.customFlows,
+    answers: cleanAnswers, skipFormQuestion: ST.skipFormQuestion, intervalConfig: ST.intervalConfig, dateReservation: ST.dateReservation
   });
   ST.summary = sum;
   const sec = Consult.getSector(ST.sectorId);
-  const flow = Consult.getFlow(ST.sectorId, ST.flowId, ST.customFlows, ST.subIndustry, ST.customScenarioData);
+  const flow = Consult.getFlow(ST.sectorId, ST.flowId, ST.customFlows, toCleanDisplayText(ST.subIndustry, ''), ST.customScenarioData);
   const pills = Consult.buildFlowPills(flow);
   const photos = ST.brandAssets.photos.filter(Boolean);
 
-  // ① 상단 '내 캠페인 한눈에 보기' 히어로 카드 (업종 배지 + 헤드라인 + 1줄 화살표 카톡 여정)
-  const j1 = shortLine((ST.answers[5] && /묻고|질문|선택/.test(ST.answers[5])) ? pills[0].text : pills[0].text, 13);
-  const j2 = shortLine(ST.answers[3] ? ST.answers[3].replace(/^신청\s*즉시\s*/, '').replace(/^["'「]/, '') : pills[1].text, 13);
-  const j3 = shortLine(pills[2].text, 13);
+  // ① 상단 '내 캠페인 한눈에 보기' 히어로 카드 (업종 배지 + 헤드라인 + 1줄 화살표 카톡 여정 — [object Object] 0건 보장!)
+  const q2Clean = cleanAnswers[2];
+  const q2Skipped = !!(ST.skipFormQuestion || !q2Clean || /추가\s*질문\s*없이|건너뛰기/.test(q2Clean));
+  const q2ChipText = !q2Skipped
+    ? q2Clean.split(/\s*—\s*/)[0].trim()
+    : (toCleanDisplayText(pills[0], '') || toCleanDisplayText(sum.goalTopic, '') || '간편 신청 체크');
+  const q3Clean = cleanAnswers[3].replace(/^신청\s*즉시\s*/, '').replace(/^["'「]/, '').trim();
+  const q4Clean = cleanAnswers[4];
+  const q5Clean = cleanAnswers[5];
+  const q4Active = !!(q4Clean && !/안\s*보냄|건너뛰기/.test(q4Clean));
+  const q5Active = !!(q5Clean && !/안\s*보냄|건너뛰기/.test(q5Clean));
+  const q45ChipText = (q4Active ? q4Clean : '') || (q5Active ? q5Clean : '') || toCleanDisplayText(pills[2], '') || '후속 자동 카톡';
+
+  const j1 = shortLine(q2ChipText, 13);
+  const j2 = shortLine(q3Clean || toCleanDisplayText(pills[1], '') || toCleanDisplayText(sum.firstGift, '') || '즉시 첫 알림톡', 13);
+  const j3 = shortLine(q45ChipText, 13);
 
   const heroEl = $('#summary-hero-card');
   if (heroEl) {
     heroEl.style.background = 'linear-gradient(155deg, ' + ST.brandAssets.primaryColor + ' 0%, #0F172A 100%)';
     heroEl.innerHTML =
       '<div class="sum-hero-badges">' +
-        '<span class="sum-hero-pill">' + (sec ? sec.icon : '✨') + ' ' + esc(ST.subIndustry || (sec ? sec.shortTitle : '맞춤 업종')) + '</span>' +
-        '<span class="sum-hero-pill accent">' + esc(sum.flowTitle) + '</span>' +
+        '<span class="sum-hero-pill">' + (sec ? sec.icon : '✨') + ' ' + esc(toCleanDisplayText(ST.subIndustry, '') || (sec ? sec.shortTitle : '맞춤 업종')) + '</span>' +
+        '<span class="sum-hero-pill accent">' + esc(toCleanDisplayText(sum.flowTitle, '맞춤 자동 카톡')) + '</span>' +
       '</div>' +
       '<div class="sum-hero-title">' + esc(shortLine(sum.goalTopic, 58)) + '</div>' +
       '<div class="sum-journey-box">' +
@@ -9049,8 +9079,8 @@ function renderStage5SummaryCard() {
   wrap.innerHTML = SUM_ROWS_META.map(m => {
     const isOpen = ST.summaryOpenIdx === m.n;
     const isEditing = ST.summaryEditIdx === m.n;
-    const fullText = String(ST.answers[m.n] || sum[m.key] || '');
-    const preview = shortLine(sum[m.key] || fullText, 28);
+    const fullText = cleanAnswers[m.n] || toCleanDisplayText(sum[m.key], '');
+    const preview = shortLine(toCleanDisplayText(sum[m.key], '') || fullText, 28);
 
     let bodyHtml = '';
     if (isOpen) {
@@ -9207,24 +9237,25 @@ async function generateAndSubmitCampaign() {
     }
 
     // V2.3 원가 방어: 인터뷰 제출 단계에서는 텍스트 JSON만 생성 (이미지 생성 보류)
+    const cleanAnswers = normalizeAnswersMap(ST.answers);
     const ctx = {
       mode: getAiMode(),
       proxyUrl: getProxyUrl(),
       token: ST.partnerToken || ST.userToken,
       skipImageGen: true,
       sectorId: ST.sectorId,
-      subIndustry: ST.subIndustry,
-      brandName: ST.brandName,
-      customScenarioInput: ST.customScenarioInput,
+      subIndustry: toCleanDisplayText(ST.subIndustry, ''),
+      brandName: toCleanDisplayText(ST.brandName, ''),
+      customScenarioInput: toCleanDisplayText(ST.customScenarioInput, ''),
       customScenarioData: ST.customScenarioData,
       flowId: ST.flowId,
       customFlows: ST.customFlows,
-      answers: ST.answers,
+      answers: cleanAnswers,
       skipFormQuestion: ST.skipFormQuestion,
       intervalConfig: ST.intervalConfig,
       dateReservation: ST.dateReservation,
-      notes: ST.notes,
-      pinnedConsultNotes: ST.pinnedConsultNotes.map(x => x.text),
+      notes: ST.notes.map(n => toCleanDisplayText(n, '')).filter(Boolean),
+      pinnedConsultNotes: ST.pinnedConsultNotes.map(x => toCleanDisplayText(x, '')).filter(Boolean),
       summary: ST.summary,
       partner: Object.assign({}, ST.partnerInfo, {
         businessName: ST.brandName || ST.partnerInfo.businessName || '',
@@ -9430,122 +9461,11 @@ async function generateAndSubmitCampaign() {
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
- * V4.0 Phase 1~4 통합 컨트롤러
- *  - 무료 브라우저 음성인식(SpeechRecognition, 토큰 0원)
+ * V4.0~V4.4.1 통합 컨트롤러
  *  - 자유 이야기 브레인 덤프 + AI 컨설팅 브리핑 + 5단 코스 자동 초안 채움 & 빈칸 점프
  *  - 유료 파트너 전용 단발·시리즈 메시지 퀵 모드 (3단계 1분 완성)
  *  - PC 데스크톱(>=1024px) 좌측 정적 서브 안내판 & 모바일 1줄 훅-반전 패널 (맞춤 프로그램 안내)
  * ═══════════════════════════════════════════════════════════════════════════ */
-const VOICE_CTRL = {
-  recognition: null,
-  activeTargetId: '',
-  activeBtn: null,
-  activeStatusEl: null,
-  baseText: '',
-  isRecording: false
-};
-
-function isSpeechRecognitionSupported() {
-  return !!(typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition));
-}
-
-function stopVoiceInput() {
-  const rec = VOICE_CTRL.recognition;
-  VOICE_CTRL.isRecording = false;
-  if (rec) {
-    VOICE_CTRL.recognition = null;
-    try { rec.onend = null; rec.onerror = null; rec.onresult = null; rec.stop(); } catch (e) {}
-  }
-  if (VOICE_CTRL.activeBtn) {
-    VOICE_CTRL.activeBtn.classList.remove('is-recording');
-    if (VOICE_CTRL.activeBtn.id === 'btn-gemini-mic') {
-      if (typeof VOICE_CTRL.activeBtn.setAttribute === 'function') VOICE_CTRL.activeBtn.setAttribute('aria-pressed', 'false');
-    } else {
-      const lbl = VOICE_CTRL.activeBtn.querySelector('span:last-child');
-      if (lbl) lbl.textContent = VOICE_CTRL.activeBtn.id === 'btn-q-voice' ? '말로 입력' : '눌러서 말하기 (무료 음성입력)';
-    }
-  }
-  if (VOICE_CTRL.activeStatusEl) VOICE_CTRL.activeStatusEl.hidden = true;
-  VOICE_CTRL.activeTargetId = '';
-  VOICE_CTRL.activeBtn = null;
-  VOICE_CTRL.activeStatusEl = null;
-}
-
-function toggleVoiceInput(targetId, btnEl, statusEl) {
-  if (VOICE_CTRL.isRecording && VOICE_CTRL.activeTargetId === targetId) {
-    stopVoiceInput();
-    showBotToast('음성 입력을 마쳤어요.');
-    return { started: false, stopped: true, supported: true };
-  }
-  stopVoiceInput();
-  if (!isSpeechRecognitionSupported()) {
-    showBotToast('이 브라우저에서는 마이크 음성입력을 지원하지 않아요. 키보드의 마이크(🎙️) 버튼을 눌러 말씀해 주세요!');
-    return { started: false, supported: false };
-  }
-  const ta = document.getElementById(targetId);
-  if (!ta) return { started: false, supported: true };
-
-  try {
-    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    const rec = new SpeechRec();
-    rec.lang = 'ko-KR';
-    rec.continuous = true;
-    rec.interimResults = true;
-
-    VOICE_CTRL.recognition = rec;
-    VOICE_CTRL.activeTargetId = targetId;
-    VOICE_CTRL.activeBtn = btnEl || null;
-    VOICE_CTRL.activeStatusEl = statusEl || null;
-    VOICE_CTRL.baseText = String(ta.value || '').trim();
-    VOICE_CTRL.isRecording = true;
-
-    if (btnEl) {
-      btnEl.classList.add('is-recording');
-      if (btnEl.id === 'btn-gemini-mic') {
-        if (typeof btnEl.setAttribute === 'function') btnEl.setAttribute('aria-pressed', 'true');
-      } else {
-        const lbl = btnEl.querySelector('span:last-child');
-        if (lbl) lbl.textContent = '듣고 있어요… (누르면 종료)';
-      }
-    }
-    if (statusEl) statusEl.hidden = false;
-
-    let finalAccum = '';
-    rec.onresult = function (event) {
-      let interim = '';
-      for (let i = event.resultIndex; i < event.results.length; i++) {
-        const chunk = String((event.results[i][0] && event.results[i][0].transcript) || '').trim();
-        if (!chunk) continue;
-        if (event.results[i].isFinal) {
-          finalAccum = (finalAccum ? (finalAccum + ' ') : '') + chunk;
-        } else {
-          interim = (interim ? (interim + ' ') : '') + chunk;
-        }
-      }
-      const combined = [VOICE_CTRL.baseText, finalAccum, interim].filter(Boolean).join(' ');
-      ta.value = combined;
-      ta.dispatchEvent(new Event('input'));
-    };
-    rec.onerror = function (ev) {
-      stopVoiceInput();
-      const errCode = ev && ev.error ? String(ev.error) : '';
-      if (errCode === 'not-allowed' || errCode === 'service-not-allowed') {
-        showBotToast('마이크 권한이 차단되어 있어요. 브라우저 설정에서 마이크를 허용하거나 키보드 음성입력을 이용해 주세요.');
-      } else {
-        showBotToast('음성 인식이 잠시 중단되었어요. 다시 눌러 말씀하시거나 직접 입력해 주세요.');
-      }
-    };
-    rec.onend = function () {
-      if (VOICE_CTRL.isRecording) stopVoiceInput();
-    };
-    rec.start();
-    return { started: true, supported: true };
-  } catch (err) {
-    stopVoiceInput();
-    showBotToast('이 환경에서는 마이크 음성입력을 시작할 수 없어요. 키보드 음성입력을 이용해 주세요.');
-    return { started: false, supported: false, error: err && err.message };
-  }
-}
 
 /* ── V4.0 Phase 3: 자유 이야기 보드 (예시 칩 · AI 컨설팅 브리핑 · 5단 코스 자동 초안 채움 & 빈칸 점프) ── */
 const BRAIN_DUMP_EXAMPLES = [
@@ -9712,30 +9632,43 @@ function hideBottomSheet() {
   sh.setAttribute('aria-hidden', 'true');
 }
 
+function resetPhaseBSheetScrollTop() {
+  const sh = $('#bottom-action-sheet');
+  const sb = $('#sheet-scroll-body');
+  if (sh) sh.scrollTop = 0;
+  if (sb) sb.scrollTop = 0;
+}
+
 function revealBottomSheet(immediate) {
   const sh = $('#bottom-action-sheet');
   if (!sh) return;
   sh.removeAttribute('aria-hidden');
+  const shouldPinTop = (ST.stage === 3 && !ST.phaseBEditDrawerOpen);
   if (immediate || (typeof window !== 'undefined' && window.__GMT_FAST_CHAT === true)) {
     sh.classList.remove('is-sheet-collapsed', 'is-sheet-hidden');
+    if (shouldPinTop) resetPhaseBSheetScrollTop();
     scrollChatToBottom();
     return;
   }
   const wasHidden = sh.classList.contains('is-sheet-collapsed') || sh.classList.contains('is-sheet-hidden');
   if (!wasHidden) {
+    if (shouldPinTop) resetPhaseBSheetScrollTop();
     scrollChatToBottom();
     return;
   }
   sh.classList.remove('is-sheet-collapsed');
   sh.classList.add('is-sheet-hidden');
+  if (shouldPinTop) resetPhaseBSheetScrollTop();
   void sh.offsetHeight;
   if (typeof requestAnimationFrame === 'function') {
     requestAnimationFrame(() => {
       sh.classList.remove('is-sheet-hidden');
+      if (shouldPinTop) resetPhaseBSheetScrollTop();
       scrollChatToBottom();
     });
   } else {
     sh.classList.remove('is-sheet-hidden');
+    if (shouldPinTop) resetPhaseBSheetScrollTop();
     scrollChatToBottom();
   }
 }
@@ -9781,7 +9714,7 @@ function appendBotChatSequence(bubbles, opts) {
   const list = Array.isArray(bubbles) ? bubbles.filter(Boolean) : [bubbles].filter(Boolean);
   const cs = $('#chat-stream');
   if (!cs || !list.length) return Promise.resolve(true);
-  ensureChatDateCapsule();
+  if (!opts.skipDateCapsule) ensureChatDateCapsule();
 
   cancelActiveChatSequence();
   const mySeq = chatSeqId;
@@ -9951,21 +9884,9 @@ function renderBrainExamples() {
 
 function buildGeminiChatBarHtml(placeholderText) {
   return '' +
-    '<div class="voice-status-bar" id="brain-voice-status" hidden>' +
-      '<span class="voice-dot" aria-hidden="true"></span>' +
-      '<span id="brain-voice-status-text">듣고 있어요... 말씀이 끝나면 한 번 더 눌러주세요</span>' +
-    '</div>' +
     '<div class="gemini-chat-bar" id="gemini-chat-bar">' +
-      '<textarea class="gemini-ta" id="brain-dump-textarea" rows="1" maxlength="700" placeholder="' + esc(placeholderText || '고마워에게 말해주세요...') + '"></textarea>' +
+      '<textarea class="gemini-ta" id="brain-dump-textarea" rows="1" maxlength="700" placeholder="' + esc(placeholderText || '고마워에게 편하게 적어주세요...') + '"></textarea>' +
       '<div class="gemini-bar-actions">' +
-        '<button type="button" class="gemini-mic-btn" id="btn-gemini-mic" data-voice-target="brain-dump-textarea" aria-label="음성으로 말하기" aria-pressed="false" title="음성으로 말하기">' +
-          '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-            '<rect x="9" y="2.5" width="6" height="11.5" rx="3"/>' +
-            '<path d="M5.5 10.5v.5a6.5 6.5 0 0 0 13 0v-.5"/>' +
-            '<line x1="12" y1="17.5" x2="12" y2="21.5"/>' +
-            '<line x1="9" y1="21.5" x2="15" y2="21.5"/>' +
-          '</svg>' +
-        '</button>' +
         '<button type="button" class="gemini-send-btn" id="btn-gemini-send" aria-label="전송하기" title="전송하기" disabled>' +
           '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
             '<line x1="12" y1="19" x2="12" y2="5"/>' +
@@ -10008,8 +9929,6 @@ function bindGeminiChatBarEvents(opts) {
   const ta = $('#brain-dump-textarea');
   const barEl = $('#gemini-chat-bar');
   const sendBtn = $('#btn-gemini-send');
-  const micBtn = $('#btn-gemini-mic');
-  const statusEl = $('#brain-voice-status');
 
   if (ta) {
     syncGeminiChatBarHeight(ta, barEl, sendBtn);
@@ -10025,9 +9944,6 @@ function bindGeminiChatBarEvents(opts) {
         if (sendBtn && !sendBtn.disabled) runBrainDumpAnalysis();
       }
     });
-  }
-  if (micBtn) {
-    micBtn.onclick = () => toggleVoiceInput('brain-dump-textarea', micBtn, statusEl);
   }
   if (sendBtn) {
     sendBtn.onclick = () => {
@@ -10045,8 +9961,8 @@ function renderBottomSheetPhaseAInput(mode) {
   const isFollowUp = ST.phaseAMode === 'followup';
   const showFirstTurnHelpers = (ST.phaseAMode === 'input' && !ST.phaseAHasSubmitted);
   const placeholderText = isRevise
-    ? '보완·추가할 내용이 있다면 말해주세요...'
-    : '고마워에게 말해주세요...';
+    ? '보완·추가할 내용을 적어주세요...'
+    : '고마워에게 편하게 적어주세요...';
 
   const helperHtml = showFirstTurnHelpers
     ? '<div class="gemini-examples-card" id="brain-example-chips"' + (ST.phaseAExamplesOpen ? '' : ' hidden') + '>' +
@@ -10115,7 +10031,7 @@ function renderBottomSheetPhaseAConfirm() {
   sh.classList.add('is-gemini-dock');
   sh.innerHTML =
     '<button type="button" class="sheet-primary-btn" id="btn-phase-a-confirm">이 방향으로 고마워톡 내용 채우기 →</button>' +
-    buildGeminiChatBarHtml('보완·추가할 내용이 있다면 말해주세요...');
+    buildGeminiChatBarHtml('보완·추가할 내용을 적어주세요...');
 
   if ($('#btn-phase-a-confirm')) {
     $('#btn-phase-a-confirm').onclick = () => proceedFromBrainBriefingToPinpointQ();
@@ -10128,7 +10044,6 @@ function renderBottomSheetPhaseAConfirm() {
 }
 
 async function runBrainDumpAnalysis(overrideText) {
-  stopVoiceInput();
   const ta = $('#brain-dump-textarea');
   const rawInput = String(overrideText !== undefined ? overrideText : (ta ? ta.value : ST.brainDumpText) || '').trim();
   if (rawInput.length < 1) {
@@ -10165,7 +10080,7 @@ async function runBrainDumpAnalysis(overrideText) {
     motion: 'pencil',
     startPct: 24,
     echoSteps: [
-      '음성·구어체 핵심 비즈니스 의도 파악 중',
+      '입력하신 핵심 비즈니스 의도 파악 중',
       '고마워톡 기능·카카오 규정 정밀 점검 중',
       '맞춤 캠페인 기획 방향 정리 중'
     ]
@@ -10246,8 +10161,8 @@ async function runBrainDumpAnalysis(overrideText) {
       adviceNoteHtml;
 
     const bubble2 = wasRevise
-      ? '말씀하신 보완 사항을 반영해 다시 정리했어요! 파트너님, <span class="kw-accent">이 캠페인 방향</span>이 맞으신가요?'
-      : '파트너님, 제가 정리한 <span class="kw-accent">이 캠페인 방향</span>이 맞으신가요? 보완하고 싶은 점이 있다면 편하게 더 말씀해 주세요!';
+      ? '적어주신 보완 사항을 반영해 다시 정리했어요! 파트너님, <span class="kw-accent">이 캠페인 방향</span>이 맞으신가요?'
+      : '파트너님, 제가 정리한 <span class="kw-accent">이 캠페인 방향</span>이 맞으신가요? 보완하고 싶은 점이 있다면 아래에 편하게 적어주세요!';
 
     const okConfirm = await appendBotChatSequence([bubble1, bubble2]);
     if (okConfirm && ST.stage === 'brain') {
@@ -10319,7 +10234,6 @@ function hidePhaseTransitionBridge() {
 }
 
 function restorePhaseAConfirmFromPhaseB() {
-  stopVoiceInput();
   cancelActiveChatSequence();
   ST.phaseAMode = 'confirm';
   ST.chatInitialized = true;
@@ -10335,7 +10249,7 @@ function restorePhaseAConfirmFromPhaseB() {
         : ('<span class="kw-accent">' + esc(ST.subIndustry || '맞춤 캠페인') + '</span> 방향으로 정리된 상태예요.');
       appendBotChatSequence([
         '<div class="chat-summary-chip">✨ ' + esc(ST.subIndustry || '맞춤 캠페인') + '</div><div>' + summaryLine + '</div>',
-        '파트너님, 제가 정리한 <span class="kw-accent">이 캠페인 방향</span>이 맞으신가요? 보완하고 싶은 점이 있다면 아래에 바로 말씀해 주세요!'
+        '파트너님, 제가 정리한 <span class="kw-accent">이 캠페인 방향</span>이 맞으신가요? 보완하고 싶은 점이 있다면 아래에 바로 적어주세요!'
       ], { instant: true, skipSheetDelay: true, keepSheet: true });
     }
   }
@@ -10347,7 +10261,6 @@ function restorePhaseAConfirmFromPhaseB() {
 
 async function proceedFromBrainBriefingToPinpointQ() {
   if (!ST.brainBriefing || ST.isPhaseBridgeActive) return;
-  stopVoiceInput();
   cancelActiveChatSequence();
   ST.phaseAConfirmed = true;
 
@@ -10421,51 +10334,66 @@ function renderCurrentQuestion() {
 
 /* ── Phase B: 고마워톡 5대 단계(1/5 ~ 5/5) 객관식 보기 선택 + 선택 바탕 수정(Pick-and-Edit) ── */
 const PHASE_B_CHAT_PROMPTS = {
-  1: '먼저 <span class="kw-accent">① 신청페이지</span>에 담을 핵심 주제를 골라볼게요. 아래 추천 보기 중 가장 마음에 드는 것을 선택해 주세요!',
-  2: '다음은 <span class="kw-accent">② 신청질문</span>이에요. 신청할 때 객관식 질문을 하나 넣어두면 고객 유형별로 다른 카톡을 보낼 수 있어요!',
-  3: '이제 신청 직후 1초 만에 나가는 <span class="kw-accent">③ 첫 알림톡</span>을 정해볼게요. (카카오 규정상 순수 접수 확인·정보 안내로 깔끔하게 세팅해 드려요)',
-  4: '신청한 날을 기준으로 <span class="kw-accent">④ 며칠 뒤 자동 광고</span>를 챙겨드릴까요? 아래 추천 흐름 중 골라보세요!',
-  5: '마지막으로 <span class="kw-accent">⑤ 특정 날짜 지정 발송</span>이 필요하신가요? 원하시는 시기·목적을 고르시면 날짜와 시간도 바로 다듬으실 수 있어요.'
+  1: '<span class="kw-accent">① 신청페이지</span>에 담을 핵심 주제를 골라주세요.',
+  2: '<span class="kw-accent">② 신청질문</span>을 넣어 고객 유형별 맞춤 카톡을 보낼까요?',
+  3: '신청 즉시 나가는 <span class="kw-accent">③ 첫 알림톡</span>을 골라주세요. (순수 접수 안내)',
+  4: '신청 후 <span class="kw-accent">④ 며칠 뒤 자동 광고</span> 흐름을 골라볼까요?',
+  5: '<span class="kw-accent">⑤ 특정 날짜 지정 발송</span>이 필요하신가요?'
 };
 
 function renderPhaseBQuestionInKgm(pack) {
   const qNum = Number(pack && pack.qNum) || ST.qNum || 1;
   ST.qNum = qNum;
   const meta = Consult.Q_META[qNum - 1] || Consult.Q_META[0];
+  const existing = toCleanDisplayText(ST.answers[qNum], '');
   const ctx = Object.assign(buildStage3ExampleCtx(), {
     customExamplesMap: ST.customExamplesMap,
     customQ1Text: ST.customQ1Text,
-    answers: ST.answers,
-    prefilledAnswer: ST.answers[qNum] || ''
+    answers: normalizeAnswersMap(ST.answers),
+    prefilledAnswer: existing
   });
   const built = Consult.buildPhaseBStepOptions(qNum, ctx);
-  ST.phaseBOptions = built.options || [];
+  const rawOpts = Array.isArray(built.options) ? built.options.slice() : [];
+  // ★ V4.4.1: '추천' 배지가 달린 핵심 보기가 반드시 맨 위(index 0)에, 건너뛰기는 맨 아래에 고정
+  const nonSkipOpts = rawOpts.filter(o => o && !o.isSkip);
+  const skipOpts = rawOpts.filter(o => o && o.isSkip);
+  const recIdx = nonSkipOpts.findIndex(o => o.isRecommended || /추천\s*1/.test(String(o.badge || '')));
+  if (recIdx > 0) {
+    const recItem = nonSkipOpts.splice(recIdx, 1)[0];
+    nonSkipOpts.unshift(recItem);
+  }
+  ST.phaseBOptions = nonSkipOpts.concat(skipOpts);
 
-  // 기존에 이미 고른 답변이 있으면 일치하는 보기 자동 선택, 없으면 첫 선택 대기(-1)
+  // 기존에 이미 고른 답변이 있으면 일치하는 보기 표시만 유지, 단계 진입 시 수정 드로어는 항상 접힘(false)
   let initIdx = -1;
-  const existing = String(ST.answers[qNum] || '').trim();
   if (existing) {
     if (/건너뛰기|안 보냄|추가 질문 없이/.test(existing)) {
       initIdx = ST.phaseBOptions.findIndex(o => o.isSkip);
     } else {
-      const exactIdx = ST.phaseBOptions.findIndex(o => !o.isSkip && o.text.trim() === existing);
+      const exactIdx = ST.phaseBOptions.findIndex(o => !o.isSkip && toCleanDisplayText(o.text, '') === existing);
       initIdx = exactIdx >= 0 ? exactIdx : 0;
     }
   }
   ST.phaseBSelectedIdx = initIdx;
+  ST.phaseBEditDrawerOpen = false;
+
+  // Phase B에서는 상단 #chat-stream에 이전 대화·날짜 캡슐 없이 현재 단계 핵심 질문 말풍선 1개만 컴팩트 노출
+  const cs = $('#chat-stream');
+  if (cs) cs.innerHTML = '';
 
   const stepTag = '<div class="chat-step-tag">' + qNum + '/5 · ' + esc((meta && meta.label) || '') + '</div>';
   const qPrompt = PHASE_B_CHAT_PROMPTS[qNum] || highlightQuestionKeywords(Toss.toHtml(pack.questionText), qNum);
 
-  appendBotChatSequence([stepTag + '<div>' + qPrompt + '</div>']).then(ok => {
+  appendBotChatSequence([stepTag + '<div>' + qPrompt + '</div>'], { skipDateCapsule: true }).then(ok => {
     if (ok && ST.stage === 3 && ST.qNum === qNum) {
-      renderBottomSheetPhaseB(qNum, existing);
+      renderBottomSheetPhaseB(qNum, existing, { resetScroll: true });
       revealBottomSheet();
     }
   });
 }
 
-function renderBottomSheetPhaseB(qNum, existingOverride) {
+function renderBottomSheetPhaseB(qNum, existingOverride, opts) {
+  opts = opts || {};
   const sh = $('#bottom-action-sheet');
   if (!sh) return;
   sh.classList.remove('is-gemini-dock');
@@ -10473,6 +10401,7 @@ function renderBottomSheetPhaseB(qNum, existingOverride) {
   const selIdx = ST.phaseBSelectedIdx;
   const selOpt = (selIdx >= 0 && options[selIdx]) ? options[selIdx] : null;
   const meta = Consult.Q_META[qNum - 1] || Consult.Q_META[0];
+  const existingClean = toCleanDisplayText(existingOverride, '');
 
   const cardsHtml = options.map((opt, idx) => {
     const isSel = idx === selIdx;
@@ -10480,79 +10409,80 @@ function renderBottomSheetPhaseB(qNum, existingOverride) {
       '<span class="sheet-radio-dot" aria-hidden="true"></span>' +
       '<span class="sheet-radio-body">' +
         '<span class="sheet-radio-top">' +
-          '<span class="sheet-radio-badge">' + esc(opt.badge) + '</span>' +
-          '<span class="sheet-radio-title">' + esc(opt.title) + '</span>' +
+          '<span class="sheet-radio-badge">' + esc(toCleanDisplayText(opt.badge, '')) + '</span>' +
+          '<span class="sheet-radio-title">' + esc(toCleanDisplayText(opt.title, '')) + '</span>' +
         '</span>' +
-        (opt.isSkip ? '' : '<span class="sheet-radio-preview">' + esc(opt.text) + '</span>') +
+        (opt.isSkip ? '' : '<span class="sheet-radio-preview">' + esc(toCleanDisplayText(opt.text, '')) + '</span>') +
       '</span>' +
     '</button>';
   }).join('');
 
-  // 선택한 보기를 바탕으로 즉시 수정 가능한 드로어 (비건너뛰기 옵션 선택 시 자동 오픈!)
+  // 선택한 보기의 텍스트는 항상 동기화하되, '선택 내용 다듬기' 드로어는 파트너가 보기를 직접 터치해 골랐을 때만 오픈!
   let editDrawerHtml = '';
   if (selOpt && !selOpt.isSkip) {
-    const currentText = (existingOverride !== undefined && existingOverride !== null && existingOverride !== '')
-      ? existingOverride
-      : (selOpt.editedText !== undefined ? selOpt.editedText : selOpt.text);
+    const currentText = existingClean
+      ? existingClean
+      : toCleanDisplayText(selOpt.editedText !== undefined ? selOpt.editedText : selOpt.text, '');
     selOpt.editedText = currentText;
 
-    let extraControls = '';
-    if (qNum === 4) {
-      const curPreset = ST.intervalConfig.preset || selOpt.intervalPreset || 'D1_D3';
-      const presets4 = [
-        { id: 'D1_D3', lbl: '1일 · 3일 뒤' },
-        { id: 'D3', lbl: '3일 뒤' },
-        { id: 'D7', lbl: '7일 뒤' },
-        { id: 'D30', lbl: '30일 뒤' }
-      ];
-      extraControls =
-        '<div class="sheet-interval-pills">' +
-          presets4.map(p =>
-            '<button type="button" class="sheet-interval-pill' + (curPreset === p.id ? ' active' : '') + '" data-pb-q4-preset="' + p.id + '">' + esc(p.lbl) + '</button>'
-          ).join('') +
-        '</div>';
-    } else if (qNum === 5) {
-      const slots = ensureQ5Slots();
-      const s0 = slots[0];
-      if (!s0.date && selOpt.suggestedDate) s0.date = selOpt.suggestedDate;
-      if (!s0.time24 && selOpt.suggestedTime24) s0.time24 = selOpt.suggestedTime24;
-      const nightCheck = Consult.checkNightPolicyForMessage(5, currentText, [s0.time24 || '10:00']);
-      const nightWarn = nightCheck.blocked
+    if (ST.phaseBEditDrawerOpen || ST.guardrail) {
+      let extraControls = '';
+      if (qNum === 4) {
+        const curPreset = ST.intervalConfig.preset || selOpt.intervalPreset || 'D1_D3';
+        const presets4 = [
+          { id: 'D1_D3', lbl: '1일 · 3일 뒤' },
+          { id: 'D3', lbl: '3일 뒤' },
+          { id: 'D7', lbl: '7일 뒤' },
+          { id: 'D30', lbl: '30일 뒤' }
+        ];
+        extraControls =
+          '<div class="sheet-interval-pills">' +
+            presets4.map(p =>
+              '<button type="button" class="sheet-interval-pill' + (curPreset === p.id ? ' active' : '') + '" data-pb-q4-preset="' + p.id + '">' + esc(p.lbl) + '</button>'
+            ).join('') +
+          '</div>';
+      } else if (qNum === 5) {
+        const slots = ensureQ5Slots();
+        const s0 = slots[0];
+        if (!s0.date && selOpt.suggestedDate) s0.date = selOpt.suggestedDate;
+        if (!s0.time24 && selOpt.suggestedTime24) s0.time24 = selOpt.suggestedTime24;
+        const nightCheck = Consult.checkNightPolicyForMessage(5, currentText, [s0.time24 || '10:00']);
+        const nightWarn = nightCheck.blocked
+          ? '<div class="sheet-guardrail-box">' +
+              '<div>⚠️ 광고 메시지는 카카오 규정상 오후 8시~오전 8시 발송이 제한돼요.</div>' +
+              '<div style="display:flex;gap:6px">' +
+                '<button type="button" class="sheet-alt-btn" data-pb-q5-fix="09:00">오전 9:00으로 맞추기</button>' +
+                '<button type="button" class="sheet-alt-btn" data-pb-q5-fix="19:30">오후 7:30으로 맞추기</button>' +
+              '</div>' +
+            '</div>'
+          : '';
+        extraControls =
+          '<div class="sheet-date-row">' +
+            '<input type="date" class="sheet-date-in" id="sheet-q5-date" value="' + esc(s0.date || selOpt.suggestedDate || '') + '" aria-label="발송 날짜">' +
+            '<input type="time" class="sheet-date-in" id="sheet-q5-time" value="' + esc(s0.time24 || selOpt.suggestedTime24 || '10:00') + '" aria-label="발송 시각">' +
+          '</div>' +
+          nightWarn;
+      }
+
+      const guardHtml = ST.guardrail
         ? '<div class="sheet-guardrail-box">' +
-            '<div>⚠️ 광고 메시지는 카카오 규정상 오후 8시~오전 8시 발송이 제한돼요.</div>' +
-            '<div style="display:flex;gap:6px">' +
-              '<button type="button" class="sheet-alt-btn" data-pb-q5-fix="09:00">오전 9:00으로 맞추기</button>' +
-              '<button type="button" class="sheet-alt-btn" data-pb-q5-fix="19:30">오후 7:30으로 맞추기</button>' +
-            '</div>' +
+            '<div>⚠️ ' + esc(ST.guardrail.exactMessage || ('고마워톡에서는 [' + ST.guardrail.reason + '] 기능은 지원하지 않아요.')) + '</div>' +
+            (ST.guardrail.alternatives || []).slice(0, 2).map((a, ai) =>
+              '<button type="button" class="sheet-alt-btn" data-pb-alt="' + ai + '">✏️ 대안 적용: ' + esc(a.label) + '</button>'
+            ).join('') +
           '</div>'
         : '';
-      extraControls =
-        '<div class="sheet-date-row">' +
-          '<input type="date" class="sheet-date-in" id="sheet-q5-date" value="' + esc(s0.date || selOpt.suggestedDate || '') + '" aria-label="발송 날짜">' +
-          '<input type="time" class="sheet-date-in" id="sheet-q5-time" value="' + esc(s0.time24 || selOpt.suggestedTime24 || '10:00') + '" aria-label="발송 시각">' +
-        '</div>' +
-        nightWarn;
+
+      editDrawerHtml =
+        '<div class="sheet-edit-drawer" id="sheet-edit-drawer">' +
+          '<div class="sheet-edit-head">' +
+            '<span>✏️ 선택 내용 다듬기 (그대로 다음 눌러도 돼요)</span>' +
+          '</div>' +
+          extraControls +
+          '<textarea class="sheet-ta" id="sheet-edit-textarea" rows="3">' + esc(currentText) + '</textarea>' +
+          guardHtml +
+        '</div>';
     }
-
-    const guardHtml = ST.guardrail
-      ? '<div class="sheet-guardrail-box">' +
-          '<div>⚠️ ' + esc(ST.guardrail.exactMessage || ('고마워톡에서는 [' + ST.guardrail.reason + '] 기능은 지원하지 않아요.')) + '</div>' +
-          (ST.guardrail.alternatives || []).slice(0, 2).map((a, ai) =>
-            '<button type="button" class="sheet-alt-btn" data-pb-alt="' + ai + '">✏️ 대안 적용: ' + esc(a.label) + '</button>'
-          ).join('') +
-        '</div>'
-      : '';
-
-    editDrawerHtml =
-      '<div class="sheet-edit-drawer" id="sheet-edit-drawer">' +
-        '<div class="sheet-edit-head">' +
-          '<span>✏️ 선택 내용 다듬기 (그대로 다음 눌러도 돼요)</span>' +
-          '<button type="button" class="sheet-example-toggle" id="btn-sheet-voice" data-voice-target="sheet-edit-textarea">🎙️ 말로 수정</button>' +
-        '</div>' +
-        extraControls +
-        '<textarea class="sheet-ta" id="sheet-edit-textarea" rows="3">' + esc(currentText) + '</textarea>' +
-        guardHtml +
-      '</div>';
   }
 
   const nextLabel = '다음 (' + qNum + '/5) →';
@@ -10562,7 +10492,7 @@ function renderBottomSheetPhaseB(qNum, existingOverride) {
     '<div class="sheet-handle" aria-hidden="true"></div>' +
     '<div class="sheet-header-row">' +
       '<span class="sheet-title">' + esc((meta && meta.courseLabel) || (qNum + '단계 선택')) + '</span>' +
-      '<span class="sheet-sub-pill">' + qNum + '/5 · 선택 후 수정 가능</span>' +
+      '<span class="sheet-sub-pill">' + qNum + '/5 · 보기 선택 시 수정 가능</span>' +
     '</div>' +
     '<div class="sheet-scroll-body" id="sheet-scroll-body">' +
       '<div class="sheet-radio-list" id="sheet-radio-list">' + cardsHtml + '</div>' +
@@ -10572,22 +10502,22 @@ function renderBottomSheetPhaseB(qNum, existingOverride) {
       '<button type="button" class="sheet-primary-btn" id="btn-sheet-phase-b-next"' + (canProceed ? '' : ' disabled') + '>' + esc(nextLabel) + '</button>' +
     '</div>';
 
-  // 선택 후 수정 드로어가 열려 있으면 시트 내부를 부드럽게 내려 수정칸이 바로 보이게 정렬
-  if (selOpt && !selOpt.isSkip) {
-    const sb = $('#sheet-scroll-body');
-    const dr = $('#sheet-edit-drawer');
-    if (sb && dr) {
-      setTimeout(() => { try { sb.scrollTop = sb.scrollHeight; } catch (e) {} }, 40);
+  // ★ V4.4.1: 단계 진입 시(및 되돌아온 경우) 시트와 내부 목록 스크롤은 무조건 최상단(scrollTop = 0) 고정! (자동 포커스·강제 스크롤 전면 금지)
+  if (!opts.userPicked) {
+    resetPhaseBSheetScrollTop();
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(() => resetPhaseBSheetScrollTop());
     }
   }
 
-  // 라디오 보기 카드 클릭 ➔ 즉시 선택 + 하단 수정 칸 자동 채움
+  // 라디오 보기 카드 클릭 ➔ 즉시 선택 + '선택 내용 다듬기' 드로어 오픈
   $$('[data-pb-opt]', sh).forEach(btn => {
     btn.onclick = () => {
       const idx = Number(btn.dataset.pbOpt);
       ST.phaseBSelectedIdx = idx;
       ST.guardrail = null;
       const opt = ST.phaseBOptions[idx];
+      ST.phaseBEditDrawerOpen = !!(opt && !opt.isSkip);
       if (opt && !opt.isSkip) {
         if (qNum === 2) ST.skipFormQuestion = false;
         if (qNum === 4) {
@@ -10596,7 +10526,7 @@ function renderBottomSheetPhaseB(qNum, existingOverride) {
             preset: opt.intervalPreset || 'D1_D3',
             label: opt.intervalLabel || '1일 · 3일 뒤 연속 챙기기',
             days: opt.intervalDays || [1, 3],
-            message_hint: opt.editedText || opt.text
+            message_hint: toCleanDisplayText(opt.editedText || opt.text, '')
           });
         }
         if (qNum === 5) {
@@ -10605,7 +10535,7 @@ function renderBottomSheetPhaseB(qNum, existingOverride) {
           slots[0].date = opt.suggestedDate || slots[0].date;
           slots[0].time24 = opt.suggestedTime24 || slots[0].time24 || '10:00';
           slots[0].timeKo = Consult.formatTime24ToKo(slots[0].time24);
-          slots[0].message_hint = opt.editedText || opt.text;
+          slots[0].message_hint = toCleanDisplayText(opt.editedText || opt.text, '');
           syncQ5LegacyFlatFields();
         }
       } else if (opt && opt.isSkip) {
@@ -10613,7 +10543,7 @@ function renderBottomSheetPhaseB(qNum, existingOverride) {
         if (qNum === 4) ST.intervalConfig.preset = 'SKIP';
         if (qNum === 5) ST.dateReservation.mode = 'SKIP';
       }
-      renderBottomSheetPhaseB(qNum, opt && !opt.isSkip ? (opt.editedText || opt.text) : '');
+      renderBottomSheetPhaseB(qNum, opt && !opt.isSkip ? toCleanDisplayText(opt.editedText || opt.text, '') : '', { userPicked: true });
     };
   });
 
@@ -10630,9 +10560,6 @@ function renderBottomSheetPhaseB(qNum, existingOverride) {
       }
     });
   }
-  if ($('#btn-sheet-voice')) {
-    $('#btn-sheet-voice').onclick = () => toggleVoiceInput('sheet-edit-textarea', $('#btn-sheet-voice'), null);
-  }
   $$('[data-pb-q4-preset]', sh).forEach(pBtn => {
     pBtn.onclick = () => {
       const pid = pBtn.dataset.pbQ4Preset;
@@ -10646,7 +10573,8 @@ function renderBottomSheetPhaseB(qNum, existingOverride) {
       ST.intervalConfig = Object.assign({}, ST.intervalConfig, {
         enabled: true, preset: pid, label: info.label, days: info.days
       });
-      renderBottomSheetPhaseB(qNum, editTa ? editTa.value : selOpt.text);
+      ST.phaseBEditDrawerOpen = true;
+      renderBottomSheetPhaseB(qNum, editTa ? editTa.value : selOpt.text, { userPicked: true });
     };
   });
   if ($('#sheet-q5-date')) {
@@ -10654,7 +10582,8 @@ function renderBottomSheetPhaseB(qNum, existingOverride) {
       const slots = ensureQ5Slots();
       slots[0].date = e.target.value;
       syncQ5LegacyFlatFields();
-      renderBottomSheetPhaseB(qNum, editTa ? editTa.value : selOpt.text);
+      ST.phaseBEditDrawerOpen = true;
+      renderBottomSheetPhaseB(qNum, editTa ? editTa.value : selOpt.text, { userPicked: true });
     };
   }
   if ($('#sheet-q5-time')) {
@@ -10663,7 +10592,8 @@ function renderBottomSheetPhaseB(qNum, existingOverride) {
       slots[0].time24 = e.target.value || '10:00';
       slots[0].timeKo = Consult.formatTime24ToKo(slots[0].time24);
       syncQ5LegacyFlatFields();
-      renderBottomSheetPhaseB(qNum, editTa ? editTa.value : selOpt.text);
+      ST.phaseBEditDrawerOpen = true;
+      renderBottomSheetPhaseB(qNum, editTa ? editTa.value : selOpt.text, { userPicked: true });
     };
   }
   $$('[data-pb-q5-fix]', sh).forEach(fBtn => {
@@ -10673,7 +10603,8 @@ function renderBottomSheetPhaseB(qNum, existingOverride) {
       slots[0].timeKo = Consult.formatTime24ToKo(slots[0].time24);
       syncQ5LegacyFlatFields();
       ST.guardrail = null;
-      renderBottomSheetPhaseB(qNum, editTa ? editTa.value : selOpt.text);
+      ST.phaseBEditDrawerOpen = true;
+      renderBottomSheetPhaseB(qNum, editTa ? editTa.value : selOpt.text, { userPicked: true });
       showBotToast('발송 시각이 안전한 시간대로 변경되었어요!');
     };
   });
@@ -10683,14 +10614,14 @@ function renderBottomSheetPhaseB(qNum, existingOverride) {
       if (!alt || !selOpt) return;
       selOpt.editedText = alt.draftText || alt.detail;
       ST.guardrail = null;
-      renderBottomSheetPhaseB(qNum, selOpt.editedText);
+      ST.phaseBEditDrawerOpen = true;
+      renderBottomSheetPhaseB(qNum, selOpt.editedText, { userPicked: true });
     };
   });
 
   if ($('#btn-sheet-phase-b-next')) {
     $('#btn-sheet-phase-b-next').onclick = () => submitPhaseBAnswer();
   }
-  scrollChatToBottom();
 }
 
 async function submitPhaseBAnswer() {
@@ -10755,7 +10686,8 @@ async function submitPhaseBAnswer() {
           { label: '오전 9:00으로 맞추기', detail: '허용 시각 오전 9:00 발송', draftText: finalText }
         ]
       };
-      renderBottomSheetPhaseB(qNum, finalText);
+      ST.phaseBEditDrawerOpen = true;
+      renderBottomSheetPhaseB(qNum, finalText, { userPicked: true });
       return;
     }
     q5TimeList = [slots[0].time24 || '10:00'];
@@ -10772,7 +10704,8 @@ async function submitPhaseBAnswer() {
       exactMessage: localCheck.exactMessage || '',
       alternatives: localCheck.alternatives || []
     };
-    renderBottomSheetPhaseB(qNum, editTa ? editTa.value : finalText);
+    ST.phaseBEditDrawerOpen = true;
+    renderBottomSheetPhaseB(qNum, editTa ? editTa.value : finalText, { userPicked: true });
     return;
   }
 
@@ -10878,12 +10811,6 @@ function renderBottomSheetQuick1() {
       '<span class="sheet-title">1/3 · 보낼 메시지 내용 입력</span>' +
       '<span class="sheet-sub-pill" id="quick-char-count">0자</span>' +
     '</div>' +
-    '<button type="button" class="voice-btn" id="btn-quick-voice" data-voice-target="quick-msg-input">' +
-      '<span>🎙️</span><span id="quick-voice-label">음성으로 말하기</span>' +
-    '</button>' +
-    '<div class="voice-status-bar" id="quick-voice-status" hidden>' +
-      '<span class="voice-dot" aria-hidden="true"></span><span>듣고 있어요... 말씀이 끝나면 한 번 더 눌러주세요</span>' +
-    '</div>' +
     '<textarea class="sheet-ta" id="quick-msg-input" maxlength="600" placeholder="예) 추석 연휴 휴무 안내 알림톡 하나랑, 연휴 끝나고 가을 이벤트 광고 메시지 하나 세팅해 주세요">' + esc(ST.quickRawText || '') + '</textarea>' +
     '<div class="sheet-example-list">' +
       QUICK_EXAMPLES.map((ex, i) => '<button type="button" class="sheet-example-btn" data-qex-fill="' + i + '">' + esc(ex.title) + '</button>').join('') +
@@ -10900,7 +10827,6 @@ function renderBottomSheetQuick1() {
       saveInterviewDraft();
     });
   }
-  if ($('#btn-quick-voice')) $('#btn-quick-voice').onclick = () => toggleVoiceInput('quick-msg-input', $('#btn-quick-voice'), $('#quick-voice-status'));
   $$('[data-qex-fill]', sh).forEach(btn => {
     btn.onclick = () => {
       const ex = QUICK_EXAMPLES[Number(btn.dataset.qexFill)];
@@ -10961,7 +10887,6 @@ function renderBottomSheetQuick3() {
 }
 
 async function runQuickAnalyze(overrideText) {
-  stopVoiceInput();
   const ta = $('#quick-msg-input');
   const raw = String(overrideText !== undefined ? overrideText : (ta ? ta.value : ST.quickRawText) || '').trim();
   if (raw.length < 4) {
@@ -11677,7 +11602,7 @@ if ($('#quick-msg-input')) {
   });
 }
 
-// V4.0 Phase 3: 자유 이야기 브레인 덤프 & 무료 음성입력 이벤트 바인딩
+// V4.0 Phase 3: 자유 이야기 브레인 덤프 이벤트 바인딩
 if ($('#brain-dump-textarea')) {
   $('#brain-dump-textarea').addEventListener('input', e => {
     ST.brainDumpText = (e.target.value || '').trim();
@@ -11691,9 +11616,6 @@ if ($('#btn-brain-to-sectors')) $('#btn-brain-to-sectors').onclick = () => {
   renderStage1Sectors();
   goStage(1);
 };
-if ($('#btn-brain-voice')) $('#btn-brain-voice').onclick = () => toggleVoiceInput('brain-dump-textarea', $('#btn-brain-voice'), $('#brain-voice-status'));
-if ($('#btn-quick-voice')) $('#btn-quick-voice').onclick = () => toggleVoiceInput('quick-msg-input', $('#btn-quick-voice'), $('#quick-voice-status'));
-if ($('#btn-q-voice')) $('#btn-q-voice').onclick = () => toggleVoiceInput('interview-textarea', $('#btn-q-voice'), null);
 
 // 초기 진입 시 미완료 초안 이어하기 UI 점검 + PC 쇼케이스 가동 + 로그인 전 플로팅 위젯 완전 숨김 강제
 refreshAuthGateDraftUi();
@@ -11723,9 +11645,9 @@ window.BOT = {
   hasResumableDraft,
   refreshAuthGateDraftUi,
   resumeInterviewDraft,
-  isSpeechRecognitionSupported,
-  toggleVoiceInput,
-  stopVoiceInput,
+  toCleanDisplayText,
+  normalizeAnswersMap,
+  resetPhaseBSheetScrollTop,
   startFullCampaignFlow,
   startQuickMessageFlow,
   runQuickAnalyze,
@@ -11791,17 +11713,18 @@ window.BOT = {
   submitBlackboxReport,
   submitVipCustomQuote,
   enterStage5Summary,
+  renderStage5SummaryCard,
   generateAndSubmitCampaign,
   buildCampaignMasterJson: () => ST.lastGeneratedCampaign || Consult.assembleCampaign(null, {
     skipImageGen: true,
-    sectorId: ST.sectorId, subIndustry: ST.subIndustry, brandName: ST.brandName,
-    customScenarioInput: ST.customScenarioInput, customScenarioData: ST.customScenarioData, flowId: ST.flowId,
-    answers: ST.answers,
+    sectorId: ST.sectorId, subIndustry: toCleanDisplayText(ST.subIndustry, ''), brandName: toCleanDisplayText(ST.brandName, ''),
+    customScenarioInput: toCleanDisplayText(ST.customScenarioInput, ''), customScenarioData: ST.customScenarioData, flowId: ST.flowId,
+    answers: normalizeAnswersMap(ST.answers),
     skipFormQuestion: ST.skipFormQuestion,
     intervalConfig: ST.intervalConfig,
     dateReservation: ST.dateReservation,
-    pinnedConsultNotes: ST.pinnedConsultNotes.map(x => x.text),
-    partner: Object.assign({}, ST.partnerInfo, { businessName: ST.brandName, channel_name: ST.brandName }), brandAssets: {
+    pinnedConsultNotes: ST.pinnedConsultNotes.map(x => toCleanDisplayText(x, '')).filter(Boolean),
+    partner: Object.assign({}, ST.partnerInfo, { businessName: toCleanDisplayText(ST.brandName, ''), channel_name: toCleanDisplayText(ST.brandName, '') }), brandAssets: {
       logoBase64: ST.brandAssets.logoBase64, primaryColor: ST.brandAssets.primaryColor,
       secondaryColor: ST.brandAssets.secondaryColor, photos: ST.brandAssets.photos.filter(Boolean),
       photoMode: ST.brandAssets.photos.some(Boolean) ? 'uploaded' : 'ai_auto'

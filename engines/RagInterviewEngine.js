@@ -4423,6 +4423,619 @@
     });
   };
 
+  // ─────────────────────────────────────────────────────────────
+  // 8. V4.0 캠페인 본질 혁신 엔진
+  //    (1) Consult.localAnalyzeBrainDump / Consult.analyzeBrainDump
+  //        - 자유 발화(음성·주관식) 분석 -> 핵심 의도 요약 + 불가 기능/카카오 규정 실시간 교정 + 5단 코스 자동 초안 채움 + 부족 문항 핀셋 도출
+  //    (2) Consult.localAnalyzeQuickMessages / Consult.analyzeQuickMessages / Consult.assembleQuickMessageCampaign
+  //        - 유료 파트너 전용 단발·시리즈 퀵 모드 (알림톡 vs 광고 자동 판별 + 날짜/간격 발송 직렬화)
+  // ─────────────────────────────────────────────────────────────
+  function detectSectorFromBrainDump(text) {
+    var s = String(text || '');
+    if (/국회의원|시장\s*후보|구청장|시의원|도의원|군수|선거|공약|의정|캠프|후보자|지역구/.test(s)) {
+      return { sectorId: 'community', subIndustry: '정치·의정 캠프' };
+    }
+    if (/교회|집회|부흥회|예배|목사|성도|사찰|성당|후원|협회|동호회|커뮤니티|동창회|모임/.test(s)) {
+      return { sectorId: 'community', subIndustry: /교회|집회|예배|성도/.test(s) ? '교회·신앙 모임' : '협회·커뮤니티' };
+    }
+    if (/학원|수학|영어|국어|입시|교습소|공부방|원생|학부모|설명회|방학\s*특강|레벨테스트/.test(s)) {
+      return { sectorId: 'academy', subIndustry: /수학/.test(s) ? '수학학원' : (/영어/.test(s) ? '영어학원' : '교육·입시 학원') };
+    }
+    if (/치과|병원|의원|한의원|피부과|성형외과|산부인과|약국|검진|진료|내원/.test(s)) {
+      return { sectorId: 'professional', subIndustry: /치과/.test(s) ? '치과 병의원' : (/한의원/.test(s) ? '한의원' : '병의원·클리닉') };
+    }
+    if (/세무|회계|법무|변호사|노무|변리사|특허|부동산|보험|컨설팅|절세|기장/.test(s)) {
+      return { sectorId: 'professional', subIndustry: /세무|회계|절세/.test(s) ? '세무·회계 전문' : '전문직 컨설팅' };
+    }
+    if (/카페|식당|음식점|베이커리|빵집|네일|미용실|헤어|뷰티|피부관리|헬스|PT|필라테스|요가|복근|매장|가게|점포/.test(s)) {
+      return { sectorId: 'local_store', subIndustry: /헬스|PT|필라테스|요가|복근/.test(s) ? 'PT·피트니스' : (/카페|베이커리/.test(s) ? '카페·베이커리' : '오프라인 매장') };
+    }
+    if (/쇼핑몰|스마트스토어|농원|사과|과일|농산물|커머스|프리오더|공구|공동구매|신상|브랜드|굿즈|택배|배송/.test(s)) {
+      return { sectorId: 'ecommerce', subIndustry: /사과|과일|농원|농산물/.test(s) ? '산지직송 농수산' : '온라인 커머스·브랜드' };
+    }
+    if (/강의|특강|웨비나|코칭|유튜브|유튜버|지식창업|전자책|VOD|클래스|온라인\s*수업|멘토링|강사/.test(s)) {
+      return { sectorId: 'online_edu', subIndustry: '온라인 강의·코칭' };
+    }
+    return { sectorId: 'other', subIndustry: '' };
+  }
+
+  CONSULT.localAnalyzeBrainDump = function (rawText, ctx) {
+    ctx = ctx || {};
+    var text = String(rawText || '').replace(/\s+/g, ' ').trim();
+    var det = detectSectorFromBrainDump(text);
+    var sectorId = ctx.sectorId || det.sectorId || 'other';
+    var secObj = CONSULT.getSector(sectorId);
+    var subLabel = det.subIndustry || ctx.subIndustry || (secObj ? secObj.shortTitle : '맞춤 캠페인');
+    if (sectorId === 'other' && text) {
+      var parsedLbl = CONSULT.sanitizeSubIndustryLabel(text, 'other');
+      if (parsedLbl && parsedLbl.cleanLabel && parsedLbl.cleanLabel.length >= 2) {
+        subLabel = parsedLbl.cleanLabel;
+      }
+    }
+
+    // 1. 고마워톡 기능·카카오 규정 정밀 스캔 (다중 항목 전부 수집)
+    var adviceList = [];
+    var seenRuleIds = {};
+    var rules = CONSULT.getFeasibilityRules() || [];
+    for (var i = 0; i < rules.length; i++) {
+      var rule = rules[i];
+      if (!rule || seenRuleIds[rule.id]) continue;
+      if (rule.id === 'night_friendtalk') {
+        var nc = CONSULT.checkNightPolicyForMessage(4, text, []);
+        if (!nc || !nc.blocked) continue;
+      }
+      var pats = rule.patterns || [];
+      var matched = false;
+      for (var j = 0; j < pats.length; j++) {
+        if (pats[j].test(text)) { matched = true; break; }
+      }
+      if (matched) {
+        seenRuleIds[rule.id] = true;
+        var alt0 = (rule.alternatives && rule.alternatives[0]) || { title: '고마워톡 맞춤 대안 구성', detail: '고마워톡 공식 자동화 흐름으로 더 안정적으로 구현할 수 있어요.' };
+        var shortUnsupported = rule.title || '해당 기능';
+        var shortAlt = alt0.title || '고마워톡 공식 대안';
+        adviceList.push({
+          ruleId: rule.id,
+          unsupportedItem: shortUnsupported,
+          reason: rule.reason || '',
+          alternativeTitle: shortAlt,
+          alternativeDetail: alt0.detail || '',
+          coachingCopy: '파트너님, [' + shortUnsupported + ']은 지원되지 않지만 대신 고마워톡의 [' + shortAlt + ']으로 구성하면 효과가 훨씬 뛰어납니다!'
+        });
+      }
+    }
+
+    // 추가 카카오 규정 체크: 첫 알림톡에 할인/쿠폰/이벤트 직접 발송 언급 시 실시간 교정
+    var mentionsFirstAlimtalkPromo = /(?:첫\s*알림톡|즉시\s*(?:오는\s*)?알림톡|알림톡(?:으로|에|에서)?)[^.\n]{0,30}(?:쿠폰|할인|특가|무료\s*증정|이벤트|프로모션)|(?:쿠폰|할인|특가|무료\s*증정|이벤트)[^.\n]{0,24}(?:첫\s*알림톡|알림톡으로)/.test(text);
+    if (mentionsFirstAlimtalkPromo && !seenRuleIds['alimtalk_promo_split']) {
+      seenRuleIds['alimtalk_promo_split'] = true;
+      adviceList.push({
+        ruleId: 'alimtalk_promo_split',
+        unsupportedItem: '첫 알림톡 내 할인·쿠폰 직접 발송',
+        reason: '카카오 심사 규정상 첫 알림톡은 순수 접수 확인·정보 안내만 가능하며 할인·쿠폰·이벤트 문구는 반려됩니다.',
+        alternativeTitle: '첫 알림톡(접수 확인) 직후 첫 광고에 쿠폰·혜택 자동 발송',
+        alternativeDetail: '신청 즉시 순수 정보성 첫 알림톡으로 100% 도달시킨 뒤, 후속 첫 광고 메시지에 할인 쿠폰과 혜택 버튼을 자동 발송해 드립니다.',
+        coachingCopy: '파트너님, [첫 알림톡 내 할인·쿠폰 직접 발송]은 카카오 규정상 지원되지 않지만 대신 고마워톡의 [첫 알림톡(접수 확인) 직후 첫 광고에 쿠폰·혜택 자동 발송]으로 구성하면 효과가 훨씬 뛰어납니다!'
+      });
+    }
+
+    // 2. 5단 코스 자동 초안 추출 (Smart Pre-fill) & 부족 항목(missingQuestions) 판별
+    var tossHints = CONSULT.autoTossScheduleHints(text);
+    var promoOffer = extractPromoOfferFromAnswers({ 1: text, 3: text, 4: text });
+    var parsedSurvey = parseSurveyQuestionFromAnswer(text, subLabel, 0);
+    var hasSurveySignal = !!(
+      (parsedSurvey && parsedSurvey.hasExplicitOptions) ||
+      /(?:질문|설문|객관식|선택지|분기|유형별|수준별|학년별|관심사별|고민별|구분해서|나누어|나눠서)/.test(text)
+    );
+    var hasFirstMsgSignal = /(?:즉시|바로\s*(?:안내|발송|보내|전송|지급)|첫\s*알림톡|접수\s*확인|환영|가이드|PDF|자료집|체크리스트|오시는\s*길|입장권|예약\s*확인|링크\s*발송)/.test(text) || mentionsFirstAlimtalkPromo;
+    var hasIntervalSignal = !!(
+      tossHints.interval ||
+      /(?:후속|며칠\s*뒤|다음\s*날|익일|1일\s*뒤|3일\s*뒤|일주일|매주|매월|연재|칼럼|리마인드|쿠폰|할인|이벤트|혜택|방문\s*유도|재방문|상담\s*유도)/.test(text)
+    );
+    var hasDateSignal = !!(tossHints.dateReservation && tossHints.dateReservation.date);
+
+    var prefilledAnswers = {};
+    var prefilledMap = { 1: false, 2: false, 3: false, 4: false, 5: false };
+
+    // Q1 (① 신청페이지): 자유 발화 원문 핵심 정리
+    if (text.length >= 6) {
+      prefilledAnswers[1] = tFirst(text, 140);
+      prefilledMap[1] = true;
+    }
+
+    // Q2 (② 신청질문): 설문·분기 신호가 있을 때만 자동 초안 채움
+    if (hasSurveySignal) {
+      if (parsedSurvey && parsedSurvey.hasExplicitOptions && parsedSurvey.options.length >= 2) {
+        var optStr = parsedSurvey.options.slice(0, 3).map(function (o) { return "'" + o.answer_text + "'"; }).join(' / ');
+        prefilledAnswers[2] = parsedSurvey.question_text + ' — ' + optStr;
+      } else {
+        prefilledAnswers[2] = '현재 가장 관심 있는 항목을 선택해 주세요 — ' + "'빠른 상담·체험 희망' / '핵심 안내 자료 먼저 보기' / '맞춤 일정·비용 확인'";
+      }
+      prefilledMap[2] = true;
+    }
+
+    // Q3 (③ 첫 알림톡): 즉시 안내 신호 시 카카오 규정 준수 정보성 원고로 안전 정제해 채움
+    if (hasFirstMsgSignal) {
+      var cleanQ3 = stripAlimtalkPromoCopy(
+        '신청 즉시 접수 확인과 ' + tFirst(subLabel + ' 핵심 안내·이용 방법', 36) + '을 순수 정보성 첫 알림톡으로 자동 발송합니다.',
+        subLabel
+      );
+      prefilledAnswers[3] = cleanQ3;
+      prefilledMap[3] = true;
+    }
+
+    // Q4 (④ 며칠뒤 자동): 간격·후속·쿠폰 신호 시 자동 세팅
+    var suggestedInterval = null;
+    if (hasIntervalSignal) {
+      if (tossHints.interval) {
+        suggestedInterval = Object.assign({}, tossHints.interval);
+      } else {
+        suggestedInterval = {
+          enabled: true,
+          preset: 'D1_D3',
+          label: '1일 · 3일 뒤 연속 챙기기',
+          days: [1, 3],
+          displayLabel: '1일 · 3일 뒤 연속 챙기기',
+          message_hint: ''
+        };
+      }
+      var q4Body = promoOffer && promoOffer.hasPromo
+        ? (suggestedInterval.label + ' 일정으로 채널 친구 전용 ' + promoOffer.phrase + ' 및 핵심 사례 광고 메시지를 자동 발송합니다.')
+        : (suggestedInterval.label + ' 일정으로 고객 관심사에 맞춘 핵심 안내와 상담·방문 유도 광고 메시지를 자동 발송합니다.');
+      suggestedInterval.message_hint = q4Body;
+      prefilledAnswers[4] = q4Body;
+      prefilledMap[4] = true;
+    }
+
+    // Q5 (⑤ 날짜지정): 구체적 날짜·시각 감지 시 자동 세팅
+    var suggestedDateReservation = null;
+    if (hasDateSignal) {
+      suggestedDateReservation = Object.assign({}, tossHints.dateReservation);
+      var slotMsg = suggestedDateReservation.message_hint || (tFirst(subLabel + ' 주요 일정·행사 안내', 42));
+      suggestedDateReservation.slots = [{
+        date: suggestedDateReservation.date,
+        time24: suggestedDateReservation.time24 || '09:30',
+        timeKo: suggestedDateReservation.timeKo || CONSULT.formatTime24ToKo(suggestedDateReservation.time24 || '09:30'),
+        message: slotMsg,
+        message_hint: slotMsg
+      }];
+      prefilledAnswers[5] = suggestedDateReservation.date + ' ' + (suggestedDateReservation.timeKo || '오전 9:30') + ' 정각에 ' + slotMsg + ' 발송';
+      prefilledMap[5] = true;
+    }
+
+    var missingQuestions = [];
+    for (var q = 1; q <= 5; q++) {
+      if (!prefilledMap[q]) missingQuestions.push(q);
+    }
+
+    // 3. 핵심 의도 2줄 요약
+    var summaryLine1 = '[' + subLabel + '] ' + tFirst(text, 44) + ' 중심으로 고객을 모으는 맞춤 캠페인입니다.';
+    var summaryLine2 = (promoOffer && promoOffer.hasPromo)
+      ? ('첫 알림톡으로 안전하게 접수를 확인하고, 후속 광고에서 ' + promoOffer.phrase + '로 전환을 높이는 흐름으로 정리했습니다.')
+      : (hasDateSignal
+        ? ('신청 즉시 첫 알림톡으로 신뢰를 쌓고, 지정하신 일정(' + suggestedDateReservation.date + ')에 맞춰 자동 발송되도록 설계했습니다.')
+        : '신청페이지로 고객을 모은 뒤 즉시 첫 알림톡과 후속 자동 카톡으로 자연스럽게 전환되는 흐름으로 정리했습니다.');
+
+    return {
+      source: 'local',
+      sectorId: sectorId,
+      subIndustry: subLabel,
+      goalSummary: summaryLine1 + '\n' + summaryLine2,
+      summaryLine1: summaryLine1,
+      summaryLine2: summaryLine2,
+      adviceList: adviceList,
+      prefilledAnswers: prefilledAnswers,
+      prefilledMap: prefilledMap,
+      missingQuestions: missingQuestions,
+      intervalConfig: suggestedInterval,
+      dateReservation: suggestedDateReservation,
+      customScenarioData: {
+        flowId: 'CUSTOM_AI_FLOW',
+        isCustomScenario: true,
+        goalText: text,
+        flowTitle: tFirst(subLabel + ' 맞춤 자동 카톡', 28),
+        reason: summaryLine1,
+        pills: [
+          { icon: '📋', text: tFirst(subLabel + ' 신청', 14) },
+          { icon: '💬', text: '즉시 첫 알림톡' },
+          { icon: '⏰', text: hasDateSignal ? '정각 예약·자동 발송' : '후속 맞춤 광고' }
+        ],
+        useWebzine: /칼럼|연재|웹진|주보|스토리/.test(text)
+      }
+    };
+  };
+
+  CONSULT.analyzeBrainDump = function (rawText, ctx) {
+    ctx = ctx || {};
+    var local = CONSULT.localAnalyzeBrainDump(rawText, ctx);
+    if (!CONSULT.hasAiAvailable(ctx) || String(rawText || '').trim().length < 6) {
+      return Promise.resolve(local);
+    }
+
+    var sys = [
+      '당신은 고마워톡 전담 캠페인 컨설턴트입니다. 파트너님의 자유 이야기(음성·주관식 메모)를 읽고:',
+      '1) 파악된 업종·타겟·캠페인 목표를 2줄로 깔끔하게 요약하세요.',
+      '2) 고마워톡 기능 및 카카오 규정(알림톡은 순수 정보성·쿠폰/할인어 불가·24시간 가능, 광고는 쿠폰/혜택/이미지 가능·오후 8시~오전 8시 제한, 실시간 개인 영상 렌더링·카톡방 1:1 AI 채팅·자체 카드결제·신청폼 파일첨부 불가)에 비추어 미지원 항목이 있으면 반드시 다정한 대안을 제안하세요.',
+      '3) 5단 코스(1:신청페이지, 2:신청질문, 3:첫 알림톡, 4:며칠뒤 자동, 5:날짜지정) 중 자유 이야기에서 이미 파악된 항목만 고품질 초안으로 채우고, 언급되지 않은 항목은 빈 문자열("")로 비워 두세요.',
+      '금지어(' + TOSS_BANNED_LIT + ') 절대 사용 금지. 호칭은 항상 "파트너님"으로 통일하고 공식 용어(신청페이지, 첫 알림톡, 알림톡, 광고, 채널 추가 전)만 사용하세요.',
+      '출력 JSON만: {"sectorId":"online_edu|academy|professional|local_store|ecommerce|community|other","subIndustry":"12자이내업종","summaryLine1":"1줄요약","summaryLine2":"2줄요약","advice":[{"unsupportedItem":"...","alternativeTitle":"...","coachingCopy":"파트너님, [...]은 지원되지 않지만 대신 고마워톡의 [...]으로 구성하면 효과가 훨씬 뛰어납니다!"}],"drafts":{"1":"...","2":"...","3":"...","4":"...","5":"..."}}'
+    ].join('\n');
+
+    var user = '[파트너님 자유 이야기]\n' + String(rawText || '').trim() + '\n\n[로컬 규정 체크 참고]\n' + JSON.stringify({
+      detectedSector: local.sectorId,
+      detectedSub: local.subIndustry,
+      localWarnings: local.adviceList.map(function (a) { return a.unsupportedItem + ' -> ' + a.alternativeTitle; })
+    }) + '\n\nJSON만 출력하세요.';
+
+    return Promise.resolve().then(function () {
+      return TOSS.callAI({
+        mode: ctx.mode, proxyUrl: ctx.proxyUrl, token: ctx.token,
+        system: sys, user: user, temperature: 0.35, maxOutputTokens: 2048
+      });
+    }).then(function (raw) {
+      var o = extractJson(raw);
+      if (!o || typeof o !== 'object') return local;
+      var merged = Object.assign({}, local, { source: 'ai' });
+      if (o.sectorId && CONSULT.getSector(o.sectorId)) merged.sectorId = o.sectorId;
+      if (o.subIndustry) merged.subIndustry = CONSULT.cleanPartnerText(tFirst(String(o.subIndustry).trim(), 16));
+      if (o.summaryLine1) merged.summaryLine1 = CONSULT.cleanPartnerText(String(o.summaryLine1).trim());
+      if (o.summaryLine2) merged.summaryLine2 = CONSULT.cleanPartnerText(String(o.summaryLine2).trim());
+      merged.goalSummary = [merged.summaryLine1, merged.summaryLine2].filter(Boolean).join('\n');
+
+      // 로컬에서 잡힌 필수 불가 기능 가드레일은 절대 누락시키지 않고 AI 조언과 병합
+      if (Array.isArray(o.advice) && o.advice.length) {
+        var extraAdvice = o.advice.filter(function (a) { return a && a.coachingCopy; }).map(function (a) {
+          return {
+            ruleId: 'ai_advice',
+            unsupportedItem: CONSULT.cleanPartnerText(a.unsupportedItem || '요청 항목'),
+            alternativeTitle: CONSULT.cleanPartnerText(a.alternativeTitle || '고마워톡 맞춤 대안'),
+            coachingCopy: CONSULT.cleanPartnerText(a.coachingCopy)
+          };
+        });
+        if (!merged.adviceList.length) merged.adviceList = extraAdvice.slice(0, 2);
+      }
+
+      if (o.drafts && typeof o.drafts === 'object') {
+        var nextAnswers = Object.assign({}, local.prefilledAnswers);
+        var nextMap = Object.assign({}, local.prefilledMap);
+        for (var q = 1; q <= 5; q++) {
+          var v = String(o.drafts[String(q)] || '').trim();
+          if (v.length >= 6) {
+            if (q === 3) v = stripAlimtalkPromoCopy(v, merged.subIndustry);
+            nextAnswers[q] = CONSULT.cleanPartnerText(v);
+            nextMap[q] = true;
+          }
+        }
+        var nextMissing = [];
+        for (var k = 1; k <= 5; k++) {
+          if (!nextMap[k]) nextMissing.push(k);
+        }
+        merged.prefilledAnswers = nextAnswers;
+        merged.prefilledMap = nextMap;
+        merged.missingQuestions = nextMissing;
+      }
+      if (merged.customScenarioData) {
+        merged.customScenarioData.flowTitle = tFirst(merged.subIndustry + ' 맞춤 자동 카톡', 28);
+        merged.customScenarioData.reason = merged.summaryLine1;
+      }
+      return sanitizeObject(merged);
+    }).catch(function () {
+      return local;
+    });
+  };
+
+  // ── V4.0 Phase 2: 유료 파트너 전용 단발·시리즈 메시지 퀵 모드 분석기 & 직렬화기
+  function defaultFutureDateStr(offsetDays) {
+    var d = new Date(Date.now() + (offsetDays || 2) * 86400000);
+    var p2 = function (n) { return String(n).padStart(2, '0'); };
+    return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+  }
+
+  CONSULT.localAnalyzeQuickMessages = function (rawText, ctx) {
+    ctx = ctx || {};
+    var text = String(rawText || '').replace(/\s+/g, ' ').trim();
+    var brand = String(ctx.brandName || '우리 브랜드').trim() || '우리 브랜드';
+    if (!text) {
+      return { source: 'local', items: [], guideSummary: '' };
+    }
+
+    // 접속사/쉼표/줄바꿈으로 1~3개 메시지 의도 분리
+    var rawParts = text
+      .split(/(?:그리고|또\s*하나|하나랑|하나와|하고\s*,|,\s*그리고|,\s*연휴\s*끝나고|,\s*이후|;\s*|\n+)/)
+      .map(function (p) { return p.replace(/^(?:그리고|또|이어서|그\s*다음에?)\s*/, '').trim(); })
+      .filter(function (p) { return p.length >= 4; });
+    if (!rawParts.length) rawParts = [text];
+    rawParts = rawParts.slice(0, 3);
+
+    var items = rawParts.map(function (clause, idx) {
+      var isAd = /(?:광고|이벤트|할인|쿠폰|특가|프로모션|혜택|세일|신메뉴|오픈\s*기념|증정|선착순|모집|가을\s*이벤트|봄\s*이벤트|여름\s*이벤트|겨울\s*이벤트|블랙프라이데이)/.test(clause);
+      var isExplicitInfo = /(?:휴무|영업시간|휴진|공지|일정\s*안내|장소\s*변경|예약\s*확인|접수\s*확인|결제\s*확인|배송\s*안내|알림톡)/.test(clause);
+      // 할인·쿠폰·이벤트 키워드가 있으면 무조건 광고로 판별 (카카오 심사 규정 우선)
+      var category = isAd ? 'AD_MESSAGE' : (isExplicitInfo ? 'ALIMTALK_INFO' : 'AD_MESSAGE');
+      var hintDate = CONSULT.autoTossScheduleHints(clause);
+      var suggestedDate = (hintDate && hintDate.dateReservation && hintDate.dateReservation.date)
+        ? hintDate.dateReservation.date
+        : defaultFutureDateStr((idx + 1) * 2);
+      var suggestedTime24 = (hintDate && hintDate.dateReservation && hintDate.dateReservation.time24)
+        ? hintDate.dateReservation.time24
+        : (idx === 0 ? '10:00' : '11:00');
+      var intervalDays = idx === 0 ? 1 : (idx === 1 ? 3 : 7);
+
+      var cleanClause = clause
+        .replace(/(?:알림톡|광고\s*메시지|광고|메시지)?\s*(?:하나랑|하나와|하나|1건|2건)?\s*(?:세팅해\s*주세요|만들어\s*주세요|보내고\s*싶어요|보내주세요|부탁해요|부탁드립니다)\.?$/g, '')
+        .trim() || clause;
+      var shortTitle = tFirst(cleanClause, 24);
+
+      if (category === 'ALIMTALK_INFO') {
+        var safeInfoBody = stripAlimtalkChannelAddSolicitation(stripAlimtalkPromoCopy(
+          '안녕하세요 #{이름}님, ' + brand + '입니다.\n\n' +
+          '■ 안내 내용\n' + cleanClause + ' 관련 일정을 안내해 드립니다.\n\n' +
+          '이용에 참고해 주시길 바라며, 궁금하신 점은 아래 버튼으로 편하게 확인해 주세요.',
+          shortTitle
+        ));
+        return {
+          id: 'qm_' + (idx + 1),
+          index: idx + 1,
+          category: 'ALIMTALK_INFO',
+          template_type: 'ALIMTALK',
+          typeLabel: '알림톡',
+          typeBadge: '📢 알림톡 (순수 정보성 · 24시간 가능)',
+          complianceNote: '순수 정보·공지 안내로 분류되어 24시간 발송 가능합니다. (쿠폰·할인어 사용 불가)',
+          title: shortTitle,
+          body: safeInfoBody,
+          buttonName: '상세 안내 보기',
+          sendDate: suggestedDate,
+          sendTime24: suggestedTime24,
+          intervalDays: intervalDays
+        };
+      }
+
+      var adBody = '#{이름}님, 안녕하세요! ' + brand + '입니다.\n\n' +
+        '✨ ' + cleanClause + ' 소식을 채널 친구분들께 가장 먼저 전해드려요!\n' +
+        '지금 아래 버튼을 눌러 자세한 혜택과 참여 방법을 확인해 보세요.';
+      return {
+        id: 'qm_' + (idx + 1),
+        index: idx + 1,
+        category: 'AD_MESSAGE',
+        template_type: 'FREE_FRIENDTALK',
+        typeLabel: '광고',
+        typeBadge: '🎁 광고 (혜택·쿠폰·이미지 가능 · 08:00~20:00)',
+        complianceNote: '혜택·이벤트·쿠폰·이미지 포함이 가능한 광고 메시지입니다. (오후 8시~오전 8시 야간 발송 제한)',
+        title: shortTitle,
+        body: adBody,
+        buttonName: /쿠폰|할인/.test(clause) ? '혜택 쿠폰 받기' : '이벤트 자세히 보기',
+        sendDate: suggestedDate,
+        sendTime24: suggestedTime24,
+        intervalDays: intervalDays
+      };
+    });
+
+    var alimCnt = items.filter(function (x) { return x.category === 'ALIMTALK_INFO'; }).length;
+    var adCnt = items.length - alimCnt;
+    var guideSummary = '총 ' + items.length + '건의 메시지를 카카오 규정에 맞춰 자동 분류했어요 (알림톡 ' + alimCnt + '건 · 광고 ' + adCnt + '건).';
+    return sanitizeObject({
+      source: 'local',
+      items: items,
+      guideSummary: guideSummary
+    });
+  };
+
+  CONSULT.analyzeQuickMessages = function (rawText, ctx) {
+    ctx = ctx || {};
+    var local = CONSULT.localAnalyzeQuickMessages(rawText, ctx);
+    if (!CONSULT.hasAiAvailable(ctx) || String(rawText || '').trim().length < 4) {
+      return Promise.resolve(local);
+    }
+
+    var brand = String(ctx.brandName || '우리 브랜드').trim() || '우리 브랜드';
+    var sys = [
+      '당신은 고마워톡 유료 파트너 전담 메시지 기획자입니다.',
+      '파트너님의 단발·시리즈 메시지 요청을 최대 3개 메시지로 분리하고, 카카오 심사 규정에 따라 각 메시지를 반드시 ALIMTALK_INFO(알림톡: 순수 정보성·휴무/일정/공지·24시간 가능·쿠폰/할인어 불가) 또는 AD_MESSAGE(광고: 혜택/쿠폰/이벤트/이미지 가능·오후 8시~오전 8시 발송 제한)로 판별해 완성도 높은 초안 원고를 작성하세요.',
+      '금지어(' + TOSS_BANNED_LIT + ') 절대 사용 금지. 호칭은 항상 "파트너님"으로 통일하고 공식 용어(알림톡, 광고, 채널 추가 전)만 사용하며, 알림톡 본문에 채널 추가 유도 문구를 절대 넣지 마세요.',
+      '출력 JSON만: {"guideSummary":"1줄요약","items":[{"category":"ALIMTALK_INFO|AD_MESSAGE","title":"24자이내제목","body":"완성원고(#{이름}님 포함)","buttonName":"12자이내버튼명","complianceNote":"규정가이드1줄"}]}'
+    ].join('\n');
+
+    var user = '[브랜드/채널명] ' + brand + '\n[파트너님 요청]\n' + String(rawText || '').trim() + '\n\nJSON만 출력하세요.';
+    return Promise.resolve().then(function () {
+      return TOSS.callAI({
+        mode: ctx.mode, proxyUrl: ctx.proxyUrl, token: ctx.token,
+        system: sys, user: user, temperature: 0.35, maxOutputTokens: 2048
+      });
+    }).then(function (raw) {
+      var o = extractJson(raw);
+      if (!o || !Array.isArray(o.items) || !o.items.length) return local;
+      var items = o.items.slice(0, 3).map(function (it, idx) {
+        var base = local.items[idx] || local.items[0];
+        var isAlim = String(it.category || '').toUpperCase() === 'ALIMTALK_INFO';
+        // 혹시 AI가 할인/쿠폰 내용을 ALIMTALK_INFO로 잘못 분류했으면 강제 교정
+        if (isAlim && /(?:쿠폰|할인|특가|세일|이벤트|프로모션|무료\s*증정)/.test(String(it.title || '') + ' ' + String(it.body || ''))) {
+          isAlim = false;
+        }
+        var rawBody = CONSULT.cleanPartnerText(String(it.body || (base && base.body) || ''));
+        var finalBody = isAlim ? stripAlimtalkChannelAddSolicitation(stripAlimtalkPromoCopy(rawBody, it.title || brand)) : rawBody;
+        return {
+          id: 'qm_' + (idx + 1),
+          index: idx + 1,
+          category: isAlim ? 'ALIMTALK_INFO' : 'AD_MESSAGE',
+          template_type: isAlim ? 'ALIMTALK' : 'FREE_FRIENDTALK',
+          typeLabel: isAlim ? '알림톡' : '광고',
+          typeBadge: isAlim ? '📢 알림톡 (순수 정보성 · 24시간 가능)' : '🎁 광고 (혜택·쿠폰·이미지 가능 · 08:00~20:00)',
+          complianceNote: CONSULT.cleanPartnerText(it.complianceNote || (isAlim
+            ? '순수 정보·공지 안내로 24시간 발송 가능합니다. (쿠폰·할인어 사용 불가)'
+            : '혜택·쿠폰·이미지 포함이 가능한 광고 메시지입니다. (오후 8시~오전 8시 발송 제한)')),
+          title: CONSULT.cleanPartnerText(tFirst(it.title || (base && base.title) || ('메시지 ' + (idx + 1)), 24)),
+          body: finalBody,
+          buttonName: CONSULT.cleanPartnerText(tFirst(it.buttonName || (base && base.buttonName) || '자세히 보기', 14)),
+          sendDate: (base && base.sendDate) || defaultFutureDateStr((idx + 1) * 2),
+          sendTime24: (base && base.sendTime24) || '10:00',
+          intervalDays: (base && base.intervalDays) || (idx === 0 ? 1 : (idx === 1 ? 3 : 7))
+        };
+      });
+      return sanitizeObject({
+        source: 'ai',
+        items: items,
+        guideSummary: CONSULT.cleanPartnerText(o.guideSummary || local.guideSummary)
+      });
+    }).catch(function () {
+      return local;
+    });
+  };
+
+  CONSULT.assembleQuickMessageCampaign = function (ctx) {
+    ctx = ctx || {};
+    var now = new Date();
+    var p2 = function (n) { return String(n).padStart(2, '0'); };
+    var ymd = now.getFullYear() + p2(now.getMonth() + 1) + p2(now.getDate());
+    var partner = ctx.partner || {};
+    var rawBrand = String(ctx.brandName || partner.businessName || partner.channel_name || '').trim();
+    if (/(?:\uB300\uD45C\uB2D8|\uC0AC\uC7A5\uB2D8|\uD30C\uD2B8\uB108\uB2D8)\s*$/.test(rawBrand)) rawBrand = '';
+    var channel = rawBrand || '파트너 브랜드 채널';
+    var deliveryType = (String(ctx.deliveryType || 'DATE').toUpperCase() === 'INTERVAL') ? 'INTERVAL' : 'DATE';
+    var items = Array.isArray(ctx.items) && ctx.items.length ? ctx.items.slice(0, 3) : CONSULT.localAnalyzeQuickMessages(ctx.rawText || '공지 안내', { brandName: channel }).items;
+    var baseUrl = 'https://gomawartalk.com';
+
+    var seqList = items.map(function (it, idx) {
+      var isAlim = it.category === 'ALIMTALK_INFO' || it.template_type === 'ALIMTALK';
+      var tType = isAlim ? 'ALIMTALK' : 'FREE_FRIENDTALK';
+      var days = Math.max(1, Number(it.intervalDays) || (idx === 0 ? 1 : (idx === 1 ? 3 : 7)));
+      var t24 = it.sendTime24 || '10:00';
+      var bodyText = isAlim ? stripAlimtalkChannelAddSolicitation(stripAlimtalkPromoCopy(it.body || '', it.title || channel)) : String(it.body || '');
+      return {
+        step: idx + 1,
+        timing: 'AFTER_' + days + '_DAYS_' + t24.replace(':', ''),
+        step_short_label: '+' + days + '일 뒤',
+        send_time_label: CONSULT.formatTime24ToKo(t24),
+        template_type: tType,
+        template_id: TOSS_TEMPLATE_ID,
+        has_spotlight_branch: false,
+        branch_pair: null,
+        branches: [{
+          priority: 1,
+          condition_desc: '모두 (기존 캠페인 수신자)',
+          template_id: TOSS_TEMPLATE_ID,
+          variables: { '콘텐츠 제목': tFirst(it.title || channel, 40), '콘텐츠 소개': bodyText },
+          sheet_fallback_strings: {},
+          image_ratio: '800x400',
+          image_copy: { badge: isAlim ? '공지 알림톡' : '이벤트·안내 광고', headline: tFirst(it.title || channel, 28), subtext: channel },
+          body_text_400chars: bodyText,
+          buttons: [{ name: tFirst(it.buttonName || '자세히 보기', 14), link_type: 'WL', webzine_anchor: '', url: baseUrl }],
+          cards_800x600: []
+        }]
+      };
+    });
+
+    var dateList = items.map(function (it, idx) {
+      var isAlim = it.category === 'ALIMTALK_INFO' || it.template_type === 'ALIMTALK';
+      var tType = isAlim ? 'ALIMTALK' : 'FREE_FRIENDTALK';
+      var sDate = it.sendDate || defaultFutureDateStr((idx + 1) * 2);
+      var t24 = it.sendTime24 || '10:00';
+      var tKo = CONSULT.formatTime24ToKo(t24);
+      var bodyText = isAlim ? stripAlimtalkChannelAddSolicitation(stripAlimtalkPromoCopy(it.body || '', it.title || channel)) : String(it.body || '');
+      return {
+        quick_single_mode: deliveryType === 'DATE',
+        slot_index: idx + 1,
+        mode: 'ONCE',
+        send_date: sDate,
+        send_time: t24,
+        send_time_ko: tKo,
+        send_datetime: sDate + ' ' + t24,
+        title: tFirst(it.title || ('지정 발송 ' + (idx + 1)), 28),
+        message_hint: it.title || '',
+        template_type: tType,
+        message_category: isAlim ? 'ALIMTALK_INFO' : 'AD_MESSAGE',
+        has_spotlight_branch: false,
+        branch_pair: null,
+        branches: [{
+          priority: 1,
+          condition_desc: '기존 고객 전체 동시 발송',
+          template_id: TOSS_TEMPLATE_ID,
+          variables: { '콘텐츠 제목': tFirst(it.title || channel, 40), '콘텐츠 소개': bodyText },
+          sheet_fallback_strings: {},
+          image_ratio: '800x400',
+          image_copy: { badge: sDate + ' ' + tKo + ' 예약', headline: tFirst(it.title || channel, 28), subtext: channel },
+          body_text_400chars: bodyText,
+          buttons: [{ name: tFirst(it.buttonName || '자세히 보기', 14), link_type: 'WL', webzine_anchor: '', url: baseUrl }],
+          cards_800x600: []
+        }]
+      };
+    });
+
+    var tier = partner.tier || 'Starter';
+    var master = {
+      source_platform: 'NATIVE',
+      credit_balance: null,
+      external_mapping: null,
+      meta: {
+        schema_version: '2.0',
+        brand_name: channel,
+        campaign_id: ymd + '_' + String(channel).replace(/\s+/g, '') + '_QM',
+        created_at: now.toISOString(),
+        mode: 'QUICK_MESSAGE',
+        quick_delivery_type: deliveryType,
+        quick_raw_request: String(ctx.rawText || '').trim(),
+        use_webzine: false,
+        webzine_base_url: baseUrl,
+        source: 'partner_bot_quick_v4',
+        skip_image_gen: true,
+        generation_mode: 'QUICK_MESSAGE_ONLY',
+        auto_generate_visuals: false
+      },
+      partner_info: {
+        kakao_user_id: partner.kakao_user_id || '',
+        owner_name: partner.ownerName || '',
+        phone: partner.phone || '',
+        email: partner.email || '',
+        channel_name: channel,
+        channel_id_num: '',
+        tier: tier,
+        current_plan: tier === 'Pro' ? 'PRO' : 'STARTER',
+        pro_upgrade_requested: false,
+        sub_industry: '파트너 단발·시리즈 퀵 세팅',
+        flow_title: deliveryType === 'INTERVAL' ? '기존 캠페인 간격발송 추가 (퀵 모드)' : '특정 날짜·시각 지정 발송 (퀵 모드)',
+        industry_code: 'quick_message'
+      },
+      brand_assets: {
+        primary_color: '#182232',
+        secondary_color: '#F6F7F9',
+        font_theme: 'modern',
+        logo_base64: null,
+        logo_mode: 'text_auto',
+        photo_mode: 'ai_auto',
+        partner_photos: [],
+        block_images_base64: { block_1: null, block_2: null, block_3: null, block_4: null, block_5: null }
+      },
+      tab1_basic_settings: {
+        channel_name: channel,
+        thumbnail_500x280: { badge: '파트너 단발·시리즈 퀵 세팅', headline: tFirst(items[0] ? items[0].title : channel, 28), subtext: '신청페이지 생략 · 메시지 전용 요청' },
+        title_30chars: tFirst('[퀵 세팅] ' + (items[0] ? items[0].title : channel), 30),
+        description: '신청페이지 생략 — 기존 고객 대상 단발·시리즈 메시지 세팅 요청',
+        apply_btn_text: '신청하기',
+        cancel_btn_text: '신청취소',
+        show_apply_btn: false,
+        show_top_bar: true,
+        form_only_mode: false,
+        failure_notice_alimtalk: true,
+        friendtalk_rescue_2times: true,
+        marketing_consent_popup: true
+      },
+      tab2_landing_content: { output_mode: 'FULL', bg_color: '#F6F7F9', use_shorts_landing: false, shorts_youtube_url: '', blocks_1000px: [], branch_links: ['', '', '', '', ''] },
+      tab3_application_form: { is_active: false, skip_custom_question: true, form_title: '', form_guide_text: '', questions: [] },
+      tab4_interval_messages: {
+        enabled: deliveryType === 'INTERVAL',
+        quick_single_mode: deliveryType === 'INTERVAL',
+        exclude_days: [],
+        cadence_type: 'QUICK_SERIES',
+        cadence_label: deliveryType === 'INTERVAL' ? '기존 캠페인 간격발송 추가 (퀵 모드)' : '날짜발송 전용 퀵 모드',
+        has_video_media: false,
+        sequence: seqList
+      },
+      tab5_date_messages: dateList,
+      pinned_consult_notes: Array.isArray(ctx.pinnedConsultNotes) ? ctx.pinnedConsultNotes : [],
+      webzine_studio: { webzine_title: channel, sections: [] }
+    };
+    return sanitizeObject(master);
+  };
+
   // 정적 헬퍼 노출
   RagInterviewEngine.DEFAULT_MODEL = DEFAULT_MODEL;
   RagInterviewEngine.DEFAULT_PROXY_URL = DEFAULT_PROXY_URL;

@@ -3384,13 +3384,223 @@ button { cursor: pointer; border: none; background: none; }
   box-shadow: 0 8px 20px rgba(79, 70, 229, 0.28);
 }
 .vip-submit-btn:disabled { opacity: 0.6; }
+
+/* ═════════ V4.0 Phase 4: PC 데스크톱(>=1024px) 스플릿 쇼케이스 (좌측 60% 앞단 미니 프로그램 4종 SVG · 모바일 0px 변화) ═════════ */
+.pc-split-layout { width: 100%; }
+.pc-showcase-pane { display: none; }
+.pc-app-frame { display: contents; }
+@media (min-width: 1024px) {
+  .pc-rail { display: none !important; }
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    background: radial-gradient(circle at 18% 20%, #EFF6FF 0%, #E2E8F0 52%, #CBD5E1 100%);
+  }
+  .pc-split-layout {
+    max-width: 1380px;
+    height: 100vh;
+    margin: 0 auto;
+    padding: 24px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 36px;
+  }
+  .pc-showcase-pane {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 20px;
+    flex: 1 1 58%;
+    max-width: 740px;
+    min-width: 0;
+    height: min(92vh, 880px);
+    padding: 8px 12px;
+  }
+  .pc-app-frame {
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 472px;
+    width: 472px;
+    max-width: 472px;
+    height: min(92vh, 880px);
+    border-radius: 28px;
+    overflow: hidden;
+    position: relative;
+    background: #FFFFFF;
+    border: 1.5px solid rgba(15, 23, 42, 0.12);
+    box-shadow: 0 26px 70px rgba(15, 23, 42, 0.22);
+  }
+  .pc-app-frame .proposal-shell {
+    flex: 1;
+    width: 100%;
+    max-width: 100%;
+    height: 100%;
+    min-height: 0;
+    margin: 0;
+    overflow-y: auto;
+    box-shadow: none;
+  }
+  .pc-app-frame .sticky-bottom-bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    transform: none;
+    width: 100%;
+    max-width: 100%;
+  }
+  .pc-app-frame .sticky-bottom-bar.hidden-scroll {
+    transform: translateY(110%);
+  }
+  .pc-app-frame .flt-launcher {
+    position: absolute;
+    right: 16px;
+    left: auto;
+    bottom: 88px;
+    transform: none;
+  }
+  .pc-app-frame .flt-sheet-backdrop {
+    position: absolute;
+    inset: 0;
+  }
+  .pc-app-frame .floating-toast {
+    position: absolute;
+    top: 66px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .pc-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 8px;
+    padding: 7px 14px;
+    border-radius: 99px;
+    background: #0F172A;
+    color: #C4B5FD;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+  }
+  .pc-headline {
+    font-size: 32px;
+    font-weight: 900;
+    line-height: 1.32;
+    letter-spacing: -0.03em;
+    color: #0F172A;
+    word-break: keep-all;
+  }
+  .pc-sub {
+    font-size: 18px;
+    font-weight: 500;
+    color: #334155;
+    line-height: 1.55;
+    word-break: keep-all;
+  }
+  .pc-svg-stage-card {
+    background: #FFFFFF;
+    border-radius: 24px;
+    border: 1.5px solid rgba(15, 23, 42, 0.08);
+    box-shadow: 0 18px 46px rgba(15, 23, 42, 0.1);
+    padding: 18px 20px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .pc-svg-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .pc-svg-tab {
+    padding: 10px 12px;
+    border-radius: 13px;
+    background: #F1F5F9;
+    color: #334155;
+    font-size: 16px;
+    font-weight: 800;
+    text-align: left;
+    border: 1.5px solid transparent;
+    transition: all 0.16s ease;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .pc-svg-tab.active {
+    background: #F5F3FF;
+    border-color: #7C3AED;
+    color: #5B21B6;
+  }
+  .pc-svg-viewport {
+    position: relative;
+    width: 100%;
+    height: 280px;
+    border-radius: 18px;
+    background: linear-gradient(145deg, #0F172A 0%, #1E1B4B 100%);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .pc-svg-slide {
+    width: 100%;
+    height: 100%;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+  }
+  .pc-svg-slide.active { display: flex; }
+  .pc-svg-slide svg { width: 100%; height: 100%; max-width: 640px; }
+  .pc-svg-caption {
+    font-size: 16.5px;
+    font-weight: 700;
+    color: #1E293B;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .pc-custom-cta {
+    width: 100%;
+    min-height: 58px;
+    padding: 14px 20px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%);
+    color: #FFFFFF;
+    font-size: 18px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 12px 26px rgba(79, 70, 229, 0.28);
+    transition: transform 0.14s ease;
+  }
+  .pc-custom-cta:hover { transform: translateY(-2px); }
+}
+@keyframes svgPulseFlow { 0%, 100% { opacity: 0.45; transform: translateX(0); } 50% { opacity: 1; transform: translateX(6px); } }
+@keyframes svgTogglePill { 0%, 25% { opacity: 0.45; } 35%, 85% { opacity: 1; } 100% { opacity: 0.45; } }
+@keyframes svgGaugeGrow { 0% { transform: scaleX(0.2); } 55%, 85% { transform: scaleX(1); } 100% { transform: scaleX(0.2); } }
+@keyframes svgStampPop { 0%, 20% { opacity: 0.25; transform: scale(0.7); } 35%, 85% { opacity: 1; transform: scale(1); } 100% { opacity: 0.25; transform: scale(0.7); } }
+@keyframes svgQrScan { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(82px); } }
+.svg-anim-flow { animation: svgPulseFlow 1.6s ease-in-out infinite; }
+.svg-anim-pill-1 { animation: svgTogglePill 3.6s ease-in-out infinite; }
+.svg-anim-pill-2 { animation: svgTogglePill 3.6s 0.6s ease-in-out infinite; }
+.svg-anim-pill-3 { animation: svgTogglePill 3.6s 1.2s ease-in-out infinite; }
+.svg-anim-gauge { transform-origin: left center; animation: svgGaugeGrow 3.8s ease-in-out infinite; }
+.svg-anim-stamp-1 { transform-box: fill-box; transform-origin: center; animation: svgStampPop 4s 0s ease-in-out infinite; }
+.svg-anim-stamp-2 { transform-box: fill-box; transform-origin: center; animation: svgStampPop 4s 0.45s ease-in-out infinite; }
+.svg-anim-stamp-3 { transform-box: fill-box; transform-origin: center; animation: svgStampPop 4s 0.9s ease-in-out infinite; }
+.svg-anim-stamp-4 { transform-box: fill-box; transform-origin: center; animation: svgStampPop 4s 1.35s ease-in-out infinite; }
+.svg-anim-stamp-5 { transform-box: fill-box; transform-origin: center; animation: svgStampPop 4s 1.8s ease-in-out infinite; }
+.svg-anim-qr-line { animation: svgQrScan 2.2s ease-in-out infinite; }
 </style>
 </head>
 <body>
 
-<div class="floating-toast" id="floating-toast" role="status" aria-live="polite"></div>
-
-<!-- PC 전용 좌측 미니 목차 -->
+<!-- PC 전용 좌측 미니 목차 (V4.0 >=1024px에서는 좌측 SVG 쇼케이스가 대체) -->
 <nav class="pc-rail" id="pc-rail" aria-label="제안서 목차">
   <div class="pc-rail-title">맞춤 설계안 목차</div>
   <a class="pc-rail-link active" href="#sec-cover" data-rail="sec-cover"><span class="pc-rail-dot"></span>설계안 요약</a>
@@ -3399,6 +3609,156 @@ button { cursor: pointer; border: none; background: none; }
   <a class="pc-rail-link" href="#sec-4" data-rail="sec-4"><span class="pc-rail-dot"></span>고마워톡 핵심 차이</a>
   <a class="pc-rail-link" href="#sec-confirm" data-rail="sec-confirm"><span class="pc-rail-dot"></span>세팅 확정 신청</a>
 </nav>
+
+<div class="pc-split-layout" id="pc-split-layout">
+
+  <!-- ═════════ V4.0 Phase 4: PC 데스크톱(>=1024px) 좌측 60% 맞춤형 앞단 미니 프로그램 4종 SVG 쇼케이스 ═════════ -->
+  <aside class="pc-showcase-pane" id="pc-showcase-pane" aria-label="고마워톡 맞춤형 앞단 미니 프로그램 쇼케이스">
+    <span class="pc-eyebrow">GOMAWARTALK INTERACTIVE FRONT-END</span>
+    <h2 class="pc-headline">단순 신청폼을 넘어,<br>우리 회사에 딱 맞춘 미니 프로그램으로 고객을 모으세요</h2>
+    <p class="pc-sub">고객이 직접 눌러보고 진단한 결과가 카카오톡 맞춤 메시지로 1초 만에 이어집니다.</p>
+
+    <div class="pc-svg-stage-card">
+      <div class="pc-svg-tabs" id="pc-svg-tabs" role="tablist">
+        <button type="button" class="pc-svg-tab active" data-pc-slide="0" role="tab" aria-selected="true">🧮 실시간 자동 견적 계산기</button>
+        <button type="button" class="pc-svg-tab" data-pc-slide="1" role="tab" aria-selected="false">🩺 1분 자가진단 &amp; 맞춤 처방전</button>
+        <button type="button" class="pc-svg-tab" data-pc-slide="2" role="tab" aria-selected="false">🏃 챌린지 · 출석 스탬프 보드</button>
+        <button type="button" class="pc-svg-tab" data-pc-slide="3" role="tab" aria-selected="false">🎯 미니 게임 · 현장 QR 1초 접수</button>
+      </div>
+
+      <div class="pc-svg-viewport" id="pc-svg-viewport">
+        <div class="pc-svg-slide active" data-pc-panel="0">
+          <svg viewBox="0 0 600 248" fill="none" aria-label="실시간 자동 견적 계산기 애니메이션">
+            <rect x="16" y="18" width="246" height="212" rx="18" fill="#FFFFFF"/>
+            <text x="34" y="46" fill="#0F172A" font-size="15" font-weight="800">🧮 실시간 예상 견적 계산</text>
+            <rect x="34" y="60" width="66" height="30" rx="10" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.5" class="svg-anim-pill-1"/>
+            <text x="67" y="80" text-anchor="middle" fill="#5B21B6" font-size="13" font-weight="800">32평형</text>
+            <rect x="108" y="60" width="68" height="30" rx="10" fill="#EFF6FF" stroke="#60A5FA" stroke-width="1.5" class="svg-anim-pill-2"/>
+            <text x="142" y="80" text-anchor="middle" fill="#1E40AF" font-size="13" font-weight="800">프리미엄</text>
+            <rect x="184" y="60" width="60" height="30" rx="10" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5" class="svg-anim-pill-3"/>
+            <text x="214" y="80" text-anchor="middle" fill="#065F46" font-size="13" font-weight="800">친환경</text>
+            <rect x="34" y="106" width="210" height="10" rx="5" fill="#E2E8F0"/>
+            <rect x="34" y="106" width="184" height="10" rx="5" fill="#7C3AED" class="svg-anim-gauge"/>
+            <rect x="34" y="130" width="210" height="46" rx="12" fill="#F8FAFC" stroke="#E2E8F0"/>
+            <text x="48" y="150" fill="#64748B" font-size="11.5" font-weight="700">선택 옵션 합산 예상가</text>
+            <text x="48" y="168" fill="#5B21B6" font-size="18" font-weight="900">240만 원 · 맞춤 패키지</text>
+            <rect x="34" y="188" width="210" height="28" rx="9" fill="#7C3AED"/>
+            <text x="139" y="207" text-anchor="middle" fill="#FFFFFF" font-size="12.5" font-weight="800">내 카톡으로 상세 견적서 받기</text>
+            <g class="svg-anim-flow">
+              <path d="M276 124H324" stroke="#A78BFA" stroke-width="4" stroke-linecap="round"/>
+              <path d="M316 114L328 124L316 134" stroke="#A78BFA" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            <rect x="342" y="28" width="242" height="192" rx="18" fill="#B2C7DA"/>
+            <rect x="358" y="46" width="210" height="26" rx="8" fill="#FEE500"/>
+            <text x="372" y="64" fill="#191919" font-size="12.5" font-weight="800">알림톡 도착 · 상세 견적서</text>
+            <rect x="358" y="72" width="210" height="132" rx="10" fill="#FFFFFF"/>
+            <text x="372" y="96" fill="#0F172A" font-size="13.5" font-weight="800">홍길동님 맞춤 견적 완료!</text>
+            <text x="372" y="116" fill="#475569" font-size="12">• 32평형 + 프리미엄 + 친환경</text>
+            <text x="372" y="135" fill="#5B21B6" font-size="13" font-weight="800">• 예상 견적: 240만 원</text>
+            <rect x="372" y="152" width="182" height="34" rx="8" fill="#F1F5F9"/>
+            <text x="463" y="174" text-anchor="middle" fill="#0F172A" font-size="12.5" font-weight="800">상세 내역 · 방문 상담 예약</text>
+          </svg>
+        </div>
+
+        <div class="pc-svg-slide" data-pc-panel="1">
+          <svg viewBox="0 0 600 248" fill="none" aria-label="1분 자가진단 및 맞춤 처방전 애니메이션">
+            <rect x="16" y="18" width="246" height="212" rx="18" fill="#FFFFFF"/>
+            <text x="34" y="46" fill="#0F172A" font-size="15" font-weight="800">🩺 1분 자가진단 체크</text>
+            <rect x="34" y="60" width="210" height="30" rx="10" fill="#F5F3FF" class="svg-anim-pill-1"/>
+            <text x="46" y="80" fill="#5B21B6" font-size="12.5" font-weight="800">✓ Q1. 현재 고민 부위 선택</text>
+            <rect x="34" y="98" width="210" height="30" rx="10" fill="#F5F3FF" class="svg-anim-pill-2"/>
+            <text x="46" y="118" fill="#5B21B6" font-size="12.5" font-weight="800">✓ Q2. 희망 케어 기간 체크</text>
+            <rect x="34" y="138" width="210" height="10" rx="5" fill="#E2E8F0"/>
+            <rect x="34" y="138" width="210" height="10" rx="5" fill="#10B981" class="svg-anim-gauge"/>
+            <rect x="34" y="160" width="136" height="28" rx="14" fill="#0F172A" class="svg-anim-pill-3"/>
+            <text x="102" y="179" text-anchor="middle" fill="#C4B5FD" font-size="12.5" font-weight="800">🏷️ #집중케어형 확정</text>
+            <text x="34" y="212" fill="#475569" font-size="12" font-weight="700">유형별 자동 꼬리표 즉시 부착</text>
+            <g class="svg-anim-flow">
+              <path d="M276 124H324" stroke="#34D399" stroke-width="4" stroke-linecap="round"/>
+              <path d="M316 114L328 124L316 134" stroke="#34D399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            <rect x="342" y="24" width="242" height="92" rx="14" fill="#FFFFFF" stroke="#8B5CF6" stroke-width="2" class="svg-anim-pill-1"/>
+            <text x="358" y="49" fill="#5B21B6" font-size="12.5" font-weight="800">💬 A유형 · 집중케어 맞춤 처방</text>
+            <text x="358" y="72" fill="#334155" font-size="12">김민지님, 진단 결과에 꼭 맞는</text>
+            <text x="358" y="92" fill="#334155" font-size="12">4주 집중 로드맵을 보내드려요.</text>
+            <rect x="342" y="130" width="242" height="92" rx="14" fill="#FFFBEB" stroke="#F59E0B" stroke-width="2" class="svg-anim-pill-3"/>
+            <text x="358" y="155" fill="#B45309" font-size="12.5" font-weight="800">💬 B유형 · 입문 기초 가이드</text>
+            <text x="358" y="178" fill="#334155" font-size="12">박준호님, 처음 시작하시는 분을</text>
+            <text x="358" y="198" fill="#334155" font-size="12">위한 핵심 기초 안내를 준비했어요.</text>
+          </svg>
+        </div>
+
+        <div class="pc-svg-slide" data-pc-panel="2">
+          <svg viewBox="0 0 600 248" fill="none" aria-label="챌린지 및 출석 스탬프 보드 애니메이션">
+            <rect x="16" y="18" width="246" height="212" rx="18" fill="#FFFFFF"/>
+            <text x="34" y="46" fill="#0F172A" font-size="15" font-weight="800">🏃 출석 · 방문 스탬프 보드</text>
+            <text x="34" y="68" fill="#64748B" font-size="12" font-weight="700">5회 달성 시 자동 리워드 발송</text>
+            <g class="svg-anim-stamp-1"><circle cx="56" cy="112" r="20" fill="#7C3AED"/><text x="56" y="118" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="900">1</text></g>
+            <g class="svg-anim-stamp-2"><circle cx="106" cy="112" r="20" fill="#7C3AED"/><text x="106" y="118" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="900">2</text></g>
+            <g class="svg-anim-stamp-3"><circle cx="156" cy="112" r="20" fill="#7C3AED"/><text x="156" y="118" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="900">3</text></g>
+            <g class="svg-anim-stamp-4"><circle cx="206" cy="112" r="20" fill="#7C3AED"/><text x="206" y="118" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="900">4</text></g>
+            <g class="svg-anim-stamp-5"><circle cx="131" cy="166" r="24" fill="#F59E0B"/><text x="131" y="172" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="900">5★</text></g>
+            <text x="139" y="212" text-anchor="middle" fill="#059669" font-size="13" font-weight="800">🎉 목표 달성! 리워드 자동 트리거</text>
+            <g class="svg-anim-flow">
+              <path d="M276 124H324" stroke="#FBBF24" stroke-width="4" stroke-linecap="round"/>
+              <path d="M316 114L328 124L316 134" stroke="#FBBF24" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            <rect x="342" y="28" width="242" height="192" rx="18" fill="#B2C7DA"/>
+            <rect x="358" y="44" width="210" height="160" rx="12" fill="#FFFFFF"/>
+            <rect x="358" y="44" width="210" height="44" rx="12" fill="#FEF3C7"/>
+            <text x="372" y="71" fill="#92400E" font-size="13.5" font-weight="900">🎁 (광고) 5회 완주 리워드 도착!</text>
+            <text x="372" y="112" fill="#0F172A" font-size="13" font-weight="800">축하드려요! 스탬프 5개 완성</text>
+            <text x="372" y="134" fill="#475569" font-size="12">단골 고객 전용 무료 이용권이</text>
+            <text x="372" y="152" fill="#475569" font-size="12">자동으로 발급되었습니다.</text>
+            <rect x="372" y="164" width="182" height="30" rx="8" fill="#FEE500"/>
+            <text x="463" y="184" text-anchor="middle" fill="#191919" font-size="12.5" font-weight="800">리워드 쿠폰 지금 사용하기</text>
+          </svg>
+        </div>
+
+        <div class="pc-svg-slide" data-pc-panel="3">
+          <svg viewBox="0 0 600 248" fill="none" aria-label="미니 게임 및 현장 QR 1초 접수 애니메이션">
+            <rect x="16" y="18" width="246" height="212" rx="18" fill="#FFFFFF"/>
+            <text x="34" y="46" fill="#0F172A" font-size="15" font-weight="800">🎯 현장 QR 1초 스캔 접수</text>
+            <rect x="76" y="64" width="126" height="114" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+            <rect x="94" y="80" width="26" height="26" rx="4" fill="#0F172A"/>
+            <rect x="158" y="80" width="26" height="26" rx="4" fill="#0F172A"/>
+            <rect x="94" y="136" width="26" height="26" rx="4" fill="#0F172A"/>
+            <rect x="130" y="96" width="18" height="18" rx="3" fill="#7C3AED"/>
+            <rect x="130" y="124" width="18" height="18" rx="3" fill="#0F172A"/>
+            <rect x="156" y="134" width="28" height="28" rx="4" fill="#7C3AED"/>
+            <line x1="84" y1="80" x2="194" y2="80" stroke="#E11D48" stroke-width="3.5" stroke-linecap="round" class="svg-anim-qr-line"/>
+            <text x="139" y="206" text-anchor="middle" fill="#5B21B6" font-size="13" font-weight="800">카카오 1초 로그인 · 자동 등록 완료</text>
+            <g class="svg-anim-flow">
+              <path d="M276 124H324" stroke="#A78BFA" stroke-width="4" stroke-linecap="round"/>
+              <path d="M316 114L328 124L316 134" stroke="#A78BFA" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            <rect x="342" y="28" width="242" height="192" rx="18" fill="#B2C7DA"/>
+            <rect x="358" y="46" width="210" height="26" rx="8" fill="#FEE500"/>
+            <text x="372" y="64" fill="#191919" font-size="12.5" font-weight="800">첫 알림톡 즉시 도착 · 입장권</text>
+            <rect x="358" y="72" width="210" height="132" rx="10" fill="#FFFFFF"/>
+            <text x="372" y="98" fill="#0F172A" font-size="14" font-weight="900">현장 접수번호 #042 완료</text>
+            <text x="372" y="120" fill="#475569" font-size="12">• 대기 순서 및 입장 안내</text>
+            <text x="372" y="138" fill="#475569" font-size="12">• 행사 종료 후 후속 안내 자동 연동</text>
+            <rect x="372" y="156" width="182" height="32" rx="8" fill="#F5F3FF"/>
+            <text x="463" y="177" text-anchor="middle" fill="#5B21B6" font-size="12.5" font-weight="800">내 전용 입장권 · 순서 확인</text>
+          </svg>
+        </div>
+      </div>
+
+      <div class="pc-svg-caption" id="pc-svg-caption">
+        <span>➔ 카카오톡 상세 견적서 자동 발송</span>
+        <span style="color:#64748B;font-size:16px">1 / 4</span>
+      </div>
+    </div>
+
+    <button type="button" class="pc-custom-cta" id="btn-pc-custom-consult">
+      <span>🛠️ 우리 회사 전용 앞단 프로그램 제작 상담받기 →</span>
+    </button>
+  </aside>
+
+<div class="pc-app-frame" id="pc-app-frame">
+
+<div class="floating-toast" id="floating-toast" role="status" aria-live="polite"></div>
 
 <main class="proposal-shell">
 
@@ -4068,6 +4428,9 @@ button { cursor: pointer; border: none; background: none; }
     </div>
   </div>
 </div>
+
+</div><!-- /#pc-app-frame -->
+</div><!-- /#pc-split-layout -->
 
 <script>
 (function () {
@@ -7473,6 +7836,10 @@ function bindConfirmFormEvents() {
   const scrollTopBtn = $('#btn-scroll-top');
   if (scrollTopBtn) {
     scrollTopBtn.onclick = () => {
+      const sh = $('.proposal-shell');
+      if (sh && typeof sh.scrollTo === 'function') {
+        sh.scrollTo({ top: 0, behavior: 'smooth' });
+      }
       if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
@@ -8069,10 +8436,62 @@ function bindFloatingWidgetEvents() {
   }
 }
 
+/* ═══════════════ V4.0 Phase 4: PC 데스크톱(>=1024px) 좌측 4종 애니메이션 SVG 쇼케이스 ═══════════════ */
+const PC_SHOWCASE_CAPTIONS = [
+  '➔ 카카오톡 상세 견적서 자동 발송',
+  '➔ 유형별 맞춤 안내 카톡 자동 분기',
+  '➔ 달성 리워드 혜택 광고 자동 발송',
+  '➔ 대기 안내 및 전용 입장권 첫 알림톡 즉시 도착'
+];
+let pcShowcaseIdx = 0;
+let pcShowcaseTimer = null;
+
+function setPcShowcaseSlide(idx) {
+  pcShowcaseIdx = ((Number(idx) || 0) % 4 + 4) % 4;
+  $$('[data-pc-slide]').forEach(btn => {
+    const active = Number(btn.dataset.pcSlide) === pcShowcaseIdx;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-selected', active ? 'true' : 'false');
+  });
+  $$('[data-pc-panel]').forEach(panel => {
+    panel.classList.toggle('active', Number(panel.dataset.pcPanel) === pcShowcaseIdx);
+  });
+  const cap = $('#pc-svg-caption');
+  if (cap) {
+    cap.innerHTML = '<span>' + esc(PC_SHOWCASE_CAPTIONS[pcShowcaseIdx]) + '</span><span style="color:#64748B;font-size:16px">' + (pcShowcaseIdx + 1) + ' / 4</span>';
+  }
+}
+
+function schedulePcShowcaseAuto() {
+  if (pcShowcaseTimer) clearTimeout(pcShowcaseTimer);
+  pcShowcaseTimer = setTimeout(() => {
+    setPcShowcaseSlide((pcShowcaseIdx + 1) % 4);
+    schedulePcShowcaseAuto();
+  }, 5000);
+}
+
+function openCustomConsultFromPcShowcase() {
+  openFloatingWidget('vip');
+}
+
+function initPcShowcase() {
+  $$('[data-pc-slide]').forEach(btn => {
+    btn.onclick = () => {
+      setPcShowcaseSlide(Number(btn.dataset.pcSlide));
+      schedulePcShowcaseAuto();
+    };
+  });
+  const cta = $('#btn-pc-custom-consult');
+  if (cta) cta.onclick = openCustomConsultFromPcShowcase;
+  setPcShowcaseSlide(0);
+  schedulePcShowcaseAuto();
+}
+
 /* ═══════════════ 초기화 & 외부 테스트 인터페이스 (window.PROPOSAL) ═══════════════ */
 bindSimulatorEvents();
 bindConfirmFormEvents();
 bindFloatingWidgetEvents();
+initPcShowcase();
 loadProposalData().then(renderProposal);
 
 window.PROPOSAL = {
@@ -8080,6 +8499,8 @@ window.PROPOSAL = {
   state: () => STATE,
   demoCampaign: DEMO_CAMPAIGN,
   reload: () => loadProposalData().then(renderProposal),
+  setPcShowcaseSlide,
+  openCustomConsultFromPcShowcase,
   goSimStep,
   setStep1CurtainOpen,
   LANDING_POSTER_THEMES,

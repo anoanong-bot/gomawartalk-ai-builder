@@ -1,11 +1,11 @@
 # 🤝 다음 세션 인수인계서 (`HANDOFF_NEXT_SESSION.md`)
 
-- **최종 갱신일시:** 2026-11-27 (KST · V3.4 실서버 8대 완성도 패치 완료 — `Proposal.html` 업종별 13종 풀스크린 실사 블러 랜딩 · 중복 내비 삭제/5.0초 컬러 게이지/스크롤 비간섭 전자동 고객 커서 시연 ➔ 클릭 시 수동 체험 · 풀스크린 「하루가 지났습니다」 미수신 재발송 전환 · 하단 통합 컨트롤 도크(`#sim-action-dock`) 3층 일원화 + `InterviewBot.html`/`RagInterviewEngine.js`/`GomawartalkManual.js` STEP 2 주관식 AI 추천 직행 및 원문 보존 · 전환 팝업 실제 입력값 전용 리마인드 & 카카오 단일 심플 연결 화면 · `'첫카톡'`/`'신청화면'` 0건 전수 통일 · `① 신청페이지` vs `② 신청질문` 목적·예시 완전 분리)
-- **기준 버전:** Master PRD V3.4 / `InterviewBot.html` V3.4 / `Proposal.html` V3.4 / `LandingBuilder.html` V3.0 / `engines/RagInterviewEngine.js` V3.4 / `data/GomawartalkManual.js` V3.4 / `Backend_Proxy.gs` V2.9-1 (V2.2~V3.3 As-Built 100% 무손실 보존)
+- **최종 갱신일시:** 2026-12-02 (KST · V4.0 캠페인 본질 혁신 4대 페이즈 완결 — KGM '렉스' 벤치마킹 전담 매니저 웰컴 인트로·스마트 `[대화 이어하기 →]`·로컬 3등급 1초 프리패스 + 유료 파트너 전용 단발·시리즈 메시지 퀵 모드 & `LandingBuilder.html` 조종석 자동 포커스 연동 + 토큰 0원 브라우저 음성인식(`SpeechRecognition`)·자유 이야기 브레인 덤프 AI 컨설팅·불가 기능 실시간 교정·5단 코스 자동 초안 채움 & 빈칸 점프 + PC 데스크톱(`>=1024px`) 좌측 60% 맞춤형 앞단 미니 프로그램 4종 애니메이션 SVG 스플릿 쇼케이스 완성)
+- **기준 버전:** Master PRD V4.0 / `InterviewBot.html` V4.0 / `Proposal.html` V4.0 / `LandingBuilder.html` V4.0 / `engines/RagInterviewEngine.js` V4.0 / `data/GomawartalkManual.js` V3.4 / `Backend_Proxy.gs` V2.9-1 (V2.2~V3.4 As-Built 100% 무손실 보존)
 - **본체 프로젝트 완공 목표일:** **2026년 11월 30일(월)** *(개발 팀장님 본체 어드민 내 구글 폼·시트 연동 마감일 **12월 7일**과 별도 구분)*
 - **핵심 워크스페이스:** `c:\gomawartalk-ai-builder`
 - **실서버 배포 URL:** `https://anoanong-bot.github.io/gomawartalk-ai-builder/`
-- **코드 검증 상태:** 전 파일(10/10) V8 구문 · 보안(비밀키 0건, 금지어 0건, 구형 모델 0건, `대표님`/`사장님` 0건, `홍보톡`/`홍보·소식` 0건, `미친추`/`미친구` 0건, `Starter 파트너` 0건, `200만 원`/`300만` 0건, `첫카톡` 0건, `신청화면` 0건, 가짜 로딩 필러 0건, 구형 `20:30` 0건, 타 업종 엉뚱한 폴백 0건, `③ 첫 알림톡` 쿠폰 예시 0건, 본문 내부 `(광고)` 중복 0건, 혜택 앞글자 잘림 0건, 외부 텍스트 캡슐 0건, GAS 백틱 0건, 가짜 기능 0건) · `test_v25_widget_sockets.js`(264/264) · `test_subindustry_examples.js` · `test_proposal_sim.js` · `test_v23_3.js` · `test_v23_full_e2e.js` **전원 PASS**
+- **코드 검증 상태:** 전 파일 V8 구문 · 보안(비밀키 0건, 금지어 0건, 구형 모델 0건, `대표님`/`사장님` 0건, `홍보톡`/`홍보·소식` 0건, `미친추`/`미친구` 0건, `Starter 파트너` 0건, `200만 원`/`300만` 0건, `첫카톡` 0건, `신청화면` 0건, GAS 백틱 0건) · `test_v25_widget_sockets.js`(264/264) · `test_subindustry_examples.js` · `test_proposal_sim.js` · `test_v23_3.js` · `test_v23_full_e2e.js` · **`tests/test_v40_essence_upgrade.js`(76/76)** **전원 100% PASS**
 
 ---
 
@@ -147,6 +147,32 @@
     - **`InterviewBot.html` · `RagInterviewEngine.js` STEP 2 주관식 AI 추천 직행 및 원문 보존:** `Consult.recommendFlow()`가 주관식 입력(`customScenarioInput`) 기반 `CUSTOM_AI_FLOW`(`customScenarioData`)를 반환하고, `#flow-ai-result` 내 단일 직행 CTA `[이 흐름으로 바로 시작하기 →]` 클릭 즉시 STEP 3 진입(정형 6대 객관식으로 튀는 버그·중복 버튼 제거). `buildCustomScenarioExamples()`·`generateConsultExamplesBatch()`·`assembleCampaign()`·`generateCampaign()` 전 구간에서 파트너 주관식 목표 최우선 보존(엉뚱한 `거북목·골반 교정` 혼입 0%).
     - **`InterviewBot.html` 전환 팝업 실제 입력값 전용 리마인드 & 카카오 단일 심플 연결 화면:** `buildLoadingEchoSteps()`에서 6대 가짜/시스템 필러 문구 100% 삭제, 직전 단계 실제 입력·선택값만 리마인드. 카카오 로그인 클릭 시 버튼 자체만 `카카오 연결 중...`으로 변경하고 `?code=...` 복귀 시에만 연필·퍼센트 바 없는 단일 심플 카드(`#kakao-auth-overlay`: 단순 스피너 + `카카오 계정을 연결하고 있어요`) 표시.
     - **전역 용어 통일(`첫카톡` 0건, `신청화면` 0건) & `① 신청페이지` vs `② 신청질문` 목적·예시 완전 분리 (`InterviewBot.html` · `RagInterviewEngine.js` · `GomawartalkManual.js`):** 전 파일 `첫 알림톡`·`신청페이지` 100% 통일, `#q-purpose-guide` 1줄 목적 가이드 신설, Q1(고민·목표 랜딩 주제) vs Q2(`질문 — '선택지1' / '선택지2' / '선택지3'` 객관식 맞춤 분기) 질문·플레이스홀더·전 업종 예시 전면 분리. 5종 전수 테스트 전원 PASS(`test_v25_widget_sockets.js` 264/264 포함).
+21. **V4.0 캠페인 본질 혁신 4대 페이즈 완결 (`InterviewBot.html` · `Proposal.html` · `LandingBuilder.html` · `engines/RagInterviewEngine.js` · `tests/test_v40_essence_upgrade.js`) *(2026-12-02 완료, `Backend_Proxy.gs` 미변경)*:**
+    - **Phase 1 (KGM '렉스' 벤치마킹 인트로 & 로컬 1초 3등급 프리패스):** 전담 캠페인 매니저 입체 SVG 아바타 + 말풍선 웰컴 헤더 + 25px 헤드라인 + `누르면 이렇게 진행돼요` 3줄 화이트 라운드 안심 카드 + `localStorage` 미완료 초안 스마트 `[대화 이어하기 →]` / `처음부터 새로 하기` 복구 + 로컬 전용 3등급 원클릭 테스트 바(`[🧪 가망고객 모드로 테스트]` / `[⭐ Starter 모드로 테스트]` / `[👑 Pro 모드로 테스트]`) + 완료 화면 등급별 개발자 단축 버튼(`[🔎 방금 생성된 Proposal.html 바로 열기]` / `[🚀 조종석(LandingBuilder)에서 바로 열기]`).
+    - **Phase 2 (유료 파트너 전용 단발·시리즈 메시지 퀵 모드 & 조종석 직결):** `Starter`/`Pro` 진입 시 풀 캠페인 vs `⚡ 단발 · 시리즈 메시지만 빠르게 세팅` 선택 화면(`#stage-mode`, 가망고객 자동 스킵) ➔ 3단계 1분 완성(`Q-Quick 1` 음성·주관식 ➔ `Consult.analyzeQuickMessages()` 알림톡/광고 자동 판별·초안 ➔ `Q-Quick 2` 날짜 최대 3슬롯/간격발송 & 20:00~08:00 광고 가드레일 ➔ `Q-Quick 3` 아코디언 수정·제출) ➔ `LandingBuilder.html` 로드 시 `⚡ 파트너 단발·시리즈 메시지 전용 세팅 요청 — 신청페이지 생략` 배너 노출 + 탭 4/탭 5(퀵 모드 ON) 자동 포커스 이동.
+    - **Phase 3 (무료 브라우저 음성인식 `🎙️` + 자유 이야기 브레인 덤프 AI 컨설팅 & 5단 코스 자동 초안 채움):** 토큰 0원 `SpeechRecognition`(`ko-KR`) + 빨간 파동 애니메이션(미지원 브라우저 무오류 키보드 안내 토스트) + `Consult.analyzeBrainDump()`(오프라인 로컬 규칙 분석기 포함) ➔ 전담 매니저 컨설팅 브리핑 카드(① 핵심 의도 요약 ② `GOMAWARTALK_FEASIBILITY_RULES`·카카오 규정 실시간 다정 교정 ③ 5단 코스 `✓ 초안 채움` vs `보충 필요` + `[좋아요! 부족한 N가지만 더 채우기 →]` 빈칸 직행 점프 + 기존 7대 업종 목록 보조 전환 링크).
+    - **Phase 4 (PC 데스크톱 `>= 1024px` 좌측 60% 맞춤형 앞단 미니 프로그램 4종 애니메이션 SVG 스플릿 쇼케이스):** `InterviewBot.html` & `Proposal.html` 양쪽 PC 화면 좌측에 4종 순수 애니메이션 SVG 슬라이더(`🧮 실시간 자동 견적 계산기` · `🩺 1분 자가진단 & 맞춤 처방전` · `🏃 챌린지 · 출석 스탬프 보드` · `🎯 미니 게임 · 현장 QR 1초 접수`, 5초 자동 순환 + 탭 전환) + 하단 `[🛠️ 우리 회사 전용 앞단 프로그램 제작 상담받기 →]` 클릭 시 우측 앱 프레임 내 `#flt-sheet` `맞춤구축 상담` 탭 즉시 오픈(모바일 `< 1024px` 0px 변화). 6종 전수 테스트 전원 100% PASS(`tests/test_v40_essence_upgrade.js` 76/76 포함).
+
+---
+
+## 1-B. 🚀 오후 2시 복귀 후 [5분 로컬 클릭 테스트 가이드]
+
+로컬 PC 브라우저(Chrome 권장)에서 `c:\gomawartalk-ai-builder\InterviewBot.html`을 더블클릭(`file://`)으로 여시면 외부 카카오 로그인 없이 5분 만에 전 등급·전 기능을 바로 눌러 검증하실 수 있습니다:
+
+1. **[1분 · Phase 1 & Phase 4 확인] 첫 화면 & PC 스플릿 SVG 쇼케이스:**
+   - PC 큰 화면(`>= 1024px`)으로 열면 **좌측 60%**에 4종 앞단 미니 프로그램 애니메이션 SVG가 5초마다 순환됩니다. 탭 4개를 눌러 모션을 확인하고, 좌측 하단 **`[🛠️ 우리 회사 전용 앞단 프로그램 제작 상담받기 →]`**를 눌러 우측 앱 프레임 안에 `맞춤구축 상담` 탭이 깨짐 없이 뜨는지 확인하세요.
+   - 우측 앱 첫 화면에서 **전담 매니저 SVG 아바타·말풍선**과 **`누르면 이렇게 진행돼요`** 3줄 카드를 확인하세요.
+2. **[1.5분 · Phase 3 확인] `[🧪 가망고객 모드로 테스트]` ➔ 음성·자유 발화 AI 컨설팅 & 빈칸 점프:**
+   - 하단 로컬 프리패스 바에서 **`[🧪 가망고객 모드로 테스트]`** 클릭 ➔ 유료 선택 화면을 스킵하고 **자유 이야기 보드**로 바로 입장합니다.
+   - **`[🎙️ 눌러서 말하기]`**로 마이크 음성입력을 테스트하거나, 예시 또는 `"첫 알림톡으로 50% 할인 쿠폰과 고객별 맞춤 영상을 즉석 제작해서 보내고 싶어요"`를 입력하고 **`[내 이야기로 맞춤 캠페인 설계하기 →]`** 클릭!
+   - **전담 매니저 컨설팅 브리핑 카드**에서 불가 기능 교정 조언 + 5단 코스 `✓ 초안 채움` / `보충 필요` 배지를 확인한 뒤 **`[좋아요! 부족한 N가지만 더 채우기 →]`**를 눌러 비어 있는 질문으로 바로 점프하는지 확인하세요.
+   - (보너스 확인) 중간에 뒤로/새로고침하거나 홈으로 돌아가면 첫 화면 메인 버튼이 **`[대화 이어하기 →]`** + `처음부터 새로 하기`로 바뀌어 있습니다!
+   - 끝까지 제출 후 완료 화면에서 **`[🔎 방금 생성된 Proposal.html 바로 열기]`** 클릭 ➔ PC 좌측 SVG 쇼케이스 + 우측 5.0초 게이지 제안서 시뮬레이터가 깔끔히 뜨는지 확인하세요.
+3. **[1.5분 · Phase 2 확인] `[⭐ Starter 모드로 테스트]` / `[👑 Pro 모드로 테스트]` ➔ 단발·시리즈 퀵 모드 & 조종석 직결:**
+   - **`[⭐ Starter 모드로 테스트]`** 또는 **`[👑 Pro 모드로 테스트]`** 클릭 ➔ 유료 파트너 전용 **시작 모드 선택 화면**이 뜹니다.
+   - **`[⚡ 단발 · 시리즈 메시지만 빠르게 세팅]`** 클릭 ➔ `"추석 연휴 휴무 안내 알림톡 하나랑, 연휴 끝나고 가을 이벤트 할인 쿠폰 광고 메시지 하나 세팅해 주세요"` 입력 ➔ 1건은 **📢 알림톡**, 1건은 **🎁 광고**로 자동 판별되는지 확인하세요.
+   - 발송 시각을 `21:00` 등으로 바꾸면 광고 카드에만 **야간 제한(20:00~08:00) 경고 + 원클릭 보정 버튼**이 뜨는지 확인 후 제출 ➔ **`[🚀 조종석(LandingBuilder)에서 바로 열기]`** 클릭!
+   - `LandingBuilder.html` 상단에 초록 배너 **`⚡ 파트너 단발·시리즈 메시지 전용 세팅 요청 — 신청페이지 생략`**이 뜨고 **`[탭 5: 날짜발송]`(또는 `[탭 4: 간격발송]`) 퀵 모드 ON**으로 자동 이동하는지 확인하면 테스트 완료!
 
 ---
 
@@ -158,16 +184,13 @@
 
 ---
 
-## 3. 11/27~11/30 본체 최종 완공 백로그 (Next Priority Checklist)
+## 3. 마지막 남은 최종 과제 (Next Priority Checklist — 외부 모바일 카카오 로그인/IP 개통)
 
-1. **[P0 · 긴급 해결] 카카오 로그인 `phone_number` `01000000000` 폴백 케이스 정밀 파싱:**
-   - [ ] `Backend_Proxy.gs`에서 카카오 사용자 정보 응답(`kakao_account.phone_number` 국제번호/하이픈 포맷 및 권한 미반환 케이스) 파싱 로직과 시트 기록 과정을 정밀 진단해 `01000000000` 폴백 발생 원인 완전 해소
-2. **[P0 · 인프라 영구 해결] 모바일 접속 시 카카오 REST API 호출 서버 유동 IP(`-401`) 영구 해결:**
-   - [ ] Google Apps Script(`UrlFetchApp`) 아웃바운드 유동 IP 특성으로 인해 모바일 접속 시 카카오 REST API `-401` 차단이 발생하는 이슈의 영구 해결책 적용(허용 IP 정책 정리 또는 고정 프록시/인증 흐름 확정)
-3. **[P1 · 배포 반영] 로컬 커밋 원격 Push & GAS 웹 앱 V2.9-0 재배포:**
-   - [ ] GitHub Desktop에서 로컬 커밋을 `origin/master`로 Push (`InterviewBot.html`, `Proposal.html`, `engines/RagInterviewEngine.js`, `data/GomawartalkManual.js`, `Backend_Proxy.gs`, `PRD.md`, `HANDOFF_NEXT_SESSION.md` 실서버 반영)
-   - [ ] Google Apps Script 편집기에 갱신된 `Backend_Proxy.gs` (`V2.9-0`) 반영 후 `[배포 > 배포 관리 > 새 버전]` 배포 + 에디터에서 `testGoogleChatWebhook()` 1회 실행해 구글 챗 수신 확인 (`GOOGLE_CHAT_WEBHOOK_URL` 스크립트 속성 등록 여부 점검)
-4. **[P1 · 11/30 본체 완공 마감] 모바일 카톡 인앱 E2E 최종 검수:**
-   - [ ] **11월 30일(월) 완공 목표:** 실전 스마트폰 카톡 인앱 브라우저에서 `카카오싱크 로그인(실제 전화번호 정상 기록)` ➔ `인터뷰봇 무료 체험 + 플로팅 위젯 Q&A 설계 핀·1초 제보` ➔ `파트너캠페인관제탑(18컬럼)·파트너제보함(9컬럼) 기록` ➔ `Proposal.html V2.5 시뮬레이터 & 1회 수정메모 연동·확정 제출` ➔ `Google Chat 알림 수신` ➔ `LandingBuilder.html 유료 조종석 포스트잇·AI 이미지 채우기`까지 전 구간 E2E 최종 검수 완료
-5. **[Post 11/30 · Wave 1 착수] 독자 외부 스토어 공식 앱 (Track B):**
-   - [ ] 본체 완공 직후 대표님 보유 소스로 **Wave 1 구글 폼·시트 공식 부가기능(건당 50원 선불 크레딧)** 착수 — 본체 탭 4·5 시나리오 생성 모듈 및 모선 3대 소켓(`source_platform: "GOOGLE_FORMS"`) 그대로 연결
+1. **[최종 P0 · 외부 모바일 실서버 개통] 카카오 로그인 `phone_number` `01000000000` 폴백 정밀 파싱 & 유동 IP(`-401`) 영구 해결:**
+   - [ ] `Backend_Proxy.gs`에서 카카오 사용자 정보 응답(`kakao_account.phone_number` 국제번호/하이픈 포맷 및 권한 미반환 케이스) 파싱 로직 정밀 진단 및 해소
+   - [ ] Google Apps Script(`UrlFetchApp`) 아웃바운드 유동 IP 특성으로 인한 모바일 접속 시 카카오 REST API `-401` 차단 이슈 영구 해결(허용 IP 정책 정리 또는 고정 프록시/인증 흐름 확정)
+2. **[P1 · 실서버 원격 Push & 최종 모바일 E2E]:**
+   - [ ] 로컬 V4.0 커밋을 `origin/master`로 Push하여 GitHub Pages 실서버 반영
+   - [ ] 실전 스마트폰 카톡 인앱 브라우저에서 카카오싱크 로그인 ➔ V4.0 인터뷰봇 ➔ 제안서 ➔ 조종석 E2E 최종 검수 완료
+3. **[Post 본체 · Wave 1 착수] 독자 외부 스토어 공식 앱 (Track B):**
+   - [ ] Wave 1 구글 폼·시트 공식 부가기능(건당 50원 선불 크레딧) 착수 — 본체 탭 4·5 시나리오 생성 모듈 및 모선 3대 소켓(`source_platform: "GOOGLE_FORMS"`) 그대로 연결

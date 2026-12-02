@@ -534,6 +534,36 @@ body:not(.wz-on) .wz-only{display:none}
   font-size:12px;font-weight:800;border:1px solid rgba(255,255,255,0.2);
 }
 .ext-banner-btn:hover{background:#4338CA}
+
+/* V4.0 Phase 2: 유료 파트너 단발·시리즈 메시지 전용 퀵 모드 배너 (meta.mode === 'QUICK_MESSAGE'일 때만 노출) */
+#quick-mode-banner{
+  margin-bottom:14px;
+  padding:15px 18px;
+  border-radius:14px;
+  background:linear-gradient(135deg,#064E3B 0%,#0F766E 100%);
+  color:#FFFFFF;
+  border:1.5px solid #10B981;
+  box-shadow:0 10px 26px rgba(6,78,59,0.22);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:12px;
+}
+#quick-mode-banner[hidden]{display:none}
+.qm-banner-title{font-size:14.5px;font-weight:900;letter-spacing:-0.02em;color:#FFFFFF}
+.qm-banner-pill{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:4px 10px;border-radius:99px;
+  background:rgba(167,243,208,0.22);border:1px solid rgba(167,243,208,0.55);
+  color:#ECFDF5;font-size:11.5px;font-weight:800;
+}
+.qm-banner-btn{
+  padding:7px 12px;border-radius:8px;
+  background:#10B981;color:#064E3B;
+  font-size:12px;font-weight:900;border:none;cursor:pointer;
+}
+.qm-banner-btn:hover{background:#34D399}
 </style>
 </head>
 <body>
@@ -635,6 +665,7 @@ body:not(.wz-on) .wz-only{display:none}
 
   <!-- ───── Part 2 모선 소켓: 외부 플랫폼 연동 모드 어댑터 가드 배너 (NATIVE 시 숨김) ───── -->
   <div id="ext-platform-banner" hidden></div>
+  <div id="quick-mode-banner" hidden></div>
 
   <!-- ───── V2.3-4 상단 [🚩 95:5 검수 요약 & 고객 1회 수정메모 포스트잇] 배너 ───── -->
   <div id="qa-postit-banner" hidden></div>
@@ -1424,6 +1455,9 @@ function stateFromData(d, keep) {
   const s = blankState();
   const m = d.meta || {}, pi = d.partner_info || {}, ba = d.brand_assets || {};
   s.meta.use_webzine = !!m.use_webzine; s.meta.webzine_base_url = m.webzine_base_url || s.meta.webzine_base_url; s.meta.industry_code = (d.industry_code || pi.industry_code || m.industry_code || '');
+  s.meta.mode = m.mode || 'FULL_SET';
+  s.meta.quick_delivery_type = m.quick_delivery_type || '';
+  s.meta.quick_raw_request = m.quick_raw_request || '';
   s.meta.skip_image_gen = !!m.skip_image_gen;
   s.meta.generation_mode = m.generation_mode || '';
   s.meta.auto_generate_visuals = !!m.auto_generate_visuals;
@@ -1594,7 +1628,7 @@ function toCampaignMaster() {
     credit_balance: (S.platform && S.platform.credit_balance !== undefined) ? S.platform.credit_balance : null,
     external_mapping: (S.platform && S.platform.external_mapping !== undefined) ? S.platform.external_mapping : null,
     meta: { schema_version: '2.0', brand_name: S.partner.channel_name || S.meta.brand_name || '', campaign_id: ymd + '_' + (S.partner.channel_name || 'draft').replace(/\s+/g, '') + '_01',
-            created_at: ts.toISOString(), mode: 'FULL_SET', use_webzine: !!S.meta.use_webzine, webzine_base_url: S.meta.webzine_base_url || '' },
+            created_at: ts.toISOString(), mode: S.meta.mode || 'FULL_SET', quick_delivery_type: S.meta.quick_delivery_type || '', use_webzine: !!S.meta.use_webzine, webzine_base_url: S.meta.webzine_base_url || '' },
     partner_info: { owner_name: S.partner.owner_name, phone: '', channel_name: S.partner.channel_name, channel_id_num: S.partner.channel_id_num,
                     current_plan: S.partner.current_plan, pro_upgrade_requested: S.partner.pro_upgrade_requested, industry_code: S.meta.industry_code || '', track_id: '' },
     brand_assets: { primary_color: S.brand.primary, secondary_color: S.brand.secondary, font_theme: S.brand.font_theme || 'modern', logo_base64: S.brand.logo, block_images_base64: images },
@@ -2510,7 +2544,48 @@ function renderExternalPlatformGuard(autoSwitchTab) {
   return true;
 }
 
-function renderAll() { renderBrand(); renderSidebar(); renderT1(); renderT2(); renderT3(); renderT4(); renderT5(); renderWebzine(); renderAI(); renderExternalPlatformGuard(false); renderQaPostItBanner(); syncWebzineIframe(); }
+/* V4.0 Phase 2: 파트너 단발·시리즈 퀵 모드 전용 배너 & 탭 4/5 자동 포커스 */
+function renderQuickModeBanner(autoSwitchTab) {
+  const el = $('#quick-mode-banner');
+  if (!el || !S) return false;
+  const isQuick = String((S.meta && S.meta.mode) || '').toUpperCase() === 'QUICK_MESSAGE';
+  if (!isQuick) {
+    el.hidden = true;
+    el.innerHTML = '';
+    return false;
+  }
+  const delivery = String((S.meta && S.meta.quick_delivery_type) || '').toUpperCase() ||
+    (S.t4 && S.t4.quick_single_mode ? 'INTERVAL' : 'DATE');
+  const targetTab = (delivery === 'INTERVAL') ? 'tab4' : 'tab5';
+  const count = targetTab === 'tab4'
+    ? ((S.t4 && Array.isArray(S.t4.sequence)) ? S.t4.sequence.length : 0)
+    : ((S.t5 && Array.isArray(S.t5.items)) ? S.t5.items.length : 0);
+  if (targetTab === 'tab4' && S.t4) S.t4.quick_single_mode = true;
+  if (targetTab === 'tab5' && S.t5) S.t5.quick_single_mode = true;
+
+  el.hidden = false;
+  el.innerHTML =
+    '<div class="ext-banner-left">' +
+      '<span class="qm-banner-title">⚡ 파트너 단발·시리즈 메시지 전용 세팅 요청 — 신청페이지 생략</span>' +
+      '<span class="qm-banner-pill">' + (targetTab === 'tab4' ? '⏱️ 탭 4 간격발송 퀵 모드 ON' : '🗓️ 탭 5 날짜발송 퀵 모드 ON') + '</span>' +
+      (count ? ('<span class="qm-banner-pill">✉️ 요청 메시지 ' + count + '건</span>') : '') +
+    '</div>' +
+    '<div class="ext-banner-actions">' +
+      '<button type="button" class="qm-banner-btn" id="btn-qm-go-t4">탭 4 간격발송</button>' +
+      '<button type="button" class="qm-banner-btn" id="btn-qm-go-t5">탭 5 날짜발송</button>' +
+    '</div>';
+  const b4 = $('#btn-qm-go-t4');
+  const b5 = $('#btn-qm-go-t5');
+  if (b4) b4.onclick = () => switchTab('tab4');
+  if (b5) b5.onclick = () => switchTab('tab5');
+  if (autoSwitchTab) {
+    if (targetTab === 'tab4') renderT4(); else renderT5();
+    switchTab(targetTab);
+  }
+  return true;
+}
+
+function renderAll() { renderBrand(); renderSidebar(); renderT1(); renderT2(); renderT3(); renderT4(); renderT5(); renderWebzine(); renderAI(); renderExternalPlatformGuard(false); renderQuickModeBanner(false); renderQaPostItBanner(); syncWebzineIframe(); }
 
 /* ═══════════════ V2.3-4 유료 등급 검수 요약 & 고객 1회 수정메모 포스트잇 ═══════════════ */
 function normalizePaidTier(raw) {
@@ -3037,6 +3112,7 @@ function loadLocalBridgeToCockpit(metaOverride) {
   }, metaOverride || {});
   renderAll();
   renderExternalPlatformGuard(true);
+  renderQuickModeBanner(true);
   renderPaidIntakeList(PAID_INTAKE_LIST);
   toast('✅ 로컬 E2E 브릿지 캠페인 및 고객 수정메모 포스트잇을 불러왔습니다.', { type: 'ok' });
 }
@@ -3152,6 +3228,7 @@ async function loadIntake(id) {
     };
     renderAll();
     renderExternalPlatformGuard(true);
+    renderQuickModeBanner(true);
     renderPaidIntakeList(PAID_INTAKE_LIST);
     if (S.meta.skip_image_gen) {
       toast('✅ 유료 접수 건 로드 완료 (이미지 보류 상태) — 상단 [🎨 AI 실사 이미지 자동 채우기]로 빈 슬롯을 바로 채울 수 있습니다.', { type: 'ok', ms: 6000 });
@@ -3914,10 +3991,11 @@ function init() {
   const h = location.hash.replace('#', '');
   if (h === 'webzine') switchMenu('webzine'); else if (/^tab[1-5]$/.test(h)) switchTab(h);
   renderExternalPlatformGuard(true);
+  renderQuickModeBanner(true);
 
   window.LB = { state: () => { syncFromDom(); return S; }, qaMeta: () => ACTIVE_QA_META, paidList: () => PAID_INTAKE_LIST, toCampaignMaster, fixUrlSpacing, fixSheetVars, findBannedWords, loadPreset,
-                openState: d => { S = stateFromData(d, null); renderAll(); renderExternalPlatformGuard(true); if (!S.meta.skip_image_gen && (S.meta.auto_generate_visuals || S.meta.industry_code === 'custom_ai')) autoGenerateCampaignVisuals(false); },
-                refreshIntake, loadIntake, loadDemoIntakeList, loadLocalBridgeToCockpit, renderQaPostItBanner, renderExternalPlatformGuard, fillDeferredAiVisuals, classifyQaMemo,
+                openState: d => { S = stateFromData(d, null); renderAll(); renderExternalPlatformGuard(true); renderQuickModeBanner(true); if (!S.meta.skip_image_gen && (S.meta.auto_generate_visuals || S.meta.industry_code === 'custom_ai')) autoGenerateCampaignVisuals(false); },
+                refreshIntake, loadIntake, loadDemoIntakeList, loadLocalBridgeToCockpit, renderQaPostItBanner, renderExternalPlatformGuard, renderQuickModeBanner, fillDeferredAiVisuals, classifyQaMemo,
                 doThumbPng, doLandingPng, doFriendtalkJpg, doCarouselPng, doZip, switchTab, switchMenu, setWebzine, setZoom, runPinpointAi, toggleSlotVisual, cycleSlotStock, openAiImgModal, translateAiImgPrompt, generateSlotAiImage, runBatchVisualAi, autoGenerateCampaignVisuals, withCapture, compressFile, updateAiKeyBadge };
   console.log('✅ 고마워톡 조종석 초기화 완료');
   if (/[?&]selftest\b/.test(location.search)) { const s = document.createElement('script'); s.src = 'tests/phase1_selftest.js'; document.body.appendChild(s); }

@@ -2998,19 +2998,37 @@ button { cursor: pointer; border: none; background: none; }
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #CBD5E1;
-  animation: kgmTypingBounce 0.9s ease-in-out infinite;
+  background: #B9A2F8;
+  animation: kgmTypingBounce 0.85s ease-in-out infinite;
 }
-.rex-typing-dots span:nth-child(2) { animation-delay: 0.15s; background: #94A3B8; }
-.rex-typing-dots span:nth-child(3) { animation-delay: 0.3s; background: #CBD5E1; }
+.rex-typing-dots span:nth-child(2) { animation-delay: 0.14s; background: #6342E8; }
+.rex-typing-dots span:nth-child(3) { animation-delay: 0.28s; background: #B9A2F8; }
 .rex-speech-bubble.is-typing .rex-typing-dots { display: inline-flex; }
 .rex-speech-bubble.is-typing .rex-bubble-msg { display: none; }
 .rex-bubble-msg {
-  animation: fadeSlide 0.24s ease;
+  animation: fadeSlide 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 @keyframes kgmTypingBounce {
-  0%, 80%, 100% { transform: translateY(0); opacity: 0.45; }
-  40% { transform: translateY(-4px); opacity: 1; }
+  0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+  40% { transform: translateY(-4.5px); opacity: 1; }
+}
+/* V4.3.1 인트로(#auth-gate) KGM식 순차 등장 호흡 (• • • 950ms ➔ 인사말 ➔ 250ms ➔ 하단 타이틀·카드·버튼) */
+#auth-gate .auth-rex-title,
+#auth-gate .auth-reassure-card,
+#auth-gate .auth-actions {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1), transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#auth-gate .auth-reassure-card { transition-delay: 0.08s; }
+#auth-gate .auth-actions { transition-delay: 0.16s; }
+#auth-gate.is-intro-staging .auth-rex-title,
+#auth-gate.is-intro-staging .auth-reassure-card,
+#auth-gate.is-intro-staging .auth-actions {
+  opacity: 0;
+  transform: translateY(18px);
+  pointer-events: none;
+  transition: none;
 }
 .auth-rex-title {
   margin-top: 22px;
@@ -3433,7 +3451,7 @@ button { cursor: pointer; border: none; background: none; }
   box-shadow: 0 3px 12px rgba(44, 53, 83, 0.16);
 }
 
-/* 하단 고정 바텀 시트 (#bottom-action-sheet: 내부 스크롤 + 하단 단일 CTA 항상 고정 노출) */
+/* 하단 고정 바텀 시트 (#bottom-action-sheet: 내부 스크롤 + 하단 단일 CTA 항상 고정 노출 + V4.3.1 지연 슬라이드 업) */
 #bottom-action-sheet {
   flex-shrink: 0;
   width: 100%;
@@ -3448,7 +3466,25 @@ button { cursor: pointer; border: none; background: none; }
   flex-direction: column;
   gap: 8px;
   z-index: 40;
-  animation: sheetSlideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1), transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#bottom-action-sheet.is-sheet-hidden {
+  opacity: 0;
+  transform: translateY(20px);
+  pointer-events: none;
+}
+#bottom-action-sheet.is-sheet-collapsed {
+  max-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  border-top-width: 0;
+  box-shadow: none;
+  opacity: 0;
+  transform: translateY(20px);
+  pointer-events: none;
+  transition: none;
 }
 .sheet-scroll-body {
   flex: 1 1 auto;
@@ -3781,16 +3817,17 @@ button { cursor: pointer; border: none; background: none; }
   box-shadow: 0 2px 10px rgba(15, 23, 42, 0.045);
 }
 .kgm-typing-bubble span {
-  width: 6px;
-  height: 6px;
+  width: 6.5px;
+  height: 6.5px;
   border-radius: 50%;
-  background: #94A3B8;
+  background: #B9A2F8;
   animation: kgmTypingBounce 0.85s ease-in-out infinite;
 }
-.kgm-typing-bubble span:nth-child(2) { animation-delay: 0.14s; }
-.kgm-typing-bubble span:nth-child(3) { animation-delay: 0.28s; }
+.kgm-typing-bubble span:nth-child(2) { animation-delay: 0.14s; background: #6342E8; }
+.kgm-typing-bubble span:nth-child(3) { animation-delay: 0.28s; background: #B9A2F8; }
 .kgm-chat-block.is-typing .kgm-typing-bubble { display: inline-flex; }
 .kgm-chat-block.is-typing .kgm-bubble { display: none; }
+.kgm-bubble.is-seq-hidden { display: none !important; }
 
 /* ═════════ V4.2 밸런스 타이포그래피 오버라이드 (선택지 · 입력창 · 예시 아코디언) ═════════ */
 #stage-3.stage-pane {
@@ -4490,7 +4527,7 @@ button { cursor: pointer; border: none; background: none; }
   <div class="mobile-hook-scrim" id="mobile-hook-scrim" aria-hidden="true"></div>
 
   <!-- ═════════ 1. V4.2 KGM '렉스' 벤치마킹 전담 매니저 웰컴 인트로 + 스마트 이어하기 + 로컬 3등급 프리패스 ═════════ -->
-  <section id="auth-gate">
+  <section id="auth-gate" class="is-intro-staging">
     <div class="auth-hero">
       <div class="rex-welcome-col">
         <div class="rex-avatar-wrap" id="rex-intro-avatar" aria-hidden="true">
@@ -4674,7 +4711,7 @@ button { cursor: pointer; border: none; background: none; }
     <!-- ── V4.3 KGM식 2단 분리 워크스페이스: 상단 순차 채팅창 + 하단 고정 바텀 시트 ── -->
     <div id="kgm-workspace" hidden>
       <div id="chat-stream" role="log" aria-live="polite"></div>
-      <div id="bottom-action-sheet" role="region" aria-label="현재 단계 입력 및 선택"></div>
+      <div id="bottom-action-sheet" class="is-sheet-hidden is-sheet-collapsed" role="region" aria-label="현재 단계 입력 및 선택"></div>
     </div>
 
     <main class="stage-viewport" id="stage-viewport">
@@ -5969,12 +6006,20 @@ function resumeInterviewDraft() {
   } else if (d.stage === 1) {
     renderStage1Sectors();
     goStage(1);
+  } else if (ST.brainBriefing && !ST.brainBriefing.needsTopicFollowUp) {
+    goStage('brain');
+    ST.phaseAHasSubmitted = true;
+    ST.chatInitialized = true;
+    appendBotChatSequence([
+      '이전에 정리하던 <span class="kw-accent">' + esc(ST.subIndustry || '맞춤 캠페인') + '</span> 방향을 그대로 불러왔어요. 이대로 5단계 세팅을 이어갈까요?'
+    ]).then(ok => {
+      if (ok && ST.stage === 'brain') {
+        renderBottomSheetPhaseAConfirm();
+        revealBottomSheet();
+      }
+    });
   } else {
     openPhaseABrainStage(true);
-    if (ST.brainBriefing && !ST.brainBriefing.needsTopicFollowUp) {
-      ST.phaseAHasSubmitted = true;
-      renderBottomSheetPhaseAConfirm();
-    }
   }
   showBotToast('이전 대화 내역부터 바로 이어서 시작해요!');
   return true;
@@ -5982,6 +6027,7 @@ function resumeInterviewDraft() {
 
 function returnToAuthGate() {
   stopVoiceInput();
+  cancelActiveChatSequence();
   ST.verified = false;
   ST.isSubmitting = false;
   ST.isSubmitted = false;
@@ -6356,6 +6402,7 @@ const STAGE_LABELS = {
 
 function handleHeaderBackClick() {
   stopVoiceInput();
+  cancelActiveChatSequence();
   if (ST.stage === 'quick') {
     if (ST.quickStep > 1) {
       renderQuickStep(ST.quickStep - 1);
@@ -6369,11 +6416,13 @@ function handleHeaderBackClick() {
     if (ST.phaseAMode === 'revise' && ST.brainBriefing) {
       ST.phaseAMode = 'confirm';
       renderBottomSheetPhaseAConfirm();
+      revealBottomSheet(true);
       return;
     }
     if (ST.phaseAMode === 'confirm') {
       ST.phaseAMode = 'input';
       renderBottomSheetPhaseAInput('input');
+      revealBottomSheet(true);
       return;
     }
     if (isPaidTier(ST.quota && ST.quota.tier)) { openKgmModeStage(true); return; }
@@ -6388,6 +6437,7 @@ function handleHeaderBackClick() {
       ST.phaseAMode = 'confirm';
       goStage('brain');
       renderBottomSheetPhaseAConfirm();
+      revealBottomSheet();
       return;
     }
     goStage(2);
@@ -6457,6 +6507,7 @@ function updateStickyCtaBar() {
 
 function goStage(n) {
   stopVoiceInput();
+  cancelActiveChatSequence();
   ST.stage = n;
   const isKgmStage = (n === 'mode' || n === 'brain' || n === 3 || n === 'quick');
   const kgmWs = $('#kgm-workspace');
@@ -6549,7 +6600,7 @@ function resetConsultFlow() {
   ST.phaseAConfirmed = false;
   ST.phaseBOptions = [];
   ST.phaseBSelectedIdx = -1;
-  ST.chatSeq++;
+  cancelActiveChatSequence();
   ST.chatInitialized = false;
   ST.prefilledQMap = { 1: false, 2: false, 3: false, 4: false, 5: false };
   ST.missingQList = [];
@@ -9201,19 +9252,161 @@ function formatGomawarHtml(md) {
 function scrollChatToBottom() {
   const cs = $('#chat-stream');
   if (!cs) return;
-  cs.scrollTop = cs.scrollHeight;
+  const go = () => {
+    if (!cs) return;
+    if (typeof cs.scrollTo === 'function') {
+      try {
+        cs.scrollTo({ top: cs.scrollHeight, behavior: 'smooth' });
+        return;
+      } catch (e) {}
+    }
+    cs.scrollTop = cs.scrollHeight;
+  };
+  go();
   if (typeof requestAnimationFrame === 'function') {
-    requestAnimationFrame(() => { if (cs) cs.scrollTop = cs.scrollHeight; });
+    requestAnimationFrame(go);
+  }
+}
+
+/* ── V4.3.1 글자 수 비례 KGM 타이핑·읽기 호흡 & 바텀 시트 지연 슬라이드 업 엔진 ── */
+let chatSeqId = 0;
+const activeChatTimers = new Set();
+
+function scalePacingMs(ms) {
+  const n = Math.max(0, Math.round(Number(ms) || 0));
+  if (typeof window !== 'undefined' && window.__GMT_FAST_CHAT === true) {
+    return n <= 0 ? 0 : Math.min(28, Math.max(8, Math.round(n * 0.02)));
+  }
+  return n;
+}
+
+function getPlainBubbleLength(html) {
+  return String(html == null ? '' : html)
+    .replace(/<[^>]*>/g, '')
+    .replace(/&nbsp;|&#160;/gi, '')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/\s+/g, '')
+    .length;
+}
+
+function calcBubblePacing(bubbles) {
+  const list = Array.isArray(bubbles) ? bubbles.filter(Boolean) : (bubbles ? [bubbles] : []);
+  const lengths = list.map(getPlainBubbleLength);
+  const steps = lengths.map((currPlainLen, idx) => {
+    if (idx === 0) {
+      const firstTypingMs = Math.min(1500, Math.max(750, 600 + currPlainLen * 18));
+      return {
+        index: 0,
+        currPlainLen,
+        prevPlainLen: 0,
+        preDotsPauseMs: 0,
+        dotsMs: firstTypingMs,
+        firstTypingMs
+      };
+    }
+    const prevPlainLen = lengths[idx - 1];
+    const prevReadMs = Math.min(2100, Math.max(650, prevPlainLen * 32));
+    const currTypeMs = Math.min(700, Math.max(250, currPlainLen * 12));
+    const nextDotsMs = Math.min(2600, Math.max(950, prevReadMs + currTypeMs));
+    return {
+      index: idx,
+      currPlainLen,
+      prevPlainLen,
+      preDotsPauseMs: 280,
+      prevReadMs,
+      currTypeMs,
+      dotsMs: nextDotsMs,
+      nextDotsMs
+    };
+  });
+  const lastPlainLen = lengths.length ? lengths[lengths.length - 1] : 0;
+  const sheetDelayMs = lengths.length
+    ? Math.min(1500, Math.max(550, 400 + lastPlainLen * 24))
+    : 0;
+  return {
+    lengths,
+    steps,
+    lastPlainLen,
+    sheetDelayMs
+  };
+}
+
+function scheduleChatTimer(fn, ms) {
+  const id = setTimeout(() => {
+    activeChatTimers.delete(id);
+    fn();
+  }, ms);
+  activeChatTimers.add(id);
+  return id;
+}
+
+function cancelActiveChatSequence() {
+  chatSeqId++;
+  ST.chatSeq = chatSeqId;
+  activeChatTimers.forEach(id => clearTimeout(id));
+  activeChatTimers.clear();
+  if (typeof kgmChatTimers === 'object' && kgmChatTimers) {
+    Object.keys(kgmChatTimers).forEach(k => {
+      if (Array.isArray(kgmChatTimers[k])) kgmChatTimers[k].forEach(id => clearTimeout(id));
+      delete kgmChatTimers[k];
+    });
+  }
+  const cs = $('#chat-stream');
+  if (cs) {
+    $$('.chat-typing-dots', cs).forEach(el => {
+      if (el.parentNode) el.parentNode.removeChild(el);
+    });
+  }
+}
+
+function hideBottomSheet() {
+  const sh = $('#bottom-action-sheet');
+  if (!sh) return;
+  sh.classList.add('is-sheet-hidden', 'is-sheet-collapsed');
+  sh.setAttribute('aria-hidden', 'true');
+}
+
+function revealBottomSheet(immediate) {
+  const sh = $('#bottom-action-sheet');
+  if (!sh) return;
+  sh.removeAttribute('aria-hidden');
+  if (immediate || (typeof window !== 'undefined' && window.__GMT_FAST_CHAT === true)) {
+    sh.classList.remove('is-sheet-collapsed', 'is-sheet-hidden');
+    scrollChatToBottom();
+    return;
+  }
+  const wasHidden = sh.classList.contains('is-sheet-collapsed') || sh.classList.contains('is-sheet-hidden');
+  if (!wasHidden) {
+    scrollChatToBottom();
+    return;
+  }
+  sh.classList.remove('is-sheet-collapsed');
+  sh.classList.add('is-sheet-hidden');
+  void sh.offsetHeight;
+  if (typeof requestAnimationFrame === 'function') {
+    requestAnimationFrame(() => {
+      sh.classList.remove('is-sheet-hidden');
+      scrollChatToBottom();
+    });
+  } else {
+    sh.classList.remove('is-sheet-hidden');
+    scrollChatToBottom();
   }
 }
 
 function resetChatStream() {
-  ST.chatSeq++;
+  cancelActiveChatSequence();
   ST.chatInitialized = false;
   const cs = $('#chat-stream');
   if (cs) cs.innerHTML = '';
   const sh = $('#bottom-action-sheet');
-  if (sh) sh.innerHTML = '';
+  if (sh) {
+    sh.innerHTML = '';
+    hideBottomSheet();
+  }
 }
 
 function ensureChatDateCapsule() {
@@ -9244,11 +9437,15 @@ function appendBotChatSequence(bubbles, opts) {
   opts = opts || {};
   const list = Array.isArray(bubbles) ? bubbles.filter(Boolean) : [bubbles].filter(Boolean);
   const cs = $('#chat-stream');
-  if (!cs || !list.length) return Promise.resolve();
+  if (!cs || !list.length) return Promise.resolve(true);
   ensureChatDateCapsule();
 
-  const mySeq = ST.chatSeq;
-  const delayMs = opts.instant ? 0 : (Number(opts.delayMs) || 350);
+  cancelActiveChatSequence();
+  const mySeq = chatSeqId;
+  if (!opts.keepSheet) hideBottomSheet();
+
+  const pacing = calcBubblePacing(list);
+  const isInstant = !!opts.instant;
 
   const grp = document.createElement('div');
   grp.className = 'chat-bot-group';
@@ -9263,15 +9460,35 @@ function appendBotChatSequence(bubbles, opts) {
 
   return new Promise(resolve => {
     let idx = 0;
-    function showNext() {
-      if (ST.chatSeq !== mySeq) { resolve(); return; }
-      if (idx >= list.length) { resolve(); return; }
 
-      const isLast = (idx === list.length - 1);
-      const htmlContent = list[idx];
+    function finishSequence() {
+      if (chatSeqId !== mySeq) { resolve(false); return; }
+      const rawSheetDelay = (isInstant || opts.skipSheetDelay) ? 0 : pacing.sheetDelayMs;
+      const waitMs = scalePacingMs(rawSheetDelay);
+      if (waitMs <= 0) {
+        resolve(true);
+        return;
+      }
+      scheduleChatTimer(() => {
+        if (chatSeqId !== mySeq) { resolve(false); return; }
+        resolve(true);
+      }, waitMs);
+    }
+
+    function showNext() {
+      if (chatSeqId !== mySeq) { resolve(false); return; }
+      if (idx >= list.length) {
+        finishSequence();
+        return;
+      }
+
+      const curIdx = idx;
+      const isLast = (curIdx === list.length - 1);
+      const htmlContent = list[curIdx];
+      const step = pacing.steps[curIdx];
       idx++;
 
-      if (delayMs <= 0) {
+      if (isInstant) {
         const line = document.createElement('div');
         line.className = 'chat-bubble-line';
         line.innerHTML =
@@ -9283,25 +9500,37 @@ function appendBotChatSequence(bubbles, opts) {
         return;
       }
 
-      const dots = document.createElement('div');
-      dots.className = 'chat-typing-dots';
-      dots.setAttribute('aria-hidden', 'true');
-      dots.innerHTML = '<span></span><span></span><span></span>';
-      col.appendChild(dots);
-      scrollChatToBottom();
+      const prePauseMs = scalePacingMs(step ? step.preDotsPauseMs : 0);
+      const dotsMs = scalePacingMs(step ? step.dotsMs : 950);
 
-      setTimeout(() => {
-        if (dots.parentNode) dots.parentNode.removeChild(dots);
-        if (ST.chatSeq !== mySeq) { resolve(); return; }
-        const line = document.createElement('div');
-        line.className = 'chat-bubble-line';
-        line.innerHTML =
-          '<div class="chat-bot-bubble">' + htmlContent + '</div>' +
-          (isLast ? '<span class="chat-time">' + esc(formatKoreanTimeNow()) + '</span>' : '');
-        col.appendChild(line);
+      function renderDotsThenBubble() {
+        if (chatSeqId !== mySeq) { resolve(false); return; }
+        const dots = document.createElement('div');
+        dots.className = 'chat-typing-dots';
+        dots.setAttribute('aria-hidden', 'true');
+        dots.innerHTML = '<span></span><span></span><span></span>';
+        col.appendChild(dots);
         scrollChatToBottom();
-        showNext();
-      }, delayMs);
+
+        scheduleChatTimer(() => {
+          if (dots.parentNode) dots.parentNode.removeChild(dots);
+          if (chatSeqId !== mySeq) { resolve(false); return; }
+          const line = document.createElement('div');
+          line.className = 'chat-bubble-line';
+          line.innerHTML =
+            '<div class="chat-bot-bubble">' + htmlContent + '</div>' +
+            (isLast ? '<span class="chat-time">' + esc(formatKoreanTimeNow()) + '</span>' : '');
+          col.appendChild(line);
+          scrollChatToBottom();
+          showNext();
+        }, dotsMs);
+      }
+
+      if (prePauseMs > 0) {
+        scheduleChatTimer(renderDotsThenBubble, prePauseMs);
+      } else {
+        renderDotsThenBubble();
+      }
     }
     showNext();
   });
@@ -9317,8 +9546,11 @@ function openKgmModeStage(freshChat) {
   appendBotChatSequence([
     '안녕하세요! 고마워톡 전담 매니저 <span class="kw-accent">고마워</span>예요.',
     '파트너님, 오늘은 어떤 <span class="kw-accent">캠페인 세팅</span>을 도와드릴까요?'
-  ]).then(() => {
-    if (ST.stage === 'mode') renderBottomSheetMode(tierLabel);
+  ]).then(ok => {
+    if (ok && ST.stage === 'mode') {
+      renderBottomSheetMode(tierLabel);
+      revealBottomSheet();
+    }
   });
   ST.chatInitialized = true;
 }
@@ -9361,8 +9593,11 @@ function openPhaseABrainStage(freshChat) {
         '이번에 <span class="kw-accent">어떤 고객</span>에게 <span class="kw-accent">무엇을 알리거나 신청</span>받고 싶으신가요? 평소 말하듯 편하게 들려주세요.'
       ];
   ST.chatInitialized = true;
-  appendBotChatSequence(bubbles).then(() => {
-    if (ST.stage === 'brain') renderBottomSheetPhaseAInput('input');
+  appendBotChatSequence(bubbles).then(ok => {
+    if (ok && ST.stage === 'brain') {
+      renderBottomSheetPhaseAInput('input');
+      revealBottomSheet();
+    }
   });
 }
 
@@ -9472,7 +9707,7 @@ function renderBottomSheetPhaseAInput(mode) {
   });
   if (sendBtn) sendBtn.onclick = () => runBrainDumpAnalysis();
   if ($('#btn-phase-a-revise-cancel')) {
-    $('#btn-phase-a-revise-cancel').onclick = () => renderBottomSheetPhaseAConfirm();
+    $('#btn-phase-a-revise-cancel').onclick = () => { renderBottomSheetPhaseAConfirm(); revealBottomSheet(true); };
   }
   if ($('#btn-brain-to-sectors')) {
     $('#btn-brain-to-sectors').onclick = () => {
@@ -9501,7 +9736,7 @@ function renderBottomSheetPhaseAConfirm() {
     $('#btn-phase-a-confirm').onclick = () => proceedFromBrainBriefingToPinpointQ();
   }
   if ($('#btn-phase-a-revise')) {
-    $('#btn-phase-a-revise').onclick = () => renderBottomSheetPhaseAInput('revise');
+    $('#btn-phase-a-revise').onclick = () => { renderBottomSheetPhaseAInput('revise'); revealBottomSheet(true); };
   }
   const hdrBack = $('#btn-header-back');
   if (hdrBack) hdrBack.classList.remove('is-placeholder');
@@ -9521,10 +9756,11 @@ async function runBrainDumpAnalysis(overrideText) {
   const wasRevise = ST.phaseAMode === 'revise';
   const wasFollowUp = ST.phaseAMode === 'followup';
 
-  // 사용자가 입력 후 전송하면 예시 UI는 화면에서 영구 소멸!
+  // 사용자가 입력 후 전송하면 예시 UI는 화면에서 영구 소멸 + 분석·응답 중 바텀 시트 숨김!
   ST.phaseAHasSubmitted = true;
   ST.phaseAExamplesOpen = false;
   appendUserChatBubble(rawInput);
+  hideBottomSheet();
 
   // 수정·보완 또는 업종만 말한 뒤 이어 말하기인 경우 기존 맥락과 자연스럽게 결합
   const combinedRaw = (wasRevise || wasFollowUp) && ST.brainDumpText
@@ -9596,8 +9832,11 @@ async function runBrainDumpAnalysis(overrideText) {
       const followUpHtml = formatGomawarHtml(
         res.gomawarFollowUp || ('**' + ST.subIndustry + '**을 운영하시는군요! 이번 캠페인으로 어떤 고객에게 무엇을 안내하거나 신청받고 싶으신가요?')
       );
-      await appendBotChatSequence([followUpHtml]);
-      renderBottomSheetPhaseAInput('followup');
+      const okFollow = await appendBotChatSequence([followUpHtml]);
+      if (okFollow && ST.stage === 'brain') {
+        renderBottomSheetPhaseAInput('followup');
+        revealBottomSheet();
+      }
       saveInterviewDraft();
       return res;
     }
@@ -9624,12 +9863,17 @@ async function runBrainDumpAnalysis(overrideText) {
       ? '말씀하신 보완 사항을 반영해 다시 정리했어요! 파트너님, <span class="kw-accent">이 캠페인 방향</span>이 맞으신가요?'
       : '파트너님, 제가 정리한 <span class="kw-accent">이 캠페인 방향</span>이 맞으신가요? 보완하고 싶은 점이 있다면 편하게 더 말씀해 주세요!';
 
-    await appendBotChatSequence([bubble1, bubble2]);
-    renderBottomSheetPhaseAConfirm();
+    const okConfirm = await appendBotChatSequence([bubble1, bubble2]);
+    if (okConfirm && ST.stage === 'brain') {
+      renderBottomSheetPhaseAConfirm();
+      revealBottomSheet();
+    }
     saveInterviewDraft();
     return res;
   } catch (err) {
     hideLoadingOverlay(false);
+    renderBottomSheetPhaseAInput(wasRevise ? 'revise' : (wasFollowUp ? 'followup' : 'input'));
+    revealBottomSheet(true);
     showBotToast('이야기를 정리하는 중 잠시 문제가 생겼어요. 다시 시도해 주세요.');
     return null;
   }
@@ -9732,9 +9976,10 @@ function renderPhaseBQuestionInKgm(pack) {
   const stepTag = '<div class="chat-step-tag">' + qNum + '/5 · ' + esc((meta && meta.label) || '') + '</div>';
   const qPrompt = PHASE_B_CHAT_PROMPTS[qNum] || highlightQuestionKeywords(Toss.toHtml(pack.questionText), qNum);
 
-  appendBotChatSequence([stepTag + '<div>' + qPrompt + '</div>']).then(() => {
-    if (ST.stage === 3 && ST.qNum === qNum) {
+  appendBotChatSequence([stepTag + '<div>' + qPrompt + '</div>']).then(ok => {
+    if (ok && ST.stage === 3 && ST.qNum === qNum) {
       renderBottomSheetPhaseB(qNum, existing);
+      revealBottomSheet();
     }
   });
 }
@@ -10058,9 +10303,10 @@ async function submitPhaseBAnswer() {
   saveInterviewDraft();
 
   if (qNum >= Consult.TOTAL_Q) {
-    await appendBotChatSequence([
+    const okDone = await appendBotChatSequence([
       '5가지 핵심 내용을 완벽하게 정리해 주셨어요! 이제 <span class="kw-accent">브랜드 상호명과 스타일</span>만 확인하면 바로 완성돼요.'
     ]);
+    if (!okDone) return;
     renderStage4BrandAssets();
     goStage(4);
     return;
@@ -10112,15 +10358,30 @@ function renderQuickStep(stepNum) {
   if (ST.quickStep === 1) {
     appendBotChatSequence([
       '기존 고객에게 보낼 <span class="kw-accent">메시지 내용</span>을 편하게 알려주세요. 카카오 규정에 맞춰 <span class="kw-accent">알림톡</span>과 <span class="kw-accent">광고</span>를 자동 분류해 드려요.'
-    ]).then(() => renderBottomSheetQuick1());
+    ]).then(ok => {
+      if (ok && ST.stage === 'quick' && ST.quickStep === 1) {
+        renderBottomSheetQuick1();
+        revealBottomSheet();
+      }
+    });
   } else if (ST.quickStep === 2) {
     appendBotChatSequence([
       esc(ST.quickGuideSummary || '카카오 규정에 맞춰 메시지를 자동 분류했어요.') + ' 원하시는 <span class="kw-accent">발송 방식과 일시</span>를 골라주세요.'
-    ]).then(() => renderBottomSheetQuick2());
+    ]).then(ok => {
+      if (ok && ST.stage === 'quick' && ST.quickStep === 2) {
+        renderBottomSheetQuick2();
+        revealBottomSheet();
+      }
+    });
   } else {
     appendBotChatSequence([
       '정리된 <span class="kw-accent">메시지 초안</span>을 확인하고 세팅 요청을 눌러주세요!'
-    ]).then(() => renderBottomSheetQuick3());
+    ]).then(ok => {
+      if (ok && ST.stage === 'quick' && ST.quickStep === 3) {
+        renderBottomSheetQuick3();
+        revealBottomSheet();
+      }
+    });
   }
   saveInterviewDraft();
 }
@@ -10225,6 +10486,7 @@ async function runQuickAnalyze(overrideText) {
   }
   ST.quickRawText = raw;
   appendUserChatBubble(raw);
+  hideBottomSheet();
   showLoadingOverlay('고마워가 카카오 규정에 맞춰 분류 중이에요', {
     subject: ST.brandName || ST.partnerInfo.businessName || '단발·시리즈 퀵 세팅',
     motion: 'pencil',
@@ -10245,6 +10507,11 @@ async function runQuickAnalyze(overrideText) {
     ST.quickGuideSummary = res.guideSummary || '카카오 규정에 맞춰 메시지를 분류했어요.';
     renderQuickStep(2);
     return res;
+  } catch (err) {
+    renderBottomSheetQuick1();
+    revealBottomSheet(true);
+    showBotToast('메시지를 분류하는 중 잠시 문제가 생겼어요. 다시 시도해 주세요.');
+    return null;
   } finally {
     hideLoadingOverlay(true);
   }
@@ -10510,15 +10777,34 @@ function mountManagerAvatars() {
 }
 
 let introTypingTimer = null;
+let introRevealTimer = null;
 function playIntroBubbleTyping() {
+  const gate = $('#auth-gate');
   const bubble = $('#rex-intro-bubble');
   if (!bubble) return;
   if (introTypingTimer) { clearTimeout(introTypingTimer); introTypingTimer = null; }
+  if (introRevealTimer) { clearTimeout(introRevealTimer); introRevealTimer = null; }
+
   bubble.classList.add('is-typing');
+  if (gate) {
+    gate.classList.add('is-intro-staging');
+    gate.classList.remove('is-intro-ready');
+  }
+
+  const typingMs = scalePacingMs(950);
+  const revealPauseMs = scalePacingMs(250);
+
   introTypingTimer = setTimeout(() => {
     bubble.classList.remove('is-typing');
     introTypingTimer = null;
-  }, 500);
+    introRevealTimer = setTimeout(() => {
+      if (gate) {
+        gate.classList.remove('is-intro-staging');
+        gate.classList.add('is-intro-ready');
+      }
+      introRevealTimer = null;
+    }, revealPauseMs);
+  }, typingMs);
 }
 
 const kgmChatTimers = {};
@@ -10526,12 +10812,63 @@ function playKgmChatTyping(stageKey) {
   const key = String(stageKey || '');
   const block = document.querySelector('.kgm-chat-block[data-kgm-chat="' + key + '"]');
   if (!block) return;
-  if (kgmChatTimers[key]) { clearTimeout(kgmChatTimers[key]); delete kgmChatTimers[key]; }
-  block.classList.add('is-typing');
-  kgmChatTimers[key] = setTimeout(() => {
-    block.classList.remove('is-typing');
+  if (kgmChatTimers[key]) {
+    kgmChatTimers[key].forEach(id => clearTimeout(id));
     delete kgmChatTimers[key];
-  }, 300);
+  }
+
+  const col = block.querySelector('.kgm-chat-col');
+  const typingEl = block.querySelector('.kgm-typing-bubble');
+  const bubbles = Array.from(block.querySelectorAll('.kgm-bubble')).filter(el => !el.hidden);
+  if (!bubbles.length) return;
+
+  const mySeq = chatSeqId;
+  const pacing = calcBubblePacing(bubbles.map(el => el.innerHTML));
+  const timers = [];
+  kgmChatTimers[key] = timers;
+
+  // 모든 말풍선 숨김 후 첫 번째 말풍선부터 글자 수 비례 순차 등장
+  bubbles.forEach(el => el.classList.add('is-seq-hidden'));
+  block.classList.remove('is-typing');
+
+  let idx = 0;
+  function runNext() {
+    if (chatSeqId !== mySeq) return;
+    if (idx >= bubbles.length) {
+      if (typingEl) typingEl.style.display = 'none';
+      return;
+    }
+    const curIdx = idx;
+    const targetEl = bubbles[curIdx];
+    const step = pacing.steps[curIdx];
+    idx++;
+
+    const preMs = scalePacingMs(step ? step.preDotsPauseMs : 0);
+    const dotsMs = scalePacingMs(step ? step.dotsMs : 950);
+
+    function showDots() {
+      if (chatSeqId !== mySeq) return;
+      if (typingEl && col) {
+        col.insertBefore(typingEl, targetEl);
+        typingEl.style.display = 'inline-flex';
+      }
+      const t2 = setTimeout(() => {
+        if (chatSeqId !== mySeq) return;
+        if (typingEl) typingEl.style.display = 'none';
+        targetEl.classList.remove('is-seq-hidden');
+        runNext();
+      }, dotsMs);
+      timers.push(t2);
+    }
+
+    if (preMs > 0) {
+      const t1 = setTimeout(showDots, preMs);
+      timers.push(t1);
+    } else {
+      showDots();
+    }
+  }
+  runNext();
 }
 
 function highlightQuestionKeywords(html, qNum) {
@@ -10920,6 +11257,11 @@ window.BOT = {
   submitPhaseBAnswer,
   appendBotChatSequence,
   appendUserChatBubble,
+  calcBubblePacing,
+  getPlainBubbleLength,
+  cancelActiveChatSequence,
+  hideBottomSheet,
+  revealBottomSheet,
   openCustomConsultFromPcShowcase,
   toggleMobileHookPanel,
   playIntroBubbleTyping,

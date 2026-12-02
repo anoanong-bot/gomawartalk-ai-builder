@@ -882,3 +882,20 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
    - **Phase A (열린 주관식 기획 & 방향 확정):** `[🎙️ 음성으로 말하기]` + 주관식 입력 + 접이식 `'예시 보기 ▾'`(전송 즉시 화면에서 영구 소멸) ➔ 고마워 말풍선 2개(이해·제안 + 확정 질문) ➔ 단일 버튼 **`[네, 이 내용으로 5단계 세팅하기 →]`** + 보조 **`내용 조금 수정·보완하기`**(추가 입력 반복 반영).
    - **Phase B (`1/5 ~ 5/5` 객관식 추천 보기 선택 + 선택한 보기 바탕 수정 Pick-and-Edit):** `Consult.buildPhaseBStepOptions(qNum, ctx)`로 전 단계 맞춤 추천 보기 3종(선택 단계 `2/5`, `4/5`, `5/5`는 `'건너뛰기'` 포함)을 라디오 카드로 제시 ➔ 카드 터치 시 바로 아래 `#sheet-edit-drawer`('선택 내용 다듬기', `4/5` 간격 필 / `5/5` 날짜·시각 픽커 및 야간 광고 가드 포함) 오픈 ➔ 단일 버튼 **`[다음 (N/5) →]`**으로 즉시 확정·다음 단계 진행(유료 파트너 단발·시리즈 퀵 모드도 동일 KGM 채팅+바텀 시트 톤으로 통합).
 4. **검증 결과:** `tests/test_v40_essence_upgrade.js` **190 PASS / 0 FAIL** + 헤드리스 Chrome CDP(`390x844` 모바일 & `1440x900` PC) 인트로·Phase A 제안 확인·Phase B `1/5` & `5/5` 선택+수정 드로어·단일 CTA·로고 원형 클리핑 실측 검증 **100% PASS**.
+
+---
+
+## 14. V4.3.1 As-Built 핀셋 동기화 — KGM 글자 수 비례 타이핑·읽기 호흡 & 바텀 시트 지연 슬라이드 업 (2026-12-02)
+
+1. **첫 로그인 인트로(`#auth-gate`) 순차 등장 호흡 (`InterviewBot.html`):**
+   - 진입 시 `.is-intro-staging`으로 하단 타이틀·안내 카드·시작 버튼을 대기시킨 뒤, 상단 로고 아래 말풍선에서 `• • •` 점 3개 애니메이션을 **`950ms`** 유지 ➔ 인사말 부드럽게 전환 ➔ **`250ms`** 호흡 후 하단 타이틀·3줄 카드·시작 버튼이 시선을 따라 순차 상승(`.is-intro-ready`)하도록 정밀 조정.
+2. **본 채팅창(`#chat-stream`) 글자 수 비례 순차 말풍선 큐 (`calcBubblePacing`, `InterviewBot.html`):**
+   - HTML 태그·공백 제외 순수 글자 수(`getPlainBubbleLength`) 기반 공식 적용:
+     - 첫 말풍선 `• • •`: `firstTypingMs = Math.min(1500, Math.max(750, 600 + currPlainLen * 18))`
+     - 연속 말풍선(2번째 이후): 앞 말풍선 출력 후 **`280ms`** 숨 고르기 ➔ `prevReadMs = Math.min(2100, Math.max(650, prevPlainLen * 32))` + `currTypeMs = Math.min(700, Math.max(250, currPlainLen * 12))` ➔ `nextDotsMs = Math.min(2600, Math.max(950, prevReadMs + currTypeMs))`
+   - 하단 바텀 시트(`#bottom-action-sheet`) 지연 슬라이드 업: `• • •` 진행 중에는 숨김(`.is-sheet-hidden` / `.is-sheet-collapsed`), 마지막 말풍선 출력 후 `sheetDelayMs = Math.min(1500, Math.max(550, 400 + lastPlainLen * 24))` 읽기 여유 대기 뒤 `0.32s cubic-bezier(0.22, 1, 0.36, 1)`로 스르륵 등장.
+3. **전 구간 일관 적용 & 꼬임 방지 실행 토큰 (`chatSeqId`):**
+   - Phase A(첫 질문·2연속 제안/확정·수정/보완), Phase B(`1/5~5/5`), 브랜드 정보 확인(Stage 4 `playKgmChatTyping`), 유료 파트너 퀵 모드 전 구간 동일 공식 적용.
+   - `cancelActiveChatSequence()`(`chatSeqId` 카운터 + 활성 타이머 일괄 `clearTimeout` + 잔여 `• • •` 제거)로 뒤로가기(`<`)/초기화(`✕`)/단계 전환 시 잔여 말풍선·시트 꼬임 0% 차단. 자동화 배속 플래그 `window.__GMT_FAST_CHAT === true` 지원.
+   - 잠금 파일(`Proposal.html`, `engines/RagInterviewEngine.js`, `LandingBuilder.html`, `Backend_Proxy.gs`) 100% 무변경.
+4. **검증 결과:** `tests/test_v40_essence_upgrade.js` **200 PASS / 0 FAIL** (`calcBubblePacing` 짧은 문장 vs 긴 문장 대기 시간 검증 포함) + 헤드리스 Chrome CDP 실시간 타임라인(인트로 `950ms+250ms` / Phase A 2번 `• • •` `~2.6s` / 바텀 시트 `~1.48s` 지연 등장 / `chatSeqId` 중도 취소 0잔여) **100% PASS**.

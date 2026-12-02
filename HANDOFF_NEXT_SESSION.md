@@ -1,11 +1,11 @@
 # 🤝 다음 세션 인수인계서 (`HANDOFF_NEXT_SESSION.md`)
 
-- **최종 갱신일시:** 2026-12-02 (KST · **V4.3 전담 매니저 `고마워` 공식 원형 로고·컬러 시스템 + 음성 추임새 제거기(`[어 내]` 0%) + KGM 2단 분리(`#chat-stream` + `#bottom-action-sheet`) & Phase A 주관식 확정 ➔ Phase B 5단계(`1/5~5/5`) 객관식 선택 후 수정(Pick-and-Edit) UX 완성**)
-- **기준 버전:** Master PRD V4.3 / `InterviewBot.html` V4.3 / `Proposal.html` V4.2 (잠금) / `LandingBuilder.html` V4.0 (잠금) / `engines/RagInterviewEngine.js` V4.3 / `data/GomawartalkManual.js` V4.2 / `Backend_Proxy.gs` V2.9-1 (잠금) (V2.2~V4.2 As-Built 100% 무손실 보존)
+- **최종 갱신일시:** 2026-12-02 (KST · **V4.3.1 KGM 글자 수 비례 `• • •` 타이핑·읽기 호흡 엔진(`calcBubblePacing`) + 인트로 `950ms+250ms` 순차 등장 + 바텀 시트 지연 슬라이드 업 & `chatSeqId` 취소 가드 완성**)
+- **기준 버전:** Master PRD V4.3.1 / `InterviewBot.html` V4.3.1 / `Proposal.html` V4.2 (잠금) / `LandingBuilder.html` V4.0 (잠금) / `engines/RagInterviewEngine.js` V4.3 (잠금) / `data/GomawartalkManual.js` V4.2 / `Backend_Proxy.gs` V2.9-1 (잠금) (V2.2~V4.3 As-Built 100% 무손실 보존)
 - **본체 프로젝트 완공 목표일:** **2026년 11월 30일(월)** *(개발 팀장님 본체 어드민 내 구글 폼·시트 연동 마감일 **12월 7일**과 별도 구분)*
 - **핵심 워크스페이스:** `c:\gomawartalk-ai-builder`
 - **실서버 배포 URL:** `https://anoanong-bot.github.io/gomawartalk-ai-builder/`
-- **코드 검증 상태:** 전 파일 V8 구문 · 보안(비밀키 0건, 금지어 0건, 구형 모델 0건, `대표님`/`사장님` 0건, `홍보톡`/`홍보·소식` 0건, `미친추`/`미친구` 0건, `미니 프로그램`/`전문가 인터뷰` 0건, `200만`/`300만` 0건, `첫카톡` 0건, `신청화면` 0건, GAS 백틱 0건) · **`tests/test_v40_essence_upgrade.js`(190/190)** + 헤드리스 Chrome CDP(`390x844` 모바일 & `1440x900` PC) 실측 검증 **100% PASS**
+- **코드 검증 상태:** 전 파일 V8 구문 · 보안(비밀키 0건, 금지어 0건, 구형 모델 0건, `대표님`/`사장님` 0건, `홍보톡`/`홍보·소식` 0건, `미친추`/`미친구` 0건, `미니 프로그램`/`전문가 인터뷰` 0건, `200만`/`300만` 0건, `첫카톡` 0건, `신청화면` 0건, GAS 백틱 0건) · **`tests/test_v40_essence_upgrade.js`(200/200)** + 헤드리스 Chrome CDP 실시간 타이밍 실측 검증 **100% PASS**
 
 ---
 
@@ -258,5 +258,24 @@
 
 ### 다음 세션 체크리스트
 - [ ] 실전 스마트폰(카톡 인앱 브라우저 포함)에서 Phase A 음성 입력 ➔ 수정·보완 ➔ Phase B `1/5~5/5` 선택·수정 ➔ Stage 4/5 제출 E2E 체감 검수
+- [ ] 기존 P0 과제: `Backend_Proxy.gs` 카카오 로그인 `phone_number` 폴백 정밀 파싱 및 모바일 `-401` 유동 IP 영구 해결
+- [ ] 원격 저장소(`origin/master`) Push 및 GitHub Pages 실서버 반영 확인
+
+---
+
+## 7. [2026-12-02 V4.3.1 완료] KGM 글자 수 비례 타이핑·읽기 호흡 & 바텀 시트 지연 슬라이드 업 (`InterviewBot.html`)
+
+### 완료된 기능
+- **인트로(`#auth-gate`) KGM 순차 등장 호흡:** `playIntroBubbleTyping()` 개편 — 로고 아래 말풍선 `• • •` **`950ms`** ➔ 인사말 전환 ➔ **`250ms`** 호흡 ➔ 하단 메인 타이틀·안내 카드·시작 버튼 순차 상승(`.is-intro-staging` ➔ `.is-intro-ready`).
+- **글자 수 비례 순차 말풍선 큐 (`calcBubblePacing` / `getPlainBubbleLength`):**
+  - 첫 말풍선 `• • •`: `Math.min(1500, Math.max(750, 600 + currPlainLen * 18))`
+  - 2번째 이후: 앞 말풍선 직후 **`280ms`** 숨 고르기 ➔ `nextDotsMs = Math.min(2600, Math.max(950, prevReadMs + currTypeMs))` (긴 Phase A 브리핑 기준 `~2.6초` 읽기 여유 확보)
+  - 하단 바텀 시트(`#bottom-action-sheet`): `• • •` 진행 중 숨김 유지 ➔ 마지막 말풍선 후 `sheetDelayMs = Math.min(1500, Math.max(550, 400 + lastPlainLen * 24))` 대기 뒤 `0.32s cubic-bezier(0.22, 1, 0.36, 1)` 슬라이드 업.
+- **전 구간 일관 적용 & 취소 가드(`chatSeqId`):** Phase A·Phase B(`1/5~5/5`)·브랜드 정보 확인(Stage 4)·유료 파트너 퀵 모드 전 구간 동일 페이싱 적용 + `cancelActiveChatSequence()`로 `<`/`✕`/단계 전환 시 잔여 타이머·`• • •` 즉시 취소 + `window.__GMT_FAST_CHAT === true` 배속 테스트 플래그 지원.
+- **잠금 파일 무변경 준수:** `Proposal.html`, `engines/RagInterviewEngine.js`, `LandingBuilder.html`, `Backend_Proxy.gs` 100% 무변경.
+- **검증:** `tests/test_v40_essence_upgrade.js` **200 PASS / 0 FAIL** + 헤드리스 Chrome CDP 실시간 타임라인 실측(인트로 `~1.02s -> ~1.29s`, Phase A 2번 `• • •` `2.64s`, 바텀 시트 지연 `1.48s`, `chatSeqId` 취소 잔여 0건) **100% PASS**.
+
+### 다음 세션 체크리스트
+- [ ] 실전 스마트폰(카톡 인앱 브라우저 포함)에서 V4.3.1 인트로 ➔ Phase A ➔ Phase B `1/5~5/5` 읽기 호흡 및 바텀 시트 타이밍 체감 확인
 - [ ] 기존 P0 과제: `Backend_Proxy.gs` 카카오 로그인 `phone_number` 폴백 정밀 파싱 및 모바일 `-401` 유동 IP 영구 해결
 - [ ] 원격 저장소(`origin/master`) Push 및 GitHub Pages 실서버 반영 확인

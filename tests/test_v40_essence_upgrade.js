@@ -425,6 +425,36 @@ async function run() {
   assert(botHtml.includes('id="sheet-edit-textarea"') && botHtml.includes('id="btn-sheet-phase-b-next"') && botHtml.includes("const nextLabel = '다음 (' + qNum + '/5) →';"), 'V4.3 Phase B: Pick-and-Edit drawer & single [다음 (N/5) →] CTA implemented');
   assert(botHtml.includes('ST.stage === \'mode\' || ST.stage === \'brain\' || ST.stage === 3 || ST.stage === \'quick\'') && botHtml.includes('if (bar) bar.hidden = true;'), 'V4.3 Single CTA: Legacy #sticky-cta-bar is strictly hidden in KGM stages (0 duplicate buttons)');
 
+  // [9] V4.3.1: KGM Proportional Text-Length Pacing (calcBubblePacing), Intro Staging & Delayed Bottom-Sheet Slide-Up
+  logs.push('\n[9] V4.3.1: KGM Proportional Typing Pacing (calcBubblePacing), Intro 950ms+250ms & Delayed Bottom-Sheet');
+  assert(botHtml.includes('is-intro-staging') && botHtml.includes('scalePacingMs(950)') && botHtml.includes('scalePacingMs(250)'), 'V4.3.1 Intro: 950ms typing dots + 250ms pause before lower intro cascade present');
+  assert(botHtml.includes('is-sheet-hidden') && botHtml.includes('0.32s cubic-bezier(0.22, 1, 0.36, 1)') && botHtml.includes('function calcBubblePacing(') && botHtml.includes('function cancelActiveChatSequence()') && botHtml.includes('window.__GMT_FAST_CHAT === true'), 'V4.3.1 Pacing: calcBubblePacing, cancelActiveChatSequence(chatSeqId), delayed 0.32s sheet slide-up & __GMT_FAST_CHAT flag present');
+
+  const pacingMatch = botHtml.match(/function getPlainBubbleLength\(html\) \{[\s\S]*?function calcBubblePacing\(bubbles\) \{[\s\S]*?\n\}/);
+  assert(!!pacingMatch, 'V4.3.1 Pacing: getPlainBubbleLength & calcBubblePacing extracted cleanly');
+  const pacingApi = new Function(pacingMatch[0] + '\nreturn { getPlainBubbleLength, calcBubblePacing };')();
+
+  // Verify HTML tag & whitespace stripping
+  const plainLenTest = pacingApi.getPlainBubbleLength('<span class="kw-accent">안녕하세요!</span> 고마워예요.');
+  assert(plainLenTest === 12, 'V4.3.1 Pacing: getPlainBubbleLength strips HTML tags & whitespace (' + plainLenTest + ' === 12)');
+
+  // Short vs Long 2-bubble comparison
+  const shortPair = pacingApi.calcBubblePacing([
+    '안녕하세요! <span class="kw-accent">고마워</span>예요.',
+    '무엇을 도와드릴까요?'
+  ]);
+  const longPair = pacingApi.calcBubblePacing([
+    '<div class="chat-summary-chip">✨ PC 조립 · 맞춤 견적</div><div>용산에서 PC 조립 전문가로 활동하시며 전국 어디서나 맞춤 PC 견적을 문의받고 견적서를 자동으로 발송하는 카톡 CRM을 구상하셨군요!</div>',
+    '파트너님, 제가 정리한 <span class="kw-accent">이 캠페인 방향</span>이 맞으신가요? 보완하고 싶은 점이 있다면 편하게 더 말씀해 주세요!'
+  ]);
+
+  assert(shortPair.steps[0].firstTypingMs >= 750 && shortPair.steps[0].firstTypingMs <= 1100, 'V4.3.1 Pacing: Short 1st bubble typing stays in 750~1100ms (' + shortPair.steps[0].firstTypingMs + 'ms)');
+  assert(longPair.steps[0].firstTypingMs > shortPair.steps[0].firstTypingMs && longPair.steps[0].firstTypingMs <= 1500, 'V4.3.1 Pacing: Long 1st bubble typing (' + longPair.steps[0].firstTypingMs + 'ms) > short (' + shortPair.steps[0].firstTypingMs + 'ms), capped at 1500ms');
+  assert(shortPair.steps[1].preDotsPauseMs === 280 && longPair.steps[1].preDotsPauseMs === 280, 'V4.3.1 Pacing: 280ms breathing pause before 2nd bubble dots');
+  assert(shortPair.steps[1].nextDotsMs >= 950 && shortPair.steps[1].nextDotsMs <= 1250, 'V4.3.1 Pacing: Short 1st->2nd bubble nextDotsMs ~1.0s (' + shortPair.steps[1].nextDotsMs + 'ms)');
+  assert(longPair.steps[1].nextDotsMs >= 2200 && longPair.steps[1].nextDotsMs <= 2600 && longPair.steps[1].nextDotsMs > shortPair.steps[1].nextDotsMs, 'V4.3.1 Pacing: Long Phase A briefing nextDotsMs gives 2.2~2.6s reading time (' + longPair.steps[1].nextDotsMs + 'ms)');
+  assert(shortPair.sheetDelayMs >= 550 && longPair.sheetDelayMs > shortPair.sheetDelayMs && longPair.sheetDelayMs <= 1500, 'V4.3.1 Pacing: Bottom-sheet delay scales with last bubble length (' + shortPair.sheetDelayMs + 'ms < ' + longPair.sheetDelayMs + 'ms)');
+
   logs.push('\n=== V4.0 SUMMARY: ' + pass + ' PASS / ' + fail + ' FAIL ===');
   process.stdout.write(logs.join('\n') + '\n');
   process.exit(fail > 0 ? 1 : 0);

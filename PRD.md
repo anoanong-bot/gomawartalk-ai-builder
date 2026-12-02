@@ -831,3 +831,13 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
    - 좌측 하단 **`[🛠️ 우리 회사 전용 앞단 프로그램 제작 상담받기 →]`**(`#btn-pc-custom-consult`) 클릭 시 우측 앱 화면의 기존 도우미 모달(`#flt-sheet`) 내 **`맞춤구축 상담`** 탭이 즉시 오픈(`openCustomConsultFromPcShowcase()`).
 4. **전수 자동 테스트 검증 결과:**
    - 기존 5종 테스트 스위트(`test_proposal_sim.js`, `test_v23_3.js`, `test_v23_full_e2e.js`, `test_v25_widget_sockets.js` 264/264, `test_subindustry_examples.js`) + 신규 `tests/test_v40_essence_upgrade.js` (76/76) **전원 100% PASS**.
+
+---
+
+## 11. V4.1 As-Built 핀셋 동기화 (2026-12-02)
+
+1. **PC(>=1024px) 레이아웃:** 좌측 `.pc-showcase-pane`은 폭 360px(최대 380px)·무채색·정적 안내판. 구성: 한글 태그 `맞춤형 앞단 프로그램 연동` / 타이틀 `단순 신청폼을 넘어, 우리 사업장에 딱 맞춘 미니 프로그램으로 고객을 모으세요` / 1줄 보조문 / 4종 미니 카드(🧮 실시간 자동 견적, 🩺 1분 자가진단, 🏃 챌린지·출석 스탬프, 🎯 미니 게임·현장 QR 1초 접수) / 파란 말풍선(💬) 경로 안내 텍스트. 영문 배지·SVG·슬라이더·탭·좌측 신청 버튼은 존재하지 않는다(InterviewBot·Proposal 공통). 주인공은 우측 모바일 화면.
+2. **시작 방식 선택 화면(`#stage-mode`):** 회색 반복 설명줄·`풀 패키지` 배지 제거.
+3. **브레인 덤프 분석(`Consult.analyzeBrainDump` / `localAnalyzeBrainDump`):** 신규 `Consult.extractCampaignTopic(raw)` -> `{topic, hasTopic}`. `나는/저는/저희가 ~하는데·인데요`, `~하려고요/할까 합니다/해 주세요` 등 1인칭 구어체 제거. 업종/신분만 있으면 `prefilledMap[1]=false`(q1 빈칸), 업종만 세팅 후 ① 신청페이지 질문으로 안내. 반환 필드 `cleanTopic` 추가, `customScenarioData.goalText`/요약문에도 원문 대신 정제본 사용. AI 프롬프트 규칙 3-1/3-2 추가 및 AI 초안 후처리(q1 재정제, 구어체 초안 폐기).
+4. **② 신청질문 예시 보장:** `buildLocalQuestionPack(2)`는 업종 팩 예시 우선 + `Consult.ensureQ2Examples`(`질문 — '선택1' / '선택2' / '선택3'` 형식 3개 보장, 범용 폴백 포함). 인터뷰봇은 STEP 3 진입 전 `ensureStage3ExamplesBound()`로 Q1~Q5 15개 예시를 `ST.customExamplesMap`에 바인딩, `renderCurrentQuestion()` 정의. 병의원 팩 Q2 1번: `어떤 진료·상담 안내가 필요하신가요? — '초진·진료 예약' / '건강검진·접종 문의' / '시술·비용 안내'`.
+5. **인증 흐름:** `kakaoCallbackPending`(URL `?code|state|error`)이 true이면 `refreshAuthGateDraftUi`가 [대화 이어하기]를 숨기고 카카오 콜백(`verifyUserAndQuotaWithBackend`)을 최우선 처리. 실서버(`?admin=1` 없음)에서는 3등급 프리패스 바 숨김 유지. `Backend_Proxy.gs` 무변경.

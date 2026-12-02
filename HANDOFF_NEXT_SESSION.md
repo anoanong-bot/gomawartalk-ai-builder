@@ -190,7 +190,24 @@
    - [ ] `Backend_Proxy.gs`에서 카카오 사용자 정보 응답(`kakao_account.phone_number` 국제번호/하이픈 포맷 및 권한 미반환 케이스) 파싱 로직 정밀 진단 및 해소
    - [ ] Google Apps Script(`UrlFetchApp`) 아웃바운드 유동 IP 특성으로 인한 모바일 접속 시 카카오 REST API `-401` 차단 이슈 영구 해결(허용 IP 정책 정리 또는 고정 프록시/인증 흐름 확정)
 2. **[P1 · 실서버 원격 Push & 최종 모바일 E2E]:**
-   - [ ] 로컬 V4.0 커밋을 `origin/master`로 Push하여 GitHub Pages 실서버 반영
+   - [x] V4.1 커밋을 `origin/master`로 Push하여 GitHub Pages 실서버 반영 (2026-12-02)
    - [ ] 실전 스마트폰 카톡 인앱 브라우저에서 카카오싱크 로그인 ➔ V4.0 인터뷰봇 ➔ 제안서 ➔ 조종석 E2E 최종 검수 완료
 3. **[Post 본체 · Wave 1 착수] 독자 외부 스토어 공식 앱 (Track B):**
    - [ ] Wave 1 구글 폼·시트 공식 부가기능(건당 50원 선불 크레딧) 착수 — 본체 탭 4·5 시나리오 생성 모듈 및 모선 3대 소켓(`source_platform: "GOOGLE_FORMS"`) 그대로 연결
+
+---
+
+## 4. [2026-12-02 V4.1 완료] PC 톤다운 · 구어체 정제 · ② 예시 보장 · 카카오 콜백 우선
+
+### 완료된 기능
+- **PC 좌측 정적 서브 안내판:** 영문 배지 / 애니메이션 SVG / 5초 슬라이더 / 탭 / 큰 검정 신청 버튼 전부 삭제(InterviewBot·Proposal 공통). 작은 한글 태그 + 정적 타이틀 + 1줄 보조문 + 무채색 4종 미니 카드 + 우하단 파란 말풍선(💬) 경로 안내 텍스트 박스만 남김. 좌측 클릭 버튼 0개.
+- **모바일 문구 다이어트:** 시작 방식 선택 화면의 회색 반복 설명줄·풀 패키지 배지 제거, 카드 설명 1줄화.
+- **브레인 덤프 구어체 정제:** `Consult.extractCampaignTopic`(1인칭·구어체 어미 제거) 신설. 업종/신분만 말하면 `q1:""`, `filled:false` -> ① 신청페이지 빈칸 질문. 로컬 분석기·AI 프롬프트·AI 응답 후처리 모두 적용. `cleanTopic` 반환 -> 봇 `customScenarioInput`에는 정제본만 저장.
+- **② 신청질문 예시 100% 보장:** `renderCurrentQuestion()` 미정의 ReferenceError 수정, STEP 3 진입 전 `ensureStage3ExamplesBound()`로 Q1~Q5 15개 강제 바인딩, `Consult.ensureQ2Examples`로 어떤 경로든 객관식 3개 노출(병의원 팩 1번: `어떤 진료·상담 안내가 필요하신가요? — '초진·진료 예약' / '건강검진·접종 문의' / '시술·비용 안내'`).
+- **카카오 콜백 최우선:** `kakaoCallbackPending` — URL에 `?code=`/`?state=`/`?error=`가 있으면 저장 초안(`gmt_interview_draft_v4`)이 있어도 [대화 이어하기]를 숨기고 `verifyUserAndQuotaWithBackend` 우선 실행. `Backend_Proxy.gs`/Proposal 확정폼 14개 ID 무변경.
+- **테스트:** `node tests/test_v40_essence_upgrade.js` 132 PASS / 0 FAIL (구어체 차단·② 예시·콜백 우선 케이스 추가). `tests/phase1_selftest.js`는 브라우저(헤드리스 Chrome) 전용 LandingBuilder 자가진단.
+
+### 다음 세션 체크리스트
+- [ ] 실서버 HTTPS(`https://anoanong-bot.github.io/gomawartalk-ai-builder/InterviewBot.html`)에서 PC·스마트폰 카카오 로그인 ➔ `?code=` 복귀 ➔ 본 화면 진입 실기기 확인
+- [ ] 위 기존 P0(`phone_number` 폴백 / `-401` 유동 IP) 지속
+- [ ] `git`이 PATH에 없는 PC: GitHub Desktop 내장 git(`%LOCALAPPDATA%\GitHubDesktop\app-*\resources\app\git\cmd\git.exe`) 사용

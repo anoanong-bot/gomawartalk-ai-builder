@@ -80,6 +80,7 @@ async function run() {
   logs.push('\n[3] Phase 2 & 3: Brain-Dump Consulting & Partner Quick-Message Engine');
   const lsStore = {};
   const engBox = {
+    fetch: async () => { throw new Error('offline-test'); },
     window: {},
     localStorage: {
       getItem: k => (k in lsStore ? lsStore[k] : null),
@@ -204,28 +205,32 @@ async function run() {
   voiceSupported.stopVoiceInput();
   assert(mockStatus.hidden === true, 'Phase 3: stopVoiceInput cleanly resets listening status');
 
-  // Phase 4 PC Split-Screen 4-SVG Showcase Checks in BOTH InterviewBot.html & Proposal.html
+  // Phase 4 (V4.1 톤다운): PC 좌측 정적 서브 안내판 — 양쪽 HTML 공통 검증
   const showcaseMustHave = [
     '@media (min-width: 1024px)',
-    'GOMAWARTALK INTERACTIVE FRONT-END',
-    '단순 신청폼을 넘어,<br>우리 회사에 딱 맞춘 미니 프로그램으로 고객을 모으세요',
-    '고객이 직접 눌러보고 진단한 결과가 카카오톡 맞춤 메시지로 1초 만에 이어집니다.',
-    '🧮 실시간 자동 견적 계산기',
-    '🩺 1분 자가진단 &amp; 맞춤 처방전',
-    '🏃 챌린지 · 출석 스탬프 보드',
-    '🎯 미니 게임 · 현장 QR 1초 접수',
-    '🛠️ 우리 회사 전용 앞단 프로그램 제작 상담받기 →',
-    'id="btn-pc-custom-consult"',
-    'openCustomConsultFromPcShowcase'
+    '맞춤형 앞단 프로그램 연동',
+    '단순 신청폼을 넘어,<br>우리 사업장에 딱 맞춘 미니 프로그램으로 고객을 모으세요',
+    '고객이 직접 참여하고 진단한 결과가 카카오톡 맞춤 메시지로 이어집니다.',
+    '🧮 실시간 자동 견적', '옵션 선택 시 예상 견적 산출 및 카톡 발송',
+    '🩺 1분 자가진단', '문항 체크 결과별 맞춤 처방 카톡 분기',
+    '🏃 챌린지 · 출석 스탬프', '참여 횟수 달성 시 리워드 광고 자동 발송',
+    '🎯 미니 게임 · 현장 QR 1초 접수', '이벤트·현장 스캔 즉시 첫 알림톡 발송',
+    '💡 위와 같은 맞춤 미니 프로그램 제작이 필요하신가요?<br>오른쪽 모바일 화면 우측 하단의 파란 말풍선(💬) 아이콘을 눌러 [견적·오류접수 ➔ 맞춤구축 상담]에서 신청하실 수 있어요.'
   ];
   showcaseMustHave.forEach(s => {
-    assert(botHtml.includes(s), 'Phase 4 InterviewBot.html contains PC showcase element: ' + s.slice(0, 38));
-    assert(propHtml.includes(s), 'Phase 4 Proposal.html contains PC showcase element: ' + s.slice(0, 38));
+    assert(botHtml.includes(s), 'Phase 4 InterviewBot.html contains calm PC side-note element: ' + s.slice(0, 30));
+    assert(propHtml.includes(s), 'Phase 4 Proposal.html contains calm PC side-note element: ' + s.slice(0, 30));
   });
+  const showcaseMustNotHave = ['GOMAWARTALK INTERACTIVE FRONT-END', 'btn-pc-custom-consult', '우리 회사 전용 앞단 프로그램 제작 상담받기', 'data-pc-slide', 'pc-svg-caption', 'svg-anim-', 'pc-svg-tab'];
+  showcaseMustNotHave.forEach(s => {
+    assert(!botHtml.includes(s), 'Phase 4 InterviewBot.html removed distraction element: ' + s);
+    assert(!propHtml.includes(s), 'Phase 4 Proposal.html removed distraction element: ' + s);
+  });
+  assert(!/id="stage-mode"[\s\S]{0,900}풀 패키지/.test(botHtml) && !botHtml.includes('신규 모집 풀 캠페인과 기존 고객 대상 빠른 메시지 요청 중'), 'Phase 2 diet: redundant gray sub-line & 풀 패키지 badge removed from mode-choice screen');
   assert(botHtml.includes('#mobile-shell .flt-launcher') && propHtml.includes('.pc-app-frame .flt-launcher'), 'Phase 4: PC fixed overlays scoped safely inside right app frame in both pages');
 
-  // [6] Runtime Verification of Proposal.html PC Showcase -> VIP Custom Consult Tab & InterviewBot Draft Persistence
-  logs.push('\n[6] Runtime Verification: Proposal PC Showcase CTA & InterviewBot Draft Resume');
+  // [6] Runtime Verification of Proposal.html PC side-panel route to VIP Custom Consult Tab \u0026 InterviewBot Draft Persistence
+  logs.push('\n[6] Runtime Verification: Proposal Custom-Consult route \u0026 InterviewBot Draft Resume');
   const propInlineJs = extractInlineScripts(propHtml)[0];
   const pEls = {};
   const makePEl = (k) => {
@@ -252,10 +257,55 @@ async function run() {
   pBox.window = pBox;
   vm.createContext(pBox);
   vm.runInContext(propInlineJs, pBox);
-  pBox.PROPOSAL.setPcShowcaseSlide(2);
-  assert(pEls['#pc-svg-caption'].innerHTML.includes('달성 리워드 혜택 광고 자동 발송') && pEls['#pc-svg-caption'].innerHTML.includes('3 / 4'), 'Phase 4 Runtime: setPcShowcaseSlide(2) updates caption & slide counter cleanly');
   pBox.PROPOSAL.openCustomConsultFromPcShowcase();
-  assert(pEls['#flt-sheet-backdrop'].hidden === false && pEls['#flt-panel-vip'].hidden === false && pEls['#flt-panel-qa'].hidden === true, 'Phase 4 Runtime: Clicking PC showcase CTA opens #flt-sheet directly on 맞춤구축 상담(vip) tab');
+  assert(pEls['#flt-sheet-backdrop'].hidden === false && pEls['#flt-panel-vip'].hidden === false && pEls['#flt-panel-qa'].hidden === true, 'Phase 4 Runtime: bottom-right bubble route opens #flt-sheet directly on 맞춤구축 상담(vip) tab');
+
+  // [7] V4.1: colloquial monologue filter & Q2 example guarantee
+  logs.push('\n[7] V4.1: 1st-person colloquial filter, industry-only gating \u0026 Q2 examples');
+  const idOnly = ['나는 병원으로 하는데', '치과 운영해요', '세무사입니다', '인테리어 업체인데', '저는 인테리어 업체인데요'];
+  for (const t of idOnly) {
+    const r = Consult.localAnalyzeBrainDump(t, { mode: 'partner' });
+    assert(r.prefilledMap[1] === false && !r.prefilledAnswers[1] && r.missingQuestions[0] === 1, 'V4.1: industry-only "' + t + '" leaves ① 신청페이지 empty (filled:false)');
+    const ai = await Consult.analyzeBrainDump(t, { mode: 'partner', proxyUrl: '' });
+    assert(ai.prefilledMap[1] === false, 'V4.1: analyzeBrainDump industry-only "' + t + '" => q1 filled:false');
+  }
+  const hosp = Consult.localAnalyzeBrainDump('나는 병원으로 하는데', { mode: 'partner' });
+  assert(/병의원|병원/.test(hosp.subIndustry) && hosp.sectorId === 'professional', 'V4.1: "나는 병원으로 하는데" sets 병의원 sector only (' + hosp.subIndustry + ')');
+  const topicCases = [
+    ['나는 병원으로 하는데 독감 접종 예약받으려고 해', /독감 접종 예약/],
+    ['저는 치과인데요 임플란트 상담 이벤트를 하려고요', /임플란트 상담 이벤트/],
+    ['저희가 세무사 사무소인데 연말정산 상담 모집할까 합니다', /연말정산 상담 모집/]
+  ];
+  for (const [t, re] of topicCases) {
+    const r = Consult.localAnalyzeBrainDump(t, { mode: 'partner' });
+    const q1 = r.prefilledAnswers[1] || '';
+    assert(r.prefilledMap[1] === true && re.test(q1), 'V4.1: topic extracted from "' + t + '" => "' + q1 + '"');
+    assert(!/나는|저는|저희가|하는데|려고요|할까 합니다|해 주세요|인데요/.test(q1 + r.goalSummary + (r.customScenarioData && r.customScenarioData.goalText)), 'V4.1: no 1st-person colloquial endings leak into q1/summary/goalText for "' + t + '"');
+  }
+  const forceOneQ1 = Consult.localAnalyzeBrainDump('저는 병원 하는데요 독감 접종 예약 받고 싶습니다 해주세요', { mode: 'partner' });
+  assert(!/해주세요|싶습니다|저는/.test(forceOneQ1.prefilledAnswers[1] || ''), 'V4.1: trailing 해주세요/싶습니다 stripped (' + forceOneQ1.prefilledAnswers[1] + ')');
+  const q2Fmt = /—\s*'[^']+'\s*\/\s*'[^']+'\s*\/\s*'[^']+'/;
+  const medQ2Required = "어떤 진료·상담 안내가 필요하신가요? — '초진·진료 예약' / '건강검진·접종 문의' / '시술·비용 안내'";
+  // 경로 A: 자유 발화(주제 없음) / B: 자유 발화(주제 있음, cleanTopic) / C: 업종 선택(주관식 없음) / D: 오프라인 폴백(batch 없음)
+  const pathCtxs = {
+    brainNoTopic: { sectorId: hosp.sectorId, subIndustry: hosp.subIndustry, customScenarioInput: '', customScenarioData: hosp.customScenarioData, flowId: 'CUSTOM_AI_FLOW' },
+    brainWithTopic: (() => { const r = Consult.localAnalyzeBrainDump('나는 병원으로 하는데 독감 접종 예약받으려고 해', { mode: 'partner' }); return { sectorId: r.sectorId, subIndustry: r.subIndustry, customScenarioInput: r.cleanTopic, customScenarioData: r.customScenarioData, flowId: 'CUSTOM_AI_FLOW' }; })(),
+    sectorPick: { sectorId: 'professional', subIndustry: '병의원·클리닉', flowId: 'FLOW_1' },
+    offlineFallback: { sectorId: 'professional', subIndustry: '치과 병의원', flowId: 'CUSTOM_AI_FLOW', customExamplesMap: null }
+  };
+  for (const [name, c] of Object.entries(pathCtxs)) {
+    const pk = Consult.buildLocalQuestionPack(2, c);
+    assert(Array.isArray(pk.exampleChips) && pk.exampleChips.length === 3 && pk.exampleChips.every(x => q2Fmt.test(x)), 'V4.1: ② 신청질문 renders 3 industry objective examples via path [' + name + ']');
+    assert(pk.exampleChips.includes(medQ2Required), 'V4.1: ② 신청질문 includes 진료·상담 안내 예시 via path [' + name + ']');
+  }
+  const batchMed = await Consult.generateConsultExamplesBatch(Object.assign({ mode: 'offline', proxyUrl: '' }, pathCtxs.brainNoTopic));
+  assert([1, 2, 3, 4, 5].every(q => Array.isArray(batchMed.examplesMap[q]) && batchMed.examplesMap[q].length === 3), 'V4.1: Q1~Q5 example batch fully bound (15 examples) before STEP 3');
+  const badBatch = Consult.buildLocalQuestionPack(2, Object.assign({}, pathCtxs.brainNoTopic, { customExamplesMap: { 2: ['잘못된 예시1', '잘못된 예시2', '잘못된 예시3'] } }));
+  assert(badBatch.exampleChips.length === 3 && badBatch.exampleChips.every(x => q2Fmt.test(x)), 'V4.1: malformed AI Q2 chips are replaced by guaranteed industry examples');
+  const unclassified = Consult.buildLocalQuestionPack(2, { sectorId: 'other', subIndustry: '맞춤 캠페인', flowId: 'CUSTOM_AI_FLOW' });
+  assert(unclassified.exampleChips.length === 3 && unclassified.exampleChips.every(x => q2Fmt.test(x)), 'V4.1: unclassified industry still gets 3 generic business Q2 examples');
+  assert(botHtml.includes('ensureStage3ExamplesBound') && botHtml.includes('function renderCurrentQuestion()'), 'V4.1: InterviewBot force-binds examples & defines renderCurrentQuestion before STEP 3');
+  assert(botHtml.includes('kakaoCallbackPending') && /let kakaoCallbackPending = /.test(botHtml), 'V4.1: Kakao callback (?code/?state) takes priority over [대화 이어하기] draft screen');
 
   const draftCode = botHtml.match(/const DRAFT_STORAGE_KEY = 'gmt_interview_draft_v4';[\s\S]*?function refreshAuthGateDraftUi\(\) \{[\s\S]*?\n\}/)[0];
   const dStore = {};
@@ -271,6 +321,30 @@ async function run() {
   assert(draftApi.hasResumableDraft() === true && dEls['#auth-resume-wrap'].hidden === false && dEls['#btn-kakao-login'].hidden === true, 'Phase 1 Runtime: Saved draft switches auth gate to [대화 이어하기 →] button');
   draftApi.clearInterviewDraft();
   assert(draftApi.hasResumableDraft() === false && dEls['#auth-resume-wrap'].hidden === true && dEls['#btn-kakao-login'].hidden === false, 'Phase 1 Runtime: Discarding draft restores Kakao start button');
+
+  // V4.1 Kakao callback priority: draft exists + ?code= in URL => resume button must NOT show
+  const cbCode = botHtml.match(/const DRAFT_STORAGE_KEY = 'gmt_interview_draft_v4';[\s\S]*?function refreshAuthGateDraftUi\(\) \{[\s\S]*?\n\}/)[0];
+  const mkCb = (search) => {
+    const store = { gmt_interview_draft_v4: JSON.stringify({ brainDumpText: '이전 초안' }) };
+    const els = { '#auth-resume-wrap': { hidden: true }, '#btn-kakao-login': { hidden: false } };
+    const api = new Function('ST', '$', 'localStorage', 'location', cbCode + '\nreturn { refreshAuthGateDraftUi, setPending: v => { kakaoCallbackPending = v; } };')(
+      {}, sel => els[sel] || null, { getItem: k => (k in store ? store[k] : null), setItem: () => {}, removeItem: () => {} }, { search }
+    );
+    api.refreshAuthGateDraftUi();
+    return { els, api };
+  };
+  const cbOn = mkCb('?code=abc123&state=xyz');
+  assert(cbOn.els['#auth-resume-wrap'].hidden === true && cbOn.els['#btn-kakao-login'].hidden === false, 'V4.1 Runtime: stale draft + ?code= callback => 대화 이어하기 hidden, auth callback runs first');
+  const cbState = mkCb('?state=xyz');
+  assert(cbState.els['#auth-resume-wrap'].hidden === true, 'V4.1 Runtime: stale draft + ?state= callback => 대화 이어하기 hidden');
+  const cbOff = mkCb('');
+  assert(cbOff.els['#auth-resume-wrap'].hidden === false && cbOff.els['#btn-kakao-login'].hidden === true, 'V4.1 Runtime: no callback params => 대화 이어하기 shown as before');
+  cbOn.api.setPending(false); cbOn.api.refreshAuthGateDraftUi();
+  assert(cbOn.els['#auth-resume-wrap'].hidden === false, 'V4.1 Runtime: after failed callback the resume button is restored');
+  assert(/const IS_ADMIN_ENV = \(\s*location.protocol === 'file:'[\s\S]{0,200}\/\[\?&\]admin=1\\b\/.test\(location.search\)\s*\);/.test(botHtml) && botHtml.includes('id="admin-freepass-box" hidden'), 'V4.1: Real HTTPS host without ?admin=1 keeps the 3-tier test prepass bar hidden');
+  assert(/verifyUserAndQuota/.test(gsSrc) && botHtml.includes('verifyUserAndQuotaWithBackend({') && botHtml.includes('카카오로 3초 만에 시작하기'), 'V4.1: Kakao login -> ?code= -> Backend_Proxy verifyUserAndQuota plumbing intact');
+  const propIds = ['pc-app-frame'];
+  assert(propIds.every(i => propHtml.includes(i)), 'V4.1: Proposal.html frame intact');
 
   logs.push('\n=== V4.0 SUMMARY: ' + pass + ' PASS / ' + fail + ' FAIL ===');
   process.stdout.write(logs.join('\n') + '\n');

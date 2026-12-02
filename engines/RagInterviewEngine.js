@@ -3513,6 +3513,27 @@
   };
 
   // ── 3) Step 3: 업종·플로우·주관식 목표 맥락에 100% 맞춘 살아있는 질문 & Tap-to-Edit 예시 칩 3개 생성
+  var GENERIC_Q2_EXAMPLES = [
+    "현재 가장 궁금하신 내용을 선택해 주세요 — '서비스 내용 확인' / '비용·혜택 문의' / '상담·예약 희망'",
+    "문의하시는 목적을 선택해 주세요 — '처음 알아보는 중' / '비교·검토 중' / '바로 시작 희망'",
+    "희망하시는 연락 방식을 선택해 주세요 — '카톡 안내' / '전화 상담' / '방문 예약'"
+  ];
+  CONSULT.ensureQ2Examples = function (chips, subPack, sec, sub) {
+    var isValid = function (c) { return typeof c === 'string' && /—\s*'[^']+'/.test(c); };
+    var list = Array.isArray(chips) ? chips.filter(isValid) : [];
+    if (list.length >= 3) return list.slice(0, 3);
+    var pool = [];
+    if (subPack && subPack.pack && subPack.pack.examples && subPack.pack.examples[2]) {
+      pool = subPack.pack.examples[2].map(function (x) { return interpolateSub(x, sub); }).filter(isValid);
+    }
+    if (pool.length < 3 && sec && sec.examples && sec.examples[2]) {
+      pool = pool.concat(sec.examples[2].filter(isValid));
+    }
+    var merged = list.concat(pool).concat(GENERIC_Q2_EXAMPLES);
+    var out = [];
+    merged.forEach(function (c) { if (out.length < 3 && out.indexOf(c) === -1) out.push(c); });
+    return out;
+  };
   CONSULT.buildLocalQuestionPack = function (qNum, ctx) {
     ctx = ctx || {};
     var sec = CONSULT.getSector(ctx.sectorId);
@@ -3544,6 +3565,14 @@
     var labelText = meta.label;
     var hintText = meta.usageHint;
     var guideLine = meta.guideLine || '';
+
+    // ② 신청질문: 어떤 경로(자유 발화 / 업종 선택 / 오프라인 폴백)로 와도 업종 맞춤 객관식 예시 3개 100% 보장
+    if (qNum === 2) {
+      if (!batchChips && subPack && subPack.pack && subPack.pack.examples && subPack.pack.examples[2]) {
+        rawChips = subPack.pack.examples[2].map(function (x) { return interpolateSub(x, sub); });
+      }
+      rawChips = CONSULT.ensureQ2Examples(rawChips, subPack, sec, sub);
+    }
 
     if (qNum === 1) {
       qText = (ctx.customQ1Text && String(ctx.customQ1Text).trim())
@@ -3837,6 +3866,9 @@
             return nextQNum === 3 ? sanitizeQ3ExampleChip(s) : s;
           })
         : localNext.exampleChips;
+      if (nextQNum === 2 && !(chips.length >= 3 && chips.every(function (c) { return /—\s*'[^']+'/.test(c); }))) {
+        chips = localNext.exampleChips;
+      }
       return {
         feasible: true,
         completedInterview: false,
@@ -4459,9 +4491,67 @@
     return { sectorId: 'other', subIndustry: '' };
   }
 
+  // ── V4.1 1인칭 구어체 정제 필터: "나는 병원으로 하는데 ~하려고 해" 같은 독백을 고객 노출용 캠페인 문구로만 정제
+  //    (업종·신분만 말하고 주제가 없으면 hasTopic=false -> ① 신청페이지 빈칸 유지)
+  var COLLOQ_IDENT_RE = /병원|의원|치과|한의원|약국|클리닉|세무|회계|법무|변호사|노무|법률|인테리어|시공|업체|회사|학원|교습소|공부방|카페|식당|음식점|가게|매장|사업|사무소|미용|네일|헤어|헬스|필라테스|요가|쇼핑몰|스토어|농원|교회|원장|사장|업종|운영|의사|강사|디자이너|설계사|부동산|중개|전문직|프리랜서|자영업|[가-힣]{1,6}사$/;
+  var COLLOQ_STOP_RE = /^(?:저|나|제|우리|저희|그냥|좀|이번|지금|요즘|하려고|해요|하는데|있어요|있는데|합니다|입니다|해서|하고|및|으로|로)$/;
+  var COLLOQ_ENDW_RE = /^(?:하는데요?|운영하는데요?|운영해요|운영합니다|운영하고|일하는데요?|입니다|이에요|예요|인데요?)$/;
+  var COLLOQ_SUFW_RE = /(?:으로|로)?(?:하는데요?|운영하는데요?|운영해요|운영합니다|운영중이에요|운영중입니다|인데요?|입니다|이에요|예요|이라서요?|이라|이고요?|이구요)$/;
+  var COLLOQ_TAIL_RE = /\s*(?:(?:받|하|해|드리)?(?:으려고|려고)\s*(?:해요?|합니다|하는데요?|요)?|(?:받|하)?고\s*싶[어습][가-힣]*|(?:할|을)까\s*(?:합니다|해요?|싶[어습][가-힣]*)|해\s*주세요|해주세요|해\s*줘요?|부탁\s*(?:드립니다|드려요|해요)|하려는데요?|하고자\s*합니다|하는데요?|합니다|해요|할게요|싶어요|싶습니다|예요|이에요|입니다|인데요?)\s*[.!~]*\s*$/;
+  var COLLOQ_FIRST_PERSON_RE = /(?:^|\s)(?:나는|난|저는|저희는|저희가|제가|우리는|우리가)\s|하는데요?\s*$|려고요|할까\s*합니다|해\s*주세요|해주세요/;
+
+  function stripColloquialSentence(s) {
+    s = String(s || '').trim().replace(/^(?:(?:그래서|그리고|그런데|근데|음+|어+|아+|네)\s+)+/, '');
+    s = s.replace(/^(?:나는|난|저는|전|저희는|저희가|저희|제가|우리는|우리가|내가|우린)\s+/, '');
+    var words = s.split(' ');
+    for (var i = 0; i < Math.min(words.length, 5); i++) {
+      var stem = null;
+      if (COLLOQ_ENDW_RE.test(words[i].replace(/,$/, ''))) stem = '';
+      else if (COLLOQ_SUFW_RE.test(words[i].replace(/,$/, ''))) stem = words[i].replace(/,$/, '').replace(COLLOQ_SUFW_RE, '');
+      if (stem === null) continue;
+      var lead = words.slice(0, i).concat(stem ? [stem] : []).map(function (x) {
+        return x.replace(/(?:으로|로)$/, '').replace(/(?:은|는|이|가|도|을|를)$/, '');
+      });
+      if (lead.length && lead.every(function (x) { return COLLOQ_IDENT_RE.test(x); })) {
+        s = words.slice(i + 1).join(' ').replace(/^[,\s]+/, '');
+        break;
+      }
+    }
+    for (var k = 0; k < 3; k++) {
+      var next = s.replace(COLLOQ_TAIL_RE, '').trim();
+      if (next === s) break;
+      s = next;
+    }
+    s = s.replace(/([가-힣A-Za-z0-9]{2,})[을를]$/, '$1').replace(/([가-힣A-Za-z0-9]{2,})하$/, '$1').replace(/알리$/, '안내').replace(/모으$/, '모집');
+    s = s.replace(/([가-힣A-Za-z0-9]{2,})[을를]\s+(모집|예약|접수|신청|안내|발송|진행|운영|개최|판매|오픈)/g, '$1 $2');
+    return s.replace(/\s+/g, ' ').replace(/^[,.\s]+|[,.\s]+$/g, '').trim();
+  }
+
+  CONSULT.extractCampaignTopic = function (rawText) {
+    var t = String(rawText == null ? '' : rawText).replace(/\s+/g, ' ').trim();
+    if (!t) return { topic: '', hasTopic: false };
+    var sentences = t.split(/[.!?]+\s*|\n+/);
+    for (var i = 0; i < sentences.length; i++) {
+      var s = stripColloquialSentence(sentences[i]);
+      if (!s) continue;
+      var core = s.replace(/[^가-힣A-Za-z0-9\s]/g, ' ').split(/\s+/).filter(function (w) {
+        if (!w || COLLOQ_STOP_RE.test(w)) return false;
+        var bare = w.replace(/(?:으로|로)$/, '').replace(/(?:은|는|이|가|도|을|를)$/, '');
+        return !COLLOQ_IDENT_RE.test(bare);
+      });
+      if (core.join('').length < 2) continue;
+      if (/(?:예약|접수|신청|모집)$/.test(s)) s += ' 및 안내';
+      else if (!/(?:안내|이벤트|행사|상담|체험|특강|설명회|할인|오픈|캠페인|소식|가이드|진단|검진|접종)$/.test(s)) s += ' 안내';
+      return { topic: tFirst(CONSULT.cleanPartnerText(s), 80), hasTopic: true };
+    }
+    return { topic: '', hasTopic: false };
+  };
+
   CONSULT.localAnalyzeBrainDump = function (rawText, ctx) {
     ctx = ctx || {};
     var text = String(rawText || '').replace(/\s+/g, ' ').trim();
+    var topicInfo = CONSULT.extractCampaignTopic(text);
+    var cleanTopic = topicInfo.hasTopic ? topicInfo.topic : '';
     var det = detectSectorFromBrainDump(text);
     var sectorId = ctx.sectorId || det.sectorId || 'other';
     var secObj = CONSULT.getSector(sectorId);
@@ -4537,9 +4627,9 @@
     var prefilledAnswers = {};
     var prefilledMap = { 1: false, 2: false, 3: false, 4: false, 5: false };
 
-    // Q1 (① 신청페이지): 자유 발화 원문 핵심 정리
-    if (text.length >= 6) {
-      prefilledAnswers[1] = tFirst(text, 140);
+    // Q1 (① 신청페이지): 구어체를 정제한 실질 캠페인 주제가 있을 때만 채움 (업종·신분만 말한 경우 빈칸 유지)
+    if (cleanTopic) {
+      prefilledAnswers[1] = cleanTopic;
       prefilledMap[1] = true;
     }
 
@@ -4609,7 +4699,9 @@
     }
 
     // 3. 핵심 의도 2줄 요약
-    var summaryLine1 = '[' + subLabel + '] ' + tFirst(text, 44) + ' 중심으로 고객을 모으는 맞춤 캠페인입니다.';
+    var summaryLine1 = cleanTopic
+      ? ('[' + subLabel + '] ' + tFirst(cleanTopic, 44) + ' 중심으로 고객을 모으는 맞춤 캠페인입니다.')
+      : ('[' + subLabel + '] 업종으로 확인했어요. 이번에 모집·안내할 내용은 ① 신청페이지에서 함께 정해 볼게요.');
     var summaryLine2 = (promoOffer && promoOffer.hasPromo)
       ? ('첫 알림톡으로 안전하게 접수를 확인하고, 후속 광고에서 ' + promoOffer.phrase + '로 전환을 높이는 흐름으로 정리했습니다.')
       : (hasDateSignal
@@ -4623,6 +4715,7 @@
       goalSummary: summaryLine1 + '\n' + summaryLine2,
       summaryLine1: summaryLine1,
       summaryLine2: summaryLine2,
+      cleanTopic: cleanTopic,
       adviceList: adviceList,
       prefilledAnswers: prefilledAnswers,
       prefilledMap: prefilledMap,
@@ -4632,7 +4725,7 @@
       customScenarioData: {
         flowId: 'CUSTOM_AI_FLOW',
         isCustomScenario: true,
-        goalText: text,
+        goalText: cleanTopic,
         flowTitle: tFirst(subLabel + ' 맞춤 자동 카톡', 28),
         reason: summaryLine1,
         pills: [
@@ -4657,6 +4750,8 @@
       '1) 파악된 업종·타겟·캠페인 목표를 2줄로 깔끔하게 요약하세요.',
       '2) 고마워톡 기능 및 카카오 규정(알림톡은 순수 정보성·쿠폰/할인어 불가·24시간 가능, 광고는 쿠폰/혜택/이미지 가능·오후 8시~오전 8시 제한, 실시간 개인 영상 렌더링·카톡방 1:1 AI 채팅·자체 카드결제·신청폼 파일첨부 불가)에 비추어 미지원 항목이 있으면 반드시 다정한 대안을 제안하세요.',
       '3) 5단 코스(1:신청페이지, 2:신청질문, 3:첫 알림톡, 4:며칠뒤 자동, 5:날짜지정) 중 자유 이야기에서 이미 파악된 항목만 고품질 초안으로 채우고, 언급되지 않은 항목은 빈 문자열("")로 비워 두세요.',
+      '3-1) 업종·신분만 말하고(예: "나는 병원으로 하는데", "치과 운영해요", "세무사입니다") 모집·안내할 구체적 주제·혜택·대상이 없으면 drafts의 "1"은 반드시 빈 문자열("")로 두세요. 절대 지어내지 마세요.',
+      '3-2) drafts 문장에는 "나는 ~하는데", "저는 ~인데요", "저희가 ~하는데", "~하려고요", "~할까 합니다", "~해 주세요" 같은 1인칭 구어체 어미를 절대 남기지 말고, 고객에게 그대로 보여줄 깔끔한 캠페인 문구(예: "올겨울 독감 예방접종 사전 예약 및 안내")로만 정제해서 쓰세요.',
       '금지어(' + TOSS_BANNED_LIT + ') 절대 사용 금지. 호칭은 항상 "파트너님"으로 통일하고 공식 용어(신청페이지, 첫 알림톡, 알림톡, 광고, 채널 추가 전)만 사용하세요.',
       '출력 JSON만: {"sectorId":"online_edu|academy|professional|local_store|ecommerce|community|other","subIndustry":"12자이내업종","summaryLine1":"1줄요약","summaryLine2":"2줄요약","advice":[{"unsupportedItem":"...","alternativeTitle":"...","coachingCopy":"파트너님, [...]은 지원되지 않지만 대신 고마워톡의 [...]으로 구성하면 효과가 훨씬 뛰어납니다!"}],"drafts":{"1":"...","2":"...","3":"...","4":"...","5":"..."}}'
     ].join('\n');
@@ -4700,6 +4795,12 @@
         var nextMap = Object.assign({}, local.prefilledMap);
         for (var q = 1; q <= 5; q++) {
           var v = String(o.drafts[String(q)] || '').trim();
+          if (q === 1) {
+            var tp1 = local.cleanTopic ? CONSULT.extractCampaignTopic(v) : { hasTopic: false, topic: '' };
+            v = tp1.hasTopic ? tp1.topic : '';
+          } else if (COLLOQ_FIRST_PERSON_RE.test(v)) {
+            v = '';
+          }
           if (v.length >= 6) {
             if (q === 3) v = stripAlimtalkPromoCopy(v, merged.subIndustry);
             nextAnswers[q] = CONSULT.cleanPartnerText(v);

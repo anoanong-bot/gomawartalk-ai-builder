@@ -1,11 +1,11 @@
 # 🤝 다음 세션 인수인계서 (`HANDOFF_NEXT_SESSION.md`)
 
-- **최종 갱신일시:** 2026-12-03 (KST · **V4.6 고마워톡 실제 UI 동일 `3+3` 시리즈 메시지 빌더 & 제안서·관제탑 완전 연동 + 매뉴얼 기반 진짜 AI 컨설팅 대화 복원 + 로그인/헤더/로딩 UX 개편 + 새로고침 6회 우회 차단 & 신청질문 경고 교정**)
-- **기준 버전:** Master PRD V4.6 / `InterviewBot.html` V4.6 / `engines/RagInterviewEngine.js` V4.6 (`?v=4.6.0`) / `LandingBuilder.html` V4.6 / `Backend_Proxy.gs` V4.6-0 / `Proposal.html` V4.6 (시리즈 타임라인 연동 완료) / `assets/gomawar-hand-only.png` V4.4.2 (`?v=4.6.0`) / `data/GomawartalkManual.js` V4.2 (V2.2~V4.5 As-Built 100% 무손실 보존)
+- **최종 갱신일시:** 2026-12-03 (KST · **V4.6.1 「자동 이어하기 전면 폐지(무조건 첫 로그인 `#auth-gate` 시작 · 1회성 카카오 OAuth 핸드셰이크) + 우측 상단 `✕` 버튼 옵션 B 확인 모달」** 핀셋 패치 완료)
+- **기준 버전:** Master PRD V4.6.1 / `InterviewBot.html` V4.6.1 (`?v=4.6.1`) / `engines/RagInterviewEngine.js` V4.6 / `LandingBuilder.html` V4.6 (잠금 무변경) / `Backend_Proxy.gs` V4.6-0 (잠금 무변경) / `Proposal.html` V4.6 (잠금 무변경) / `assets/gomawar-hand-only.png` V4.4.2 (`?v=4.6.0`) / `data/GomawartalkManual.js` V4.2 (V2.2~V4.6 As-Built 100% 무손실 보존)
 - **본체 프로젝트 완공 목표일:** **2026년 11월 30일(월)** *(개발 팀장님 본체 어드민 내 구글 폼·시트 연동 마감일 **12월 7일**과 별도 구분)*
 - **핵심 워크스페이스:** `c:\gomawartalk-ai-builder`
 - **실서버 배포 URL:** `https://anoanong-bot.github.io/gomawartalk-ai-builder/`
-- **코드 검증 상태:** 전 파일 V8 구문 · 보안(비밀키 0건, 금지어 0건, 구형 모델 0건, 음성 잔재 0건, 인트로 `CRM` 0건, `대표님` 0건, `홍보톡`/`홍보·소식` 0건, `미친추`/`미친구` 0건, `미니 프로그램`/`전문가 인터뷰` 0건, `200만`/`300만` 0건, `첫카톡` 0건, `신청화면` 0건, GAS 백틱 0건) · **`tests/test_v46_series_builder_and_ux.js`(62/62)** · **`tests/test_v45_token_guard_and_billing.js`(78/78)** · **`tests/test_v40_essence_upgrade.js`(239/239)** (총 **379/379**) + 헤드리스 Chrome CDP(`360x800` / `390x844` / `1440x900`) 8종 스크린샷 실측·시각 검증 **100% PASS**
+- **코드 검증 상태:** 전 파일 V8 구문 · 보안(비밀키 0건, 금지어 0건, 구형 모델 0건, 음성 잔재 0건, 인트로 `CRM` 0건, `대표님` 0건, `홍보톡`/`홍보·소식` 0건, `미친추`/`미친구` 0건, `미니 프로그램`/`전문가 인터뷰` 0건, `200만`/`300만` 0건, `첫카톡` 0건, `신청화면` 0건, 브라우저 `confirm()` 0건, GAS 백틱 0건) · **`tests/test_v46_series_builder_and_ux.js`(84/84)** · **`tests/test_v45_token_guard_and_billing.js`(78/78)** · **`tests/test_v40_essence_upgrade.js`(236/236)** (총 **398/398**) + 헤드리스 Chrome CDP(`360x800` / `390x844`) **28/28** 및 4종 스크린샷(`0px` 잘림) 실측·시각 검증 **100% PASS**
 
 ---
 
@@ -434,5 +434,34 @@
   1. 로그인 3막 애니메이션 ➔ 카카오 연결 연속 손 흔들기 ➔ 단일 첫 인사 말풍선 확인
   2. Phase A `'더 재밌게 해줘'` 역제안 컨설팅 ➔ 6회 소진 후 주소창 새로고침 시 `#daily-free-exhausted-gate` 차단 확인
   3. Phase B `4/5 며칠뒤 자동`(3개 누적 배지) ➔ `5/5 날짜지정`(2026+ 미래 날짜 3개) ➔ `Proposal.html` 시리즈 타임라인 & `LandingBuilder.html` 탭 4·5 7개 일괄 복사 확인
+- [ ] 기존 P0 과제: `Backend_Proxy.gs` 카카오 로그인 `phone_number` 폴백 정밀 파싱 및 모바일 `-401` 유동 IP 영구 해결
+- [ ] Wave 1 외부 스토어 공식 앱(Track B) 착수 준비
+
+---
+
+## 13. [2026-12-03 V4.6.1 완료] 자동 이어하기 전면 폐지(무조건 첫 로그인 `#auth-gate` 시작 · 1회성 OAuth 핸드셰이크) + `✕` 버튼 옵션 B 인앱 확인 모달 (`InterviewBot.html`)
+
+### 완료된 기능
+- **1. 재접속 · 새로고침 · bfcache 복원 시 자동 이어하기 전면 폐지 (`InterviewBot.html`):**
+  - 페이지 최초 진입, F5/모바일 당겨서 새로고침, 탭 종료 후 재접속, `pageshow` (`event.persisted`) bfcache 복원 시 이전 대화 내역·`Phase B (1/5~5/5)` 초안(`gmt_interview_draft_v4`)·이전 로그인 세션(`gmt_last_auth_session_v46`) 자동 복원 로직을 전면 제거(`purgeStaleDraftAndSessionStorage()`, `handlePageshowRestore()`).
+  - 접속·새로고침 시 100% 예외 없이 `#auth-gate` 첫 로그인 화면과 3막 순차 인트로 모션(`playIntroBubbleTyping()`)으로 산뜻하게 시작.
+- **2. 카카오 OAuth 콜백 1회성 정밀 핸드셰이크 (`sessionStorage['gmt_oauth_pending_ts']`, 120초 TTL):**
+  - 사용자가 `#auth-gate`에서 `💬 카카오로 3초 만에 시작하기`를 직접 클릭할 때만 `markKakaoOAuthPending()` 발급 ➔ `?code=...` 복귀 직후 1회만 `consumeValidKakaoOAuthPending()` 소모 + `stripOAuthParamsFromUrl()`(`history.replaceState`)로 `?code`·`state` 제거 후 `[72px 손 흔들기 로딩 ➔ 서킷 브레이커 & 일일 6회 쿼터 검증 ➔ 새 채팅방 진입]` 수행. 이후 새로고침 시 핸드셰이크 부재로 즉시 `#auth-gate` 시작(무한 로그인 루프 및 이전 화면 갇힘 원천 차단).
+- **3. 우측 상단 `✕` 버튼 옵션 B 스마트 확인 모달 (`#exit-confirm-modal`, `InterviewBot.html`):**
+  - 초기 빈 상태(`hasInProgressWork() === false`): 확인창 없이 즉시 `#auth-gate` 복귀 + 3막 인트로 재실행.
+  - 작성 중 상태(`hasInProgressWork() === true` — 입력 1글자 이상, Phase A 대화 진행, Phase B `1/5~5/5`, 4단계·최종 요약·업종 선택): 브라우저 `confirm()` 없이 커스텀 모달 `#exit-confirm-modal` 노출(`작성 중인 내용을 지우고 처음 화면으로 돌아갈까요?` / 좌측 `취소` / 우측 강조 `처음으로`). `취소` 시 작업 상태 그대로 유지, `처음으로` 시 대화·선택·초안·현재 로그인 세션을 완전 초기화하고 `#auth-gate` 복귀.
+  - `#circuit-closed-gate` 및 `#daily-free-exhausted-gate`의 `[확인]` 버튼도 `returnToAuthGate()`로 일관 복귀.
+- **4. 쿼터 · 서킷 브레이커 보안 데이터 100% 보존:**
+  - `gmt_device_uid`, KST 일일 무료 누적 카운터(`gmt_free_daily_YYYYMMDD`), 백엔드 `action=checkQuota` 누적치(하루 무료 최대 `6회`), 일 3,000원 서킷 브레이커(`gmt_v45_billing_state`) 절대 삭제 금지 보장. 재로그인 시 6회 소진자는 즉시 `#daily-free-exhausted-gate` 차단, 4회 사용자는 새 방에서 `Math.min(3, 6 - 4) = 2회` 정확 차감.
+- **5. 잠금 파일 엄수 · 캐시 갱신 & 검증 결과:**
+  - `Backend_Proxy.gs`, `Proposal.html`, `LandingBuilder.html`, `engines/RagInterviewEngine.js` **100% 무변경**. `InterviewBot.html` 스크립트 캐시 버전 `?v=4.6.1` 갱신.
+  - `tests/test_v46_series_builder_and_ux.js` **84/84**, `tests/test_v45_token_guard_and_billing.js` **78/78**, `tests/test_v40_essence_upgrade.js` **236/236** (총 **398/398 PASS**) + 헤드리스 Chrome CDP(`360x800` / `390x844`) **28/28 PASS** 및 4종 스크린샷(`0px` 잘림) 시각 검증 완료.
+
+### 다음 세션 체크리스트
+- [ ] **원격 저장소(`origin/master`) Push & 스마트폰 실기기 검증:**
+  1. Phase A / Phase B(`2/5`, `4/5`) 진행 중 새로고침 및 모바일 뒤로가기 시 이전 화면에 갇히지 않고 즉시 `#auth-gate` 3막 인트로 시작 확인
+  2. 초기 빈 상태에서 `✕` ➔ 즉시 `#auth-gate` 복귀 / 작성 중 `✕` ➔ `#exit-confirm-modal` ➔ `취소`(유지) 및 `처음으로`(초기화·복귀) 확인
+  3. 무료 `4회` 사용 후 `처음으로` ➔ 재로그인 시 잔여 `2회` 차감 및 `6회` 소진 후 재로그인 시 `#daily-free-exhausted-gate` 차단 확인
+- [ ] **Google Apps Script (`Backend_Proxy.gs` `V4.6-0`) 새 버전 배포 확인** (`웹앱URL?action=ping` ➔ `"version": "V4.6-0"`)
 - [ ] 기존 P0 과제: `Backend_Proxy.gs` 카카오 로그인 `phone_number` 폴백 정밀 파싱 및 모바일 `-401` 유동 IP 영구 해결
 - [ ] Wave 1 외부 스토어 공식 앱(Track B) 착수 준비

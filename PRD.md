@@ -1031,3 +1031,27 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
 9. **캐시 무효화 & 최종 검증 결과:**
    - `InterviewBot.html`·`LandingBuilder.html` `?v=4.6.0` 캐시 무효화, `Backend_Proxy.gs` `V4.6-0`(백틱 0건), V4.5 2-Track 과금 장부·일 3,000원 서킷 브레이커·유료 2.5초 VIP 배너·로컬 과금 차단 가드 100% 무결 보존.
    - `tests/test_v46_series_builder_and_ux.js` **62 PASS / 0 FAIL**, `tests/test_v45_token_guard_and_billing.js` **78 PASS / 0 FAIL**, `tests/test_v40_essence_upgrade.js` **239 PASS / 0 FAIL** (총 **379 PASS / 0 FAIL**) + 헤드리스 Chrome CDP(`360x800` / `390x844` / `1440x900`) 8종 스크린샷 전수 실측·시각 검증 **100% PASS**.
+
+---
+
+## 20. V4.6.1 As-Built 핀셋 동기화 — 자동 이어하기 전면 폐지(무조건 `#auth-gate` 첫 로그인 시작 · 1회성 카카오 OAuth 핸드셰이크) & `✕` 버튼 옵션 B 인앱 확인 모달 (2026-12-03)
+
+1. **재접속·새로고침·bfcache 복원 시 '자동 이어하기' 전면 폐지 — 100% 첫 로그인 화면(`#auth-gate`) 시작 (`InterviewBot.html`):**
+   - 페이지 최초 진입, 주소창 새로고침(F5 / 모바일 당겨서 새로고침), 탭 종료 후 재접속, 모바일 브라우저 뒤로가기 캐시(`pageshow` `event.persisted` bfcache, `handlePageshowRestore`) 복원 시 이전 대화 내역·`Phase B (1/5~5/5)` 초안(`gmt_interview_draft_v4`) 및 이전 로그인 세션(`gmt_last_auth_session_v46`) 자동 복원 로직을 전면 폐지하고, `purgeStaleDraftAndSessionStorage()`로 잔여 초안·세션만 즉시 비운 뒤 100% `#auth-gate` 첫 화면 + 3막 순차 인트로 모션(`playIntroBubbleTyping()`)을 처음부터 재생.
+   - `#auth-resume-wrap`은 상시 비노출, `#btn-kakao-login`(`💬 카카오로 3초 만에 시작하기`) 상시 노출 유지.
+2. **카카오 OAuth 리다이렉트 콜백 1회성 정밀 핸드셰이크 (`sessionStorage['gmt_oauth_pending_ts']`, 120초 TTL):**
+   - 사용자가 `#auth-gate`에서 `💬 카카오로 3초 만에 시작하기` 버튼을 직접 클릭할 때만 `markKakaoOAuthPending()`으로 `sessionStorage`에 `gmt_oauth_pending_ts` 타임스탬프(유효시간 `120초`)를 발급.
+   - 카카오 인증 복귀(`?code=...`) 직후 단 1회에 한해 `consumeValidKakaoOAuthPending()`으로 플래그를 즉시 삭제·소모하고 `stripOAuthParamsFromUrl()`(`history.replaceState`)로 `?code`·`state` 파라미터를 제거한 뒤 `[72px 고마워 연속 손 흔들기 로딩 ➔ 서킷 브레이커 & 무료 일일 6회 쿼터 검증(verifyUserAndQuota + checkQuota 폴백) ➔ 깨끗한 새 채팅방 진입]`을 수행. 이후 새로고침 시 핸드셰이크 플래그가 없으므로 무조건 `#auth-gate`부터 시작(무한 로그인 루프 및 이전 화면 갇힘 원천 차단).
+3. **채팅방 우측 상단 `✕` 버튼 옵션 B — 작성 내용 유무 기반 스마트 인앱 확인 모달 (`#exit-confirm-modal`, `InterviewBot.html`):**
+   - **초기 빈 상태(`hasInProgressWork() === false`, 첫 인사 말풍선만 표시·입력/전송/선택 없음 또는 제출 완료 땡큐 화면):** 확인창 없이 즉시 `returnToAuthGate()`로 `#auth-gate` 복귀 + 3막 인트로 재실행.
+   - **작성 중 상태(`hasInProgressWork() === true`, 입력창 1글자 이상·Phase A 대화 진행·Phase B `1/5~5/5`·4단계·최종 요약·업종 선택):** 브라우저 기본 `confirm()` 대신 커스텀 인앱 확인 모달 `#exit-confirm-modal` 노출:
+     - 확정 문구: **`작성 중인 내용을 지우고 처음 화면으로 돌아갈까요?`**
+     - 좌측 버튼 **`취소`**(`#btn-exit-cancel`): 모달만 닫고 현재 화면·스크롤·입력값 그대로 유지
+     - 우측 강조 버튼 **`처음으로`**(`#btn-exit-confirm`): 진행 중 대화·선택값·초안·현재 로그인 세션을 완전 초기화(`resetInMemorySessionAndDraftState`)하고 `#auth-gate`로 즉시 복귀(+ 3막 인트로 재실행)
+   - `#circuit-closed-gate` 및 `#daily-free-exhausted-gate`의 **`[확인]`** 버튼 역시 `returnToAuthGate()`로 일관 복귀.
+4. **쿼터 · 서킷 브레이커 보안 데이터 100% 보존 & 재로그인 정확 차감:**
+   - 새로고침이나 `✕ ➔ [처음으로]` 실행 시에도 `gmt_device_uid`, KST 일일 무료 누적 카운터(`gmt_free_daily_YYYYMMDD`), 백엔드 `action=checkQuota` 누적치(하루 무료 최대 `6회`), 일 3,000원 서킷 브레이커 상태(`gmt_v45_billing_state`)는 절대 삭제·초기화하지 않음.
+   - 재로그인 시 무료 6회 소진자는 채팅방을 열지 않고 즉시 `#daily-free-exhausted-gate` 표시, `4회` 사용 후 재로그인한 사용자는 깨끗한 새 방에서 `Math.min(3, 6 - 4) = 2회`로 정확히 잔여 차감.
+5. **잠금 파일 엄수 · 캐시 갱신(`?v=4.6.1`) & 검증 결과:**
+   - 잠금 3종(`Backend_Proxy.gs`, `Proposal.html`, `LandingBuilder.html`) 및 `engines/RagInterviewEngine.js` **100% 무변경**. `InterviewBot.html` 스크립트 캐시 버전 `?v=4.6.1` 갱신.
+   - `tests/test_v46_series_builder_and_ux.js` **84 PASS / 0 FAIL**, `tests/test_v45_token_guard_and_billing.js` **78 PASS / 0 FAIL**, `tests/test_v40_essence_upgrade.js` **236 PASS / 0 FAIL** (총 **398 PASS / 0 FAIL**) + 헤드리스 Chrome CDP(`360x800` / `390x844`) **28 PASS / 0 FAIL** 및 4종 스크린샷(`0px` 잘림) 시각 검증 **100% PASS**.

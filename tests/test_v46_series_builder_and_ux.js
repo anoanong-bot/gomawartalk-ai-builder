@@ -68,9 +68,9 @@ async function run() {
 
   logs.push('=== V4.6 Series Message Builder, Real AI Consulting, Refresh Quota Lock & UX Verification ===');
 
-  // [1] Static Integrity & Cache Bust ?v=4.6.0
-  logs.push('\n[1] Static Integrity, Cache Bust ?v=4.6.0 & Zero Forbidden Terms');
-  assert(botHtml.includes('engines/RagInterviewEngine.js?v=4.6.0'), 'InterviewBot.html loads RagInterviewEngine.js?v=4.6.0');
+  // [1] Static Integrity & Cache Bust ?v=4.6.1 (InterviewBot) / ?v=4.6.0 (Locked LandingBuilder/Proposal)
+  logs.push('\n[1] Static Integrity, Cache Bust ?v=4.6.1 & Zero Forbidden Terms');
+  assert(botHtml.includes('engines/RagInterviewEngine.js?v=4.6.1'), 'InterviewBot.html loads RagInterviewEngine.js?v=4.6.1');
   assert(lbHtml.includes('engines/RagInterviewEngine.js?v=4.6.0'), 'LandingBuilder.html loads RagInterviewEngine.js?v=4.6.0');
   assert(propHtml.includes('content="4.6.0"'), 'Proposal.html carries V4.6.0 version meta');
   assert(gsSrc.indexOf('`') === -1, 'Backend_Proxy.gs keeps 0 backticks');
@@ -146,12 +146,12 @@ async function run() {
   assert(!kakaoOvHtml.includes('kakao-auth-spinner') && kakaoOvHtml.includes('id="kakao-auth-logo"') && kakaoOvHtml.includes('is-greeting-loop') && kakaoOvHtml.includes('width="72" height="72"') && kakaoOvHtml.includes('카카오 계정을 연결하고 있어요'), 'Kakao connecting overlay uses 72px infinite-wave Gomawar logo instead of yellow spinner');
   assert(botHtml.includes('animation: gomawarPalmGreetLoop') && botHtml.includes('infinite'), 'Infinite palm-wave CSS keyframes present');
 
-  // [6] Task 6: Free User URL Refresh 6-Turn Anti-Bypass Lock (Client + Backend)
-  logs.push('\n[6] Task 6: Free User Refresh 6-Turn Lock & Phase B Exception Protection');
+  // [6] Task 6 & V4.6.1: Free User 6-Turn Quota Lock + Always Start from #auth-gate on Reload/Revisit
+  logs.push('\n[6] Task 6 & V4.6.1: Free User 6-Turn Quota Lock & Always-#auth-gate Reload Policy');
   assert(botHtml.includes('id="daily-free-exhausted-gate"') && botHtml.includes('안내 · 오늘 무료 대화 완료') && botHtml.includes('오늘 무료 대화 횟수(6회)를 모두 사용하셨어요') && botHtml.includes('내일 다시 방문해 주세요!') && botHtml.includes('*유료 파트너는 새로고침 후에도 여유롭게 이용할 수 있습니다'), 'Daily free 6-turn exhausted gate exact copy verified');
   assert(botHtml.includes("const DEVICE_ID_STORAGE_KEY = 'gmt_device_uid';") && botHtml.includes("'gmt_free_daily_' + getTodayKstCompactKey()"), 'Permanent gmt_device_uid & KST gmt_free_daily_YYYYMMDD keys implemented');
-  assert(botHtml.includes('checkDailyFreeRefreshGuardOnLoad();'), 'Refresh guard runs automatically on page load');
-  assert(botHtml.includes('if (draft && (draft.stage === 3 || draft.stage === 4 || draft.stage === 5))'), 'Exception protection ②: Phase B (1/5~5/5) refresh safely restores user without blocking');
+  assert(botHtml.includes('checkDailyFreeRefreshGuardOnLoad();'), 'Boot guard runs automatically on page load');
+  assert(!botHtml.includes('if (draft && (draft.stage === 3 || draft.stage === 4 || draft.stage === 5))') && botHtml.includes("return { action: 'auth_gate_fresh'") && botHtml.includes("window.addEventListener('pageshow', handlePageshowRestore)"), 'V4.6.1 Policy: Reload/revisit/bfcache NEVER auto-restores Phase B; always starts cleanly on #auth-gate');
 
   // Test Backend_Proxy.gs checkQuota & KST 6-turn atomic cap with normalized kakaoId + deviceId
   const gsProps = {};
@@ -273,7 +273,153 @@ async function run() {
   assert(propHtml.includes('id="proposal-series-timeline"') && propHtml.includes('function renderProposalSeriesTimeline(') && propHtml.includes('💡 초기 세팅 후에는 메시지를 무제한으로 추가 세팅하실 수 있어요.'), 'Proposal.html mounts series timeline renderer & unlimited notice');
   assert(lbHtml.includes('id="t4-partner-series-box"') && lbHtml.includes('id="t5-partner-series-box"') && lbHtml.includes('function renderPartnerSeriesBox('), 'LandingBuilder.html mounts partner series 1-click copy boxes in Tab 4 & Tab 5');
 
-  logs.push('\n=== V4.6 SUMMARY: ' + pass + ' PASS / ' + fail + ' FAIL ===');
+  // [9] V4.6.1: Always-#auth-gate Reload/bfcache + 1-Time OAuth Handshake + X Button Option B Modal + Quota Preservation
+  logs.push('\n[9] V4.6.1: Auto-Resume Abolition, 1-Time OAuth Handshake, X Option B Confirmation Modal & Quota Preservation');
+  assert(botHtml.includes('id="exit-confirm-modal"') && botHtml.includes('작성 중인 내용을 지우고 처음 화면으로 돌아갈까요?') && botHtml.includes('id="btn-exit-cancel">취소</button>') && botHtml.includes('id="btn-exit-confirm">처음으로</button>'), 'V4.6.1 Modal: #exit-confirm-modal exact copy & 취소/처음으로 buttons mounted');
+  assert(!/\bwindow\.confirm\s*\(|\bconfirm\s*\(/.test(botHtml), 'V4.6.1 Modal: 0 native browser confirm() calls');
+  assert(botHtml.includes("const OAUTH_PENDING_TS_KEY = 'gmt_oauth_pending_ts';") && botHtml.includes('markKakaoOAuthPending();') && botHtml.includes('consumeValidKakaoOAuthPending();'), 'V4.6.1 OAuth: 1-time sessionStorage gmt_oauth_pending_ts handshake (120s TTL) implemented');
+  assert(botHtml.includes("if ($('#btn-circuit-closed-ok')) $('#btn-circuit-closed-ok').onclick = () => returnToAuthGate();") && botHtml.includes("if ($('#btn-daily-free-closed-ok')) $('#btn-daily-free-closed-ok').onclick = () => returnToAuthGate();"), 'V4.6.1 Gates: Circuit-closed & Daily-free-exhausted [확인] buttons return cleanly to #auth-gate');
+
+  // Runtime test of V4.6.1 X button Option B, Draft/Session Purge vs Quota Preservation, and 1-Time OAuth Handshake
+  const v461Slice = botHtml.match(/const DRAFT_STORAGE_KEY = 'gmt_interview_draft_v4';[\s\S]*?function returnToAuthGate\(\) \{[\s\S]*?\r?\n\}/);
+  assert(!!v461Slice, 'V4.6.1 Runtime: Draft/OAuth/Exit block extracted cleanly');
+  const vLs = {
+    gmt_interview_draft_v4: JSON.stringify({ stage: 3, qNum: 4, answers: { 1: '이전 초안' } }),
+    gmt_last_auth_session_v46: JSON.stringify({ kakao_user_id: 'K999', tier: '가망고객' }),
+    gmt_device_uid: 'DEV_KEEP_ME_123',
+    gmt_v45_billing_state: JSON.stringify({ config: { dailyFreeLimitKrw: 3000 }, today: { freeCostKrw: 1200 } })
+  };
+  const todayKstCompact = (() => {
+    const d = new Date(Date.now() + 9 * 3600000);
+    return String(d.getUTCFullYear()) + String(d.getUTCMonth() + 1).padStart(2, '0') + String(d.getUTCDate()).padStart(2, '0');
+  })();
+  const dailyFreeKey = 'gmt_free_daily_' + todayKstCompact;
+  vLs[dailyFreeKey] = JSON.stringify({ total: 4, byUser: { 'D:DEV_KEEP_ME_123': 4 } });
+  const vSs = {};
+  let introReplayed = 0;
+  let replacedUrl = '';
+  const mkEl = (hiddenVal) => ({
+    hidden: !!hiddenVal, value: '', innerHTML: '', textContent: '', scrollTop: 120,
+    classList: { add: () => {}, remove: () => {} }
+  });
+  const vEls = {
+    '#auth-gate': mkEl(true),
+    '#consult-app': mkEl(false),
+    '#auth-resume-wrap': mkEl(true),
+    '#btn-kakao-login': mkEl(false),
+    '#exit-confirm-modal': mkEl(true),
+    '#brain-dump-textarea': mkEl(false),
+    '#quick-msg-input': mkEl(false),
+    '#sub-industry-input': mkEl(false),
+    '#interview-textarea': mkEl(false),
+    '#brand-name-input': mkEl(false),
+    '#chat-stream': mkEl(false),
+    '#bottom-action-sheet': mkEl(false),
+    '#quota-blocked-gate': mkEl(true),
+    '#circuit-closed-gate': mkEl(true),
+    '#daily-free-exhausted-gate': mkEl(true),
+    '#phase-bridge-overlay': mkEl(true),
+    '#phase-bridge-logo': mkEl(true),
+    '#mobile-shell': mkEl(false),
+    '#auth-status-box': mkEl(true)
+  };
+  const vST = {
+    verified: true, isAdminBypass: false, partnerToken: 'TOK', userToken: 'UTOK',
+    user: { kakao_user_id: 'K999', name: '김파트너', phone: '01012345678', email: '' },
+    partnerInfo: { businessName: '라온치과', ownerName: '김파트너', phone: '01012345678', email: '', kakao_user_id: 'K999', tier: '가망고객' },
+    stage: 'brain', campaignMode: 'FULL_SET', brainDumpText: '', brainBriefing: null,
+    phaseAMode: 'input', phaseAHasSubmitted: false, phaseATurnsUsed: 0, phaseAHistory: [],
+    sectorId: '', flowId: '', answers: {}, quickStep: 1, quickRawText: '', quickItems: [],
+    submitted: false, isSubmitted: false, genSeq: 0
+  };
+  const vApi = new Function(
+    'ST', '$', 'localStorage', 'sessionStorage', 'location', 'history', 'PHASE_A_LIMIT_FREE',
+    'cancelActiveChatSequence', 'hideLoadingOverlay', 'hideKakaoAuthOverlay', 'hideVipFastLaneBanner',
+    'setKakaoLoginBtnState', 'syncFloatingWidgetVisibility', 'playIntroBubbleTyping',
+    v461Slice[0] + '\nreturn { markKakaoOAuthPending, hasValidKakaoOAuthPending, consumeValidKakaoOAuthPending, stripOAuthParamsFromUrl, purgeStaleDraftAndSessionStorage, hasInProgressWork, openExitConfirmModal, closeExitConfirmModal, handleExitButtonClick, returnToAuthGate, refreshAuthGateDraftUi, hasResumableDraft };'
+  )(
+    vST,
+    sel => vEls[sel] || null,
+    { getItem: k => (k in vLs ? vLs[k] : null), setItem: (k, v) => { vLs[k] = String(v); }, removeItem: k => { delete vLs[k]; } },
+    { getItem: k => (k in vSs ? vSs[k] : null), setItem: (k, v) => { vSs[k] = String(v); }, removeItem: k => { delete vSs[k]; } },
+    { search: '?code=ABC123&state=S1', pathname: '/InterviewBot.html', hash: '' },
+    { replaceState: (_s, _t, u) => { replacedUrl = u; } },
+    3,
+    () => {}, () => {}, () => {}, () => {}, () => {}, () => {},
+    () => { introReplayed++; }
+  );
+
+  // Case 1: Initial empty state -> X immediately returns to #auth-gate WITHOUT opening #exit-confirm-modal
+  assert(vApi.hasInProgressWork() === false, 'V4.6.1 X-Button ①: Empty initial Phase A greeting reports hasInProgressWork=false');
+  vApi.handleExitButtonClick();
+  assert(vEls['#exit-confirm-modal'].hidden === true && vEls['#auth-gate'].hidden === false && vEls['#consult-app'].hidden === true && introReplayed === 1, 'V4.6.1 X-Button ①: Clicking X in initial empty state immediately returns to #auth-gate & replays 3-act intro without modal');
+
+  // Case 2: User re-enters & types 1 char -> X opens #exit-confirm-modal; 취소 keeps work intact!
+  vST.verified = true;
+  vEls['#auth-gate'].hidden = true;
+  vEls['#consult-app'].hidden = false;
+  vEls['#brain-dump-textarea'].value = '치';
+  assert(vApi.hasInProgressWork() === true, 'V4.6.1 X-Button ②: 1-char input reports hasInProgressWork=true');
+  vApi.handleExitButtonClick();
+  assert(vEls['#exit-confirm-modal'].hidden === false && vEls['#consult-app'].hidden === false, 'V4.6.1 X-Button ②: Clicking X with in-progress text opens #exit-confirm-modal');
+  vApi.closeExitConfirmModal();
+  assert(vEls['#exit-confirm-modal'].hidden === true && vEls['#brain-dump-textarea'].value === '치' && vST.verified === true, 'V4.6.1 X-Button ③: Clicking 취소 closes modal and preserves screen & typed text');
+
+  // Case 3: Phase B (3/5) -> X opens modal -> 처음으로 clears draft/session & returns to #auth-gate WHILE preserving quota/device/circuit keys!
+  vST.stage = 3;
+  vST.qNum = 3;
+  vST.answers = { 1: '임플란트 무료 상담', 2: '연령대 선택' };
+  vLs.gmt_interview_draft_v4 = JSON.stringify({ stage: 3, qNum: 3 });
+  vLs.gmt_last_auth_session_v46 = JSON.stringify({ kakao_user_id: 'K999' });
+  assert(vApi.hasInProgressWork() === true, 'V4.6.1 X-Button ④: Phase B (3/5) reports hasInProgressWork=true');
+  vApi.handleExitButtonClick();
+  assert(vEls['#exit-confirm-modal'].hidden === false, 'V4.6.1 X-Button ④: Phase B X click opens #exit-confirm-modal');
+  vApi.returnToAuthGate();
+  assert(
+    vEls['#exit-confirm-modal'].hidden === true &&
+    vEls['#auth-gate'].hidden === false &&
+    vEls['#consult-app'].hidden === true &&
+    vST.verified === false &&
+    Object.keys(vST.answers).length === 0 &&
+    !('gmt_interview_draft_v4' in vLs) &&
+    !('gmt_last_auth_session_v46' in vLs) &&
+    introReplayed === 2,
+    'V4.6.1 X-Button ⑤: Clicking 처음으로 wipes draft/session/state & returns cleanly to #auth-gate (+ intro replay)'
+  );
+  assert(
+    vLs.gmt_device_uid === 'DEV_KEEP_ME_123' &&
+    JSON.parse(vLs[dailyFreeKey]).total === 4 &&
+    JSON.parse(vLs.gmt_v45_billing_state).today.freeCostKrw === 1200,
+    'V4.6.1 Security Preservation: 처음으로 NEVER deletes gmt_device_uid, gmt_free_daily_YYYYMMDD (4 preserved), or circuit breaker state'
+  );
+
+  // Case 4: 1-Time OAuth Handshake (120s TTL) + URL param stripping
+  assert(vApi.hasValidKakaoOAuthPending() === false, 'V4.6.1 OAuth: No handshake flag initially');
+  vApi.markKakaoOAuthPending();
+  assert(vApi.hasValidKakaoOAuthPending() === true, 'V4.6.1 OAuth: markKakaoOAuthPending issues valid 120s flag');
+  assert(vApi.consumeValidKakaoOAuthPending() === true && vApi.hasValidKakaoOAuthPending() === false, 'V4.6.1 OAuth: Flag is consumed on first callback and immediately deleted');
+  vSs.gmt_oauth_pending_ts = String(Date.now() - 180000);
+  assert(vApi.consumeValidKakaoOAuthPending() === false, 'V4.6.1 OAuth: Expired (>120s) handshake flag is rejected');
+  assert(vApi.stripOAuthParamsFromUrl() === true && replacedUrl === '/InterviewBot.html', 'V4.6.1 OAuth: stripOAuthParamsFromUrl cleanly strips ?code and &state via history.replaceState');
+
+  // Case 5: Free user re-login after 4 turns -> Math.min(3, 6 - 4) = 2 remaining in fresh room!
+  const turnCodeV461 = botHtml.match(/const BILLING_SIM_STORAGE_KEY = 'gmt_v45_billing_state';[\s\S]*?function getPhaseATurnState\(\) \{[\s\S]*?\r?\n\}/)[0];
+  const reLoginST = { quota: { tier: '가망고객' }, user: {}, partnerInfo: {}, phaseATurnsUsed: 0, phaseATurnLimit: 3 };
+  const reLoginApi = new Function('ST', 'isPaidTier', 'normalizeTier', 'normalizeKakaoPhone', 'localStorage', turnCodeV461 + '\nreturn { getPhaseATurnState, getDailyFreePhaseACount, incrementDailyFreePhaseACount };')(
+    reLoginST,
+    t => t === 'Starter' || t === 'Pro',
+    t => t || '가망고객',
+    p => String(p || '').replace(/\D/g, ''),
+    { getItem: k => (k in vLs ? vLs[k] : null), setItem: (k, v) => { vLs[k] = String(v); }, removeItem: k => { delete vLs[k]; } }
+  );
+  const reLoginTurn0 = reLoginApi.getPhaseATurnState();
+  assert(reLoginTurn0.dailyUsed === 4 && reLoginTurn0.dailyRemaining === 2 && reLoginTurn0.remaining === 2 && reLoginTurn0.locked === false, 'V4.6.1 Quota Math: After 4 prior turns + fresh re-login, Math.min(3, 6-4) = 2 remaining');
+  reLoginST.phaseATurnsUsed = 1; reLoginApi.incrementDailyFreePhaseACount(1);
+  assert(reLoginApi.getPhaseATurnState().remaining === 1, 'V4.6.1 Quota Math: After 5th daily turn (1st in fresh room), remaining = 1');
+  reLoginST.phaseATurnsUsed = 2; reLoginApi.incrementDailyFreePhaseACount(1);
+  assert(reLoginApi.getPhaseATurnState().remaining === 0 && reLoginApi.getPhaseATurnState().locked === true, 'V4.6.1 Quota Math: After 6th daily turn (2nd in fresh room), remaining = 0 & locked=true');
+
+  logs.push('\n=== V4.6.1 SUMMARY: ' + pass + ' PASS / ' + fail + ' FAIL ===');
   process.stdout.write(logs.join('\n') + '\n');
   process.exit(fail > 0 ? 1 : 0);
 }

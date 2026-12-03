@@ -187,9 +187,9 @@ async function run() {
   const manualSrc = readUtf8('data/GomawartalkManual.js');
   const gsSrc = readUtf8('Backend_Proxy.gs');
 
-  // [1] Static Integrity, Cache Bust ?v=4.6.0, Thinking Cap & Zero Forbidden Terms
-  logs.push('\n[1] V4.5/V4.6 Static Integrity, Cache Bust ?v=4.6.0 & Zero Live-API Leaks');
-  assert(botHtml.includes('engines/RagInterviewEngine.js?v=4.6.0'), 'InterviewBot.html loads RagInterviewEngine.js?v=4.6.0');
+  // [1] Static Integrity, Cache Bust ?v=4.6.1 (InterviewBot) / ?v=4.6.0 (Locked LandingBuilder), Thinking Cap & Zero Forbidden Terms
+  logs.push('\n[1] V4.5/V4.6.1 Static Integrity, Cache Bust ?v=4.6.1 & Zero Live-API Leaks');
+  assert(botHtml.includes('engines/RagInterviewEngine.js?v=4.6.1'), 'InterviewBot.html loads RagInterviewEngine.js?v=4.6.1');
   assert(lbHtml.includes('engines/RagInterviewEngine.js?v=4.6.0'), 'LandingBuilder.html loads RagInterviewEngine.js?v=4.6.0');
   assert(gsSrc.indexOf('`') === -1, 'Backend_Proxy.gs maintains 0 backticks');
   assert(!/gemini-(1\.5|2\.0|2\.5)/i.test(botHtml + lbHtml + engSrc + gsSrc), '0 legacy gemini-1.5/2.0/2.5 references');
@@ -403,7 +403,7 @@ async function run() {
     'showVipFastLaneBanner(2500)'
   ];
   vipMustHave.forEach(s => assert(botHtml.includes(s), 'Paid 2.5s VIP Fast-Lane Banner contains exact element: ' + s));
-  assert(botHtml.includes('isAlreadyInZeroWonZone = (d.stage === 3 || d.stage === 4 || d.stage === 5)'), 'In-progress protection allows Stage 3/4/5 (API 0-won zone) users to finish uninterrupted');
+  assert(botHtml.includes('purgeStaleDraftAndSessionStorage();') && botHtml.includes("return { action: 'auth_gate_fresh'"), 'V4.6.1 Policy: Reload/revisit purges draft & starts on #auth-gate while preserving daily 6-turn quota & circuit breaker');
 
   const cockpitMustHave = [
     'id="menu-billing"',

@@ -11,7 +11,7 @@
 <!-- 고마워톡 로컬 지식 카트리지 & 5단계 컨설턴트 인터뷰 엔진 (file:// 더블클릭 100% 호환) -->
 <script src="data/GomawartalkManual.js"></script>
 <script src="data/AlimtalkTemplates.js"></script>
-<script src="engines/RagInterviewEngine.js?v=4.6.0"></script>
+<script src="engines/RagInterviewEngine.js?v=4.6.1"></script>
 
 <style>
 :root {
@@ -4932,6 +4932,7 @@ button { cursor: pointer; border: none; background: none; }
   #mobile-shell .flt-sheet-backdrop,
   #mobile-shell .global-loading-overlay,
   #mobile-shell .kakao-auth-overlay,
+  #mobile-shell .exit-confirm-modal,
   #mobile-shell .bot-toast {
     position: absolute;
   }
@@ -4940,6 +4941,80 @@ button { cursor: pointer; border: none; background: none; }
     left: auto;
     transform: none;
   }
+}
+/* ═════════ V4.6.1 우측 상단 ✕ 버튼 옵션 B 인앱 확인 모달 (#exit-confirm-modal) ═════════ */
+.exit-confirm-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  background: rgba(15, 23, 42, 0.52);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: fadeSlide 0.16s ease;
+}
+.exit-confirm-modal[hidden] { display: none !important; }
+.exit-confirm-card {
+  width: 100%;
+  max-width: 312px;
+  background: #FFFFFF;
+  border: 1px solid #EAE7F4;
+  border-radius: 22px;
+  padding: 24px 20px 20px;
+  box-shadow: 0 20px 48px rgba(30, 35, 54, 0.24);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  text-align: center;
+  word-break: keep-all;
+}
+.exit-confirm-title {
+  font-size: 16.5px;
+  font-weight: 800;
+  line-height: 1.48;
+  letter-spacing: -0.02em;
+  color: #1E2336;
+  word-break: keep-all;
+}
+.exit-confirm-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.btn-exit-cancel,
+.btn-exit-confirm {
+  min-height: 48px;
+  padding: 0 12px;
+  border-radius: 13px;
+  font-size: 15px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  transition: transform 0.12s ease, background 0.14s ease;
+}
+.btn-exit-cancel {
+  background: #F1EFF7;
+  color: #4A4660;
+}
+.btn-exit-cancel:hover, .btn-exit-cancel:active {
+  background: #E4E0F0;
+  color: #1E2336;
+}
+.btn-exit-confirm {
+  background: #2C3553;
+  color: #FFFFFF;
+  box-shadow: 0 6px 14px rgba(44, 53, 83, 0.22);
+}
+.btn-exit-confirm:hover, .btn-exit-confirm:active {
+  background: #1F2740;
+}
+.btn-exit-cancel:active, .btn-exit-confirm:active {
+  transform: scale(0.98);
 }
 /* ═════════ V4.6 통합 업그레이드 CSS: 프로세스 중심 헤더 · 카카오 연속 손 흔들기 · 무료 6회 차단 화면 · 고마워톡 시리즈 메시지 빌더(3+3) ═════════ */
 .kakao-auth-logo {
@@ -5754,7 +5829,7 @@ button { cursor: pointer; border: none; background: none; }
         </div>
         <div class="header-btns">
           <button type="button" class="hbtn" id="btn-top-ai-cfg" hidden>🔑 AI</button>
-          <button type="button" class="hbtn hdr-reset-icon" id="btn-reset" aria-label="처음부터 다시 하기" title="처음부터">✕</button>
+          <button type="button" class="hbtn hdr-reset-icon" id="btn-reset" aria-label="처음 화면으로 돌아가기" title="처음 화면으로">✕</button>
         </div>
       </div>
       <div class="hdr-bottom-gauge" id="hdr-bottom-gauge" hidden>
@@ -6218,6 +6293,17 @@ button { cursor: pointer; border: none; background: none; }
       </div>
     </div>
     <div class="kakao-auth-title" id="kakao-auth-title">카카오 계정을 연결하고 있어요</div>
+  </div>
+</div>
+
+<!-- ═════════ V4.6.1 우측 상단 ✕ 버튼 옵션 B 인앱 확인 모달 ═════════ -->
+<div class="exit-confirm-modal" id="exit-confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="exit-confirm-title" hidden>
+  <div class="exit-confirm-card">
+    <h2 class="exit-confirm-title" id="exit-confirm-title">작성 중인 내용을 지우고 처음 화면으로 돌아갈까요?</h2>
+    <div class="exit-confirm-actions">
+      <button type="button" class="btn-exit-cancel" id="btn-exit-cancel">취소</button>
+      <button type="button" class="btn-exit-confirm" id="btn-exit-confirm">처음으로</button>
+    </div>
   </div>
 </div>
 
@@ -7114,208 +7200,265 @@ function hideKakaoAuthOverlay() {
   if (ov) ov.hidden = true;
 }
 
-/* ═══════════════ V4.0 Phase 1: 스마트 [대화 이어하기 →] 초안 저장·복구 ═══════════════ */
+/* ═══════════════ V4.6.1 자동 이어하기 전면 폐지 · 1회성 카카오 OAuth 핸드셰이크 · ✕ 옵션 B 확인 모달 ═══════════════ */
 const DRAFT_STORAGE_KEY = 'gmt_interview_draft_v4';
-// 카카오 인가 콜백(?code= / ?state= / ?error=) 복귀 시에는 저장된 초안이 있어도 [대화 이어하기]에 멈추지 않고 인증 처리를 최우선 실행
-let kakaoCallbackPending = (typeof location !== 'undefined') && /[?&](?:code|state|error)=/.test(location.search || '');
+const OAUTH_PENDING_TS_KEY = 'gmt_oauth_pending_ts';
+const OAUTH_PENDING_TTL_MS = 120 * 1000;
 
-function saveInterviewDraft() {
-  if (!ST.verified || ST.submitted || ST.isSubmitted) return;
-  const hasContent = !!(
-    (ST.brainDumpText && ST.brainDumpText.trim().length >= 3) ||
-    ST.sectorId ||
-    ST.flowId ||
-    Object.keys(ST.answers || {}).some(k => String(ST.answers[k] || '').trim().length >= 2) ||
-    (ST.quickRawText && ST.quickRawText.trim().length >= 3) ||
-    (Array.isArray(ST.quickItems) && ST.quickItems.length > 0)
-  );
-  if (!hasContent) return;
+function markKakaoOAuthPending() {
   try {
-    const payload = {
-      savedAt: Date.now(),
-      stage: ST.stage,
-      campaignMode: ST.campaignMode,
-      isAdminBypass: ST.isAdminBypass,
-      partnerInfo: ST.partnerInfo,
-      quota: ST.quota,
-      user: ST.user,
-      brainDumpText: ST.brainDumpText,
-      brainBriefing: ST.brainBriefing,
-      phaseAHistory: Array.isArray(ST.phaseAHistory) ? ST.phaseAHistory.slice(-12) : [],
-      phaseAConcept: ST.phaseAConcept || {},
-      phaseATurnsUsed: Number(ST.phaseATurnsUsed) || 0,
-      prefilledQMap: ST.prefilledQMap,
-      missingQList: ST.missingQList,
-      sectorId: ST.sectorId,
-      rawSubIndustry: ST.rawSubIndustry,
-      subIndustry: ST.subIndustry,
-      brandName: ST.brandName,
-      extractedGoal: ST.extractedGoal,
-      customScenarioInput: ST.customScenarioInput,
-      customScenarioData: ST.customScenarioData,
-      flowId: ST.flowId,
-      qNum: ST.qNum,
-      answers: ST.answers,
-      skipFormQuestion: ST.skipFormQuestion,
-      intervalConfig: ST.intervalConfig,
-      dateReservation: ST.dateReservation,
-      followUpEnabled: ST.followUpEnabled,
-      followUpSeries: Array.isArray(ST.followUpSeries) ? ST.followUpSeries.slice(0, 3) : [],
-      scheduledEnabled: ST.scheduledEnabled,
-      scheduledSeries: Array.isArray(ST.scheduledSeries) ? ST.scheduledSeries.slice(0, 3) : [],
-      quickStep: ST.quickStep,
-      quickRawText: ST.quickRawText,
-      quickDeliveryType: ST.quickDeliveryType,
-      quickItems: ST.quickItems,
-      quickGuideSummary: ST.quickGuideSummary
-    };
-    localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(payload));
+    if (typeof sessionStorage !== 'undefined' && sessionStorage) {
+      sessionStorage.setItem(OAUTH_PENDING_TS_KEY, String(Date.now()));
+    }
   } catch (e) {}
 }
 
-function loadInterviewDraft() {
+function clearKakaoOAuthPending() {
   try {
-    const raw = localStorage.getItem(DRAFT_STORAGE_KEY);
-    if (!raw) return null;
-    const obj = JSON.parse(raw);
-    if (!obj || typeof obj !== 'object') return null;
-    return obj;
+    if (typeof sessionStorage !== 'undefined' && sessionStorage) {
+      sessionStorage.removeItem(OAUTH_PENDING_TS_KEY);
+    }
+  } catch (e) {}
+}
+
+function hasValidKakaoOAuthPending() {
+  try {
+    if (typeof sessionStorage === 'undefined' || !sessionStorage) return false;
+    const raw = sessionStorage.getItem(OAUTH_PENDING_TS_KEY);
+    if (!raw) return false;
+    const ts = Number(raw);
+    if (!Number.isFinite(ts) || ts <= 0) return false;
+    const age = Date.now() - ts;
+    return age >= 0 && age <= OAUTH_PENDING_TTL_MS;
   } catch (e) {
-    return null;
+    return false;
   }
 }
 
-function clearInterviewDraft() {
+function consumeValidKakaoOAuthPending() {
+  const valid = hasValidKakaoOAuthPending();
+  clearKakaoOAuthPending();
+  return valid;
+}
+
+function stripOAuthParamsFromUrl() {
+  try {
+    const cleanParams = new URLSearchParams(location.search || '');
+    let changed = false;
+    ['code', 'state', 'error', 'error_description'].forEach(k => {
+      if (cleanParams.has(k)) {
+        cleanParams.delete(k);
+        changed = true;
+      }
+    });
+    if (!changed) return false;
+    const cleanQuery = cleanParams.toString();
+    const cleanUrl = location.pathname + (cleanQuery ? ('?' + cleanQuery) : '') + (location.hash || '');
+    if (typeof history !== 'undefined' && history && typeof history.replaceState === 'function') {
+      history.replaceState(null, '', cleanUrl);
+    }
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+// 카카오 버튼 클릭으로 발급한 1회성 핸드셰이크(120초) + ?code= 가 모두 유효할 때만 콜백 1회 진행
+let kakaoCallbackPending = (typeof location !== 'undefined') && /[?&]code=/.test(location.search || '') && hasValidKakaoOAuthPending();
+
+function purgeStaleDraftAndSessionStorage() {
+  // 주의: 영구 기기ID(gmt_device_uid), KST 일일 무료 카운터(gmt_free_daily_*), 서킷 브레이커 상태(gmt_v45_billing_state)는 절대 삭제하지 않음!
   try { localStorage.removeItem(DRAFT_STORAGE_KEY); } catch (e) {}
+  try { localStorage.removeItem('gmt_last_auth_session_v46'); } catch (e) {}
+  try {
+    if (typeof sessionStorage !== 'undefined' && sessionStorage) {
+      sessionStorage.removeItem(DRAFT_STORAGE_KEY);
+      sessionStorage.removeItem('gmt_last_auth_session_v46');
+    }
+  } catch (e) {}
+}
+
+function saveInterviewDraft() {
+  // V4.6.1: 자동 이어하기 전면 폐지 — 진행 초안을 저장소에 영속화하지 않음
+}
+
+function loadInterviewDraft() {
+  return null;
+}
+
+function clearInterviewDraft() {
+  purgeStaleDraftAndSessionStorage();
   refreshAuthGateDraftUi();
 }
 
 function hasResumableDraft() {
-  const d = loadInterviewDraft();
-  return !!(d && (d.brainDumpText || d.sectorId || d.quickRawText || (d.answers && Object.keys(d.answers).length)));
+  return false;
 }
 
 function refreshAuthGateDraftUi() {
   const resumeWrap = $('#auth-resume-wrap');
   const kakaoBtn = $('#btn-kakao-login');
-  const hasDraft = !kakaoCallbackPending && hasResumableDraft();
-  if (resumeWrap) resumeWrap.hidden = !hasDraft;
-  if (kakaoBtn) kakaoBtn.hidden = hasDraft;
+  if (resumeWrap) resumeWrap.hidden = true;
+  if (kakaoBtn) kakaoBtn.hidden = false;
 }
 
 function resumeInterviewDraft() {
-  const d = loadInterviewDraft();
-  if (!d) {
-    refreshAuthGateDraftUi();
+  purgeStaleDraftAndSessionStorage();
+  refreshAuthGateDraftUi();
+  return false;
+}
+
+function hasInProgressWork() {
+  if (ST.submitted || ST.isSubmitted) return false;
+  if (ST.stage === 3 || ST.stage === 4 || ST.stage === 5) return true;
+  if (ST.stage === 2) return true;
+  if (ST.stage === 1 && (ST.sectorId || ($('#sub-industry-input') && ($('#sub-industry-input').value || '').trim().length > 0))) return true;
+  if (ST.stage === 'quick') {
+    const qInp = $('#quick-msg-input');
+    const qVal = qInp ? (qInp.value || '').trim() : '';
+    if (ST.quickStep > 1 || qVal.length > 0 || (ST.quickRawText || '').trim().length > 0 || (Array.isArray(ST.quickItems) && ST.quickItems.length > 0)) {
+      return true;
+    }
     return false;
   }
-  // V4.5 / V4.6 진행 중 보호 예외: 이미 방향 잡기를 완료해 1/5~5/5(API 0원 구간)·4단계·5단계 진행 중인 경우 서킷 브레이커 및 일일 6회 제한과 무관하게 끝까지 완료 보장!
-  const isAlreadyInZeroWonZone = (d.stage === 3 || d.stage === 4 || d.stage === 5);
-  const draftTier = normalizeTier((d.quota && d.quota.tier) || (d.partnerInfo && d.partnerInfo.tier));
-  if (!isAlreadyInZeroWonZone && !isPaidTier(draftTier)) {
-    const cbNow = readEffectiveCircuitBreaker(null);
-    if (cbNow && cbNow.tripped) {
-      showCircuitClosedGate(cbNow, { alreadyCountedOnServer: false });
-      return false;
-    }
-    const draftUserKey = getNormalizedUserDailyKey(d.user, d.partnerInfo);
-    if (getDailyFreePhaseACount(draftUserKey) >= DAILY_FREE_PHASE_A_LIMIT) {
-      showDailyFreeExhaustedGate();
-      return false;
-    }
+  if (ST.phaseAHasSubmitted || (Number(ST.phaseATurnsUsed) || 0) > 0 || (Array.isArray(ST.phaseAHistory) && ST.phaseAHistory.length > 0) || !!ST.brainBriefing) {
+    return true;
   }
-  ST.verified = true;
-  ST.isAdminBypass = !!d.isAdminBypass || IS_ADMIN_ENV;
-  ST.partnerInfo = Object.assign({}, ST.partnerInfo, d.partnerInfo || {});
-  ST.quota = Object.assign({}, ST.quota, d.quota || {});
-  ST.user = Object.assign({}, ST.user, d.user || {});
-  ST.campaignMode = d.campaignMode || 'FULL_SET';
-  ST.brainDumpText = d.brainDumpText || '';
-  ST.brainBriefing = d.brainBriefing || null;
-  ST.phaseAHistory = Array.isArray(d.phaseAHistory) ? d.phaseAHistory.slice(-12) : [];
-  ST.phaseAConcept = Object.assign({ toneStyle: '', campaignConcept: '', consultingReply: '', flowPreview: '' }, d.phaseAConcept || {});
-  ST.phaseATurnsUsed = Number(d.phaseATurnsUsed) || 0;
-  ST.prefilledQMap = Object.assign({ 1: false, 2: false, 3: false, 4: false, 5: false }, d.prefilledQMap || {});
-  ST.missingQList = Array.isArray(d.missingQList) ? d.missingQList.slice() : [];
-  ST.sectorId = d.sectorId || '';
-  ST.rawSubIndustry = d.rawSubIndustry || '';
-  ST.subIndustry = d.subIndustry || '';
-  ST.brandName = d.brandName || ST.partnerInfo.businessName || '';
-  ST.extractedGoal = d.extractedGoal || '';
-  ST.customScenarioInput = d.customScenarioInput || '';
-  ST.customScenarioData = d.customScenarioData || null;
-  ST.flowId = d.flowId || '';
-  ST.qNum = Number(d.qNum) || 1;
-  ST.answers = Object.assign({}, d.answers || {});
-  ST.skipFormQuestion = !!d.skipFormQuestion;
-  if (d.intervalConfig) ST.intervalConfig = Object.assign({}, ST.intervalConfig, d.intervalConfig);
-  if (d.dateReservation) ST.dateReservation = Object.assign({}, ST.dateReservation, d.dateReservation);
-  ST.followUpEnabled = d.followUpEnabled !== false;
-  ST.followUpSeries = Array.isArray(d.followUpSeries) ? d.followUpSeries.slice(0, 3) : [];
-  ST.scheduledEnabled = d.scheduledEnabled !== false;
-  ST.scheduledSeries = Array.isArray(d.scheduledSeries) ? d.scheduledSeries.slice(0, 3) : [];
-  ST.quickStep = Number(d.quickStep) || 1;
-  ST.quickRawText = d.quickRawText || '';
-  ST.quickDeliveryType = d.quickDeliveryType || 'DATE';
-  ST.quickItems = Array.isArray(d.quickItems) ? d.quickItems.slice() : [];
-  ST.quickGuideSummary = d.quickGuideSummary || '';
-
-  renderQuotaBadge();
-  $('#auth-gate').hidden = true;
-  $('#quota-blocked-gate').hidden = true;
-  if ($('#circuit-closed-gate')) $('#circuit-closed-gate').hidden = true;
-  if ($('#daily-free-exhausted-gate')) $('#daily-free-exhausted-gate').hidden = true;
-  $('#consult-app').hidden = false;
-  if (IS_ADMIN_ENV) $('#btn-top-ai-cfg').hidden = false;
-  syncHeaderBadge();
-  syncFloatingWidgetVisibility();
-
-  resetChatStream();
-  if (ST.campaignMode === 'QUICK_MESSAGE' || d.stage === 'quick') {
-    goStage('quick');
-    renderQuickStep(ST.quickStep);
-  } else if (d.stage === 3) {
-    renderCurrentQuestion();
-  } else if (d.stage === 4) {
-    renderStage4BrandAssets();
-    goStage(4);
-  } else if (d.stage === 5) {
-    enterStage5Summary();
-  } else if (d.stage === 2 && ST.sectorId) {
-    ST.customFlows = Consult.getFlowsForContext(ST.sectorId, ST.rawSubIndustry || ST.subIndustry);
-    renderStage2Flows();
-    goStage(2);
-  } else if (d.stage === 1) {
-    renderStage1Sectors();
-    goStage(1);
-  } else if (ST.brainBriefing && !ST.brainBriefing.needsTopicFollowUp) {
-    goStage('brain');
-    ST.phaseAHasSubmitted = true;
-    ST.chatInitialized = true;
-    appendBotChatSequence([
-      '이전에 정리하던 <span class="kw-accent">' + esc(ST.subIndustry || '맞춤 캠페인') + '</span> 방향을 그대로 불러왔어요. 이대로 5단계 세팅을 이어갈까요?'
-    ]).then(ok => {
-      if (ok && ST.stage === 'brain') {
-        renderBottomSheetPhaseAConfirm();
-        revealBottomSheet();
-      }
-    });
-  } else {
-    openPhaseABrainStage(true);
+  if (ST.stage === 'brain' && ST.phaseAMode && ST.phaseAMode !== 'input') {
+    return true;
   }
-  showBotToast('이전 대화 내역부터 바로 이어서 시작해요!');
-  return true;
+  const brainTa = $('#brain-dump-textarea');
+  if (brainTa && (brainTa.value || '').trim().length > 0) return true;
+  if ((ST.brainDumpText || '').trim().length > 0) return true;
+  if (ST.sectorId || ST.flowId) return true;
+  if (ST.answers && Object.keys(ST.answers).some(k => String(ST.answers[k] || '').trim().length > 0)) return true;
+  return false;
+}
+
+function openExitConfirmModal() {
+  const modal = $('#exit-confirm-modal');
+  if (!modal) {
+    returnToAuthGate();
+    return;
+  }
+  modal.hidden = false;
+}
+
+function closeExitConfirmModal() {
+  const modal = $('#exit-confirm-modal');
+  if (modal) modal.hidden = true;
+}
+
+function handleExitButtonClick() {
+  if (!ST.verified) {
+    returnToAuthGate();
+    return;
+  }
+  if (!hasInProgressWork()) {
+    returnToAuthGate();
+    return;
+  }
+  openExitConfirmModal();
+}
+
+function resetInMemorySessionAndDraftState() {
+  ST.verified = false;
+  ST.isAdminBypass = false;
+  ST.partnerToken = '';
+  ST.userToken = '';
+  ST.user = { kakao_user_id: '', name: '', phone: '', email: '' };
+  ST.partnerInfo = { businessName: '', ownerName: '', phone: '', email: '', kakao_user_id: '', tier: '가망고객' };
+  ST.stage = 'brain';
+  ST.campaignMode = 'FULL_SET';
+  ST.brainDumpText = '';
+  ST.brainBriefing = null;
+  ST.phaseAMode = 'input';
+  ST.phaseAExamplesOpen = false;
+  ST.phaseAHasSubmitted = false;
+  ST.phaseAConfirmed = false;
+  ST.phaseATurnsUsed = 0;
+  ST.phaseATurnLimit = PHASE_A_LIMIT_FREE;
+  ST.phaseAHistory = [];
+  ST.phaseAConcept = { toneStyle: '', campaignConcept: '', consultingReply: '', flowPreview: '' };
+  ST.phaseAChatSnapshotHtml = '';
+  ST.phaseBOptions = [];
+  ST.phaseBSelectedIdx = -1;
+  ST.phaseBEditDrawerOpen = false;
+  ST.followUpEnabled = true;
+  ST.followUpSeries = [];
+  ST.q4OpenEditIdx = -1;
+  ST.scheduledEnabled = true;
+  ST.scheduledSeries = [];
+  ST.q5OpenEditIdx = -1;
+  ST.chatInitialized = false;
+  ST.prefilledQMap = { 1: false, 2: false, 3: false, 4: false, 5: false };
+  ST.missingQList = [];
+  ST.quickStep = 1;
+  ST.quickRawText = '';
+  ST.quickDeliveryType = 'DATE';
+  ST.quickItems = [];
+  ST.quickGuideSummary = '';
+  ST.quickOpenIdx = -1;
+  ST.quickEditIdx = -1;
+  ST.sectorId = '';
+  ST.rawSubIndustry = '';
+  ST.subIndustry = '';
+  ST.brandName = '';
+  ST.extractedGoal = '';
+  ST.customScenarioInput = '';
+  ST.customScenarioData = null;
+  ST.flowId = '';
+  ST.customFlows = [];
+  ST.customExamplesMap = null;
+  ST.customQ1Text = '';
+  ST.examplesPrefetchKey = '';
+  ST.examplesPrefetchPromise = null;
+  ST.submitted = false;
+  ST.isSubmitting = false;
+  ST.isSubmitted = false;
+  ST.isSummaryLoading = false;
+  ST.summaryPromise = null;
+  ST.genSeq++;
+  ST.qNum = 1;
+  ST.answers = {};
+  ST.skipFormQuestion = false;
+  ST.intervalConfig = { enabled: true, preset: '', label: '', days: [], displayLabel: '', message_hint: '', autoTossed: false, sourceQ: 0 };
+  ST.dateReservation = { mode: 'ONCE', slots: [], date: '', time24: '09:30', timeKo: '오전 9:30', ampm: 'AM', hour12: 9, minute: 30, displayLabel: '', message_hint: '', autoTossed: false, sourceQ: 0 };
+  ST.userEditedQ = { 1: false, 2: false, 3: false, 4: false, 5: false };
+  ST.openExampleIdx = -1;
+  ST.currentQPack = null;
+  ST.guardrail = null;
+  ST.notes = [];
+  ST.pinnedConsultNotes = [];
+  ST.summary = null;
+  ST.lastGeneratedCampaign = null;
+  ST.summaryOpenIdx = 0;
+  ST.summaryEditIdx = 0;
+  ST.brandAssets = {
+    logoBase64: null, logoMode: 'text_auto', logoName: '', logoDominantHex: '',
+    colorThemeId: '', colorThemeLabel: '', primaryColor: '#182232', secondaryColor: '#F6F7F9',
+    isCustomColor: false, photos: [null, null, null], photoSizesKB: [0, 0, 0], photoMode: 'ai_auto'
+  };
+  if ($('#chat-stream')) $('#chat-stream').innerHTML = '';
+  if ($('#bottom-action-sheet')) {
+    $('#bottom-action-sheet').innerHTML = '';
+    $('#bottom-action-sheet').classList.add('is-sheet-hidden', 'is-sheet-collapsed');
+  }
+  if ($('#sub-industry-input')) $('#sub-industry-input').value = '';
+  if ($('#interview-textarea')) $('#interview-textarea').value = '';
+  if ($('#brand-name-input')) $('#brand-name-input').value = '';
+  if ($('#auth-status-box')) {
+    $('#auth-status-box').hidden = true;
+    $('#auth-status-box').textContent = '';
+  }
 }
 
 function returnToAuthGate() {
   cancelActiveChatSequence();
-  ST.verified = false;
-  ST.isSubmitting = false;
-  ST.isSubmitted = false;
-  ST.submitted = false;
-  ST.isSummaryLoading = false;
-  ST.summaryPromise = null;
-  ST.genSeq++;
+  closeExitConfirmModal();
+  clearKakaoOAuthPending();
+  purgeStaleDraftAndSessionStorage();
+  resetInMemorySessionAndDraftState();
   hideLoadingOverlay(false);
   hideKakaoAuthOverlay();
   $('#consult-app').hidden = true;
@@ -7330,7 +7473,11 @@ function returnToAuthGate() {
   if ($('#circuit-closed-gate')) $('#circuit-closed-gate').hidden = true;
   if ($('#daily-free-exhausted-gate')) $('#daily-free-exhausted-gate').hidden = true;
   hideVipFastLaneBanner();
-  $('#auth-gate').hidden = false;
+  const gate = $('#auth-gate');
+  if (gate) {
+    gate.hidden = false;
+    gate.scrollTop = 0;
+  }
   setKakaoLoginBtnState(false);
   refreshAuthGateDraftUi();
   syncFloatingWidgetVisibility();
@@ -7453,30 +7600,11 @@ function getNormalizedUserDailyKey(userObj, partnerObj) {
 }
 
 function saveLastAuthSession(userObj, quotaObj, userToken) {
-  try {
-    const payload = {
-      kakao_user_id: String((userObj && userObj.kakao_user_id) || ''),
-      name: String((userObj && userObj.name) || ''),
-      phoneHash: simpleIdentityHash(normalizeKakaoPhone((userObj && userObj.phone) || '')),
-      emailHash: simpleIdentityHash((userObj && userObj.email) || ''),
-      tier: normalizeTier(quotaObj && quotaObj.tier),
-      userToken: String(userToken || ''),
-      dateKey: getTodayKstCompactKey(),
-      updatedAt: Date.now()
-    };
-    localStorage.setItem(LAST_AUTH_SESSION_KEY, JSON.stringify(payload));
-  } catch (e) {}
+  // V4.6.1: 새로고침·재접속 시 이전 로그인 세션 자동 복원 전면 폐지 (세션 영속화 안 함)
 }
 
 function loadLastAuthSession() {
-  try {
-    const raw = localStorage.getItem(LAST_AUTH_SESSION_KEY);
-    if (!raw) return null;
-    const obj = JSON.parse(raw);
-    return (obj && typeof obj === 'object') ? obj : null;
-  } catch (e) {
-    return null;
-  }
+  return null;
 }
 
 function getDeviceId() {
@@ -7579,55 +7707,28 @@ function showDailyFreeExhaustedGate() {
 
 async function checkDailyFreeRefreshGuardOnLoad() {
   if (kakaoCallbackPending) return { action: 'kakao_callback' };
-  const draft = loadInterviewDraft();
-  const lastSess = loadLastAuthSession();
-  const draftTier = normalizeTier((draft && draft.quota && draft.quota.tier) || (draft && draft.partnerInfo && draft.partnerInfo.tier) || (lastSess && lastSess.tier));
-  const isPaid = isPaidTier(draftTier);
-
-  // 예외 보호 ②: 이미 방향 잡기를 마치고 1/5 ~ 5/5(API 0원 구간) 작성 중 새로고침한 경우 안전 복원!
-  if (draft && (draft.stage === 3 || draft.stage === 4 || draft.stage === 5)) {
-    resumeInterviewDraft();
-    return { action: 'restored_phase_b', stage: draft.stage, qNum: draft.qNum };
+  // V4.6.1: 새로고침·재접속 시 자동 이어하기 전면 폐지 — 진행 초안·이전 로그인 세션만 비우고 100% #auth-gate 시작!
+  // (영구 기기ID gmt_device_uid, KST 일일 무료 카운터 gmt_free_daily_YYYYMMDD, 서킷 브레이커 상태는 100% 보존)
+  purgeStaleDraftAndSessionStorage();
+  if (!ST.verified) {
+    if ($('#consult-app')) $('#consult-app').hidden = true;
+    if ($('#quota-blocked-gate')) $('#quota-blocked-gate').hidden = true;
+    if ($('#circuit-closed-gate')) $('#circuit-closed-gate').hidden = true;
+    if ($('#daily-free-exhausted-gate')) $('#daily-free-exhausted-gate').hidden = true;
+    if ($('#auth-gate')) $('#auth-gate').hidden = false;
+    refreshAuthGateDraftUi();
+    syncFloatingWidgetVisibility();
   }
+  return { action: 'auth_gate_fresh', dailyFreeUsed: getDailyFreePhaseACount() };
+}
 
-  // 유료 파트너(Starter/Pro)는 일일 6회 제한 없이 새로고침 후에도 자유 이용
-  if (isPaid) {
-    return { action: 'paid_allowed' };
-  }
-
-  const userKey = getNormalizedUserDailyKey(
-    (draft && draft.user) || (lastSess ? { kakao_user_id: lastSess.kakao_user_id } : null),
-    draft && draft.partnerInfo
-  );
-  let localUsed = getDailyFreePhaseACount(userKey);
-
-  // 백엔드 checkQuota 대조 (실서버 환경에서만, 로컬/테스트 가드 시 네트워크 0회)
-  const proxyUrl = getProxyUrl();
-  const isBlockedTest = Engine && typeof Engine.isLiveAiBlockedForTest === 'function' && Engine.isLiveAiBlockedForTest();
-  if (proxyUrl && !isBlockedTest && Toss && typeof Toss.checkQuota === 'function' && (lastSess || localUsed > 0)) {
-    try {
-      const qRes = await Toss.checkQuota(proxyUrl, {
-        kakao_user_id: (lastSess && lastSess.kakao_user_id) || '',
-        userToken: (lastSess && lastSess.userToken) || '',
-        deviceId: getDeviceId()
-      });
-      if (qRes && qRes.ok) {
-        if (qRes.isPaid) return { action: 'paid_allowed' };
-        if (qRes.dailyFreeChat && typeof qRes.dailyFreeChat.used === 'number') {
-          localUsed = syncDailyFreePhaseACount(qRes.dailyFreeChat.used, userKey);
-        }
-        if (qRes.dailyFreeLimitReached) {
-          localUsed = syncDailyFreePhaseACount(DAILY_FREE_PHASE_A_LIMIT, userKey);
-        }
-      }
-    } catch (e) {}
-  }
-
-  if (localUsed >= DAILY_FREE_PHASE_A_LIMIT) {
-    showDailyFreeExhaustedGate();
-    return { action: 'blocked_daily_free', used: localUsed };
-  }
-  return { action: 'allow', used: localUsed };
+function handlePageshowRestore(event) {
+  if (!event || !event.persisted) return false;
+  // 모바일 브라우저 뒤로가기 캐시(bfcache) 복원 시에도 이전 진행 화면에 갇히지 않고 무조건 #auth-gate로 복귀
+  const hasActiveCallback = (typeof location !== 'undefined') && /[?&]code=/.test(location.search || '') && hasValidKakaoOAuthPending();
+  if (hasActiveCallback) return false;
+  returnToAuthGate();
+  return true;
 }
 
 function getPhaseATurnState() {
@@ -7823,14 +7924,32 @@ async function verifyUserAndQuotaWithBackend(authPayload) {
       return false;
     }
 
-    // V4.6 무료 회원 일일 6회 소진 이중 잠금 (서버 + 로컬 KST 카운터 동기화 — 새로고침·재로그인 우회 100% 차단!)
+    // V4.6.1 무료 회원 일일 6회 소진 이중 잠금 (서버 verifyUserAndQuota + checkQuota 폴백 + 로컬 KST 카운터 동기화)
     if (!isPaidUser && !res.isAdminBypass) {
       const uKey = getNormalizedUserDailyKey(ST.user, null);
       let effectiveDailyUsed = getDailyFreePhaseACount(uKey);
+      let serverLimitReached = res.dailyFreeLimitReached === true;
       if (res.dailyFreeChat && typeof res.dailyFreeChat.used === 'number') {
         effectiveDailyUsed = syncDailyFreePhaseACount(res.dailyFreeChat.used, uKey);
+      } else {
+        const isBlockedTest = Engine && typeof Engine.isLiveAiBlockedForTest === 'function' && Engine.isLiveAiBlockedForTest();
+        if (proxyUrl && !isBlockedTest && Toss && typeof Toss.checkQuota === 'function') {
+          try {
+            const qRes = await Toss.checkQuota(proxyUrl, {
+              kakao_user_id: ST.user.kakao_user_id || '',
+              userToken: ST.userToken || '',
+              deviceId: getDeviceId()
+            });
+            if (qRes && qRes.ok) {
+              if (qRes.dailyFreeChat && typeof qRes.dailyFreeChat.used === 'number') {
+                effectiveDailyUsed = syncDailyFreePhaseACount(qRes.dailyFreeChat.used, uKey);
+              }
+              if (qRes.dailyFreeLimitReached === true) serverLimitReached = true;
+            }
+          } catch (e) {}
+        }
       }
-      if (res.dailyFreeLimitReached === true || effectiveDailyUsed >= DAILY_FREE_PHASE_A_LIMIT) {
+      if (serverLimitReached || effectiveDailyUsed >= DAILY_FREE_PHASE_A_LIMIT) {
         syncDailyFreePhaseACount(Math.max(DAILY_FREE_PHASE_A_LIMIT, effectiveDailyUsed), uKey);
         showDailyFreeExhaustedGate();
         setKakaoLoginBtnState(false);
@@ -7935,6 +8054,8 @@ function handleKakaoLoginClick() {
   // 카카오 JS SDK v2 표준 인가 코드(Kakao Sync OAuth) 리다이렉트 우선
   const KAKAO_ACTIVE_SCOPES = 'profile_nickname,profile_image,name,phone_number,plusfriends';
   if (window.Kakao.Auth && typeof window.Kakao.Auth.authorize === 'function') {
+    // V4.6.1: 사용자가 직접 버튼을 눌렀을 때만 120초 유효 1회성 OAuth 핸드셰이크 플래그 발급
+    markKakaoOAuthPending();
     window.Kakao.Auth.authorize({
       redirectUri: getKakaoRedirectUri(),
       scope: KAKAO_ACTIVE_SCOPES
@@ -7952,59 +8073,80 @@ function handleKakaoLoginClick() {
         if (accessToken) {
           verifyUserAndQuotaWithBackend({ accessToken: accessToken });
         } else {
+          clearKakaoOAuthPending();
           setKakaoLoginBtnState(false);
           showAuthMessage('카카오 액세스 토큰을 확인하지 못했습니다. 다시 시도해 주세요.', true);
         }
       },
       fail: function (err) {
+        clearKakaoOAuthPending();
         setKakaoLoginBtnState(false);
         showAuthMessage('카카오 로그인이 취소되었거나 실패했습니다: ' + JSON.stringify(err), true);
       }
     });
   } else {
+    clearKakaoOAuthPending();
     setKakaoLoginBtnState(false);
   }
 }
 
 function checkKakaoAuthCallbackOnLoad() {
   try {
-    const qs = new URLSearchParams(location.search);
+    const qs = new URLSearchParams(location.search || '');
     const code = (qs.get('code') || '').trim();
     const errParam = (qs.get('error') || '').trim();
     if (errParam) {
+      clearKakaoOAuthPending();
+      stripOAuthParamsFromUrl();
       kakaoCallbackPending = false;
+      purgeStaleDraftAndSessionStorage();
       refreshAuthGateDraftUi();
       showAuthMessage('카카오싱크 로그인이 취소되었거나 거부되었습니다. 다시 시도해 주세요.', true);
-      return;
+      return { handled: false, reason: 'oauth_error' };
     }
     if (!code) {
+      clearKakaoOAuthPending();
+      stripOAuthParamsFromUrl();
       kakaoCallbackPending = false;
+      purgeStaleDraftAndSessionStorage();
       refreshAuthGateDraftUi();
-      return;
+      return { handled: false, reason: 'no_code' };
     }
-    // 인가 코드 복귀: [대화 이어하기] 화면을 건너뛰고 인증 콜백 우선 처리
+
+    // V4.6.1: 사용자가 #auth-gate 카카오 버튼을 눌러 발급한 1회성 핸드셰이크(120초)가 유효한 직후 1회만 허용!
+    const hadValidHandshake = consumeValidKakaoOAuthPending();
+    // URL에서 인가 코드(code)와 state 파라미터를 즉시 제거하여 새로고침 시 재사용·루프 방지
+    stripOAuthParamsFromUrl();
+    purgeStaleDraftAndSessionStorage();
+
+    if (!hadValidHandshake) {
+      kakaoCallbackPending = false;
+      setKakaoLoginBtnState(false);
+      refreshAuthGateDraftUi();
+      return { handled: false, reason: 'missing_or_expired_handshake' };
+    }
+
     kakaoCallbackPending = true;
     refreshAuthGateDraftUi();
     setKakaoLoginBtnState(true);
-
-    // URL에서 인가 코드(code) 제거하여 새로고침 시 재사용 오류 방지
-    const cleanParams = new URLSearchParams(location.search);
-    cleanParams.delete('code');
-    cleanParams.delete('state');
-    const cleanQuery = cleanParams.toString();
-    const cleanUrl = location.pathname + (cleanQuery ? ('?' + cleanQuery) : '') + location.hash;
-    try { history.replaceState(null, '', cleanUrl); } catch (e) {}
 
     Promise.resolve(verifyUserAndQuotaWithBackend({
       code: code,
       redirectUri: getKakaoRedirectUri()
     })).catch(function () {}).then(function () {
       kakaoCallbackPending = false;
-      if (!ST.verified) refreshAuthGateDraftUi();
+      if (!ST.verified) {
+        setKakaoLoginBtnState(false);
+        refreshAuthGateDraftUi();
+      }
     });
+    return { handled: true, reason: 'oauth_callback_accepted' };
   } catch (e) {
+    clearKakaoOAuthPending();
     kakaoCallbackPending = false;
+    purgeStaleDraftAndSessionStorage();
     refreshAuthGateDraftUi();
+    return { handled: false, reason: 'exception' };
   }
 }
 
@@ -8088,6 +8230,13 @@ function bypassAuthForAdmin(customBiz, customOwner, customTierMode) {
   if (cbLocal && cbLocal.tripped && !isPaidMock) {
     ST.isAdminBypass = true;
     showCircuitClosedGate(cbLocal, { alreadyCountedOnServer: false });
+    return;
+  }
+
+  // V4.6.1 무료 일일 6회 소진 시 채팅방을 열지 않고 즉시 차단 안내 화면 표시 (유료는 제한 없음)
+  if (!isPaidMock && getDailyFreePhaseACount(getNormalizedUserDailyKey(ST.user, null)) >= DAILY_FREE_PHASE_A_LIMIT) {
+    ST.isAdminBypass = true;
+    showDailyFreeExhaustedGate();
     return;
   }
 
@@ -13474,14 +13623,23 @@ function initPcShowcase() {
 $('#btn-kakao-login').onclick = handleKakaoLoginClick;
 $('#btn-admin-freepass').onclick = () => bypassAuthForAdmin();
 $('#btn-header-back').onclick = handleHeaderBackClick;
-$('#btn-reset').onclick = () => {
-  if (!ST.verified) return;
-  if (ST.quota && Number(ST.quota.remaining) <= 0) {
-    showQuotaBlockedGate(ST.quota);
-    return;
-  }
-  resetConsultFlow();
+$('#btn-reset').onclick = handleExitButtonClick;
+if ($('#btn-exit-cancel')) $('#btn-exit-cancel').onclick = () => closeExitConfirmModal();
+if ($('#btn-exit-confirm')) $('#btn-exit-confirm').onclick = () => {
+  closeExitConfirmModal();
+  returnToAuthGate();
 };
+if ($('#exit-confirm-modal')) {
+  $('#exit-confirm-modal').addEventListener('click', e => {
+    if (e.target === $('#exit-confirm-modal')) closeExitConfirmModal();
+  });
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    const modal = $('#exit-confirm-modal');
+    if (modal && !modal.hidden) closeExitConfirmModal();
+  }
+});
 $('#btn-quota-recheck').onclick = async () => {
   if (ST.userToken && getProxyUrl()) {
     $('#quota-blocked-gate').hidden = true;
@@ -13756,16 +13914,20 @@ if ($('#btn-brain-to-sectors')) $('#btn-brain-to-sectors').onclick = () => {
 // V4.6 무료 6회 소진 차단 화면 [확인] 버튼 바인딩
 if ($('#btn-daily-free-closed-ok')) $('#btn-daily-free-closed-ok').onclick = () => returnToAuthGate();
 
-// 초기 진입 시 미완료 초안 이어하기 UI 점검 + PC 쇼케이스 가동 + 로그인 전 플로팅 위젯 완전 숨김 강제
+// V4.6.1: 초기 진입·새로고침 시 남아 있던 진행 초안·이전 로그인 세션 즉시 비움 (일일 6회 카운터·기기ID·서킷 브레이커는 100% 보존)
+purgeStaleDraftAndSessionStorage();
 refreshAuthGateDraftUi();
 initPcShowcase();
 syncFloatingWidgetVisibility();
 
-// 카카오싱크 OAuth 인가 코드(?code=...) 리다이렉트 콜백 자동 감지
+// V4.6.1: 카카오싱크 1회성 OAuth 핸드셰이크(?code=... + gmt_oauth_pending_ts)만 정밀 감지
 checkKakaoAuthCallbackOnLoad();
 
-// V4.6 주소창 새로고침(F5) 무료 6회 우회 원천 차단 + 1/5~5/5 작성 중 안전 복원 검사
+// V4.6.1: 새로고침·재접속 시 자동 이어하기 전면 폐지 (100% #auth-gate 시작 보장) + 모바일 bfcache(pageshow) 복원 방어
 checkDailyFreeRefreshGuardOnLoad();
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+  window.addEventListener('pageshow', handlePageshowRestore);
+}
 
 /* ═══════════════ 외부/자동화 테스트 호환 인터페이스 (window.BOT) ═══════════════ */
 window.BOT = {
@@ -13803,6 +13965,18 @@ window.BOT = {
   verifyPartnerWithBackend,
   bypassAuthForAdmin,
   returnToAuthGate,
+  OAUTH_PENDING_TS_KEY,
+  markKakaoOAuthPending,
+  clearKakaoOAuthPending,
+  hasValidKakaoOAuthPending,
+  consumeValidKakaoOAuthPending,
+  purgeStaleDraftAndSessionStorage,
+  handlePageshowRestore,
+  hasInProgressWork,
+  openExitConfirmModal,
+  closeExitConfirmModal,
+  handleExitButtonClick,
+  checkKakaoAuthCallbackOnLoad,
   saveInterviewDraft,
   loadInterviewDraft,
   clearInterviewDraft,

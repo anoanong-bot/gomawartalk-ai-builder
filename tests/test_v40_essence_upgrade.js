@@ -305,40 +305,31 @@ async function run() {
   assert(botHtml.includes('ensureStage3ExamplesBound') && botHtml.includes('function renderCurrentQuestion()'), 'V4.1: InterviewBot force-binds examples & defines renderCurrentQuestion before STEP 3');
   assert(botHtml.includes('kakaoCallbackPending') && /let kakaoCallbackPending = /.test(botHtml), 'V4.1: Kakao callback (?code/?state) takes priority over [대화 이어하기] draft screen');
 
-  const draftCode = botHtml.match(/const DRAFT_STORAGE_KEY = 'gmt_interview_draft_v4';[\s\S]*?function refreshAuthGateDraftUi\(\) \{[\s\S]*?\n\}/)[0];
-  const dStore = {};
+  const draftCode = botHtml.match(/const DRAFT_STORAGE_KEY = 'gmt_interview_draft_v4';[\s\S]*?function refreshAuthGateDraftUi\(\) \{[\s\S]*?\r?\n\}/)[0];
+  const dStore = {
+    gmt_interview_draft_v4: JSON.stringify({ brainDumpText: '이전 초안', stage: 3, qNum: 2 }),
+    gmt_last_auth_session_v46: JSON.stringify({ kakao_user_id: 'K1' }),
+    gmt_device_uid: 'DEV_KEEP_V40'
+  };
+  const dSess = {};
   const dEls = { '#auth-resume-wrap': { hidden: true }, '#btn-kakao-login': { hidden: false } };
   const dST = { verified: true, submitted: false, isSubmitted: false, stage: 'brain', campaignMode: 'FULL_SET', brainDumpText: '가을 체험단 모집 테스트', answers: { 1: '가을 체험단' }, partnerInfo: { tier: '가망고객' }, quota: { tier: '가망고객' }, user: {} };
-  const draftApi = new Function('ST', '$', 'localStorage', draftCode + '\nreturn { saveInterviewDraft, loadInterviewDraft, clearInterviewDraft, hasResumableDraft, refreshAuthGateDraftUi };')(
+  const draftApi = new Function('ST', '$', 'localStorage', 'sessionStorage', 'location', draftCode + '\nreturn { saveInterviewDraft, loadInterviewDraft, clearInterviewDraft, hasResumableDraft, refreshAuthGateDraftUi, purgeStaleDraftAndSessionStorage, markKakaoOAuthPending, consumeValidKakaoOAuthPending };')(
     dST, sel => dEls[sel] || null,
-    { getItem: k => (k in dStore ? dStore[k] : null), setItem: (k, v) => { dStore[k] = String(v); }, removeItem: k => { delete dStore[k]; } }
+    { getItem: k => (k in dStore ? dStore[k] : null), setItem: (k, v) => { dStore[k] = String(v); }, removeItem: k => { delete dStore[k]; } },
+    { getItem: k => (k in dSess ? dSess[k] : null), setItem: (k, v) => { dSess[k] = String(v); }, removeItem: k => { delete dSess[k]; } },
+    { search: '' }
   );
-  assert(draftApi.hasResumableDraft() === false, 'Phase 1 Runtime: Empty storage has no resumable draft');
+  assert(draftApi.hasResumableDraft() === false, 'V4.6.1 Runtime: Auto-resume abolished (hasResumableDraft always false)');
   draftApi.saveInterviewDraft();
+  draftApi.purgeStaleDraftAndSessionStorage();
   draftApi.refreshAuthGateDraftUi();
-  assert(draftApi.hasResumableDraft() === true && dEls['#auth-resume-wrap'].hidden === false && dEls['#btn-kakao-login'].hidden === true, 'Phase 1 Runtime: Saved draft switches auth gate to [대화 이어하기 →] button');
-  draftApi.clearInterviewDraft();
-  assert(draftApi.hasResumableDraft() === false && dEls['#auth-resume-wrap'].hidden === true && dEls['#btn-kakao-login'].hidden === false, 'Phase 1 Runtime: Discarding draft restores Kakao start button');
+  assert(draftApi.hasResumableDraft() === false && dEls['#auth-resume-wrap'].hidden === true && dEls['#btn-kakao-login'].hidden === false, 'V4.6.1 Runtime: Auth gate always displays Kakao login button & keeps resume button hidden');
+  assert(!('gmt_interview_draft_v4' in dStore) && !('gmt_last_auth_session_v46' in dStore) && dStore.gmt_device_uid === 'DEV_KEEP_V40', 'V4.6.1 Runtime: Purging draft/session leaves gmt_device_uid untouched');
 
-  // V4.1 Kakao callback priority: draft exists + ?code= in URL => resume button must NOT show
-  const cbCode = botHtml.match(/const DRAFT_STORAGE_KEY = 'gmt_interview_draft_v4';[\s\S]*?function refreshAuthGateDraftUi\(\) \{[\s\S]*?\n\}/)[0];
-  const mkCb = (search) => {
-    const store = { gmt_interview_draft_v4: JSON.stringify({ brainDumpText: '이전 초안' }) };
-    const els = { '#auth-resume-wrap': { hidden: true }, '#btn-kakao-login': { hidden: false } };
-    const api = new Function('ST', '$', 'localStorage', 'location', cbCode + '\nreturn { refreshAuthGateDraftUi, setPending: v => { kakaoCallbackPending = v; } };')(
-      {}, sel => els[sel] || null, { getItem: k => (k in store ? store[k] : null), setItem: () => {}, removeItem: () => {} }, { search }
-    );
-    api.refreshAuthGateDraftUi();
-    return { els, api };
-  };
-  const cbOn = mkCb('?code=abc123&state=xyz');
-  assert(cbOn.els['#auth-resume-wrap'].hidden === true && cbOn.els['#btn-kakao-login'].hidden === false, 'V4.1 Runtime: stale draft + ?code= callback => 대화 이어하기 hidden, auth callback runs first');
-  const cbState = mkCb('?state=xyz');
-  assert(cbState.els['#auth-resume-wrap'].hidden === true, 'V4.1 Runtime: stale draft + ?state= callback => 대화 이어하기 hidden');
-  const cbOff = mkCb('');
-  assert(cbOff.els['#auth-resume-wrap'].hidden === false && cbOff.els['#btn-kakao-login'].hidden === true, 'V4.1 Runtime: no callback params => 대화 이어하기 shown as before');
-  cbOn.api.setPending(false); cbOn.api.refreshAuthGateDraftUi();
-  assert(cbOn.els['#auth-resume-wrap'].hidden === false, 'V4.1 Runtime: after failed callback the resume button is restored');
+  // V4.6.1 1-Time OAuth Handshake priority check
+  draftApi.markKakaoOAuthPending();
+  assert(draftApi.consumeValidKakaoOAuthPending() === true && draftApi.consumeValidKakaoOAuthPending() === false, 'V4.6.1 Runtime: 1-time OAuth handshake succeeds once and immediately clears itself');
   assert(/const IS_ADMIN_ENV = \(\s*location.protocol === 'file:'[\s\S]{0,200}\/\[\?&\]admin=1\\b\/.test\(location.search\)\s*\);/.test(botHtml) && botHtml.includes('id="admin-freepass-box" hidden'), 'V4.1: Real HTTPS host without ?admin=1 keeps the 3-tier test prepass bar hidden');
   assert(/verifyUserAndQuota/.test(gsSrc) && botHtml.includes('verifyUserAndQuotaWithBackend({') && botHtml.includes('카카오로 3초 만에 시작하기'), 'V4.1: Kakao login -> ?code= -> Backend_Proxy verifyUserAndQuota plumbing intact');
   const propIds = ['pc-app-frame'];
@@ -447,7 +438,7 @@ async function run() {
 
   // [11] V4.4.1+: toCleanDisplayText ([object Object] 0%), Phase B Top Recommended + scrollTop=0 & Cache-Busting ?v=4.6.0
   logs.push('\n[11] V4.4.1+: [object Object] Eradication (toCleanDisplayText), Phase B Compact Header + Scroll-Top & ?v=4.6.0');
-  assert(/engines\/RagInterviewEngine\.js\?v=4\.(?:4\.1|5\.0|6\.0)/.test(botHtml), 'V4.6 Cache Bust: RagInterviewEngine.js loaded with version query');
+  assert(/engines\/RagInterviewEngine\.js\?v=4\.(?:4\.1|5\.0|6\.0|6\.1)/.test(botHtml), 'V4.6.1 Cache Bust: RagInterviewEngine.js loaded with version query');
   assert(typeof engBox.RagInterviewEngine.toCleanDisplayText === 'function' && typeof Consult.toCleanDisplayText === 'function', 'V4.4.1 Normalizer: toCleanDisplayText exported on RagInterviewEngine & Consult');
 
   const toClean = engBox.RagInterviewEngine.toCleanDisplayText;

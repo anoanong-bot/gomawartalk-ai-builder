@@ -1,11 +1,11 @@
 # 🤝 다음 세션 인수인계서 (`HANDOFF_NEXT_SESSION.md`)
 
-- **최종 갱신일시:** 2026-12-03 (KST · **V4.5 품질 타협 없는 `1+1` 토큰 절감 아키텍처 + 무료/유료 횟수 제어 + 2-Track 실측 과금 장부 + 일 3,000원 서킷 브레이커 UX + 관제탑 실시간 과금 계기판 & 수치 조절 시뮬레이터**)
-- **기준 버전:** Master PRD V4.5 / `InterviewBot.html` V4.5 / `engines/RagInterviewEngine.js` V4.5 (`?v=4.5.0`) / `LandingBuilder.html` V4.5 / `Backend_Proxy.gs` V4.5-0 / `Proposal.html` V4.2 (100% 잠금 무변경) / `assets/gomawar-hand-only.png` V4.4.2 / `data/GomawartalkManual.js` V4.2 (V2.2~V4.4.2 As-Built 100% 무손실 보존)
+- **최종 갱신일시:** 2026-12-03 (KST · **V4.6 고마워톡 실제 UI 동일 `3+3` 시리즈 메시지 빌더 & 제안서·관제탑 완전 연동 + 매뉴얼 기반 진짜 AI 컨설팅 대화 복원 + 로그인/헤더/로딩 UX 개편 + 새로고침 6회 우회 차단 & 신청질문 경고 교정**)
+- **기준 버전:** Master PRD V4.6 / `InterviewBot.html` V4.6 / `engines/RagInterviewEngine.js` V4.6 (`?v=4.6.0`) / `LandingBuilder.html` V4.6 / `Backend_Proxy.gs` V4.6-0 / `Proposal.html` V4.6 (시리즈 타임라인 연동 완료) / `assets/gomawar-hand-only.png` V4.4.2 (`?v=4.6.0`) / `data/GomawartalkManual.js` V4.2 (V2.2~V4.5 As-Built 100% 무손실 보존)
 - **본체 프로젝트 완공 목표일:** **2026년 11월 30일(월)** *(개발 팀장님 본체 어드민 내 구글 폼·시트 연동 마감일 **12월 7일**과 별도 구분)*
 - **핵심 워크스페이스:** `c:\gomawartalk-ai-builder`
 - **실서버 배포 URL:** `https://anoanong-bot.github.io/gomawartalk-ai-builder/`
-- **코드 검증 상태:** 전 파일 V8 구문 · 보안(비밀키 0건, 금지어 0건, 구형 모델 0건, `대표님`/`사장님` 0건, `홍보톡`/`홍보·소식` 0건, `미친추`/`미친구` 0건, `미니 프로그램`/`전문가 인터뷰` 0건, `200만`/`300만` 0건, `첫카톡` 0건, `신청화면` 0건, GAS 백틱 0건) · **`tests/test_v45_token_guard_and_billing.js`(78/78)** · **`tests/test_v40_essence_upgrade.js`(239/239)** + 헤드리스 Chrome CDP(`360x800` / `390x844` / `1440x900`) 실측·시각 검증 **100% PASS**
+- **코드 검증 상태:** 전 파일 V8 구문 · 보안(비밀키 0건, 금지어 0건, 구형 모델 0건, 음성 잔재 0건, 인트로 `CRM` 0건, `대표님` 0건, `홍보톡`/`홍보·소식` 0건, `미친추`/`미친구` 0건, `미니 프로그램`/`전문가 인터뷰` 0건, `200만`/`300만` 0건, `첫카톡` 0건, `신청화면` 0건, GAS 백틱 0건) · **`tests/test_v46_series_builder_and_ux.js`(62/62)** · **`tests/test_v45_token_guard_and_billing.js`(78/78)** · **`tests/test_v40_essence_upgrade.js`(239/239)** (총 **379/379**) + 헤드리스 Chrome CDP(`360x800` / `390x844` / `1440x900`) 8종 스크린샷 실측·시각 검증 **100% PASS**
 
 ---
 
@@ -390,5 +390,49 @@
   2. 스마트폰에서 무료 카카오 계정 로그인 ➔ 폭주 마감 화면 & 관제탑 `오늘 폭주 마감 도달 무료 방문자 수 +1` 확인
   3. 유료(`Starter`/`Pro`) 계정 로그인 ➔ 즉시 진입 & `2.5초` VIP 배너 확인
   4. 관제탑 `[실측값으로 복원 (테스트 해제)]` 클릭 후 정상 복귀 확인
+- [ ] 기존 P0 과제: `Backend_Proxy.gs` 카카오 로그인 `phone_number` 폴백 정밀 파싱 및 모바일 `-401` 유동 IP 영구 해결
+- [ ] Wave 1 외부 스토어 공식 앱(Track B) 착수 준비
+
+---
+
+## 12. [2026-12-03 V4.6 완료] 고마워톡 실제 UI 동일 `3+3` 시리즈 메시지 빌더(제안서·관제탑 완전 연동) · 매뉴얼 기반 진짜 AI 컨설팅 복원 · 로그인/헤더/로딩 UX 개편 · 새로고침 6회 우회 차단 & 신청질문 경고 교정 (`InterviewBot.html` · `engines/RagInterviewEngine.js` · `Backend_Proxy.gs` · `Proposal.html` · `LandingBuilder.html`)
+
+### 완료된 기능
+- **1. 매뉴얼 기반 진짜 AI 컨설팅 대화 복원 & Phase B 컨셉 상속 (`engines/RagInterviewEngine.js` · `InterviewBot.html`):**
+  - Phase A 보완 시 고정 템플릿 덮어쓰기를 전면 폐지하고 `[직전 초안 + 이전 발화 이력 + 이번 수정 요청 원문]`을 그대로 전달해 톤앤매너(`유쾌/재밌게`, `감성`, `혜택 강조` 등)가 실제 기획·요약에 반영되도록 개편.
+  - 고마워톡 5대 실제 지원 무기 기반 친근한 역제안 말풍선 출력 + 전환 브릿지(`ensureStage3ExamplesBound`) 1회 배치 및 로컬 팩(`buildLocalQuestionPack`)으로 확정 컨셉·톤앤매너 100% 상속.
+- **2. 음성 잔재 문구 0건 & 첫 채팅 말풍선 단일화 (`InterviewBot.html` · `engines/RagInterviewEngine.js`):**
+  - `'들려주세요'`, `'들려주기'`, `'말해주세요'`, `'말하듯'` 전수 제거 ➔ `'적어주세요'` / `'알려주세요'` 통일.
+  - 본 채팅방 진입 시 중복 자기소개 생략, 단일 확정 인사 말풍선(`반가워요 파트너님! 이번에 어떤 고객에게 무엇을 알리거나 신청받고 싶으신가요? 편하게 적어주세요.`) 적용.
+- **3. 상단 헤더(`#kgm-chat-header.v46-process-header`) 프로세스 중심 개편 (`InterviewBot.html`):**
+  - 헤더 내 원형 로고 및 `'고마워'` / `'고마워톡 전담 매니저'` 텍스트 제거(봇 말풍선 옆에만 아바타+`고마워` 단독 표기).
+  - `< | [● 방향 잡기] ── [고마워톡 채우기 1~5] | ✕` (Phase B: `[✓ 방향 잡기] ── [● 고마워톡 채우기 N/5 · 단계명]` + 하단 슬림 게이지 바 / 최종 요약: `[✓ 방향 잡기] ── [✓ 고마워톡 채우기 완료]`) 단일 `51px` 헤더 구축(`360px` 0px 오버플로).
+- **4. 첫 로그인 화면(`#auth-gate`) 3막 순차 애니메이션 & `'CRM'` 제거·2단계 단순화 (`InterviewBot.html`):**
+  - 약 `1.3초` 비차단 3막 안무(`0.0s` 80px 로고 윙크+인사 ➔ `0.35s` 타이핑 점 `0.25s` 후 `안녕하세요! 바쁜 사장님 대신 고객 챙기는 일을 도와드리는 고마워톡 전담 매니저 고마워예요.` ➔ `0.85s` 메인 타이틀 `우리 사업장 맞춤 자동 카톡, 지금 시작해 볼까요?` + 2단계 카드 `편하게 이야기 적어주기(2분)` / `전담 매니저 초안 세팅` + 1줄 카카오 버튼 `💬 카카오로 3초 만에 시작하기`).
+- **5. 카카오 계정 연결 로딩(`#kakao-auth-overlay`) 연속 손 흔들기 모션 (`InterviewBot.html`):**
+  - 노란 스피너 제거 ➔ 중앙 `72px` 원형 `'고마워'` 로고(`#kakao-auth-logo.is-greeting-loop`) 윙크+연속 손 흔들기(`infinite`) 적용.
+- **6. 무료 회원 주소창 새로고침 일일 6회 우회 원천 차단 (`InterviewBot.html` · `Backend_Proxy.gs` `V4.6-0`):**
+  - `gmt_device_uid` + KST `gmt_free_daily_YYYYMMDD` + 정규화 카카오 사용자 ID 다중 키 결합 및 진입 전 `action=checkQuota` 서버·클라이언트 동기화(`DAILY_FREE_LIMIT_REACHED`).
+  - 소진 시 `#daily-free-exhausted-gate`(`오늘 무료 대화를 모두 사용했어요`) 즉시 차단. 6번째 대화 완료 직후 진행 화면 확정 버튼 활성 유지 및 Phase B(`1/5~5/5`) 새로고침 작업 복원 2대 예외 보장.
+- **7. `2/5 신청질문` 광고어 오탐 경고 & `'기능] 기능은'` 중복 오타 박멸 (`engines/RagInterviewEngine.js` · `InterviewBot.html`):**
+  - `1/5, 2/5, 4/5, 5/5` 광고어 진행 차단 제거, `2/5` 카드 순수 질문·선택지 정화, `cleanUnsupportedReasonText`로 중복 오타 제거.
+  - `3/5 첫 알림톡` 홍보·할인 단어 입력 시 진행을 막지 않는 비차단 소프트 팁(`💡 첫 알림톡은 신청 확인·안내 위주가...`) 표시.
+- **8. 고마워톡 실제 UI 동일 `3+3` 시리즈 메시지 빌더 & 제안서·관제탑 완전 연동 (`InterviewBot.html` · `engines/RagInterviewEngine.js` · `Proposal.html` · `LandingBuilder.html`):**
+  - `4/5 며칠뒤 자동`: `⚡ 즉시` 앵커 + 최대 3개 후속 카드, 자동 누적 `신청 N일 후` 배지, 간격/시/분 드롭다운 + 직접 입력, AI 3추천 + 편집, `+ 메시지 추가` / `✓ 초기 세팅 3개 구성 완료` / 무제한 안내 / 건너뛰기.
+  - `5/5 날짜지정`: `>= 2026` 미래 날짜 전용 자동 보정(`ensureFutureDateYmd`), 최대 3개 카드, `[📅 | YYYY-MM-DD | HH:mm | ×]` + `에 발송됩니다.`, AI 3추천 + 편집, 건너뛰기.
+  - Stage 5 요약 · `Proposal.html`(`#proposal-series-timeline` 타임라인 + 무제한 안내) · `LandingBuilder.html` `[탭 4]`/`[탭 5]`(`#t4-partner-series-box`, `#t5-partner-series-box`, 1+3+3 최대 7개 원문 건별/일괄 원클릭 복사) 100% 동기화(`[탭 2]` 1,000px 캔버스 무변경).
+- **9. 검증 결과:**
+  - `tests/test_v46_series_builder_and_ux.js` **62 PASS / 0 FAIL**, `tests/test_v45_token_guard_and_billing.js` **78 PASS / 0 FAIL**, `tests/test_v40_essence_upgrade.js` **239 PASS / 0 FAIL** (총 **379 PASS / 0 FAIL**).
+  - 헤드리스 Chrome CDP(`360x800` / `390x844` / `1440x900`) 8종 스크린샷 전수 실측·시각 검증 **100% PASS** (`0px` 오버플로 · `[object Object]` 0건).
+
+### 다음 세션 체크리스트 & Apps Script 실서버 반영 가이드
+- [ ] **Google Apps Script (`Backend_Proxy.gs` `V4.6-0`) 새 버전 배포 (필수):**
+  1. Apps Script 에디터에 최신 `Backend_Proxy.gs` 전체 붙여넣기 후 저장
+  2. 상단 **[배포] ➔ [배포 관리] ➔ 기존 웹 앱 수정 ➔ 버전: `새 버전` ➔ [배포]** (동일 웹 앱 URL 유지)
+  3. `웹앱URL?action=ping` 호출 시 `"version": "V4.6-0"` 응답 및 `웹앱URL?action=checkQuota&deviceId=test` 정상 JSON 응답 확인
+- [ ] **원격 저장소(`origin/master`) Push & 실기기 스마트폰 최종 체감 검수:**
+  1. 로그인 3막 애니메이션 ➔ 카카오 연결 연속 손 흔들기 ➔ 단일 첫 인사 말풍선 확인
+  2. Phase A `'더 재밌게 해줘'` 역제안 컨설팅 ➔ 6회 소진 후 주소창 새로고침 시 `#daily-free-exhausted-gate` 차단 확인
+  3. Phase B `4/5 며칠뒤 자동`(3개 누적 배지) ➔ `5/5 날짜지정`(2026+ 미래 날짜 3개) ➔ `Proposal.html` 시리즈 타임라인 & `LandingBuilder.html` 탭 4·5 7개 일괄 복사 확인
 - [ ] 기존 P0 과제: `Backend_Proxy.gs` 카카오 로그인 `phone_number` 폴백 정밀 파싱 및 모바일 `-401` 유동 IP 영구 해결
 - [ ] Wave 1 외부 스토어 공식 앱(Track B) 착수 준비

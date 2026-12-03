@@ -613,13 +613,17 @@ function doGet(e) {
       return jsonResponse_({
         ok: true,
         service: "Gomawartalk Backend_Proxy",
-        version: "V4.5-0",
+        version: "V4.6-0",
         defaultModel: DEFAULT_GEMINI_MODEL,
         currentMonth: getCurrentYearMonth_(),
         webhookConfigured: !!getGoogleChatWebhookUrl_(),
         circuitBreaker: getCircuitBreakerStatus_(),
         timestamp: new Date().toISOString()
       });
+    }
+
+    if (action === "checkQuota" || action === "check_quota") {
+      return jsonResponse_(handleCheckQuota_(params));
     }
 
     if (action === "billing_stats" || action === "get_billing_stats") {
@@ -678,6 +682,10 @@ function doPost(e) {
 
     if (action === "verifyUserAndQuota" || action === "verify_user_and_quota" || action === "kakao_auth") {
       return jsonResponse_(verifyUserAndQuota(body));
+    }
+
+    if (action === "checkQuota" || action === "check_quota") {
+      return jsonResponse_(handleCheckQuota_(body));
     }
 
     if (action === "verifyPartner") {
@@ -1388,6 +1396,11 @@ function verifyUserAndQuota(body) {
     var isPaid = isPaidTier_(tier);
     var isCircuitBlocked = !!(cbStatus && cbStatus.tripped && !isPaid);
     var isVipFastLane = !!(cbStatus && cbStatus.tripped && isPaid);
+    var dailyKeys = buildNormalizedDailyKeys_(profile.kakao_user_id, req.deviceId || req.device_id, profile.phone, profile.email);
+    var dailyFreeChat = isPaid
+      ? { allowed: true, used: 0, limit: DAILY_FREE_CHAT_LIMIT, remaining: 999, exhausted: false, date: getCurrentDateKey_() }
+      : checkAndConsumeDailyFreeChat_(dailyKeys, false);
+    var isDailyFreeExhausted = !isPaid && !dailyFreeChat.allowed;
 
     if (isCircuitBlocked) {
       incrementBlockedFreeVisitor_();
@@ -1402,6 +1415,8 @@ function verifyUserAndQuota(body) {
       circuitBlocked: isCircuitBlocked,
       vipFastLane: isVipFastLane,
       circuitBreaker: cbStatus,
+      dailyFreeChat: dailyFreeChat,
+      dailyFreeLimitReached: isDailyFreeExhausted,
       userToken: userToken,
       user: {
         kakao_user_id: profile.kakao_user_id,
@@ -2823,12 +2838,33 @@ function resolveChatBillingContext_(body) {
   }
 
   track = isPaidTier_(tier) ? TRACK_PAID_PRODUCTION : TRACK_FREE_FUNNEL;
+  var dailyKeys = buildNormalizedDailyKeys_(userId, deviceId, (decoded && decoded.phone) || body.phone || "", body.email || "");
   return {
     isAdmin: false,
     tier: tier,
     track: track,
     userId: userId || deviceId || "ANON_FREE",
-    dailyKey: userId || deviceId || "ANON_FREE"
+    dailyKey: userId || deviceId || "ANON_FREE",
+    dailyKeys: dailyKeys
+  };
+}
+
+function handleCheckQuota_(req) {
+  req = req || {};
+  var ctx = resolveChatBillingContext_(req);
+  var isPaid = isPaidTier_(ctx.tier) || ctx.isAdmin;
+  var cb = getCircuitBreakerStatus_();
+  var daily = isPaid
+    ? { allowed: true, used: 0, limit: DAILY_FREE_CHAT_LIMIT, remaining: 999, exhausted: false, date: getCurrentDateKey_() }
+    : checkAndConsumeDailyFreeChat_(ctx.dailyKeys || ctx.dailyKey, false);
+  return {
+    ok: true,
+    tier: ctx.tier,
+    isPaid: isPaid,
+    dailyFreeChat: daily,
+    dailyFreeLimitReached: !isPaid && !daily.allowed,
+    circuitBreaker: cb,
+    circuitBlocked: !!(cb && cb.tripped && !isPaid)
   };
 }
 
@@ -2837,7 +2873,7 @@ function handleChatProxy_(body) {
   var ctx = resolveChatBillingContext_(body);
   var chatPhase = String(body.chatPhase || body.phase || "").trim().toLowerCase();
 
-  // 트랙 A (무료 회원) 이중 방어선: 1) 일 3,000원 서킷 브레이커 차단 + 2) 일일 무료 호출 상한(6회) 어뷰징 차단
+  // 트랙 A (무료 회원) 이중 방어선: 1) 일 3,000원 서킷 브레이커 차단 + 2) 일일 무료 호출 상한(6회, KST 기준) 어뷰징 차단
   if (ctx.track === TRACK_FREE_FUNNEL) {
     var cb = getCircuitBreakerStatus_();
     if (cb && cb.tripped) {
@@ -2851,15 +2887,16 @@ function handleChatProxy_(body) {
     }
     var countTowardDailyCap = (chatPhase === "phase_a" || chatPhase === "phase_a_revise" || chatPhase === "");
     if (countTowardDailyCap) {
-      var dailyStatus = checkAndConsumeDailyFreeChat_(ctx.dailyKey, false);
+      var dailyStatus = checkAndConsumeDailyFreeChat_(ctx.dailyKeys || ctx.dailyKey, false);
       if (!dailyStatus.allowed) {
         return {
           ok: false,
           dailyFreeLimitExceeded: true,
-          code: "DAILY_FREE_CHAT_LIMIT",
+          dailyFreeLimitReached: true,
+          code: "DAILY_FREE_LIMIT_REACHED",
           dailyUsed: dailyStatus.used,
           dailyLimit: dailyStatus.limit,
-          error: "오늘 무료 방향 잡기 이용 횟수(" + dailyStatus.limit + "회)를 모두 사용하셨어요."
+          error: "오늘 무료 대화 횟수(" + dailyStatus.limit + "회)를 모두 사용하셨어요."
         };
       }
     }
@@ -2882,7 +2919,7 @@ function handleChatProxy_(body) {
 
   var dailyAfter = null;
   if (ctx.track === TRACK_FREE_FUNNEL && (chatPhase === "phase_a" || chatPhase === "phase_a_revise" || chatPhase === "")) {
-    dailyAfter = checkAndConsumeDailyFreeChat_(ctx.dailyKey, true);
+    dailyAfter = checkAndConsumeDailyFreeChat_(ctx.dailyKeys || ctx.dailyKey, true);
   }
 
   return {
@@ -3299,9 +3336,44 @@ function handleRecordClientImageUsage_(body) {
   };
 }
 
-function checkAndConsumeDailyFreeChat_(userKey, consume) {
+function buildNormalizedDailyKeys_(kakaoUserId, deviceId, phone, email) {
+  var keys = [];
+  var uid = String(kakaoUserId || "").trim();
+  if (uid && uid !== "ADMIN_LOCAL_TEST" && uid !== "ANON_FREE") {
+    keys.push("KAKAO:" + uid);
+  }
+  var dev = String(deviceId || "").trim();
+  if (dev && dev !== "DEV_FALLBACK") {
+    keys.push("DEV:" + dev);
+  }
+  var ph = normalizePhone_(phone || "");
+  if (ph && ph !== "01000000000") {
+    keys.push("PH:" + ph);
+  }
+  var em = String(email || "").trim().toLowerCase();
+  if (em && em.indexOf("@") !== -1) {
+    keys.push("EM:" + em);
+  }
+  if (keys.length === 0) {
+    keys.push("ANON_FREE");
+  }
+  return keys;
+}
+
+function checkAndConsumeDailyFreeChat_(userKeyOrKeys, consume) {
   var todayKey = getCurrentDateKey_();
-  var key = String(userKey || "ANON_FREE").trim() || "ANON_FREE";
+  var keyList = [];
+  if (Object.prototype.toString.call(userKeyOrKeys) === "[object Array]") {
+    for (var i = 0; i < userKeyOrKeys.length; i++) {
+      var k = String(userKeyOrKeys[i] || "").trim();
+      if (k && keyList.indexOf(k) === -1) keyList.push(k);
+    }
+  } else {
+    var singleKey = String(userKeyOrKeys || "ANON_FREE").trim() || "ANON_FREE";
+    keyList.push(singleKey);
+  }
+  if (keyList.length === 0) keyList.push("ANON_FREE");
+
   var lock = LockService.getScriptLock();
   var locked = lock.tryLock(5000);
   try {
@@ -3313,23 +3385,33 @@ function checkAndConsumeDailyFreeChat_(userKey, consume) {
     if (!store || store.date !== todayKey || !store.counts) {
       store = { date: todayKey, counts: {} };
     }
-    var used = Number(store.counts[key]) || 0;
+    var used = 0;
+    for (var j = 0; j < keyList.length; j++) {
+      var c = Number(store.counts[keyList[j]]) || 0;
+      if (c > used) used = c;
+    }
     if (!consume) {
       return {
         allowed: used < DAILY_FREE_CHAT_LIMIT,
         used: used,
         limit: DAILY_FREE_CHAT_LIMIT,
-        remaining: Math.max(0, DAILY_FREE_CHAT_LIMIT - used)
+        remaining: Math.max(0, DAILY_FREE_CHAT_LIMIT - used),
+        exhausted: used >= DAILY_FREE_CHAT_LIMIT,
+        date: todayKey
       };
     }
     used += 1;
-    store.counts[key] = used;
+    for (var m = 0; m < keyList.length; m++) {
+      store.counts[keyList[m]] = used;
+    }
     setProp_(BILLING_DAILY_FREE_USER_PROP_KEY, JSON.stringify(store));
     return {
       allowed: used <= DAILY_FREE_CHAT_LIMIT,
       used: used,
       limit: DAILY_FREE_CHAT_LIMIT,
-      remaining: Math.max(0, DAILY_FREE_CHAT_LIMIT - used)
+      remaining: Math.max(0, DAILY_FREE_CHAT_LIMIT - used),
+      exhausted: used >= DAILY_FREE_CHAT_LIMIT,
+      date: todayKey
     };
   } finally {
     if (locked) lock.releaseLock();

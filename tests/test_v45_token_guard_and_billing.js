@@ -187,14 +187,16 @@ async function run() {
   const manualSrc = readUtf8('data/GomawartalkManual.js');
   const gsSrc = readUtf8('Backend_Proxy.gs');
 
-  // [1] Static Integrity, Cache Bust ?v=4.5.0, Thinking Cap & Zero Forbidden Terms
-  logs.push('\n[1] V4.5 Static Integrity, Cache Bust ?v=4.5.0 & Zero Live-API Leaks');
-  assert(botHtml.includes('engines/RagInterviewEngine.js?v=4.5.0'), 'InterviewBot.html loads RagInterviewEngine.js?v=4.5.0');
-  assert(lbHtml.includes('engines/RagInterviewEngine.js?v=4.5.0'), 'LandingBuilder.html loads RagInterviewEngine.js?v=4.5.0');
+  // [1] Static Integrity, Cache Bust ?v=4.6.0, Thinking Cap & Zero Forbidden Terms
+  logs.push('\n[1] V4.5/V4.6 Static Integrity, Cache Bust ?v=4.6.0 & Zero Live-API Leaks');
+  assert(botHtml.includes('engines/RagInterviewEngine.js?v=4.6.0'), 'InterviewBot.html loads RagInterviewEngine.js?v=4.6.0');
+  assert(lbHtml.includes('engines/RagInterviewEngine.js?v=4.6.0'), 'LandingBuilder.html loads RagInterviewEngine.js?v=4.6.0');
   assert(gsSrc.indexOf('`') === -1, 'Backend_Proxy.gs maintains 0 backticks');
   assert(!/gemini-(1\.5|2\.0|2\.5)/i.test(botHtml + lbHtml + engSrc + gsSrc), '0 legacy gemini-1.5/2.0/2.5 references');
   assert(!/\uB274\uC2A4\uB808\uD130/.test(botHtml + lbHtml + engSrc + manualSrc + gsSrc), '0 banned newsletter words');
-  assert(!/\uB300\uD45C\uB2D8|\uC0AC\uC7A5\uB2D8/.test(botHtml + lbHtml + engSrc + manualSrc), '0 honoree forbidden terms in client HTML/JS');
+  // V4.6 인트로 확정 문구("바쁜 사장님 대신 고객 챙기는 일을 도와드리는") 1곳 외 레거시 호칭 0건
+  const botWithoutV46Intro = botHtml.replace('바쁜 사장님 대신 고객 챙기는 일을 도와드리는', '');
+  assert(!/\uB300\uD45C\uB2D8|\uC0AC\uC7A5\uB2D8/.test(botWithoutV46Intro + lbHtml + engSrc + manualSrc), '0 honoree forbidden terms in client HTML/JS (excluding V4.6 finalized intro copy)');
 
   // Verify V8 syntax of all modified JS/GS files
   new vm.Script(gsSrc, { filename: 'Backend_Proxy.gs' });

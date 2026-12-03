@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>고마워톡 맞춤 카톡 자동화 설계안</title>
+<meta name="gmt-version" content="4.6.0">
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root {
@@ -3718,6 +3719,157 @@ button { cursor: pointer; border: none; background: none; }
     transform: translateX(-50%);
   }
 }
+/* ═════════ V4.6 파트너 설계 고마워톡 시리즈 메시지 타임라인 카드 (즉시 1 + 며칠뒤 3 + 날짜지정 3) ═════════ */
+.prop-series-section {
+  margin-top: 22px;
+  background: #FFFFFF;
+  border: 1.5px solid #E2E8F0;
+  border-radius: 22px;
+  padding: 20px 16px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+}
+.prop-series-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.prop-series-title {
+  font-size: 17px;
+  font-weight: 800;
+  color: #0F172A;
+  letter-spacing: -0.02em;
+}
+.prop-series-count-pill {
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: #EEF4FF;
+  color: #1D4ED8;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+.prop-series-group-lbl {
+  font-size: 13px;
+  font-weight: 800;
+  color: #475569;
+  margin: 14px 0 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.prop-series-tl {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-left: 16px;
+}
+.prop-series-tl::before {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 14px;
+  bottom: 18px;
+  width: 2px;
+  background: #D6E4FA;
+  border-radius: 2px;
+}
+.prop-series-card {
+  position: relative;
+  background: #F8FAFD;
+  border: 1px solid #E2E8F0;
+  border-radius: 14px;
+  padding: 12px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.prop-series-card::before {
+  content: '';
+  position: absolute;
+  left: -15px;
+  top: 16px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #3182F6;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 0 0 1.5px #BFDBFE;
+}
+.prop-series-card.is-immediate::before {
+  background: #10B981;
+  box-shadow: 0 0 0 1.5px #A7F3D0;
+}
+.prop-series-card.is-date::before {
+  background: #7C3AED;
+  box-shadow: 0 0 0 1.5px #DDD6FE;
+}
+.prop-series-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.prop-cum-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 99px;
+  background: #E6F8EE;
+  color: #137A4B;
+  font-size: 12px;
+  font-weight: 800;
+}
+.prop-cum-badge.is-date {
+  background: #F3E8FF;
+  color: #6D28D9;
+}
+.prop-step-circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #3182F6;
+  color: #FFFFFF;
+  font-size: 11.5px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+.prop-series-meta {
+  font-size: 13px;
+  font-weight: 700;
+  color: #334155;
+  line-height: 1.4;
+}
+.prop-series-msg-box {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 14px;
+  font-weight: 400;
+  color: #1E293B;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: keep-all;
+}
+.prop-series-unlimited {
+  margin-top: 14px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: #EFF6FF;
+  border: 1px solid #BFDBFE;
+  color: #1E40AF;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.45;
+  word-break: keep-all;
+}
 </style>
 </head>
 <body>
@@ -4132,6 +4284,11 @@ button { cursor: pointer; border: none; background: none; }
       </div>
 
       <div class="compact-tl-card reveal delay-1" id="compact-tl-card">
+        <!-- JS 동적 바인딩 -->
+      </div>
+
+      <!-- V4.6 파트너가 직접 설계한 고마워톡 시리즈 메시지 타임라인 (즉시 1 + 며칠뒤 최대 3 + 날짜지정 최대 3) -->
+      <div class="prop-series-section reveal delay-1" id="proposal-series-timeline" hidden>
         <!-- JS 동적 바인딩 -->
       </div>
     </section>
@@ -7438,6 +7595,145 @@ function renderCompactSummaryCard() {
   });
 }
 
+function renderProposalSeriesTimeline(campOpt) {
+  const el = $('#proposal-series-timeline');
+  if (!el) return;
+  const camp = campOpt || STATE.campaign || DEMO_CAMPAIGN;
+  const m = camp.meta || {};
+  const schedCfg = m.schedule_config || {};
+  const t4 = camp.tab4_interval_messages || {};
+  const seq = Array.isArray(t4.sequence) ? t4.sequence : [];
+  const t5List = Array.isArray(camp.tab5_date_messages) ? camp.tab5_date_messages : [];
+
+  const toSafeStr = (v, fb) => {
+    if (v == null) return fb || '';
+    if (typeof v === 'string') return v.replace(/\[object Object\]/g, '').trim() || (fb || '');
+    if (typeof v === 'object') return toSafeStr(v.message || v.body_text_400chars || v.text || v.message_hint || v.title || '', fb);
+    return String(v);
+  };
+
+  // 1) 즉시 첫 알림톡 (1번째 메시지)
+  const s0 = seq[0] || {};
+  const b0 = (s0.branches && s0.branches[0]) || {};
+  const firstAlimMsg = cleanText(toSafeStr(b0.body_text_400chars || (b0.variables && b0.variables['콘텐츠 소개']), '신청 즉시 접수 확인과 핵심 안내 첫 알림톡이 24시간 바로 발송됩니다.'));
+
+  // 2) 며칠뒤 자동 시리즈 (최대 3개)
+  let followList = [];
+  const rawFollow = Array.isArray(camp.followUpSeries) ? camp.followUpSeries
+    : (Array.isArray(schedCfg.followUpSeries) ? schedCfg.followUpSeries : null);
+  if (rawFollow && rawFollow.length > 0) {
+    let cum = 0;
+    followList = rawFollow.slice(0, 3).map((item, idx) => {
+      const off = Math.max(1, parseInt(item.offsetDays, 10) || 1);
+      cum += off;
+      const cDays = parseInt(item.cumulativeDays, 10) || cum;
+      const hh = String(item.hour !== undefined ? item.hour : 9).padStart(2, '0');
+      const mm = String(item.minute !== undefined ? item.minute : 0).padStart(2, '0');
+      return {
+        stepOrder: item.stepOrder || (idx + 2),
+        offsetDays: off,
+        cumulativeDays: cDays,
+        timeLabel: item.time24 || (hh + ':' + mm),
+        target: toSafeStr(item.target, '모두'),
+        title: toSafeStr(item.title, (idx + 1) + '차 후속 메시지'),
+        message: cleanText(toSafeStr(item.message, ''))
+      };
+    });
+  } else if (t4.enabled !== false && !(schedCfg.interval_config && schedCfg.interval_config.enabled === false)) {
+    let cumFallback = 0;
+    followList = seq.slice(1, 4).map((st, idx) => {
+      const br = (st && st.branches && st.branches[0]) || {};
+      const off = Math.max(1, parseInt(st.offset_days, 10) || (idx === 0 ? 1 : (idx === 1 ? 2 : 4)));
+      cumFallback += off;
+      const cDays = parseInt(st.cumulative_days || st.chat_date_offset_days, 10) || cumFallback;
+      return {
+        stepOrder: idx + 2,
+        offsetDays: off,
+        cumulativeDays: cDays,
+        timeLabel: st.send_time_24 || st.send_time_label || '09:00',
+        target: toSafeStr(st.target || br.condition_desc, '모두'),
+        title: toSafeStr(st.title || (br.image_copy && br.image_copy.headline), (idx + 1) + '차 후속 메시지'),
+        message: cleanText(toSafeStr(br.body_text_400chars, ''))
+      };
+    }).filter(x => x.message);
+  }
+
+  // 3) 날짜지정 시리즈 (최대 3개)
+  let schedList = [];
+  const rawSched = Array.isArray(camp.scheduledSeries) ? camp.scheduledSeries
+    : (Array.isArray(schedCfg.scheduledSeries) ? schedCfg.scheduledSeries : null);
+  if (rawSched && rawSched.length > 0) {
+    schedList = rawSched.slice(0, 3).map((item, idx) => ({
+      stepOrder: item.stepOrder || (idx + 1),
+      datetimeLabel: toSafeStr(item.datetimeLabel, [item.date, item.time || item.time24 || '10:00'].filter(Boolean).join(' ')),
+      target: toSafeStr(item.target, '모두'),
+      title: toSafeStr(item.title, (idx + 1) + '번 예약 메시지'),
+      message: cleanText(toSafeStr(item.message, ''))
+    }));
+  } else if (t5List.length > 0) {
+    schedList = t5List.slice(0, 3).map((item, idx) => {
+      const br = (item && item.branches && item.branches[0]) || {};
+      return {
+        stepOrder: idx + 1,
+        datetimeLabel: toSafeStr(item.send_datetime, [item.send_date, item.send_time || '10:00'].filter(Boolean).join(' ')),
+        target: toSafeStr(item.target, '모두'),
+        title: toSafeStr(item.title, (idx + 1) + '번 예약 메시지'),
+        message: cleanText(toSafeStr(item.message_hint || br.body_text_400chars, ''))
+      };
+    }).filter(x => x.message || x.datetimeLabel);
+  }
+
+  const totalCount = 1 + followList.length + schedList.length;
+
+  const immediateCardHtml =
+    '<div class="prop-series-card is-immediate" data-prop-series="immediate">' +
+      '<div class="prop-series-top">' +
+        '<span class="prop-cum-badge">⚡ 즉시</span>' +
+        '<span class="prop-step-circle">1</span>' +
+        '<span class="prop-series-meta">번째 메시지 · 신청 시점으로부터 바로 즉시 발송 [모두]</span>' +
+      '</div>' +
+      '<div class="prop-series-msg-box">' + esc(firstAlimMsg) + '</div>' +
+    '</div>';
+
+  const followCardsHtml = followList.map(item =>
+    '<div class="prop-series-card" data-prop-series="followup">' +
+      '<div class="prop-series-top">' +
+        '<span class="prop-cum-badge">신청 ' + item.cumulativeDays + '일 후</span>' +
+        '<span class="prop-step-circle">' + item.stepOrder + '</span>' +
+        '<span class="prop-series-meta">번째 메시지 · 바로 앞 메시지로부터 ' + item.offsetDays + '일 뒤 ' + esc(item.timeLabel) + ' 발송 [' + esc(item.target) + ']</span>' +
+      '</div>' +
+      '<div class="prop-series-msg-box">' + esc(item.message || item.title) + '</div>' +
+    '</div>'
+  ).join('');
+
+  const schedSectionHtml = schedList.length > 0
+    ? '<div class="prop-series-group-lbl">📅 특정 날짜 지정 예약 메시지 (' + schedList.length + '건)</div>' +
+      '<div class="prop-series-tl">' +
+        schedList.map(item =>
+          '<div class="prop-series-card is-date" data-prop-series="scheduled">' +
+            '<div class="prop-series-top">' +
+              '<span class="prop-cum-badge is-date">📅 ' + esc(item.datetimeLabel) + '</span>' +
+              '<span class="prop-step-circle">' + item.stepOrder + '</span>' +
+              '<span class="prop-series-meta">번 메시지 · 지정 일시 정각 전원 발송 [' + esc(item.target) + ']</span>' +
+            '</div>' +
+            '<div class="prop-series-msg-box">' + esc(item.message || item.title) + '</div>' +
+          '</div>'
+        ).join('') +
+      '</div>'
+    : '';
+
+  el.hidden = false;
+  el.innerHTML =
+    '<div class="prop-series-head">' +
+      '<span class="prop-series-title">📬 파트너님 설계 메시지 시리즈 타임라인</span>' +
+      '<span class="prop-series-count-pill">총 ' + totalCount + '건 (즉시 1 · 며칠뒤 ' + followList.length + ' · 날짜지정 ' + schedList.length + ')</span>' +
+    '</div>' +
+    '<div class="prop-series-group-lbl">⏱️ 신청 시점 기준 자동 발송 시리즈 (즉시 1건 + 후속 ' + followList.length + '건)</div>' +
+    '<div class="prop-series-tl">' + immediateCardHtml + followCardsHtml + '</div>' +
+    schedSectionHtml +
+    '<div class="prop-series-unlimited">💡 초기 세팅 후에는 메시지를 무제한으로 추가 세팅하실 수 있어요.</div>';
+}
+
 /* ═══════════════ 3. 전체 제안서 초기 바인딩 ═══════════════ */
 function renderProposal() {
   const { camp, ba, channelName, industryLabel } = getChannelMeta();
@@ -7578,6 +7874,7 @@ function renderProposal() {
   renderKakaoStep5(false);
   renderKakaoStep6(false);
   renderCompactSummaryCard();
+  renderProposalSeriesTimeline(camp);
   syncRescueButtonUI();
 
   // 이미 확정된 설계안 잠금 안내 배너
@@ -8540,6 +8837,8 @@ window.PROPOSAL = {
   appendToProposalMemo,
   buildBlackboxSnapshot,
   submitBlackboxReport,
+  loadCampaignObject: (campObj) => { STATE.campaign = campObj; renderProposal(); },
+  renderProposalSeriesTimeline,
   submitVipCustomQuote
 };
 

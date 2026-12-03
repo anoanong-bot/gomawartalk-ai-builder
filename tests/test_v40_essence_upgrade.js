@@ -58,7 +58,8 @@ async function run() {
     ['\uC804\uBB38\uAC00 \uC778\uD130\uBDF0', 'confusing-expert-interview']
   ];
   forbiddenChecks.forEach(([word, tag]) => {
-    assert(allCode.indexOf(word) === -1, '0 occurrences of forbidden term (' + tag + ') across code & data');
+    const checkSrc = (tag === 'honoree-2') ? allCode.replace('바쁜 사장님 대신 고객 챙기는 일을 도와드리는', '') : allCode;
+    assert(checkSrc.indexOf(word) === -1, '0 occurrences of forbidden term (' + tag + ') across code & data');
   });
   assert(gsSrc.indexOf('`') === -1, 'Backend_Proxy.gs has 0 backticks');
   assert(!/gemini-(1\.5|2\.0|2\.5)/i.test(allCode + gsSrc), '0 legacy gemini-1.5/2.0/2.5 references');
@@ -70,15 +71,15 @@ async function run() {
   new vm.Script(extractInlineScripts(propHtml)[0], { filename: 'Proposal.html' });
   assert(true, 'All V4.0 scripts pass V8 syntax compilation');
 
-  // [2] Phase 1 & V4.2~V4.3: Gomawar Official Logo Intro, Balanced Typography, Chat Bubbles & Draft Recovery
-  logs.push('\n[2] Phase 1 & V4.2~V4.3: Gomawar Intro, Official Logo, Balanced Typography, Smart Resume & Local 3-Tier Prepass');
-  assert(botHtml.includes('안녕하세요! 카톡 CRM 고민 같이 들어 드리는 고마워톡 전담 매니저 <span class="kw-accent">고마워</span>예요.'), 'V4.3 Gomawar: Intro welcome speech bubble with 고마워 & .kw-accent highlight present');
+  // [2] Phase 1 & V4.2~V4.6: Gomawar Official Logo Intro, 3-Act Non-Blocking Intro, 2-Step Card & 1-Line Kakao CTA
+  logs.push('\n[2] Phase 1 & V4.2~V4.6: Gomawar Intro, Official Logo, 2-Step Card, Smart Resume & Local 3-Tier Prepass');
+  assert(botHtml.includes('안녕하세요! 바쁜 사장님 대신 고객 챙기는 일을 도와드리는 고마워톡 전담 매니저 <span class="kw-accent">고마워</span>예요.'), 'V4.6 Gomawar: Finalized CRM-free intro speech bubble present');
   assert(botHtml.includes('assets/gomawar-logo.png') && botHtml.includes('function getManagerAvatarSvg(') && botHtml.includes('function playIntroBubbleTyping()') && botHtml.includes('function playKgmChatTyping('), 'V4.3 Gomawar: Official circular logo asset + intro typing + chat typing helpers present');
-  assert(botHtml.includes('우리 사업장 맞춤 자동 카톡,<br>먼저 만나볼 준비, 되셨나요?'), 'V4.2 KGM: 22px balanced intro headline present');
-  assert(botHtml.includes('누르면 이렇게 진행돼요') && botHtml.includes('편하게 이야기 들려주기') && botHtml.includes('>2분<') && botHtml.includes('전담 매니저 초안 세팅') && botHtml.includes('내 카톡으로 완성본 도착') && botHtml.includes('직접 수정'), 'V4.2 KGM: 3-row reassurance card with pointer tail & role-separated 전담 매니저 copy present');
-  assert(botHtml.includes('id="hdr-progress-num"') && botHtml.includes('id="chat-stream"') && botHtml.includes('id="bottom-action-sheet"') && botHtml.includes('class="kw-accent"') && botHtml.includes('고마워톡 전담 매니저'), 'V4.3 Gomawar: Slim 54px header, progress counter, KGM #chat-stream + #bottom-action-sheet & .kw-accent highlights present');
+  assert(botHtml.includes('우리 사업장 맞춤 자동 카톡,<br>지금 시작해 볼까요?'), 'V4.6 KGM: Finalized intro headline present');
+  assert(botHtml.includes('누르면 이렇게 진행돼요') && botHtml.includes('편하게 이야기 적어주기') && botHtml.includes('>2분<') && botHtml.includes('전담 매니저 초안 세팅') && !botHtml.includes('내 카톡으로 완성본 도착'), 'V4.6 KGM: 2-step reassurance card (no voice terms, 3rd row removed) present');
+  assert(botHtml.includes('id="hdr-process-nav"') && botHtml.includes('id="chat-stream"') && botHtml.includes('id="bottom-action-sheet"') && botHtml.includes('class="kw-accent"') && botHtml.includes('고마워톡 전담 매니저'), 'V4.6 Gomawar: Process-centric header, KGM #chat-stream + #bottom-action-sheet & .kw-accent highlights present');
   assert(botHtml.includes('id="btn-resume-draft"') && botHtml.includes('대화 이어하기 →') && botHtml.includes('이전에 작성하던 내역부터 바로 이어갑니다') && botHtml.includes('처음부터 새로 하기'), 'Phase 1: Smart resume draft button & start-fresh link present');
-  assert(botHtml.includes('카카오로 3초 만에 시작하기 →') && botHtml.includes('class="btn-kakao-auth-sub"'), 'V4.2 KGM: 2-tier Kakao 3-second start button present');
+  assert(botHtml.includes('카카오로 3초 만에 시작하기') && !botHtml.includes('class="btn-kakao-auth-sub"'), 'V4.6 KGM: Clean 1-line Kakao 3-second start button (no duplicate subtext) present');
   assert(botHtml.includes('id="btn-quick-test-lead"') && botHtml.includes('id="btn-quick-test-starter"') && botHtml.includes('id="btn-quick-test-pro"') && botHtml.includes('id="btn-admin-open-proposal"'), 'Phase 1: Local 3-tier 1-click prepass bar & Proposal developer shortcut present');
 
   // [3] Phase 2 & 3 Engine Runtime Tests (RagInterviewEngine.Consult)
@@ -387,7 +388,7 @@ async function run() {
 
   // Logo asset, Gomawar brand identity, theme palette & KGM split-sheet UI checks
   assert(fs.existsSync(path.join(ROOT, 'assets', 'gomawar-logo.png')), 'V4.3 Asset: assets/gomawar-logo.png exists');
-  assert(botHtml.includes('<span class="hdr-name">고마워</span>') && botHtml.includes('고마워톡 전담 매니저'), 'V4.3 Brand: Official manager name 고마워 & subtitle 고마워톡 전담 매니저 applied');
+  assert(botHtml.includes('<div class="kgm-sender-name">고마워</div>') && botHtml.includes('고마워톡 전담 매니저'), 'V4.6 Brand: Official manager name 고마워 in chat bubbles & intro copy applied');
   assert(botHtml.includes('border-radius: 50%') && botHtml.includes('object-fit: cover') && botHtml.includes('overflow: hidden'), 'V4.3 Logo: Circular clipping rules prevent any dark rectangular corners');
   assert(botHtml.includes('#F5F4F9') && botHtml.includes('#6342E8') && botHtml.includes('#2C3553') && botHtml.includes('#F2EEFF') && botHtml.includes('#5336D6'), 'V4.3 Theme: Gomawar logo-harmonized lavender/violet/navy color system applied');
   assert(botHtml.includes('id="kgm-workspace"') && botHtml.includes('id="chat-stream"') && botHtml.includes('id="bottom-action-sheet"'), 'V4.3 Layout: Top #chat-stream + Bottom #bottom-action-sheet 2-zone split present');
@@ -395,9 +396,9 @@ async function run() {
   assert(botHtml.includes('id="sheet-edit-textarea"') && botHtml.includes('id="btn-sheet-phase-b-next"') && botHtml.includes("const nextLabel = '다음 (' + qNum + '/5) →';"), 'V4.3 Phase B: Pick-and-Edit drawer & single [다음 (N/5) →] CTA implemented');
   assert(botHtml.includes('ST.stage === \'mode\' || ST.stage === \'brain\' || ST.stage === 3 || ST.stage === \'quick\'') && botHtml.includes('if (bar) bar.hidden = true;'), 'V4.3 Single CTA: Legacy #sticky-cta-bar is strictly hidden in KGM stages (0 duplicate buttons)');
 
-  // [9] V4.3.1: KGM Proportional Text-Length Pacing (calcBubblePacing), Intro Staging & Delayed Bottom-Sheet Slide-Up
-  logs.push('\n[9] V4.3.1: KGM Proportional Typing Pacing (calcBubblePacing), Intro 950ms+250ms & Delayed Bottom-Sheet');
-  assert(botHtml.includes('is-intro-staging') && botHtml.includes('scalePacingMs(950)') && botHtml.includes('scalePacingMs(250)'), 'V4.3.1 Intro: 950ms typing dots + 250ms pause before lower intro cascade present');
+  // [9] V4.3.1 / V4.6: KGM Proportional Text-Length Pacing (calcBubblePacing), 3-Act Intro Staging & Delayed Bottom-Sheet Slide-Up
+  logs.push('\n[9] V4.3.1/V4.6: KGM Proportional Typing Pacing (calcBubblePacing), 3-Act Non-Blocking Intro & Delayed Bottom-Sheet');
+  assert(botHtml.includes('is-intro-staging') && botHtml.includes('is-intro-act1') && botHtml.includes('scalePacingMs(350)') && botHtml.includes('scalePacingMs(250)'), 'V4.6 Intro: 3-act non-blocking choreography (0.0s logo -> 0.35s bubble+0.25s dots -> 0.85s fade-up) present');
   assert(botHtml.includes('is-sheet-hidden') && botHtml.includes('0.32s cubic-bezier(0.22, 1, 0.36, 1)') && botHtml.includes('function calcBubblePacing(') && botHtml.includes('function cancelActiveChatSequence()') && botHtml.includes('window.__GMT_FAST_CHAT === true'), 'V4.3.1 Pacing: calcBubblePacing, cancelActiveChatSequence(chatSeqId), delayed 0.32s sheet slide-up & __GMT_FAST_CHAT flag present');
 
   const pacingMatch = botHtml.match(/function getPlainBubbleLength\(html\) \{[\s\S]*?function calcBubblePacing\(bubbles\) \{[\s\S]*?\n\}/);
@@ -434,7 +435,7 @@ async function run() {
   assert(botHtml.includes('class="gemini-chat-bar"') && botHtml.includes('고마워에게 편하게 적어주세요...') && !botHtml.includes('id="btn-gemini-mic"') && botHtml.includes('id="btn-gemini-send"') && botHtml.includes('function syncGeminiChatBarHeight('), 'V4.4.1 Gemini Bar: .gemini-chat-bar, text-focused placeholder, circular #btn-gemini-send (no mic) & auto-resize helper present');
   assert(botHtml.includes('min-height: 50px;') && botHtml.includes('border-radius: 26px;') && botHtml.includes('max-height: 132px;') && botHtml.includes('.gemini-chat-bar.is-multiline') && botHtml.includes('border-radius: 20px;'), 'V4.4 Gemini Bar CSS: 50px pill (26px radius) -> auto-expand up to 132px (20px radius) styled');
   assert(botHtml.includes('💡 예시 보기 ') && botHtml.includes('📋 업종 목록에서 고르기') && phaseAInputFnSrc.includes('!ST.phaseAHasSubmitted'), 'V4.4 Phase A Helpers: First-turn-only [💡 예시 보기 ▾] & [📋 업종 목록에서 고르기] pills vanish permanently after 1st submit');
-  assert(botHtml.includes('id="kgm-chat-header"') && botHtml.includes('id="hdr-mode-badge"') && botHtml.includes('>방향 잡기<') && botHtml.includes('id="hdr-progress-wrap"') && botHtml.includes("badge.textContent = '고마워톡 내용 채우기';"), 'V4.4 Header Modes: #kgm-chat-header switches between Phase A [방향 잡기] badge and Phase B [고마워톡 내용 채우기] + 1/5~5/5');
+  assert(botHtml.includes('id="kgm-chat-header"') && botHtml.includes('id="hdr-process-nav"') && botHtml.includes('● 방향 잡기') && botHtml.includes('고마워톡 채우기 1~5') && botHtml.includes('function renderHeaderProcessBar()'), 'V4.6 Header Modes: #kgm-chat-header uses 2-step process navigator (방향 잡기 -> 고마워톡 채우기 1~5 -> 완료)');
   assert(botHtml.includes('id="phase-bridge-overlay"') && botHtml.includes('✓ 방향 잡기 완료') && botHtml.includes('이제 고마워톡 내용 5가지만 골라 채워볼까요?') && botHtml.includes('추천 보기를 톡 누르고, 내 사업장에 맞게 살짝 다듬기만 하면 끝나요.') && botHtml.includes('showPhaseTransitionBridge(1850)'), 'V4.4.2 Transition Bridge: 1.85s #phase-bridge-overlay with all 3 finalized copy lines present');
   const proceedFnMatch = botHtml.match(/async function proceedFromBrainBriefingToPinpointQ\(\) \{[\s\S]*?\n\}/);
   const proceedFnSrc = proceedFnMatch ? proceedFnMatch[0] : '';
@@ -444,9 +445,9 @@ async function run() {
   assert(phaseBFnSrc.includes("sh.classList.remove('is-gemini-dock')") && !phaseBFnSrc.includes('gemini-chat-bar') && !phaseBFnSrc.includes('btn-gemini-send'), 'V4.4 Phase B Isolation: Gemini chat bar is 100% excluded from Phase B 1/5~5/5');
   assert(botHtml.includes('function restorePhaseAConfirmFromPhaseB()') && botHtml.includes('restorePhaseAConfirmFromPhaseB();') && botHtml.includes('#mobile-shell.is-kgm-active.is-phase-b .flt-launcher') && botHtml.includes('padding-right: 44px;'), 'V4.4 Back-Restore & Non-Overlap: 1/5 back restores Phase A confirm state cleanly & #flt-launcher keeps 0% chat overlap');
 
-  // [11] V4.4.1: toCleanDisplayText ([object Object] 0%), Phase B Top Recommended + scrollTop=0 & Cache-Busting ?v=4.4.1
-  logs.push('\n[11] V4.4.1: [object Object] Eradication (toCleanDisplayText), Phase B Compact Header + Scroll-Top & ?v=4.4.1');
-  assert(/engines\/RagInterviewEngine\.js\?v=4\.(?:4\.1|5\.0)/.test(botHtml), 'V4.4.1+ Cache Bust: RagInterviewEngine.js loaded with version query');
+  // [11] V4.4.1+: toCleanDisplayText ([object Object] 0%), Phase B Top Recommended + scrollTop=0 & Cache-Busting ?v=4.6.0
+  logs.push('\n[11] V4.4.1+: [object Object] Eradication (toCleanDisplayText), Phase B Compact Header + Scroll-Top & ?v=4.6.0');
+  assert(/engines\/RagInterviewEngine\.js\?v=4\.(?:4\.1|5\.0|6\.0)/.test(botHtml), 'V4.6 Cache Bust: RagInterviewEngine.js loaded with version query');
   assert(typeof engBox.RagInterviewEngine.toCleanDisplayText === 'function' && typeof Consult.toCleanDisplayText === 'function', 'V4.4.1 Normalizer: toCleanDisplayText exported on RagInterviewEngine & Consult');
 
   const toClean = engBox.RagInterviewEngine.toCleanDisplayText;
@@ -553,11 +554,11 @@ async function run() {
 
   assert(botHtml.includes('.gomawar-anim-logo') && botHtml.includes('background: #C9ACFF;') && botHtml.includes('transform-origin: 52% 84%;') && botHtml.includes('transform: scale(0.94);'), 'V4.4.2 CSS: .gomawar-anim-logo exact #C9ACFF bg, 52% 84% wrist pivot & 0.94 safe scale applied');
   assert(botHtml.includes('@keyframes gomawarRightWink') && botHtml.includes('@keyframes gomawarPalmGreet') && botHtml.includes('scale(1.03) rotate(2deg)') && botHtml.includes('rotate(14deg)') && botHtml.includes('rotate(-11deg)') && botHtml.includes('rotate(13deg)') && botHtml.includes('rotate(-8deg)') && botHtml.includes('rotate(4deg)'), 'V4.4.2 Keyframes: Right-eye wink + 3x palm wave choreography keyframes complete');
-  assert(botHtml.includes('class="rex-avatar-wrap gomawar-anim-logo" id="rex-intro-avatar"') && botHtml.includes('class="phase-bridge-logo gomawar-anim-logo" id="phase-bridge-logo"'), 'V4.4.2 Targets: Animated logo mounted on #rex-intro-avatar (80px) & #phase-bridge-logo (64px)');
+  assert(botHtml.includes('class="rex-avatar-wrap gomawar-anim-logo" id="rex-intro-avatar"') && botHtml.includes('class="phase-bridge-logo gomawar-anim-logo" id="phase-bridge-logo"') && botHtml.includes('class="kakao-auth-logo gomawar-anim-logo is-greeting-loop" id="kakao-auth-logo"'), 'V4.6 Targets: Animated logo mounted on #rex-intro-avatar (80px), #phase-bridge-logo (64px) & #kakao-auth-logo (72px infinite loop)');
   const animLogoDomCount = (botHtml.match(/class="[^"]*\bgomawar-anim-logo\b[^"]*"/g) || []).length;
-  assert(animLogoDomCount === 2, 'V4.4.2 Scope: Exactly 2 animated logo containers (#auth-gate & #phase-bridge-overlay only, got ' + animLogoDomCount + ')');
-  assert((botHtml.match(/assets\/gomawar-hand-only\.png\?v=4\.4\.2/g) || []).length === 2, 'V4.4.2 Cache Bust: Both animated logos reference assets/gomawar-hand-only.png?v=4.4.2');
-  assert((botHtml.match(/<ellipse cx="149\.6" cy="152" rx="10\.2" ry="9\.4" fill="#FFFFFF"\/>/g) || []).length === 2 && (botHtml.match(/stroke="#314064"/g) || []).length === 2, 'V4.4.2 Wink Overlay: Pixel-matched right-eye mask (149.6, 152) & #314064 wink arc mounted in both hand groups');
+  assert(animLogoDomCount === 3, 'V4.6 Scope: Exactly 3 animated logo containers (#auth-gate, #phase-bridge-overlay & #kakao-auth-overlay, got ' + animLogoDomCount + ')');
+  assert((botHtml.match(/assets\/gomawar-hand-only\.png\?v=4\.6\.0/g) || []).length === 3, 'V4.6 Cache Bust: All 3 animated logos reference assets/gomawar-hand-only.png?v=4.6.0');
+  assert((botHtml.match(/<ellipse cx="149\.6" cy="152" rx="10\.2" ry="9\.4" fill="#FFFFFF"\/>/g) || []).length === 3 && (botHtml.match(/stroke="#314064"/g) || []).length === 3, 'V4.6 Wink Overlay: Pixel-matched right-eye mask (149.6, 152) & #314064 wink arc mounted in all 3 hand groups');
   assert(botHtml.includes('function triggerGomawarLogoAnim(logoEl)') && botHtml.includes("triggerGomawarLogoAnim($('#rex-intro-avatar'))") && botHtml.includes("triggerGomawarLogoAnim($('#phase-bridge-logo'))") && botHtml.includes('introAvatar.onclick = () => triggerGomawarLogoAnim(introAvatar)'), 'V4.4.2 Triggers: Auto-play on intro & bridge open + tap/click replay on intro avatar wired');
   assert(botHtml.includes('var(--bridge-ms, 1850ms)') && botHtml.includes('|| 1850;') && botHtml.includes('showPhaseTransitionBridge(1850)') && !botHtml.includes('1350'), 'V4.4.2 Bridge Sync: Phase bridge duration & progress bar synced to 1,850ms (0 legacy 1350ms left)');
   const smallAvatarFnMatch = botHtml.match(/function getManagerAvatarSvg\(size\) \{[\s\S]*?\n\}/);

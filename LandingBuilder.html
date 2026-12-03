@@ -15,7 +15,7 @@
 
 <!-- 범용 엔진 2종 (일반 <script src>, window 전역 등록) -->
 <script src="engines/ImageCapturer.js"></script>
-<script src="engines/RagInterviewEngine.js?v=4.5.0"></script>
+<script src="engines/RagInterviewEngine.js?v=4.6.0"></script>
 
 <!-- 고마워톡 전용 데이터 카트리지 3종 (window 전역 등록) -->
 <script src="data/GomawartalkManual.js"></script>
@@ -978,6 +978,7 @@ body:not(.wz-on) .wz-only{display:none}
     </div>
 
     <div class="warn" id="t4-quick-warn" hidden><span style="font-size:18px">⚠️</span><div><b>[간격발송 1건 추가 퀵 모드 안내]</b><br>이미 기존 마지막 회차까지 수신 완료한 과거 고객에게는 발송되지 않으므로, 과거 신청자에게도 보내려면 <b>[탭 5: 날짜발송]</b>을 병행하세요.</div></div>
+    <div id="t4-partner-series-box"></div>
     <div id="t4-ref-banner"></div>
     <div class="timeline" id="t4-list"></div>
   </div>
@@ -999,6 +1000,7 @@ body:not(.wz-on) .wz-only{display:none}
     </div>
 
     <div class="warn blue"><span style="font-size:18px">💡</span><div><b>날짜발송 &amp; 광고(M형) 활용 가이드:</b><br>• 특정 발송 일시(<code>YYYY-MM-DD HH:mm</code>)에 대상자 전체에게 동시 발송합니다 (행사 D-3/D-1 리마인드, 시즌 오픈, 긴급 공지).<br>• 과거 발송 완료 메시지는 카드 우측 <b>[📋 복제]</b> 버튼으로 즉시 재활용할 수 있으며, 야간 제한 시간(20:00~익일 08:00)에는 광고 메시지 발송이 제한됩니다.</div></div>
+    <div id="t5-partner-series-box"></div>
     <div id="t5-ref-banner"></div>
     <div class="timeline" id="t5-list"></div>
   </div>
@@ -1727,18 +1729,38 @@ function stateFromData(d, keep) {
   s.t3.guide_text = t3.form_guide_text || t3.guide_text || GUIDE_DEFAULT;
   s.t3.questions = (t3.questions || []).map(normalizeQuestion);
 
+  // V4.6 파트너 설계 시리즈 원문(최대 1+3+3=7건) 보존
+  const schedCfg = (d.meta && d.meta.schedule_config) || {};
+  s.partnerSeries = {
+    followUpSeries: Array.isArray(d.followUpSeries) ? d.followUpSeries.slice(0, 3) : (Array.isArray(schedCfg.followUpSeries) ? schedCfg.followUpSeries.slice(0, 3) : []),
+    scheduledSeries: Array.isArray(d.scheduledSeries) ? d.scheduledSeries.slice(0, 3) : (Array.isArray(schedCfg.scheduledSeries) ? schedCfg.scheduledSeries.slice(0, 3) : [])
+  };
+
   // 탭 4 & 탭 5 로드 (CampaignMaster 규격 또는 업종 프리셋 규격 모두 지원)
   const firstOpt = s.t3.questions[0] && s.t3.questions[0].options && s.t3.questions[0].options[0];
   if (d.tab4_interval_messages && Array.isArray(d.tab4_interval_messages.sequence)) {
     s.t4.quick_single_mode = !!d.tab4_interval_messages.quick_single_mode;
     s.t4.exclude_days = Array.isArray(d.tab4_interval_messages.exclude_days) ? d.tab4_interval_messages.exclude_days.slice() : ['SAT', 'SUN'];
-    s.t4.sequence = d.tab4_interval_messages.sequence.map(x => normalizeMessageItem(x, false));
+    s.t4.sequence = d.tab4_interval_messages.sequence.map(x => {
+      const norm = normalizeMessageItem(x, false);
+      if (x && x.offset_days !== undefined) norm.offset_days = x.offset_days;
+      if (x && x.cumulative_days !== undefined) norm.cumulative_days = x.cumulative_days;
+      if (x && x.send_time_24) norm.send_time_24 = x.send_time_24;
+      return norm;
+    });
   } else {
     s.t4.sequence = buildTab4FromPreset(d, s.t1.title, firstOpt && firstOpt.tag, firstOpt && firstOpt.sheet_field);
   }
   if (Array.isArray(d.tab5_date_messages) && d.tab5_date_messages.length) {
     s.t5.quick_single_mode = !!d.tab5_date_messages[0].quick_single_mode;
     s.t5.items = d.tab5_date_messages.map(x => normalizeMessageItem(x, true));
+  } else if (s.partnerSeries.scheduledSeries.length > 0) {
+    s.t5.items = s.partnerSeries.scheduledSeries.map(ss => normalizeMessageItem({
+      send_datetime: ss.datetimeLabel || ((ss.date || '2026-12-10') + ' ' + (ss.time || '10:00')),
+      title: ss.title || '날짜지정 메시지',
+      template_type: 'FREE_FRIENDTALK',
+      branches: [{ condition_desc: ss.target || '모두', body_text_400chars: ss.message || '' }]
+    }, true));
   } else {
     s.t5.items = buildTab5FromPreset(d, s.t1.title);
   }
@@ -1876,6 +1898,14 @@ function toCampaignMaster() {
       return { quick_single_mode: S.t5.quick_single_mode, send_datetime: m.send_datetime, title: m.title, template_type: m.template_type, has_spotlight_branch: isSpot, branch_pair: isSpot ? serBranches.slice(0, 2) : null, branches: serBranches };
     })
   };
+  if (S.partnerSeries) {
+    if (Array.isArray(S.partnerSeries.followUpSeries) && S.partnerSeries.followUpSeries.length) {
+      out.followUpSeries = S.partnerSeries.followUpSeries.slice(0, 3);
+    }
+    if (Array.isArray(S.partnerSeries.scheduledSeries) && S.partnerSeries.scheduledSeries.length) {
+      out.scheduledSeries = S.partnerSeries.scheduledSeries.slice(0, 3);
+    }
+  }
   if (Array.isArray(S.pinned_consult_notes) && S.pinned_consult_notes.length) {
     out.pinned_consult_notes = S.pinned_consult_notes.slice();
   }
@@ -2640,12 +2670,104 @@ function renderMessageBody(scope, mi, msg, refs) {
     }).join('') + '</div>';
 }
 
+function renderPartnerSeriesBox(scope) {
+  const box = scope === 't4' ? $('#t4-partner-series-box') : $('#t5-partner-series-box');
+  if (!box) return;
+  const ps = S.partnerSeries || { followUpSeries: [], scheduledSeries: [] };
+  const followList = Array.isArray(ps.followUpSeries) ? ps.followUpSeries : [];
+  const schedList = Array.isArray(ps.scheduledSeries) ? ps.scheduledSeries : [];
+
+  if (scope === 't4') {
+    const firstMsg = (S.t4.sequence[0] && S.t4.sequence[0].branches && S.t4.sequence[0].branches[0])
+      ? (S.t4.sequence[0].branches[0].body_text_400chars || (S.t4.sequence[0].branches[0].variables && S.t4.sequence[0].branches[0].variables['콘텐츠 소개']) || '')
+      : '';
+    if (!followList.length && !firstMsg) { box.innerHTML = ''; return; }
+    const rows = [
+      { badge: '⚡ 즉시 · 1번째 메시지', meta: '신청 즉시 발송 · 대상: 모두', text: firstMsg || '(첫 알림톡 본문)' }
+    ].concat(followList.map((fs, i) => ({
+      badge: '신청 ' + (fs.cumulativeDays || fs.offsetDays || (i + 1)) + '일 후 · ' + (fs.stepOrder || (i + 2)) + '번째 메시지',
+      meta: '앞 메시지 +' + (fs.offsetDays || 1) + '일 뒤 ' + String(fs.hour !== undefined ? fs.hour : 9).padStart(2, '0') + ':' + String(fs.minute !== undefined ? fs.minute : 0).padStart(2, '0') + ' · 대상: ' + (fs.target || '모두'),
+      text: fs.message || fs.title || ''
+    })));
+    box.innerHTML =
+      '<div style="margin-bottom:14px;padding:14px 16px;border-radius:14px;background:#F8FAFF;border:1.5px solid #C7D2FE">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap">' +
+          '<b style="font-size:13.5px;color:#1E1B4B">📬 파트너 설계 시리즈 원문 (즉시 1건 + 며칠뒤 자동 ' + followList.length + '건 · 원클릭 세팅 복사)</b>' +
+          '<button type="button" class="copy" data-copy-series-all="t4">📋 전체 원문 일괄 복사</button>' +
+        '</div>' +
+        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px">' +
+          rows.map((r, idx) =>
+            '<div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:11px;padding:10px 12px;display:flex;flex-direction:column;gap:6px">' +
+              '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px">' +
+                '<span class="badge g">' + esc(r.badge) + '</span>' +
+                '<button type="button" class="copy" data-copy-series-item="t4:' + idx + '">📋 복사</button>' +
+              '</div>' +
+              '<div style="font-size:11.5px;font-weight:700;color:#475569">' + esc(r.meta) + '</div>' +
+              '<div style="font-size:12.5px;color:#0F172A;line-height:1.5;white-space:pre-wrap">' + esc(r.text) + '</div>' +
+            '</div>'
+          ).join('') +
+        '</div>' +
+      '</div>';
+    box.querySelectorAll('[data-copy-series-item]').forEach(btn => {
+      btn.onclick = () => {
+        const idx = Number(String(btn.dataset.copySeriesItem).split(':')[1]);
+        const r = rows[idx];
+        if (r) copyText(r.text, btn);
+      };
+    });
+    const allBtn = box.querySelector('[data-copy-series-all]');
+    if (allBtn) {
+      allBtn.onclick = () => copyText(rows.map(r => '[' + r.badge + ' | ' + r.meta + ']\n' + r.text).join('\n\n'), allBtn);
+    }
+    return;
+  }
+
+  // scope === 't5'
+  if (!schedList.length) { box.innerHTML = ''; return; }
+  const rows5 = schedList.map((ss, i) => ({
+    badge: '📅 ' + (ss.datetimeLabel || ((ss.date || '') + ' ' + (ss.time || '10:00'))) + ' · ' + (ss.stepOrder || (i + 1)) + '번 메시지',
+    meta: '지정 일시 정각 전원 발송 · 대상: ' + (ss.target || '모두'),
+    text: ss.message || ss.title || ''
+  }));
+  box.innerHTML =
+    '<div style="margin-bottom:14px;padding:14px 16px;border-radius:14px;background:#FAF5FF;border:1.5px solid #DDD6FE">' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap">' +
+        '<b style="font-size:13.5px;color:#3B0764">📅 파트너 설계 날짜지정 시리즈 원문 (' + schedList.length + '건 · 원클릭 세팅 복사)</b>' +
+        '<button type="button" class="copy" data-copy-series-all="t5">📋 날짜지정 전체 복사</button>' +
+      '</div>' +
+      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px">' +
+        rows5.map((r, idx) =>
+          '<div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:11px;padding:10px 12px;display:flex;flex-direction:column;gap:6px">' +
+            '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px">' +
+              '<span class="badge" style="background:#F3E8FF;color:#6D28D9;border-color:#DDD6FE">' + esc(r.badge) + '</span>' +
+              '<button type="button" class="copy" data-copy-series-item="t5:' + idx + '">📋 복사</button>' +
+            '</div>' +
+            '<div style="font-size:11.5px;font-weight:700;color:#475569">' + esc(r.meta) + '</div>' +
+            '<div style="font-size:12.5px;color:#0F172A;line-height:1.5;white-space:pre-wrap">' + esc(r.text) + '</div>' +
+          '</div>'
+        ).join('') +
+      '</div>' +
+    '</div>';
+  box.querySelectorAll('[data-copy-series-item]').forEach(btn => {
+    btn.onclick = () => {
+      const idx = Number(String(btn.dataset.copySeriesItem).split(':')[1]);
+      const r = rows5[idx];
+      if (r) copyText(r.text, btn);
+    };
+  });
+  const allBtn5 = box.querySelector('[data-copy-series-all]');
+  if (allBtn5) {
+    allBtn5.onclick = () => copyText(rows5.map(r => '[' + r.badge + ' | ' + r.meta + ']\n' + r.text).join('\n\n'), allBtn5);
+  }
+}
+
 function renderT4() {
   $('#cnt-tab4').textContent = S.t4.sequence.length;
   $('input[name=t4mode][value=' + (S.t4.quick_single_mode ? 'quick' : 'full') + ']').checked = true;
   $('#t4-quick-warn').hidden = !S.t4.quick_single_mode;
   $$('[data-exday]').forEach(b => b.classList.toggle('on', S.t4.exclude_days.indexOf(b.dataset.exday) !== -1));
   const refs = getTab3Refs();
+  renderPartnerSeriesBox('t4');
   $('#t4-ref-banner').innerHTML = refBannerHTML(refs);
 
   const list = S.t4.quick_single_mode ? S.t4.sequence.slice(-1) : S.t4.sequence;
@@ -2672,6 +2794,7 @@ function renderT5() {
   $('#cnt-tab5').textContent = S.t5.items.length;
   $('input[name=t5mode][value=' + (S.t5.quick_single_mode ? 'quick' : 'full') + ']').checked = true;
   const refs = getTab3Refs();
+  renderPartnerSeriesBox('t5');
   $('#t5-ref-banner').innerHTML = refBannerHTML(refs);
 
   const list = S.t5.quick_single_mode ? S.t5.items.slice(-1) : S.t5.items;

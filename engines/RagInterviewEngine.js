@@ -1344,6 +1344,13 @@
     });
   };
 
+  TOSS.checkQuota = function (proxyUrl, payload) {
+    return TOSS.postProxy(proxyUrl, Object.assign({ action: 'checkQuota' }, payload || {}), {
+      allowErrorPayload: true,
+      timeoutMs: 10000
+    });
+  };
+
   TOSS.recordClientImageUsage = function (proxyUrl, payload) {
     return TOSS.postProxy(proxyUrl, Object.assign({ action: 'record_client_image_usage' }, payload || {}), {
       allowErrorPayload: true,
@@ -2950,13 +2957,58 @@
     };
   };
 
+  // ★ V4.6 미래 날짜 강제 보정 유틸 (2026년 이후 현재 시점 기준 미래 날짜만 허용 — 과거 연도 2025년 버그 원천 차단)
+  function getTodayBaseDate(refDate) {
+    var d = refDate instanceof Date ? new Date(refDate.getTime()) : new Date();
+    if (d.getFullYear() < 2026) {
+      d.setFullYear(2026);
+    }
+    d.setHours(0, 0, 0, 0);
+    return d;
+  }
+
+  function formatDateToYmd(d) {
+    var p2 = function (n) { return String(n).padStart(2, '0'); };
+    return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+  }
+
+  function ensureFutureDateYmd(rawDateStr, fallbackOffsetDays, refDate) {
+    var base = getTodayBaseDate(refDate);
+    var offset = (typeof fallbackOffsetDays === 'number' && isFinite(fallbackOffsetDays) && fallbackOffsetDays >= 1)
+      ? Math.round(fallbackOffsetDays)
+      : 7;
+    var fallbackDate = new Date(base.getTime() + offset * 86400000);
+    var s = String(rawDateStr || '').trim();
+    var m = s.match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})/);
+    if (!m) return formatDateToYmd(fallbackDate);
+    var yr = parseInt(m[1], 10);
+    var mo = parseInt(m[2], 10);
+    var dy = parseInt(m[3], 10);
+    if (!isFinite(yr) || !isFinite(mo) || !isFinite(dy) || mo < 1 || mo > 12 || dy < 1 || dy > 31) {
+      return formatDateToYmd(fallbackDate);
+    }
+    var minYear = base.getFullYear();
+    if (yr < minYear) yr = minYear;
+    var cand = new Date(yr, mo - 1, dy);
+    cand.setHours(0, 0, 0, 0);
+    if (isNaN(cand.getTime()) || cand.getTime() < base.getTime()) {
+      var bumped = new Date(minYear, mo - 1, dy);
+      bumped.setHours(0, 0, 0, 0);
+      if (isNaN(bumped.getTime()) || bumped.getTime() < base.getTime()) {
+        return formatDateToYmd(fallbackDate);
+      }
+      return formatDateToYmd(bumped);
+    }
+    return formatDateToYmd(cand);
+  }
+
   // Q1~Q3 자유 답변에서 미래 특정 날짜·시각(Q5 최대 3슬롯) 또는 간격 주기(Q4)를 감지해 자동 토스 데이터 생성 (RECURRING 모드 완전 폐지)
   CONSULT.autoTossScheduleHints = function (text, opts) {
     opts = opts || {};
     var s = String(text || '').trim();
     if (!s) return { hasAny: false, interval: null, dateReservation: null };
 
-    var refDate = opts.refDate instanceof Date ? opts.refDate : new Date();
+    var refDate = getTodayBaseDate(opts.refDate);
     var refYear = refDate.getFullYear();
     var refMonth = refDate.getMonth() + 1;
     var refDay = refDate.getDate();
@@ -2975,10 +3027,18 @@
       var mo = parseInt(m[2], 10);
       var dy = parseInt(m[3] || m[4], 10);
       if (!isFinite(mo) || !isFinite(dy) || mo < 1 || mo > 12 || dy < 1 || dy > 31) continue;
-      if (!hasYear && (mo < refMonth || (mo === refMonth && dy < refDay))) {
+      if (yr < refYear) yr = refYear;
+      if (yr === refYear && (mo < refMonth || (mo === refMonth && dy < refDay))) {
         yr = refYear + 1;
       }
-      var dateStr = yr + '-' + String(mo).padStart(2, '0') + '-' + String(dy).padStart(2, '0');
+      var dateStr = ensureFutureDateYmd(
+        yr + '-' + String(mo).padStart(2, '0') + '-' + String(dy).padStart(2, '0'),
+        (foundSlots.length + 1) * 7,
+        refDate
+      );
+      var parsedParts = dateStr.split('-');
+      mo = parseInt(parsedParts[1], 10);
+      dy = parseInt(parsedParts[2], 10);
       var afterCtx = s.slice(m.index, Math.min(s.length, m.index + m[0].length + 22));
       var tInfo = parseKoreanTimeFromText(afterCtx, '');
       if (!tInfo.matched) tInfo = parseKoreanTimeFromText(s, '09:00');
@@ -3159,7 +3219,7 @@
     return t;
   };
 
-  // ── V4.3 음성 추임새·구어체 군더더기 완벽 제거기 (말하듯 입력해도 핵심 비즈니스 의미만 정밀 보존)
+  // ── V4.3 구어체 추임새·군더더기 완벽 제거기 (편하게 입력해도 핵심 비즈니스 의미만 정밀 보존)
   var SPEECH_LEAD_FILLER_RE = /^(?:(?:어+|음+|아+|에+|으+|그+|그게|저기|저기요|있잖아|있잖아요|일단|사실|솔직히|말하자면|뭐랄까|그러니까|근까|근데|그런데|그래서|그리고|네|예|음\.\.\.|어\.\.\.)[\s,]+)+/i;
   var SPEECH_SELF_PREAMBLE_RE = /^(?:(?:내|내가|나는|난|제|제가|저는|전|저희|저희는|저희가|우리|우리는|우리가|우린)[\s,]+)?(?:(?:지금|이번에|앞으로|딱|좀|한번)\s+)?(?:(?:하고\s*싶은|하려는|할려는|해보고\s*싶은|만들고\s*싶은|원하는|생각하고\s*있는|고민하고\s*있는)\s*(?:거는|건|게|것은|것|내용은|캠페인은))[\s,:]+/i;
   var SPEECH_MID_FILLER_RE = /(?:^|\s)(?:어+|음+|아+|그게|저기요?|있잖아요?|말하자면|뭐랄까|그러니까|근까)(?=\s|$)/g;
@@ -3538,14 +3598,35 @@
     return themes.find(function (t) { return t.id === defId; }) || themes[0];
   };
 
-  // ── 1) 실시간 고마워톡 매뉴얼 검문소 (로컬 즉시 1차 방어막 — 오프라인/온라인 100% 작동)
+  function cleanUnsupportedReasonText(reason) {
+    return String(reason || '').replace(/\s*기능\s*$/, '').trim() || '해당 요청';
+  }
+
+  // ── 1) 실시간 고마워톡 매뉴얼 검문소 (로컬 즉시 1차 방어막 — V4.6 Q1/Q2/Q4/Q5 알림톡 광고어 오작동 차단 제거 & Q3 비차단 팁 전환)
   CONSULT.checkFeasibilityLocal = function (userText, opts) {
     opts = opts || {};
     var txt = String(userText || '').trim();
     if (!txt) return { feasible: true };
 
-    // V3.0: Q4/Q5 야간 발송 정책 정밀 검증 (정보성 알림톡은 24시간 허용, 광고 메시지만 20:00~08:00 차단)
     var qNum = Number(opts.qNum) || 0;
+
+    // V4.6: 1/5 신청페이지, 2/5 신청질문에서는 알림톡 광고어 및 미지원 기능 차단 검사를 100% 비적용!
+    if (qNum === 1 || qNum === 2) {
+      return { feasible: true };
+    }
+
+    // V4.6: 3/5 첫 알림톡에서는 할인·특가·쿠폰 등이 입력되어도 절대 다음 진행을 막지 않고 부드러운 비차단 안내 팁만 반환!
+    if (qNum === 3) {
+      var hasPromoInQ3 = /(?:할인|특가|쿠폰|이벤트|무료\s*증정|프로모션|세일|사은품)/.test(txt);
+      return {
+        feasible: true,
+        softTip: hasPromoInQ3
+          ? '💡 첫 알림톡은 정보성 접수 안내로 발송되며, 혜택 문구는 전담 매니저가 카카오 심사 기준에 맞춰 안전하게 다듬어 세팅해 드려요.'
+          : ''
+      };
+    }
+
+    // V3.0/V4.6: Q4/Q5 야간 발송 정책 검증 (정보성 알림톡은 24시간 허용, 광고 메시지만 20:00~08:00 안내)
     if (qNum === 4 || qNum === 5) {
       var nightCheck = CONSULT.checkNightPolicyForMessage(qNum, txt, opts.time24List);
       if (nightCheck.blocked && nightCheck.guardrail) {
@@ -3553,11 +3634,13 @@
           feasible: false,
           ruleId: nightCheck.guardrail.ruleId,
           title: nightCheck.guardrail.title,
-          reason: nightCheck.guardrail.reason,
+          reason: cleanUnsupportedReasonText(nightCheck.guardrail.reason),
           exactMessage: nightCheck.guardrail.exactMessage,
           alternatives: nightCheck.guardrail.alternatives
         };
       }
+      // V4.6: 4/5 며칠뒤 자동 · 5/5 날짜지정에서는 알림톡 광고어/미지원 기능 차단 검사를 100% 제거!
+      return { feasible: true };
     }
 
     var rules = CONSULT.getFeasibilityRules();
@@ -3575,7 +3658,7 @@
             feasible: false,
             ruleId: rule.id,
             title: rule.title,
-            reason: rule.reason,
+            reason: cleanUnsupportedReasonText(rule.reason),
             alternatives: (rule.alternatives || []).slice(0, 2)
           };
         }
@@ -3718,6 +3801,53 @@
       "다음 주 수요일 오전 10시에 '" + shortTopic + "' 시작 전 최종 일정과 준비물 안내를 한 번에 보내고 싶어요.",
       "이달 말일 오전 9시에 '" + shortTopic + "' 얼리버드 특별 혜택 마감 안내를 신청자 전원에게 예약 발송하고 싶어요."
     ];
+
+    // ★ V4.6 Phase A 톤앤매너(유쾌·감성·혜택·전문·심플) 컨셉 상속 지원
+    var toneHint = String(arguments[3] || '');
+    if (/유쾌|위트|재밌|재미|밸런스|테스트|퀴즈/.test(toneHint) && !isPolitics) {
+      q1List = [
+        "'" + shortTopic + "' 10초 자가진단으로 내 유형 찾고 맞춤 꿀팁 받는 유쾌한 참여 신청페이지",
+        "피식 웃으며 참여하는 '" + shortTopic + "' 밸런스 게임 & 맞춤 추천 신청페이지",
+        "지루한 설명 대신 딱 3초 만에 확인하는 '" + shortTopic + "' 재미있는 진단·혜택 신청페이지"
+      ];
+      q2List = [
+        "지금 내 상태에 가장 가까운 쪽은? — '완전 공감! 지금 바로 필요해요' / '살짝 궁금해서 구경 왔어요' / '제대로 한 번 바꿔볼래요'",
+        "'" + tFirst(shortTopic, 12) + "' 취향 밸런스 선택! — '짧고 굵은 핵심 꿀팁파' / '차근차근 친절 가이드파' / '직접 체험·상담 직진파'",
+        "가장 먼저 해결하고 싶은 미니 미션은? — '오늘 당장 써먹을 1분 팁' / '실패 없는 추천 조합' / '깜짝 혜택 먼저 챙기기'"
+      ];
+      q3List = [
+        "참여 완료! 고르신 답변이 안전하게 접수되었어요. 선택하신 유형에 맞춘 결과 확인 안내를 첫 알림톡으로 바로 보내드릴게요.",
+        "접수가 완료되었습니다. 방금 선택하신 진단 결과 안내와 이용 방법 링크를 첫 알림톡으로 1초 만에 전해드릴게요.",
+        "신청이 정상 확인되었습니다. 내 유형 맞춤 요약 가이드와 진행 일정 안내 링크를 첫 알림톡으로 바로 확인해 보세요."
+      ];
+      q4List = [
+        "1일 뒤 피식 웃으며 1분 만에 따라 하는 '" + shortTopic + "' 핵심 꿀팁 짤막 가이드를 보내고, 3일 뒤 실제 참여자 생생 후기와 깜짝 혜택 광고를 자동 발송합니다.",
+        "2일 뒤 '이런 분들께 딱 맞아요' 유형별 재미있는 비교 카드를 보내고, 5일 뒤 채널 친구 전용 혜택 광고를 챙겨드립니다.",
+        "1일 뒤 가볍게 읽히는 체크리스트, 4일 뒤 인기 사례 Top3, 7일 뒤 마감 임박 리마인드 광고를 시리즈로 발송합니다."
+      ];
+      q5List = [
+        "다가오는 주말 전 금요일 오전 10시에 '" + shortTopic + "' 깜짝 선착순 혜택 마감 안내를 신청자 전원에게 동시 발송합니다.",
+        "다음 주 월요일 오전 9시 30분에 새 주를 가볍게 여는 '" + shortTopic + "' 특별 추천 소식을 전원에게 예약 발송합니다.",
+        "이달 말일 오전 10시에 이달 한정 재미있는 참여 이벤트 마감 리마인드를 전원에게 동시 발송합니다."
+      ];
+    } else if (/감성|따뜻|스토리|진심|공감/.test(toneHint) && !isPolitics) {
+      q1List = [
+        "바쁜 일상 속 작은 여유, '" + shortTopic + "' 진심 어린 이야기와 맞춤 안내를 전하는 신청페이지",
+        "'" + shortTopic + "' 고민을 혼자 안고 계신 분께 따뜻하게 다가가는 1:1 공감 신청페이지",
+        "처음이라 망설여지는 분도 편안하게 시작하는 '" + shortTopic + "' 스토리·안내 신청페이지"
+      ];
+      q2List = [
+        "요즘 가장 마음이 쓰이는 부분을 골라주세요 — '처음이라 차근차근 알고 싶어요' / '내 상황에 맞는 이야기가 궁금해요' / '편하게 상담받아 보고 싶어요'",
+        "어떤 속도로 안내받으시면 좋을까요? — '핵심 이야기 먼저 천천히' / '실제 후기부터 찬찬히' / '가까운 일정으로 바로 만남'",
+        "가장 기대하시는 변화는 무엇인가요? — '마음 놓이는 확실한 해결' / '꾸준히 이어가는 좋은 습관' / '믿고 맡길 전문가와의 연결'"
+      ];
+    } else if (/혜택|할인|쿠폰|특가|이벤트|선착순|전환/.test(toneHint) && !isPolitics) {
+      q1List = [
+        "지금 신청하면 채널 친구 전용 혜택까지 한 번에! '" + shortTopic + "' 특별 모집 신청페이지",
+        "선착순 마감 전 꼭 챙겨야 할 '" + shortTopic + "' 핵심 혜택·무료 체험 신청페이지",
+        "복잡한 절차 없이 카카오 1초 신청으로 바로 연결되는 '" + shortTopic + "' 우대 혜택 신청페이지"
+      ];
+    }
 
     return { 1: q1List, 2: q2List, 3: q3List, 4: q4List, 5: q5List };
   };
@@ -3868,7 +3998,8 @@
     var subPack = CONSULT.matchSubDomainPack(ctx.sectorId, rawSub) || CONSULT.matchSubDomainPack(ctx.sectorId, sub);
     var batchMap = ctx.customExamplesMap || null;
     var batchChips = (batchMap && Array.isArray(batchMap[qNum]) && batchMap[qNum].length >= 2) ? batchMap[qNum] : null;
-    var customScenarioMap = customGoal ? CONSULT.buildCustomScenarioExamples(customGoal, sub, isPolitics) : null;
+    var toneContext = String(ctx.toneStyle || ctx.campaignConcept || '').trim();
+    var customScenarioMap = (customGoal || toneContext) ? CONSULT.buildCustomScenarioExamples(customGoal || sub, sub, isPolitics, toneContext) : null;
     var rawChips = batchChips
       ? batchChips.slice(0, 3)
       : (customScenarioMap && Array.isArray(customScenarioMap[qNum])
@@ -3882,9 +4013,9 @@
     var hintText = meta.usageHint;
     var guideLine = meta.guideLine || '';
 
-    // ② 신청질문: 어떤 경로(자유 발화 / 업종 선택 / 오프라인 폴백)로 와도 업종 맞춤 객관식 예시 3개 100% 보장
+    // ② 신청질문: 어떤 경로(자유 발화 / 업종 선택 / 오프라인 폴백)로 와도 업종 맞춤 객관식 예시 3개 100% 보장 (단, Phase A 톤앤매너 컨셉이 있으면 최우선 유지!)
     if (qNum === 2) {
-      if (!batchChips && subPack && subPack.pack && subPack.pack.examples && subPack.pack.examples[2]) {
+      if (!batchChips && !toneContext && subPack && subPack.pack && subPack.pack.examples && subPack.pack.examples[2]) {
         rawChips = subPack.pack.examples[2].map(function (x) { return interpolateSub(x, sub); });
       }
       rawChips = CONSULT.ensureQ2Examples(rawChips, subPack, sec, sub);
@@ -3974,21 +4105,38 @@
         ].join('\n')
       : '';
 
+    var todayYmd = formatDateToYmd(getTodayBaseDate());
+    var toneStyle = toCleanDisplayText(ctx.toneStyle, '');
+    var campaignConcept = toCleanDisplayText(ctx.campaignConcept, '');
+    var consultingReply = toCleanDisplayText(ctx.consultingReply, '');
+    var briefingSummary = toCleanDisplayText(ctx.brainBriefingSummary, '');
+    var phaseAHistText = Array.isArray(ctx.phaseAHistory)
+      ? ctx.phaseAHistory.slice(-6).map(function (h) {
+          return (h && h.role === 'user' ? '파트너: ' : '고마워: ') + toCleanDisplayText(h && h.text, '');
+        }).filter(Boolean).join('\n')
+      : '';
+
     var sys = [
-      '당신은 고마워톡 수석 컨설턴트입니다. [세부 업종]과 [최우선 목표]에 100% 맞춘 Q1~Q5 맞춤 예시 각 3개(총 15개)와 Q1 질문 1문장을 JSON 하나로 작성하세요.',
-      '규칙: 타 업종 혼입·내부 용어(뜰채, 트랙 번호, ' + TOSS_BANNED_LIT + ') 금지. 각 예시 35~75자.',
+      '당신은 고마워톡 수석 컨설턴트입니다. [세부 업종], [최우선 목표], 그리고 앞단 방향 잡기에서 최종 합의된 [캠페인 톤앤매너·기획 컨셉·상담 맥락]을 100% 상속해 Q1~Q5 맞춤 예시 각 3개(총 15개)와 Q1 질문 1문장을 JSON 하나로 작성하세요.',
+      '규칙: 타 업종 혼입·내부 용어(뜰채, 트랙 번호, ' + TOSS_BANNED_LIT + ') 금지. 각 예시 35~75자. 합의된 톤(예: 유쾌·재밌는 밸런스 테스트, 감성 공감, 혜택 강조 등)이 q1~q5 보기에 생생하게 살아나야 합니다!',
       politicsRule,
-      '- q1(① 신청페이지): ' + (isPolitics ? '지역 유권자 대상 공약·소통 주제' : '고객 모집 주제·핵심 안내'),
-      "- q2(② 신청질문): 반드시 \"질문 — '선택지1' / '선택지2' / '선택지3'\" 형식",
-      '- q3(③ 첫 알림톡): ' + (isPolitics ? '등록 확인·공약/행사 안내(상업어·채널추가 유도 금지)' : '순수 접수확인 정보성 알림톡(쿠폰·할인·특가·이벤트·채널추가 유도 절대 금지)'),
-      '- q4(④ 며칠뒤 자동): 1·3·7·30일 간격 후속 광고·쿠폰/혜택',
-      '- q5(⑤ 날짜지정): 특정 날짜·시각 1회 예약 발송(매월/매주 반복 금지)',
+      '- q1(① 신청페이지): ' + (isPolitics ? '지역 유권자 대상 공약·소통 주제' : '합의된 컨셉과 톤이 살아있는 고객 모집 주제·핵심 안내'),
+      "- q2(② 신청질문): 반드시 순수 질문과 선택지 형식 \"질문 — '선택지1' / '선택지2' / '선택지3'\" (앞단 원문 문장 그대로 붙여넣기 절대 금지! 유쾌·테스트 컨셉이면 재미있는 자가진단·밸런스 질문 작성)",
+      '- q3(③ 첫 알림톡): ' + (isPolitics ? '등록 확인·공약/행사 안내(상업어·채널추가 유도 금지)' : '순수 접수확인 정보성 알림톡(쿠폰·할인·특가·이벤트·무료증정·채널추가 유도 절대 금지)'),
+      '- q4(④ 며칠뒤 자동): 1차(후기·꿀팁)·2차(맞춤 혜택·체크리스트)·3차(마감·방문 리마인드)로 이어지는 후속 메시지 아이디어 3종',
+      '- q5(⑤ 날짜지정): 오늘(' + todayYmd + ') 이후의 미래 날짜·시각 1회 예약 발송 3종 (과거 연도 2024년/2025년 절대 금지! 매월/매주 반복 금지)',
       'JSON만 출력: {"q1QuestionText":"...","q1":["..","..",".."],"q2":["..","..",".."],"q3":["..","..",".."],"q4":["..","..",".."],"q5":["..","..",".."]}'
     ].filter(Boolean).join('\n');
 
-    var user = '[업종] ' + (sec ? sec.title : '기타') + ' / ' + sub +
+    var user = '[오늘 날짜] ' + todayYmd +
+      '\n[업종] ' + (sec ? sec.title : '기타') + ' / ' + sub +
       (customGoal ? ('\n[목표] ' + customGoal) : '') +
       (extractedGoal && extractedGoal !== customGoal ? ('\n[보조목표] ' + extractedGoal) : '') +
+      (toneStyle ? ('\n[합의된 톤앤매너] ' + toneStyle) : '') +
+      (campaignConcept ? ('\n[합의된 핵심 컨셉] ' + campaignConcept) : '') +
+      (briefingSummary ? ('\n[합의된 방향 요약] ' + briefingSummary) : '') +
+      (consultingReply ? ('\n[고마워 역제안 아이디어] ' + consultingReply) : '') +
+      (phaseAHistText ? ('\n[앞단 대화 맥락]\n' + phaseAHistText) : '') +
       (flow ? ('\n[흐름] ' + flow.title) : '') +
       '\nJSON만 출력하세요.';
 
@@ -4223,7 +4371,7 @@
           return (i + 1) + ') **' + a.label + '**: ' + a.detail;
         }).join('\n');
         return CONSULT.cleanPartnerText(
-          '파트너님, 고마워톡에서는 **' + localGuard.reason + '** 기능은 지원하지 않아요.\n\n대신 이런 방법으로 구현하시면 효과가 아주 좋아요:\n' + altLines
+          '파트너님, 고마워톡에서는 **' + cleanUnsupportedReasonText(localGuard.reason) + '** 기능은 지원하지 않아요.\n\n대신 이런 방법으로 구현하시면 효과가 아주 좋아요:\n' + altLines
         );
       }
       if (ragSnippet) {
@@ -4264,7 +4412,75 @@
     });
   };
 
-  // ── 5) Step 5: 최종 요약 카드 생성 (고마워톡 5대 탭 1:1 요약)
+  // ★ V4.6 시리즈 메시지 정규화 유틸 (최대 3+3개 · 누적 일수 자동 합산 · 2026+ 미래 날짜 강제 · [object Object] 0건)
+  function pad2Num(n) {
+    return String(Math.max(0, Number(n) || 0)).padStart(2, '0');
+  }
+
+  function normalizeFollowUpSeries(rawList, fallbackHint) {
+    if (!Array.isArray(rawList) || !rawList.length) return [];
+    var cum = 0;
+    return rawList.slice(0, 3).map(function (item, idx) {
+      var it = item && typeof item === 'object' ? item : {};
+      var off = Math.max(1, Math.min(365, parseInt(it.offsetDays !== undefined ? it.offsetDays : (it.days || (idx === 0 ? 1 : (idx === 1 ? 3 : 7))), 10) || 1));
+      cum += off;
+      var hr = parseInt(it.hour !== undefined ? it.hour : 9, 10);
+      if (!isFinite(hr) || hr < 8 || hr > 21) hr = 9;
+      var mn = parseInt(it.minute !== undefined ? it.minute : 0, 10);
+      if (!isFinite(mn) || mn < 0 || mn > 59) mn = 0;
+      var msg = toCleanDisplayText(it.message || it.body || it.text || it.message_hint || fallbackHint || '', '');
+      var title = toCleanDisplayText(it.title || it.label || '', '') || (idx === 0 ? '1차 후속 안내' : (idx === 1 ? '2차 맞춤 혜택·가이드' : '3차 마감·방문 리마인드'));
+      var time24 = pad2Num(hr) + ':' + pad2Num(mn);
+      return {
+        stepOrder: idx + 2,
+        offsetDays: off,
+        cumulativeDays: cum,
+        hour: hr,
+        minute: mn,
+        time24: time24,
+        timeKo: CONSULT.formatTime24ToKo(time24),
+        target: toCleanDisplayText(it.target, '모두') || '모두',
+        title: title,
+        message: msg
+      };
+    });
+  }
+
+  function normalizeScheduledSeries(rawList, fallbackHint) {
+    if (!Array.isArray(rawList) || !rawList.length) return [];
+    return rawList.slice(0, 3).map(function (item, idx) {
+      var it = item && typeof item === 'object' ? item : {};
+      var dateStr = ensureFutureDateYmd(it.date || it.send_date || '', (idx + 1) * 7);
+      var rawTime = String(it.time || it.time24 || it.send_time || '10:00').trim();
+      var tmMatch = rawTime.match(/(\d{1,2}):(\d{2})/);
+      var time24 = tmMatch ? (pad2Num(Math.min(23, parseInt(tmMatch[1], 10))) + ':' + pad2Num(Math.min(59, parseInt(tmMatch[2], 10)))) : '10:00';
+      var timeKo = CONSULT.formatTime24ToKo(time24);
+      var msg = toCleanDisplayText(it.message || it.body || it.text || it.message_hint || fallbackHint || '', '');
+      var title = toCleanDisplayText(it.title || it.label || '', '') || (idx === 0 ? '마감·혜택 안내' : (idx === 1 ? '사전·일정 안내' : '시즌·월말 안내'));
+      return {
+        stepOrder: idx + 1,
+        date: dateStr,
+        time: time24,
+        time24: time24,
+        timeKo: timeKo,
+        datetimeLabel: dateStr + ' ' + time24,
+        target: toCleanDisplayText(it.target, '모두') || '모두',
+        title: title,
+        message: msg
+      };
+    });
+  }
+
+  function mapOffsetDaysToTimingCode(offsetDays) {
+    var d = Math.max(1, parseInt(offsetDays, 10) || 1);
+    if (d <= 1) return 'AFTER_1_DAY';
+    if (d <= 3) return 'AFTER_3_DAYS';
+    if (d <= 7) return 'AFTER_7_DAYS';
+    if (d <= 14) return 'AFTER_14_DAYS';
+    return 'AFTER_30_DAYS';
+  }
+
+  // ── 5) Step 5: 최종 요약 카드 생성 (고마워톡 5대 탭 1:1 요약 + V4.6 시리즈 3+3 반영)
   CONSULT.localSummary = function (ctx) {
     ctx = ctx || {};
     var sec = CONSULT.getSector(ctx.sectorId);
@@ -4273,19 +4489,32 @@
     var A = ctx.answers || {};
     var intCfg = ctx.intervalConfig || null;
     var dateRes = ctx.dateReservation || null;
+    var followSeries = ctx.followUpEnabled === false ? [] : normalizeFollowUpSeries(ctx.followUpSeries);
+    var schedSeries = ctx.scheduledEnabled === false ? [] : normalizeScheduledSeries(ctx.scheduledSeries);
     var a1Txt = toCleanDisplayText(A[1], '');
     var a2Txt = toCleanDisplayText(A[2], '');
     var a3Txt = toCleanDisplayText(A[3], '');
     var a4Txt = toCleanDisplayText(A[4], '');
     var a5Txt = toCleanDisplayText(A[5], '');
     var q2Txt = a2Txt || '추가 질문 없이 이름·연락처만 간단히 받기';
-    var q4Fallback = (intCfg && intCfg.enabled === false)
-      ? '며칠 뒤 자동 카톡은 안 보냄 (건너뛰기)'
-      : toCleanDisplayText(intCfg, '1일 · 3일 뒤 자동 후속 안부 카톡');
-    var q4Txt = a4Txt || q4Fallback;
+    var q4Fallback = '';
+    if (ctx.followUpEnabled === false || (intCfg && (intCfg.enabled === false || intCfg.preset === 'SKIP'))) {
+      q4Fallback = '며칠 뒤 자동 카톡은 안 보냄 (건너뛰기)';
+    } else if (followSeries.length > 0) {
+      q4Fallback = followSeries.map(function (fs) {
+        return '신청 ' + fs.cumulativeDays + '일 후(' + fs.time24 + ') ' + tFirst(fs.message || fs.title, 28);
+      }).join(' · ');
+    } else {
+      q4Fallback = toCleanDisplayText(intCfg, '1일 · 3일 뒤 자동 후속 안부 카톡');
+    }
+    var q4Txt = (followSeries.length > 0) ? q4Fallback : (a4Txt || q4Fallback);
     var dateSlots = (dateRes && Array.isArray(dateRes.slots)) ? dateRes.slots.filter(function (sl) { return sl && sl.date; }).slice(0, 3) : [];
     var q5Fallback = '날짜 지정 카톡은 안 보냄 (건너뛰기)';
-    if (dateRes && dateRes.mode !== 'SKIP') {
+    if (ctx.scheduledEnabled !== false && schedSeries.length > 0) {
+      q5Fallback = schedSeries.map(function (ss) {
+        return ss.datetimeLabel + ' ' + tFirst(ss.message || ss.title, 26);
+      }).join(' · ');
+    } else if (dateRes && dateRes.mode !== 'SKIP') {
       if (dateSlots.length > 0) {
         q5Fallback = dateSlots.map(function (sl, idx) {
           var tKo = sl.timeKo || CONSULT.formatTime24ToKo(sl.time24 || '09:00');
@@ -4297,7 +4526,7 @@
         q5Fallback = dateRes.date + ' ' + (dateRes.timeKo || dateRes.time24 || '') + (singleMsg ? (' — ' + singleMsg) : '');
       }
     }
-    var q5Txt = a5Txt || q5Fallback;
+    var q5Txt = (schedSeries.length > 0) ? q5Fallback : (a5Txt || q5Fallback);
     var flowTxt = [q4Txt, q5Txt].filter(Boolean).join(' / ');
     var subClean = toCleanDisplayText(ctx.subIndustry, '');
     return {
@@ -4307,10 +4536,12 @@
       formQ: tFirst(q2Txt, 80),
       targetPain: tFirst(q2Txt, 80),
       firstGift: tFirst(a3Txt || '신청 즉시 발송되는 환영·접수확인 첫 알림톡', 75),
-      intervalAuto: tFirst(q4Txt, 80),
-      trustProof: tFirst(q4Txt, 80),
-      dateReserve: tFirst(q5Txt, 80),
-      formAndFlow: tFirst(flowTxt, 80),
+      intervalAuto: tFirst(q4Txt, 110),
+      trustProof: tFirst(q4Txt, 110),
+      dateReserve: tFirst(q5Txt, 110),
+      formAndFlow: tFirst(flowTxt, 110),
+      followUpCount: followSeries.length,
+      scheduledCount: schedSeries.length,
       useWebzine: flow ? !!flow.useWebzine : /연재|칼럼|챌린지|웹진|주보/.test(flowTxt)
     };
   };
@@ -4507,7 +4738,50 @@
       master.tab1_basic_settings.channel_name = finalBrand;
     }
 
-    // V2.7: Q2(신청질문 건너뛰기) & Q4(간격발송) & Q5(날짜지정) 구조화 데이터 저장
+    // V4.6 구조화된 시리즈 메시지 배열(followUpSeries 최대 3개, scheduledSeries 최대 3개) 정식 정규화 및 최우선 반영
+    var normalizedFollowUpSeries = (ctx.followUpEnabled === false)
+      ? []
+      : normalizeFollowUpSeries(ctx.followUpSeries, A[4]);
+    var normalizedScheduledSeries = (ctx.scheduledEnabled === false)
+      ? []
+      : normalizeScheduledSeries(ctx.scheduledSeries, A[5]);
+    if (normalizedScheduledSeries.length > 0) {
+      dateReservation = {
+        mode: 'ONCE',
+        date: normalizedScheduledSeries[0].date,
+        time24: normalizedScheduledSeries[0].time24,
+        timeKo: normalizedScheduledSeries[0].timeKo,
+        message_hint: normalizedScheduledSeries[0].message,
+        slots: normalizedScheduledSeries.map(function (ss) {
+          return {
+            date: ss.date,
+            time24: ss.time24,
+            timeKo: ss.timeKo,
+            title: ss.title,
+            target: ss.target,
+            message: ss.message,
+            message_hint: ss.message
+          };
+        })
+      };
+    } else if (ctx.scheduledEnabled === false) {
+      dateReservation = { mode: 'SKIP', date: '', time24: '', timeKo: '', message_hint: '', slots: [] };
+    }
+    if (normalizedFollowUpSeries.length > 0) {
+      intervalConfig = {
+        enabled: true,
+        preset: 'CUSTOM_SERIES',
+        label: normalizedFollowUpSeries.map(function (f) { return '신청 ' + f.cumulativeDays + '일 후'; }).join(' · '),
+        days: normalizedFollowUpSeries.map(function (f) { return f.cumulativeDays; }),
+        message_hint: normalizedFollowUpSeries.map(function (f) { return f.message || f.title; }).join(' / ')
+      };
+    } else if (ctx.followUpEnabled === false) {
+      intervalConfig = { enabled: false, preset: 'SKIP', label: '건너뛰기 (안 보냄)', days: [], message_hint: '' };
+    }
+
+    // V2.7 + V4.6: Q2(신청질문 건너뛰기) & Q4(간격발송 시리즈) & Q5(날짜지정 시리즈) 구조화 데이터 저장
+    master.followUpSeries = normalizedFollowUpSeries;
+    master.scheduledSeries = normalizedScheduledSeries;
     master.meta.schedule_config = {
       skip_form_question: q2Skipped,
       interval_config: {
@@ -4524,7 +4798,9 @@
         timeKo: String(dateReservation.timeKo || ''),
         message_hint: String(dateReservation.message_hint || ''),
         slots: Array.isArray(dateReservation.slots) ? dateReservation.slots.slice(0, 3) : []
-      }
+      },
+      followUpSeries: normalizedFollowUpSeries,
+      scheduledSeries: normalizedScheduledSeries
     };
 
     if (master.tab3_application_form) {
@@ -4541,6 +4817,56 @@
         master.tab4_interval_messages.cadence_type = 'WEEKLY';
         master.tab4_interval_messages.cadence_label = '일주일(7일)마다 정기 발송';
       }
+      // V4.6: 파트너가 시리즈 빌더에서 직접 구성한 followUpSeries(최대 3개)를 tab4_interval_messages.sequence(1번째 즉시 + 2~4번째 후속)에 100% 직결!
+      if (normalizedFollowUpSeries.length > 0 && Array.isArray(master.tab4_interval_messages.sequence) && master.tab4_interval_messages.sequence.length > 0) {
+        var firstImmediateStep = master.tab4_interval_messages.sequence[0];
+        var existingSeq = master.tab4_interval_messages.sequence;
+        var baseUrlSeries = (master.meta && master.meta.webzine_base_url) || 'https://gomawartalk.com';
+        var builtFollowSteps = normalizedFollowUpSeries.map(function (fs, idx) {
+          var templateStep = existingSeq[idx + 1] || existingSeq[existingSeq.length - 1] || {};
+          var templateBr = (templateStep.branches && templateStep.branches[0]) ? templateStep.branches[0] : {};
+          var stepBody = CONSULT.cleanPartnerText(fs.message || (finalBrand + ' 후속 맞춤 안내 메시지입니다.'));
+          var stepTitle = CONSULT.cleanPartnerText(fs.title || ('신청 ' + fs.cumulativeDays + '일 후 안내'));
+          var br0 = Object.assign({}, templateBr, {
+            priority: 1,
+            condition_desc: fs.target || '모두 (전체 신청자)',
+            image_copy: {
+              badge: '신청 ' + fs.cumulativeDays + '일 후 · ' + fs.time24,
+              headline: tFirst(stepTitle, 30),
+              subtext: finalBrand + ' 맞춤 자동 안내'
+            },
+            body_text_400chars: stepBody,
+            buttons: (Array.isArray(templateBr.buttons) && templateBr.buttons.length)
+              ? templateBr.buttons
+              : [{ name: '자세히 보기', link_type: 'WL', url: baseUrlSeries + '#sec-cta' }]
+          });
+          var stepBranches = [br0];
+          if (templateStep.has_spotlight_branch && Array.isArray(templateStep.branches) && templateStep.branches.length >= 2) {
+            stepBranches = [br0, Object.assign({}, templateStep.branches[1], { body_text_400chars: stepBody })];
+          }
+          return Object.assign({}, templateStep, {
+            step: fs.stepOrder,
+            timing: mapOffsetDaysToTimingCode(fs.offsetDays),
+            offset_days: fs.offsetDays,
+            cumulative_days: fs.cumulativeDays,
+            send_hour: fs.hour,
+            send_minute: fs.minute,
+            send_time_24: fs.time24,
+            send_time_label: fs.timeKo,
+            step_short_label: '신청 ' + fs.cumulativeDays + '일 후',
+            timewarp_badge: '신청 ' + fs.cumulativeDays + '일 후 · ' + fs.timeKo + ' 자동 발송',
+            timewarp_sub: '바로 앞 메시지로부터 ' + fs.offsetDays + '일 뒤 ' + fs.time24 + '에 자동 발송됩니다',
+            chat_date_offset_days: fs.cumulativeDays,
+            title: stepTitle,
+            target: fs.target || '모두',
+            template_type: idx === 1 && templateStep.template_type === 'CAROUSEL' ? 'CAROUSEL' : 'FREE_FRIENDTALK',
+            branches: stepBranches
+          });
+        });
+        master.tab4_interval_messages.sequence = [firstImmediateStep].concat(builtFollowSteps);
+      } else if (ctx.followUpEnabled === false && Array.isArray(master.tab4_interval_messages.sequence) && master.tab4_interval_messages.sequence.length > 0) {
+        master.tab4_interval_messages.sequence = [master.tab4_interval_messages.sequence[0]];
+      }
     }
 
     var dr = master.meta.schedule_config.date_reservation;
@@ -4549,48 +4875,52 @@
         ? master.tab4_interval_messages.sequence[master.tab4_interval_messages.sequence.length - 1].branches[0]
         : {};
       master.tab5_date_messages = dr.slots.slice(0, 3).map(function (sl, sIdx) {
-        var slTime24 = sl.time24 || '09:00';
+        var slTime24 = sl.time24 || '10:00';
         var slTimeKo = sl.timeKo || CONSULT.formatTime24ToKo(slTime24);
-        var slHint = sl.message || sl.message_hint || (finalBrand + ' 지정 일정 안내');
+        var slHint = toCleanDisplayText(sl.message || sl.message_hint, '') || (finalBrand + ' 지정 일정 안내');
+        var slTitle = toCleanDisplayText(sl.title, '') || tFirst(slHint, 28);
         var slClass = CONSULT.classifyKakaoMessageType(5, slHint);
         var slTemplateType = (slClass && slClass.type === 'ALIMTALK_INFO') ? 'ALIMTALK' : 'FREE_FRIENDTALK';
         var slBody = slTemplateType === 'ALIMTALK'
-          ? stripAlimtalkChannelAddSolicitation('#{이름}님, 안내드린 일정이 다가왔습니다.\n' + slHint)
-          : ('#{이름}님, 안내드린 일정이 다가왔습니다! ' + slHint);
+          ? stripAlimtalkChannelAddSolicitation(slHint)
+          : CONSULT.cleanPartnerText(slHint);
         var slBranch = Object.assign({}, seqLastBranch, {
-          condition_desc: '전체 신청자 동시 발송',
+          condition_desc: sl.target || '모두 (전체 신청자 동시 발송)',
           body_text_400chars: slBody,
           image_copy: {
             badge: sl.date + ' ' + slTimeKo + ' 정각 예약',
-            headline: tFirst(slHint, 30),
+            headline: tFirst(slTitle, 30),
             subtext: finalBrand + ' 공식 안내'
           }
         });
         return {
           quick_single_mode: false,
           slot_index: sIdx + 1,
+          stepOrder: sIdx + 1,
           mode: 'ONCE',
-          send_date: sl.date,
+          send_date: ensureFutureDateYmd(sl.date, (sIdx + 1) * 7),
           send_time: slTime24,
           send_time_ko: slTimeKo,
-          send_datetime: sl.date + ' ' + slTime24,
-          title: tFirst(slHint, 28),
+          send_datetime: ensureFutureDateYmd(sl.date, (sIdx + 1) * 7) + ' ' + slTime24,
+          target: sl.target || '모두',
+          title: slTitle,
           message_hint: slHint,
           template_type: slTemplateType,
           message_category: slClass ? slClass.type : 'ALIMTALK_INFO',
           branches: [slBranch]
         };
       });
-    } else if (rawDate && rawDate.mode === 'SKIP') {
+    } else if ((rawDate && rawDate.mode === 'SKIP') || ctx.scheduledEnabled === false) {
       master.tab5_date_messages = [];
     }
 
-    // V3.0 알림톡 1 : 광고 3 황금 비율 보장 (Q5 생략 시에도 후속 광고 3회차 자동 보강)
+    // V3.0 알림톡 1 : 광고 3 황금 비율 보장 (단, V4.6 시리즈 빌더로 파트너가 직접 구성한 경우 파트너 구성 개수를 100% 존중!)
     var seqArr = (master.tab4_interval_messages && Array.isArray(master.tab4_interval_messages.sequence))
       ? master.tab4_interval_messages.sequence
       : [];
+    var hasCustomSeriesBuilder = normalizedFollowUpSeries.length > 0 || ctx.followUpEnabled === false;
     var hasDateAds = Array.isArray(master.tab5_date_messages) && master.tab5_date_messages.length > 0;
-    if (master.meta.schedule_config.interval_config.enabled && !hasDateAds && seqArr.length === 3) {
+    if (!hasCustomSeriesBuilder && master.meta.schedule_config.interval_config.enabled && !hasDateAds && seqArr.length === 3) {
       var cadFor4 = detectCampaignCadence(cadenceSeed);
       var cad4 = cadFor4.step4 || cadFor4.step3;
       var vid4 = detectVideoMedia(cadenceSeed);
@@ -4723,6 +5053,16 @@
       videoInfo: detectVideoMedia(cadenceSeed),
       promoOffer: consultPromoOffer
     });
+
+    // ★ V4.6: 파트너가 4/5·5/5 시리즈 빌더에서 직접 작성/선택한 메시지 원문은 원포인트 분기 후처리에서도 100% 무손실 보존!
+    if (normalizedFollowUpSeries.length > 0 && master.tab4_interval_messages && Array.isArray(master.tab4_interval_messages.sequence)) {
+      normalizedFollowUpSeries.forEach(function (fs, idx) {
+        var seqItem = master.tab4_interval_messages.sequence[idx + 1];
+        if (seqItem && Array.isArray(seqItem.branches) && seqItem.branches[0] && fs.message) {
+          seqItem.branches[0].body_text_400chars = CONSULT.cleanPartnerText(fs.message);
+        }
+      });
+    }
 
     return sanitizeObject(master);
   };
@@ -4973,16 +5313,172 @@
     return { topic: '', hasTopic: false };
   };
 
+  // ★ V4.6 매뉴얼 기반 진짜 AI 컨설팅 대화 — 파트너 의도·톤앤매너 감지기 & 고마워톡 5대 무기 역제안 생성기
+  function detectToneDirective(text) {
+    var s = String(text || '').trim();
+    if (!s) return null;
+    if (/유쾌|재밌|재미|웃|위트|밸런스|테스트|퀴즈|MBTI|밈|유머|가볍고|신나|재치|펀|fun/i.test(s)) {
+      return { key: 'fun', label: '유쾌·위트형' };
+    }
+    if (/감성|따뜻|스토리|진심|공감|부드럽|힐링|위로/.test(s)) {
+      return { key: 'warm', label: '감성·공감형' };
+    }
+    if (/혜택|할인|쿠폰|특가|이벤트|선착순|파격|전환|매출|프로모션/.test(s)) {
+      return { key: 'benefit', label: '혜택·전환형' };
+    }
+    if (/전문|신뢰|프리미엄|고급|진지|권위|체계|데이터/.test(s)) {
+      return { key: 'pro', label: '전문·신뢰형' };
+    }
+    if (/심플|간단|짧게|핵심만|담백|깔끔/.test(s)) {
+      return { key: 'simple', label: '심플·직관형' };
+    }
+    return null;
+  }
+
+  function buildManualConsultingProposal(tone, subLabel, cleanTopic, rawRevise, prevBriefing) {
+    var baseSub = toCleanDisplayText(subLabel, '우리 사업장');
+    var baseTopic = toCleanDisplayText(cleanTopic || (prevBriefing && prevBriefing.cleanTopic), baseSub + ' 맞춤 안내');
+    var reviseClean = toCleanDisplayText(rawRevise, '');
+    var shortBiz = tFirst(baseSub, 14);
+    var shortTopic = tFirst(baseTopic, 26);
+
+    if (tone && tone.key === 'fun') {
+      var isOfficeOrBody = /직장인|거북목|도수|한의원|병원|클리닉|필라테스|요가|PT|헬스|운동|체형|자세/.test(baseSub + ' ' + baseTopic + ' ' + reviseClean);
+      var q2Idea = isOfficeOrBody
+        ? "오후 3시 내 거북목·컨디션 각도 테스트 — '이미 모니터 속으로 들어감' / '슬슬 뻐근한 주의 단계' / '아직은 꼿꼿한 바른 자세파'"
+        : ("10초 취향 밸런스 테스트! — '빠르게 핵심만 쏙쏙파' / '재미있게 하나씩 구경파' / '바로 체험·혜택 직진파'");
+      var d1Idea = isOfficeOrBody
+        ? '책상 앞 1분 스트레칭 짤막 가이드 & 웃음 포인트 카드'
+        : (shortBiz + '에서 가장 많이 웃고 공감한 1분 꿀팁 짤막 가이드');
+      var consultingReply = isOfficeOrBody
+        ? ('좋아요 파트너님! 고객분들이 피식 웃으며 참여할 수 있게 **신청질문을 \'오후 3시 내 거북목·컨디션 각도 테스트\' 같은 유쾌한 자가진단**으로 꾸미고, 1일 뒤엔 **\'책상 앞 1분 스트레칭 짤막 가이드\'**, 3일 뒤엔 **채널 친구 전용 깜짝 체험 혜택**을 보내는 유쾌한 컨셉은 어떠세요?')
+        : ('좋아요 파트너님! 고객분들이 피식 웃으며 부담 없이 참여할 수 있게 **신청질문을 \'10초 자가진단·밸런스 게임\'**으로 꾸미고, 신청 즉시 **유형별 결과 확인 첫 알림톡**을 보낸 뒤 1일 뒤 **1분 꿀팁 짤막 가이드**와 3일 뒤 **깜짝 혜택**을 이어가는 유쾌한 컨셉은 어떠세요?');
+      var revisedTopic = isOfficeOrBody
+        ? ('피식 웃으며 참여하는 ' + shortBiz + ' 10초 자가진단 & 1분 꿀팁 캠페인')
+        : ('피식 웃으며 참여하는 ' + shortBiz + ' 10초 밸런스 테스트 & 맞춤 추천 캠페인');
+      var flowPreview = '10초 자가진단·밸런스 질문 ➔ 즉시 결과 안내 첫 알림톡 ➔ 1일 뒤 ' + tFirst(d1Idea, 24) + ' ➔ 3일 뒤 깜짝 혜택';
+      return {
+        toneStyle: tone.label,
+        campaignConcept: '유쾌한 10초 자가진단·밸런스 게임 참여형 컨셉',
+        consultingReply: consultingReply,
+        gomawarSummary: '**' + shortBiz + '**의 딱딱한 홍보 대신 **재미있는 10초 자가진단·밸런스 테스트**로 참여 장벽을 낮추고, **1분 꿀팁 짤막 가이드 ➔ 깜짝 혜택**으로 자연스럽게 방문·상담을 이끄는 유쾌한 캠페인으로 방향을 바꿨어요!',
+        cleanTopic: revisedTopic,
+        flowPreview: flowPreview,
+        drafts: {
+          1: revisedTopic,
+          2: q2Idea,
+          3: '참여 완료! 선택하신 자가진단 답변이 정상 접수되었어요. 내 유형별 맞춤 결과 안내와 이용 방법 링크를 첫 알림톡으로 바로 확인해 보세요.',
+          4: '1일 뒤 ' + d1Idea + '를 보내고, 3일 뒤 실제 참여자 생생 후기와 채널 친구 전용 깜짝 혜택을 자동 발송합니다.'
+        }
+      };
+    }
+
+    if (tone && tone.key === 'warm') {
+      var warmReply = '따뜻한 공감이 느껴지는 방향 정말 좋아요! **신청페이지 헤드라인을 진심 어린 고민 공감 스토리**로 열고, 신청질문에서 고객의 현재 마음을 부드럽게 물어본 뒤 **1일 뒤 실제 변화 스토리**, **3일 뒤 부담 없는 1:1 안내**를 이어가는 감성 컨셉은 어떠세요?';
+      var warmTopic = shortBiz + ' 진심 공감 스토리 & 1:1 따뜻한 맞춤 안내';
+      return {
+        toneStyle: tone.label,
+        campaignConcept: '진심 공감 스토리텔링 & 부담 없는 1:1 안내 컨셉',
+        consultingReply: warmReply,
+        gomawarSummary: '**' + shortBiz + '**만의 따뜻한 시선으로 고객 고민에 먼저 공감하고, **스토리형 신청페이지 ➔ 안심 첫 알림톡 ➔ 진심 후기·부드러운 초대**로 신뢰를 쌓는 감성 캠페인으로 다시 정리했어요!',
+        cleanTopic: warmTopic,
+        flowPreview: '공감 스토리 신청 ➔ 즉시 안심 첫 알림톡 ➔ 1일 뒤 실제 변화 스토리 ➔ 3일 뒤 따뜻한 1:1 초대',
+        drafts: {
+          1: warmTopic,
+          2: "요즘 가장 마음이 쓰이는 고민을 편하게 골라주세요 — '처음이라 차근차근 알고 싶어요' / '내 상황에 맞는 이야기가 궁금해요' / '부담 없이 상담받아 보고 싶어요'",
+          3: '신청이 따뜻하게 접수되었습니다. 선택하신 고민에 맞춘 안내 순서와 기본 이용 가이드를 첫 알림톡으로 바로 전해드릴게요.',
+          4: '1일 뒤 실제 고객의 따뜻한 변화 스토리를 전해드리고, 3일 뒤 편하게 방문·상담하실 수 있는 맞춤 초대 안내를 자동 발송합니다.'
+        }
+      };
+    }
+
+    if (tone && tone.key === 'benefit') {
+      var benReply = '전환을 확 끌어올리는 혜택 강조형으로 바꿔볼게요! **신청페이지 상단에 핵심 혜택을 선명하게 걸고**, 신청 즉시 **순수 접수확인 첫 알림톡(+카카오 시스템 채널추가 버튼 자동 노출)**으로 100% 도달시킨 뒤, **1일 뒤 채널 친구 전용 특별 혜택·쿠폰**과 **지정 날짜 마감 임박 리마인드**를 결합하는 구성은 어떠세요?';
+      var benTopic = shortBiz + ' 채널 친구 전용 특별 혜택 & 선착순 모집';
+      return {
+        toneStyle: tone.label,
+        campaignConcept: '혜택·전환 극대화 (정보성 첫 알림톡 + 후속 전용 혜택·마감 리마인드)',
+        consultingReply: benReply,
+        gomawarSummary: '**' + shortBiz + '** 신청페이지에서 확실한 참여 혜택을 제시하고, **100% 도달 첫 알림톡** 이후 **1일 뒤 전용 혜택 ➔ 마감일 지정 리마인드**로 방문·결제 전환을 극대화하는 방향으로 재설계했어요!',
+        cleanTopic: benTopic,
+        flowPreview: '혜택 강조 신청페이지 ➔ 즉시 접수확인 첫 알림톡 ➔ 1일 뒤 전용 혜택 광고 ➔ 마감일 날짜지정 리마인드',
+        drafts: {
+          1: benTopic,
+          2: "가장 받고 싶은 혜택을 선택해 주세요 — '첫 방문 특별 우대' / '맞춤 상담·체험 우선권' / '이달 한정 패키지 혜택'",
+          3: '신청이 정상 접수되었습니다. 접수 내역 확인과 이용 절차 안내를 첫 알림톡으로 1초 만에 보내드릴게요.',
+          4: '1일 뒤 채널 친구 전용 특별 혜택 안내를 보내고, 3일 뒤 실제 이용 후기와 마감 임박 리마인드 광고를 자동 발송합니다.'
+        }
+      };
+    }
+
+    if (tone && tone.key === 'pro') {
+      var proReply = '전문성과 신뢰감이 돋보이는 구성으로 다듬어 볼게요! **신청질문으로 고객의 현재 수준·요건을 정교하게 파악**하고, 즉시 **체계적인 접수 확인 + 사전 체크리스트 첫 알림톡**을 보낸 뒤 **1일 뒤 검증 사례·데이터**, **3일 뒤 1:1 전담 상담 안내**로 이어가는 프리미엄 컨셉은 어떠세요?';
+      var proTopic = shortBiz + ' 전문가 진단 & 맞춤형 1:1 컨설팅 신청';
+      return {
+        toneStyle: tone.label,
+        campaignConcept: '전문가 진단·체크리스트 & 검증 사례 중심 프리미엄 신뢰 컨셉',
+        consultingReply: proReply,
+        gomawarSummary: '**' + shortBiz + '**의 전문성이 한눈에 전해지도록 **사전 진단 신청질문 ➔ 체크리스트 첫 알림톡 ➔ 검증 사례·1:1 맞춤 상담**으로 이어지는 신뢰 중심 캠페인으로 업그레이드했어요!',
+        cleanTopic: proTopic,
+        flowPreview: '사전 진단 신청질문 ➔ 즉시 체크리스트 첫 알림톡 ➔ 1일 뒤 검증 사례 ➔ 3일 뒤 1:1 전담 상담',
+        drafts: {
+          1: proTopic,
+          2: "현재 가장 중점적으로 검토 중인 항목을 선택해 주세요 — '정밀 진단·현황 점검' / '실제 사례·비용 비교' / '전담 전문가 1:1 상담'",
+          3: '상담 신청이 정상 접수되었습니다. 담당 전문가 배정 절차와 사전 준비 체크리스트 링크를 첫 알림톡으로 바로 안내해 드릴게요.',
+          4: '1일 뒤 실제 해결 사례와 핵심 판단 기준 리포트를 보내고, 3일 뒤 1:1 전담 상담 우선 예약 안내를 자동 발송합니다.'
+        }
+      };
+    }
+
+    if (tone && tone.key === 'simple') {
+      var simReply = '군더더기 없이 딱 핵심만 깔끔하게 줄여볼게요! **신청질문은 1개(또는 생략)**로 진입 장벽을 없애고, **즉시 2줄 핵심 첫 알림톡**과 **1일 뒤 딱 1건의 깔끔한 후속 안내**만으로 부담 없이 완성하는 심플 컨셉은 어떠세요?';
+      var simTopic = shortBiz + ' 10초 간편 신청 & 핵심 요약 자동 안내';
+      return {
+        toneStyle: tone.label,
+        campaignConcept: '군더더기 없는 10초 간편 신청 & 2줄 핵심 자동 안내',
+        consultingReply: simReply,
+        gomawarSummary: '**' + shortBiz + '** 고객이 3초 만에 이해하고 바로 신청할 수 있도록 **초간편 신청 ➔ 핵심 2줄 첫 알림톡 ➔ 1일 뒤 단 1건 후속 리마인드**로 군더더기를 싹 뺀 심플 캠페인으로 정리했어요!',
+        cleanTopic: simTopic,
+        flowPreview: '초간편 신청 ➔ 즉시 핵심 2줄 첫 알림톡 ➔ 1일 뒤 깔끔한 후속 리마인드 1건',
+        drafts: {
+          1: simTopic,
+          3: '신청이 완료되었습니다. 핵심 안내와 이용 방법 링크를 첫 알림톡으로 바로 보내드릴게요.',
+          4: '1일 뒤 핵심 안내 요약과 바로 예약·문의할 수 있는 깔끔한 후속 메시지를 자동 발송합니다.'
+        }
+      };
+    }
+
+    // 일반 구체적 수정 요청 (예: "20대 직장인 여성 타겟으로 바꿔줘", "주말 클래스 강조해줘" 등)
+    var revSnippet = tFirst(reviseClean.replace(/(?:으로|로)?\s*(?:바꿔\s*줘|해\s*줘|수정해\s*줘|추가해\s*줘|넣어\s*줘|반영해\s*줘|추천해\s*줘)\.?$/g, '').trim() || reviseClean, 34);
+    var genReply = '말씀해 주신 **\'' + revSnippet + '\'** 포인트를 중심에 두고 다시 짜봤어요! 신청페이지 헤드라인부터 신청질문 선택지, 그리고 1일·3일 뒤 후속 자동 메시지까지 이 포인트가 또렷하게 살아나도록 반영해 드렸어요.';
+    var genTopic = revSnippet ? (shortBiz + ' · ' + revSnippet) : baseTopic;
+    return {
+      toneStyle: (prevBriefing && prevBriefing.toneStyle) || '맞춤 기획형',
+      campaignConcept: revSnippet + ' 중심 맞춤 보완 컨셉',
+      consultingReply: genReply,
+      gomawarSummary: '**' + shortBiz + '** 캠페인에 요청하신 **\'' + revSnippet + '\'** 방향을 반영해, 신청페이지·맞춤 질문·즉시 첫 알림톡·후속 자동 시리즈까지 하나의 흐름으로 새로 정리했어요!',
+      cleanTopic: tFirst(genTopic, 60),
+      flowPreview: tFirst(revSnippet, 18) + ' 맞춤 신청 ➔ 즉시 첫 알림톡 ➔ 1일·3일 뒤 후속 시리즈',
+      drafts: {
+        1: tFirst(genTopic, 68),
+        4: '1일 뒤 ' + revSnippet + ' 핵심 안내와 사례를 보내고, 3일 뒤 채널 친구 전용 혜택 및 방문·상담 안내를 자동 발송합니다.'
+      }
+    };
+  }
+
   CONSULT.localAnalyzeBrainDump = function (rawText, ctx) {
     ctx = ctx || {};
+    var isRevision = !!ctx.isRevision;
+    var reviseRequest = String(ctx.reviseRequest || '').trim();
+    var prevBriefing = (ctx.previousBriefing && typeof ctx.previousBriefing === 'object') ? ctx.previousBriefing : null;
     var text = String(rawText || '').replace(/\s+/g, ' ').trim();
     var cleanedSpeech = CONSULT.cleanSpeechFillers(text);
     var topicInfo = CONSULT.extractCampaignTopic(text);
-    var cleanTopic = topicInfo.hasTopic ? topicInfo.topic : '';
+    var cleanTopic = topicInfo.hasTopic ? topicInfo.topic : (prevBriefing && prevBriefing.cleanTopic ? prevBriefing.cleanTopic : '');
     var det = detectSectorFromBrainDump(cleanedSpeech || text);
-    var sectorId = (det.sectorId && det.sectorId !== 'other') ? det.sectorId : (ctx.sectorId || det.sectorId || 'other');
+    var sectorId = (det.sectorId && det.sectorId !== 'other') ? det.sectorId : ((prevBriefing && prevBriefing.sectorId) || ctx.sectorId || det.sectorId || 'other');
     var secObj = CONSULT.getSector(sectorId);
-    var subLabel = det.subIndustry || ctx.subIndustry || (secObj && secObj.id !== 'other' ? secObj.shortTitle : '');
+    var subLabel = det.subIndustry || (prevBriefing && prevBriefing.subIndustry) || ctx.subIndustry || (secObj && secObj.id !== 'other' ? secObj.shortTitle : '');
     if (!subLabel || LABEL_STOPWORD_RE.test(subLabel)) {
       var parsedLbl = CONSULT.sanitizeSubIndustryLabel(cleanedSpeech || text, sectorId);
       if (parsedLbl && parsedLbl.cleanLabel && parsedLbl.cleanLabel.length >= 2) {
@@ -4992,7 +5488,9 @@
       }
     }
     var bizProfile = CONSULT.extractSmartBusinessProfile(text, { sectorId: sectorId, subIndustry: subLabel }, cleanTopic);
-    subLabel = bizProfile.badgeLabel || subLabel;
+    subLabel = (prevBriefing && prevBriefing.subIndustry && isRevision && (!det.subIndustry || det.sectorId === 'other'))
+      ? prevBriefing.subIndustry
+      : (bizProfile.badgeLabel || subLabel);
 
     // 1. 고마워톡 기능·카카오 규정 정밀 스캔 (다중 항목 전부 수집)
     var adviceList = [];
@@ -5018,7 +5516,7 @@
         adviceList.push({
           ruleId: rule.id,
           unsupportedItem: shortUnsupported,
-          reason: rule.reason || '',
+          reason: cleanUnsupportedReasonText(rule.reason || ''),
           alternativeTitle: shortAlt,
           alternativeDetail: alt0.detail || '',
           coachingCopy: '파트너님, [' + shortUnsupported + ']은 지원되지 않지만 대신 고마워톡의 [' + shortAlt + ']으로 구성하면 효과가 훨씬 뛰어납니다!'
@@ -5108,20 +5606,68 @@
       prefilledMap[4] = true;
     }
 
-    // Q5 (⑤ 날짜지정): 구체적 날짜·시각 감지 시 자동 세팅
+    // Q5 (⑤ 날짜지정): 구체적 날짜·시각 감지 시 자동 세팅 (2026+ 미래 날짜 보장)
     var suggestedDateReservation = null;
     if (hasDateSignal) {
       suggestedDateReservation = Object.assign({}, tossHints.dateReservation);
+      var safeQ5Date = ensureFutureDateYmd(suggestedDateReservation.date, 7);
+      suggestedDateReservation.date = safeQ5Date;
       var slotMsg = suggestedDateReservation.message_hint || (tFirst(subLabel + ' 주요 일정·행사 안내', 42));
       suggestedDateReservation.slots = [{
-        date: suggestedDateReservation.date,
+        date: safeQ5Date,
         time24: suggestedDateReservation.time24 || '09:30',
         timeKo: suggestedDateReservation.timeKo || CONSULT.formatTime24ToKo(suggestedDateReservation.time24 || '09:30'),
         message: slotMsg,
         message_hint: slotMsg
       }];
-      prefilledAnswers[5] = suggestedDateReservation.date + ' ' + (suggestedDateReservation.timeKo || '오전 9:30') + ' 정각에 ' + slotMsg + ' 발송';
+      prefilledAnswers[5] = safeQ5Date + ' ' + (suggestedDateReservation.timeKo || '오전 9:30') + ' 정각에 ' + slotMsg + ' 발송';
       prefilledMap[5] = true;
+    }
+
+    // 3. V4.6 매뉴얼 기반 진짜 컨설팅 보완/톤앤매너 반영 (고정 템플릿 반복 폐지!)
+    var toneDir = detectToneDirective(isRevision ? reviseRequest : text);
+    var consultingReply = '';
+    var toneStyle = (prevBriefing && prevBriefing.toneStyle) || '';
+    var campaignConcept = (prevBriefing && prevBriefing.campaignConcept) || '';
+    var flowPreview = '신청 즉시 첫 알림톡 ➔ 후속 맞춤 자동 시리즈';
+    var gomawarSummaryOut = bizProfile.gomawarSummary;
+    var finalCleanTopic = cleanTopic;
+    var needsFollowUpOut = isRevision ? false : bizProfile.needsTopicFollowUp;
+
+    if (isRevision && reviseRequest) {
+      var prop = buildManualConsultingProposal(toneDir, subLabel, cleanTopic, reviseRequest, prevBriefing);
+      toneStyle = prop.toneStyle || toneStyle;
+      campaignConcept = prop.campaignConcept || campaignConcept;
+      consultingReply = CONSULT.cleanPartnerText(prop.consultingReply);
+      gomawarSummaryOut = CONSULT.cleanPartnerText(prop.gomawarSummary);
+      finalCleanTopic = CONSULT.cleanPartnerText(prop.cleanTopic || cleanTopic);
+      flowPreview = CONSULT.cleanPartnerText(prop.flowPreview || flowPreview);
+      if (prop.drafts) {
+        [1, 2, 3, 4, 5].forEach(function (qn) {
+          if (prop.drafts[qn]) {
+            prefilledAnswers[qn] = qn === 3 ? stripAlimtalkPromoCopy(prop.drafts[qn], subLabel) : CONSULT.cleanPartnerText(prop.drafts[qn]);
+            prefilledMap[qn] = true;
+          }
+        });
+      }
+    } else if (toneDir && !needsFollowUpOut) {
+      var initProp = buildManualConsultingProposal(toneDir, subLabel, cleanTopic, text, null);
+      toneStyle = initProp.toneStyle;
+      campaignConcept = initProp.campaignConcept;
+      flowPreview = CONSULT.cleanPartnerText(initProp.flowPreview);
+      if (toneDir.key === 'fun') {
+        consultingReply = CONSULT.cleanPartnerText(initProp.consultingReply);
+        gomawarSummaryOut = CONSULT.cleanPartnerText(initProp.gomawarSummary);
+        finalCleanTopic = CONSULT.cleanPartnerText(initProp.cleanTopic || cleanTopic);
+        if (initProp.drafts) {
+          [1, 2, 3, 4].forEach(function (qn) {
+            if (initProp.drafts[qn] && !prefilledMap[qn]) {
+              prefilledAnswers[qn] = qn === 3 ? stripAlimtalkPromoCopy(initProp.drafts[qn], subLabel) : CONSULT.cleanPartnerText(initProp.drafts[qn]);
+              prefilledMap[qn] = true;
+            }
+          });
+        }
+      }
     }
 
     var missingQuestions = [];
@@ -5129,15 +5675,14 @@
       if (!prefilledMap[q]) missingQuestions.push(q);
     }
 
-    // 3. 핵심 의도 2줄 요약 & 고마워 대화형 요약
-    var summaryLine1 = cleanTopic
-      ? bizProfile.gomawarSummary.replace(/\*\*/g, '')
+    var summaryLine1 = finalCleanTopic
+      ? gomawarSummaryOut.replace(/\*\*/g, '')
       : ('[' + subLabel + '] 업종으로 확인했어요. 이번에 모집·안내할 내용은 ① 신청페이지에서 함께 정해 볼게요.');
     var summaryLine2 = (promoOffer && promoOffer.hasPromo)
       ? ('첫 알림톡으로 안전하게 접수를 확인하고, 후속 광고에서 ' + promoOffer.phrase + '로 전환을 높이는 흐름으로 정리했습니다.')
       : (hasDateSignal
         ? ('신청 즉시 첫 알림톡으로 신뢰를 쌓고, 지정하신 일정(' + suggestedDateReservation.date + ')에 맞춰 자동 발송되도록 설계했습니다.')
-        : '신청페이지로 고객을 모은 뒤 즉시 첫 알림톡과 후속 자동 카톡으로 자연스럽게 연결되는 흐름으로 정리했습니다.');
+        : flowPreview);
 
     return {
       source: 'local',
@@ -5146,13 +5691,17 @@
       badgeLabel: subLabel,
       cleanedSpeech: cleanedSpeech,
       businessProfile: bizProfile,
-      needsTopicFollowUp: bizProfile.needsTopicFollowUp,
-      gomawarSummary: bizProfile.gomawarSummary,
+      needsTopicFollowUp: needsFollowUpOut,
+      toneStyle: toneStyle,
+      campaignConcept: campaignConcept,
+      consultingReply: consultingReply,
+      flowPreview: flowPreview,
+      gomawarSummary: gomawarSummaryOut,
       gomawarFollowUp: bizProfile.gomawarFollowUp,
       goalSummary: summaryLine1 + '\n' + summaryLine2,
       summaryLine1: summaryLine1,
       summaryLine2: summaryLine2,
-      cleanTopic: cleanTopic,
+      cleanTopic: finalCleanTopic,
       adviceList: adviceList,
       prefilledAnswers: prefilledAnswers,
       prefilledMap: prefilledMap,
@@ -5162,13 +5711,15 @@
       customScenarioData: {
         flowId: 'CUSTOM_AI_FLOW',
         isCustomScenario: true,
-        goalText: cleanTopic,
-        flowTitle: tFirst(subLabel + ' 맞춤 자동 카톡', 28),
+        goalText: finalCleanTopic,
+        toneStyle: toneStyle,
+        campaignConcept: campaignConcept,
+        flowTitle: tFirst(subLabel + (toneStyle ? (' · ' + toneStyle) : ' 맞춤 자동 카톡'), 28),
         reason: summaryLine1,
         pills: [
           tFirst(subLabel + ' 신청', 14),
           '즉시 첫 알림톡',
-          hasDateSignal ? '정각 예약·자동 발송' : '후속 맞춤 광고'
+          hasDateSignal ? '정각 예약·자동 발송' : '후속 맞춤 시리즈'
         ],
         useWebzine: /칼럼|연재|웹진|주보|스토리/.test(text)
       }
@@ -5178,34 +5729,67 @@
   CONSULT.analyzeBrainDump = function (rawText, ctx) {
     ctx = ctx || {};
     var local = CONSULT.localAnalyzeBrainDump(rawText, ctx);
-    if (!CONSULT.hasAiAvailable(ctx) || String(rawText || '').trim().length < 6) {
+    if (!CONSULT.hasAiAvailable(ctx) || String(rawText || '').trim().length < 2) {
       return Promise.resolve(local);
     }
 
+    var isRevision = !!ctx.isRevision;
+    var reviseRequest = String(ctx.reviseRequest || '').trim();
+    var prevBriefing = (ctx.previousBriefing && typeof ctx.previousBriefing === 'object') ? ctx.previousBriefing : null;
+    var historyList = Array.isArray(ctx.conversationHistory) ? ctx.conversationHistory.slice(-8) : [];
+    var historyText = historyList.map(function (h) {
+      return (h && h.role === 'user' ? '파트너: ' : '고마워: ') + toCleanDisplayText(h && h.text, '');
+    }).filter(Boolean).join('\n');
+
     var sys = [
-      '당신은 고마워톡 전담 매니저 "고마워"입니다. 파트너님의 자유 이야기를 이해하고 품격 있게 정리하세요.',
-      '1) 추임새·1인칭 구어체("어", "내", "저는", "~하려고요")는 제거. subIndustry는 16자 이내 깔끔한 명사 라벨, gomawarSummary는 핵심어 1~2개만 **굵게** 쓴 1~2문장.',
-      '2) 카카오 규정·미지원 기능(알림톡 쿠폰/할인/채널추가 유도 불가, 광고 20:00~08:00 제한, 실시간 맞춤 영상·1:1 AI 채팅·자체 카드결제·폼 파일첨부 불가) 감지 시 다정한 대안 제시.',
-      '3) 5단 코스(1:신청페이지, 2:신청질문, 3:첫 알림톡, 4:며칠뒤 자동, 5:날짜지정) 중 파악된 항목만 정제 초안 작성(미언급·업종만 말한 경우 1은 빈 문자열 "").',
-      '4) 금지어(' + TOSS_BANNED_LIT + ') 금지, 호칭은 "파트너님", 공식 용어(신청페이지, 첫 알림톡, 알림톡, 광고, 채널 추가 전) 사용.',
-      'JSON만 출력: {"sectorId":"online_edu|academy|professional|local_store|ecommerce|community|other","subIndustry":"16자이내","gomawarSummary":"1~2문장(**핵심어**)","summaryLine1":"1줄요약","summaryLine2":"2줄요약","advice":[{"unsupportedItem":"...","alternativeTitle":"...","coachingCopy":"파트너님, [...]은 지원되지 않지만 대신 고마워톡의 [...]으로 구성하면 효과가 훨씬 뛰어납니다!"}],"drafts":{"1":"","2":"","3":"","4":"","5":""}}'
+      '당신은 고마워톡 전담 AI 컨설턴트 "고마워"입니다. 기계적인 고정 요약 템플릿("{타겟}을 위한 {주제} 모집 및 단계별 방문 유도 자동화 시나리오입니다" 같은 뻔한 반복 문구)을 절대 출력하지 마세요!',
+      '파트너님의 요청과 직전 대화 이력을 진짜 컨설턴트처럼 깊이 이해하고, 아래 [고마워톡 실제 지원 5대 무기] 범위 안에서 창의적이고 구체적인 아이디어를 역제안하며 기획을 실제로 변신시키세요:',
+      '  ① 신청페이지: 시선을 끄는 헤드라인·혜택·참여 유도 구성',
+      '  ② 신청질문: 유형별 분기·자가진단·재미있는 밸런스 게임 선택지',
+      '  ③ 신청 즉시 첫 알림톡: 순수 정보성 접수 안내(할인·쿠폰·채널추가 유도 금지) + 카카오 시스템 [Ch+ 채널 추가] 자동 유도',
+      '  ④ 며칠뒤 자동 시리즈: 앞 메시지 기준 며칠 뒤 자동 발송되는 후속 맞춤 메시지(최대 3개 초기 세팅)',
+      '  ⑤ 날짜지정 시리즈: 특정 날짜·시각 정각에 전원 동시 발송되는 예약 메시지(최대 3개 초기 세팅)',
+      '',
+      '[규칙]',
+      '1) 파트너가 수정·보완·추천(예: "더 유쾌하고 재밌게", "감성적으로", "혜택 강조형으로", 타겟 변경 등)을 요청하면, 반드시 consultingReply에 친근한 상담 톤으로 구체적인 역제안(예: 어떤 신청질문과 1일 뒤 후속 메시지를 보내면 재밌을지!)을 2~3문장으로 먼저 제안하고, 그 새 컨셉이 100% 반영된 cleanTopic, gomawarSummary, flowPreview, drafts를 새롭게 작성하세요.',
+      '2) subIndustry는 16자 이내 깔끔한 명사 라벨, gomawarSummary는 핵심어 1~2개만 **굵게** 쓴 1~2문장.',
+      '3) 카카오 규정·미지원 기능(알림톡 쿠폰/할인/채널추가 유도 불가, 광고 20:00~08:00 제한, 실시간 맞춤 영상·1:1 AI 채팅·자체 카드결제·폼 파일첨부 불가) 감지 시 다정한 대안 제시.',
+      '4) 금지어(' + TOSS_BANNED_LIT + ') 금지, 호칭은 "파트너님", 공식 용어(신청페이지, 신청질문, 첫 알림톡, 알림톡, 광고, 채널 추가 전) 사용.',
+      'JSON만 출력: {"sectorId":"online_edu|academy|professional|local_store|ecommerce|community|other","subIndustry":"16자이내","toneStyle":"유쾌·위트형|감성·공감형|혜택·전환형|전문·신뢰형|심플·직관형|맞춤기획형","campaignConcept":"새 핵심 기획 컨셉 1줄","consultingReply":"파트너 의도에 맞춘 고마워의 구체적 상담 역제안 말풍선(2~3문장, 보완·추천 시 필수)","gomawarSummary":"새 컨셉이 100% 반영된 1~2문장(**핵심어**)","cleanTopic":"새 컨셉이 반영된 모집 주제","flowPreview":"새 컨셉이 반영된 1줄 카톡 흐름 요약","summaryLine1":"1줄요약","summaryLine2":"2줄요약","advice":[{"unsupportedItem":"...","alternativeTitle":"...","coachingCopy":"파트너님, [...]은 지원되지 않지만 대신 고마워톡의 [...]으로 구성하면 효과가 훨씬 뛰어납니다!"}],"drafts":{"1":"","2":"","3":"","4":"","5":""}}'
     ].join('\n');
 
-    var user = '[이야기]\n' + String(rawText || '').trim() +
-      '\n[정제문] ' + (local.cleanedSpeech || '') +
-      '\n[참고] ' + JSON.stringify({
-        sector: local.sectorId,
-        sub: local.subIndustry,
-        needsTopic: local.needsTopicFollowUp,
-        warnings: local.adviceList.map(function (a) { return a.unsupportedItem; })
-      }) + '\nJSON만 출력하세요.';
+    var userParts = [];
+    if (isRevision && prevBriefing) {
+      userParts.push('[직전까지 합의된 캠페인 초안]\n' + JSON.stringify({
+        subIndustry: prevBriefing.subIndustry || local.subIndustry,
+        toneStyle: prevBriefing.toneStyle || '',
+        campaignConcept: prevBriefing.campaignConcept || '',
+        cleanTopic: prevBriefing.cleanTopic || '',
+        gomawarSummary: prevBriefing.gomawarSummary || ''
+      }));
+    }
+    if (historyText) {
+      userParts.push('[이전 대화 이력]\n' + historyText);
+    }
+    if (isRevision && reviseRequest) {
+      userParts.push('[★ 파트너의 이번 수정·추천 요청 원문 — 최우선 반영!]\n' + reviseRequest);
+    } else {
+      userParts.push('[파트너 첫 입력 원문]\n' + String(rawText || '').trim());
+    }
+    userParts.push('[참고] ' + JSON.stringify({
+      sector: local.sectorId,
+      sub: local.subIndustry,
+      needsTopic: local.needsTopicFollowUp,
+      warnings: local.adviceList.map(function (a) { return a.unsupportedItem; })
+    }));
+    userParts.push('JSON만 출력하세요.');
 
     return Promise.resolve().then(function () {
       return TOSS.callAI({
         mode: ctx.mode, proxyUrl: ctx.proxyUrl, token: ctx.token, userToken: ctx.userToken || ctx.token,
         kakao_user_id: ctx.kakao_user_id || '', deviceId: ctx.deviceId || '', tier: ctx.tier || '',
-        chatPhase: ctx.chatPhase || 'phase_a', isNewSession: !!ctx.isNewSession,
-        system: sys, user: user, temperature: 0.35, maxOutputTokens: 1536, thinkingBudget: 0
+        chatPhase: ctx.chatPhase || (isRevision ? 'phase_a_revise' : 'phase_a'), isNewSession: !!ctx.isNewSession,
+        system: sys, user: userParts.join('\n\n'), temperature: isRevision ? 0.65 : 0.45, maxOutputTokens: 1800, thinkingBudget: 0
       });
     }).then(function (raw) {
       var o = extractJson(raw);
@@ -5219,11 +5803,30 @@
           merged.badgeLabel = merged.subIndustry;
         }
       }
+      // ★ V4.6: AI가 생성한 진짜 컨설팅 응답·컨셉·주제·흐름을 절대 기계적 고정 템플릿으로 덮어쓰지 않고 100% 보존!
+      if (o.toneStyle && String(o.toneStyle).trim()) {
+        merged.toneStyle = CONSULT.cleanPartnerText(tFirst(String(o.toneStyle).trim(), 18));
+      }
+      if (o.campaignConcept && String(o.campaignConcept).trim()) {
+        merged.campaignConcept = CONSULT.cleanPartnerText(String(o.campaignConcept).trim());
+      }
+      if (o.consultingReply && String(o.consultingReply).trim().length >= 8) {
+        merged.consultingReply = CONSULT.cleanPartnerText(String(o.consultingReply).trim());
+      }
       if (o.gomawarSummary && String(o.gomawarSummary).trim().length >= 8) {
         merged.gomawarSummary = CONSULT.cleanPartnerText(String(o.gomawarSummary).trim());
       }
+      if (o.cleanTopic && String(o.cleanTopic).trim().length >= 4) {
+        merged.cleanTopic = CONSULT.cleanPartnerText(tFirst(String(o.cleanTopic).trim(), 80));
+        merged.needsTopicFollowUp = false;
+      }
+      if (o.flowPreview && String(o.flowPreview).trim().length >= 6) {
+        merged.flowPreview = CONSULT.cleanPartnerText(String(o.flowPreview).trim());
+      }
       if (o.summaryLine1) merged.summaryLine1 = CONSULT.cleanPartnerText(String(o.summaryLine1).trim());
+      else if (merged.gomawarSummary) merged.summaryLine1 = merged.gomawarSummary.replace(/\*\*/g, '');
       if (o.summaryLine2) merged.summaryLine2 = CONSULT.cleanPartnerText(String(o.summaryLine2).trim());
+      else if (merged.flowPreview) merged.summaryLine2 = merged.flowPreview;
       merged.goalSummary = [merged.summaryLine1, merged.summaryLine2].filter(Boolean).join('\n');
 
       // 로컬에서 잡힌 필수 불가 기능 가드레일은 절대 누락시키지 않고 AI 조언과 병합
@@ -5245,8 +5848,7 @@
         for (var q = 1; q <= 5; q++) {
           var v = String(o.drafts[String(q)] || '').trim();
           if (q === 1) {
-            var tp1 = local.cleanTopic ? CONSULT.extractCampaignTopic(v) : { hasTopic: false, topic: '' };
-            v = tp1.hasTopic ? tp1.topic : '';
+            if (!v && merged.cleanTopic) v = merged.cleanTopic;
           } else if (COLLOQ_FIRST_PERSON_RE.test(v)) {
             v = '';
           }
@@ -5265,7 +5867,10 @@
         merged.missingQuestions = nextMissing;
       }
       if (merged.customScenarioData) {
-        merged.customScenarioData.flowTitle = tFirst(merged.subIndustry + ' 맞춤 자동 카톡', 28);
+        merged.customScenarioData.goalText = merged.cleanTopic || merged.customScenarioData.goalText;
+        merged.customScenarioData.toneStyle = merged.toneStyle || '';
+        merged.customScenarioData.campaignConcept = merged.campaignConcept || '';
+        merged.customScenarioData.flowTitle = tFirst(merged.subIndustry + (merged.toneStyle ? (' · ' + merged.toneStyle) : ' 맞춤 자동 카톡'), 28);
         merged.customScenarioData.reason = merged.summaryLine1;
       }
       return sanitizeObject(merged);
@@ -5279,9 +5884,9 @@
 
   // ── V4.0 Phase 2: 유료 파트너 전용 단발·시리즈 메시지 퀵 모드 분석기 & 직렬화기
   function defaultFutureDateStr(offsetDays) {
-    var d = new Date(Date.now() + (offsetDays || 2) * 86400000);
-    var p2 = function (n) { return String(n).padStart(2, '0'); };
-    return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+    var base = getTodayBaseDate();
+    var d = new Date(base.getTime() + (Math.max(1, Number(offsetDays) || 7)) * 86400000);
+    return formatDateToYmd(d);
   }
 
   CONSULT.localAnalyzeQuickMessages = function (rawText, ctx) {
@@ -5589,7 +6194,165 @@
     return sanitizeObject(master);
   };
 
-  // ── V4.3 / V4.4.1 Phase B (1/5 ~ 5/5) 객관식 보기 선택 + 선택 바탕 수정(Pick-and-Edit) 전용 옵션 빌더
+  // ── V4.3 / V4.6 Phase B (1/5 ~ 5/5) 객관식 보기 선택 + 선택 바탕 수정 & 시리즈 메시지 추천 빌더
+  function sanitizeQ2CleanChoiceCard(rawText, sub) {
+    var s = toCleanDisplayText(rawText, '');
+    if (!s) return '';
+    // 이미 깔끔한 "질문 — '보기1' / '보기2' / '보기3'" 형식이면 질문 앞부분의 원문 잡음만 정제
+    if (/—\s*'[^']+'/.test(s)) {
+      var parts = s.split(/\s*—\s*/);
+      var qHead = convertPartnerNarrativeToCustomerQuestion(parts[0], sub);
+      var tail = parts.slice(1).join(' — ').trim();
+      return (qHead || parts[0].trim()) + ' — ' + tail;
+    }
+    var parsed = parseSurveyQuestionFromAnswer(s, sub, 0);
+    if (parsed && parsed.options && parsed.options.length >= 2) {
+      var optsJoined = parsed.options.slice(0, 3).map(function (o) { return "'" + toCleanDisplayText(o.answer_text, '') + "'"; }).filter(Boolean).join(' / ');
+      if (optsJoined) return parsed.question_text + ' — ' + optsJoined;
+    }
+    return '';
+  }
+
+  CONSULT.buildFollowUpSeriesRecommendations = function (ctx, roundIndex) {
+    ctx = ctx || {};
+    var sub = toCleanDisplayText(ctx.subIndustry, '우리 사업장');
+    var topic = toCleanDisplayText(ctx.customScenarioInput || (ctx.answers && ctx.answers[1]) || sub, sub);
+    var shortTopic = tFirst(topic, 24);
+    var toneHint = String(ctx.toneStyle || ctx.campaignConcept || '');
+    var isFun = /유쾌|위트|재밌|재미|밸런스|테스트|퀴즈/.test(toneHint);
+    var batchQ4 = (ctx.customExamplesMap && Array.isArray(ctx.customExamplesMap[4])) ? ctx.customExamplesMap[4] : [];
+    var idx = Math.max(0, Math.min(2, Number(roundIndex) || 0));
+
+    var rec0 = toCleanDisplayText(batchQ4[idx], '');
+    if (idx === 0) {
+      return [
+        {
+          badge: '✨ 추천 1 · 후기·신뢰',
+          title: isFun ? '1분 만에 읽히는 짤막 꿀팁 가이드' : '실제 후기 & 핵심 신뢰 안내',
+          offsetDays: 1,
+          hour: 9,
+          minute: 0,
+          message: rec0 || (isFun
+            ? ('어제 참여해 주신 ' + sub + ' 테스트 결과, 흥미로우셨나요? 오늘은 1분 만에 바로 써먹는 \'' + shortTopic + '\' 핵심 꿀팁 3가지를 가볍게 정리해 보내드려요!')
+            : ('어제 신청해 주신 \'' + shortTopic + '\' 잘 확인하셨나요? 실제 이용 고객님들이 가장 만족하신 생생 후기와 핵심 포인트를 보내드립니다.'))
+        },
+        {
+          badge: '추천 2 · 맞춤 체크리스트',
+          title: '신청 고객 전용 핵심 체크리스트',
+          offsetDays: 1,
+          hour: 10,
+          minute: 0,
+          message: '처음 시작하실 때 놓치기 쉬운 ' + sub + ' 필수 체크리스트 3가지를 정리했어요. 1분만 투자해 확인해 보세요!'
+        },
+        {
+          badge: '추천 3 · Q&A 해소',
+          title: '자주 묻는 질문 TOP 3 안내',
+          offsetDays: 2,
+          hour: 11,
+          minute: 0,
+          message: sub + ' 신청자분들이 가장 많이 물어보시는 질문 TOP 3와 솔직한 답변을 한눈에 보기 쉽게 정리해 보내드립니다.'
+        }
+      ];
+    }
+    if (idx === 1) {
+      return [
+        {
+          badge: '✨ 추천 1 · 맞춤 혜택',
+          title: isFun ? '채널 친구 전용 깜짝 혜택 오픈' : '채널 친구 전용 특별 혜택 안내',
+          offsetDays: 3,
+          hour: 10,
+          minute: 0,
+          message: rec0 || (isFun
+            ? ('기다리셨죠? ' + sub + ' 채널 친구분들께만 살짝 열어드리는 \'' + shortTopic + '\' 깜짝 우대 혜택을 챙겨가세요!')
+            : (sub + ' 채널 친구님께만 드리는 \'' + shortTopic + '\' 특별 우대 혜택과 맞춤 상담 우선 예약 링크를 보내드립니다.'))
+        },
+        {
+          badge: '추천 2 · 비교·사례',
+          title: '유형별 추천 구성·성공 사례',
+          offsetDays: 3,
+          hour: 14,
+          minute: 0,
+          message: '나와 비슷한 고민을 가졌던 고객님들은 어떻게 해결했을까요? ' + sub + ' 실제 진행 사례와 추천 구성을 비교해 보세요.'
+        },
+        {
+          badge: '추천 3 · 체험 초대',
+          title: '부담 없는 1:1 체험·상담 초대',
+          offsetDays: 4,
+          hour: 10,
+          minute: 0,
+          message: '아직 망설여지신다면 먼저 가볍게 1:1 안내부터 받아보세요. ' + sub + ' 담당 매니저가 편하게 도와드립니다.'
+        }
+      ];
+    }
+    return [
+      {
+        badge: '✨ 추천 1 · 마감 리마인드',
+        title: '혜택 마감 전 마지막 방문·예약 안내',
+        offsetDays: 3,
+        hour: 10,
+        minute: 0,
+        message: rec0 || ('신청해 주신 \'' + shortTopic + '\' 전용 혜택 마감이 얼마 남지 않았어요! 놓치기 전에 아래 링크에서 편한 일정을 잡아보세요.')
+      },
+      {
+        badge: '추천 2 · 재방문 챙김',
+        title: '일주일 뒤 안부 & 1:1 재상담',
+        offsetDays: 7,
+        hour: 11,
+        minute: 0,
+        message: '잘 지내고 계신가요? ' + sub + ' 이용 중 궁금한 점이 생기셨다면 언제든 편하게 카톡으로 물어보세요!'
+      },
+      {
+        badge: '추천 3 · VIP 안내',
+        title: '이달 추천 프로그램·신규 소식',
+        offsetDays: 7,
+        hour: 15,
+        minute: 0,
+        message: sub + '에서 이번 달 가장 인기 있는 구성과 신규 소식을 채널 친구분들께 가장 먼저 안내해 드립니다.'
+      }
+    ];
+  };
+
+  CONSULT.buildScheduledSeriesRecommendations = function (ctx) {
+    ctx = ctx || {};
+    var sub = toCleanDisplayText(ctx.subIndustry, '우리 사업장');
+    var topic = toCleanDisplayText(ctx.customScenarioInput || (ctx.answers && ctx.answers[1]) || sub, sub);
+    var shortTopic = tFirst(topic, 24);
+    var toneHint = String(ctx.toneStyle || ctx.campaignConcept || '');
+    var isFun = /유쾌|위트|재밌|재미|밸런스|테스트|퀴즈/.test(toneHint);
+    var batchQ5 = (ctx.customExamplesMap && Array.isArray(ctx.customExamplesMap[5])) ? ctx.customExamplesMap[5] : [];
+    var base = getTodayBaseDate();
+    var nextMonthFirst = new Date(base.getFullYear(), base.getMonth() + 1, 1);
+    var d1 = defaultFutureDateStr(7);
+    var d2 = defaultFutureDateStr(14);
+    var d3 = ensureFutureDateYmd(formatDateToYmd(nextMonthFirst), 21);
+
+    return [
+      {
+        badge: '✨ 추천 1 · 마감·혜택 안내',
+        title: '마감·혜택 안내',
+        date: d1,
+        time: '10:00',
+        message: toCleanDisplayText(batchQ5[0], '') || (isFun
+          ? ('놓치면 살짝 아쉬운 ' + sub + ' \'' + shortTopic + '\' 깜짝 혜택 마감이 다가왔어요! 오늘 안에 가볍게 챙겨가세요.')
+          : (sub + ' \'' + shortTopic + '\' 이달 한정 특별 혜택 마감 임박 안내와 우선 예약 링크를 신청자 전원에게 발송합니다.'))
+      },
+      {
+        badge: '추천 2 · 사전·일정 안내',
+        title: '사전·일정 안내',
+        date: d2,
+        time: '09:30',
+        message: toCleanDisplayText(batchQ5[1], '') || (sub + ' \'' + shortTopic + '\' 주요 일정·준비 사항 및 오시는 길 안내를 신청자 전원에게 정각 동시 발송합니다.')
+      },
+      {
+        badge: '추천 3 · 시즌·월말 안내',
+        title: '시즌·월말 안내',
+        date: d3,
+        time: '10:00',
+        message: toCleanDisplayText(batchQ5[2], '') || ('새로운 달을 맞아 ' + sub + '에서 준비한 시즌 추천 구성과 채널 친구 전용 특별 소식을 가장 먼저 전해드립니다.')
+      }
+    ];
+  };
+
   CONSULT.buildPhaseBStepOptions = function (qNum, ctx) {
     ctx = ctx || {};
     var pack = CONSULT.buildLocalQuestionPack(qNum, ctx);
@@ -5600,16 +6363,30 @@
     var prefilled = toCleanDisplayText(ctx.prefilledAnswer, '');
     var sub = toCleanDisplayText(ctx.subIndustry, '맞춤 캠페인');
 
-    // Phase A에서 이미 도출된 맞춤 초안이 있고 기존 보기와 다르면 1번 추천 보기로 승격 (중복 제거)
+    // Phase A에서 이미 도출된 맞춤 초안이 있고 기존 보기와 다르면 1번 추천 보기로 승격 (단, Q2는 순수 질문+선택지 형식만 허용!)
     if (prefilled && prefilled.length >= 6 && !/건너뛰기|안 보냄|추가 질문 없이/.test(prefilled)) {
-      var cleanPre = qNum === 3 ? sanitizeQ3ExampleChip(stripAlimtalkPromoCopy(prefilled, sub)) : prefilled;
-      var dupIdx = chips.findIndex(function (c) { return c.trim() === cleanPre.trim(); });
-      if (dupIdx === -1) {
-        chips = [cleanPre].concat(chips.slice(0, 2));
-      } else if (dupIdx > 0) {
-        chips.splice(dupIdx, 1);
-        chips.unshift(cleanPre);
+      var cleanPre = qNum === 3
+        ? sanitizeQ3ExampleChip(stripAlimtalkPromoCopy(prefilled, sub))
+        : (qNum === 2 ? sanitizeQ2CleanChoiceCard(prefilled, sub) : prefilled);
+      if (cleanPre && cleanPre.length >= 6) {
+        var dupIdx = chips.findIndex(function (c) { return c.trim() === cleanPre.trim(); });
+        if (dupIdx === -1) {
+          chips = [cleanPre].concat(chips.slice(0, 2));
+        } else if (dupIdx > 0) {
+          chips.splice(dupIdx, 1);
+          chips.unshift(cleanPre);
+        }
       }
+    }
+
+    if (qNum === 2) {
+      chips = chips.map(function (c) {
+        return sanitizeQ2CleanChoiceCard(c, sub) || c;
+      }).filter(Boolean);
+    } else if (qNum === 3) {
+      chips = chips.map(function (c) {
+        return sanitizeQ3ExampleChip(stripAlimtalkPromoCopy(c, sub));
+      }).filter(Boolean);
     }
 
     var q4Presets = [
@@ -5618,7 +6395,7 @@
       { preset: 'D7', label: '7일(일주일) 뒤 리마인드', days: [7] }
     ];
     var q5Badges = ['마감·혜택 안내', '사전·일정 안내', '시즌·월말 안내'];
-    var q5Offsets = [3, 7, 14];
+    var q5Offsets = [7, 14, 21];
     var q5Times = ['10:00', '09:30', '10:00'];
 
     var trimWordSafe = function (s, maxLen) {
@@ -5666,9 +6443,10 @@
       }
       if (qNum === 5) {
         var h5 = CONSULT.autoTossScheduleHints(txt);
-        opt.suggestedDate = (h5 && h5.dateReservation && h5.dateReservation.date)
+        var rawSuggested = (h5 && h5.dateReservation && h5.dateReservation.date)
           ? h5.dateReservation.date
-          : defaultFutureDateStr(q5Offsets[idx] || 4);
+          : defaultFutureDateStr(q5Offsets[idx] || 7);
+        opt.suggestedDate = ensureFutureDateYmd(rawSuggested, q5Offsets[idx] || 7);
         opt.suggestedTime24 = (h5 && h5.dateReservation && h5.dateReservation.time24)
           ? h5.dateReservation.time24
           : (q5Times[idx] || '10:00');
@@ -5719,6 +6497,18 @@
   RagInterviewEngine.MAX_THINKING_BUDGET = MAX_THINKING_BUDGET;
   RagInterviewEngine.isLiveAiBlockedForTest = isLiveAiBlockedForTest;
   RagInterviewEngine.capThinkingBudget = capThinkingBudget;
+  RagInterviewEngine.getTodayBaseDate = getTodayBaseDate;
+  RagInterviewEngine.ensureFutureDateYmd = ensureFutureDateYmd;
+  RagInterviewEngine.defaultFutureDateStr = defaultFutureDateStr;
+  RagInterviewEngine.normalizeFollowUpSeries = normalizeFollowUpSeries;
+  RagInterviewEngine.normalizeScheduledSeries = normalizeScheduledSeries;
+  RagInterviewEngine.detectToneDirective = detectToneDirective;
+  RagInterviewEngine.cleanUnsupportedReasonText = cleanUnsupportedReasonText;
+  CONSULT.ensureFutureDateYmd = ensureFutureDateYmd;
+  CONSULT.defaultFutureDateStr = defaultFutureDateStr;
+  CONSULT.normalizeFollowUpSeries = normalizeFollowUpSeries;
+  CONSULT.normalizeScheduledSeries = normalizeScheduledSeries;
+  CONSULT.cleanUnsupportedReasonText = cleanUnsupportedReasonText;
   RagInterviewEngine.getConfig = getConfig;
   RagInterviewEngine.saveConfig = saveConfig;
   RagInterviewEngine.saveBridgeCampaign = saveBridgeCampaign;

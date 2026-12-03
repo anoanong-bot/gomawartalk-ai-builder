@@ -990,3 +990,44 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
 6. **잠금 파일 보존 & 검증 결과:**
    - **`Proposal.html` 100% 잠금 무변경.** V4.4.2 윙크·손 흔들기 1.85초 브릿지, `calcBubblePacing`, 마이크 제거, `[object Object]` 0건, Phase B 추천 최상단·`scrollTop = 0`, `LandingBuilder.html` 탭 2 1,000px 규격, `?v=4.5.0` 캐시 무효화 100% 유지.
    - `tests/test_v45_token_guard_and_billing.js` **78 PASS / 0 FAIL**, `tests/test_v40_essence_upgrade.js` **239 PASS / 0 FAIL**, 헤드리스 Chrome CDP(`360x800`, `390x844`, `1440x900`) 실측·스크린샷 시각 검증 **100% PASS**.
+
+---
+
+## 19. V4.6 As-Built 핀셋 동기화 — 고마워톡 실제 UI 동일 `3+3` 시리즈 메시지 빌더(제안서·관제탑 완전 연동) · 매뉴얼 기반 진짜 AI 컨설팅 대화 복원 · 로그인/헤더/로딩 UX 개편 · 새로고침 6회 우회 차단 & 신청질문 경고 교정 (2026-12-03)
+
+1. **매뉴얼 기반 '진짜 AI 컨설팅 대화' 복원 & 컨셉 상속 (`engines/RagInterviewEngine.js` · `InterviewBot.html`):**
+   - **고정 요약 문장 덮어쓰기 폐지 & 대화 이력(History) 완전 반영:** Phase A 보완 호출 시 `[직전 합의 초안(previousBriefing) + 파트너 이전 발화 이력(phaseAHistory) + 이번 수정 요청 원문(reviseRequest)]`을 프롬프트와 로컬 분석기(`localAnalyzeBrainDump` / `detectToneDirective` / `buildManualConsultingProposal`)에 온전히 전달하여, `'더 유쾌하게'`, `'재밌게'`, `'감성적으로'`, `'혜택 강조'` 등 파트너 의도에 따라 컨셉·요약이 실제로 변모하도록 전면 개편.
+   - **고마워톡 5대 무기 역제안 컨설팅:** ① 신청페이지 헤드라인·혜택 구성, ② 신청질문 유형별 분기·자가진단·밸런스 선택지, ③ 신청 즉시 정보성 첫 알림톡 + 채널추가 유도, ④ 앞 메시지 기준 며칠 뒤 자동 후속 시리즈, ⑤ 특정 날짜·시간 지정 예약 시리즈 범위 안에서 `'고마워'`가 먼저 친근한 상담 역제안 말풍선을 제시한 뒤 새 컨셉이 100% 반영된 방향 요약 카드를 출력.
+   - **Phase B 전환 브릿지(`ensureStage3ExamplesBound`) 컨셉 상속:** 확정된 `toneStyle` / `campaignConcept` / `consultingReply` / `phaseAHistory`를 1회 배치 생성(`generateConsultExamplesBatch` 및 로컬 팩 `buildLocalQuestionPack`)에 그대로 상속하여 `1/5~5/5` 추천 보기·카피에도 동일 톤앤매너 반영.
+2. **음성 잔재 문구 전면 제거 & 첫 채팅 말풍선 단일화 (`InterviewBot.html` · `engines/RagInterviewEngine.js`):**
+   - 전 파일에서 `'들려주세요'`, `'들려주기'`, `'말해주세요'`, `'말하듯'` 음성 유도 표현 **0건** 제거 ➔ `'적어주세요'` / `'알려주세요'` 통일.
+   - 본 채팅방 진입(`openPhaseABrainStage`) 시 중복 자기소개를 제거하고 단 1개의 확정 인사·질문 말풍선(`반가워요 파트너님! 이번에 어떤 고객에게 무엇을 알리거나 신청받고 싶으신가요? 편하게 적어주세요.`)으로 즉시 시작.
+3. **상단 헤더(`#kgm-chat-header.v46-process-header`) 프로세스 중심 전면 개편 (`InterviewBot.html`):**
+   - 헤더 내 원형 로고 및 `'고마워'` / `'고마워톡 전담 매니저'` 텍스트를 완전 제거(봇 아바타와 짧은 이름 `고마워`는 `#chat-stream` 말풍선 옆에만 단독 표기).
+   - 좌측 `<` | 중앙 2단 프로세스 네비게이터(`renderHeaderProcessBar`) | 우측 `✕` 단일 `51px` 헤더로 슬림화(기존 별도 모드 배지·단계 캡슐 줄 통합 제거, 모바일 세로 시트 공간 최대 확보, `360px` 0px 오버플로):
+     - Phase A: `[● 방향 잡기] ── [고마워톡 채우기 1~5]`
+     - Phase B(`1/5~5/5`): `[✓ 방향 잡기] ── [● 고마워톡 채우기 N/5 · 단계명]` + 하단 슬림 게이지 바
+     - 최종 요약: `[✓ 방향 잡기] ── [✓ 고마워톡 채우기 완료]`
+4. **첫 로그인 화면(`#auth-gate`) 3막 비차단 순차 애니메이션 & `'CRM'` 제거·2단계 단순화 (`InterviewBot.html`):**
+   - 약 `1.3초` 호흡의 비차단(언제든 클릭 가능) 3막 안무: 1막(`0.0s`) `80px` 로고 윙크+손 흔들기 ➔ 2막(`0.35s`) 말풍선 타이핑 점(`···`, `0.25s`) 후 확정 문구(`안녕하세요! 바쁜 사장님 대신 고객 챙기는 일을 도와드리는 고마워톡 전담 매니저 고마워예요.`) 노출(`'CRM'` 단어 0건) ➔ 3막(`0.85s`) 메인 타이틀(`우리 사업장 맞춤 자동 카톡, 지금 시작해 볼까요?`) + 2단계 축소 안내 카드(`✓ 편하게 이야기 적어주기` `2분`, `✓ 전담 매니저 초안 세팅`) + 심플 1줄 카카오 버튼(`💬 카카오로 3초 만에 시작하기`) 부드럽게 페이드업.
+5. **카카오 계정 연결 로딩(`#kakao-auth-overlay`) 연속 손 흔들기 모션 (`InterviewBot.html`):**
+   - 기존 노란 스피너 제거 ➔ 중앙 `72px` 원형 `'고마워'` 로고(`#kakao-auth-logo.is-greeting-loop`)에 오른쪽 눈 윙크 + 손바닥 인사 연속(`infinite`) 루프 적용, 하단 문구 `카카오 계정을 연결하고 있어요` 유지.
+6. **무료 회원 '주소창 새로고침' 일일 6회 우회 버그 원천 차단 (`InterviewBot.html` · `Backend_Proxy.gs` `V4.6-0`):**
+   - **이중 식별 + 서버·클라이언트 동기화:** 카카오 사용자 고유 ID(`kakao_user_id` / 전화번호 / 이메일 정규화 키) + 브라우저 영구 `localStorage['gmt_device_uid']` + KST 일자별 `localStorage['gmt_free_daily_YYYYMMDD']`를 결합하고, 페이지 로드·새로고침(`checkDailyFreeRefreshGuardOnLoad`) 및 카카오 로그인 직후 채팅 진입 전 `TOSS.checkQuota` (`action=checkQuota`)로 실시간 서버 대조.
+   - **백엔드 강제 차단(`Backend_Proxy.gs` `V4.6-0`):** `buildNormalizedDailyKeys_`로 다중 식별 키의 최대 사용량을 원자적으로 대조·누적해 KST 자정 기준 일일 6회 초과 시 `code: "DAILY_FREE_LIMIT_REACHED"` 반환. 잔여 횟수는 항상 `Math.min(캠페인잔여, 일일잔여)`로 표시.
+   - **소진 전용 화면(`#daily-free-exhausted-gate`):** `오늘 무료 대화를 모두 사용했어요` / `무료 체험은 하루 최대 6회까지 AI 방향 잡기 대화를 이용하실 수 있어요. 내일 자정 이후에 다시 이용해 주세요!` + `[처음 화면으로 돌아가기]`.
+   - **2대 보호 예외 준수:** ① 6번째 대화를 방금 마친 진행 중 화면에서는 상단 `[이 방향으로 고마워톡 내용 채우기 →]` 버튼을 열어두고 하단 채팅바만 잠금 유지; ② 이미 Phase B(`1/5~5/5`)에 진입한 뒤 새로고침 시 작업 화면 안전 복원(이어하기) 보장.
+7. **`2/5 신청질문` 광고어 오탐 경고 및 `'기능] 기능은'` 중복 오타 박멸 (`engines/RagInterviewEngine.js` · `InterviewBot.html`):**
+   - `1/5`, `2/5`, `4/5`, `5/5`에서 광고어 기반 진행 차단 가드를 완전 제거하고, `2/5` 추천 보기는 순수 질문·선택지 텍스트만 노출.
+   - `cleanUnsupportedReasonText`로 `'기능] 기능은'` 중복 어미 오타 영구 해소.
+   - `3/5 첫 알림톡`에 홍보·할인·쿠폰·이벤트 단어 입력 시 진행을 막지 않고 비차단 소프트 팁(`💡 첫 알림톡은 신청 확인·안내 위주가 가장 승인률이 높아요. 할인·쿠폰 등 홍보 내용은 다음 단계(4/5, 5/5) 자동 메시지로 보내시면 더 효과적이에요!`)만 부드럽게 안내하며 `[다음 (3/5) →]` 즉시 진행 가능.
+8. **고마워톡 실제 UI 동일 `3+3` 시리즈 메시지 빌더 & 제안서·관제탑 완전 연동 (`InterviewBot.html` · `engines/RagInterviewEngine.js` · `Proposal.html` · `LandingBuilder.html`):**
+   - **`4/5 며칠뒤 자동` (최대 3개, `renderBottomSheetPhaseBQ4Series`):** 상단 `⚡ 즉시` 신청 직후 첫 알림톡 앵커 카드 표시 ➔ 후속 카드(최대 3개)마다 앞 메시지 기준 간격(1/2/3/5/7/14/30일 + 직접 입력) + 시/분 셀렉트 + 자동 누적 계산 배지(`신청 1일 후` ➔ `신청 4일 후` ➔ `신청 7일 후`) + AI 맞춤 추천 3종 & 직접 편집 + `×` 삭제. 하단 `+ 메시지 추가` 버튼 + 무제한 안내(`*초기 세팅은 최대 3개까지 구성되며, 실제 고마워톡 어드민에서는 메시지 개수 제한 없이 무제한으로 추가하실 수 있어요.`) + 3개 완료 시 `✓ 초기 세팅 3개 구성 완료` + 건너뛰기 토글.
+   - **`5/5 날짜지정` (최대 3개, `renderBottomSheetPhaseBQ5Series`):** `ensureFutureDateYmd`로 **2026년 이후 현재 기준 미래 날짜만** 자동 보정(과거 연도 `2025` 원천 차단). 카드마다 캘린더 박스(`[📅 | YYYY-MM-DD | HH:mm | ×]`) + `에 발송됩니다.` 문구 + AI 맞춤 추천 3종 & 직접 편집 + `+ 메시지 추가` / `✓ 초기 세팅 3개 구성 완료` / 건너뛰기 토글.
+   - **제안서 & 관제탑 100% 직결:**
+     - `InterviewBot.html` Stage 5 요약 카드에 `⚡ 즉시 1건 · 며칠뒤 N건 · 날짜지정 M건` 시리즈 타임라인 요약 표시.
+     - `Proposal.html` (V4.6 잠금 해제) `#proposal-series-timeline` 섹션 신설: `⚡ 신청 즉시` + `며칠뒤 자동` 최대 3개 + `날짜지정` 최대 3개 타임라인 카드 및 무제한 추가 안내 자동 렌더링(`window.PROPOSAL.renderProposalSeriesTimeline`).
+     - `LandingBuilder.html` `[탭 4]`(`#t4-partner-series-box`) 및 `[탭 5]`(`#t5-partner-series-box`)에 파트너가 구성한 `1 + 3 + 3 = 최대 7개` 메시지 전체 원문·타이밍·누적 일차 및 건별 `[📋 복사]` + `[📋 전체 원문 일괄 복사]` 직결 연동(`[탭 2]` 1,000px 캔버스 규격 100% 무변경 보존).
+9. **캐시 무효화 & 최종 검증 결과:**
+   - `InterviewBot.html`·`LandingBuilder.html` `?v=4.6.0` 캐시 무효화, `Backend_Proxy.gs` `V4.6-0`(백틱 0건), V4.5 2-Track 과금 장부·일 3,000원 서킷 브레이커·유료 2.5초 VIP 배너·로컬 과금 차단 가드 100% 무결 보존.
+   - `tests/test_v46_series_builder_and_ux.js` **62 PASS / 0 FAIL**, `tests/test_v45_token_guard_and_billing.js` **78 PASS / 0 FAIL**, `tests/test_v40_essence_upgrade.js` **239 PASS / 0 FAIL** (총 **379 PASS / 0 FAIL**) + 헤드리스 Chrome CDP(`360x800` / `390x844` / `1440x900`) 8종 스크린샷 전수 실측·시각 검증 **100% PASS**.

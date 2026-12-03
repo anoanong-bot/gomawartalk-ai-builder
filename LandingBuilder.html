@@ -15,7 +15,7 @@
 
 <!-- 범용 엔진 2종 (일반 <script src>, window 전역 등록) -->
 <script src="engines/ImageCapturer.js"></script>
-<script src="engines/RagInterviewEngine.js"></script>
+<script src="engines/RagInterviewEngine.js?v=4.5.0"></script>
 
 <!-- 고마워톡 전용 데이터 카트리지 3종 (window 전역 등록) -->
 <script src="data/GomawartalkManual.js"></script>
@@ -91,16 +91,16 @@ code{background:var(--g100);color:var(--purple-dk);padding:2px 6px;border-radius
 .brand{display:flex;align-items:center;gap:10px;padding:0 18px;width:var(--side-w);min-width:var(--side-w);font-weight:800;color:var(--g900);border-right:1px solid var(--g200);font-size:15px;white-space:nowrap}
 .brand-mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#6D28D9,#4F46E5);color:#fff;display:grid;place-items:center;font-size:15px;box-shadow:0 3px 10px rgba(109,40,217,.3)}
 .brand small{font-weight:700;color:var(--purple);background:var(--purple-lt);border:1px solid var(--purple-bd);padding:2px 7px;border-radius:99px;font-size:10px;margin-left:auto}
-.menus{display:flex;flex:1;justify-content:center;align-items:center;gap:6px;padding:0 12px}
-.menu-btn{padding:8px 18px;border-radius:9px;font-weight:700;font-size:13.5px;color:var(--g500);white-space:nowrap;border:1px solid transparent}
+.menus{display:flex;flex:1;justify-content:center;align-items:center;gap:4px;padding:0 6px;min-width:0}
+.menu-btn{padding:7px 11px;border-radius:9px;font-weight:700;font-size:12.5px;color:var(--g500);white-space:nowrap;border:1px solid transparent}
 .menu-btn:hover{background:var(--g100);color:var(--g900)}
 .menu-btn.on{color:var(--purple);background:var(--purple-lt);border-color:var(--purple-bd);box-shadow:0 1px 3px rgba(109,40,217,.1)}
-.nav-right{display:flex;align-items:center;gap:6px;padding:0 14px}
-.nbtn{padding:7px 11px;border-radius:8px;background:#fff;border:1px solid var(--g200);font-weight:700;font-size:12px;color:var(--g700);white-space:nowrap;box-shadow:var(--shadow-sm)}
+.nav-right{display:flex;align-items:center;gap:5px;padding:0 10px;flex-shrink:0}
+.nbtn{padding:6px 9px;border-radius:8px;background:#fff;border:1px solid var(--g200);font-weight:700;font-size:11.5px;color:var(--g700);white-space:nowrap;box-shadow:var(--shadow-sm)}
 .nbtn:hover{background:var(--g50);border-color:var(--g300)}
 .nbtn.pri{background:linear-gradient(135deg,#7C3AED,#5B21B6);color:#fff;border-color:transparent;box-shadow:0 3px 10px rgba(109,40,217,.25)}
 .nbtn.pri:hover{filter:brightness(1.06)}
-.wz-pill{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:99px;background:var(--g100);border:1px solid var(--g200);color:var(--g500);font-weight:800;font-size:11.5px;white-space:nowrap}
+.wz-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:99px;background:var(--g100);border:1px solid var(--g200);color:var(--g500);font-weight:800;font-size:11px;white-space:nowrap}
 .wz-pill i{width:8px;height:8px;border-radius:50%;background:var(--g400);display:block}
 body.wz-on .wz-pill{background:var(--green-lt);border-color:var(--green-bd);color:var(--green)}
 body.wz-on .wz-pill i{background:var(--green);box-shadow:0 0 0 3px rgba(5,150,105,.2)}
@@ -112,7 +112,7 @@ body.wz-on .wz-pill i{background:var(--green);box-shadow:0 0 0 3px rgba(5,150,10
 .tab-btn.on{color:var(--purple);border-bottom-color:var(--purple)}
 .tab-cnt{font-size:10px;font-weight:800;background:var(--g100);color:var(--g500);padding:1px 6px;border-radius:99px}
 .tab-btn.on .tab-cnt{background:var(--purple-lt);color:var(--purple)}
-body.ws-webzine #tabbar{display:none}
+body.ws-webzine #tabbar,body.ws-billing #tabbar{display:none}
 
 /* ── 사이드바 ── */
 #side{position:fixed;left:0;top:var(--nav-h);bottom:0;width:var(--side-w);background:#fff;border-right:1px solid var(--g200);overflow-y:auto;padding:16px 14px 36px;z-index:800;display:flex;flex-direction:column;gap:14px}
@@ -182,7 +182,7 @@ body.ws-webzine #tabbar{display:none}
 
 /* ── 메인 ── */
 #main{margin-left:var(--side-w);padding:calc(var(--nav-h) + var(--tab-h) + 22px) 28px 72px;min-width:0}
-body.ws-webzine #main{padding-top:calc(var(--nav-h) + 24px)}
+body.ws-webzine #main,body.ws-billing #main{padding-top:calc(var(--nav-h) + 24px)}
 .panel{display:none} .panel.on{display:block;animation:fade .18s ease}
 @keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 
@@ -564,6 +564,66 @@ body:not(.wz-on) .wz-only{display:none}
   font-size:12px;font-weight:900;border:none;cursor:pointer;
 }
 .qm-banner-btn:hover{background:#34D399}
+
+/* ── V4.5 관제탑 AI 토큰·과금 계기판 & 서킷 브레이커 시뮬레이터 ── */
+.ct-nav-pill{display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:800;background:var(--g100);color:var(--g700);border:1px solid var(--g200)}
+.ct-nav-pill.warn{background:var(--amber-lt);color:#B45309;border-color:var(--amber-bd)}
+.ct-nav-pill.tripped{background:var(--red-lt);color:var(--red);border-color:var(--red-bd)}
+.ct-nav-pill.sim{background:#EDE9FE;color:#5B21B6;border-color:#C4B5FD}
+.ct-header-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px 20px;border-radius:16px;background:linear-gradient(135deg,#0F172A 0%,#1E293B 65%,#2E1065 100%);color:#FFFFFF;margin-bottom:18px;box-shadow:0 10px 26px rgba(15,23,42,.18)}
+.ct-header-left{display:flex;flex-direction:column;gap:4px}
+.ct-header-title{font-size:18px;font-weight:900;letter-spacing:-.02em;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ct-header-sub{font-size:12px;color:rgba(226,232,240,.85)}
+.ct-sim-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:99px;background:linear-gradient(135deg,#F59E0B,#EA580C);color:#FFFFFF;font-size:11.5px;font-weight:900;box-shadow:0 4px 12px rgba(234,88,12,.35)}
+.ct-sim-badge[hidden]{display:none!important}
+.ct-status-pill{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:99px;font-size:12px;font-weight:800;background:rgba(16,185,129,.22);color:#A7F3D0;border:1px solid rgba(16,185,129,.45)}
+.ct-status-pill.warn{background:rgba(245,158,11,.25);color:#FDE68A;border-color:rgba(245,158,11,.55)}
+.ct-status-pill.tripped{background:rgba(239,68,68,.28);color:#FECACA;border-color:rgba(239,68,68,.6)}
+.ct-tracks-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+@media(max-width:1120px){.ct-tracks-grid{grid-template-columns:1fr}}
+.ct-track-card{background:#FFFFFF;border:1.5px solid var(--g200);border-radius:16px;padding:18px 20px;box-shadow:var(--shadow-card);display:flex;flex-direction:column;gap:12px}
+.ct-track-card.track-a{border-color:#C7D2FE}
+.ct-track-card.track-a.is-warn{border-color:#F59E0B;background:#FFFDF7}
+.ct-track-card.track-a.is-tripped{border-color:#EF4444;background:#FFF8F8}
+.ct-track-card.track-b{border-color:#A7F3D0}
+.ct-track-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ct-track-title{font-size:14.5px;font-weight:900;color:var(--g900)}
+.ct-money-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ct-money-main{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.ct-krw-big{font-size:28px;font-weight:900;color:var(--g900);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.ct-usd-sub{font-size:13.5px;font-weight:700;color:var(--g500);font-variant-numeric:tabular-nums}
+.ct-month-box{text-align:right;font-size:12px;color:var(--g500);line-height:1.4}
+.ct-month-box b{color:var(--g900);font-size:13.5px;font-variant-numeric:tabular-nums}
+.ct-gauge-wrap{display:flex;flex-direction:column;gap:6px}
+.ct-gauge-meta{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700;color:var(--g700)}
+.ct-gauge-track{width:100%;height:12px;border-radius:99px;background:var(--g100);overflow:hidden;border:1px solid var(--g200)}
+.ct-gauge-fill{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#4F46E5,#7C3AED);transition:width .28s ease,background .2s ease}
+.ct-gauge-fill.warn{background:linear-gradient(90deg,#F59E0B,#EA580C)}
+.ct-gauge-fill.tripped{background:linear-gradient(90deg,#EF4444,#B91C1C)}
+.ct-split-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ct-split-box{padding:11px 13px;border-radius:11px;background:var(--g50);border:1px solid var(--g200);display:flex;flex-direction:column;gap:3px}
+.ct-split-lbl{font-size:11.5px;font-weight:800;color:var(--g500)}
+.ct-split-val{font-size:17px;font-weight:900;color:var(--g900);font-variant-numeric:tabular-nums}
+.ct-split-sub{font-size:11px;color:var(--g500)}
+.ct-kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+@media(max-width:1180px){.ct-kpi-grid{grid-template-columns:repeat(2,1fr)}}
+.ct-kpi-card{background:#FFFFFF;border:1px solid var(--g200);border-radius:14px;padding:15px 16px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;gap:6px}
+.ct-kpi-lbl{font-size:11.5px;font-weight:800;color:var(--g500)}
+.ct-kpi-val{font-size:21px;font-weight:900;color:var(--g900);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.ct-kpi-sub{font-size:11.5px;color:var(--g500);line-height:1.45}
+.ct-sim-card{background:#FFFFFF;border:1.5px solid #DDD6FE;border-radius:16px;overflow:hidden;box-shadow:var(--shadow-card)}
+.ct-sim-head{padding:14px 20px;background:linear-gradient(90deg,#F5F3FF,#EEF2FF);border-bottom:1px solid #DDD6FE;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ct-sim-head h3{font-size:15px;font-weight:900;color:#4C1D95}
+.ct-sim-body{padding:18px 20px;display:grid;grid-template-columns:1fr 1.25fr auto;gap:16px;align-items:end}
+@media(max-width:1100px){.ct-sim-body{grid-template-columns:1fr}}
+.ct-sim-field{display:flex;flex-direction:column;gap:6px}
+.ct-sim-field label{font-size:12.5px;font-weight:800;color:var(--g700)}
+.ct-sim-row{display:flex;gap:8px;align-items:center}
+.ct-sim-row input{max-width:180px;font-weight:800;font-size:14px}
+.ct-btn-amber{padding:9px 14px;border-radius:9px;background:linear-gradient(135deg,#F59E0B,#D97706);color:#FFFFFF;font-weight:800;font-size:12.5px;white-space:nowrap;box-shadow:0 3px 10px rgba(217,119,6,.25)}
+.ct-btn-amber:hover{filter:brightness(1.06)}
+.ct-btn-restore{padding:9px 15px;border-radius:9px;background:#0F172A;color:#FFFFFF;font-weight:800;font-size:12.5px;white-space:nowrap}
+.ct-btn-restore:hover{background:#1E293B}
 </style>
 </head>
 <body>
@@ -574,6 +634,7 @@ body:not(.wz-on) .wz-only{display:none}
   <div class="menus">
     <button class="menu-btn on" id="menu-admin" data-menu="admin">📋 고마워톡 어드민 세팅 (5대 탭 미러링)</button>
     <button class="menu-btn" id="menu-webzine" data-menu="webzine">✨ 모바일 웹진 스튜디오</button>
+    <button class="menu-btn" id="menu-billing" data-menu="billing">⚡ AI 토큰·과금 관제 <span class="ct-nav-pill" id="ct-nav-pill">₩0</span></button>
   </div>
   <div class="nav-right">
     <button class="nbtn" id="btn-ai-cfg" data-act="ai-cfg-open" title="로컬 Gemini API Key 또는 Backend Proxy 설정 (인터뷰 봇과 자동 공유)">🔑 AI 엔진 설정</button>
@@ -961,6 +1022,141 @@ body:not(.wz-on) .wz-only{display:none}
     </div>
   </div>
   <iframe id="wz-iframe" src="WebzineBuilder.html" style="width:100%;height:calc(100vh - 150px);min-height:760px;border:1px solid var(--g200);border-radius:14px;background:#EEF2F6;box-shadow:var(--shadow-card)"></iframe>
+</section>
+
+<!-- ########## 대메뉴 3: V4.5 AI 토큰·예상 과금 & 서킷 브레이커 관제 패널 ########## -->
+<section id="ws-billing" hidden>
+  <div class="ct-header-bar">
+    <div class="ct-header-left">
+      <div class="ct-header-title">
+        <span>⚡ AI 토큰 · 예상 과금 &amp; 서킷 브레이커 관제 패널</span>
+        <span class="ct-status-pill" id="ct-cb-status-pill">🟢 정상 운영 중</span>
+        <span class="ct-sim-badge" id="ct-sim-active-badge" hidden>🧪 테스트 시뮬레이터 작동 중 (실측 장부 보호됨)</span>
+      </div>
+      <div class="ct-header-sub">트랙 A(무료 유입)만 일일 서킷 브레이커와 연동되며, 트랙 B(유료 파트너·관제탑 수동 이미지)는 제한 없이 마진 분석용으로 분리 집계됩니다. (기준 환율: 1 USD = <span id="ct-fx-rate">1,450</span> KRW)</div>
+    </div>
+    <div class="row">
+      <button type="button" class="nbtn" id="btn-ct-refresh" data-act="billing-refresh">🔄 실시간 새로고침</button>
+    </div>
+  </div>
+
+  <!-- 2-Track 분리 비용 계기판 -->
+  <div class="ct-tracks-grid">
+    <!-- 트랙 A: 무료 유입 예산 (FREE_FUNNEL) -->
+    <div class="ct-track-card track-a" id="ct-card-track-a">
+      <div class="ct-track-head">
+        <span class="ct-track-title">🎯 트랙 A · 무료 유입 비용 (FREE_FUNNEL)</span>
+        <span class="badge" id="ct-track-a-badge">서킷 브레이커 단독 연동</span>
+      </div>
+      <div class="ct-money-row">
+        <div class="ct-money-main">
+          <span class="ct-krw-big" id="ct-today-free-krw">₩0</span>
+          <span class="ct-usd-sub" id="ct-today-free-usd">($0.0000)</span>
+        </div>
+        <div class="ct-month-box">
+          이번 달 누적<br>
+          <b id="ct-month-free-krw">₩0</b> <span id="ct-month-free-usd">($0.00)</span>
+        </div>
+      </div>
+      <div class="ct-gauge-wrap">
+        <div class="ct-gauge-meta">
+          <span id="ct-track-a-gauge-label">일일 무료 한도 대비 0.0% (실효 ₩0 / 한도 ₩3,000)</span>
+          <span id="ct-track-a-pct">0.0%</span>
+        </div>
+        <div class="ct-gauge-track">
+          <div class="ct-gauge-fill" id="ct-track-a-bar-fill"></div>
+        </div>
+      </div>
+      <div class="hint" id="ct-track-a-tokens">오늘 무료 호출 0회 · 입력 0 / 출력 0 / 추론 0 토큰</div>
+    </div>
+
+    <!-- 트랙 B: 유료 파트너 & 관제탑 제작 원가 (PAID_PRODUCTION) -->
+    <div class="ct-track-card track-b" id="ct-card-track-b">
+      <div class="ct-track-head">
+        <span class="ct-track-title">👑 트랙 B · 유료·관제탑 이미지 원가 (PAID_PRODUCTION)</span>
+        <span class="badge g">🛡️ 서킷 브레이커 미연동 · 횟수 무제한</span>
+      </div>
+      <div class="ct-money-row">
+        <div class="ct-money-main">
+          <span class="ct-krw-big" id="ct-today-paid-krw">₩0</span>
+          <span class="ct-usd-sub" id="ct-today-paid-usd">($0.0000)</span>
+        </div>
+        <div class="ct-month-box">
+          이번 달 누적<br>
+          <b id="ct-month-paid-krw">₩0</b> <span id="ct-month-paid-usd">($0.00)</span>
+        </div>
+      </div>
+      <div class="ct-split-grid">
+        <div class="ct-split-box">
+          <span class="ct-split-lbl">💬 유료 텍스트 (Starter·Pro·핀셋 AI)</span>
+          <span class="ct-split-val" id="ct-paid-text-krw">₩0</span>
+          <span class="ct-split-sub" id="ct-paid-text-meta">오늘 0회 ($0.0000) · 월 ₩0</span>
+        </div>
+        <div class="ct-split-box">
+          <span class="ct-split-lbl">🎨 관제탑 수동 이미지 생성</span>
+          <span class="ct-split-val" id="ct-paid-img-krw">0장 · ₩0</span>
+          <span class="ct-split-sub" id="ct-paid-img-meta">오늘 $0.0000 · 월 0장 (₩0)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 핵심 지표 & 예치 크레딧 잔액 4종 카드 -->
+  <div class="ct-kpi-grid">
+    <div class="ct-kpi-card">
+      <span class="ct-kpi-lbl">💰 전체 합계 (트랙 A + B)</span>
+      <span class="ct-kpi-val" id="ct-grand-today-krw">₩0</span>
+      <span class="ct-kpi-sub" id="ct-grand-sub">오늘 $0.0000 · 이번 달 ₩0 ($0.00)</span>
+    </div>
+    <div class="ct-kpi-card">
+      <span class="ct-kpi-lbl">📊 인터뷰 1건당 평균 API 원가</span>
+      <span class="ct-kpi-val" id="ct-avg-interview-krw">₩0</span>
+      <span class="ct-kpi-sub">1+1 호출 + Phase B 로컬 0원 기준 실측 평균</span>
+    </div>
+    <div class="ct-kpi-card">
+      <span class="ct-kpi-lbl">🏦 예치 크레딧 실시간 예상 잔액</span>
+      <span class="ct-kpi-val" id="ct-prepaid-remaining">₩0</span>
+      <div class="row" style="margin-top:4px">
+        <input class="in" type="number" id="ct-prepaid-input" min="0" step="1000" placeholder="충전액(원)" style="padding:5px 8px;font-size:12px">
+        <button type="button" class="act sm pri" id="btn-ct-save-prepaid" data-act="billing-save-prepaid">저장</button>
+      </div>
+    </div>
+    <div class="ct-kpi-card">
+      <span class="ct-kpi-lbl">🔥 오늘 폭주 마감 도달 무료 방문자 수</span>
+      <span class="ct-kpi-val" id="ct-blocked-visitors">0명</span>
+      <span class="ct-kpi-sub">오늘 폭주 마감 공지를 보고 돌아간 무료 방문자 수</span>
+    </div>
+  </div>
+
+  <!-- 운영자 테스트용 서킷 브레이커 수치 조절 시뮬레이터 -->
+  <div class="ct-sim-card" id="ct-simulator-card">
+    <div class="ct-sim-head">
+      <h3>🎛️ 서킷 브레이커 수치 조절 시뮬레이터 (스마트폰 · 로컬 즉시 검증)</h3>
+      <span class="badge">실측 장부 무손실 · 테스트 해제 시 원복</span>
+    </div>
+    <div class="ct-sim-body">
+      <div class="ct-sim-field">
+        <label for="ct-daily-limit-input">일일 무료 한도 (원) — 기본 3,000원</label>
+        <div class="ct-sim-row">
+          <input class="in" type="number" id="ct-daily-limit-input" value="3000" min="100" step="100">
+          <button type="button" class="act pri" id="btn-ct-save-limit" data-act="billing-save-limit">💾 한도 저장</button>
+        </div>
+      </div>
+
+      <div class="ct-sim-field">
+        <label for="ct-override-spend-input">테스트용 현재 무료 사용액 강제 지정 (원) — 예: 3100</label>
+        <div class="ct-sim-row">
+          <input class="in" type="number" id="ct-override-spend-input" placeholder="예: 3100" min="0" step="100">
+          <button type="button" class="ct-btn-amber" id="btn-ct-apply-override" data-act="billing-apply-override">🧪 테스트 금액 적용</button>
+        </div>
+      </div>
+
+      <div class="ct-sim-field">
+        <label>&nbsp;</label>
+        <button type="button" class="ct-btn-restore" id="btn-ct-reset-override" data-act="billing-reset-override">🔄 실측값으로 복원 (테스트 해제)</button>
+      </div>
+    </div>
+  </div>
 </section>
 
 </main>
@@ -2920,11 +3116,360 @@ function switchTab(id) {
 }
 function switchMenu(m) {
   if (S) syncFromDom();
-  const admin = m === 'admin';
-  $('#menu-admin').classList.toggle('on', admin); $('#menu-webzine').classList.toggle('on', !admin);
-  $('#ws-admin').hidden = !admin; $('#ws-webzine').hidden = admin;
-  document.body.classList.toggle('ws-webzine', !admin);
+  const isAdmin = m === 'admin';
+  const isWebzine = m === 'webzine';
+  const isBilling = m === 'billing';
+  $('#menu-admin').classList.toggle('on', isAdmin);
+  $('#menu-webzine').classList.toggle('on', isWebzine);
+  if ($('#menu-billing')) $('#menu-billing').classList.toggle('on', isBilling);
+  $('#ws-admin').hidden = !isAdmin;
+  $('#ws-webzine').hidden = !isWebzine;
+  if ($('#ws-billing')) $('#ws-billing').hidden = !isBilling;
+  document.body.classList.toggle('ws-webzine', isWebzine);
+  document.body.classList.toggle('ws-billing', isBilling);
+  if (isBilling) {
+    renderBillingDashboard();
+    refreshBillingStats(true);
+  }
   window.scrollTo(0, 0);
+}
+
+/* ═══════════════ V4.5 관제탑 실시간 2-Track 토큰·과금 계기판 & 서킷 브레이커 시뮬레이터 ═══════════════ */
+const BILLING_STORAGE_KEY = 'gmt_v45_billing_state';
+function getBillingTodayKey() {
+  const d = new Date();
+  const p2 = n => String(n).padStart(2, '0');
+  return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+}
+function getBillingMonthKey() {
+  return getBillingTodayKey().slice(0, 7);
+}
+function createDefaultBillingState() {
+  return {
+    config: { dailyFreeLimitKrw: 3000, usdToKrw: 1450, overrideFreeSpendKrw: null, prepaidCreditKrw: 50000 },
+    today: {
+      date: getBillingTodayKey(),
+      freeTextCalls: 0, freePromptTokens: 0, freeOutputTokens: 0, freeThoughtTokens: 0, freeTotalTokens: 0, freeCostUsd: 0, freeCostKrw: 0,
+      paidTextCalls: 0, paidPromptTokens: 0, paidOutputTokens: 0, paidThoughtTokens: 0, paidTotalTokens: 0, paidTextCostUsd: 0, paidTextCostKrw: 0,
+      paidImageCount: 0, paidImageCostUsd: 0, paidImageCostKrw: 0,
+      blockedFreeVisitorsToday: 0, interviewSessionsToday: 0
+    },
+    month: {
+      ym: getBillingMonthKey(),
+      freeTextCalls: 0, freeTotalTokens: 0, freeCostUsd: 0, freeCostKrw: 0,
+      paidTextCalls: 0, paidTotalTokens: 0, paidTextCostUsd: 0, paidTextCostKrw: 0,
+      paidImageCount: 0, paidImageCostUsd: 0, paidImageCostKrw: 0,
+      blockedFreeVisitorsMonth: 0, interviewSessionsMonth: 0
+    }
+  };
+}
+let BILLING_STATE = loadLocalBillingState();
+
+function loadLocalBillingState() {
+  const base = createDefaultBillingState();
+  try {
+    const raw = localStorage.getItem(BILLING_STORAGE_KEY);
+    if (!raw) return base;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return base;
+    const merged = {
+      config: Object.assign({}, base.config, parsed.config || {}),
+      today: (parsed.today && parsed.today.date === base.today.date)
+        ? Object.assign({}, base.today, parsed.today)
+        : base.today,
+      month: (parsed.month && parsed.month.ym === base.month.ym)
+        ? Object.assign({}, base.month, parsed.month)
+        : base.month
+    };
+    return merged;
+  } catch (e) {
+    return base;
+  }
+}
+
+function saveLocalBillingState(st) {
+  BILLING_STATE = st || BILLING_STATE;
+  try {
+    localStorage.setItem(BILLING_STORAGE_KEY, JSON.stringify(BILLING_STATE));
+  } catch (e) {}
+  return BILLING_STATE;
+}
+
+function formatKrw(n) {
+  const v = Math.round(Number(n) || 0);
+  return '₩' + v.toLocaleString('ko-KR');
+}
+
+function formatUsd(n, digits) {
+  const v = Number(n) || 0;
+  return '$' + v.toFixed(digits !== undefined ? digits : 4);
+}
+
+function computeBillingViewModel(st) {
+  const s = st || BILLING_STATE || createDefaultBillingState();
+  const cfg = s.config || {};
+  const td = s.today || {};
+  const mo = s.month || {};
+  const fx = (Number(cfg.usdToKrw) > 0) ? Number(cfg.usdToKrw) : 1450;
+  const limitKrw = (Number(cfg.dailyFreeLimitKrw) > 0) ? Number(cfg.dailyFreeLimitKrw) : 3000;
+  const hasOverride = (cfg.overrideFreeSpendKrw !== null && cfg.overrideFreeSpendKrw !== undefined && String(cfg.overrideFreeSpendKrw).trim() !== '' && !isNaN(Number(cfg.overrideFreeSpendKrw)));
+  const actualFreeKrw = Number(td.freeCostKrw) || 0;
+  const actualFreeUsd = Number(td.freeCostUsd) || (actualFreeKrw / fx);
+  // ★ 오직 트랙 A(무료 유입)만 서킷 브레이커와 연동! 트랙 B(유료·이미지)는 절대 합산 금지
+  const effectiveFreeKrw = hasOverride ? Math.max(0, Number(cfg.overrideFreeSpendKrw)) : actualFreeKrw;
+  const effectiveFreeUsd = hasOverride ? (effectiveFreeKrw / fx) : actualFreeUsd;
+  const ratioPct = limitKrw > 0 ? Math.round((effectiveFreeKrw / limitKrw) * 1000) / 10 : 0;
+  const tripped = effectiveFreeKrw >= limitKrw;
+  const warning = !tripped && ratioPct >= 80;
+
+  const todayPaidTotalKrw = (Number(td.paidTextCostKrw) || 0) + (Number(td.paidImageCostKrw) || 0);
+  const todayPaidTotalUsd = (Number(td.paidTextCostUsd) || 0) + (Number(td.paidImageCostUsd) || 0);
+  const monthPaidTotalKrw = (Number(mo.paidTextCostKrw) || 0) + (Number(mo.paidImageCostKrw) || 0);
+  const monthPaidTotalUsd = (Number(mo.paidTextCostUsd) || 0) + (Number(mo.paidImageCostUsd) || 0);
+
+  const todayGrandKrw = actualFreeKrw + todayPaidTotalKrw;
+  const todayGrandUsd = actualFreeUsd + todayPaidTotalUsd;
+  const monthGrandKrw = (Number(mo.freeCostKrw) || 0) + monthPaidTotalKrw;
+  const monthGrandUsd = (Number(mo.freeCostUsd) || 0) + monthPaidTotalUsd;
+
+  const sessions = Math.max(
+    Number(mo.interviewSessionsMonth) || 0,
+    Math.ceil(((Number(mo.freeTextCalls) || 0) + (Number(mo.paidTextCalls) || 0)) / 2)
+  );
+  const avgInterviewKrw = sessions > 0
+    ? Math.round((((Number(mo.freeCostKrw) || 0) + (Number(mo.paidTextCostKrw) || 0)) / sessions) * 10) / 10
+    : 0;
+
+  const prepaidCreditKrw = Math.max(0, Number(cfg.prepaidCreditKrw) || 0);
+  const prepaidRemainingKrw = Math.round(prepaidCreditKrw - monthGrandKrw);
+
+  return {
+    fx, limitKrw, hasOverride,
+    overrideFreeSpendKrw: hasOverride ? Number(cfg.overrideFreeSpendKrw) : null,
+    actualFreeKrw, actualFreeUsd, effectiveFreeKrw, effectiveFreeUsd,
+    ratioPct, tripped, warning,
+    todayPaidTotalKrw, todayPaidTotalUsd, monthPaidTotalKrw, monthPaidTotalUsd,
+    todayGrandKrw, todayGrandUsd, monthGrandKrw, monthGrandUsd,
+    avgInterviewKrw, prepaidCreditKrw, prepaidRemainingKrw,
+    blockedFreeVisitorsToday: Number(td.blockedFreeVisitorsToday) || 0,
+    today: td, month: mo, config: cfg
+  };
+}
+
+function renderBillingDashboard(stOpt) {
+  if (stOpt) BILLING_STATE = stOpt;
+  const vm = computeBillingViewModel(BILLING_STATE);
+  const setT = (sel, txt) => { const el = $(sel); if (el) el.textContent = txt; };
+
+  // 상단 네비 실시간 상태 배지
+  const navPill = $('#ct-nav-pill');
+  if (navPill) {
+    navPill.className = 'ct-nav-pill' + (vm.tripped ? ' tripped' : (vm.warning ? ' warn' : (vm.hasOverride ? ' sim' : '')));
+    navPill.textContent = vm.tripped
+      ? ('🔥 마감 ' + formatKrw(vm.effectiveFreeKrw))
+      : (vm.hasOverride ? ('🧪 ' + formatKrw(vm.effectiveFreeKrw)) : formatKrw(vm.effectiveFreeKrw));
+  }
+
+  // 상단 관제 헤더 상태 배지 & 테스트 시뮬레이터 작동 중 배지
+  const stPill = $('#ct-cb-status-pill');
+  if (stPill) {
+    stPill.className = 'ct-status-pill' + (vm.tripped ? ' tripped' : (vm.warning ? ' warn' : ''));
+    stPill.textContent = vm.tripped
+      ? '🔥 폭주 마감 발동 (무료 차단 · 유료 전용)'
+      : (vm.warning ? '⚠️ 무료 예산 주의 (' + vm.ratioPct + '%)' : '🟢 정상 운영 중');
+  }
+  const simBadge = $('#ct-sim-active-badge');
+  if (simBadge) {
+    simBadge.hidden = !vm.hasOverride;
+    if (vm.hasOverride) {
+      simBadge.textContent = '🧪 테스트 시뮬레이터 작동 중 (강제 ' + formatKrw(vm.effectiveFreeKrw) + ' / 실측 ' + formatKrw(vm.actualFreeKrw) + ' 보존)';
+    }
+  }
+  setT('#ct-fx-rate', vm.fx.toLocaleString('ko-KR'));
+
+  // 트랙 A 카드
+  const cardA = $('#ct-card-track-a');
+  if (cardA) {
+    cardA.classList.toggle('is-warn', vm.warning);
+    cardA.classList.toggle('is-tripped', vm.tripped);
+  }
+  const badgeA = $('#ct-track-a-badge');
+  if (badgeA) {
+    badgeA.className = 'badge' + (vm.tripped ? ' r' : (vm.warning ? ' y' : ''));
+    badgeA.textContent = vm.tripped ? '🔥 폭주 마감 (100% 도달)' : (vm.warning ? '⚠️ 주의 (80%+)' : '서킷 브레이커 단독 연동');
+  }
+  setT('#ct-today-free-krw', formatKrw(vm.effectiveFreeKrw));
+  setT('#ct-today-free-usd', '(' + formatUsd(vm.effectiveFreeUsd, 4) + (vm.hasOverride ? ' · 테스트' : '') + ')');
+  setT('#ct-month-free-krw', formatKrw(vm.month.freeCostKrw || 0));
+  setT('#ct-month-free-usd', '(' + formatUsd(vm.month.freeCostUsd || 0, 2) + ')');
+  setT('#ct-track-a-gauge-label', '일일 무료 한도 대비 ' + vm.ratioPct + '% (' + (vm.hasOverride ? '테스트 ' : '실측 ') + formatKrw(vm.effectiveFreeKrw) + ' / 한도 ' + formatKrw(vm.limitKrw) + ')');
+  setT('#ct-track-a-pct', vm.ratioPct + '%');
+  const barA = $('#ct-track-a-bar-fill');
+  if (barA) {
+    barA.style.width = Math.min(100, Math.max(0, vm.ratioPct)) + '%';
+    barA.className = 'ct-gauge-fill' + (vm.tripped ? ' tripped' : (vm.warning ? ' warn' : ''));
+  }
+  setT('#ct-track-a-tokens',
+    '오늘 무료 호출 ' + (vm.today.freeTextCalls || 0) + '회 · 입력 ' + (vm.today.freePromptTokens || 0).toLocaleString('ko-KR') +
+    ' / 출력 ' + (vm.today.freeOutputTokens || 0).toLocaleString('ko-KR') +
+    ' / 추론 ' + (vm.today.freeThoughtTokens || 0).toLocaleString('ko-KR') + ' 토큰 (실측 ' + formatKrw(vm.actualFreeKrw) + ')'
+  );
+
+  // 트랙 B 카드 (유료 텍스트 + 관제탑 수동 이미지 분리 표시)
+  setT('#ct-today-paid-krw', formatKrw(vm.todayPaidTotalKrw));
+  setT('#ct-today-paid-usd', '(' + formatUsd(vm.todayPaidTotalUsd, 4) + ')');
+  setT('#ct-month-paid-krw', formatKrw(vm.monthPaidTotalKrw));
+  setT('#ct-month-paid-usd', '(' + formatUsd(vm.monthPaidTotalUsd, 2) + ')');
+  setT('#ct-paid-text-krw', formatKrw(vm.today.paidTextCostKrw || 0));
+  setT('#ct-paid-text-meta', '오늘 ' + (vm.today.paidTextCalls || 0) + '회 (' + formatUsd(vm.today.paidTextCostUsd || 0, 4) + ') · 월 ' + formatKrw(vm.month.paidTextCostKrw || 0));
+  setT('#ct-paid-img-krw', (vm.today.paidImageCount || 0) + '장 · ' + formatKrw(vm.today.paidImageCostKrw || 0));
+  setT('#ct-paid-img-meta', '오늘 ' + formatUsd(vm.today.paidImageCostUsd || 0, 4) + ' · 월 ' + (vm.month.paidImageCount || 0) + '장 (' + formatKrw(vm.month.paidImageCostKrw || 0) + ')');
+
+  // KPI 4종
+  setT('#ct-grand-today-krw', formatKrw(vm.todayGrandKrw));
+  setT('#ct-grand-sub', '오늘 ' + formatUsd(vm.todayGrandUsd, 4) + ' · 이번 달 ' + formatKrw(vm.monthGrandKrw) + ' (' + formatUsd(vm.monthGrandUsd, 2) + ')');
+  setT('#ct-avg-interview-krw', formatKrw(vm.avgInterviewKrw));
+  const prepRemEl = $('#ct-prepaid-remaining');
+  if (prepRemEl) {
+    prepRemEl.textContent = formatKrw(vm.prepaidRemainingKrw);
+    prepRemEl.style.color = vm.prepaidRemainingKrw < 0 ? 'var(--red)' : 'var(--g900)';
+  }
+  const prepIn = $('#ct-prepaid-input');
+  if (prepIn && document.activeElement !== prepIn) prepIn.value = String(vm.prepaidCreditKrw);
+  setT('#ct-blocked-visitors', vm.blockedFreeVisitorsToday + '명');
+
+  // 시뮬레이터 입력칸 동기화
+  const limIn = $('#ct-daily-limit-input');
+  if (limIn && document.activeElement !== limIn) limIn.value = String(vm.limitKrw);
+  const ovIn = $('#ct-override-spend-input');
+  if (ovIn && document.activeElement !== ovIn) {
+    ovIn.value = vm.hasOverride ? String(vm.overrideFreeSpendKrw) : '';
+  }
+  return vm;
+}
+
+async function syncBillingConfigToBackend(payload) {
+  const url = ($('#proxy-url') && $('#proxy-url').value || '').trim();
+  const Eng = window.RagInterviewEngine;
+  const isLocalFile = (location.protocol === 'file:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1');
+  const isMock = (window.__GMT_MOCK_AI === true || window.__GMT_FAST_CHAT === true);
+  if (!url || !Eng || !Eng.Toss || typeof Eng.Toss.setBillingConfig !== 'function' || isMock || isLocalFile) {
+    return null;
+  }
+  try {
+    const res = await Eng.Toss.setBillingConfig(url, payload);
+    if (res && res.ok && res.today && res.month && res.config) {
+      saveLocalBillingState({ config: res.config, today: res.today, month: res.month });
+      renderBillingDashboard();
+    }
+    return res;
+  } catch (e) {
+    return null;
+  }
+}
+
+async function refreshBillingStats(silent) {
+  BILLING_STATE = loadLocalBillingState();
+  renderBillingDashboard();
+  const url = ($('#proxy-url') && $('#proxy-url').value || '').trim();
+  const Eng = window.RagInterviewEngine;
+  const isLocalFile = (location.protocol === 'file:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1');
+  const isMock = (window.__GMT_MOCK_AI === true || window.__GMT_FAST_CHAT === true);
+  if (!url || !Eng || !Eng.Toss || typeof Eng.Toss.getBillingStats !== 'function' || isMock || isLocalFile) {
+    if (!silent) toast('⚡ 로컬 캐시 기준 관제 지표를 새로고침했습니다.', { type: 'ok' });
+    return computeBillingViewModel(BILLING_STATE);
+  }
+  try {
+    const res = await Eng.Toss.getBillingStats(url);
+    if (res && res.ok && res.today && res.month && res.config) {
+      saveLocalBillingState({ config: res.config, today: res.today, month: res.month });
+      renderBillingDashboard();
+      if (!silent) toast('✅ 실서버 AI 토큰·과금 장부를 실시간 동기화했습니다.', { type: 'ok' });
+    }
+  } catch (e) {
+    if (!silent) toast('⚠️ 실서버 조회 실패(로컬 상태 유지): ' + e.message, { type: 'warn' });
+  }
+  return computeBillingViewModel(BILLING_STATE);
+}
+
+async function saveBillingDailyLimit(overrideVal) {
+  const raw = overrideVal !== undefined ? overrideVal : ($('#ct-daily-limit-input') && $('#ct-daily-limit-input').value);
+  const num = Math.round(Number(raw));
+  if (isNaN(num) || num < 100) {
+    toast('일일 무료 한도는 100원 이상 숫자로 입력해 주세요.', { type: 'warn' });
+    return null;
+  }
+  const st = loadLocalBillingState();
+  st.config.dailyFreeLimitKrw = num;
+  saveLocalBillingState(st);
+  const vm = renderBillingDashboard();
+  await syncBillingConfigToBackend({ dailyFreeLimitKrw: num });
+  toast('💾 일일 무료 한도가 ' + formatKrw(num) + '으로 저장되었습니다.', { type: 'ok' });
+  return vm;
+}
+
+async function applyBillingSimulatorOverride(overrideVal) {
+  const raw = overrideVal !== undefined ? overrideVal : ($('#ct-override-spend-input') && $('#ct-override-spend-input').value);
+  const num = Math.round(Number(raw));
+  if (String(raw == null ? '' : raw).trim() === '' || isNaN(num) || num < 0) {
+    toast('테스트용 무료 사용액(원)을 숫자로 입력해 주세요. (예: 3100)', { type: 'warn' });
+    return null;
+  }
+  const st = loadLocalBillingState();
+  // 실측 장부(st.today.freeCostKrw)는 절대 훼손하지 않고 overrideFreeSpendKrw만 설정!
+  st.config.overrideFreeSpendKrw = num;
+  saveLocalBillingState(st);
+  const vm = renderBillingDashboard();
+  await syncBillingConfigToBackend({ overrideFreeSpendKrw: num });
+  toast(vm.tripped
+    ? ('🧪 테스트 모드 발동! 무료 강제 사용액 ' + formatKrw(num) + ' 적용 ➔ 서킷 브레이커 ON')
+    : ('🧪 테스트 금액 ' + formatKrw(num) + '이 적용되었습니다. (실측 장부 보존)'), { type: 'ok', ms: 4800 });
+  return vm;
+}
+
+async function restoreBillingRealValues() {
+  const st = loadLocalBillingState();
+  st.config.overrideFreeSpendKrw = null;
+  saveLocalBillingState(st);
+  const vm = renderBillingDashboard();
+  await syncBillingConfigToBackend({ restoreReal: true });
+  toast('🔄 테스트 모드를 해제하고 실측 누적 과금액(' + formatKrw(vm.actualFreeKrw) + ')으로 복원했습니다.', { type: 'ok', ms: 4200 });
+  return vm;
+}
+
+async function saveBillingPrepaidCredit(overrideVal) {
+  const raw = overrideVal !== undefined ? overrideVal : ($('#ct-prepaid-input') && $('#ct-prepaid-input').value);
+  const num = Math.round(Number(raw));
+  if (isNaN(num) || num < 0) {
+    toast('예치 크레딧 금액은 0원 이상 숫자로 입력해 주세요.', { type: 'warn' });
+    return null;
+  }
+  const st = loadLocalBillingState();
+  st.config.prepaidCreditKrw = num;
+  saveLocalBillingState(st);
+  const vm = renderBillingDashboard();
+  await syncBillingConfigToBackend({ prepaidCreditKrw: num });
+  toast('🏦 예치 크레딧 충전액(' + formatKrw(num) + ')이 반영되었습니다.', { type: 'ok' });
+  return vm;
+}
+
+function recordControlTowerImageLocal(engineName, count) {
+  const cnt = Math.max(1, Number(count) || 1);
+  const m = String(engineName || 'imagen-4.0-generate-001').toLowerCase();
+  const unitUsd = /imagen-3/i.test(m) ? 0.03 : 0.04;
+  const st = loadLocalBillingState();
+  const fx = (Number(st.config && st.config.usdToKrw) > 0) ? Number(st.config.usdToKrw) : 1450;
+  const addUsd = Math.round(cnt * unitUsd * 1000000) / 1000000;
+  const addKrw = Math.round(addUsd * fx * 100) / 100;
+  // ★ 트랙 B(PAID_PRODUCTION)에만 정확 기록! 트랙 A(FREE_FUNNEL)는 절대 건드리지 않음!
+  st.today.paidImageCount = (Number(st.today.paidImageCount) || 0) + cnt;
+  st.today.paidImageCostUsd = Math.round(((Number(st.today.paidImageCostUsd) || 0) + addUsd) * 1000000) / 1000000;
+  st.today.paidImageCostKrw = Math.round(((Number(st.today.paidImageCostKrw) || 0) + addKrw) * 100) / 100;
+  st.month.paidImageCount = (Number(st.month.paidImageCount) || 0) + cnt;
+  st.month.paidImageCostUsd = Math.round(((Number(st.month.paidImageCostUsd) || 0) + addUsd) * 1000000) / 1000000;
+  st.month.paidImageCostKrw = Math.round(((Number(st.month.paidImageCostKrw) || 0) + addKrw) * 100) / 100;
+  saveLocalBillingState(st);
+  return renderBillingDashboard();
 }
 function setWebzine(on) { S.meta.use_webzine = !!on; renderWebzine(); }
 
@@ -3393,6 +3938,7 @@ async function generateSlotAiImage(targetSlot, customPrompt, isBatch) {
     obj.show_visual = true;
     obj.imagePrompt = res.prompt || promptText;
     obj.visual_image = res.dataUrl;
+    recordControlTowerImageLocal(res.engine || 'imagen-4.0-generate-001', 1);
     if (isThumb) renderT1(); else renderT2();
     if (!isBatch) {
       if (stEl) {
@@ -3520,6 +4066,7 @@ async function autoGenerateCampaignVisuals(forceRegen) {
       obj.visual_image = res.dataUrl;
       obj.imagePrompt = res.prompt || prompt;
       obj.visual_loading = false;
+      recordControlTowerImageLocal(res.engine || 'imagen-4.0-generate-001', 1);
       okCount++;
     } catch (err) {
       if (myToken !== autoVisualGenToken) return { generated: okCount, mode: 'cancelled' };
@@ -3711,6 +4258,11 @@ function bind() {
           $('#ai-img-modal').hidden = true;
           return;
         }
+        case 'billing-refresh': return await refreshBillingStats(false);
+        case 'billing-save-limit': return await saveBillingDailyLimit();
+        case 'billing-apply-override': return await applyBillingSimulatorOverride();
+        case 'billing-reset-override': return await restoreBillingRealValues();
+        case 'billing-save-prepaid': return await saveBillingPrepaidCredit();
       }
     } catch (err) { console.error(err); toast('❌ ' + err.message, { type: 'err', ms: 6000 }); }
   });
@@ -3986,16 +4538,22 @@ function init() {
         toast('📌 Proposal.html에서 제출된 고객 확정·수정 메모가 포스트잇 배너에 실시간 반영되었습니다!', { type: 'ok', ms: 5500 });
       }
     }
+    if (e.key === BILLING_STORAGE_KEY) {
+      BILLING_STATE = loadLocalBillingState();
+      renderBillingDashboard();
+    }
   });
 
   const h = location.hash.replace('#', '');
-  if (h === 'webzine') switchMenu('webzine'); else if (/^tab[1-5]$/.test(h)) switchTab(h);
+  if (h === 'webzine') switchMenu('webzine'); else if (h === 'billing') switchMenu('billing'); else if (/^tab[1-5]$/.test(h)) switchTab(h);
   renderExternalPlatformGuard(true);
   renderQuickModeBanner(true);
+  renderBillingDashboard();
 
   window.LB = { state: () => { syncFromDom(); return S; }, qaMeta: () => ACTIVE_QA_META, paidList: () => PAID_INTAKE_LIST, toCampaignMaster, fixUrlSpacing, fixSheetVars, findBannedWords, loadPreset,
                 openState: d => { S = stateFromData(d, null); renderAll(); renderExternalPlatformGuard(true); renderQuickModeBanner(true); if (!S.meta.skip_image_gen && (S.meta.auto_generate_visuals || S.meta.industry_code === 'custom_ai')) autoGenerateCampaignVisuals(false); },
                 refreshIntake, loadIntake, loadDemoIntakeList, loadLocalBridgeToCockpit, renderQaPostItBanner, renderExternalPlatformGuard, renderQuickModeBanner, fillDeferredAiVisuals, classifyQaMemo,
+                refreshBillingStats, renderBillingDashboard, saveBillingDailyLimit, applyBillingSimulatorOverride, restoreBillingRealValues, saveBillingPrepaidCredit, recordControlTowerImageLocal, getBillingState: () => computeBillingViewModel(loadLocalBillingState()),
                 doThumbPng, doLandingPng, doFriendtalkJpg, doCarouselPng, doZip, switchTab, switchMenu, setWebzine, setZoom, runPinpointAi, toggleSlotVisual, cycleSlotStock, openAiImgModal, translateAiImgPrompt, generateSlotAiImage, runBatchVisualAi, autoGenerateCampaignVisuals, withCapture, compressFile, updateAiKeyBadge };
   console.log('✅ 고마워톡 조종석 초기화 완료');
   if (/[?&]selftest\b/.test(location.search)) { const s = document.createElement('script'); s.src = 'tests/phase1_selftest.js'; document.body.appendChild(s); }

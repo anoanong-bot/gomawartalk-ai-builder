@@ -43,6 +43,7 @@ var FOLDER_NAME_DEFAULT = "파트너접수함";
 var SHEET_NAME_CONTROL = "파트너캠페인관제탑";
 var SHEET_NAME_HISTORY = "캠페인접수이력";
 var SHEET_NAME_REPORTS = "파트너제보함";
+var SHEET_NAME_BILLING = "AI토큰과금장부";
 var SHEET_NAME_APPROVED_PARTNERS = "승인파트너명단";
 var SHEET_NAME_PARTNERS = "파트너목록";
 var DEFAULT_GEMINI_MODEL = "models/gemini-3.8-flash";
@@ -60,6 +61,32 @@ var QUOTA_LIMIT_STARTER_MONTHLY = 2;
 var QUOTA_LIMIT_PRO_MONTHLY = 10;
 
 var CIRCUIT_BREAKER_THRESHOLD = 3;
+
+// V4.5 2-Track 토큰·과금 장부 & 일 3,000원 서킷 브레이커 상수
+var BILLING_LEDGER_PROP_KEY = "GMT_V45_BILLING_LEDGER";
+var BILLING_DAILY_FREE_USER_PROP_KEY = "GMT_V45_DAILY_FREE_USER_CALLS";
+var TRACK_FREE_FUNNEL = "FREE_FUNNEL";
+var TRACK_PAID_PRODUCTION = "PAID_PRODUCTION";
+var DEFAULT_USD_TO_KRW = 1450;
+var DEFAULT_DAILY_FREE_LIMIT_KRW = 3000;
+var DAILY_FREE_CHAT_LIMIT = 6;
+var MAX_THINKING_BUDGET = 512;
+
+var BILLING_HEADERS_V45 = [
+  "기록일시",
+  "회계트랙",
+  "유형",
+  "모델",
+  "등급",
+  "사용자ID",
+  "입력토큰",
+  "출력토큰",
+  "추론토큰",
+  "총토큰",
+  "이미지장수",
+  "예상USD",
+  "예상KRW"
+];
 
 var CONTROL_HEADERS_V23 = [
   "접수일시",
@@ -162,6 +189,10 @@ function jsonResponse_(obj) {
 
 function getCurrentYearMonth_() {
   return Utilities.formatDate(new Date(), "Asia/Seoul", "yyyy-MM");
+}
+
+function getCurrentDateKey_() {
+  return Utilities.formatDate(new Date(), "Asia/Seoul", "yyyy-MM-dd");
 }
 
 function getNowDisplay_() {
@@ -582,12 +613,21 @@ function doGet(e) {
       return jsonResponse_({
         ok: true,
         service: "Gomawartalk Backend_Proxy",
-        version: "V2.9-0",
+        version: "V4.5-0",
         defaultModel: DEFAULT_GEMINI_MODEL,
         currentMonth: getCurrentYearMonth_(),
         webhookConfigured: !!getGoogleChatWebhookUrl_(),
+        circuitBreaker: getCircuitBreakerStatus_(),
         timestamp: new Date().toISOString()
       });
+    }
+
+    if (action === "billing_stats" || action === "get_billing_stats") {
+      return jsonResponse_(getBillingStatsResponse_());
+    }
+
+    if (action === "circuit_status") {
+      return jsonResponse_({ ok: true, circuitBreaker: getCircuitBreakerStatus_() });
     }
 
     if (action === "list_paid") {
@@ -670,6 +710,22 @@ function doPost(e) {
 
     if (action === "lookup_partner") {
       return jsonResponse_(handleLookupPartner_(body));
+    }
+
+    if (action === "billing_stats" || action === "get_billing_stats") {
+      return jsonResponse_(getBillingStatsResponse_());
+    }
+
+    if (action === "set_billing_config" || action === "update_billing_config") {
+      return jsonResponse_(handleUpdateBillingConfig_(body));
+    }
+
+    if (action === "log_blocked_free_visitor") {
+      return jsonResponse_(handleLogBlockedFreeVisitor_(body));
+    }
+
+    if (action === "record_client_image_usage") {
+      return jsonResponse_(handleRecordClientImageUsage_(body));
     }
 
     return jsonResponse_({ ok: false, error: "지원하지 않는 POST action입니다: " + action });
@@ -1180,11 +1236,15 @@ function verifyUserAndQuota(body) {
     var adminName = String(req.name || req.owner_name || "관리자(로컬테스트)").trim();
     var adminPhone = normalizePhone_(req.phone || "01000000000");
     var adminUid = "ADMIN_LOCAL_TEST";
+    var adminCb = getCircuitBreakerStatus_();
     return {
       ok: true,
       verified: true,
       isAdminBypass: true,
       allowed: true,
+      circuitBlocked: false,
+      vipFastLane: !!adminCb.tripped,
+      circuitBreaker: adminCb,
       userToken: signUserToken_(adminUid, adminName, adminPhone),
       user: {
         kakao_user_id: adminUid,
@@ -1324,12 +1384,24 @@ function verifyUserAndQuota(body) {
 
     var quota = evaluateQuota_(tier, totalUsed, monthlyUsed, lastMonth, currentMonth);
     var userToken = signUserToken_(profile.kakao_user_id, profile.name, profile.phone);
+    var cbStatus = getCircuitBreakerStatus_();
+    var isPaid = isPaidTier_(tier);
+    var isCircuitBlocked = !!(cbStatus && cbStatus.tripped && !isPaid);
+    var isVipFastLane = !!(cbStatus && cbStatus.tripped && isPaid);
+
+    if (isCircuitBlocked) {
+      incrementBlockedFreeVisitor_();
+      cbStatus = getCircuitBreakerStatus_();
+    }
 
     return {
       ok: true,
       verified: true,
       isAdminBypass: false,
-      allowed: quota.allowed,
+      allowed: isCircuitBlocked ? false : quota.allowed,
+      circuitBlocked: isCircuitBlocked,
+      vipFastLane: isVipFastLane,
+      circuitBreaker: cbStatus,
       userToken: userToken,
       user: {
         kakao_user_id: profile.kakao_user_id,
@@ -2517,9 +2589,10 @@ function invokeGeminiEndpoint_(apiKey, modelName, promptText, systemPrompt, temp
   if (responseMimeType) {
     genConfig.responseMimeType = String(responseMimeType);
   }
-  // Flash 계열 사고(thinking) 토큰으로 인한 출력 고갈/지연 방지 (명시적 0 전달 또는 JSON 응답 시 기본 0 적용)
+  // V4.5 품질 유지 + 숨은 추론(thinking) 토큰 누수 원천 차단 (상한 MAX_THINKING_BUDGET 캡 적용)
   if (thinkingBudget !== undefined && thinkingBudget !== null && /flash/i.test(cleanName)) {
-    genConfig.thinkingConfig = { thinkingBudget: Number(thinkingBudget) };
+    var cappedBudget = Math.min(MAX_THINKING_BUDGET, Math.max(0, Number(thinkingBudget) || 0));
+    genConfig.thinkingConfig = { thinkingBudget: cappedBudget };
   }
   var payload = {
     contents: [{ role: "user", parts: [{ text: promptText }] }],
@@ -2536,14 +2609,29 @@ function invokeGeminiEndpoint_(apiKey, modelName, promptText, systemPrompt, temp
   });
 }
 
-function callGemini_(promptText, systemPrompt, temperature, maxTokens, responseMimeType, thinkingBudget) {
+function extractUsageMetadata_(parsed) {
+  var um = (parsed && parsed.usageMetadata) ? parsed.usageMetadata : {};
+  var pTok = Number(um.promptTokenCount || 0) || 0;
+  var cTok = Number(um.candidatesTokenCount || 0) || 0;
+  var tTok = Number(um.thoughtsTokenCount || 0) || 0;
+  var totTok = Number(um.totalTokenCount || 0) || (pTok + cTok + tTok);
+  return {
+    promptTokenCount: pTok,
+    candidatesTokenCount: cTok,
+    thoughtsTokenCount: tTok,
+    totalTokenCount: totTok
+  };
+}
+
+function callGeminiWithUsage_(promptText, systemPrompt, temperature, maxTokens, responseMimeType, thinkingBudget) {
   var apiKey = getProp_("GEMINI_API_KEY", "");
   if (!apiKey) {
     throw new Error("스크립트 속성에 GEMINI_API_KEY가 설정되지 않았습니다.");
   }
 
   var resolvedMaxTokens = Math.max(Number(maxTokens) || 0, 2048);
-  var resolvedThinking = (thinkingBudget !== undefined && thinkingBudget !== null) ? thinkingBudget : 0;
+  var rawThinking = (thinkingBudget !== undefined && thinkingBudget !== null) ? Number(thinkingBudget) : 0;
+  var resolvedThinking = isNaN(rawThinking) ? 0 : Math.min(MAX_THINKING_BUDGET, Math.max(0, rawThinking));
 
   var cache = null;
   var cachedModel = "";
@@ -2586,15 +2674,19 @@ function callGemini_(promptText, systemPrompt, temperature, maxTokens, responseM
           if (cache) cache.put("ACTIVE_GEMINI_MODEL_CACHE", modelName, 600);
         } catch (ce) {}
         setProp_("GEMINI_CONSECUTIVE_ERRORS", "0");
-        return extracted;
+        return {
+          text: extracted,
+          model: modelName,
+          usage: extractUsageMetadata_(parsed)
+        };
       }
     }
     return null;
   }
 
   for (var i = 0; i < tryOrder.length; i++) {
-    var okText = attemptModel_(tryOrder[i]);
-    if (okText !== null) return okText;
+    var okRes = attemptModel_(tryOrder[i]);
+    if (okRes !== null) return okRes;
   }
 
   // 기본/캐시 모델 실패 시 실시간 /v1beta/models 탐색 후 상위 4개 후보 순차 시도
@@ -2604,8 +2696,8 @@ function callGemini_(promptText, systemPrompt, temperature, maxTokens, responseM
     var candModel = discovered[j];
     if (tried[candModel]) continue;
     attempts++;
-    var fallbackText = attemptModel_(candModel);
-    if (fallbackText !== null) return fallbackText;
+    var fallbackRes = attemptModel_(candModel);
+    if (fallbackRes !== null) return fallbackRes;
   }
 
   var cb = recordCircuitBreakerError_("GEMINI", "HTTP " + lastCode + " " + String(lastText || "").slice(0, 120), -1);
@@ -2618,11 +2710,17 @@ function callGemini_(promptText, systemPrompt, temperature, maxTokens, responseM
   throw new Error("Gemini API 오류 (HTTP " + lastCode + "): " + String(lastText || "").slice(0, 200));
 }
 
+function callGemini_(promptText, systemPrompt, temperature, maxTokens, responseMimeType, thinkingBudget) {
+  var result = callGeminiWithUsage_(promptText, systemPrompt, temperature, maxTokens, responseMimeType, thinkingBudget);
+  return result.text;
+}
+
 function handleGenerateImageProxy_(body) {
   var apiKey = getProp_("GEMINI_API_KEY", "");
   if (!apiKey) {
     return { ok: false, error: "스크립트 속성에 GEMINI_API_KEY가 설정되지 않았습니다." };
   }
+  // V4.5: 관제탑 수동 이미지 생성은 횟수 제한·무료 서킷 브레이커 미적용 (트랙 B 원가 장부에만 정확 기록)
   var promptText = String(body.prompt || "");
   var aspectRatio = String(body.aspectRatio || "16:9");
   var imagenModels = ["models/imagen-4.0-generate-001", "models/imagen-3.0-generate-002"];
@@ -2643,7 +2741,22 @@ function handleGenerateImageProxy_(body) {
       var pred = (d.predictions && d.predictions[0]) || (d.generatedImages && d.generatedImages[0]);
       var b64 = pred && (pred.bytesBase64Encoded || (pred.image && (pred.image.bytesBase64Encoded || pred.image.imageBytes)));
       if (b64) {
-        return { ok: true, dataUrl: "data:image/png;base64," + b64, engine: imagenModels[i] };
+        var billedImg = recordBillingUsage_({
+          track: TRACK_PAID_PRODUCTION,
+          kind: "IMAGE",
+          model: imagenModels[i],
+          tier: "ADMIN",
+          userId: "CONTROL_TOWER",
+          imageCount: 1
+        });
+        return {
+          ok: true,
+          dataUrl: "data:image/png;base64," + b64,
+          engine: imagenModels[i],
+          billingTrack: TRACK_PAID_PRODUCTION,
+          costUsd: billedImg.costUsd,
+          costKrw: billedImg.costKrw
+        };
       }
     }
   }
@@ -2662,12 +2775,126 @@ function extractJsonSafe_(rawText) {
   }
 }
 
+function resolveChatBillingContext_(body) {
+  body = body || {};
+  var isAdmin = isLocalOrAdminBypass_(body);
+  var userId = String(body.kakao_user_id || body.kakaoUserId || "").trim();
+  var deviceId = String(body.deviceId || body.device_id || "").trim();
+  var tier = TIER_LEAD;
+  var track = TRACK_FREE_FUNNEL;
+
+  if (isAdmin) {
+    return {
+      isAdmin: true,
+      tier: TIER_PRO,
+      track: TRACK_PAID_PRODUCTION,
+      userId: userId || "ADMIN_LOCAL_TEST",
+      dailyKey: userId || deviceId || "ADMIN_LOCAL_TEST"
+    };
+  }
+
+  var tokenStr = String(body.userToken || body.partnerToken || "").trim();
+  var decoded = tokenStr ? verifyUserToken_(tokenStr) : null;
+  if (decoded && decoded.uid) {
+    userId = String(decoded.uid);
+    if (userId === "ADMIN_LOCAL_TEST") {
+      return {
+        isAdmin: true,
+        tier: TIER_PRO,
+        track: TRACK_PAID_PRODUCTION,
+        userId: userId,
+        dailyKey: userId
+      };
+    }
+    try {
+      var sheet = getOrInitControlSheet_();
+      if (sheet) {
+        var hRow = detectControlHeaderRow_(sheet);
+        var lookup = findUserRowsInControlSheet_(sheet, hRow, userId, decoded.phone || "");
+        if (lookup && lookup.matchedIndices && lookup.matchedIndices.length > 0) {
+          tier = normalizeTier_(lookup.bestTier);
+        }
+      }
+    } catch (lookupErr) {
+      Logger.log("[resolveChatBillingContext_ Warning] " + lookupErr);
+    }
+  } else if (body.tier && isPaidTier_(body.tier) && body.source === "control_tower") {
+    tier = normalizeTier_(body.tier);
+  }
+
+  track = isPaidTier_(tier) ? TRACK_PAID_PRODUCTION : TRACK_FREE_FUNNEL;
+  return {
+    isAdmin: false,
+    tier: tier,
+    track: track,
+    userId: userId || deviceId || "ANON_FREE",
+    dailyKey: userId || deviceId || "ANON_FREE"
+  };
+}
+
 function handleChatProxy_(body) {
+  body = body || {};
+  var ctx = resolveChatBillingContext_(body);
+  var chatPhase = String(body.chatPhase || body.phase || "").trim().toLowerCase();
+
+  // 트랙 A (무료 회원) 이중 방어선: 1) 일 3,000원 서킷 브레이커 차단 + 2) 일일 무료 호출 상한(6회) 어뷰징 차단
+  if (ctx.track === TRACK_FREE_FUNNEL) {
+    var cb = getCircuitBreakerStatus_();
+    if (cb && cb.tripped) {
+      return {
+        ok: false,
+        circuitBlocked: true,
+        code: "FREE_CIRCUIT_BREAKER",
+        circuitBreaker: cb,
+        error: "오늘 사용량 폭주로 무료 이용이 마감되었어요"
+      };
+    }
+    var countTowardDailyCap = (chatPhase === "phase_a" || chatPhase === "phase_a_revise" || chatPhase === "");
+    if (countTowardDailyCap) {
+      var dailyStatus = checkAndConsumeDailyFreeChat_(ctx.dailyKey, false);
+      if (!dailyStatus.allowed) {
+        return {
+          ok: false,
+          dailyFreeLimitExceeded: true,
+          code: "DAILY_FREE_CHAT_LIMIT",
+          dailyUsed: dailyStatus.used,
+          dailyLimit: dailyStatus.limit,
+          error: "오늘 무료 방향 잡기 이용 횟수(" + dailyStatus.limit + "회)를 모두 사용하셨어요."
+        };
+      }
+    }
+  }
+
   var userText = String(body.userText || "");
   var sys = String(body.systemPrompt || "당신은 고마워톡 전문 컨설턴트입니다. 카카오 알림톡 규정을 준수하여 친절하게 답변하세요.");
   var tb = (body.thinkingBudget !== undefined && body.thinkingBudget !== null) ? body.thinkingBudget : 0;
-  var reply = callGemini_(userText, sys, body.temperature, body.maxOutputTokens || 4096, body.responseMimeType || "", tb);
-  return { ok: true, reply: reply };
+  var aiRes = callGeminiWithUsage_(userText, sys, body.temperature, body.maxOutputTokens || 4096, body.responseMimeType || "", tb);
+
+  var billed = recordBillingUsage_({
+    track: ctx.track,
+    kind: "TEXT",
+    model: aiRes.model,
+    tier: ctx.tier,
+    userId: ctx.userId,
+    usage: aiRes.usage,
+    isNewSession: body.isNewSession === true
+  });
+
+  var dailyAfter = null;
+  if (ctx.track === TRACK_FREE_FUNNEL && (chatPhase === "phase_a" || chatPhase === "phase_a_revise" || chatPhase === "")) {
+    dailyAfter = checkAndConsumeDailyFreeChat_(ctx.dailyKey, true);
+  }
+
+  return {
+    ok: true,
+    reply: aiRes.text,
+    model: aiRes.model,
+    usage: aiRes.usage,
+    billingTrack: ctx.track,
+    costUsd: billed.costUsd,
+    costKrw: billed.costKrw,
+    dailyFreeChat: dailyAfter
+  };
 }
 
 function handlePinpointEdit_(body) {
@@ -2676,12 +2903,29 @@ function handlePinpointEdit_(body) {
   var currentTabJson = JSON.stringify(body.currentData || {});
   var sys = "당신은 고마워톡 캠페인 카피라이터입니다. 사용자의 수정 지시를 반영해 입력된 JSON과 동일한 구조의 JSON만 반환하세요. 알림톡 금지어(할인, 특가, 이벤트, 무료증정)는 알림톡 영역에 절대 넣지 마세요.";
   var prompt = "현재 탭(" + tabId + ") 데이터:\n" + currentTabJson + "\n\n수정 지시:\n" + instruction + "\n\n수정된 JSON만 중괄호로 감싸서 출력하세요.";
-  var raw = callGemini_(prompt, sys, 0.4, 4096, "application/json");
-  var updated = extractJsonSafe_(raw);
+  var aiRes = callGeminiWithUsage_(prompt, sys, 0.4, 4096, "application/json", 0);
+  var billed = recordBillingUsage_({
+    track: TRACK_PAID_PRODUCTION,
+    kind: "TEXT",
+    model: aiRes.model,
+    tier: "ADMIN",
+    userId: "CONTROL_TOWER",
+    usage: aiRes.usage,
+    isNewSession: false
+  });
+  var updated = extractJsonSafe_(aiRes.text);
   if (!updated) {
-    return { ok: false, error: "AI 응답에서 JSON을 추출하지 못했습니다.", raw: raw };
+    return { ok: false, error: "AI 응답에서 JSON을 추출하지 못했습니다.", raw: aiRes.text };
   }
-  return { ok: true, updatedData: updated };
+  return {
+    ok: true,
+    updatedData: updated,
+    model: aiRes.model,
+    usage: aiRes.usage,
+    billingTrack: TRACK_PAID_PRODUCTION,
+    costUsd: billed.costUsd,
+    costKrw: billed.costKrw
+  };
 }
 
 /* =========================================================================
@@ -2708,4 +2952,480 @@ function testGoogleChatWebhook() {
     code: result && result.code ? result.code : 0,
     result: result
   };
+}
+
+/* =========================================================================
+ * 10. V4.5 2-Track 실측 토큰·과금 장부 & 일일 3,000원 무료 서킷 브레이커 엔진
+ *     - 트랙 A (FREE_FUNNEL): 무료 회원 인터뷰봇 API 비용 -> 서킷 브레이커 단독 연동
+ *     - 트랙 B (PAID_PRODUCTION): Starter/Pro 유료 회원 + 관제탑 수동 이미지 생성 (횟수 제한 없음, 서킷 브레이커 미연동)
+ * ========================================================================= */
+function getModelPricing_(modelName, isImage) {
+  var m = String(modelName || "").toLowerCase();
+  if (isImage || /imagen/i.test(m)) {
+    if (/imagen-3/i.test(m)) {
+      return { kind: "IMAGE", perImageUsd: 0.03, label: "Imagen 3 ($0.03/장)" };
+    }
+    return { kind: "IMAGE", perImageUsd: 0.04, label: "Imagen 4 ($0.04/장)" };
+  }
+  if (/pro/i.test(m)) {
+    return { kind: "TEXT", inPer1M: 1.25, outPer1M: 10.0, label: "Gemini Pro ($1.25 / $10.00)" };
+  }
+  if (/lite/i.test(m)) {
+    return { kind: "TEXT", inPer1M: 0.10, outPer1M: 0.40, label: "Gemini Flash-Lite ($0.10 / $0.40)" };
+  }
+  // 표준 고성능 Flash (gemini-3.8-flash 등)
+  return { kind: "TEXT", inPer1M: 0.30, outPer1M: 2.50, label: "Gemini Flash ($0.30 / $2.50)" };
+}
+
+function roundMoney_(n, digits) {
+  var p = Math.pow(10, digits || 2);
+  return Math.round((Number(n) || 0) * p) / p;
+}
+
+function calculateTextCost_(modelName, usage, usdToKrw) {
+  var u = usage || {};
+  var pTok = Math.max(0, Number(u.promptTokenCount) || 0);
+  var cTok = Math.max(0, Number(u.candidatesTokenCount) || 0);
+  var tTok = Math.max(0, Number(u.thoughtsTokenCount) || 0);
+  var rate = getModelPricing_(modelName, false);
+  var fx = (Number(usdToKrw) > 0) ? Number(usdToKrw) : DEFAULT_USD_TO_KRW;
+  var usd = ((pTok / 1000000) * rate.inPer1M) + (((cTok + tTok) / 1000000) * rate.outPer1M);
+  var krw = usd * fx;
+  return {
+    usd: roundMoney_(usd, 6),
+    krw: roundMoney_(krw, 2),
+    rate: rate
+  };
+}
+
+function calculateImageCost_(modelName, imageCount, usdToKrw) {
+  var cnt = Math.max(0, Number(imageCount) || 0);
+  var rate = getModelPricing_(modelName, true);
+  var fx = (Number(usdToKrw) > 0) ? Number(usdToKrw) : DEFAULT_USD_TO_KRW;
+  var usd = cnt * rate.perImageUsd;
+  var krw = usd * fx;
+  return {
+    usd: roundMoney_(usd, 6),
+    krw: roundMoney_(krw, 2),
+    rate: rate
+  };
+}
+
+function createEmptyTodayBucket_(dateKey) {
+  return {
+    date: dateKey || getCurrentDateKey_(),
+    freeTextCalls: 0,
+    freePromptTokens: 0,
+    freeOutputTokens: 0,
+    freeThoughtTokens: 0,
+    freeTotalTokens: 0,
+    freeCostUsd: 0,
+    freeCostKrw: 0,
+    paidTextCalls: 0,
+    paidPromptTokens: 0,
+    paidOutputTokens: 0,
+    paidThoughtTokens: 0,
+    paidTotalTokens: 0,
+    paidTextCostUsd: 0,
+    paidTextCostKrw: 0,
+    paidImageCount: 0,
+    paidImageCostUsd: 0,
+    paidImageCostKrw: 0,
+    blockedFreeVisitorsToday: 0,
+    interviewSessionsToday: 0
+  };
+}
+
+function createEmptyMonthBucket_(ymKey) {
+  return {
+    ym: ymKey || getCurrentYearMonth_(),
+    freeTextCalls: 0,
+    freeTotalTokens: 0,
+    freeCostUsd: 0,
+    freeCostKrw: 0,
+    paidTextCalls: 0,
+    paidTotalTokens: 0,
+    paidTextCostUsd: 0,
+    paidTextCostKrw: 0,
+    paidImageCount: 0,
+    paidImageCostUsd: 0,
+    paidImageCostKrw: 0,
+    blockedFreeVisitorsMonth: 0,
+    interviewSessionsMonth: 0
+  };
+}
+
+function loadBillingLedger_() {
+  var todayKey = getCurrentDateKey_();
+  var monthKey = getCurrentYearMonth_();
+  var raw = getProp_(BILLING_LEDGER_PROP_KEY, "");
+  var ledger = null;
+  if (raw) {
+    try {
+      ledger = JSON.parse(raw);
+    } catch (e) {
+      ledger = null;
+    }
+  }
+  if (!ledger || typeof ledger !== "object") {
+    ledger = {};
+  }
+  if (!ledger.config || typeof ledger.config !== "object") {
+    ledger.config = {};
+  }
+  if (!(Number(ledger.config.dailyFreeLimitKrw) > 0)) {
+    ledger.config.dailyFreeLimitKrw = DEFAULT_DAILY_FREE_LIMIT_KRW;
+  }
+  if (!(Number(ledger.config.usdToKrw) > 0)) {
+    ledger.config.usdToKrw = DEFAULT_USD_TO_KRW;
+  }
+  if (ledger.config.overrideFreeSpendKrw === undefined) {
+    ledger.config.overrideFreeSpendKrw = null;
+  }
+  if (ledger.config.prepaidCreditKrw === undefined || isNaN(Number(ledger.config.prepaidCreditKrw))) {
+    ledger.config.prepaidCreditKrw = 0;
+  }
+
+  if (!ledger.today || ledger.today.date !== todayKey) {
+    ledger.today = createEmptyTodayBucket_(todayKey);
+  }
+  if (!ledger.month || ledger.month.ym !== monthKey) {
+    ledger.month = createEmptyMonthBucket_(monthKey);
+  }
+  return ledger;
+}
+
+function saveBillingLedger_(ledger) {
+  setProp_(BILLING_LEDGER_PROP_KEY, JSON.stringify(ledger));
+}
+
+function getCircuitBreakerStatus_(ledgerOpt) {
+  var ledger = ledgerOpt || loadBillingLedger_();
+  var cfg = ledger.config || {};
+  var td = ledger.today || createEmptyTodayBucket_(getCurrentDateKey_());
+  var limitKrw = (Number(cfg.dailyFreeLimitKrw) > 0) ? Number(cfg.dailyFreeLimitKrw) : DEFAULT_DAILY_FREE_LIMIT_KRW;
+  var actualFreeKrw = roundMoney_(Number(td.freeCostKrw) || 0, 2);
+  var hasOverride = (cfg.overrideFreeSpendKrw !== null && cfg.overrideFreeSpendKrw !== undefined && String(cfg.overrideFreeSpendKrw).trim() !== "" && !isNaN(Number(cfg.overrideFreeSpendKrw)));
+  var overrideVal = hasOverride ? Math.max(0, Number(cfg.overrideFreeSpendKrw)) : null;
+  // 오직 트랙 A(무료 유입 비용)만 서킷 브레이커 기준! 트랙 B(유료/이미지)는 절대 합산 금지!
+  var effectiveFreeKrw = hasOverride ? roundMoney_(overrideVal, 2) : actualFreeKrw;
+  var ratioPct = limitKrw > 0 ? roundMoney_((effectiveFreeKrw / limitKrw) * 100, 1) : 0;
+  var tripped = (effectiveFreeKrw >= limitKrw);
+  var warning = (!tripped && ratioPct >= 80);
+
+  return {
+    tripped: tripped,
+    warning: warning,
+    isTestOverride: hasOverride,
+    overrideFreeSpendKrw: overrideVal,
+    actualFreeSpendKrw: actualFreeKrw,
+    effectiveFreeSpendKrw: effectiveFreeKrw,
+    dailyFreeLimitKrw: limitKrw,
+    usageRatioPct: ratioPct,
+    blockedFreeVisitorsToday: Number(td.blockedFreeVisitorsToday) || 0,
+    date: td.date || getCurrentDateKey_()
+  };
+}
+
+function getOrCreateBillingSheet_() {
+  var ss = getControlSpreadsheet_();
+  if (!ss) return null;
+  var sheet = ss.getSheetByName(SHEET_NAME_BILLING);
+  if (!sheet) {
+    sheet = ss.insertSheet(SHEET_NAME_BILLING);
+    var colCount = BILLING_HEADERS_V45.length;
+    if (sheet.getMaxColumns && sheet.getMaxColumns() < colCount) {
+      sheet.insertColumnsAfter(sheet.getMaxColumns(), colCount - sheet.getMaxColumns());
+    }
+    sheet.getRange(1, 1, 1, colCount)
+      .setValues([BILLING_HEADERS_V45])
+      .setBackground("#182232")
+      .setFontColor("#FFFFFF")
+      .setFontWeight("bold")
+      .setHorizontalAlignment("center")
+      .setVerticalAlignment("middle");
+    if (sheet.setFrozenRows) sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+
+function recordBillingUsage_(entry) {
+  entry = entry || {};
+  var track = (entry.track === TRACK_PAID_PRODUCTION) ? TRACK_PAID_PRODUCTION : TRACK_FREE_FUNNEL;
+  var kind = (entry.kind === "IMAGE") ? "IMAGE" : "TEXT";
+  var model = String(entry.model || DEFAULT_GEMINI_MODEL);
+  var tier = String(entry.tier || TIER_LEAD);
+  var userId = String(entry.userId || "-");
+  var usage = entry.usage || {};
+  var imageCount = (kind === "IMAGE") ? Math.max(1, Number(entry.imageCount) || 1) : 0;
+
+  var lock = LockService.getScriptLock();
+  var locked = lock.tryLock(8000);
+  var costObj = { usd: 0, krw: 0 };
+  try {
+    var ledger = loadBillingLedger_();
+    var fx = ledger.config.usdToKrw || DEFAULT_USD_TO_KRW;
+    if (kind === "IMAGE") {
+      costObj = calculateImageCost_(model, imageCount, fx);
+      // 관제탑 수동 이미지 생성은 무조건 트랙 B에 기록
+      ledger.today.paidImageCount += imageCount;
+      ledger.today.paidImageCostUsd = roundMoney_(ledger.today.paidImageCostUsd + costObj.usd, 6);
+      ledger.today.paidImageCostKrw = roundMoney_(ledger.today.paidImageCostKrw + costObj.krw, 2);
+      ledger.month.paidImageCount += imageCount;
+      ledger.month.paidImageCostUsd = roundMoney_(ledger.month.paidImageCostUsd + costObj.usd, 6);
+      ledger.month.paidImageCostKrw = roundMoney_(ledger.month.paidImageCostKrw + costObj.krw, 2);
+    } else {
+      var pTok = Math.max(0, Number(usage.promptTokenCount) || 0);
+      var cTok = Math.max(0, Number(usage.candidatesTokenCount) || 0);
+      var tTok = Math.max(0, Number(usage.thoughtsTokenCount) || 0);
+      var totTok = Math.max(0, Number(usage.totalTokenCount) || (pTok + cTok + tTok));
+      costObj = calculateTextCost_(model, {
+        promptTokenCount: pTok,
+        candidatesTokenCount: cTok,
+        thoughtsTokenCount: tTok
+      }, fx);
+
+      if (track === TRACK_FREE_FUNNEL) {
+        ledger.today.freeTextCalls += 1;
+        ledger.today.freePromptTokens += pTok;
+        ledger.today.freeOutputTokens += cTok;
+        ledger.today.freeThoughtTokens += tTok;
+        ledger.today.freeTotalTokens += totTok;
+        ledger.today.freeCostUsd = roundMoney_(ledger.today.freeCostUsd + costObj.usd, 6);
+        ledger.today.freeCostKrw = roundMoney_(ledger.today.freeCostKrw + costObj.krw, 2);
+
+        ledger.month.freeTextCalls += 1;
+        ledger.month.freeTotalTokens += totTok;
+        ledger.month.freeCostUsd = roundMoney_(ledger.month.freeCostUsd + costObj.usd, 6);
+        ledger.month.freeCostKrw = roundMoney_(ledger.month.freeCostKrw + costObj.krw, 2);
+      } else {
+        ledger.today.paidTextCalls += 1;
+        ledger.today.paidPromptTokens += pTok;
+        ledger.today.paidOutputTokens += cTok;
+        ledger.today.paidThoughtTokens += tTok;
+        ledger.today.paidTotalTokens += totTok;
+        ledger.today.paidTextCostUsd = roundMoney_(ledger.today.paidTextCostUsd + costObj.usd, 6);
+        ledger.today.paidTextCostKrw = roundMoney_(ledger.today.paidTextCostKrw + costObj.krw, 2);
+
+        ledger.month.paidTextCalls += 1;
+        ledger.month.paidTotalTokens += totTok;
+        ledger.month.paidTextCostUsd = roundMoney_(ledger.month.paidTextCostUsd + costObj.usd, 6);
+        ledger.month.paidTextCostKrw = roundMoney_(ledger.month.paidTextCostKrw + costObj.krw, 2);
+      }
+
+      if (entry.isNewSession) {
+        ledger.today.interviewSessionsToday += 1;
+        ledger.month.interviewSessionsMonth += 1;
+      }
+    }
+
+    saveBillingLedger_(ledger);
+
+    // 감사 로그 시트 기록 (best-effort)
+    try {
+      var bSheet = getOrCreateBillingSheet_();
+      if (bSheet) {
+        var nextR = Math.max(2, bSheet.getLastRow() + 1);
+        bSheet.getRange(nextR, 1, 1, BILLING_HEADERS_V45.length).setValues([[
+          getNowDisplay_(),
+          track,
+          kind,
+          model,
+          tier,
+          userId,
+          Number(usage.promptTokenCount) || 0,
+          Number(usage.candidatesTokenCount) || 0,
+          Number(usage.thoughtsTokenCount) || 0,
+          Number(usage.totalTokenCount) || 0,
+          imageCount,
+          costObj.usd,
+          costObj.krw
+        ]]);
+      }
+    } catch (sheetErr) {
+      Logger.log("[recordBillingUsage_ Sheet Warning] " + sheetErr);
+    }
+  } finally {
+    if (locked) lock.releaseLock();
+  }
+
+  return {
+    track: track,
+    kind: kind,
+    costUsd: costObj.usd,
+    costKrw: costObj.krw
+  };
+}
+
+function incrementBlockedFreeVisitor_() {
+  var lock = LockService.getScriptLock();
+  var locked = lock.tryLock(5000);
+  try {
+    var ledger = loadBillingLedger_();
+    ledger.today.blockedFreeVisitorsToday = (Number(ledger.today.blockedFreeVisitorsToday) || 0) + 1;
+    ledger.month.blockedFreeVisitorsMonth = (Number(ledger.month.blockedFreeVisitorsMonth) || 0) + 1;
+    saveBillingLedger_(ledger);
+    return ledger.today.blockedFreeVisitorsToday;
+  } finally {
+    if (locked) lock.releaseLock();
+  }
+}
+
+function handleLogBlockedFreeVisitor_(body) {
+  var count = incrementBlockedFreeVisitor_();
+  return {
+    ok: true,
+    blockedFreeVisitorsToday: count,
+    circuitBreaker: getCircuitBreakerStatus_()
+  };
+}
+
+function handleRecordClientImageUsage_(body) {
+  body = body || {};
+  var count = Math.max(1, Number(body.imageCount) || 1);
+  var model = String(body.model || "models/imagen-4.0-generate-001");
+  var res = recordBillingUsage_({
+    track: TRACK_PAID_PRODUCTION,
+    kind: "IMAGE",
+    model: model,
+    tier: "ADMIN",
+    userId: "CONTROL_TOWER_CLIENT",
+    imageCount: count
+  });
+  return {
+    ok: true,
+    recorded: res,
+    stats: getBillingStatsResponse_()
+  };
+}
+
+function checkAndConsumeDailyFreeChat_(userKey, consume) {
+  var todayKey = getCurrentDateKey_();
+  var key = String(userKey || "ANON_FREE").trim() || "ANON_FREE";
+  var lock = LockService.getScriptLock();
+  var locked = lock.tryLock(5000);
+  try {
+    var raw = getProp_(BILLING_DAILY_FREE_USER_PROP_KEY, "");
+    var store = null;
+    if (raw) {
+      try { store = JSON.parse(raw); } catch (e) { store = null; }
+    }
+    if (!store || store.date !== todayKey || !store.counts) {
+      store = { date: todayKey, counts: {} };
+    }
+    var used = Number(store.counts[key]) || 0;
+    if (!consume) {
+      return {
+        allowed: used < DAILY_FREE_CHAT_LIMIT,
+        used: used,
+        limit: DAILY_FREE_CHAT_LIMIT,
+        remaining: Math.max(0, DAILY_FREE_CHAT_LIMIT - used)
+      };
+    }
+    used += 1;
+    store.counts[key] = used;
+    setProp_(BILLING_DAILY_FREE_USER_PROP_KEY, JSON.stringify(store));
+    return {
+      allowed: used <= DAILY_FREE_CHAT_LIMIT,
+      used: used,
+      limit: DAILY_FREE_CHAT_LIMIT,
+      remaining: Math.max(0, DAILY_FREE_CHAT_LIMIT - used)
+    };
+  } finally {
+    if (locked) lock.releaseLock();
+  }
+}
+
+function getBillingStatsResponse_() {
+  var ledger = loadBillingLedger_();
+  var td = ledger.today;
+  var mo = ledger.month;
+  var cfg = ledger.config;
+  var cb = getCircuitBreakerStatus_(ledger);
+
+  var todayPaidTotalUsd = roundMoney_((td.paidTextCostUsd || 0) + (td.paidImageCostUsd || 0), 6);
+  var todayPaidTotalKrw = roundMoney_((td.paidTextCostKrw || 0) + (td.paidImageCostKrw || 0), 2);
+  var todayGrandUsd = roundMoney_((td.freeCostUsd || 0) + todayPaidTotalUsd, 6);
+  var todayGrandKrw = roundMoney_((td.freeCostKrw || 0) + todayPaidTotalKrw, 2);
+
+  var monthPaidTotalUsd = roundMoney_((mo.paidTextCostUsd || 0) + (mo.paidImageCostUsd || 0), 6);
+  var monthPaidTotalKrw = roundMoney_((mo.paidTextCostKrw || 0) + (mo.paidImageCostKrw || 0), 2);
+  var monthGrandUsd = roundMoney_((mo.freeCostUsd || 0) + monthPaidTotalUsd, 6);
+  var monthGrandKrw = roundMoney_((mo.freeCostKrw || 0) + monthPaidTotalKrw, 2);
+
+  var totalTextSessions = Math.max(
+    Number(mo.interviewSessionsMonth) || 0,
+    Math.ceil(((mo.freeTextCalls || 0) + (mo.paidTextCalls || 0)) / 2)
+  );
+  var avgInterviewCostKrw = totalTextSessions > 0
+    ? roundMoney_(((mo.freeCostKrw || 0) + (mo.paidTextCostKrw || 0)) / totalTextSessions, 1)
+    : 0;
+
+  var prepaidCreditKrw = Math.max(0, Number(cfg.prepaidCreditKrw) || 0);
+  var prepaidRemainingKrw = roundMoney_(prepaidCreditKrw - monthGrandKrw, 2);
+
+  return {
+    ok: true,
+    today: Object.assign({}, td, {
+      paidTotalUsd: todayPaidTotalUsd,
+      paidTotalKrw: todayPaidTotalKrw,
+      grandTotalUsd: todayGrandUsd,
+      grandTotalKrw: todayGrandKrw
+    }),
+    month: Object.assign({}, mo, {
+      paidTotalUsd: monthPaidTotalUsd,
+      paidTotalKrw: monthPaidTotalKrw,
+      grandTotalUsd: monthGrandUsd,
+      grandTotalKrw: monthGrandKrw
+    }),
+    config: cfg,
+    circuitBreaker: cb,
+    avgInterviewCostKrw: avgInterviewCostKrw,
+    prepaidCreditKrw: prepaidCreditKrw,
+    prepaidRemainingKrw: prepaidRemainingKrw,
+    timestamp: new Date().toISOString()
+  };
+}
+
+function handleUpdateBillingConfig_(body) {
+  body = body || {};
+  var lock = LockService.getScriptLock();
+  var locked = lock.tryLock(8000);
+  try {
+    var ledger = loadBillingLedger_();
+    if (body.dailyFreeLimitKrw !== undefined && body.dailyFreeLimitKrw !== null && String(body.dailyFreeLimitKrw).trim() !== "") {
+      var lim = Number(body.dailyFreeLimitKrw);
+      if (!isNaN(lim) && lim >= 100) {
+        ledger.config.dailyFreeLimitKrw = Math.round(lim);
+      }
+    }
+    if (body.usdToKrw !== undefined && body.usdToKrw !== null && String(body.usdToKrw).trim() !== "") {
+      var fx = Number(body.usdToKrw);
+      if (!isNaN(fx) && fx >= 500) {
+        ledger.config.usdToKrw = Math.round(fx);
+      }
+    }
+    if (body.prepaidCreditKrw !== undefined && body.prepaidCreditKrw !== null && String(body.prepaidCreditKrw).trim() !== "") {
+      var cr = Number(body.prepaidCreditKrw);
+      if (!isNaN(cr) && cr >= 0) {
+        ledger.config.prepaidCreditKrw = Math.round(cr);
+      }
+    }
+    if (body.restoreReal === true || body.clearOverride === true) {
+      ledger.config.overrideFreeSpendKrw = null;
+    } else if (body.overrideFreeSpendKrw !== undefined) {
+      if (body.overrideFreeSpendKrw === null || String(body.overrideFreeSpendKrw).trim() === "") {
+        ledger.config.overrideFreeSpendKrw = null;
+      } else {
+        var ov = Number(body.overrideFreeSpendKrw);
+        if (!isNaN(ov) && ov >= 0) {
+          ledger.config.overrideFreeSpendKrw = Math.round(ov);
+        }
+      }
+    }
+    saveBillingLedger_(ledger);
+  } finally {
+    if (locked) lock.releaseLock();
+  }
+  return getBillingStatsResponse_();
 }

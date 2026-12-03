@@ -1,7 +1,7 @@
-# [마스터 PRD] 고마워톡(Gomawartalk) AI 캠페인 & 모바일 웹진 자동생성 시스템 (2026-12-02_V4.4 최종 완성 통합본)
+# [마스터 PRD] 고마워톡(Gomawartalk) AI 캠페인 & 모바일 웹진 자동생성 시스템 (2026-12-03_V4.5 최종 완성 통합본)
 
 * **작성자:** 최성민 대표 (고마워브라더(주))
-* **작성일 및 버전:** 2026년 12월 2일 | **V4.4 (V2.2~V4.3.1 As-Built 100% 보존 + Phase A `방향 잡기` vs Phase B `고마워톡 내용 채우기(1/5~5/5)` 상단 헤더 모드 분리 + Phase A 제미나이(Gemini)식 1줄➔다줄 자동 확장 슬림 채팅바·인라인 마이크/원형 `↑` 전송 버튼·`💡 예시 보기 ▾` 잘림 0% 해소 + `1.35초` 모드 전환 브릿지(`#phase-bridge-overlay`) + Phase B 깨끗한 새 화면 분리·`<` 뒤로가기 복원·플로팅 아이콘 0% 겹침 완성)**
+* **작성일 및 버전:** 2026년 12월 3일 | **V4.5 (V2.2~V4.4.2 As-Built 100% 보존 + 품질 타협 없는 `1+1` 토큰 절감 아키텍처 & 추론 토큰 캡(`MAX_THINKING_BUDGET=512`) + 로컬/테스트 실서버 과금 원천 차단 + 앞단 `방향 잡기` 등급별 횟수 제어(무료 3회/일일 안전 상한 6회 · 유료 10회) & `360px` 0px 잘림 플레이스홀더 + `Backend_Proxy.gs` 2-Track 실측 토큰·과금 장부(`FREE_FUNNEL` vs `PAID_PRODUCTION`) + 일일 3,000원 서킷 브레이커(무료 폭주 마감 화면 vs 유료 2.5초 VIP 배너 & 진행 중 보호 예외) + 관제탑(`LandingBuilder.html`) 실시간 과금 계기판 & 수치 조절 시뮬레이터 완성)**
 * **투입 대상:** Google Antigravity 에이전트 + GitHub (버전 관리 및 GitHub Pages 웹 호스팅)
 * **문서 목적:** 안티그래비티(Antigravity)가 기획 의도와 고마워톡 실제 어드민 구조를 100% 오해 없이 이해하고, 토큰 낭비 없이 범용 엔진(`engines/`)과 전용 데이터 카트리지(`data/`)를 분리하여 단계별로 완벽히 구현하기 위한 마스터 설계 명세서.
 
@@ -957,3 +957,36 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
 3. **모드 전환 브릿지 `1,850ms` 호흡 동기화 & 검증 결과:**
    - `#phase-bridge-overlay` 유지 시간과 하단 프로그레스 바(`--bridge-ms`)를 `1,350ms` ➔ **`1,850ms`(`1.85초`)**로 동기화(`window.__GMT_FAST_CHAT === true` 테스트 배속 모드 유지).
    - 잠금 파일 4종(`Proposal.html`, `engines/RagInterviewEngine.js`, `LandingBuilder.html`, `Backend_Proxy.gs`) 100% 무변경. `tests/test_v40_essence_upgrade.js` **239 PASS / 0 FAIL** + 헤드리스 Chrome CDP(`390x844` 모바일, 3× 확대 프레임 포함) 눈 뜬 상태·윙크(`330ms`)·좌우 흔들기(`690ms`/`855ms`)·클릭 재실행·브릿지 `1.85s` 실측 시각 검증 **100% PASS**.
+
+---
+
+## 18. V4.5 As-Built 핀셋 동기화 — 품질 타협 없는 `1+1` 토큰 절감 · 무료/유료 횟수 제어 · 2-Track 과금 장부 · 일 3,000원 서킷 브레이커 · 관제탑 계기판 & 시뮬레이터 (2026-12-03)
+
+1. **품질 우선 토큰 절감 아키텍처 (`'1+1'` 호출 & 추론 토큰 캡 · 로컬 테스트 가드 — `Backend_Proxy.gs`, `engines/RagInterviewEngine.js`, `InterviewBot.html`):**
+   - **추론(Thinking) 토큰 누수 차단:** 표준 고성능 `gemini-3.8-flash` 모델(404 시 `/v1beta/models` 실시간 동적 탐색 폴백 유지)을 유지하면서 `MAX_THINKING_BUDGET = 512`(기본값 `0`) 상한 클램핑(`capThinkingBudget` / `invokeGeminiEndpoint_`) 및 Phase A·배치 시스템 프롬프트 슬림화 적용(`maxOutputTokens` 최적화).
+   - **전환 브릿지 1회 일괄 생성 + Phase B 로컬 0원 확정:** 방향 확정 시(`1.85초` 브릿지 구간) `ensureStage3ExamplesBound()`가 방향 키 캐싱 및 in-flight Promise 중복 방지로 `1/5~5/5` 5단계 보기를 **단 1회 배치 호출**로 생성(세션 내 중복 호출 0회 보장). 이후 Phase B(`1/5~5/5`) ➔ Stage 4 ➔ `enterStage5Summary` (`Consult.localSummary`) ➔ `generateAndSubmitCampaign` (`Consult.assembleCampaign`) 전 구간 **Gemini API 추가 호출 0회(100% 로컬 0원)** 확정.
+   - **개발·자동화 실서버 과금 원천 차단:** `isLocalOrHeadlessHost()` / `isLiveAiBlockedForTest()` 가드로 `file://`·`localhost`·`127.0.0.1` 환경 또는 `window.__GMT_FAST_CHAT` / `window.__GMT_MOCK_AI` 활성 시 실서버 유료 Gemini·Proxy API 호출을 원천 차단(`LOCAL_TEST_GUARD`).
+2. **앞단 `방향 잡기`(Phase A) 등급별 횟수 제한 & `360px` 0px 잘림 플레이스홀더 (`InterviewBot.html` · `Backend_Proxy.gs`):**
+   - **허용 횟수:** 무료 회원(`가망고객`) 캠페인당 최대 **`3회`**(첫 입력 1회 + 보완 2회) + `✕` 초기화 연타 어뷰징 차단용 **일일 무료 안전 상한 `6회`**(백엔드 `checkAndConsumeDailyFreeChat_` + 클라이언트 이중 검증). 유료 회원(`Starter`·`Pro`) 캠페인당 최대 **`10회`**(첫 입력 1회 + 보완 9회).
+   - **초심플 확정 플레이스홀더(`.gemini-chat-bar` `<textarea>`):**
+     - 무료: `보완할 내용을 적어주세요 (무료 잔여 2회)` ➔ `(무료 잔여 1회)` ➔ 소진 시 하단 채팅바만 잠금(`.is-locked`, `<textarea disabled>`) + `무료 대화가 끝났어요. 위 버튼으로 진행해 주세요`
+     - 유료(등급명 미표기): `보완할 내용을 적어주세요 (잔여 9회)` ➔ `(잔여 8회)` … ➔ 소진 시 하단 채팅바만 잠금 + `보완 대화가 완료되었어요. 위 버튼으로 진행해 주세요`
+     - 잔여 `0회` 도달 시에도 상단 **`[이 방향으로 고마워톡 내용 채우기 →]`**(`#btn-phase-a-confirm`) 확정 버튼은 100% 활성 유지.
+     - 모바일 `360px`/`390px` 0px 잘림 튜닝(`13px` / `letter-spacing: -0.035em` — `360px` 실측 `overflowPx: -69.9px`).
+3. **2-Track 실측 토큰·과금 장부 (`Backend_Proxy.gs` `V4.5-0`):**
+   - 모든 Gemini 텍스트·관제탑 이미지 호출의 실측 `usageMetadata`(`promptTokenCount`, `candidatesTokenCount`, `thoughtsTokenCount`, `totalTokenCount`) 및 이미지 장수를 추출해 모델별 USD 단가 × 기준 환율(기본 `1 USD = 1,450 KRW`)로 일자별·월별 원화(`₩`)·달러(`$`) 누적 집계 및 `AI토큰과금장부` 시트 자동 기록(GAS 백틱 0건 유지).
+   - **트랙 A (`FREE_FUNNEL`):** 무료 회원 인터뷰 봇 호출 원가. **오직 트랙 A 당일 실효 원화 누적액만 일일 `3,000원` 서킷 브레이커와 단독 연동**.
+   - **트랙 B (`PAID_PRODUCTION`):** `Starter`·`Pro` 유료 인터뷰 봇 호출 + 관제탑 핀셋 AI + **관제탑 수동 이미지 생성**(횟수 제한 0, 무료 서킷 브레이커와 100% 격리, 마진 분석용 장수·원가 정밀 집계).
+   - 신규 GAS 엔드포인트: `doGet`(`billing_stats` / `get_billing_stats` / `circuit_status`), `doPost`(`billing_stats` / `set_billing_config` / `update_billing_config` / `log_blocked_free_visitor` / `record_client_image_usage`).
+4. **일일 3,000원 서킷 브레이커 UX — 무료 폭주 마감 화면 vs 유료 2.5초 VIP 배너 (`InterviewBot.html` · `Backend_Proxy.gs`):**
+   - 카카오 로그인(및 로컬 3등급 프리패스) 직후 등급과 트랙 A 서킷 상태(`effectiveFreeSpendKrw >= dailyFreeLimitKrw`)를 자동 대조해 분기(별도 유료 인증 버튼 없음):
+   - **무료 회원 + 서킷 ON (`#circuit-closed-gate`, 백엔드 이중 차단 & `blockedFreeVisitorsToday` 카운트):** `🔥 실시간 사용량 폭주` / `오늘 사용량 폭주로 무료 이용이 마감되었어요` / `내일 다시 방문해 주세요!` / `*유료 파트너는 제한 없이 이용 중입니다` / `[확인]`(초기 화면 복귀).
+   - **진행 중 보호 예외:** 이미 Phase B(`1/5~5/5`)·Stage 4·Stage 5(API 0원 구간)에 진입했거나 해당 초안을 이어가는 사용자는 서킷 ON 중에도 끊김 없이 최종 접수 완료 보장.
+   - **유료 회원(`Starter`·`Pro`) + 서킷 ON:** 즉시 진입 + 상단 다크 네이비·바이올렛 플로팅 토스트 배너(`#vip-fastlane-banner`, `⚡ 현재 사용량 폭주` / `유료 파트너 전용 라인으로 즉시 연결되었습니다.`) **`2.5초`(`2,500ms`) 노출 후 부드러운 페이드아웃**.
+5. **관제탑 실시간 토큰·과금 계기판 & 서킷 브레이커 수치 조절 시뮬레이터 (`LandingBuilder.html`):**
+   - 상단 3번째 글로벌 메뉴 **`⚡ AI 토큰·과금 관제`**(`#menu-billing`, 실시간 금액·마감 배지 `#ct-nav-pill`) 및 **`#ws-billing`** 워크스페이스 신설(`1440px` 상단 네비 0px 잘림 정렬).
+   - 오늘·이번 달 트랙 A(80% 주황 주의 / 100% 레드 폭주 마감 게이지 바) · 트랙 B(유료 텍스트 / 관제탑 수동 이미지 장수·비용 분리) · 전체 합계 · 인터뷰 1건당 평균 API 원가 · 예치 크레딧 실시간 예상 잔액 트래커(`#ct-prepaid-input`) · 오늘 폭주 마감 도달 무료 방문자 수(`#ct-blocked-visitors`) 표시.
+   - **시뮬레이터:** `일일 무료 한도 (원)` 저장 + `테스트용 현재 무료 사용액 강제 지정 (원)`(`[테스트 금액 적용]`, 실측 장부 무손실 보존 + 상단 테스트 모드 배지 `#ct-sim-active-badge` 표시) + **`[실측값으로 복원 (테스트 해제)]`** 원클릭 복원(`localStorage['gmt_v45_billing_state']` 로컬 동기화 및 실서버 `Backend_Proxy.gs` 동기화 겸용).
+6. **잠금 파일 보존 & 검증 결과:**
+   - **`Proposal.html` 100% 잠금 무변경.** V4.4.2 윙크·손 흔들기 1.85초 브릿지, `calcBubblePacing`, 마이크 제거, `[object Object]` 0건, Phase B 추천 최상단·`scrollTop = 0`, `LandingBuilder.html` 탭 2 1,000px 규격, `?v=4.5.0` 캐시 무효화 100% 유지.
+   - `tests/test_v45_token_guard_and_billing.js` **78 PASS / 0 FAIL**, `tests/test_v40_essence_upgrade.js` **239 PASS / 0 FAIL**, 헤드리스 Chrome CDP(`360x800`, `390x844`, `1440x900`) 실측·스크린샷 시각 검증 **100% PASS**.

@@ -1,11 +1,11 @@
 # 🤝 다음 세션 인수인계서 (`HANDOFF_NEXT_SESSION.md`)
 
-- **최종 갱신일시:** 2026-12-03 (KST · **V4.4.2 `'고마워'` 캐릭터 로고 KGM식 2단 마이크로 애니메이션(오른쪽 눈 찡긋 윙크 ➔ 손바닥 인사 3회) 인트로·전환 브릿지 2곳 적용 & 전환 브릿지 `1,850ms` 동기화**)
-- **기준 버전:** Master PRD V4.4.2 / `InterviewBot.html` V4.4.2 / `assets/gomawar-hand-only.png` V4.4.2 / `engines/RagInterviewEngine.js` V4.4.1 (잠금) / `Proposal.html` V4.2 (잠금) / `LandingBuilder.html` V4.0 (잠금) / `data/GomawartalkManual.js` V4.2 / `Backend_Proxy.gs` V2.9-1 (잠금) (V2.2~V4.4.1 As-Built 100% 무손실 보존)
+- **최종 갱신일시:** 2026-12-03 (KST · **V4.5 품질 타협 없는 `1+1` 토큰 절감 아키텍처 + 무료/유료 횟수 제어 + 2-Track 실측 과금 장부 + 일 3,000원 서킷 브레이커 UX + 관제탑 실시간 과금 계기판 & 수치 조절 시뮬레이터**)
+- **기준 버전:** Master PRD V4.5 / `InterviewBot.html` V4.5 / `engines/RagInterviewEngine.js` V4.5 (`?v=4.5.0`) / `LandingBuilder.html` V4.5 / `Backend_Proxy.gs` V4.5-0 / `Proposal.html` V4.2 (100% 잠금 무변경) / `assets/gomawar-hand-only.png` V4.4.2 / `data/GomawartalkManual.js` V4.2 (V2.2~V4.4.2 As-Built 100% 무손실 보존)
 - **본체 프로젝트 완공 목표일:** **2026년 11월 30일(월)** *(개발 팀장님 본체 어드민 내 구글 폼·시트 연동 마감일 **12월 7일**과 별도 구분)*
 - **핵심 워크스페이스:** `c:\gomawartalk-ai-builder`
 - **실서버 배포 URL:** `https://anoanong-bot.github.io/gomawartalk-ai-builder/`
-- **코드 검증 상태:** 전 파일 V8 구문 · 보안(비밀키 0건, 금지어 0건, 구형 모델 0건, `대표님`/`사장님` 0건, `홍보톡`/`홍보·소식` 0건, `미친추`/`미친구` 0건, `미니 프로그램`/`전문가 인터뷰` 0건, `200만`/`300만` 0건, `첫카톡` 0건, `신청화면` 0건, GAS 백틱 0건) · **`tests/test_v40_essence_upgrade.js`(239/239)** + 헤드리스 Chrome CDP(`390x844` 모바일, 3× 확대 포함) 타임스탬프 프레임 실측 검증 **100% PASS**
+- **코드 검증 상태:** 전 파일 V8 구문 · 보안(비밀키 0건, 금지어 0건, 구형 모델 0건, `대표님`/`사장님` 0건, `홍보톡`/`홍보·소식` 0건, `미친추`/`미친구` 0건, `미니 프로그램`/`전문가 인터뷰` 0건, `200만`/`300만` 0건, `첫카톡` 0건, `신청화면` 0건, GAS 백틱 0건) · **`tests/test_v45_token_guard_and_billing.js`(78/78)** · **`tests/test_v40_essence_upgrade.js`(239/239)** + 헤드리스 Chrome CDP(`360x800` / `390x844` / `1440x900`) 실측·시각 검증 **100% PASS**
 
 ---
 
@@ -350,5 +350,45 @@
 
 ### 다음 세션 체크리스트
 - [ ] 원격 저장소(`origin/master`) Push 및 GitHub Pages 실서버 반영 후 스마트폰에서 V4.4.2 인트로/브릿지 윙크·손 흔들기 모션 및 `1.85초` 브릿지 호흡 실기기 확인
+- [ ] 기존 P0 과제: `Backend_Proxy.gs` 카카오 로그인 `phone_number` 폴백 정밀 파싱 및 모바일 `-401` 유동 IP 영구 해결
+- [ ] Wave 1 외부 스토어 공식 앱(Track B) 착수 준비
+
+---
+
+## 11. [2026-12-03 V4.5 완료] 품질 타협 없는 `1+1` 토큰 절감 · 무료/유료 횟수 제어 · 2-Track 실측 과금 장부 · 일 3,000원 서킷 브레이커 UX · 관제탑 실시간 계기판 & 시뮬레이터 (`Backend_Proxy.gs` · `engines/RagInterviewEngine.js` · `InterviewBot.html` · `LandingBuilder.html`)
+
+### 완료된 기능
+- **1. 품질 우선 토큰 절감 아키텍처 (`'1+1'` 호출 & 추론 토큰 캡 · 테스트 실서버 과금 차단):**
+  - `gemini-3.8-flash` 품질 유지 + `MAX_THINKING_BUDGET = 512`(기본 `0`) 상한 클램핑 및 Phase A·배치 프롬프트 슬림화(`Backend_Proxy.gs`, `engines/RagInterviewEngine.js`).
+  - 방향 확정 시(`1.85초` 브릿지) `ensureStage3ExamplesBound()` 1회 배치 생성·세션 캐싱(중복 호출 0회) + Phase B(`1/5~5/5`) ➔ Stage 4 ➔ `enterStage5Summary` (`Consult.localSummary`) ➔ `generateAndSubmitCampaign` (`Consult.assembleCampaign`) 전 구간 **Gemini API 0회(100% 로컬 0원)** 확정.
+  - `file://`·`localhost`·`127.0.0.1` 및 `__GMT_FAST_CHAT` / `__GMT_MOCK_AI` 환경에서 유료 실서버 API 호출 원천 차단(`isLiveAiBlockedForTest`, `LOCAL_TEST_GUARD`).
+- **2. 앞단 `방향 잡기` 등급별 횟수 제한 & `360px` 0px 잘림 초심플 플레이스홀더 (`InterviewBot.html` · `Backend_Proxy.gs`):**
+  - 무료 회원 캠페인당 최대 **`3회`**(첫 입력 1회 + 보완 2회) + `✕` 초기화 연타 방지 **일일 무료 안전 상한 `6회`**(백엔드 + 클라이언트 이중 검증). 유료(`Starter`·`Pro`) 캠페인당 최대 **`10회`**(첫 입력 1회 + 보완 9회).
+  - 확정 플레이스홀더: 무료 `보완할 내용을 적어주세요 (무료 잔여 2회)` ➔ `(무료 잔여 1회)` ➔ 잠금 `무료 대화가 끝났어요. 위 버튼으로 진행해 주세요` / 유료 `보완할 내용을 적어주세요 (잔여 9회)` … ➔ 잠금 `보완 대화가 완료되었어요. 위 버튼으로 진행해 주세요`.
+  - 잔여 `0회` 시에도 상단 `[이 방향으로 고마워톡 내용 채우기 →]`(`#btn-phase-a-confirm`) 확정 버튼 100% 활성 유지. `360px` 모바일 실측 `overflowPx: -69.9px`(0px 잘림).
+- **3. 2-Track 실측 토큰·과금 장부 (`Backend_Proxy.gs` `V4.5-0`, 백틱 0건):**
+  - `usageMetadata`(`promptTokenCount`, `candidatesTokenCount`, `thoughtsTokenCount`, `totalTokenCount`) 및 이미지 장수 실측 추출 ➔ 모델별 USD 단가 × `1,450 KRW/USD` 기준 일·월별 집계 및 `AI토큰과금장부` 시트 자동 기록.
+  - **트랙 A (`FREE_FUNNEL`):** 무료 인터뷰 봇 원가 — **단독으로 일일 3,000원 서킷 브레이커와 연동**.
+  - **트랙 B (`PAID_PRODUCTION`):** 유료 텍스트 + 관제탑 수동 이미지 생성(횟수 무제한 · 무료 서킷 브레이커와 100% 격리).
+- **4. 일일 3,000원 서킷 브레이커 UX (`InterviewBot.html` · `Backend_Proxy.gs`):**
+  - 카카오 로그인 직후 자동 분기: 무료 회원 + 서킷 ON ➔ `#circuit-closed-gate`(`🔥 실시간 사용량 폭주` / `오늘 사용량 폭주로 무료 이용이 마감되었어요` / `내일 다시 방문해 주세요!` / `*유료 파트너는 제한 없이 이용 중입니다` / `[확인]`, `blockedFreeVisitorsToday` 카운트 + 백엔드 이중 차단) / 유료 회원 + 서킷 ON ➔ 즉시 진입 + `2.5초` 다크 네이비·바이올렛 배너(`#vip-fastlane-banner`: `⚡ 현재 사용량 폭주` / `유료 파트너 전용 라인으로 즉시 연결되었습니다.`).
+  - Phase B(`1/5~5/5`)·Stage 4·Stage 5 진행 중(API 0원 구간) 사용자는 서킷 ON 중에도 끊김 없이 최종 접수 완료 보장.
+- **5. 관제탑 실시간 토큰·과금 계기판 & 수치 조절 시뮬레이터 (`LandingBuilder.html`):**
+  - 상단 3번째 대메뉴 `#menu-billing`(`⚡ AI 토큰·과금 관제` + 실시간 `#ct-nav-pill`) & `#ws-billing` 패널 구축(`1440px` 상단 네비 0px 잘림 정렬).
+  - 트랙 A/B 분리 카드, 80% 주황·100% 레드 게이지 바, 인터뷰 1건당 평균 API 원가, 예치 크레딧 잔액 트래커, 오늘 폭주 마감 도달 무료 방문자 수, 시뮬레이터(일일 무료 한도 변경 · 테스트 강제 사용액 적용 시 실측 장부 무손실 보호 · `[실측값으로 복원 (테스트 해제)]`).
+- **6. 잠금 보존 & 검증 결과:**
+  - `Proposal.html` **100% 잠금 무변경**. `?v=4.5.0` 캐시 무효화 적용.
+  - `tests/test_v45_token_guard_and_billing.js` **78 PASS / 0 FAIL**, `tests/test_v40_essence_upgrade.js` **239 PASS / 0 FAIL**, 헤드리스 Chrome CDP(`360x800` / `390x844` / `1440x900`) 실측·스크린샷 시각 검증 **100% PASS**.
+
+### 다음 세션 체크리스트 & Apps Script 실서버 반영 가이드
+- [ ] **Google Apps Script (`Backend_Proxy.gs` `V4.5-0`) 새 버전 배포 (필수):**
+  1. Apps Script 에디터에 최신 `Backend_Proxy.gs` 전체 붙여넣기 후 저장
+  2. 상단 **[배포] ➔ [배포 관리] ➔ 기존 웹 앱 우측 연필(수정) ➔ 버전: `새 버전` ➔ [배포]** (동일 웹 앱 URL 유지)
+  3. 브라우저에서 `웹앱URL?action=ping` 호출 시 `"version": "V4.5-0"` 및 `circuitBreaker` JSON 응답 확인
+- [ ] **원격 저장소(`origin/master`) Push & 스마트폰 실전 시뮬레이션 검증:**
+  1. `LandingBuilder.html` ➔ `⚡ AI 토큰·과금 관제`에서 테스트 금액 `3100`원 적용
+  2. 스마트폰에서 무료 카카오 계정 로그인 ➔ 폭주 마감 화면 & 관제탑 `오늘 폭주 마감 도달 무료 방문자 수 +1` 확인
+  3. 유료(`Starter`/`Pro`) 계정 로그인 ➔ 즉시 진입 & `2.5초` VIP 배너 확인
+  4. 관제탑 `[실측값으로 복원 (테스트 해제)]` 클릭 후 정상 복귀 확인
 - [ ] 기존 P0 과제: `Backend_Proxy.gs` 카카오 로그인 `phone_number` 폴백 정밀 파싱 및 모바일 `-401` 유동 IP 영구 해결
 - [ ] Wave 1 외부 스토어 공식 앱(Track B) 착수 준비

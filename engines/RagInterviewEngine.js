@@ -22,6 +22,39 @@
   var DEFAULT_PROXY_URL = 'https://script.google.com/macros/s/AKfycbz-XDsBzinTqayvknhpCbCvHDFUC86exY9rs6AuxUGWFGg-NPiLET5QiekTHL1XuY9Tlw/exec';
   var BANNED_RE = new RegExp('\\uB274\\uC2A4\\uB808\\uD130', 'g');
   var CACHED_DISCOVERED_MODELS = null;
+  var MAX_THINKING_BUDGET = 512;
+
+  // ★ V4.5 개발·자동화 테스트 시 실서버 유료 API 토큰 차감 원천 차단 가드
+  function isLocalOrHeadlessHost() {
+    try {
+      var loc = global && global.location;
+      if (!loc) return false;
+      var proto = String(loc.protocol || '').toLowerCase();
+      var host = String(loc.hostname || '').toLowerCase();
+      return proto === 'file:' || host === 'localhost' || host === '127.0.0.1';
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function isLiveAiBlockedForTest(opts) {
+    opts = opts || {};
+    if (opts.forceLive === true) return false;
+    if (global && (global.__GMT_MOCK_AI === true || global.__GMT_FAST_CHAT === true)) {
+      return true;
+    }
+    if (isLocalOrHeadlessHost() && !(global && global.__GMT_ALLOW_LIVE_LOCAL === true) && !opts.allowLiveInLocal) {
+      return true;
+    }
+    return false;
+  }
+
+  function capThinkingBudget(rawBudget) {
+    if (rawBudget === undefined || rawBudget === null || rawBudget === '') return 0;
+    var n = Number(rawBudget);
+    if (!isFinite(n) || n < 0) return 0;
+    return Math.min(MAX_THINKING_BUDGET, Math.round(n));
+  }
 
   // ─────────────────────────────────────────────────────────────
   // 1. 공유 설정 & 브릿지 스토리지 (InterviewBot <-> LandingBuilder)
@@ -506,11 +539,13 @@
     }
     var genCfg = {
       temperature: opts.temperature !== undefined ? opts.temperature : 0.45,
-      maxOutputTokens: opts.maxOutputTokens || 8192
+      maxOutputTokens: opts.maxOutputTokens || 4096
     };
     if (opts.responseMimeType) genCfg.responseMimeType = opts.responseMimeType;
     if (opts.responseSchema) genCfg.responseSchema = opts.responseSchema;
-    if (opts.thinkingBudget !== undefined && /flash/i.test(cleanModel)) genCfg.thinkingConfig = { thinkingBudget: opts.thinkingBudget };
+    if (/flash/i.test(cleanModel)) {
+      genCfg.thinkingConfig = { thinkingBudget: capThinkingBudget(opts.thinkingBudget) };
+    }
 
     var body = {
       contents: contents,
@@ -543,6 +578,11 @@
 
   function callGemini(opts) {
     opts = opts || {};
+    if (global && (global.__GMT_MOCK_AI === true || global.__GMT_FAST_CHAT === true) && !opts.forceLive) {
+      var mockErr = new Error('LOCAL_TEST_GUARD: 헤드리스/모의 테스트 모드에서는 실서버 유료 API 호출이 차단됩니다.');
+      mockErr.code = 'LOCAL_TEST_GUARD';
+      return Promise.reject(mockErr);
+    }
     var cfg = getConfig();
     var apiKey = (opts.apiKey || cfg.apiKey || '').trim();
     var model = (opts.model || cfg.model || DEFAULT_MODEL).trim() || DEFAULT_MODEL;
@@ -569,13 +609,19 @@
       });
     }
 
-    // ② Backend Proxy URL이 있으면 프록시 경유
+    // ② Backend Proxy URL이 있으면 프록시 경유 (로컬 file:///localhost 자동화 테스트 시 실서버 토큰 차감 차단)
     if (proxyUrl) {
+      if (isLiveAiBlockedForTest(opts)) {
+        var guardErr = new Error('LOCAL_TEST_GUARD: 로컬/테스트 환경에서는 실서버 AI 프록시 호출이 자동 차단됩니다.');
+        guardErr.code = 'LOCAL_TEST_GUARD';
+        return Promise.reject(guardErr);
+      }
       var payload = opts.proxyPayload || {
         action: opts.action || 'chat',
         mode: opts.mode || 'CHAT',
         userText: opts.userText || opts.prompt || '',
         systemPrompt: opts.systemInstruction || '',
+        thinkingBudget: capThinkingBudget(opts.thinkingBudget),
         conversationHistory: opts.contents || []
       };
       return fetch(proxyUrl, {
@@ -788,6 +834,11 @@
 
   function generateImage(promptOrInstruction, opts) {
     opts = opts || {};
+    if (global && (global.__GMT_MOCK_AI === true || global.__GMT_FAST_CHAT === true) && !opts.forceLive) {
+      var mockImgErr = new Error('LOCAL_TEST_GUARD: 테스트 모드에서는 실서버 이미지 API 호출이 차단됩니다.');
+      mockImgErr.code = 'LOCAL_TEST_GUARD';
+      return Promise.reject(mockImgErr);
+    }
     var cfg = getConfig();
     var apiKey = (opts.apiKey || cfg.apiKey || '').trim();
     var proxyUrl = (opts.proxyUrl || cfg.proxyUrl || '').trim();
@@ -870,16 +921,32 @@
             });
           });
       }
+      if (isLiveAiBlockedForTest(opts)) {
+        var guardImgErr = new Error('LOCAL_TEST_GUARD: 로컬 테스트 환경에서는 실서버 이미지 프록시 호출이 차단됩니다.');
+        guardImgErr.code = 'LOCAL_TEST_GUARD';
+        return Promise.reject(guardImgErr);
+      }
       return fetch(proxyUrl, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'generate_image', prompt: finalPrompt, aspectRatio: aspectRatio })
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'generate_image',
+          prompt: finalPrompt,
+          aspectRatio: aspectRatio,
+          billingTrack: 'PAID_PRODUCTION',
+          source: 'control_tower'
+        })
       }).then(function (res) {
         if (!res.ok) throw new Error('프록시 이미지 생성 오류 HTTP ' + res.status);
         return res.json();
       }).then(function (data) {
         if (!data || !data.dataUrl) throw new Error((data && data.error) || '프록시 이미지 응답 없음');
-        return finalizeDataUrl(data.dataUrl, finalPrompt, 'backend-proxy');
+        return finalizeDataUrl(data.dataUrl, finalPrompt, data.engine || 'backend-proxy').then(function (out) {
+          out.billingTrack = data.billingTrack || 'PAID_PRODUCTION';
+          if (data.costUsd !== undefined) out.costUsd = data.costUsd;
+          if (data.costKrw !== undefined) out.costKrw = data.costKrw;
+          return out;
+        });
       });
     });
   }
@@ -1214,6 +1281,12 @@
     opts = opts || {};
     var u = String(url || '').trim();
     if (!u) return Promise.reject(new Error('서버 연결 주소(BACKEND_PROXY_URL)가 설정되지 않았어요.'));
+    var act = body && body.action ? String(body.action) : '';
+    if ((act === 'chat' || act === 'generate_image' || act === 'pinpoint_edit') && isLiveAiBlockedForTest(opts)) {
+      var guardErr = new Error('LOCAL_TEST_GUARD: 로컬/자동화 테스트 환경에서는 실서버 유료 API(' + act + ') 호출이 차단됩니다.');
+      guardErr.code = 'LOCAL_TEST_GUARD';
+      return Promise.reject(guardErr);
+    }
     var timeoutMs = Number(opts.timeoutMs) || 24000;
     var controller = (typeof AbortController === 'function') ? new AbortController() : null;
     var timer = controller ? setTimeout(function () { try { controller.abort(); } catch (e) {} }, timeoutMs) : null;
@@ -1231,6 +1304,8 @@
       if (data && data.error && !opts.allowErrorPayload && !data.quotaExceeded) {
         var e = new Error(data.error);
         e.code = data.code || '';
+        e.circuitBlocked = !!data.circuitBlocked;
+        e.dailyFreeLimitExceeded = !!data.dailyFreeLimitExceeded;
         e.data = data;
         throw e;
       }
@@ -1248,12 +1323,46 @@
     });
   };
 
+  TOSS.getBillingStats = function (proxyUrl) {
+    return TOSS.postProxy(proxyUrl, { action: 'get_billing_stats' }, {
+      allowErrorPayload: true,
+      timeoutMs: 15000
+    });
+  };
+
+  TOSS.setBillingConfig = function (proxyUrl, configPayload) {
+    return TOSS.postProxy(proxyUrl, Object.assign({ action: 'set_billing_config' }, configPayload || {}), {
+      allowErrorPayload: true,
+      timeoutMs: 15000
+    });
+  };
+
+  TOSS.logBlockedFreeVisitor = function (proxyUrl, payload) {
+    return TOSS.postProxy(proxyUrl, Object.assign({ action: 'log_blocked_free_visitor' }, payload || {}), {
+      allowErrorPayload: true,
+      timeoutMs: 10000
+    });
+  };
+
+  TOSS.recordClientImageUsage = function (proxyUrl, payload) {
+    return TOSS.postProxy(proxyUrl, Object.assign({ action: 'record_client_image_usage' }, payload || {}), {
+      allowErrorPayload: true,
+      timeoutMs: 10000
+    });
+  };
+
   // AI 호출 라우터: admin → 로컬 Gemini 키 직결(없으면 Proxy 자동 폴백) / partner → Backend_Proxy 경유
   TOSS.callAI = function (o) {
     o = o || {};
+    if (isLiveAiBlockedForTest(o)) {
+      var testErr = new Error('LOCAL_TEST_GUARD: 로컬/자동화 테스트 환경에서는 실서버 유료 API 호출이 차단됩니다.');
+      testErr.code = 'LOCAL_TEST_GUARD';
+      return Promise.reject(testErr);
+    }
     var cfg = getConfig();
     var proxyUrl = String(o.proxyUrl || cfg.proxyUrl || '').trim();
-    var maxTokens = Math.max(Number(o.maxOutputTokens) || 0, 2048);
+    var maxTokens = Math.max(Number(o.maxOutputTokens) || 0, 1024);
+    var tb = capThinkingBudget(o.thinkingBudget);
     if (o.mode === 'admin' && cfg.hasDirectKey) {
       return callGemini({
         apiKey: cfg.apiKey,
@@ -1262,20 +1371,28 @@
         responseMimeType: o.responseMimeType !== undefined ? o.responseMimeType : 'application/json',
         temperature: o.temperature !== undefined ? o.temperature : 0.4,
         maxOutputTokens: maxTokens,
-        thinkingBudget: 0
+        thinkingBudget: tb,
+        forceLive: !!o.forceLive,
+        allowLiveInLocal: !!o.allowLiveInLocal
       });
     }
     if (proxyUrl) {
       return TOSS.postProxy(proxyUrl, {
         action: 'chat',
         partnerToken: o.token || '',
+        userToken: o.userToken || o.token || '',
+        kakao_user_id: o.kakao_user_id || '',
+        deviceId: o.deviceId || '',
+        tier: o.tier || '',
+        chatPhase: o.chatPhase || '',
+        isNewSession: !!o.isNewSession,
         systemPrompt: o.system,
         userText: o.user,
         responseMimeType: o.responseMimeType !== undefined ? o.responseMimeType : 'application/json',
         temperature: o.temperature !== undefined ? o.temperature : 0.4,
         maxOutputTokens: maxTokens,
-        thinkingBudget: 0
-      }, { timeoutMs: o.timeoutMs || 24000 }).then(function (d) { return sanitizeText(d.reply || d.text || ''); });
+        thinkingBudget: tb
+      }, { timeoutMs: o.timeoutMs || 24000, forceLive: !!o.forceLive, allowLiveInLocal: !!o.allowLiveInLocal }).then(function (d) { return sanitizeText(d.reply || d.text || ''); });
     }
     var ne = new Error('NO_LOCAL_KEY'); ne.code = 'NO_LOCAL_KEY';
     return Promise.reject(ne);
@@ -3273,6 +3390,7 @@
 
   CONSULT.hasAiAvailable = function (ctx) {
     ctx = ctx || {};
+    if (isLiveAiBlockedForTest(ctx)) return false;
     var cfg = getConfig();
     var pUrl = String(ctx.proxyUrl || cfg.proxyUrl || '').trim();
     if (ctx.mode === 'admin') {
@@ -3857,41 +3975,29 @@
       : '';
 
     var sys = [
-      '당신은 고마워톡 수석 마케팅·소통 컨설턴트입니다.',
-      '사용자가 입력한 [세부 업종]과 [선택 운영 흐름](및 [최우선 파트너 주관식 목표])에 100% 전용으로 맞춘 Q1~Q5 심층 인터뷰 예시 문장 세트(각 질문당 정확히 3개, 총 15개)와 Q1 맞춤 질문 문장을 JSON 하나로 작성하세요.',
-      '',
-      '[절대 규칙]',
-      '1) 타 업종·타 주제 혼입 100% 절대 금지! [최우선 파트너 주관식 목표]가 있으면 15개 예시 전부 오직 그 목표에만 100% 집중해 작성하세요.',
-      '2) 내부 시스템 용어(뜰채, 시트 정수 더하기, 1회차 알림톡, 트랙 번호, ' + TOSS_BANNED_LIT + ') 절대 금지.',
+      '당신은 고마워톡 수석 컨설턴트입니다. [세부 업종]과 [최우선 목표]에 100% 맞춘 Q1~Q5 맞춤 예시 각 3개(총 15개)와 Q1 질문 1문장을 JSON 하나로 작성하세요.',
+      '규칙: 타 업종 혼입·내부 용어(뜰채, 트랙 번호, ' + TOSS_BANNED_LIT + ') 금지. 각 예시 35~75자.',
       politicsRule,
-      '3) 각 예시 문장은 실제 운영자/담당자가 그대로 터치해 약간만 고쳐 쓸 수 있는 현실적인 문장(35~80자)으로, 3개가 서로 다른 구체적 각도를 제시하도록 쓰세요.',
-      '4) 질문별 내용 (① 신청페이지 vs ② 신청질문 목적 철저 분리!):',
-      isPolitics
-        ? '   - q1 (① 신청페이지): 어떤 지역 현안·관심사를 가진 유권자가 이 신청페이지에서 신청하게 만들지 (랜딩 메인 주제)'
-        : '   - q1 (① 신청페이지): 어떤 고민이나 목표를 가진 고객이 이 신청페이지에서 신청하게 만들지 (랜딩 메인 주제·모집 오퍼)',
-      "   - q2 (② 신청질문): 고객마다 맞춤 광고 카톡을 다르게 보내기 위해 신청할 때 물어볼 객관식 질문 1개와 구체적 선택지 2~3개. 반드시 \"질문 — '선택지1' / '선택지2' / '선택지3'\" 형식으로만 작성!",
-      isPolitics
-        ? '   - q3 (③ 첫 알림톡): 등록 직후 1초 만에 도착할 환영·접수확인 알림톡(핵심 공약 요약·행사 안내·의정 자료, 광고성 단어 및 채널 추가 유도 문구 절대 금지)'
-        : '   - q3 (③ 첫 알림톡): 신청 직후 1초 만에 도착할 순수 정보성 접수확인 알림톡(신청 접수 확인, 일정·장소 안내, 신청 내역 확인 링크 등). 카카오 규정상 "쿠폰", "할인권", "무료 증정권", "할인", "특가", "이벤트" 등 광고성 단어 및 "채널 추가 유도 문구"를 100% 절대 금지! 쿠폰·할인 혜택 예시는 반드시 q4 또는 q5에만 작성하세요.',
-      '   - q4 (④ 며칠뒤 자동 · 광고): 신청한 날 기준으로 며칠 간격(1일·3일 / 일주일 / 한 달) 자동 안부·정보·쿠폰/혜택 광고 카톡 내용',
-      '   - q5 (⑤ 날짜지정 · 광고): 달력의 특정 날짜·시각(예: 12월 24일 오전 9:30)에 신청자 전원에게 동시 예약 발송할 일정 안내 또는 쿠폰·혜택 광고 내용 (매월·매주 자동 반복 표현 절대 금지)',
-      '5) q1QuestionText는 1문장, 친근하고 직관적인 존댓말.',
-      '6) 출력은 아래 JSON 객체만 출력하세요:',
-      '{"q1QuestionText":"...","q1":["예시1","예시2","예시3"],"q2":["예시1","예시2","예시3"],"q3":["예시1","예시2","예시3"],"q4":["예시1","예시2","예시3"],"q5":["예시1","예시2","예시3"]}'
+      '- q1(① 신청페이지): ' + (isPolitics ? '지역 유권자 대상 공약·소통 주제' : '고객 모집 주제·핵심 안내'),
+      "- q2(② 신청질문): 반드시 \"질문 — '선택지1' / '선택지2' / '선택지3'\" 형식",
+      '- q3(③ 첫 알림톡): ' + (isPolitics ? '등록 확인·공약/행사 안내(상업어·채널추가 유도 금지)' : '순수 접수확인 정보성 알림톡(쿠폰·할인·특가·이벤트·채널추가 유도 절대 금지)'),
+      '- q4(④ 며칠뒤 자동): 1·3·7·30일 간격 후속 광고·쿠폰/혜택',
+      '- q5(⑤ 날짜지정): 특정 날짜·시각 1회 예약 발송(매월/매주 반복 금지)',
+      'JSON만 출력: {"q1QuestionText":"...","q1":["..","..",".."],"q2":["..","..",".."],"q3":["..","..",".."],"q4":["..","..",".."],"q5":["..","..",".."]}'
     ].filter(Boolean).join('\n');
 
-    var user = '[파트너/담당자] ' + (ctx.ownerName || '파트너님') +
-      '\n[대분류 분야] ' + (sec ? sec.title : '기타 업종') +
-      '\n[정제된 세부 업종 — 15개 예시 전부 오직 이 도메인에만 맞춰 작성] ' + sub +
-      (customGoal ? ('\n[★ 최우선 파트너 주관식 목표 — 반드시 이 주제를 중심으로 Q1~Q5 생성] ' + customGoal) : '') +
-      (extractedGoal && extractedGoal !== customGoal ? ('\n[사용자가 STEP 1에서 밝힌 목표] ' + extractedGoal) : '') +
-      '\n[선택 운영 흐름] ' + (flow ? (flow.title + ' — ' + flow.summary) : '') +
-      '\n\nJSON만 출력하세요.';
+    var user = '[업종] ' + (sec ? sec.title : '기타') + ' / ' + sub +
+      (customGoal ? ('\n[목표] ' + customGoal) : '') +
+      (extractedGoal && extractedGoal !== customGoal ? ('\n[보조목표] ' + extractedGoal) : '') +
+      (flow ? ('\n[흐름] ' + flow.title) : '') +
+      '\nJSON만 출력하세요.';
 
     return TOSS.callAI({
-      mode: ctx.mode, proxyUrl: ctx.proxyUrl, token: ctx.token,
+      mode: ctx.mode, proxyUrl: ctx.proxyUrl, token: ctx.token, userToken: ctx.userToken || ctx.token,
+      kakao_user_id: ctx.kakao_user_id || '', deviceId: ctx.deviceId || '', tier: ctx.tier || '',
+      chatPhase: 'phase_b_batch', isNewSession: false,
       system: sys, user: user, responseMimeType: 'application/json',
-      temperature: 0.4, maxOutputTokens: 4096
+      temperature: 0.4, maxOutputTokens: 2560, thinkingBudget: 0
     }).then(function (raw) {
       var obj = extractJson(raw);
       if (!obj || typeof obj !== 'object') {
@@ -5077,30 +5183,29 @@
     }
 
     var sys = [
-      '당신은 고마워톡 전담 매니저 "고마워"입니다. 파트너님이 음성이나 구어체로 편하게 말한 자유 이야기를 찰떡같이 이해하고 품격 있게 정리해 주세요.',
-      '0) "어", "음", "아", "그", "내", "내가", "제가", "저는", "하고 싶은 거는", "그런 카톡 crm을 만들고 싶어" 같은 음성 추임새·대명사·구어체 군더더기는 100% 걷어내세요. subIndustry 배지나 요약문에 절대 추임새·대명사 조각("어 내", "하고 싶은" 등)을 넣지 마세요!',
-      '1) subIndustry는 실제 사업 아이템·핵심 목적을 담은 16자 이내 세련된 라벨(예: "조립 PC · 전국 맞춤 견적", "치과 임플란트 상담")로 작성하고, gomawarSummary는 고마워가 파트너님께 확인하는 자연스러운 1~2문장(핵심어 1~2개만 **굵게**)으로 작성하세요.',
-      '2) 고마워톡 기능 및 카카오 규정(알림톡은 순수 정보성·쿠폰/할인어 불가·24시간 가능, 광고는 쿠폰/혜택/이미지 가능·오후 8시~오전 8시 제한, 실시간 개인 영상 렌더링·카톡방 1:1 AI 채팅·자체 카드결제·신청폼 파일첨부 불가)에 비추어 미지원 항목이 있으면 반드시 다정한 대안을 제안하세요.',
-      '3) 5단 코스(1:신청페이지, 2:신청질문, 3:첫 알림톡, 4:며칠뒤 자동, 5:날짜지정) 중 자유 이야기에서 이미 파악된 항목만 고품질 초안으로 채우고, 언급되지 않은 항목은 빈 문자열("")로 비워 두세요.',
-      '3-1) 업종·신분만 말하고(예: "나는 병원으로 하는데", "치과 운영해요", "세무사입니다") 모집·안내할 구체적 주제·혜택·대상이 없으면 drafts의 "1"은 반드시 빈 문자열("")로 두고, gomawarSummary에서 업종을 확인하며 어떤 캠페인을 진행하고 싶은지 자연스럽게 되물어 주세요.',
-      '3-2) drafts 문장에는 "나는 ~하는데", "저는 ~인데요", "어 내 ~", "~하려고요", "~할까 합니다", "~해 주세요" 같은 1인칭 구어체를 절대 남기지 말고, 고객에게 그대로 보여줄 깔끔한 캠페인 문구로만 정제해서 쓰세요.',
-      '금지어(' + TOSS_BANNED_LIT + ') 절대 사용 금지. 호칭은 항상 "파트너님"으로 통일하고 공식 용어(신청페이지, 첫 알림톡, 알림톡, 광고, 채널 추가 전)만 사용하세요.',
-      '출력 JSON만: {"sectorId":"online_edu|academy|professional|local_store|ecommerce|community|other","subIndustry":"16자이내업종주제","gomawarSummary":"고마워의 1~2문장 정리(**핵심어** 강조 포함)","summaryLine1":"1줄요약","summaryLine2":"2줄요약","advice":[{"unsupportedItem":"...","alternativeTitle":"...","coachingCopy":"파트너님, [...]은 지원되지 않지만 대신 고마워톡의 [...]으로 구성하면 효과가 훨씬 뛰어납니다!"}],"drafts":{"1":"...","2":"...","3":"...","4":"...","5":"..."}}'
+      '당신은 고마워톡 전담 매니저 "고마워"입니다. 파트너님의 자유 이야기를 이해하고 품격 있게 정리하세요.',
+      '1) 추임새·1인칭 구어체("어", "내", "저는", "~하려고요")는 제거. subIndustry는 16자 이내 깔끔한 명사 라벨, gomawarSummary는 핵심어 1~2개만 **굵게** 쓴 1~2문장.',
+      '2) 카카오 규정·미지원 기능(알림톡 쿠폰/할인/채널추가 유도 불가, 광고 20:00~08:00 제한, 실시간 맞춤 영상·1:1 AI 채팅·자체 카드결제·폼 파일첨부 불가) 감지 시 다정한 대안 제시.',
+      '3) 5단 코스(1:신청페이지, 2:신청질문, 3:첫 알림톡, 4:며칠뒤 자동, 5:날짜지정) 중 파악된 항목만 정제 초안 작성(미언급·업종만 말한 경우 1은 빈 문자열 "").',
+      '4) 금지어(' + TOSS_BANNED_LIT + ') 금지, 호칭은 "파트너님", 공식 용어(신청페이지, 첫 알림톡, 알림톡, 광고, 채널 추가 전) 사용.',
+      'JSON만 출력: {"sectorId":"online_edu|academy|professional|local_store|ecommerce|community|other","subIndustry":"16자이내","gomawarSummary":"1~2문장(**핵심어**)","summaryLine1":"1줄요약","summaryLine2":"2줄요약","advice":[{"unsupportedItem":"...","alternativeTitle":"...","coachingCopy":"파트너님, [...]은 지원되지 않지만 대신 고마워톡의 [...]으로 구성하면 효과가 훨씬 뛰어납니다!"}],"drafts":{"1":"","2":"","3":"","4":"","5":""}}'
     ].join('\n');
 
-    var user = '[파트너님 자유 이야기]\n' + String(rawText || '').trim() +
-      '\n\n[추임새 제거 핵심문]\n' + (local.cleanedSpeech || '') +
-      '\n\n[로컬 규정 체크 참고]\n' + JSON.stringify({
-        detectedSector: local.sectorId,
-        detectedSub: local.subIndustry,
-        needsTopicFollowUp: local.needsTopicFollowUp,
-        localWarnings: local.adviceList.map(function (a) { return a.unsupportedItem + ' -> ' + a.alternativeTitle; })
-      }) + '\n\nJSON만 출력하세요.';
+    var user = '[이야기]\n' + String(rawText || '').trim() +
+      '\n[정제문] ' + (local.cleanedSpeech || '') +
+      '\n[참고] ' + JSON.stringify({
+        sector: local.sectorId,
+        sub: local.subIndustry,
+        needsTopic: local.needsTopicFollowUp,
+        warnings: local.adviceList.map(function (a) { return a.unsupportedItem; })
+      }) + '\nJSON만 출력하세요.';
 
     return Promise.resolve().then(function () {
       return TOSS.callAI({
-        mode: ctx.mode, proxyUrl: ctx.proxyUrl, token: ctx.token,
-        system: sys, user: user, temperature: 0.35, maxOutputTokens: 2048
+        mode: ctx.mode, proxyUrl: ctx.proxyUrl, token: ctx.token, userToken: ctx.userToken || ctx.token,
+        kakao_user_id: ctx.kakao_user_id || '', deviceId: ctx.deviceId || '', tier: ctx.tier || '',
+        chatPhase: ctx.chatPhase || 'phase_a', isNewSession: !!ctx.isNewSession,
+        system: sys, user: user, temperature: 0.35, maxOutputTokens: 1536, thinkingBudget: 0
       });
     }).then(function (raw) {
       var o = extractJson(raw);
@@ -5164,7 +5269,10 @@
         merged.customScenarioData.reason = merged.summaryLine1;
       }
       return sanitizeObject(merged);
-    }).catch(function () {
+    }).catch(function (err) {
+      if (err && (err.circuitBlocked || err.dailyFreeLimitExceeded)) {
+        throw err;
+      }
       return local;
     });
   };
@@ -5608,6 +5716,9 @@
   // 정적 헬퍼 노출
   RagInterviewEngine.DEFAULT_MODEL = DEFAULT_MODEL;
   RagInterviewEngine.DEFAULT_PROXY_URL = DEFAULT_PROXY_URL;
+  RagInterviewEngine.MAX_THINKING_BUDGET = MAX_THINKING_BUDGET;
+  RagInterviewEngine.isLiveAiBlockedForTest = isLiveAiBlockedForTest;
+  RagInterviewEngine.capThinkingBudget = capThinkingBudget;
   RagInterviewEngine.getConfig = getConfig;
   RagInterviewEngine.saveConfig = saveConfig;
   RagInterviewEngine.saveBridgeCampaign = saveBridgeCampaign;

@@ -11,7 +11,7 @@
 <!-- 고마워톡 로컬 지식 카트리지 & 5단계 컨설턴트 인터뷰 엔진 (file:// 더블클릭 100% 호환) -->
 <script src="data/GomawartalkManual.js"></script>
 <script src="data/AlimtalkTemplates.js"></script>
-<script src="engines/RagInterviewEngine.js?v=4.4.1"></script>
+<script src="engines/RagInterviewEngine.js?v=4.5.0"></script>
 
 <style>
 :root {
@@ -3700,13 +3700,13 @@ button { cursor: pointer; border: none; background: none; }
 .gemini-chat-bar {
   width: 100%;
   min-height: 50px;
-  padding: 6px 7px 6px 16px;
+  padding: 6px 7px 6px 13px;
   border-radius: 26px;
   background: #FFFFFF;
   border: 1.5px solid #DCD7F2;
   display: flex;
   align-items: flex-end;
-  gap: 6px;
+  gap: 5px;
   box-shadow: 0 2px 10px rgba(99, 66, 232, 0.05);
   transition: border-color 0.16s ease, box-shadow 0.16s ease, border-radius 0.18s ease;
 }
@@ -3714,11 +3714,16 @@ button { cursor: pointer; border: none; background: none; }
   border-color: #6342E8;
   box-shadow: 0 0 0 3px rgba(99, 66, 232, 0.11);
 }
+.gemini-chat-bar.is-locked {
+  background: #F4F2FA;
+  border-color: #E2DDF2;
+  box-shadow: none;
+}
 .gemini-chat-bar.is-multiline {
   flex-direction: column;
   align-items: stretch;
   border-radius: 20px;
-  padding: 10px 10px 8px 16px;
+  padding: 10px 10px 8px 14px;
   gap: 6px;
 }
 .gemini-ta {
@@ -3730,7 +3735,7 @@ button { cursor: pointer; border: none; background: none; }
   resize: none;
   padding: 6px 0;
   margin: 0;
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 400;
   line-height: 1.48;
   color: #1E2336;
@@ -3741,6 +3746,12 @@ button { cursor: pointer; border: none; background: none; }
   scrollbar-width: thin;
   scrollbar-color: #DCD7F2 transparent;
 }
+.gemini-ta:disabled {
+  color: #847E9B;
+  cursor: not-allowed;
+  -webkit-text-fill-color: #847E9B;
+  opacity: 1;
+}
 .gemini-ta::-webkit-scrollbar { width: 4px; }
 .gemini-ta::-webkit-scrollbar-thumb { background: #DCD7F2; border-radius: 99px; }
 .gemini-chat-bar.is-multiline .gemini-ta {
@@ -3749,8 +3760,129 @@ button { cursor: pointer; border: none; background: none; }
   padding: 2px 4px 0 0;
 }
 .gemini-ta::placeholder {
-  color: #938DA8;
+  color: #8D86A6;
   font-weight: 400;
+  font-size: 13.5px;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
+}
+@media (max-width: 390px) {
+  .gemini-chat-bar {
+    padding: 6px 6px 6px 12px;
+    gap: 4px;
+  }
+  .gemini-ta::placeholder {
+    font-size: 13px;
+    letter-spacing: -0.035em;
+  }
+}
+
+/* ── V4.5 일 3,000원 서킷 브레이커: 무료 폭주 마감 화면(#circuit-closed-gate) & 유료 VIP 2.5초 배너(#vip-fastlane-banner) ── */
+#circuit-closed-gate {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 36px 22px calc(28px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(180deg, #F7F5FF 0%, #FFFFFF 45%, #F5F4F9 100%);
+  overflow-y: auto;
+  gap: 24px;
+}
+.circuit-closed-card {
+  margin: auto 0;
+  background: #FFFFFF;
+  border: 1.5px solid #E5E0F6;
+  border-radius: 24px;
+  padding: 32px 22px 28px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  box-shadow: 0 14px 36px rgba(44, 53, 83, 0.08);
+}
+.circuit-closed-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 14px;
+  border-radius: 99px;
+  background: linear-gradient(135deg, #FFF1F2 0%, #FFE4E6 100%);
+  border: 1px solid #FECDD3;
+  color: #BE123C;
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.circuit-closed-title {
+  font-size: 21.5px;
+  font-weight: 800;
+  line-height: 1.38;
+  letter-spacing: -0.03em;
+  color: #1E2336;
+  word-break: keep-all;
+}
+.circuit-closed-desc {
+  font-size: 16.5px;
+  font-weight: 600;
+  color: #4A4660;
+  line-height: 1.5;
+}
+.circuit-closed-footnote {
+  margin-top: 6px;
+  padding: 9px 14px;
+  border-radius: 12px;
+  background: #F4F1FF;
+  color: #5336D6;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.circuit-closed-actions {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.vip-fastlane-banner {
+  position: absolute;
+  top: 62px;
+  left: 14px;
+  right: 14px;
+  z-index: 975;
+  pointer-events: none;
+  padding: 13px 16px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #161B33 0%, #2B1E5C 58%, #3B2482 100%);
+  border: 1px solid rgba(196, 181, 253, 0.45);
+  box-shadow: 0 14px 32px rgba(22, 27, 51, 0.34);
+  color: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  opacity: 0;
+  transform: translateY(-10px);
+  transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.vip-fastlane-banner.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.vip-fastlane-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: #FDE68A;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+.vip-fastlane-desc {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #F5F3FF;
+  letter-spacing: -0.02em;
+  line-height: 1.4;
 }
 .gemini-bar-actions {
   display: flex;
@@ -4987,6 +5119,19 @@ button { cursor: pointer; border: none; background: none; }
     </div>
   </section>
 
+  <!-- ═════════ 1-C. V4.5 일 3,000원 서킷 브레이커 — 무료 회원 폭주 마감 안내 화면 (사회적 증거) ═════════ -->
+  <section id="circuit-closed-gate" role="alertdialog" aria-labelledby="circuit-closed-title" hidden>
+    <div class="circuit-closed-card">
+      <div class="circuit-closed-badge" id="circuit-closed-badge">🔥 실시간 사용량 폭주</div>
+      <h1 class="circuit-closed-title" id="circuit-closed-title">오늘 사용량 폭주로 무료 이용이 마감되었어요</h1>
+      <p class="circuit-closed-desc" id="circuit-closed-desc">내일 다시 방문해 주세요!</p>
+      <p class="circuit-closed-footnote" id="circuit-closed-footnote">*유료 파트너는 제한 없이 이용 중입니다</p>
+    </div>
+    <div class="circuit-closed-actions">
+      <button type="button" class="btn-primary" id="btn-circuit-closed-ok">확인</button>
+    </div>
+  </section>
+
   <!-- ═════════ 2. V4.4 고마워 KGM식 54px 슬림 헤더 + 상단 채팅창(#chat-stream) + 하단 바텀 시트(#bottom-action-sheet) ═════════ -->
   <section id="consult-app" hidden>
     <header class="app-header" id="kgm-chat-header">
@@ -5375,6 +5520,12 @@ button { cursor: pointer; border: none; background: none; }
     </main>
   </section>
 
+<!-- ═════════ V4.5 서킷 브레이커 발동 중 유료 파트너 2.5초 프리미엄 연결 토스트 배너 ═════════ -->
+<div class="vip-fastlane-banner" id="vip-fastlane-banner" role="status" aria-live="polite" hidden>
+  <div class="vip-fastlane-title" id="vip-fastlane-title">⚡ 현재 사용량 폭주</div>
+  <div class="vip-fastlane-desc" id="vip-fastlane-desc">유료 파트너 전용 라인으로 즉시 연결되었습니다.</div>
+</div>
+
 <!-- ═════════ V4.4.2 Phase A ➔ Phase B 모드 전환 브릿지 화면 (1.85초) ═════════ -->
 <div class="phase-bridge-overlay" id="phase-bridge-overlay" role="status" aria-live="polite" hidden>
   <div class="phase-bridge-card">
@@ -5729,8 +5880,12 @@ const ST = {
   phaseAExamplesOpen: false,
   phaseAHasSubmitted: false,
   phaseAConfirmed: false,
+  phaseATurnsUsed: 0,
+  phaseATurnLimit: 3,
   phaseAChatSnapshotHtml: '',
   isPhaseBridgeActive: false,
+  circuitBreaker: { tripped: false, effectiveFreeSpendKrw: 0, dailyFreeLimitKrw: 3000, isTestOverride: false },
+  phaseBExamplesBatchCalls: 0,
   phaseBOptions: [],
   phaseBSelectedIdx: -1,
   phaseBEditDrawerOpen: false,
@@ -5915,11 +6070,13 @@ function syncFloatingWidgetVisibility() {
   const authGate = $('#auth-gate');
   const consultApp = $('#consult-app');
   const blockedGate = $('#quota-blocked-gate');
+  const circuitGate = $('#circuit-closed-gate');
   const inConsultView = !!(
     ST.verified &&
     consultApp && !consultApp.hidden &&
     (!authGate || authGate.hidden) &&
-    (!blockedGate || blockedGate.hidden)
+    (!blockedGate || blockedGate.hidden) &&
+    (!circuitGate || circuitGate.hidden)
   );
   const canShow = inConsultView && !LOADING_CTRL.active && !ST.isPhaseBridgeActive;
   launcher.hidden = !canShow;
@@ -6366,6 +6523,16 @@ function resumeInterviewDraft() {
     refreshAuthGateDraftUi();
     return false;
   }
+  // V4.5 진행 중 보호 예외: 이미 방향 잡기를 완료해 1/5~5/5(API 0원 구간)·4단계·5단계 진행 중인 경우 서킷 브레이커와 무관하게 끝까지 완료 보장!
+  const isAlreadyInZeroWonZone = (d.stage === 3 || d.stage === 4 || d.stage === 5);
+  const draftTier = normalizeTier((d.quota && d.quota.tier) || (d.partnerInfo && d.partnerInfo.tier));
+  if (!isAlreadyInZeroWonZone && !isPaidTier(draftTier)) {
+    const cbNow = readEffectiveCircuitBreaker(null);
+    if (cbNow && cbNow.tripped) {
+      showCircuitClosedGate(cbNow, { alreadyCountedOnServer: false });
+      return false;
+    }
+  }
   ST.verified = true;
   ST.isAdminBypass = !!d.isAdminBypass || IS_ADMIN_ENV;
   ST.partnerInfo = Object.assign({}, ST.partnerInfo, d.partnerInfo || {});
@@ -6398,6 +6565,7 @@ function resumeInterviewDraft() {
   renderQuotaBadge();
   $('#auth-gate').hidden = true;
   $('#quota-blocked-gate').hidden = true;
+  if ($('#circuit-closed-gate')) $('#circuit-closed-gate').hidden = true;
   $('#consult-app').hidden = false;
   if (IS_ADMIN_ENV) $('#btn-top-ai-cfg').hidden = false;
   syncHeaderBadge();
@@ -6460,6 +6628,8 @@ function returnToAuthGate() {
   if ($('#phase-bridge-logo')) $('#phase-bridge-logo').classList.remove('is-greeting');
   if ($('#mobile-shell')) $('#mobile-shell').classList.remove('is-kgm-active', 'is-phase-b');
   $('#quota-blocked-gate').hidden = true;
+  if ($('#circuit-closed-gate')) $('#circuit-closed-gate').hidden = true;
+  hideVipFastLaneBanner();
   $('#auth-gate').hidden = false;
   setKakaoLoginBtnState(false);
   refreshAuthGateDraftUi();
@@ -6491,6 +6661,8 @@ function showQuotaBlockedGate(quota) {
   }
   if ($('#phase-bridge-logo')) $('#phase-bridge-logo').classList.remove('is-greeting');
   if ($('#mobile-shell')) $('#mobile-shell').classList.remove('is-kgm-active', 'is-phase-b');
+  if ($('#circuit-closed-gate')) $('#circuit-closed-gate').hidden = true;
+  hideVipFastLaneBanner();
   $('#quota-blocked-gate').hidden = false;
   syncFloatingWidgetVisibility();
 
@@ -6520,6 +6692,197 @@ function showQuotaBlockedGate(quota) {
     if (titleEl) titleEl.textContent = '무료 캠페인 설계 체험(2회)을 모두 완료하셨습니다';
     if (descEl) descEl.textContent = q.message || '고마워톡을 도입하시면 전담 매니저가 업종 맞춤 초기 세팅 및 채널 어드민 구축을 완료해 드립니다.';
     if (ctaEl) ctaEl.textContent = '🚀 고마워톡 도입 / 플랜 신청 문의하기';
+  }
+}
+
+/* ═══════════════ V4.5 일 3,000원 서킷 브레이커 & 앞단 방향 잡기 횟수 제한 ═══════════════ */
+const BILLING_SIM_STORAGE_KEY = 'gmt_v45_billing_state';
+const DEVICE_ID_STORAGE_KEY = 'gmt_v45_device_id';
+const PHASE_A_LIMIT_FREE = 3;
+const PHASE_A_LIMIT_PAID = 10;
+const DAILY_FREE_PHASE_A_LIMIT = 6;
+let vipBannerTimer = null;
+let vipBannerHideTimer = null;
+
+function getTodayLocalDateKey() {
+  const d = new Date();
+  const p2 = n => String(n).padStart(2, '0');
+  return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+}
+
+function getDeviceId() {
+  try {
+    let id = localStorage.getItem(DEVICE_ID_STORAGE_KEY);
+    if (!id) {
+      id = 'DEV_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+      localStorage.setItem(DEVICE_ID_STORAGE_KEY, id);
+    }
+    return id;
+  } catch (e) {
+    return 'DEV_FALLBACK';
+  }
+}
+
+function getDailyFreePhaseACount() {
+  try {
+    const key = 'gmt_v45_daily_free_turns_' + getTodayLocalDateKey();
+    const raw = parseInt(localStorage.getItem(key) || '0', 10);
+    return (isNaN(raw) || raw < 0) ? 0 : raw;
+  } catch (e) {
+    return 0;
+  }
+}
+
+function incrementDailyFreePhaseACount(delta) {
+  try {
+    const key = 'gmt_v45_daily_free_turns_' + getTodayLocalDateKey();
+    const next = getDailyFreePhaseACount() + (Number(delta) || 1);
+    localStorage.setItem(key, String(next));
+    return next;
+  } catch (e) {
+    return 0;
+  }
+}
+
+function getPhaseATurnState() {
+  const paid = isPaidTier(ST.quota && ST.quota.tier);
+  const limit = paid ? PHASE_A_LIMIT_PAID : PHASE_A_LIMIT_FREE;
+  const used = Math.max(0, Number(ST.phaseATurnsUsed) || 0);
+  const campaignRemaining = Math.max(0, limit - used);
+  const dailyUsed = paid ? 0 : getDailyFreePhaseACount();
+  const dailyRemaining = paid ? 999 : Math.max(0, DAILY_FREE_PHASE_A_LIMIT - dailyUsed);
+  const remaining = paid ? campaignRemaining : Math.min(campaignRemaining, dailyRemaining);
+  ST.phaseATurnLimit = limit;
+  return {
+    isPaid: paid,
+    limit: limit,
+    used: used,
+    campaignRemaining: campaignRemaining,
+    dailyUsed: dailyUsed,
+    dailyLimit: DAILY_FREE_PHASE_A_LIMIT,
+    dailyRemaining: dailyRemaining,
+    remaining: remaining,
+    locked: remaining <= 0
+  };
+}
+
+function getPhaseAConfirmPlaceholder(turnStateOpt) {
+  const ts = turnStateOpt || getPhaseATurnState();
+  if (ts.locked) {
+    return ts.isPaid
+      ? '보완 대화가 완료되었어요. 위 버튼으로 진행해 주세요'
+      : '무료 대화가 끝났어요. 위 버튼으로 진행해 주세요';
+  }
+  return ts.isPaid
+    ? ('보완할 내용을 적어주세요 (잔여 ' + ts.remaining + '회)')
+    : ('보완할 내용을 적어주세요 (무료 잔여 ' + ts.remaining + '회)');
+}
+
+function readEffectiveCircuitBreaker(serverCb) {
+  if (serverCb && typeof serverCb.tripped === 'boolean') {
+    ST.circuitBreaker = Object.assign({}, serverCb);
+    return ST.circuitBreaker;
+  }
+  if (typeof window !== 'undefined' && window.__GMT_CIRCUIT_BREAKER_STATE && typeof window.__GMT_CIRCUIT_BREAKER_STATE.tripped === 'boolean') {
+    ST.circuitBreaker = Object.assign({}, window.__GMT_CIRCUIT_BREAKER_STATE);
+    return ST.circuitBreaker;
+  }
+  try {
+    const raw = localStorage.getItem(BILLING_SIM_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      const cfg = (parsed && parsed.config) || {};
+      const td = (parsed && parsed.today) || {};
+      const limitKrw = (Number(cfg.dailyFreeLimitKrw) > 0) ? Number(cfg.dailyFreeLimitKrw) : 3000;
+      const hasOverride = (cfg.overrideFreeSpendKrw !== null && cfg.overrideFreeSpendKrw !== undefined && String(cfg.overrideFreeSpendKrw).trim() !== '' && !isNaN(Number(cfg.overrideFreeSpendKrw)));
+      const actualFreeKrw = Number(td.freeCostKrw) || 0;
+      const effectiveFreeKrw = hasOverride ? Math.max(0, Number(cfg.overrideFreeSpendKrw)) : actualFreeKrw;
+      const cb = {
+        tripped: effectiveFreeKrw >= limitKrw,
+        warning: effectiveFreeKrw < limitKrw && (effectiveFreeKrw / limitKrw) >= 0.8,
+        isTestOverride: hasOverride,
+        overrideFreeSpendKrw: hasOverride ? Number(cfg.overrideFreeSpendKrw) : null,
+        actualFreeSpendKrw: actualFreeKrw,
+        effectiveFreeSpendKrw: effectiveFreeKrw,
+        dailyFreeLimitKrw: limitKrw,
+        blockedFreeVisitorsToday: Number(td.blockedFreeVisitorsToday) || 0
+      };
+      ST.circuitBreaker = cb;
+      return cb;
+    }
+  } catch (e) {}
+  ST.circuitBreaker = { tripped: false, warning: false, isTestOverride: false, effectiveFreeSpendKrw: 0, dailyFreeLimitKrw: 3000 };
+  return ST.circuitBreaker;
+}
+
+function recordBlockedFreeVisitorLocal() {
+  try {
+    const raw = localStorage.getItem(BILLING_SIM_STORAGE_KEY);
+    const st = raw ? JSON.parse(raw) : { config: { dailyFreeLimitKrw: 3000, usdToKrw: 1450, overrideFreeSpendKrw: null, prepaidCreditKrw: 0 }, today: {}, month: {} };
+    if (!st.today) st.today = {};
+    if (!st.month) st.month = {};
+    st.today.date = st.today.date || getTodayLocalDateKey();
+    st.today.blockedFreeVisitorsToday = (Number(st.today.blockedFreeVisitorsToday) || 0) + 1;
+    st.month.blockedFreeVisitorsMonth = (Number(st.month.blockedFreeVisitorsMonth) || 0) + 1;
+    localStorage.setItem(BILLING_SIM_STORAGE_KEY, JSON.stringify(st));
+  } catch (e) {}
+}
+
+function hideVipFastLaneBanner() {
+  if (vipBannerTimer) { clearTimeout(vipBannerTimer); vipBannerTimer = null; }
+  if (vipBannerHideTimer) { clearTimeout(vipBannerHideTimer); vipBannerHideTimer = null; }
+  const el = $('#vip-fastlane-banner');
+  if (el) {
+    el.classList.remove('is-visible');
+    el.hidden = true;
+  }
+}
+
+function showVipFastLaneBanner(durationMs) {
+  const el = $('#vip-fastlane-banner');
+  if (!el) return;
+  hideVipFastLaneBanner();
+  const ms = Number(durationMs) || (typeof window !== 'undefined' && Number(window.__GMT_VIP_BANNER_MS)) || 2500;
+  el.hidden = false;
+  try { void el.offsetHeight; } catch (e) {}
+  el.classList.add('is-visible');
+  vipBannerTimer = setTimeout(() => {
+    el.classList.remove('is-visible');
+    vipBannerTimer = null;
+    vipBannerHideTimer = setTimeout(() => {
+      el.hidden = true;
+      vipBannerHideTimer = null;
+    }, 300);
+  }, ms);
+}
+
+function showCircuitClosedGate(cbInfo, opts) {
+  opts = opts || {};
+  cancelActiveChatSequence();
+  hideLoadingOverlay(false);
+  hideKakaoAuthOverlay();
+  hideVipFastLaneBanner();
+  if (cbInfo) ST.circuitBreaker = Object.assign({}, ST.circuitBreaker, cbInfo);
+  ST.verified = false;
+  ST.isPhaseBridgeActive = false;
+  if ($('#phase-bridge-overlay')) {
+    $('#phase-bridge-overlay').hidden = true;
+    $('#phase-bridge-overlay').classList.remove('is-visible', 'is-running');
+  }
+  if ($('#mobile-shell')) $('#mobile-shell').classList.remove('is-kgm-active', 'is-phase-b');
+  if ($('#auth-gate')) $('#auth-gate').hidden = true;
+  if ($('#consult-app')) $('#consult-app').hidden = true;
+  if ($('#quota-blocked-gate')) $('#quota-blocked-gate').hidden = true;
+  if ($('#circuit-closed-gate')) $('#circuit-closed-gate').hidden = false;
+  syncFloatingWidgetVisibility();
+
+  recordBlockedFreeVisitorLocal();
+  if (!opts.alreadyCountedOnServer) {
+    const proxyUrl = getProxyUrl();
+    const isBlockedTest = Engine && typeof Engine.isLiveAiBlockedForTest === 'function' && Engine.isLiveAiBlockedForTest();
+    if (proxyUrl && !isBlockedTest && Toss && typeof Toss.logBlockedFreeVisitor === 'function') {
+      Toss.logBlockedFreeVisitor(proxyUrl, { deviceId: getDeviceId() }).catch(() => {});
+    }
   }
 }
 
@@ -6564,6 +6927,15 @@ async function verifyUserAndQuotaWithBackend(authPayload) {
       tier: normalizeTier(quotaObj.tier)
     });
 
+    // V4.5 일 3,000원 무료 서킷 브레이커 분기 (카카오 로그인 직후 등급 기준 자동 판별)
+    const cbState = readEffectiveCircuitBreaker(res.circuitBreaker);
+    const isPaidUser = isPaidTier(ST.quota.tier);
+    if ((res.circuitBlocked === true || (cbState && cbState.tripped && !isPaidUser)) && !res.isAdminBypass) {
+      showCircuitClosedGate(cbState, { alreadyCountedOnServer: !!res.circuitBlocked });
+      setKakaoLoginBtnState(false);
+      return false;
+    }
+
     // 서버 응답 기준 잔여 횟수 0회(한도 초과) 시 Step 1 진입 즉시 차단!
     if (res.allowed === false || quotaObj.allowed === false || Number(quotaObj.remaining) <= 0) {
       showQuotaBlockedGate(ST.quota);
@@ -6583,6 +6955,9 @@ async function verifyUserAndQuotaWithBackend(authPayload) {
     };
 
     unlockPartnerApp(partnerInfo, ST.userToken || 'VERIFIED_KAKAO_SYNC', !!res.isAdminBypass, ST.quota);
+    if ((res.vipFastLane === true || (cbState && cbState.tripped)) && isPaidUser) {
+      showVipFastLaneBanner(2500);
+    }
     hideKakaoAuthOverlay();
     setKakaoLoginBtnState(false);
     return true;
@@ -6758,6 +7133,7 @@ function unlockPartnerApp(partnerInfo, token, isAdminBypass, quotaInfo) {
   renderQuotaBadge();
   $('#auth-gate').hidden = true;
   $('#quota-blocked-gate').hidden = true;
+  if ($('#circuit-closed-gate')) $('#circuit-closed-gate').hidden = true;
   $('#consult-app').hidden = false;
   if (IS_ADMIN_ENV) $('#btn-top-ai-cfg').hidden = false;
   resetConsultFlow();
@@ -6804,6 +7180,15 @@ function bypassAuthForAdmin(customBiz, customOwner, customTierMode) {
     return;
   }
 
+  // V4.5 관제탑 시뮬레이터 연동: 로컬 3등급 테스트에서도 무료 폭주 마감 vs 유료 2.5초 VIP 배너 즉시 재현
+  const cbLocal = readEffectiveCircuitBreaker(null);
+  const isPaidMock = isPaidTier(mockQuota.tier);
+  if (cbLocal && cbLocal.tripped && !isPaidMock) {
+    ST.isAdminBypass = true;
+    showCircuitClosedGate(cbLocal, { alreadyCountedOnServer: false });
+    return;
+  }
+
   unlockPartnerApp({
     businessName: biz,
     ownerName: owner,
@@ -6812,6 +7197,10 @@ function bypassAuthForAdmin(customBiz, customOwner, customTierMode) {
     kakao_user_id: 'ADMIN_LOCAL_TEST',
     tier: mockQuota.tier
   }, 'ADMIN_LOCAL_BYPASS', true, mockQuota);
+
+  if (cbLocal && cbLocal.tripped && isPaidMock) {
+    showVipFastLaneBanner(2500);
+  }
 }
 
 /* ═══════════════ 공통 네비게이션 & 진행률 바 (한글 큼직한 위치 표기 + 통합 뒤로가기) ═══════════════ */
@@ -7033,6 +7422,8 @@ function resetConsultFlow() {
   ST.phaseAExamplesOpen = false;
   ST.phaseAHasSubmitted = false;
   ST.phaseAConfirmed = false;
+  ST.phaseATurnsUsed = 0;
+  ST.phaseATurnLimit = isPaidTier(ST.quota && ST.quota.tier) ? PHASE_A_LIMIT_PAID : PHASE_A_LIMIT_FREE;
   ST.phaseAChatSnapshotHtml = '';
   ST.isPhaseBridgeActive = false;
   if ($('#phase-bridge-overlay')) {
@@ -9054,11 +9445,9 @@ async function enterStage5Summary(revisionText) {
     startPct: 18
   });
 
+  // V4.5 Phase B ➔ 최종 확인까지 Gemini API 추가 호출 0회 (100% 로컬 0원 확정)
   const cleanAnswers = normalizeAnswersMap(ST.answers);
-  const sumTask = Consult.summarize({
-    mode: getAiMode(),
-    proxyUrl: getProxyUrl(),
-    token: ST.partnerToken,
+  const localSum = Consult.localSummary({
     sectorId: ST.sectorId,
     subIndustry: toCleanDisplayText(ST.subIndustry, ''),
     customScenarioInput: toCleanDisplayText(ST.customScenarioInput, ''),
@@ -9068,9 +9457,15 @@ async function enterStage5Summary(revisionText) {
     answers: cleanAnswers,
     skipFormQuestion: ST.skipFormQuestion,
     intervalConfig: ST.intervalConfig,
-    dateReservation: ST.dateReservation,
-    notes: ST.notes.concat(ST.pinnedConsultNotes.map(x => toCleanDisplayText(x, ''))).filter(Boolean)
-  }, revisionText);
+    dateReservation: ST.dateReservation
+  });
+  if (revisionText && String(revisionText).trim()) {
+    const revClean = toCleanDisplayText(revisionText, '');
+    if (revClean && localSum.goalTopic.indexOf(revClean) === -1) {
+      localSum.goalTopic = shortLine(localSum.goalTopic + ' · ' + revClean, 85);
+    }
+  }
+  const sumTask = Promise.resolve(localSum);
   ST.summaryPromise = sumTask;
 
   try {
@@ -9368,12 +9763,8 @@ async function generateAndSubmitCampaign() {
       }
     };
 
-    let master = null;
-    try {
-      master = await Consult.generateCampaign(ctx);
-    } catch (e) {
-      master = Consult.assembleCampaign(null, ctx);
-    }
+    // V4.5 Phase B ➔ 최종 접수까지 Gemini API 추가 호출 0회 (100% 로컬 조립 0원 확정)
+    const master = Consult.assembleCampaign(null, ctx);
 
     if (!master.meta) master.meta = {};
     master.meta.skip_image_gen = true;
@@ -9387,7 +9778,8 @@ async function generateAndSubmitCampaign() {
 
     let cloudResult = null;
     const proxyUrl = getProxyUrl();
-    if (proxyUrl) {
+    const skipCloudForLocalTest = !!(ST.isAdminBypass && Engine && typeof Engine.isLiveAiBlockedForTest === 'function' && Engine.isLiveAiBlockedForTest());
+    if (proxyUrl && !skipCloudForLocalTest) {
       try {
         cloudResult = await Toss.submitCampaign(proxyUrl, {
           userToken: ST.userToken,
@@ -9975,10 +10367,12 @@ function renderBrainExamples() {
   // V4.3: Phase A 바텀 시트 내부 접이식 '예시 보기 ▾' 토글로 통합됨 (제출 후 완전 소멸)
 }
 
-function buildGeminiChatBarHtml(placeholderText) {
+function buildGeminiChatBarHtml(placeholderText, opts) {
+  opts = opts || {};
+  const locked = !!opts.locked;
   return '' +
-    '<div class="gemini-chat-bar" id="gemini-chat-bar">' +
-      '<textarea class="gemini-ta" id="brain-dump-textarea" rows="1" maxlength="700" placeholder="' + esc(placeholderText || '고마워에게 편하게 적어주세요...') + '"></textarea>' +
+    (locked ? '<div class="gemini-chat-bar is-locked" id="gemini-chat-bar">' : '<div class="gemini-chat-bar" id="gemini-chat-bar">') +
+      '<textarea class="gemini-ta" id="brain-dump-textarea" rows="1" maxlength="700" placeholder="' + esc(placeholderText || '고마워에게 편하게 적어주세요...') + '"' + (locked ? ' disabled readonly aria-disabled="true"' : '') + '></textarea>' +
       '<div class="gemini-bar-actions">' +
         '<button type="button" class="gemini-send-btn" id="btn-gemini-send" aria-label="전송하기" title="전송하기" disabled>' +
           '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
@@ -10122,14 +10516,18 @@ function renderBottomSheetPhaseAConfirm() {
   const sh = $('#bottom-action-sheet');
   if (!sh) return;
   sh.classList.add('is-gemini-dock');
+  const turnState = getPhaseATurnState();
+  const placeholderText = getPhaseAConfirmPlaceholder(turnState);
   sh.innerHTML =
     '<button type="button" class="sheet-primary-btn" id="btn-phase-a-confirm">이 방향으로 고마워톡 내용 채우기 →</button>' +
-    buildGeminiChatBarHtml('보완·추가할 내용을 적어주세요...');
+    buildGeminiChatBarHtml(placeholderText, { locked: turnState.locked });
 
   if ($('#btn-phase-a-confirm')) {
     $('#btn-phase-a-confirm').onclick = () => proceedFromBrainBriefingToPinpointQ();
   }
-  bindGeminiChatBarEvents({ syncBrainDumpText: false });
+  if (!turnState.locked) {
+    bindGeminiChatBarEvents({ syncBrainDumpText: false });
+  }
 
   const hdrBack = $('#btn-header-back');
   if (hdrBack) hdrBack.classList.remove('is-placeholder');
@@ -10143,6 +10541,26 @@ async function runBrainDumpAnalysis(overrideText) {
     showBotToast('어떤 고객에게 무엇을 알리고 싶으신지 편하게 들려주세요!');
     if (ta) ta.focus();
     return null;
+  }
+
+  // V4.5 앞단 방향 잡기 횟수 제한(무료 3회/일 6회 · 유료 10회) & 무료 서킷 브레이커 이중 가드
+  const preTurnState = getPhaseATurnState();
+  if (preTurnState.locked) {
+    if (ST.brainBriefing) {
+      renderBottomSheetPhaseAConfirm();
+      revealBottomSheet(true);
+    }
+    showBotToast(preTurnState.isPaid
+      ? '보완 대화가 완료되었어요. 위 버튼으로 진행해 주세요!'
+      : '무료 대화가 끝났어요. 위 버튼으로 진행해 주세요!');
+    return null;
+  }
+  if (!preTurnState.isPaid) {
+    const liveCb = readEffectiveCircuitBreaker(null);
+    if (liveCb && liveCb.tripped) {
+      showCircuitClosedGate(liveCb, { alreadyCountedOnServer: false });
+      return null;
+    }
   }
 
   const wasRevise = (ST.phaseAMode === 'revise' || ST.phaseAMode === 'confirm');
@@ -10184,9 +10602,21 @@ async function runBrainDumpAnalysis(overrideText) {
       mode: getAiMode(),
       proxyUrl: getProxyUrl(),
       token: ST.partnerToken || ST.userToken,
+      userToken: ST.userToken || ST.partnerToken,
+      kakao_user_id: (ST.user && ST.user.kakao_user_id) || (ST.partnerInfo && ST.partnerInfo.kakao_user_id) || '',
+      deviceId: getDeviceId(),
+      tier: (ST.quota && ST.quota.tier) || '가망고객',
+      chatPhase: wasRevise ? 'phase_a_revise' : 'phase_a',
+      isNewSession: !wasRevise && ST.phaseATurnsUsed === 0,
       sectorId: ST.sectorId,
       subIndustry: ST.subIndustry
     });
+
+    // 1회 호출 차감 (무료: 캠페인당 최대 3회 + 일일 안전상한 6회 / 유료: 캠페인당 최대 10회)
+    ST.phaseATurnsUsed = (Number(ST.phaseATurnsUsed) || 0) + 1;
+    if (!preTurnState.isPaid) {
+      incrementDailyFreePhaseACount(1);
+    }
 
     ST.brainBriefing = res;
     ST.sectorId = res.sectorId || ST.sectorId || 'other';
@@ -10195,6 +10625,8 @@ async function runBrainDumpAnalysis(overrideText) {
     ST.customScenarioInput = res.cleanTopic || '';
     ST.extractedGoal = '';
     ST.customExamplesMap = null;
+    ST.examplesPrefetchKey = '';
+    ST.examplesPrefetchPromise = null;
     ST.customQ1Text = '';
     ST.customScenarioData = res.customScenarioData || null;
     ST.prefilledQMap = Object.assign({ 1: false, 2: false, 3: false, 4: false, 5: false }, res.prefilledMap || {});
@@ -10221,8 +10653,9 @@ async function runBrainDumpAnalysis(overrideText) {
     syncHeaderBadge();
     hideLoadingOverlay(true);
 
-    // 업종만 말하고 캠페인 내용이 없을 때는 고마워가 자연스럽게 되물어 내용을 마저 듣기!
-    if (res.needsTopicFollowUp) {
+    const postTurnState = getPhaseATurnState();
+    // 업종만 말하고 캠페인 내용이 없을 때는 고마워가 자연스럽게 되묻기 (단, 마지막 회차 소진 시에는 확정 버튼이 열리도록 confirm으로 전환)
+    if (res.needsTopicFollowUp && !postTurnState.locked) {
       const followUpHtml = formatGomawarHtml(
         res.gomawarFollowUp || ('**' + ST.subIndustry + '**을 운영하시는군요! 이번 캠페인으로 어떤 고객에게 무엇을 안내하거나 신청받고 싶으신가요?')
       );
@@ -10266,6 +10699,18 @@ async function runBrainDumpAnalysis(overrideText) {
     return res;
   } catch (err) {
     hideLoadingOverlay(false);
+    if (err && err.circuitBlocked) {
+      showCircuitClosedGate(err.data && err.data.circuitBreaker, { alreadyCountedOnServer: false });
+      return null;
+    }
+    if (err && err.dailyFreeLimitExceeded) {
+      ST.phaseATurnsUsed = PHASE_A_LIMIT_FREE;
+      if (!ST.brainBriefing) ST.brainBriefing = quickPreview;
+      renderBottomSheetPhaseAConfirm();
+      revealBottomSheet(true);
+      showBotToast('오늘 무료 방향 잡기 횟수를 모두 사용했어요. 위 버튼으로 계속 진행해 주세요!');
+      return null;
+    }
     if (ST.brainBriefing && wasRevise) {
       renderBottomSheetPhaseAConfirm();
     } else {
@@ -10384,6 +10829,10 @@ function buildStage3ExampleCtx() {
     mode: getAiMode(),
     proxyUrl: getProxyUrl(),
     token: ST.partnerToken || ST.userToken,
+    userToken: ST.userToken || ST.partnerToken,
+    kakao_user_id: (ST.user && ST.user.kakao_user_id) || (ST.partnerInfo && ST.partnerInfo.kakao_user_id) || '',
+    deviceId: getDeviceId(),
+    tier: (ST.quota && ST.quota.tier) || '가망고객',
     ownerName: ST.partnerInfo && ST.partnerInfo.ownerName,
     sectorId: ST.sectorId,
     rawSubIndustry: ST.rawSubIndustry,
@@ -10400,27 +10849,44 @@ async function ensureStage3ExamplesBound(opts) {
   opts = opts || {};
   const silent = !!opts.silent;
   const ctx = buildStage3ExampleCtx();
-  let batch = null;
-  if (!silent) {
-    showLoadingOverlay('5단계 맞춤 추천 보기를 준비하고 있어요', { subject: ST.subIndustry || '맞춤 캠페인', icon: '✏️', context: 'questions' });
+  // V4.5 세션 내 단 1회 배치 호출 보장 (동일 방향 재진입 시 중복 API 호출 0회!)
+  const batchKey = [ctx.sectorId, ctx.subIndustry, ctx.flowId, ctx.customScenarioInput, ST.brainDumpText].join('|');
+  if (!opts.force && ST.examplesPrefetchKey === batchKey && ST.customExamplesMap && Array.isArray(ST.customExamplesMap[1]) && ST.customExamplesMap[1].length >= 2) {
+    return ST.customExamplesMap;
   }
-  try {
-    batch = await Consult.generateConsultExamplesBatch(ctx);
-  } catch (e) {
-    batch = null;
-  } finally {
-    if (!silent) hideLoadingOverlay(true);
+  if (!opts.force && ST.examplesPrefetchKey === batchKey && ST.examplesPrefetchPromise) {
+    return ST.examplesPrefetchPromise;
   }
-  const map = {};
-  for (let q = 1; q <= Consult.TOTAL_Q; q++) {
-    const fromBatch = batch && batch.examplesMap && Array.isArray(batch.examplesMap[q]) ? batch.examplesMap[q] : null;
-    map[q] = (fromBatch && fromBatch.length >= 2)
-      ? fromBatch
-      : Consult.buildLocalQuestionPack(q, ctx).exampleChips;
-  }
-  ST.customExamplesMap = map;
-  if (batch && batch.q1QuestionText) ST.customQ1Text = batch.q1QuestionText;
-  return map;
+
+  ST.examplesPrefetchKey = batchKey;
+  const runBatch = (async () => {
+    let batch = null;
+    if (!silent) {
+      showLoadingOverlay('5단계 맞춤 추천 보기를 준비하고 있어요', { subject: ST.subIndustry || '맞춤 캠페인', icon: '✏️', context: 'questions' });
+    }
+    try {
+      ST.phaseBExamplesBatchCalls = (Number(ST.phaseBExamplesBatchCalls) || 0) + 1;
+      batch = await Consult.generateConsultExamplesBatch(ctx);
+    } catch (e) {
+      batch = null;
+    } finally {
+      if (!silent) hideLoadingOverlay(true);
+    }
+    const map = {};
+    for (let q = 1; q <= Consult.TOTAL_Q; q++) {
+      const fromBatch = batch && batch.examplesMap && Array.isArray(batch.examplesMap[q]) ? batch.examplesMap[q] : null;
+      map[q] = (fromBatch && fromBatch.length >= 2)
+        ? fromBatch
+        : Consult.buildLocalQuestionPack(q, ctx).exampleChips;
+    }
+    ST.customExamplesMap = map;
+    if (batch && batch.q1QuestionText) ST.customQ1Text = batch.q1QuestionText;
+    ST.examplesPrefetchPromise = null;
+    return map;
+  })();
+
+  ST.examplesPrefetchPromise = runBatch;
+  return runBatch;
 }
 
 function renderCurrentQuestion() {
@@ -11472,6 +11938,7 @@ $('#btn-quota-recheck').onclick = async () => {
   }
 };
 $('#btn-blocked-back-auth').onclick = () => returnToAuthGate();
+if ($('#btn-circuit-closed-ok')) $('#btn-circuit-closed-ok').onclick = () => returnToAuthGate();
 
 // Step 1
 $('#btn-to-stage2').onclick = proceedToStage2;
@@ -11748,6 +12215,15 @@ window.BOT = {
   formatQuotaBadgeText,
   renderQuotaBadge,
   showQuotaBlockedGate,
+  getDeviceId,
+  getDailyFreePhaseACount,
+  getPhaseATurnState,
+  getPhaseAConfirmPlaceholder,
+  readEffectiveCircuitBreaker,
+  showCircuitClosedGate,
+  showVipFastLaneBanner,
+  hideVipFastLaneBanner,
+  ensureStage3ExamplesBound,
   verifyUserAndQuotaWithBackend,
   verifyPartnerWithBackend,
   bypassAuthForAdmin,

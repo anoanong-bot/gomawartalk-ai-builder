@@ -1114,3 +1114,23 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
 4. **잠금 파일 엄수 · 캐시 갱신(`?v=4.7.0`) & 검증 결과:**
    - `InterviewBot.html`, `Proposal.html`, `engines/RagInterviewEngine.js` **100% 무변경(잠금 유지)**. `LandingBuilder.html` 스크립트 캐시 버전 `?v=4.7.0` 갱신.
    - `tests/test_v47_landing_quality_surgery.js` **52 PASS / 0 FAIL**, `tests/test_v46_series_builder_and_ux.js` **110 PASS / 0 FAIL**, `tests/test_v45_token_guard_and_billing.js` **78 PASS / 0 FAIL**, `tests/test_v40_essence_upgrade.js` **236 PASS / 0 FAIL** (총 **476 PASS / 0 FAIL**) + 헤드리스 Chrome CDP(`1440x900`) 청라ABA 1그룹 + `#1E3932` `500x280` 썸네일 및 `1,000px` 1~5단 PNG 실측·시각 검수 **100% PASS**.
+
+---
+
+## 24. V4.8-Step2 As-Built 핀셋 동기화 — 조종석(`LandingBuilder.html`) 4대 랜딩 설득 스타일별 맞춤 5단 아키텍처 · 카피 · 한국인 비주얼 자동 분기 엔진 (2026-12-04)
+
+1. **JSON `meta.landing_style` 자동 인식 & 레거시 맥락 자동 추론 + 상단 4대 설득 스타일 실시간 전환 바 (`LandingBuilder.html`):**
+   - `LANDING_STYLE_KEYS` / `LANDING_STYLE_META` / `normalizeLandingStyle()` / `inferLandingStyleFromContext()` 신설: 캠페인 JSON 로드 시 `meta.landing_style`(`empathy_story` / `authority_expert` / `benefit_commerce` / `event_recruit`)을 자동 인식하고, 구버전 레거시 JSON(미기재)에서도 캠페인 텍스트 맥락으로 최적 설득 스타일을 자동 추론(청라ABA 1그룹 영유아 시작 고민 ➔ `empathy_story`, 3그룹 타 기관 치료 중 전원·수퍼비전 ➔ `authority_expert`, 커머스·오퍼 ➔ `benefit_commerce`, 특강·세미나·선착순 모집 ➔ `event_recruit`).
+   - 조종석 편집 컨트롤 최상단(`#persuasion-style-bar`, 탭 1·2 연동)에 **`공감·스토리형(STORY)` | `권위·전문가형(EXPERT)` | `혜택·상품판매형(BENEFIT)` | `이벤트·모집형(EVENT)`** 4종 원클릭 전환 칩 + 5단 설득 흐름 스트립(`#psb-flow-strip`) + 운영자 수동 수정 문구 보호 토글(`#btn-psb-preserve`, `S.customEditedFields`) + **`↻ 스타일 기본문구 전체 재조립`**(`#btn-psb-reassemble`) 탑재.
+   - `toCampaignMaster()` 저장 시 현재 선택된 `meta.landing_style` 무손실 직렬화 지원.
+2. **4대 설득 스타일별 `1,000px` 랜딩(1~5단) & `500x280` 썸네일 설득 구조 완전 차별화 (`LandingBuilder.html`):**
+   - 원본 캠페인 재료(`S.rawMaterial`)를 보존해 스타일을 몇 번을 오가도 데이터 손실 없이 `buildStylePersuasionBundle()` · `applyLandingPersuasionStyle()`로 즉시 재조립·리렌더링(1,000px 1열 풀와이드 `888px` · 전체 텍스트 최소 `38px`(36px+ 하한선) · 가짜 헤더/버튼 0건 · V4.7 메타라벨/절단/복붙 0건 · `#1E3932` 딥 그린 팔레트 100% 보존).
+   - **`empathy_story` (공감·스토리형):** 공감 히어로 + `혼자 고민하지 마세요 · 공감 체크` / `혹시 이런 마음으로 망설이고 계신가요?` + 안심 관찰 브릿지 + `기다리는 시간 동안 바로 시작하는 핵심 가이드`(`01~03`) + `진심을 담은 동행 · 이런 분께 권해드려요` + 다정한 전환 CTA(`아래 [신청하기] 버튼을 눌러 무료 가이드를 편하게 받아보세요`) · 썸네일 `STORY`.
+   - **`authority_expert` (권위·전문가형):** 진단·권위 히어로 + `왜 기대만큼 변화가 더뎠을까요? · 핵심 점검` / 구조적 원인 3종 + 데이터·원칙 해법 배너 + `결과를 만드는 체계적인 3단계 전문 시스템`(`Step 01 정밀 평가·분석` ➔ `Step 02 데이터 기반 맞춤 설계` ➔ `Step 03 체계적 기록·수퍼비전`) + `검증된 임상 원칙과 전문성` + 전문 예약 CTA(`아래 [신청하기] 버튼을 눌러 1:1 전문 상담 및 가이드를 신청하세요`) · 썸네일 `EXPERT`.
+   - **`benefit_commerce` (혜택·상품판매형):** 스페셜 오퍼 히어로 + `선택하기 전 꼭 비교해보세요 · 핵심 차이` + `만족도를 높이는 3가지 핵심 구성`(`01~03`) + `신청 고객 전용 특별 혜택 안내` + 에너지 혜택 CTA(`아래 [신청하기] 버튼을 눌러 전용 혜택을 지금 받아보세요`) · 썸네일 `BENEFIT`.
+   - **`event_recruit` (이벤트·모집형):** 특별 모집 브리핑 히어로 + `이번 모집, 이런 분은 꼭 참여하세요` + `알차게 준비한 핵심 프로그램 순서`(`Part 01~03`) + `주최 소개 및 사전 신청자 특전` + 선착순 마감 CTA(`아래 [신청하기] 버튼을 눌러 마감 전 자리를 신청하세요`) · 썸네일 `EVENT`.
+3. **4대 설득 스타일 × 한국인(Korean) 인물 이미지 프롬프트 자동 연출 분기 (`LandingBuilder.html`):**
+   - `buildDomainSlotPrompt()`가 V4.7 `KOREAN_VISUAL_MANDATE`(`authentic Korean people, NO Western/Caucasian, NO cold corporate conference rooms, NO text`)를 유지한 채 선택한 설득 스타일에 맞춰 썸네일·슬롯 1·2·3 프롬프트를 자동 전환(`empathy_story` 햇살 드는 한국 가정 거실·원목 놀이 교감 / `authority_expert` 정돈된 한국 전문 연구소·상담실 원장 1:1 차트 설명 / `benefit_commerce` 세련된 한국 라이프스타일 만족 경험 / `event_recruit` 품격 있는 소규모 세미나·클래스 브리핑 현장).
+4. **파일 잠금 엄수 · 캐시 갱신(`?v=4.8.0`) & 전수 검증 결과:**
+   - 잠금 4종(`InterviewBot.html`, `engines/RagInterviewEngine.js`, `Proposal.html`, `Backend_Proxy.gs`) **`git diff` 0바이트 무변경** 엄수. `LandingBuilder.html` 스크립트 캐시 버전 `?v=4.8.0` 갱신.
+   - `tests/test_v48_persuasion_styles.js` **99/99**, `tests/test_v47_landing_quality_surgery.js` **52/52**, `tests/test_v46_series_builder_and_ux.js` **110/110**, `tests/test_v45_token_guard_and_billing.js` **78/78**, `tests/test_v40_essence_upgrade.js` **236/236** (총 **575/575 PASS**) + 헤드리스 Chrome CDP(`1440x900`) 청라ABA `#1E3932` `공감·스토리형` ↔ `권위·전문가형` 전환 `500x280` 썸네일 & `1,000px`(최소 폰트 `38px`) 실측·시각 검수 **100% PASS**.

@@ -1,11 +1,11 @@
 # 🤝 다음 세션 인수인계서 (`HANDOFF_NEXT_SESSION.md`)
 
-- **최종 갱신일시:** 2026-12-04 (KST · **V4.7 「조종석(`LandingBuilder.html`) 랜딩 페이지 3대 대수술 — 내부 메타 라벨 박멸·시맨틱 분해 + 오피스 스톡 퇴출 & 한국인 인물 AI 강제 + 브랜드 컬러 `#1E3932` HEX 직접 입력 & 딥 그린 팔레트」** 완료)
-- **기준 버전:** Master PRD V4.7 / `LandingBuilder.html` V4.7 (`?v=4.7.0`) / `Backend_Proxy.gs` V4.7-img-guard (이미지 프롬프트 한국인 인물 가드만 최소 추가 · V4.6 과금 장부·서킷 브레이커·쿼터 100% 보존 · 백틱 0건 · 서버측 프록시 가드 활성화 위해 Apps Script 재배포 권장) / `InterviewBot.html` V4.6.3 (잠금 무변경) / `Proposal.html` V4.6 (잠금 무변경) / `engines/RagInterviewEngine.js` V4.6.2 (잠금 무변경) / `assets/gomawar-hand-only.png` V4.4.2 (`?v=4.6.0`) / `data/GomawartalkManual.js` V4.2
+- **최종 갱신일시:** 2026-12-04 (KST · **V4.8-Step2 「조종석(`LandingBuilder.html`) 4대 랜딩 설득 스타일별 맞춤 5단 아키텍처 · 카피 · 한국인 비주얼 자동 분기 엔진」** 완료)
+- **기준 버전:** Master PRD V4.8-Step2 / `LandingBuilder.html` V4.8 (`?v=4.8.0`) / `Backend_Proxy.gs` V4.7-img-guard (잠금 무변경) / `InterviewBot.html` V4.6.3 (잠금 무변경) / `Proposal.html` V4.6 (잠금 무변경) / `engines/RagInterviewEngine.js` V4.6.2 (잠금 무변경) / `assets/gomawar-hand-only.png` V4.4.2 (`?v=4.6.0`) / `data/GomawartalkManual.js` V4.2
 - **본체 프로젝트 완공 목표일:** **2026년 11월 30일(월)** *(개발 팀장님 본체 어드민 내 구글 폼·시트 연동 마감일 **12월 7일**과 별도 구분)*
 - **핵심 워크스페이스:** `c:\gomawartalk-ai-builder`
 - **실서버 배포 URL:** `https://anoanong-bot.github.io/gomawartalk-ai-builder/`
-- **코드 검증 상태:** 전 파일 V8 구문 · 보안(비밀키 0건, 금지어 0건, 구형 모델 0건, GAS 백틱 0건, 잠금 파일 `InterviewBot.html`/`Proposal.html` `git diff` 0바이트) · **`tests/test_v47_landing_quality_surgery.js`(52/52)** · **`tests/test_v46_series_builder_and_ux.js`(110/110)** · **`tests/test_v45_token_guard_and_billing.js`(78/78)** · **`tests/test_v40_essence_upgrade.js`(236/236)** (총 **476/476 PASS**) + 헤드리스 Chrome CDP(`1440x900`) 청라ABA 1그룹 + `#1E3932` 썸네일(`500x280`) 및 `1,000px` 1~5단 PNG 실측·시각 검증 **100% PASS**
+- **코드 검증 상태:** 전 파일 V8 구문 · 보안(비밀키 0건, 금지어 0건, 구형 모델 0건, 잠금 4종 `InterviewBot.html`/`engines/RagInterviewEngine.js`/`Proposal.html`/`Backend_Proxy.gs` `git diff` 0바이트) · **`tests/test_v48_persuasion_styles.js`(99/99)** · **`tests/test_v47_landing_quality_surgery.js`(52/52)** · **`tests/test_v46_series_builder_and_ux.js`(110/110)** · **`tests/test_v45_token_guard_and_billing.js`(78/78)** · **`tests/test_v40_essence_upgrade.js`(236/236)** (총 **575/575 PASS**) + 헤드리스 Chrome CDP(`1440x900`) 청라ABA `#1E3932` `공감·스토리형` ↔ `권위·전문가형` 전환 `500x280` 썸네일 & `1,000px` 1~5단 PNG 실측·시각 검증 **100% PASS**
 
 ---
 
@@ -541,3 +541,26 @@
 - [ ] **원격 저장소(`origin/master`) Push & 청라ABA 4개 그룹 랜딩 실전 제작:** `LandingBuilder.html`에서 JSON 로드 ➔ `#1E3932` 입력 ➔ 로고 업로드 ➔ 3개 슬롯 한국인 AI 이미지 생성/PC 사진 업로드 ➔ `500x280` & `1,000px` PNG 다운로드
 - [ ] 기존 P0 과제: `Backend_Proxy.gs` 카카오 로그인 `phone_number` 폴백 정밀 파싱 및 모바일 `-401` 유동 IP 영구 해결
 - [ ] Wave 1 외부 스토어 공식 앱(Track B) 착수 준비
+
+---
+
+## 17. [2026-12-04 V4.8-Step2 완료] 조종석(`LandingBuilder.html`) 4대 랜딩 설득 스타일별 맞춤 5단 아키텍처 · 카피 · 한국인 비주얼 자동 분기 엔진
+
+### 완료된 기능
+- **1. JSON `meta.landing_style` 자동 인식 · 레거시 맥락 추론 & 조종석 상단 4대 설득 스타일 실시간 전환 바 (`LandingBuilder.html`):**
+  - `normalizeLandingStyle()` / `inferLandingStyleFromContext()`로 `meta.landing_style`(`empathy_story` / `authority_expert` / `benefit_commerce` / `event_recruit`)을 로드 즉시 자동 세팅하며, 미기재 구버전 JSON도 캠페인 맥락(청라ABA 1그룹 ➔ `empathy_story`, 3그룹 타 기관 전원/수퍼비전 ➔ `authority_expert`, 커머스 ➔ `benefit_commerce`, 세미나·모집 ➔ `event_recruit`)으로 자동 추론.
+  - 조종석 상단(`#persuasion-style-bar`, 탭 1·2 연동)에 4종 원클릭 전환 칩 + 5단 설득 흐름 스트립 + `🔒 수동 수정 문구 보존 ON`(`S.customEditedFields`) + `↻ 스타일 기본문구 전체 재조립` 배치, `toCampaignMaster()` 저장 시 `meta.landing_style` 보존.
+- **2. 4대 설득 스타일별 `1,000px` 1~5단 & `500x280` 썸네일 설득 구조 완전 차별화 (`LandingBuilder.html`):**
+  - `S.rawMaterial` 원본 캠페인 재료 보존 ➔ `buildStylePersuasionBundle()` · `applyLandingPersuasionStyle()`로 썸네일(`.t-dot` `STORY`/`EXPERT`/`BENEFIT`/`EVENT`)과 1~5단 아이브로우·헤드라인·스텝 넘버링(`01~03` / `Step 01~03` / `Part 01~03`)·안내표 헤더·강조 프레임·하단 CTA를 즉시 재조립.
+  - V4.7 핵심 자산(내부 메타 라벨 0건, 문장 잘림 0건, 복붙 0건, 1,000px 1열 888px · 최소 폰트 `38px`, `#1E3932` 딥 그린 팔레트) 100% 회귀 유지.
+- **3. 4대 설득 스타일 × 한국인(Korean) 인물 이미지 프롬프트 자동 연출 분기 (`LandingBuilder.html`):**
+  - `buildDomainSlotPrompt()`가 V4.7 `KOREAN_VISUAL_MANDATE`를 유지한 채 스타일 전환 시 슬롯 1·2·3·썸네일 프롬프트를 한국 가정 원목 놀이(`empathy_story`) / 한국 전문 연구소 1:1 차트 상담(`authority_expert`) / 한국 라이프스타일 만족 경험(`benefit_commerce`) / 한국 소규모 세미나 브리핑(`event_recruit`) 톤으로 자동 동기화.
+- **4. 파일 잠금 엄수 · 캐시 갱신(`?v=4.8.0`) & 전수 검증:**
+  - `InterviewBot.html`, `engines/RagInterviewEngine.js`, `Proposal.html`, `Backend_Proxy.gs` **100% 무변경(`git diff` 0바이트)**. `LandingBuilder.html` 캐시 `?v=4.8.0` 갱신.
+  - `tests/test_v48_persuasion_styles.js`(99/99) 포함 전체 5종 테스트 **575/575 PASS** + 헤드리스 Chrome CDP(`1440x900`) 청라ABA `#1E3932` `공감·스토리형` ↔ `권위·전문가형` 실측·시각 검수 **100% PASS**.
+
+### 다음 세션 체크리스트
+- [ ] **원격 저장소(`origin/master`) Push & 청라ABA 4개 그룹 실전 제작 테스트:** 1그룹(`공감·스토리형`) · 3그룹(`권위·전문가형`) 등 그룹별 스타일 원클릭 전환 후 `#1E3932` + 한국인 AI 이미지 생성 ➔ `500x280` & `1,000px` PNG 출력 검증
+- [ ] **V4.8-Step1(`InterviewBot.html` / `RagInterviewEngine.js`) 연동 확인:** 인터뷰봇에서 생성된 `meta.landing_style` JSON을 조종석에 불러올 때 `✅ JSON meta.landing_style 자동 인식` 배지 및 초기 스타일 자동 세팅 실서버 E2E 점검
+- [ ] **Google Apps Script (`Backend_Proxy.gs`) 새 버전 배포:** 서버측 `enforceKoreanImagePrompt_()` 가드 활성화
+- [ ] 기존 P0 과제: `Backend_Proxy.gs` 카카오 로그인 `phone_number` 폴백 정밀 파싱 및 모바일 `-401` 유동 IP 영구 해결

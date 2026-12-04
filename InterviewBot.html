@@ -11,7 +11,7 @@
 <!-- 고마워톡 로컬 지식 카트리지 & 5단계 컨설턴트 인터뷰 엔진 (file:// 더블클릭 100% 호환) -->
 <script src="data/GomawartalkManual.js"></script>
 <script src="data/AlimtalkTemplates.js"></script>
-<script src="engines/RagInterviewEngine.js?v=4.6.1"></script>
+<script src="engines/RagInterviewEngine.js?v=4.6.2"></script>
 
 <style>
 :root {
@@ -6581,7 +6581,7 @@ const ST = {
   phaseATurnsUsed: 0,
   phaseATurnLimit: 3,
   phaseAHistory: [],
-  phaseAConcept: { toneStyle: '', campaignConcept: '', consultingReply: '', flowPreview: '' },
+  phaseAConcept: { refinedCategory: '', toneStyle: '', campaignConcept: '', consultingReply: '', flowPreview: '', targetPainPoint: '', coreOffer: '', keyPillars: [] },
   phaseAChatSnapshotHtml: '',
   isPhaseBridgeActive: false,
   circuitBreaker: { tripped: false, effectiveFreeSpendKrw: 0, dailyFreeLimitKrw: 3000, isTestOverride: false },
@@ -7379,7 +7379,7 @@ function resetInMemorySessionAndDraftState() {
   ST.phaseATurnsUsed = 0;
   ST.phaseATurnLimit = PHASE_A_LIMIT_FREE;
   ST.phaseAHistory = [];
-  ST.phaseAConcept = { toneStyle: '', campaignConcept: '', consultingReply: '', flowPreview: '' };
+  ST.phaseAConcept = { refinedCategory: '', toneStyle: '', campaignConcept: '', consultingReply: '', flowPreview: '', targetPainPoint: '', coreOffer: '', keyPillars: [] };
   ST.phaseAChatSnapshotHtml = '';
   ST.phaseBOptions = [];
   ST.phaseBSelectedIdx = -1;
@@ -8482,7 +8482,7 @@ function resetConsultFlow() {
   ST.phaseATurnsUsed = 0;
   ST.phaseATurnLimit = isPaidReset ? PHASE_A_LIMIT_PAID : PHASE_A_LIMIT_FREE;
   ST.phaseAHistory = [];
-  ST.phaseAConcept = { toneStyle: '', campaignConcept: '', consultingReply: '', flowPreview: '' };
+  ST.phaseAConcept = { refinedCategory: '', toneStyle: '', campaignConcept: '', consultingReply: '', flowPreview: '', targetPainPoint: '', coreOffer: '', keyPillars: [] };
   ST.phaseAChatSnapshotHtml = '';
   ST.followUpEnabled = true;
   ST.followUpSeries = [];
@@ -10845,6 +10845,11 @@ async function generateAndSubmitCampaign() {
       brandName: toCleanDisplayText(ST.brandName, ''),
       customScenarioInput: toCleanDisplayText(ST.customScenarioInput, ''),
       customScenarioData: ST.customScenarioData,
+      phaseAConcept: ST.phaseAConcept,
+      refinedCategory: toCleanDisplayText((ST.phaseAConcept && ST.phaseAConcept.refinedCategory) || ST.subIndustry, ''),
+      targetPainPoint: toCleanDisplayText(ST.phaseAConcept && ST.phaseAConcept.targetPainPoint, ''),
+      coreOffer: toCleanDisplayText(ST.phaseAConcept && ST.phaseAConcept.coreOffer, ''),
+      keyPillars: Array.isArray(ST.phaseAConcept && ST.phaseAConcept.keyPillars) ? ST.phaseAConcept.keyPillars.slice(0, 6) : [],
       flowId: ST.flowId,
       customFlows: ST.customFlows,
       answers: cleanAnswers,
@@ -11752,15 +11757,19 @@ async function runBrainDumpAnalysis(overrideText) {
 
     ST.brainBriefing = res;
     ST.sectorId = res.sectorId || ST.sectorId || 'other';
-    ST.subIndustry = res.subIndustry || ST.subIndustry || '맞춤 캠페인';
+    ST.subIndustry = res.refinedCategory || res.subIndustry || ST.subIndustry || '맞춤 캠페인';
     ST.flowId = 'CUSTOM_AI_FLOW';
-    ST.customScenarioInput = res.cleanTopic || '';
+    ST.customScenarioInput = res.cleanTopic || res.coreOffer || '';
     ST.extractedGoal = '';
     ST.phaseAConcept = {
+      refinedCategory: toCleanDisplayText(res.refinedCategory || res.subIndustry, ''),
       toneStyle: toCleanDisplayText(res.toneStyle, ''),
       campaignConcept: toCleanDisplayText(res.campaignConcept, ''),
       consultingReply: toCleanDisplayText(res.consultingReply, ''),
-      flowPreview: toCleanDisplayText(res.flowPreview, '')
+      flowPreview: toCleanDisplayText(res.flowPreview, ''),
+      targetPainPoint: toCleanDisplayText(res.targetPainPoint, ''),
+      coreOffer: toCleanDisplayText(res.coreOffer || res.cleanTopic, ''),
+      keyPillars: Array.isArray(res.keyPillars) ? res.keyPillars.map(x => toCleanDisplayText(x, '')).filter(Boolean).slice(0, 6) : []
     };
     ST.customExamplesMap = null;
     ST.examplesPrefetchKey = '';
@@ -11835,7 +11844,7 @@ async function runBrainDumpAnalysis(overrideText) {
       adviceNoteHtml;
 
     const outBubbles = [];
-    if (res.consultingReply && (wasRevise || res.toneStyle === '유쾌·위트형')) {
+    if (res.consultingReply && String(res.consultingReply).trim() !== String(res.gomawarSummary || '').trim()) {
       outBubbles.push(formatGomawarHtml(res.consultingReply));
     }
     outBubbles.push(summaryCardBubble);
@@ -12008,6 +12017,12 @@ function buildStage3ExampleCtx() {
     toneStyle: c.toneStyle || bb.toneStyle || '',
     campaignConcept: c.campaignConcept || bb.campaignConcept || '',
     consultingReply: c.consultingReply || bb.consultingReply || '',
+    refinedCategory: c.refinedCategory || bb.refinedCategory || ST.subIndustry || '',
+    targetPainPoint: c.targetPainPoint || bb.targetPainPoint || '',
+    coreOffer: c.coreOffer || bb.coreOffer || ST.customScenarioInput || '',
+    keyPillars: Array.isArray(c.keyPillars) && c.keyPillars.length
+      ? c.keyPillars.slice(0, 6)
+      : (Array.isArray(bb.keyPillars) ? bb.keyPillars.slice(0, 6) : []),
     brainBriefingSummary: toCleanDisplayText(bb.gomawarSummary || bb.summaryLine1, ''),
     phaseAHistory: Array.isArray(ST.phaseAHistory) ? ST.phaseAHistory.slice(-8) : []
   };
@@ -12017,8 +12032,8 @@ async function ensureStage3ExamplesBound(opts) {
   opts = opts || {};
   const silent = !!opts.silent;
   const ctx = buildStage3ExampleCtx();
-  // V4.5/V4.6 세션 내 동일 방향·컨셉 기준 1회 배치 호출 보장 (Phase A 톤/컨셉 변경 시 즉시 반영!)
-  const batchKey = [ctx.sectorId, ctx.subIndustry, ctx.flowId, ctx.customScenarioInput, ctx.toneStyle, ctx.campaignConcept, ST.brainDumpText].join('|');
+  // V4.5/V4.6.2 세션 내 동일 방향·본질·컨셉 기준 1회 배치 호출 보장 (Phase A 톤/본질 변경 시 즉시 반영!)
+  const batchKey = [ctx.sectorId, ctx.subIndustry, ctx.flowId, ctx.customScenarioInput, ctx.toneStyle, ctx.campaignConcept, ctx.refinedCategory, ctx.targetPainPoint, ctx.coreOffer, (ctx.keyPillars || []).join(','), ST.brainDumpText].join('|');
   if (!opts.force && ST.examplesPrefetchKey === batchKey && ST.customExamplesMap && Array.isArray(ST.customExamplesMap[1]) && ST.customExamplesMap[1].length >= 2) {
     return ST.customExamplesMap;
   }
@@ -14058,6 +14073,11 @@ window.BOT = {
     skipImageGen: true,
     sectorId: ST.sectorId, subIndustry: toCleanDisplayText(ST.subIndustry, ''), brandName: toCleanDisplayText(ST.brandName, ''),
     customScenarioInput: toCleanDisplayText(ST.customScenarioInput, ''), customScenarioData: ST.customScenarioData, flowId: ST.flowId,
+    phaseAConcept: ST.phaseAConcept,
+    refinedCategory: toCleanDisplayText((ST.phaseAConcept && ST.phaseAConcept.refinedCategory) || ST.subIndustry, ''),
+    targetPainPoint: toCleanDisplayText(ST.phaseAConcept && ST.phaseAConcept.targetPainPoint, ''),
+    coreOffer: toCleanDisplayText(ST.phaseAConcept && ST.phaseAConcept.coreOffer, ''),
+    keyPillars: Array.isArray(ST.phaseAConcept && ST.phaseAConcept.keyPillars) ? ST.phaseAConcept.keyPillars.slice(0, 6) : [],
     answers: normalizeAnswersMap(ST.answers),
     skipFormQuestion: ST.skipFormQuestion,
     intervalConfig: ST.intervalConfig,

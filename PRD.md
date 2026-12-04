@@ -1055,3 +1055,25 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
 5. **잠금 파일 엄수 · 캐시 갱신(`?v=4.6.1`) & 검증 결과:**
    - 잠금 3종(`Backend_Proxy.gs`, `Proposal.html`, `LandingBuilder.html`) 및 `engines/RagInterviewEngine.js` **100% 무변경**. `InterviewBot.html` 스크립트 캐시 버전 `?v=4.6.1` 갱신.
    - `tests/test_v46_series_builder_and_ux.js` **84 PASS / 0 FAIL**, `tests/test_v45_token_guard_and_billing.js` **78 PASS / 0 FAIL**, `tests/test_v40_essence_upgrade.js` **236 PASS / 0 FAIL** (총 **398 PASS / 0 FAIL**) + 헤드리스 Chrome CDP(`360x800` / `390x844`) **28 PASS / 0 FAIL** 및 4종 스크린샷(`0px` 잘림) 시각 검증 **100% PASS**.
+
+---
+
+## 21. V4.6.2 As-Built 핀셋 동기화 — Phase A 첫 턴(Turn 1) 원샷 본질 추출(Signal vs. Noise) · 기계식 템플릿/URL 절단 버그 완전 제거 & 하류 캠페인 JSON 직결 (2026-12-04)
+
+1. **첫 턴(Turn 1) 기계식 고정 템플릿·하드코딩 프리셋 전면 폐지 & 원샷 컨설팅 직결 (`engines/RagInterviewEngine.js` · `InterviewBot.html`):**
+   - `extractSmartBusinessProfile`의 기계식 문장 틀(`"{업종}에서 {주제} 중심으로 고객 신청을 받고, 카카오톡으로 첫 알림톡과 후속 안내를 자동 발송하는 캠페인이시군요!"`)과 `localAnalyzeBrainDump`의 Turn 1 하드코딩 `flowPreview` 덮어쓰기(`"공감 스토리 신청 ➔ 즉시 안심 첫 알림톡 ➔ 1일 뒤 실제 변화 스토리..."`)를 **전면 제거**.
+   - `InterviewBot.html` `runBrainDumpAnalysis()`에서 첫 턴(`!wasRevise`)의 `res.consultingReply` 출력 제한(`wasRevise || toneStyle === '유쾌·위트형'`)을 해제하여 **첫 턴(Turn 1)부터 곧바로 2차 컨설팅 수준의 공감·설계 제안 말풍선 + 맞춤 요약 카드**를 단 1회 호출로 완성(불필요한 2차 교정 턴 토큰 낭비 차단).
+2. **프롬프트 '노이즈 분리 & 4대 본질 원샷 추출(Signal vs. Noise)' 규칙 강제 (`engines/RagInterviewEngine.js`):**
+   - `CONSULT.analyzeBrainDump()` 시스템/유저 프롬프트를 슬림하게 개편(`thinkingBudget: 0`, `maxOutputTokens: 2048` 효율 유지)하고, 로컬 휴리스틱 업종 편향(`[참고] sector/sub`) 주입을 제거.
+   - **노이즈 격리 규칙:** 홈페이지 URL(`http...`, `www...`, `.co.kr`, `.com`), 전화번호, 위치, 원장·대표 직함 소개, 괄호 부가 메모는 배경 참조로만 취급하고 절대 `cleanTopic`·요약 주인공(`"홈페이지 안내"` 등)으로 삼지 않도록 강제.
+   - **4대 본질 원샷 추출:** `refinedCategory`(세부 도메인 정밀 추론), `targetPainPoint`(고객 진짜 고민), `coreOffer`(핵심 제안 가치), `keyPillars`(입력 소재·회차·방법론 최대 6개)를 Turn 1부터 구조화해 실제 고마워톡 5대 구조(`신청페이지(맞춤 신청질문) ➔ 즉시 첫 알림톡 ➔ 며칠뒤/날짜지정 시리즈`)에 매핑.
+3. **로컬 분석기 / 폴백 토크나이저 URL·괄호·문맥 파싱 버그 완전 교정 (`engines/RagInterviewEngine.js`):**
+   - `stripBackgroundNoiseForParsing`, `balanceAndCleanParens`, `splitSentencesSafe`, `trimPhraseClean`, `condensePainPointForSummary`, `extractCampaignEssenceLocal` 도입:
+     - URL(`www.cnaba.co.kr` 등), 소수점(`1.5`), 회차 표기(`1-1.`, `1.`) 내부 마침표(`.`) 절단 원천 차단 및 짝 깨진 괄호(`(`, `)`) 완전 정제.
+     - 어절 경계 보존(`trimPhraseClean`) 및 한국어 조사 자동 보정(`pickKoreanParticle`)으로 중도 단어 절단 0% 보장.
+     - `detectSectorFromBrainDump`: `ABA`·`아동발달`·`발달연구소`·`언어치료`·`감각통합`·`심리상담`·`초등 영어 공부방` 우선 매칭 및 `'병원 진단 예약만 기다리며'` 대기 맥락 제외로 `병의원·클리닉` 오분류 0건 달성.
+4. **하류(`1/5 신청페이지` 배치 생성 · `4/5` 시리즈 추천 · 최종 `assembleCampaign()` JSON) 본질 데이터 직결 (`InterviewBot.html` · `engines/RagInterviewEngine.js`):**
+   - `ST.phaseAConcept`에 `refinedCategory`, `targetPainPoint`, `coreOffer`, `keyPillars`를 보존하여 `ensureStage3ExamplesBound()`(`generateConsultExamplesBatch` & `buildLocalQuestionPack`), `buildFollowUpSeriesRecommendations()`, 최종 `Consult.assembleCampaign()`(`meta.campaign_essence` 및 `tab2_landing_content.blocks_1000px` 1~4단 카피)에 그대로 직결.
+5. **잠금 파일 엄수 · 백엔드 무변경 · 캐시 갱신(`?v=4.6.2`) & 검증 결과:**
+   - 잠금 3종(`Proposal.html`, `LandingBuilder.html`, `Backend_Proxy.gs`) **100% 무변경**(Google Apps Script 재배포 불필요). `InterviewBot.html` 캐시 버전 `?v=4.6.2` 갱신.
+   - 청라ABA 1그룹(`www.cnaba.co.kr` 포함) 실제 원문 회귀 테스트 추가 후 `tests/test_v46_series_builder_and_ux.js` **95 PASS / 0 FAIL**, `tests/test_v45_token_guard_and_billing.js` **78 PASS / 0 FAIL**, `tests/test_v40_essence_upgrade.js` **236 PASS / 0 FAIL** (총 **409 PASS / 0 FAIL**) + 헤드리스 Chrome CDP(`390x844`) 단 1회 전송 실측·시각 검증(`✨ 아동발달·ABA센터`, 0 에러, `0px` 오버플로) **100% PASS**.

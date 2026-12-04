@@ -68,9 +68,9 @@ async function run() {
 
   logs.push('=== V4.6 Series Message Builder, Real AI Consulting, Refresh Quota Lock & UX Verification ===');
 
-  // [1] Static Integrity & Cache Bust ?v=4.6.1 (InterviewBot) / ?v=4.6.0 (Locked LandingBuilder/Proposal)
-  logs.push('\n[1] Static Integrity, Cache Bust ?v=4.6.1 & Zero Forbidden Terms');
-  assert(botHtml.includes('engines/RagInterviewEngine.js?v=4.6.1'), 'InterviewBot.html loads RagInterviewEngine.js?v=4.6.1');
+  // [1] Static Integrity & Cache Bust ?v=4.6.2 (InterviewBot) / ?v=4.6.0 (Locked LandingBuilder/Proposal)
+  logs.push('\n[1] Static Integrity, Cache Bust ?v=4.6.2 & Zero Forbidden Terms');
+  assert(botHtml.includes('engines/RagInterviewEngine.js?v=4.6.2'), 'InterviewBot.html loads RagInterviewEngine.js?v=4.6.2');
   assert(lbHtml.includes('engines/RagInterviewEngine.js?v=4.6.0'), 'LandingBuilder.html loads RagInterviewEngine.js?v=4.6.0');
   assert(propHtml.includes('content="4.6.0"'), 'Proposal.html carries V4.6.0 version meta');
   assert(gsSrc.indexOf('`') === -1, 'Backend_Proxy.gs keeps 0 backticks');
@@ -419,7 +419,125 @@ async function run() {
   reLoginST.phaseATurnsUsed = 2; reLoginApi.incrementDailyFreePhaseACount(1);
   assert(reLoginApi.getPhaseATurnState().remaining === 0 && reLoginApi.getPhaseATurnState().locked === true, 'V4.6.1 Quota Math: After 6th daily turn (2nd in fresh room), remaining = 0 & locked=true');
 
-  logs.push('\n=== V4.6.1 SUMMARY: ' + pass + ' PASS / ' + fail + ' FAIL ===');
+  // [10] V4.6.2: Turn 1 One-Shot Essence Extraction (Cheongna ABA Regression + URL/Paren Bug Zero + Downstream Wiring)
+  logs.push('\n[10] V4.6.2: Turn 1 One-Shot Essence Extraction (Cheongna ABA Regression & Downstream JSON)');
+  const cnabaInput = "청라ABA아동발달연구소 민건홍 원장님(홈페이지 www.cnaba.co.kr)의 4개 그룹 중 첫 번째인 '1그룹(영유아 치료 시작 고민)' 부모님 대상 랜딩 페이지와 고마워톡 시리즈를 기획하고 싶어요. 타깃은 말이 늦거나 발달이 걱정되지만 주변에서 아빠도 늦게 말했잖아라며 기다려 보라고 하거나, 병원 진단 예약만 기다리며 막막해하는 영유아 부모님이에요. 1그룹 발달관찰가이드 1-1~1-5회차 핵심 맥락(호명 반응, 눈맞춤, 가리키기, Social ABCs 놀이 코칭, EIBI 임상 근거, 청라ABA 개별화 교육)을 녹여 주세요.";
+  const cnabaRes = Consult.localAnalyzeBrainDump(cnabaInput, { isRevision: false });
+  const cnabaAllText = [
+    cnabaRes.subIndustry, cnabaRes.refinedCategory, cnabaRes.badgeLabel,
+    cnabaRes.cleanTopic, cnabaRes.coreOffer, cnabaRes.targetPainPoint,
+    cnabaRes.gomawarSummary, cnabaRes.consultingReply, cnabaRes.flowPreview,
+    cnabaRes.prefilledAnswers[1], cnabaRes.prefilledAnswers[3], cnabaRes.prefilledAnswers[4]
+  ].filter(Boolean).join(' ');
+
+  assert(!/홈페이지\s*www|www\.cnaba|cnaba\.co\.kr/i.test(cnabaAllText), 'V4.6.2 Cheongna ABA: 0 URL / "홈페이지 www" truncation leaks in any Turn 1 output field');
+  const hasBalancedParens = (s) => {
+    let depth = 0;
+    for (let i = 0; i < s.length; i++) {
+      if (s[i] === '(') depth++;
+      else if (s[i] === ')') { depth--; if (depth < 0) return false; }
+    }
+    return depth === 0;
+  };
+  assert(
+    [cnabaRes.cleanTopic, cnabaRes.coreOffer, cnabaRes.gomawarSummary, cnabaRes.consultingReply, cnabaRes.flowPreview]
+      .every(s => hasBalancedParens(String(s || ''))),
+    'V4.6.2 Cheongna ABA: 0 unbalanced/unclosed parentheses across all Turn 1 output fields'
+  );
+  assert(
+    !/병의원|클리닉/.test(cnabaRes.subIndustry + ' ' + cnabaRes.refinedCategory) &&
+    /아동발달/.test(cnabaRes.subIndustry) && /ABA/i.test(cnabaRes.subIndustry),
+    'V4.6.2 Cheongna ABA: 0 병의원·클리닉 false positive — accurately classified as 아동발달·ABA센터 (' + cnabaRes.subIndustry + ')'
+  );
+  assert(
+    !/중심으로 고객 신청을 받고, 카카오톡으로/.test(cnabaAllText) &&
+    !/공감 스토리 신청\s*[➔→]\s*즉시 안심 첫 알림톡\s*[➔→]\s*1일 뒤 실제 변화 스토리/.test(cnabaAllText),
+    'V4.6.2 Cheongna ABA: Mechanical template & hardcoded Turn 1 preset completely eliminated'
+  );
+  assert(
+    /영유아\s*부모님/.test(cnabaRes.targetPainPoint + ' ' + cnabaRes.gomawarSummary + ' ' + cnabaRes.consultingReply) &&
+    /진단\s*예약|기다리|막막/.test(cnabaRes.targetPainPoint + ' ' + cnabaRes.gomawarSummary + ' ' + cnabaRes.consultingReply),
+    'V4.6.2 Cheongna ABA: Turn 1 immediately captures target pain point (영유아 부모님 / 진단 대기·막막함)'
+  );
+  assert(
+    /발달관찰가이드/.test(cnabaRes.cleanTopic + ' ' + cnabaRes.coreOffer + ' ' + cnabaRes.flowPreview) &&
+    /호명\s*반응/.test(cnabaRes.flowPreview + ' ' + cnabaRes.consultingReply) &&
+    /눈맞춤/.test(cnabaRes.flowPreview + ' ' + cnabaRes.consultingReply) &&
+    /Social\s*ABCs/i.test(cnabaRes.flowPreview + ' ' + cnabaRes.consultingReply) &&
+    /EIBI/i.test(cnabaRes.flowPreview + ' ' + cnabaRes.consultingReply),
+    'V4.6.2 Cheongna ABA: Turn 1 immediately weaves 발달관찰가이드, 호명 반응, 눈맞춤, Social ABCs & EIBI into consulting bubble & flow'
+  );
+  assert(
+    Array.isArray(cnabaRes.keyPillars) && cnabaRes.keyPillars.length >= 4 &&
+    cnabaRes.consultingReply && cnabaRes.consultingReply.length >= 40,
+    'V4.6.2 Cheongna ABA: Structured keyPillars (' + (cnabaRes.keyPillars || []).length + ') & Turn 1 consultingReply generated'
+  );
+
+  // Downstream Stage 3 batch + follow-up series + final assembleCampaign JSON wiring check
+  const cnabaBatch = await Consult.generateConsultExamplesBatch({
+    sectorId: cnabaRes.sectorId,
+    subIndustry: cnabaRes.subIndustry,
+    refinedCategory: cnabaRes.refinedCategory,
+    customScenarioInput: cnabaRes.cleanTopic,
+    customScenarioData: cnabaRes.customScenarioData,
+    targetPainPoint: cnabaRes.targetPainPoint,
+    coreOffer: cnabaRes.coreOffer,
+    keyPillars: cnabaRes.keyPillars
+  });
+  assert(
+    cnabaBatch && cnabaBatch.examplesMap &&
+    cnabaBatch.examplesMap[1].some(x => /발달관찰가이드|호명\s*반응|영유아/.test(x)) &&
+    cnabaBatch.examplesMap[4].some(x => /호명\s*반응|Social\s*ABCs|EIBI/i.test(x)),
+    'V4.6.2 Downstream: Stage 3 batch (1/5 & 4/5) inherits Cheongna ABA pain point, coreOffer & keyPillars'
+  );
+  const cnabaFollowRecs = Consult.buildFollowUpSeriesRecommendations({
+    subIndustry: cnabaRes.subIndustry,
+    refinedCategory: cnabaRes.refinedCategory,
+    coreOffer: cnabaRes.coreOffer,
+    keyPillars: cnabaRes.keyPillars
+  }, 0);
+  assert(
+    cnabaFollowRecs[0] && /호명\s*반응|눈맞춤/.test(cnabaFollowRecs[0].title + ' ' + cnabaFollowRecs[0].message),
+    'V4.6.2 Downstream: 4/5 series recommendations weave Turn 1 keyPillars'
+  );
+  const cnabaMaster = Consult.assembleCampaign(null, {
+    sectorId: cnabaRes.sectorId,
+    subIndustry: cnabaRes.subIndustry,
+    brandName: '청라ABA아동발달연구소',
+    customScenarioInput: cnabaRes.cleanTopic,
+    customScenarioData: cnabaRes.customScenarioData,
+    phaseAConcept: {
+      refinedCategory: cnabaRes.refinedCategory,
+      targetPainPoint: cnabaRes.targetPainPoint,
+      coreOffer: cnabaRes.coreOffer,
+      keyPillars: cnabaRes.keyPillars
+    },
+    answers: {
+      1: cnabaRes.cleanTopic,
+      2: cnabaBatch.examplesMap[2][0],
+      3: cnabaRes.prefilledAnswers[3] || cnabaBatch.examplesMap[3][0],
+      4: cnabaRes.prefilledAnswers[4] || cnabaBatch.examplesMap[4][0],
+      5: '건너뛰기'
+    }
+  });
+  const cnabaBlocks = cnabaMaster.tab2_landing_content.blocks_1000px;
+  assert(
+    cnabaMaster.meta && cnabaMaster.meta.campaign_essence &&
+    cnabaMaster.meta.campaign_essence.refinedCategory === '아동발달·ABA센터' &&
+    Array.isArray(cnabaMaster.meta.campaign_essence.keyPillars) && cnabaMaster.meta.campaign_essence.keyPillars.length >= 4 &&
+    /영유아\s*부모님|진단\s*예약/.test(JSON.stringify(cnabaBlocks[1])) &&
+    /호명\s*반응|Social\s*ABCs|EIBI/i.test(JSON.stringify(cnabaBlocks[2])),
+    'V4.6.2 Downstream: Final assembleCampaign() JSON & 1,000px landing blocks (PAIN_POINT & SOLUTION) preserve Turn 1 essence'
+  );
+  assert(
+    !botHtml.includes("if (res.consultingReply && (wasRevise || res.toneStyle === '유쾌·위트형'))") &&
+    engSrc.includes('[노이즈 격리(Signal vs. Noise)]') &&
+    engSrc.includes('[4대 본질 원샷 추출]') &&
+    !engSrc.includes('중심으로 고객 신청을 받고, 카카오톡으로 **첫 알림톡과 후속 안내**를 자동 발송하는 캠페인이시군요'),
+    'V4.6.2 Static Checks: Turn 1 consultingReply gate removed, Signal-vs-Noise prompt mounted, mechanical template completely removed'
+  );
+
+  logs.push('\n=== V4.6.2 SUMMARY: ' + pass + ' PASS / ' + fail + ' FAIL ===');
   process.stdout.write(logs.join('\n') + '\n');
   process.exit(fail > 0 ? 1 : 0);
 }

@@ -1,11 +1,11 @@
 # 🤝 다음 세션 인수인계서 (`HANDOFF_NEXT_SESSION.md`)
 
-- **최종 갱신일시:** 2026-12-03 (KST · **V4.6.1 「자동 이어하기 전면 폐지(무조건 첫 로그인 `#auth-gate` 시작 · 1회성 카카오 OAuth 핸드셰이크) + 우측 상단 `✕` 버튼 옵션 B 확인 모달」** 핀셋 패치 완료)
-- **기준 버전:** Master PRD V4.6.1 / `InterviewBot.html` V4.6.1 (`?v=4.6.1`) / `engines/RagInterviewEngine.js` V4.6 / `LandingBuilder.html` V4.6 (잠금 무변경) / `Backend_Proxy.gs` V4.6-0 (잠금 무변경) / `Proposal.html` V4.6 (잠금 무변경) / `assets/gomawar-hand-only.png` V4.4.2 (`?v=4.6.0`) / `data/GomawartalkManual.js` V4.2 (V2.2~V4.6 As-Built 100% 무손실 보존)
+- **최종 갱신일시:** 2026-12-04 (KST · **V4.6.2 「Phase A 첫 턴(Turn 1) 원샷 본질 추출(Signal vs. Noise) · 기계식 템플릿/URL 절단 버그 제거 & 하류 캠페인 JSON 직결」** 핀셋 패치 완료)
+- **기준 버전:** Master PRD V4.6.2 / `InterviewBot.html` V4.6.2 (`?v=4.6.2`) / `engines/RagInterviewEngine.js` V4.6.2 / `LandingBuilder.html` V4.6 (잠금 무변경) / `Backend_Proxy.gs` V4.6-0 (잠금 무변경 · Apps Script 재배포 불필요) / `Proposal.html` V4.6 (잠금 무변경) / `assets/gomawar-hand-only.png` V4.4.2 (`?v=4.6.0`) / `data/GomawartalkManual.js` V4.2 (V2.2~V4.6.2 As-Built 100% 무손실 보존)
 - **본체 프로젝트 완공 목표일:** **2026년 11월 30일(월)** *(개발 팀장님 본체 어드민 내 구글 폼·시트 연동 마감일 **12월 7일**과 별도 구분)*
 - **핵심 워크스페이스:** `c:\gomawartalk-ai-builder`
 - **실서버 배포 URL:** `https://anoanong-bot.github.io/gomawartalk-ai-builder/`
-- **코드 검증 상태:** 전 파일 V8 구문 · 보안(비밀키 0건, 금지어 0건, 구형 모델 0건, 음성 잔재 0건, 인트로 `CRM` 0건, `대표님` 0건, `홍보톡`/`홍보·소식` 0건, `미친추`/`미친구` 0건, `미니 프로그램`/`전문가 인터뷰` 0건, `200만`/`300만` 0건, `첫카톡` 0건, `신청화면` 0건, 브라우저 `confirm()` 0건, GAS 백틱 0건) · **`tests/test_v46_series_builder_and_ux.js`(84/84)** · **`tests/test_v45_token_guard_and_billing.js`(78/78)** · **`tests/test_v40_essence_upgrade.js`(236/236)** (총 **398/398**) + 헤드리스 Chrome CDP(`360x800` / `390x844`) **28/28** 및 4종 스크린샷(`0px` 잘림) 실측·시각 검증 **100% PASS**
+- **코드 검증 상태:** 전 파일 V8 구문 · 보안(비밀키 0건, 금지어 0건, 구형 모델 0건, 음성 잔재 0건, 인트로 `CRM` 0건, 호칭 금지어 0건, `홍보톡`/`홍보·소식` 0건, `미친추`/`미친구` 0건, `미니 프로그램`/`전문가 인터뷰` 0건, `200만`/`300만` 0건, `첫카톡` 0건, `신청화면` 0건, 브라우저 `confirm()` 0건, GAS 백틱 0건) · **`tests/test_v46_series_builder_and_ux.js`(95/95)** · **`tests/test_v45_token_guard_and_billing.js`(78/78)** · **`tests/test_v40_essence_upgrade.js`(236/236)** (총 **409/409**) + 헤드리스 Chrome CDP(`390x844`) 청라ABA 원문 Turn 1 단 1회 전송 실측·스크린샷 시각 검증(`0px` 오버플로 · 0 에러) **100% PASS**
 
 ---
 
@@ -463,5 +463,31 @@
   2. 초기 빈 상태에서 `✕` ➔ 즉시 `#auth-gate` 복귀 / 작성 중 `✕` ➔ `#exit-confirm-modal` ➔ `취소`(유지) 및 `처음으로`(초기화·복귀) 확인
   3. 무료 `4회` 사용 후 `처음으로` ➔ 재로그인 시 잔여 `2회` 차감 및 `6회` 소진 후 재로그인 시 `#daily-free-exhausted-gate` 차단 확인
 - [ ] **Google Apps Script (`Backend_Proxy.gs` `V4.6-0`) 새 버전 배포 확인** (`웹앱URL?action=ping` ➔ `"version": "V4.6-0"`)
+- [ ] 기존 P0 과제: `Backend_Proxy.gs` 카카오 로그인 `phone_number` 폴백 정밀 파싱 및 모바일 `-401` 유동 IP 영구 해결
+- [ ] Wave 1 외부 스토어 공식 앱(Track B) 착수 준비
+
+---
+
+## 14. [2026-12-04 V4.6.2 완료] Phase A 첫 턴(Turn 1) 원샷 본질 추출(Signal vs. Noise) · 기계식 템플릿/URL 절단 버그 제거 & 하류 캠페인 JSON 직결 (`InterviewBot.html` · `engines/RagInterviewEngine.js`)
+
+### 완료된 기능
+- **1. 첫 턴(Turn 1) 기계식 고정 템플릿·하드코딩 프리셋 전면 폐지 & 원샷 컨설팅 직결:**
+  - `engines/RagInterviewEngine.js`에서 기계식 문장 틀(`"{업종}에서 {주제} 중심으로 고객 신청을 받고, 카카오톡으로 첫 알림톡과 후속 안내를 자동 발송하는 캠페인이시군요!"`)과 Turn 1 하드코딩 `flowPreview` 프리셋 덮어쓰기를 완전 제거.
+  - `InterviewBot.html` `runBrainDumpAnalysis()`에서 첫 턴 `consultingReply` 억제 조건(`wasRevise || toneStyle === '유쾌·위트형'`)을 제거해 Turn 1부터 공감·설계 제안 말풍선 + 맞춤 요약 카드를 단 1회 응답으로 출력.
+- **2. Signal vs. Noise 4대 본질 원샷 추출 프롬프트 개편 (`CONSULT.analyzeBrainDump`):**
+  - URL·전화번호·위치·원장/대표 직함·괄호 부가 메모를 배경 노이즈로 격리하고, `refinedCategory` · `targetPainPoint` · `coreOffer` · `keyPillars` 4대 본질을 첫 턴부터 구조화 추출(`thinkingBudget: 0` 유지, 로컬 `sector`/`sub` 편향 힌트 주입 제거).
+- **3. 로컬 분석기 / 폴백 토크나이저 URL·괄호·업종 오탐 버그 완전 교정 (`engines/RagInterviewEngine.js`):**
+  - `stripBackgroundNoiseForParsing`, `balanceAndCleanParens`, `splitSentencesSafe`, `trimPhraseClean`, `condensePainPointForSummary`, `extractCampaignEssenceLocal` 추가: URL(`www.cnaba.co.kr` 등)·소수점(`1.5`)·회차(`1-1.`) 마침표 절단 0건, 열린 괄호 0건, 어절 절단 0건 보장.
+  - `detectSectorFromBrainDump`: `ABA`·`아동발달`·`언어치료`·`감각통합`·`심리상담`·`초등 영어 공부방` 최우선 분류 및 `'병원 진단 예약만 기다리며'` 대기 맥락 제외로 `병의원·클리닉` 오분류 0건 달성.
+- **4. 하류(`1/5` 배치 생성 · `4/5` 시리즈 추천 · 최종 `assembleCampaign()` JSON) 본질 데이터 직결:**
+  - `ST.phaseAConcept`에 `refinedCategory`, `targetPainPoint`, `coreOffer`, `keyPillars`를 보존해 `ensureStage3ExamplesBound()`, `generateConsultExamplesBatch()`, `buildLocalQuestionPack()`, `buildFollowUpSeriesRecommendations()`, `Consult.assembleCampaign()`(`meta.campaign_essence` 및 1,000px 랜딩 1~4단 블록 카피)까지 일괄 연결.
+- **5. 잠금 파일 엄수 · 백엔드 무변경 · 캐시 갱신(`?v=4.6.2`) & 검증 결과:**
+  - `Proposal.html`, `LandingBuilder.html`, `Backend_Proxy.gs` **100% 무변경**(Apps Script 재배포 불필요). `InterviewBot.html` 캐시 버전 `?v=4.6.2` 갱신.
+  - `tests/test_v46_series_builder_and_ux.js` **95/95**, `tests/test_v45_token_guard_and_billing.js` **78/78**, `tests/test_v40_essence_upgrade.js` **236/236** (총 **409/409 PASS**) + 헤드리스 Chrome CDP(`390x844`) 청라ABA 1그룹 원문 단 1회 전송 실측·스크린샷 시각 검증 **100% PASS**.
+
+### 다음 세션 체크리스트
+- [ ] **원격 저장소(`origin/master`) Push & GitHub Pages 실서버 검증:**
+  1. 실서버 `InterviewBot.html` Turn 1에 청라ABA 1그룹(`www.cnaba.co.kr` 포함) 원문 입력 시 단 1회 호출만으로 `✨ 아동발달·ABA센터` 배지 + 원샷 컨설팅 말풍선 + 맞춤 흐름 카드가 출력되는지 실기기 확인
+  2. `[이 방향으로 고마워톡 내용 채우기 →]` 클릭 후 `1/5~5/5` 추천 보기 및 최종 접수 JSON(`LandingBuilder.html` 로드)에 핵심 타깃 고민·소재가 그대로 반영되는지 확인
 - [ ] 기존 P0 과제: `Backend_Proxy.gs` 카카오 로그인 `phone_number` 폴백 정밀 파싱 및 모바일 `-401` 유동 IP 영구 해결
 - [ ] Wave 1 외부 스토어 공식 앱(Track B) 착수 준비

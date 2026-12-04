@@ -1,11 +1,11 @@
 # 🤝 다음 세션 인수인계서 (`HANDOFF_NEXT_SESSION.md`)
 
-- **최종 갱신일시:** 2026-12-04 (KST · **V4.6.3 「브랜드 컬러 HEX 직접 입력창 · 3개 HSL 컬러 바 · 로고 AI 추천 칩 양방향 실시간 동기화」** 핀셋 패치 완료)
-- **기준 버전:** Master PRD V4.6.3 / `InterviewBot.html` V4.6.3 (`?v=4.6.3`) / `engines/RagInterviewEngine.js` V4.6.2 (잠금 무변경) / `LandingBuilder.html` V4.6 (잠금 무변경) / `Backend_Proxy.gs` V4.6-0 (잠금 무변경 · Apps Script 재배포 불필요) / `Proposal.html` V4.6 (잠금 무변경) / `assets/gomawar-hand-only.png` V4.4.2 (`?v=4.6.0`) / `data/GomawartalkManual.js` V4.2 (V2.2~V4.6.3 As-Built 100% 무손실 보존)
+- **최종 갱신일시:** 2026-12-04 (KST · **V4.7 「조종석(`LandingBuilder.html`) 랜딩 페이지 3대 대수술 — 내부 메타 라벨 박멸·시맨틱 분해 + 오피스 스톡 퇴출 & 한국인 인물 AI 강제 + 브랜드 컬러 `#1E3932` HEX 직접 입력 & 딥 그린 팔레트」** 완료)
+- **기준 버전:** Master PRD V4.7 / `LandingBuilder.html` V4.7 (`?v=4.7.0`) / `Backend_Proxy.gs` V4.7-img-guard (이미지 프롬프트 한국인 인물 가드만 최소 추가 · V4.6 과금 장부·서킷 브레이커·쿼터 100% 보존 · 백틱 0건 · 서버측 프록시 가드 활성화 위해 Apps Script 재배포 권장) / `InterviewBot.html` V4.6.3 (잠금 무변경) / `Proposal.html` V4.6 (잠금 무변경) / `engines/RagInterviewEngine.js` V4.6.2 (잠금 무변경) / `assets/gomawar-hand-only.png` V4.4.2 (`?v=4.6.0`) / `data/GomawartalkManual.js` V4.2
 - **본체 프로젝트 완공 목표일:** **2026년 11월 30일(월)** *(개발 팀장님 본체 어드민 내 구글 폼·시트 연동 마감일 **12월 7일**과 별도 구분)*
 - **핵심 워크스페이스:** `c:\gomawartalk-ai-builder`
 - **실서버 배포 URL:** `https://anoanong-bot.github.io/gomawartalk-ai-builder/`
-- **코드 검증 상태:** 전 파일 V8 구문 · 보안(비밀키 0건, 금지어 0건, 구형 모델 0건, 음성 잔재 0건, 인트로 `CRM` 0건, 호칭 금지어 0건, `홍보톡`/`홍보·소식` 0건, `미친추`/`미친구` 0건, `미니 프로그램`/`전문가 인터뷰` 0건, `200만`/`300만` 0건, `첫카톡` 0건, `신청화면` 0건, 브라우저 `confirm()` 0건, GAS 백틱 0건) · **`tests/test_v46_series_builder_and_ux.js`(110/110)** · **`tests/test_v45_token_guard_and_billing.js`(78/78)** · **`tests/test_v40_essence_upgrade.js`(236/236)** (총 **424/424**) + 헤드리스 Chrome CDP(`360x800` & `390x844`) `#1E3932` 양방향 동기화·`0px` 오버플로·스크린샷 시각 검증 **100% PASS**
+- **코드 검증 상태:** 전 파일 V8 구문 · 보안(비밀키 0건, 금지어 0건, 구형 모델 0건, GAS 백틱 0건, 잠금 파일 `InterviewBot.html`/`Proposal.html` `git diff` 0바이트) · **`tests/test_v47_landing_quality_surgery.js`(52/52)** · **`tests/test_v46_series_builder_and_ux.js`(110/110)** · **`tests/test_v45_token_guard_and_billing.js`(78/78)** · **`tests/test_v40_essence_upgrade.js`(236/236)** (총 **476/476 PASS**) + 헤드리스 Chrome CDP(`1440x900`) 청라ABA 1그룹 + `#1E3932` 썸네일(`500x280`) 및 `1,000px` 1~5단 PNG 실측·시각 검증 **100% PASS**
 
 ---
 
@@ -513,5 +513,31 @@
 - [ ] **원격 저장소(`origin/master`) Push & GitHub Pages 실서버 검증:**
   1. 실기기 모바일(`360px`/`390px`) Stage 4에서 로고 업로드 ➔ 로고 AI 추천 컬러 칩 탭 ➔ `#1E3932` 직접 입력 ➔ 3개 HSL 슬라이더 동기화 ➔ Stage 5 요약·접수 JSON 전달 확인
   2. Turn 1 청라ABA 1그룹 원문 원샷 본질 추출 실서버 확인
+- [ ] 기존 P0 과제: `Backend_Proxy.gs` 카카오 로그인 `phone_number` 폴백 정밀 파싱 및 모바일 `-401` 유동 IP 영구 해결
+- [ ] Wave 1 외부 스토어 공식 앱(Track B) 착수 준비
+
+---
+
+## 16. [2026-12-04 V4.7 완료] 조종석(`LandingBuilder.html`) 랜딩 페이지 3대 대수술 (내부 메타 라벨 박멸·시맨틱 분해 + 오피스 스톡 퇴출·한국인 인물 AI 강제 + 브랜드 컬러 `#1E3932` HEX 직접 입력 & 딥 그린 팔레트)
+
+### 완료된 기능
+- **1. [수술 1] 내부 메타 라벨 전수 박멸 · 시맨틱 분해 · 어절 절단 방지 (`LandingBuilder.html`):**
+  - `sanitizeAndDecomposeCampaignJson()` / `stripInternalMetaLabels()` / `smartCompleteCopy()` 신설: 기존 인터뷰 봇 오염 JSON을 그대로 불러와도 `[신청페이지 핵심 구성]`, `[첫 알림톡 (신청 즉시 자동 발송)]`, `• 헤드라인:`, `• 부제:`, 열린 괄호 `(`, 깨진 `"아빠`/`전하` 절단 **0건** 보장.
+  - 썸네일(`500x280`, 자동 폰트 스케일링) & `1,000px` 1~5단 역할 완전 분리(1단 헤드라인의 2·3·4단 복붙 **0건**): 2단 구체 고민 3종 + 공감 브릿지, 3단 전용 솔루션 타이틀 + `01~03` 기둥(청라ABA `호명·눈맞춤·가리키기` / `Social ABCs` / `EIBI·IEP`), 4단 추천 대상·즉시 혜택, 5단 고객 친화 4행 요약표.
+- **2. [수술 2] 오피스 스톡 퇴출 + AI 이미지 '무조건 한국인(Korean)' 강제 + 3슬롯 직관 컨트롤 (`LandingBuilder.html`, `Backend_Proxy.gs`):**
+  - 콘크리트 회의실·노트북 듀얼 모니터·어두운 오피스 회의 스톡 URL 전면 제거 및 CORS 안전(Tainted Canvas 0건) 브랜드 조화 웜 에디토리얼 아트워크(`generateWarmEditorialVisualDataUrl`) 적용.
+  - `enforceKoreanVisualPrompt()`, `translateKoreanSceneHintsLocally()`, `buildDomainSlotPrompt()`로 썸네일·1단·3단·4단 3슬롯 스토리텔링 차별화 및 모든 AI 생성 경로에 `authentic Korean people` + `NO Western/Caucasian` + `NO text` 강제.
+  - `Backend_Proxy.gs` `handleGenerateImageProxy_()`에 0-백틱 서버측 가드 `enforceKoreanImagePrompt_()` 최소 추가(V4.6 과금 장부·서킷 브레이커·쿼터 100% 보존).
+  - 탭 1 썸네일 & 탭 2 3대 슬롯 컨트롤 덱(`#vslot-control-deck`)에 `🇰🇷 한국인 인물 자동 적용` 배지 + 인라인 프롬프트 입력칸 + `[🎨 AI 한국인 이미지 생성]` + `[📁 내 PC 사진 업로드]` 탑재.
+- **3. [수술 3] 브랜드 컬러 HEX 직접 입력(`#1E3932`) & 스타벅스 스타일 딥 그린 조화 팔레트 (`LandingBuilder.html`):**
+  - 사이드바 `HEX 코드 직접 입력`(`#c-primary-hex`, `#1E3932` / `1e3932` 즉시 정규화) + 명도 대비 배지 + `🔒 컬러 고정` 토글(`#btn-color-lock`) + `#1E3932,#F6F5F0` 1순위 스와치 구축.
+  - `applyBrandColorHarmony()`로 `#1E3932` 순수 딥 포레스트 그린 + `#FFFFFF`/`#F3E7C9` 고대비 텍스트 + `#F6F5F0` 웜 아이보리 / `#F2F6F4` 소프트 세이지 서브 카드 + 순백 화이트 로고 패드 완성(로고 업로드 시 고정 HEX 100% 보존).
+- **4. 파일 잠금 · 캐시 갱신(`?v=4.7.0`) & 전수 검증:**
+  - `InterviewBot.html`, `Proposal.html`, `engines/RagInterviewEngine.js` **100% 무변경(잠금 유지)**. `LandingBuilder.html` 스크립트 캐시 `?v=4.7.0` 갱신.
+  - `tests/test_v47_landing_quality_surgery.js`(52/52) 포함 총 4종 테스트 **476/476 PASS** + 헤드리스 Chrome CDP(`1440x900`) 청라ABA 1그룹 + `#1E3932` `500x280` 썸네일 & `1,000px` 1~5단 PNG 실측·시각 검수 **100% PASS**.
+
+### 다음 세션 체크리스트
+- [ ] **Google Apps Script (`Backend_Proxy.gs`) 새 버전 배포:** 프록시 경유 AI 이미지 생성 시 서버측 `enforceKoreanImagePrompt_()` 가드까지 활성화하려면 GAS 웹앱 새 버전 배포 권장 *(클라이언트 직접 키 경로는 `LandingBuilder.html`에서 이미 100% 강제 적용됨)*
+- [ ] **원격 저장소(`origin/master`) Push & 청라ABA 4개 그룹 랜딩 실전 제작:** `LandingBuilder.html`에서 JSON 로드 ➔ `#1E3932` 입력 ➔ 로고 업로드 ➔ 3개 슬롯 한국인 AI 이미지 생성/PC 사진 업로드 ➔ `500x280` & `1,000px` PNG 다운로드
 - [ ] 기존 P0 과제: `Backend_Proxy.gs` 카카오 로그인 `phone_number` 폴백 정밀 파싱 및 모바일 `-401` 유동 IP 영구 해결
 - [ ] Wave 1 외부 스토어 공식 앱(Track B) 착수 준비

@@ -2730,13 +2730,26 @@ function callGemini_(promptText, systemPrompt, temperature, maxTokens, responseM
   return result.text;
 }
 
+function enforceKoreanImagePrompt_(rawPrompt) {
+  var p = String(rawPrompt || "").trim();
+  if (!p) {
+    p = "Warm sunlit modern South Korean interior lifestyle scene with smiling authentic Korean people";
+  }
+  if (/authentic Korean people/i.test(p) && /NO Western\/Caucasian/i.test(p)) {
+    return p;
+  }
+  var guard = "MUST depict authentic Korean people with natural Korean facial features (East Asian Korean family, parents, children, or specialists in South Korea), realistic modern South Korean interior and lifestyle context, warm natural daylight, high-end editorial photography, natural skin texture, genuine warm expressions, NO Western/Caucasian/non-Korean faces, NO distorted fingers, NO text, NO letters, NO watermarks";
+  return p + ", " + guard;
+}
+
 function handleGenerateImageProxy_(body) {
   var apiKey = getProp_("GEMINI_API_KEY", "");
   if (!apiKey) {
     return { ok: false, error: "스크립트 속성에 GEMINI_API_KEY가 설정되지 않았습니다." };
   }
   // V4.5: 관제탑 수동 이미지 생성은 횟수 제한·무료 서킷 브레이커 미적용 (트랙 B 원가 장부에만 정확 기록)
-  var promptText = String(body.prompt || "");
+  // V4.7: 모든 AI 이미지 생성 요청에 한국인 인물·국내 배경 강제 가드 적용
+  var promptText = enforceKoreanImagePrompt_(body.prompt || "");
   var aspectRatio = String(body.aspectRatio || "16:9");
   var imagenModels = ["models/imagen-4.0-generate-001", "models/imagen-3.0-generate-002"];
 

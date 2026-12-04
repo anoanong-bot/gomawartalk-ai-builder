@@ -1094,3 +1094,23 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
 4. **잠금 파일 엄수 · 캐시 갱신(`?v=4.6.3`) & 검증 결과:**
    - 잠금 4종(`Backend_Proxy.gs`, `Proposal.html`, `LandingBuilder.html`, `engines/RagInterviewEngine.js`) **100% 무변경**. `InterviewBot.html` 스크립트 캐시 버전 `?v=4.6.3` 갱신.
    - `tests/test_v46_series_builder_and_ux.js` **110 PASS / 0 FAIL**, `tests/test_v45_token_guard_and_billing.js` **78 PASS / 0 FAIL**, `tests/test_v40_essence_upgrade.js` **236 PASS / 0 FAIL** (총 **424 PASS / 0 FAIL**) + 헤드리스 Chrome CDP(`360x800` & `390x844`) `#1E3932` 양방향 동기화·`0px` 오버플로·스크린샷 시각 검증 **100% PASS**.
+
+---
+
+## 23. V4.7 As-Built 핀셋 동기화 — 조종석(`LandingBuilder.html`) 랜딩 페이지 3대 대수술 (내부 메타 라벨 박멸·시맨틱 분해 + 오피스 스톡 퇴출·한국인 인물 AI 강제 + 브랜드 컬러 `#1E3932` HEX 직접 입력 & 딥 그린 조화 팔레트) (2026-12-04)
+
+1. **[수술 1] 내부 메타 라벨 전수 박멸 · 시맨틱 분해 · 어절 절단 방지 (`LandingBuilder.html`):**
+   - `sanitizeAndDecomposeCampaignJson()`, `stripInternalMetaLabels()`, `isBrokenOrTruncatedText()`, `smartCompleteCopy()`, `detectLandingDomain()` 신설: 기존 인터뷰 봇에서 저장된 오염 JSON(`answers`/`q1~q5`/`tab1`/`tab2` 포함)을 로드해도 렌더링 전 `[신청페이지 핵심 구성]`, `[첫 알림톡 (신청 즉시 자동 발송)]`, `[며칠뒤 자동]`, `• 헤드라인:`, `• 부제:`, `• 핵심 혜택:`, 열린 괄호 `(`, 깨진 따옴표 `"`를 **0건**으로 전수 박멸.
+   - 단순 `slice(0, N)` 어절 중간 절단을 금지하고 문장/절/어절 완결 추출(`smartCompleteCopy`) 및 썸네일(`applyThumbnailAutoFitTypography`)·히어로(`applyHeroAutoFitTypography`) 폰트 자동 스케일링 적용.
+   - 썸네일 & `1,000px` 1~5단 역할 완전 분리(1단 헤드라인의 2·3·4단 중복 복붙 **0건**): 2단 구체 고민 3종 + 공감 브릿지, 3단 전용 솔루션 타이틀 + 3대 기둥(청라ABA 기준 `호명·눈맞춤·가리키기` / `Social ABCs` / `EIBI·IEP`), 4단 추천 대상 + 즉시 혜택, 5단 고객 친화 4행 요약표(하드코딩 `'보라색'` 0건, 1,000px 1열 풀와이드·최소 36px 하한선 100% 보존).
+2. **[수술 2] 오피스 스톡 퇴출 · AI 이미지 '무조건 한국인(Korean)' 강제 · 슬롯별 즉시 컨트롤 (`LandingBuilder.html` · `Backend_Proxy.gs`):**
+   - `TOPIC_KEYWORD_STOCKS`에서 차가운 콘크리트 회의실·노트북 듀얼 모니터 책상·어두운 오피스 회의 스톡 URL(`1497366811353`, `1499951360447`, `1522071820081` 등)을 전면 퇴출하고, AI 생성 전 기본 프리뷰에 브랜드 컬러와 조화되는 CORS 안전 웜 에디토리얼 아트워크(`generateWarmEditorialVisualDataUrl`, 순수 DataURL -> Tainted Canvas 0건)를 적용.
+   - `enforceKoreanVisualPrompt()`, `translateKoreanSceneHintsLocally()`, `buildDomainSlotPrompt()`로 썸네일 및 1단·3단·4단 3개 슬롯의 스토리텔링을 차별화하고, 모든 AI 이미지 생성 경로(개별·직접·배치·자동·한글 커스텀)에 `authentic Korean people` + 국내 배경 + `NO Western/Caucasian` + `NO text` 가드를 최우선 강제.
+   - `Backend_Proxy.gs` `handleGenerateImageProxy_()`에도 0-백틱 서버측 가드 `enforceKoreanImagePrompt_()` 최소 추가(기존 V4.6 과금 장부·서킷 브레이커·쿼터 로직 100% 무변경 보존).
+   - 탭 1 썸네일 및 탭 2 3대 슬롯 컨트롤 덱(`#vslot-control-deck`, `#vprompt-thumb`, `#vprompt-1/3/4`)에 **`🇰🇷 한국인 인물 자동 적용`** 배지 + 인라인 프롬프트 입력칸 + `[🎨 AI 한국인 이미지 생성]` + `[📁 내 PC 사진 업로드]` 원클릭 배치.
+3. **[수술 3] 브랜드 컬러 HEX 직접 입력(`#1E3932`) & 스타벅스 스타일 딥 그린 조화 팔레트 (`LandingBuilder.html`):**
+   - 좌측 사이드바 브랜드 컬러 패널에 **`HEX 코드 직접 입력`**(`#c-primary-hex`, `#1E3932` / `1e3932` 즉시 대문자 정규화) + 명도 대비 배지(`#hex-contrast-pill`) + **`🔒 컬러 고정`** 보호 토글(`#btn-color-lock`) + `#1E3932,#F6F5F0` 1순위 스와치 추가.
+   - `applyBrandColorHarmony()` / `deriveHarmoniousTint()` / `computeBrandHarmonyTokens()`로 `#1E3932` 입력 시 썸네일·히어로에서 기존의 차가운 `#0B0F19` 네이비 혼탁을 제거해 순수 딥 포레스트 그린을 구현하고, 배경 명도 기반 화이트(`#FFFFFF`)·소프트 크림(`#F3E7C9`) 텍스트와 웜 아이보리(`#F6F5F0`)·소프트 세이지(`#F2F6F4`) 서브 카드, 순백 화이트 로고 패드를 자동 조화. 로고 업로드 시 고정된 커스텀 HEX 컬러를 100% 보호.
+4. **잠금 파일 엄수 · 캐시 갱신(`?v=4.7.0`) & 검증 결과:**
+   - `InterviewBot.html`, `Proposal.html`, `engines/RagInterviewEngine.js` **100% 무변경(잠금 유지)**. `LandingBuilder.html` 스크립트 캐시 버전 `?v=4.7.0` 갱신.
+   - `tests/test_v47_landing_quality_surgery.js` **52 PASS / 0 FAIL**, `tests/test_v46_series_builder_and_ux.js` **110 PASS / 0 FAIL**, `tests/test_v45_token_guard_and_billing.js` **78 PASS / 0 FAIL**, `tests/test_v40_essence_upgrade.js` **236 PASS / 0 FAIL** (총 **476 PASS / 0 FAIL**) + 헤드리스 Chrome CDP(`1440x900`) 청라ABA 1그룹 + `#1E3932` `500x280` 썸네일 및 `1,000px` 1~5단 PNG 실측·시각 검수 **100% PASS**.

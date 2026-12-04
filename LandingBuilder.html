@@ -14,8 +14,8 @@
 <script src="vendor/jszip.min.js"></script>
 
 <!-- 범용 엔진 2종 (일반 <script src>, window 전역 등록) -->
-<script src="engines/ImageCapturer.js"></script>
-<script src="engines/RagInterviewEngine.js?v=4.6.0"></script>
+<script src="engines/ImageCapturer.js?v=4.7.0"></script>
+<script src="engines/RagInterviewEngine.js?v=4.7.0"></script>
 
 <!-- 고마워톡 전용 데이터 카트리지 3종 (window 전역 등록) -->
 <script src="data/GomawartalkManual.js"></script>
@@ -72,7 +72,11 @@
   --shadow-card:0 1px 3px rgba(15,23,42,.05), 0 8px 24px -10px rgba(15,23,42,.08);
   --shadow-pop:0 12px 32px -8px rgba(15,23,42,.18);
   /* 브랜드 컬러 (썸네일·랜딩·배너 캔버스 전용 — JS가 hex로 직접 계산해 주입, html2canvas 100% 호환) */
-  --brand:#4F46E5; --brand-dk:#3730A3; --brand-dkr:#1E1B4B; --brand-lt:#EEF2FF;
+  --brand:#4F46E5; --brand-dk:#3730A3; --brand-dkr:#1E1B4B; --brand-lt:#EEF2FF; --brand-card-tint:#F7F8FA;
+  --brand-grad-start:#4F46E5; --brand-grad-mid:#3730A3; --brand-grad-end:#1E1B4B; --brand-glow:rgba(255,255,255,.16);
+  --brand-on:#FFFFFF; --brand-on-sub:rgba(255,255,255,.90); --brand-on-accent:#F3E7C9;
+  --brand-accent-bd:rgba(243,231,201,.44); --brand-badge-bg:rgba(255,255,255,.13);
+  --brand-foot-bg:rgba(12,24,20,.46); --brand-spec-bg:rgba(255,255,255,.10); --brand-spec-bd:rgba(255,255,255,.20);
   /* 4종 한글 웹폰트 테마 변수 (기본: ① 모던 임팩트 GmarketSans + Pretendard) */
   --font-head:'GmarketSans','Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
   --font-body:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
@@ -173,8 +177,20 @@ body.ws-webzine #tabbar,body.ws-billing #tabbar{display:none}
 .color-cell{flex:1;display:flex;flex-direction:column;gap:4px}
 .color-cell .row input[type=color]{width:34px;height:32px;border:1px solid var(--g200);border-radius:7px;padding:2px;background:#fff;cursor:pointer}
 .swatches{display:flex;gap:6px;flex-wrap:wrap}
-.swatch{width:22px;height:22px;border-radius:99px;border:2px solid #fff;box-shadow:0 0 0 1px var(--g300);cursor:pointer}
+.swatch{width:22px;height:22px;border-radius:99px;border:2px solid #fff;box-shadow:0 0 0 1px var(--g300);cursor:pointer;transition:transform .12s,box-shadow .12s}
 .swatch:hover{transform:scale(1.12)}
+.swatch.active{box-shadow:0 0 0 2px #0F172A,0 0 0 4px rgba(15,23,42,.15);transform:scale(1.08)}
+.hex-direct-box{background:#fff;border:1.5px solid var(--g200);border-radius:10px;padding:9px 10px;display:flex;flex-direction:column;gap:7px}
+.hex-direct-box:focus-within{border-color:var(--brand);box-shadow:0 0 0 3px rgba(30,57,50,.12)}
+.hex-direct-head{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11px;font-weight:800;color:var(--g700)}
+.hex-direct-row{display:flex;align-items:center;gap:6px}
+.hex-swatch-dot{width:28px;height:28px;border-radius:8px;border:1px solid rgba(15,23,42,.16);flex-shrink:0;background:var(--brand)}
+.hex-direct-input{flex:1;min-width:0;padding:6px 9px;border:1px solid var(--g200);border-radius:7px;font-family:'Consolas','D2Coding',monospace;font-size:13px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:var(--g900);background:var(--g50)}
+.hex-direct-input:focus{outline:none;background:#fff;border-color:var(--brand)}
+.hex-lock-btn{padding:4px 8px;border-radius:7px;font-size:10.5px;font-weight:800;border:1px solid var(--g200);background:var(--g50);color:var(--g500);white-space:nowrap}
+.hex-lock-btn.locked{background:#ECFDF5;border-color:#A7F3D0;color:#065F46}
+.hex-meta-line{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:10.5px;color:var(--g500)}
+.hex-contrast-pill{padding:2px 7px;border-radius:99px;font-weight:800;font-size:10px;background:var(--brand);color:var(--brand-on);border:1px solid rgba(15,23,42,.12)}
 #ai-text{width:100%;height:74px;resize:vertical;padding:8px 10px;border:1px solid var(--g200);border-radius:8px;background:#fff;line-height:1.5;font-size:12px}
 #ai-text:focus{outline:none;border-color:var(--purple-md);box-shadow:0 0 0 3px rgba(124,58,237,.14)}
 #ai-log{display:flex;flex-direction:column;gap:4px}
@@ -240,29 +256,29 @@ body.capturing .panel{display:block !important}
 .seg input{display:none}
 .seg label:has(input:checked){background:var(--purple);color:#fff}
 
-/* ── 탭1 썸네일 캔버스 500x280 (클래스101·와디즈급 고밀도 프리미엄) ── */
-#thumb{position:relative;width:500px;height:280px;overflow:hidden;font-family:var(--font-body);word-break:keep-all;background-color:#0B0F19;background-image:radial-gradient(circle at 88% 18%,var(--brand) 0%,transparent 52%),radial-gradient(circle at 12% 92%,var(--brand-dk) 0%,transparent 55%),linear-gradient(135deg,#0B0F19 0%,var(--brand-dkr) 52%,var(--brand-dk) 100%);background-size:cover;background-position:center;color:#fff;flex-shrink:0}
+/* ── 탭1 썸네일 캔버스 500x280 (V4.7 브랜드 HEX 조화 팔레트 + 완결형 자동 스케일 타이포) ── */
+#thumb{position:relative;width:500px;height:280px;overflow:hidden;font-family:var(--font-body);word-break:keep-all;background-color:var(--brand);background-image:radial-gradient(circle at 86% 16%,var(--brand-glow) 0%,transparent 52%),linear-gradient(135deg,var(--brand-grad-start) 0%,var(--brand-grad-mid) 56%,var(--brand-grad-end) 100%);background-size:cover;background-position:center;color:var(--brand-on);flex-shrink:0}
 #thumb.has-img::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(9,13,22,.48) 0%,rgba(9,13,22,.82) 100%)}
 #thumb .t-grid-bg{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:28px 28px;pointer-events:none}
-#thumb .t-accent-bar{position:absolute;left:0;top:0;bottom:0;width:7px;background:linear-gradient(180deg,#FDE047 0%,var(--brand) 100%)}
-#thumb .t-in{position:relative;padding:24px 28px 20px 32px;height:100%;display:flex;flex-direction:column;z-index:2}
-#thumb .t-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
-#thumb .t-badge-wrap{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.12);border:1px solid rgba(253,224,71,.45);padding:5px 13px 5px 9px;border-radius:99px;box-shadow:0 6px 18px rgba(0,0,0,.22)}
-#thumb .t-badge-dot{width:8px;height:8px;border-radius:50%;background:#FDE047;box-shadow:0 0 8px #FDE047;flex-shrink:0}
-#thumb .t-badge{color:#FEF08A;font-family:var(--font-body);font-weight:800;font-size:12px;letter-spacing:-0.03em;line-height:1.2}
-#thumb .t-logo{max-width:100px;max-height:34px;object-fit:contain;background:rgba(255,255,255,.95);padding:4px 9px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,.2)}
-#thumb .t-text-logo{display:inline-flex;align-items:center;gap:4px;max-width:165px;padding:4px 10px;border-radius:8px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);color:#FFFFFF;font-family:var(--font-head);font-size:12px;font-weight:800;letter-spacing:-0.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#thumb .t-accent-bar{position:absolute;left:0;top:0;bottom:0;width:7px;background:linear-gradient(180deg,var(--brand-on-accent) 0%,var(--brand) 100%)}
+#thumb .t-in{position:relative;padding:22px 24px 18px 28px;height:100%;display:flex;flex-direction:column;z-index:2}
+#thumb .t-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#thumb .t-badge-wrap{display:inline-flex;align-items:center;gap:7px;background:var(--brand-badge-bg);border:1px solid var(--brand-accent-bd);padding:5px 12px 5px 9px;border-radius:99px;box-shadow:0 4px 14px rgba(0,0,0,.18);max-width:330px}
+#thumb .t-badge-dot{width:7px;height:7px;border-radius:50%;background:var(--brand-on-accent);box-shadow:0 0 6px var(--brand-on-accent);flex-shrink:0}
+#thumb .t-badge{color:var(--brand-on-accent);font-family:var(--font-body);font-weight:800;font-size:11.5px;letter-spacing:-0.025em;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#thumb .t-logo{max-width:104px;max-height:36px;object-fit:contain;background:#FFFFFF;padding:5px 10px;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.22)}
+#thumb .t-text-logo{display:inline-flex;align-items:center;gap:4px;max-width:160px;padding:4px 10px;border-radius:8px;background:var(--brand-badge-bg);border:1px solid var(--brand-spec-bd);color:var(--brand-on);font-family:var(--font-head);font-size:11.5px;font-weight:800;letter-spacing:-0.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #thumb .t-text-logo[hidden]{display:none!important}
-#thumb .t-mid{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:12px;flex:1;min-height:0}
-#thumb .t-head{margin-top:0;flex:1;min-width:0;font-family:var(--font-head);font-size:24px;font-weight:800;line-height:1.32;letter-spacing:-0.03em;color:#FFFFFF;text-shadow:0 4px 18px rgba(0,0,0,.35)}
-#thumb .t-visual-card{position:relative;width:154px;height:132px;border-radius:12px;overflow:hidden;border:1.5px solid rgba(255,255,255,.32);box-shadow:0 10px 24px rgba(0,0,0,.38);flex-shrink:0;background:#0F172A}
+#thumb .t-mid{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:10px;flex:1;min-height:0}
+#thumb .t-head{margin-top:0;flex:1;min-width:0;font-family:var(--font-head);font-size:22px;font-weight:800;line-height:1.34;letter-spacing:-0.03em;color:var(--brand-on);text-shadow:0 2px 12px rgba(0,0,0,.22)}
+#thumb .t-visual-card{position:relative;width:154px;height:132px;border-radius:12px;overflow:hidden;border:1.5px solid rgba(255,255,255,.32);box-shadow:0 10px 24px rgba(0,0,0,.32);flex-shrink:0;background:var(--brand-dkr)}
 #thumb .t-visual-card img{width:100%;height:100%;object-fit:cover;display:block}
-#thumb .t-foot{margin-top:auto;padding:10px 14px;background:rgba(15,23,42,.58);border:1px solid rgba(255,255,255,.16);border-radius:10px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+#thumb .t-foot{margin-top:auto;padding:9px 13px;background:var(--brand-foot-bg);border:1px solid var(--brand-spec-bd);border-radius:10px;display:flex;align-items:center;justify-content:space-between;gap:10px}
 #thumb .t-foot-left{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
-#thumb .t-dot{padding:2px 7px;border-radius:5px;background:#FDE047;color:#0F172A;font-size:10px;font-weight:900;letter-spacing:.3px;flex-shrink:0}
-#thumb .t-sub{font-family:var(--font-body);font-size:12.5px;font-weight:700;color:rgba(255,255,255,.94);letter-spacing:-0.03em;line-height:1.35}
+#thumb .t-dot{padding:2px 7px;border-radius:5px;background:var(--brand-on-accent);color:#111827;font-size:10px;font-weight:900;letter-spacing:.3px;flex-shrink:0}
+#thumb .t-sub{font-family:var(--font-body);font-size:12px;font-weight:700;color:var(--brand-on);letter-spacing:-0.025em;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #thumb .deco1{position:absolute;right:-48px;top:-48px;width:210px;height:210px;border-radius:50%;border:24px solid rgba(255,255,255,.05);pointer-events:none}
-#thumb .deco2{position:absolute;right:24px;bottom:54px;width:76px;height:76px;border-radius:18px;transform:rotate(18deg);background:linear-gradient(135deg,rgba(253,224,71,.16),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.1);pointer-events:none}
+#thumb .deco2{position:absolute;right:24px;bottom:54px;width:76px;height:76px;border-radius:18px;transform:rotate(18deg);background:linear-gradient(135deg,rgba(243,231,201,.14),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.1);pointer-events:none}
 .thumb-frame{position:relative;border-radius:14px;overflow:hidden;box-shadow:0 16px 36px -10px rgba(15,23,42,.35);width:500px;max-width:100%;border:1px solid rgba(15,23,42,.12)}
 .thumb-vbar{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:8px 10px;border-radius:10px;background:rgba(15,23,42,.9);backdrop-filter:blur(6px);opacity:0;transition:opacity .15s;z-index:9}
 .thumb-frame:hover .thumb-vbar{opacity:1}
@@ -291,22 +307,22 @@ body.capturing .panel{display:block !important}
 .sec-eyebrow-txt{display:block;font-family:var(--font-body);font-size:38px;font-weight:800;line-height:1.3;margin-bottom:24px;letter-spacing:-0.025em;color:var(--brand);background:none;border:none;padding:0;border-radius:0}
 
 /* 섹션 1: HERO (마켓컬리·29CM·토스 에디토리얼 톤: 좌우 패딩 56px / 내부 폭 888px / 타이틀 88px / 서브 48px / 요약 46px) */
-.lb.hero{min-height:820px;padding:112px 56px 104px;background:linear-gradient(180deg,var(--brand) 0%,var(--brand-dk) 100%);color:#FFFFFF}
+.lb.hero{min-height:820px;padding:112px 56px 104px;background:linear-gradient(180deg,var(--brand-grad-start) 0%,var(--brand-grad-end) 100%);color:var(--brand-on)}
 .hero-logo-wrap{display:flex;align-items:center;margin-bottom:36px}
 .hero-logo-wrap[hidden]{display:none!important}
-.hero-brand-logo{max-height:78px;max-width:300px;object-fit:contain;background:rgba(255,255,255,.96);padding:12px 24px;border-radius:18px;box-shadow:0 8px 24px rgba(15,23,42,.18)}
+.hero-brand-logo{max-height:80px;max-width:300px;object-fit:contain;background:#FFFFFF;padding:14px 26px;border-radius:20px;box-shadow:0 10px 28px rgba(0,0,0,.22)}
 .hero-brand-logo[hidden]{display:none!important}
-.hero-text-logo{display:inline-flex;align-items:center;gap:12px;padding:12px 28px;border-radius:99px;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.26);color:#FFFFFF;font-family:var(--font-head);font-size:38px;font-weight:800;line-height:1.25;letter-spacing:-0.02em}
+.hero-text-logo{display:inline-flex;align-items:center;gap:12px;padding:12px 28px;border-radius:99px;background:var(--brand-badge-bg);border:1.5px solid var(--brand-spec-bd);color:var(--brand-on);font-family:var(--font-head);font-size:38px;font-weight:800;line-height:1.25;letter-spacing:-0.02em}
 .hero-text-logo[hidden]{display:none!important}
-.lb.hero .sec-eyebrow-txt{color:rgba(255,255,255,.78)}
+.lb.hero .sec-eyebrow-txt{color:var(--brand-on-accent)}
 .lb-title{font-family:var(--font-head);font-size:70px;font-weight:800;line-height:1.28;letter-spacing:-0.03em;word-break:keep-all;width:100%}
-.lb.hero .lb-title{font-size:88px;line-height:1.25;letter-spacing:-0.03em;color:#FFFFFF}
-.lb-sub{font-family:var(--font-body);font-size:48px;line-height:1.45;letter-spacing:-0.03em;color:rgba(255,255,255,.88);font-weight:600;width:100%;margin-top:28px}
-.hero-spec-bar{width:100%;box-sizing:border-box;margin-top:44px;display:flex;flex-direction:column;gap:22px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:28px;padding:40px 42px}
+.lb.hero .lb-title{font-size:84px;line-height:1.26;letter-spacing:-0.03em;color:var(--brand-on)}
+.lb-sub{font-family:var(--font-body);font-size:48px;line-height:1.45;letter-spacing:-0.03em;color:var(--brand-on-sub);font-weight:600;width:100%;margin-top:28px}
+.hero-spec-bar{width:100%;box-sizing:border-box;margin-top:44px;display:flex;flex-direction:column;gap:22px;background:var(--brand-spec-bg);border:1px solid var(--brand-spec-bd);border-radius:28px;padding:40px 42px}
 .hero-spec-item{width:100%;box-sizing:border-box;display:flex;flex-direction:row;align-items:flex-start;gap:22px}
 .ed-check{font-family:var(--font-body);font-size:44px;font-weight:700;line-height:1.4;color:var(--brand);flex-shrink:0;width:44px;text-align:center;background:none;border:none}
-.lb.hero .ed-check{color:rgba(255,255,255,.88)}
-.hero-spec-v{font-family:var(--font-body);font-size:46px;font-weight:600;color:#FFFFFF;letter-spacing:-0.03em;line-height:1.45;flex:1}
+.lb.hero .ed-check{color:var(--brand-on-accent)}
+.hero-spec-v{font-family:var(--font-body);font-size:46px;font-weight:600;color:var(--brand-on);letter-spacing:-0.03em;line-height:1.45;flex:1}
 
 /* 섹션 2: 공감·문제제기 (좌측 컬러 세로줄 100% 삭제 -> 소프트 톤온톤 에디토리얼 카드, 본문 46px) */
 .lb.pain{background:var(--brand-lt);color:#191F28;padding:104px 56px}
@@ -314,21 +330,21 @@ body.capturing .panel{display:block !important}
 .lb.pain .sec-lead{width:100%;margin-top:22px;font-size:46px;color:#4E5968;font-weight:600;line-height:1.45}
 .lb.pain .lb-list{width:100%;list-style:none;margin-top:44px;display:flex;flex-direction:column;gap:22px}
 .lb.pain .lb-list li{width:100%;box-sizing:border-box;position:relative;display:flex;flex-direction:row;align-items:flex-start;gap:24px;padding:40px 44px;background:#FFFFFF;border:1px solid rgba(15,23,42,.06);border-radius:28px;font-size:46px;line-height:1.45;color:#191F28;font-weight:600}
-.pain-bottom-quote{width:100%;box-sizing:border-box;margin-top:36px;padding:40px 44px;border-radius:28px;background:var(--brand);color:#FFFFFF;font-size:46px;line-height:1.45;font-weight:700}
-.pain-bottom-quote .ed{font-size:46px;line-height:1.45;font-weight:700;color:#FFFFFF}
+.pain-bottom-quote{width:100%;box-sizing:border-box;margin-top:36px;padding:40px 44px;border-radius:28px;background:var(--brand);color:var(--brand-on);font-size:46px;line-height:1.45;font-weight:700}
+.pain-bottom-quote .ed{font-size:46px;line-height:1.45;font-weight:700;color:var(--brand-on)}
 
-/* 섹션 3: 핵심 해결책·커리큘럼 (좌측 세로줄/정사각형 박스/1번 카드 보라 그라데이션 완전 삭제 -> 통일된 에디토리얼 넘버링 카드 3개) */
+/* 섹션 3: 핵심 해결책·커리큘럼 (통일된 에디토리얼 넘버링 카드 3개) */
 .lb.solution{background:#FFFFFF;color:#191F28;padding:104px 56px}
 .lb.solution .lb-title{font-size:70px;color:#191F28;line-height:1.28}
 .lb.solution .lb-list{width:100%;list-style:none;margin-top:44px;display:flex;flex-direction:column;gap:22px}
-.lb.solution .lb-list li{width:100%;box-sizing:border-box;position:relative;display:flex;flex-direction:row;align-items:flex-start;gap:26px;padding:42px 44px;background:#F7F8FA;border:1px solid rgba(15,23,42,.05);border-radius:28px;font-size:46px;line-height:1.45;font-weight:600;color:#191F28}
+.lb.solution .lb-list li{width:100%;box-sizing:border-box;position:relative;display:flex;flex-direction:row;align-items:flex-start;gap:26px;padding:42px 44px;background:var(--brand-card-tint);border:1px solid rgba(15,23,42,.06);border-radius:28px;font-size:46px;line-height:1.45;font-weight:600;color:#191F28}
 .sol-num-typo{font-family:var(--font-head);font-size:48px;font-weight:800;line-height:1.35;color:var(--brand);min-width:74px;flex-shrink:0;background:none;border:none;letter-spacing:-0.02em}
 
 /* 섹션 4: 신뢰 증거·강점 (에디토리얼 핵심 성과 배너 56px + 통일된 소프트 추천 카드 46px~48px) */
 .lb.trust{background:var(--brand-lt);color:#191F28;padding:104px 56px}
 .lb.trust .lb-title{font-size:70px;color:#191F28;line-height:1.28}
-.stat-card-wrap{width:100%;box-sizing:border-box;margin-top:40px;background:var(--brand);border-radius:28px;padding:48px 46px;color:#FFFFFF;border:none;position:relative;overflow:hidden}
-.lb-stat{font-family:var(--font-head);font-size:56px;font-weight:800;color:#FFFFFF;line-height:1.38;letter-spacing:-0.03em}
+.stat-card-wrap{width:100%;box-sizing:border-box;margin-top:40px;background:var(--brand);border-radius:28px;padding:48px 46px;color:var(--brand-on);border:none;position:relative;overflow:hidden}
+.lb-stat{font-family:var(--font-head);font-size:56px;font-weight:800;color:var(--brand-on);line-height:1.38;letter-spacing:-0.03em}
 .trust-check-grid{width:100%;margin-top:26px;display:flex;flex-direction:column;gap:22px}
 .trust-check-card{width:100%;box-sizing:border-box;background:#FFFFFF;border:1px solid rgba(15,23,42,.06);border-radius:28px;padding:40px 44px}
 .trust-check-h{font-family:var(--font-head);font-size:48px;font-weight:800;color:var(--brand);margin-bottom:16px;display:flex;align-items:flex-start;gap:16px;line-height:1.35}
@@ -340,7 +356,7 @@ body.capturing .panel{display:block !important}
 .cue-summary-table{width:888px;max-width:100%;box-sizing:border-box;display:flex;flex-direction:column;border:1px solid rgba(15,23,42,.08);border-radius:28px;overflow:hidden;background:#FFFFFF;margin-bottom:36px}
 .cue-cell{width:100%;box-sizing:border-box;display:flex;flex-direction:row;align-items:stretch;border-bottom:1px solid rgba(15,23,42,.07)}
 .cue-cell:last-child{border-bottom:none}
-.cue-th{width:220px;flex:0 0 220px;box-sizing:border-box;padding:30px 26px;background:#F7F8FA;font-size:44px;font-weight:800;line-height:1.45;color:#4E5968;border-right:1px solid rgba(15,23,42,.07);display:flex;align-items:center}
+.cue-th{width:220px;flex:0 0 220px;box-sizing:border-box;padding:30px 26px;background:var(--brand-card-tint);font-size:44px;font-weight:800;line-height:1.45;color:#4E5968;border-right:1px solid rgba(15,23,42,.07);display:flex;align-items:center}
 .cue-td{width:668px;flex:1 1 668px;box-sizing:border-box;padding:30px 34px;font-size:46px;font-weight:600;color:#191F28;line-height:1.45;display:flex;align-items:center}
 .cue-callout-box{width:100%;box-sizing:border-box;border:1px solid rgba(15,23,42,.08);border-radius:28px;background:var(--brand-lt);padding:48px 44px;text-align:center;position:relative}
 .lb-notice{font-family:var(--font-body);font-size:42px;color:#4E5968;margin-bottom:22px;font-weight:600;line-height:1.45}
@@ -379,6 +395,18 @@ body.capturing .li-text:hover,body.capturing .li-text:focus{background:none;box-
 .vslot-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;padding:11px 14px;background:linear-gradient(90deg,#F5F3FF,#EFF6FF);border:1px solid var(--purple-bd);border-radius:10px}
 .vtog{padding:6px 11px;border-radius:8px;border:1px solid var(--purple-bd);background:#fff;font-size:12px;font-weight:700;color:var(--g700);cursor:pointer}
 .vtog.on{background:var(--purple);color:#fff;border-color:var(--purple)}
+/* V4.7 3대 이미지 슬롯 직관적 프롬프트·생성·업로드 컨트롤 덱 */
+.vslot-deck{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+@media(max-width:1280px){.vslot-deck{grid-template-columns:1fr}}
+.vslot-card{background:#fff;border:1px solid var(--g200);border-radius:11px;padding:11px 12px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow-sm)}
+.vslot-card-h{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.vslot-card-title{font-size:12px;font-weight:800;color:var(--g900)}
+.vslot-kr-badge{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:99px;font-size:10px;font-weight:800;background:#ECFDF5;color:#065F46;border:1px solid #A7F3D0;white-space:nowrap}
+.vslot-prompt-in{width:100%;min-height:54px;resize:vertical;padding:7px 9px;border:1px solid var(--g200);border-radius:8px;background:var(--g50);font-size:11.5px;line-height:1.45;color:var(--g700)}
+.vslot-prompt-in:focus{outline:none;background:#fff;border-color:var(--brand);box-shadow:0 0 0 2px rgba(30,57,50,.12)}
+.vslot-card-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.vslot-card-actions .act{flex:1;min-width:110px;padding:6px 8px;font-size:11.5px;text-align:center}
+.thumb-prompt-box{margin-top:10px;padding:10px 12px;background:var(--g50);border:1px solid var(--g200);border-radius:10px;display:flex;flex-direction:column;gap:7px}
 
 /* ── 탭3 ── */
 .warn{display:flex;gap:10px;align-items:flex-start;background:var(--amber-lt);border:1px solid var(--amber-bd);border-radius:11px;padding:13px 15px;font-size:12.5px;color:#78350F;line-height:1.6;margin-bottom:16px}
@@ -630,7 +658,7 @@ body:not(.wz-on) .wz-only{display:none}
 
 <!-- ═════════ 상단 글로벌 네비게이션 ═════════ -->
 <nav id="nav">
-  <div class="brand"><span class="brand-mark">🎯</span>고마워톡 조종석 <small>V2.3 Final</small></div>
+  <div class="brand"><span class="brand-mark">🎯</span>고마워톡 조종석 <small>V4.7</small></div>
   <div class="menus">
     <button class="menu-btn on" id="menu-admin" data-menu="admin">📋 고마워톡 어드민 세팅 (5대 탭 미러링)</button>
     <button class="menu-btn" id="menu-webzine" data-menu="webzine">✨ 모바일 웹진 스튜디오</button>
@@ -688,8 +716,22 @@ body:not(.wz-on) .wz-only{display:none}
   </div>
 
   <div class="sec">
-    <div class="sec-h"><span>🎨 브랜드 컬러 &amp; 로고</span></div>
+    <div class="sec-h"><span>🎨 브랜드 컬러 &amp; 로고</span><button type="button" class="hex-lock-btn" id="btn-color-lock" data-act="color-lock-toggle" title="고정 ON 상태에서는 로고 업로드 시 브랜드 컬러가 덮어쓰이지 않습니다">🔓 자동 허용</button></div>
+    <div class="hex-direct-box">
+      <div class="hex-direct-head">
+        <span>HEX 코드 직접 입력</span>
+        <span class="hex-contrast-pill" id="hex-contrast-pill">#4F46E5 · 화이트</span>
+      </div>
+      <div class="hex-direct-row">
+        <input type="color" id="c-primary" value="#4F46E5" style="width:34px;height:32px;border:1px solid var(--g200);border-radius:7px;padding:2px;background:#fff;cursor:pointer;flex-shrink:0" title="컬러 피커 선택">
+        <input class="hex-direct-input" id="c-primary-hex" value="#4F46E5" maxlength="9" placeholder="#1E3932" spellcheck="false" autocomplete="off" aria-label="브랜드 메인 HEX 코드 직접 입력">
+      </div>
+      <div class="hex-meta-line">
+        <span><code>#1E3932</code> 또는 <code>1e3932</code> 입력 즉시 반영</span>
+      </div>
+    </div>
     <div class="swatches" title="추천 브랜드 팔레트 원클릭 적용">
+      <button class="swatch" style="background:#1E3932" data-pal="#1E3932,#F6F5F0" title="스타벅스 스타일 딥 그린 · 웜 아이보리 (#1E3932)"></button>
       <button class="swatch" style="background:#1B3B2B" data-pal="#1B3B2B,#FAF8F5" title="딥 포레스트 그린 · 웜 아이보리 (식품·유기농·라이프)"></button>
       <button class="swatch" style="background:#182232" data-pal="#182232,#F6F7F9" title="에디토리얼 차콜 네이비 · 퓨어 쿨 그레이 (교육·비즈니스·금융)"></button>
       <button class="swatch" style="background:#2C221E" data-pal="#2C221E,#FBF9F6" title="웜 에스프레소 · 소프트 샌드 (뷰티·클래스·감성 모임)"></button>
@@ -699,11 +741,9 @@ body:not(.wz-on) .wz-only{display:none}
       <button class="swatch" style="background:#0284C7" data-pal="#0284C7,#F0F9FF" title="스카이 블루"></button>
       <button class="swatch" style="background:#E11D48" data-pal="#E11D48,#FFF1F2" title="로즈"></button>
       <button class="swatch" style="background:#D97706" data-pal="#D97706,#FFFBEB" title="앰버"></button>
-      <button class="swatch" style="background:#1E293B" data-pal="#1E293B,#F1F5F9" title="슬레이트"></button>
     </div>
     <div class="color-row">
-      <div class="color-cell"><span class="hint">메인</span><div class="row"><input type="color" id="c-primary" value="#4F46E5"><input class="in" id="c-primary-hex" value="#4F46E5" maxlength="7" style="padding:5px 7px"></div></div>
-      <div class="color-cell"><span class="hint">보조</span><div class="row"><input type="color" id="c-secondary" value="#EEF2FF"><input class="in" id="c-secondary-hex" value="#EEF2FF" maxlength="7" style="padding:5px 7px"></div></div>
+      <div class="color-cell"><span class="hint">보조 배경 틴트 (자동 조화)</span><div class="row"><input type="color" id="c-secondary" value="#EEF2FF"><input class="in" id="c-secondary-hex" value="#EEF2FF" maxlength="9" style="padding:5px 7px;font-family:Consolas,monospace;font-weight:700"></div></div>
     </div>
     <div class="row"><label class="sbtn" style="cursor:pointer">🖼️ 로고 교체<input type="file" accept="image/*" id="logo-file" hidden></label><button class="sbtn" data-act="logo-clear">로고 제거</button></div>
   </div>
@@ -781,13 +821,21 @@ body:not(.wz-on) .wz-only{display:none}
               </div>
             </div>
           </div>
-          <div class="hint" style="margin-top:8px">썸네일에 마우스를 올리면 <b>[🎨 AI 이미지 생성 / 📁 내 사진 업로드 / 🔄 추천 스톡 교체]</b> 컨트롤 바가 나타납니다</div>
+          <div class="hint" style="margin-top:8px">썸네일에 마우스를 올리거나 아래 컨트롤에서 <b>[🎨 AI 한국인 이미지 생성 / 📁 내 PC 사진 업로드]</b>로 즉시 교체하세요</div>
           <div class="row" style="margin-top:10px;flex-wrap:wrap">
             <button class="act pri" data-act="thumb-png">📸 썸네일 PNG 다운로드</button>
-            <button class="act" data-act="vslot-ai" data-step="thumb">🎨 AI 비주얼 생성</button>
-            <button class="act" data-act="vslot-stock" data-step="thumb">🔄 추천 스톡 교체</button>
+            <button class="act" data-act="vslot-ai-direct" data-step="thumb">🎨 AI 한국인 이미지 생성</button>
+            <label class="act" style="cursor:pointer">📁 내 PC 사진 업로드<input type="file" accept="image/*" hidden data-act="vslot-upload" data-step="thumb"></label>
+            <button class="act" data-act="vslot-ai" data-step="thumb">⚙️ 상세 스튜디오</button>
             <label class="act" style="cursor:pointer">🖼️ 배경 전체 사진<input type="file" accept="image/*" id="thumb-bg-file" hidden></label>
             <button class="act" data-act="thumb-bg-clear">배경 제거</button>
+          </div>
+          <div class="thumb-prompt-box">
+            <div class="vslot-card-h">
+              <span class="vslot-card-title">🖼️ 썸네일 비주얼 프롬프트 (한글/영문 자유 수정)</span>
+              <span class="vslot-kr-badge">🇰🇷 한국인 인물 자동 적용</span>
+            </div>
+            <textarea class="vslot-prompt-in" id="vprompt-thumb" data-vprompt="thumb" placeholder="예) 따스한 햇살 아래 아이와 블록 놀이하며 눈 맞추는 엄마"></textarea>
           </div>
         </div>
       </div>
@@ -876,7 +924,42 @@ body:not(.wz-on) .wz-only{display:none}
           <button type="button" class="vtog on" id="vtog-1" data-act="vslot-toggle" data-step="1">👁️ 슬롯 1 (1단 Hero 하단 888×500): 보이기</button>
           <button type="button" class="vtog on" id="vtog-3" data-act="vslot-toggle" data-step="3">👁️ 슬롯 2 (3단 해결책 상단 888×500): 보이기</button>
           <button type="button" class="vtog on" id="vtog-4" data-act="vslot-toggle" data-step="4">👁️ 슬롯 3 (4단 신뢰증거 상단 888×460): 보이기</button>
-          <span class="hint" style="margin-left:auto">각 이미지 슬롯 위에 마우스를 올리면 <b>[🎨 AI 이미지 생성 / 📁 내 사진 업로드 / 🔄 추천 스톡 교체]</b> 버튼이 나타납니다</span>
+          <span class="vslot-kr-badge" style="margin-left:auto">🇰🇷 모든 AI 생성에 한국인 인물·국내 배경 자동 강제</span>
+        </div>
+        <div class="vslot-deck" id="vslot-control-deck">
+          <div class="vslot-card" data-slot-card="1">
+            <div class="vslot-card-h">
+              <span class="vslot-card-title">슬롯 1 · 1단 Hero &amp; 썸네일 대표</span>
+              <span class="vslot-kr-badge">🇰🇷 한국인 인물 자동 적용</span>
+            </div>
+            <textarea class="vslot-prompt-in" id="vprompt-1" data-vprompt="1" placeholder="한글로 원하는 장면을 입력하거나 영문 프롬프트를 다듬으세요"></textarea>
+            <div class="vslot-card-actions">
+              <button type="button" class="act pri" data-act="vslot-ai-direct" data-step="1">🎨 AI 한국인 이미지 생성</button>
+              <label class="act" style="cursor:pointer">📁 내 PC 사진 업로드<input type="file" accept="image/*" hidden data-act="vslot-upload" data-step="1"></label>
+            </div>
+          </div>
+          <div class="vslot-card" data-slot-card="3">
+            <div class="vslot-card-h">
+              <span class="vslot-card-title">슬롯 2 · 3단 핵심 제공·실천</span>
+              <span class="vslot-kr-badge">🇰🇷 한국인 인물 자동 적용</span>
+            </div>
+            <textarea class="vslot-prompt-in" id="vprompt-3" data-vprompt="3" placeholder="예) 매트 위에서 아이와 그림책 보며 손가락 가리키기 놀이하는 부모"></textarea>
+            <div class="vslot-card-actions">
+              <button type="button" class="act pri" data-act="vslot-ai-direct" data-step="3">🎨 AI 한국인 이미지 생성</button>
+              <label class="act" style="cursor:pointer">📁 내 PC 사진 업로드<input type="file" accept="image/*" hidden data-act="vslot-upload" data-step="3"></label>
+            </div>
+          </div>
+          <div class="vslot-card" data-slot-card="4">
+            <div class="vslot-card-h">
+              <span class="vslot-card-title">슬롯 3 · 4단 신뢰·전문성 케어</span>
+              <span class="vslot-kr-badge">🇰🇷 한국인 인물 자동 적용</span>
+            </div>
+            <textarea class="vslot-prompt-in" id="vprompt-4" data-vprompt="4" placeholder="예) 밝은 원목 상담실에서 관찰 노트를 보며 부모님께 설명하는 원장"></textarea>
+            <div class="vslot-card-actions">
+              <button type="button" class="act pri" data-act="vslot-ai-direct" data-step="4">🎨 AI 한국인 이미지 생성</button>
+              <label class="act" style="cursor:pointer">📁 내 PC 사진 업로드<input type="file" accept="image/*" hidden data-act="vslot-upload" data-step="4"></label>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -1224,9 +1307,9 @@ body:not(.wz-on) .wz-only{display:none}
         </div>
       </div>
       <div>
-        <div class="lbl" style="margin-bottom:5px">② 영문 이미지 생성 프롬프트 <span class="badge">깨진 글자 방지 구문 자동 포함</span></div>
+        <div class="lbl" style="margin-bottom:5px">② 영문 이미지 생성 프롬프트 <span class="badge g">🇰🇷 한국인 인물 자동 적용</span> <span class="badge">깨진 글자 방지 구문 자동 포함</span></div>
         <textarea class="in" id="ai-img-prompt" style="height:90px;font-family:Consolas,monospace;font-size:12px;line-height:1.5" placeholder="English commercial photography prompt..."></textarea>
-        <div class="hint" style="margin-top:4px">* <code>16:9 wide aspect ratio, shallow depth of field, clean commercial photography, no text, no letters, no watermark, high resolution</code> 구문이 기본 포함됩니다.</div>
+        <div class="hint" style="margin-top:4px">* 모든 AI 생성 요청에 <code>authentic Korean people with natural Korean facial features, South Korean interior/lifestyle, NO Western/Caucasian faces, NO text, NO letters, NO watermarks</code> 가드가 자동 강제됩니다.</div>
       </div>
       <div id="ai-img-status" class="hint" style="color:var(--purple);font-weight:700"></div>
       <div class="row" style="justify-content:space-between;flex-wrap:wrap;margin-top:6px">
@@ -1286,9 +1369,714 @@ async function copyText(text, btn) {
 }
 
 function hexToRgb(h) { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
-function rgbToHex(r, g, b) { return '#' + [r, g, b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join(''); }
+function rgbToHex(r, g, b) { return '#' + [r, g, b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('').toUpperCase(); }
 function shade(h, f) { const [r, g, b] = hexToRgb(h); return f < 0 ? rgbToHex(r * (1 + f), g * (1 + f), b * (1 + f)) : rgbToHex(r + (255 - r) * f, g + (255 - g) * f, b + (255 - b) * f); }
-const isHex = v => /^#[0-9A-Fa-f]{6}$/.test(v);
+function mixHex(h1, h2, w2) {
+  const [r1, g1, b1] = hexToRgb(h1), [r2, g2, b2] = hexToRgb(h2);
+  const w1 = 1 - w2;
+  return rgbToHex(r1 * w1 + r2 * w2, g1 * w1 + g2 * w2, b1 * w1 + b2 * w2);
+}
+const isHex = v => /^#[0-9A-Fa-f]{6}$/.test(String(v || '').trim());
+
+/* ═══════════════ V4.7 수술 3: 브랜드 컬러 HEX 정규화 & 스타벅스급 딥 그린 조화 팔레트 엔진 ═══════════════ */
+function normalizeHexColor(raw, allowShort3) {
+  const cleaned = String(raw == null ? '' : raw).trim().replace(/^#+/, '');
+  if (/^[0-9A-Fa-f]{6}$/.test(cleaned)) return '#' + cleaned.toUpperCase();
+  if (allowShort3 && /^[0-9A-Fa-f]{3}$/.test(cleaned)) {
+    return '#' + cleaned.split('').map(c => c + c).join('').toUpperCase();
+  }
+  return null;
+}
+function hexToHsl(hex) {
+  const [r0, g0, b0] = hexToRgb(hex).map(v => v / 255);
+  const max = Math.max(r0, g0, b0), min = Math.min(r0, g0, b0);
+  let h = 0, s = 0, l = (max + min) / 2;
+  if (max !== min) {
+    const d = max - min;
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    switch (max) {
+      case r0: h = ((g0 - b0) / d + (g0 < b0 ? 6 : 0)) * 60; break;
+      case g0: h = ((b0 - r0) / d + 2) * 60; break;
+      default: h = ((r0 - g0) / d + 4) * 60; break;
+    }
+  }
+  return { h: Math.round(h), s: Math.round(s * 100), l: Math.round(l * 100) };
+}
+function computeRelativeLuminance(hex) {
+  const [r, g, b] = hexToRgb(hex).map(v => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+function deriveHarmoniousTint(primaryHex) {
+  const p = normalizeHexColor(primaryHex, true) || '#4F46E5';
+  const hsl = hexToHsl(p);
+  // 딥 그린·포레스트 계열(#1E3932 등): 스타벅스 브랜드 페이지 감성의 웜 아이보리 & 소프트 세이지
+  if (hsl.h >= 115 && hsl.h <= 185 && hsl.l <= 42) {
+    return { lt: '#F6F5F0', cardTint: '#F2F6F4' };
+  }
+  // 웜 브라운·에스프레소 계열
+  if (hsl.h >= 12 && hsl.h <= 48 && hsl.l <= 40) {
+    return { lt: '#FBF9F6', cardTint: '#F5F1EC' };
+  }
+  // 차콜·네이비·딥 블루 계열
+  if (hsl.h >= 195 && hsl.h <= 245 && hsl.l <= 36) {
+    return { lt: '#F6F7F9', cardTint: '#F0F4F8' };
+  }
+  return {
+    lt: mixHex('#FAF9F6', p, 0.065),
+    cardTint: mixHex('#F8FAFC', p, 0.055)
+  };
+}
+function computeBrandHarmonyTokens(primaryHex, secondaryHex) {
+  const p = normalizeHexColor(primaryHex, true) || '#4F46E5';
+  const tint = deriveHarmoniousTint(p);
+  const sc = normalizeHexColor(secondaryHex, true) || tint.lt;
+  const lum = computeRelativeLuminance(p);
+  const isDark = lum < 0.42;
+  const [r, g, b] = hexToRgb(p);
+  const gradStart = p;
+  const gradMid = shade(p, isDark ? -0.14 : -0.08);
+  const gradEnd = shade(p, isDark ? -0.28 : -0.18);
+  const footRgb = hexToRgb(shade(p, -0.45));
+  return {
+    primary: p,
+    secondary: sc,
+    cardTint: tint.cardTint,
+    dk: shade(p, -0.22),
+    dkr: shade(p, -0.48),
+    gradStart: gradStart,
+    gradMid: gradMid,
+    gradEnd: gradEnd,
+    glow: isDark ? 'rgba(' + Math.min(255, r + 52) + ',' + Math.min(255, g + 58) + ',' + Math.min(255, b + 52) + ',0.32)' : 'rgba(255,255,255,0.34)',
+    isDark: isDark,
+    luminance: lum,
+    on: isDark ? '#FFFFFF' : '#0F172A',
+    onSub: isDark ? 'rgba(255,255,255,0.90)' : 'rgba(15,23,42,0.82)',
+    onAccent: isDark ? '#F3E7C9' : shade(p, -0.55),
+    accentBd: isDark ? 'rgba(243,231,201,0.44)' : 'rgba(15,23,42,0.22)',
+    badgeBg: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(15,23,42,0.08)',
+    footBg: isDark ? ('rgba(' + footRgb[0] + ',' + footRgb[1] + ',' + footRgb[2] + ',0.62)') : 'rgba(255,255,255,0.78)',
+    specBg: isDark ? 'rgba(255,255,255,0.09)' : 'rgba(255,255,255,0.58)',
+    specBd: isDark ? 'rgba(255,255,255,0.18)' : 'rgba(15,23,42,0.12)'
+  };
+}
+
+/* ═══════════════ V4.7 수술 1: 내부 메타 라벨 전수 박멸 · 시맨틱 분해 · 완결형 카피 매핑 엔진 ═══════════════ */
+const INTERNAL_META_BRACKET_RE = /\[(?:신청\s*페이지(?:\s*핵심\s*구성)?|신청\s*질문[^\]]*|첫\s*알림톡(?:\s*\([^)]*\))?[^\]]*|며칠뒤\s*자동[^\]]*|간격\s*발송[^\]]*|날짜\s*지정[^\]]*|후속\s*자동[^\]]*|예약\s*발송[^\]]*|알림톡\s*안내[^\]]*|광고\s*메시지[^\]]*|공통\s*단일[^\]]*|조건\s*분기[^\]]*|핵심\s*구성[^\]]*|[①②③④⑤][^\]]*)\]/g;
+const INTERNAL_UNCLOSED_BRACKET_RE = /\[(?:신청\s*페이지|신청\s*질문|첫\s*알림톡|며칠뒤|간격|날짜|후속|핵심\s*구성)[^\]]*$/g;
+const INTERNAL_FIELD_PREFIX_RE = /(?:^|\s)[•·▪▫▶►▸★☆\-–—]?\s*(?:헤드라인|서브카피|부제|소제목|핵심\s*혜택|제공\s*혜택|핵심\s*내용|제공\s*자료|추천\s*대상|모집\s*주제|카톡\s*흐름|즉시\s*발송\s*내용|신청\s*즉시)\s*[:：]\s*/g;
+const INTERNAL_CIRCLED_HEADER_RE = /[①②③④⑤]\s*(?:모집\s*주제|카톡\s*흐름|신청\s*페이지|신청\s*질문|첫\s*알림톡|며칠뒤\s*자동|날짜\s*지정)\s*[:：]?\s*/g;
+
+function hasInternalMetaPollution(str) {
+  const s = String(str || '');
+  if (!s) return false;
+  return /\[(?:신청\s*페이지|신청\s*질문|첫\s*알림톡|며칠뒤\s*자동|날짜\s*지정|간격\s*발송|핵심\s*구성)/.test(s) ||
+    /(?:^|\s)[•·]?\s*(?:헤드라인|부제|핵심\s*혜택|추천\s*대상)\s*[:：]/.test(s) ||
+    /[①②③④⑤]\s*(?:모집\s*주제|카톡\s*흐름)/.test(s);
+}
+
+function balanceAndCleanPunctuation(str) {
+  let s = String(str || '').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!s) return '';
+  // 열린 괄호·대괄호가 닫히지 않은 채 끝난 경우 꼬리 조각 제거
+  if ((s.match(/\(/g) || []).length > (s.match(/\)/g) || []).length) {
+    const idx = s.lastIndexOf('(');
+    if (idx >= 0) s = s.slice(0, idx).trim();
+  }
+  if ((s.match(/\[/g) || []).length > (s.match(/\]/g) || []).length) {
+    const idx = s.lastIndexOf('[');
+    if (idx >= 0) s = s.slice(0, idx).trim();
+  }
+  // 짝이 맞지 않는 큰따옴표/작은따옴표 정리
+  if ((s.match(/"/g) || []).length % 2 === 1) s = s.replace(/"/g, '').trim();
+  if ((s.match(/“/g) || []).length !== (s.match(/”/g) || []).length) s = s.replace(/[“”]/g, '').trim();
+  // 전체를 감싼 따옴표 벗기기
+  if (/^["“][^"”]+["”]$/.test(s)) s = s.slice(1, -1).trim();
+  // 불필요한 앞뒤 구분자/불릿 정리
+  s = s.replace(/^[•·▪▫\-–—:：,/|]+\s*/, '').replace(/\s*[•·▪▫\-–—:：,/|(\[]+$/, '').trim();
+  // 짝 없는 닫는 괄호 정리
+  if ((s.match(/\)/g) || []).length > (s.match(/\(/g) || []).length) {
+    s = s.replace(/^\)+|\)+$/g, '').trim();
+  }
+  return s;
+}
+
+function stripInternalMetaLabels(str) {
+  let s = String(str == null ? '' : str);
+  if (!s) return '';
+  s = s.replace(INTERNAL_META_BRACKET_RE, ' ');
+  s = s.replace(INTERNAL_UNCLOSED_BRACKET_RE, ' ');
+  s = s.replace(INTERNAL_CIRCLED_HEADER_RE, ' ');
+  s = s.replace(INTERNAL_FIELD_PREFIX_RE, ' ');
+  // 시스템 금지어 보라색/정기소식지 잔재 방어
+  s = s.replace(/\uB274\uC2A4\uB808\uD130/g, '정기 가이드');
+  s = s.replace(/\s*\(\s*\)\s*/g, ' ');
+  return balanceAndCleanPunctuation(s);
+}
+
+function isBrokenOrTruncatedText(str) {
+  const s = String(str || '').trim();
+  if (!s) return true;
+  if (hasInternalMetaPollution(s)) return true;
+  if ((s.match(/\(/g) || []).length !== (s.match(/\)/g) || []).length) return true;
+  if ((s.match(/\[/g) || []).length !== (s.match(/\]/g) || []).length) return true;
+  if ((s.match(/"/g) || []).length % 2 === 1) return true;
+  if (/[•·:：\-–—(]$/.test(s)) return true;
+  // 어절/서술어 중간 절단 패턴 (예: "원장이 전하", "기다리보라는", "아빠", "보내드")
+  if (/(?:전하|알려드|보내드|도와드|확인하|시작하|기다리보라|기다려보라|흔들리시|고민하|준비하|제공하|안내하|만나보|받아보|알아보|살펴보)$/.test(s)) return true;
+  if (s.length >= 16 && /(?:을|를|은|는|이|가|의|에|에서|으로|로|과|와|및|또는|위한|대한|통한|있는|없는|하는|되는|라는|라고)$/.test(s)) return true;
+  return false;
+}
+
+function smartCompleteCopy(rawText, maxChars, opts) {
+  opts = opts || {};
+  const fallback = opts.fallback || '';
+  const limit = Number(maxChars) || 40;
+  let clean = stripInternalMetaLabels(rawText);
+  if (!clean) return fallback;
+  // 원래부터 말끝이 깨진 조각이면 완결 가능한 앞 절만 살리거나 폴백 사용
+  if (isBrokenOrTruncatedText(clean) && fallback && cpLen(clean) < 12) return fallback;
+
+  if (cpLen(clean) <= limit && !isBrokenOrTruncatedText(clean)) {
+    return clean;
+  }
+
+  // 1) 마침표·물음표·느낌표 기준 첫 완결 문장 추출
+  const sentences = clean.split(/(?<=[.!?])\s+/).map(x => x.trim()).filter(Boolean);
+  if (sentences.length > 1) {
+    let acc = '';
+    for (let i = 0; i < sentences.length; i++) {
+      const next = acc ? (acc + ' ' + sentences[i]) : sentences[i];
+      if (cpLen(next) <= limit) acc = next;
+      else break;
+    }
+    if (acc && cpLen(acc) >= 6 && !isBrokenOrTruncatedText(acc)) return acc;
+  }
+
+  // 2) 구분자(— / · / - / , / |) 기준 완결 구절 추출
+  const clauses = clean.split(/\s*(?:—|\s-\s|·|\||,)\s*/).map(x => balanceAndCleanPunctuation(x)).filter(Boolean);
+  if (clauses.length > 1) {
+    let acc = '';
+    for (let i = 0; i < clauses.length; i++) {
+      const cand = acc ? (acc + ' · ' + clauses[i]) : clauses[i];
+      if (cpLen(cand) <= limit && !isBrokenOrTruncatedText(clauses[i])) acc = cand;
+      else if (!acc && cpLen(clauses[i]) <= limit && !isBrokenOrTruncatedText(clauses[i])) { acc = clauses[i]; break; }
+      else break;
+    }
+    if (acc && cpLen(acc) >= 6 && !isBrokenOrTruncatedText(acc)) return acc;
+  }
+
+  // 3) 어절 단위 안전 축약 (절대 어절 중간 절단 금지 + 미완결 조사/어간 제거)
+  const words = clean.split(/\s+/).filter(Boolean);
+  const picked = [];
+  for (let i = 0; i < words.length; i++) {
+    const cand = picked.concat(words[i]).join(' ');
+    if (cpLen(cand) <= limit) picked.push(words[i]);
+    else break;
+  }
+  while (picked.length > 1 && /(?:을|를|은|는|이|가|의|에|에서|으로|로|과|와|및|또는|위한|대한|통한|있는|없는|하는|되는|라는|라고|전하|알려드|보내드)$/.test(picked[picked.length - 1])) {
+    picked.pop();
+  }
+  const out = balanceAndCleanPunctuation(picked.join(' '));
+  if (!out || cpLen(out) < 4 || isBrokenOrTruncatedText(out)) {
+    return fallback || out;
+  }
+  return out;
+}
+
+function normalizeForSim(str) {
+  return stripInternalMetaLabels(str).replace(/[^가-힣a-zA-Z0-9]/g, '').toLowerCase();
+}
+function isTooSimilarCopy(a, b) {
+  const na = normalizeForSim(a), nb = normalizeForSim(b);
+  if (!na || !nb) return false;
+  if (na === nb) return true;
+  const shorter = na.length <= nb.length ? na : nb;
+  const longer = na.length <= nb.length ? nb : na;
+  if (shorter.length >= 10 && longer.indexOf(shorter) !== -1) return true;
+  if (shorter.length >= 14 && longer.indexOf(shorter.slice(0, 14)) !== -1) return true;
+  const tokA = stripInternalMetaLabels(a).split(/\s+/).filter(w => w.length >= 2);
+  const tokB = new Set(stripInternalMetaLabels(b).split(/\s+/).filter(w => w.length >= 2));
+  if (!tokA.length || !tokB.size) return false;
+  let overlap = 0;
+  tokA.forEach(w => { if (tokB.has(w)) overlap++; });
+  return (overlap / Math.min(tokA.length, tokB.size)) >= 0.65;
+}
+
+function detectLandingDomain(text) {
+  const hay = String(text || '').toLowerCase();
+  if (/aba|아동발달|영유아|발달관찰|언어치료|놀이치료|감각통합|호명|눈맞춤|가리키기|social\s*abcs|eibi|iep|느린\s*아이|말\s*트이|발달\s*지연|발달\s*검사|육아|어린이집|유치원/.test(hay)) return 'child_dev_aba';
+  if (/수학|영어|학원|교습소|내신|입시|수능|오답노트|공부방|예비고|중등|고등|초등\s*학습|특강|강의|클래스|코칭|웨비나/.test(hay)) return 'academy_edu';
+  if (/도수치료|체형교정|거북목|필라테스|요가|피트니스|pt|재활|스트레칭|운동|다이어트|척추|자세/.test(hay)) return 'fitness_rehab';
+  if (/병원|의원|치과|한의원|클리닉|진료|건강검진|피부과|안과|약국|시술/.test(hay)) return 'medical_clinic';
+  if (/상추|쌈채소|무농약|유기농|친환경|농산물|농장|산지직송|새벽배송|과일|청과/.test(hay)) return 'organic_produce';
+  if (/음식|맛집|밀키트|반찬|식당|레스토랑|요리|도시락|한식|베이커리|빵|디저트|케이크|식품/.test(hay)) return 'food_dining';
+  if (/카페|커피|원두|로스팅|브런치|말차|바리스타|공방|원데이|플라워|꽃|도예|향수|뷰티|에스테틱|네일|헤어/.test(hay)) return 'beauty_local';
+  if (/세무|재무|회계|법무|노무|컨설팅|법인|절세|창업|마케팅|브랜딩|부동산|보험|경영|b2b/.test(hay)) return 'pro_consulting';
+  if (/쇼핑몰|패션|코디|브랜드|커머스|신상|룩북/.test(hay)) return 'commerce_fashion';
+  return 'default';
+}
+
+function parseInlineLabeledBlob(blob) {
+  const text = String(blob || '').replace(/\r\n/g, '\n');
+  const out = { headline: '', subhead: '', benefit: '', target: '', pain: '', pillars: [] };
+  const extract = re => {
+    const m = text.match(re);
+    return m && m[1] ? balanceAndCleanPunctuation(m[1]) : '';
+  };
+  out.headline = extract(/(?:헤드라인|메인\s*제목|제목)\s*[:：]\s*([^\n•]+?)(?=\s*(?:[•·]\s*(?:부제|서브|핵심|제공|추천|대상|고민|구성|내용)|\[|$))/);
+  out.subhead = extract(/(?:부제|서브카피|소제목)\s*[:：]\s*([^\n•]+?)(?=\s*(?:[•·]\s*(?:헤드라인|핵심|제공|추천|대상|고민|구성|내용)|\[|$))/);
+  out.benefit = extract(/(?:핵심\s*혜택|제공\s*혜택|제공\s*자료|즉시\s*혜택|신청\s*혜택)\s*[:：]\s*([^\n•]+?)(?=\s*(?:[•·]\s*(?:헤드라인|부제|추천|대상|고민|구성|내용)|\[|$))/);
+  out.target = extract(/(?:추천\s*대상|타깃|대상)\s*[:：]\s*([^\n•]+?)(?=\s*(?:[•·]\s*(?:헤드라인|부제|핵심|제공|고민|구성|내용)|\[|$))/);
+  out.pain = extract(/(?:핵심\s*고민|고민|문제)\s*[:：]\s*([^\n•]+?)(?=\s*(?:[•·]\s*(?:헤드라인|부제|핵심|제공|추천|대상|구성)|\[|$))/);
+  if (out.benefit && /[+/]/.test(out.benefit)) {
+    out.pillars = out.benefit.split(/\s*[+]\s*/).map(x => stripInternalMetaLabels(x)).filter(x => x.length >= 4);
+  }
+  return out;
+}
+
+function extractShortCoreOffer(domainKey, fullCorpus, brandName, rawOffer) {
+  const hay = String(fullCorpus || '');
+  if (/영유아\s*발달\s*관찰\s*가이드|발달\s*관찰\s*가이드/.test(hay)) return '영유아 발달관찰가이드';
+  if (/발달\s*체크리스트/.test(hay)) return '영유아 발달 체크리스트';
+  if (/언어\s*발달\s*가이드/.test(hay)) return '언어 발달 관찰 가이드';
+  if (/오답\s*노트/.test(hay)) return '오답노트 핵심 가이드';
+  if (/체형\s*교정|거북목/.test(hay)) return '체형교정 자가진단 가이드';
+  if (/건강\s*검진/.test(hay)) return '맞춤 건강검진 가이드';
+  if (/절세|세무/.test(hay)) return '실전 절세 체크리스트';
+  const cleaned = smartCompleteCopy(rawOffer, 18, { fallback: '' });
+  if (cleaned && cleaned.length >= 4 && !isBrokenOrTruncatedText(cleaned)) return cleaned;
+  const fallbackMap = {
+    child_dev_aba: '영유아 발달관찰가이드',
+    academy_edu: '핵심 학습 로드맵 자료집',
+    fitness_rehab: '맞춤 체형 관리 가이드',
+    medical_clinic: '전문의 건강 관리 가이드',
+    organic_produce: '산지직송 신선 큐레이션',
+    food_dining: '시그니처 메뉴·혜택 안내',
+    beauty_local: '클래스·맞춤 케어 안내',
+    pro_consulting: '실전 진단 리포트',
+    commerce_fashion: '시즌 한정 큐레이션 안내',
+    default: (brandName ? brandName + ' 핵심 가이드' : '핵심 안내 가이드')
+  };
+  return fallbackMap[domainKey] || '핵심 안내 가이드';
+}
+
+function buildDomainCopyPack(domainKey, ctx) {
+  const brand = ctx.brandName || '전문 센터';
+  const offer = ctx.coreOffer || '핵심 가이드';
+  const hay = String(ctx.fullCorpus || '');
+
+  if (domainKey === 'child_dev_aba') {
+    const hasSocialAbc = /social\s*abcs|놀이\s*코칭/i.test(hay);
+    const hasEibi = /eibi|iep|개별화/i.test(hay);
+    const hasCue = /호명|눈맞춤|가리키기/.test(hay);
+    const isWaitQuote = /아빠도|말\s*트|기다려|기다리/.test(hay);
+    return {
+      defaultHeadline: isWaitQuote
+        ? '"아빠도 늦게 뗐으니 기다려보라"는 말,\n정말 기다려도 괜찮을까요?'
+        : '우리 아이 발달 골든타임,\n지금 집에서 바로 확인해 보세요',
+      defaultSubhead: brand + ' 전문가가 전하는 영유아 발달관찰가이드로 기다리는 시간을 소중한 소통의 시간으로 바꿔보세요.',
+      badgeLabel: (brand.replace(/\s*아동발달연구소.*$/, '').trim() || brand) + ' · ' + offer,
+      heroTag: '18~36개월 영유아 부모님을 위한 안내',
+      heroSpecs: [
+        '일상 속 호명·눈맞춤·가리키기 핵심 관찰 기준 정리',
+        '가정에서 바로 실천하는 놀이 상호작용 코칭 제공',
+        '카카오톡 3초 신청 · 신청 즉시 가이드 자동 발송'
+      ],
+      painTitle: '혹시 이런 고민이 있으신가요?',
+      painLead: '하나라도 해당된다면, 막막하게 기다리기 전에 지금 핵심 관찰 기준을 확인해 보세요.',
+      painItems: [
+        '주변의 "크면 다 말 트인다"는 말에도 마음 한구석에 가시지 않는 부모의 불안감',
+        '대학병원·전문기관 진단 대기만 수개월째 이어지며 흘려보내는 막막한 시간',
+        '기다리는 동안 집에서 아이와 어떻게 놀아주며 반응해야 할지 모르는 답답함'
+      ],
+      painBridge: '막연히 기다리며 불안해할 필요 없습니다. 가정에서 오늘 바로 시작할 수 있는 검증된 관찰·놀이 가이드를 정리했습니다.',
+      solutionTitle: '기다리는 시간 동안 바로 시작하는 핵심 가이드',
+      solutionPillars: [
+        hasCue
+          ? '일상 속 소통 단서 점검 (호명 반응 · 눈맞춤 · 손가락 가리키기)'
+          : '일상 속 영유아 소통·발달 핵심 단서 체크리스트 점검',
+        hasSocialAbc
+          ? '가정에서 바로 실천하는 Social ABCs 놀이 코칭 가이드'
+          : '아이의 시선과 반응을 이끌어내는 가정 놀이 상호작용 코칭',
+        hasEibi
+          ? 'EIBI 임상 근거와 체계적인 개별화 교육(IEP) 로드맵 안내'
+          : '전문가 임상 근거 기반의 단계별 발달 지원 로드맵 안내'
+      ],
+      trustTitle: '믿고 신청하셔도 좋은 이유',
+      trustStat: brand + ' 현장의 임상 경험과 검증된 발달 지원 원리를 부모님 눈높이에 맞춰 쉽게 담았습니다.',
+      targetPersona: '아이의 언어·소통 발달이 걱정되거나 전문기관 진단을 기다리며 집에서 당장 실천할 방법을 찾고 계신 영유아 부모님',
+      immediateDeliverable: offer + ' 전체 핵심 자료와 일상 실천 체크리스트를 신청 즉시 카카오톡으로 받아보실 수 있습니다.',
+      cueBenefit: offer + ' 핵심 자료 및 가정 실천 가이드 제공'
+    };
+  }
+
+  if (domainKey === 'academy_edu') {
+    return {
+      defaultHeadline: '성적이 오르는 아이들은\n공부 시작 전 전략부터 다릅니다',
+      defaultSubhead: brand + '에서 검증된 학습 로드맵과 실전 ' + offer + '를 한눈에 정리해 드립니다.',
+      badgeLabel: brand + ' · ' + offer,
+      heroTag: '학부모님과 학생을 위한 핵심 안내',
+      heroSpecs: [
+        offer + ' 핵심 요약 자료 즉시 제공',
+        '카카오톡 3초 간편 신청 · 자동 발송',
+        '현재 학습 상태에 맞춘 단계별 가이드 연계'
+      ],
+      painTitle: '혹시 이런 고민이 있으신가요?',
+      painLead: '열심히 공부하는데 결과가 아쉬웠다면 아래 항목을 꼭 점검해 보세요.',
+      painItems: [
+        '학원과 문제집은 계속 늘리는데 정작 시험 점수와 자신감은 제자리인 답답함',
+        '우리 아이의 현재 약점이 개념인지 풀이 습관인지 정확히 파악되지 않는 막막함',
+        '다가오는 내신·입시 일정에 맞춰 무엇부터 우선순위로 잡아야 할지 고민되는 상황'
+      ],
+      painBridge: '무작정 공부량만 늘리기보다, 우리 아이에게 꼭 맞는 학습 방향과 점검 기준부터 잡는 것이 가장 빠릅니다.',
+      solutionTitle: '지금 바로 적용하는 단계별 학습 가이드',
+      solutionPillars: [
+        '핵심 취약 단원과 오답 패턴을 짚어내는 정밀 점검 기준',
+        '시험 직전까지 흔들리지 않는 주간 학습 루틴 설계법',
+        '학생 유형별 맞춤 피드백 및 후속 심화 안내 연계'
+      ],
+      trustTitle: '믿고 신청하셔도 좋은 이유',
+      trustStat: brand + ' 현장 지도 경험을 바탕으로 실제 성적 변화로 이어진 핵심 전략만 압축해 정리했습니다.',
+      targetPersona: '막연한 공부량 늘리기에서 벗어나 체계적인 학습 전략과 검증된 가이드를 바로 적용하고 싶은 학생·학부모님',
+      immediateDeliverable: offer + ' 핵심 자료를 신청 즉시 카카오톡으로 바로 받아보실 수 있습니다.',
+      cueBenefit: offer + ' 핵심 자료집 및 맞춤 학습 가이드 제공'
+    };
+  }
+
+  if (domainKey === 'fitness_rehab' || domainKey === 'medical_clinic') {
+    const isMed = domainKey === 'medical_clinic';
+    return {
+      defaultHeadline: isMed
+        ? '미루기 쉬운 건강 신호,\n지금 정확하게 점검하세요'
+        : '뻐근한 목과 어깨,\n내 몸에 맞는 교정부터 시작하세요',
+      defaultSubhead: brand + ' 전문가가 일상에서 바로 확인할 수 있는 ' + offer + '를 알기 쉽게 전해드립니다.',
+      badgeLabel: brand + ' · ' + offer,
+      heroTag: isMed ? '전문의 맞춤 건강 안내' : '바른 체형·건강 관리 안내',
+      heroSpecs: [
+        offer + ' 핵심 체크 가이드 제공',
+        '카카오톡 3초 간편 신청 · 신청 즉시 발송',
+        '내 증상과 생활 습관에 맞춘 맞춤 관리 팁 연계'
+      ],
+      painTitle: '혹시 이런 고민이 있으신가요?',
+      painLead: '작은 불편을 넘기다 보면 회복에 더 오랜 시간이 걸립니다.',
+      painItems: [
+        '인터넷 정보만 찾아보다가 정작 내 상태에 맞는 정확한 기준을 몰라 망설였던 경험',
+        '바쁜 일상 때문에 병원·센터 방문을 미루며 불편함을 그대로 참고 있는 상황',
+        '일시적인 완화가 아니라 집에서도 꾸준히 이어갈 수 있는 올바른 관리법이 필요한 분'
+      ],
+      painBridge: '복잡한 의학 용어 대신, 오늘 바로 내 상태를 확인하고 실천할 수 있는 핵심 기준만 정리했습니다.',
+      solutionTitle: '내 상태를 정확히 이해하는 3단계 가이드',
+      solutionPillars: [
+        '집에서 3분 만에 확인하는 핵심 자가 체크 기준',
+        '증상·체형별 피해야 할 습관과 올바른 일상 루틴 안내',
+        '필요 시 전문가 1:1 맞춤 상담 및 내원 준비 가이드'
+      ],
+      trustTitle: '믿고 신청하셔도 좋은 이유',
+      trustStat: brand + '의 풍부한 현장 임상 경험을 바탕으로 안전하고 검증된 관리 원칙만 정직하게 담았습니다.',
+      targetPersona: '내 몸의 불편 원인을 정확히 이해하고 전문가의 검증된 기준으로 건강하게 관리하고 싶은 분',
+      immediateDeliverable: offer + ' 핵심 안내 자료를 신청 완료 즉시 카카오톡으로 받아보실 수 있습니다.',
+      cueBenefit: offer + ' 핵심 자료 및 일상 관리 가이드 제공'
+    };
+  }
+
+  return {
+    defaultHeadline: brand + '가 준비한 ' + offer + ',\n지금 가장 쉽게 만나보세요',
+    defaultSubhead: '복잡한 탐색 없이 꼭 필요한 핵심 정보와 실전 ' + offer + '를 한 번에 정리해 드립니다.',
+    badgeLabel: brand + ' · ' + offer,
+    heroTag: brand + ' 공식 안내',
+    heroSpecs: [
+      offer + ' 핵심 요약 자료 즉시 제공',
+      '카카오톡 3초 간편 신청 · 자동 발송',
+      '관심 분야에 맞춘 후속 핵심 가이드 연계'
+    ],
+    painTitle: '혹시 이런 고민이 있으신가요?',
+    painLead: '하나라도 해당된다면 아래의 핵심 정리 가이드를 먼저 확인해 보세요.',
+    painItems: [
+      '넘쳐나는 정보 속에서 정작 나에게 꼭 필요한 핵심 기준을 찾기 어려웠던 경험',
+      '어디서부터 시작해야 시행착오를 줄일 수 있을지 막막하게 느껴졌던 순간',
+      '믿을 수 있는 전문가의 정리된 안내를 카카오톡으로 간편하게 받아보고 싶은 마음'
+    ],
+    painBridge: '혼자 고민하며 시간을 쓰지 않으셔도 됩니다. 검증된 핵심 기준과 실행 방법을 한눈에 정리했습니다.',
+    solutionTitle: '신청하시면 바로 확인하는 핵심 구성',
+    solutionPillars: [
+      '가장 먼저 점검해야 할 핵심 기준과 실전 체크리스트',
+      '일상과 현장에 바로 적용할 수 있는 구체적 실행 가이드',
+      '관심사별 후속 맞춤 안내 및 1:1 문의 연결 지원'
+    ],
+    trustTitle: '믿고 신청하셔도 좋은 이유',
+    trustStat: brand + '의 현장 노하우를 바탕으로 바로 도움이 되는 핵심 내용만 엄선해 구성했습니다.',
+    targetPersona: '불필요한 시행착오 없이 검증된 핵심 가이드와 맞춤 안내를 빠르고 정확하게 받아보고 싶은 분',
+    immediateDeliverable: offer + ' 핵심 안내 자료를 신청 즉시 카카오톡으로 받아보실 수 있습니다.',
+    cueBenefit: offer + ' 핵심 자료 및 맞춤 가이드 제공'
+  };
+}
+
+function sanitizeAndDecomposeCampaignJson(rawData) {
+  const d = clone(rawData || {});
+  const m = d.meta || {};
+  const pi = d.partner_info || {};
+  const t1 = d.tab1_basic_settings || {};
+  const th = t1.thumbnail_500x280 || {};
+  const t2 = d.tab2_landing_content || {};
+  const rawBlocks = Array.isArray(t2.blocks_1000px) ? t2.blocks_1000px : (Array.isArray(t2.blocks) ? t2.blocks : (Array.isArray(d.tab2_landing_blocks) ? d.tab2_landing_blocks : []));
+  const essence = m.campaign_essence || m.briefing || {};
+  const ans = d.answers || m.answers || m.raw_answers || {};
+
+  // 모든 원문 소스 수집 (오염된 JSON에서도 진짜 키워드·의미를 복원하기 위함)
+  const rawBlobs = [
+    d.q1, d.q2, d.q3, d.q4, d.q5,
+    ans[1], ans['1'], ans[2], ans['2'], ans[3], ans['3'], ans[4], ans['4'], ans[5], ans['5'],
+    d.summary, essence.cleanTopic, essence.coreOffer, essence.targetAudience, essence.targetPain,
+    Array.isArray(essence.keyPillars) ? essence.keyPillars.join(' · ') : '',
+    t1.title_30chars, t1.description, th.badge, th.headline, th.subtext
+  ];
+  rawBlocks.forEach(b => {
+    if (!b) return;
+    rawBlobs.push(b.tag, b.title, b.subtitle, b.spec_1, b.spec_2, b.spec_3, b.lead, b.bottom_quote, b.stat_highlight, b.rec1_body, b.rec2_body, b.sum_benefit, b.sum_timing);
+    if (Array.isArray(b.items)) rawBlobs.push.apply(rawBlobs, b.items);
+    if (Array.isArray(b.points)) rawBlobs.push.apply(rawBlobs, b.points);
+  });
+  const t4Seq = (d.tab4_interval_messages && Array.isArray(d.tab4_interval_messages.sequence)) ? d.tab4_interval_messages.sequence : [];
+  t4Seq.forEach(step => {
+    (step.branches || []).forEach(br => {
+      if (br.variables) rawBlobs.push.apply(rawBlobs, Object.values(br.variables));
+      if (br.body_text_400chars) rawBlobs.push(br.body_text_400chars);
+    });
+  });
+
+  const fullCorpus = rawBlobs.filter(Boolean).join('\n');
+  const brandName = String(m.brand_name || t1.channel_name || pi.channel_name || essence.brandName || '').trim();
+  const domainKey = detectLandingDomain(fullCorpus + ' ' + brandName + ' ' + (pi.sub_industry || '') + ' ' + (pi.sector_label || ''));
+
+  // 오염/절단/복붙 중복 진단
+  const b1 = rawBlocks.find(b => Number(b.step) === 1) || rawBlocks[0] || {};
+  const b2 = rawBlocks.find(b => Number(b.step) === 2) || rawBlocks[1] || {};
+  const b3 = rawBlocks.find(b => Number(b.step) === 3) || rawBlocks[2] || {};
+  const b4 = rawBlocks.find(b => Number(b.step) === 4) || rawBlocks[3] || {};
+  const b5 = rawBlocks.find(b => Number(b.step) === 5) || rawBlocks[4] || {};
+
+  const checkStrings = [
+    t1.title_30chars, t1.description, th.badge, th.headline, th.subtext,
+    b1.tag, b1.title, b1.subtitle, b1.spec_1, b1.spec_2, b1.spec_3,
+    b2.title, b2.bottom_quote, (b2.items || []).join(' '),
+    b3.title, (b3.points || []).join(' '),
+    b4.title, b4.stat_highlight, b4.rec1_body, b4.rec2_body,
+    b5.sum_benefit, b5.sum_timing, b5.sum_notice
+  ];
+
+  const hasPollution = checkStrings.some(s => hasInternalMetaPollution(s));
+  const hasBroken = [t1.title_30chars, t1.description, th.badge, th.headline, th.subtext, b1.title, b3.title].some(s => s && isBrokenOrTruncatedText(s));
+  const b1HeadClean = stripInternalMetaLabels(b1.title || th.headline || '');
+  const hasDuplication = !!(b1HeadClean && (
+    (b2.items && b2.items.some(it => isTooSimilarCopy(it, b1HeadClean))) ||
+    (b2.bottom_quote && isTooSimilarCopy(b2.bottom_quote, b1HeadClean)) ||
+    (b3.title && isTooSimilarCopy(b3.title, b1HeadClean)) ||
+    (b4.rec1_body && isTooSimilarCopy(b4.rec1_body, b1HeadClean))
+  ));
+
+  // 내장 깨끗한 프리셋(오염 0, 절단 0, 중복 0)은 원문을 100% 존중하되 최소 정제만 수행
+  if (!hasPollution && !hasBroken && !hasDuplication && rawBlocks.length >= 5 && t1.title_30chars && th.headline) {
+    d._v47_report = { sanitized: false, domainKey: domainKey, reason: 'clean_preset_preserved' };
+    return d;
+  }
+
+  // 라벨이 붙어있던 복합 문자열에서 먼저 구조화 추출
+  const labeled = parseInlineLabeledBlob(fullCorpus);
+  const coreOffer = extractShortCoreOffer(domainKey, fullCorpus, brandName, labeled.benefit || essence.coreOffer || '');
+  const pack = buildDomainCopyPack(domainKey, { brandName: brandName, coreOffer: coreOffer, fullCorpus: fullCorpus });
+
+  // 1) cleanHeadline 결정 (오염/절단 없는 완결형 후킹 헤드라인)
+  let cleanHeadline = '';
+  const headCandidates = [
+    labeled.headline,
+    essence.cleanTopic,
+    stripInternalMetaLabels(b1.title || ''),
+    stripInternalMetaLabels(th.headline || '')
+  ];
+  for (let i = 0; i < headCandidates.length; i++) {
+    const c = balanceAndCleanPunctuation(headCandidates[i]);
+    if (c && cpLen(c) >= 10 && !isBrokenOrTruncatedText(c) && !/^카카오로\s*1초/.test(c)) {
+      cleanHeadline = c;
+      break;
+    }
+  }
+  // 잘린 따옴표 조각("아빠 등)이나 어색한 오탈자("기다리보라는") 보정
+  if (!cleanHeadline || isBrokenOrTruncatedText(cleanHeadline) || /기다리보라/.test(cleanHeadline)) {
+    cleanHeadline = pack.defaultHeadline;
+  }
+
+  // 2) cleanSubhead 결정 (cleanHeadline과 중복되지 않는 완결형 부제)
+  let cleanSubhead = '';
+  const subCandidates = [
+    labeled.subhead,
+    stripInternalMetaLabels(b1.subtitle || ''),
+    stripInternalMetaLabels(t1.description || '')
+  ];
+  for (let i = 0; i < subCandidates.length; i++) {
+    const c = balanceAndCleanPunctuation(subCandidates[i]);
+    if (c && cpLen(c) >= 14 && !isBrokenOrTruncatedText(c) && !isTooSimilarCopy(c, cleanHeadline) && !/을\(를\)\s*바로/.test(c)) {
+      cleanSubhead = c;
+      break;
+    }
+  }
+  if (!cleanSubhead) cleanSubhead = pack.defaultSubhead;
+
+  // 3) immediateDeliverable 결정 (메타 태그 0건, 완결 문장)
+  let immediateDeliverable = '';
+  const delivRaw = [
+    labeled.benefit,
+    stripInternalMetaLabels(ans[3] || ans['3'] || d.q3 || ''),
+    stripInternalMetaLabels(b4.rec2_body || ''),
+    stripInternalMetaLabels(b5.sum_benefit || '')
+  ];
+  for (let i = 0; i < delivRaw.length; i++) {
+    const c = balanceAndCleanPunctuation(delivRaw[i]);
+    if (c && cpLen(c) >= 10 && !isBrokenOrTruncatedText(c) && !isTooSimilarCopy(c, cleanHeadline)) {
+      immediateDeliverable = c;
+      break;
+    }
+  }
+  if (!immediateDeliverable) immediateDeliverable = pack.immediateDeliverable;
+
+  // 4) targetPersona 결정 (추천 대상, cleanHeadline과 중복 금지)
+  let targetPersona = '';
+  const targetRaw = [
+    labeled.target,
+    essence.targetAudience,
+    stripInternalMetaLabels(b4.rec1_body || '')
+  ];
+  for (let i = 0; i < targetRaw.length; i++) {
+    const c = balanceAndCleanPunctuation(targetRaw[i]);
+    if (c && cpLen(c) >= 12 && !isBrokenOrTruncatedText(c) && !isTooSimilarCopy(c, cleanHeadline)) {
+      targetPersona = c;
+      break;
+    }
+  }
+  if (!targetPersona) targetPersona = pack.targetPersona;
+
+  // 5) painPoints[3] 결정 (1단 헤드라인 복붙 0건, 서로 다른 구체적 고민 3개)
+  const existingPains = (Array.isArray(b2.items) ? b2.items : [])
+    .map(x => stripInternalMetaLabels(x))
+    .filter(x => x && cpLen(x) >= 10 && !isBrokenOrTruncatedText(x) && !isTooSimilarCopy(x, cleanHeadline));
+  const painPoints = [];
+  existingPains.forEach(p => {
+    if (painPoints.length < 3 && !painPoints.some(e => isTooSimilarCopy(e, p))) painPoints.push(p);
+  });
+  pack.painItems.forEach(p => {
+    if (painPoints.length < 3 && !painPoints.some(e => isTooSimilarCopy(e, p))) painPoints.push(p);
+  });
+
+  // 6) solutionPillars[3] 결정 (01, 02, 03 기둥)
+  const rawPillars = []
+    .concat(Array.isArray(essence.keyPillars) ? essence.keyPillars : [])
+    .concat(labeled.pillars || [])
+    .concat((Array.isArray(b3.points) ? b3.points : []).map(x => String(x || '').replace(/^\d+편\.\s*/, '')));
+  const cleanPillars = rawPillars
+    .map(x => stripInternalMetaLabels(x))
+    .filter(x => x && cpLen(x) >= 10 && !isBrokenOrTruncatedText(x) && !isTooSimilarCopy(x, cleanHeadline) && !/맞춤 안내를 카톡으로 이어서|궁금한 점 1:1 안내/.test(x));
+  const solutionPillars = [];
+  if (domainKey === 'child_dev_aba') {
+    pack.solutionPillars.forEach(p => solutionPillars.push(p));
+  } else {
+    cleanPillars.forEach(p => {
+      if (solutionPillars.length < 3 && !solutionPillars.some(e => isTooSimilarCopy(e, p))) solutionPillars.push(p);
+    });
+    pack.solutionPillars.forEach(p => {
+      if (solutionPillars.length < 3 && !solutionPillars.some(e => isTooSimilarCopy(e, p))) solutionPillars.push(p);
+    });
+  }
+
+  // 7) 탭 1 타이틀 (30자 이내 완결형), 설명문 (완결형), 썸네일 (배지/헤드라인/하단 OFFICIAL 바)
+  const shortBrand = brandName ? brandName.replace(/\s*(?:아동발달연구소|연구소|클리닉|센터|컨설팅|스튜디오)$/, '').trim() : '';
+  const candidateTitle = '[신청] ' + (domainKey === 'child_dev_aba'
+    ? (shortBrand ? (shortBrand + ' ' + coreOffer) : ('우리 아이 ' + coreOffer))
+    : ((shortBrand && cpLen(shortBrand + ' ' + coreOffer) <= 23) ? (shortBrand + ' ' + coreOffer) : coreOffer));
+  const cleanTitle = smartCompleteCopy(candidateTitle, 30, { fallback: '[신청] ' + smartCompleteCopy(coreOffer, 24, { fallback: '핵심 가이드 안내' }) });
+
+  const cleanDesc = /[.!?요다]$/.test(cleanSubhead)
+    ? cleanSubhead
+    : (cleanSubhead + '. 지금 간편하게 신청하고 받아보세요.');
+
+  const thumbBadge = smartCompleteCopy(pack.badgeLabel, 24, { fallback: (shortBrand || '공식 안내') + ' · 핵심 가이드' });
+  const thumbHeadline = cleanHeadline;
+  const thumbSubtext = '카카오로 3초 신청 · ' + smartCompleteCopy(coreOffer, 16, { fallback: '핵심 가이드' }) + ' 즉시 발송';
+
+  // 8) 탭 1 + 탭 2(1~5단) 클린 재구성 (기존 visual_image / imagePrompt / stock_index 등 비주얼 필드는 보존)
+  d.tab1_basic_settings = Object.assign({}, t1, {
+    title_30chars: cleanTitle,
+    description: cleanDesc,
+    apply_btn_text: (t1.apply_btn_text && !hasInternalMetaPollution(t1.apply_btn_text)) ? stripInternalMetaLabels(t1.apply_btn_text) : (coreOffer + ' 받아보기'),
+    cancel_btn_text: (t1.cancel_btn_text && !hasInternalMetaPollution(t1.cancel_btn_text)) ? stripInternalMetaLabels(t1.cancel_btn_text) : '신청 취소하기',
+    thumbnail_500x280: Object.assign({}, th, {
+      badge: thumbBadge,
+      headline: thumbHeadline,
+      subtext: thumbSubtext
+    })
+  });
+
+  const cleanB1 = Object.assign({}, b1, {
+    step: 1,
+    type: 'HERO',
+    tag: pack.heroTag,
+    title: cleanHeadline,
+    subtitle: cleanSubhead,
+    spec_1: pack.heroSpecs[0],
+    spec_2: pack.heroSpecs[1],
+    spec_3: pack.heroSpecs[2]
+  });
+  const cleanB2 = Object.assign({}, b2, {
+    step: 2,
+    type: 'PAIN_POINT',
+    title: pack.painTitle,
+    lead: pack.painLead,
+    items: painPoints,
+    bottom_quote: pack.painBridge
+  });
+  const cleanB3 = Object.assign({}, b3, {
+    step: 3,
+    type: 'SOLUTION',
+    title: pack.solutionTitle,
+    points: solutionPillars
+  });
+  const cleanB4 = Object.assign({}, b4, {
+    step: 4,
+    type: 'TRUST_PROOF',
+    title: pack.trustTitle,
+    stat_highlight: (b4.stat_highlight && !hasInternalMetaPollution(b4.stat_highlight) && !isBrokenOrTruncatedText(b4.stat_highlight) && !/한 분 한 분께 꼼꼼히/.test(b4.stat_highlight))
+      ? stripInternalMetaLabels(b4.stat_highlight)
+      : pack.trustStat,
+    rec1_title: '이런 분께 추천해요',
+    rec1_body: targetPersona,
+    rec2_title: '신청 즉시 받아보세요',
+    rec2_body: immediateDeliverable
+  });
+  const cleanB5 = Object.assign({}, b5, {
+    step: 5,
+    type: 'BOTTOM_CUE',
+    sum_method: '카카오톡 3초 간편 신청 (별도 회원가입 없음)',
+    sum_benefit: pack.cueBenefit,
+    sum_timing: '신청 완료 즉시 카카오톡으로 자동 발송',
+    sum_notice: '상단 노란색 [채널 추가]를 누르시면 후속 가이드도 놓치지 않고 받아보실 수 있습니다',
+    notice: '카카오 로그인 한 번으로 별도 입력 없이 간편하게 신청됩니다',
+    arrow_text: '아래 [신청하기] 버튼을 눌러 지금 바로 받아보세요'
+  });
+
+  d.tab2_landing_content = Object.assign({}, t2, {
+    blocks_1000px: [cleanB1, cleanB2, cleanB3, cleanB4, cleanB5]
+  });
+  d._v47_report = {
+    sanitized: true,
+    domainKey: domainKey,
+    hadPollution: hasPollution,
+    hadBroken: hasBroken,
+    hadDuplication: hasDuplication,
+    coreOffer: coreOffer
+  };
+  return d;
+}
 
 /* ═══════════════ URL 앞뒤 띄어쓰기 보정 (탭 3 신청자 안내 문구 전용) ═══════════════ */
 const URL_RE = /https?:\/\/[A-Za-z0-9\-._~:\/?#\[\]@!$&'()*+,;=%]+/g;
@@ -1649,7 +2437,8 @@ function normalizeMessageItem(raw, isDate) {
   return item;
 }
 
-function stateFromData(d, keep) {
+function stateFromData(rawInput, keep) {
+  const d = sanitizeAndDecomposeCampaignJson(rawInput || {});
   const s = blankState();
   const m = d.meta || {}, pi = d.partner_info || {}, ba = d.brand_assets || {};
   s.meta.use_webzine = !!m.use_webzine; s.meta.webzine_base_url = m.webzine_base_url || s.meta.webzine_base_url; s.meta.industry_code = (d.industry_code || pi.industry_code || m.industry_code || '');
@@ -1659,6 +2448,7 @@ function stateFromData(d, keep) {
   s.meta.skip_image_gen = !!m.skip_image_gen;
   s.meta.generation_mode = m.generation_mode || '';
   s.meta.auto_generate_visuals = !!m.auto_generate_visuals;
+  s.meta.v47_report = d._v47_report || null;
   // Part 2 모선 소켓: source_platform 누락 레거시 JSON은 자동으로 'NATIVE' 폴백
   s.platform = {
     source_platform: (d.source_platform && String(d.source_platform).trim()) || 'NATIVE',
@@ -1666,7 +2456,18 @@ function stateFromData(d, keep) {
     external_mapping: (d.external_mapping !== undefined) ? d.external_mapping : null
   };
   s.pinned_consult_notes = Array.isArray(d.pinned_consult_notes) ? d.pinned_consult_notes.slice() : [];
-  if (keep) { s.partner = clone(keep.partner); s.brand.primary = keep.brand.primary; s.brand.secondary = keep.brand.secondary; s.brand.logo = keep.brand.logo; s.brand.font_theme = keep.brand.font_theme || 'modern'; s.meta.use_webzine = keep.meta.use_webzine; s.meta.webzine_base_url = keep.meta.webzine_base_url; s.passthrough = clone(keep.passthrough); s.t2.bg_color = keep.t2.bg_color; }
+  if (keep) {
+    s.partner = clone(keep.partner);
+    s.brand.primary = keep.brand.primary;
+    s.brand.secondary = keep.brand.secondary;
+    s.brand.color_locked = !!keep.brand.color_locked;
+    s.brand.logo = keep.brand.logo;
+    s.brand.font_theme = keep.brand.font_theme || 'modern';
+    s.meta.use_webzine = keep.meta.use_webzine;
+    s.meta.webzine_base_url = keep.meta.webzine_base_url;
+    s.passthrough = clone(keep.passthrough);
+    s.t2.bg_color = keep.t2.bg_color;
+  }
   const resolvedBrandName = String(m.brand_name || (d.tab1_basic_settings && d.tab1_basic_settings.channel_name) || pi.channel_name || '').trim();
   const safeBrandName = (resolvedBrandName && !/(?:\uB300\uD45C\uB2D8|\uC0AC\uC7A5\uB2D8|\uD30C\uD2B8\uB108\uB2D8)\s*$/.test(resolvedBrandName)) ? resolvedBrandName : '';
   s.meta.brand_name = safeBrandName;
@@ -1674,7 +2475,16 @@ function stateFromData(d, keep) {
     s.partner.owner_name = pi.owner_name || ''; s.partner.channel_name = safeBrandName || pi.channel_name || ''; s.partner.channel_id_num = pi.channel_id_num || '';
     s.partner.current_plan = pi.current_plan || 'STARTER'; s.partner.pro_upgrade_requested = !!pi.pro_upgrade_requested;
   }
-  if (ba.primary_color) s.brand.primary = ba.primary_color; if (ba.secondary_color) s.brand.secondary = ba.secondary_color;
+  const normPrimary = normalizeHexColor(ba.primary_color, true);
+  const normSecondary = normalizeHexColor(ba.secondary_color, true);
+  if (normPrimary && !(keep && keep.brand && keep.brand.color_locked)) {
+    s.brand.primary = normPrimary;
+    s.brand.secondary = normSecondary || deriveHarmoniousTint(normPrimary).lt;
+    // 명시적 커스텀 HEX(기본 인디고 제외)가 JSON에 담겨 있으면 컬러 고정 보호
+    if (normPrimary !== '#4F46E5') s.brand.color_locked = true;
+  } else if (normSecondary && !(keep && keep.brand && keep.brand.color_locked)) {
+    s.brand.secondary = normSecondary;
+  }
   if (ba.logo_base64) s.brand.logo = ba.logo_base64;
   if (ba.font_theme) s.brand.font_theme = ba.font_theme;
   s.brand.color_theme_id = ba.color_theme_id || '';
@@ -1713,14 +2523,21 @@ function stateFromData(d, keep) {
   s.t2.use_shorts = !!t2.use_shorts_landing; s.t2.shorts_url = t2.shorts_youtube_url || '';
   if (Array.isArray(t2.branch_links)) s.t2.branch_links = [0, 1, 2, 3, 4].map(i => t2.branch_links[i] || '');
 
-  // 커스텀/신규 캠페인에 기본 인디고(#4F46E5)만 남아있거나 색상이 미지정이면 주제 맞춤 에디토리얼 컬러 자동 매칭
-  if ((!ba.primary_color || (s.meta.industry_code === 'custom_ai' && !ba.color_theme_id && ba.primary_color.toUpperCase() === '#4F46E5')) && window.RagInterviewEngine && window.RagInterviewEngine.detectSmartEditorialTheme) {
+  // 커스텀/신규 캠페인에 기본 인디고(#4F46E5)만 남아있거나 색상이 미지정이면 주제 맞춤 에디토리얼 컬러 자동 매칭 (사용자 고정 HEX는 절대 덮어쓰지 않음)
+  if (!s.brand.color_locked && (!ba.primary_color || (s.meta.industry_code === 'custom_ai' && !ba.color_theme_id && ba.primary_color.toUpperCase() === '#4F46E5'))) {
     const ctxText = [s.partner.channel_name, s.t1.title, s.t1.headline, s.t1.desc, blocks[0] && blocks[0].title, blocks[0] && blocks[0].subtitle].join(' ');
-    const smartTheme = window.RagInterviewEngine.detectSmartEditorialTheme(ctxText);
-    if (smartTheme) {
-      s.brand.primary = smartTheme.primary;
-      s.brand.secondary = smartTheme.secondary;
-      if (!t2.bg_color || t2.bg_color.toUpperCase() === '#F8FAFC') s.t2.bg_color = smartTheme.secondary;
+    const domKey = detectLandingDomain(ctxText);
+    if (domKey === 'child_dev_aba') {
+      s.brand.primary = '#1E3932';
+      s.brand.secondary = '#F6F5F0';
+      if (!t2.bg_color || t2.bg_color.toUpperCase() === '#F8FAFC') s.t2.bg_color = '#F6F5F0';
+    } else if (window.RagInterviewEngine && window.RagInterviewEngine.detectSmartEditorialTheme) {
+      const smartTheme = window.RagInterviewEngine.detectSmartEditorialTheme(ctxText);
+      if (smartTheme) {
+        s.brand.primary = smartTheme.primary;
+        s.brand.secondary = smartTheme.secondary;
+        if (!t2.bg_color || t2.bg_color.toUpperCase() === '#F8FAFC') s.t2.bg_color = smartTheme.secondary;
+      }
     }
   }
 
@@ -1937,16 +2754,77 @@ const FONT_THEMES = {
   }
 };
 
+function applyBrandColorHarmony(primaryHex, opts) {
+  opts = opts || {};
+  const normP = normalizeHexColor(primaryHex, true) || '#4F46E5';
+  const autoTint = deriveHarmoniousTint(normP);
+  const normS = opts.secondary ? (normalizeHexColor(opts.secondary, true) || autoTint.lt) : autoTint.lt;
+  const tok = computeBrandHarmonyTokens(normP, normS);
+
+  if (S && S.brand) {
+    S.brand.primary = tok.primary;
+    if (opts.autoSecondary !== false || !normalizeHexColor(S.brand.secondary, true)) {
+      S.brand.secondary = tok.secondary;
+    }
+    if (opts.lock === true) S.brand.color_locked = true;
+    if (opts.lock === false) S.brand.color_locked = false;
+  }
+
+  const r = document.documentElement.style;
+  r.setProperty('--brand', tok.primary);
+  r.setProperty('--brand-dk', tok.dk);
+  r.setProperty('--brand-dkr', tok.dkr);
+  r.setProperty('--brand-lt', (S && S.brand && normalizeHexColor(S.brand.secondary, true)) || tok.secondary);
+  r.setProperty('--brand-card-tint', tok.cardTint);
+  r.setProperty('--brand-grad-start', tok.gradStart);
+  r.setProperty('--brand-grad-mid', tok.gradMid);
+  r.setProperty('--brand-grad-end', tok.gradEnd);
+  r.setProperty('--brand-glow', tok.glow);
+  r.setProperty('--brand-on', tok.on);
+  r.setProperty('--brand-on-sub', tok.onSub);
+  r.setProperty('--brand-on-accent', tok.onAccent);
+  r.setProperty('--brand-accent-bd', tok.accentBd);
+  r.setProperty('--brand-badge-bg', tok.badgeBg);
+  r.setProperty('--brand-foot-bg', tok.footBg);
+  r.setProperty('--brand-spec-bg', tok.specBg);
+  r.setProperty('--brand-spec-bd', tok.specBd);
+  return tok;
+}
+
 function renderBrand() {
-  const p = isHex(S.brand.primary) ? S.brand.primary : '#4F46E5', sc = isHex(S.brand.secondary) ? S.brand.secondary : '#EEF2FF';
+  const p = normalizeHexColor(S.brand.primary, true) || '#4F46E5';
+  const sc = normalizeHexColor(S.brand.secondary, true) || deriveHarmoniousTint(p).lt;
+  const tok = applyBrandColorHarmony(p, { secondary: sc, autoSecondary: false });
   const ftKey = (S.brand && FONT_THEMES[S.brand.font_theme]) ? S.brand.font_theme : 'modern';
   const ft = FONT_THEMES[ftKey];
   const r = document.documentElement.style;
-  r.setProperty('--brand', p); r.setProperty('--brand-dk', shade(p, -0.3)); r.setProperty('--brand-dkr', shade(p, -0.74)); r.setProperty('--brand-lt', sc);
   r.setProperty('--font-head', ft.head);
   r.setProperty('--font-body', ft.body);
   $$('[data-font-theme]').forEach(sel => { sel.value = ftKey; });
-  $('#c-primary').value = p; $('#c-primary-hex').value = p; $('#c-secondary').value = sc; $('#c-secondary-hex').value = sc;
+  $('#c-primary').value = p;
+  const pHexEl = $('#c-primary-hex');
+  if (pHexEl && document.activeElement !== pHexEl) pHexEl.value = p;
+  $('#c-secondary').value = sc;
+  const sHexEl = $('#c-secondary-hex');
+  if (sHexEl && document.activeElement !== sHexEl) sHexEl.value = sc;
+
+  const pill = $('#hex-contrast-pill');
+  if (pill) {
+    pill.textContent = p + ' · ' + (tok.isDark ? '화이트 텍스트' : '다크 텍스트');
+    pill.style.background = p;
+    pill.style.color = tok.on;
+  }
+  const lockBtn = $('#btn-color-lock');
+  if (lockBtn) {
+    const locked = !!(S.brand && S.brand.color_locked);
+    lockBtn.classList.toggle('locked', locked);
+    lockBtn.textContent = locked ? '🔒 컬러 고정됨' : '🔓 자동 허용';
+  }
+  $$('.swatch[data-pal]').forEach(sw => {
+    const swP = (sw.dataset.pal || '').split(',')[0].toUpperCase();
+    sw.classList.toggle('active', swP === p);
+  });
+
   const logo = $('#t-logo'), textLogo = $('#t-text-logo');
   const chText = String((S.partner && S.partner.channel_name) || '').trim();
   if (S.brand.logo) {
@@ -1975,19 +2853,54 @@ function renderBrand() {
       heroLogoWrap.hidden = true;
     }
   }
+  // 브랜드 컬러 변경 시 기본 에디토리얼 비주얼 프리뷰도 새 컬러 팔레트로 즉시 재조화
+  Object.keys(STOCK_DATAURL_CACHE).forEach(k => { if (k.indexOf('warm_art_') === 0) delete STOCK_DATAURL_CACHE[k]; });
+  if (S && S.t1 && !S.t1.visual_image && $('#t-visual-img')) {
+    $('#t-visual-img').src = getSlotVisualSrc('thumb');
+  }
+  if (S && S.t2 && S.t2.blocks) {
+    [1, 3, 4].forEach(st => {
+      const b = S.t2.blocks[st - 1];
+      const img = $('#lc img[data-slot-img="' + st + '"]');
+      if (b && !b.visual_image && !b.visual_loading && img) {
+        img.src = getSlotVisualSrc(st);
+      }
+    });
+  }
 }
 function renderSidebar() {
   $('#p-channel').value = S.partner.channel_name; $('#p-owner').value = S.partner.owner_name; $('#p-chid').value = S.partner.channel_id_num;
   $('#p-plan').value = S.partner.current_plan; $('#p-pro').checked = !!S.partner.pro_upgrade_requested;
   $('#industry').value = S.meta.industry_code && $('#industry option[value="' + S.meta.industry_code + '"]') ? S.meta.industry_code : '';
 }
-/* ═══════════════ 비주얼 슬롯 (탭1 썸네일 & 탭2 3대 비주얼 슬롯) 관리 엔진 ═══════════════ */
+/* ═══════════════ V4.7 수술 2: 오피스 스톡 퇴출 · 무조건 한국인(Korean) 인물 AI 프롬프트 가드 · 슬롯 비주얼 엔진 ═══════════════ */
 const STOCK_DATAURL_CACHE = {};
 let activeAiImgSlot = null;
 let autoVisualGenToken = 0;
 
-// 오프라인/키 미설정 시에도 캠페인 주제와 100% 일치하는 에디토리얼 스톡 풀 (절대 엉뚱한 학원 책상 fallback 금지)
+// 차가운 콘크리트 회의실·노트북 듀얼 모니터 책상·어두운 오피스 회의 사진 전수 퇴출!
+// 오직 따뜻한 업종 친화적 정물·라이프스타일 스톡만 유지하며, 인물이 필요한 비IT 업종은 기본 프리뷰로 브랜드 조화 웜 에디토리얼 아트워크를 우선 적용
+const BANNED_OFFICE_STOCK_IDS = [
+  '1497366811353-6870744d04b2',
+  '1499951360447-b19be8fe80f5',
+  '1522071820081-009f0129c71c',
+  '1497366216548-37526070297c',
+  '1460925895917-afdab827c52f',
+  '1552664730-d307ca884978'
+];
+
 const TOPIC_KEYWORD_STOCKS = [
+  {
+    key: 'child_dev_aba',
+    re: /aba|아동발달|영유아|발달관찰|언어치료|놀이치료|감각통합|호명|눈맞춤|가리키기|social\s*abcs|eibi|iep|육아|어린이집|유치원/i,
+    preferWarmArtwork: true,
+    stocks: {
+      thumb: [],
+      slot1: [],
+      slot2: [],
+      slot3: []
+    }
+  },
   {
     key: 'organic_produce',
     re: /상추|쌈채소|채소|야채|샐러드|무농약|유기농|친환경|농장|농산물|수확|산지직송|새벽배송|텃밭|과일|청과|딸기|사과|토마토|브로콜리/,
@@ -2073,26 +2986,358 @@ const TOPIC_KEYWORD_STOCKS = [
     }
   },
   {
-    key: 'business_finance',
-    re: /세무|재무|투자|주식|부동산|마케팅|컨설팅|창업|브랜딩|기업|매출|영업|보험|법률|노무|회계|B2B|코칭|경영/,
-    stocks: {
-      thumb: ['https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=960&q=85'],
-      slot1: ['https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=85'],
-      slot2: ['https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1200&q=85'],
-      slot3: ['https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1200&q=85']
-    }
-  },
-  {
-    key: 'default_editorial',
+    key: 'default_warm_editorial',
     re: /.*/,
+    preferWarmArtwork: true,
     stocks: {
-      thumb: ['https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=960&q=85'],
-      slot1: ['https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=1200&q=85'],
-      slot2: ['https://images.unsplash.com/photo-1499951360447-b19be8fe80f5?auto=format&fit=crop&w=1200&q=85'],
-      slot3: ['https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1200&q=85']
+      thumb: [],
+      slot1: [],
+      slot2: [],
+      slot3: []
     }
   }
 ];
+
+const KOREAN_VISUAL_MANDATE = 'MUST depict authentic Korean people with natural Korean facial features (East Asian Korean family, parents, children, or specialists in South Korea), realistic modern South Korean interior and lifestyle context, warm natural daylight, high-end editorial photography, natural skin texture, genuine warm expressions, 16:9 wide aspect ratio, shallow depth of field, NO Western/Caucasian/non-Korean faces, NO cold corporate conference rooms or laptop clutter, NO distorted fingers, NO text, NO letters, NO watermarks';
+
+function translateKoreanSceneHintsLocally(text, domainKey) {
+  const s = String(text || '').trim();
+  if (!/[\uAC00-\uD7A3]/.test(s)) return s;
+  const parts = [];
+  if (/엄마|어머니/.test(s) && /아빠|아버지/.test(s)) parts.push('authentic Korean mother and Korean father');
+  else if (/엄마|어머니/.test(s)) parts.push('authentic Korean mother');
+  else if (/아빠|아버지/.test(s)) parts.push('authentic Korean father');
+  else if (/부모/.test(s)) parts.push('authentic Korean parents');
+  if (/영유아|아기|유아|어린아이|아이/.test(s)) parts.push('with their young Korean toddler');
+  if (/원장|선생님|전문가|치료사|강사/.test(s)) parts.push('warm trustworthy authentic Korean specialist director');
+  if (/학생|아이들/.test(s)) parts.push('authentic Korean student');
+  if (/블록|교구|장난감|놀이/.test(s)) parts.push('playing gently with natural wooden blocks and educational toys');
+  if (/눈\s*맞추|눈맞춤|교감|미소|웃/.test(s)) parts.push('making joyful warm eye contact and smiling naturally');
+  if (/그림책|책|동화/.test(s)) parts.push('reading an illustrated picture book together');
+  if (/손가락|가리키/.test(s)) parts.push('pointing gently with fingers in warm communication');
+  if (/상담|설명|노트|가이드/.test(s)) parts.push('having a reassuring 1-on-1 consultation with an observation notebook');
+  if (/거실|놀이방|매트|집/.test(s)) parts.push('in a bright sunlit modern South Korean wooden living room');
+  if (/상담실|센터|연구소|클리닉/.test(s)) parts.push('in a bright calm wood-toned South Korean center consultation room');
+  if (/교실|학원|책상/.test(s)) parts.push('in a bright modern South Korean study room');
+  if (/필라테스|요가|체형|스트레칭/.test(s)) parts.push('in a warm sunlit South Korean wellness and pilates studio');
+  if (!parts.length) {
+    return buildDomainSlotPrompt('slot1', { domainKey: domainKey || detectLandingDomain(s), rawOnly: true });
+  }
+  return parts.join(', ');
+}
+
+function enforceKoreanVisualPrompt(rawPrompt, opts) {
+  opts = opts || {};
+  const domainKey = opts.domainKey || detectLandingDomain(getCampaignContextText());
+  let base = stripInternalMetaLabels(rawPrompt || '');
+  if (/[\uAC00-\uD7A3]/.test(base)) {
+    base = translateKoreanSceneHintsLocally(base, domainKey);
+  }
+  base = base
+    .replace(/,?\s*16:9 wide aspect ratio.*$/i, '')
+    .replace(/,?\s*MUST depict authentic Korean people.*$/i, '')
+    .replace(/,?\s*clean commercial photography.*$/i, '')
+    .replace(/[,.\s]+$/, '')
+    .trim();
+  if (!base) {
+    base = buildDomainSlotPrompt(opts.slotRole || 'slot1', { domainKey: domainKey, rawOnly: true });
+  }
+  return base + ', ' + KOREAN_VISUAL_MANDATE;
+}
+
+function buildDomainSlotPrompt(slotKey, opts) {
+  opts = opts || {};
+  const ctxText = getCampaignContextText();
+  const domainKey = opts.domainKey || detectLandingDomain(ctxText);
+  const scenes = {
+    child_dev_aba: {
+      thumb: 'Warm sunlit modern South Korean wooden living room where an authentic Korean mother and father get down to eye level with their young Korean toddler, smiling warmly and sharing joyful eye contact, natural daylight',
+      slot1: 'Bright sunlit South Korean family playroom with warm oak wood flooring, an authentic Korean mother and father sitting at eye level with their happy Korean toddler playing together with wooden blocks and sharing affectionate eye contact',
+      slot2: 'Cozy soft cream play mat in a sunlit modern South Korean home where an authentic Korean parent sits beside a Korean toddler, reading a colorful picture book and joyfully pointing with fingers to communicate',
+      slot3: 'Bright calm wood-toned South Korean child development center consultation room where a kind authentic Korean female director explains a clean paper observation notebook 1-on-1 to attentive Korean parents'
+    },
+    academy_edu: {
+      thumb: 'Authentic Korean teenager student smiling with confidence beside a warm sunlit wooden study desk in a bright modern South Korean academy room, clean notebook and pen',
+      slot1: 'Warm natural sunlit modern South Korean private academy study room where an authentic Korean teacher warmly guides an engaged Korean student over a neat study planner',
+      slot2: 'Close-up editorial lifestyle scene of an authentic Korean student writing structured notes in a clean planner on a warm sunlit oak desk in South Korea',
+      slot3: 'Bright welcoming South Korean education center consultation space where an authentic Korean director calmly discusses a personalized learning roadmap with Korean parents'
+    },
+    fitness_rehab: {
+      thumb: 'Bright sunlit modern South Korean wellness studio where an authentic Korean instructor warmly guides a Korean adult in gentle posture alignment stretching',
+      slot1: 'Warm natural wood-toned South Korean pilates and posture care studio, an authentic Korean specialist gently coaching a smiling Korean office worker on healthy shoulder alignment',
+      slot2: 'Sunlit modern South Korean home living room where an authentic Korean adult comfortably practices a simple daily neck and posture stretching routine on a soft mat',
+      slot3: 'Clean calm South Korean posture clinic consultation room where an authentic Korean therapist explains a body balance guide 1-on-1 to a smiling Korean client'
+    },
+    medical_clinic: {
+      thumb: 'Warm sunlit minimalist South Korean medical clinic where a kind authentic Korean doctor smiles reassuringly during a calm 1-on-1 patient consultation',
+      slot1: 'Bright calm modern South Korean clinic consultation room with soft natural light, an authentic Korean physician listening attentively to a Korean patient',
+      slot2: 'Warm lifestyle scene in a bright South Korean home where an authentic Korean family reviews a neat daily health checklist together over morning tea',
+      slot3: 'Trustworthy authentic Korean medical specialist in a clean white coat warmly explaining a care guide to a relieved Korean patient in a sunlit modern South Korean clinic'
+    },
+    beauty_local: {
+      thumb: 'Warm sunlit South Korean boutique studio where an authentic Korean artisan smiles warmly while preparing handmade craft materials on a natural linen table',
+      slot1: 'Cozy sunlit South Korean neighborhood workshop with warm wooden textures where an authentic Korean instructor welcomes smiling Korean participants to a relaxed class',
+      slot2: 'Authentic Korean hands crafting seasonal botanicals and natural materials on a warm sunlit ceramic and linen tabletop in a modern South Korean studio',
+      slot3: 'Smiling authentic Korean studio owner sharing warm conversation and tea with happy Korean visitors in a refined sunlit South Korean space'
+    },
+    organic_produce: {
+      thumb: 'Warm sunlit South Korean kitchen table where an authentic Korean family enjoys freshly harvested dewy organic green vegetables in a natural wooden basket',
+      slot1: 'Bright morning sunlight in a South Korean home kitchen, an authentic Korean mother preparing crisp organic farm-fresh greens on a warm wooden table',
+      slot2: 'Fresh gourmet salad bowl and crisp organic farm vegetables served by authentic Korean hands on a warm sunlit linen dining table in South Korea',
+      slot3: 'Smiling authentic Korean eco-friendly farmer holding a wooden harvest basket of fresh dewy greens in a bright sunlit South Korean greenhouse'
+    },
+    food_dining: {
+      thumb: 'Warm sunlit South Korean dining table where an authentic Korean chef presents fresh artisan dishes plated on handcrafted ceramic dishware',
+      slot1: 'Cozy warm-lit modern South Korean dining space where authentic Korean family and friends smile warmly over a freshly prepared seasonal meal',
+      slot2: 'Authentic Korean chef carefully plating fresh seasonal ingredients on warm stoneware ceramics in a bright clean South Korean kitchen',
+      slot3: 'Welcoming authentic Korean restaurant host greeting smiling Korean guests warmly at a bright natural wood interior space'
+    },
+    pro_consulting: {
+      thumb: 'Bright sunlit modern South Korean private consultation lounge where a trustworthy authentic Korean advisor meets 1-on-1 with a smiling Korean business owner',
+      slot1: 'Warm wood-and-glass sunlit South Korean advisory lounge where an authentic Korean consultant warmly discusses a printed strategy guide with a Korean client',
+      slot2: 'Authentic Korean specialist reviewing a clean printed checklist and fountain pen over warm coffee on a sunlit wooden table in Seoul',
+      slot3: 'Reassuring authentic Korean senior consultant smiling warmly while shaking hands with a relieved Korean business client in a bright sunlit lounge'
+    },
+    default: {
+      thumb: 'Warm sunlit modern South Korean living space where smiling authentic Korean people share a meaningful everyday moment in soft natural daylight',
+      slot1: 'Bright natural daylight in a warm modern South Korean wood-toned interior where an authentic Korean specialist welcomes smiling Korean guests',
+      slot2: 'Warm sunlit South Korean lifestyle scene showing authentic Korean people reviewing a clean printed guide together at a natural wooden table',
+      slot3: 'Trustworthy authentic Korean expert having a warm reassuring 1-on-1 conversation with smiling Korean clients in a calm sunlit South Korean studio'
+    }
+  };
+  const pack = scenes[domainKey] || scenes.default;
+  const key = (slotKey === 'thumb' || slotKey === 'slot1' || slotKey === 'slot2' || slotKey === 'slot3') ? slotKey : 'slot1';
+  const base = pack[key] || pack.slot1;
+  return opts.rawOnly ? base : enforceKoreanVisualPrompt(base, { domainKey: domainKey, slotRole: key });
+}
+
+// 오피스 노트북 스톡 대신 0ms 즉시 렌더링 + 100% CORS 안전(Tainted Canvas 0건)한 브랜드 조화 웜 에디토리얼 비주얼 생성기
+function generateWarmEditorialVisualDataUrl(opts) {
+  opts = opts || {};
+  const w = opts.width || 888;
+  const h = opts.height || 500;
+  const primary = normalizeHexColor(opts.primary, true) || '#1E3932';
+  const tint = deriveHarmoniousTint(primary);
+  const slotRole = opts.slotRole || 'slot1';
+  const domainKey = opts.domainKey || 'default';
+  const variant = Number(opts.variant || 0) % 3;
+
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext('2d');
+
+  // 1. 따뜻한 웜 아이보리/소프트 세이지 + 햇살 그라데이션 배경 (차가운 네이비/콘크리트 완전 배제)
+  const bg = ctx.createLinearGradient(0, 0, w, h);
+  if (slotRole === 'thumb' || slotRole === 'slot1') {
+    bg.addColorStop(0, mixHex(tint.lt, '#FFF9EE', 0.55));
+    bg.addColorStop(0.55, tint.cardTint);
+    bg.addColorStop(1, mixHex(primary, '#FFFFFF', 0.80));
+  } else if (slotRole === 'slot2') {
+    bg.addColorStop(0, tint.cardTint);
+    bg.addColorStop(0.5, '#FAF8F3');
+    bg.addColorStop(1, mixHex(primary, '#FFFFFF', 0.84));
+  } else {
+    bg.addColorStop(0, '#F7F5EE');
+    bg.addColorStop(0.6, mixHex(primary, '#FFFFFF', 0.86));
+    bg.addColorStop(1, mixHex(primary, '#FFF8E8', 0.78));
+  }
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, w, h);
+
+  // 2. 따스한 창가 자연광 보케(Sunlit Daylight)
+  const sunX = variant === 1 ? w * 0.22 : w * 0.80;
+  const sunY = h * 0.18;
+  const sunRg = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, w * 0.52);
+  sunRg.addColorStop(0, 'rgba(255, 244, 214, 0.78)');
+  sunRg.addColorStop(0.5, 'rgba(255, 248, 232, 0.26)');
+  sunRg.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  ctx.fillStyle = sunRg;
+  ctx.fillRect(0, 0, w, h);
+
+  // 3. 유기적 보태니컬 아치 & 원목 톤 오브제 (텍스트 노이즈 0%, 노트북 0%, 서양인 얼굴 0%)
+  function roundRect(x, y, rw, rh, rad) {
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.lineTo(x + rw - rad, y);
+    ctx.quadraticCurveTo(x + rw, y, x + rw, y + rad);
+    ctx.lineTo(x + rw, y + rh - rad);
+    ctx.quadraticCurveTo(x + rw, y + rh, x + rw - rad, y + rh);
+    ctx.lineTo(x + rad, y + rh);
+    ctx.quadraticCurveTo(x, y + rh, x, y + rh - rad);
+    ctx.lineTo(x, y + rad);
+    ctx.quadraticCurveTo(x, y, x + rad, y);
+    ctx.closePath();
+  }
+
+  // 부드러운 원목/브랜드 컬러 유기적 웨이브
+  ctx.save();
+  ctx.fillStyle = mixHex(primary, '#FFFFFF', 0.88);
+  ctx.beginPath();
+  ctx.arc(w * 0.14, h * 0.88, Math.min(w, h) * 0.48, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = mixHex(primary, '#F4E6C8', 0.72);
+  ctx.beginPath();
+  ctx.arc(w * 0.88, h * 0.82, Math.min(w, h) * 0.36, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  // 슬롯 역할별 차별화된 에디토리얼 미니멀 일러스트레이션 구도 (3장 모두 다른 장면)
+  if (slotRole === 'thumb' || slotRole === 'slot1') {
+    // 장면 1: 따스한 창가 아치 + 교감하는 두 원형 실루엣 + 잎사귀 모티프
+    ctx.save();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.shadowColor = 'rgba(30, 57, 50, 0.12)';
+    ctx.shadowBlur = 32;
+    ctx.shadowOffsetY = 12;
+    roundRect(w * 0.12, h * 0.12, w * 0.76, h * 0.76, 32);
+    ctx.fill();
+    ctx.restore();
+
+    // 아치 창문
+    ctx.save();
+    const archW = w * 0.28, archH = h * 0.56, archX = w * 0.18, archY = h * 0.22;
+    ctx.fillStyle = mixHex(primary, '#FFFFFF', 0.84);
+    ctx.beginPath();
+    ctx.arc(archX + archW / 2, archY + archW / 2, archW / 2, Math.PI, 0);
+    ctx.lineTo(archX + archW, archY + archH);
+    ctx.lineTo(archX, archY + archH);
+    ctx.closePath();
+    ctx.fill();
+    // 따뜻한 햇살 원
+    ctx.fillStyle = '#F3DFA2';
+    ctx.beginPath();
+    ctx.arc(archX + archW * 0.64, archY + archH * 0.32, Math.min(w, h) * 0.075, 0, Math.PI * 2);
+    ctx.fill();
+    // 보태니컬 잎사귀 2장
+    ctx.fillStyle = primary;
+    ctx.beginPath();
+    ctx.ellipse(archX + archW * 0.42, archY + archH * 0.72, archW * 0.18, archH * 0.11, -0.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = mixHex(primary, '#8BB89F', 0.45);
+    ctx.beginPath();
+    ctx.ellipse(archX + archW * 0.62, archY + archH * 0.66, archW * 0.16, archH * 0.09, 0.55, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // 우측 따뜻한 원목 블록 & 공감 하트/성장 곡선
+    ctx.save();
+    const rx = w * 0.52, ry = h * 0.24;
+    ctx.fillStyle = primary;
+    roundRect(rx, ry, w * 0.30, h * 0.15, 16);
+    ctx.fill();
+    ctx.fillStyle = '#F3E7C9';
+    ctx.beginPath();
+    ctx.arc(rx + w * 0.045, ry + h * 0.075, Math.min(w, h) * 0.032, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.78)';
+    roundRect(rx + w * 0.09, ry + h * 0.055, w * 0.16, h * 0.04, 8);
+    ctx.fill();
+
+    // 3개의 따뜻한 원목 블록 오브제 (놀이/성장 상징)
+    const blockColors = ['#E6C79C', mixHex(primary, '#FFFFFF', 0.35), '#D4A373'];
+    for (let i = 0; i < 3; i++) {
+      ctx.fillStyle = blockColors[i];
+      roundRect(rx + i * (w * 0.105), ry + h * 0.22, w * 0.088, h * 0.22, 16);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.52)';
+      ctx.beginPath();
+      ctx.arc(rx + i * (w * 0.105) + w * 0.044, ry + h * 0.31, Math.min(w, h) * 0.024, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  } else if (slotRole === 'slot2') {
+    // 장면 2: 펼쳐진 가이드북·관찰 노트북 & 3단계 체크 카드 목업 (글자 없음)
+    ctx.save();
+    ctx.shadowColor = 'rgba(30, 57, 50, 0.13)';
+    ctx.shadowBlur = 30;
+    ctx.shadowOffsetY = 14;
+    ctx.fillStyle = '#FFFFFF';
+    roundRect(w * 0.14, h * 0.14, w * 0.72, h * 0.72, 28);
+    ctx.fill();
+    ctx.restore();
+
+    // 중앙 제본선
+    ctx.strokeStyle = 'rgba(30, 57, 50, 0.12)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(w * 0.50, h * 0.16);
+    ctx.lineTo(w * 0.50, h * 0.84);
+    ctx.stroke();
+
+    // 좌측 페이지: 따뜻한 컬러 일러스트 원 & 도형
+    ctx.fillStyle = mixHex(primary, '#FFFFFF', 0.84);
+    roundRect(w * 0.19, h * 0.22, w * 0.26, h * 0.34, 20);
+    ctx.fill();
+    ctx.fillStyle = primary;
+    ctx.beginPath();
+    ctx.arc(w * 0.32, h * 0.39, Math.min(w, h) * 0.095, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#F3E7C9';
+    ctx.beginPath();
+    ctx.arc(w * 0.35, h * 0.36, Math.min(w, h) * 0.036, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(30, 57, 50, 0.18)';
+    roundRect(w * 0.19, h * 0.62, w * 0.22, h * 0.045, 10);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(30, 57, 50, 0.10)';
+    roundRect(w * 0.19, h * 0.70, w * 0.17, h * 0.04, 10);
+    ctx.fill();
+
+    // 우측 페이지: 3단계 체크리스트 바
+    for (let r = 0; r < 3; r++) {
+      const cy = h * (0.25 + r * 0.19);
+      ctx.fillStyle = r === 0 ? primary : mixHex(primary, '#FFFFFF', 0.28 + r * 0.2);
+      ctx.beginPath();
+      ctx.arc(w * 0.57, cy + h * 0.055, Math.min(w, h) * 0.036, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = mixHex(primary, '#FFFFFF', 0.86);
+      roundRect(w * 0.63, cy, w * 0.18, h * 0.11, 14);
+      ctx.fill();
+    }
+  } else {
+    // 장면 3: 신뢰와 전문성 — 따뜻한 원목 상담 공간의 보태니컬 엠블럼 & 케어 링
+    ctx.save();
+    ctx.shadowColor = 'rgba(30, 57, 50, 0.14)';
+    ctx.shadowBlur = 32;
+    ctx.shadowOffsetY = 12;
+    ctx.fillStyle = primary;
+    roundRect(w * 0.14, h * 0.14, w * 0.72, h * 0.72, 32);
+    ctx.fill();
+    ctx.restore();
+
+    // 내부 크림 링과 잎사귀 심볼
+    ctx.strokeStyle = 'rgba(243, 231, 201, 0.36)';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(w * 0.34, h * 0.50, Math.min(w, h) * 0.22, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = '#F3E7C9';
+    ctx.beginPath();
+    ctx.ellipse(w * 0.31, h * 0.50, Math.min(w, h) * 0.095, Math.min(w, h) * 0.052, -0.6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+    ctx.beginPath();
+    ctx.ellipse(w * 0.38, h * 0.47, Math.min(w, h) * 0.085, Math.min(w, h) * 0.045, 0.55, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 우측 신뢰 케어 카드 2단
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+    roundRect(w * 0.52, h * 0.26, w * 0.28, h * 0.20, 18);
+    ctx.fill();
+    roundRect(w * 0.52, h * 0.52, w * 0.28, h * 0.20, 18);
+    ctx.fill();
+    ctx.fillStyle = '#F3E7C9';
+    roundRect(w * 0.55, h * 0.33, w * 0.16, h * 0.055, 10);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+    roundRect(w * 0.55, h * 0.59, w * 0.20, h * 0.055, 10);
+    ctx.fill();
+  }
+
+  return c.toDataURL('image/jpeg', 0.90);
+}
 
 function getCampaignContextText() {
   if (!S) return '';
@@ -2113,11 +3358,16 @@ function getTopicMatchedStockEntry(slotKey) {
   const ctx = getCampaignContextText();
   for (let i = 0; i < TOPIC_KEYWORD_STOCKS.length; i++) {
     if (TOPIC_KEYWORD_STOCKS[i].re.test(ctx)) {
-      return { key: TOPIC_KEYWORD_STOCKS[i].key, stocks: TOPIC_KEYWORD_STOCKS[i].stocks[slotKey] || TOPIC_KEYWORD_STOCKS[i].stocks.slot1 || [] };
+      const list = (TOPIC_KEYWORD_STOCKS[i].stocks[slotKey] || []).filter(u => !BANNED_OFFICE_STOCK_IDS.some(id => u.indexOf(id) !== -1));
+      return {
+        key: TOPIC_KEYWORD_STOCKS[i].key,
+        preferWarmArtwork: !!TOPIC_KEYWORD_STOCKS[i].preferWarmArtwork,
+        stocks: list
+      };
     }
   }
   const fb = TOPIC_KEYWORD_STOCKS[TOPIC_KEYWORD_STOCKS.length - 1];
-  return { key: fb.key, stocks: fb.stocks[slotKey] || [] };
+  return { key: fb.key, preferWarmArtwork: true, stocks: [] };
 }
 
 function getSlotDimensions(stepOrThumb) {
@@ -2126,49 +3376,38 @@ function getSlotDimensions(stepOrThumb) {
   }
   const s = Number(stepOrThumb);
   if (s === 1) return { w: 888, h: 500, ratio: '16:9', slotKey: 'slot1', label: '비주얼 슬롯 1 · 1단 Hero 와이드 메인 비주얼 (888×500px)' };
-  if (s === 3) return { w: 888, h: 500, ratio: '16:9', slotKey: 'slot2', label: '비주얼 슬롯 2 · 3단 해결책/자료 목업 비주얼 (888×500px)' };
-  return { w: 888, h: 460, ratio: '16:9', slotKey: 'slot3', label: '비주얼 슬롯 3 · 4단 신뢰 증거/성과 비주얼 (888×460px)' };
+  if (s === 3) return { w: 888, h: 500, ratio: '16:9', slotKey: 'slot2', label: '비주얼 슬롯 2 · 3단 핵심 제공·실천 비주얼 (888×500px)' };
+  return { w: 888, h: 460, ratio: '16:9', slotKey: 'slot3', label: '비주얼 슬롯 3 · 4단 신뢰·전문성 케어 비주얼 (888×460px)' };
 }
 
 function getStockPool(slotKey) {
+  const matched = getTopicMatchedStockEntry(slotKey);
+  if (matched.preferWarmArtwork) {
+    return { prompt: '', stocks: [], topicKey: matched.key, preferWarmArtwork: true };
+  }
   const pools = window.GOMAWARTALK_VISUAL_STOCK_POOLS || window.VisualStockPools || {};
   const ind = (S && S.meta && S.meta.industry_code) || '';
-  // 실제 내장 업종 프리셋이 명시된 경우에만 해당 업종 스톡 풀 사용; 커스텀 캠페인(custom_ai 등)은 주제 키워드 매칭 스톡 사용
-  if (ind && pools[ind]) {
-    return pools[ind][slotKey] || { prompt: '', stocks: [] };
+  if (ind && pools[ind] && pools[ind][slotKey]) {
+    const safeStocks = (pools[ind][slotKey].stocks || []).filter(u => !BANNED_OFFICE_STOCK_IDS.some(id => u.indexOf(id) !== -1));
+    return { prompt: pools[ind][slotKey].prompt || '', stocks: safeStocks, topicKey: ind, preferWarmArtwork: safeStocks.length === 0 };
   }
-  const matched = getTopicMatchedStockEntry(slotKey);
-  return { prompt: '', stocks: matched.stocks, topicKey: matched.key };
+  return { prompt: '', stocks: matched.stocks, topicKey: matched.key, preferWarmArtwork: matched.stocks.length === 0 };
 }
 
 function getDefaultSlotPrompt(stepOrThumb) {
   const dim = getSlotDimensions(stepOrThumb);
-  const pools = window.GOMAWARTALK_VISUAL_STOCK_POOLS || window.VisualStockPools || {};
-  const ind = (S && S.meta && S.meta.industry_code) || '';
-  const isBuiltinPreset = !!(ind && pools[ind]);
-  const pool = getStockPool(dim.slotKey);
-  const Eng = window.RagInterviewEngine;
+  const domainKey = detectLandingDomain(getCampaignContextText());
   if (stepOrThumb === 'thumb' || stepOrThumb === 0) {
-    if (S.t1.imagePrompt) return S.t1.imagePrompt;
-    if (isBuiltinPreset && pool.prompt) return pool.prompt;
-    return Eng && Eng.buildEnglishImagePrompt
-      ? Eng.buildEnglishImagePrompt({ customInstruction: [S.partner.channel_name, S.t1.title, S.t1.headline, S.t1.subtext].filter(Boolean).join(' '), channelName: S.partner.channel_name, slotRole: 'thumb' })
-      : '';
+    if (S.t1.imagePrompt && !hasInternalMetaPollution(S.t1.imagePrompt)) {
+      return enforceKoreanVisualPrompt(S.t1.imagePrompt, { domainKey: domainKey, slotRole: 'thumb' });
+    }
+    return buildDomainSlotPrompt('thumb', { domainKey: domainKey });
   }
   const b = S.t2.blocks[Number(stepOrThumb) - 1] || {};
-  if (b.imagePrompt) return b.imagePrompt;
-  if (isBuiltinPreset && pool.prompt) return pool.prompt;
-  const copySummary = [
-    S.partner.channel_name,
-    S.t1.title,
-    b.title,
-    b.subtitle,
-    b.stat_highlight,
-    Array.isArray(b.points) ? b.points.slice(0, 2).join(' ') : ''
-  ].filter(Boolean).join(' ');
-  return Eng && Eng.buildEnglishImagePrompt
-    ? Eng.buildEnglishImagePrompt({ customInstruction: copySummary, channelName: S.partner.channel_name, slotRole: dim.slotKey })
-    : '';
+  if (b.imagePrompt && !hasInternalMetaPollution(b.imagePrompt)) {
+    return enforceKoreanVisualPrompt(b.imagePrompt, { domainKey: domainKey, slotRole: dim.slotKey });
+  }
+  return buildDomainSlotPrompt(dim.slotKey, { domainKey: domainKey });
 }
 
 function getSlotVisualSrc(stepOrThumb) {
@@ -2178,24 +3417,29 @@ function getSlotVisualSrc(stepOrThumb) {
 
   const dim = getSlotDimensions(stepOrThumb);
   const idx = Number(targetObj.stock_index || 0);
-  const pools = window.GOMAWARTALK_VISUAL_STOCK_POOLS || window.VisualStockPools || {};
-  const ind = (S && S.meta && S.meta.industry_code) || '';
+  const primary = (S && S.brand && normalizeHexColor(S.brand.primary, true)) || '#1E3932';
   const pool = getStockPool(dim.slotKey);
-  const poolKey = (ind && pools[ind]) ? ind : ('topic_' + (pool.topicKey || 'default'));
-  const cacheKey = poolKey + '_' + dim.slotKey + '_' + idx;
+  const domainKey = detectLandingDomain(getCampaignContextText());
+  const useWarmArtOnly = pool.preferWarmArtwork || !(pool.stocks && pool.stocks.length);
+  const cacheKey = (useWarmArtOnly ? ('warm_art_' + primary + '_') : ('topic_' + (pool.topicKey || 'default') + '_')) + dim.slotKey + '_' + idx;
 
   if (!STOCK_DATAURL_CACHE[cacheKey]) {
-    // 0ms 즉시 CORS 안전 고해상도 캔버스 비주얼 시드
-    const IC = window.ImageCapturer;
-    STOCK_DATAURL_CACHE[cacheKey] = (IC && IC.generateCommercialVisualDataUrl)
-      ? IC.generateCommercialVisualDataUrl({ width: dim.w, height: dim.h, primary: (S && S.brand && S.brand.primary) || '#182232', variant: idx + (isThumb ? 0 : Number(stepOrThumb)) })
-      : '';
+    // 0ms 즉시 CORS 안전(Tainted Canvas 0건) 웜 에디토리얼 브랜드 아트워크 시드
+    STOCK_DATAURL_CACHE[cacheKey] = generateWarmEditorialVisualDataUrl({
+      width: dim.w,
+      height: dim.h,
+      primary: primary,
+      slotRole: dim.slotKey,
+      domainKey: domainKey,
+      variant: idx
+    });
 
-    // 비동기 fetch -> Blob -> FileReader(DataURL)로 실제 추천 스톡 사진 로드 후 DataURL 캐시 갱신
+    // 정물/식음료/자연 업종에서 허용된 비오피스 스톡이 있을 때만 CORS-safe DataURL로 비동기 교체
+    const IC = window.ImageCapturer;
     const stocks = pool.stocks || [];
-    const stockUrl = stocks.length ? stocks[idx % stocks.length] : '';
+    const stockUrl = (!useWarmArtOnly && stocks.length) ? stocks[idx % stocks.length] : '';
     if (stockUrl && IC && IC.urlToSafeDataUrl) {
-      IC.urlToSafeDataUrl(stockUrl, { width: dim.w, height: dim.h, primary: (S && S.brand && S.brand.primary) || '#182232', variant: idx })
+      IC.urlToSafeDataUrl(stockUrl, { width: dim.w, height: dim.h, primary: primary, variant: idx })
         .then(safeUrl => {
           STOCK_DATAURL_CACHE[cacheKey] = safeUrl;
           const domImg = isThumb ? $('#t-visual-img') : $('#lc img[data-slot-img="' + stepOrThumb + '"]');
@@ -2207,6 +3451,45 @@ function getSlotVisualSrc(stepOrThumb) {
     }
   }
   return STOCK_DATAURL_CACHE[cacheKey];
+}
+
+function applyThumbnailAutoFitTypography() {
+  const headEl = $('#t-head');
+  if (!headEl) return;
+  const txt = readText(headEl);
+  const len = cpLen(txt.replace(/\n/g, ''));
+  const lines = txt.split('\n').length;
+  let px = 22;
+  if (len > 44 || lines >= 4) px = 16.5;
+  else if (len > 34 || lines >= 3) px = 18.5;
+  else if (len > 24) px = 20.5;
+  headEl.style.fontSize = px + 'px';
+  headEl.style.lineHeight = px <= 18.5 ? '1.36' : '1.32';
+}
+
+function applyHeroAutoFitTypography() {
+  const heroTitle = $('#lc .lb.hero .lb-title');
+  if (!heroTitle) return;
+  const txt = readText(heroTitle);
+  const len = cpLen(txt.replace(/\n/g, ''));
+  let px = 84;
+  if (len > 44) px = 68;
+  else if (len > 32) px = 76;
+  heroTitle.style.fontSize = px + 'px';
+}
+
+function syncVisualPromptInputs() {
+  if (!S) return;
+  const slots = [
+    { key: 'thumb', el: $('#vprompt-thumb') },
+    { key: 1, el: $('#vprompt-1') },
+    { key: 3, el: $('#vprompt-3') },
+    { key: 4, el: $('#vprompt-4') }
+  ];
+  slots.forEach(item => {
+    if (!item.el || document.activeElement === item.el) return;
+    item.el.value = getDefaultSlotPrompt(item.key);
+  });
 }
 
 function renderT1() {
@@ -2229,6 +3512,8 @@ function renderT1() {
     }
   }
   $('input[name=formmode][value=' + (S.t1.form_only_mode ? 'formonly' : 'normal') + ']').checked = true;
+  applyThumbnailAutoFitTypography();
+  syncVisualPromptInputs();
   updateTitleCounter();
 }
 function updateTitleCounter() {
@@ -2365,6 +3650,8 @@ function renderT2() {
   $('#use-shorts').checked = S.t2.use_shorts; $('#shorts-url').value = S.t2.shorts_url;
   $('#bg-color').value = isHex(S.t2.bg_color) ? S.t2.bg_color : '#F8FAFC'; $('#bg-hex').value = S.t2.bg_color;
   updateVisualToggleButtons();
+  applyHeroAutoFitTypography();
+  syncVisualPromptInputs();
   renderBranch(); applyZoom();
 }
 function renderBranch() {
@@ -3075,9 +4362,20 @@ async function fillDeferredAiVisuals() {
         if (!obj || obj.show_visual === false || obj.visual_image) continue;
         const dim = getSlotDimensions(slot);
         const pool = getStockPool(dim.slotKey);
-        const url = (pool.stocks || [])[Number(obj.stock_index || 0) % Math.max(1, (pool.stocks || []).length)];
+        const url = (!pool.preferWarmArtwork && pool.stocks && pool.stocks.length)
+          ? pool.stocks[Number(obj.stock_index || 0) % pool.stocks.length]
+          : '';
         if (IC && IC.urlToSafeDataUrl && url) {
           obj.visual_image = await IC.urlToSafeDataUrl(url, { width: dim.w, height: dim.h, primary: S.brand.primary, variant: i + 1 });
+        } else {
+          obj.visual_image = generateWarmEditorialVisualDataUrl({
+            width: dim.w,
+            height: dim.h,
+            primary: (S && S.brand && S.brand.primary) || '#1E3932',
+            slotRole: dim.slotKey,
+            domainKey: detectLandingDomain(getCampaignContextText()),
+            variant: i
+          });
         }
       }
       renderT1(); renderT2();
@@ -3984,32 +5282,69 @@ async function translateAiImgPrompt() {
   stEl.textContent = '⏳ Gemini AI가 입력하신 한글 장면 묘사를 상업 사진용 영문 프롬프트로 변환하고 있습니다…';
 
   try {
-    if (!Eng || typeof Eng.translateKoreanToImagePrompt !== 'function') {
-      throw new Error('RagInterviewEngine.translateKoreanToImagePrompt 엔진을 찾을 수 없습니다.');
+    let translated = '';
+    if (Eng && typeof Eng.translateKoreanToImagePrompt === 'function' && Eng.getConfig && Eng.getConfig().isConnected) {
+      translated = await Eng.translateKoreanToImagePrompt(kor);
+    } else {
+      translated = translateKoreanSceneHintsLocally(kor, detectLandingDomain(getCampaignContextText()));
     }
-    const translated = await Eng.translateKoreanToImagePrompt(kor);
-    $('#ai-img-prompt').value = translated;
+    const dim = getSlotDimensions(activeAiImgSlot || 1);
+    const koreanGuarded = enforceKoreanVisualPrompt(translated, { slotRole: dim.slotKey });
+    $('#ai-img-prompt').value = koreanGuarded;
     lastTranslatedKor = kor;
 
     // 현재 슬롯의 imagePrompt 상태에도 즉시 저장
     const isThumb = activeAiImgSlot === 'thumb';
     const obj = isThumb ? S.t1 : (S.t2.blocks[Number(activeAiImgSlot) - 1] || null);
-    if (obj) obj.imagePrompt = translated;
+    if (obj) obj.imagePrompt = koreanGuarded;
+    syncVisualPromptInputs();
 
     stEl.style.color = 'var(--green)';
-    stEl.textContent = '✅ Gemini AI가 한글 장면 지시를 영문 프롬프트에 정확히 반영했습니다!';
-    toast('✨ 한글 장면 지시가 영문 프롬프트로 변환·반영되었습니다.', { type: 'ok' });
-    return translated;
+    stEl.textContent = '✅ 한국인 인물 가드가 포함된 영문 상업 사진 프롬프트로 반영되었습니다!';
+    toast('✨ 한국인 인물 자동 적용 영문 프롬프트로 변환·반영되었습니다.', { type: 'ok' });
+    return koreanGuarded;
   } catch (err) {
-    stEl.style.color = 'var(--red)';
-    stEl.textContent = '❌ 영문 프롬프트 변환 실패: ' + err.message;
-    toast('❌ 영문 프롬프트 변환 실패: ' + err.message, { type: 'err', ms: 6000 });
-    return null;
+    // 오프라인/키 미설정 시에도 로컬 한국인 인물 영문 매핑으로 즉시 변환
+    const dim = getSlotDimensions(activeAiImgSlot || 1);
+    const localGuarded = enforceKoreanVisualPrompt(kor, { slotRole: dim.slotKey });
+    $('#ai-img-prompt').value = localGuarded;
+    lastTranslatedKor = kor;
+    const isThumb = activeAiImgSlot === 'thumb';
+    const obj = isThumb ? S.t1 : (S.t2.blocks[Number(activeAiImgSlot) - 1] || null);
+    if (obj) obj.imagePrompt = localGuarded;
+    syncVisualPromptInputs();
+    stEl.style.color = 'var(--green)';
+    stEl.textContent = '✅ 로컬 한국인 인물 프롬프트 엔진으로 영문 변환되었습니다.';
+    return localGuarded;
   } finally {
     if (trBtn) {
       trBtn.disabled = false;
       trBtn.textContent = '✨ 영문 프롬프트 반영';
     }
+  }
+}
+
+async function runDirectSlotAiImage(stepRaw) {
+  syncFromDom();
+  const slot = stepRaw === 'thumb' ? 'thumb' : Number(stepRaw);
+  const inEl = $('#vprompt-' + slot);
+  const rawInput = (inEl && inEl.value || '').trim() || getDefaultSlotPrompt(slot);
+  const dim = getSlotDimensions(slot);
+  const guardedPrompt = enforceKoreanVisualPrompt(rawInput, { slotRole: dim.slotKey });
+  const isThumb = slot === 'thumb';
+  const obj = isThumb ? S.t1 : (S.t2.blocks[Number(slot) - 1] || null);
+  if (!obj) return false;
+  obj.imagePrompt = guardedPrompt;
+  if (inEl) inEl.value = guardedPrompt;
+  obj.show_visual = true;
+  obj.visual_loading = true;
+  if (isThumb) renderT1(); else renderT2();
+  try {
+    const ok = await generateSlotAiImage(slot, guardedPrompt, false);
+    return ok;
+  } finally {
+    obj.visual_loading = false;
+    if (isThumb) renderT1(); else renderT2();
   }
 }
 
@@ -4035,16 +5370,17 @@ async function generateSlotAiImage(targetSlot, customPrompt, isBatch) {
     }
   }
 
-  const promptText = String(customPrompt !== undefined ? customPrompt : ($('#ai-img-prompt').value || getDefaultSlotPrompt(slot))).trim();
+  const rawPromptText = String(customPrompt !== undefined ? customPrompt : ($('#ai-img-prompt').value || getDefaultSlotPrompt(slot))).trim();
+  const promptText = enforceKoreanVisualPrompt(rawPromptText, { slotRole: dim.slotKey });
 
   if (!isBatch) {
     if (runBtn) {
       runBtn.disabled = true;
-      runBtn.textContent = '⏳ AI 이미지 생성 중...';
+      runBtn.textContent = '⏳ AI 한국인 이미지 생성 중...';
     }
     if (stEl) {
       stEl.style.color = 'var(--purple)';
-      stEl.textContent = '🎨 Gemini / Imagen AI 엔진으로 고해상도 비주얼 이미지를 생성하고 있습니다…';
+      stEl.textContent = '🎨 한국인 인물 가드 적용 · Gemini / Imagen AI 엔진으로 고해상도 비주얼 이미지를 생성하고 있습니다…';
     }
   }
 
@@ -4055,11 +5391,12 @@ async function generateSlotAiImage(targetSlot, customPrompt, isBatch) {
       aspectRatio: '16:9',
       slotRole: dim.slotKey,
       onPromptResolved: function (resolvedEng) {
-        if (!isBatch && $('#ai-img-prompt')) $('#ai-img-prompt').value = resolvedEng;
+        const guarded = enforceKoreanVisualPrompt(resolvedEng, { slotRole: dim.slotKey });
+        if (!isBatch && $('#ai-img-prompt')) $('#ai-img-prompt').value = guarded;
       }
     });
     obj.show_visual = true;
-    obj.imagePrompt = res.prompt || promptText;
+    obj.imagePrompt = enforceKoreanVisualPrompt(res.prompt || promptText, { slotRole: dim.slotKey });
     obj.visual_image = res.dataUrl;
     recordControlTowerImageLocal(res.engine || 'imagen-4.0-generate-001', 1);
     if (isThumb) renderT1(); else renderT2();
@@ -4069,12 +5406,12 @@ async function generateSlotAiImage(targetSlot, customPrompt, isBatch) {
         stEl.textContent = '✅ 생성 완료 (' + res.engine + ') — 슬롯에 즉시 적용되었습니다!';
       }
       $('#ai-img-modal').hidden = true;
-      toast('🎨 AI 비주얼 이미지가 생성되어 슬롯에 적용되었습니다! (' + res.engine + ')', { type: 'ok' });
+      toast('🎨 한국인 맞춤 AI 비주얼 이미지가 생성되어 슬롯에 적용되었습니다! (' + res.engine + ')', { type: 'ok' });
     }
     return true;
   } catch (err) {
     if (!isBatch) {
-      // 모달 내 단일 생성 실패 시: 거짓 성공 처리나 모달 강제 종료 없이 빨간색 에러 사유를 정확히 표시
+      // 모달/직접 생성 실패 시: 거짓 성공 처리나 모달 강제 종료 없이 빨간색 에러 사유를 정확히 표시
       if (stEl) {
         stEl.style.color = 'var(--red)';
         stEl.textContent = '❌ AI 이미지 생성 실패: ' + err.message;
@@ -4082,15 +5419,17 @@ async function generateSlotAiImage(targetSlot, customPrompt, isBatch) {
       toast('❌ AI 이미지 생성 실패: ' + err.message, { type: 'err', ms: 6500 });
       return false;
     }
-    // 상단 [전체 비주얼 일괄 생성] 배치 실행 시에만 오프라인 폴백 허용
+    // 상단 [전체 비주얼 일괄 생성] 배치 실행 시에만 오프라인 안전 웜 에디토리얼 폴백 허용 (오피스 스톡 절대 금지)
     obj.show_visual = true;
-    const pool = getStockPool(dim.slotKey);
-    const nextIdx = ((Number(obj.stock_index) || 0) + 1) % Math.max(1, (pool.stocks || []).length);
-    obj.stock_index = nextIdx;
-    const stockUrl = (pool.stocks || [])[nextIdx];
-    if (IC && IC.urlToSafeDataUrl) {
-      obj.visual_image = await IC.urlToSafeDataUrl(stockUrl, { width: dim.w, height: dim.h, primary: S.brand.primary, variant: nextIdx + 1 });
-    }
+    obj.stock_index = ((Number(obj.stock_index) || 0) + 1) % 3;
+    obj.visual_image = generateWarmEditorialVisualDataUrl({
+      width: dim.w,
+      height: dim.h,
+      primary: (S && S.brand && S.brand.primary) || '#1E3932',
+      slotRole: dim.slotKey,
+      domainKey: detectLandingDomain(getCampaignContextText()),
+      variant: obj.stock_index
+    });
     if (isThumb) renderT1(); else renderT2();
     return false;
   } finally {
@@ -4177,7 +5516,7 @@ async function autoGenerateCampaignVisuals(forceRegen) {
     const obj = isThumb ? S.t1 : S.t2.blocks[slot - 1];
     if (!obj) continue;
     const dim = getSlotDimensions(slot);
-    const prompt = getDefaultSlotPrompt(slot);
+    const prompt = enforceKoreanVisualPrompt(getDefaultSlotPrompt(slot), { slotRole: dim.slotKey });
     try {
       const res = await Eng.generateImage(prompt, {
         width: dim.w,
@@ -4213,7 +5552,18 @@ function bind() {
     if (t.closest('#nav-wz')) return setWebzine(!S.meta.use_webzine);
 
     const pal = t.closest('[data-pal]');
-    if (pal) { const [p, sc] = pal.dataset.pal.split(','); S.brand.primary = p; S.brand.secondary = sc; renderBrand(); return; }
+    if (pal) {
+      const [p, sc] = pal.dataset.pal.split(',');
+      S.brand.primary = normalizeHexColor(p, true) || p;
+      S.brand.secondary = normalizeHexColor(sc, true) || deriveHarmoniousTint(S.brand.primary).lt;
+      S.brand.color_locked = true;
+      if (S.t2 && (!S.t2.bg_color || S.t2.bg_color.toUpperCase() === '#F8FAFC' || /^#F[0-9A-F]{5}$/i.test(S.t2.bg_color))) {
+        S.t2.bg_color = S.brand.secondary;
+        if ($('#lc')) $('#lc').style.background = S.t2.bg_color;
+      }
+      renderBrand();
+      return;
+    }
 
     const exday = t.closest('[data-exday]');
     if (exday) { const d = exday.dataset.exday, i = S.t4.exclude_days.indexOf(d); if (i === -1) S.t4.exclude_days.push(d); else S.t4.exclude_days.splice(i, 1); return renderT4(); }
@@ -4365,13 +5715,19 @@ function bind() {
           updateAiKeyBadge();
           return toast('🔑 AI 엔진 설정이 저장되었습니다. (인터뷰 봇과 자동 공유)', { type: 'ok' });
         }
+        case 'color-lock-toggle': {
+          S.brand.color_locked = !S.brand.color_locked;
+          renderBrand();
+          return toast(S.brand.color_locked ? '🔒 브랜드 컬러(' + S.brand.primary + ')를 고정했습니다. 로고를 교체해도 유지됩니다.' : '🔓 브랜드 컬러 고정을 해제했습니다.', { type: 'ok' });
+        }
         case 'vslot-toggle': return toggleSlotVisual(a.dataset.step);
         case 'vslot-stock': return cycleSlotStock(a.dataset.step);
         case 'vslot-stock-all': {
           [1, 3, 4].forEach(st => cycleSlotStock(st, true));
-          return toast('🔄 3대 비주얼 슬롯(1단·3단·4단)을 모두 다음 추천 스톡 사진으로 교체했습니다!', { type: 'ok' });
+          return toast('🔄 3대 비주얼 슬롯(1단·3단·4단)을 모두 다음 비주얼 시드로 교체했습니다!', { type: 'ok' });
         }
         case 'vslot-ai': return openAiImgModal(a.dataset.step);
+        case 'vslot-ai-direct': return await runDirectSlotAiImage(a.dataset.step);
         case 'vslot-ai-all': return await runBatchVisualAi();
         case 'ai-img-close': $('#ai-img-modal').hidden = true; return;
         case 'ai-img-translate': return await translateAiImgPrompt();
@@ -4397,18 +5753,47 @@ function bind() {
     if (t.id === 'f-apply') S.t1.apply = readText(t);
     if (t.id === 'f-cancel') S.t1.cancel = readText(t);
     if (t.id === 't-badge') S.t1.badge = readText(t);
-    if (t.id === 't-head') S.t1.headline = readText(t);
+    if (t.id === 't-head') { S.t1.headline = readText(t); applyThumbnailAutoFitTypography(); }
     if (t.id === 't-sub') S.t1.subtext = readText(t);
     if (t.id === 'form-title') S.t3.form_title = readText(t);
     if (t.id === 'form-guide') { S.t3.guide_text = readText(t); updateGuidePreview(); }
     if (t.matches('[data-q][data-o][data-f]')) { S.t3.questions[+t.dataset.q].options[+t.dataset.o][t.dataset.f] = t.value; validateRow(t.closest('tr')); }
     if (t.dataset && t.dataset.qtext !== undefined) S.t3.questions[+t.dataset.qtext].text = readText(t);
     if (t.dataset && t.dataset.branch !== undefined) S.t2.branch_links[+t.dataset.branch] = t.value.trim();
-    if (t.id === 'c-primary' || t.id === 'c-secondary') { S.brand[t.id === 'c-primary' ? 'primary' : 'secondary'] = t.value; renderBrand(); }
-    if (t.id === 'c-primary-hex' || t.id === 'c-secondary-hex') { if (isHex(t.value)) { S.brand[t.id === 'c-primary-hex' ? 'primary' : 'secondary'] = t.value; renderBrand(); } }
+    if (t.dataset && t.dataset.vprompt !== undefined) {
+      const vp = t.dataset.vprompt;
+      if (vp === 'thumb') S.t1.imagePrompt = t.value;
+      else if (S.t2.blocks[+vp - 1]) S.t2.blocks[+vp - 1].imagePrompt = t.value;
+    }
+    if (t.id === 'c-primary') {
+      const norm = normalizeHexColor(t.value, true);
+      if (norm) {
+        S.brand.primary = norm;
+        S.brand.secondary = deriveHarmoniousTint(norm).lt;
+        S.brand.color_locked = true;
+        renderBrand();
+      }
+    }
+    if (t.id === 'c-secondary') {
+      const norm = normalizeHexColor(t.value, true);
+      if (norm) { S.brand.secondary = norm; renderBrand(); }
+    }
+    if (t.id === 'c-primary-hex') {
+      const norm = normalizeHexColor(t.value, false);
+      if (norm) {
+        S.brand.primary = norm;
+        S.brand.secondary = deriveHarmoniousTint(norm).lt;
+        S.brand.color_locked = true;
+        renderBrand();
+      }
+    }
+    if (t.id === 'c-secondary-hex') {
+      const norm = normalizeHexColor(t.value, false);
+      if (norm) { S.brand.secondary = norm; renderBrand(); }
+    }
     if (t.id === 'bg-color' || (t.id === 'bg-hex' && isHex(t.value))) { S.t2.bg_color = t.value; $('#lc').style.background = t.value; $('#bg-hex').value = t.value; if (isHex(t.value)) $('#bg-color').value = t.value; }
     if (t.id === 'wz-base-url' || t.id === 'wz-base-url2') { S.meta.webzine_base_url = t.value.trim(); $('#wz-base-url').value = t.value; $('#wz-base-url2').value = t.value; }
-    if (t.id === 'lc' || t.closest('#lc')) { syncLandingFromDom(); applyZoom(); }
+    if (t.id === 'lc' || t.closest('#lc')) { syncLandingFromDom(); applyHeroAutoFitTypography(); applyZoom(); }
 
     // 탭 4·5 실시간 입력 반영 + 커서 유지 실시간 프리뷰 업데이트
     const sc = t.dataset && t.dataset.sc, mi = +(t.dataset && t.dataset.mi), bi = +(t.dataset && t.dataset.bi);
@@ -4514,7 +5899,16 @@ function bind() {
       try {
         const url = await compressFile(f);
         if (t.id === 'thumb-bg-file') { S.t1.bg_image = url; renderT1(); }
-        else if (t.id === 'logo-file') { S.brand.logo = url; renderBrand(); }
+        else if (t.id === 'logo-file') {
+          const lockedBefore = !!(S.brand && S.brand.color_locked);
+          const lockedHex = S.brand.primary;
+          S.brand.logo = url;
+          if (lockedBefore && normalizeHexColor(lockedHex, true)) {
+            S.brand.primary = normalizeHexColor(lockedHex, true);
+          }
+          renderBrand();
+          toast(lockedBefore ? ('🖼️ 로고 적용 완료! 고정된 브랜드 컬러(' + S.brand.primary + ')가 그대로 유지되었습니다.') : '🖼️ 로고가 화이트 패드 배지에 선명하게 적용되었습니다.', { type: 'ok' });
+        }
         else if (t.dataset.act === 'vslot-upload') {
           syncFromDom();
           const st = t.dataset.step;
@@ -4541,6 +5935,23 @@ function bind() {
   // 포커스 아웃: 안내 문구 URL 보정 + 탭 4·5 프리뷰/금지어/@시트 자동 갱신
   document.addEventListener('focusout', e => {
     const t = e.target;
+    if (t.id === 'c-primary-hex') {
+      const norm = normalizeHexColor(t.value, true);
+      if (norm) {
+        S.brand.primary = norm;
+        S.brand.secondary = deriveHarmoniousTint(norm).lt;
+        S.brand.color_locked = true;
+        t.value = norm;
+        renderBrand();
+      } else {
+        t.value = S.brand.primary;
+      }
+    }
+    if (t.id === 'c-secondary-hex') {
+      const norm = normalizeHexColor(t.value, true);
+      if (norm) { S.brand.secondary = norm; t.value = norm; renderBrand(); }
+      else { t.value = S.brand.secondary; }
+    }
     if (t.id === 'form-guide') { const r = fixUrlSpacing(readText(t)); if (r.count) { setText(t, r.text); toast('✅ 안내 문구의 URL ' + r.count + '개 앞뒤 공백을 보정했습니다.', { type: 'ok' }); } updateGuidePreview(); }
     if (t.id === 'f-title') updateTitleCounter();
     if (t.dataset && (t.dataset.mvar !== undefined || t.hasAttribute('data-mbody') || t.dataset.carin !== undefined)) {
@@ -4675,6 +6086,9 @@ function init() {
 
   window.LB = { state: () => { syncFromDom(); return S; }, qaMeta: () => ACTIVE_QA_META, paidList: () => PAID_INTAKE_LIST, toCampaignMaster, fixUrlSpacing, fixSheetVars, findBannedWords, loadPreset,
                 openState: d => { S = stateFromData(d, null); renderAll(); renderExternalPlatformGuard(true); renderQuickModeBanner(true); if (!S.meta.skip_image_gen && (S.meta.auto_generate_visuals || S.meta.industry_code === 'custom_ai')) autoGenerateCampaignVisuals(false); },
+                sanitizeAndDecomposeCampaignJson, stripInternalMetaLabels, smartCompleteCopy, isBrokenOrTruncatedText, detectLandingDomain,
+                enforceKoreanVisualPrompt, buildDomainSlotPrompt, generateWarmEditorialVisualDataUrl, getDefaultSlotPrompt, getSlotVisualSrc, runDirectSlotAiImage,
+                normalizeHexColor, applyBrandColorHarmony, deriveHarmoniousTint, computeBrandHarmonyTokens, computeRelativeLuminance, renderBrand,
                 refreshIntake, loadIntake, loadDemoIntakeList, loadLocalBridgeToCockpit, renderQaPostItBanner, renderExternalPlatformGuard, renderQuickModeBanner, fillDeferredAiVisuals, classifyQaMemo,
                 refreshBillingStats, renderBillingDashboard, saveBillingDailyLimit, applyBillingSimulatorOverride, restoreBillingRealValues, saveBillingPrepaidCredit, recordControlTowerImageLocal, getBillingState: () => computeBillingViewModel(loadLocalBillingState()),
                 doThumbPng, doLandingPng, doFriendtalkJpg, doCarouselPng, doZip, switchTab, switchMenu, setWebzine, setZoom, runPinpointAi, toggleSlotVisual, cycleSlotStock, openAiImgModal, translateAiImgPrompt, generateSlotAiImage, runBatchVisualAi, autoGenerateCampaignVisuals, withCapture, compressFile, updateAiKeyBadge };

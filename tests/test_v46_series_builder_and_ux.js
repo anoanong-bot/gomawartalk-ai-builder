@@ -68,9 +68,9 @@ async function run() {
 
   logs.push('=== V4.6 Series Message Builder, Real AI Consulting, Refresh Quota Lock & UX Verification ===');
 
-  // [1] Static Integrity & Cache Bust ?v=4.6.2 (InterviewBot) / ?v=4.6.0 (Locked LandingBuilder/Proposal)
-  logs.push('\n[1] Static Integrity, Cache Bust ?v=4.6.2 & Zero Forbidden Terms');
-  assert(botHtml.includes('engines/RagInterviewEngine.js?v=4.6.2'), 'InterviewBot.html loads RagInterviewEngine.js?v=4.6.2');
+  // [1] Static Integrity & Cache Bust ?v=4.6.3 (InterviewBot) / ?v=4.6.0 (Locked LandingBuilder/Proposal)
+  logs.push('\n[1] Static Integrity, Cache Bust ?v=4.6.3 & Zero Forbidden Terms');
+  assert(botHtml.includes('engines/RagInterviewEngine.js?v=4.6.3'), 'InterviewBot.html loads RagInterviewEngine.js?v=4.6.3');
   assert(lbHtml.includes('engines/RagInterviewEngine.js?v=4.6.0'), 'LandingBuilder.html loads RagInterviewEngine.js?v=4.6.0');
   assert(propHtml.includes('content="4.6.0"'), 'Proposal.html carries V4.6.0 version meta');
   assert(gsSrc.indexOf('`') === -1, 'Backend_Proxy.gs keeps 0 backticks');
@@ -537,7 +537,170 @@ async function run() {
     'V4.6.2 Static Checks: Turn 1 consultingReply gate removed, Signal-vs-Noise prompt mounted, mechanical template completely removed'
   );
 
-  logs.push('\n=== V4.6.2 SUMMARY: ' + pass + ' PASS / ' + fail + ' FAIL ===');
+  // [11] V4.6.3: Brand Color HEX Direct Input + 3 HSL Sliders + Logo AI Palette Two-Way Sync & Campaign JSON Fidelity
+  logs.push('\n[11] V4.6.3: Brand Color HEX Direct Input, 3 HSL Sliders, Logo AI Chips & Campaign JSON Fidelity');
+  assert(
+    botHtml.includes('id="custom-color-hex-input"') &&
+    botHtml.includes('placeholder="#1E3932"') &&
+    botHtml.includes('maxlength="7"') &&
+    botHtml.includes('spellcheck="false"') &&
+    botHtml.includes('autocomplete="off"') &&
+    botHtml.includes('autocapitalize="characters"'),
+    'V4.6.3 UI: #custom-color-hex-input carries all required mobile/PC input convenience attributes'
+  );
+  assert(
+    botHtml.includes('id="custom-color-swatch"') &&
+    botHtml.includes('id="custom-color-preview-pill"') &&
+    botHtml.includes('id="color-slider-h"') &&
+    botHtml.includes('id="color-slider-s"') &&
+    botHtml.includes('id="color-slider-l"') &&
+    botHtml.includes('id="logo-ai-color-chips"'),
+    'V4.6.3 UI: Live swatch, contrast preview pill, 3 HSL slider bars & logo AI recommendation chips mounted'
+  );
+
+  // Runtime test of extracted V4.6.3 Brand Color Studio functions
+  const colorBlock = botHtml.match(/function normalizeValidHex\(hex, fallback\) \{[\s\S]*?function computeSoftBgFromHex\(hex\) \{[\s\S]*?\r?\n\}/);
+  assert(!!colorBlock, 'V4.6.3 Runtime: Brand color normalization/HSL/sync block extracted cleanly');
+  const cST = {
+    brandName: '청라ABA아동발달연구소',
+    subIndustry: '아동발달·ABA센터',
+    brandAssets: {
+      colorThemeId: 'charcoal',
+      colorThemeLabel: '차콜 네이비',
+      primaryColor: '#182232',
+      secondaryColor: '#F6F7F9',
+      isCustomColor: false,
+      logoDominantHex: '#2B5876',
+      logoPalette: []
+    }
+  };
+  const mkColorEl = (val) => {
+    const classes = new Set();
+    return {
+      value: val || '',
+      textContent: '',
+      innerHTML: '',
+      style: {},
+      dataset: {},
+      classList: {
+        add(c) { classes.add(c); },
+        remove(c) { classes.delete(c); },
+        toggle(c, force) { if (force === undefined) { if (classes.has(c)) classes.delete(c); else classes.add(c); } else if (force) classes.add(c); else classes.delete(c); },
+        contains(c) { return classes.has(c); }
+      }
+    };
+  };
+  const cEls = {
+    '#custom-color-swatch': mkColorEl(),
+    '#custom-color-picker': mkColorEl('#182232'),
+    '#custom-color-hex': mkColorEl(),
+    '#custom-color-preview-pill': mkColorEl(),
+    '#custom-color-hex-input': mkColorEl('#182232'),
+    '#color-slider-h': mkColorEl('217'),
+    '#color-slider-s': mkColorEl('35'),
+    '#color-slider-l': mkColorEl('15'),
+    '#color-val-h': mkColorEl(),
+    '#color-val-s': mkColorEl(),
+    '#color-val-l': mkColorEl(),
+    '#selected-color-badge': mkColorEl(),
+    '#color-theme-grid': mkColorEl(),
+    '#logo-ai-color-chips': mkColorEl()
+  };
+  let textLogoSyncedCount = 0;
+  const cApi = new Function(
+    'ST', '$', '$$', 'updateTextLogoPreview',
+    colorBlock[0] + '\nreturn { normalizeValidHex, parseHexColorInput, hexToRgb, hexToHsl, hslToHex, getContrastTextForHex, buildLogoAiPalette, applyBrandColorTheme, syncBrandColorControls, applyCustomBrandHex, commitHexColorInput, computeSoftBgFromHex };'
+  )(
+    cST,
+    sel => cEls[sel] || null,
+    () => [],
+    () => { textLogoSyncedCount++; }
+  );
+
+  // 1) Parsing & normalization tests (#1E3932, 1e3932, #abc, invalid, mid-typing no-clobber)
+  assert(cApi.parseHexColorInput('#1E3932', false) === '#1E3932', 'V4.6.3 Parse: "#1E3932" recognized immediately');
+  assert(cApi.parseHexColorInput('1e3932', false) === '#1E3932', 'V4.6.3 Parse: "1e3932" (no #, lowercase) normalized to "#1E3932"');
+  assert(cApi.parseHexColorInput('#1e3', false) === null && cApi.parseHexColorInput('#1e3', true) === '#11EE33', 'V4.6.3 Parse: 3-digit "#1e3" does NOT clobber mid-typing and expands to "#11EE33" on commit');
+  assert(cApi.parseHexColorInput('abc', true) === '#AABBCC', 'V4.6.3 Parse: 3-digit "abc" expands to "#AABBCC" on commit');
+  assert(cApi.parseHexColorInput('#GGGGGG', true) === null && cApi.parseHexColorInput('hello', true) === null, 'V4.6.3 Parse: Invalid strings cleanly rejected');
+
+  // 2) HEX -> 3 HSL sliders + preview + state sync (exact #1E3932 preservation!)
+  cEls['#custom-color-hex-input'].value = '1e3932';
+  cApi.commitHexColorInput();
+  assert(
+    cST.brandAssets.primaryColor === '#1E3932' &&
+    cEls['#custom-color-hex-input'].value === '#1E3932' &&
+    cEls['#custom-color-picker'].value === '#1E3932' &&
+    cEls['#custom-color-swatch'].style.background === '#1E3932' &&
+    cEls['#custom-color-preview-pill'].style.color === '#FFFFFF' &&
+    Number(cEls['#color-slider-h'].value) === 164 &&
+    Number(cEls['#color-slider-s'].value) === 31 &&
+    Number(cEls['#color-slider-l'].value) === 17 &&
+    cEls['#color-slider-s'].style.background.includes('hsl(164,') &&
+    textLogoSyncedCount >= 1,
+    'V4.6.3 Sync (HEX -> Sliders/Preview/State): "1e3932" -> "#1E3932", HSL=(164,31,17), dark contrast=#FFFFFF & live gradient tracks updated'
+  );
+
+  // 3) Invalid input on blur safely reverts to last valid HEX (#1E3932)
+  cEls['#custom-color-hex-input'].value = '#ZZZ999';
+  cApi.commitHexColorInput();
+  assert(
+    cST.brandAssets.primaryColor === '#1E3932' && cEls['#custom-color-hex-input'].value === '#1E3932',
+    'V4.6.3 Revert: Invalid string "#ZZZ999" on blur safely restores previous valid "#1E3932"'
+  );
+
+  // 4) Bright pastel contrast readability check
+  cApi.applyCustomBrandHex('#E6F4EA', { preserveHexInput: false });
+  assert(
+    cApi.getContrastTextForHex('#E6F4EA') === '#0F172A' && cEls['#custom-color-preview-pill'].style.color === '#0F172A',
+    'V4.6.3 Contrast: Bright pastel "#E6F4EA" automatically switches preview text to dark "#0F172A"'
+  );
+
+  // 5) 3 HSL sliders -> HEX input & state sync
+  const sliderHex = cApi.hslToHex(210, 60, 40);
+  cApi.applyCustomBrandHex(sliderHex, { preserveHexInput: false, hslOverride: { h: 210, s: 60, l: 40 } });
+  assert(
+    sliderHex === '#2966A3' && cEls['#custom-color-hex-input'].value === '#2966A3' && cST.brandAssets.primaryColor === '#2966A3',
+    'V4.6.3 Sync (Sliders -> HEX): HSL(210,60,40) updates HEX input & state to "#2966A3"'
+  );
+
+  // 6) Logo AI recommendation palette & chip -> HEX + sliders sync
+  const logoPal = cApi.buildLogoAiPalette('#1E3932', []);
+  assert(logoPal.length === 3 && logoPal[0].hex === '#1E3932', 'V4.6.3 Logo AI Palette: Generates 3 harmonious AI chips anchored on "#1E3932"');
+  cApi.applyCustomBrandHex(logoPal[0].hex, { labelPrefix: '로고 AI 추천', preserveHexInput: false });
+  assert(
+    cST.brandAssets.primaryColor === '#1E3932' && cEls['#custom-color-hex-input'].value === '#1E3932',
+    'V4.6.3 Sync (Logo AI Chip -> HEX/Sliders): Clicking chip syncs "#1E3932" across HEX input, sliders & state'
+  );
+
+  // 7) Final CampaignMaster JSON preserves exact #1E3932 primary_color
+  const hexMaster = Consult.assembleCampaign(null, {
+    sectorId: 'professional',
+    subIndustry: '아동발달·ABA센터',
+    brandName: '청라ABA아동발달연구소',
+    answers: {
+      1: '영유아 발달관찰가이드 안내',
+      2: "가장 걱정되는 부분은? — '호명 반응' / '눈맞춤' / '가리키기'",
+      3: '신청이 정상 접수되었습니다.',
+      4: '1일 뒤 핵심 관찰 가이드 발송',
+      5: '건너뛰기'
+    },
+    brandAssets: {
+      colorThemeId: 'custom',
+      colorThemeLabel: '직접 선택 (#1E3932)',
+      primaryColor: cST.brandAssets.primaryColor,
+      secondaryColor: cST.brandAssets.secondaryColor,
+      photos: [],
+      photoMode: 'ai_auto'
+    }
+  });
+  assert(
+    hexMaster && hexMaster.brand_assets && hexMaster.brand_assets.primary_color === '#1E3932' &&
+    hexMaster.brand_assets.color_theme_label === '직접 선택 (#1E3932)',
+    'V4.6.3 Campaign JSON: Final assembled CampaignMaster preserves exact brand_assets.primary_color="#1E3932"'
+  );
+
+  logs.push('\n=== V4.6.3 SUMMARY: ' + pass + ' PASS / ' + fail + ' FAIL ===');
   process.stdout.write(logs.join('\n') + '\n');
   process.exit(fail > 0 ? 1 : 0);
 }

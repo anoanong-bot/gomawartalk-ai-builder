@@ -11,7 +11,7 @@
 <!-- 고마워톡 로컬 지식 카트리지 & 5단계 컨설턴트 인터뷰 엔진 (file:// 더블클릭 100% 호환) -->
 <script src="data/GomawartalkManual.js"></script>
 <script src="data/AlimtalkTemplates.js"></script>
-<script src="engines/RagInterviewEngine.js?v=4.6.2"></script>
+<script src="engines/RagInterviewEngine.js?v=4.6.3"></script>
 
 <style>
 :root {
@@ -1792,11 +1792,232 @@ button { cursor: pointer; border: none; background: none; }
 .color-meta small { display: block; font-size: 16px; font-weight: 400; color: #475569; margin-top: 2px; }
 
 .custom-color-panel {
-  padding: 14px; border-radius: 14px; background: var(--g50);
-  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: 14px;
+  border-radius: 16px;
+  background: var(--g50);
+  border: 1px solid var(--g200);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
 }
-.custom-color-panel input[type="color"] {
-  width: 48px; height: 42px; border: 1px solid var(--g300); border-radius: 10px; background: #fff; cursor: pointer;
+.logo-ai-palette-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed var(--g200);
+}
+.logo-ai-palette-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.logo-ai-palette-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--blue-dk);
+}
+.logo-ai-chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.logo-ai-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 99px;
+  background: #FFFFFF;
+  border: 1.5px solid var(--g200);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--g900);
+  transition: all 0.14s ease;
+  max-width: 100%;
+}
+.logo-ai-chip.active {
+  border-color: var(--blue);
+  background: var(--blue-lt);
+  color: var(--blue-dk);
+}
+.logo-ai-chip-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid rgba(15, 23, 42, 0.18);
+  flex-shrink: 0;
+}
+.hex-studio-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+}
+.hex-swatch-trigger {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  border: 2px solid rgba(15, 23, 42, 0.14);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.35), 0 2px 8px rgba(15, 23, 42, 0.1);
+  flex-shrink: 0;
+  cursor: pointer;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+.hex-swatch-trigger input[type="color"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  border: none;
+  padding: 0;
+}
+.hex-input-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.hex-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+.hex-field-label {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--g700);
+  white-space: nowrap;
+}
+.hex-preview-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.4;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hex-input-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.hex-code-input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  height: 40px;
+  padding: 0 11px;
+  border-radius: 11px;
+  border: 1.5px solid var(--g300);
+  background: #FFFFFF;
+  color: var(--g900);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.hex-code-input:focus {
+  outline: none;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(88, 60, 240, 0.14);
+}
+.hex-code-input.is-invalid {
+  border-color: var(--red);
+  box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.12);
+}
+.color-sliders-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  width: 100%;
+  min-width: 0;
+}
+.hsl-slider-row {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) 40px;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+.hsl-slider-lbl {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--g700);
+  white-space: nowrap;
+}
+.hsl-slider-val {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--g500);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.hsl-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  height: 12px;
+  border-radius: 99px;
+  outline: none;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  cursor: pointer;
+}
+.hsl-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  border: 2.5px solid #1E293B;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+  cursor: pointer;
+}
+.hsl-range::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  border: 2.5px solid #1E293B;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+  cursor: pointer;
+}
+.hex-studio-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--g500);
 }
 
 /* 실사 사진 최대 3장 슬롯 그리드 */
@@ -6055,13 +6276,48 @@ button { cursor: pointer; border: none; background: none; }
             <span class="opt-badge" id="selected-color-badge">자동 추천</span>
           </div>
           <div class="color-grid" id="color-theme-grid"></div>
-          <div class="custom-color-panel" id="custom-color-panel" hidden>
-            <input type="color" id="custom-color-picker" value="#182232">
-            <div style="flex:1;min-width:140px">
-              <div style="font-size:17px;font-weight:800;color:var(--g900)">직접 선택한 컬러: <code id="custom-color-hex">#182232</code></div>
-              <div style="font-size:16px;color:var(--g500)">배경색은 눈이 편안한 톤으로 자동 매칭돼요</div>
+          <div class="custom-color-panel" id="custom-color-panel">
+            <div class="logo-ai-palette-wrap" id="logo-ai-palette-wrap" hidden>
+              <div class="logo-ai-palette-head">
+                <span class="logo-ai-palette-title">✨ 로고 AI 추천 컬러</span>
+                <button type="button" class="btn-mini blue" id="btn-extract-logo-color" style="padding:5px 10px;font-size:12.5px" hidden>로고 대표색 적용</button>
+              </div>
+              <div class="logo-ai-chips-row" id="logo-ai-color-chips"></div>
             </div>
-            <button type="button" class="btn-mini blue" id="btn-extract-logo-color" hidden>✨ 로고 톤 자동 맞춤</button>
+            <div class="hex-studio-top">
+              <label class="hex-swatch-trigger" id="custom-color-swatch" title="컬러 팔레트 열기" style="background:#182232">
+                <input type="color" id="custom-color-picker" value="#182232" aria-label="브랜드 컬러 선택기">
+              </label>
+              <div class="hex-input-col">
+                <div class="hex-label-row">
+                  <label class="hex-field-label" for="custom-color-hex-input">HEX 직접 입력</label>
+                  <span class="hex-preview-pill" id="custom-color-preview-pill" style="background:#182232;color:#FFFFFF">Aa <code id="custom-color-hex" style="font:inherit">#182232</code></span>
+                </div>
+                <div class="hex-input-row">
+                  <input type="text" id="custom-color-hex-input" class="hex-code-input" value="#182232" placeholder="#1E3932" maxlength="7" spellcheck="false" autocomplete="off" autocapitalize="characters" aria-label="HEX 컬러 코드 직접 입력">
+                </div>
+              </div>
+            </div>
+            <div class="color-sliders-wrap" id="color-sliders-wrap">
+              <div class="hsl-slider-row">
+                <span class="hsl-slider-lbl">색상</span>
+                <input type="range" class="hsl-range" id="color-slider-h" min="0" max="360" step="1" value="217" aria-label="색상(Hue) 조절">
+                <span class="hsl-slider-val" id="color-val-h">217°</span>
+              </div>
+              <div class="hsl-slider-row">
+                <span class="hsl-slider-lbl">채도</span>
+                <input type="range" class="hsl-range" id="color-slider-s" min="0" max="100" step="1" value="35" aria-label="채도(Saturation) 조절">
+                <span class="hsl-slider-val" id="color-val-s">35%</span>
+              </div>
+              <div class="hsl-slider-row">
+                <span class="hsl-slider-lbl">명도</span>
+                <input type="range" class="hsl-range" id="color-slider-l" min="0" max="100" step="1" value="15" aria-label="명도(Lightness) 조절">
+                <span class="hsl-slider-val" id="color-val-l">15%</span>
+              </div>
+            </div>
+            <div class="hex-studio-foot">
+              <span>배경색은 눈이 편안한 톤으로 자동 매칭돼요</span>
+            </div>
           </div>
         </div>
 
@@ -6651,6 +6907,7 @@ const ST = {
     logoMode: 'text_auto', // 'text_auto' | 'image'
     logoName: '',
     logoDominantHex: '',
+    logoPalette: [],
     colorThemeId: '',
     colorThemeLabel: '',
     primaryColor: '#182232',
@@ -7435,7 +7692,7 @@ function resetInMemorySessionAndDraftState() {
   ST.summaryOpenIdx = 0;
   ST.summaryEditIdx = 0;
   ST.brandAssets = {
-    logoBase64: null, logoMode: 'text_auto', logoName: '', logoDominantHex: '',
+    logoBase64: null, logoMode: 'text_auto', logoName: '', logoDominantHex: '', logoPalette: [],
     colorThemeId: '', colorThemeLabel: '', primaryColor: '#182232', secondaryColor: '#F6F7F9',
     isCustomColor: false, photos: [null, null, null], photoSizesKB: [0, 0, 0], photoMode: 'ai_auto'
   };
@@ -8550,7 +8807,7 @@ function resetConsultFlow() {
   ST.summary = null;
   ST.lastGeneratedCampaign = null;
   ST.brandAssets = {
-    logoBase64: null, logoMode: 'text_auto', logoName: '', logoDominantHex: '',
+    logoBase64: null, logoMode: 'text_auto', logoName: '', logoDominantHex: '', logoPalette: [],
     colorThemeId: '', colorThemeLabel: '', primaryColor: '#182232', secondaryColor: '#F6F7F9',
     isCustomColor: false, photos: [null, null, null], photoSizesKB: [0, 0, 0], photoMode: 'ai_auto'
   };
@@ -10245,12 +10502,202 @@ async function submitBlackboxReport() {
 }
 
 /* ═══════════════ STEP 4: 브랜드 디자인 재료 수집 (로고 · 컬러 · 실사 최대 3장) ═══════════════ */
+function normalizeValidHex(hex, fallback) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '').trim());
+  return m ? ('#' + m[1].toUpperCase()) : (fallback || '#182232');
+}
+
+function parseHexColorInput(raw, allowShorthand) {
+  const s = String(raw == null ? '' : raw).trim();
+  if (!s) return null;
+  const m6 = /^#?([0-9a-f]{6})$/i.exec(s);
+  if (m6) return '#' + m6[1].toUpperCase();
+  if (allowShorthand) {
+    const m3 = /^#?([0-9a-f]{3})$/i.exec(s);
+    if (m3) {
+      const c = m3[1].toUpperCase();
+      return '#' + c[0] + c[0] + c[1] + c[1] + c[2] + c[2];
+    }
+  }
+  return null;
+}
+
+function hexToRgb(hex) {
+  const clean = normalizeValidHex(hex);
+  const n = parseInt(clean.slice(1), 16);
+  return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+}
+
+function hexToHsl(hex) {
+  const rgb = hexToRgb(hex);
+  const r = rgb.r / 255, g = rgb.g / 255, b = rgb.b / 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b);
+  let h = 0, s = 0;
+  const l = (max + min) / 2;
+  if (max !== min) {
+    const d = max - min;
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) / 6;
+    else if (max === g) h = ((b - r) / d + 2) / 6;
+    else h = ((r - g) / d + 4) / 6;
+  }
+  return {
+    h: Math.round(h * 360) % 360,
+    s: Math.round(s * 100),
+    l: Math.round(l * 100)
+  };
+}
+
+function hslToHex(h, s, l) {
+  const hh = ((Number(h) % 360) + 360) % 360;
+  const ss = Math.max(0, Math.min(100, Number(s) || 0)) / 100;
+  const ll = Math.max(0, Math.min(100, Number(l) || 0)) / 100;
+  const c = (1 - Math.abs(2 * ll - 1)) * ss;
+  const x = c * (1 - Math.abs(((hh / 60) % 2) - 1));
+  const m = ll - c / 2;
+  let r1 = 0, g1 = 0, b1 = 0;
+  if (hh < 60) { r1 = c; g1 = x; b1 = 0; }
+  else if (hh < 120) { r1 = x; g1 = c; b1 = 0; }
+  else if (hh < 180) { r1 = 0; g1 = c; b1 = x; }
+  else if (hh < 240) { r1 = 0; g1 = x; b1 = c; }
+  else if (hh < 300) { r1 = x; g1 = 0; b1 = c; }
+  else { r1 = c; g1 = 0; b1 = x; }
+  const toHex = v => Math.max(0, Math.min(255, Math.round((v + m) * 255))).toString(16).padStart(2, '0').toUpperCase();
+  return '#' + toHex(r1) + toHex(g1) + toHex(b1);
+}
+
+function getContrastTextForHex(hex) {
+  const rgb = hexToRgb(hex);
+  const lum = (0.299 * rgb.r + 0.587 * rgb.g + 0.114 * rgb.b) / 255;
+  return lum >= 0.62 ? '#0F172A' : '#FFFFFF';
+}
+
+function buildLogoAiPalette(dominantHex, extraHexList) {
+  const out = [];
+  const pushHex = (hx, role) => {
+    const clean = parseHexColorInput(hx, true);
+    if (!clean) return;
+    if (out.some(x => x.hex === clean)) return;
+    out.push({ hex: clean, role });
+  };
+  if (dominantHex) pushHex(dominantHex, '대표');
+  if (Array.isArray(extraHexList)) {
+    extraHexList.forEach((hx, i) => pushHex(hx, i === 0 ? '포인트' : '보조'));
+  }
+  if (out.length === 1) {
+    const baseHsl = hexToHsl(out[0].hex);
+    pushHex(hslToHex(baseHsl.h, Math.min(95, Math.max(20, baseHsl.s + 10)), Math.max(14, Math.min(34, baseHsl.l - 12))), '딥톤');
+    pushHex(hslToHex((baseHsl.h + 24) % 360, Math.min(85, Math.max(25, baseHsl.s)), Math.min(62, Math.max(32, baseHsl.l + 14))), '포인트');
+  }
+  return out.slice(0, 3);
+}
+
 function applyBrandColorTheme(id, label, primary, secondary, isCustom) {
+  const safePrimary = normalizeValidHex(primary, '#182232');
   ST.brandAssets.colorThemeId = id;
   ST.brandAssets.colorThemeLabel = label;
-  ST.brandAssets.primaryColor = primary;
-  ST.brandAssets.secondaryColor = secondary;
+  ST.brandAssets.primaryColor = safePrimary;
+  ST.brandAssets.secondaryColor = secondary || computeSoftBgFromHex(safePrimary);
   ST.brandAssets.isCustomColor = !!isCustom;
+}
+
+function syncBrandColorControls(hex, opts) {
+  opts = opts || {};
+  const cleanHex = normalizeValidHex(hex || ST.brandAssets.primaryColor, '#182232');
+  const hsl = opts.hslOverride || hexToHsl(cleanHex);
+  const contrastColor = getContrastTextForHex(cleanHex);
+
+  const swatchEl = $('#custom-color-swatch');
+  if (swatchEl) swatchEl.style.background = cleanHex;
+  const pickerEl = $('#custom-color-picker');
+  if (pickerEl) pickerEl.value = cleanHex;
+  const hexCodeEl = $('#custom-color-hex');
+  if (hexCodeEl) hexCodeEl.textContent = cleanHex;
+  const previewPill = $('#custom-color-preview-pill');
+  if (previewPill) {
+    previewPill.style.background = cleanHex;
+    previewPill.style.color = contrastColor;
+  }
+
+  const hexInputEl = $('#custom-color-hex-input');
+  if (hexInputEl && !opts.preserveHexInput) {
+    hexInputEl.value = cleanHex;
+    hexInputEl.classList.remove('is-invalid');
+  }
+
+  const sH = $('#color-slider-h');
+  const sS = $('#color-slider-s');
+  const sL = $('#color-slider-l');
+  if (sH) {
+    sH.value = String(hsl.h);
+    sH.style.background = 'linear-gradient(90deg,#FF0000 0%,#FFFF00 17%,#00FF00 33%,#00FFFF 50%,#0000FF 67%,#FF00FF 83%,#FF0000 100%)';
+  }
+  if (sS) {
+    sS.value = String(hsl.s);
+    sS.style.background = 'linear-gradient(90deg, hsl(' + hsl.h + ',0%,' + hsl.l + '%) 0%, hsl(' + hsl.h + ',100%,' + hsl.l + '%) 100%)';
+  }
+  if (sL) {
+    sL.value = String(hsl.l);
+    sL.style.background = 'linear-gradient(90deg, #000000 0%, hsl(' + hsl.h + ',' + hsl.s + '%,50%) 50%, #FFFFFF 100%)';
+  }
+  if ($('#color-val-h')) $('#color-val-h').textContent = hsl.h + '°';
+  if ($('#color-val-s')) $('#color-val-s').textContent = hsl.s + '%';
+  if ($('#color-val-l')) $('#color-val-l').textContent = hsl.l + '%';
+
+  const badgeEl = $('#selected-color-badge');
+  if (badgeEl) badgeEl.textContent = ST.brandAssets.colorThemeLabel || cleanHex;
+
+  // 테마 그리드의 '직접 선택' 카드 선택 상태 및 스와치 실시간 동기화 (DOM 재렌더링 없이 포커스 유지)
+  const grid = $('#color-theme-grid');
+  if (grid) {
+    $$('[data-theme-id]', grid).forEach(btn => {
+      const id = btn.dataset.themeId;
+      const isSelected = ST.brandAssets.isCustomColor ? (id === 'custom') : (id === ST.brandAssets.colorThemeId);
+      btn.classList.toggle('selected', isSelected);
+      if (id === 'custom') {
+        const spans = $$('.color-swatch-pair span', btn);
+        if (spans[0]) spans[0].style.background = cleanHex;
+        if (spans[1]) spans[1].style.background = ST.brandAssets.secondaryColor || computeSoftBgFromHex(cleanHex);
+      }
+    });
+  }
+
+  // 로고 AI 추천 칩 활성 상태 동기화
+  const chipWrap = $('#logo-ai-color-chips');
+  if (chipWrap) {
+    $$('[data-logo-hex]', chipWrap).forEach(ch => {
+      ch.classList.toggle('active', String(ch.dataset.logoHex || '').toUpperCase() === cleanHex);
+    });
+  }
+  updateTextLogoPreview();
+}
+
+function applyCustomBrandHex(hex, opts) {
+  opts = opts || {};
+  const cleanHex = parseHexColorInput(hex, true);
+  if (!cleanHex) return null;
+  const labelPrefix = opts.labelPrefix || '직접 선택';
+  applyBrandColorTheme('custom', labelPrefix + ' (' + cleanHex + ')', cleanHex, computeSoftBgFromHex(cleanHex), true);
+  syncBrandColorControls(cleanHex, {
+    preserveHexInput: !!opts.preserveHexInput,
+    hslOverride: opts.hslOverride || null
+  });
+  return cleanHex;
+}
+
+function commitHexColorInput() {
+  const inp = $('#custom-color-hex-input');
+  if (!inp) return null;
+  const parsed = parseHexColorInput(inp.value, true);
+  if (parsed) {
+    inp.classList.remove('is-invalid');
+    return applyCustomBrandHex(parsed, { preserveHexInput: false });
+  }
+  const fallbackHex = normalizeValidHex(ST.brandAssets.primaryColor, '#182232');
+  inp.value = fallbackHex;
+  inp.classList.remove('is-invalid');
+  syncBrandColorControls(fallbackHex, { preserveHexInput: false });
+  return fallbackHex;
 }
 
 // 커스텀 컬러 선택 시 눈이 편안한 소프트 배경색(secondary) 자동 계산
@@ -10300,27 +10747,41 @@ function compressImageOnCanvas(file, maxWidth, quality, keepAlphaPng) {
           dataUrl = c.toDataURL('image/jpeg', 0.85);
         }
 
-        // 로고 대표 컬러 추출 (채도가 있는 어두운~중간 톤 픽셀 평균)
+        // 로고 대표 컬러 및 AI 추천 팔레트 최대 3색 추출 (채도가 있는 어두운~중간 톤 픽셀 클러스터링)
         let dominantHex = '';
+        let dominantPalette = [];
         if (keepAlphaPng) {
           try {
             const d = ctx.getImageData(0, 0, w, h).data;
             let rSum = 0, gSum = 0, bSum = 0, cnt = 0;
+            const buckets = {};
             for (let i = 0; i < d.length; i += 16) {
               const a = d[i + 3], r = d[i], g = d[i + 1], b = d[i + 2];
               if (a < 180) continue;
               if (r > 235 && g > 235 && b > 235) continue; // 흰 배경 제외
               rSum += r; gSum += g; bSum += b; cnt++;
+              const bk = (r >> 5) + '_' + (g >> 5) + '_' + (b >> 5);
+              if (!buckets[bk]) buckets[bk] = { r: 0, g: 0, b: 0, c: 0 };
+              buckets[bk].r += r; buckets[bk].g += g; buckets[bk].b += b; buckets[bk].c++;
             }
             if (cnt > 5) {
               const rr = Math.round(rSum / cnt), gg = Math.round(gSum / cnt), bb = Math.round(bSum / cnt);
               dominantHex = '#' + [rr, gg, bb].map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase();
+              const topBuckets = Object.keys(buckets)
+                .map(k => buckets[k])
+                .sort((a, b) => b.c - a.c)
+                .slice(0, 6)
+                .map(bk => {
+                  const br = Math.round(bk.r / bk.c), bg = Math.round(bk.g / bk.c), bb2 = Math.round(bk.b / bk.c);
+                  return '#' + [br, bg, bb2].map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase();
+                });
+              dominantPalette = buildLogoAiPalette(dominantHex, topBuckets);
             }
           } catch (e) {}
         }
 
         const kb = Math.max(1, Math.round((dataUrl.length * 0.75) / 1024));
-        resolve({ dataUrl, kb, dominantHex });
+        resolve({ dataUrl, kb, dominantHex, dominantPalette });
       };
       img.src = ev.target.result;
     };
@@ -10359,7 +10820,10 @@ function updateTextLogoPreview() {
   if (!livePrev) return;
   const typed = String(ST.brandName || ($('#brand-name-input') && $('#brand-name-input').value) || '').trim();
   const displayLabel = typed || ST.subIndustry || '상호명을 입력해 주세요';
-  livePrev.innerHTML = '<span class="text-logo-preview-pill" style="background:' + esc(ST.brandAssets.primaryColor) + '">✦ ' + esc(displayLabel) + '</span>';
+  const bg = normalizeValidHex(ST.brandAssets.primaryColor, '#182232');
+  const fg = getContrastTextForHex(bg);
+  const bd = fg === '#0F172A' ? ';border:1px solid rgba(15,23,42,0.16)' : '';
+  livePrev.innerHTML = '<span class="text-logo-preview-pill" style="background:' + esc(bg) + ';color:' + esc(fg) + bd + '">✦ ' + esc(displayLabel) + '</span>';
 }
 
 function proceedToStage5WithBrandGuard() {
@@ -10410,7 +10874,28 @@ function renderStage4BrandAssets() {
     $('#logo-preview-img').src = ST.brandAssets.logoBase64;
     $('#logo-preview-name').textContent = ST.brandAssets.logoName || '브랜드 로고 첨부됨';
   }
-  $('#btn-extract-logo-color').hidden = !(hasLogo && ST.brandAssets.logoDominantHex);
+  const logoPalette = (hasLogo && Array.isArray(ST.brandAssets.logoPalette) && ST.brandAssets.logoPalette.length)
+    ? ST.brandAssets.logoPalette
+    : (hasLogo && ST.brandAssets.logoDominantHex ? buildLogoAiPalette(ST.brandAssets.logoDominantHex, []) : []);
+  const logoPalWrap = $('#logo-ai-palette-wrap');
+  const logoChipsEl = $('#logo-ai-color-chips');
+  if (logoPalWrap) logoPalWrap.hidden = !logoPalette.length;
+  if ($('#btn-extract-logo-color')) $('#btn-extract-logo-color').hidden = !(hasLogo && ST.brandAssets.logoDominantHex);
+  if (logoChipsEl) {
+    logoChipsEl.innerHTML = logoPalette.map(item =>
+      '<button type="button" class="logo-ai-chip' + (normalizeValidHex(ST.brandAssets.primaryColor) === item.hex ? ' active' : '') + '" data-logo-hex="' + esc(item.hex) + '">' +
+        '<span class="logo-ai-chip-dot" style="background:' + esc(item.hex) + '"></span>' +
+        '<span>' + esc(item.role || '추천') + ' ' + esc(item.hex) + '</span>' +
+      '</button>'
+    ).join('');
+    $$('[data-logo-hex]', logoChipsEl).forEach(chip => {
+      chip.onclick = () => {
+        const hx = chip.dataset.logoHex;
+        if (!hx) return;
+        applyCustomBrandHex(hx, { labelPrefix: '로고 AI 추천', preserveHexInput: false });
+      };
+    });
+  }
 
   // 2) 브랜드 컬러 5종 + 직접 선택 카드
   if (!ST.brandAssets.colorThemeId) {
@@ -10430,7 +10915,7 @@ function renderStage4BrandAssets() {
 
   html += '<button type="button" class="color-card' + (ST.brandAssets.isCustomColor ? ' selected' : '') + '" data-theme-id="custom">' +
     '<div class="color-swatch-pair"><span style="background:' + esc(ST.brandAssets.primaryColor) + '"></span><span style="background:' + esc(ST.brandAssets.secondaryColor) + '"></span></div>' +
-    '<div class="color-meta"><b>🎨 직접 선택 / 로고 맞춤</b><small>원하는 HEX · 로고 톤</small></div>' +
+    '<div class="color-meta"><b>🎨 직접 선택 / 로고 맞춤</b><small>HEX 직접 입력 · 3색 바 조절</small></div>' +
   '</button>';
 
   grid.innerHTML = html;
@@ -10439,10 +10924,9 @@ function renderStage4BrandAssets() {
       const id = btn.dataset.themeId;
       if (id === 'custom') {
         const curHex = ST.brandAssets.logoDominantHex || ST.brandAssets.primaryColor || '#182232';
-        applyBrandColorTheme('custom', '직접 선택 (' + curHex + ')', curHex, computeSoftBgFromHex(curHex), true);
-        $('#custom-color-picker').value = curHex;
-        $('#custom-color-hex').textContent = curHex;
-        renderStage4BrandAssets();
+        applyCustomBrandHex(curHex, { labelPrefix: '직접 선택', preserveHexInput: false });
+        const hxIn = $('#custom-color-hex-input');
+        if (hxIn) { hxIn.focus(); hxIn.select(); }
       } else {
         const found = themes.find(x => x.id === id);
         if (found) {
@@ -10452,11 +10936,8 @@ function renderStage4BrandAssets() {
       }
     };
   });
-  $('#custom-color-panel').hidden = !ST.brandAssets.isCustomColor;
-  if (ST.brandAssets.isCustomColor) {
-    $('#custom-color-picker').value = ST.brandAssets.primaryColor;
-    $('#custom-color-hex').textContent = ST.brandAssets.primaryColor;
-  }
+  if ($('#custom-color-panel')) $('#custom-color-panel').hidden = false;
+  syncBrandColorControls(ST.brandAssets.primaryColor, { preserveHexInput: false });
 
   // 3) 실사 사진 최대 3장 슬롯
   const pGrid = $('#photo-slots-grid');
@@ -10634,7 +11115,15 @@ function renderStage5SummaryCard() {
 
   const heroEl = $('#summary-hero-card');
   if (heroEl) {
-    heroEl.style.background = 'linear-gradient(155deg, ' + ST.brandAssets.primaryColor + ' 0%, #0F172A 100%)';
+    const heroPrimary = (typeof normalizeValidHex === 'function')
+      ? normalizeValidHex(ST.brandAssets.primaryColor, '#182232')
+      : (ST.brandAssets.primaryColor || '#182232');
+    const heroIsLight = (typeof getContrastTextForHex === 'function')
+      ? (getContrastTextForHex(heroPrimary) === '#0F172A')
+      : false;
+    heroEl.style.background = heroIsLight
+      ? ('linear-gradient(155deg, rgba(15,23,42,0.72) 0%, rgba(15,23,42,0.92) 100%), ' + heroPrimary)
+      : ('linear-gradient(155deg, ' + heroPrimary + ' 0%, #0F172A 100%)');
     heroEl.innerHTML =
       '<div class="sum-hero-badges">' +
         '<span class="sum-hero-pill">' + (sec ? sec.icon : '✨') + ' ' + esc(toCleanDisplayText(ST.subIndustry, '') || (sec ? sec.shortTitle : '맞춤 업종')) + '</span>' +
@@ -13766,6 +14255,7 @@ $('#logo-file-input').addEventListener('change', async e => {
     ST.brandAssets.logoMode = 'image';
     ST.brandAssets.logoName = f.name + ' (' + res.kb + 'KB)';
     ST.brandAssets.logoDominantHex = res.dominantHex || '';
+    ST.brandAssets.logoPalette = Array.isArray(res.dominantPalette) ? res.dominantPalette : (res.dominantHex ? buildLogoAiPalette(res.dominantHex, []) : []);
     renderStage4BrandAssets();
   } catch (err) {
     alert(err.message);
@@ -13776,6 +14266,7 @@ $('#btn-logo-clear').onclick = () => {
   ST.brandAssets.logoMode = 'text_auto';
   ST.brandAssets.logoName = '';
   ST.brandAssets.logoDominantHex = '';
+  ST.brandAssets.logoPalette = [];
   renderStage4BrandAssets();
 };
 $('#btn-no-logo-mode').onclick = () => {
@@ -13783,19 +14274,51 @@ $('#btn-no-logo-mode').onclick = () => {
   ST.brandAssets.logoMode = 'text_auto';
   ST.brandAssets.logoName = '';
   ST.brandAssets.logoDominantHex = '';
+  ST.brandAssets.logoPalette = [];
   renderStage4BrandAssets();
 };
 $('#custom-color-picker').addEventListener('input', e => {
-  const hex = e.target.value.toUpperCase();
-  applyBrandColorTheme('custom', '직접 선택 (' + hex + ')', hex, computeSoftBgFromHex(hex), true);
-  $('#custom-color-hex').textContent = hex;
-  $('#selected-color-badge').textContent = ST.brandAssets.colorThemeLabel;
+  applyCustomBrandHex(e.target.value, { labelPrefix: '직접 선택', preserveHexInput: false });
+});
+if ($('#custom-color-hex-input')) {
+  $('#custom-color-hex-input').addEventListener('input', e => {
+    const raw = String(e.target.value || '');
+    const parsed = parseHexColorInput(raw, false);
+    if (parsed) {
+      e.target.classList.remove('is-invalid');
+      applyCustomBrandHex(parsed, { labelPrefix: '직접 선택', preserveHexInput: true });
+    } else {
+      const stripped = raw.trim();
+      const hasInvalidChar = stripped.length > 0 && !/^#?[0-9a-f]*$/i.test(stripped);
+      e.target.classList.toggle('is-invalid', hasInvalidChar);
+    }
+  });
+  $('#custom-color-hex-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      commitHexColorInput();
+      e.target.blur();
+    }
+  });
+  $('#custom-color-hex-input').addEventListener('blur', () => {
+    commitHexColorInput();
+  });
+}
+['#color-slider-h', '#color-slider-s', '#color-slider-l'].forEach(sel => {
+  const el = $(sel);
+  if (!el) return;
+  el.addEventListener('input', () => {
+    const h = Number($('#color-slider-h').value) || 0;
+    const s = Number($('#color-slider-s').value) || 0;
+    const l = Number($('#color-slider-l').value) || 0;
+    const hex = hslToHex(h, s, l);
+    applyCustomBrandHex(hex, { labelPrefix: '직접 선택', preserveHexInput: false, hslOverride: { h, s, l } });
+  });
 });
 $('#btn-extract-logo-color').onclick = () => {
   const hex = ST.brandAssets.logoDominantHex;
   if (!hex) return;
-  applyBrandColorTheme('custom', '로고 톤 자동 맞춤 (' + hex + ')', hex, computeSoftBgFromHex(hex), true);
-  renderStage4BrandAssets();
+  applyCustomBrandHex(hex, { labelPrefix: '로고 톤 자동 맞춤', preserveHexInput: false });
 };
 $('#photo-file-input').addEventListener('change', async e => {
   const f = e.target.files && e.target.files[0];
@@ -14068,6 +14591,16 @@ window.BOT = {
   submitVipCustomQuote,
   enterStage5Summary,
   renderStage5SummaryCard,
+  renderStage4BrandAssets,
+  parseHexColorInput,
+  hexToHsl,
+  hslToHex,
+  getContrastTextForHex,
+  applyBrandColorTheme,
+  applyCustomBrandHex,
+  syncBrandColorControls,
+  commitHexColorInput,
+  buildLogoAiPalette,
   generateAndSubmitCampaign,
   buildCampaignMasterJson: () => ST.lastGeneratedCampaign || Consult.assembleCampaign(null, {
     skipImageGen: true,
@@ -14088,7 +14621,10 @@ window.BOT = {
     scheduledSeries: Array.isArray(ST.scheduledSeries) ? ST.scheduledSeries.slice(0, 3) : [],
     pinnedConsultNotes: ST.pinnedConsultNotes.map(x => toCleanDisplayText(x, '')).filter(Boolean),
     partner: Object.assign({}, ST.partnerInfo, { businessName: toCleanDisplayText(ST.brandName, ''), channel_name: toCleanDisplayText(ST.brandName, '') }), brandAssets: {
-      logoBase64: ST.brandAssets.logoBase64, primaryColor: ST.brandAssets.primaryColor,
+      logoBase64: ST.brandAssets.logoBase64,
+      colorThemeId: ST.brandAssets.colorThemeId,
+      colorThemeLabel: ST.brandAssets.colorThemeLabel,
+      primaryColor: ST.brandAssets.primaryColor,
       secondaryColor: ST.brandAssets.secondaryColor, photos: ST.brandAssets.photos.filter(Boolean),
       photoMode: ST.brandAssets.photos.some(Boolean) ? 'uploaded' : 'ai_auto'
     }

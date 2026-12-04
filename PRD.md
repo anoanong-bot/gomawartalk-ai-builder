@@ -1077,3 +1077,20 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
 5. **잠금 파일 엄수 · 백엔드 무변경 · 캐시 갱신(`?v=4.6.2`) & 검증 결과:**
    - 잠금 3종(`Proposal.html`, `LandingBuilder.html`, `Backend_Proxy.gs`) **100% 무변경**(Google Apps Script 재배포 불필요). `InterviewBot.html` 캐시 버전 `?v=4.6.2` 갱신.
    - 청라ABA 1그룹(`www.cnaba.co.kr` 포함) 실제 원문 회귀 테스트 추가 후 `tests/test_v46_series_builder_and_ux.js` **95 PASS / 0 FAIL**, `tests/test_v45_token_guard_and_billing.js` **78 PASS / 0 FAIL**, `tests/test_v40_essence_upgrade.js` **236 PASS / 0 FAIL** (총 **409 PASS / 0 FAIL**) + 헤드리스 Chrome CDP(`390x844`) 단 1회 전송 실측·시각 검증(`✨ 아동발달·ABA센터`, 0 에러, `0px` 오버플로) **100% PASS**.
+
+---
+
+## 22. V4.6.3 As-Built 핀셋 동기화 — 브랜드 컬러 HEX 직접 입력창 · 3개 HSL 컬러 바 · 로고 AI 추천 칩 양방향 실시간 동기화 (2026-12-04)
+
+1. **브랜드 컬러 HEX 직접 입력 스튜디오 UI 신설 (`InterviewBot.html`, `360px` 모바일 최적화):**
+   - `4단계 · 브랜드 스타일` > `3. 원하는 브랜드 컬러 톤`(`#custom-color-panel`)에 **로고 AI 추천 컬러 칩(`#logo-ai-color-chips`, 최대 3색)** + **원형/라운드 컬러 스와치 미리보기(`#custom-color-swatch` · 네이티브 `#custom-color-picker` 내장)** + **명도 대비 자동 전환 미리보기 배지(`#custom-color-preview-pill`, `Aa #RRGGBB`)** + **HEX 직접 입력창(`#custom-color-hex-input`, `placeholder="#1E3932"`, `maxlength="7"`, `spellcheck="false"`, `autocomplete="off"`, `autocapitalize="characters"`)** + **3개 HSL 컬러 조절 바(`#color-slider-h` 색상 `0~360°`, `#color-slider-s` 채도 `0~100%`, `#color-slider-l` 명도 `0~100%`)**를 탑재.
+   - `360x800` 및 `390x844` 모바일 화면에서 가로 오버플로 `0px`(문서·섹션·패널 모두 `scrollWidth === clientWidth`) 달성.
+2. **양방향 실시간 동기화 & 커서 튕김 없는 스마트 정규화 (`InterviewBot.html`):**
+   - **HEX 입력 ➔ 3개 HSL 슬라이더 & 미리보기 & 상태:** `#1E3932` 또는 `#` 없는 `1e3932` 입력·붙여넣기 시 타이핑 중 커서 튕김 없이 유효한 6자리 완성 즉시 3개 HSL 슬라이더 값(`164°/31%/17%`)·실시간 트랙 그라데이션·스와치·미리보기 배지·텍스트 로고 프리뷰·`ST.brandAssets.primaryColor`를 동시 갱신(정확한 6자리 HEX 원문 무손실 보존).
+   - **`blur` / `Enter` 확정 정규화 & 안전 복원:** `#` 누락 보정(`1e3932` ➔ `#1E3932`), 3자리 단축 코드 확장(`#1e3` ➔ `#11EE33`, `abc` ➔ `#AABBCC`), 공백 제거·대문자 정규화를 수행하고 잘못된 문자열은 직전 유효 HEX 값으로 안전 복원(`commitHexColorInput`).
+   - **3개 컬러 바 / 로고 AI 추천 칩 / 5대 테마 카드 ➔ HEX 입력창:** 슬라이더 드래그(`hslToHex`)나 로고 추출 AI 추천 칩(`buildLogoAiPalette`)·테마 카드 클릭 시 HEX 입력창과 모든 미리보기·상태를 대문자 `#RRGGBB`로 실시간 동기화.
+3. **명도 대비 가독성 보호 & 최종 캠페인 JSON 무손실 전달:**
+   - `getContrastTextForHex()`로 어두운 색(`#1E3932` ➔ `#FFFFFF`)과 밝은 파스텔(`#E6F4EA` ➔ `#0F172A`) 모두 미리보기 배지·텍스트 로고 프리뷰·Stage 5 히어로 카드 가독성을 자동 보장하고, 최종 `buildCampaignMasterJson()` / `Consult.assembleCampaign()`의 `brand_assets.primary_color`에 직접 입력한 `#1E3932`가 변형 없이 정확히 저장·전달됨을 검증.
+4. **잠금 파일 엄수 · 캐시 갱신(`?v=4.6.3`) & 검증 결과:**
+   - 잠금 4종(`Backend_Proxy.gs`, `Proposal.html`, `LandingBuilder.html`, `engines/RagInterviewEngine.js`) **100% 무변경**. `InterviewBot.html` 스크립트 캐시 버전 `?v=4.6.3` 갱신.
+   - `tests/test_v46_series_builder_and_ux.js` **110 PASS / 0 FAIL**, `tests/test_v45_token_guard_and_billing.js` **78 PASS / 0 FAIL**, `tests/test_v40_essence_upgrade.js` **236 PASS / 0 FAIL** (총 **424 PASS / 0 FAIL**) + 헤드리스 Chrome CDP(`360x800` & `390x844`) `#1E3932` 양방향 동기화·`0px` 오버플로·스크린샷 시각 검증 **100% PASS**.

@@ -1,11 +1,11 @@
 # 🤝 다음 세션 인수인계서 (`HANDOFF_NEXT_SESSION.md`)
 
-- **최종 갱신일시:** 2026-12-04 (KST · **V4.6.2 「Phase A 첫 턴(Turn 1) 원샷 본질 추출(Signal vs. Noise) · 기계식 템플릿/URL 절단 버그 제거 & 하류 캠페인 JSON 직결」** 핀셋 패치 완료)
-- **기준 버전:** Master PRD V4.6.2 / `InterviewBot.html` V4.6.2 (`?v=4.6.2`) / `engines/RagInterviewEngine.js` V4.6.2 / `LandingBuilder.html` V4.6 (잠금 무변경) / `Backend_Proxy.gs` V4.6-0 (잠금 무변경 · Apps Script 재배포 불필요) / `Proposal.html` V4.6 (잠금 무변경) / `assets/gomawar-hand-only.png` V4.4.2 (`?v=4.6.0`) / `data/GomawartalkManual.js` V4.2 (V2.2~V4.6.2 As-Built 100% 무손실 보존)
+- **최종 갱신일시:** 2026-12-04 (KST · **V4.6.3 「브랜드 컬러 HEX 직접 입력창 · 3개 HSL 컬러 바 · 로고 AI 추천 칩 양방향 실시간 동기화」** 핀셋 패치 완료)
+- **기준 버전:** Master PRD V4.6.3 / `InterviewBot.html` V4.6.3 (`?v=4.6.3`) / `engines/RagInterviewEngine.js` V4.6.2 (잠금 무변경) / `LandingBuilder.html` V4.6 (잠금 무변경) / `Backend_Proxy.gs` V4.6-0 (잠금 무변경 · Apps Script 재배포 불필요) / `Proposal.html` V4.6 (잠금 무변경) / `assets/gomawar-hand-only.png` V4.4.2 (`?v=4.6.0`) / `data/GomawartalkManual.js` V4.2 (V2.2~V4.6.3 As-Built 100% 무손실 보존)
 - **본체 프로젝트 완공 목표일:** **2026년 11월 30일(월)** *(개발 팀장님 본체 어드민 내 구글 폼·시트 연동 마감일 **12월 7일**과 별도 구분)*
 - **핵심 워크스페이스:** `c:\gomawartalk-ai-builder`
 - **실서버 배포 URL:** `https://anoanong-bot.github.io/gomawartalk-ai-builder/`
-- **코드 검증 상태:** 전 파일 V8 구문 · 보안(비밀키 0건, 금지어 0건, 구형 모델 0건, 음성 잔재 0건, 인트로 `CRM` 0건, 호칭 금지어 0건, `홍보톡`/`홍보·소식` 0건, `미친추`/`미친구` 0건, `미니 프로그램`/`전문가 인터뷰` 0건, `200만`/`300만` 0건, `첫카톡` 0건, `신청화면` 0건, 브라우저 `confirm()` 0건, GAS 백틱 0건) · **`tests/test_v46_series_builder_and_ux.js`(95/95)** · **`tests/test_v45_token_guard_and_billing.js`(78/78)** · **`tests/test_v40_essence_upgrade.js`(236/236)** (총 **409/409**) + 헤드리스 Chrome CDP(`390x844`) 청라ABA 원문 Turn 1 단 1회 전송 실측·스크린샷 시각 검증(`0px` 오버플로 · 0 에러) **100% PASS**
+- **코드 검증 상태:** 전 파일 V8 구문 · 보안(비밀키 0건, 금지어 0건, 구형 모델 0건, 음성 잔재 0건, 인트로 `CRM` 0건, 호칭 금지어 0건, `홍보톡`/`홍보·소식` 0건, `미친추`/`미친구` 0건, `미니 프로그램`/`전문가 인터뷰` 0건, `200만`/`300만` 0건, `첫카톡` 0건, `신청화면` 0건, 브라우저 `confirm()` 0건, GAS 백틱 0건) · **`tests/test_v46_series_builder_and_ux.js`(110/110)** · **`tests/test_v45_token_guard_and_billing.js`(78/78)** · **`tests/test_v40_essence_upgrade.js`(236/236)** (총 **424/424**) + 헤드리스 Chrome CDP(`360x800` & `390x844`) `#1E3932` 양방향 동기화·`0px` 오버플로·스크린샷 시각 검증 **100% PASS**
 
 ---
 
@@ -489,5 +489,29 @@
 - [ ] **원격 저장소(`origin/master`) Push & GitHub Pages 실서버 검증:**
   1. 실서버 `InterviewBot.html` Turn 1에 청라ABA 1그룹(`www.cnaba.co.kr` 포함) 원문 입력 시 단 1회 호출만으로 `✨ 아동발달·ABA센터` 배지 + 원샷 컨설팅 말풍선 + 맞춤 흐름 카드가 출력되는지 실기기 확인
   2. `[이 방향으로 고마워톡 내용 채우기 →]` 클릭 후 `1/5~5/5` 추천 보기 및 최종 접수 JSON(`LandingBuilder.html` 로드)에 핵심 타깃 고민·소재가 그대로 반영되는지 확인
+- [ ] 기존 P0 과제: `Backend_Proxy.gs` 카카오 로그인 `phone_number` 폴백 정밀 파싱 및 모바일 `-401` 유동 IP 영구 해결
+- [ ] Wave 1 외부 스토어 공식 앱(Track B) 착수 준비
+
+---
+
+## 15. [2026-12-04 V4.6.3 완료] 브랜드 컬러 HEX 직접 입력창 · 3개 HSL 컬러 바 · 로고 AI 추천 칩 양방향 실시간 동기화 (`InterviewBot.html`)
+
+### 완료된 기능
+- **1. 브랜드 컬러 HEX 직접 입력 스튜디오 UI 추가 (`InterviewBot.html`, `360x800` & `390x844` `0px` 오버플로):**
+  - `4단계 · 브랜드 스타일` > `3. 원하는 브랜드 컬러 톤`(`#custom-color-panel`)에 실시간 스와치 미리보기(`#custom-color-swatch`), 명도 대비 자동 전환 배지(`#custom-color-preview-pill`), HEX 직접 입력창(`#custom-color-hex-input`, `placeholder="#1E3932"`, `maxlength="7"`, `spellcheck="false"`, `autocomplete="off"`, `autocapitalize="characters"`), 3개 HSL 컬러 슬라이더(`색상 H` · `채도 S` · `명도 L`), 로고 추출 AI 추천 컬러 칩(`#logo-ai-color-chips`, 최대 3색)을 통합 구축.
+- **2. 양방향 실시간 동기화 & 커서 튕김 없는 스마트 정규화:**
+  - `#1E3932` / `1e3932`(무기호·소문자) 입력 시 타이핑 중 커서 튕김 없이 유효 6자리 완성 즉시 3개 HSL 슬라이더(`164°/31%/17%`)·트랙 그라데이션·미리보기·`ST.brandAssets.primaryColor` 동시 동기화.
+  - `blur`/`Enter` 시 `#` 보정·3자리 단축 코드 확장(`#1e3` ➔ `#11EE33`, `abc` ➔ `#AABBCC`)·대문자 정규화 및 잘못된 입력 시 직전 유효 HEX 안전 복원(`commitHexColorInput`).
+  - 3개 HSL 슬라이더 드래그·로고 AI 추천 칩·5대 테마 카드 클릭 시 HEX 입력창 및 모든 미리보기·상태 실시간 동기화.
+- **3. 명도 대비 가독성 보호 & 최종 캠페인 JSON 전달 검증:**
+  - `getContrastTextForHex()`로 어두운 색(`#1E3932`) 및 밝은 파스텔(`#E6F4EA`) 모두 텍스트 명도 대비 자동 보장, 최종 `buildCampaignMasterJson()` / `Consult.assembleCampaign()`의 `brand_assets.primary_color === '#1E3932'` 무손실 전달 확인.
+- **4. 잠금 파일 엄수 · 캐시 갱신(`?v=4.6.3`) & 검증 결과:**
+  - 잠금 4종(`Backend_Proxy.gs`, `Proposal.html`, `LandingBuilder.html`, `engines/RagInterviewEngine.js`) **100% 무변경**. `InterviewBot.html` 캐시 버전 `?v=4.6.3` 갱신.
+  - `tests/test_v46_series_builder_and_ux.js` **110/110**, `tests/test_v45_token_guard_and_billing.js` **78/78**, `tests/test_v40_essence_upgrade.js` **236/236** (총 **424/424 PASS**) + 헤드리스 Chrome CDP(`360x800` & `390x844`) `#1E3932` 실측·시각 검증 **100% PASS**.
+
+### 다음 세션 체크리스트
+- [ ] **원격 저장소(`origin/master`) Push & GitHub Pages 실서버 검증:**
+  1. 실기기 모바일(`360px`/`390px`) Stage 4에서 로고 업로드 ➔ 로고 AI 추천 컬러 칩 탭 ➔ `#1E3932` 직접 입력 ➔ 3개 HSL 슬라이더 동기화 ➔ Stage 5 요약·접수 JSON 전달 확인
+  2. Turn 1 청라ABA 1그룹 원문 원샷 본질 추출 실서버 확인
 - [ ] 기존 P0 과제: `Backend_Proxy.gs` 카카오 로그인 `phone_number` 폴백 정밀 파싱 및 모바일 `-401` 유동 IP 영구 해결
 - [ ] Wave 1 외부 스토어 공식 앱(Track B) 착수 준비

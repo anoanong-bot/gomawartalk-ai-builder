@@ -1,11 +1,11 @@
 # 🤝 다음 세션 인수인계서 (`HANDOFF_NEXT_SESSION.md`)
 
-- **최종 갱신일시:** 2026-12-04 (KST · **V4.8.1 「AI 이미지 생성 듀얼 프로토콜 전면 복구 + 500×280 공유 메타 빅타이틀 개편 + 1,000px 텍스트 50% 다이어트 & 비주얼 퍼스트 리디자인」** 완료 · 일일 마감 동기화)
-- **기준 버전:** Master PRD V4.8.1 / `LandingBuilder.html` V4.8.1 (`?v=4.8.1`) / `Backend_Proxy.gs` V4.8.1-dual-image (`handleGenerateImageProxy_()` 최소 수정, 백틱 0건) / `InterviewBot.html` V4.6.3 (잠금 무변경) / `Proposal.html` V4.6 (잠금 무변경) / `engines/RagInterviewEngine.js` V4.6.2 (잠금 무변경) / `assets/gomawar-hand-only.png` V4.4.2 (`?v=4.6.0`) / `data/GomawartalkManual.js` V4.2
+- **최종 갱신일시:** 2026-12-04 (KST · **V4.9 「모바일 빅타이포 헌법 + 1열 에디토리얼 오버랩 + 모노톤 SVG 시스템 + 4대 스타일별 곡선/사선 분위기 분리 + 풀블리드 포스터 썸네일 & 클로즈업 한국인 비주얼」** 완료 · 오늘 작업 최종 마감 동기화)
+- **기준 버전:** Master PRD V4.9 / `LandingBuilder.html` V4.9 (`?v=4.9.0`) / `Backend_Proxy.gs` V4.9-closeup-prompt (`enforceKoreanImagePrompt_()` 최소 수정, 백틱 0건, V4.8.1 듀얼 프로토콜 이미지 라우팅·과금·서킷 브레이커 100% 보존) / `InterviewBot.html` V4.6.3 (잠금 무변경) / `Proposal.html` V4.6 (잠금 무변경) / `engines/RagInterviewEngine.js` V4.6.2 (잠금 무변경) / `assets/gomawar-hand-only.png` V4.4.2 (`?v=4.6.0`) / `data/GomawartalkManual.js` V4.2
 - **본체 프로젝트 완공 목표일:** **2026년 11월 30일(월)** *(개발 팀장님 본체 어드민 내 구글 폼·시트 연동 마감일 **12월 7일**과 별도 구분)*
 - **핵심 워크스페이스:** `c:\gomawartalk-ai-builder`
 - **실서버 배포 URL:** `https://anoanong-bot.github.io/gomawartalk-ai-builder/`
-- **코드 검증 상태:** 전 파일 V8 구문 · 보안(비밀키 0건, 금지어 0건, 구형 텍스트 모델 0건, `Backend_Proxy.gs` 백틱 0건, 잠금 3종 `InterviewBot.html`/`engines/RagInterviewEngine.js`/`Proposal.html` `git diff` 0바이트) · **`tests/test_v48_persuasion_styles.js`(141/141)** · **`tests/test_v47_landing_quality_surgery.js`(52/52)** · **`tests/test_v46_series_builder_and_ux.js`(110/110)** · **`tests/test_v45_token_guard_and_billing.js`(78/78)** · **`tests/test_v40_essence_upgrade.js`(236/236)** (총 **617/617 PASS**) + 헤드리스 Chrome CDP(`1440x900`) 청라ABA 1그룹 `#1E3932` `공감·스토리형` & `권위·전문가형` `500×280` 썸네일(`35px`/`34px`, 하단 바 0건) & `1,000px` 비주얼 퍼스트 전체 랜딩 PNG 실측·시각 검수 **100% PASS**
+- **코드 검증 상태:** 전 파일 V8 구문 · 보안(비밀키 0건, 금지어 0건, 구형 텍스트 모델 0건, `Backend_Proxy.gs` 백틱 0건, 잠금 3종 `InterviewBot.html`/`engines/RagInterviewEngine.js`/`Proposal.html` `git diff` 0바이트) · **`tests/test_v49_mobile_editorial_overhaul.js`(110/110)** · **`tests/test_v48_persuasion_styles.js`(141/141)** · **`tests/test_v47_landing_quality_surgery.js`(52/52)** · **`tests/test_v46_series_builder_and_ux.js`(110/110)** · **`tests/test_v45_token_guard_and_billing.js`(78/78)** · **`tests/test_v40_essence_upgrade.js`(236/236)** (총 **727/727 PASS**) + 헤드리스 Chrome CDP `html2canvas` 실전 추출(`empathy_story`/`authority_expert` DOM 최소 폰트 `36px`, `<34px` 위반 `0건`) & **`360px` 모바일 뷰포트 축소 렌더링 시각 검수 100% PASS**
 
 ---
 
@@ -587,9 +587,29 @@
   - 5대 테스트 스위트 **617/617 PASS** (`test_v48` 141/141, `test_v47` 52/52, `test_v46` 110/110, `test_v45` 78/78, `test_v40` 236/236) + 헤드리스 Chrome CDP(`1440×900`) `500×280` 썸네일 & `1,000px` 전체 랜딩(`공감·스토리형`/`권위·전문가형`) PNG 시각 검수 **100% PASS**.
 
 ### 다음 세션 체크리스트 (내일 할 일)
-- [ ] **1순위 — Google Apps Script (`Backend_Proxy.gs`) 새 버전 배포:** 실서버에서 `handleGenerateImageProxy_()` 듀얼 프로토콜(`:generateContent` + `:predict`) 즉시 활성화
-- [ ] **2순위 — 원격 저장소(`origin/master`) Push & GitHub Pages 실서버 E2E 검증:**
-  1. `LandingBuilder.html`에서 브라우저 키 비움 ➔ GAS 프록시 AI 이미지 생성 확인
-  2. 청라ABA 1그룹(`공감·스토리형`) · 3그룹(`권위·전문가형`) `#1E3932` 적용 후 `500×280` 썸네일 및 `1,000px` 비주얼 퍼스트 PNG 실전 출력
+- [ ] **1순위 — Google Apps Script (`Backend_Proxy.gs`) 새 버전 배포:** 실서버에서 V4.8.1 듀얼 프로토콜 이미지 라우팅(`:generateContent` + `:predict`) 및 V4.9 `enforceKoreanImagePrompt_()`(1~2인 클로즈업 65%~75% + 비병원 흰 가운 배제) 즉시 활성화
+- [ ] **2순위 — 원격 저장소(`origin/master`) Push & GitHub Pages 실서버 + 실제 스마트폰(`360~390px`) 최종 검수:**
+  1. `LandingBuilder.html`에서 청라ABA 1그룹(`공감·스토리형` 아치 곡선·말풍선) & 3그룹(`권위·전문가형` 사선·세로 타임라인·`01~03` 넘버) `#1E3932` 적용 후 AI 한국인 클로즈업 사진 생성 확인
+  2. `500×280` 풀블리드 포스터 썸네일 카카오톡 공유 메타 테스트 및 `1,000px` 전체 랜딩 PNG 실물 스마트폰 가독성 최종 확인
 - [ ] **3순위 — 기존 P0 과제:** `Backend_Proxy.gs` 카카오 로그인 `phone_number` 폴백 정밀 파싱 및 모바일 `-401` 유동 IP 영구 해결
 - [ ] **4순위 — Wave 1 외부 스토어 공식 앱(Track B) 착수 준비**
+
+---
+
+## 19. [2026-12-04 V4.9 완료 · 오늘 작업 최종 마감] 모바일 빅타이포 헌법 + 1열 에디토리얼 오버랩 + 모노톤 SVG 시스템 + 4대 스타일별 곡선/사선 분위기 분리 + 풀블리드 포스터 썸네일 & 클로즈업 한국인 비주얼
+
+### 완료된 기능
+- **1. [수술 1] 모바일 절대 최소 폰트 헌법 (`LandingBuilder.html` `#lc` / `.landing-canvas-1000`):**
+  - `1,000px` 캔버스 전 구간에서 `34px` 미만 콘텐츠 폰트 **0건** 강제(실제 Chrome DOM 계산값 최소 `36px`): 아이브로우·캡슐·Step 배지 `36px`, 본문·서브카피 `44px`, 카드 제목·핵심 문장 `44~50px`, 2·3·4단 섹션 헤드라인 `68px`, 1단 히어로 `78~82px`(`applyHeroAutoFitTypography()` 하한선 `66px >= 64px`).
+- **2. [수술 2] 3열·2열 좁은 가로 박스 전면 퇴출 ➔ 1열 에디토리얼 리듬 변주 (`LandingBuilder.html`):**
+  - `.hero-value-grid` / `.trust-2col-grid` / `.cue-3col-grid` 전면 폐지.
+  - 1단(`900×620` 대형 비주얼 + `-60px` 오버랩 1열 약속 카드 `.hero-overlap-card`), 2단(`[ ! ]` 경고 아이콘 0건, `empathy_story` 좌·우 엇갈림 말풍선 + SVG 따옴표, `authority_expert` `60px` `01~03` 넘버 + 소프트 하이라이트 밑줄, 하단 `#1E3932` 2줄 브릿지 배너), 3단(`900×580` 비주얼 + `3px` 브랜드 컬러 수직 타임라인 척추선 `.sol-timeline-spine` 연결 `01 → 02 → 03`), 4단(`900×580` 비주얼 + `-56px` 오버랩 철학 카드 + 순백/소프트 틴트 1열 톤 대비 카드 2장 `.trust-1col-stack`), 5단(1열 3행 빅 리스트 `.cue-1col-list` + `#1E3932` 대형 포스터 CTA + `68×68px` 크림 골드 원형 솔리드 SVG 하향 화살표).
+- **3. [수술 3] OS 이모지 0건 · 모노톤 SVG 시스템 & 4대 스타일별 곡선/사선 디바이더 (`LandingBuilder.html`):**
+  - `#thumb`·`#lc`에서 OS 컬러 이모지(`📊🧭🩺🎯🎁✨💬` 등) **0건** 달성, 확정 HEX 기반 `renderEditorialSvgIcon(name, color, size)` 일원화.
+  - `renderSectionDividerSvg()`(`viewBox="0 0 1000 84"`, `margin-top: -1px`)로 4대 스타일별 섹션 경계 및 비정형 사진 프레임 분기(`empathy_story` 아치/웨이브 곡선 + 아치/나뭇잎 프레임 + 배경 곡선 라인 아트 / `authority_expert` 사선 `<polygon>` + `#D8C394` 골드 라인 + `20px 88px 20px 20px` 프레임 / `benefit_commerce` S-커브 + `48px` 프레임 / `event_recruit` 오목 아치 + 포스터 프레임). `html2canvas` 깨짐 유발 CSS(`clip-path`/`mask-image`/`backdrop-filter`/`<foreignObject>`) 0건 엄수.
+- **4. [수술 4] `500×280` 풀블리드 포스터 썸네일 & 모바일 1~2인 클로즈업 한국인 사진 강제 (`LandingBuilder.html`, `Backend_Proxy.gs`):**
+  - `#thumb` 우측 네모 박스 테두리·바둑판 격자·블러 레터박스 띠 완전 삭제 ➔ 우측 `width: 62%; height: 280px` 풀블리드 사진(`.t-poster-photo`, `620×560`, `object-position: center 20%`) + `S.brand.primary` RGB 멀티스톱 페더링 그라데이션(`#t-poster-feather`) + 좌상단 순백 로고 패드 + 좌하단 `38~43px` ExtraBold 2~3줄 빅타이틀.
+  - `LandingBuilder.html`(`KOREAN_CLOSEUP_COMPOSITION`, `NON_MEDICAL_ATTIRE_GUARD`, `enforceKoreanVisualPrompt`, `buildDomainSlotPrompt`) 및 `Backend_Proxy.gs`(`enforceKoreanImagePrompt_()` 최소 수정, 백틱 0건) 양쪽에 **1~2인 한국인 클로즈업(85mm f/1.8, 프레임 65%~75% 채움, 원거리 군중 배제)** + **비병원 업종 흰 의사 가운·청진기 배제** 강제 적용.
+- **5. 파일 잠금 · 캐시 갱신(`?v=4.9.0`) · 자동화 테스트 & Chrome CDP `360px` 모바일 실측:**
+  - 잠금 3종(`InterviewBot.html`, `engines/RagInterviewEngine.js`, `Proposal.html`) `git diff` 0바이트 엄수. `LandingBuilder.html` 캐시 `?v=4.9.0` 갱신.
+  - 6대 자동화 테스트 스위트 **727/727 PASS** (`test_v49` 110/110, `test_v48` 141/141, `test_v47` 52/52, `test_v46` 110/110, `test_v45` 78/78, `test_v40` 236/236) + 헤드리스 Chrome CDP `html2canvas` 실전 추출(`500×280` 썸네일 + `1,000px` 랜딩) 및 **`360px` 모바일 축소 캡처본 시각 검수 100% PASS**.

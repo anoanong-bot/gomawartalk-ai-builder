@@ -2735,11 +2735,21 @@ function enforceKoreanImagePrompt_(rawPrompt) {
   if (!p) {
     p = "Warm sunlit modern South Korean interior lifestyle scene with smiling authentic Korean people";
   }
-  if (/authentic Korean people/i.test(p) && /NO Western\/Caucasian/i.test(p)) {
-    return p;
+  var subjectPart = p.replace(/,?\s*NO white doctor lab coat.*$/i, "").replace(/,?\s*MUST depict authentic Korean people.*$/i, "");
+  var isMedical = /\b(?:doctor|physician|medical\s+clinic|hospital|dental)\b|의사|병원|의원|치과|한의원|약국/i.test(subjectPart);
+  var closeupGuard = "tight medium close-up portrait shot (85mm lens, f/1.8 shallow depth of field creamy bokeh), ONLY 1 or 2 authentic Korean people in frame, main subjects' warm facial expressions and hands/objects filling 65% to 75% of the frame, clear eye contact or warm close interaction, NO wide-angle full room interior shot, NO distant small figures, NO crowd or 3-4+ people sitting far away";
+  var attireGuard = "NO white doctor lab coat, NO hospital gown, NO stethoscope — wear warm smart-casual beige/oatmeal/navy jacket or soft knitwear";
+  var parts = [p];
+  if (!/authentic Korean people/i.test(p) || !/NO Western\/Caucasian/i.test(p)) {
+    parts.push("MUST depict authentic Korean people with natural Korean facial features (East Asian Korean family, parents, children, or specialists in South Korea), realistic modern South Korean interior and lifestyle context, warm natural daylight, high-end editorial photography, natural skin texture, genuine warm expressions, NO Western/Caucasian/non-Korean faces, NO distorted fingers, NO text, NO letters, NO watermarks");
   }
-  var guard = "MUST depict authentic Korean people with natural Korean facial features (East Asian Korean family, parents, children, or specialists in South Korea), realistic modern South Korean interior and lifestyle context, warm natural daylight, high-end editorial photography, natural skin texture, genuine warm expressions, NO Western/Caucasian/non-Korean faces, NO distorted fingers, NO text, NO letters, NO watermarks";
-  return p + ", " + guard;
+  if (!/65%\s*to\s*75%/i.test(p) || !/1 or 2 authentic Korean people/i.test(p)) {
+    parts.push(closeupGuard);
+  }
+  if (!isMedical && !/NO white doctor lab coat/i.test(p)) {
+    parts.push(attireGuard);
+  }
+  return parts.join(", ");
 }
 
 function handleGenerateImageProxy_(body) {

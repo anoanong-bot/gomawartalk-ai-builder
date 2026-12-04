@@ -221,10 +221,10 @@ async function run() {
   const gsSrc = readUtf8('Backend_Proxy.gs');
   logs.push('=== V4.8.1 LandingBuilder Dual-Protocol Image Routing, Bold Meta Thumbnail & Visual-First Layout Verification ===');
 
-  // [1] Static Integrity, Cache ?v=4.8.1 & Strict File Lock
-  logs.push('\n[1] Static Integrity, ?v=4.8.1 Cache Bust & Strict File Lock');
-  assert(lbHtml.includes('engines/ImageCapturer.js?v=4.8.1'), 'LandingBuilder.html cache-busts ImageCapturer.js?v=4.8.1');
-  assert(lbHtml.includes('engines/RagInterviewEngine.js?v=4.8.1'), 'LandingBuilder.html cache-busts RagInterviewEngine.js?v=4.8.1');
+  // [1] Static Integrity, Cache ?v=4.9.0 & Strict File Lock
+  logs.push('\n[1] Static Integrity, ?v=4.9.0 Cache Bust & Strict File Lock');
+  assert(lbHtml.includes('engines/ImageCapturer.js?v=4.9.0'), 'LandingBuilder.html cache-busts ImageCapturer.js?v=4.9.0');
+  assert(lbHtml.includes('engines/RagInterviewEngine.js?v=4.9.0'), 'LandingBuilder.html cache-busts RagInterviewEngine.js?v=4.9.0');
   assert(lbHtml.includes('id="persuasion-style-bar"'), 'Top 4-style persuasion switcher bar (#persuasion-style-bar) mounted');
   assert(['empathy_story', 'authority_expert', 'benefit_commerce', 'event_recruit'].every(k => lbHtml.includes('data-landing-style="' + k + '"')), 'All 4 persuasion style buttons present in top bar');
   assert(lbHtml.includes('id="btn-psb-preserve"') && lbHtml.includes('id="btn-psb-reassemble"') && lbHtml.includes('id="f-thumb-head"'), 'Custom-edit preserve toggle, force reassemble button & thumbnail big-title editor mounted');
@@ -326,12 +326,12 @@ async function run() {
     assert(b2.items.length === 3 && new Set(b2.items).size === 3 && !b2.items.some(it => it.replace(/\s+/g, '').includes(h1Core)), '[' + stKey + '] Block 2 has 3 distinct items & does not copy-paste Block 1 headline');
     assert(!b3.title.replace(/\s+/g, '').includes(h1Core), '[' + stKey + '] Block 3 title does not repeat Block 1 headline');
     assert(st.brand.primary === '#1E3932' && cssVars['--brand'] === '#1E3932', '[' + stKey + '] Preserves #1E3932 deep green brand color');
-    // V4.8.1 Visual-First Layout Structure Assertions
-    assert(htmlBlocks.includes('hero-value-grid') && (htmlBlocks.match(/class="hero-value-card"/g) || []).length === 3, '[' + stKey + '] Block 1 renders 3-column hero-value-grid');
+    // V4.9 1-Column Editorial Layout Structure Assertions (replaces narrow multi-column boxes)
+    assert(!htmlBlocks.includes('hero-value-grid') && htmlBlocks.includes('hero-overlap-card') && (htmlBlocks.match(/class="hero-promise-row"/g) || []).length === 3, '[' + stKey + '] Block 1 renders 1-column hero-overlap-card with 3 promise rows');
     assert(!htmlBlocks.includes('sec-lead') && htmlBlocks.includes('pain-bubble-list'), '[' + stKey + '] Block 2 removes verbose sec-lead & renders pain-bubble-list');
-    assert(htmlBlocks.includes('sol-step-list') && htmlBlocks.includes('sol-item-head') && htmlBlocks.includes('sol-item-sub'), '[' + stKey + '] Block 3 renders 3-step visual solution cards (head + 1-line sub)');
-    assert(htmlBlocks.includes('trust-2col-grid'), '[' + stKey + '] Block 4 renders 2-column trust-2col-grid');
-    assert(!htmlBlocks.includes('cue-summary-table') && htmlBlocks.includes('cue-3col-grid') && (htmlBlocks.match(/class="cue-icon-card"/g) || []).length === 3, '[' + stKey + '] Block 5 removes 4-row table & renders 3-col cue-3col-grid + CTA banner');
+    assert(htmlBlocks.includes('sol-step-list') && htmlBlocks.includes('sol-timeline-spine') && htmlBlocks.includes('sol-item-head') && htmlBlocks.includes('sol-item-sub'), '[' + stKey + '] Block 3 renders vertical-timeline 3-step solution cards (head + 1-line sub)');
+    assert(!htmlBlocks.includes('trust-2col-grid') && htmlBlocks.includes('trust-1col-stack'), '[' + stKey + '] Block 4 renders 1-column tone-contrast trust-1col-stack');
+    assert(!htmlBlocks.includes('cue-summary-table') && !htmlBlocks.includes('cue-3col-grid') && htmlBlocks.includes('cue-1col-list') && (htmlBlocks.match(/class="cue-list-row"/g) || []).length === 3, '[' + stKey + '] Block 5 renders 1-column 3-row cue-1col-list + poster CTA banner');
     // Zero identical sentence duplication across blocks
     const crossCheckList = [b1.title, b1.subtitle, ...b2.items, b2.bottom_quote, b3.title, b4.stat_highlight, b4.rec1_body, b4.rec2_body].map(x => String(x || '').replace(/\s+/g, ''));
     assert(new Set(crossCheckList).size === crossCheckList.length, '[' + stKey + '] 0 identical sentence duplications across Blocks 1~4');

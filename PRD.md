@@ -1162,3 +1162,31 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
 5. **파일 잠금 · 캐시 갱신(`?v=4.8.1`) & 전수 검증 결과:**
    - 잠금 3종(`InterviewBot.html`, `engines/RagInterviewEngine.js`, `Proposal.html`) **`git diff` 0바이트 무변경** 엄수. `LandingBuilder.html` 스크립트 캐시 `?v=4.8.1` 갱신. `Backend_Proxy.gs`는 `handleGenerateImageProxy_()`만 최소 수정(백틱 `0건`).
    - `tests/test_v48_persuasion_styles.js`(**141/141**) · `tests/test_v47_landing_quality_surgery.js`(**52/52**) · `tests/test_v46_series_builder_and_ux.js`(**110/110**) · `tests/test_v45_token_guard_and_billing.js`(**78/78**) · `tests/test_v40_essence_upgrade.js`(**236/236**) = 총 **617/617 PASS** + 헤드리스 Chrome CDP(`1440×900`) 청라ABA 1그룹 `#1E3932` `공감·스토리형` & `권위·전문가형` `500×280` 썸네일(`35px`/`34px`, 하단 바 0건) 및 `1,000px` 전체 랜딩 PNG 시각 검수 **100% PASS**.
+
+---
+
+## 26. V4.9 As-Built 핀셋 동기화 — 모바일 빅타이포 헌법 · 1열 에디토리얼 오버랩 · 모노톤 SVG 시스템 · 4대 스타일별 곡선/사선 디바이더 · 풀블리드 포스터 썸네일 & 클로즈업 한국인 비주얼 (2026-12-04)
+
+1. **[수술 1] 모바일 절대 최소 폰트 헌법 (`#lc` / `.landing-canvas-1000`, `1,000px` 캔버스 기준):**
+   - 스마트폰(`360~390px`) 축소(`0.36×`) 시 가독성을 완벽히 보장하도록 `#lc` 내부 전체 콘텐츠 텍스트에 모바일 절대 폰트 스케일 강제(실제 Chrome DOM 계산값 최소 `36px`, `34px` 미만 **0건**):
+     - 아이브로우 · 캡슐 라벨 · Step 배지 · 텍스트 로고: **`36px`** (`34~36px` 하한선 준수)
+     - 기본 본문 · 카드 부연 설명 · 히어로 서브카피: **`44px`** (`42~46px`, `line-height: 1.46`)
+     - 카드 메인 제목 · 1줄 핵심 문장 · 요약 행 값 · 오버랩 철학 문장: **`44~50px` Bold/ExtraBold** (`50px` 3단 제목, `46~48px` 2단/4단/5단 핵심 문장)
+     - 섹션 메인 헤드라인(2·3·4단): **`68px` ExtraBold** (`66~72px`, `line-height: 1.22`)
+     - 1단 히어로 메인 헤드라인: **`78~82px` ExtraBold** (`76~84px`, `applyHeroAutoFitTypography()` 긴 문장 하한선 `66px >= 64px`)
+2. **[수술 2] 좁은 3열·2열 가로 박스 전면 폐지 ➔ 1열 에디토리얼 리듬 변주 (`LandingBuilder.html`):**
+   - `.hero-value-grid`(3열), `.trust-2col-grid`(2열), `.cue-3col-grid`(3열) 전면 퇴출 및 섹션별 차별화된 1열 풀폭 레이아웃 구축:
+     - **1단 Hero:** 순백 로고 패드(`76×76px`) + `36px` 캡슐 + `78~82px` 헤드라인 + `44px` 서브 + `900×620px` 대형 비주얼 프레임 + 사진 하단을 `-60px` 덮고 올라오는 **1열 에디토리얼 오버랩 약속 카드(`.hero-overlap-card`)**(모노톤 SVG 아이콘 + `44px` Bold 3줄).
+     - **2단 Pain:** `[ ! ]` 느낌표 3연발 완전 퇴출. `empathy_story`는 좌·우 엇갈림(`margin-right: 48px` / `margin-left: 48px`) 대화형 말풍선 카드 + 은은한 SVG 따옴표 + `48px` Bold, `authority_expert`는 좌측 `60px` 대형 넘버(`01`·`02`·`03`) + 브랜드 소프트 하이라이트 밑줄(`.pain-auth-hl`) `46px` Bold, `benefit_commerce`/`event_recruit`는 모노톤 SVG 라인 배지 + `46px` Bold, 하단 `#1E3932` 브릿지 배너(`46px` 화이트 + 크림 골드 2줄).
+     - **3단 Solution:** `900×580px` 대형 비주얼 아래 `01 → 02 → 03` 좌측 노드 중심을 관통하는 **`3px` 브랜드 컬러 세로 타임라인 척추선(`.sol-timeline-spine`)** + `Step 01~03`/`Part 01~03` `36px` 배지 + `50px` ExtraBold 제목 + `44px` 1줄 설명.
+     - **4단 Trust:** `900×580px` 대형 비주얼 하단 경계 위로 `-56px` 오버랩되는 철학 인용 카드(`.stat-card-wrap`, `46px` Bold) + **1열 톤 대비 카드 2장(`.trust-1col-stack`)**(첫 번째 `tone-white` 순백 `#FFFFFF` `추천 대상` / 두 번째 `tone-tint` 브랜드 조화 소프트 세이지·웜 샌드 틴트 `신청 즉시 혜택`, `48×48px` 모노톤 SVG 아이콘 + `36px` 라벨 + `46px` Bold 설명).
+     - **5단 Cue:** 1열 3행 빅 요약 리스트(`.cue-1col-list`, 좌측 `[모노톤 SVG + 36px 캡슐 라벨]` + 우측 `46px` ExtraBold 안내 문구) + `#1E3932` 대형 포스터 CTA(`.cue-callout-box`: `36px` 서브 + `56px` ExtraBold 2줄 타이틀 + `68×68px` 크림 골드 원형 솔리드 인라인 SVG 하향 화살표 배지).
+3. **[수술 3] OS 컬러 이모지 0건 · 모노톤 SVG 시스템 & 4대 스타일별 곡선/사선 디바이더 (`LandingBuilder.html`):**
+   - `#thumb` 및 `#lc` 렌더링 출력물에서 OS 기본 컬러 이모지 **0건** 달성. 모든 아이콘을 `renderEditorialSvgIcon(name, color, size)`(실제 확정 HEX 주입, `var(--)` SVG 속성 미사용)로 일원화.
+   - `renderSectionDividerSvg(styleKey, topBgHex, bottomBgHex, idx)`(`viewBox="0 0 1000 84"`, `margin-top: -1px`, `html2canvas` 무결점) 및 스타일별 비정형 `border-radius` 사진 프레임 분기(`empathy_story`: 완만 아치/웨이브 `<path>` + 상단 아치/나뭇잎 프레임 + 유기적 곡선 SVG 배경 / `authority_expert`: 건축적 사선 `<polygon>` + `#D8C394` 골드 라인 + `20px 88px 20px 20px` 프레임 + 골드 테두리 인용 카드 / `benefit_commerce`: S-커브 `<path>` + `48px` 쇼케이스 프레임 / `event_recruit`: 오목 아치 `<path>` + 포스터 프레임). `clip-path`, `mask-image`, `backdrop-filter`, `<foreignObject>` **0건** 엄수.
+4. **[수술 4] `500×280` 풀블리드 포스터 썸네일 & 모바일 1~2인 클로즈업 한국인 사진 강제 (`LandingBuilder.html` · `Backend_Proxy.gs`):**
+   - `#thumb` 우측 네모 테두리(`.t-visual-card`)·바둑판 격자(`.t-grid-bg`)·블러 레터박스 띠 완전 삭제 ➔ 우측 `width: 62%; height: 280px;` 풀블리드 사진(`.t-poster-photo`, `620×560`, `object-fit: cover; object-position: center 20%`) + `S.brand.primary` RGB 기반 멀티스톱 페더링 그라데이션(`#t-poster-feather`: `0%~39%` 불투명 ➔ `47% 0.92` ➔ `59% 0.52` ➔ `74% 0.12` ➔ `88% 0`) + 좌상단 순백 로고 패드 + 좌하단 `38~43px` ExtraBold 2~3줄 빅타이틀.
+   - 프론트(`KOREAN_CLOSEUP_COMPOSITION` / `NON_MEDICAL_ATTIRE_GUARD` / `enforceKoreanVisualPrompt` / `buildDomainSlotPrompt`) 및 백엔드(`Backend_Proxy.gs` `enforceKoreanImagePrompt_()` 최소 수정, 백틱 0건) 양쪽에 **모바일 1~2인 클로즈업(85mm f/1.8, 프레임 65%~75% 인물 채움, 원거리 군중 배제)** 및 **비병원 업종 흰 의사 가운·청진기 배제(스마트 캐주얼 베이지/오트밀/네이비 자켓·니트 착용)** 강제 적용. 모든 랜딩/썸네일 `<img>`에 `object-fit: cover; object-position: center 20%;` 기본 적용.
+5. **파일 잠금 · 캐시 갱신(`?v=4.9.0`) & 전수 검증 결과:**
+   - 잠금 3종(`InterviewBot.html`, `engines/RagInterviewEngine.js`, `Proposal.html`) **`git diff` 0바이트** 엄수. `LandingBuilder.html` 캐시 `?v=4.9.0` 갱신. `Backend_Proxy.gs`는 `enforceKoreanImagePrompt_()`만 최소 수정(백틱 0건, V4.8.1 듀얼 프로토콜 이미지 라우팅·과금·서킷 브레이커 100% 보존).
+   - 6대 자동화 테스트 스위트 **727/727 PASS**(`test_v49` **110/110**, `test_v48` **141/141**, `test_v47` **52/52**, `test_v46` **110/110**, `test_v45` **78/78**, `test_v40` **236/236**) + 헤드리스 Chrome CDP `html2canvas` 실측(`empathy_story` 43개 텍스트 노드 min `36px`/max `78px`, `authority_expert` 52개 텍스트 노드 min `36px`/max `78px`, `<34px` 위반 `0건`) 및 **`360px` 모바일 뷰포트 축소 렌더링 픽셀 시각 검수 100% PASS**.

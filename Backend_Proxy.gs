@@ -2749,46 +2749,219 @@ function handleGenerateImageProxy_(body) {
   }
   // V4.5: 관제탑 수동 이미지 생성은 횟수 제한·무료 서킷 브레이커 미적용 (트랙 B 원가 장부에만 정확 기록)
   // V4.7: 모든 AI 이미지 생성 요청에 한국인 인물·국내 배경 강제 가드 적용
+  // V4.8.1: v1beta/models 동적 탐색 + 듀얼 프로토콜(:generateContent + :predict) + 하드코딩 폴백 워터폴
   var promptText = enforceKoreanImagePrompt_(body.prompt || "");
-  var aspectRatio = String(body.aspectRatio || "16:9");
-  var imagenModels = ["models/imagen-4.0-generate-001", "models/imagen-3.0-generate-002"];
+  var aspectRatio = String(body.aspectRatio || "4:3");
 
-  for (var i = 0; i < imagenModels.length; i++) {
-    var ep = "https://generativelanguage.googleapis.com/v1beta/" + imagenModels[i] + ":predict?key=" + encodeURIComponent(apiKey);
-    var res = UrlFetchApp.fetch(ep, {
-      method: "post",
-      contentType: "application/json; charset=UTF-8",
-      payload: JSON.stringify({
-        instances: [{ prompt: promptText }],
-        parameters: { sampleCount: 1, aspectRatio: aspectRatio }
-      }),
-      muteHttpExceptions: true
-    });
-    if (res.getResponseCode() === 200) {
-      var d = JSON.parse(res.getContentText());
-      var pred = (d.predictions && d.predictions[0]) || (d.generatedImages && d.generatedImages[0]);
-      var b64 = pred && (pred.bytesBase64Encoded || (pred.image && (pred.image.bytesBase64Encoded || pred.image.imageBytes)));
-      if (b64) {
+  var queue = [];
+  var seen = {};
+  function pushCandidate_(protocol, rawName) {
+    var nm = String(rawName || "").trim();
+    if (!nm) return;
+    if (nm.indexOf("models/") !== 0) nm = "models/" + nm;
+    var key = protocol + "::" + nm.toLowerCase();
+    if (seen[key]) return;
+    seen[key] = true;
+    queue.push({ protocol: protocol, name: nm });
+  }
+
+  // 1) GET /v1beta/models 실시간 동적 탐색 (Gemini Native Image + Imagen)
+  try {
+    var listUrl = "https://generativelanguage.googleapis.com/v1beta/models?key=" + encodeURIComponent(apiKey);
+    var listRes = UrlFetchApp.fetch(listUrl, { method: "get", muteHttpExceptions: true });
+    if (listRes.getResponseCode() === 200) {
+      var listJson = JSON.parse(listRes.getContentText() || "{}");
+      var allModels = Array.isArray(listJson.models) ? listJson.models : [];
+      var discoveredGemini = [];
+      var discoveredImagen = [];
+      for (var mIdx = 0; mIdx < allModels.length; mIdx++) {
+        var item = allModels[mIdx] || {};
+        var mName = String(item.name || "");
+        var methods = Array.isArray(item.supportedGenerationMethods) ? item.supportedGenerationMethods : [];
+        var lower = mName.toLowerCase();
+        var canGenContent = methods.indexOf("generateContent") !== -1;
+        var canPredict = methods.indexOf("predict") !== -1;
+        if (lower.indexOf("models/imagen-") === 0 && canPredict) {
+          discoveredImagen.push(mName);
+        } else if (lower.indexOf("image") !== -1 && lower.indexOf("imagen-") === -1 && canGenContent) {
+          discoveredGemini.push(mName);
+        }
+      }
+      discoveredGemini.sort(function (a, b) {
+        function scoreG(s) {
+          var l = s.toLowerCase();
+          if (l.indexOf("2.5-flash-image") !== -1 && l.indexOf("preview") === -1) return 100;
+          if (l.indexOf("3.1-flash-image") !== -1) return 95;
+          if (l.indexOf("2.5-flash-image") !== -1) return 90;
+          if (l.indexOf("3-pro-image") !== -1) return 85;
+          if (l.indexOf("flash") !== -1) return 75;
+          return 50;
+        }
+        return scoreG(b) - scoreG(a);
+      });
+      discoveredImagen.sort(function (a, b) {
+        function scoreI(s) {
+          var l = s.toLowerCase();
+          if (l.indexOf("imagen-4.0-fast") !== -1) return 95;
+          if (l.indexOf("imagen-4.0-generate") !== -1) return 90;
+          if (l.indexOf("imagen-3.0-generate-002") !== -1) return 85;
+          if (l.indexOf("imagen-3") !== -1) return 75;
+          return 50;
+        }
+        return scoreI(b) - scoreI(a);
+      });
+      for (var dg = 0; dg < discoveredGemini.length; dg++) pushCandidate_("generateContent", discoveredGemini[dg]);
+      for (var di = 0; di < discoveredImagen.length; di++) pushCandidate_("predict", discoveredImagen[di]);
+    }
+  } catch (eList) {
+    // 목록 조회 실패 시 아래 검증된 하드코딩 워터폴로 자동 진행
+  }
+
+  // 2) listModels 실패/누락 대비 검증된 듀얼 프로토콜 하드코딩 워터폴
+  var fallbackWaterfall = [
+    { protocol: "generateContent", name: "models/gemini-2.5-flash-image" },
+    { protocol: "predict", name: "models/imagen-3.0-generate-002" },
+    { protocol: "predict", name: "models/imagen-4.0-fast-generate-001" },
+    { protocol: "generateContent", name: "models/gemini-2.0-flash-exp-image-generation" },
+    { protocol: "generateContent", name: "models/gemini-3-pro-image-preview" },
+    { protocol: "predict", name: "models/imagen-4.0-generate-001" }
+  ];
+  for (var fIdx = 0; fIdx < fallbackWaterfall.length; fIdx++) {
+    pushCandidate_(fallbackWaterfall[fIdx].protocol, fallbackWaterfall[fIdx].name);
+  }
+
+  var lastStatus = 0;
+  var lastErrMsg = "응답 가능한 이미지 모델 없음";
+  var attempts = [];
+
+  function parseApiError_(resObj) {
+    var code = resObj.getResponseCode();
+    var rawTxt = "";
+    try { rawTxt = resObj.getContentText() || ""; } catch (e0) {}
+    var msg = "HTTP " + code;
+    try {
+      var parsed = JSON.parse(rawTxt);
+      if (parsed && parsed.error && parsed.error.message) {
+        msg = String(parsed.error.message);
+      }
+    } catch (e1) {
+      if (rawTxt) msg = rawTxt.slice(0, 180);
+    }
+    return { code: code, message: msg };
+  }
+
+  function extractGeminiImageDataUrl_(jsonObj) {
+    var cands = (jsonObj && Array.isArray(jsonObj.candidates)) ? jsonObj.candidates : [];
+    for (var ci = 0; ci < cands.length; ci++) {
+      var parts = (cands[ci] && cands[ci].content && Array.isArray(cands[ci].content.parts)) ? cands[ci].content.parts : [];
+      for (var pi = 0; pi < parts.length; pi++) {
+        var inl = parts[pi] && (parts[pi].inlineData || parts[pi].inline_data);
+        if (inl && inl.data) {
+          var mime = inl.mimeType || inl.mime_type || "image/png";
+          return "data:" + mime + ";base64," + inl.data;
+        }
+      }
+    }
+    return "";
+  }
+
+  for (var i = 0; i < queue.length; i++) {
+    var cand = queue[i];
+    try {
+      var dataUrl = "";
+      if (cand.protocol === "generateContent") {
+        var modAttempts = [["TEXT", "IMAGE"], ["IMAGE"]];
+        for (var ma = 0; ma < modAttempts.length; ma++) {
+          var epG = "https://generativelanguage.googleapis.com/v1beta/" + cand.name + ":generateContent?key=" + encodeURIComponent(apiKey);
+          var resG = UrlFetchApp.fetch(epG, {
+            method: "post",
+            contentType: "application/json; charset=UTF-8",
+            payload: JSON.stringify({
+              contents: [{ parts: [{ text: promptText }] }],
+              generationConfig: { responseModalities: modAttempts[ma] }
+            }),
+            muteHttpExceptions: true
+          });
+          var codeG = resG.getResponseCode();
+          if (codeG === 200) {
+            var dG = JSON.parse(resG.getContentText() || "{}");
+            dataUrl = extractGeminiImageDataUrl_(dG);
+            if (dataUrl) break;
+            lastStatus = 200;
+            lastErrMsg = cand.name + " 응답에 inlineData 이미지가 없습니다.";
+            attempts.push(cand.name + "(no-inlineData)");
+            break;
+          } else {
+            var errG = parseApiError_(resG);
+            lastStatus = errG.code;
+            lastErrMsg = errG.message;
+            attempts.push(cand.name + "(" + errG.code + ")");
+            if (codeG !== 400) break;
+          }
+        }
+      } else {
+        var epI = "https://generativelanguage.googleapis.com/v1beta/" + cand.name + ":predict?key=" + encodeURIComponent(apiKey);
+        var resI = UrlFetchApp.fetch(epI, {
+          method: "post",
+          contentType: "application/json; charset=UTF-8",
+          payload: JSON.stringify({
+            instances: [{ prompt: promptText }],
+            parameters: { sampleCount: 1, aspectRatio: aspectRatio || "4:3" }
+          }),
+          muteHttpExceptions: true
+        });
+        var codeI = resI.getResponseCode();
+        if (codeI === 200) {
+          var dI = JSON.parse(resI.getContentText() || "{}");
+          var pred = (dI.predictions && dI.predictions[0]) || (dI.generatedImages && dI.generatedImages[0]);
+          var b64 = pred && (pred.bytesBase64Encoded || (pred.image && (pred.image.bytesBase64Encoded || pred.image.imageBytes)));
+          var mimeI = (pred && (pred.mimeType || (pred.image && pred.image.mimeType))) || "image/png";
+          if (b64) {
+            dataUrl = "data:" + mimeI + ";base64," + b64;
+          } else {
+            lastStatus = 200;
+            lastErrMsg = cand.name + " 응답에 bytesBase64Encoded 이미지가 없습니다.";
+            attempts.push(cand.name + "(no-bytes)");
+          }
+        } else {
+          var errI = parseApiError_(resI);
+          lastStatus = errI.code;
+          lastErrMsg = errI.message;
+          attempts.push(cand.name + "(" + errI.code + ")");
+        }
+      }
+
+      if (dataUrl) {
         var billedImg = recordBillingUsage_({
           track: TRACK_PAID_PRODUCTION,
           kind: "IMAGE",
-          model: imagenModels[i],
+          model: cand.name,
           tier: "ADMIN",
           userId: "CONTROL_TOWER",
           imageCount: 1
         });
         return {
           ok: true,
-          dataUrl: "data:image/png;base64," + b64,
-          engine: imagenModels[i],
+          dataUrl: dataUrl,
+          engine: cand.name,
+          protocol: cand.protocol,
           billingTrack: TRACK_PAID_PRODUCTION,
           costUsd: billedImg.costUsd,
           costKrw: billedImg.costKrw
         };
       }
+    } catch (eCand) {
+      lastErrMsg = String((eCand && eCand.message) || eCand || "네트워크 오류");
+      attempts.push(cand.name + "(exception)");
     }
   }
-  return { ok: false, error: "사용 가능한 이미지 생성 모델을 찾을 수 없습니다." };
+
+  return {
+    ok: false,
+    error: "AI 이미지 생성 실패 (HTTP " + (lastStatus || 0) + ": " + lastErrMsg + ")",
+    lastStatus: lastStatus,
+    attempts: attempts
+  };
 }
 
 function extractJsonSafe_(rawText) {

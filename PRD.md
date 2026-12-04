@@ -1134,3 +1134,31 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
 4. **파일 잠금 엄수 · 캐시 갱신(`?v=4.8.0`) & 전수 검증 결과:**
    - 잠금 4종(`InterviewBot.html`, `engines/RagInterviewEngine.js`, `Proposal.html`, `Backend_Proxy.gs`) **`git diff` 0바이트 무변경** 엄수. `LandingBuilder.html` 스크립트 캐시 버전 `?v=4.8.0` 갱신.
    - `tests/test_v48_persuasion_styles.js` **99/99**, `tests/test_v47_landing_quality_surgery.js` **52/52**, `tests/test_v46_series_builder_and_ux.js` **110/110**, `tests/test_v45_token_guard_and_billing.js` **78/78**, `tests/test_v40_essence_upgrade.js` **236/236** (총 **575/575 PASS**) + 헤드리스 Chrome CDP(`1440x900`) 청라ABA `#1E3932` `공감·스토리형` ↔ `권위·전문가형` 전환 `500x280` 썸네일 & `1,000px`(최소 폰트 `38px`) 실측·시각 검수 **100% PASS**.
+
+
+---
+
+## 25. V4.8.1 As-Built 핀셋 동기화 — AI 이미지 듀얼 프로토콜(`:generateContent` + `:predict`) 전면 복구 · `500×280` 공유 메타 빅타이틀 개편 · `1,000px` 텍스트 50% 다이어트 & 비주얼 퍼스트 리디자인 (2026-12-04)
+
+1. **[수술 1] `❌ AI 이미지 생성 실패: 사용 가능한 이미지 생성 모델을 찾을 수 없습니다.` 근본 해결 (`LandingBuilder.html` · `Backend_Proxy.gs`):**
+   - **클라이언트 자동 라우팅 및 2차 GAS 프록시 폴백 (`LandingBuilder.html`):** `resolveLandingAiImageAuth()` / `generateLandingAiImage()` / `callGasImageProxy()` 구축. 브라우저 설정창에 직접 입력된 Gemini API Key가 비어 있으면 로컬 실패 없이 즉시 GAS 프록시(`action: "generate_image"`)로 위임하고, 직접 키가 있더라도 CORS/403/404/권한 문제로 전 모델이 실패하면 즉시 GAS 프록시로 2차 자동 폴백.
+   - **듀얼 프로토콜(`:generateContent` + `:predict`) 동적 탐색 및 하드코딩 폴백 워터폴 (`LandingBuilder.html` & `Backend_Proxy.gs` `handleGenerateImageProxy_()` 양쪽 적용):**
+     - `GET /v1beta/models?key=...` 실시간 조회로 ① Gemini Native Image(`image` 포함 & `generateContent` 지원, `["TEXT","IMAGE"]` ➔ HTTP 400 시 `["IMAGE"]` 즉시 1회 재시도, `inlineData`/`inline_data` 추출) 및 ② Imagen(`models/imagen-*` & `predict` 지원, `predictions[0].bytesBase64Encoded` 추출)을 모두 우선순위 정렬·순차 호출.
+     - `listModels` 실패/누락 대비 검증된 하드코딩 워터폴(`gemini-2.5-flash-image` ➔ `imagen-3.0-generate-002` ➔ `imagen-4.0-fast-generate-001` ➔ `gemini-2.0-flash-exp-image-generation` ➔ `gemini-3-pro-image-preview` ➔ `imagen-4.0-generate-001`) 적용.
+     - 모든 모델 호출 직전 한국인 인물 강제 가드(`enforceKoreanVisualPrompt` / `enforceKoreanImagePrompt_`) 100% 유지, `Backend_Proxy.gs` 0-백틱 규칙 및 V4.6 과금 장부·서킷 브레이커·쿼터 로직 100% 보존, 최종 실패 시 마지막 HTTP 상태코드 및 실제 API 에러 사유 구체 표기.
+2. **[수술 2] 어절 중간 절단(`원장의 즉`, `Social A`) 영구 박멸 (`LandingBuilder.html`):**
+   - `isBrokenOrTruncatedText()`를 강화해 영문 약어 중간 절단(`Social A`, `Social AB`, `EIB`, `IE`, `[A-Za-z]{2,} [A-Z]$`) 및 공백 뒤 1음절 잘린 한글 조각(`원장의 즉` 등)을 전수 감지하고 `sanitizeAndDecomposeCampaignJson()` 검사 범위를 `b2.items`·`b3.points`·`b4` 전 블록으로 확장.
+   - `smartCompleteCopy()` 및 로컬 AI 폴백에서 임의 글자 수 `slice(0, maxLen)` 절단을 전면 폐지하고, 문장·절(`·`, `,`, `—`) 경계 추출 및 영문 구문(`Social ABCs`, `EIBI`, `IEP`, `ABA`)·괄호 쌍 보호 토큰화 + Auto-fit `font-size` 적용.
+3. **[수술 3] `500×280` 공유 메타 썸네일 전면 리디자인 (`LandingBuilder.html`):**
+   - 하단 검정 캡슐 바(`.t-foot`, `STORY`/`EXPERT`/`BENEFIT`/`EVENT`/`OFFICIAL` 배지 + `.t-sub` 작은 안내 문구) 및 좌상단 작은 캡슐 배지(`.t-badge-wrap`)를 `#thumb`에서 완전 삭제하고 순백 브랜드 로고 패드(`#t-logo`/`#t-text-logo`)만 유지.
+   - `buildShortThumbTitle()` 신설: 공백 포함 14~24자(최대 2~3줄) 완결형 썸네일 전용 빅타이틀을 **`34px~38px` ExtraBold(`line-height: 1.22`, 2번째 줄 `#F3E7C9` 크림 골드 하이라이트)**로 렌더링하고 우측 비주얼 카드를 **`192×212px`** 대형 라운드 카드로 확대. 탭 1 편집창에 `#f-thumb-head` 전용 입력창 연동.
+4. **[수술 4] `1,000px` 신청페이지 텍스트 50% 다이어트 & 비주얼 퍼스트 리디자인 (`LandingBuilder.html`):**
+   - 전 섹션 2~3줄 서술형 줄글을 1줄 핵심 카피(18~30자 완결형)로 압축하고 섹션 간 문장 중복 0건 보장, 기본 아트워크(`generateWarmEditorialVisualDataUrl`)를 풀블리드 매거진 포스터 스타일로 업그레이드(가짜 상단 헤더·하단 신청 버튼·`'보라색'` 0건 엄수).
+   - **1단 Hero:** 브랜드 로고 패드 + `54~58px` 2줄 임팩트 헤드라인 + 1줄 `25px` 서브 + `880×500px`(`border-radius: 28px`) 와이드 프레임 + **3열 가로 핵심 가치 배지 카드(`.hero-value-grid`)**.
+   - **2단 Pain:** 장황한 `.sec-lead` 삭제 + `46px` 타이틀 + **3개 1줄 구어체 말풍선 카드(`.pain-bubble-list`, `27px` Bold)** + 여백 넉넉한 브랜드 컬러 브릿지 배너(`28px` 중앙 정렬).
+   - **3단 Solution:** `880×460px` 와이드 비주얼 + **3-Step 비주얼 솔루션 카드(`.sol-step-list`)**(`[56px 넘버 배지] + [상단 30px Bold 1줄 제목 + 하단 22px 1줄 부연]`).
+   - **4단 Trust:** `880×460px` 와이드 비주얼 + 1줄 원장·기관 철학 인용 배너 + **좌우 2열 비주얼 아이콘 그리드(`.trust-2col-grid`: `🎯 추천 대상` | `🎁 신청 즉시 혜택`)**.
+   - **5단 Cue:** 4행 행정 표(`.cue-summary-table`) 완전 삭제 ➔ **3열 아이콘 요약 바(`.cue-3col-grid`: `💬 신청 방식` | `🎁 제공 혜택` | `✨ 이용 안내`)** + **`#1E3932` 고전환 브랜드 컬러 대형 CTA 액션 배너**(`.cue-callout-box` + 크림 골드 원형 CSS 하향 화살표 배지).
+5. **파일 잠금 · 캐시 갱신(`?v=4.8.1`) & 전수 검증 결과:**
+   - 잠금 3종(`InterviewBot.html`, `engines/RagInterviewEngine.js`, `Proposal.html`) **`git diff` 0바이트 무변경** 엄수. `LandingBuilder.html` 스크립트 캐시 `?v=4.8.1` 갱신. `Backend_Proxy.gs`는 `handleGenerateImageProxy_()`만 최소 수정(백틱 `0건`).
+   - `tests/test_v48_persuasion_styles.js`(**141/141**) · `tests/test_v47_landing_quality_surgery.js`(**52/52**) · `tests/test_v46_series_builder_and_ux.js`(**110/110**) · `tests/test_v45_token_guard_and_billing.js`(**78/78**) · `tests/test_v40_essence_upgrade.js`(**236/236**) = 총 **617/617 PASS** + 헤드리스 Chrome CDP(`1440×900`) 청라ABA 1그룹 `#1E3932` `공감·스토리형` & `권위·전문가형` `500×280` 썸네일(`35px`/`34px`, 하단 바 0건) 및 `1,000px` 전체 랜딩 PNG 시각 검수 **100% PASS**.

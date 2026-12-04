@@ -156,10 +156,10 @@ async function run() {
 
   // [1] Static Integrity, Cache Bust ?v=4.7.0, File Lock & Forbidden Words
   logs.push('\n[1] Static Integrity, File Lock & Zero Forbidden Terms');
-  assert(lbHtml.includes('engines/RagInterviewEngine.js?v=4.8.0'), 'LandingBuilder.html cache-busts RagInterviewEngine.js?v=4.8.0');
-  assert(lbHtml.includes('engines/ImageCapturer.js?v=4.8.0'), 'LandingBuilder.html cache-busts ImageCapturer.js?v=4.8.0');
+  assert(lbHtml.includes('engines/RagInterviewEngine.js?v=4.8.1'), 'LandingBuilder.html cache-busts RagInterviewEngine.js?v=4.8.1');
+  assert(lbHtml.includes('engines/ImageCapturer.js?v=4.8.1'), 'LandingBuilder.html cache-busts ImageCapturer.js?v=4.8.1');
   assert(gsSrc.indexOf('`') === -1, 'Backend_Proxy.gs has 0 backticks');
-  assert(!/gemini-(1\.5|2\.0|2\.5)/i.test(lbHtml + gsSrc), '0 legacy Gemini 1.5/2.0/2.5 references');
+  assert(!/gemini-(1\.5|2\.0|2\.5)(?!-[a-z0-9-]*image)/i.test(lbHtml + gsSrc), '0 legacy text Gemini 1.5/2.0/2.5 references');
   assert(!/\uB274\uC2A4\uB808\uD130/.test(lbHtml + gsSrc), '0 banned newsletter words');
   assert(!/\uB300\uD45C\uB2D8|\uC0AC\uC7A5\uB2D8/.test(lbHtml), '0 banned honoree words in LandingBuilder.html');
 

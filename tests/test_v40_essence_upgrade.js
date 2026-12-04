@@ -62,7 +62,7 @@ async function run() {
     assert(checkSrc.indexOf(word) === -1, '0 occurrences of forbidden term (' + tag + ') across code & data');
   });
   assert(gsSrc.indexOf('`') === -1, 'Backend_Proxy.gs has 0 backticks');
-  assert(!/gemini-(1\.5|2\.0|2\.5)/i.test(allCode + gsSrc), '0 legacy gemini-1.5/2.0/2.5 references');
+  assert(!/gemini-(1\.5|2\.0|2\.5)(?!-[a-z0-9-]*image)/i.test(allCode + gsSrc), '0 legacy text gemini-1.5/2.0/2.5 references');
   assert(!/AIza[0-9A-Za-z_-]{20,}/.test(allCode + gsSrc), '0 leaked Gemini API keys');
   assert(extractInlineScripts(botHtml).length === 1, 'InterviewBot.html keeps exactly 1 inline script');
   assert(extractInlineScripts(propHtml).length === 1, 'Proposal.html keeps exactly 1 inline script');

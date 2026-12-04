@@ -135,10 +135,11 @@ function bootLandingBuilderSandbox(lbHtml) {
     /if \(document\.readyState === 'loading'\) document\.addEventListener\('DOMContentLoaded', init\); else init\(\);/,
     `window.__V48 = {
       LANDING_STYLE_KEYS, LANDING_STYLE_META, normalizeLandingStyle, inferLandingStyleFromContext,
-      buildStylePersuasionBundle, applyLandingPersuasionStyle, renderPersuasionStyleBar,
-      sanitizeAndDecomposeCampaignJson, stateFromData, toCampaignMaster, blockHTML, solListHTML,
+      buildShortThumbTitle, buildStylePersuasionBundle, applyLandingPersuasionStyle, renderPersuasionStyleBar,
+      sanitizeAndDecomposeCampaignJson, smartCompleteCopy, isBrokenOrTruncatedText, stateFromData, toCampaignMaster, blockHTML, solListHTML,
       buildDomainSlotPrompt, getDefaultSlotPrompt, enforceKoreanVisualPrompt,
-      applyBrandColorHarmony, renderBrand, renderT1, renderT2,
+      applyBrandColorHarmony, applyThumbnailAutoFitTypography, renderBrand, renderT1, renderT2,
+      buildImageModelWaterfall, discoverImageModelsDirect, callGeminiNativeImageDirect, callImagenPredictDirect, callGasImageProxy, generateLandingAiImage,
       setState: st => { S = st; }, getState: () => S
     };`
   );
@@ -217,28 +218,37 @@ function makeCheongnaGroup3Json(explicitStyle) {
 
 async function run() {
   const lbHtml = readUtf8('LandingBuilder.html');
-  logs.push('=== V4.8-Step2 LandingBuilder 4 Persuasion Styles & Korean Visual Routing Verification ===');
+  const gsSrc = readUtf8('Backend_Proxy.gs');
+  logs.push('=== V4.8.1 LandingBuilder Dual-Protocol Image Routing, Bold Meta Thumbnail & Visual-First Layout Verification ===');
 
-  // [1] Static Integrity, Cache ?v=4.8.0 & Strict File Lock
-  logs.push('\n[1] Static Integrity, ?v=4.8.0 Cache Bust & Strict File Lock');
-  assert(lbHtml.includes('engines/ImageCapturer.js?v=4.8.0'), 'LandingBuilder.html cache-busts ImageCapturer.js?v=4.8.0');
-  assert(lbHtml.includes('engines/RagInterviewEngine.js?v=4.8.0'), 'LandingBuilder.html cache-busts RagInterviewEngine.js?v=4.8.0');
+  // [1] Static Integrity, Cache ?v=4.8.1 & Strict File Lock
+  logs.push('\n[1] Static Integrity, ?v=4.8.1 Cache Bust & Strict File Lock');
+  assert(lbHtml.includes('engines/ImageCapturer.js?v=4.8.1'), 'LandingBuilder.html cache-busts ImageCapturer.js?v=4.8.1');
+  assert(lbHtml.includes('engines/RagInterviewEngine.js?v=4.8.1'), 'LandingBuilder.html cache-busts RagInterviewEngine.js?v=4.8.1');
   assert(lbHtml.includes('id="persuasion-style-bar"'), 'Top 4-style persuasion switcher bar (#persuasion-style-bar) mounted');
   assert(['empathy_story', 'authority_expert', 'benefit_commerce', 'event_recruit'].every(k => lbHtml.includes('data-landing-style="' + k + '"')), 'All 4 persuasion style buttons present in top bar');
-  assert(lbHtml.includes('id="btn-psb-preserve"') && lbHtml.includes('id="btn-psb-reassemble"') && lbHtml.includes('id="t-style-dot"'), 'Custom-edit preserve toggle, force reassemble button & thumbnail style dot mounted');
-  assert(!/gemini-(1\.5|2\.0|2\.5)/i.test(lbHtml), '0 legacy Gemini 1.5/2.0/2.5 references');
-  assert(!/\uB274\uC2A4\uB808\uD130/.test(lbHtml), '0 banned newsletter words');
+  assert(lbHtml.includes('id="btn-psb-preserve"') && lbHtml.includes('id="btn-psb-reassemble"') && lbHtml.includes('id="f-thumb-head"'), 'Custom-edit preserve toggle, force reassemble button & thumbnail big-title editor mounted');
+  assert(gsSrc.indexOf('`') === -1, 'Backend_Proxy.gs maintains 0 backticks');
+  assert(!/gemini-(1\.5|2\.0|2\.5)(?!-[a-z0-9-]*image)/i.test(lbHtml + gsSrc), '0 legacy text Gemini 1.5/2.0/2.5 references');
+  assert(!/\uB274\uC2A4\uB808\uD130/.test(lbHtml + gsSrc), '0 banned newsletter words');
   assert(!/\uB300\uD45C\uB2D8|\uC0AC\uC7A5\uB2D8/.test(lbHtml), '0 banned honoree words');
+
+  // V4.8.1 Thumbnail clean markup check: NO bottom badge bar (STORY/EXPERT/BENEFIT/EVENT/OFFICIAL) & NO top-left small badge inside #thumb
+  const thumbBlock = lbHtml.match(/<div id="thumb">([\s\S]*?)<\/div>\s*<\/div>\s*<div class="hint"/);
+  assert(!!thumbBlock, '#thumb HTML block extracted cleanly');
+  const thumbInner = thumbBlock ? thumbBlock[1] : '';
+  assert(!/t-foot|t-style-dot|t-sub|t-badge-wrap|STORY|EXPERT|BENEFIT|EVENT|OFFICIAL/.test(thumbInner), '500x280 #thumb has 0 bottom badge bars (STORY/EXPERT/BENEFIT/EVENT/OFFICIAL) and 0 top-left small capsule badges');
 
   const lbInline = lbHtml.match(/<script>([\s\S]*?)<\/script>/);
   assert(!!lbInline, 'LandingBuilder.html inline script extracted');
   new vm.Script(lbInline[1], { filename: 'LandingBuilder.html' });
-  assert(true, 'LandingBuilder.html compiles cleanly in V8');
+  new vm.Script(gsSrc, { filename: 'Backend_Proxy.gs' });
+  assert(true, 'LandingBuilder.html & Backend_Proxy.gs compile cleanly in V8');
 
   const gitExe = findGitExe();
   assert(!!gitExe, 'Git binary located for strict file-lock verification');
   if (gitExe) {
-    ['InterviewBot.html', 'engines/RagInterviewEngine.js', 'Proposal.html', 'Backend_Proxy.gs'].forEach(f => {
+    ['InterviewBot.html', 'engines/RagInterviewEngine.js', 'Proposal.html'].forEach(f => {
       const diff = execFileSync(gitExe, ['diff', '--', f], { cwd: ROOT, encoding: 'utf8' });
       assert(diff.length === 0, 'FILE LOCK: ' + f + ' git diff is 0 bytes');
     });
@@ -278,9 +288,8 @@ async function run() {
     const htmlBlocks = st.t2.blocks.map(b => api.blockHTML(b)).join('\n');
     const b1 = st.t2.blocks[0], b2 = st.t2.blocks[1], b3 = st.t2.blocks[2], b4 = st.t2.blocks[3], b5 = st.t2.blocks[4];
     snapshots[stKey] = {
-      thumbDot: els['#t-style-dot'].textContent,
-      thumbBadge: st.t1.badge,
-      thumbSubtext: st.t1.subtext,
+      thumbTitle: st.t1.headline,
+      thumbFontPx: parseFloat((els['#t-head'] && els['#t-head'].style && els['#t-head'].style.fontSize) || '0'),
       b1Title: b1.title,
       b2Eyebrow: b2.eyebrow,
       b2Title: b2.title,
@@ -296,30 +305,40 @@ async function run() {
       }
     };
 
-    // V4.7 Regression Guard on every single style!
+    // V4.7 + V4.8.1 Regression Guard on every single style!
     const allFields = [
-      st.t1.title, st.t1.desc, st.t1.badge, st.t1.headline, st.t1.subtext,
+      st.t1.title, st.t1.desc, st.t1.headline,
       b1.tag, b1.title, b1.subtitle, b1.spec_1, b1.spec_2, b1.spec_3,
-      b2.eyebrow, b2.title, b2.lead, ...(b2.items || []), b2.bottom_quote,
+      b2.eyebrow, b2.title, ...(b2.items || []), b2.bottom_quote,
       b3.eyebrow, b3.title, ...(b3.points || []),
       b4.eyebrow, b4.title, b4.stat_highlight, b4.rec1_title, b4.rec1_body, b4.rec2_title, b4.rec2_body,
-      b5.eyebrow, b5.sum_method, b5.sum_benefit, b5.sum_timing, b5.sum_notice, b5.notice, b5.arrow_text
+      b5.eyebrow, b5.sum_method, b5.sum_benefit, b5.sum_timing, b5.notice, b5.arrow_text
     ];
     const joined = allFields.join('\n');
-    const h1Core = b1.title.replace(/\s+/g, '').slice(0, 14);
+    const h1Core = b1.title.replace(/\s+/g, '').slice(0, 12);
 
     assert(!/\[신청페이지|\[신청질문|\[첫\s*알림톡|\[며칠뒤\s*자동|헤드라인:|•\s*부제:/.test(joined), '[' + stKey + '] 0 internal meta labels');
     assert(!/\uBCF4\uB77C\uC0C9/.test(joined), '[' + stKey + '] 0 hardcoded 보라색');
     assert(allFields.every(f => ((String(f).match(/\(/g) || []).length === (String(f).match(/\)/g) || []).length)), '[' + stKey + '] 0 unbalanced parentheses');
     assert(allFields.every(f => ((String(f).match(/"/g) || []).length % 2 === 0)), '[' + stKey + '] 0 unbalanced quotes');
     assert(Array.from(st.t1.title).length <= 30, '[' + stKey + '] Title <= 30 chars: ' + st.t1.title);
+    assert(Array.from(st.t1.headline.replace(/\n/g, '')).length <= 28 && !api.isBrokenOrTruncatedText(st.t1.headline), '[' + stKey + '] 500x280 thumb big title <= 28 chars & complete: ' + st.t1.headline.replace(/\n/g, ' / '));
     assert(b2.items.length === 3 && new Set(b2.items).size === 3 && !b2.items.some(it => it.replace(/\s+/g, '').includes(h1Core)), '[' + stKey + '] Block 2 has 3 distinct items & does not copy-paste Block 1 headline');
     assert(!b3.title.replace(/\s+/g, '').includes(h1Core), '[' + stKey + '] Block 3 title does not repeat Block 1 headline');
     assert(st.brand.primary === '#1E3932' && cssVars['--brand'] === '#1E3932', '[' + stKey + '] Preserves #1E3932 deep green brand color');
+    // V4.8.1 Visual-First Layout Structure Assertions
+    assert(htmlBlocks.includes('hero-value-grid') && (htmlBlocks.match(/class="hero-value-card"/g) || []).length === 3, '[' + stKey + '] Block 1 renders 3-column hero-value-grid');
+    assert(!htmlBlocks.includes('sec-lead') && htmlBlocks.includes('pain-bubble-list'), '[' + stKey + '] Block 2 removes verbose sec-lead & renders pain-bubble-list');
+    assert(htmlBlocks.includes('sol-step-list') && htmlBlocks.includes('sol-item-head') && htmlBlocks.includes('sol-item-sub'), '[' + stKey + '] Block 3 renders 3-step visual solution cards (head + 1-line sub)');
+    assert(htmlBlocks.includes('trust-2col-grid'), '[' + stKey + '] Block 4 renders 2-column trust-2col-grid');
+    assert(!htmlBlocks.includes('cue-summary-table') && htmlBlocks.includes('cue-3col-grid') && (htmlBlocks.match(/class="cue-icon-card"/g) || []).length === 3, '[' + stKey + '] Block 5 removes 4-row table & renders 3-col cue-3col-grid + CTA banner');
+    // Zero identical sentence duplication across blocks
+    const crossCheckList = [b1.title, b1.subtitle, ...b2.items, b2.bottom_quote, b3.title, b4.stat_highlight, b4.rec1_body, b4.rec2_body].map(x => String(x || '').replace(/\s+/g, ''));
+    assert(new Set(crossCheckList).size === crossCheckList.length, '[' + stKey + '] 0 identical sentence duplications across Blocks 1~4');
   }
 
   // Style-specific structural assertions
-  assert(snapshots.empathy_story.b2Eyebrow.includes('혼자 고민하지 마세요') && snapshots.empathy_story.b2Title.includes('혹시 이런 마음으로 망설이고 계신가요'), 'empathy_story: Block 2 eyebrow & title match empathy architecture');
+  assert(snapshots.empathy_story.b2Eyebrow.includes('혼자 고민하지 마세요') && snapshots.empathy_story.b2Title.includes('혹시 이런 마음으로'), 'empathy_story: Block 2 eyebrow & title match empathy architecture');
   assert(snapshots.empathy_story.b3Title.includes('기다리는 시간 동안 바로 시작하는 핵심 가이드') && snapshots.empathy_story.html.includes('>01<'), 'empathy_story: Block 3 uses 01~03 guide format');
   assert(snapshots.empathy_story.b4Eyebrow.includes('진심을 담은 동행') && snapshots.empathy_story.b5Arrow.includes('무료 가이드를 편하게 받아보세요'), 'empathy_story: Block 4 sincerity & Block 5 gentle CTA');
 
@@ -333,8 +352,9 @@ async function run() {
   assert(snapshots.event_recruit.b2Eyebrow.includes('이번 모집, 이런 분은 꼭 참여하세요') && snapshots.event_recruit.b3Title.includes('알차게 준비한 핵심 프로그램 순서') && snapshots.event_recruit.html.includes('>Part 01<'), 'event_recruit: Block 2 target criteria & Block 3 Part 01~03 curriculum');
   assert(snapshots.event_recruit.b4Eyebrow.includes('주최 소개 및 사전 신청자 특전') && snapshots.event_recruit.b5Arrow.includes('마감 전 자리를 신청하세요'), 'event_recruit: Block 4 organizer/perks & Block 5 deadline CTA');
 
-  // Ensure all 4 styles have strictly unique thumbDot, b2Eyebrow, b3Title, b4Eyebrow, b5Arrow
-  assert(new Set(api.LANDING_STYLE_KEYS.map(k => snapshots[k].thumbDot)).size === 4, 'All 4 styles have unique thumbnail tags (STORY/EXPERT/BENEFIT/EVENT)');
+  // Ensure all 4 styles have strictly unique thumbTitle, b2Eyebrow, b3Title, b4Eyebrow, b5Arrow & big thumb font >= 34px
+  assert(new Set(api.LANDING_STYLE_KEYS.map(k => snapshots[k].thumbTitle)).size === 4, 'All 4 styles have unique short 2-line thumbnail big titles');
+  assert(api.LANDING_STYLE_KEYS.every(k => snapshots[k].thumbFontPx >= 34), 'All 4 styles render thumbnail big title with fontSize >= 34px');
   assert(new Set(api.LANDING_STYLE_KEYS.map(k => snapshots[k].b2Eyebrow)).size === 4, 'All 4 styles have unique Block 2 eyebrows');
   assert(new Set(api.LANDING_STYLE_KEYS.map(k => snapshots[k].b3Title)).size === 4, 'All 4 styles have unique Block 3 titles');
   assert(new Set(api.LANDING_STYLE_KEYS.map(k => snapshots[k].b4Eyebrow)).size === 4, 'All 4 styles have unique Block 4 eyebrows');
@@ -375,8 +395,157 @@ async function run() {
   const exported = api.toCampaignMaster();
   assert(exported.meta.landing_style === 'authority_expert', 'toCampaignMaster() preserves active meta.landing_style');
 
+  // [6] V4.8.1 Surgery 2: Mid-Word Truncation Eradication ('원장의 즉', 'Social A')
+  logs.push('\n[6] V4.8.1 Surgery 2: Mid-Word Truncation Eradication ("원장의 즉", "Social A")');
+  const brokenHero = '"기다리면 트인다"는 위로 속 혼자 불안한 부모를 위한 민건홍 원장의 즉';
+  const brokenPain = '조기 소통 단서 점검 요령 · 영유아 부모님 · 기다릴 동안 집에서 하는 Social A';
+  assert(api.isBrokenOrTruncatedText(brokenHero) === true, 'Detects truncated Korean word ending ("원장의 즉")');
+  assert(api.isBrokenOrTruncatedText(brokenPain) === true, 'Detects truncated English phrase ("Social A")');
+  const repairedPain = api.smartCompleteCopy(brokenPain, 26, { fallback: '일상 속 소통 단서 점검' });
+  assert(!/Social A$/.test(repairedPain) && !api.isBrokenOrTruncatedText(repairedPain), 'smartCompleteCopy repairs broken tail clause without mid-word slice: ' + repairedPain);
+  const brokenJson = makeCheongnaGroup1Json(null);
+  brokenJson.tab1_basic_settings.thumbnail_500x280.headline = brokenHero;
+  brokenJson.tab2_landing_content.blocks_1000px[0].title = brokenHero;
+  brokenJson.tab2_landing_content.blocks_1000px[1].items = [brokenPain, '병원 대기만 수개월째예요', '집에서 어떻게 놀아줄까요?'];
+  const repairedState = api.stateFromData(brokenJson, null);
+  const repairedAll = [repairedState.t1.headline, repairedState.t2.blocks[0].title, ...repairedState.t2.blocks[1].items].join('\n');
+  assert(!repairedAll.includes('원장의 즉') && !repairedAll.includes('Social A'), 'stateFromData completely eradicates "원장의 즉" and "Social A" truncations');
+
+  // [7] V4.8.1 Surgery 1: Dual-Protocol AI Image Engine (LandingBuilder.html + Backend_Proxy.gs)
+  logs.push('\n[7] V4.8.1 Surgery 1: Dual-Protocol AI Image Routing (:generateContent + :predict + GAS Proxy)');
+
+  // 7-1. LandingBuilder: v1beta/models has generateContent-only Gemini image model (also verifies 400 modality retry)
+  let mod400RetryCount = 0;
+  let capturedPromptA = '';
+  const mockFetchGeminiOnly = async (url, init) => {
+    if (url.includes('/v1beta/models?key=')) {
+      return {
+        ok: true, status: 200,
+        json: async () => ({
+          models: [{ name: 'models/gemini-2.5-flash-image', supportedGenerationMethods: ['generateContent'] }]
+        })
+      };
+    }
+    if (url.includes('gemini-2.5-flash-image:generateContent')) {
+      const body = JSON.parse(init.body);
+      capturedPromptA = body.contents[0].parts[0].text;
+      if (body.generationConfig.responseModalities.length === 2) {
+        mod400RetryCount++;
+        return { ok: false, status: 400, json: async () => ({ error: { message: 'Only IMAGE modality supported' } }) };
+      }
+      return {
+        ok: true, status: 200,
+        json: async () => ({
+          candidates: [{ content: { parts: [{ inlineData: { mimeType: 'image/png', data: 'R0VNSU5JSU1B' } }] } }]
+        })
+      };
+    }
+    return { ok: false, status: 404, json: async () => ({ error: { message: 'Not found' } }) };
+  };
+  const resGem = await api.generateLandingAiImage('아이와 블록 놀이하는 엄마', {
+    apiKey: 'TEST_KEY_123', proxyUrl: '', skipNormalize: true, fetchFn: mockFetchGeminiOnly
+  });
+  assert(resGem.dataUrl === 'data:image/png;base64,R0VNSU5JSU1B' && resGem.protocol === 'generateContent' && mod400RetryCount === 1, 'Client direct: generateContent-only Gemini model extracts inlineData & retries ["IMAGE"] on HTTP 400');
+  assert(/authentic Korean people/i.test(capturedPromptA) && /NO Western\/Caucasian/i.test(capturedPromptA), 'Client direct: enforces Korean person visual prompt guard before generateContent');
+
+  // 7-2. LandingBuilder: v1beta/models has predict-only Imagen model
+  const mockFetchImagenOnly = async (url) => {
+    if (url.includes('/v1beta/models?key=')) {
+      return {
+        ok: true, status: 200,
+        json: async () => ({
+          models: [{ name: 'models/imagen-4.0-fast-generate-001', supportedGenerationMethods: ['predict'] }]
+        })
+      };
+    }
+    if (url.includes('imagen-4.0-fast-generate-001:predict')) {
+      return {
+        ok: true, status: 200,
+        json: async () => ({
+          predictions: [{ mimeType: 'image/jpeg', bytesBase64Encoded: 'SU1BR0VOUFJFRElDVA==' }]
+        })
+      };
+    }
+    return { ok: false, status: 404, json: async () => ({ error: { message: 'Not found' } }) };
+  };
+  const resImg = await api.generateLandingAiImage('Warm consultation room', {
+    apiKey: 'TEST_KEY_123', proxyUrl: '', skipNormalize: true, fetchFn: mockFetchImagenOnly
+  });
+  assert(resImg.dataUrl === 'data:image/jpeg;base64,SU1BR0VOUFJFRElDVA==' && resImg.protocol === 'predict', 'Client direct: predict-only Imagen model extracts bytesBase64Encoded');
+
+  // 7-3. LandingBuilder: Empty client API key delegates immediately to GAS Proxy
+  let proxyCallBody = null;
+  const mockFetchProxyOnly = async (url, init) => {
+    if (url === 'https://script.google.com/macros/s/MOCK/exec') {
+      proxyCallBody = JSON.parse(init.body);
+      return {
+        ok: true, status: 200,
+        json: async () => ({ ok: true, dataUrl: 'data:image/png;base64,UFJPWFlJTUc=', engine: 'models/gemini-2.5-flash-image', protocol: 'generateContent' })
+      };
+    }
+    throw new Error('Should not call direct Google API when apiKey is empty');
+  };
+  const resProxy = await api.generateLandingAiImage('발달 관찰 놀이', {
+    apiKey: '', proxyUrl: 'https://script.google.com/macros/s/MOCK/exec', skipNormalize: true, fetchFn: mockFetchProxyOnly
+  });
+  assert(resProxy.via === 'gas_proxy' && resProxy.dataUrl === 'data:image/png;base64,UFJPWFlJTUc=' && proxyCallBody && proxyCallBody.action === 'generate_image', 'Empty client API key immediately delegates to GAS proxy (action=generate_image)');
+
+  // 7-4. LandingBuilder: Direct API fails (403/CORS) -> automatic 2nd-tier fallback to GAS Proxy
+  const mockFetchDirectFailThenProxy = async (url, init) => {
+    if (url.includes('generativelanguage.googleapis.com')) {
+      return { ok: false, status: 403, json: async () => ({ error: { message: 'API key restricted' } }) };
+    }
+    if (url === 'https://script.google.com/macros/s/MOCK/exec') {
+      return { ok: true, status: 200, json: async () => ({ ok: true, dataUrl: 'data:image/png;base64,RkFMTEJBQ0s=', engine: 'models/imagen-3.0-generate-002', protocol: 'predict' }) };
+    }
+    return { ok: false, status: 500, json: async () => ({}) };
+  };
+  const resFb = await api.generateLandingAiImage('놀이 코칭', {
+    apiKey: 'RESTRICTED_KEY', proxyUrl: 'https://script.google.com/macros/s/MOCK/exec', skipNormalize: true, fetchFn: mockFetchDirectFailThenProxy
+  });
+  assert(resFb.via === 'gas_proxy_fallback' && resFb.dataUrl === 'data:image/png;base64,RkFMTEJBQ0s=', 'Direct API 403/CORS failure automatically falls back to GAS proxy');
+
+  // 7-5. Backend_Proxy.gs handleGenerateImageProxy_ dual-protocol verification (generateContent + predict)
+  function runGasImageTest(mockUrlFetch) {
+    const props = { GEMINI_API_KEY: 'GAS_KEY_TEST' };
+    const gsBox = {
+      PropertiesService: { getScriptProperties: () => ({ getProperty: k => props[k] || '', setProperty: (k, v) => { props[k] = String(v); } }) },
+      Utilities: { formatDate: () => '2026-12-04' },
+      Logger: { log: () => {} },
+      LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock: () => {} }) },
+      CacheService: { getScriptCache: () => ({ get: () => null, put: () => {} }) },
+      SpreadsheetApp: { getActiveSpreadsheet: () => null },
+      ContentService: { createTextOutput: s => ({ setMimeType: () => s }), MimeType: { JSON: 'JSON' } },
+      UrlFetchApp: { fetch: mockUrlFetch }
+    };
+    vm.createContext(gsBox);
+    vm.runInContext(gsSrc, gsBox);
+    return gsBox.handleGenerateImageProxy_({ prompt: 'Playroom scene', aspectRatio: '4:3' });
+  }
+  const gasResGem = runGasImageTest((url) => {
+    if (url.includes('/v1beta/models?key=')) {
+      return { getResponseCode: () => 200, getContentText: () => JSON.stringify({ models: [{ name: 'models/gemini-2.5-flash-image', supportedGenerationMethods: ['generateContent'] }] }) };
+    }
+    if (url.includes('gemini-2.5-flash-image:generateContent')) {
+      return { getResponseCode: () => 200, getContentText: () => JSON.stringify({ candidates: [{ content: { parts: [{ inline_data: { mime_type: 'image/png', data: 'R0FTR0VN' } }] } }] }) };
+    }
+    return { getResponseCode: () => 404, getContentText: () => '{}' };
+  });
+  assert(gasResGem.ok === true && gasResGem.protocol === 'generateContent' && gasResGem.dataUrl === 'data:image/png;base64,R0FTR0VN', 'Backend_Proxy.gs handleGenerateImageProxy_ supports Gemini :generateContent (inline_data)');
+
+  const gasResImg = runGasImageTest((url) => {
+    if (url.includes('/v1beta/models?key=')) {
+      return { getResponseCode: () => 200, getContentText: () => JSON.stringify({ models: [{ name: 'models/imagen-4.0-fast-generate-001', supportedGenerationMethods: ['predict'] }] }) };
+    }
+    if (url.includes('imagen-4.0-fast-generate-001:predict')) {
+      return { getResponseCode: () => 200, getContentText: () => JSON.stringify({ predictions: [{ bytesBase64Encoded: 'R0FTSU1BR0VO', mimeType: 'image/png' }] }) };
+    }
+    return { getResponseCode: () => 404, getContentText: () => '{}' };
+  });
+  assert(gasResImg.ok === true && gasResImg.protocol === 'predict' && gasResImg.dataUrl === 'data:image/png;base64,R0FTSU1BR0VO', 'Backend_Proxy.gs handleGenerateImageProxy_ supports Imagen :predict (bytesBase64Encoded)');
+
   console.log(logs.join('\n'));
-  console.log('\n=== V4.8-STEP2 SUMMARY: ' + pass + ' PASS / ' + fail + ' FAIL ===');
+  console.log('\n=== V4.8.1 SUMMARY: ' + pass + ' PASS / ' + fail + ' FAIL ===');
   process.exit(fail > 0 ? 1 : 0);
 }
 

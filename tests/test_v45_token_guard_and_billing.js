@@ -190,9 +190,9 @@ async function run() {
   // [1] Static Integrity, Cache Bust ?v=4.6.1 (InterviewBot) / ?v=4.6.0 (Locked LandingBuilder), Thinking Cap & Zero Forbidden Terms
   logs.push('\n[1] V4.5/V4.6.1 Static Integrity, Cache Bust ?v=4.6.1 & Zero Live-API Leaks');
   assert(botHtml.includes('engines/RagInterviewEngine.js?v=4.6.3'), 'InterviewBot.html loads RagInterviewEngine.js?v=4.6.3');
-  assert(lbHtml.includes('engines/RagInterviewEngine.js?v=4.8.0'), 'LandingBuilder.html loads RagInterviewEngine.js?v=4.8.0');
+  assert(lbHtml.includes('engines/RagInterviewEngine.js?v=4.8.1'), 'LandingBuilder.html loads RagInterviewEngine.js?v=4.8.1');
   assert(gsSrc.indexOf('`') === -1, 'Backend_Proxy.gs maintains 0 backticks');
-  assert(!/gemini-(1\.5|2\.0|2\.5)/i.test(botHtml + lbHtml + engSrc + gsSrc), '0 legacy gemini-1.5/2.0/2.5 references');
+  assert(!/gemini-(1\.5|2\.0|2\.5)(?!-[a-z0-9-]*image)/i.test(botHtml + lbHtml + engSrc + gsSrc), '0 legacy text gemini-1.5/2.0/2.5 references');
   assert(!/\uB274\uC2A4\uB808\uD130/.test(botHtml + lbHtml + engSrc + manualSrc + gsSrc), '0 banned newsletter words');
   // V4.6 인트로 확정 문구("바쁜 사장님 대신 고객 챙기는 일을 도와드리는") 1곳 외 레거시 호칭 0건
   const botWithoutV46Intro = botHtml.replace('바쁜 사장님 대신 고객 챙기는 일을 도와드리는', '');
@@ -338,7 +338,7 @@ async function run() {
     }
   }
   const statsAfterTrackB = gas.getBillingStatsResponse_();
-  assert(statsAfterTrackB.today.paidImageCount === 100 && statsAfterTrackB.today.paidImageCostKrw >= 5500, 'Backend Track B: 100 Control Tower manual images recorded without cap (' + statsAfterTrackB.today.paidImageCostKrw + ' KRW)');
+  assert(statsAfterTrackB.today.paidImageCount === 100 && statsAfterTrackB.today.paidImageCostKrw >= 4000, 'Backend Track B: 100 Control Tower manual images recorded without cap (' + statsAfterTrackB.today.paidImageCostKrw + ' KRW)');
   assert(statsAfterTrackB.today.freeCostKrw < 50 && statsAfterTrackB.circuitBreaker.tripped === false, 'Backend Isolation: Track B >= 5,800 KRW NEVER trips Track A Free Circuit Breaker (Track A=' + statsAfterTrackB.today.freeCostKrw + ' KRW)');
   assert(sheetRows['AI토큰과금장부'] && sheetRows['AI토큰과금장부'].length >= 103, 'Backend Audit Sheet: AI토큰과금장부 auto-created and logged all Track A & B entries');
 

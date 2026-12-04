@@ -1,11 +1,11 @@
 # 🤝 다음 세션 인수인계서 (`HANDOFF_NEXT_SESSION.md`)
 
-- **최종 갱신일시:** 2026-12-04 (KST · **V4.8-Step2 「조종석(`LandingBuilder.html`) 4대 랜딩 설득 스타일별 맞춤 5단 아키텍처 · 카피 · 한국인 비주얼 자동 분기 엔진」** 완료)
-- **기준 버전:** Master PRD V4.8-Step2 / `LandingBuilder.html` V4.8 (`?v=4.8.0`) / `Backend_Proxy.gs` V4.7-img-guard (잠금 무변경) / `InterviewBot.html` V4.6.3 (잠금 무변경) / `Proposal.html` V4.6 (잠금 무변경) / `engines/RagInterviewEngine.js` V4.6.2 (잠금 무변경) / `assets/gomawar-hand-only.png` V4.4.2 (`?v=4.6.0`) / `data/GomawartalkManual.js` V4.2
+- **최종 갱신일시:** 2026-12-04 (KST · **V4.8.1 「AI 이미지 생성 듀얼 프로토콜 전면 복구 + 500×280 공유 메타 빅타이틀 개편 + 1,000px 텍스트 50% 다이어트 & 비주얼 퍼스트 리디자인」** 완료 · 일일 마감 동기화)
+- **기준 버전:** Master PRD V4.8.1 / `LandingBuilder.html` V4.8.1 (`?v=4.8.1`) / `Backend_Proxy.gs` V4.8.1-dual-image (`handleGenerateImageProxy_()` 최소 수정, 백틱 0건) / `InterviewBot.html` V4.6.3 (잠금 무변경) / `Proposal.html` V4.6 (잠금 무변경) / `engines/RagInterviewEngine.js` V4.6.2 (잠금 무변경) / `assets/gomawar-hand-only.png` V4.4.2 (`?v=4.6.0`) / `data/GomawartalkManual.js` V4.2
 - **본체 프로젝트 완공 목표일:** **2026년 11월 30일(월)** *(개발 팀장님 본체 어드민 내 구글 폼·시트 연동 마감일 **12월 7일**과 별도 구분)*
 - **핵심 워크스페이스:** `c:\gomawartalk-ai-builder`
 - **실서버 배포 URL:** `https://anoanong-bot.github.io/gomawartalk-ai-builder/`
-- **코드 검증 상태:** 전 파일 V8 구문 · 보안(비밀키 0건, 금지어 0건, 구형 모델 0건, 잠금 4종 `InterviewBot.html`/`engines/RagInterviewEngine.js`/`Proposal.html`/`Backend_Proxy.gs` `git diff` 0바이트) · **`tests/test_v48_persuasion_styles.js`(99/99)** · **`tests/test_v47_landing_quality_surgery.js`(52/52)** · **`tests/test_v46_series_builder_and_ux.js`(110/110)** · **`tests/test_v45_token_guard_and_billing.js`(78/78)** · **`tests/test_v40_essence_upgrade.js`(236/236)** (총 **575/575 PASS**) + 헤드리스 Chrome CDP(`1440x900`) 청라ABA `#1E3932` `공감·스토리형` ↔ `권위·전문가형` 전환 `500x280` 썸네일 & `1,000px` 1~5단 PNG 실측·시각 검증 **100% PASS**
+- **코드 검증 상태:** 전 파일 V8 구문 · 보안(비밀키 0건, 금지어 0건, 구형 텍스트 모델 0건, `Backend_Proxy.gs` 백틱 0건, 잠금 3종 `InterviewBot.html`/`engines/RagInterviewEngine.js`/`Proposal.html` `git diff` 0바이트) · **`tests/test_v48_persuasion_styles.js`(141/141)** · **`tests/test_v47_landing_quality_surgery.js`(52/52)** · **`tests/test_v46_series_builder_and_ux.js`(110/110)** · **`tests/test_v45_token_guard_and_billing.js`(78/78)** · **`tests/test_v40_essence_upgrade.js`(236/236)** (총 **617/617 PASS**) + 헤드리스 Chrome CDP(`1440x900`) 청라ABA 1그룹 `#1E3932` `공감·스토리형` & `권위·전문가형` `500×280` 썸네일(`35px`/`34px`, 하단 바 0건) & `1,000px` 비주얼 퍼스트 전체 랜딩 PNG 실측·시각 검수 **100% PASS**
 
 ---
 
@@ -560,7 +560,36 @@
   - `tests/test_v48_persuasion_styles.js`(99/99) 포함 전체 5종 테스트 **575/575 PASS** + 헤드리스 Chrome CDP(`1440x900`) 청라ABA `#1E3932` `공감·스토리형` ↔ `권위·전문가형` 실측·시각 검수 **100% PASS**.
 
 ### 다음 세션 체크리스트
-- [ ] **원격 저장소(`origin/master`) Push & 청라ABA 4개 그룹 실전 제작 테스트:** 1그룹(`공감·스토리형`) · 3그룹(`권위·전문가형`) 등 그룹별 스타일 원클릭 전환 후 `#1E3932` + 한국인 AI 이미지 생성 ➔ `500x280` & `1,000px` PNG 출력 검증
-- [ ] **V4.8-Step1(`InterviewBot.html` / `RagInterviewEngine.js`) 연동 확인:** 인터뷰봇에서 생성된 `meta.landing_style` JSON을 조종석에 불러올 때 `✅ JSON meta.landing_style 자동 인식` 배지 및 초기 스타일 자동 세팅 실서버 E2E 점검
-- [ ] **Google Apps Script (`Backend_Proxy.gs`) 새 버전 배포:** 서버측 `enforceKoreanImagePrompt_()` 가드 활성화
+- [ ] **Google Apps Script (`Backend_Proxy.gs`) 새 버전 배포 (최우선):** `handleGenerateImageProxy_()`의 듀얼 프로토콜(`:generateContent` + `:predict`) 동적 탐색 및 폴백 워터폴이 실서버 프록시에서 즉시 동작하도록 Apps Script 웹앱 새 버전 배포
+- [ ] **원격 저장소(`origin/master`) Push & GitHub Pages 실서버 검증:**
+  1. 브라우저 API 키 미입력 상태 ➔ GAS 프록시 경유 한국인 AI 이미지 생성 정상 동작 확인
+  2. 브라우저 API 키 직접 입력 상태 ➔ Gemini Native Image(`generateContent`) / Imagen(`predict`) 및 실패 시 GAS 프록시 2차 폴백 확인
+  3. 청라ABA 4개 그룹(`1그룹 공감·스토리형`, `3그룹 권위·전문가형` 등)에서 `#1E3932` 적용 후 `500×280` 빅타이틀 썸네일 & `1,000px` 비주얼 퍼스트 랜딩 PNG 다운로드 확인
 - [ ] 기존 P0 과제: `Backend_Proxy.gs` 카카오 로그인 `phone_number` 폴백 정밀 파싱 및 모바일 `-401` 유동 IP 영구 해결
+- [ ] Wave 1 외부 스토어 공식 앱(Track B) 착수 준비
+
+---
+
+## 18. [2026-12-04 V4.8.1 완료 · 오늘 작업 마감] AI 이미지 생성 모델 탐색·호출 전면 복구 + `500×280` 공유 메타 빅타이틀 개편 + `1,000px` 텍스트 50% 다이어트 & 비주얼 퍼스트 리디자인
+
+### 완료된 기능
+- **1. [수술 1] AI 이미지 생성 듀얼 프로토콜(`:generateContent` + `:predict`) & GAS 프록시 자동 라우팅 (`LandingBuilder.html`, `Backend_Proxy.gs`):**
+  - `LandingBuilder.html`에 `generateLandingAiImage()`, `discoverImageModelsDirect()`, `buildImageModelWaterfall()`, `callGeminiNativeImageDirect()`, `callImagenPredictDirect()`, `callGasImageProxy()` 구축: 클라이언트 API 키 미입력 시 즉시 GAS 프록시 위임, 직접 호출 403/CORS/404 실패 시 즉시 GAS 프록시 2차 폴백.
+  - `Backend_Proxy.gs` `handleGenerateImageProxy_()` 최소 수정(백틱 0건, 기존 과금·서킷 브레이커·쿼터 100% 보존): `GET /v1beta/models` 실시간 탐색 + Gemini Native Image(`:generateContent`, HTTP 400 시 `["TEXT","IMAGE"]` ➔ `["IMAGE"]` 재시도, `inlineData`/`inline_data` 추출) + Imagen(`:predict`, `bytesBase64Encoded` 추출) + 검증된 6단계 하드코딩 폴백 워터폴 + 한국인 인물 강제 가드(`enforceKoreanImagePrompt_`) + 실패 시 HTTP 상태코드 및 실제 에러 사유 반환.
+- **2. [수술 2] 어절 중간 절단(`원장의 즉`, `Social A`) 영구 박멸 (`LandingBuilder.html`):**
+  - `isBrokenOrTruncatedText()`에서 잘린 영문 구문(`Social A` 등)과 공백 뒤 잘린 1음절 한글 조각(`원장의 즉` 등)을 전수 감지하고, `smartCompleteCopy()`에서 임의 `slice(0, maxLen)` 절단을 완전 폐지해 절·문장 경계 및 영문/괄호 보호 토큰화 + Auto-fit `font-size`로 대체.
+- **3. [수술 3] `500×280` 공유 메타 썸네일 빅타이틀 전면 개편 (`LandingBuilder.html`):**
+  - 하단 검정 캡슐 바(`STORY`/`EXPERT`/`BENEFIT`/`EVENT`/`OFFICIAL` + 작은 안내 문구) 및 좌상단 작은 캡슐 배지 완전 삭제, 순백 브랜드 로고 패드 + **`buildShortThumbTitle()` 14~24자 2줄 완결형 빅타이틀(`34~38px` ExtraBold, `#F3E7C9` 크림 골드 강조)** + 우측 **`192×212px`** 대형 비주얼 카드 + 탭 1 편집창 `#f-thumb-head` 실시간 동기화 구현.
+- **4. [수술 4] `1,000px` 텍스트 50% 다이어트 & 비주얼 퍼스트 리디자인 (`LandingBuilder.html`):**
+  - 1단 3열 핵심 가치 카드(`.hero-value-grid`) + 풀블리드 매거진 포스터 기본 아트워크 / 2단 `.sec-lead` 삭제 + 1줄 구어체 말풍선 카드 3개(`.pain-bubble-list`) / 3단 `880×460px` + `[넘버 배지 + 30px 제목 + 22px 1줄 부연]` 3-Step 카드 / 4단 1줄 철학 인용 배너 + 좌우 2열 그리드(`.trust-2col-grid`) / 5단 4행 표 삭제 + 3열 아이콘 요약 바(`.cue-3col-grid`) + `#1E3932` 대형 CTA 배너(크림 골드 원형 CSS 하향 화살표) 완성.
+- **5. 파일 잠금 · 캐시 갱신(`?v=4.8.1`) & 전수 검증 결과:**
+  - 잠금 3종(`InterviewBot.html`, `engines/RagInterviewEngine.js`, `Proposal.html`) `git diff` 0바이트 엄수. `LandingBuilder.html` 캐시 `?v=4.8.1` 갱신.
+  - 5대 테스트 스위트 **617/617 PASS** (`test_v48` 141/141, `test_v47` 52/52, `test_v46` 110/110, `test_v45` 78/78, `test_v40` 236/236) + 헤드리스 Chrome CDP(`1440×900`) `500×280` 썸네일 & `1,000px` 전체 랜딩(`공감·스토리형`/`권위·전문가형`) PNG 시각 검수 **100% PASS**.
+
+### 다음 세션 체크리스트 (내일 할 일)
+- [ ] **1순위 — Google Apps Script (`Backend_Proxy.gs`) 새 버전 배포:** 실서버에서 `handleGenerateImageProxy_()` 듀얼 프로토콜(`:generateContent` + `:predict`) 즉시 활성화
+- [ ] **2순위 — 원격 저장소(`origin/master`) Push & GitHub Pages 실서버 E2E 검증:**
+  1. `LandingBuilder.html`에서 브라우저 키 비움 ➔ GAS 프록시 AI 이미지 생성 확인
+  2. 청라ABA 1그룹(`공감·스토리형`) · 3그룹(`권위·전문가형`) `#1E3932` 적용 후 `500×280` 썸네일 및 `1,000px` 비주얼 퍼스트 PNG 실전 출력
+- [ ] **3순위 — 기존 P0 과제:** `Backend_Proxy.gs` 카카오 로그인 `phone_number` 폴백 정밀 파싱 및 모바일 `-401` 유동 IP 영구 해결
+- [ ] **4순위 — Wave 1 외부 스토어 공식 앱(Track B) 착수 준비**

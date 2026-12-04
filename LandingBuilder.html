@@ -14,8 +14,8 @@
 <script src="vendor/jszip.min.js"></script>
 
 <!-- 범용 엔진 2종 (일반 <script src>, window 전역 등록) -->
-<script src="engines/ImageCapturer.js?v=4.8.0"></script>
-<script src="engines/RagInterviewEngine.js?v=4.8.0"></script>
+<script src="engines/ImageCapturer.js?v=4.8.1"></script>
+<script src="engines/RagInterviewEngine.js?v=4.8.1"></script>
 
 <!-- 고마워톡 전용 데이터 카트리지 3종 (window 전역 등록) -->
 <script src="data/GomawartalkManual.js"></script>
@@ -256,29 +256,23 @@ body.capturing .panel{display:block !important}
 .seg input{display:none}
 .seg label:has(input:checked){background:var(--purple);color:#fff}
 
-/* ── 탭1 썸네일 캔버스 500x280 (V4.7 브랜드 HEX 조화 팔레트 + 완결형 자동 스케일 타이포) ── */
-#thumb{position:relative;width:500px;height:280px;overflow:hidden;font-family:var(--font-body);word-break:keep-all;background-color:var(--brand);background-image:radial-gradient(circle at 86% 16%,var(--brand-glow) 0%,transparent 52%),linear-gradient(135deg,var(--brand-grad-start) 0%,var(--brand-grad-mid) 56%,var(--brand-grad-end) 100%);background-size:cover;background-position:center;color:var(--brand-on);flex-shrink:0}
+/* ── 탭1 썸네일 캔버스 500x280 (V4.8.1 공유 메타 빅타이틀 개편: 하단 바·작은 배지 완전 삭제, 34~42px ExtraBold 빅타이틀 + 194x210 대형 비주얼) ── */
+#thumb{position:relative;width:500px;height:280px;overflow:hidden;font-family:var(--font-body);word-break:keep-all;background-color:var(--brand);background-image:radial-gradient(circle at 84% 18%,var(--brand-glow) 0%,transparent 56%),linear-gradient(135deg,var(--brand-grad-start) 0%,var(--brand-grad-mid) 58%,var(--brand-grad-end) 100%);background-size:cover;background-position:center;color:var(--brand-on);flex-shrink:0}
 #thumb.has-img::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(9,13,22,.48) 0%,rgba(9,13,22,.82) 100%)}
-#thumb .t-grid-bg{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:28px 28px;pointer-events:none}
-#thumb .t-accent-bar{position:absolute;left:0;top:0;bottom:0;width:7px;background:linear-gradient(180deg,var(--brand-on-accent) 0%,var(--brand) 100%)}
-#thumb .t-in{position:relative;padding:22px 24px 18px 28px;height:100%;display:flex;flex-direction:column;z-index:2}
-#thumb .t-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
-#thumb .t-badge-wrap{display:inline-flex;align-items:center;gap:7px;background:var(--brand-badge-bg);border:1px solid var(--brand-accent-bd);padding:5px 12px 5px 9px;border-radius:99px;box-shadow:0 4px 14px rgba(0,0,0,.18);max-width:330px}
-#thumb .t-badge-dot{width:7px;height:7px;border-radius:50%;background:var(--brand-on-accent);box-shadow:0 0 6px var(--brand-on-accent);flex-shrink:0}
-#thumb .t-badge{color:var(--brand-on-accent);font-family:var(--font-body);font-weight:800;font-size:11.5px;letter-spacing:-0.025em;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#thumb .t-logo{max-width:104px;max-height:36px;object-fit:contain;background:#FFFFFF;padding:5px 10px;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.22)}
-#thumb .t-text-logo{display:inline-flex;align-items:center;gap:4px;max-width:160px;padding:4px 10px;border-radius:8px;background:var(--brand-badge-bg);border:1px solid var(--brand-spec-bd);color:var(--brand-on);font-family:var(--font-head);font-size:11.5px;font-weight:800;letter-spacing:-0.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#thumb .t-grid-bg{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:32px 32px;pointer-events:none}
+#thumb .t-accent-bar{position:absolute;left:0;top:0;bottom:0;width:8px;background:linear-gradient(180deg,var(--brand-on-accent) 0%,var(--brand) 100%)}
+#thumb .t-in{position:relative;padding:20px 18px 20px 24px;height:100%;display:flex;align-items:center;justify-content:space-between;gap:14px;z-index:2;box-sizing:border-box}
+#thumb .t-left{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:center;gap:16px}
+#thumb .t-brand-row{display:flex;align-items:center;gap:8px;min-height:32px}
+#thumb .t-logo{max-width:118px;max-height:36px;object-fit:contain;background:#FFFFFF;padding:5px 11px;border-radius:10px}
+#thumb .t-text-logo{display:inline-flex;align-items:center;gap:5px;max-width:236px;padding:6px 13px;border-radius:99px;background:#FFFFFF;color:var(--brand-dkr,#111827);font-family:var(--font-head);font-size:12.5px;font-weight:900;letter-spacing:-0.02em;white-space:nowrap}
 #thumb .t-text-logo[hidden]{display:none!important}
-#thumb .t-mid{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:10px;flex:1;min-height:0}
-#thumb .t-head{margin-top:0;flex:1;min-width:0;font-family:var(--font-head);font-size:22px;font-weight:800;line-height:1.34;letter-spacing:-0.03em;color:var(--brand-on);text-shadow:0 2px 12px rgba(0,0,0,.22)}
-#thumb .t-visual-card{position:relative;width:154px;height:132px;border-radius:12px;overflow:hidden;border:1.5px solid rgba(255,255,255,.32);box-shadow:0 10px 24px rgba(0,0,0,.32);flex-shrink:0;background:var(--brand-dkr)}
+#thumb .t-head{margin:0;width:100%;font-family:var(--font-head);font-size:36px;font-weight:900;line-height:1.22;letter-spacing:-0.04em;color:var(--brand-on);white-space:pre-line;word-break:keep-all}
+#thumb .t-head .t-hl{color:var(--brand-on-accent)}
+#thumb .t-visual-card{position:relative;width:192px;height:212px;border-radius:20px;overflow:hidden;border:2px solid rgba(255,255,255,.32);flex-shrink:0;background:var(--brand-dkr)}
 #thumb .t-visual-card img{width:100%;height:100%;object-fit:cover;display:block}
-#thumb .t-foot{margin-top:auto;padding:9px 13px;background:var(--brand-foot-bg);border:1px solid var(--brand-spec-bd);border-radius:10px;display:flex;align-items:center;justify-content:space-between;gap:10px}
-#thumb .t-foot-left{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
-#thumb .t-dot{padding:2px 7px;border-radius:5px;background:var(--brand-on-accent);color:#111827;font-size:10px;font-weight:900;letter-spacing:.3px;flex-shrink:0}
-#thumb .t-sub{font-family:var(--font-body);font-size:12px;font-weight:700;color:var(--brand-on);letter-spacing:-0.025em;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#thumb .deco1{position:absolute;right:-48px;top:-48px;width:210px;height:210px;border-radius:50%;border:24px solid rgba(255,255,255,.05);pointer-events:none}
-#thumb .deco2{position:absolute;right:24px;bottom:54px;width:76px;height:76px;border-radius:18px;transform:rotate(18deg);background:linear-gradient(135deg,rgba(243,231,201,.14),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.1);pointer-events:none}
+#thumb .deco1{position:absolute;right:-54px;top:-54px;width:220px;height:220px;border-radius:50%;border:24px solid rgba(255,255,255,.045);pointer-events:none}
+#thumb .deco2{position:absolute;left:-32px;bottom:-36px;width:120px;height:120px;border-radius:28px;transform:rotate(18deg);background:linear-gradient(135deg,rgba(243,231,201,.10),rgba(255,255,255,.01));border:1px solid rgba(255,255,255,.08);pointer-events:none}
 .thumb-frame{position:relative;border-radius:14px;overflow:hidden;box-shadow:0 16px 36px -10px rgba(15,23,42,.35);width:500px;max-width:100%;border:1px solid rgba(15,23,42,.12)}
 .thumb-vbar{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:8px 10px;border-radius:10px;background:rgba(15,23,42,.9);backdrop-filter:blur(6px);opacity:0;transition:opacity .15s;z-index:9}
 .thumb-frame:hover .thumb-vbar{opacity:1}
@@ -286,7 +280,7 @@ body.capturing .panel{display:block !important}
 .tvbtn:hover{background:rgba(255,255,255,.26)}
 .tvbtn.pri{background:linear-gradient(135deg,#7C3AED,#4F46E5);border-color:#A78BFA}
 
-/* ── 탭2 랜딩 캔버스 1000px (클래스101·와디즈·토스 수준 5단 전환 공식 — 가짜 헤더/하단 신청버튼 절대 없음) ── */
+/* ── 탭2 랜딩 캔버스 1000px (V4.8.1 비주얼 퍼스트 · 3초 스캔형 토스·클래스101 매거진 리디자인 — 가짜 헤더/하단 신청버튼 절대 없음) ── */
 .mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
 .mode{display:flex;gap:11px;align-items:flex-start;padding:14px 16px;border:2px solid var(--g200);border-radius:11px;cursor:pointer;background:#fff;transition:.15s}
 .mode:hover{border-color:var(--g300)}
@@ -299,98 +293,103 @@ body.capturing .panel{display:block !important}
 
 #lz{position:relative;overflow:hidden;background:#fff;border:1px solid var(--g300);border-radius:12px;box-shadow:0 16px 40px -12px rgba(15,23,42,.22);margin:0 auto 0 0}
 #lc{width:1000px;transform-origin:0 0;background:#FFFFFF;font-family:var(--font-body);word-break:keep-all;letter-spacing:-0.03em}
-.lb{position:relative;width:1000px;padding:104px 56px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;align-items:stretch;background-size:cover;background-position:center;overflow:hidden;word-break:keep-all}
+.lb{position:relative;width:1000px;padding:84px 60px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;align-items:stretch;background-size:cover;background-position:center;overflow:hidden;word-break:keep-all}
 .lb.has-img::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,23,42,.52),rgba(15,23,42,.78));z-index:1}
 .lb>*{position:relative;z-index:2}
 
-/* 에디토리얼 포인트 아이브로우 타이포그래피 (테두리/배경 알약 배지 완전 삭제, 38px 굵게) */
-.sec-eyebrow-txt{display:block;font-family:var(--font-body);font-size:38px;font-weight:800;line-height:1.3;margin-bottom:24px;letter-spacing:-0.025em;color:var(--brand);background:none;border:none;padding:0;border-radius:0}
+/* 섹션 아이브로우 (깔끔한 22px 포인트 캡션) */
+.sec-eyebrow-txt{display:inline-flex;align-items:center;align-self:flex-start;font-family:var(--font-body);font-size:22px;font-weight:800;line-height:1.25;margin-bottom:16px;letter-spacing:-0.02em;color:var(--brand);background:var(--brand-card-tint);padding:8px 18px;border-radius:99px}
+.lb-title{font-family:var(--font-head);font-size:46px;font-weight:800;line-height:1.28;letter-spacing:-0.03em;word-break:keep-all;width:100%;white-space:pre-line}
 
-/* 섹션 1: HERO (마켓컬리·29CM·토스 에디토리얼 톤: 좌우 패딩 56px / 내부 폭 888px / 타이틀 88px / 서브 48px / 요약 46px) */
-.lb.hero{min-height:820px;padding:112px 56px 104px;background:linear-gradient(180deg,var(--brand-grad-start) 0%,var(--brand-grad-end) 100%);color:var(--brand-on)}
-.hero-logo-wrap{display:flex;align-items:center;margin-bottom:36px}
+/* 섹션 1: 매거진 표지형 HERO (2줄 56px 임팩트 헤드라인 + 1줄 25px 서브 + 880x500 와이드 프레임 + 3열 핵심 가치 카드) */
+.lb.hero{min-height:820px;padding:86px 60px 80px;background:linear-gradient(165deg,var(--brand-grad-start) 0%,var(--brand-grad-mid) 56%,var(--brand-grad-end) 100%);color:var(--brand-on)}
+.hero-top-row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:30px;flex-wrap:wrap}
+.hero-logo-wrap{display:flex;align-items:center}
 .hero-logo-wrap[hidden]{display:none!important}
-.hero-brand-logo{max-height:80px;max-width:300px;object-fit:contain;background:#FFFFFF;padding:14px 26px;border-radius:20px;box-shadow:0 10px 28px rgba(0,0,0,.22)}
+.hero-brand-logo{max-height:60px;max-width:220px;object-fit:contain;background:#FFFFFF;padding:10px 20px;border-radius:16px;box-shadow:0 8px 22px rgba(0,0,0,.20)}
 .hero-brand-logo[hidden]{display:none!important}
-.hero-text-logo{display:inline-flex;align-items:center;gap:12px;padding:12px 28px;border-radius:99px;background:var(--brand-badge-bg);border:1.5px solid var(--brand-spec-bd);color:var(--brand-on);font-family:var(--font-head);font-size:38px;font-weight:800;line-height:1.25;letter-spacing:-0.02em}
+.hero-text-logo{display:inline-flex;align-items:center;gap:8px;padding:10px 22px;border-radius:99px;background:#FFFFFF;color:var(--brand-dkr,#111827);font-family:var(--font-head);font-size:22px;font-weight:900;line-height:1.2;letter-spacing:-0.02em;box-shadow:0 8px 20px rgba(0,0,0,.16)}
 .hero-text-logo[hidden]{display:none!important}
-.lb.hero .sec-eyebrow-txt{color:var(--brand-on-accent)}
-.lb-title{font-family:var(--font-head);font-size:70px;font-weight:800;line-height:1.28;letter-spacing:-0.03em;word-break:keep-all;width:100%}
-.lb.hero .lb-title{font-size:84px;line-height:1.26;letter-spacing:-0.03em;color:var(--brand-on)}
-.lb-sub{font-family:var(--font-body);font-size:48px;line-height:1.45;letter-spacing:-0.03em;color:var(--brand-on-sub);font-weight:600;width:100%;margin-top:28px}
-.hero-spec-bar{width:100%;box-sizing:border-box;margin-top:44px;display:flex;flex-direction:column;gap:22px;background:var(--brand-spec-bg);border:1px solid var(--brand-spec-bd);border-radius:28px;padding:40px 42px}
-.hero-spec-item{width:100%;box-sizing:border-box;display:flex;flex-direction:row;align-items:flex-start;gap:22px}
-.ed-check{font-family:var(--font-body);font-size:44px;font-weight:700;line-height:1.4;color:var(--brand);flex-shrink:0;width:44px;text-align:center;background:none;border:none}
-.lb.hero .ed-check{color:var(--brand-on-accent)}
-.hero-spec-v{font-family:var(--font-body);font-size:46px;font-weight:600;color:var(--brand-on);letter-spacing:-0.03em;line-height:1.45;flex:1}
+.lb.hero .sec-eyebrow-txt{margin-bottom:0;color:var(--brand-on-accent);background:var(--brand-badge-bg);border:1px solid var(--brand-accent-bd);font-size:21px;padding:8px 18px}
+.lb.hero .lb-title{font-size:58px;font-weight:900;line-height:1.24;letter-spacing:-0.035em;color:var(--brand-on)}
+.lb.hero .lb-title .hero-hl{color:var(--brand-on-accent)}
+.lb-sub{font-family:var(--font-body);font-size:25px;line-height:1.48;letter-spacing:-0.025em;color:var(--brand-on-sub);font-weight:600;width:100%;margin-top:18px}
+.hero-value-grid{width:880px;max-width:100%;margin-top:30px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px;box-sizing:border-box}
+.hero-value-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px 20px;border-radius:22px;background:var(--brand-spec-bg);border:1px solid var(--brand-spec-bd);text-align:center;box-sizing:border-box}
+.hero-value-icon{width:54px;height:54px;border-radius:16px;background:rgba(255,255,255,.14);display:grid;place-items:center;font-size:28px;line-height:1;flex-shrink:0}
+.hero-spec-v{font-family:var(--font-body);font-size:22px;font-weight:800;color:var(--brand-on);letter-spacing:-0.025em;line-height:1.35;width:100%}
 
-/* 섹션 2: 공감·문제제기 (좌측 컬러 세로줄 100% 삭제 -> 소프트 톤온톤 에디토리얼 카드, 본문 46px) */
-.lb.pain{background:var(--brand-lt);color:#191F28;padding:104px 56px}
-.lb.pain .lb-title{font-size:70px;color:#191F28;line-height:1.28}
-.lb.pain .sec-lead{width:100%;margin-top:22px;font-size:46px;color:#4E5968;font-weight:600;line-height:1.45}
-.lb.pain .lb-list{width:100%;list-style:none;margin-top:44px;display:flex;flex-direction:column;gap:22px}
-.lb.pain .lb-list li{width:100%;box-sizing:border-box;position:relative;display:flex;flex-direction:row;align-items:flex-start;gap:24px;padding:40px 44px;background:#FFFFFF;border:1px solid rgba(15,23,42,.06);border-radius:28px;font-size:46px;line-height:1.45;color:#191F28;font-weight:600}
-.pain-bottom-quote{width:100%;box-sizing:border-box;margin-top:36px;padding:40px 44px;border-radius:28px;background:var(--brand);color:var(--brand-on);font-size:46px;line-height:1.45;font-weight:700}
-.pain-bottom-quote .ed{font-size:46px;line-height:1.45;font-weight:700;color:var(--brand-on)}
+/* 섹션 2: 말풍선 공감 카드 (장황한 부연 설명 삭제 + 1줄 구어체 27px Bold 말풍선 3개 + 넉넉한 브랜드 브릿지 배너) */
+.lb.pain{background:var(--brand-lt);color:#191F28;padding:84px 60px}
+.lb.pain .lb-title{font-size:46px;color:#191F28;line-height:1.26}
+.lb.pain .lb-list{width:880px;max-width:100%;list-style:none;margin-top:34px;display:flex;flex-direction:column;gap:18px}
+.lb.pain .lb-list li{width:100%;box-sizing:border-box;position:relative;display:flex;flex-direction:row;align-items:center;gap:20px;padding:28px 34px;background:#FFFFFF;border:1.5px solid rgba(15,23,42,.08);border-radius:26px 26px 26px 8px}
+.pain-quote-ico{width:52px;height:52px;border-radius:16px;background:var(--brand-card-tint);color:var(--brand);display:grid;place-items:center;font-family:var(--font-head);font-size:30px;font-weight:900;line-height:1;flex-shrink:0}
+.lb.pain .li-text{font-size:27px;line-height:1.4;font-weight:800;color:#191F28;letter-spacing:-0.025em}
+.pain-bottom-quote{width:880px;max-width:100%;box-sizing:border-box;margin-top:28px;padding:34px 40px;border-radius:26px;background:var(--brand);color:var(--brand-on);text-align:center}
+.pain-bottom-quote .ed{font-family:var(--font-head);font-size:28px;line-height:1.46;font-weight:800;color:var(--brand-on);white-space:pre-line}
 
-/* 섹션 3: 핵심 해결책·커리큘럼 (통일된 에디토리얼 넘버링 카드 3개) */
-.lb.solution{background:#FFFFFF;color:#191F28;padding:104px 56px}
-.lb.solution .lb-title{font-size:70px;color:#191F28;line-height:1.28}
-.lb.solution .lb-list{width:100%;list-style:none;margin-top:44px;display:flex;flex-direction:column;gap:22px}
-.lb.solution .lb-list li{width:100%;box-sizing:border-box;position:relative;display:flex;flex-direction:row;align-items:flex-start;gap:26px;padding:42px 44px;background:var(--brand-card-tint);border:1px solid rgba(15,23,42,.06);border-radius:28px;font-size:46px;line-height:1.45;font-weight:600;color:#191F28}
-.sol-num-typo{font-family:var(--font-head);font-size:48px;font-weight:800;line-height:1.35;color:var(--brand);min-width:74px;flex-shrink:0;background:none;border:none;letter-spacing:-0.02em}
+/* 섹션 3: 3-Step 비주얼 솔루션 카드 (880x460 와이드 비주얼 + 좌측 54px 대형 넘버 배지 + 상단 30px Bold 제목 + 하단 22px 1줄 부연) */
+.lb.solution{background:#FFFFFF;color:#191F28;padding:84px 60px}
+.lb.solution .lb-title{font-size:46px;color:#191F28;line-height:1.26}
+.lb.solution .lb-list{width:880px;max-width:100%;list-style:none;margin-top:32px;display:flex;flex-direction:column;gap:18px}
+.lb.solution .lb-list li{width:100%;box-sizing:border-box;position:relative;display:flex;flex-direction:row;align-items:center;gap:24px;padding:28px 32px;background:var(--brand-card-tint);border:1.5px solid rgba(15,23,42,.07);border-radius:24px}
+.sol-num-typo{font-family:var(--font-head);font-size:24px;font-weight:900;line-height:1;color:var(--brand-on);background:var(--brand);min-width:56px;height:56px;padding:0 16px;border-radius:16px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;letter-spacing:-0.02em}
+.sol-text-col{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.sol-item-head{font-family:var(--font-head);font-size:30px;font-weight:800;line-height:1.3;color:#191F28;letter-spacing:-0.025em;outline:none;cursor:text}
+.sol-item-sub{font-family:var(--font-body);font-size:22px;font-weight:600;line-height:1.42;color:#4E5968;letter-spacing:-0.02em;outline:none;cursor:text}
 
-/* 섹션 4: 신뢰 증거·강점 (에디토리얼 핵심 성과 배너 56px + 통일된 소프트 추천 카드 46px~48px) */
-.lb.trust{background:var(--brand-lt);color:#191F28;padding:104px 56px}
-.lb.trust .lb-title{font-size:70px;color:#191F28;line-height:1.28}
-.stat-card-wrap{width:100%;box-sizing:border-box;margin-top:40px;background:var(--brand);border-radius:28px;padding:48px 46px;color:var(--brand-on);border:none;position:relative;overflow:hidden}
-.lb-stat{font-family:var(--font-head);font-size:56px;font-weight:800;color:var(--brand-on);line-height:1.38;letter-spacing:-0.03em}
-.trust-check-grid{width:100%;margin-top:26px;display:flex;flex-direction:column;gap:22px}
-.trust-check-card{width:100%;box-sizing:border-box;background:#FFFFFF;border:1px solid rgba(15,23,42,.06);border-radius:28px;padding:40px 44px}
-.trust-check-h{font-family:var(--font-head);font-size:48px;font-weight:800;color:var(--brand);margin-bottom:16px;display:flex;align-items:flex-start;gap:16px;line-height:1.35}
-.trust-check-title{font-family:var(--font-head);font-size:48px;font-weight:800;color:#191F28;line-height:1.35;flex:1}
-.trust-check-b{font-size:46px;color:#4E5968;line-height:1.45;font-weight:600;padding-left:60px}
+/* 섹션 4: 신뢰 비주얼 & 2열 핵심 요약 그리드 (880x460 와이드 + 1줄 철학 인용 배너 + 좌우 2열 아이콘 카드) */
+.lb.trust{background:var(--brand-lt);color:#191F28;padding:84px 60px}
+.lb.trust .lb-title{font-size:46px;color:#191F28;line-height:1.26}
+.stat-card-wrap{width:880px;max-width:100%;box-sizing:border-box;margin-top:28px;background:#FFFFFF;border:1.5px solid rgba(15,23,42,.08);border-left:8px solid var(--brand);border-radius:22px;padding:28px 34px;color:#191F28;position:relative;overflow:hidden}
+.lb-stat{font-family:var(--font-head);font-size:27px;font-weight:800;color:#191F28;line-height:1.42;letter-spacing:-0.025em}
+.trust-2col-grid{width:880px;max-width:100%;margin-top:22px;display:grid;grid-template-columns:1fr 1fr;gap:20px;box-sizing:border-box}
+.trust-check-card{width:100%;box-sizing:border-box;background:#FFFFFF;border:1.5px solid rgba(15,23,42,.08);border-radius:24px;padding:30px 30px;display:flex;flex-direction:column;gap:14px}
+.trust-card-ico{width:52px;height:52px;border-radius:16px;background:var(--brand-card-tint);display:grid;place-items:center;font-size:26px;line-height:1}
+.trust-check-title{font-family:var(--font-head);font-size:26px;font-weight:800;color:var(--brand);line-height:1.3}
+.trust-check-b{font-size:22px;color:#334155;line-height:1.48;font-weight:600}
 
-/* 섹션 5: 참여 혜택·일정 안내 요약 (1열 리스트형 안내 표: 좌측 220px / 우측 668px, 본문 44px~46px, 유도 문구 52px) */
-.lb.cue{min-height:560px;padding:104px 56px 96px;background:#FFFFFF;color:#191F28;align-items:stretch;text-align:left}
-.cue-summary-table{width:888px;max-width:100%;box-sizing:border-box;display:flex;flex-direction:column;border:1px solid rgba(15,23,42,.08);border-radius:28px;overflow:hidden;background:#FFFFFF;margin-bottom:36px}
-.cue-cell{width:100%;box-sizing:border-box;display:flex;flex-direction:row;align-items:stretch;border-bottom:1px solid rgba(15,23,42,.07)}
-.cue-cell:last-child{border-bottom:none}
-.cue-th{width:220px;flex:0 0 220px;box-sizing:border-box;padding:30px 26px;background:var(--brand-card-tint);font-size:44px;font-weight:800;line-height:1.45;color:#4E5968;border-right:1px solid rgba(15,23,42,.07);display:flex;align-items:center}
-.cue-td{width:668px;flex:1 1 668px;box-sizing:border-box;padding:30px 34px;font-size:46px;font-weight:600;color:#191F28;line-height:1.45;display:flex;align-items:center}
-.cue-callout-box{width:100%;box-sizing:border-box;border:1px solid rgba(15,23,42,.08);border-radius:28px;background:var(--brand-lt);padding:48px 44px;text-align:center;position:relative}
-.lb-notice{font-family:var(--font-body);font-size:42px;color:#4E5968;margin-bottom:22px;font-weight:600;line-height:1.45}
-.lb-arrowtext{font-family:var(--font-head);font-size:52px;font-weight:800;color:var(--brand);line-height:1.35;letter-spacing:-0.03em}
-.lb-chev{margin-top:24px;display:flex;gap:18px;justify-content:center}
-.lb-chev span{font-size:44px;font-weight:800;color:var(--brand);line-height:1}
+/* 섹션 5: 3열 아이콘 요약 바 + 고전환 브랜드 컬러 대형 CTA 액션 배너 (4행 행정 표 완전 삭제, 가짜 버튼 없음) */
+.lb.cue{min-height:460px;padding:84px 60px 80px;background:#FFFFFF;color:#191F28;align-items:stretch;text-align:left}
+.cue-3col-grid{width:880px;max-width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:28px;box-sizing:border-box}
+.cue-icon-card{background:var(--brand-card-tint);border:1.5px solid rgba(15,23,42,.07);border-radius:22px;padding:26px 22px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;box-sizing:border-box}
+.cue-card-ico{width:54px;height:54px;border-radius:16px;background:#FFFFFF;border:1px solid rgba(15,23,42,.08);display:grid;place-items:center;font-size:26px;line-height:1}
+.cue-card-lbl{font-size:18px;font-weight:800;color:#64748B;line-height:1.25}
+.cue-card-val{font-family:var(--font-head);font-size:23px;font-weight:800;color:#191F28;line-height:1.35;letter-spacing:-0.025em;width:100%}
+.cue-callout-box{width:880px;max-width:100%;box-sizing:border-box;border-radius:28px;background:linear-gradient(135deg,var(--brand-grad-start) 0%,var(--brand-grad-end) 100%);color:var(--brand-on);padding:44px 44px;text-align:center;position:relative}
+.lb-notice{font-family:var(--font-body);font-size:22px;color:var(--brand-on-sub);margin-bottom:14px;font-weight:700;line-height:1.4}
+.lb-arrowtext{font-family:var(--font-head);font-size:36px;font-weight:900;color:var(--brand-on);line-height:1.34;letter-spacing:-0.03em;white-space:pre-line}
+.lb-chev{margin-top:24px;display:inline-flex;align-items:center;justify-content:center;width:62px;height:62px;border-radius:99px;background:var(--brand-on-accent);color:#111827}
+.lb-chev-arrow{display:block;width:18px;height:18px;border-right:4.5px solid #111827;border-bottom:4.5px solid #111827;transform:rotate(45deg);margin-top:-6px}
 .lb.has-img.pain,.lb.has-img.solution,.lb.has-img.trust,.lb.has-img.cue{color:#fff}
 .lb.has-img .lb-title{color:#fff}
-.li-text{flex:1;outline:none;cursor:text;border-radius:6px;white-space:pre-line;width:100%;font-size:46px;line-height:1.45;font-weight:600}
-.li-text:hover{background:rgba(15,23,42,.05)} .li-text:focus{box-shadow:0 0 0 2px rgba(15,23,42,.2)}
-body.capturing .li-text:hover,body.capturing .li-text:focus{background:none;box-shadow:none}
-.li-del{position:absolute;top:14px;right:14px;width:52px;height:52px;border-radius:50%;background:rgba(15,23,42,.65);color:#fff;font-size:36px;font-weight:800;line-height:1;opacity:0}
+.li-text{flex:1;outline:none;cursor:text;border-radius:6px;white-space:pre-line;width:100%;font-size:27px;line-height:1.42;font-weight:700}
+.li-text:hover,.sol-item-head:hover,.sol-item-sub:hover{background:rgba(15,23,42,.05)} .li-text:focus,.sol-item-head:focus,.sol-item-sub:focus{box-shadow:0 0 0 2px rgba(15,23,42,.2)}
+body.capturing .li-text:hover,body.capturing .li-text:focus,body.capturing .sol-item-head:hover,body.capturing .sol-item-sub:hover{background:none;box-shadow:none}
+.li-del{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;background:rgba(15,23,42,.65);color:#fff;font-size:26px;font-weight:800;line-height:1;opacity:0}
 .lb-list li:hover .li-del{opacity:1}
 .block-tools{position:absolute;top:16px;right:16px;display:flex;gap:10px;z-index:6;opacity:0;transition:.15s}
 .lb:hover .block-tools{opacity:1}
-.bt{padding:12px 22px;border-radius:12px;background:rgba(15,23,42,.88);color:#fff;font-size:36px;font-weight:700;cursor:pointer;line-height:1.2}
+.bt{padding:10px 18px;border-radius:12px;background:rgba(15,23,42,.88);color:#fff;font-size:20px;font-weight:700;cursor:pointer;line-height:1.2}
 .bt:hover{background:var(--purple)}
 
-/* ── 탭2 3대 핵심 비주얼 이미지 슬롯 (가로 888px 풀와이드, 둥근 모서리 24px, Shimmer 로딩 + 3-Way 스마트 컨트롤 바) ── */
-.lb-visual-slot{position:relative;width:888px;max-width:100%;height:500px;margin-top:40px;border-radius:24px;overflow:hidden;box-sizing:border-box;background:#EEF0F3;border:1px solid rgba(15,23,42,.08)}
-.lb.hero .lb-visual-slot{border:1px solid rgba(255,255,255,.18)}
+/* ── 탭2 3대 핵심 비주얼 이미지 슬롯 (가로 880px 풀와이드, 둥근 모서리 28px, Shimmer 로딩 + 3-Way 스마트 컨트롤 바) ── */
+.lb-visual-slot{position:relative;width:880px;max-width:100%;height:500px;margin-top:32px;border-radius:28px;overflow:hidden;box-sizing:border-box;background:#EEF0F3;border:1.5px solid rgba(15,23,42,.08)}
+.lb.hero .lb-visual-slot{border:1.5px solid rgba(255,255,255,.18)}
 .lb-visual-slot.slot-h460{height:460px}
 .lb-visual-img{width:100%;height:100%;object-fit:cover;display:block}
-@keyframes vshimmer{0%{background-position:-888px 0}100%{background-position:888px 0}}
-.vslot-shimmer{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:40px;text-align:center;background:linear-gradient(90deg,#ECEEF1 0%,#F7F8FA 50%,#ECEEF1 100%);background-size:1776px 100%;animation:vshimmer 1.6s infinite linear;z-index:5}
-.vslot-shimmer-txt{font-family:var(--font-body);font-size:38px;font-weight:700;color:#4E5968;line-height:1.45}
+@keyframes vshimmer{0%{background-position:-880px 0}100%{background-position:880px 0}}
+.vslot-shimmer{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:40px;text-align:center;background:linear-gradient(90deg,#ECEEF1 0%,#F7F8FA 50%,#ECEEF1 100%);background-size:1760px 100%;animation:vshimmer 1.6s infinite linear;z-index:5}
+.vslot-shimmer-txt{font-family:var(--font-body);font-size:26px;font-weight:700;color:#4E5968;line-height:1.45}
 .t-shimmer{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:12px;text-align:center;background:linear-gradient(90deg,#ECEEF1 0%,#F7F8FA 50%,#ECEEF1 100%);background-size:600px 100%;animation:vshimmer 1.6s infinite linear;z-index:4;font-size:11px;font-weight:700;color:#4E5968;line-height:1.35}
 .t-shimmer[hidden]{display:none}
 .vslot-bar{position:absolute;top:16px;left:16px;right:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;padding:14px 18px;border-radius:18px;background:rgba(15,23,42,.88);backdrop-filter:blur(8px);opacity:0;transition:opacity .16s ease;z-index:8}
 .lb-visual-slot:hover .vslot-bar{opacity:1}
-.vbtn{padding:12px 20px;border-radius:12px;background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.28);color:#FFFFFF;font-family:var(--font-body);font-size:36px;font-weight:700;line-height:1.2;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.vbtn{padding:10px 18px;border-radius:12px;background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.28);color:#FFFFFF;font-family:var(--font-body);font-size:20px;font-weight:700;line-height:1.2;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
 .vbtn:hover{background:rgba(255,255,255,.26)}
 .vbtn.pri{background:linear-gradient(135deg,#7C3AED,#4F46E5);border-color:#A78BFA}
-.vslot-hidden-bar{width:888px;max-width:100%;box-sizing:border-box;margin-top:26px;padding:18px 26px;border-radius:20px;border:2px dashed rgba(148,163,184,.55);background:rgba(15,23,42,.06);display:flex;align-items:center;justify-content:center}
+.vslot-hidden-bar{width:880px;max-width:100%;box-sizing:border-box;margin-top:24px;padding:18px 26px;border-radius:20px;border:2px dashed rgba(148,163,184,.55);background:rgba(15,23,42,.06);display:flex;align-items:center;justify-content:center}
 .lb.hero .vslot-hidden-bar{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.32)}
 .vslot-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;padding:11px 14px;background:linear-gradient(90deg,#F5F3FF,#EFF6FF);border:1px solid var(--purple-bd);border-radius:10px}
 .vtog{padding:6px 11px;border-radius:8px;border:1px solid var(--purple-bd);background:#fff;font-size:12px;font-weight:700;color:var(--g700);cursor:pointer}
@@ -706,42 +705,36 @@ body:not(.wz-on) .wz-only{display:none}
 .psb-flow-arr{color:var(--g400);font-weight:900}
 .psb-custom-badge{font-size:11px;font-weight:800;color:#92400E;background:#FFFBEB;border:1px solid #FDE68A;padding:2px 8px;border-radius:99px}
 
-/* ── V4.8-Step2: 4대 설득 스타일별 500x280 썸네일 & 1,000px 랜딩 시각 리듬 차별화 (1열 888px · 전 텍스트 36px+ 절대 유지) ── */
-#thumb[data-style="empathy_story"] .t-badge-wrap{border-radius:99px}
-#thumb[data-style="authority_expert"] .t-accent-bar{width:9px}
-#thumb[data-style="authority_expert"] .t-badge-wrap{border-radius:6px;border-width:1.5px}
-#thumb[data-style="authority_expert"] .t-visual-card{border-radius:8px;border-width:2px}
-#thumb[data-style="benefit_commerce"] .t-badge-wrap{background:var(--brand-on-accent);border-color:var(--brand-on-accent)}
-#thumb[data-style="benefit_commerce"] .t-badge-dot{background:#111827;box-shadow:none}
-#thumb[data-style="benefit_commerce"] .t-badge{color:#111827}
-#thumb[data-style="event_recruit"] .t-badge-wrap{border-radius:8px;border-style:dashed;border-width:1.5px}
-#thumb[data-style="event_recruit"] .t-foot{border-style:dashed}
+/* ── V4.8.1: 4대 설득 스타일별 500x280 빅타이틀 썸네일 & 1,000px 비주얼 퍼스트 랜딩 시각 리듬 차별화 ── */
+#thumb[data-style="authority_expert"] .t-accent-bar{width:10px}
+#thumb[data-style="authority_expert"] .t-visual-card{border-radius:12px;border-width:2px}
+#thumb[data-style="benefit_commerce"] .t-visual-card{border-color:var(--brand-on-accent);border-width:2.5px}
+#thumb[data-style="event_recruit"] .t-visual-card{border-radius:24px;border-width:2px}
 
-/* 1,000px 랜딩 캔버스 스타일별 리듬 (모든 폰트 36px 이상, 본문 44~48px, 1열 풀와이드 888px 유지) */
-#lc[data-style="empathy_story"] .lb.pain .lb-list li,
+/* 1,000px 비주얼 퍼스트 캔버스 스타일별 리듬 */
+#lc[data-style="empathy_story"] .lb.pain .lb-list li{border-radius:28px 28px 28px 8px}
 #lc[data-style="empathy_story"] .lb.solution .lb-list li,
-#lc[data-style="empathy_story"] .trust-check-card{border-radius:32px}
-#lc[data-style="empathy_story"] .stat-card-wrap{border-radius:32px;border:2px solid var(--brand-accent-bd)}
-#lc[data-style="empathy_story"] .pain-bottom-quote{border-radius:32px}
+#lc[data-style="empathy_story"] .trust-check-card{border-radius:28px}
+#lc[data-style="empathy_story"] .pain-bottom-quote{border-radius:28px}
 
-#lc[data-style="authority_expert"] .lb.pain .lb-list li{border-radius:20px;border-top:6px solid var(--brand)}
-#lc[data-style="authority_expert"] .lb.solution .lb-list li{border-radius:20px;border:2px solid rgba(15,23,42,.10)}
-#lc[data-style="authority_expert"] .sol-num-typo{min-width:186px;font-size:42px;padding:10px 22px;border-radius:14px;background:var(--brand);color:var(--brand-on);text-align:center}
-#lc[data-style="authority_expert"] .stat-card-wrap{border-radius:20px;border-top:10px solid var(--brand-on-accent)}
-#lc[data-style="authority_expert"] .trust-check-card{border-radius:20px;border-top:6px solid var(--brand)}
-#lc[data-style="authority_expert"] .cue-summary-table{border-radius:20px;border:2px solid rgba(15,23,42,.12)}
-#lc[data-style="authority_expert"] .cue-callout-box{border-radius:20px;border:2px solid var(--brand)}
+#lc[data-style="authority_expert"] .lb.pain .lb-list li{border-radius:18px;border-top:5px solid var(--brand)}
+#lc[data-style="authority_expert"] .lb.solution .lb-list li{border-radius:18px;border:1.5px solid rgba(15,23,42,.10)}
+#lc[data-style="authority_expert"] .sol-num-typo{min-width:118px;font-size:21px;border-radius:12px;background:var(--brand);color:var(--brand-on)}
+#lc[data-style="authority_expert"] .stat-card-wrap{border-radius:18px;border-left:10px solid var(--brand)}
+#lc[data-style="authority_expert"] .trust-check-card{border-radius:18px;border-top:5px solid var(--brand)}
+#lc[data-style="authority_expert"] .cue-icon-card{border-radius:18px;border:1.5px solid rgba(15,23,42,.10)}
+#lc[data-style="authority_expert"] .cue-callout-box{border-radius:22px;border:2px solid var(--brand-on-accent)}
 
-#lc[data-style="benefit_commerce"] .hero-spec-bar{border-width:2px;border-color:var(--brand-accent-bd)}
-#lc[data-style="benefit_commerce"] .lb.pain .lb-list li{border-radius:24px;border:2px solid rgba(15,23,42,.08)}
-#lc[data-style="benefit_commerce"] .sol-num-typo{min-width:116px;font-size:46px;padding:8px 20px;border-radius:16px;background:var(--brand-lt);border:2px solid var(--brand);color:var(--brand);text-align:center}
-#lc[data-style="benefit_commerce"] .pain-bottom-quote{border:3px solid var(--brand-on-accent)}
-#lc[data-style="benefit_commerce"] .cue-callout-box{border:3px solid var(--brand);background:var(--brand-card-tint)}
+#lc[data-style="benefit_commerce"] .hero-value-card{border-width:1.5px;border-color:var(--brand-accent-bd)}
+#lc[data-style="benefit_commerce"] .lb.pain .lb-list li{border-radius:22px;border:1.5px solid rgba(15,23,42,.08)}
+#lc[data-style="benefit_commerce"] .sol-num-typo{min-width:60px;background:var(--brand-on-accent);color:#111827}
+#lc[data-style="benefit_commerce"] .pain-bottom-quote{border:2.5px solid var(--brand-on-accent)}
+#lc[data-style="benefit_commerce"] .cue-callout-box{border:2.5px solid var(--brand-on-accent)}
 
-#lc[data-style="event_recruit"] .hero-spec-bar{border-style:dashed;border-width:2px}
-#lc[data-style="event_recruit"] .lb.solution .lb-list li{border-radius:22px;border:2px solid rgba(15,23,42,.08)}
-#lc[data-style="event_recruit"] .sol-num-typo{min-width:178px;font-size:42px;padding:10px 20px;border-radius:14px;background:var(--brand-dk);color:var(--brand-on);text-align:center}
-#lc[data-style="event_recruit"] .cue-callout-box{border:3px dashed var(--brand);border-radius:24px}
+#lc[data-style="event_recruit"] .hero-value-card{border-style:dashed;border-width:1.5px}
+#lc[data-style="event_recruit"] .lb.solution .lb-list li{border-radius:20px;border:1.5px solid rgba(15,23,42,.08)}
+#lc[data-style="event_recruit"] .sol-num-typo{min-width:114px;font-size:21px;border-radius:12px;background:var(--brand-dk);color:var(--brand-on)}
+#lc[data-style="event_recruit"] .cue-callout-box{border:2.5px dashed var(--brand-on-accent);border-radius:24px}
 </style>
 </head>
 <body>
@@ -921,26 +914,16 @@ body:not(.wz-on) .wz-only{display:none}
               <div class="t-accent-bar"></div>
               <div class="deco1"></div><div class="deco2"></div>
               <div class="t-in">
-                <div class="t-top">
-                  <div class="t-badge-wrap">
-                    <span class="t-badge-dot"></span>
-                    <div class="t-badge ed" id="t-badge" contenteditable="true" data-single></div>
+                <div class="t-left">
+                  <div class="t-brand-row">
+                    <img class="t-logo" id="t-logo" alt="" hidden>
+                    <span class="t-text-logo" id="t-text-logo" hidden></span>
                   </div>
-                  <img class="t-logo" id="t-logo" alt="" hidden>
-                  <span class="t-text-logo" id="t-text-logo" hidden></span>
-                </div>
-                <div class="t-mid">
                   <div class="t-head ed" id="t-head" contenteditable="true"></div>
-                  <div class="t-visual-card" id="t-visual-wrap">
-                    <img id="t-visual-img" data-w="308" data-h="264" crossorigin="anonymous" alt="">
-                    <div class="t-shimmer" id="t-visual-shimmer" data-html2canvas-ignore="true" hidden><span>캠페인 맞춤 실사<br>이미지 생성 중…</span></div>
-                  </div>
                 </div>
-                <div class="t-foot">
-                  <div class="t-foot-left">
-                    <span class="t-dot" id="t-style-dot">STORY</span>
-                    <div class="t-sub ed" id="t-sub" contenteditable="true"></div>
-                  </div>
+                <div class="t-visual-card" id="t-visual-wrap">
+                  <img id="t-visual-img" data-w="388" data-h="424" crossorigin="anonymous" alt="">
+                  <div class="t-shimmer" id="t-visual-shimmer" data-html2canvas-ignore="true" hidden><span>캠페인 맞춤 실사<br>이미지 생성 중…</span></div>
                 </div>
               </div>
             </div>
@@ -965,8 +948,12 @@ body:not(.wz-on) .wz-only{display:none}
       </div>
 
       <div class="card" style="flex:1;min-width:380px">
-        <div class="card-h"><h3>📝 타이틀 · 설명문 · 버튼명</h3><span class="hint">어드민 [기본 설정] 입력칸에 그대로 붙여넣기</span></div>
+        <div class="card-h"><h3>📝 썸네일 빅타이틀 · 타이틀 · 설명문 · 버튼명</h3><span class="hint">어드민 [기본 설정] 입력칸에 그대로 붙여넣기</span></div>
         <div class="card-b">
+          <div class="field">
+            <div class="lbl">🖼️ 썸네일 빅타이틀 <span class="badge g">2줄 완결형 · 14~24자 권장</span></div>
+            <div class="copy-row"><textarea class="in" id="f-thumb-head" rows="2" style="resize:vertical;font-weight:800;line-height:1.4" placeholder="예) 기다리면 말 트인다는데&#10;지금 정말 괜찮을까요?"></textarea></div>
+          </div>
           <div class="field">
             <div class="lbl">📌 타이틀 <span class="badge y">30자 이내</span></div>
             <div class="copy-row"><div class="box ed" id="f-title" contenteditable="true" data-single></div><button class="copy" data-copy="#f-title">복사</button></div>
@@ -1648,9 +1635,21 @@ function isBrokenOrTruncatedText(str) {
   if ((s.match(/\[/g) || []).length !== (s.match(/\]/g) || []).length) return true;
   if ((s.match(/"/g) || []).length % 2 === 1) return true;
   if (/[•·:：\-–—(]$/.test(s)) return true;
-  // 어절/서술어 중간 절단 패턴 (예: "원장이 전하", "기다리보라는", "아빠", "보내드")
+  // 영문 단어/약어 중간 절단 패턴 (예: "Social A", "Social AB", "EIB", "IE")
+  if (/\bSocial\s+A(?:B(?:C)?)?$/i.test(s)) return true;
+  if (/[A-Za-z]{2,}\s+[A-Z]$/.test(s)) return true;
+  if (/\b(?:EIB|IE|AB)$/.test(s)) return true;
+  // 공백 뒤 1음절 잘린 한글 어절 조각 (예: "원장의 즉", "바로 실", "핵심 가" — 유효한 1음절 종결 명사만 허용)
+  const trailingSingleMatch = s.match(/\s([가-힣])$/);
+  if (trailingSingleMatch) {
+    const ch = trailingSingleMatch[1];
+    if (!/^(?:분|법|팁|편|곳|집|길|말|때|점|일|형|전|후|권|반|팀|원|수|것|중|뷰|앱|키|툴|룸|샵|팩|책|글|꿈|힘|빛)$/.test(ch)) {
+      return true;
+    }
+  }
+  // 어절/서술어 중간 절단 패턴 (예: "원장이 전하", "기다리보라는", "아빠", "보내드", "즉")
   if (/(?:전하|알려드|보내드|도와드|확인하|시작하|기다리보라|기다려보라|흔들리시|고민하|준비하|제공하|안내하|만나보|받아보|알아보|살펴보)$/.test(s)) return true;
-  if (s.length >= 16 && /(?:을|를|은|는|이|가|의|에|에서|으로|로|과|와|및|또는|위한|대한|통한|있는|없는|하는|되는|라는|라고)$/.test(s)) return true;
+  if (s.length >= 12 && /(?:을|를|은|는|이|가|의|에|에서|으로|로|과|와|및|또는|위한|대한|통한|있는|없는|하는|되는|라는|라고|속|같은|따른|위해|통해)$/.test(s)) return true;
   return false;
 }
 
@@ -1660,52 +1659,83 @@ function smartCompleteCopy(rawText, maxChars, opts) {
   const limit = Number(maxChars) || 40;
   let clean = stripInternalMetaLabels(rawText);
   if (!clean) return fallback;
-  // 원래부터 말끝이 깨진 조각이면 완결 가능한 앞 절만 살리거나 폴백 사용
-  if (isBrokenOrTruncatedText(clean) && fallback && cpLen(clean) < 12) return fallback;
+
+  // V4.8.1: 임의 글자 수 slice(0, maxLen) 강제 절단 전면 폐지 — 절(Clause)/문장 경계 & 영문·괄호 보호
+  function stripBrokenTailClause(txt) {
+    const t = balanceAndCleanPunctuation(txt);
+    if (!t || !isBrokenOrTruncatedText(t)) return t;
+    // 1) 구분자(· / , / — / | / /) 기준 절 분리 후 깨진 꼬리 절 제거
+    const parts = t.split(/\s*(?:—|\s-\s|·|\||\/|,)\s*/).map(x => balanceAndCleanPunctuation(x)).filter(Boolean);
+    while (parts.length > 1 && isBrokenOrTruncatedText(parts[parts.length - 1])) {
+      parts.pop();
+    }
+    const rejoined = balanceAndCleanPunctuation(parts.join(' · '));
+    if (rejoined && !isBrokenOrTruncatedText(rejoined)) return rejoined;
+    // 2) 어절 단위 뒤에서부터 깨진 조각/조사/잘린 영문 제거 (영문 단어·괄호 쌍 중간 절단 원천 차단)
+    const words = t.split(/\s+/).filter(Boolean);
+    while (words.length > 1) {
+      const candidate = balanceAndCleanPunctuation(words.join(' '));
+      if (candidate && !isBrokenOrTruncatedText(candidate)) return candidate;
+      words.pop();
+    }
+    return '';
+  }
+
+  if (isBrokenOrTruncatedText(clean)) {
+    const repaired = stripBrokenTailClause(clean);
+    if (repaired && cpLen(repaired) >= 4) clean = repaired;
+    else return fallback || '';
+  }
 
   if (cpLen(clean) <= limit && !isBrokenOrTruncatedText(clean)) {
     return clean;
   }
 
-  // 1) 마침표·물음표·느낌표 기준 첫 완결 문장 추출
-  const sentences = clean.split(/(?<=[.!?])\s+/).map(x => x.trim()).filter(Boolean);
+  // 1) 마침표·물음표·느낌표 기준 완결 문장 추출
+  const sentences = clean.split(/(?<=[.!?])\s+/).map(x => balanceAndCleanPunctuation(x)).filter(Boolean);
   if (sentences.length > 1) {
     let acc = '';
     for (let i = 0; i < sentences.length; i++) {
       const next = acc ? (acc + ' ' + sentences[i]) : sentences[i];
-      if (cpLen(next) <= limit) acc = next;
+      if (cpLen(next) <= limit && !isBrokenOrTruncatedText(next)) acc = next;
       else break;
     }
     if (acc && cpLen(acc) >= 6 && !isBrokenOrTruncatedText(acc)) return acc;
   }
 
-  // 2) 구분자(— / · / - / , / |) 기준 완결 구절 추출
+  // 2) 의미 절(Clause) 경계(— / · / - / , / | / /) 기준 앞 핵심 절 추출
   const clauses = clean.split(/\s*(?:—|\s-\s|·|\||,)\s*/).map(x => balanceAndCleanPunctuation(x)).filter(Boolean);
   if (clauses.length > 1) {
     let acc = '';
     for (let i = 0; i < clauses.length; i++) {
+      if (isBrokenOrTruncatedText(clauses[i])) break;
       const cand = acc ? (acc + ' · ' + clauses[i]) : clauses[i];
-      if (cpLen(cand) <= limit && !isBrokenOrTruncatedText(clauses[i])) acc = cand;
-      else if (!acc && cpLen(clauses[i]) <= limit && !isBrokenOrTruncatedText(clauses[i])) { acc = clauses[i]; break; }
+      if (cpLen(cand) <= limit) acc = cand;
+      else if (!acc && cpLen(clauses[i]) <= limit) { acc = clauses[i]; break; }
       else break;
     }
-    if (acc && cpLen(acc) >= 6 && !isBrokenOrTruncatedText(acc)) return acc;
+    if (acc && cpLen(acc) >= 5 && !isBrokenOrTruncatedText(acc)) return acc;
   }
 
-  // 3) 어절 단위 안전 축약 (절대 어절 중간 절단 금지 + 미완결 조사/어간 제거)
-  const words = clean.split(/\s+/).filter(Boolean);
+  // 3) 영문 구문(Social ABCs 등) 및 괄호 쌍을 하나의 토큰으로 보호한 어절 단위 안전 축약
+  const protectedTokens = [];
+  const tokenRe = /\([^)]*\)|[A-Za-z]+(?:\s+[A-Za-z0-9+./-]+)*|[^\s]+/g;
+  let tm;
+  while ((tm = tokenRe.exec(clean)) !== null) {
+    protectedTokens.push(tm[0]);
+  }
   const picked = [];
-  for (let i = 0; i < words.length; i++) {
-    const cand = picked.concat(words[i]).join(' ');
-    if (cpLen(cand) <= limit) picked.push(words[i]);
+  for (let i = 0; i < protectedTokens.length; i++) {
+    const cand = picked.concat(protectedTokens[i]).join(' ');
+    if (cpLen(cand) <= limit) picked.push(protectedTokens[i]);
     else break;
   }
-  while (picked.length > 1 && /(?:을|를|은|는|이|가|의|에|에서|으로|로|과|와|및|또는|위한|대한|통한|있는|없는|하는|되는|라는|라고|전하|알려드|보내드)$/.test(picked[picked.length - 1])) {
+  while (picked.length > 0 && isBrokenOrTruncatedText(picked.join(' '))) {
     picked.pop();
   }
   const out = balanceAndCleanPunctuation(picked.join(' '));
   if (!out || cpLen(out) < 4 || isBrokenOrTruncatedText(out)) {
-    return fallback || out;
+    return fallback || (opts.allowOverflowAutoFit ? clean : out);
   }
   return out;
 }
@@ -1797,76 +1827,77 @@ function buildDomainCopyPack(domainKey, ctx) {
     const hasEibi = /eibi|iep|개별화/i.test(hay);
     const hasCue = /호명|눈맞춤|가리키기/.test(hay);
     const isWaitQuote = /아빠도|말\s*트|기다려|기다리/.test(hay);
+    const shortBrand = brand.replace(/\s*아동발달연구소.*$/, '').trim() || brand;
     return {
       defaultHeadline: isWaitQuote
-        ? '"아빠도 늦게 뗐으니 기다려보라"는 말,\n정말 기다려도 괜찮을까요?'
-        : '우리 아이 발달 골든타임,\n지금 집에서 바로 확인해 보세요',
-      defaultSubhead: brand + ' 전문가가 전하는 영유아 발달관찰가이드로 기다리는 시간을 소중한 소통의 시간으로 바꿔보세요.',
-      badgeLabel: (brand.replace(/\s*아동발달연구소.*$/, '').trim() || brand) + ' · ' + offer,
-      heroTag: '18~36개월 영유아 부모님을 위한 안내',
+        ? '"기다리면 말 트인다"는 말,\n지금 정말 괜찮을까요?'
+        : '우리 아이 발달 골든타임,\n집에서 먼저 체크하세요',
+      defaultSubhead: shortBrand + ' 원장이 정리한 가정 관찰·놀이 핵심 기준',
+      badgeLabel: shortBrand + ' · ' + offer,
+      heroTag: '18~36개월 영유아 부모님 가이드',
       heroSpecs: [
-        '일상 속 호명·눈맞춤·가리키기 핵심 관찰 기준 정리',
-        '가정에서 바로 실천하는 놀이 상호작용 코칭 제공',
-        '카카오톡 3초 신청 · 신청 즉시 가이드 자동 발송'
+        '호명·눈맞춤 관찰 기준',
+        hasSocialAbc ? 'Social ABCs 가정 놀이' : '가정 놀이 코칭',
+        '카톡 3초 무료 발송'
       ],
-      painTitle: '혹시 이런 고민이 있으신가요?',
-      painLead: '하나라도 해당된다면, 막막하게 기다리기 전에 지금 핵심 관찰 기준을 확인해 보세요.',
+      painTitle: '혹시 이런 마음으로\n망설이고 계신가요?',
+      painLead: '',
       painItems: [
-        '주변의 "크면 다 말 트인다"는 말에도 마음 한구석에 가시지 않는 부모의 불안감',
-        '대학병원·전문기관 진단 대기만 수개월째 이어지며 흘려보내는 막막한 시간',
-        '기다리는 동안 집에서 아이와 어떻게 놀아주며 반응해야 할지 모르는 답답함'
+        '"크면 다 말 트인다"는데 속은 계속 불안해요',
+        '대학병원·센터 예약 대기만 수개월째예요',
+        '기다리는 동안 집에서 어떻게 놀아줄까요?'
       ],
-      painBridge: '막연히 기다리며 불안해할 필요 없습니다. 가정에서 오늘 바로 시작할 수 있는 검증된 관찰·놀이 가이드를 정리했습니다.',
+      painBridge: '막연히 기다리지 마세요.\n오늘 집에서 바로 시작하는 관찰 기준을 담았습니다.',
       solutionTitle: '기다리는 시간 동안 바로 시작하는 핵심 가이드',
       solutionPillars: [
         hasCue
-          ? '일상 속 소통 단서 점검 (호명 반응 · 눈맞춤 · 손가락 가리키기)'
-          : '일상 속 영유아 소통·발달 핵심 단서 체크리스트 점검',
+          ? '호명·눈맞춤·가리키기 점검 — 일상 속 영유아 소통 단서를 쉽게 확인해요'
+          : '일상 소통 단서 체크리스트 — 아이의 시선과 반응을 단계별로 점검해요',
         hasSocialAbc
-          ? '가정에서 바로 실천하는 Social ABCs 놀이 코칭 가이드'
-          : '아이의 시선과 반응을 이끌어내는 가정 놀이 상호작용 코칭',
+          ? 'Social ABCs 가정 놀이 코칭 — 아이의 시선과 반응을 이끄는 놀이법이에요'
+          : '가정 상호작용 놀이 코칭 — 집에서 바로 실천하는 즐거운 소통 놀이예요',
         hasEibi
-          ? 'EIBI 임상 근거와 체계적인 개별화 교육(IEP) 로드맵 안내'
-          : '전문가 임상 근거 기반의 단계별 발달 지원 로드맵 안내'
+          ? 'EIBI·IEP 발달 로드맵 안내 — 검증된 임상 근거로 다음 단계를 준비해요'
+          : '단계별 발달 지원 로드맵 — 전문가 기준으로 우리 아이 방향을 잡아요'
       ],
-      trustTitle: '믿고 신청하셔도 좋은 이유',
-      trustStat: brand + ' 현장의 임상 경험과 검증된 발달 지원 원리를 부모님 눈높이에 맞춰 쉽게 담았습니다.',
-      targetPersona: '아이의 언어·소통 발달이 걱정되거나 전문기관 진단을 기다리며 집에서 당장 실천할 방법을 찾고 계신 영유아 부모님',
-      immediateDeliverable: offer + ' 전체 핵심 자료와 일상 실천 체크리스트를 신청 즉시 카카오톡으로 받아보실 수 있습니다.',
-      cueBenefit: offer + ' 핵심 자료 및 가정 실천 가이드 제공'
+      trustTitle: '진심을 담아 함께 동행하겠습니다',
+      trustStat: brand + ' 임상 경험을 바탕으로 집에서 바로 쓰는 기준만 담았습니다.',
+      targetPersona: '언어·소통 발달이 걱정되거나 진단 대기 중인 영유아 부모님',
+      immediateDeliverable: offer + ' 핵심 자료와 실천 체크리스트 즉시 발송',
+      cueBenefit: '가이드 즉시 발송'
     };
   }
 
   if (domainKey === 'academy_edu') {
     return {
-      defaultHeadline: '성적이 오르는 아이들은\n공부 시작 전 전략부터 다릅니다',
-      defaultSubhead: brand + '에서 검증된 학습 로드맵과 실전 ' + offer + '를 한눈에 정리해 드립니다.',
+      defaultHeadline: '공부해도 제자리 성적,\n전략부터 바로잡으세요',
+      defaultSubhead: brand + '가 검증한 핵심 학습 기준과 실전 로드맵',
       badgeLabel: brand + ' · ' + offer,
-      heroTag: '학부모님과 학생을 위한 핵심 안내',
+      heroTag: '학생·학부모 핵심 전략 안내',
       heroSpecs: [
-        offer + ' 핵심 요약 자료 즉시 제공',
-        '카카오톡 3초 간편 신청 · 자동 발송',
-        '현재 학습 상태에 맞춘 단계별 가이드 연계'
+        '취약 단원 정밀 점검',
+        '주간 학습 루틴 설계',
+        '카톡 3초 무료 발송'
       ],
-      painTitle: '혹시 이런 고민이 있으신가요?',
-      painLead: '열심히 공부하는데 결과가 아쉬웠다면 아래 항목을 꼭 점검해 보세요.',
+      painTitle: '혹시 이런 고민이\n계속 반복되나요?',
+      painLead: '',
       painItems: [
-        '학원과 문제집은 계속 늘리는데 정작 시험 점수와 자신감은 제자리인 답답함',
-        '우리 아이의 현재 약점이 개념인지 풀이 습관인지 정확히 파악되지 않는 막막함',
-        '다가오는 내신·입시 일정에 맞춰 무엇부터 우선순위로 잡아야 할지 고민되는 상황'
+        '학원과 문제집은 늘는데 성적은 제자리예요',
+        '개념이 부족한지 풀이 습관인지 막막해요',
+        '다가오는 시험, 무엇부터 챙길지 모르겠어요'
       ],
-      painBridge: '무작정 공부량만 늘리기보다, 우리 아이에게 꼭 맞는 학습 방향과 점검 기준부터 잡는 것이 가장 빠릅니다.',
-      solutionTitle: '지금 바로 적용하는 단계별 학습 가이드',
+      painBridge: '공부량만 늘리지 마세요.\n우리 아이에게 맞는 학습 기준부터 잡는 게 빠릅니다.',
+      solutionTitle: '지금 바로 적용하는 3단계 학습 가이드',
       solutionPillars: [
-        '핵심 취약 단원과 오답 패턴을 짚어내는 정밀 점검 기준',
-        '시험 직전까지 흔들리지 않는 주간 학습 루틴 설계법',
-        '학생 유형별 맞춤 피드백 및 후속 심화 안내 연계'
+        '오답 패턴 정밀 진단 — 핵심 취약 단원과 실수 원인을 짚어내요',
+        '주간 학습 루틴 설계 — 시험 직전까지 흔들리지 않는 습관을 잡아요',
+        '유형별 맞춤 피드백 — 학생 성향에 맞는 후속 전략을 연계해요'
       ],
       trustTitle: '믿고 신청하셔도 좋은 이유',
-      trustStat: brand + ' 현장 지도 경험을 바탕으로 실제 성적 변화로 이어진 핵심 전략만 압축해 정리했습니다.',
-      targetPersona: '막연한 공부량 늘리기에서 벗어나 체계적인 학습 전략과 검증된 가이드를 바로 적용하고 싶은 학생·학부모님',
-      immediateDeliverable: offer + ' 핵심 자료를 신청 즉시 카카오톡으로 바로 받아보실 수 있습니다.',
-      cueBenefit: offer + ' 핵심 자료집 및 맞춤 학습 가이드 제공'
+      trustStat: brand + ' 현장 지도 경험으로 성적 변화로 이어진 전략만 압축했습니다.',
+      targetPersona: '체계적인 학습 전략과 검증된 가이드를 찾는 학생·학부모님',
+      immediateDeliverable: offer + ' 핵심 자료집을 신청 즉시 카톡 발송',
+      cueBenefit: '가이드 즉시 발송'
     };
   }
 
@@ -1874,67 +1905,67 @@ function buildDomainCopyPack(domainKey, ctx) {
     const isMed = domainKey === 'medical_clinic';
     return {
       defaultHeadline: isMed
-        ? '미루기 쉬운 건강 신호,\n지금 정확하게 점검하세요'
-        : '뻐근한 목과 어깨,\n내 몸에 맞는 교정부터 시작하세요',
-      defaultSubhead: brand + ' 전문가가 일상에서 바로 확인할 수 있는 ' + offer + '를 알기 쉽게 전해드립니다.',
+        ? '미뤄둔 건강 신호,\n지금 정확히 점검하세요'
+        : '뻐근한 목과 어깨,\n내 몸에 맞게 교정하세요',
+      defaultSubhead: brand + ' 전문가가 정리한 3분 자가 체크와 일상 루틴',
       badgeLabel: brand + ' · ' + offer,
-      heroTag: isMed ? '전문의 맞춤 건강 안내' : '바른 체형·건강 관리 안내',
+      heroTag: isMed ? '전문의 건강 점검 가이드' : '바른 체형·건강 관리 안내',
       heroSpecs: [
-        offer + ' 핵심 체크 가이드 제공',
-        '카카오톡 3초 간편 신청 · 신청 즉시 발송',
-        '내 증상과 생활 습관에 맞춘 맞춤 관리 팁 연계'
+        '3분 핵심 자가 체크',
+        '증상별 일상 관리 루틴',
+        '카톡 3초 무료 발송'
       ],
-      painTitle: '혹시 이런 고민이 있으신가요?',
-      painLead: '작은 불편을 넘기다 보면 회복에 더 오랜 시간이 걸립니다.',
+      painTitle: '혹시 이런 불편을\n그냥 참고 계신가요?',
+      painLead: '',
       painItems: [
-        '인터넷 정보만 찾아보다가 정작 내 상태에 맞는 정확한 기준을 몰라 망설였던 경험',
-        '바쁜 일상 때문에 병원·센터 방문을 미루며 불편함을 그대로 참고 있는 상황',
-        '일시적인 완화가 아니라 집에서도 꾸준히 이어갈 수 있는 올바른 관리법이 필요한 분'
+        '인터넷 정보는 많은데 내 기준을 모르겠어요',
+        '바빠서 방문을 미루며 불편함을 참고 있어요',
+        '집에서도 꾸준히 할 수 있는 관리법이 필요해요'
       ],
-      painBridge: '복잡한 의학 용어 대신, 오늘 바로 내 상태를 확인하고 실천할 수 있는 핵심 기준만 정리했습니다.',
-      solutionTitle: '내 상태를 정확히 이해하는 3단계 가이드',
+      painBridge: '복잡한 의학 용어는 뺐습니다.\n오늘 내 상태를 바로 점검하는 핵심 기준만 담았습니다.',
+      solutionTitle: '내 상태를 바로 아는 3단계 관리 가이드',
       solutionPillars: [
-        '집에서 3분 만에 확인하는 핵심 자가 체크 기준',
-        '증상·체형별 피해야 할 습관과 올바른 일상 루틴 안내',
-        '필요 시 전문가 1:1 맞춤 상담 및 내원 준비 가이드'
+        '3분 핵심 자가 체크 — 집에서 현재 상태를 빠르게 확인해요',
+        '피해야 할 일상 습관 — 통증을 줄이는 올바른 루틴을 익혀요',
+        '전문가 1:1 맞춤 안내 — 필요 시 정확한 상담까지 연결해요'
       ],
       trustTitle: '믿고 신청하셔도 좋은 이유',
-      trustStat: brand + '의 풍부한 현장 임상 경험을 바탕으로 안전하고 검증된 관리 원칙만 정직하게 담았습니다.',
-      targetPersona: '내 몸의 불편 원인을 정확히 이해하고 전문가의 검증된 기준으로 건강하게 관리하고 싶은 분',
-      immediateDeliverable: offer + ' 핵심 안내 자료를 신청 완료 즉시 카카오톡으로 받아보실 수 있습니다.',
-      cueBenefit: offer + ' 핵심 자료 및 일상 관리 가이드 제공'
+      trustStat: brand + ' 임상 경험을 바탕으로 안전하고 검증된 원칙만 담았습니다.',
+      targetPersona: '내 몸의 불편 원인을 정확히 알고 건강하게 관리하고 싶은 분',
+      immediateDeliverable: offer + ' 핵심 체크 자료를 신청 즉시 카톡 발송',
+      cueBenefit: '가이드 즉시 발송'
     };
   }
 
   return {
-    defaultHeadline: brand + '가 준비한 ' + offer + ',\n지금 가장 쉽게 만나보세요',
-    defaultSubhead: '복잡한 탐색 없이 꼭 필요한 핵심 정보와 실전 ' + offer + '를 한 번에 정리해 드립니다.',
+    defaultHeadline: brand + ' 핵심 가이드,\n가장 쉽게 만나보세요',
+    defaultSubhead: '복잡한 탐색 없이 꼭 필요한 기준과 실전 방법만 압축했습니다',
     badgeLabel: brand + ' · ' + offer,
-    heroTag: brand + ' 공식 안내',
+    heroTag: brand + ' 공식 가이드',
     heroSpecs: [
-      offer + ' 핵심 요약 자료 즉시 제공',
-      '카카오톡 3초 간편 신청 · 자동 발송',
-      '관심 분야에 맞춘 후속 핵심 가이드 연계'
+      '핵심 기준 3분 요약',
+      '바로 쓰는 실전 체크',
+      '카톡 3초 무료 발송'
     ],
-    painTitle: '혹시 이런 고민이 있으신가요?',
-    painLead: '하나라도 해당된다면 아래의 핵심 정리 가이드를 먼저 확인해 보세요.',
+    painTitle: '혹시 이런 고민으로\n망설이고 계신가요?',
+    painLead: '',
     painItems: [
-      '넘쳐나는 정보 속에서 정작 나에게 꼭 필요한 핵심 기준을 찾기 어려웠던 경험',
-      '어디서부터 시작해야 시행착오를 줄일 수 있을지 막막하게 느껴졌던 순간',
-      '믿을 수 있는 전문가의 정리된 안내를 카카오톡으로 간편하게 받아보고 싶은 마음'
+      '정보는 넘치는데 내게 맞는 기준을 모르겠어요',
+      '어디서부터 시작해야 시행착오를 줄일까요?',
+      '검증된 전문가 가이드를 편하게 받아보고 싶어요'
     ],
-    painBridge: '혼자 고민하며 시간을 쓰지 않으셔도 됩니다. 검증된 핵심 기준과 실행 방법을 한눈에 정리했습니다.',
+    painBridge: '혼자 고민하며 시간을 쓰지 마세요.\n검증된 핵심 기준과 실행 방법을 한눈에 정리했습니다.',
     solutionTitle: '신청하시면 바로 확인하는 핵심 구성',
     solutionPillars: [
-      '가장 먼저 점검해야 할 핵심 기준과 실전 체크리스트',
-      '일상과 현장에 바로 적용할 수 있는 구체적 실행 가이드',
-      '관심사별 후속 맞춤 안내 및 1:1 문의 연결 지원'
+      '핵심 기준 체크리스트 — 가장 먼저 점검할 포인트를 정리했어요',
+      '실전 실행 가이드 — 일상과 현장에 바로 적용할 수 있어요',
+      '맞춤 후속 안내 — 관심사별 심화 팁과 1:1 문의를 연결해요'
     ],
     trustTitle: '믿고 신청하셔도 좋은 이유',
-    trustStat: brand + '의 현장 노하우를 바탕으로 바로 도움이 되는 핵심 내용만 엄선해 구성했습니다.',
-    targetPersona: '불필요한 시행착오 없이 검증된 핵심 가이드와 맞춤 안내를 빠르고 정확하게 받아보고 싶은 분',
-    immediateDeliverable: offer + ' 핵심 안내 자료를 신청 즉시 카카오톡으로 받아보실 수 있습니다.',
-    cueBenefit: offer + ' 핵심 자료 및 맞춤 가이드 제공'
+    trustStat: brand + '의 현장 노하우를 담아 바로 도움이 되는 핵심만 엄선했습니다.',
+    targetPersona: '시행착오 없이 검증된 핵심 가이드를 빠르게 받아보고 싶은 분',
+    immediateDeliverable: offer + ' 핵심 자료를 신청 즉시 카톡으로 발송',
+    cueBenefit: '가이드 즉시 발송'
   };
 }
 
@@ -1992,7 +2023,11 @@ function sanitizeAndDecomposeCampaignJson(rawData) {
   ];
 
   const hasPollution = checkStrings.some(s => hasInternalMetaPollution(s));
-  const hasBroken = [t1.title_30chars, t1.description, th.badge, th.headline, th.subtext, b1.title, b3.title].some(s => s && isBrokenOrTruncatedText(s));
+  const brokenTargets = [
+    t1.title_30chars, t1.description, th.badge, th.headline, th.subtext,
+    b1.title, b1.subtitle, b2.title, b2.bottom_quote, b3.title, b4.rec1_body, b4.rec2_body
+  ].concat(Array.isArray(b2.items) ? b2.items : []).concat(Array.isArray(b3.points) ? b3.points : []);
+  const hasBroken = brokenTargets.some(s => s && isBrokenOrTruncatedText(s));
   const b1HeadClean = stripInternalMetaLabels(b1.title || th.headline || '');
   const hasDuplication = !!(b1HeadClean && (
     (b2.items && b2.items.some(it => isTooSimilarCopy(it, b1HeadClean))) ||
@@ -2143,8 +2178,13 @@ function sanitizeAndDecomposeCampaignJson(rawData) {
   d._resolved_landing_style = resolvedStyle;
   d._landing_style_source = styleSource;
 
-  // 내장 깨끗한 프리셋(오염 0, 절단 0, 중복 0)이고 meta.landing_style이 명시 지정되지 않은 경우: 원문 100% 존중 + 스타일 메타만 부착
+  // 내장 깨끗한 프리셋(오염 0, 절단 0, 중복 0)이고 meta.landing_style이 명시 지정되지 않은 경우: 원문 100% 존중 + 썸네일 빅타이틀(<=28자) 보장
   if (!explicitStyle && !hasPollution && !hasBroken && !hasDuplication && rawBlocks.length >= 5 && t1.title_30chars && th.headline) {
+    if (cpLen(String(th.headline || '').replace(/\n/g, '')) > 28) {
+      d.tab1_basic_settings = Object.assign({}, t1, {
+        thumbnail_500x280: Object.assign({}, th, { headline: buildShortThumbTitle(resolvedStyle, rawMaterial) })
+      });
+    }
     d._v47_report = { sanitized: false, domainKey: domainKey, reason: 'clean_preset_preserved', landingStyle: resolvedStyle };
     return d;
   }
@@ -2323,6 +2363,42 @@ function getStyleMeta(styleKey) {
   return LANDING_STYLE_META[normalizeLandingStyle(styleKey) || 'empathy_story'] || LANDING_STYLE_META.empathy_story;
 }
 
+/* ═══════════════ V4.8.1 수술 3: 500x280 공유 메타 썸네일 전용 2줄 빅타이틀 (14~24자 완결형) ═══════════════ */
+function buildShortThumbTitle(styleKey, material) {
+  const sk = normalizeLandingStyle(styleKey) || 'empathy_story';
+  const mat = material || {};
+  const domainKey = mat.domainKey || 'default';
+  const offer = smartCompleteCopy(mat.coreOffer || '', 12, { fallback: '맞춤 가이드' });
+  const hay = String(mat.fullCorpus || '');
+  const isAba = domainKey === 'child_dev_aba';
+  const isEdu = domainKey === 'academy_edu';
+  const isMed = domainKey === 'medical_clinic' || domainKey === 'fitness_rehab';
+
+  if (sk === 'empathy_story') {
+    if (isAba) {
+      return /아빠도|말\s*트|기다려|기다리/.test(hay)
+        ? '기다리면 트인다는데\n정말 괜찮을까요?'
+        : '말 느린 우리 아이,\n집에서 체크하세요';
+    }
+    if (isEdu) return '공부해도 제자리 성적,\n전략부터 체크하세요';
+    if (isMed) return '미뤄둔 내 몸의 신호,\n지금 먼저 체크하세요';
+    return '혼자 고민하던 문제,\n가이드로 체크하세요';
+  }
+  if (sk === 'authority_expert') {
+    if (isAba) return '더딘 아이 발달,\n치료 기준부터 점검하세요';
+    if (isEdu) return '정체된 아이 성적,\n진단 기준부터 점검하세요';
+    if (isMed) return '반복되는 통증 원인,\n전문 기준으로 점검하세요';
+    return '결과가 다른 핵심 기준,\n전문 체계로 점검하세요';
+  }
+  if (sk === 'benefit_commerce') {
+    if (isAba) return '우리 아이 맞춤 가이드,\n무료로 받아보세요';
+    return '신청자 전용 맞춤 혜택,\n무료로 받아보세요';
+  }
+  // event_recruit
+  if (isAba) return '영유아 발달 관찰 가이드,\n지금 바로 신청하세요';
+  return smartCompleteCopy(offer, 11, { fallback: '특별 브리핑' }) + ',\n지금 바로 신청하세요';
+}
+
 function buildStylePersuasionBundle(styleKey, material, opts) {
   opts = opts || {};
   const sk = normalizeLandingStyle(styleKey) || 'empathy_story';
@@ -2332,16 +2408,37 @@ function buildStylePersuasionBundle(styleKey, material, opts) {
   const shortBrand = mat.shortBrand || brand || '공식 안내';
   const domainKey = mat.domainKey || 'default';
   const offer = mat.coreOffer || '핵심 가이드';
+  const domainPack = buildDomainCopyPack(domainKey, { brandName: brand, coreOffer: offer, fullCorpus: mat.fullCorpus || '' });
   const pillars = (Array.isArray(mat.solutionPillars) && mat.solutionPillars.length >= 3)
     ? mat.solutionPillars.slice(0, 3)
-    : buildDomainCopyPack(domainKey, { brandName: brand, coreOffer: offer, fullCorpus: mat.fullCorpus || '' }).solutionPillars;
+    : domainPack.solutionPillars;
   const origPains = (Array.isArray(mat.painPoints) && mat.painPoints.length >= 3)
     ? mat.painPoints.slice(0, 3)
-    : buildDomainCopyPack(domainKey, { brandName: brand, coreOffer: offer, fullCorpus: mat.fullCorpus || '' }).painItems;
-  const useOriginalHero = !!(opts.useOriginalHero && mat.originalStyle === sk && mat.cleanHeadline && !isBrokenOrTruncatedText(mat.cleanHeadline));
+    : domainPack.painItems;
+  const cleanHeroOrig = (mat.cleanHeadline && !isBrokenOrTruncatedText(mat.cleanHeadline) && cpLen(mat.cleanHeadline.replace(/\n/g, '')) <= 34)
+    ? mat.cleanHeadline : '';
+  const useOriginalHero = !!(opts.useOriginalHero && mat.originalStyle === sk && cleanHeroOrig);
   const isAba = domainKey === 'child_dev_aba';
   const isEdu = domainKey === 'academy_edu';
   const isMed = domainKey === 'medical_clinic' || domainKey === 'fitness_rehab';
+
+  function compactOneLine(raw, maxC, fb) {
+    const c = smartCompleteCopy(raw, maxC, { fallback: fb });
+    return (c && !isBrokenOrTruncatedText(c)) ? c : fb;
+  }
+
+  function ensurePillarPair(raw, idx, defaultSub) {
+    const clean = stripInternalMetaLabels(raw).replace(/^(?:정밀 평가·분석|데이터 기반 맞춤 설계|체계적 기록·수퍼비전|핵심 구성 \d+)\s*[—:\-]\s*/, '');
+    if (clean.indexOf(' — ') !== -1) {
+      const parts = clean.split(' — ');
+      return compactOneLine(parts[0], 20, '핵심 가이드 ' + (idx + 1)) + ' — ' + compactOneLine(parts.slice(1).join(' '), 30, defaultSub);
+    }
+    const parM = clean.match(/^([^(]+)\(([^)]+)\)$/);
+    if (parM) {
+      return compactOneLine(parM[1], 20, '핵심 가이드 ' + (idx + 1)) + ' — ' + compactOneLine(parM[2], 30, defaultSub);
+    }
+    return compactOneLine(clean, 22, '핵심 가이드 ' + (idx + 1)) + ' — ' + defaultSub;
+  }
 
   let heroTag = '';
   let heroTitle = '';
@@ -2355,260 +2452,243 @@ function buildStylePersuasionBundle(styleKey, material, opts) {
   let solPoints = [];
   let trustTitle = '';
   let trustStat = '';
-  let rec1Title = '';
+  let rec1Title = '추천 대상';
   let rec1Body = '';
-  let rec2Title = '';
+  let rec2Title = '신청 즉시 혜택';
   let rec2Body = '';
-  let sumMethod = '';
-  let sumBenefit = '';
-  let sumTiming = '';
-  let sumNotice = '';
+  let sumMethod = '카카오 3초 신청';
+  let sumBenefit = '가이드 즉시 발송';
+  let sumTiming = '무료 열람 · 1:1 안내';
+  let sumNotice = '채널 추가 시 후속 가이드 자동 수신';
   let notice = meta.defaultNotice;
   let arrowText = meta.defaultArrow;
-  let thumbBadge = '';
-  let thumbSubtext = '';
   let title30 = '';
   let applyBtn = mat.applyBtn || (offer + ' 받아보기');
   const cancelBtn = mat.cancelBtn || '신청 취소하기';
 
   if (sk === 'empathy_story') {
-    heroTag = isAba ? '18~36개월 영유아 부모님을 위한 따뜻한 안내'
-      : isEdu ? '흔들리는 학습 고민을 덜어드리는 따뜻한 안내'
-      : isMed ? '미뤄둔 건강 걱정을 편하게 덜어드리는 안내'
-      : (shortBrand + ' · 마음을 나누는 공감 가이드');
+    heroTag = isAba ? shortBrand + ' · 영유아 발달 가이드'
+      : isEdu ? shortBrand + ' · 학습 고민 해결 가이드'
+      : isMed ? shortBrand + ' · 일상 건강 체크 가이드'
+      : (shortBrand + ' · 공감 실천 가이드');
     heroTitle = useOriginalHero
-      ? mat.cleanHeadline
+      ? cleanHeroOrig
       : (isAba
         ? (/아빠도|말\s*트|기다려|기다리/.test(mat.fullCorpus || '')
-          ? '"아빠도 늦게 뗐으니 기다려보라"는 말,\n정말 기다려도 괜찮을까요?'
-          : '우리 아이 발달 골든타임,\n혼자 애태우지 말고 지금 함께 확인해요')
-        : (mat.cleanHeadline && !/기준|점검|특전|선착순/.test(mat.cleanHeadline) ? mat.cleanHeadline : (brand + '와 함께 시작하는 ' + offer + ',\n부담 없이 천천히 알아보세요')));
-    heroSub = (useOriginalHero && mat.cleanSubhead)
-      ? mat.cleanSubhead
-      : (isAba
-        ? (brand + ' 원장이 전하는 ' + offer + '로 막막한 기다림을 따뜻한 안심 관찰의 시간으로 바꿔보세요.')
-        : (brand + '가 복잡한 걱정과 심리적 부담을 덜어드리기 위해 ' + offer + '를 쉽고 다정하게 정리했습니다.'));
-    heroSpecs = isAba ? [
-      '일상 속 호명·눈맞춤·가리키기 핵심 관찰 기준을 쉽게 정리',
-      '가정에서 오늘부터 편하게 따라 하는 놀이 상호작용 코칭 제공',
-      '카카오톡 3초 간편 신청 · 부담 없이 무료 가이드 즉시 발송'
-    ] : [
-      '어려운 전문 용어 없이 누구나 바로 이해하는 ' + offer + ' 정리',
-      '오늘부터 부담 없이 실천할 수 있는 단계별 안심 가이드 제공',
-      '카카오톡 3초 간편 신청 · 신청 즉시 무료 자료 자동 발송'
-    ];
-    painTitle = '혹시 이런 마음으로 망설이고 계신가요?';
-    painLead = isAba
-      ? '하나라도 내 이야기 같다면, 혼자 불안해하며 기다리기 전에 지금 따뜻한 관찰 기준을 먼저 확인해 보세요.'
-      : '하나라도 내 마음 같다면, 혼자 고민을 쌓아두기 전에 아래의 다정한 실천 가이드를 먼저 살펴보세요.';
-    painItems = origPains.filter(p => !isTooSimilarCopy(p, heroTitle)).slice(0, 3);
-    if (painItems.length < 3) {
-      painItems = [
-        '주변 사람들의 말에 흔들리면서도 마음 한구석에 가시지 않는 막연한 불안감',
-        '어디서부터 시작해야 부담 없이 첫걸음을 뗄 수 있을지 막막한 마음',
-        '기다리는 시간 동안 지금 당장 해줄 수 있는 실천 방법을 몰라 답답한 상황'
-      ];
-    }
+          ? '"기다리면 트인다"는 말,\n지금 정말 괜찮을까요?'
+          : '우리 아이 발달 골든타임,\n집에서 먼저 체크하세요')
+        : domainPack.defaultHeadline);
+    heroSub = isAba
+      ? (shortBrand + ' 원장이 정리한 가정 관찰·놀이 핵심 기준')
+      : compactOneLine(mat.cleanSubhead, 32, domainPack.defaultSubhead);
+    heroSpecs = domainPack.heroSpecs.slice(0, 3);
+    painTitle = '혹시 이런 마음으로\n망설이고 계신가요?';
+    painLead = '';
+    const safePains = origPains
+      .filter(p => !isTooSimilarCopy(p, heroTitle) && !isTooSimilarCopy(p, heroSub) && !isBrokenOrTruncatedText(p))
+      .map((p, idx) => cpLen(p) <= 32 ? p : (domainPack.painItems[idx] || compactOneLine(p, 30, domainPack.painItems[idx] || '혼자 고민하며 막막하게 기다리는 마음')));
+    painItems = safePains.length === 3 ? safePains : domainPack.painItems.slice(0, 3);
     painBridge = isAba
-      ? '막연한 기다림을 불안이 아닌 안심 관찰의 시간으로 바꿔드립니다. 오늘 집에서 바로 시작할 수 있는 따뜻한 실천 가이드를 담았습니다.'
-      : '혼자 고민하며 시간을 흘려보내지 않으셔도 됩니다. 오늘부터 마음 편히 시작할 수 있는 따뜻한 실천 가이드를 정성껏 정리했습니다.';
+      ? '막연히 기다리지 마세요.\n오늘 집에서 바로 시작하는 관찰 기준을 담았습니다.'
+      : '혼자 고민하지 마세요.\n오늘 바로 시작하는 따뜻한 실천 가이드를 담았습니다.';
     solTitle = isAba ? '기다리는 시간 동안 바로 시작하는 핵심 가이드' : '부담 없이 오늘 바로 시작하는 3단계 실천 가이드';
-    solPoints = pillars.map(p => String(p).replace(/^(?:정밀 평가·분석|데이터 기반 맞춤 설계|체계적 기록·수퍼비전)\s*[—:\-]\s*/, ''));
+    solPoints = isAba
+      ? domainPack.solutionPillars.slice(0, 3)
+      : pillars.map((p, i) => ensurePillarPair(p, i, domainPack.solutionPillars[i] ? (domainPack.solutionPillars[i].split(' — ')[1] || '일상에서 바로 실천하는 핵심 내용이에요') : '일상에서 바로 실천하는 핵심 내용이에요'));
     trustTitle = '진심을 담아 함께 동행하겠습니다';
     trustStat = isAba
-      ? (brand + ' 원장의 진심과 현장 임상 경험을 담아, 부모님이 집에서 안심하고 실천할 수 있도록 눈높이에 맞춰 정리했습니다.')
-      : (mat.trustStat || (brand + '의 진정성 있는 현장 경험을 바탕으로 꼭 필요한 실천 이야기만 따뜻하게 담았습니다.'));
-    rec1Title = '이런 분께 꼭 권해드려요';
-    rec1Body = (!isTooSimilarCopy(mat.targetPersona, heroTitle) && mat.targetPersona)
-      ? mat.targetPersona
-      : (isAba
-        ? '아이의 언어·소통 발달이 걱정되지만 어디서부터 시작할지 망설이며 집에서 바로 실천할 방법을 찾고 계신 영유아 부모님'
-        : '혼자 고민하며 망설이기보다 신뢰할 수 있는 전문가의 따뜻한 가이드로 첫걸음을 편하게 시작하고 싶은 분');
-    rec2Title = '신청 즉시 편하게 받아보는 가이드';
-    rec2Body = (!isTooSimilarCopy(mat.immediateDeliverable, heroTitle) && mat.immediateDeliverable)
-      ? mat.immediateDeliverable
-      : (offer + ' 핵심 자료와 일상 실천 체크리스트를 신청 즉시 카카오톡으로 편하게 받아보실 수 있습니다.');
-    sumMethod = '카카오톡 3초 간편 신청 (별도 회원가입 없음)';
-    sumBenefit = offer + ' 무료 가이드 및 일상 실천 체크리스트';
-    sumTiming = '신청 완료 즉시 카카오톡으로 자동 발송';
-    sumNotice = '상단 노란색 [채널 추가]를 누르시면 이어지는 따뜻한 후속 가이드도 편하게 받아보실 수 있어요';
-    thumbBadge = smartCompleteCopy(shortBrand + ' · ' + offer, 24, { fallback: shortBrand + ' 공감 가이드' });
-    thumbSubtext = '부담 없이 3초 신청 · ' + smartCompleteCopy(offer, 16, { fallback: '무료 가이드' }) + ' 무료 발송';
+      ? (shortBrand + ' 원장의 임상 경험으로 집에서 바로 쓰는 기준만 담았습니다.')
+      : compactOneLine(mat.trustStat, 36, domainPack.trustStat);
+    rec1Title = '추천 대상';
+    rec1Body = isAba
+      ? '언어·소통 발달이 걱정되거나 진단 대기 중인 영유아 부모님'
+      : compactOneLine(mat.targetPersona, 34, domainPack.targetPersona);
+    rec2Title = '신청 즉시 혜택';
+    rec2Body = isAba
+      ? (offer + ' 핵심 자료와 실천 체크리스트 즉시 발송')
+      : compactOneLine(mat.immediateDeliverable, 34, domainPack.immediateDeliverable);
+    sumMethod = '카카오 3초 신청';
+    sumBenefit = '가이드 즉시 발송';
+    sumTiming = '무료 열람 · 1:1 안내';
+    sumNotice = '채널 추가 시 후속 가이드 자동 수신';
+    notice = '회원가입 없이 카카오 3초 간편 신청';
+    arrowText = '아래 [신청하기] 버튼을 눌러\n무료 가이드를 편하게 받아보세요';
     title30 = smartCompleteCopy('[안내] ' + shortBrand + ' ' + offer, 30, { fallback: '[안내] ' + smartCompleteCopy(offer, 22, { fallback: '핵심 가이드' }) });
     applyBtn = offer + ' 편하게 받아보기';
   } else if (sk === 'authority_expert') {
-    heroTag = isAba ? '검증된 임상 원칙 · 전문가 진단 기준 안내'
-      : isEdu ? '데이터 기반 학습 진단 · 전문 전략 기준'
-      : isMed ? '전문의 임상 근거 · 정밀 진단 가이드'
-      : (shortBrand + ' · 검증된 전문 기준 및 진단 리포트');
+    heroTag = isAba ? '임상 원칙 · 전문가 진단 기준'
+      : isEdu ? '데이터 기반 학습 진단 기준'
+      : isMed ? '전문의 임상 근거 · 정밀 기준'
+      : (shortBrand + ' · 전문 기준 리포트');
     heroTitle = useOriginalHero
-      ? mat.cleanHeadline
+      ? cleanHeroOrig
       : (isAba
-        ? '기대만큼 변화가 더디다면,\n지금 치료 기준과 체계부터 점검하세요'
+        ? '기대만큼 변화가 더디다면,\n치료 기준부터 점검하세요'
         : isEdu
-        ? '성적 변화가 정체되었다면,\n지금 학습 진단 기준부터 바로잡으세요'
+        ? '성적 변화가 정체되었다면,\n진단 기준부터 바로잡으세요'
         : isMed
-        ? '반복되는 불편의 근본 원인,\n임상 근거 기반 기준으로 정확히 진단하세요'
-        : ('결과가 달라지는 핵심 기준,\n' + brand + '의 검증된 전문 체계로 점검하세요'));
-    heroSub = (useOriginalHero && mat.cleanSubhead)
-      ? mat.cleanSubhead
-      : (isAba
-        ? (brand + '의 임상 근거와 데이터 기반 중재 체계로 ' + offer + '의 핵심 검증 기준을 선명하게 제시합니다.')
-        : (brand + '의 검증된 전문 원칙과 체계적 분석 기준을 바탕으로 실패 없는 해결 방향을 명확히 안내합니다.'));
+        ? '반복되는 불편의 원인,\n임상 기준으로 진단하세요'
+        : '결과가 다른 핵심 기준,\n전문 체계로 점검하세요');
+    heroSub = isAba
+      ? (shortBrand + ' 임상 데이터 기반 핵심 중재 기준 안내')
+      : (shortBrand + '의 검증된 전문 원칙과 체계적 분석 기준');
     heroSpecs = isAba ? [
-      '임상 근거·발달 지표 기반의 객관적 현재 수준 정밀 점검 기준',
-      '개별화 목표(IEP)와 데이터 기록 중심의 체계적 중재 설계 원칙',
-      '1:1 전문가 정밀 상담 안내 및 사전 진단 가이드 즉시 발송'
+      '임상 지표 정밀 점검',
+      'IEP 데이터 중재 설계',
+      '1:1 전문 상담 안내'
     ] : [
-      '객관적 데이터와 현장 근거에 기반한 핵심 문제 진단 기준 제시',
-      '단계별 검증 프로세스와 개인별 맞춤 설계 프레임워크 안내',
-      '1:1 전문 상담 예약 및 사전 점검 리포트 카카오톡 즉시 발송'
+      '데이터 기반 정밀 진단',
+      '단계별 맞춤 설계 원칙',
+      '1:1 전문 상담 예약'
     ];
     painTitle = isAba
-      ? '기존 치료에서 놓치기 쉬운 3가지 구조적 원인'
-      : '기대만큼 변화가 더뎠던 3가지 구조적 원인';
-    painLead = '노력이 부족해서가 아닙니다. 객관적 평가 기준과 체계적인 설계가 빠지면 결과는 더딜 수밖에 없습니다.';
+      ? '기존 치료에서 놓치기 쉬운\n3가지 구조적 원인'
+      : '기대만큼 변화가 더뎠던\n3가지 구조적 원인';
+    painLead = '';
     painItems = isAba ? [
-      '정밀한 초기 기능 평가와 객관적 지표 없이 감에 의존해 반복되는 막연한 회기 진행',
-      '센터 안 과제에만 머물고 가정과 일상 소통으로 일반화되지 못하는 단절된 프로그램',
-      '체계적 데이터 기록과 수퍼비전 피드백이 부재해 실제 변화 추이를 확인하기 어려운 구조'
+      '초기 기능 평가 없이 감에 의존한 회기 반복',
+      '센터 과제만 반복되고 가정 소통은 단절된 구조',
+      '데이터 기록·수퍼비전 없이 변화 확인 불가'
     ] : isEdu ? [
-      '정확한 오답 패턴 분석 없이 문제집 양과 학원 시간만 늘리는 비효율적 학습 구조',
-      '학생의 개념 구멍과 풀이 습관을 구분하지 못한 획일적 커리큘럼 적용',
-      '주간 성취 데이터 추적과 피드백 루프가 빠져 실전 시험에서 흔들리는 구조'
+      '오답 분석 없이 문제집 양만 늘리는 학습 구조',
+      '개념 구멍과 풀이 습관을 놓친 획일적 진도',
+      '주간 성취 추적과 피드백이 빠진 시험 대비'
     ] : isMed ? [
-      '근본 원인을 정밀 평가하지 않은 채 일시적 증상 완화에만 집중하는 단편적 관리',
-      '개인의 체형·생활 패턴 데이터를 반영하지 못한 획일화된 일반 가이드 적용',
-      '회복 단계별 경과 기록과 전문가 피드백이 이어지지 않아 재발이 반복되는 구조'
+      '근본 원인 평가 없이 증상 완화만 반복하는 관리',
+      '내 체형·생활 데이터를 놓친 획일화된 가이드',
+      '경과 기록과 전문가 피드백이 끊긴 재발 구조'
     ] : [
-      '객관적 현황 진단과 핵심 지표 설정 없이 막연한 경험에만 의존하는 비체계적 접근',
-      '핵심 원인과 우선순위를 구분하지 못한 채 불필요한 시행착오만 누적되는 구조',
-      '실행 이후 데이터 점검과 전문가 피드백 체계가 없어 성과가 정체되는 문제'
+      '객관적 현황 진단 없이 경험에만 의존한 접근',
+      '핵심 원인과 우선순위를 놓친 시행착오 누적',
+      '실행 후 데이터 점검과 피드백이 없는 구조'
     ];
-    painBridge = '감이 아닌 객관적 데이터와 검증된 임상·전문 원칙으로, 눈으로 확인되는 변화의 기준을 다시 세워드립니다.';
+    painBridge = '감이 아닌 객관적 임상 데이터로,\n눈에 보이는 변화의 기준을 다시 세웁니다.';
     solTitle = '결과를 만드는 체계적인 3단계 전문 시스템';
     solPoints = isAba ? [
-      '정밀 평가·분석 — ' + pillars[0],
-      '데이터 기반 맞춤 설계 — ' + pillars[1],
-      '체계적 기록·수퍼비전 — ' + pillars[2]
+      '정밀 평가·분석 — 호명·눈맞춤·가리키기 소통 지표를 점검해요',
+      '데이터 기반 맞춤 설계 — Social ABCs 가정 연계 루틴을 설계해요',
+      '체계적 기록·수퍼비전 — EIBI·IEP 임상 근거로 변화를 추적해요'
     ] : [
-      '정밀 평가·분석 — ' + pillars[0],
-      '데이터 기반 맞춤 설계 — ' + pillars[1],
-      '체계적 기록·수퍼비전 — ' + pillars[2]
+      '정밀 평가·분석 — ' + compactOneLine(pillars[0].split(' — ')[0], 24, '객관적 현황과 핵심 지표를 진단해요'),
+      '데이터 기반 맞춤 설계 — ' + compactOneLine(pillars[1].split(' — ')[0], 24, '개인별 목표와 실행 계획을 수립해요'),
+      '체계적 기록·수퍼비전 — ' + compactOneLine(pillars[2].split(' — ')[0], 24, '지속적인 추적과 전문가 피드백을 제공해요')
     ];
-    trustTitle = '연구 근거와 원칙으로 증명하는 전문 기관';
+    trustTitle = '연구 근거와 원칙으로 증명합니다';
     trustStat = isAba
-      ? (brand + '는 검증된 행동분석(ABA) 연구 근거와 데이터 기반 수퍼비전 원칙으로 모든 아이의 실질적 변화를 기록하고 증명합니다.')
-      : (brand + '는 검증된 연구 근거와 체계적인 현장 분석 원칙을 바탕으로 일관되고 신뢰할 수 있는 전문 솔루션을 제공합니다.');
-    rec1Title = '정밀 상담을 권장하는 대상';
+      ? '검증된 ABA 연구 근거와 수퍼비전 원칙으로 실제 변화를 기록합니다.'
+      : (shortBrand + '는 검증된 연구 근거와 현장 원칙으로 실질적 변화를 증명합니다.');
+    rec1Title = '추천 대상';
     rec1Body = isAba
-      ? '현재 진행 중인 치료·중재의 변화가 더뎌 객관적 기준을 재점검하거나, 데이터 기반 전문 기관으로의 전원을 신중히 검토 중인 보호자님'
-      : '기존 방식의 한계를 객관적으로 점검하고 검증된 전문가의 체계적인 진단과 맞춤 로드맵이 필요한 분';
-    rec2Title = '사전 안내 자료 및 1:1 상담 혜택';
-    rec2Body = '신청 즉시 ' + offer + ' 사전 점검 자료를 발송해 드리며, 1:1 전문가 정밀 상담 절차를 우선 안내해 드립니다.';
-    sumMethod = '카카오톡 1:1 간편 접수 (사전 진단 자료 포함)';
-    sumBenefit = offer + ' 전문 점검 리포트 및 1:1 상담 우선 안내';
-    sumTiming = '신청 즉시 사전 점검 가이드 자동 발송';
-    sumNotice = '상단 [채널 추가] 완료 시 전문가 칼럼과 정밀 상담 일정 안내를 빠짐없이 받으실 수 있습니다';
-    thumbBadge = smartCompleteCopy(shortBrand + ' · 전문 기준 리포트', 24, { fallback: shortBrand + ' 전문 진단' });
-    thumbSubtext = '임상·전문 원칙 기반 · ' + smartCompleteCopy(offer, 14, { fallback: '전문 가이드' }) + ' 즉시 발송';
+      ? '기존 치료 변화가 더뎌 기준 재점검·전원을 고민 중인 보호자님'
+      : '기존 방식의 한계를 점검하고 전문가 진단 로드맵이 필요한 분';
+    rec2Title = '신청 즉시 혜택';
+    rec2Body = '사전 점검 리포트 즉시 발송 및 1:1 전문 상담 우선 안내';
+    sumMethod = '카카오 1:1 간편 접수';
+    sumBenefit = '사전 점검 리포트 발송';
+    sumTiming = '1:1 전문 상담 우선 안내';
+    sumNotice = '채널 추가 시 전문가 칼럼·일정 안내 수신';
+    notice = '신청 즉시 사전 진단 가이드 발송';
+    arrowText = '아래 [신청하기] 버튼을 눌러\n1:1 전문 상담 및 가이드를 신청하세요';
     title30 = smartCompleteCopy('[전문진단] ' + shortBrand + ' ' + offer, 30, { fallback: '[전문진단] ' + smartCompleteCopy(offer, 20, { fallback: '전문 가이드' }) });
     applyBtn = '1:1 전문 상담·가이드 신청';
   } else if (sk === 'benefit_commerce') {
-    heroTag = '신청 고객 전용 핵심 특전 · 스페셜 오퍼 안내';
+    heroTag = '신청 고객 전용 · 스페셜 오퍼';
     heroTitle = useOriginalHero
-      ? mat.cleanHeadline
-      : (shortBrand + ' ' + offer + ',\n지금 신청 전용 혜택으로 바로 만나보세요');
-    heroSub = (useOriginalHero && mat.cleanSubhead)
-      ? mat.cleanSubhead
-      : ('복잡한 조건 없이 신청 한 번으로 ' + brand + '의 핵심 구성과 신청자 전용 특별 혜택을 가장 알차게 받아보실 수 있습니다.');
+      ? cleanHeroOrig
+      : (shortBrand + ' 맞춤 가이드,\n전용 혜택으로 바로 받으세요');
+    heroSub = '복잡한 조건 없이 3초 신청만으로 핵심 구성과 전용 혜택을 드립니다';
     heroSpecs = [
-      '신청자 전용 특전: ' + offer + ' 핵심 구성 풀패키지 제공',
-      '체감 가치 극대화: 불필요한 거품은 빼고 실질 혜택만 집중 구성',
-      '즉시 수령 보장: 카카오톡 3초 신청 완료 즉시 전용 혜택 안내 발송'
+      '핵심 구성 풀패키지',
+      '신청자 전용 특별 혜택',
+      '카톡 3초 즉시 수령'
     ];
-    painTitle = '비교할수록 분명해지는 3가지 실질적 차이';
-    painLead = '겉모습이나 가격만 보지 마세요. 고객이 직접 경험하고 체감하는 핵심 가치와 차별점을 꼭 비교해 보세요.';
+    painTitle = '비교할수록 분명해지는\n3가지 실질적 차이';
+    painLead = '';
     painItems = isAba ? [
-      '막연한 이론 설명이 아닌, 가정에서 오늘 바로 써먹는 실전 관찰·놀이 구성의 밀도 차이',
-      '단발성 자료로 끝나지 않고 핵심 체크리스트부터 후속 맞춤 가이드까지 이어지는 혜택 구성',
-      '복잡한 회원가입·비용 부담 없이 카카오톡 신청만으로 즉시 수령하는 압도적 간편함'
+      '이론만 나열하지 않고 오늘 바로 쓰는 실전 구성',
+      '체크리스트부터 후속 맞춤 가이드까지 한 번에',
+      '회원가입·비용 부담 없이 3초 신청으로 즉시 수령'
     ] : [
-      '겉치레 구성을 덜어내고 고객이 실제로 가장 만족하는 핵심 구성만 압축한 실질적 가치',
-      '일반 경로에서는 만나기 어려운 신청 고객 전용 특별 혜택과 우선 안내 제공',
-      '복잡한 절차 없이 3초 신청만으로 즉시 확인하고 바로 활용할 수 있는 빠른 혜택 체감'
+      '거품은 빼고 만족도 높은 핵심 구성만 압축했어요',
+      '일반 경로엔 없는 신청자 전용 특전을 챙겨드려요',
+      '복잡한 절차 없이 3초 신청으로 즉시 받아보세요'
     ];
-    painBridge = '신청 한 번으로 ' + offer + '의 핵심 구성과 전용 특별 혜택까지 놓치지 않고 한 번에 챙겨가세요.';
+    painBridge = '신청 한 번으로 핵심 구성과 전용 특전까지\n놓치지 않고 한 번에 챙겨가세요.';
     solTitle = '만족도를 높이는 3가지 핵심 구성';
-    solPoints = pillars.map((p, idx) => '핵심 구성 ' + (idx + 1) + ' — ' + String(p).replace(/^(?:정밀 평가·분석|데이터 기반 맞춤 설계|체계적 기록·수퍼비전)\s*[—:\-]\s*/, ''));
+    solPoints = isAba ? [
+      '핵심 구성 1 — 호명·눈맞춤·가리키기 실전 체크리스트 제공',
+      '핵심 구성 2 — Social ABCs 가정 놀이 코칭 가이드 제공',
+      '핵심 구성 3 — EIBI·IEP 로드맵 및 채널 전용 후속 혜택'
+    ] : pillars.map((p, idx) => '핵심 구성 ' + (idx + 1) + ' — ' + compactOneLine(p.split(' — ')[0], 26, '실질적 가치를 담은 전용 구성이에요'));
     trustTitle = '지금 신청하시면 바로 누리는 전용 특전';
-    trustStat = brand + '를 선택하신 고객님께 가장 높은 만족감을 드릴 수 있도록 검증된 핵심 구성과 전용 혜택만 엄선했습니다.';
-    rec1Title = '이런 고객님께 가장 큰 만족을 드립니다';
+    trustStat = shortBrand + ' 고객님께 가장 높은 만족을 드리는 핵심 구성만 엄선했습니다.';
+    rec1Title = '추천 대상';
     rec1Body = isAba
-      ? '비용과 시간 낭비 없이 검증된 ' + offer + ' 핵심 구성과 실전 가정 가이드를 한 번에 알차게 챙기고 싶은 부모님'
-      : '꼼꼼히 비교한 뒤 가장 합리적인 조건과 실질적인 전용 혜택으로 ' + offer + '를 시작하고 싶은 고객님';
-    rec2Title = '신청 즉시 제공되는 실질 혜택';
-    rec2Body = '신청 완료 즉시 ' + offer + ' 전용 혜택 안내가 카카오톡으로 발송되며 채널 전용 추가 특전도 우선 안내해 드립니다.';
-    sumMethod = '카카오톡 3초 원클릭 신청 (전용 혜택 즉시 등록)';
-    sumBenefit = offer + ' 핵심 구성 + 신청 고객 전용 특별 혜택';
-    sumTiming = '신청 완료 즉시 카카오톡으로 전용 혜택 발송';
-    sumNotice = '상단 [채널 추가]를 누르시면 채널 친구 전용 추가 특전과 시즌 혜택도 우선 받아보실 수 있습니다';
-    thumbBadge = smartCompleteCopy('SPECIAL OFFER · ' + shortBrand, 24, { fallback: '신청자 전용 특전' });
-    thumbSubtext = '신청 고객 전용 · ' + smartCompleteCopy(offer, 15, { fallback: '특별 혜택' }) + ' 즉시 제공';
+      ? '검증된 ' + offer + '와 가정 실천 가이드를 알차게 챙길 부모님'
+      : '합리적인 조건과 실질적인 전용 혜택으로 시작하고 싶은 고객님';
+    rec2Title = '신청 즉시 혜택';
+    rec2Body = '전용 혜택 안내 즉시 카톡 발송 · 채널 친구 추가 특전 우선 제공';
+    sumMethod = '카카오 3초 원클릭 신청';
+    sumBenefit = '핵심 구성 + 전용 특전';
+    sumTiming = '신청 즉시 카톡 발송';
+    sumNotice = '채널 추가 시 시즌 전용 추가 혜택 수신';
+    notice = '지금 신청하면 전용 혜택이 카톡으로 즉시 도착해요';
+    arrowText = '아래 [신청하기] 버튼을 눌러\n전용 혜택을 지금 받아보세요';
     title30 = smartCompleteCopy('[전용혜택] ' + shortBrand + ' ' + offer, 30, { fallback: '[전용혜택] ' + smartCompleteCopy(offer, 20, { fallback: '전용 혜택' }) });
     applyBtn = '전용 혜택 지금 받아보기';
   } else {
     // event_recruit
-    heroTag = '특별 모집 · 선착순 사전 신청 브리핑';
+    heroTag = '특별 모집 · 선착순 사전 신청';
     heroTitle = useOriginalHero
-      ? mat.cleanHeadline
-      : (shortBrand + ' ' + offer + ',\n지금 선착순 특별 모집에 참여하세요');
-    heroSub = (useOriginalHero && mat.cleanSubhead)
-      ? mat.cleanSubhead
-      : (brand + '가 엄선한 핵심 프로그램과 사전 신청자 전용 특전을 놓치지 않도록 상세 커리큘럼과 참여 방법을 안내해 드립니다.');
+      ? cleanHeroOrig
+      : (shortBrand + ' 특별 브리핑,\n선착순 모집에 참여하세요');
+    heroSub = '현장에서 바로 쓰는 핵심 노하우와 사전 신청자 전용 특전을 드립니다';
     heroSpecs = [
-      '모집 주제: ' + offer + ' 핵심 집중 브리핑 및 실전 가이드 제공',
-      '참여 안내: 선착순 정원 마감 · 카카오톡 3초 사전 자리 예약',
-      '사전 특전: 신청 완료 즉시 카톡으로 사전 안내 및 핵심 자료 발송'
+      '핵심 집중 브리핑',
+      '선착순 정원 마감',
+      '사전 자료 즉시 발송'
     ];
-    painTitle = '하나 이상 해당된다면 이번 자리를 놓치지 마세요';
-    painLead = '실제 현장에서 바로 적용할 수 있는 핵심 노하우와 질의응답을 알차게 압축해 준비했습니다.';
+    painTitle = '하나 이상 해당된다면\n이번 자리를 놓치지 마세요';
+    painLead = '';
     painItems = isAba ? [
-      '우리 아이 발달 단계에 맞는 정확한 관찰 기준과 가정 놀이법을 전문가에게 직접 듣고 싶은 분',
-      '혼자 검색하며 헷갈렸던 EIBI·IEP 로드맵과 기관 선택 기준을 한 번에 명쾌하게 정리하고 싶은 분',
-      '사전 신청자 전용 핵심 자료집과 맞춤 후속 안내까지 빠짐없이 챙기고 싶은 영유아 부모님'
+      '우리 아이 관찰 기준과 가정 놀이법을 직접 듣고 싶어요',
+      '헷갈리는 EIBI·IEP 로드맵과 기관 기준을 정리하고 싶어요',
+      '사전 신청자 전용 자료집과 맞춤 후속 안내를 받고 싶어요'
     ] : [
-      '검증된 전문가의 핵심 브리핑을 통해 시행착오를 확 줄이고 명쾌한 기준을 잡고 싶은 분',
-      '단순 이론이 아닌 현장에서 바로 적용할 수 있는 실전 커리큘럼과 사례가 필요한 분',
-      '사전 신청자 전용 핵심 자료와 일정 리마인드 혜택을 놓치지 않고 받고 싶은 분'
+      '전문가 브리핑으로 시행착오를 확 줄이고 싶어요',
+      '이론보다 현장에 바로 쓰는 실전 커리큘럼이 필요해요',
+      '사전 신청자 전용 자료와 일정 리마인드를 챙기고 싶어요'
     ];
-    painBridge = '단 한 번의 참여로 막연했던 고민을 명확한 실행 계획으로 바꿀 수 있도록 알차게 준비했습니다.';
+    painBridge = '단 한 번의 참여로 막연했던 고민을\n명확한 실행 계획으로 바꿔드립니다.';
     solTitle = '알차게 준비한 핵심 프로그램 순서';
-    solPoints = pillars.map(p => String(p).replace(/^(?:정밀 평가·분석|데이터 기반 맞춤 설계|체계적 기록·수퍼비전|핵심 구성 \d+)\s*[—:\-]\s*/, ''));
-    trustTitle = '신뢰할 수 있는 전문가·기관이 직접 진행합니다';
-    trustStat = brand + '의 현장 전문가가 직접 기획하고 진행하는 공식 프로그램으로, 참여 즉시 실행 가능한 핵심 인사이트를 전해드립니다.';
-    rec1Title = '주최 기관 및 진행 전문가 소개';
-    rec1Body = brand + '는 수많은 현장 사례와 검증된 전문 노하우를 바탕으로 참여자 눈높이에 맞춘 실질적인 프로그램과 맞춤 안내를 제공합니다.';
-    rec2Title = '신청 즉시 카톡 발송되는 사전 안내·특전';
-    rec2Body = '사전 신청을 완료하시면 상세 참여 안내와 ' + offer + ' 사전 핵심 자료가 카카오톡으로 즉시 발송되며 일정 리마인드까지 챙겨드립니다.';
-    sumMethod = '카카오톡 3초 사전 신청 (선착순 접수)';
-    sumBenefit = '프로그램 참여 확정 + ' + offer + ' 사전 핵심 자료';
-    sumTiming = '신청 즉시 카톡 사전 안내 · 행사 전 자동 리마인드';
-    sumNotice = '상단 [채널 추가]를 누르시면 일정 변경 공지와 사전 신청자 전용 특전을 놓치지 않고 받으실 수 있습니다';
-    thumbBadge = smartCompleteCopy('특별 모집 · ' + shortBrand, 24, { fallback: '선착순 특별 모집' });
-    thumbSubtext = '선착순 접수 중 · 신청 즉시 카톡 사전 안내 발송';
+    solPoints = isAba
+      ? domainPack.solutionPillars.slice(0, 3)
+      : pillars.map((p, i) => ensurePillarPair(p, i, '실전 사례와 핵심 노하우를 압축해 전해드려요'));
+    trustTitle = '현장 전문가가 직접 진행합니다';
+    trustStat = shortBrand + ' 전문가가 직접 기획해 참여 즉시 실행 가능한 인사이트만 전합니다.';
+    rec1Title = '주최 및 진행';
+    rec1Body = shortBrand + ' 현장 전문가가 참여자 눈높이에 맞춰 직접 진행합니다.';
+    rec2Title = '사전 신청 혜택';
+    rec2Body = offer + ' 사전 핵심 자료 즉시 발송 및 일정 자동 리마인드';
+    sumMethod = '카카오 3초 선착순 접수';
+    sumBenefit = '참여 확정 + 사전 자료';
+    sumTiming = '즉시 안내 · 자동 리마인드';
+    sumNotice = '채널 추가 시 일정 공지·사전 특전 수신';
+    notice = '정원 마감 전 간편 신청 시 사전 자료 즉시 발송';
+    arrowText = '아래 [신청하기] 버튼을 눌러\n마감 전 자리를 신청하세요';
     title30 = smartCompleteCopy('[모집] ' + shortBrand + ' ' + offer, 30, { fallback: '[모집] ' + smartCompleteCopy(offer, 22, { fallback: '특별 모집' }) });
     applyBtn = '마감 전 자리 신청하기';
   }
 
+  const thumbBigTitle = buildShortThumbTitle(sk, mat);
   const cleanDesc = /[.!?요다]$/.test(heroSub) ? heroSub : (heroSub + '. 지금 간편하게 확인해 보세요.');
 
   return {
     styleKey: sk,
     t1: {
-      badge: thumbBadge,
-      headline: heroTitle,
-      subtext: thumbSubtext,
+      badge: '',
+      headline: thumbBigTitle,
+      subtext: '',
       title: title30,
       desc: cleanDesc,
       apply: applyBtn,
@@ -3388,7 +3468,9 @@ function syncFromDom() {
   S.partner.channel_name = $('#p-channel').value.trim(); S.partner.owner_name = $('#p-owner').value.trim();
   S.partner.channel_id_num = $('#p-chid').value.trim(); S.partner.current_plan = $('#p-plan').value;
   S.partner.pro_upgrade_requested = $('#p-pro').checked;
-  S.t1.badge = readText($('#t-badge')); S.t1.headline = readText($('#t-head')); S.t1.subtext = readText($('#t-sub'));
+  if ($('#t-badge')) S.t1.badge = readText($('#t-badge'));
+  if ($('#t-head')) S.t1.headline = readText($('#t-head'));
+  if ($('#t-sub')) S.t1.subtext = readText($('#t-sub'));
   S.t1.title = readText($('#f-title')); S.t1.desc = readText($('#f-desc')); S.t1.apply = readText($('#f-apply')); S.t1.cancel = readText($('#f-cancel'));
   S.t1.form_only_mode = $('input[name=formmode]:checked').value === 'formonly';
   syncLandingFromDom();
@@ -3408,7 +3490,21 @@ function syncLandingFromDom() {
       b.title = f('title'); b.items = $$('.li-text', el).map(readText);
       b.lead = f('lead') || b.lead; b.bottom_quote = f('bottom_quote') || b.bottom_quote;
     }
-    if (b.step === 3) { b.title = f('title'); b.points = $$('.li-text', el).map(readText); }
+    if (b.step === 3) {
+      b.title = f('title');
+      const solRows = $$('.lb-list li', el);
+      if (solRows.length) {
+        b.points = solRows.map(li => {
+          const h = $('.sol-item-head', li), sub = $('.sol-item-sub', li);
+          if (h) {
+            const ht = readText(h), st = sub ? readText(sub) : '';
+            return st ? (ht + ' — ' + st) : ht;
+          }
+          const lt = $('.li-text', li);
+          return lt ? readText(lt) : '';
+        }).filter(Boolean);
+      }
+    }
     if (b.step === 4) {
       b.title = f('title'); b.stat_highlight = f('stat_highlight');
       b.rec1_title = f('rec1_title') || b.rec1_title; b.rec1_body = f('rec1_body') || b.rec1_body;
@@ -4021,158 +4117,113 @@ function generateWarmEditorialVisualDataUrl(opts) {
   ctx.fill();
   ctx.restore();
 
-  // 슬롯 역할별 차별화된 에디토리얼 미니멀 일러스트레이션 구도 (3장 모두 다른 장면)
+  // 슬롯 역할별 차별화된 풀블리드 매거진 포스터 에디토리얼 아트워크 (작은 설정창 UI 모양 제거, 글자 0%, CORS-safe)
   if (slotRole === 'thumb' || slotRole === 'slot1') {
-    // 장면 1: 따스한 창가 아치 + 교감하는 두 원형 실루엣 + 잎사귀 모티프
+    // 장면 1: 풀블리드 건축 아치 실루엣 + 골든아워 선광 + 보태니컬 유기적 리프 아트워크
     ctx.save();
-    ctx.fillStyle = '#FFFFFF';
-    ctx.shadowColor = 'rgba(30, 57, 50, 0.12)';
-    ctx.shadowBlur = 32;
-    ctx.shadowOffsetY = 12;
-    roundRect(w * 0.12, h * 0.12, w * 0.76, h * 0.76, 32);
-    ctx.fill();
-    ctx.restore();
-
-    // 아치 창문
-    ctx.save();
-    const archW = w * 0.28, archH = h * 0.56, archX = w * 0.18, archY = h * 0.22;
-    ctx.fillStyle = mixHex(primary, '#FFFFFF', 0.84);
+    const archW = w * 0.54, archH = h * 0.86, archX = w * 0.23, archY = h * 0.14;
+    const archGrad = ctx.createLinearGradient(archX, archY, archX, h);
+    archGrad.addColorStop(0, mixHex(primary, '#FFFFFF', 0.22));
+    archGrad.addColorStop(1, primary);
+    ctx.fillStyle = archGrad;
     ctx.beginPath();
-    ctx.arc(archX + archW / 2, archY + archW / 2, archW / 2, Math.PI, 0);
-    ctx.lineTo(archX + archW, archY + archH);
-    ctx.lineTo(archX, archY + archH);
+    ctx.arc(archX + archW / 2, archY + archW / 2.2, archW / 2, Math.PI, 0);
+    ctx.lineTo(archX + archW, h);
+    ctx.lineTo(archX, h);
     ctx.closePath();
     ctx.fill();
-    // 따뜻한 햇살 원
-    ctx.fillStyle = '#F3DFA2';
-    ctx.beginPath();
-    ctx.arc(archX + archW * 0.64, archY + archH * 0.32, Math.min(w, h) * 0.075, 0, Math.PI * 2);
-    ctx.fill();
-    // 보태니컬 잎사귀 2장
-    ctx.fillStyle = primary;
-    ctx.beginPath();
-    ctx.ellipse(archX + archW * 0.42, archY + archH * 0.72, archW * 0.18, archH * 0.11, -0.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = mixHex(primary, '#8BB89F', 0.45);
-    ctx.beginPath();
-    ctx.ellipse(archX + archW * 0.62, archY + archH * 0.66, archW * 0.16, archH * 0.09, 0.55, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
 
-    // 우측 따뜻한 원목 블록 & 공감 하트/성장 곡선
-    ctx.save();
-    const rx = w * 0.52, ry = h * 0.24;
-    ctx.fillStyle = primary;
-    roundRect(rx, ry, w * 0.30, h * 0.15, 16);
-    ctx.fill();
-    ctx.fillStyle = '#F3E7C9';
+    // 골든아워 태양 & 후광 링
+    const orbX = w * 0.50, orbY = h * 0.42, orbR = Math.min(w, h) * 0.17;
+    const orbGlow = ctx.createRadialGradient(orbX, orbY, orbR * 0.2, orbX, orbY, orbR * 2.2);
+    orbGlow.addColorStop(0, 'rgba(246, 229, 185, 0.92)');
+    orbGlow.addColorStop(0.5, 'rgba(243, 231, 201, 0.28)');
+    orbGlow.addColorStop(1, 'rgba(243, 231, 201, 0)');
+    ctx.fillStyle = orbGlow;
     ctx.beginPath();
-    ctx.arc(rx + w * 0.045, ry + h * 0.075, Math.min(w, h) * 0.032, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,0.78)';
-    roundRect(rx + w * 0.09, ry + h * 0.055, w * 0.16, h * 0.04, 8);
+    ctx.arc(orbX, orbY, orbR * 2.2, 0, Math.PI * 2);
     ctx.fill();
 
-    // 3개의 따뜻한 원목 블록 오브제 (놀이/성장 상징)
-    const blockColors = ['#E6C79C', mixHex(primary, '#FFFFFF', 0.35), '#D4A373'];
-    for (let i = 0; i < 3; i++) {
-      ctx.fillStyle = blockColors[i];
-      roundRect(rx + i * (w * 0.105), ry + h * 0.22, w * 0.088, h * 0.22, 16);
-      ctx.fill();
-      ctx.fillStyle = 'rgba(255,255,255,0.52)';
-      ctx.beginPath();
-      ctx.arc(rx + i * (w * 0.105) + w * 0.044, ry + h * 0.31, Math.min(w, h) * 0.024, 0, Math.PI * 2);
-      ctx.fill();
-    }
+    ctx.fillStyle = '#F5E6C4';
+    ctx.beginPath();
+    ctx.arc(orbX, orbY, orbR, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 전면 부드러운 언덕 곡선 + 보태니컬 실루엣
+    ctx.fillStyle = mixHex(primary, '#0B1612', 0.35);
+    ctx.beginPath();
+    ctx.moveTo(0, h * 0.78);
+    ctx.quadraticCurveTo(w * 0.32, h * 0.62, w * 0.64, h * 0.76);
+    ctx.quadraticCurveTo(w * 0.85, h * 0.85, w, h * 0.72);
+    ctx.lineTo(w, h);
+    ctx.lineTo(0, h);
+    ctx.closePath();
+    ctx.fill();
+
+    // 보태니컬 대형 잎사귀 모티프 (좌/우 밸런스)
+    ctx.fillStyle = 'rgba(243, 231, 201, 0.85)';
+    ctx.beginPath();
+    ctx.ellipse(w * 0.38, h * 0.74, w * 0.08, h * 0.15, -0.55, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = mixHex(primary, '#B8D4C5', 0.55);
+    ctx.beginPath();
+    ctx.ellipse(w * 0.61, h * 0.72, w * 0.075, h * 0.14, 0.52, 0, Math.PI * 2);
+    ctx.fill();
     ctx.restore();
   } else if (slotRole === 'slot2') {
-    // 장면 2: 펼쳐진 가이드북·관찰 노트북 & 3단계 체크 카드 목업 (글자 없음)
+    // 장면 2: 풀블리드 3단 스텝 리듬 아치 + 따뜻한 리넨 질감 포스터
     ctx.save();
-    ctx.shadowColor = 'rgba(30, 57, 50, 0.13)';
-    ctx.shadowBlur = 30;
-    ctx.shadowOffsetY = 14;
-    ctx.fillStyle = '#FFFFFF';
-    roundRect(w * 0.14, h * 0.14, w * 0.72, h * 0.72, 28);
-    ctx.fill();
-    ctx.restore();
-
-    // 중앙 제본선
-    ctx.strokeStyle = 'rgba(30, 57, 50, 0.12)';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(w * 0.50, h * 0.16);
-    ctx.lineTo(w * 0.50, h * 0.84);
-    ctx.stroke();
-
-    // 좌측 페이지: 따뜻한 컬러 일러스트 원 & 도형
-    ctx.fillStyle = mixHex(primary, '#FFFFFF', 0.84);
-    roundRect(w * 0.19, h * 0.22, w * 0.26, h * 0.34, 20);
-    ctx.fill();
-    ctx.fillStyle = primary;
-    ctx.beginPath();
-    ctx.arc(w * 0.32, h * 0.39, Math.min(w, h) * 0.095, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#F3E7C9';
-    ctx.beginPath();
-    ctx.arc(w * 0.35, h * 0.36, Math.min(w, h) * 0.036, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = 'rgba(30, 57, 50, 0.18)';
-    roundRect(w * 0.19, h * 0.62, w * 0.22, h * 0.045, 10);
-    ctx.fill();
-    ctx.fillStyle = 'rgba(30, 57, 50, 0.10)';
-    roundRect(w * 0.19, h * 0.70, w * 0.17, h * 0.04, 10);
-    ctx.fill();
-
-    // 우측 페이지: 3단계 체크리스트 바
-    for (let r = 0; r < 3; r++) {
-      const cy = h * (0.25 + r * 0.19);
-      ctx.fillStyle = r === 0 ? primary : mixHex(primary, '#FFFFFF', 0.28 + r * 0.2);
+    const cols = [0.22, 0.50, 0.78];
+    const heights = [0.52, 0.68, 0.82];
+    for (let i = 0; i < 3; i++) {
+      const cw = w * 0.22;
+      const cx = w * cols[i] - cw / 2;
+      const cy = h * (1 - heights[i]);
+      const g = ctx.createLinearGradient(cx, cy, cx, h);
+      g.addColorStop(0, i === 2 ? primary : mixHex(primary, '#FFFFFF', 0.58 - i * 0.24));
+      g.addColorStop(1, mixHex(primary, '#111827', 0.12));
+      ctx.fillStyle = g;
       ctx.beginPath();
-      ctx.arc(w * 0.57, cy + h * 0.055, Math.min(w, h) * 0.036, 0, Math.PI * 2);
+      ctx.arc(cx + cw / 2, cy + cw / 2, cw / 2, Math.PI, 0);
+      ctx.lineTo(cx + cw, h);
+      ctx.lineTo(cx, h);
+      ctx.closePath();
       ctx.fill();
-      ctx.fillStyle = mixHex(primary, '#FFFFFF', 0.86);
-      roundRect(w * 0.63, cy, w * 0.18, h * 0.11, 14);
+      ctx.fillStyle = i === 2 ? '#F3E7C9' : '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(cx + cw / 2, cy + cw * 0.52, Math.min(w, h) * 0.045, 0, Math.PI * 2);
       ctx.fill();
     }
+    ctx.restore();
   } else {
-    // 장면 3: 신뢰와 전문성 — 따뜻한 원목 상담 공간의 보태니컬 엠블럼 & 케어 링
+    // 장면 3: 풀블리드 딥 브랜드 그린 + 골드 동심원 오로라 + 보태니컬 엠블럼
     ctx.save();
-    ctx.shadowColor = 'rgba(30, 57, 50, 0.14)';
-    ctx.shadowBlur = 32;
-    ctx.shadowOffsetY = 12;
-    ctx.fillStyle = primary;
-    roundRect(w * 0.14, h * 0.14, w * 0.72, h * 0.72, 32);
+    const g3 = ctx.createLinearGradient(0, 0, w, h);
+    g3.addColorStop(0, mixHex(primary, '#0A1612', 0.18));
+    g3.addColorStop(0.55, primary);
+    g3.addColorStop(1, mixHex(primary, '#355E52', 0.35));
+    ctx.fillStyle = g3;
+    ctx.fillRect(0, 0, w, h);
+
+    // 대형 동심원 링
+    const cx = w * 0.50, cy = h * 0.50;
+    [0.34, 0.24, 0.14].forEach((rf, idx) => {
+      ctx.strokeStyle = 'rgba(243, 231, 201, ' + (0.18 + idx * 0.16) + ')';
+      ctx.lineWidth = idx === 2 ? 3 : 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, Math.min(w, h) * rf, 0, Math.PI * 2);
+      ctx.stroke();
+    });
+    // 중앙 보태니컬 쌍잎 심볼
+    ctx.fillStyle = '#F3E7C9';
+    ctx.beginPath();
+    ctx.ellipse(cx - Math.min(w, h) * 0.06, cy, Math.min(w, h) * 0.10, Math.min(w, h) * 0.052, -0.58, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+    ctx.beginPath();
+    ctx.ellipse(cx + Math.min(w, h) * 0.06, cy - Math.min(w, h) * 0.02, Math.min(w, h) * 0.09, Math.min(w, h) * 0.048, 0.58, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
-
-    // 내부 크림 링과 잎사귀 심볼
-    ctx.strokeStyle = 'rgba(243, 231, 201, 0.36)';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.arc(w * 0.34, h * 0.50, Math.min(w, h) * 0.22, 0, Math.PI * 2);
-    ctx.stroke();
-
-    ctx.fillStyle = '#F3E7C9';
-    ctx.beginPath();
-    ctx.ellipse(w * 0.31, h * 0.50, Math.min(w, h) * 0.095, Math.min(w, h) * 0.052, -0.6, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-    ctx.beginPath();
-    ctx.ellipse(w * 0.38, h * 0.47, Math.min(w, h) * 0.085, Math.min(w, h) * 0.045, 0.55, 0, Math.PI * 2);
-    ctx.fill();
-
-    // 우측 신뢰 케어 카드 2단
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
-    roundRect(w * 0.52, h * 0.26, w * 0.28, h * 0.20, 18);
-    ctx.fill();
-    roundRect(w * 0.52, h * 0.52, w * 0.28, h * 0.20, 18);
-    ctx.fill();
-    ctx.fillStyle = '#F3E7C9';
-    roundRect(w * 0.55, h * 0.33, w * 0.16, h * 0.055, 10);
-    ctx.fill();
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
-    roundRect(w * 0.55, h * 0.59, w * 0.20, h * 0.055, 10);
-    ctx.fill();
   }
 
   // V4.8-Step2: 설득 스타일별 미세 시각 리듬 차별화 (글자 0%, 브랜드 컬러 조화 유지, 기존 오브제 비충돌)
@@ -4248,12 +4299,12 @@ function getTopicMatchedStockEntry(slotKey) {
 
 function getSlotDimensions(stepOrThumb) {
   if (stepOrThumb === 'thumb' || stepOrThumb === 0) {
-    return { w: 500, h: 280, ratio: '16:9', slotKey: 'thumb', label: '탭 1 · 대표 썸네일 비주얼 (500×280px)' };
+    return { w: 388, h: 424, ratio: '1:1', slotKey: 'thumb', label: '탭 1 · 대표 썸네일 비주얼 카드 (194×212px)' };
   }
   const s = Number(stepOrThumb);
-  if (s === 1) return { w: 888, h: 500, ratio: '16:9', slotKey: 'slot1', label: '비주얼 슬롯 1 · 1단 Hero 와이드 메인 비주얼 (888×500px)' };
-  if (s === 3) return { w: 888, h: 500, ratio: '16:9', slotKey: 'slot2', label: '비주얼 슬롯 2 · 3단 핵심 제공·실천 비주얼 (888×500px)' };
-  return { w: 888, h: 460, ratio: '16:9', slotKey: 'slot3', label: '비주얼 슬롯 3 · 4단 신뢰·전문성 케어 비주얼 (888×460px)' };
+  if (s === 1) return { w: 880, h: 500, ratio: '16:9', slotKey: 'slot1', label: '비주얼 슬롯 1 · 1단 Hero 와이드 메인 비주얼 (880×500px)' };
+  if (s === 3) return { w: 880, h: 460, ratio: '16:9', slotKey: 'slot2', label: '비주얼 슬롯 2 · 3단 핵심 제공·실천 비주얼 (880×460px)' };
+  return { w: 880, h: 460, ratio: '16:9', slotKey: 'slot3', label: '비주얼 슬롯 3 · 4단 신뢰·전문성 케어 비주얼 (880×460px)' };
 }
 
 function getStockPool(slotKey) {
@@ -4332,18 +4383,29 @@ function getSlotVisualSrc(stepOrThumb) {
   return STOCK_DATAURL_CACHE[cacheKey];
 }
 
+function formatTwoLineAccentHtml(rawText, accentCls) {
+  const lines = String(rawText == null ? '' : rawText).split('\n').filter((x, i, arr) => i < arr.length - 1 || x.length > 0);
+  if (lines.length >= 2) {
+    const lastIdx = lines.length - 1;
+    return lines.map((ln, idx) => idx === lastIdx ? ('<span class="' + accentCls + '">' + esc(ln) + '</span>') : esc(ln)).join('\n');
+  }
+  return esc(rawText || '');
+}
+
 function applyThumbnailAutoFitTypography() {
   const headEl = $('#t-head');
   if (!headEl) return;
   const txt = readText(headEl);
-  const len = cpLen(txt.replace(/\n/g, ''));
-  const lines = txt.split('\n').length;
-  let px = 22;
-  if (len > 44 || lines >= 4) px = 16.5;
-  else if (len > 34 || lines >= 3) px = 18.5;
-  else if (len > 24) px = 20.5;
+  const cleanLen = cpLen(txt.replace(/\n/g, ''));
+  const lines = txt.split('\n').filter(Boolean);
+  const maxLineLen = lines.reduce((m, l) => Math.max(m, cpLen(l)), 0);
+  let px = 38;
+  if (cleanLen > 34 || maxLineLen > 15 || lines.length >= 4) px = 28;
+  else if (cleanLen > 24 || maxLineLen > 12 || lines.length >= 3) px = 34;
+  else if (cleanLen > 18 || maxLineLen > 10) px = 35;
+  else px = 38;
   headEl.style.fontSize = px + 'px';
-  headEl.style.lineHeight = px <= 18.5 ? '1.36' : '1.32';
+  headEl.style.lineHeight = '1.22';
 }
 
 function applyHeroAutoFitTypography() {
@@ -4351,9 +4413,10 @@ function applyHeroAutoFitTypography() {
   if (!heroTitle) return;
   const txt = readText(heroTitle);
   const len = cpLen(txt.replace(/\n/g, ''));
-  let px = 84;
-  if (len > 44) px = 68;
-  else if (len > 32) px = 76;
+  let px = 58;
+  if (len > 36) px = 50;
+  else if (len > 26) px = 54;
+  else px = 58;
   heroTitle.style.fontSize = px + 'px';
 }
 
@@ -4373,13 +4436,17 @@ function syncVisualPromptInputs() {
 
 function renderT1() {
   const sk = normalizeLandingStyle(S && S.meta && S.meta.landing_style) || 'empathy_story';
-  const sm = getStyleMeta(sk);
-  setText($('#t-badge'), S.t1.badge); setText($('#t-head'), S.t1.headline); setText($('#t-sub'), S.t1.subtext);
+  const headEl = $('#t-head');
+  if (headEl && document.activeElement !== headEl) {
+    headEl.innerHTML = formatTwoLineAccentHtml(S.t1.headline, 't-hl');
+  }
+  const thumbEditEl = $('#f-thumb-head');
+  if (thumbEditEl && document.activeElement !== thumbEditEl) {
+    thumbEditEl.value = S.t1.headline || '';
+  }
   setText($('#f-title'), S.t1.title); setText($('#f-desc'), S.t1.desc); setText($('#f-apply'), S.t1.apply); setText($('#f-cancel'), S.t1.cancel);
   const th = $('#thumb');
   if (th) th.dataset.style = sk;
-  const dotEl = $('#t-style-dot');
-  if (dotEl) dotEl.textContent = sm.thumbDot;
   if (S.t1.bg_image) { th.style.backgroundImage = 'url(' + S.t1.bg_image + ')'; th.classList.add('has-img'); } else { th.style.backgroundImage = ''; th.classList.remove('has-img'); }
   const vw = $('#t-visual-wrap'), vi = $('#t-visual-img'), vsh = $('#t-visual-shimmer');
   if (vw && vi) {
@@ -4411,7 +4478,7 @@ function blockTools(b, extra) {
     (b.image ? '<button class="bt" data-act="block-img-clear" data-step="' + b.step + '">🗑 사진 제거</button>' : '') + (extra || '') + '</div>';
 }
 function visualSlotHTML(b) {
-  const isH460 = b.step === 4;
+  const isH460 = b.step === 3 || b.step === 4;
   const h = isH460 ? 460 : 500;
   if (b.show_visual === false) {
     return '<div class="vslot-hidden-bar" data-html2canvas-ignore="true">' +
@@ -4423,7 +4490,7 @@ function visualSlotHTML(b) {
     : '';
   const src = b.visual_loading ? '' : getSlotVisualSrc(b.step);
   return '<div class="lb-visual-slot' + (isH460 ? ' slot-h460' : '') + '" data-vslot="' + b.step + '">' +
-    (src ? '<img class="lb-visual-img" data-slot-img="' + b.step + '" data-w="888" data-h="' + h + '" crossorigin="anonymous" src="' + esc(src) + '" alt="">' : '<img class="lb-visual-img" data-slot-img="' + b.step + '" data-w="888" data-h="' + h + '" crossorigin="anonymous" alt="" style="opacity:0">') +
+    (src ? '<img class="lb-visual-img" data-slot-img="' + b.step + '" data-w="880" data-h="' + h + '" crossorigin="anonymous" src="' + esc(src) + '" alt="">' : '<img class="lb-visual-img" data-slot-img="' + b.step + '" data-w="880" data-h="' + h + '" crossorigin="anonymous" alt="" style="opacity:0">') +
     shimmerHTML +
     '<div class="vslot-bar" data-html2canvas-ignore="true">' +
       '<button type="button" class="vbtn pri" data-act="vslot-ai" data-step="' + b.step + '">🎨 AI 이미지 생성</button>' +
@@ -4434,11 +4501,28 @@ function visualSlotHTML(b) {
   '</div>';
 }
 function painListHTML(items) {
-  return '<ul class="lb-list">' + items.map(t => '<li><span class="ed-check">✓</span><span class="li-text" contenteditable="true">' + esc(t) + '</span><button class="li-del" data-act="item-del" data-html2canvas-ignore="true" title="이 항목 삭제">×</button></li>').join('') + '</ul>';
+  const sk = normalizeLandingStyle(S && S.meta && S.meta.landing_style) || 'empathy_story';
+  const ico = sk === 'authority_expert' ? '!' : sk === 'benefit_commerce' ? '✦' : sk === 'event_recruit' ? '✓' : '“';
+  return '<ul class="lb-list pain-bubble-list">' + items.map(t =>
+    '<li><span class="pain-quote-ico">' + ico + '</span><span class="li-text" contenteditable="true">' + esc(t) + '</span><button class="li-del" data-act="item-del" data-html2canvas-ignore="true" title="이 항목 삭제">×</button></li>'
+  ).join('') + '</ul>';
 }
 function solListHTML(items) {
   const sm = getStyleMeta(S && S.meta && S.meta.landing_style);
-  return '<ul class="lb-list">' + items.map((t, i) => '<li><span class="sol-num-typo">' + esc(sm.stepPrefix(i)) + '</span><span class="li-text" contenteditable="true">' + esc(t) + '</span><button class="li-del" data-act="item-del" data-html2canvas-ignore="true" title="이 항목 삭제">×</button></li>').join('') + '</ul>';
+  return '<ul class="lb-list sol-step-list">' + items.map((t, i) => {
+    const raw = String(t || '');
+    const sepIdx = raw.indexOf(' — ');
+    const headTxt = sepIdx !== -1 ? raw.slice(0, sepIdx).trim() : raw;
+    const subTxt = sepIdx !== -1 ? raw.slice(sepIdx + 3).trim() : '';
+    return '<li>' +
+      '<span class="sol-num-typo">' + esc(sm.stepPrefix(i)) + '</span>' +
+      '<div class="sol-text-col">' +
+        '<div class="sol-item-head" contenteditable="true">' + esc(headTxt) + '</div>' +
+        (subTxt ? ('<div class="sol-item-sub" contenteditable="true">' + esc(subTxt) + '</div>') : '') +
+      '</div>' +
+      '<button class="li-del" data-act="item-del" data-html2canvas-ignore="true" title="이 항목 삭제">×</button>' +
+    '</li>';
+  }).join('') + '</ul>';
 }
 const E = (f, v, cls, single) => '<div class="' + cls + ' ed" contenteditable="true" data-f="' + f + '"' + (single ? ' data-single' : '') + '>' + esc(v) + '</div>';
 function blockHTML(b) {
@@ -4453,16 +4537,20 @@ function blockHTML(b) {
       '<img id="lc-hero-logo" class="hero-brand-logo" crossorigin="anonymous"' + (hasImgLogo ? (' src="' + esc(S.brand.logo) + '"') : ' hidden') + ' alt="">' +
       '<span id="lc-hero-text-logo" class="hero-text-logo"' + (showTextLogo ? '' : ' hidden') + '>' + (showTextLogo ? ('✦ ' + esc(chName)) : '') + '</span>' +
     '</div>';
+    const domKey = detectLandingDomain(getCampaignContextText());
+    const heroIcons = sm.key === 'authority_expert' ? ['📊', '🧭', '🩺']
+      : sm.key === 'benefit_commerce' ? ['🎁', '✨', '⚡']
+      : sm.key === 'event_recruit' ? ['📣', '🗓️', '🎁']
+      : domKey === 'child_dev_aba' ? ['👀', '🧸', '💬'] : ['✨', '📋', '💬'];
     return wrap('hero',
-      heroLogoHtml +
-      E('tag', b.tag || '핵심 혜택 안내', 'sec-eyebrow-txt', true) +
-      E('title', b.title, 'lb-title') +
-      E('subtitle', b.subtitle, 'lb-sub') +
+      '<div class="hero-top-row">' + heroLogoHtml + E('tag', b.tag || '핵심 혜택 안내', 'sec-eyebrow-txt', true) + '</div>' +
+      '<div class="lb-title ed" contenteditable="true" data-f="title">' + formatTwoLineAccentHtml(b.title, 'hero-hl') + '</div>' +
+      E('subtitle', b.subtitle, 'lb-sub', true) +
       visualSlotHTML(b) +
-      '<div class="hero-spec-bar">' +
-        '<div class="hero-spec-item"><span class="ed-check">✓</span>' + E('spec_1', b.spec_1 || '실전 압축 핵심 가이드 제공', 'hero-spec-v', true) + '</div>' +
-        '<div class="hero-spec-item"><span class="ed-check">✓</span>' + E('spec_2', b.spec_2 || '카카오톡 1초 신청 · 즉시 발송', 'hero-spec-v', true) + '</div>' +
-        '<div class="hero-spec-item"><span class="ed-check">✓</span>' + E('spec_3', b.spec_3 || '유형별 1:1 맞춤 처방 연동', 'hero-spec-v', true) + '</div>' +
+      '<div class="hero-value-grid">' +
+        '<div class="hero-value-card"><div class="hero-value-icon">' + heroIcons[0] + '</div>' + E('spec_1', b.spec_1 || '핵심 기준 정리', 'hero-spec-v', true) + '</div>' +
+        '<div class="hero-value-card"><div class="hero-value-icon">' + heroIcons[1] + '</div>' + E('spec_2', b.spec_2 || '바로 쓰는 실천법', 'hero-spec-v', true) + '</div>' +
+        '<div class="hero-value-card"><div class="hero-value-icon">' + heroIcons[2] + '</div>' + E('spec_3', b.spec_3 || '카톡 3초 무료 발송', 'hero-spec-v', true) + '</div>' +
       '</div>',
       blockTools(b)
     );
@@ -4471,9 +4559,8 @@ function blockHTML(b) {
     return wrap('pain',
       '<div class="sec-eyebrow-txt">' + esc(b.eyebrow || sm.eyebrows.b2) + '</div>' +
       E('title', b.title, 'lb-title') +
-      E('lead', b.lead || '하나라도 해당된다면 지금 아래의 맞춤 해결책을 반드시 확인해 보세요.', 'sec-lead', true) +
       painListHTML(b.items) +
-      '<div class="pain-bottom-quote">' + E('bottom_quote', b.bottom_quote || '혼자 고민하지 마세요. 검증된 실전 공식으로 가장 빠르게 해결해 드립니다.', '', true) + '</div>',
+      '<div class="pain-bottom-quote">' + E('bottom_quote', b.bottom_quote || '혼자 고민하지 마세요.\n검증된 실전 공식으로 빠르게 해결해 드립니다.', '') + '</div>',
       blockTools(b, add)
     );
   }
@@ -4494,25 +4581,24 @@ function blockHTML(b) {
       '<div class="stat-card-wrap">' +
         E('stat_highlight', b.stat_highlight, 'lb-stat') +
       '</div>' +
-      '<div class="trust-check-grid">' +
-        '<div class="trust-check-card"><div class="trust-check-h"><span class="ed-check">✓</span>' + E('rec1_title', b.rec1_title || '이런 분께 강력 추천합니다', 'trust-check-title', true) + '</div>' + E('rec1_body', b.rec1_body || '시행착오 없이 검증된 핵심 노하우와 맞춤 가이드를 한 번에 받아보고 싶은 분', 'trust-check-b') + '</div>' +
-        '<div class="trust-check-card"><div class="trust-check-h"><span class="ed-check">✓</span>' + E('rec2_title', b.rec2_title || '신청 즉시 얻게 되는 확실한 변화', 'trust-check-title', true) + '</div>' + E('rec2_body', b.rec2_body || '1편 핵심 요약 즉시 열람 및 채널 친구 전용 후속 심화 칼럼·혜택 순차 수신', 'trust-check-b') + '</div>' +
+      '<div class="trust-2col-grid">' +
+        '<div class="trust-check-card"><div class="trust-card-ico">🎯</div>' + E('rec1_title', b.rec1_title || '추천 대상', 'trust-check-title', true) + E('rec1_body', b.rec1_body || '시행착오 없이 검증된 핵심 가이드를 바로 적용하고 싶은 분', 'trust-check-b') + '</div>' +
+        '<div class="trust-check-card"><div class="trust-card-ico">🎁</div>' + E('rec2_title', b.rec2_title || '신청 즉시 혜택', 'trust-check-title', true) + E('rec2_body', b.rec2_body || '핵심 자료 즉시 발송 및 후속 맞춤 가이드 무료 제공', 'trust-check-b') + '</div>' +
       '</div>',
       blockTools(b)
     );
   }
   return wrap('cue',
     '<div class="sec-eyebrow-txt">' + esc(b.eyebrow || sm.eyebrows.b5) + '</div>' +
-    '<div class="cue-summary-table">' +
-      '<div class="cue-cell"><div class="cue-th">' + esc(sm.cueTh[0]) + '</div>' + E('sum_method', b.sum_method || '카카오 원클릭 로그인 (10초 간편 접수)', 'cue-td', true) + '</div>' +
-      '<div class="cue-cell"><div class="cue-th">' + esc(sm.cueTh[1]) + '</div>' + E('sum_benefit', b.sum_benefit || '신청자 전원 핵심 자료집 & 맞춤 가이드 발송', 'cue-td', true) + '</div>' +
-      '<div class="cue-cell"><div class="cue-th">' + esc(sm.cueTh[2]) + '</div>' + E('sum_timing', b.sum_timing || '신청 완료 즉시 카카오톡 알림톡 100% 발송', 'cue-td', true) + '</div>' +
-      '<div class="cue-cell"><div class="cue-th">' + esc(sm.cueTh[3]) + '</div>' + E('sum_notice', b.sum_notice || '상단 노란색 [채널 추가] 클릭 시 후속 혜택 수신', 'cue-td', true) + '</div>' +
+    '<div class="cue-3col-grid">' +
+      '<div class="cue-icon-card"><div class="cue-card-ico">💬</div><div class="cue-card-lbl">' + esc(sm.cueTh[0] || '신청 방식') + '</div>' + E('sum_method', b.sum_method || '카카오 3초 신청', 'cue-card-val', true) + '</div>' +
+      '<div class="cue-icon-card"><div class="cue-card-ico">🎁</div><div class="cue-card-lbl">' + esc(sm.cueTh[1] || '제공 혜택') + '</div>' + E('sum_benefit', b.sum_benefit || '가이드 즉시 발송', 'cue-card-val', true) + '</div>' +
+      '<div class="cue-icon-card"><div class="cue-card-ico">✨</div><div class="cue-card-lbl">' + esc(sm.cueTh[3] || '이용 안내') + '</div>' + E('sum_timing', b.sum_timing || '무료 열람 · 1:1 안내', 'cue-card-val', true) + '</div>' +
     '</div>' +
     '<div class="cue-callout-box">' +
       E('notice', b.notice || sm.defaultNotice, 'lb-notice') +
       E('arrow_text', (b.arrow_text || sm.defaultArrow).replace(/\uBCF4\uB77C\uC0C9\s*/g, ''), 'lb-arrowtext') +
-      '<div class="lb-chev"><span>↓</span><span>↓</span><span>↓</span></div>' +
+      '<div class="lb-chev"><span class="lb-chev-arrow"></span></div>' +
     '</div>',
     blockTools(b)
   );
@@ -4524,7 +4610,7 @@ function updateVisualToggleButtons() {
     if (!btn || !b) return;
     const on = b.show_visual !== false;
     btn.classList.toggle('on', on);
-    const name = st === 1 ? '슬롯 1 (1단 Hero 하단 888×500)' : st === 3 ? '슬롯 2 (3단 해결책 상단 888×500)' : '슬롯 3 (4단 신뢰증거 상단 888×460)';
+    const name = st === 1 ? '슬롯 1 (1단 Hero 하단 880×500)' : st === 3 ? '슬롯 2 (3단 해결책 상단 880×460)' : '슬롯 3 (4단 신뢰증거 상단 880×460)';
     btn.textContent = (on ? '👁️ ' : '🙈 ') + name + ': ' + (on ? '보이기' : '숨김');
   });
 }
@@ -5237,9 +5323,8 @@ async function fillDeferredAiVisuals() {
   const btn = $('#btn-qa-fill-visuals');
   if (btn) { btn.disabled = true; btn.textContent = '⏳ AI 실사 이미지 생성 중…'; }
   try {
-    const Eng = window.RagInterviewEngine;
-    const cfg = Eng && Eng.getConfig ? Eng.getConfig() : { isConnected: false };
-    if (cfg.isConnected && Eng && typeof Eng.generateImage === 'function') {
+    const auth = resolveLandingAiImageAuth({});
+    if (auth.apiKey || auth.proxyUrl) {
       await autoGenerateCampaignVisuals(false);
     } else {
       // 오프라인/키 미설정 환경에서도 빈 슬롯(thumb, 1, 3, 4)을 주제 맞춤 고화질 비주얼로 안전 채움
@@ -6037,17 +6122,17 @@ async function runPinpointAi(instruction) {
     }
   }
 
-  // 로컬 오프라인 시뮬레이션 Fallback (키 미설정 시에도 에러 없이 즉시 미리보기 체험 가능)
+  // 로컬 오프라인 시뮬레이션 Fallback (키 미설정 시에도 에러 없이 즉시 미리보기 체험 가능 — 어절 절단 0건)
   if (currentTab === 'tab1') {
-    if (/짧|강렬|임팩트/.test(instruction)) S.t1.title = ('[필독] ' + S.t1.title.replace(/^\[[^\]]+\]\s*/, '')).slice(0, 28);
+    if (/짧|강렬|임팩트/.test(instruction)) S.t1.title = smartCompleteCopy('[필독] ' + S.t1.title.replace(/^\[[^\]]+\]\s*/, ''), 28, { fallback: S.t1.title });
     else if (/영문|영어|english/i.test(instruction)) S.t1.headline = S.t1.headline + '\n(Special Guide & Roadmap)';
-    else S.t1.desc = S.t1.desc + ' (' + instruction.slice(0, 24) + ')';
+    else S.t1.desc = S.t1.desc + ' (' + smartCompleteCopy(instruction, 24, { fallback: '수정 반영' }) + ')';
   } else if (currentTab === 'tab2') {
     if (/추가/.test(instruction)) S.t2.blocks[1].items.push('AI 맞춤 추가 항목: ' + instruction);
     else if (/영문|영어|english/i.test(instruction)) S.t2.blocks[0].title = S.t2.blocks[0].title + '\nReal Korean Master Guide';
-    else S.t2.blocks[0].subtitle = S.t2.blocks[0].subtitle + ' · ' + instruction.slice(0, 28);
+    else S.t2.blocks[0].subtitle = S.t2.blocks[0].subtitle + ' · ' + smartCompleteCopy(instruction, 28, { fallback: '핵심 안내' });
   } else if (currentTab === 'tab3') {
-    S.t3.form_title = S.t3.form_title + ' (' + instruction.slice(0, 14) + ')';
+    S.t3.form_title = S.t3.form_title + ' (' + smartCompleteCopy(instruction, 14, { fallback: '간편 신청' }) + ')';
   } else if (currentTab === 'tab4' && S.t4.sequence[0]) {
     const b = S.t4.sequence[S.t4.sequence.length - 1].branches[0];
     b.body_text_400chars = (b.body_text_400chars || '') + '\n' + instruction;
@@ -6214,6 +6299,286 @@ async function translateAiImgPrompt() {
   }
 }
 
+/* ═══════════════ V4.8.1 수술 1: 듀얼 프로토콜(:generateContent + :predict) AI 이미지 생성 · GAS 프록시 자동 라우팅 ═══════════════ */
+const IMAGE_MODEL_FALLBACK_WATERFALL = [
+  { protocol: 'generateContent', name: 'models/gemini-2.5-flash-image' },
+  { protocol: 'predict', name: 'models/imagen-3.0-generate-002' },
+  { protocol: 'predict', name: 'models/imagen-4.0-fast-generate-001' },
+  { protocol: 'generateContent', name: 'models/gemini-2.0-flash-exp-image-generation' },
+  { protocol: 'generateContent', name: 'models/gemini-3-pro-image-preview' },
+  { protocol: 'predict', name: 'models/imagen-4.0-generate-001' }
+];
+
+function resolveLandingAiImageAuth(opts) {
+  opts = opts || {};
+  const Eng = window.RagInterviewEngine;
+  const cfg = (Eng && typeof Eng.getConfig === 'function') ? (Eng.getConfig() || {}) : {};
+  const domProxy = ($('#proxy-url') && $('#proxy-url').value) ? $('#proxy-url').value.trim() : '';
+  const apiKey = String(opts.apiKey !== undefined ? opts.apiKey : (cfg.apiKey || '')).trim();
+  const proxyUrl = String(opts.proxyUrl !== undefined ? opts.proxyUrl : (cfg.proxyUrl || domProxy || '')).trim();
+  return { apiKey, proxyUrl };
+}
+
+function buildImageModelWaterfall(discoveredModels) {
+  const queue = [];
+  const seen = {};
+  function pushCand(protocol, rawName) {
+    let nm = String(rawName || '').trim();
+    if (!nm) return;
+    if (nm.indexOf('models/') !== 0) nm = 'models/' + nm;
+    const key = protocol + '::' + nm.toLowerCase();
+    if (seen[key]) return;
+    seen[key] = true;
+    queue.push({ protocol, name: nm });
+  }
+  const disc = Array.isArray(discoveredModels) ? discoveredModels : [];
+  const gemModels = [];
+  const imgModels = [];
+  disc.forEach(item => {
+    const nm = String((item && item.name) || '').trim();
+    const methods = Array.isArray(item && item.supportedGenerationMethods) ? item.supportedGenerationMethods : [];
+    const lower = nm.toLowerCase();
+    if (lower.indexOf('models/imagen-') === 0 && methods.indexOf('predict') !== -1) {
+      imgModels.push(nm);
+    } else if (lower.indexOf('image') !== -1 && lower.indexOf('imagen-') === -1 && methods.indexOf('generateContent') !== -1) {
+      gemModels.push(nm);
+    }
+  });
+  gemModels.sort((a, b) => {
+    const sc = s => {
+      const l = s.toLowerCase();
+      if (l.includes('2.5-flash-image') && !l.includes('preview')) return 100;
+      if (l.includes('3.1-flash-image')) return 95;
+      if (l.includes('2.5-flash-image')) return 90;
+      if (l.includes('3-pro-image')) return 85;
+      if (l.includes('flash')) return 75;
+      return 50;
+    };
+    return sc(b) - sc(a);
+  });
+  imgModels.sort((a, b) => {
+    const sc = s => {
+      const l = s.toLowerCase();
+      if (l.includes('imagen-4.0-fast')) return 95;
+      if (l.includes('imagen-4.0-generate')) return 90;
+      if (l.includes('imagen-3.0-generate-002')) return 85;
+      if (l.includes('imagen-3')) return 75;
+      return 50;
+    };
+    return sc(b) - sc(a);
+  });
+  gemModels.forEach(nm => pushCand('generateContent', nm));
+  imgModels.forEach(nm => pushCand('predict', nm));
+  IMAGE_MODEL_FALLBACK_WATERFALL.forEach(c => pushCand(c.protocol, c.name));
+  return queue;
+}
+
+async function discoverImageModelsDirect(apiKey, fetchFn) {
+  const fetcher = fetchFn || fetch;
+  try {
+    const res = await fetcher('https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(apiKey), { method: 'GET' });
+    if (!res || !res.ok) return [];
+    const data = await res.json();
+    return (data && Array.isArray(data.models)) ? data.models : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+async function callGeminiNativeImageDirect(apiKey, modelName, promptText, fetchFn) {
+  const fetcher = fetchFn || fetch;
+  const fullName = modelName.indexOf('models/') === 0 ? modelName : ('models/' + modelName);
+  const url = 'https://generativelanguage.googleapis.com/v1beta/' + fullName + ':generateContent?key=' + encodeURIComponent(apiKey);
+  const modalitiesList = [['TEXT', 'IMAGE'], ['IMAGE']];
+  let lastErr = null;
+  for (let i = 0; i < modalitiesList.length; i++) {
+    const res = await fetcher(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: promptText }] }],
+        generationConfig: { responseModalities: modalitiesList[i] }
+      })
+    });
+    if (res && res.ok) {
+      const data = await res.json();
+      const cands = (data && Array.isArray(data.candidates)) ? data.candidates : [];
+      for (let ci = 0; ci < cands.length; ci++) {
+        const parts = (cands[ci] && cands[ci].content && Array.isArray(cands[ci].content.parts)) ? cands[ci].content.parts : [];
+        for (let pi = 0; pi < parts.length; pi++) {
+          const inl = parts[pi] && (parts[pi].inlineData || parts[pi].inline_data);
+          if (inl && inl.data) {
+            const mime = inl.mimeType || inl.mime_type || 'image/png';
+            return 'data:' + mime + ';base64,' + inl.data;
+          }
+        }
+      }
+      const noImgErr = new Error(fullName + ' 응답에 inlineData 이미지가 없습니다.');
+      noImgErr.status = 200;
+      throw noImgErr;
+    }
+    let errMsg = 'HTTP ' + (res ? res.status : 0);
+    try {
+      const errJson = res ? await res.json() : null;
+      if (errJson && errJson.error && errJson.error.message) errMsg = errJson.error.message;
+    } catch (e) {}
+    lastErr = new Error(errMsg);
+    lastErr.status = res ? res.status : 0;
+    if (!res || res.status !== 400) break;
+  }
+  throw lastErr || new Error(fullName + ' 호출 실패');
+}
+
+async function callImagenPredictDirect(apiKey, modelName, promptText, aspectRatio, fetchFn) {
+  const fetcher = fetchFn || fetch;
+  const fullName = modelName.indexOf('models/') === 0 ? modelName : ('models/' + modelName);
+  const url = 'https://generativelanguage.googleapis.com/v1beta/' + fullName + ':predict?key=' + encodeURIComponent(apiKey);
+  const res = await fetcher(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      instances: [{ prompt: promptText }],
+      parameters: { sampleCount: 1, aspectRatio: aspectRatio || '4:3' }
+    })
+  });
+  if (!res || !res.ok) {
+    let errMsg = 'HTTP ' + (res ? res.status : 0);
+    try {
+      const errJson = res ? await res.json() : null;
+      if (errJson && errJson.error && errJson.error.message) errMsg = errJson.error.message;
+    } catch (e) {}
+    const err = new Error(errMsg);
+    err.status = res ? res.status : 0;
+    throw err;
+  }
+  const data = await res.json();
+  const pred = (data && data.predictions && data.predictions[0]) || (data && data.generatedImages && data.generatedImages[0]);
+  const b64 = pred && (pred.bytesBase64Encoded || (pred.image && (pred.image.bytesBase64Encoded || pred.image.imageBytes)));
+  const mime = (pred && (pred.mimeType || (pred.image && pred.image.mimeType))) || 'image/png';
+  if (!b64) {
+    const noB64 = new Error(fullName + ' 응답에 bytesBase64Encoded 이미지가 없습니다.');
+    noB64.status = 200;
+    throw noB64;
+  }
+  return 'data:' + mime + ';base64,' + b64;
+}
+
+async function callGasImageProxy(proxyUrl, guardedPrompt, aspectRatio, fetchFn) {
+  const fetcher = fetchFn || fetch;
+  if (!proxyUrl) {
+    const e = new Error('GAS 프록시 URL이 설정되지 않았습니다.');
+    e.status = 0;
+    throw e;
+  }
+  const res = await fetcher(proxyUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({
+      action: 'generate_image',
+      prompt: guardedPrompt,
+      aspectRatio: aspectRatio || '4:3',
+      billingTrack: 'PAID_PRODUCTION',
+      source: 'control_tower'
+    })
+  });
+  if (!res || !res.ok) {
+    const e = new Error('GAS 프록시 이미지 생성 오류 (HTTP ' + (res ? res.status : 0) + ')');
+    e.status = res ? res.status : 0;
+    throw e;
+  }
+  const data = await res.json();
+  if (!data || !data.dataUrl) {
+    const e = new Error((data && data.error) || 'GAS 프록시 이미지 응답이 비어 있습니다.');
+    e.status = (data && data.lastStatus) || 500;
+    throw e;
+  }
+  return {
+    dataUrl: data.dataUrl,
+    engine: data.engine || 'gas-proxy',
+    protocol: data.protocol || 'proxy',
+    via: 'gas_proxy',
+    billingTrack: data.billingTrack || 'PAID_PRODUCTION',
+    costUsd: data.costUsd,
+    costKrw: data.costKrw
+  };
+}
+
+async function generateLandingAiImage(rawPrompt, opts) {
+  opts = opts || {};
+  const fetchFn = opts.fetchFn || (typeof fetch === 'function' ? fetch : null);
+  if (!fetchFn) throw new Error('브라우저 fetch API를 사용할 수 없습니다.');
+
+  const auth = resolveLandingAiImageAuth(opts);
+  const apiKey = auth.apiKey;
+  const proxyUrl = auth.proxyUrl;
+  const targetW = opts.width || 880;
+  const targetH = opts.height || 500;
+  const aspectRatio = opts.aspectRatio || (targetW === targetH ? '1:1' : (targetW / targetH >= 1.55 ? '16:9' : '4:3'));
+
+  // 모든 모델 호출 직전 무조건 한국인 인물 강제 가드 유지
+  const guardedPrompt = enforceKoreanVisualPrompt(rawPrompt, { slotRole: opts.slotRole || 'slot1' });
+  if (typeof opts.onPromptResolved === 'function') {
+    try { opts.onPromptResolved(guardedPrompt); } catch (e) {}
+  }
+
+  async function finalizeImage(rawDataUrl, engineUsed, extra) {
+    let outUrl = rawDataUrl;
+    const IC = window.ImageCapturer;
+    if (!opts.skipNormalize && IC && typeof IC.normalizeToCoverDataUrl === 'function') {
+      try {
+        outUrl = await IC.normalizeToCoverDataUrl(rawDataUrl, targetW, targetH, 0.88);
+      } catch (e) {
+        outUrl = rawDataUrl;
+      }
+    }
+    return Object.assign({ dataUrl: outUrl, prompt: guardedPrompt, engine: engineUsed }, extra || {});
+  }
+
+  if (!apiKey && !proxyUrl) {
+    throw new Error('Gemini API Key와 GAS 프록시 URL이 모두 설정되지 않았습니다. 상단 [🔑 AI 엔진 설정]에서 API 키 또는 프록시 URL을 등록해 주세요.');
+  }
+
+  // 1) 클라이언트 API 키가 비어 있으면 로컬 실패 대신 즉시 GAS 프록시로 위임
+  if (!apiKey && proxyUrl) {
+    const px = await callGasImageProxy(proxyUrl, guardedPrompt, aspectRatio, fetchFn);
+    return finalizeImage(px.dataUrl, px.engine, { via: 'gas_proxy', protocol: px.protocol, billingTrack: px.billingTrack, costUsd: px.costUsd, costKrw: px.costKrw });
+  }
+
+  // 2) 클라이언트 API 키가 있는 경우: v1beta/models 동적 탐색 + 듀얼 프로토콜 워터폴 직접 시도
+  let lastStatus = 0;
+  let lastReason = '';
+  const discovered = await discoverImageModelsDirect(apiKey, fetchFn);
+  const queue = buildImageModelWaterfall(discovered);
+
+  for (let i = 0; i < queue.length; i++) {
+    const cand = queue[i];
+    try {
+      const rawUrl = cand.protocol === 'generateContent'
+        ? await callGeminiNativeImageDirect(apiKey, cand.name, guardedPrompt, fetchFn)
+        : await callImagenPredictDirect(apiKey, cand.name, guardedPrompt, aspectRatio, fetchFn);
+      if (rawUrl) {
+        return finalizeImage(rawUrl, cand.name, { via: 'direct', protocol: cand.protocol });
+      }
+    } catch (errCand) {
+      lastStatus = (errCand && errCand.status) || lastStatus;
+      lastReason = (errCand && errCand.message) || String(errCand);
+    }
+  }
+
+  // 3) 클라이언트 호출이 모델/CORS/권한 문제로 모두 실패하면 즉시 GAS 프록시 2차 폴백
+  if (proxyUrl && !opts.disableProxyFallback) {
+    try {
+      const px2 = await callGasImageProxy(proxyUrl, guardedPrompt, aspectRatio, fetchFn);
+      return finalizeImage(px2.dataUrl, px2.engine, { via: 'gas_proxy_fallback', protocol: px2.protocol, billingTrack: px2.billingTrack, costUsd: px2.costUsd, costKrw: px2.costKrw });
+    } catch (pxErr) {
+      lastStatus = (pxErr && pxErr.status) || lastStatus;
+      lastReason = '직접호출(' + (lastReason || '실패') + ') · 프록시 폴백(' + ((pxErr && pxErr.message) || '실패') + ')';
+    }
+  }
+
+  throw new Error('HTTP ' + (lastStatus || 0) + ' — ' + (lastReason || 'API 키 권한 또는 모델 할당량을 확인해 주세요.'));
+}
+
 async function runDirectSlotAiImage(stepRaw) {
   syncFromDom();
   const slot = stepRaw === 'thumb' ? 'thumb' : Number(stepRaw);
@@ -6245,8 +6610,6 @@ async function generateSlotAiImage(targetSlot, customPrompt, isBatch) {
   const obj = isThumb ? S.t1 : S.t2.blocks[Number(slot) - 1];
   if (!obj) return false;
   const dim = getSlotDimensions(slot);
-  const Eng = window.RagInterviewEngine;
-  const IC = window.ImageCapturer;
   const stEl = $('#ai-img-status');
   const runBtn = $('#btn-ai-img-run');
 
@@ -6270,15 +6633,15 @@ async function generateSlotAiImage(targetSlot, customPrompt, isBatch) {
     }
     if (stEl) {
       stEl.style.color = 'var(--purple)';
-      stEl.textContent = '🎨 한국인 인물 가드 적용 · Gemini / Imagen AI 엔진으로 고해상도 비주얼 이미지를 생성하고 있습니다…';
+      stEl.textContent = '🎨 한국인 인물 가드 적용 · Gemini / Imagen 듀얼 엔진으로 고해상도 비주얼 이미지를 생성하고 있습니다…';
     }
   }
 
   try {
-    const res = await Eng.generateImage(promptText, {
+    const res = await generateLandingAiImage(promptText, {
       width: dim.w,
       height: dim.h,
-      aspectRatio: '16:9',
+      aspectRatio: dim.ratio || (isThumb ? '1:1' : '16:9'),
       slotRole: dim.slotKey,
       onPromptResolved: function (resolvedEng) {
         const guarded = enforceKoreanVisualPrompt(resolvedEng, { slotRole: dim.slotKey });
@@ -6288,7 +6651,7 @@ async function generateSlotAiImage(targetSlot, customPrompt, isBatch) {
     obj.show_visual = true;
     obj.imagePrompt = enforceKoreanVisualPrompt(res.prompt || promptText, { slotRole: dim.slotKey });
     obj.visual_image = res.dataUrl;
-    recordControlTowerImageLocal(res.engine || 'imagen-4.0-generate-001', 1);
+    recordControlTowerImageLocal(res.engine || 'models/gemini-2.5-flash-image', 1);
     if (isThumb) renderT1(); else renderT2();
     if (!isBatch) {
       if (stEl) {
@@ -6349,13 +6712,12 @@ async function runBatchVisualAi() {
   if (apiCount > 0) {
     toast('✨ 3대 비주얼 슬롯 AI 이미지 일괄 생성(' + apiCount + '/3장)이 완료되었습니다!', { type: 'ok', ms: 5500 });
   } else {
-    toast('✨ 3대 비주얼 슬롯에 캠페인 주제 맞춤 고해상도 비주얼 3장이 일괄 세팅되었습니다! (실제 AI 생성은 상단 [🔑 AI 엔진 설정]에서 API 키 연결 시 작동)', { type: 'ok', ms: 6000 });
+    toast('✨ 3대 비주얼 슬롯에 캠페인 주제 맞춤 고해상도 비주얼 3장이 일괄 세팅되었습니다! (실제 AI 생성은 상단 [🔑 AI 엔진 설정]에서 API 키 또는 프록시 연결 시 작동)', { type: 'ok', ms: 6000 });
   }
 }
 
 async function autoGenerateCampaignVisuals(forceRegen) {
-  const Eng = window.RagInterviewEngine;
-  const cfg = Eng && Eng.getConfig ? Eng.getConfig() : { isConnected: false };
+  const auth = resolveLandingAiImageAuth({});
   const slots = ['thumb', 1, 3, 4];
   const partnerFilled = [1, 3, 4].filter(st => {
     const b = S.t2 && S.t2.blocks && S.t2.blocks[st - 1];
@@ -6372,8 +6734,8 @@ async function autoGenerateCampaignVisuals(forceRegen) {
     return { generated: 0, mode: partnerFilled > 0 ? 'partner_photos_all' : 'cached' };
   }
 
-  // API 키/프록시 미연결 시: 파트너 사진은 유지하고 빈 슬롯에만 주제 키워드 매칭 스톡 즉시 표시
-  if (!cfg.isConnected || !Eng || typeof Eng.generateImage !== 'function') {
+  // API 키/프록시 모두 미연결 시: 파트너 사진은 유지하고 빈 슬롯에만 주제 맞춤 아트워크 표시
+  if (!auth.apiKey && !auth.proxyUrl) {
     pending.forEach(slot => {
       const obj = slot === 'thumb' ? S.t1 : S.t2.blocks[slot - 1];
       if (obj) obj.visual_loading = false;
@@ -6408,17 +6770,17 @@ async function autoGenerateCampaignVisuals(forceRegen) {
     const dim = getSlotDimensions(slot);
     const prompt = enforceKoreanVisualPrompt(getDefaultSlotPrompt(slot), { slotRole: dim.slotKey });
     try {
-      const res = await Eng.generateImage(prompt, {
+      const res = await generateLandingAiImage(prompt, {
         width: dim.w,
         height: dim.h,
-        aspectRatio: '16:9',
+        aspectRatio: dim.ratio || (isThumb ? '1:1' : '16:9'),
         slotRole: dim.slotKey
       });
       if (myToken !== autoVisualGenToken) return { generated: okCount, mode: 'cancelled' };
       obj.visual_image = res.dataUrl;
       obj.imagePrompt = res.prompt || prompt;
       obj.visual_loading = false;
-      recordControlTowerImageLocal(res.engine || 'imagen-4.0-generate-001', 1);
+      recordControlTowerImageLocal(res.engine || 'models/gemini-2.5-flash-image', 1);
       okCount++;
     } catch (err) {
       if (myToken !== autoVisualGenToken) return { generated: okCount, mode: 'cancelled' };
@@ -6660,12 +7022,25 @@ function bind() {
 
   document.addEventListener('input', e => {
     const t = e.target;
+    if (t.id === 'f-thumb-head') {
+      S.t1.headline = t.value;
+      markCustomEdited('t1_headline');
+      const headEl = $('#t-head');
+      if (headEl) headEl.innerHTML = formatTwoLineAccentHtml(S.t1.headline, 't-hl');
+      applyThumbnailAutoFitTypography();
+    }
     if (t.id === 'f-title') { S.t1.title = readText(t); markCustomEdited('t1_title'); updateTitleCounter(); }
     if (t.id === 'f-desc') { S.t1.desc = readText(t); markCustomEdited('t1_desc'); }
     if (t.id === 'f-apply') { S.t1.apply = readText(t); markCustomEdited('t1_apply'); }
     if (t.id === 'f-cancel') S.t1.cancel = readText(t);
     if (t.id === 't-badge') { S.t1.badge = readText(t); markCustomEdited('t1_badge'); }
-    if (t.id === 't-head') { S.t1.headline = readText(t); markCustomEdited('t1_headline'); applyThumbnailAutoFitTypography(); }
+    if (t.id === 't-head') {
+      S.t1.headline = readText(t);
+      markCustomEdited('t1_headline');
+      const te = $('#f-thumb-head');
+      if (te && document.activeElement !== te) te.value = S.t1.headline;
+      applyThumbnailAutoFitTypography();
+    }
     if (t.id === 't-sub') { S.t1.subtext = readText(t); markCustomEdited('t1_subtext'); }
     if (t.id === 'form-title') S.t3.form_title = readText(t);
     if (t.id === 'form-guide') { S.t3.guide_text = readText(t); updateGuidePreview(); }
@@ -6712,7 +7087,7 @@ function bind() {
       if (st) {
         const fAttr = t.dataset && t.dataset.f;
         if (fAttr) markCustomEdited('b' + st + '_' + fAttr);
-        else if (t.classList && t.classList.contains('li-text')) markCustomEdited(st === 2 ? 'b2_items' : 'b3_points');
+        else if (t.classList && (t.classList.contains('li-text') || t.classList.contains('sol-item-head') || t.classList.contains('sol-item-sub'))) markCustomEdited(st === 2 ? 'b2_items' : 'b3_points');
       }
       syncLandingFromDom(); applyHeroAutoFitTypography(); applyZoom();
     }
@@ -7009,8 +7384,9 @@ function init() {
   window.LB = { state: () => { syncFromDom(); return S; }, qaMeta: () => ACTIVE_QA_META, paidList: () => PAID_INTAKE_LIST, toCampaignMaster, fixUrlSpacing, fixSheetVars, findBannedWords, loadPreset,
                 openState: d => { S = stateFromData(d, null); renderAll(); renderExternalPlatformGuard(true); renderQuickModeBanner(true); if (!S.meta.skip_image_gen && (S.meta.auto_generate_visuals || S.meta.industry_code === 'custom_ai')) autoGenerateCampaignVisuals(false); },
                 sanitizeAndDecomposeCampaignJson, stripInternalMetaLabels, smartCompleteCopy, isBrokenOrTruncatedText, detectLandingDomain,
-                LANDING_STYLE_KEYS, LANDING_STYLE_META, normalizeLandingStyle, inferLandingStyleFromContext, buildStylePersuasionBundle, applyLandingPersuasionStyle, renderPersuasionStyleBar,
+                LANDING_STYLE_KEYS, LANDING_STYLE_META, normalizeLandingStyle, inferLandingStyleFromContext, buildShortThumbTitle, buildStylePersuasionBundle, applyLandingPersuasionStyle, renderPersuasionStyleBar,
                 enforceKoreanVisualPrompt, buildDomainSlotPrompt, generateWarmEditorialVisualDataUrl, getDefaultSlotPrompt, getSlotVisualSrc, runDirectSlotAiImage,
+                buildImageModelWaterfall, discoverImageModelsDirect, callGeminiNativeImageDirect, callImagenPredictDirect, callGasImageProxy, generateLandingAiImage,
                 normalizeHexColor, applyBrandColorHarmony, deriveHarmoniousTint, computeBrandHarmonyTokens, computeRelativeLuminance, renderBrand,
                 refreshIntake, loadIntake, loadDemoIntakeList, loadLocalBridgeToCockpit, renderQaPostItBanner, renderExternalPlatformGuard, renderQuickModeBanner, fillDeferredAiVisuals, classifyQaMemo,
                 refreshBillingStats, renderBillingDashboard, saveBillingDailyLimit, applyBillingSimulatorOverride, restoreBillingRealValues, saveBillingPrepaidCredit, recordControlTowerImageLocal, getBillingState: () => computeBillingViewModel(loadLocalBillingState()),

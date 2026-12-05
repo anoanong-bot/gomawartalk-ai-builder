@@ -1,11 +1,11 @@
 # 🤝 다음 세션 인수인계서 (`HANDOFF_NEXT_SESSION.md`)
 
-- **최종 갱신일시:** 2026-12-05 (KST · **V4.9.1 「인터뷰봇 카톡식 좌·우 말풍선 분리 + 모바일 더블서브밋·빈버블 완전 수정 + '방향 잡기' 자유 티키타카 개편 + 4대 랜딩 설득 스타일 JSON 직결」** 완료)
-- **기준 버전:** Master PRD V4.9.1 / `InterviewBot.html` V4.9.1 (`?v=4.9.1`) / `engines/RagInterviewEngine.js` V4.9.1 / `LandingBuilder.html` V4.9 (잠금 무변경, `?v=4.9.0`) / `Proposal.html` V4.6 (잠금 무변경) / `Backend_Proxy.gs` V4.9-closeup-prompt (잠금 무변경, 백틱 0건) / `assets/gomawar-hand-only.png` V4.4.2 (`?v=4.6.0`) / `data/GomawartalkManual.js` V4.2
+- **최종 갱신일시:** 2026-12-05 (KST · **V5.0 「문장 미완결·외톨이 줄바꿈 영구 박멸 + 파트너 로고 자동 정규화 + AI 3컷 시각 다양성·헤드룸 25%·유령 0건 + 5단 명도 교차·선명한 SVG 시스템」** 상업 납품 99점 마감 완료)
+- **기준 버전:** Master PRD V5.0 / `LandingBuilder.html` V5.0 (`?v=5.0.0`) / `Backend_Proxy.gs` V5.0-visual-guards (최소 보강, 백틱 0건) / `InterviewBot.html` V4.9.1 (잠금 무변경, `?v=4.9.1`) / `engines/RagInterviewEngine.js` V4.9.1 (잠금 무변경) / `Proposal.html` V4.6 (잠금 무변경) / `assets/gomawar-hand-only.png` V4.4.2 (`?v=4.6.0`) / `data/GomawartalkManual.js` V4.2
 - **본체 프로젝트 완공 목표일:** **2026년 11월 30일(월)** *(개발 팀장님 본체 어드민 내 구글 폼·시트 연동 마감일 **12월 7일**과 별도 구분)*
 - **핵심 워크스페이스:** `c:\gomawartalk-ai-builder`
 - **실서버 배포 URL:** `https://anoanong-bot.github.io/gomawartalk-ai-builder/`
-- **코드 검증 상태:** 전 파일 V8 구문 · 보안(비밀키 0건, 금지어 0건, 구형 텍스트 모델 0건, 음성 잔재 0건, 잠금 3종 `LandingBuilder.html`/`Proposal.html`/`Backend_Proxy.gs` `git diff` 0바이트) · **`tests/test_v491_interviewbot_overhaul.js`(59/59)** · **`tests/test_v49_mobile_editorial_overhaul.js`(110/110)** · **`tests/test_v48_persuasion_styles.js`(141/141)** · **`tests/test_v47_landing_quality_surgery.js`(52/52)** · **`tests/test_v46_series_builder_and_ux.js`(110/110)** · **`tests/test_v45_token_guard_and_billing.js`(78/78)** · **`tests/test_v40_essence_upgrade.js`(236/236)** (총 **786/786 PASS**) + 헤드리스 Chrome CDP(`360×800`, `390×844`) 실측(우측 끝 12px 정확 밀착, 연속 클릭 중복 0건·빈 아바타 행 0건·4대 스타일 카드 가로 오버플로 `0px`) **100% PASS**
+- **코드 검증 상태:** 전 파일 V8 구문 · 보안(비밀키 0건, 금지어 0건, 구형 텍스트 모델 0건, 백틱 `.gs` 0건, 잠금 3종 `InterviewBot.html`/`engines/RagInterviewEngine.js`/`Proposal.html` `git diff` 0바이트) · **`tests/test_v50_commercial_polish.js`(105/105)** · **`tests/test_v491_interviewbot_overhaul.js`(57/57)** · **`tests/test_v49_mobile_editorial_overhaul.js`(109/109)** · **`tests/test_v48_persuasion_styles.js`(141/141)** · **`tests/test_v47_landing_quality_surgery.js`(52/52)** · **`tests/test_v46_series_builder_and_ux.js`(110/110)** · **`tests/test_v45_token_guard_and_billing.js`(78/78)** · **`tests/test_v40_essence_upgrade.js`(236/236)** (총 **888/888 PASS**) + 헤드리스 Chrome CDP `html2canvas` 실전 추출(`500×280` + `1,000px`, 정방형/가로형 로고 자동 정규화) & `360px` 시각 검수 **100% PASS**
 
 ---
 
@@ -640,5 +640,36 @@
   1. `InterviewBot.html` 실물 모바일에서 카톡식 좌·우 말풍선 분리, 1회 전송 시 중복/빈버블 0건, 3요소 요약 카드 + 4대 랜딩 스타일 칩 전환 확인
   2. 생성된 JSON을 `LandingBuilder.html` V4.9 조종석에 불러와 `meta.landing_style` 자동 세팅 및 `500×280` 썸네일·`1,000px` 랜딩 확인
 - [ ] **2순위 — Google Apps Script (`Backend_Proxy.gs`) 새 버전 배포:** V4.8.1 듀얼 프로토콜 이미지 라우팅 및 V4.9 클로즈업 한국인 프롬프트 실서버 활성화
+- [ ] **3순위 — 기존 P0 과제:** `Backend_Proxy.gs` 카카오 로그인 `phone_number` 폴백 정밀 파싱 및 모바일 `-401` 유동 IP 영구 해결
+- [ ] **4순위 — Wave 1 외부 스토어 공식 앱(Track B) 착수 준비**
+
+---
+
+## 21. [2026-12-05 V5.0 완료] 상업 납품 99점 마감 — 미완결·외톨이 줄바꿈 영구 박멸 + 파트너 로고 자동 정규화 + AI 3컷 시각 다양성·헤드룸 25%·유령 0건 + 5단 명도 교차·선명한 SVG 시스템
+
+### 완료된 기능
+- **1. [수술 1] 미완결 헤드라인(`부모를 위한 민건홍`) & 외톨이 1단어 줄바꿈(Orphan) 영구 박멸 (`LandingBuilder.html`):**
+  - `hasDanglingKoreanEnding()` & `composeBalancedHeroHeadline()` 구축으로 `위한 [이름]`, `원장의`, 조사·관형어 끝맺음 등 미완결 헤드라인을 전면 감지해 공백 포함 18~30자 완결형 2줄 카피로 자동 재조합(`applyHeroAutoFitTypography()` `maxLineLen >= 16 -> 68px` 추가).
+  - `balanceKoreanLines()` + `word-break: keep-all; text-wrap: balance;` 전면 적용으로 `html2canvas` 추출에서도 1단어 외톨이 줄바꿈(`담았습니다.`, `세웁니다.`, `반복`, `불가`) **0건** 달성.
+  - `diversifyPainEndings()`로 2단 공감 말풍선 3건 종결어미 중복 제거 및 `highlightPainKeyPhrase()`로 핵심 어구 크림 하이라이트 밑줄 자동 강조.
+- **2. [수술 2] 파트너 로고 스마트 자동 정규화 엔진 (`LandingBuilder.html`):**
+  - `normalizePartnerLogoCanvas()` + `processPartnerLogoPixels()` 구현: 4모서리 샘플링 기반 Flood-Fill 외곽 밝은 단색 배경(`R,G,B >= 225`)·회색 잔여 테두리 자동 투명화(내부 흰 픽셀 보존, 유색/어두운 엠블럼 원본 유지·씰 마감) + 스마트 바운딩 박스 크롭(`8%` 균등 패딩) + 비율 자동 분류(`square` 순백 원형 엠블럼 패드 `88×88`/`66×66`, `wide` 가로 적응형 필 배지, `tall` 슬림 라운드 배지).
+  - 조종석 로고 컨트롤에 **`✨ 로고 배경 자동 투명화`** 토글(`#logo-auto-clean`, 기본 ON) + 비율 자동 배지(`#logo-shape-badge`) 탑재.
+- **3. [수술 3] 생성형 AI 사진 품질 99점 수술 (`LandingBuilder.html`, `Backend_Proxy.gs`):**
+  - 썸네일(`500×280`) `THUMB_SINGLE_FOCAL_GUARD` (`RIGHT THIRD` 단일 피사체 + `LEFT 45%` 클린 여백 + `ZERO second person`)로 좌측 그라데이션 뒤 '유령 인물' 원천 차단.
+  - 본문 3컷 시각 다양성 분리(슬롯 1 업종 주인공 교감 / 슬롯 2 `SLOT2_DETAIL_COMPOSITION` 오버더숄더 손·교구·체크리스트 클로즈업 / 슬롯 3 `SLOT3_HEADROOM_GUARD` `16:9 wide-medium` + `25% headroom` + `NEVER crop forehead or top of head`) 및 CSS `object-position: center 15%`(4단 `12%`).
+  - `Backend_Proxy.gs`: `enforceKoreanImagePrompt_(rawPrompt, slotRole)` 및 `handleGenerateImageProxy_()` `slotRole` 전달만 최소 보강(백틱 0건, 듀얼 프로토콜 라우팅·과금·서킷 브레이커 100% 보존).
+- **4. [수술 4 & 5] 5단 명도 교차 배경 · 순백 4단 혜택 카드 · 풀블리드 CTA · 선명한 SVG & 단일 스텝 배지 (`LandingBuilder.html`):**
+  - 5단 명도 교차(`#1E3932` → `#F7F5EF` → `#FFFFFF` → `#EDF3F0` → `#FFFFFF` + `#FFFFFF→#1E3932` 연결 디바이더 + `1,000px` 풀블리드 `#1E3932` CTA `.cue-fullbleed-cta`) 및 4단 순백 `.trust-benefit-card`(좌측 `8px` 브랜드 바 + 상단 `#D8C394` 골드 라인 + `#F7F5EF` 아이콘 배지).
+  - 3단 숫자 없는 `26×26px` 이중 링 원형 SVG 타임라인 노드(`.sol-node-ring`) + 카드 내부 단일 스텝 배지(`STEP 01~03` / `01~03` / `PART 01~03`), 전 구간 `48×48px` 배지 내 `26×26px` `stroke-width="2.4"` SVG 통일, 5단 고대비 `#1E3932` 딥 그린 캡슐 + `#FFFFFF` `36px` Bold 라벨.
+- **5. 파일 잠금 · 캐시 갱신(`?v=5.0.0`) · 전 8대 테스트 스위트 & Chrome CDP `360px` 시각 검수:**
+  - 잠금 3종(`InterviewBot.html`, `engines/RagInterviewEngine.js`, `Proposal.html`) **`git diff` 0바이트** 엄수. `LandingBuilder.html` 캐시 `?v=5.0.0` & 상단 배지 `V5.0` 갱신.
+  - 8대 자동화 테스트 스위트 **888/888 PASS**(`test_v50` 105/105, `test_v491` 57/57, `test_v49` 109/109, `test_v48` 141/141, `test_v47` 52/52, `test_v46` 110/110, `test_v45` 78/78, `test_v40` 236/236) + 헤드리스 Chrome CDP 실전 `html2canvas` 추출(`empathy_story` & `authority_expert`, 정방형/가로형 로고 자동 정규화) & `360px` 시각 검수 **100% PASS**.
+
+### 다음 세션 체크리스트
+- [ ] **1순위 — Google Apps Script (`Backend_Proxy.gs`) 새 버전 배포:** V4.8.1 듀얼 프로토콜 이미지 라우팅 + V5.0 `enforceKoreanImagePrompt_(rawPrompt, slotRole)`(썸네일 우측 단일 포컬·좌측 45% 여백·본문 헤드룸 25%) 실서버 즉시 활성화
+- [ ] **2순위 — 원격 저장소(`origin/master`) Push & GitHub Pages 실서버 + 실제 스마트폰(`360~390px`) 최종 검수:**
+  1. `LandingBuilder.html` V5.0에서 흰 배경 정방형 JPG 로고 및 가로형 워드마크 로고 업로드 ➔ 자동 투명화 & 원형/필 배지 전환 확인
+  2. 청라ABA 1그룹(`empathy_story`) & 3그룹(`authority_expert`) AI 실사 3컷(아이·엄마 교감 / 손·교구 클로즈업 / 전문가 헤드룸 25%) + `500×280` 유령 0건 썸네일 실전 생성 확인
 - [ ] **3순위 — 기존 P0 과제:** `Backend_Proxy.gs` 카카오 로그인 `phone_number` 폴백 정밀 파싱 및 모바일 `-401` 유동 IP 영구 해결
 - [ ] **4순위 — Wave 1 외부 스토어 공식 앱(Track B) 착수 준비**

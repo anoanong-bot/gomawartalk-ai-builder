@@ -2730,16 +2730,25 @@ function callGemini_(promptText, systemPrompt, temperature, maxTokens, responseM
   return result.text;
 }
 
-function enforceKoreanImagePrompt_(rawPrompt) {
+function enforceKoreanImagePrompt_(rawPrompt, slotRole) {
   var p = String(rawPrompt || "").trim();
+  var role = String(slotRole || "").trim().toLowerCase();
   if (!p) {
     p = "Warm sunlit modern South Korean interior lifestyle scene with smiling authentic Korean people";
   }
   var subjectPart = p.replace(/,?\s*NO white doctor lab coat.*$/i, "").replace(/,?\s*MUST depict authentic Korean people.*$/i, "");
   var isMedical = /\b(?:doctor|physician|medical\s+clinic|hospital|dental)\b|의사|병원|의원|치과|한의원|약국/i.test(subjectPart);
   var closeupGuard = "tight medium close-up portrait shot (85mm lens, f/1.8 shallow depth of field creamy bokeh), ONLY 1 or 2 authentic Korean people in frame, main subjects' warm facial expressions and hands/objects filling 65% to 75% of the frame, clear eye contact or warm close interaction, NO wide-angle full room interior shot, NO distant small figures, NO crowd or 3-4+ people sitting far away";
+  var thumbSingleFocalGuard = "Asymmetric commercial poster composition: place the SINGLE main subject (1 warm smiling Korean specialist OR 1 tightly framed Korean parent-and-child silhouette) strictly in the RIGHT THIRD (right 35% of frame) looking slightly left, while keeping the ENTIRE LEFT 45% clean softly blurred warm negative space with ZERO second person, ZERO face, ZERO silhouette on the left side";
+  var headroomGuard = "horizontal 16:9 wide-medium framing, eyes positioned strictly along the upper-third line, generous 25% headroom empty background space above the top of the head, NEVER crop the forehead or top of head";
   var attireGuard = "NO white doctor lab coat, NO hospital gown, NO stethoscope — wear warm smart-casual beige/oatmeal/navy jacket or soft knitwear";
   var parts = [p];
+  if (role === "thumb" && !/RIGHT THIRD/i.test(p)) {
+    parts.push(thumbSingleFocalGuard);
+  }
+  if (!/25%\s*headroom/i.test(p) || !/NEVER crop the forehead/i.test(p)) {
+    parts.push(headroomGuard);
+  }
   if (!/authentic Korean people/i.test(p) || !/NO Western\/Caucasian/i.test(p)) {
     parts.push("MUST depict authentic Korean people with natural Korean facial features (East Asian Korean family, parents, children, or specialists in South Korea), realistic modern South Korean interior and lifestyle context, warm natural daylight, high-end editorial photography, natural skin texture, genuine warm expressions, NO Western/Caucasian/non-Korean faces, NO distorted fingers, NO text, NO letters, NO watermarks");
   }
@@ -2758,9 +2767,9 @@ function handleGenerateImageProxy_(body) {
     return { ok: false, error: "스크립트 속성에 GEMINI_API_KEY가 설정되지 않았습니다." };
   }
   // V4.5: 관제탑 수동 이미지 생성은 횟수 제한·무료 서킷 브레이커 미적용 (트랙 B 원가 장부에만 정확 기록)
-  // V4.7: 모든 AI 이미지 생성 요청에 한국인 인물·국내 배경 강제 가드 적용
+  // V4.7~V5.0: 모든 AI 이미지 생성 요청에 한국인 인물·우측 단일 포컬(썸네일)·헤드룸 25% 강제 가드 적용
   // V4.8.1: v1beta/models 동적 탐색 + 듀얼 프로토콜(:generateContent + :predict) + 하드코딩 폴백 워터폴
-  var promptText = enforceKoreanImagePrompt_(body.prompt || "");
+  var promptText = enforceKoreanImagePrompt_(body.prompt || "", body.slotRole || "");
   var aspectRatio = String(body.aspectRatio || "4:3");
 
   var queue = [];

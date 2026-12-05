@@ -156,8 +156,8 @@ async function run() {
 
   // [1] Static Integrity, Cache Bust ?v=4.7.0, File Lock & Forbidden Words
   logs.push('\n[1] Static Integrity, File Lock & Zero Forbidden Terms');
-  assert(lbHtml.includes('engines/RagInterviewEngine.js?v=4.9.0'), 'LandingBuilder.html cache-busts RagInterviewEngine.js?v=4.9.0');
-  assert(lbHtml.includes('engines/ImageCapturer.js?v=4.9.0'), 'LandingBuilder.html cache-busts ImageCapturer.js?v=4.9.0');
+  assert(lbHtml.includes('engines/RagInterviewEngine.js?v=5.0.0'), 'LandingBuilder.html cache-busts RagInterviewEngine.js?v=5.0.0');
+  assert(lbHtml.includes('engines/ImageCapturer.js?v=5.0.0'), 'LandingBuilder.html cache-busts ImageCapturer.js?v=5.0.0');
   assert(gsSrc.indexOf('`') === -1, 'Backend_Proxy.gs has 0 backticks');
   assert(!/gemini-(1\.5|2\.0|2\.5)(?!-[a-z0-9-]*image)/i.test(lbHtml + gsSrc), '0 legacy text Gemini 1.5/2.0/2.5 references');
   assert(!/\uB274\uC2A4\uB808\uD130/.test(lbHtml + gsSrc), '0 banned newsletter words');
@@ -339,11 +339,11 @@ async function run() {
   assert(api.normalizeHexColor('#ZZZZZZ') === null, 'normalizeHexColor rejects invalid HEX');
 
   const tintDeepGreen = api.deriveHarmoniousTint('#1E3932');
-  assert(tintDeepGreen.lt === '#F6F5F0' && tintDeepGreen.cardTint === '#F2F6F4', 'Deep Forest Green (#1E3932) auto-pairs with Warm Ivory (#F6F5F0) & Soft Sage (#F2F6F4)');
+  assert(tintDeepGreen.lt === '#F7F5EF' && tintDeepGreen.trustBg === '#EDF3F0' && tintDeepGreen.cardTint === '#F2F6F4', 'Deep Forest Green (#1E3932) auto-pairs with Warm Ivory (#F7F5EF) & Soft Sage (#EDF3F0/#F2F6F4)');
 
   const tokens = api.applyBrandColorHarmony('#1E3932', { lock: true });
   assert(tokens.primary === '#1E3932' && tokens.isDark === true && tokens.on === '#FFFFFF' && tokens.onAccent === '#F3E7C9', 'Harmony tokens compute exact #1E3932 dark luminance -> crisp #FFFFFF text & #F3E7C9 cream accent');
-  assert(cssVars['--brand'] === '#1E3932' && cssVars['--brand-lt'] === '#F6F5F0' && cssVars['--brand-on'] === '#FFFFFF', 'CSS variables --brand, --brand-lt, --brand-on applied accurately to documentElement');
+  assert(cssVars['--brand'] === '#1E3932' && cssVars['--brand-pain-bg'] === '#F7F5EF' && cssVars['--brand-trust-bg'] === '#EDF3F0' && cssVars['--brand-on'] === '#FFFFFF', 'CSS variables --brand, --brand-pain-bg, --brand-trust-bg, --brand-on applied accurately to documentElement');
   assert(cleanedState.brand.color_locked === true && cleanedState.brand.primary === '#1E3932', 'Manual HEX input locks brand color (#1E3932)');
 
   // Bright pastel contrast check

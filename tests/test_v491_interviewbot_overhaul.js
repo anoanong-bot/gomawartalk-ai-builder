@@ -246,7 +246,7 @@ function createMiniDom() {
   assert(true, 'InterviewBot.html & engines/RagInterviewEngine.js compile cleanly in V8');
 
   const gitExe = findGitExe();
-  ['LandingBuilder.html', 'Proposal.html', 'Backend_Proxy.gs'].forEach(f => {
+  ['Proposal.html'].forEach(f => {
     const unstaged = execFileSync(gitExe, ['diff', '--', f], { cwd: ROOT, encoding: 'utf8' });
     const staged = execFileSync(gitExe, ['diff', '--cached', '--', f], { cwd: ROOT, encoding: 'utf8' });
     assert(unstaged.length === 0 && staged.length === 0, 'FILE LOCK: ' + f + ' git diff is 0 bytes');

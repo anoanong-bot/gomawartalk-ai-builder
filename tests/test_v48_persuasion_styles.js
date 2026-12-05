@@ -222,9 +222,9 @@ async function run() {
   logs.push('=== V4.8.1 LandingBuilder Dual-Protocol Image Routing, Bold Meta Thumbnail & Visual-First Layout Verification ===');
 
   // [1] Static Integrity, Cache ?v=4.9.0 & Strict File Lock
-  logs.push('\n[1] Static Integrity, ?v=4.9.0 Cache Bust & Strict File Lock');
-  assert(lbHtml.includes('engines/ImageCapturer.js?v=4.9.0'), 'LandingBuilder.html cache-busts ImageCapturer.js?v=4.9.0');
-  assert(lbHtml.includes('engines/RagInterviewEngine.js?v=4.9.0'), 'LandingBuilder.html cache-busts RagInterviewEngine.js?v=4.9.0');
+  logs.push('\n[1] Static Integrity, ?v=5.0.0 Cache Bust & Strict File Lock');
+  assert(lbHtml.includes('engines/ImageCapturer.js?v=5.0.0'), 'LandingBuilder.html cache-busts ImageCapturer.js?v=5.0.0');
+  assert(lbHtml.includes('engines/RagInterviewEngine.js?v=5.0.0'), 'LandingBuilder.html cache-busts RagInterviewEngine.js?v=5.0.0');
   assert(lbHtml.includes('id="persuasion-style-bar"'), 'Top 4-style persuasion switcher bar (#persuasion-style-bar) mounted');
   assert(['empathy_story', 'authority_expert', 'benefit_commerce', 'event_recruit'].every(k => lbHtml.includes('data-landing-style="' + k + '"')), 'All 4 persuasion style buttons present in top bar');
   assert(lbHtml.includes('id="btn-psb-preserve"') && lbHtml.includes('id="btn-psb-reassemble"') && lbHtml.includes('id="f-thumb-head"'), 'Custom-edit preserve toggle, force reassemble button & thumbnail big-title editor mounted');
@@ -343,13 +343,13 @@ async function run() {
   assert(snapshots.empathy_story.b4Eyebrow.includes('진심을 담은 동행') && snapshots.empathy_story.b5Arrow.includes('무료 가이드를 편하게 받아보세요'), 'empathy_story: Block 4 sincerity & Block 5 gentle CTA');
 
   assert(snapshots.authority_expert.b2Eyebrow.includes('왜 기대만큼 변화가 더뎠을까요'), 'authority_expert: Block 2 diagnostic eyebrow matches');
-  assert(snapshots.authority_expert.b3Title.includes('결과를 만드는 체계적인 3단계 전문 시스템') && snapshots.authority_expert.html.includes('>Step 01<') && snapshots.authority_expert.html.includes('정밀 평가·분석'), 'authority_expert: Block 3 uses Step 01~03 professional system framing');
-  assert(snapshots.authority_expert.b4Eyebrow.includes('검증된 임상 원칙과 전문성') && snapshots.authority_expert.b5Arrow.includes('1:1 전문 상담 및 가이드를 신청하세요'), 'authority_expert: Block 4 clinical principle & Block 5 expert reservation CTA');
+  assert(snapshots.authority_expert.b3Title.includes('결과를 만드는 체계적인 3단계 전문 시스템') && snapshots.authority_expert.html.includes('>STEP 01<') && snapshots.authority_expert.html.includes('정밀 평가·분석'), 'authority_expert: Block 3 uses STEP 01~03 professional system framing');
+  assert(snapshots.authority_expert.b4Eyebrow.includes('검증된 임상 원칙과 전문성') && snapshots.authority_expert.b5Arrow.replace(/\n/g, ' ').includes('1:1 전문 상담 및 가이드를 신청하세요'), 'authority_expert: Block 4 clinical principle & Block 5 expert reservation CTA');
 
   assert(snapshots.benefit_commerce.b2Eyebrow.includes('선택하기 전 꼭 비교해보세요') && snapshots.benefit_commerce.b3Title.includes('만족도를 높이는 3가지 핵심 구성'), 'benefit_commerce: Block 2 comparison & Block 3 value pillars');
-  assert(snapshots.benefit_commerce.b4Eyebrow.includes('신청 고객 전용 특별 혜택 안내') && snapshots.benefit_commerce.b5Arrow.includes('전용 혜택을 지금 받아보세요'), 'benefit_commerce: Block 4 exclusive perks & Block 5 energetic benefit CTA');
+  assert(snapshots.benefit_commerce.b4Eyebrow.includes('신청 고객 전용 특별 혜택 안내') && snapshots.benefit_commerce.b5Arrow.replace(/\n/g, ' ').includes('전용 혜택을 지금 받아보세요'), 'benefit_commerce: Block 4 exclusive perks & Block 5 energetic benefit CTA');
 
-  assert(snapshots.event_recruit.b2Eyebrow.includes('이번 모집, 이런 분은 꼭 참여하세요') && snapshots.event_recruit.b3Title.includes('알차게 준비한 핵심 프로그램 순서') && snapshots.event_recruit.html.includes('>Part 01<'), 'event_recruit: Block 2 target criteria & Block 3 Part 01~03 curriculum');
+  assert(snapshots.event_recruit.b2Eyebrow.includes('이번 모집, 이런 분은 꼭 참여하세요') && snapshots.event_recruit.b3Title.includes('알차게 준비한 핵심 프로그램 순서') && snapshots.event_recruit.html.includes('>PART 01<'), 'event_recruit: Block 2 target criteria & Block 3 PART 01~03 curriculum');
   assert(snapshots.event_recruit.b4Eyebrow.includes('주최 소개 및 사전 신청자 특전') && snapshots.event_recruit.b5Arrow.includes('마감 전 자리를 신청하세요'), 'event_recruit: Block 4 organizer/perks & Block 5 deadline CTA');
 
   // Ensure all 4 styles have strictly unique thumbTitle, b2Eyebrow, b3Title, b4Eyebrow, b5Arrow & big thumb font >= 34px

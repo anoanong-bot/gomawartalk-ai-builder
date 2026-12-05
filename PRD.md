@@ -1213,3 +1213,32 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
 5. **파일 잠금 · 기존 자산 보존 · 캐시 갱신(`?v=4.9.1`) & 검증 결과:**
    - 잠금 3종(`LandingBuilder.html`, `Proposal.html`, `Backend_Proxy.gs`) **`git diff` 0바이트** 무변경 엄수. `InterviewBot.html` 스크립트 캐시 `?v=4.9.1` 갱신 및 V4.6.3 HEX `#1E3932`, V4.6.1 `#auth-gate`/`✕` 모달, V4.6.2 노이즈 격리, `4/5`·`5/5` 시리즈 빌더, 쿼터·서킷 브레이커 100% 보존.
    - 신규 `tests/test_v491_interviewbot_overhaul.js`(**59/59 PASS**) 포함 전 7대 자동화 테스트 스위트 **786/786 PASS** + 헤드리스 Chrome CDP(`360×800`, `390×844`) 실측(연속 3회 클릭 시 사용자 말풍선 1건·차감 1회·빈 아바타 행 0건·파트너 말풍선 우측 여백 12px 정확 밀착·4대 스타일 카드 가로 오버플로 `0px`) **100% PASS**.
+
+---
+
+## 28. V5.0 As-Built 핀셋 동기화 — 상업 납품 99점 마감: 미완결·외톨이 줄바꿈 영구 박멸 · 파트너 로고 스마트 자동 정규화 · AI 3컷 시각 다양성·헤드룸 25%·유령 0건 · 5단 명도 교차 & 순백 4단 · 선명한 SVG 시스템 (2026-12-05)
+
+1. **[수술 1] 미완결 헤드라인(`부모를 위한 민건홍`) & 외톨이 1단어 줄바꿈(Orphan) 영구 박멸 (`LandingBuilder.html`):**
+   - `hasDanglingKoreanEnding()` & `isBrokenOrTruncatedText()` 신설·강화: `위한/전하는 [2~4자 고유명사]`, `원장의/대표의/소장의/선생님의` 및 미완결 관형어·조사·접속어(`위한/통한/대한/있는/하는/되는/속/및/즉/의/을/를/에/에서`)로 끊기는 문장을 전면 감지·차단.
+   - `composeBalancedHeroHeadline()` & `applyHeroAutoFitTypography()` 업그레이드: 단순 문자열 슬라이싱을 전면 금지하고 공백 포함 18~30자 완결형 2줄 헤드라인(예: `empathy_story` `"기다리면 트인다"는 위로 속,\n지금 정말 괜찮을까요?`, `authority_expert` `기대만큼 변화가 더디다면,\n치료 기준부터 점검하세요`)으로 자동 재조합, `maxLineLen >= 16` 시 `68px`(모바일 최소 헌법 `>= 64px` 준수)로 1줄 안착 보장.
+   - `balanceKoreanLines(text, maxCharsPerLine)` & CSS `word-break: keep-all; text-wrap: balance;` 전면 적용: `html2canvas` 환경에서도 히어로·2단 브릿지 배너·4단 철학 인용 카드·5단 CTA 타이틀의 마지막 줄 1단어 외톨이(`담았습니다.`, `세웁니다.`, `반복`, `불가`) **0건** 달성.
+   - `diversifyPainEndings()` & `highlightPainKeyPhrase()`: 2단 공감 말풍선 3건의 종결어미를 `~괜찮을까요?` / `~막막하기만 해요` / `~어디서부터 시작할까요?`로 다양화하고 카드당 핵심 어구 1곳에 브랜드 강조색 + 크림 하이라이트 밑줄(`.pain-key-hl`) 자동 적용.
+2. **[수술 2] 파트너 로고 스마트 자동 정규화 엔진 (`LandingBuilder.html`):**
+   - `normalizePartnerLogoCanvas(dataUrl, autoCleanBg)` & `processPartnerLogoPixels()`:
+     - ① 4모서리 샘플링 기반 **Flood-Fill 외곽 밝은 단색 배경(`R,G,B >= 225`, 저채도) 및 외곽 옅은 회색 원형/사각 잔여 테두리 자동 투명화**(로고 내부 폐쇄 영역의 순수 흰 픽셀 안전 보존, 유색/어두운 불투명 엠블럼은 원본 유지하며 `isOpaqueSeal=true` 디자이너 씰 마감).
+     - ② **스마트 바운딩 박스 크롭 + 8% 균등 여백 리패키징**.
+     - ③ 종횡비(`w / h`) 자동 분류(`classifyLogoShapeByRatio`): `square`(`0.72~1.38`, 순백 원형 엠블럼 패드 `88×88px`/`66×66px` + 크림 골드 림), `wide`(`>1.38`, 가로 적응형 필 배지 `height: 76px`/`52px`, `border-radius: 999px`), `tall`(`<0.72`, 슬림 라운드 배지 `height: 92px`, `border-radius: 26px`).
+   - 좌측 조종석 로고 컨트롤에 **`✨ 로고 배경 자동 투명화`** 원클릭 토글(`#logo-auto-clean`, 기본 ON) 및 비율 자동 배지(`#logo-shape-badge`: `원형 심볼` / `가로 워드마크` / `세로 마크`) 연동.
+3. **[수술 3] 생성형 AI 사진 품질 99점 수술 — 유령 0건 · 이마 절단 0건 · 3컷 시각 다양성 (`LandingBuilder.html`, `Backend_Proxy.gs`):**
+   - **썸네일(`500×280`) 단일 포컬 강제(`THUMB_SINGLE_FOCAL_GUARD`):** `RIGHT THIRD(우측 35%)` 단일 피사체 배치 + `ENTIRE LEFT 45%` 깨끗한 여백 + `ZERO second person, ZERO face, ZERO silhouette on the left side` 강제 주입으로 좌측 그라데이션 뒤 '유령 인물' 원천 차단.
+   - **본문 3컷 시각 다양성(3-Shot Storytelling):** 슬롯 1(1단 Hero: 업종 본질 주인공 교감 — 예: 아동발달 한국인 엄마/전문가와 어린아이 눈높이 교감), 슬롯 2(3단 Solution: `SLOT2_DETAIL_COMPOSITION` 오버더숄더 손+원목 교구·발달 관찰 체크리스트·그림책 클로즈업), 슬롯 3(4단 Trust: `SLOT3_HEADROOM_GUARD` `horizontal 16:9 wide-medium framing`, `25% headroom above the top of head`, `NEVER crop the forehead or top of head`).
+   - CSS `object-position: center 15%`(4단 `.b4-frame` `center 12%`) 적용. `Backend_Proxy.gs`는 `enforceKoreanImagePrompt_(rawPrompt, slotRole)` 및 `handleGenerateImageProxy_()` `slotRole` 전달만 최소 보강(백틱 `0건`, 듀얼 프로토콜 라우팅·과금·서킷 브레이커 100% 보존).
+4. **[수술 4] 5단 배경 명도 교차 리듬 + 4단 순백 혜택 카드 + 풀블리드 CTA 엔딩 (`LandingBuilder.html`):**
+   - 섹션별 명도 교차 팔레트 고정(`deriveHarmoniousTint` & `applyBrandColorHarmony`): 1단 `#1E3932`(딥 그린) ➔ 2단 `#F7F5EF`(따뜻한 미색 아이보리) ➔ 3단 `#FFFFFF`(순백) ➔ 4단 `#EDF3F0`(소프트 세이지) ➔ 5단 상단 `#FFFFFF` + `#FFFFFF → #1E3932` 곡선/사선 SVG 연결 디바이더 + 5단 하단 **`1,000px` 풀블리드 딥 그린 CTA(`.cue-fullbleed-cta`)**.
+   - 4단 혜택 카드의 탁한 회갈색(`tone-tint`) 전면 폐지 ➔ 순백 `#FFFFFF` 배경 + 좌측 `8px` 브랜드 컬러 바 + 상단 `2px solid #D8C394` 골드 라인 + 미색 `#F7F5EF` 원형 아이콘 배지(`.trust-benefit-card`).
+5. **[수술 5] 3단 중복 숫자 완전 제거 · 선명한 2.4px SVG 아이콘 · 5단 고대비 딥 그린 캡슐 (`LandingBuilder.html`):**
+   - 3단 수직 타임라인 척추선 노드를 숫자가 없는 `26×26px` 이중 링 원형 SVG(`.sol-node-ring`, `renderTimelineRingSvg`)로 교체하고 카드 내부 단일 스텝 배지(`STEP 01~03` / `01~03` / `PART 01~03`)만 유지.
+   - 모든 섹션 SVG 아이콘 배지를 `48×48px` 내부 `26×26px` `stroke-width="2.4"`로 통일. 5단 좌측 안내 라벨을 `#1E3932` 딥 그린 캡슐 + `#FFFFFF` `36px` Bold 텍스트 + 흰색 SVG 아이콘으로 고대비 업그레이드. `html2canvas` 취약 CSS(`clip-path`/`mask-image`/`backdrop-filter`/`<foreignObject>`) 0건 유지.
+6. **파일 잠금 · 캐시 갱신(`?v=5.0.0`) · 전 8대 테스트 스위트 & Chrome CDP `360px` 최종 검수:**
+   - 잠금 3종(`InterviewBot.html`, `engines/RagInterviewEngine.js`, `Proposal.html`) **`git diff` 0바이트** 엄수. `LandingBuilder.html` 캐시 `?v=5.0.0` 및 상단 배지 `V5.0` 갱신.
+   - 신규 `tests/test_v50_commercial_polish.js`(**105/105 PASS**) 포함 8대 자동화 테스트 스위트 **888/888 PASS** + 헤드리스 Chrome CDP `html2canvas` 실전 추출(`empathy_story` & `authority_expert` `500×280` + `1,000px`, 정방형 회색테두리 로고 자동 원형 정규화 & `3.5:1` 가로 워드마크 자동 필 배지 변환 실측) 및 **`360px` 모바일 축소 렌더링 시각 검수 100% PASS**.

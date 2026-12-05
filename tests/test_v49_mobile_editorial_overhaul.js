@@ -179,11 +179,11 @@ function run() {
   const gsSrc = readUtf8('Backend_Proxy.gs');
   logs.push('=== V4.9 Mobile Big Typography, 1-Col Editorial Overlap, Monotone SVG & Full-Bleed Close-Up Verification ===');
 
-  // [1] Static Integrity, Cache ?v=4.9.0, File Lock & html2canvas Guard
-  logs.push('\n[1] Static Integrity, ?v=4.9.0 Cache Bust, File Lock & html2canvas Safety Guard');
-  assert(lbHtml.includes('engines/ImageCapturer.js?v=4.9.0'), 'LandingBuilder.html loads ImageCapturer.js?v=4.9.0');
-  assert(lbHtml.includes('engines/RagInterviewEngine.js?v=4.9.0'), 'LandingBuilder.html loads RagInterviewEngine.js?v=4.9.0');
-  assert(lbHtml.includes('<small>V4.9</small>'), 'Top nav badge displays V4.9');
+  // [1] Static Integrity, Cache ?v=5.0.0, File Lock & html2canvas Guard
+  logs.push('\n[1] Static Integrity, ?v=5.0.0 Cache Bust, File Lock & html2canvas Safety Guard');
+  assert(lbHtml.includes('engines/ImageCapturer.js?v=5.0.0'), 'LandingBuilder.html loads ImageCapturer.js?v=5.0.0');
+  assert(lbHtml.includes('engines/RagInterviewEngine.js?v=5.0.0'), 'LandingBuilder.html loads RagInterviewEngine.js?v=5.0.0');
+  assert(lbHtml.includes('<small>V5.0</small>'), 'Top nav badge displays V5.0');
   assert(gsSrc.indexOf('`') === -1, 'Backend_Proxy.gs maintains strictly 0 backticks');
   assert(!/gemini-(1\.5|2\.0|2\.5)(?!-[a-z0-9-]*image)/i.test(lbHtml + gsSrc), '0 legacy text Gemini 1.5/2.0/2.5 references');
   assert(!/\uB274\uC2A4\uB808\uD130/.test(lbHtml + gsSrc), '0 banned newsletter words');
@@ -205,7 +205,7 @@ function run() {
 
   // Extract CSS section covering #thumb and #lc and verify zero html2canvas-unsafe properties
   const thumbCssMatch = lbHtml.match(/\/\* ── 탭1 썸네일[\s\S]*?\/\* ── 탭3 ── \*\//);
-  const styleOverrideMatch = lbHtml.match(/\/\* ── V4\.9: 4대 설득 스타일별[\s\S]*?<\/style>/);
+  const styleOverrideMatch = lbHtml.match(/\/\* ── V5\.0: 4대 설득 스타일별[\s\S]*?<\/style>/);
   const canvasCss = (thumbCssMatch ? thumbCssMatch[0] : '') + '\n' + (styleOverrideMatch ? styleOverrideMatch[0] : '');
   const canvasCssNoEditor = canvasCss
     .replace(/\.thumb-vbar\{[^}]*\}/g, '')
@@ -215,7 +215,7 @@ function run() {
     .replace(/\.li-del\{[^}]*\}/g, '')
     .replace(/\.vslot-shimmer-txt\{[^}]*\}/g, '');
   assert(!/clip-path|mask-image|backdrop-filter|<foreignObject/i.test(canvasCssNoEditor), 'Canvas CSS has 0 html2canvas-unsafe rules (clip-path/mask-image/backdrop-filter/foreignObject)');
-  assert(canvasCss.includes('object-fit:cover;object-position:center 20%') && lbHtml.includes('object-position:center 20%'), 'All thumbnail & landing visual <img> rules enforce object-fit:cover + object-position:center 20%');
+  assert(canvasCss.includes('object-fit:cover;object-position:center 15%') && canvasCss.includes('object-position:center 12%'), 'All thumbnail & landing visual <img> rules enforce object-fit:cover + object-position:center 15% (Block 4 center 12%)');
 
   // [2] Surgery 1: Mobile Absolute Minimum Font Constitution (1,000px Canvas >= 34px)
   logs.push('\n[2] Surgery 1: Mobile Big Typography Constitution (#lc all text >= 34px, body >= 42px, titles >= 66px, hero >= 64px)');
@@ -231,8 +231,7 @@ function run() {
     { sel: '.pain-num-typo', min: 56, label: 'Block 2 authority typo number (60px)' },
     { sel: '.pain-bottom-quote .ed', min: 44, label: 'Block 2 bridge banner (46~48px)' },
     { sel: '.lb.solution .lb-title', min: 66, label: 'Block 3 section title (66~72px)' },
-    { sel: '.sol-node-dot', min: 34, label: 'Block 3 timeline node badge (>=34px)' },
-    { sel: '.sol-num-typo', min: 34, label: 'Block 3 Step/Part badge (>=34px)' },
+    { sel: '.sol-num-typo', min: 34, label: 'Block 3 single Step/Part badge (>=34px)' },
     { sel: '.sol-item-head', min: 48, label: 'Block 3 card title (50px)' },
     { sel: '.sol-item-sub', min: 42, label: 'Block 3 card description (42~46px)' },
     { sel: '.lb.trust .lb-title', min: 66, label: 'Block 4 section title (66~72px)' },
@@ -287,8 +286,8 @@ function run() {
     // New 1-column editorial components
     assert(cleanBlocksHtml.includes('hero-overlap-card') && (cleanBlocksHtml.match(/class="hero-promise-row"/g) || []).length === 3, '[' + stKey + '] Block 1 renders -60px editorial hero-overlap-card with 3 promise rows');
     assert(cleanBlocksHtml.includes('data-w="900" data-h="620"') && cleanBlocksHtml.includes('data-w="900" data-h="580"'), '[' + stKey + '] Visual frames upgraded to 900x620 (Hero) and 900x580 (Blocks 3 & 4)');
-    assert(cleanBlocksHtml.includes('sol-timeline-wrap') && cleanBlocksHtml.includes('sol-timeline-spine') && (cleanBlocksHtml.match(/class="sol-node-dot"/g) || []).length === 3, '[' + stKey + '] Block 3 renders 3px vertical timeline spine connecting 01->02->03');
-    assert(cleanBlocksHtml.includes('trust-1col-stack') && cleanBlocksHtml.includes('tone-white') && cleanBlocksHtml.includes('tone-tint'), '[' + stKey + '] Block 4 renders overlap philosophy card + 1-col tone-white/tone-tint contrast cards');
+    assert(cleanBlocksHtml.includes('sol-timeline-wrap') && cleanBlocksHtml.includes('sol-timeline-spine') && (cleanBlocksHtml.match(/class="sol-node-ring"/g) || []).length === 3 && (cleanBlocksHtml.match(/class="sol-num-typo"/g) || []).length === 3, '[' + stKey + '] Block 3 renders vertical timeline spine with 3 double-ring SVG nodes & single badges');
+    assert(cleanBlocksHtml.includes('trust-1col-stack') && cleanBlocksHtml.includes('tone-white') && cleanBlocksHtml.includes('trust-benefit-card') && !cleanBlocksHtml.includes('tone-tint'), '[' + stKey + '] Block 4 renders overlap philosophy card + 1-col pure-white cards (0 muddy tone-tint)');
     assert(cleanBlocksHtml.includes('cue-1col-list') && (cleanBlocksHtml.match(/class="cue-list-row"/g) || []).length === 3 && cleanBlocksHtml.includes('data-svg-icon="arrowDown"'), '[' + stKey + '] Block 5 renders 1-col 3-row big list + poster CTA with inline SVG downward arrow');
 
     // Zero OS color emojis and zero [!] warning icons inside captured landing HTML

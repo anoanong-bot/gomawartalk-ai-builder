@@ -14,8 +14,8 @@
 <script src="vendor/jszip.min.js"></script>
 
 <!-- 범용 엔진 2종 (일반 <script src>, window 전역 등록) -->
-<script src="engines/ImageCapturer.js?v=4.9.0"></script>
-<script src="engines/RagInterviewEngine.js?v=4.9.0"></script>
+<script src="engines/ImageCapturer.js?v=5.0.0"></script>
+<script src="engines/RagInterviewEngine.js?v=5.0.0"></script>
 
 <!-- 고마워톡 전용 데이터 카트리지 3종 (window 전역 등록) -->
 <script src="data/GomawartalkManual.js"></script>
@@ -72,7 +72,7 @@
   --shadow-card:0 1px 3px rgba(15,23,42,.05), 0 8px 24px -10px rgba(15,23,42,.08);
   --shadow-pop:0 12px 32px -8px rgba(15,23,42,.18);
   /* 브랜드 컬러 (썸네일·랜딩·배너 캔버스 전용 — JS가 hex로 직접 계산해 주입, html2canvas 100% 호환) */
-  --brand:#4F46E5; --brand-dk:#3730A3; --brand-dkr:#1E1B4B; --brand-lt:#EEF2FF; --brand-card-tint:#F7F8FA; --brand-tint-surface:#F2F4F1; --brand-soft-hl:rgba(30,57,50,.16);
+  --brand:#4F46E5; --brand-dk:#3730A3; --brand-dkr:#1E1B4B; --brand-lt:#F7F5EF; --brand-pain-bg:#F7F5EF; --brand-trust-bg:#EDF3F0; --brand-card-tint:#F2F6F4; --brand-soft-hl:rgba(243,231,201,.78);
   --brand-thumb-feather:linear-gradient(90deg,rgb(79,70,229) 0%,rgb(79,70,229) 37%,rgba(79,70,229,.92) 46%,rgba(79,70,229,.52) 58%,rgba(79,70,229,.12) 73%,rgba(79,70,229,0) 88%);
   --brand-grad-start:#4F46E5; --brand-grad-mid:#3730A3; --brand-grad-end:#1E1B4B; --brand-glow:rgba(255,255,255,.16);
   --brand-on:#FFFFFF; --brand-on-sub:rgba(255,255,255,.90); --brand-on-accent:#F3E7C9;
@@ -257,19 +257,29 @@ body.capturing .panel{display:block !important}
 .seg input{display:none}
 .seg label:has(input:checked){background:var(--purple);color:#fff}
 
-/* ── 탭1 썸네일 캔버스 500x280 (V4.9 풀블리드 포스터 블렌딩: 우측 테두리·블러 레터박스 완전 해체 + 멀티스톱 rgba 페더링 + 38~44px 빅타이틀) ── */
-#thumb{position:relative;width:500px;height:280px;overflow:hidden;font-family:var(--font-body);word-break:keep-all;background-color:var(--brand);background-size:cover;background-position:center;color:var(--brand-on);flex-shrink:0}
+/* ── 탭1 썸네일 캔버스 500x280 (V5.0 풀블리드 포스터 블렌딩 + 우측 단일 포컬 + 스마트 로고 자동 적응 패드 + 균형 타이포) ── */
+#thumb{position:relative;width:500px;height:280px;overflow:hidden;font-family:var(--font-body);word-break:keep-all;text-wrap:balance;background-color:var(--brand);background-size:cover;background-position:center;color:var(--brand-on);flex-shrink:0}
 #thumb.has-img::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(9,13,22,.48) 0%,rgba(9,13,22,.82) 100%);z-index:1}
 #thumb .t-poster-photo{position:absolute;top:0;right:0;width:62%;height:280px;z-index:1;overflow:hidden;background:var(--brand-dkr)}
 #thumb .t-poster-photo[hidden]{display:none!important}
-#thumb .t-poster-photo img{width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block}
+#thumb .t-poster-photo img{width:100%;height:100%;object-fit:cover;object-position:center 15%;display:block}
 #thumb .t-poster-feather{position:absolute;inset:0;z-index:2;pointer-events:none;background:var(--brand-thumb-feather)}
 #thumb .t-in{position:relative;width:100%;height:100%;padding:20px 24px 22px 24px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;z-index:3;box-sizing:border-box}
-#thumb .t-brand-row{display:flex;align-items:center;gap:8px;min-height:36px}
-#thumb .t-logo{max-width:128px;max-height:40px;object-fit:contain;background:#FFFFFF;padding:5px 12px;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+#thumb .t-brand-row{display:flex;align-items:center;gap:8px;min-height:40px}
+/* V5.0 파트너 로고 스마트 비율 자동 적응 패드 (썸네일 500x280) */
+#thumb .t-logo-pad{display:inline-flex;align-items:center;justify-content:center;background:#FFFFFF;border:2px solid rgba(216,195,148,.75);box-shadow:0 4px 14px rgba(0,0,0,.20);overflow:hidden;box-sizing:border-box;flex-shrink:0}
+#thumb .t-logo-pad[hidden]{display:none!important}
+#thumb .t-logo-pad[data-logo-shape="square"]{width:66px;height:66px;border-radius:50%;padding:8px}
+#thumb .t-logo-pad[data-logo-shape="wide"]{height:52px;min-width:108px;max-width:195px;border-radius:999px;padding:8px 18px}
+#thumb .t-logo-pad[data-logo-shape="tall"]{height:68px;max-width:84px;border-radius:18px;padding:7px 11px}
+#thumb .t-logo-pad[data-logo-seal="1"]{padding:0;border:2px solid rgba(255,255,255,.85);background:var(--logo-seal-bg,#FFFFFF)}
+#thumb .t-logo-pad[data-logo-seal="1"][data-logo-shape="wide"]{border-radius:14px}
+#thumb .t-logo-pad[data-logo-seal="1"][data-logo-shape="tall"]{border-radius:14px}
+#thumb .t-logo{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block}
+#thumb .t-logo-pad[data-logo-seal="1"] .t-logo{width:100%;height:100%;object-fit:cover}
 #thumb .t-text-logo{display:inline-flex;align-items:center;gap:6px;max-width:248px;padding:7px 14px;border-radius:99px;background:#FFFFFF;color:var(--brand-dkr,#111827);font-family:var(--font-head);font-size:13px;font-weight:900;letter-spacing:-0.02em;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.16)}
 #thumb .t-text-logo[hidden]{display:none!important}
-#thumb .t-head{margin:0;width:100%;max-width:348px;font-family:var(--font-head);font-size:40px;font-weight:900;line-height:1.18;letter-spacing:-0.04em;color:var(--brand-on);text-shadow:0 2px 14px rgba(0,0,0,.32);white-space:pre-line;word-break:keep-all}
+#thumb .t-head{margin:0;width:100%;max-width:348px;font-family:var(--font-head);font-size:40px;font-weight:900;line-height:1.18;letter-spacing:-0.04em;color:var(--brand-on);text-shadow:0 2px 14px rgba(0,0,0,.32);white-space:pre-line;word-break:keep-all;text-wrap:balance}
 #thumb .t-head .t-hl{color:var(--brand-on-accent)}
 .thumb-frame{position:relative;border-radius:14px;overflow:hidden;box-shadow:0 16px 36px -10px rgba(15,23,42,.35);width:500px;max-width:100%;border:1px solid rgba(15,23,42,.12)}
 .thumb-vbar{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:8px 10px;border-radius:10px;background:rgba(15,23,42,.9);backdrop-filter:blur(6px);opacity:0;transition:opacity .15s;z-index:9}
@@ -278,7 +288,7 @@ body.capturing .panel{display:block !important}
 .tvbtn:hover{background:rgba(255,255,255,.26)}
 .tvbtn.pri{background:linear-gradient(135deg,#7C3AED,#4F46E5);border-color:#A78BFA}
 
-/* ── 탭2 랜딩 캔버스 1000px (V4.9 모바일 빅타이포 헌법 + 1열 에디토리얼 오버랩 + 모노톤 SVG + 4대 스타일별 곡선/사선 디바이더 — 가짜 헤더/하단 신청버튼 절대 없음) ── */
+/* ── 탭2 랜딩 캔버스 1000px (V5.0 상업 납품 99점 마감: 균형 줄바꿈 + 5단 명도 교차 + 스마트 로고 패드 + 48px 선명 SVG 배지 + 풀블리드 엔딩) ── */
 .mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
 .mode{display:flex;gap:11px;align-items:flex-start;padding:14px 16px;border:2px solid var(--g200);border-radius:11px;cursor:pointer;background:#fff;transition:.15s}
 .mode:hover{border-color:var(--g300)}
@@ -290,7 +300,8 @@ body.capturing .panel{display:block !important}
 .font-select:focus{outline:none;border-color:var(--purple)}
 
 #lz{position:relative;overflow:hidden;background:#fff;border:1px solid var(--g300);border-radius:12px;box-shadow:0 16px 40px -12px rgba(15,23,42,.22);margin:0 auto 0 0}
-#lc{width:1000px;transform-origin:0 0;background:#FFFFFF;font-family:var(--font-body);word-break:keep-all;letter-spacing:-0.025em}
+#lc{width:1000px;transform-origin:0 0;background:#FFFFFF;font-family:var(--font-body);word-break:keep-all;text-wrap:balance;letter-spacing:-0.025em}
+#lc *,#thumb *{word-break:keep-all;text-wrap:balance}
 .lb{position:relative;width:1000px;padding:0;box-sizing:border-box;display:flex;flex-direction:column;align-items:stretch;background-size:cover;background-position:center;overflow:hidden;word-break:keep-all}
 .lb.has-img::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,23,42,.52),rgba(15,23,42,.78));z-index:1}
 .lb-divider{position:relative;width:1000px;height:84px;display:block;line-height:0;overflow:hidden;margin-top:-1px;z-index:2;flex-shrink:0}
@@ -298,17 +309,29 @@ body.capturing .panel{display:block !important}
 .lb-ambient-svg{position:absolute;inset:0;width:1000px;height:100%;pointer-events:none;z-index:1;overflow:hidden}
 .lb-body{position:relative;z-index:2;width:1000px;padding:88px 50px 96px;box-sizing:border-box;display:flex;flex-direction:column;align-items:stretch}
 
-/* V4.9 모바일 절대 최소 폰트 헌법: 아이브로우/캡슐/배지 최소 36px (>= 34px 하한선 0건 위반) */
+/* V5.0 모바일 절대 최소 폰트 헌법 (>= 34px 하한선 0건 위반) */
 .sec-eyebrow-txt{display:inline-flex;align-items:center;align-self:flex-start;font-family:var(--font-body);font-size:36px;font-weight:800;line-height:1.25;margin-bottom:24px;letter-spacing:-0.02em;color:var(--brand);background:var(--brand-card-tint);padding:14px 28px;border-radius:99px}
-.lb-title{font-family:var(--font-head);font-size:68px;font-weight:800;line-height:1.22;letter-spacing:-0.03em;word-break:keep-all;width:100%;white-space:pre-line}
+.lb.pain .sec-eyebrow-txt{background:#FFFFFF;border:1.5px solid rgba(15,23,42,.08)}
+.lb.trust .sec-eyebrow-txt{background:#FFFFFF;border:1.5px solid rgba(15,23,42,.08)}
+.lb-title{font-family:var(--font-head);font-size:68px;font-weight:800;line-height:1.22;letter-spacing:-0.03em;word-break:keep-all;text-wrap:balance;width:100%;white-space:pre-line}
 
-/* 섹션 1: 매거진 표지형 HERO (76~84px 빅타이틀 + 44px 서브 + 900x620 대형 비주얼 + -60px 오버랩 1열 약속 카드) */
+/* 섹션 1: 매거진 표지형 HERO (#1E3932 브랜드 메인 컬러 + 스마트 로고 패드 + 900x620 비주얼 + -60px 오버랩 약속 카드) */
 .lb.hero{background:linear-gradient(165deg,var(--brand-grad-start) 0%,var(--brand-grad-mid) 56%,var(--brand-grad-end) 100%);color:var(--brand-on)}
 .lb.hero .lb-body{padding:84px 50px 96px}
 .hero-top-row{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:38px;flex-wrap:wrap}
 .hero-logo-wrap{display:flex;align-items:center}
 .hero-logo-wrap[hidden]{display:none!important}
-.hero-brand-logo{min-width:76px;height:76px;max-width:240px;object-fit:contain;background:#FFFFFF;padding:10px 18px;border-radius:20px;box-shadow:0 10px 26px rgba(0,0,0,.22)}
+/* V5.0 파트너 로고 스마트 비율 자동 적응 패드 (1,000px Hero) */
+.hero-logo-pad{display:inline-flex;align-items:center;justify-content:center;background:#FFFFFF;border:2px solid rgba(216,195,148,.75);box-shadow:0 10px 26px rgba(0,0,0,.22);overflow:hidden;box-sizing:border-box;flex-shrink:0}
+.hero-logo-pad[hidden]{display:none!important}
+.hero-logo-pad[data-logo-shape="square"]{width:88px;height:88px;border-radius:50%;padding:11px}
+.hero-logo-pad[data-logo-shape="wide"]{height:76px;min-width:150px;max-width:320px;border-radius:999px;padding:12px 28px}
+.hero-logo-pad[data-logo-shape="tall"]{height:92px;max-width:110px;border-radius:26px;padding:10px 16px}
+.hero-logo-pad[data-logo-seal="1"]{padding:0;border:2px solid rgba(255,255,255,.85);background:var(--logo-seal-bg,#FFFFFF)}
+.hero-logo-pad[data-logo-seal="1"][data-logo-shape="wide"]{border-radius:20px}
+.hero-logo-pad[data-logo-seal="1"][data-logo-shape="tall"]{border-radius:20px}
+.hero-brand-logo{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block}
+.hero-logo-pad[data-logo-seal="1"] .hero-brand-logo{width:100%;height:100%;object-fit:cover}
 .hero-brand-logo[hidden]{display:none!important}
 .hero-text-logo{display:inline-flex;align-items:center;gap:12px;padding:14px 28px;border-radius:99px;background:#FFFFFF;color:var(--brand-dkr,#111827);font-family:var(--font-head);font-size:36px;font-weight:900;line-height:1.2;letter-spacing:-0.02em;box-shadow:0 10px 24px rgba(0,0,0,.18)}
 .hero-text-logo[hidden]{display:none!important}
@@ -318,75 +341,76 @@ body.capturing .panel{display:block !important}
 .lb-sub{font-family:var(--font-body);font-size:44px;line-height:1.46;letter-spacing:-0.02em;color:var(--brand-on-sub);font-weight:600;width:100%;margin-top:26px}
 .hero-overlap-card{position:relative;z-index:3;margin:-60px 28px 0;padding:40px 44px;border-radius:32px;background:#FFFFFF;border:1.5px solid rgba(15,23,42,.08);box-shadow:0 22px 48px -16px rgba(15,23,42,.28);display:flex;flex-direction:column;box-sizing:border-box}
 .hero-overlap-card.no-overlap{margin:40px 0 0}
-.hero-promise-row{display:flex;align-items:center;gap:24px;padding:24px 0;border-bottom:1.5px solid rgba(15,23,42,.08)}
+.hero-promise-row{display:flex;align-items:center;gap:22px;padding:22px 0;border-bottom:1.5px solid rgba(15,23,42,.08)}
 .hero-promise-row:first-child{padding-top:4px}
 .hero-promise-row:last-child{padding-bottom:4px;border-bottom:none}
-.hero-promise-ico{width:58px;height:58px;border-radius:18px;background:var(--brand-card-tint);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.hero-promise-ico{width:48px;height:48px;border-radius:14px;background:var(--brand-trust-bg);display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .hero-spec-v{flex:1;font-family:var(--font-body);font-size:44px;font-weight:800;color:#191F28;letter-spacing:-0.025em;line-height:1.38;text-align:left}
 
-/* 섹션 2: [ ! ] 경고 아이콘 완전 퇴출 & 4대 설득 스타일별 맞춤 1열 카드 (46~48px Bold) + 2줄 브랜드 브릿지 배너 */
-.lb.pain{background:var(--brand-lt);color:#191F28}
+/* 섹션 2: 웜 크림 아이보리 (#F7F5EF) 배경 + 4대 설득 스타일 1열 카드 + 브랜드 핵심 하이라이트 밑줄 + 균형 2줄 브릿지 배너 */
+.lb.pain{background:var(--brand-pain-bg);color:#191F28}
 .lb.pain .lb-title{font-size:68px;color:#191F28;line-height:1.22}
 .lb.pain .lb-list{width:900px;max-width:100%;list-style:none;margin-top:44px;display:flex;flex-direction:column;gap:24px}
-.lb.pain .lb-list li{width:auto;box-sizing:border-box;position:relative;display:flex;flex-direction:row;align-items:center;gap:24px;padding:38px 44px;background:#FFFFFF;border:1.5px solid rgba(15,23,42,.08);border-radius:28px;box-shadow:0 8px 24px -14px rgba(15,23,42,.12)}
+.lb.pain .lb-list li{width:auto;box-sizing:border-box;position:relative;display:flex;flex-direction:row;align-items:center;gap:24px;padding:38px 44px;background:#FFFFFF;border:1.5px solid rgba(15,23,42,.08);border-radius:28px;box-shadow:0 8px 24px -14px rgba(15,23,42,.10)}
 .lb.pain .lb-list li.pain-bubble-empathy{align-items:flex-start;padding:40px 44px;border-radius:36px 36px 36px 10px;border-left:8px solid var(--brand)}
 .lb.pain .lb-list li.pain-bubble-empathy.align-left{margin-right:48px}
 .lb.pain .lb-list li.pain-bubble-empathy.align-right{margin-left:48px;border-radius:36px 36px 10px 36px;border-left:1.5px solid rgba(15,23,42,.08);border-right:8px solid var(--brand)}
-.pain-empathy-quote-svg{width:46px;height:46px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:6px;opacity:.34}
+.pain-empathy-quote-svg{width:48px;height:48px;border-radius:14px;background:var(--brand-pain-bg);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:6px}
 .lb.pain .lb-list li.pain-card-authority{padding:38px 44px;border-radius:22px;border-left:8px solid var(--brand);gap:28px}
 .pain-num-typo{font-family:var(--font-head);font-size:60px;font-weight:900;line-height:1;color:var(--brand);letter-spacing:-0.04em;flex-shrink:0;min-width:82px;text-align:center}
 .pain-num-divider{width:2px;height:66px;background:rgba(15,23,42,.12);flex-shrink:0}
-.pain-svg-badge{width:66px;height:66px;border-radius:20px;background:var(--brand-card-tint);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.pain-svg-badge{width:48px;height:48px;border-radius:14px;background:var(--brand-trust-bg);display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .lb.pain .li-text{font-size:46px;line-height:1.42;font-weight:800;color:#191F28;letter-spacing:-0.025em}
 .lb.pain .pain-bubble-empathy .li-text{font-size:48px;line-height:1.42}
-.pain-auth-hl{background:linear-gradient(180deg,rgba(255,255,255,0) 64%,var(--brand-soft-hl) 64%);padding:0 3px;border-radius:4px}
+.pain-auth-hl,.pain-key-hl{color:var(--brand);background:linear-gradient(180deg,rgba(255,255,255,0) 64%,var(--brand-soft-hl) 64%);padding:0 4px;border-radius:4px}
 .pain-bottom-quote{width:900px;max-width:100%;box-sizing:border-box;margin-top:40px;padding:50px 46px;border-radius:32px;background:var(--brand);color:var(--brand-on);text-align:center}
 .pain-bottom-quote .ed{font-family:var(--font-head);font-size:46px;line-height:1.42;font-weight:800;color:var(--brand-on);white-space:pre-line}
 .pain-bottom-quote .bridge-hl{color:var(--brand-on-accent)}
 
-/* 섹션 3: 세로 타임라인 연결 3-Step 시스템 (900x580 대형 비주얼 + 3px 브랜드 컬러 수직 척추선 + 36px 배지 + 50px 제목 + 44px 설명) */
+/* 섹션 3: 맑은 순백 화이트 (#FFFFFF) 배경 + 숫자 없는 26x26 이중 링 SVG 타임라인 + 카드 내부 단일 배지 */
 .lb.solution{background:#FFFFFF;color:#191F28}
 .lb.solution .lb-title{font-size:68px;color:#191F28;line-height:1.22}
 .sol-timeline-wrap{position:relative;width:900px;max-width:100%;margin-top:46px}
-.sol-timeline-spine{position:absolute;left:41px;top:56px;bottom:56px;width:3px;background:var(--brand);opacity:.38;z-index:1}
+.sol-timeline-spine{position:absolute;left:22px;top:48px;bottom:48px;width:4px;background:var(--brand);opacity:.30;border-radius:99px;z-index:1}
 .lb.solution .lb-list{width:100%;max-width:100%;list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:28px;position:relative;z-index:2}
-.lb.solution .lb-list li{width:100%;box-sizing:border-box;position:relative;display:flex;flex-direction:row;align-items:stretch;gap:26px;padding:0;background:transparent;border:none;border-radius:0}
-.sol-node-col{width:84px;flex-shrink:0;display:flex;justify-content:center;align-items:flex-start;padding-top:34px;position:relative;z-index:2}
-.sol-node-dot{width:84px;height:84px;border-radius:99px;background:var(--brand);color:var(--brand-on);border:6px solid #FFFFFF;box-shadow:0 0 0 3px var(--brand);font-family:var(--font-head);font-size:36px;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center}
-.sol-step-card{flex:1;min-width:0;background:var(--brand-card-tint);border:1.5px solid rgba(15,23,42,.08);border-radius:30px;padding:38px 42px;display:flex;flex-direction:column;gap:14px;box-sizing:border-box}
+.lb.solution .lb-list li{width:100%;box-sizing:border-box;position:relative;display:flex;flex-direction:row;align-items:stretch;gap:22px;padding:0;background:transparent;border:none;border-radius:0}
+.sol-node-col{width:48px;flex-shrink:0;display:flex;justify-content:center;align-items:flex-start;padding-top:42px;position:relative;z-index:2}
+.sol-node-ring{width:26px;height:26px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sol-step-card{flex:1;min-width:0;background:var(--brand-pain-bg);border:1.5px solid rgba(15,23,42,.08);border-radius:30px;padding:38px 42px;display:flex;flex-direction:column;gap:16px;box-sizing:border-box}
 .sol-num-typo{font-family:var(--font-head);font-size:36px;font-weight:900;line-height:1.15;color:var(--brand-on);background:var(--brand);align-self:flex-start;padding:10px 24px;border-radius:16px;display:inline-flex;align-items:center;justify-content:center;letter-spacing:-0.02em}
 .sol-text-col{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px}
 .sol-item-head{font-family:var(--font-head);font-size:50px;font-weight:800;line-height:1.28;color:#191F28;letter-spacing:-0.025em;outline:none;cursor:text}
-.sol-item-sub{font-family:var(--font-body);font-size:44px;font-weight:600;line-height:1.46;color:#4E5968;letter-spacing:-0.02em;outline:none;cursor:text}
+.sol-item-sub{font-family:var(--font-body);font-size:44px;font-weight:600;line-height:1.46;color:#4E5968;letter-spacing:-0.02em;outline:none;cursor:text;white-space:pre-line}
 
-/* 섹션 4: 대형 비주얼 + -56px 오버랩 철학 카드 + 1열 톤 대비 카드 2장 (2열 그리드 완전 퇴출) */
-.lb.trust{background:var(--brand-lt);color:#191F28}
+/* 섹션 4: 깨끗한 소프트 세이지 틴트 (#EDF3F0) + -56px 오버랩 철학 카드 + 순백 화이트 추천/혜택 카드 (진흙색 영구 퇴출) */
+.lb.trust{background:var(--brand-trust-bg);color:#191F28}
 .lb.trust .lb-title{font-size:68px;color:#191F28;line-height:1.22}
-.stat-card-wrap{position:relative;z-index:3;margin:-56px 28px 40px;background:#FFFFFF;border:1.5px solid rgba(15,23,42,.08);border-left:10px solid var(--brand);border-radius:28px;padding:42px 46px;color:#191F28;box-shadow:0 20px 44px -18px rgba(15,23,42,.20);box-sizing:border-box}
+.stat-card-wrap{position:relative;z-index:3;margin:-56px 28px 40px;background:#FFFFFF;border:1.5px solid rgba(15,23,42,.08);border-left:10px solid var(--brand);border-radius:28px;padding:42px 46px;color:#191F28;box-shadow:0 20px 44px -18px rgba(15,23,42,.18);box-sizing:border-box}
 .stat-card-wrap.no-overlap{margin:40px 0 36px}
-.lb-stat{font-family:var(--font-head);font-size:46px;font-weight:800;color:#191F28;line-height:1.42;letter-spacing:-0.025em}
+.lb-stat{font-family:var(--font-head);font-size:46px;font-weight:800;color:#191F28;line-height:1.42;letter-spacing:-0.025em;white-space:pre-line}
 .trust-1col-stack{width:900px;max-width:100%;display:flex;flex-direction:column;gap:26px;box-sizing:border-box}
-.trust-check-card{width:100%;box-sizing:border-box;background:#FFFFFF;border:1.5px solid rgba(15,23,42,.08);border-radius:30px;padding:44px 48px;display:flex;flex-direction:column;gap:22px}
+.trust-check-card{width:100%;box-sizing:border-box;background:#FFFFFF;border:1.5px solid rgba(15,23,42,.08);border-radius:30px;padding:44px 48px;display:flex;flex-direction:column;gap:22px;box-shadow:0 10px 26px -16px rgba(15,23,42,.12)}
 .trust-check-card.tone-white{background:#FFFFFF}
-.trust-check-card.tone-tint{background:var(--brand-tint-surface)}
-.trust-card-head{display:flex;align-items:center;gap:20px}
-.trust-card-ico{width:64px;height:64px;border-radius:20px;background:var(--brand-card-tint);display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.trust-check-card.tone-tint .trust-card-ico{background:#FFFFFF}
+.trust-check-card.trust-benefit-card{background:#FFFFFF;border-top:2px solid #D8C394;border-left:8px solid var(--brand)}
+.trust-card-head{display:flex;align-items:center;gap:18px}
+.trust-card-ico{width:48px;height:48px;border-radius:14px;background:var(--brand-trust-bg);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.trust-check-card.trust-benefit-card .trust-card-ico{background:#F7F5EF}
 .trust-check-title{font-family:var(--font-head);font-size:36px;font-weight:800;color:var(--brand);line-height:1.25}
-.trust-check-b{font-family:var(--font-body);font-size:46px;color:#191F28;line-height:1.44;font-weight:700;letter-spacing:-0.02em}
+.trust-check-b{font-family:var(--font-body);font-size:46px;color:#191F28;line-height:1.44;font-weight:700;letter-spacing:-0.02em;white-space:pre-line}
 
-/* 섹션 5: 1열 3행 빅 리스트 + 대형 포스터 CTA 배너 (3열 박스 완전 퇴출, 가짜 신청 버튼 없음) */
+/* 섹션 5: 상단 순백 화이트 (#FFFFFF) 3행 요약(딥 그린 캡슐 라벨) + SVG 디바이더 + 하단 풀블리드 #1E3932 매거진 엔딩 */
 .lb.cue{background:#FFFFFF;color:#191F28;align-items:stretch;text-align:left}
-.lb.cue .lb-body{padding:84px 50px 92px}
-.cue-1col-list{width:900px;max-width:100%;box-sizing:border-box;background:var(--brand-card-tint);border:1.5px solid rgba(15,23,42,.08);border-radius:34px;padding:12px 44px;margin-bottom:42px;display:flex;flex-direction:column}
-.cue-list-row{display:flex;align-items:center;justify-content:space-between;gap:28px;padding:34px 0;border-bottom:1.5px solid rgba(15,23,42,.09)}
+.lb.cue .lb-body{padding:0;width:1000px}
+.cue-top-wrap{width:1000px;box-sizing:border-box;background:#FFFFFF;padding:84px 50px 52px;display:flex;flex-direction:column;align-items:stretch}
+.cue-1col-list{width:900px;max-width:100%;box-sizing:border-box;background:var(--brand-pain-bg);border:1.5px solid rgba(15,23,42,.08);border-radius:34px;padding:12px 42px;display:flex;flex-direction:column}
+.cue-list-row{display:flex;align-items:center;justify-content:space-between;gap:26px;padding:30px 0;border-bottom:1.5px solid rgba(15,23,42,.09)}
 .cue-list-row:last-child{border-bottom:none}
-.cue-row-left{display:inline-flex;align-items:center;gap:14px;padding:14px 24px;border-radius:99px;background:#FFFFFF;border:1.5px solid rgba(15,23,42,.08);flex-shrink:0}
-.cue-row-ico{width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
-.cue-row-lbl{font-family:var(--font-body);font-size:36px;font-weight:800;color:var(--brand);line-height:1.2;white-space:nowrap}
+.cue-row-left{display:inline-flex;align-items:center;gap:14px;padding:10px 26px 10px 12px;border-radius:99px;background:var(--brand);color:#FFFFFF;flex-shrink:0}
+.cue-row-ico{width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.16);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.cue-row-lbl{font-family:var(--font-body);font-size:36px;font-weight:800;color:#FFFFFF;line-height:1.2;white-space:nowrap}
 .cue-row-val{flex:1;min-width:0;text-align:right;font-family:var(--font-head);font-size:46px;font-weight:800;color:#191F28;line-height:1.34;letter-spacing:-0.025em}
-.cue-callout-box{width:900px;max-width:100%;box-sizing:border-box;border-radius:36px;background:linear-gradient(135deg,var(--brand-grad-start) 0%,var(--brand-grad-end) 100%);color:var(--brand-on);padding:58px 48px 54px;text-align:center;position:relative}
-.lb-notice{font-family:var(--font-body);font-size:36px;color:var(--brand-on-sub);margin-bottom:22px;font-weight:700;line-height:1.42}
+.cue-fullbleed-cta{width:1000px;margin:0;box-sizing:border-box;background:linear-gradient(155deg,var(--brand-grad-start) 0%,var(--brand-grad-end) 100%);color:var(--brand-on);padding:56px 56px 84px;text-align:center;position:relative;border-radius:0}
+.lb-notice{font-family:var(--font-body);font-size:36px;color:var(--brand-on-sub);margin-bottom:24px;font-weight:700;line-height:1.42}
 .lb-arrowtext{font-family:var(--font-head);font-size:56px;font-weight:900;color:var(--brand-on);line-height:1.30;letter-spacing:-0.03em;white-space:pre-line}
 .lb-arrowtext .cta-hl{color:var(--brand-on-accent)}
 .lb-chev{margin:34px auto 0;display:flex;align-items:center;justify-content:center;width:68px;height:68px;border-radius:99px;background:var(--brand-on-accent);color:#111827}
@@ -402,11 +426,12 @@ body.capturing .li-text:hover,body.capturing .li-text:focus,body.capturing .sol-
 .bt{padding:10px 18px;border-radius:12px;background:rgba(15,23,42,.88);color:#fff;font-size:20px;font-weight:700;cursor:pointer;line-height:1.2}
 .bt:hover{background:var(--purple)}
 
-/* ── 탭2 3대 핵심 비주얼 이미지 슬롯 (가로 900px 대형 프레임: Hero 900x620 / 3·4단 900x580 + object-position: center 20%) ── */
+/* ── 탭2 3대 핵심 비주얼 이미지 슬롯 (가로 900px 대형 프레임: Hero 900x620 / 3·4단 900x580 + 이마 보호 object-position: center 15% / 4단 center 12%) ── */
 .lb-visual-slot{position:relative;width:900px;max-width:100%;height:620px;margin-top:42px;border-radius:36px;overflow:hidden;box-sizing:border-box;background:#EEF0F3;border:1.5px solid rgba(15,23,42,.08);z-index:2}
 .lb.hero .lb-visual-slot{border:1.5px solid rgba(255,255,255,.18)}
 .lb-visual-slot.slot-h580{height:580px}
-.lb-visual-img{width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block}
+.lb-visual-img{width:100%;height:100%;object-fit:cover;object-position:center 15%;display:block}
+.lb.trust .lb-visual-img{object-position:center 12%}
 @keyframes vshimmer{0%{background-position:-900px 0}100%{background-position:900px 0}}
 .vslot-shimmer{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:40px;text-align:center;background:linear-gradient(90deg,#ECEEF1 0%,#F7F8FA 50%,#ECEEF1 100%);background-size:1800px 100%;animation:vshimmer 1.6s infinite linear;z-index:5}
 .vslot-shimmer-txt{font-family:var(--font-body);font-size:26px;font-weight:700;color:#4E5968;line-height:1.45}
@@ -733,7 +758,7 @@ body:not(.wz-on) .wz-only{display:none}
 .psb-flow-arr{color:var(--g400);font-weight:900}
 .psb-custom-badge{font-size:11px;font-weight:800;color:#92400E;background:#FFFBEB;border:1px solid #FDE68A;padding:2px 8px;border-radius:99px}
 
-/* ── V4.9: 4대 설득 스타일별 1,000px 비정형 사진 프레임 & 에디토리얼 분위기 차별화 (html2canvas 100% 호환) ── */
+/* ── V5.0: 4대 설득 스타일별 1,000px 비정형 사진 프레임 & 에디토리얼 분위기 차별화 (html2canvas 100% 호환) ── */
 /* ① 공감·스토리형: 아치형/나뭇잎형 비대칭 라운드 + 포근한 말풍선 곡률 */
 #lc[data-style="empathy_story"] .lb.hero .lb-visual-slot{border-radius:180px 180px 36px 36px}
 #lc[data-style="empathy_story"] .lb.solution .lb-visual-slot{border-radius:110px 32px 110px 32px}
@@ -747,33 +772,37 @@ body:not(.wz-on) .wz-only{display:none}
 #lc[data-style="authority_expert"] .lb-visual-slot{border-radius:20px 88px 20px 20px;border:2px solid var(--brand-accent-bd)}
 #lc[data-style="authority_expert"] .hero-overlap-card{border-radius:22px;border-top:6px solid var(--brand-on-accent)}
 #lc[data-style="authority_expert"] .sol-step-card{border-radius:22px;border-top:5px solid var(--brand);border-left:1.5px solid rgba(15,23,42,.10)}
-#lc[data-style="authority_expert"] .sol-node-dot{border-radius:20px}
 #lc[data-style="authority_expert"] .sol-num-typo{border-radius:12px;background:var(--brand);color:var(--brand-on)}
 #lc[data-style="authority_expert"] .stat-card-wrap{border-radius:20px;border:2px solid #D8C394;border-left:10px solid var(--brand);box-shadow:0 20px 44px -18px rgba(15,23,42,.18)}
 #lc[data-style="authority_expert"] .trust-check-card{border-radius:22px;border-top:5px solid var(--brand)}
+#lc[data-style="authority_expert"] .trust-check-card.trust-benefit-card{border-top:2px solid #D8C394;border-left:8px solid var(--brand)}
 #lc[data-style="authority_expert"] .cue-1col-list{border-radius:24px;border:1.5px solid rgba(15,23,42,.12)}
-#lc[data-style="authority_expert"] .cue-callout-box{border-radius:24px;border:2.5px solid var(--brand-on-accent)}
 
 /* ③ 혜택·상품판매형: 큼직한 48px 라운드 쇼케이스 프레임 + 크림 골드 플로팅 혜택 오버랩 */
 #lc[data-style="benefit_commerce"] .lb-visual-slot{border-radius:48px}
 #lc[data-style="benefit_commerce"] .hero-overlap-card{border-radius:36px;border:2.5px solid var(--brand-on-accent)}
 #lc[data-style="benefit_commerce"] .sol-num-typo{background:var(--brand-on-accent);color:#111827}
 #lc[data-style="benefit_commerce"] .pain-bottom-quote{border:2.5px solid var(--brand-on-accent)}
-#lc[data-style="benefit_commerce"] .cue-callout-box{border:2.5px solid var(--brand-on-accent)}
 
 /* ④ 이벤트·모집형: 포스터형 프레임 + 세션 하이라이트 오버랩 */
 #lc[data-style="event_recruit"] .lb-visual-slot{border-radius:36px 36px 20px 20px}
 #lc[data-style="event_recruit"] .hero-overlap-card{border-radius:28px;border-top:8px solid var(--brand-on-accent)}
 #lc[data-style="event_recruit"] .sol-step-card{border-radius:24px;border:1.5px solid rgba(15,23,42,.10)}
 #lc[data-style="event_recruit"] .sol-num-typo{border-radius:12px;background:var(--brand-dk);color:var(--brand-on)}
-#lc[data-style="event_recruit"] .cue-callout-box{border:2.5px solid var(--brand-on-accent);border-radius:28px}
+
+/* V5.0 사이드바 로고 자동 투명화 토글 & 비율 배지 */
+.logo-clean-bar{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 9px;border-radius:8px;background:#fff;border:1px solid var(--g200);font-size:11px;font-weight:700;color:var(--g700)}
+.logo-clean-toggle{display:inline-flex;align-items:center;gap:5px;cursor:pointer;user-select:none}
+.logo-clean-toggle input{accent-color:var(--brand);width:14px;height:14px;cursor:pointer}
+.logo-shape-badge{display:inline-flex;align-items:center;padding:2px 7px;border-radius:99px;font-size:10px;font-weight:800;background:#ECFDF5;color:#065F46;border:1px solid #A7F3D0;white-space:nowrap}
+.logo-shape-badge[hidden]{display:none!important}
 </style>
 </head>
 <body>
 
 <!-- ═════════ 상단 글로벌 네비게이션 ═════════ -->
 <nav id="nav">
-  <div class="brand"><span class="brand-mark">🎯</span>고마워톡 조종석 <small>V4.9</small></div>
+  <div class="brand"><span class="brand-mark">🎯</span>고마워톡 조종석 <small>V5.0</small></div>
   <div class="menus">
     <button class="menu-btn on" id="menu-admin" data-menu="admin">📋 고마워톡 어드민 세팅 (5대 탭 미러링)</button>
     <button class="menu-btn" id="menu-webzine" data-menu="webzine">✨ 모바일 웹진 스튜디오</button>
@@ -861,6 +890,13 @@ body:not(.wz-on) .wz-only{display:none}
       <div class="color-cell"><span class="hint">보조 배경 틴트 (자동 조화)</span><div class="row"><input type="color" id="c-secondary" value="#EEF2FF"><input class="in" id="c-secondary-hex" value="#EEF2FF" maxlength="9" style="padding:5px 7px;font-family:Consolas,monospace;font-weight:700"></div></div>
     </div>
     <div class="row"><label class="sbtn" style="cursor:pointer">🖼️ 로고 교체<input type="file" accept="image/*" id="logo-file" hidden></label><button class="sbtn" data-act="logo-clear">로고 제거</button></div>
+    <div class="logo-clean-bar">
+      <label class="logo-clean-toggle" title="흰/회색 배경 및 외곽 회색 테두리를 자동으로 투명화하고 빈 여백을 크롭합니다">
+        <input type="checkbox" id="logo-auto-clean" checked>
+        <span>✨ 로고 배경 자동 투명화</span>
+      </label>
+      <span class="logo-shape-badge" id="logo-shape-badge" hidden>원형 심볼</span>
+    </div>
   </div>
 
   <div class="sec">
@@ -949,7 +985,7 @@ body:not(.wz-on) .wz-only{display:none}
               <div class="t-poster-feather" id="t-poster-feather"></div>
               <div class="t-in">
                 <div class="t-brand-row">
-                  <img class="t-logo" id="t-logo" alt="" hidden>
+                  <span class="t-logo-pad" id="t-logo-pad" data-logo-shape="square" data-logo-seal="0" hidden><img class="t-logo" id="t-logo" alt=""></span>
                   <span class="t-text-logo" id="t-text-logo" hidden></span>
                 </div>
                 <div class="t-head ed" id="t-head" contenteditable="true"></div>
@@ -1551,21 +1587,24 @@ function computeRelativeLuminance(hex) {
 function deriveHarmoniousTint(primaryHex) {
   const p = normalizeHexColor(primaryHex, true) || '#4F46E5';
   const hsl = hexToHsl(p);
-  // 딥 그린·포레스트 계열(#1E3932 등): 스타벅스 브랜드 페이지 감성의 웜 아이보리 & 소프트 세이지
+  // V5.0 5단 명도 교차 팔레트:
+  // 1단 Hero(브랜드) -> 2단 Pain(웜 크림 아이보리 #F7F5EF) -> 3단 Solution(#FFFFFF) -> 4단 Trust(소프트 세이지 #EDF3F0) -> 5단 Cue(#FFFFFF + 풀블리드 브랜드)
   if (hsl.h >= 115 && hsl.h <= 185 && hsl.l <= 42) {
-    return { lt: '#F6F5F0', cardTint: '#F2F6F4' };
+    return { lt: '#F7F5EF', painBg: '#F7F5EF', trustBg: '#EDF3F0', cardTint: '#F2F6F4' };
   }
   // 웜 브라운·에스프레소 계열
   if (hsl.h >= 12 && hsl.h <= 48 && hsl.l <= 40) {
-    return { lt: '#FBF9F6', cardTint: '#F5F1EC' };
+    return { lt: '#F7F5EF', painBg: '#F7F5EF', trustBg: '#F3EFEA', cardTint: '#F5F1EC' };
   }
   // 차콜·네이비·딥 블루 계열
   if (hsl.h >= 195 && hsl.h <= 245 && hsl.l <= 36) {
-    return { lt: '#F6F7F9', cardTint: '#F0F4F8' };
+    return { lt: '#F7F5EF', painBg: '#F7F5EF', trustBg: '#EDF2F7', cardTint: '#F0F4F8' };
   }
   return {
-    lt: mixHex('#FAF9F6', p, 0.065),
-    cardTint: mixHex('#F8FAFC', p, 0.055)
+    lt: '#F7F5EF',
+    painBg: '#F7F5EF',
+    trustBg: mixHex('#FFFFFF', p, 0.085),
+    cardTint: mixHex('#F8FAFC', p, 0.06)
   };
 }
 function computeBrandHarmonyTokens(primaryHex, secondaryHex) {
@@ -1579,15 +1618,15 @@ function computeBrandHarmonyTokens(primaryHex, secondaryHex) {
   const gradMid = shade(p, isDark ? -0.14 : -0.08);
   const gradEnd = shade(p, isDark ? -0.28 : -0.18);
   const footRgb = hexToRgb(shade(p, -0.45));
-  const tintSurface = mixHex(p, '#F4EFE4', 0.86);
-  const softHl = 'rgba(' + r + ',' + g + ',' + b + ',0.16)';
+  const softHl = 'rgba(243,231,201,0.78)';
   const thumbFeather = 'linear-gradient(90deg, rgb(' + r + ',' + g + ',' + b + ') 0%, rgb(' + r + ',' + g + ',' + b + ') 39%, rgba(' + r + ',' + g + ',' + b + ',0.92) 47%, rgba(' + r + ',' + g + ',' + b + ',0.52) 59%, rgba(' + r + ',' + g + ',' + b + ',0.12) 74%, rgba(' + r + ',' + g + ',' + b + ',0) 88%)';
   return {
     primary: p,
     secondary: sc,
+    painBg: tint.painBg || '#F7F5EF',
+    trustBg: tint.trustBg || '#EDF3F0',
     rgb: [r, g, b],
     cardTint: tint.cardTint,
-    tintSurface: tintSurface,
     softHl: softHl,
     thumbFeather: thumbFeather,
     dk: shade(p, -0.22),
@@ -1662,10 +1701,212 @@ function stripInternalMetaLabels(str) {
   return balanceAndCleanPunctuation(s);
 }
 
+/* ═══════════════ V5.0 수술 1: 미완결 어미·매달린 고유명사 차단 가드 & 한국어 균등 줄바꿈(외톨이 0건) 엔진 ═══════════════ */
+const COMPLETE_CLOSING_NOUN_RE = /^(?:가이드|리포트|체크리스트|기준|솔루션|상담|방법|로드맵|자료집|안내서|안내|비법|원칙|시스템|코칭|놀이법|매뉴얼|처방|전략|루틴|혜택|특전|브리핑|프로그램|커리큘럼|이야기|선물|약속|동행|점검|진단|체험|모집|특강|강의|클래스|키트|패키지|노하우|비결|포인트|구성|순서|일정|원인|차이|변화|기록|이유|답|팁|시작|준비|계획|비교|요약|핵심|관찰|놀이|발달|치료|교육|관리|케어|지원|연계|안심|공감|소통|성장)$/;
+const SAFE_ENDING_WORD_RE = /(?:문의|동의|주의|강의|편의|정의|회의|결의|선의|성의|진의|취의|예외|범위|신뢰|가을|마을|노을|겨울|거울|하늘|그늘|약속|계속|연속|신속|가속|접속|후속|소속|만족|하세요|해요|예요|에요|돼요|가요|나요|까요|어요|아요|니다|습니다|세요|셔요)$/;
+
+function hasDanglingKoreanEnding(str) {
+  const s = String(str || '').replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').replace(/["“”'‘’.,!?·…]+$/g, '').trim();
+  if (!s) return true;
+  // 1) 수식어 뒤 고유명사·호칭만 덩그러니 매달린 경우 (예: "부모를 위한 민건홍", "아이에게 전하는 김철수")
+  const modTail = s.match(/(?:위한|전하는|알려주는|들려주는|드리는|만드는|이끄는|추천하는|제안하는|정리한|준비한|함께하는)\s+([가-힣]{2,4})(?:\s+(?:원장|대표|소장|선생님|박사|교수|치료사|강사)(?:님)?)?$/);
+  if (modTail) {
+    const tailNoun = modTail[1];
+    if (!COMPLETE_CLOSING_NOUN_RE.test(tailNoun) || /(?:원장|대표|소장|선생님|박사|교수|치료사|강사)(?:님)?$/.test(s)) {
+      return true;
+    }
+  }
+  // 2) 소유격 호칭 또는 완결 목적어 없는 호칭 끝맺음 (예: "민건홍 원장의", "대표의", "소장의", "선생님의", "민건홍 원장")
+  if (/(?:원장|대표|소장|선생님|박사|교수|치료사|강사|전문가|센터장|실장|팀장)(?:님)?(?:의)?$/.test(s)) {
+    return true;
+  }
+  // 3) 미완결 관형어·접속어·의존명사·조사 끝맺음 (위한/통한/대한/있는/하는/되는/속/및/즉/의/을/를/에/에서)
+  if (/(?:^|\s)(?:위한|통한|대한|있는|없는|하는|되는|속|속에서|및|즉|또는|그리고|하지만|그러나|위해|통해|관한|향한|따른|같은|라는|라고|의|을|를|에|에서|으로|로|과|와|은|는|이|가)$/.test(s)) {
+    return true;
+  }
+  if (!SAFE_ENDING_WORD_RE.test(s) && /(?:위한|통한|대한|있는|없는|하는|되는|불안한|막막한|복잡한|어려운|기다리는|고민하는|시작하는|원하는)$/.test(s)) {
+    return true;
+  }
+  if (!SAFE_ENDING_WORD_RE.test(s) && s.length >= 6 && /(?:에서|으로|을|를|의|에)$/.test(s)) {
+    return true;
+  }
+  return false;
+}
+
+function balanceKoreanLines(text, maxCharsPerLine) {
+  const raw = String(text == null ? '' : text).replace(/\r\n/g, '\n').trim();
+  if (!raw) return '';
+  const maxC = Math.max(8, Number(maxCharsPerLine) || 16);
+
+  function balanceParagraph(para) {
+    const clean = para.replace(/\s+/g, ' ').trim();
+    if (!clean) return '';
+    const tokens = clean.split(' ').filter(Boolean);
+    if (tokens.length <= 1) return clean;
+    if (cpLen(clean) <= maxC) return clean;
+
+    // 2줄 균등 분할 우선 (3어절 이상이면 마지막 줄 1단어 외톨이 원천 봉쇄)
+    let targetLines = Math.max(2, Math.ceil(cpLen(clean) / maxC));
+    if (tokens.length <= 3) targetLines = 2;
+    else if (targetLines > Math.floor(tokens.length / 2)) targetLines = Math.max(2, Math.floor(tokens.length / 2));
+
+    if (targetLines === 2) {
+      let bestScore = Infinity;
+      let bestPair = null;
+      for (let k = 1; k < tokens.length; k++) {
+        const l1Words = tokens.slice(0, k);
+        const l2Words = tokens.slice(k);
+        const l1 = l1Words.join(' ');
+        const l2 = l2Words.join(' ');
+        const len1 = cpLen(l1);
+        const len2 = cpLen(l2);
+        let score = Math.abs(len1 - len2) * 3;
+        // 외톨이 1단어 방지 (3어절 이상 문장에서 마지막 줄 1어절 금지)
+        if (tokens.length >= 3 && l2Words.length === 1) score += 2000;
+        if (tokens.length >= 4 && l1Words.length === 1) score += 600;
+        if (len1 > maxC + 2) score += (len1 - maxC) * 40;
+        if (len2 > maxC + 2) score += (len2 - maxC) * 40;
+        // 쉼표·마침표·물음표 뒤 줄바꿈 우대
+        if (/[,.!?]$/.test(l1)) score -= 18;
+        // 따옴표 중간 분리 회피
+        if ((l1.match(/"/g) || []).length % 2 === 1) score += 80;
+        if (score < bestScore) {
+          bestScore = score;
+          bestPair = [l1, l2];
+        }
+      }
+      return bestPair ? bestPair.join('\n') : clean;
+    }
+
+    // 3줄 이상: 균등 분할 후 마지막 줄 1단어 외톨이 자동 구제
+    const avgTarget = Math.ceil(cpLen(clean) / targetLines);
+    const lines = [];
+    let cur = [];
+    for (let i = 0; i < tokens.length; i++) {
+      const cand = cur.concat(tokens[i]).join(' ');
+      if (cur.length > 0 && cpLen(cand) > Math.max(avgTarget, maxC) && lines.length < targetLines - 1) {
+        lines.push(cur);
+        cur = [tokens[i]];
+      } else {
+        cur.push(tokens[i]);
+      }
+    }
+    if (cur.length) lines.push(cur);
+    // 외톨이 마지막 줄 방지: 마지막 줄이 1어절이고 직전 줄이 3어절 이상이면 1어절 내려 균형 맞춤
+    while (lines.length >= 2 && lines[lines.length - 1].length === 1 && lines[lines.length - 2].length >= 2) {
+      const moved = lines[lines.length - 2].pop();
+      lines[lines.length - 1].unshift(moved);
+      if (lines[lines.length - 2].length === 0) lines.splice(lines.length - 2, 1);
+    }
+    return lines.map(arr => arr.join(' ')).join('\n');
+  }
+
+  const rawLines = raw.split('\n').map(x => x.trim()).filter(Boolean);
+  // 이미 2줄 이상으로 명시된 경우: 각 줄이 maxC를 초과하지 않고 외톨이가 없으면 유지, 아니면 단락별 균형 분할
+  if (rawLines.length >= 2) {
+    const alreadyBalanced = rawLines.every((ln, idx) => {
+      const wc = ln.split(/\s+/).filter(Boolean).length;
+      const isLastOrphan = (idx === rawLines.length - 1) && wc === 1 && rawLines.reduce((a, b) => a + b.split(/\s+/).filter(Boolean).length, 0) >= 3;
+      return cpLen(ln) <= maxC + 1 && !isLastOrphan;
+    });
+    if (alreadyBalanced) return rawLines.join('\n');
+    // 각 명시 줄 중 너무 긴 줄만 분할하되 전체가 1문장이면 통합 균등 분할
+    const mergedAll = rawLines.join(' ');
+    if (rawLines.length === 2 && !/[.!?]$/.test(rawLines[0]) && cpLen(mergedAll) <= maxC * 2 + 2) {
+      return balanceParagraph(mergedAll);
+    }
+    return rawLines.map(ln => balanceParagraph(ln)).join('\n');
+  }
+  return balanceParagraph(rawLines[0]);
+}
+
+function composeBalancedHeroHeadline(rawText, styleKey, material) {
+  const sk = normalizeLandingStyle(styleKey) || 'empathy_story';
+  const mat = material || {};
+  const domainKey = mat.domainKey || detectLandingDomain((rawText || '') + ' ' + (mat.fullCorpus || ''));
+  const shortBrand = (mat.shortBrand || mat.brandName || '전문 센터').trim();
+  const hay = String((rawText || '') + ' ' + (mat.fullCorpus || ''));
+  const isAba = domainKey === 'child_dev_aba';
+  const isEdu = domainKey === 'academy_edu';
+  const isMed = domainKey === 'medical_clinic';
+  const isFit = domainKey === 'fitness_rehab';
+
+  // 원재료가 이미 18~28자 완결형이고 미완결 어미·매달린 고유명사가 없을 때만 살려서 균형 분할
+  const cleanedRaw = stripInternalMetaLabels(rawText || '').replace(/\r\n/g, '\n').trim();
+  const flatLen = cpLen(cleanedRaw.replace(/\n/g, ''));
+  const isExplicitSameStyle = !mat.originalStyle || mat.originalStyle === sk;
+  if (cleanedRaw && isExplicitSameStyle && flatLen >= 14 && flatLen <= 28 && !isBrokenOrTruncatedText(cleanedRaw) && !hasDanglingKoreanEnding(cleanedRaw) && !/기다리보라/.test(cleanedRaw)) {
+    return balanceKoreanLines(cleanedRaw, 15);
+  }
+
+  // 원재료가 길거나 미완결이면 절대 중간을 자르지 않고 공백 포함 18~28자 이내 2줄 완결 카피로 재조립
+  if (sk === 'empathy_story') {
+    if (isAba) {
+      if (/위로|기다리|기다려|말\s*트|아빠도/.test(hay)) {
+        return '"기다리면 트인다"는 위로 속,\n지금 정말 괜찮을까요?';
+      }
+      if (/불안|혼자|부모|관찰/.test(hay)) {
+        return '혼자 불안한 영유아 부모를 위한\n일상 발달 관찰 가이드';
+      }
+      return '우리 아이 발달 골든타임,\n집에서 먼저 체크하세요';
+    }
+    if (isEdu) return '공부해도 제자리 성적,\n전략부터 바로잡으세요';
+    if (isMed) return '미뤄둔 건강 신호,\n지금 정확히 점검하세요';
+    if (isFit) return '뻐근한 목과 어깨,\n내 몸에 맞게 교정하세요';
+    return balanceKoreanLines(shortBrand + ' 핵심 가이드,\n가장 쉽게 만나보세요', 15);
+  }
+  if (sk === 'authority_expert') {
+    if (isAba) return '기대만큼 변화가 더디다면,\n치료 기준부터 점검하세요';
+    if (isEdu) return '성적 변화가 정체되었다면,\n진단 기준부터 바로잡으세요';
+    if (isMed || isFit) return '반복되는 불편의 원인,\n임상 기준으로 진단하세요';
+    return '결과가 다른 핵심 기준,\n전문 체계로 점검하세요';
+  }
+  if (sk === 'benefit_commerce') {
+    if (isAba) return '우리 아이 발달 가이드,\n전용 혜택으로 받아보세요';
+    return balanceKoreanLines(shortBrand + ' 맞춤 가이드,\n전용 혜택으로 받아보세요', 15);
+  }
+  // event_recruit
+  if (isAba) return '영유아 발달 특별 브리핑,\n선착순 모집에 참여하세요';
+  return balanceKoreanLines(shortBrand + ' 특별 브리핑,\n선착순 모집에 참여하세요', 15);
+}
+
+function diversifyPainEndings(items, domainKey) {
+  const arr = (Array.isArray(items) ? items : []).map(x => String(x || '').trim()).filter(Boolean);
+  if (arr.length < 2) return arr;
+  const fallbackEndings = ['괜찮을까요?', '막막하기만 해요', '어디서부터 시작할까요?'];
+  const seenEndings = new Set();
+  return arr.map((item, idx) => {
+    const clean = item.replace(/\s+/g, ' ').trim();
+    const endMatch = clean.match(/([가-힣]{2,5}[.?!]?)$/);
+    const endKey = endMatch ? endMatch[1].replace(/[.?!]$/, '') : '';
+    if (endKey && seenEndings.has(endKey)) {
+      // 동일 종결어미(예: ~불안해요 중복) 감지 시 자연스러운 대체 종결로 다양화
+      if (/불안해요\.?$/.test(clean)) {
+        const rep = idx === 1 ? '마음이 막막하기만 해요' : '어디서부터 시작할까요?';
+        seenEndings.add(rep.slice(-4));
+        return clean.replace(/(?:계속\s*)?불안해요\.?$/, rep);
+      }
+      if (/막막해요\.?$/.test(clean)) {
+        const rep = idx === 0 ? '정말 괜찮을까요?' : '어디서부터 시작할까요?';
+        seenEndings.add(rep.slice(-4));
+        return clean.replace(/막막해요\.?$/, rep);
+      }
+      if (/모르겠어요\.?$/.test(clean)) {
+        const rep = fallbackEndings[idx % fallbackEndings.length];
+        seenEndings.add(rep.slice(-4));
+        return clean.replace(/모르겠어요\.?$/, rep);
+      }
+    }
+    if (endKey) seenEndings.add(endKey);
+    return clean;
+  });
+}
+
 function isBrokenOrTruncatedText(str) {
   const s = String(str || '').trim();
   if (!s) return true;
   if (hasInternalMetaPollution(s)) return true;
+  if (hasDanglingKoreanEnding(s)) return true;
   if ((s.match(/\(/g) || []).length !== (s.match(/\)/g) || []).length) return true;
   if ((s.match(/\[/g) || []).length !== (s.match(/\]/g) || []).length) return true;
   if ((s.match(/"/g) || []).length % 2 === 1) return true;
@@ -1865,7 +2106,7 @@ function buildDomainCopyPack(domainKey, ctx) {
     const shortBrand = brand.replace(/\s*아동발달연구소.*$/, '').trim() || brand;
     return {
       defaultHeadline: isWaitQuote
-        ? '"기다리면 말 트인다"는 말,\n지금 정말 괜찮을까요?'
+        ? '"기다리면 트인다"는 위로 속,\n지금 정말 괜찮을까요?'
         : '우리 아이 발달 골든타임,\n집에서 먼저 체크하세요',
       defaultSubhead: shortBrand + ' 원장이 정리한 가정 관찰·놀이 핵심 기준',
       badgeLabel: shortBrand + ' · ' + offer,
@@ -1878,25 +2119,25 @@ function buildDomainCopyPack(domainKey, ctx) {
       painTitle: '혹시 이런 마음으로\n망설이고 계신가요?',
       painLead: '',
       painItems: [
-        '"크면 다 말 트인다"는데 속은 계속 불안해요',
-        '대학병원·센터 예약 대기만 수개월째예요',
-        '기다리는 동안 집에서 어떻게 놀아줄까요?'
+        '"크면 트인다"는 말,\n정말 기다려도 괜찮을까요?',
+        '병원·센터 대기만 수개월째,\n하루하루 막막하기만 해요',
+        '기다리는 동안 집에서\n어디서부터 시작할까요?'
       ],
-      painBridge: '막연히 기다리지 마세요.\n오늘 집에서 바로 시작하는 관찰 기준을 담았습니다.',
+      painBridge: '막연히 기다리지 마세요.\n집에서 바로 쓰는 관찰 기준입니다.',
       solutionTitle: '기다리는 시간 동안 바로 시작하는 핵심 가이드',
       solutionPillars: [
         hasCue
-          ? '호명·눈맞춤·가리키기 점검 — 일상 속 영유아 소통 단서를 쉽게 확인해요'
-          : '일상 소통 단서 체크리스트 — 아이의 시선과 반응을 단계별로 점검해요',
+          ? '호명·눈맞춤·가리키기 점검 — 일상 속 소통 단서를 쉽게 확인해요'
+          : '일상 소통 단서 체크리스트 — 아이 시선과 반응을 단계별로 점검해요',
         hasSocialAbc
-          ? 'Social ABCs 가정 놀이 코칭 — 아이의 시선과 반응을 이끄는 놀이법이에요'
+          ? 'Social ABCs 가정 놀이 코칭 — 시선과 반응을 이끄는 일상 놀이법이에요'
           : '가정 상호작용 놀이 코칭 — 집에서 바로 실천하는 즐거운 소통 놀이예요',
         hasEibi
-          ? 'EIBI·IEP 발달 로드맵 안내 — 검증된 임상 근거로 다음 단계를 준비해요'
+          ? 'EIBI·IEP 발달 로드맵 안내 — 임상 근거로 다음 단계를 미리 준비해요'
           : '단계별 발달 지원 로드맵 — 전문가 기준으로 우리 아이 방향을 잡아요'
       ],
       trustTitle: '진심을 담아 함께 동행하겠습니다',
-      trustStat: brand + ' 임상 경험을 바탕으로 집에서 바로 쓰는 기준만 담았습니다.',
+      trustStat: shortBrand + ' 원장의 임상 경험으로\n집에서 바로 쓰는 기준만 담았습니다.',
       targetPersona: '언어·소통 발달이 걱정되거나 진단 대기 중인 영유아 부모님',
       immediateDeliverable: offer + ' 핵심 자료와 실천 체크리스트 즉시 발송',
       cueBenefit: '가이드 즉시 발송'
@@ -2083,7 +2324,7 @@ function sanitizeAndDecomposeCampaignJson(rawData) {
   const coreOffer = extractShortCoreOffer(domainKey, fullCorpus, brandName, labeled.benefit || essence.coreOffer || '');
   const pack = buildDomainCopyPack(domainKey, { brandName: brandName, coreOffer: coreOffer, fullCorpus: fullCorpus });
 
-  // 1) cleanHeadline 결정 (오염/절단 없는 완결형 후킹 헤드라인)
+  // 1) cleanHeadline 결정 (V5.0: 미완결 어미·매달린 고유명사 0건, 18~28자 완결 2줄 컴포저)
   let cleanHeadline = '';
   const headCandidates = [
     labeled.headline,
@@ -2093,14 +2334,18 @@ function sanitizeAndDecomposeCampaignJson(rawData) {
   ];
   for (let i = 0; i < headCandidates.length; i++) {
     const c = balanceAndCleanPunctuation(headCandidates[i]);
-    if (c && cpLen(c) >= 10 && !isBrokenOrTruncatedText(c) && !/^카카오로\s*1초/.test(c)) {
-      cleanHeadline = c;
+    if (c && cpLen(c) >= 10 && cpLen(c) <= 28 && !isBrokenOrTruncatedText(c) && !hasDanglingKoreanEnding(c) && !/^카카오로\s*1초/.test(c)) {
+      cleanHeadline = balanceKoreanLines(c, 15);
       break;
     }
   }
-  // 잘린 따옴표 조각("아빠 등)이나 어색한 오탈자("기다리보라는") 보정
-  if (!cleanHeadline || isBrokenOrTruncatedText(cleanHeadline) || /기다리보라/.test(cleanHeadline)) {
-    cleanHeadline = pack.defaultHeadline;
+  if (!cleanHeadline || isBrokenOrTruncatedText(cleanHeadline) || hasDanglingKoreanEnding(cleanHeadline) || /기다리보라/.test(cleanHeadline)) {
+    cleanHeadline = composeBalancedHeroHeadline(headCandidates[0] || headCandidates[2] || '', resolvedStyle, {
+      brandName: brandName,
+      shortBrand: brandName ? brandName.replace(/\s*(?:아동발달연구소|연구소|클리닉|센터|컨설팅|스튜디오)$/, '').trim() : '',
+      domainKey: domainKey,
+      fullCorpus: fullCorpus
+    });
   }
 
   // 2) cleanSubhead 결정 (cleanHeadline과 중복되지 않는 완결형 부제)
@@ -2291,7 +2536,7 @@ const LANDING_STYLE_META = {
     thumbDot: 'EXPERT',
     shortDesc: '핵심 진단 · 구조적 원인 · 3단계 전문 시스템',
     flow: ['1단 진단·권위 히어로', '2단 구조적 원인 점검', '3단 3단계 전문 시스템', '4단 임상 원칙·전문성', '5단 1:1 전문 예약'],
-    stepPrefix: i => 'Step 0' + (i + 1),
+    stepPrefix: i => 'STEP 0' + (i + 1),
     eyebrows: {
       b2: '왜 기대만큼 변화가 더뎠을까요? · 핵심 점검',
       b3: '데이터·원칙 기반 3단계 프로세스',
@@ -2327,7 +2572,7 @@ const LANDING_STYLE_META = {
     thumbDot: 'EVENT',
     shortDesc: '특별 모집 브리핑 · 참여 대상 · 세션 커리큘럼',
     flow: ['1단 모집 브리핑 히어로', '2단 필수 참여 대상', '3단 세션 커리큘럼 (Part 01~03)', '4단 주최 소개·사전 특전', '5단 마감 전 자리 신청'],
-    stepPrefix: i => 'Part 0' + (i + 1),
+    stepPrefix: i => 'PART 0' + (i + 1),
     eyebrows: {
       b2: '이번 모집, 이런 분은 꼭 참여하세요',
       b3: '알차게 준비한 핵심 프로그램 순서',
@@ -2450,8 +2695,8 @@ function buildStylePersuasionBundle(styleKey, material, opts) {
   const origPains = (Array.isArray(mat.painPoints) && mat.painPoints.length >= 3)
     ? mat.painPoints.slice(0, 3)
     : domainPack.painItems;
-  const cleanHeroOrig = (mat.cleanHeadline && !isBrokenOrTruncatedText(mat.cleanHeadline) && cpLen(mat.cleanHeadline.replace(/\n/g, '')) <= 34)
-    ? mat.cleanHeadline : '';
+  const cleanHeroOrig = (mat.cleanHeadline && !isBrokenOrTruncatedText(mat.cleanHeadline) && !hasDanglingKoreanEnding(mat.cleanHeadline) && cpLen(mat.cleanHeadline.replace(/\n/g, '')) <= 28)
+    ? balanceKoreanLines(mat.cleanHeadline, 15) : '';
   const useOriginalHero = !!(opts.useOriginalHero && mat.originalStyle === sk && cleanHeroOrig);
   const isAba = domainKey === 'child_dev_aba';
   const isEdu = domainKey === 'academy_edu';
@@ -2459,20 +2704,20 @@ function buildStylePersuasionBundle(styleKey, material, opts) {
 
   function compactOneLine(raw, maxC, fb) {
     const c = smartCompleteCopy(raw, maxC, { fallback: fb });
-    return (c && !isBrokenOrTruncatedText(c)) ? c : fb;
+    return (c && !isBrokenOrTruncatedText(c) && !hasDanglingKoreanEnding(c)) ? c : fb;
   }
 
   function ensurePillarPair(raw, idx, defaultSub) {
     const clean = stripInternalMetaLabels(raw).replace(/^(?:정밀 평가·분석|데이터 기반 맞춤 설계|체계적 기록·수퍼비전|핵심 구성 \d+)\s*[—:\-]\s*/, '');
     if (clean.indexOf(' — ') !== -1) {
       const parts = clean.split(' — ');
-      return compactOneLine(parts[0], 20, '핵심 가이드 ' + (idx + 1)) + ' — ' + compactOneLine(parts.slice(1).join(' '), 30, defaultSub);
+      return compactOneLine(parts[0], 18, '핵심 가이드 ' + (idx + 1)) + ' — ' + compactOneLine(parts.slice(1).join(' '), 28, defaultSub);
     }
     const parM = clean.match(/^([^(]+)\(([^)]+)\)$/);
     if (parM) {
-      return compactOneLine(parM[1], 20, '핵심 가이드 ' + (idx + 1)) + ' — ' + compactOneLine(parM[2], 30, defaultSub);
+      return compactOneLine(parM[1], 18, '핵심 가이드 ' + (idx + 1)) + ' — ' + compactOneLine(parM[2], 28, defaultSub);
     }
-    return compactOneLine(clean, 22, '핵심 가이드 ' + (idx + 1)) + ' — ' + defaultSub;
+    return compactOneLine(clean, 20, '핵심 가이드 ' + (idx + 1)) + ' — ' + defaultSub;
   }
 
   let heroTag = '';
@@ -2508,11 +2753,7 @@ function buildStylePersuasionBundle(styleKey, material, opts) {
       : (shortBrand + ' · 공감 실천 가이드');
     heroTitle = useOriginalHero
       ? cleanHeroOrig
-      : (isAba
-        ? (/아빠도|말\s*트|기다려|기다리/.test(mat.fullCorpus || '')
-          ? '"기다리면 트인다"는 말,\n지금 정말 괜찮을까요?'
-          : '우리 아이 발달 골든타임,\n집에서 먼저 체크하세요')
-        : domainPack.defaultHeadline);
+      : composeBalancedHeroHeadline(mat.cleanHeadline || '', 'empathy_story', mat);
     heroSub = isAba
       ? (shortBrand + ' 원장이 정리한 가정 관찰·놀이 핵심 기준')
       : compactOneLine(mat.cleanSubhead, 32, domainPack.defaultSubhead);
@@ -2520,28 +2761,29 @@ function buildStylePersuasionBundle(styleKey, material, opts) {
     painTitle = '혹시 이런 마음으로\n망설이고 계신가요?';
     painLead = '';
     const safePains = origPains
-      .filter(p => !isTooSimilarCopy(p, heroTitle) && !isTooSimilarCopy(p, heroSub) && !isBrokenOrTruncatedText(p))
-      .map((p, idx) => cpLen(p) <= 32 ? p : (domainPack.painItems[idx] || compactOneLine(p, 30, domainPack.painItems[idx] || '혼자 고민하며 막막하게 기다리는 마음')));
-    painItems = safePains.length === 3 ? safePains : domainPack.painItems.slice(0, 3);
+      .filter(p => !isTooSimilarCopy(p, heroTitle) && !isTooSimilarCopy(p, heroSub) && !isBrokenOrTruncatedText(p) && !hasDanglingKoreanEnding(p))
+      .map((p, idx) => cpLen(p.replace(/\n/g, '')) <= 26 ? p : (domainPack.painItems[idx] || compactOneLine(p, 24, domainPack.painItems[idx] || '혼자 고민하며 막막하기만 해요')));
+    painItems = diversifyPainEndings(safePains.length === 3 ? safePains : domainPack.painItems.slice(0, 3), domainKey)
+      .map(p => balanceKoreanLines(p, 14));
     painBridge = isAba
-      ? '막연히 기다리지 마세요.\n오늘 집에서 바로 시작하는 관찰 기준을 담았습니다.'
-      : '혼자 고민하지 마세요.\n오늘 바로 시작하는 따뜻한 실천 가이드를 담았습니다.';
+      ? '막연히 기다리지 마세요.\n집에서 바로 쓰는 관찰 기준입니다.'
+      : '혼자 고민하지 마세요.\n오늘 바로 쓰는 실천 가이드입니다.';
     solTitle = isAba ? '기다리는 시간 동안 바로 시작하는 핵심 가이드' : '부담 없이 오늘 바로 시작하는 3단계 실천 가이드';
     solPoints = isAba
       ? domainPack.solutionPillars.slice(0, 3)
-      : pillars.map((p, i) => ensurePillarPair(p, i, domainPack.solutionPillars[i] ? (domainPack.solutionPillars[i].split(' — ')[1] || '일상에서 바로 실천하는 핵심 내용이에요') : '일상에서 바로 실천하는 핵심 내용이에요'));
+      : pillars.map((p, i) => ensurePillarPair(p, i, domainPack.solutionPillars[i] ? (domainPack.solutionPillars[i].split(' — ')[1] || '일상에서 바로 쓰는 핵심 실천법이에요') : '일상에서 바로 쓰는 핵심 실천법이에요'));
     trustTitle = '진심을 담아 함께 동행하겠습니다';
     trustStat = isAba
-      ? (shortBrand + ' 원장의 임상 경험으로 집에서 바로 쓰는 기준만 담았습니다.')
-      : compactOneLine(mat.trustStat, 36, domainPack.trustStat);
+      ? (shortBrand + ' 원장의 임상 경험으로\n집에서 바로 쓰는 기준만 담았습니다.')
+      : balanceKoreanLines(compactOneLine(mat.trustStat, 34, domainPack.trustStat), 17);
     rec1Title = '추천 대상';
     rec1Body = isAba
-      ? '언어·소통 발달이 걱정되거나 진단 대기 중인 영유아 부모님'
-      : compactOneLine(mat.targetPersona, 34, domainPack.targetPersona);
+      ? '언어·소통 발달이 걱정되거나\n진단 대기 중인 영유아 부모님'
+      : balanceKoreanLines(compactOneLine(mat.targetPersona, 32, domainPack.targetPersona), 16);
     rec2Title = '신청 즉시 혜택';
     rec2Body = isAba
-      ? (offer + ' 핵심 자료와 실천 체크리스트 즉시 발송')
-      : compactOneLine(mat.immediateDeliverable, 34, domainPack.immediateDeliverable);
+      ? (offer + ' 핵심 자료와\n실천 체크리스트 즉시 발송')
+      : balanceKoreanLines(compactOneLine(mat.immediateDeliverable, 32, domainPack.immediateDeliverable), 16);
     sumMethod = '카카오 3초 신청';
     sumBenefit = '가이드 즉시 발송';
     sumTiming = '무료 열람 · 1:1 안내';
@@ -2557,13 +2799,7 @@ function buildStylePersuasionBundle(styleKey, material, opts) {
       : (shortBrand + ' · 전문 기준 리포트');
     heroTitle = useOriginalHero
       ? cleanHeroOrig
-      : (isAba
-        ? '기대만큼 변화가 더디다면,\n치료 기준부터 점검하세요'
-        : isEdu
-        ? '성적 변화가 정체되었다면,\n진단 기준부터 바로잡으세요'
-        : isMed
-        ? '반복되는 불편의 원인,\n임상 기준으로 진단하세요'
-        : '결과가 다른 핵심 기준,\n전문 체계로 점검하세요');
+      : composeBalancedHeroHeadline(mat.cleanHeadline || '', 'authority_expert', mat);
     heroSub = isAba
       ? (shortBrand + ' 임상 데이터 기반 핵심 중재 기준 안내')
       : (shortBrand + '의 검증된 전문 원칙과 체계적 분석 기준');
@@ -2580,44 +2816,44 @@ function buildStylePersuasionBundle(styleKey, material, opts) {
       ? '기존 치료에서 놓치기 쉬운\n3가지 구조적 원인'
       : '기대만큼 변화가 더뎠던\n3가지 구조적 원인';
     painLead = '';
-    painItems = isAba ? [
-      '초기 기능 평가 없이 감에 의존한 회기 반복',
-      '센터 과제만 반복되고 가정 소통은 단절된 구조',
-      '데이터 기록·수퍼비전 없이 변화 확인 불가'
+    painItems = (isAba ? [
+      '초기 평가 없이 감에\n의존한 회기 반복',
+      '센터 과제와 가정 소통이\n단절된 치료 구조',
+      '데이터·수퍼비전 없이\n변화 확인이 어려운 구조'
     ] : isEdu ? [
-      '오답 분석 없이 문제집 양만 늘리는 학습 구조',
-      '개념 구멍과 풀이 습관을 놓친 획일적 진도',
-      '주간 성취 추적과 피드백이 빠진 시험 대비'
+      '오답 분석 없이 문제량만\n늘리는 학습 구조',
+      '개념 구멍과 습관을 놓친\n획일적 진도 반복',
+      '주간 추적과 피드백이\n빠진 시험 대비'
     ] : isMed ? [
-      '근본 원인 평가 없이 증상 완화만 반복하는 관리',
-      '내 체형·생활 데이터를 놓친 획일화된 가이드',
-      '경과 기록과 전문가 피드백이 끊긴 재발 구조'
+      '원인 평가 없이 증상만\n반복 완화하는 관리',
+      '내 체형 데이터를 놓친\n획일화된 일상 가이드',
+      '경과 기록과 피드백이\n끊긴 재발 구조'
     ] : [
-      '객관적 현황 진단 없이 경험에만 의존한 접근',
-      '핵심 원인과 우선순위를 놓친 시행착오 누적',
-      '실행 후 데이터 점검과 피드백이 없는 구조'
-    ];
-    painBridge = '감이 아닌 객관적 임상 데이터로,\n눈에 보이는 변화의 기준을 다시 세웁니다.';
+      '객관적 진단 없이 감에\n의존한 기존 접근',
+      '핵심 우선순위를 놓친\n시행착오 누적 구조',
+      '실행 후 데이터 점검이\n빠진 관리 체계'
+    ]).map(p => balanceKoreanLines(p, 14));
+    painBridge = '감이 아닌 객관적 임상 데이터로,\n변화의 기준을 다시 세웁니다.';
     solTitle = '결과를 만드는 체계적인 3단계 전문 시스템';
     solPoints = isAba ? [
-      '정밀 평가·분석 — 호명·눈맞춤·가리키기 소통 지표를 점검해요',
-      '데이터 기반 맞춤 설계 — Social ABCs 가정 연계 루틴을 설계해요',
-      '체계적 기록·수퍼비전 — EIBI·IEP 임상 근거로 변화를 추적해요'
+      '정밀 평가·분석 — 호명·눈맞춤 소통 지표를 점검해요',
+      '데이터 기반 맞춤 설계 — Social ABCs 가정 루틴을 설계해요',
+      '체계적 기록·수퍼비전 — EIBI·IEP 근거로 변화를 추적해요'
     ] : [
-      '정밀 평가·분석 — ' + compactOneLine(pillars[0].split(' — ')[0], 24, '객관적 현황과 핵심 지표를 진단해요'),
-      '데이터 기반 맞춤 설계 — ' + compactOneLine(pillars[1].split(' — ')[0], 24, '개인별 목표와 실행 계획을 수립해요'),
-      '체계적 기록·수퍼비전 — ' + compactOneLine(pillars[2].split(' — ')[0], 24, '지속적인 추적과 전문가 피드백을 제공해요')
+      '정밀 평가·분석 — ' + compactOneLine(pillars[0].split(' — ')[0], 22, '객관적 현황과 지표를 진단해요'),
+      '데이터 기반 맞춤 설계 — ' + compactOneLine(pillars[1].split(' — ')[0], 22, '개인별 목표와 계획을 수립해요'),
+      '체계적 기록·수퍼비전 — ' + compactOneLine(pillars[2].split(' — ')[0], 22, '지속 추적과 피드백을 제공해요')
     ];
     trustTitle = '연구 근거와 원칙으로 증명합니다';
     trustStat = isAba
-      ? '검증된 ABA 연구 근거와 수퍼비전 원칙으로 실제 변화를 기록합니다.'
-      : (shortBrand + '는 검증된 연구 근거와 현장 원칙으로 실질적 변화를 증명합니다.');
+      ? '검증된 ABA 연구 근거와 수퍼비전으로\n실제 변화를 데이터로 기록합니다.'
+      : balanceKoreanLines(shortBrand + '는 검증된 연구 근거와\n현장 원칙으로 변화를 증명합니다.', 17);
     rec1Title = '추천 대상';
     rec1Body = isAba
-      ? '기존 치료 변화가 더뎌 기준 재점검·전원을 고민 중인 보호자님'
-      : '기존 방식의 한계를 점검하고 전문가 진단 로드맵이 필요한 분';
+      ? '기존 치료 변화가 더뎌\n기준 재점검을 고민 중인 보호자님'
+      : '기존 방식의 한계를 점검하고\n전문가 로드맵이 필요한 분';
     rec2Title = '신청 즉시 혜택';
-    rec2Body = '사전 점검 리포트 즉시 발송 및 1:1 전문 상담 우선 안내';
+    rec2Body = '사전 점검 리포트 즉시 발송 및\n1:1 전문 상담 우선 안내';
     sumMethod = '카카오 1:1 간편 접수';
     sumBenefit = '사전 점검 리포트 발송';
     sumTiming = '1:1 전문 상담 우선 안내';
@@ -2630,7 +2866,7 @@ function buildStylePersuasionBundle(styleKey, material, opts) {
     heroTag = '신청 고객 전용 · 스페셜 오퍼';
     heroTitle = useOriginalHero
       ? cleanHeroOrig
-      : (shortBrand + ' 맞춤 가이드,\n전용 혜택으로 바로 받으세요');
+      : composeBalancedHeroHeadline(mat.cleanHeadline || '', 'benefit_commerce', mat);
     heroSub = '복잡한 조건 없이 3초 신청만으로 핵심 구성과 전용 혜택을 드립니다';
     heroSpecs = [
       '핵심 구성 풀패키지',
@@ -2639,30 +2875,30 @@ function buildStylePersuasionBundle(styleKey, material, opts) {
     ];
     painTitle = '비교할수록 분명해지는\n3가지 실질적 차이';
     painLead = '';
-    painItems = isAba ? [
-      '이론만 나열하지 않고 오늘 바로 쓰는 실전 구성',
-      '체크리스트부터 후속 맞춤 가이드까지 한 번에',
-      '회원가입·비용 부담 없이 3초 신청으로 즉시 수령'
+    painItems = (isAba ? [
+      '이론만 나열하지 않고\n오늘 바로 쓰는 실전 구성',
+      '체크리스트부터 후속까지\n한 번에 챙기는 패키지',
+      '회원가입·비용 부담 없이\n3초 신청으로 즉시 수령'
     ] : [
-      '거품은 빼고 만족도 높은 핵심 구성만 압축했어요',
-      '일반 경로엔 없는 신청자 전용 특전을 챙겨드려요',
-      '복잡한 절차 없이 3초 신청으로 즉시 받아보세요'
-    ];
-    painBridge = '신청 한 번으로 핵심 구성과 전용 특전까지\n놓치지 않고 한 번에 챙겨가세요.';
+      '거품은 빼고 만족도 높은\n핵심 구성만 압축했어요',
+      '일반 경로엔 없는 신청자\n전용 특전을 챙겨드려요',
+      '복잡한 절차 없이 3초로\n즉시 편하게 받아보세요'
+    ]).map(p => balanceKoreanLines(p, 14));
+    painBridge = '신청 한 번으로 핵심 구성과\n전용 특전까지 한 번에 챙기세요.';
     solTitle = '만족도를 높이는 3가지 핵심 구성';
     solPoints = isAba ? [
-      '핵심 구성 1 — 호명·눈맞춤·가리키기 실전 체크리스트 제공',
-      '핵심 구성 2 — Social ABCs 가정 놀이 코칭 가이드 제공',
-      '핵심 구성 3 — EIBI·IEP 로드맵 및 채널 전용 후속 혜택'
-    ] : pillars.map((p, idx) => '핵심 구성 ' + (idx + 1) + ' — ' + compactOneLine(p.split(' — ')[0], 26, '실질적 가치를 담은 전용 구성이에요'));
+      '핵심 구성 1 — 호명·눈맞춤 실전 체크리스트 제공',
+      '핵심 구성 2 — Social ABCs 가정 놀이 가이드 제공',
+      '핵심 구성 3 — EIBI·IEP 로드맵과 채널 전용 특전'
+    ] : pillars.map((p, idx) => '핵심 구성 ' + (idx + 1) + ' — ' + compactOneLine(p.split(' — ')[0], 24, '실질적 가치를 담은 전용 구성이에요'));
     trustTitle = '지금 신청하시면 바로 누리는 전용 특전';
-    trustStat = shortBrand + ' 고객님께 가장 높은 만족을 드리는 핵심 구성만 엄선했습니다.';
+    trustStat = balanceKoreanLines(shortBrand + ' 고객님께 만족도 높은\n핵심 구성만 엄선했습니다.', 17);
     rec1Title = '추천 대상';
     rec1Body = isAba
-      ? '검증된 ' + offer + '와 가정 실천 가이드를 알차게 챙길 부모님'
-      : '합리적인 조건과 실질적인 전용 혜택으로 시작하고 싶은 고객님';
+      ? '검증된 ' + offer + '와\n가정 실천 가이드를 챙길 부모님'
+      : '합리적인 조건과 실질적 혜택으로\n시작하고 싶은 고객님';
     rec2Title = '신청 즉시 혜택';
-    rec2Body = '전용 혜택 안내 즉시 카톡 발송 · 채널 친구 추가 특전 우선 제공';
+    rec2Body = '전용 혜택 안내 즉시 카톡 발송 및\n채널 추가 특전 우선 제공';
     sumMethod = '카카오 3초 원클릭 신청';
     sumBenefit = '핵심 구성 + 전용 특전';
     sumTiming = '신청 즉시 카톡 발송';
@@ -2676,7 +2912,7 @@ function buildStylePersuasionBundle(styleKey, material, opts) {
     heroTag = '특별 모집 · 선착순 사전 신청';
     heroTitle = useOriginalHero
       ? cleanHeroOrig
-      : (shortBrand + ' 특별 브리핑,\n선착순 모집에 참여하세요');
+      : composeBalancedHeroHeadline(mat.cleanHeadline || '', 'event_recruit', mat);
     heroSub = '현장에서 바로 쓰는 핵심 노하우와 사전 신청자 전용 특전을 드립니다';
     heroSpecs = [
       '핵심 집중 브리핑',
@@ -2685,26 +2921,26 @@ function buildStylePersuasionBundle(styleKey, material, opts) {
     ];
     painTitle = '하나 이상 해당된다면\n이번 자리를 놓치지 마세요';
     painLead = '';
-    painItems = isAba ? [
-      '우리 아이 관찰 기준과 가정 놀이법을 직접 듣고 싶어요',
-      '헷갈리는 EIBI·IEP 로드맵과 기관 기준을 정리하고 싶어요',
-      '사전 신청자 전용 자료집과 맞춤 후속 안내를 받고 싶어요'
+    painItems = (isAba ? [
+      '우리 아이 관찰 기준과\n놀이법을 직접 듣고 싶어요',
+      '헷갈리는 EIBI·IEP 기준을\n명확히 정리하고 싶어요',
+      '사전 신청자 전용 자료와\n맞춤 안내를 받고 싶어요'
     ] : [
-      '전문가 브리핑으로 시행착오를 확 줄이고 싶어요',
-      '이론보다 현장에 바로 쓰는 실전 커리큘럼이 필요해요',
-      '사전 신청자 전용 자료와 일정 리마인드를 챙기고 싶어요'
-    ];
-    painBridge = '단 한 번의 참여로 막연했던 고민을\n명확한 실행 계획으로 바꿔드립니다.';
+      '전문가 브리핑으로 시행착오를\n확실히 줄이고 싶어요',
+      '이론보다 현장에 바로 쓰는\n실전 커리큘럼이 필요해요',
+      '사전 자료와 일정 리마인드를\n놓치지 않고 챙기고 싶어요'
+    ]).map(p => balanceKoreanLines(p, 14));
+    painBridge = '단 한 번의 참여로 고민을\n명확한 실행 계획으로 바꿉니다.';
     solTitle = '알차게 준비한 핵심 프로그램 순서';
     solPoints = isAba
       ? domainPack.solutionPillars.slice(0, 3)
-      : pillars.map((p, i) => ensurePillarPair(p, i, '실전 사례와 핵심 노하우를 압축해 전해드려요'));
+      : pillars.map((p, i) => ensurePillarPair(p, i, '실전 사례와 핵심 노하우를 압축했어요'));
     trustTitle = '현장 전문가가 직접 진행합니다';
-    trustStat = shortBrand + ' 전문가가 직접 기획해 참여 즉시 실행 가능한 인사이트만 전합니다.';
+    trustStat = balanceKoreanLines(shortBrand + ' 전문가가 직접 기획해\n바로 쓰는 인사이트만 전합니다.', 17);
     rec1Title = '주최 및 진행';
-    rec1Body = shortBrand + ' 현장 전문가가 참여자 눈높이에 맞춰 직접 진행합니다.';
+    rec1Body = balanceKoreanLines(shortBrand + ' 현장 전문가가\n눈높이에 맞춰 직접 진행합니다.', 16);
     rec2Title = '사전 신청 혜택';
-    rec2Body = offer + ' 사전 핵심 자료 즉시 발송 및 일정 자동 리마인드';
+    rec2Body = balanceKoreanLines(offer + ' 사전 핵심 자료 발송 및\n일정 자동 리마인드 제공', 16);
     sumMethod = '카카오 3초 선착순 접수';
     sumBenefit = '참여 확정 + 사전 자료';
     sumTiming = '즉시 안내 · 자동 리마인드';
@@ -2714,6 +2950,11 @@ function buildStylePersuasionBundle(styleKey, material, opts) {
     title30 = smartCompleteCopy('[모집] ' + shortBrand + ' ' + offer, 30, { fallback: '[모집] ' + smartCompleteCopy(offer, 22, { fallback: '특별 모집' }) });
     applyBtn = '마감 전 자리 신청하기';
   }
+
+  heroTitle = balanceKoreanLines(heroTitle, 16);
+  painBridge = balanceKoreanLines(painBridge, 17);
+  trustStat = balanceKoreanLines(trustStat, 18);
+  arrowText = balanceKoreanLines(arrowText, 16);
 
   const thumbBigTitle = buildShortThumbTitle(sk, mat);
   const cleanDesc = /[.!?요다]$/.test(heroSub) ? heroSub : (heroSub + '. 지금 간편하게 확인해 보세요.');
@@ -3169,7 +3410,7 @@ function blankState() {
     pinned_consult_notes: [],
     meta: { use_webzine: false, webzine_base_url: 'https://gomawartalk.com/webzine/sample.html', industry_code: '', landing_style: 'empathy_story', landing_style_source: 'inferred' },
     partner: { owner_name: '', channel_name: '장희지 수학학원', channel_id_num: '15', current_plan: 'STARTER', pro_upgrade_requested: false },
-    brand: { primary: '#4F46E5', secondary: '#EEF2FF', logo: null, font_theme: 'modern' },
+    brand: { primary: '#4F46E5', secondary: '#EEF2FF', logo: null, logo_raw: null, logo_auto_clean: true, logo_meta: { shape: 'square', aspectRatio: 1, hasOpaqueColorBg: false, bgCleaned: false, padColor: '#FFFFFF' }, font_theme: 'modern' },
     t1: { badge: '', headline: '', subtext: '', title: '', desc: '', apply: '', cancel: '', bg_image: null, form_only_mode: false, show_visual: true, imagePrompt: '', stock_index: 0, visual_image: null },
     t2: { output_mode: 'FULL', bg_color: '#F8FAFC', use_shorts: false, shorts_url: '', blocks: blankBlocks(), branch_links: ['', '', '', '', ''] },
     t3: { is_active: true, form_title: '', guide_text: GUIDE_DEFAULT, questions: [] },
@@ -3359,6 +3600,9 @@ function stateFromData(rawInput, keep) {
     s.brand.secondary = keep.brand.secondary;
     s.brand.color_locked = !!keep.brand.color_locked;
     s.brand.logo = keep.brand.logo;
+    s.brand.logo_raw = keep.brand.logo_raw || keep.brand.logo || null;
+    s.brand.logo_auto_clean = keep.brand.logo_auto_clean !== false;
+    s.brand.logo_meta = keep.brand.logo_meta ? clone(keep.brand.logo_meta) : { shape: 'square', aspectRatio: 1, hasOpaqueColorBg: false, bgCleaned: false, padColor: '#FFFFFF' };
     s.brand.font_theme = keep.brand.font_theme || 'modern';
     s.meta.use_webzine = keep.meta.use_webzine;
     s.meta.webzine_base_url = keep.meta.webzine_base_url;
@@ -3382,7 +3626,14 @@ function stateFromData(rawInput, keep) {
   } else if (normSecondary && !(keep && keep.brand && keep.brand.color_locked)) {
     s.brand.secondary = normSecondary;
   }
-  if (ba.logo_base64) s.brand.logo = ba.logo_base64;
+  if (ba.logo_base64) {
+    s.brand.logo = ba.logo_base64;
+    s.brand.logo_raw = ba.logo_base64;
+    s.brand.logo_auto_clean = ba.logo_auto_clean !== false;
+    if (ba.logo_meta && typeof ba.logo_meta === 'object') {
+      s.brand.logo_meta = Object.assign({ shape: 'square', aspectRatio: 1, hasOpaqueColorBg: false, bgCleaned: false, padColor: '#FFFFFF' }, ba.logo_meta);
+    }
+  }
   if (ba.font_theme) s.brand.font_theme = ba.font_theme;
   s.brand.color_theme_id = ba.color_theme_id || '';
   s.brand.photo_mode = ba.photo_mode || '';
@@ -3579,7 +3830,7 @@ function toCampaignMaster() {
             created_at: ts.toISOString(), mode: S.meta.mode || 'FULL_SET', quick_delivery_type: S.meta.quick_delivery_type || '', landing_style: normalizeLandingStyle(S.meta && S.meta.landing_style) || 'empathy_story', use_webzine: !!S.meta.use_webzine, webzine_base_url: S.meta.webzine_base_url || '' },
     partner_info: { owner_name: S.partner.owner_name, phone: '', channel_name: S.partner.channel_name, channel_id_num: S.partner.channel_id_num,
                     current_plan: S.partner.current_plan, pro_upgrade_requested: S.partner.pro_upgrade_requested, industry_code: S.meta.industry_code || '', track_id: '' },
-    brand_assets: { primary_color: S.brand.primary, secondary_color: S.brand.secondary, font_theme: S.brand.font_theme || 'modern', logo_base64: S.brand.logo, block_images_base64: images },
+    brand_assets: { primary_color: S.brand.primary, secondary_color: S.brand.secondary, font_theme: S.brand.font_theme || 'modern', logo_base64: S.brand.logo, logo_auto_clean: S.brand.logo_auto_clean !== false, logo_meta: S.brand.logo_meta || null, block_images_base64: images },
     tab1_basic_settings: {
       channel_name: S.partner.channel_name || S.meta.brand_name || '',
       thumbnail_500x280: { badge: S.t1.badge, headline: S.t1.headline, subtext: S.t1.subtext, show_visual: S.t1.show_visual !== false, imagePrompt: S.t1.imagePrompt || '', stock_index: S.t1.stock_index || 0, visual_image: S.t1.visual_image || null },
@@ -3667,6 +3918,298 @@ const FONT_THEMES = {
   }
 };
 
+/* ═══════════════ V5.0 수술 2: 파트너 로고 스마트 자동 정규화 엔진 (외곽 투명화 · 빈 여백 크롭 · 비율 자동 분류) ═══════════════ */
+function classifyLogoShapeByRatio(ratio) {
+  const r = Number(ratio) || 1;
+  if (r > 1.38) return 'wide';
+  if (r < 0.72) return 'tall';
+  return 'square';
+}
+
+function getLogoShapeBadgeText(meta) {
+  const m = meta || {};
+  const shapeLabel = m.shape === 'wide' ? '가로 워드마크' : (m.shape === 'tall' ? '세로 마크' : '원형 심볼');
+  if (m.hasOpaqueColorBg) return shapeLabel + ' · 컬러 씰';
+  return shapeLabel;
+}
+
+function processPartnerLogoPixels(rgba, w, h, autoCleanBg) {
+  const cleanBg = autoCleanBg !== false;
+  const out = new Uint8ClampedArray(rgba);
+  const total = w * h;
+  if (!total || w <= 0 || h <= 0) {
+    return {
+      pixels: out, width: w, height: h,
+      crop: { x: 0, y: 0, w: Math.max(1, w), h: Math.max(1, h) },
+      pad: 0, outW: Math.max(1, w), outH: Math.max(1, h),
+      aspectRatio: 1, shape: 'square', hasOpaqueColorBg: false, bgCleaned: false, padColor: '#FFFFFF'
+    };
+  }
+
+  const sampleCoords = [[0, 0], [w - 1, 0], [0, h - 1], [w - 1, h - 1]];
+  if (w >= 10 && h >= 10) {
+    sampleCoords.push([2, 2], [w - 3, 2], [2, h - 3], [w - 3, h - 3]);
+  }
+  let transparentCnt = 0;
+  let brightNeutralCnt = 0;
+  let coloredOpaqueCnt = 0;
+  let colR = 0, colG = 0, colB = 0;
+
+  for (let i = 0; i < sampleCoords.length; i++) {
+    const sx = sampleCoords[i][0], sy = sampleCoords[i][1];
+    const idx = (sy * w + sx) * 4;
+    const r = out[idx], g = out[idx + 1], b = out[idx + 2], a = out[idx + 3];
+    if (a < 30) {
+      transparentCnt++;
+    } else {
+      const chroma = Math.max(r, g, b) - Math.min(r, g, b);
+      if (r >= 225 && g >= 225 && b >= 225 && chroma <= 22) {
+        brightNeutralCnt++;
+      } else {
+        coloredOpaqueCnt++;
+        colR += r; colG += g; colB += b;
+      }
+    }
+  }
+
+  const half = Math.ceil(sampleCoords.length * 0.5);
+  const isAlreadyTransparent = transparentCnt >= half;
+  const isBrightNeutralBg = !isAlreadyTransparent && brightNeutralCnt >= half;
+  const hasOpaqueColorBg = !isAlreadyTransparent && !isBrightNeutralBg && coloredOpaqueCnt >= half;
+  const padColor = (hasOpaqueColorBg && coloredOpaqueCnt > 0)
+    ? rgbToHex(colR / coloredOpaqueCnt, colG / coloredOpaqueCnt, colB / coloredOpaqueCnt)
+    : '#FFFFFF';
+
+  let bgCleaned = false;
+  if (cleanBg && isBrightNeutralBg) {
+    const visited = new Uint8Array(total);
+    const queue = new Int32Array(total);
+    let qHead = 0, qTail = 0;
+
+    function isKnockoutPixel(pIdx) {
+      const o = pIdx * 4;
+      const a = out[o + 3];
+      if (a < 30) return true;
+      const r = out[o], g = out[o + 1], b = out[o + 2];
+      const chroma = Math.max(r, g, b) - Math.min(r, g, b);
+      return r >= 216 && g >= 216 && b >= 216 && chroma <= 26;
+    }
+
+    function tryPush(x, y) {
+      if (x < 0 || x >= w || y < 0 || y >= h) return;
+      const pIdx = y * w + x;
+      if (visited[pIdx]) return;
+      if (isKnockoutPixel(pIdx)) {
+        visited[pIdx] = 1;
+        queue[qTail++] = pIdx;
+      }
+    }
+
+    // 4개 외곽 테두리부터 Flood-Fill BFS (내부 고립된 순수 흰 글자·그림은 안전 보존)
+    for (let x = 0; x < w; x++) { tryPush(x, 0); tryPush(x, h - 1); }
+    for (let y = 1; y < h - 1; y++) { tryPush(0, y); tryPush(w - 1, y); }
+
+    while (qHead < qTail) {
+      const pIdx = queue[qHead++];
+      out[pIdx * 4 + 3] = 0;
+      const px = pIdx % w;
+      const py = (pIdx - px) / w;
+      if (px > 0) tryPush(px - 1, py);
+      if (px + 1 < w) tryPush(px + 1, py);
+      if (py > 0) tryPush(px, py - 1);
+      if (py + 1 < h) tryPush(px, py + 1);
+    }
+
+    // 외곽 잔여 옅은 회색 원형/사각 테두리 제거 & 부드러운 알파 페더링 (최대 4px)
+    const dirs = [-1, 1, -w, w];
+    for (let pass = 0; pass < 4; pass++) {
+      const toKnock = [];
+      const toFeather = [];
+      for (let pIdx = 0; pIdx < total; pIdx++) {
+        if (visited[pIdx]) continue;
+        const o = pIdx * 4;
+        if (out[o + 3] === 0) continue;
+        const px = pIdx % w;
+        let touchesBg = false;
+        for (let d = 0; d < 4; d++) {
+          const nb = pIdx + dirs[d];
+          if (d === 0 && px === 0) continue;
+          if (d === 1 && px === w - 1) continue;
+          if (nb >= 0 && nb < total && visited[nb]) { touchesBg = true; break; }
+        }
+        if (!touchesBg) continue;
+        const r = out[o], g = out[o + 1], b = out[o + 2];
+        const chroma = Math.max(r, g, b) - Math.min(r, g, b);
+        const lum = Math.round(0.299 * r + 0.587 * g + 0.114 * b);
+        if (chroma <= 22 && lum >= 204) {
+          toKnock.push(pIdx);
+        } else if (chroma <= 24 && lum >= 186) {
+          toFeather.push([pIdx, lum]);
+        }
+      }
+      if (!toKnock.length && !toFeather.length) break;
+      for (let k = 0; k < toKnock.length; k++) {
+        const pi = toKnock[k];
+        visited[pi] = 1;
+        out[pi * 4 + 3] = 0;
+      }
+      for (let f = 0; f < toFeather.length; f++) {
+        const pi = toFeather[f][0], lum = toFeather[f][1];
+        const factor = Math.max(0, Math.min(1, (212 - lum) / 34));
+        out[pi * 4 + 3] = Math.round(out[pi * 4 + 3] * factor);
+        if (out[pi * 4 + 3] < 18) visited[pi] = 1;
+      }
+    }
+    bgCleaned = true;
+  }
+
+  // Smart Bounding-Box Trim (실제 로고 영역 최소 경계 계산)
+  let minX = w, minY = h, maxX = -1, maxY = -1;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const a = out[(y * w + x) * 4 + 3];
+      if (a > 20) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+  if (maxX < minX || maxY < minY) {
+    minX = 0; minY = 0; maxX = w - 1; maxY = h - 1;
+  }
+
+  const trimW = Math.max(1, maxX - minX + 1);
+  const trimH = Math.max(1, maxY - minY + 1);
+  const aspectRatio = Math.round((trimW / trimH) * 100) / 100;
+  const shape = classifyLogoShapeByRatio(aspectRatio);
+  const pad = hasOpaqueColorBg ? 0 : Math.max(2, Math.round(Math.max(trimW, trimH) * 0.08));
+
+  return {
+    pixels: out,
+    width: w,
+    height: h,
+    crop: { x: minX, y: minY, w: trimW, h: trimH },
+    pad: pad,
+    outW: trimW + pad * 2,
+    outH: trimH + pad * 2,
+    aspectRatio: aspectRatio,
+    shape: shape,
+    hasOpaqueColorBg: hasOpaqueColorBg,
+    bgCleaned: bgCleaned,
+    padColor: padColor
+  };
+}
+
+function normalizePartnerLogoCanvas(dataUrl, autoCleanBg) {
+  const cleanBg = autoCleanBg !== false;
+  return new Promise(resolve => {
+    const raw = String(dataUrl || '').trim();
+    if (!raw || typeof document === 'undefined' || typeof Image === 'undefined') {
+      resolve({
+        dataUrl: raw,
+        originalDataUrl: raw,
+        shape: 'square',
+        aspectRatio: 1,
+        hasOpaqueColorBg: false,
+        bgCleaned: false,
+        padColor: '#FFFFFF'
+      });
+      return;
+    }
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = function () {
+      try {
+        const iw = img.naturalWidth || img.width || 120;
+        const ih = img.naturalHeight || img.height || 120;
+        const maxDim = 480;
+        const scale = Math.min(1, maxDim / Math.max(iw, ih));
+        const w = Math.max(1, Math.round(iw * scale));
+        const h = Math.max(1, Math.round(ih * scale));
+
+        const srcCanvas = document.createElement('canvas');
+        srcCanvas.width = w;
+        srcCanvas.height = h;
+        const sctx = srcCanvas.getContext('2d');
+        sctx.clearRect(0, 0, w, h);
+        sctx.drawImage(img, 0, 0, w, h);
+        const imgData = sctx.getImageData(0, 0, w, h);
+
+        const res = processPartnerLogoPixels(imgData.data, w, h, cleanBg);
+        imgData.data.set(res.pixels);
+        sctx.putImageData(imgData, 0, 0);
+
+        const outCanvas = document.createElement('canvas');
+        outCanvas.width = res.outW;
+        outCanvas.height = res.outH;
+        const octx = outCanvas.getContext('2d');
+        octx.clearRect(0, 0, res.outW, res.outH);
+        octx.drawImage(
+          srcCanvas,
+          res.crop.x, res.crop.y, res.crop.w, res.crop.h,
+          res.pad, res.pad, res.crop.w, res.crop.h
+        );
+        const finalUrl = outCanvas.toDataURL('image/png');
+        resolve({
+          dataUrl: finalUrl,
+          originalDataUrl: raw,
+          shape: res.shape,
+          aspectRatio: res.aspectRatio,
+          hasOpaqueColorBg: res.hasOpaqueColorBg,
+          bgCleaned: res.bgCleaned,
+          padColor: res.padColor,
+          width: res.outW,
+          height: res.outH
+        });
+      } catch (e) {
+        resolve({
+          dataUrl: raw,
+          originalDataUrl: raw,
+          shape: 'square',
+          aspectRatio: 1,
+          hasOpaqueColorBg: false,
+          bgCleaned: false,
+          padColor: '#FFFFFF'
+        });
+      }
+    };
+    img.onerror = function () {
+      resolve({
+        dataUrl: raw,
+        originalDataUrl: raw,
+        shape: 'square',
+        aspectRatio: 1,
+        hasOpaqueColorBg: false,
+        bgCleaned: false,
+        padColor: '#FFFFFF'
+      });
+    };
+    img.src = raw;
+  });
+}
+
+async function applyNormalizedPartnerLogo(rawDataUrl, autoCleanBg) {
+  if (!S || !S.brand) return null;
+  const raw = String(rawDataUrl || S.brand.logo_raw || S.brand.logo || '').trim();
+  if (!raw) return null;
+  const cleanBg = autoCleanBg !== undefined ? !!autoCleanBg : (S.brand.logo_auto_clean !== false);
+  S.brand.logo_raw = raw;
+  S.brand.logo_auto_clean = cleanBg;
+  const norm = await normalizePartnerLogoCanvas(raw, cleanBg);
+  S.brand.logo = norm.dataUrl || raw;
+  S.brand.logo_meta = {
+    shape: norm.shape || 'square',
+    aspectRatio: norm.aspectRatio || 1,
+    hasOpaqueColorBg: !!norm.hasOpaqueColorBg,
+    bgCleaned: !!norm.bgCleaned,
+    padColor: norm.padColor || '#FFFFFF'
+  };
+  renderBrand();
+  return norm;
+}
+
 function applyBrandColorHarmony(primaryHex, opts) {
   opts = opts || {};
   const normP = normalizeHexColor(primaryHex, true) || '#4F46E5';
@@ -3688,8 +4231,9 @@ function applyBrandColorHarmony(primaryHex, opts) {
   r.setProperty('--brand-dk', tok.dk);
   r.setProperty('--brand-dkr', tok.dkr);
   r.setProperty('--brand-lt', (S && S.brand && normalizeHexColor(S.brand.secondary, true)) || tok.secondary);
+  r.setProperty('--brand-pain-bg', tok.painBg);
+  r.setProperty('--brand-trust-bg', tok.trustBg);
   r.setProperty('--brand-card-tint', tok.cardTint);
-  r.setProperty('--brand-tint-surface', tok.tintSurface);
   r.setProperty('--brand-soft-hl', tok.softHl);
   r.setProperty('--brand-thumb-feather', tok.thumbFeather);
   r.setProperty('--brand-grad-start', tok.gradStart);
@@ -3743,30 +4287,60 @@ function renderBrand() {
     sw.classList.toggle('active', swP === p);
   });
 
-  const logo = $('#t-logo'), textLogo = $('#t-text-logo');
+  const logoMeta = (S.brand && S.brand.logo_meta) || { shape: 'square', aspectRatio: 1, hasOpaqueColorBg: false, bgCleaned: false, padColor: '#FFFFFF' };
+  const logoShape = logoMeta.shape || 'square';
+  const logoSeal = logoMeta.hasOpaqueColorBg ? '1' : '0';
+  r.setProperty('--logo-seal-bg', logoMeta.padColor || '#FFFFFF');
+
+  const cleanChk = $('#logo-auto-clean');
+  if (cleanChk) cleanChk.checked = S.brand.logo_auto_clean !== false;
+  const shapeBadge = $('#logo-shape-badge');
+  if (shapeBadge) {
+    if (S.brand.logo) {
+      shapeBadge.textContent = getLogoShapeBadgeText(logoMeta);
+      shapeBadge.hidden = false;
+    } else {
+      shapeBadge.hidden = true;
+    }
+  }
+
+  const logoPad = $('#t-logo-pad'), logo = $('#t-logo'), textLogo = $('#t-text-logo');
   const chText = String((S.partner && S.partner.channel_name) || '').trim();
   if (S.brand.logo) {
     logo.src = S.brand.logo; logo.hidden = false;
+    if (logoPad) {
+      logoPad.hidden = false;
+      logoPad.dataset.logoShape = logoShape;
+      logoPad.dataset.logoSeal = logoSeal;
+    }
     if (textLogo) textLogo.hidden = true;
   } else {
     logo.removeAttribute('src'); logo.hidden = true;
+    if (logoPad) logoPad.hidden = true;
     if (textLogo) {
       if (chText) { textLogo.innerHTML = renderEditorialSvgIcon('spark', p, 14) + '<span>' + esc(chText) + '</span>'; textLogo.hidden = false; }
       else { textLogo.hidden = true; }
     }
   }
-  const heroLogoWrap = $('#lc-hero-logo-wrap'), heroLogo = $('#lc-hero-logo'), heroTextLogo = $('#lc-hero-text-logo');
+  const heroLogoWrap = $('#lc-hero-logo-wrap'), heroLogoPad = $('#lc-hero-logo-pad'), heroLogo = $('#lc-hero-logo'), heroTextLogo = $('#lc-hero-text-logo');
   if (heroLogoWrap && heroLogo) {
     if (S.brand.logo) {
       heroLogo.src = S.brand.logo; heroLogo.hidden = false;
+      if (heroLogoPad) {
+        heroLogoPad.hidden = false;
+        heroLogoPad.dataset.logoShape = logoShape;
+        heroLogoPad.dataset.logoSeal = logoSeal;
+      }
       if (heroTextLogo) heroTextLogo.hidden = true;
       heroLogoWrap.hidden = false;
     } else if (chText && heroTextLogo) {
       heroLogo.removeAttribute('src'); heroLogo.hidden = true;
-      heroTextLogo.innerHTML = renderEditorialSvgIcon('spark', p, 30) + '<span>' + esc(chText) + '</span>'; heroTextLogo.hidden = false;
+      if (heroLogoPad) heroLogoPad.hidden = true;
+      heroTextLogo.innerHTML = renderEditorialSvgIcon('spark', p, 26) + '<span>' + esc(chText) + '</span>'; heroTextLogo.hidden = false;
       heroLogoWrap.hidden = false;
     } else {
       heroLogo.removeAttribute('src'); heroLogo.hidden = true;
+      if (heroLogoPad) heroLogoPad.hidden = true;
       if (heroTextLogo) heroTextLogo.hidden = true;
       heroLogoWrap.hidden = true;
     }
@@ -3913,6 +4487,9 @@ const TOPIC_KEYWORD_STOCKS = [
 ];
 
 const KOREAN_CLOSEUP_COMPOSITION = 'tight medium close-up portrait shot (85mm lens, f/1.8 shallow depth of field creamy bokeh), ONLY 1 or 2 authentic Korean people in frame, main subjects\' warm facial expressions and hands/objects filling 65% to 75% of the frame, clear eye contact or warm close interaction, NO wide-angle full room interior shot, NO distant small figures, NO crowd or 3-4+ people sitting far away';
+const THUMB_SINGLE_FOCAL_GUARD = 'Asymmetric commercial poster composition: place the SINGLE main subject (1 warm smiling Korean specialist OR 1 tightly framed Korean parent-and-child silhouette) strictly in the RIGHT THIRD (right 35% of frame) looking slightly left, while keeping the ENTIRE LEFT 45% clean softly blurred warm negative space with ZERO second person, ZERO face, ZERO silhouette on the left side';
+const SLOT2_DETAIL_COMPOSITION = 'warm over-the-shoulder close-up detail shot focusing on authentic Korean hands interacting with tactile natural wooden toys, neat developmental observation checklist, or illustrated picture book in soft daylight (shallow depth of field f/2.0, authentic hands-on process, NO stiff adult business meeting)';
+const SLOT3_HEADROOM_GUARD = 'horizontal 16:9 wide-medium framing, eyes positioned strictly along the upper-third line, generous 25% headroom empty background space above the top of the head, NEVER crop the forehead or top of head';
 const NON_MEDICAL_ATTIRE_GUARD = 'NO white doctor lab coat, NO hospital gown, NO stethoscope — wear warm smart-casual beige/oatmeal/navy jacket or soft knitwear';
 const KOREAN_VISUAL_MANDATE = 'MUST depict authentic Korean people with natural Korean facial features (East Asian Korean family, parents, children, or specialists in South Korea), ' + KOREAN_CLOSEUP_COMPOSITION + ', realistic modern South Korean interior and lifestyle context, warm natural daylight, high-end editorial photography, natural skin texture, genuine warm expressions, NO Western/Caucasian/non-Korean faces, NO cold corporate conference rooms or laptop clutter, NO distorted fingers, NO text, NO letters, NO watermarks';
 
@@ -3944,11 +4521,15 @@ function translateKoreanSceneHintsLocally(text, domainKey) {
 function enforceKoreanVisualPrompt(rawPrompt, opts) {
   opts = opts || {};
   const domainKey = opts.domainKey || detectLandingDomain(getCampaignContextText());
+  const slotRole = opts.slotRole || 'slot1';
   let base = stripInternalMetaLabels(rawPrompt || '');
   if (/[\uAC00-\uD7A3]/.test(base)) {
     base = translateKoreanSceneHintsLocally(base, domainKey);
   }
   base = base
+    .replace(/,?\s*Asymmetric commercial poster composition:[\s\S]*$/i, '')
+    .replace(/,?\s*warm over-the-shoulder close-up detail shot focusing on authentic Korean hands[\s\S]*$/i, '')
+    .replace(/,?\s*horizontal 16:9 wide-medium framing, eyes positioned strictly along the upper-third line[\s\S]*$/i, '')
     .replace(/,?\s*16:9 wide aspect ratio.*$/i, '')
     .replace(/,?\s*MUST depict authentic Korean people.*$/i, '')
     .replace(/,?\s*NO white doctor lab coat.*$/i, '')
@@ -3956,11 +4537,21 @@ function enforceKoreanVisualPrompt(rawPrompt, opts) {
     .replace(/[,.\s]+$/, '')
     .trim();
   if (!base) {
-    base = buildDomainSlotPrompt(opts.slotRole || 'slot1', { domainKey: domainKey, rawOnly: true });
+    base = buildDomainSlotPrompt(slotRole, { domainKey: domainKey, rawOnly: true });
   }
   const isMedical = domainKey === 'medical_clinic' || /\b(?:doctor|physician|medical\s+clinic|hospital|dental)\b|의사|병원|의원|치과|한의원|약국/i.test(base);
   const attireClause = isMedical ? '' : (', ' + NON_MEDICAL_ATTIRE_GUARD);
-  return base + ', ' + KOREAN_VISUAL_MANDATE + attireClause;
+  let slotGuard = '';
+  if (slotRole === 'thumb') {
+    slotGuard = ', ' + THUMB_SINGLE_FOCAL_GUARD + ', ' + SLOT3_HEADROOM_GUARD;
+  } else if (slotRole === 'slot2') {
+    slotGuard = ', ' + SLOT2_DETAIL_COMPOSITION;
+  } else if (slotRole === 'slot3') {
+    slotGuard = ', ' + SLOT3_HEADROOM_GUARD;
+  } else {
+    slotGuard = ', generous 25% headroom above the subjects\' heads so NO forehead is cropped';
+  }
+  return base + slotGuard + ', ' + KOREAN_VISUAL_MANDATE + attireClause;
 }
 
 function buildDomainSlotPrompt(slotKey, opts) {
@@ -3970,61 +4561,61 @@ function buildDomainSlotPrompt(slotKey, opts) {
   const styleKey = normalizeLandingStyle(opts.landingStyle || (S && S.meta && S.meta.landing_style)) || 'empathy_story';
   const key = (slotKey === 'thumb' || slotKey === 'slot1' || slotKey === 'slot2' || slotKey === 'slot3') ? slotKey : 'slot1';
 
-  // V4.9: 4대 설득 스타일 × 모바일 1~2인 클로즈업 한국인(Korean) 인물 연출 톤 분기 (원거리 군중/흰 의사 가운 배제)
+  // V5.0: 3-Shot Storytelling 시각 다양성 (슬롯1 업종 주인공 교감 / 슬롯2 현장 도구·손 클로즈업 / 슬롯3 신뢰 인물+25% 헤드룸) + 썸네일 우측 단일 포컬
   const styleScenesByDomain = {
     child_dev_aba: {
       empathy_story: {
-        thumb: 'Warm sunlit modern South Korean wooden living room, intimate close-up of an authentic Korean mother leaning at eye level with her smiling young Korean toddler, sharing joyful eye contact in soft cream knitwear',
-        slot1: 'Bright sunlit South Korean family playroom with warm oak wood flooring, close-up of an authentic Korean mother at eye level with her happy Korean toddler stacking wooden blocks together with affectionate eye contact',
-        slot2: 'Cozy soft cream play mat in a sunlit modern South Korean home, tight medium close-up of an authentic Korean mother beside her young Korean toddler pointing gently at a colorful picture book with joyful smiles',
-        slot3: 'Warm comforting wood-toned South Korean child development center lounge, close-up of a kind authentic Korean female director in a soft beige jacket sharing a reassuring smile with a Korean mother over a clean paper guide'
+        thumb: 'Warm sunlit modern South Korean wooden living room, 1 tightly framed authentic Korean mother smiling warmly at eye level with her young Korean toddler positioned strictly on the right third while the entire left 45% is clean softly blurred warm cream wood wall background',
+        slot1: 'Bright sunlit South Korean wooden playroom with warm oak flooring, authentic Korean mother leaning at eye level smiling joyfully and making affectionate eye contact with her young Korean toddler playing with natural wooden blocks',
+        slot2: 'Cozy soft cream play mat in a sunlit South Korean home, over-the-shoulder close-up of authentic Korean mother and toddler hands gently pointing together at natural wooden developmental blocks, a clean developmental observation checklist, and a colorful picture book',
+        slot3: 'Warm sunlit wood-toned South Korean child development center lounge, calm trustworthy authentic Korean female specialist director in soft beige knitwear upper-body portrait smiling reassuringly in a neat warm space'
       },
       authority_expert: {
-        thumb: 'Refined tidy modern South Korean child development research institute consultation room, tight medium close-up of a poised trustworthy authentic Korean female specialist director in an oatmeal tailored jacket reviewing a clean paper assessment chart 1-on-1 with an attentive Korean mother',
-        slot1: 'Clean calm architectural South Korean specialist consultation room with warm oak and soft daylight, close-up of a poised authentic Korean behavioral specialist director in smart-casual beige blazer explaining a structured paper developmental observation chart 1-on-1 to an attentive Korean parent',
-        slot2: 'Focused editorial close-up inside a tidy South Korean specialist assessment room showing a trustworthy authentic Korean expert in warm navy knitwear gently guiding a Korean parent over a neat printed progress checklist',
-        slot3: 'Refined trustworthy South Korean child development institute interior, tight portrait close-up of a calm authoritative authentic Korean female director in an oatmeal blazer holding a structured clinical observation binder with warm professional poise'
+        thumb: 'Refined sunlit modern South Korean child development research institute interior, SINGLE poised trustworthy authentic Korean female specialist director in a tailored oatmeal jacket smiling calmly positioned strictly in the right third looking slightly left, clean softly blurred warm wooden shelf negative space across the entire left 45%',
+        slot1: 'Bright sunlit modern South Korean child development research institute playroom, a poised warm authentic Korean developmental specialist in smart-casual beige blazer interacting joyfully at eye level with a young Korean toddler over natural wooden blocks and a neat observation chart',
+        slot2: 'Warm over-the-shoulder close-up inside a tidy South Korean child development room showing authentic Korean specialist and child hands carefully arranging natural wooden developmental tools alongside a structured developmental observation checklist and illustrated picture book',
+        slot3: 'Refined trustworthy South Korean child development institute interior, calm authoritative authentic Korean female director in an oatmeal blazer holding a structured clinical observation binder with warm professional poise and ample background headroom above her head'
       },
       benefit_commerce: {
-        thumb: 'Stylish sunlit modern South Korean home living room, tight close-up of a smiling authentic Korean mother joyfully exploring a curated child development wooden play activity kit and clean printed guide with her toddler',
-        slot1: 'Bright stylish modern South Korean family interior, close-up of an authentic Korean mother smiling brightly while enjoying a curated tactile wooden play activity and printed guide with her happy Korean toddler',
-        slot2: 'Lively sunlit South Korean wooden table scene, tight close-up of smiling authentic Korean parent hands opening a neatly organized developmental play package and colorful picture cards beside a cheerful Korean toddler',
-        slot3: 'Welcoming modern South Korean family center reception lounge, close-up of a warm authentic Korean specialist in soft beige knitwear presenting a neat printed starter benefit kit to a delighted smiling Korean mother'
+        thumb: 'Stylish sunlit modern South Korean home living room, 1 tightly framed smiling authentic Korean mother with her young Korean toddler holding a curated wooden play activity kit positioned strictly in the right third, clean softly blurred warm negative space across the entire left 45%',
+        slot1: 'Bright stylish modern South Korean family lifestyle interior, authentic Korean mother smiling radiantly at eye level while enjoying a curated tactile wooden play activity and printed guide with her happy Korean toddler',
+        slot2: 'Lively sunlit South Korean wooden table scene, over-the-shoulder close-up of authentic Korean parent and child hands unpacking natural wooden play blocks, illustrated picture cards, and a neat printed observation checklist',
+        slot3: 'Welcoming modern South Korean family center reception lounge, warm authentic Korean specialist director in soft beige knitwear holding a curated starter benefit kit with an inviting confident smile'
       },
       event_recruit: {
-        thumb: 'Bright refined small-group South Korean parenting seminar lounge, tight close-up of a charismatic authentic Korean child development director in a warm smart-casual jacket giving an engaging live briefing to an attentive smiling Korean parent',
-        slot1: 'Sunlit elegant small-group South Korean parent class studio with warm wood accents, close-up of a poised authentic Korean specialist presenting developmental tips as a Korean mother listens warmly and nods',
-        slot2: 'Close-up editorial shot of an attentive authentic Korean mother in a bright modern South Korean seminar room taking notes on a clean paper handout while smiling during a live parenting briefing',
-        slot3: 'Warm lively post-seminar Q&A close-up in a refined South Korean education lounge where a kind authentic Korean director chats closely 1-on-1 with a smiling Korean parent attendee'
+        thumb: 'Bright refined South Korean parenting seminar studio, SINGLE charismatic authentic Korean child development director in warm smart-casual blazer smiling warmly positioned strictly in the right third looking slightly left, clean softly blurred sunlit wood studio space across the entire left 45%',
+        slot1: 'Sunlit elegant small-group South Korean parent class studio with warm wood accents, authentic Korean child development specialist demonstrating interactive wooden play at eye level with a smiling Korean toddler and parent',
+        slot2: 'Warm over-the-shoulder close-up in a bright modern South Korean parenting workshop showing authentic Korean hands taking neat notes on a developmental checklist beside natural wooden play blocks and an illustrated guide book',
+        slot3: 'Warm sunlit South Korean education lounge upper-body portrait of a kind trustworthy authentic Korean female director smiling warmly while holding a seminar workbook'
       }
     }
   };
 
-  // 전 업종 공통 4대 설득 스타일 1~2인 클로즈업 연출 매트릭스
+  // 전 업종 공통 4대 설득 스타일 3-Shot 시각 다양성 연출 매트릭스
   const styleGenericScenes = {
     empathy_story: {
-      thumb: 'Warm sunlit modern South Korean living space, tight medium close-up of two smiling authentic Korean people sharing a heartfelt everyday conversation and warm eye contact in soft natural daylight',
-      slot1: 'Bright sunlit South Korean wood-toned home interior, intimate close-up of an authentic Korean parent or client smiling warmly with genuine relief in natural morning light',
-      slot2: 'Cozy modern South Korean home table bathed in warm window sunlight, tight close-up of an authentic Korean person calmly exploring a simple everyday guide notebook with relaxed relief',
-      slot3: 'Warm comforting South Korean consultation nook, close-up of a kind authentic Korean specialist in warm smart-casual attire listening empathetically 1-on-1 to a smiling Korean client over tea'
+      thumb: 'Warm sunlit modern South Korean living space, SINGLE smiling authentic Korean person looking slightly left positioned strictly in the right third, clean softly blurred warm sunlit negative space across the entire left 45%',
+      slot1: 'Bright sunlit South Korean wood-toned home interior, intimate eye-level scene of an authentic Korean parent or client smiling warmly with genuine relief in natural morning light',
+      slot2: 'Cozy modern South Korean wooden table bathed in warm window sunlight, over-the-shoulder close-up of authentic Korean hands gently pointing at a neat observation checklist and open illustrated guide book',
+      slot3: 'Warm comforting South Korean consultation nook, calm trustworthy authentic Korean specialist in warm smart-casual knitwear smiling reassuringly in an upper-body portrait with generous headroom'
     },
     authority_expert: {
-      thumb: 'Refined tidy modern South Korean specialist research institute consultation room, tight medium close-up of a poised trustworthy authentic Korean director in a smart-casual blazer explaining a structured paper observation chart 1-on-1 to an attentive Korean client',
-      slot1: 'Clean calm architectural South Korean specialist consultation room with warm wood and daylight, close-up of a trustworthy authentic Korean expert in beige tailored jacket explaining a structured paper evaluation chart 1-on-1 to an attentive Korean client',
-      slot2: 'Editorial close-up in a tidy South Korean specialist center showing an authentic Korean expert pointing gently to a neat structured paper diagnostic chart beside an attentive Korean client',
-      slot3: 'Trustworthy authoritative South Korean specialist studio, tight portrait close-up of a poised authentic Korean senior director in refined navy jacket reviewing a structured guide with calm professional confidence'
+      thumb: 'Refined tidy modern South Korean specialist research institute consultation room, SINGLE poised trustworthy authentic Korean director in a smart-casual blazer positioned strictly in the right third looking slightly left, clean softly blurred architectural wall across the entire left 45%',
+      slot1: 'Clean calm architectural South Korean specialist consultation room with warm wood and daylight, trustworthy authentic Korean expert in beige tailored jacket warmly engaging with an attentive Korean client over a neat observation chart',
+      slot2: 'Warm over-the-shoulder macro close-up on a tidy South Korean oak desk showing authentic Korean specialist hands pointing carefully at a structured paper diagnostic checklist and fountain pen in natural light',
+      slot3: 'Trustworthy authoritative South Korean specialist studio, poised authentic Korean senior director in refined navy smart-casual jacket upper-body portrait smiling calmly with generous headroom'
     },
     benefit_commerce: {
-      thumb: 'Stylish modern South Korean lifestyle space, tight close-up of a smiling authentic Korean customer experiencing a curated service and tangible benefit package firsthand with bright satisfaction',
-      slot1: 'Bright stylish modern South Korean lifestyle interior, close-up of an authentic Korean customer enjoying a curated program and tangible benefits with a radiant satisfied smile',
-      slot2: 'Lively sunlit South Korean studio table, tight close-up of a smiling authentic Korean customer unboxing curated package items and neat printed benefit guides in warm daylight',
-      slot3: 'Upscale welcoming South Korean boutique lounge, close-up of a friendly authentic Korean host presenting exclusive member perks to a delighted smiling Korean customer'
+      thumb: 'Stylish modern South Korean lifestyle space, SINGLE smiling authentic Korean customer holding a curated benefit package positioned strictly in the right third, clean softly blurred warm backdrop across the entire left 45%',
+      slot1: 'Bright stylish modern South Korean lifestyle interior, authentic Korean customer enjoying a curated program and tangible benefits with a radiant satisfied smile',
+      slot2: 'Lively sunlit South Korean studio oak table, over-the-shoulder close-up of authentic Korean hands unboxing tactile curated package items and neat printed benefit cards in warm daylight',
+      slot3: 'Upscale welcoming South Korean boutique lounge, friendly authentic Korean host upper-body portrait holding an exclusive member package with a warm confident smile'
     },
     event_recruit: {
-      thumb: 'Bright refined small-group South Korean seminar studio, tight medium close-up of a charismatic authentic Korean specialist giving an engaging live briefing while an attentive Korean attendee nods warmly',
-      slot1: 'Sunlit elegant small-group South Korean class studio with warm wood accents, close-up of an authentic Korean expert leading a live briefing with an engaged smiling Korean attendee',
-      slot2: 'Close-up editorial portrait of an attentive authentic Korean attendee in a bright refined South Korean workshop lounge taking notes on clean paper handouts during a live seminar',
-      slot3: 'Warm energetic post-briefing 1-on-1 conversation close-up in a bright South Korean seminar lounge where an authentic Korean host greets a smiling Korean attendee'
+      thumb: 'Bright refined South Korean seminar studio, SINGLE charismatic authentic Korean specialist speaker positioned strictly in the right third looking slightly left, clean softly blurred studio negative space across the entire left 45%',
+      slot1: 'Sunlit elegant small-group South Korean class studio with warm wood accents, authentic Korean expert leading a lively hands-on briefing with an engaged smiling Korean attendee',
+      slot2: 'Warm over-the-shoulder close-up in a refined South Korean workshop lounge showing authentic Korean hands writing key notes on a neat printed curriculum handout beside coffee and workbook',
+      slot3: 'Warm sunlit South Korean seminar lounge, trustworthy authentic Korean host speaker upper-body portrait smiling warmly after a briefing'
     }
   };
 
@@ -4385,18 +4976,19 @@ function getSlotVisualSrc(stepOrThumb) {
   return STOCK_DATAURL_CACHE[cacheKey];
 }
 
-/* ═══════════════ V4.9 수술 3: 모노톤 SVG 아이콘 헬퍼 & 4대 스타일별 곡선/사선 섹션 디바이더 (html2canvas 100% 호환) ═══════════════ */
-function renderEditorialSvgIcon(name, color, size) {
+/* ═══════════════ V5.0 수술 4·5: 선명한 48px 배지형 모노톤 SVG(stroke-width 2.4) & 5단 명도 교차 SVG 디바이더 (html2canvas 100% 호환) ═══════════════ */
+function renderEditorialSvgIcon(name, color, size, strokeWidth) {
   const col = normalizeHexColor(color, true) || (S && S.brand && normalizeHexColor(S.brand.primary, true)) || '#1E3932';
-  const sz = Number(size) || 32;
-  const baseAttr = 'xmlns="http://www.w3.org/2000/svg" width="' + sz + '" height="' + sz + '" viewBox="0 0 24 24" fill="none" stroke="' + col + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;flex-shrink:0" aria-hidden="true"';
+  const sz = Number(size) || 26;
+  const sw = Number(strokeWidth) || 2.4;
+  const baseAttr = 'xmlns="http://www.w3.org/2000/svg" width="' + sz + '" height="' + sz + '" viewBox="0 0 24 24" fill="none" stroke="' + col + '" stroke-width="' + sw + '" stroke-linecap="round" stroke-linejoin="round" style="display:block;flex-shrink:0" aria-hidden="true"';
   const paths = {
-    check: '<circle cx="12" cy="12" r="9.5"/><path d="M8.5 12.4l2.4 2.4 4.8-5.1"/>',
+    check: '<circle cx="12" cy="12" r="9.2"/><path d="M8.4 12.4l2.5 2.5 4.9-5.2"/>',
     spark: '<path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3z"/>',
-    compass: '<circle cx="12" cy="12" r="9.5"/><polygon points="15.8 8.2 13.7 13.7 8.2 15.8 10.3 10.3 15.8 8.2"/>',
+    compass: '<circle cx="12" cy="12" r="9.2"/><polygon points="15.8 8.2 13.7 13.7 8.2 15.8 10.3 10.3 15.8 8.2"/>',
     chart: '<path d="M4 20h16"/><rect x="6" y="12" width="3" height="6" rx="0.8"/><rect x="10.5" y="8" width="3" height="10" rx="0.8"/><rect x="15" y="5" width="3" height="13" rx="0.8"/>',
     clipboard: '<rect x="5" y="4.5" width="14" height="16" rx="2.5"/><path d="M9 4.5V3.5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 3.5v1"/><path d="M9 11h6"/><path d="M9 15h4.5"/>',
-    target: '<circle cx="12" cy="12" r="9.2"/><circle cx="12" cy="12" r="5.2"/><circle cx="12" cy="12" r="1.6" fill="' + col + '"/>',
+    target: '<circle cx="12" cy="12" r="9.2"/><circle cx="12" cy="12" r="5.2"/><circle cx="12" cy="12" r="1.8" fill="' + col + '"/>',
     gift: '<rect x="3.5" y="9" width="17" height="3.5" rx="1"/><path d="M5 12.5v7a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-7"/><path d="M12 9v12"/><path d="M12 9H8.8a2.2 2.2 0 1 1 0-4.4C11 4.6 12 9 12 9z"/><path d="M12 9h3.2a2.2 2.2 0 1 0 0-4.4C13 4.6 12 9 12 9z"/>',
     chat: '<path d="M4.5 6.5A2.5 2.5 0 0 1 7 4h10a2.5 2.5 0 0 1 2.5 2.5v7A2.5 2.5 0 0 1 17 16H9.5L5.5 19.5V16H7a2.5 2.5 0 0 1-2.5-2.5v-7z"/><path d="M8.5 9.5h7"/><path d="M8.5 12.5h4.5"/>',
     calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17"/><path d="M8 3.2v3.2"/><path d="M16 3.2v3.2"/><path d="M8.5 14h2.5"/><path d="M13.5 14h2"/>',
@@ -4406,6 +4998,14 @@ function renderEditorialSvgIcon(name, color, size) {
     arrowDown: '<path d="M12 4.5a1.3 1.3 0 0 1 1.3 1.3v9.8l3.5-3.5a1.3 1.3 0 1 1 1.84 1.84l-5.72 5.72a1.3 1.3 0 0 1-1.84 0L5.36 13.94a1.3 1.3 0 1 1 1.84-1.84l3.5 3.5V5.8A1.3 1.3 0 0 1 12 4.5z" fill="' + col + '" stroke="none"/>'
   };
   return '<svg ' + baseAttr + ' data-svg-icon="' + esc(name || 'check') + '">' + (paths[name] || paths.check) + '</svg>';
+}
+
+function renderTimelineRingSvg(color) {
+  const col = normalizeHexColor(color, true) || (S && S.brand && normalizeHexColor(S.brand.primary, true)) || '#1E3932';
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 26 26" fill="none" style="display:block;flex-shrink:0" data-svg-icon="timelineRing" aria-hidden="true">' +
+    '<circle cx="13" cy="13" r="10.5" fill="#FFFFFF" stroke="' + col + '" stroke-width="4"/>' +
+    '<circle cx="13" cy="13" r="3.8" fill="' + col + '"/>' +
+  '</svg>';
 }
 
 function renderSectionDividerSvg(styleKey, topBgHex, bottomBgHex, transitionIdx) {
@@ -4434,7 +5034,7 @@ function renderSectionDividerSvg(styleKey, topBgHex, bottomBgHex, transitionIdx)
       : 'M0,56 Q270,0 530,40 T1000,26 L1000,85 L0,85 Z';
     inner = '<path d="' + d + '" fill="' + botHex + '"/>';
   }
-  return '<div class="lb-divider" data-divider-style="' + sk + '" style="background:' + topHex + '">' +
+  return '<div class="lb-divider" data-divider-style="' + sk + '" data-top-bg="' + topHex + '" data-bot-bg="' + botHex + '" style="background:' + topHex + '">' +
     '<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="84" viewBox="0 0 1000 84" preserveAspectRatio="none" style="display:block;width:1000px;height:84px" aria-hidden="true">' + inner + '</svg>' +
   '</div>';
 }
@@ -4458,14 +5058,30 @@ function renderAmbientCurveSvg(styleKey, strokeHex) {
   return '';
 }
 
-function highlightAuthorityKeyPhrase(text) {
+function highlightPainKeyPhrase(text, isAuthority) {
   const s = String(text || '').trim();
   if (!s) return '';
-  const words = s.split(/\s+/);
-  if (words.length >= 4) {
-    return '<span class="pain-auth-hl">' + esc(words.slice(0, 2).join(' ')) + '</span> ' + esc(words.slice(2).join(' '));
+  const cls = isAuthority ? 'pain-auth-hl pain-key-hl' : 'pain-key-hl';
+  // 따옴표 핵심 구절이 있으면 우선 강조
+  const qm = s.match(/"[^"\n]{2,14}"/);
+  if (qm) {
+    const idx = s.indexOf(qm[0]);
+    return esc(s.slice(0, idx)) + '<span class="' + cls + '">' + esc(qm[0]) + '</span>' + esc(s.slice(idx + qm[0].length));
+  }
+  // 첫 줄 앞 핵심 2어절 강조 (줄바꿈 유지)
+  const lines = s.split('\n');
+  const firstWords = lines[0].split(/\s+/).filter(Boolean);
+  if (firstWords.length >= 2) {
+    const hlPart = firstWords.slice(0, 2).join(' ');
+    const restLine0 = firstWords.slice(2).join(' ');
+    const line0Html = '<span class="' + cls + '">' + esc(hlPart) + '</span>' + (restLine0 ? (' ' + esc(restLine0)) : '');
+    return [line0Html].concat(lines.slice(1).map(ln => esc(ln))).join('\n');
   }
   return esc(s);
+}
+
+function highlightAuthorityKeyPhrase(text) {
+  return highlightPainKeyPhrase(text, true);
 }
 
 function formatTwoLineAccentHtml(rawText, accentCls) {
@@ -4498,9 +5114,11 @@ function applyHeroAutoFitTypography() {
   if (!heroTitle) return;
   const txt = readText(heroTitle);
   const len = cpLen(txt.replace(/\n/g, ''));
+  const maxLineLen = txt.split('\n').reduce((m, l) => Math.max(m, cpLen(l.trim())), 0);
   let px = 80;
-  if (len > 40) px = 66;
-  else if (len > 30) px = 72;
+  if (len > 40 || maxLineLen >= 19) px = 66;
+  else if (len > 30 || maxLineLen >= 16) px = 68;
+  else if (len > 25 || maxLineLen >= 14) px = 74;
   else if (len > 22) px = 78;
   else px = 82;
   heroTitle.style.fontSize = px + 'px';
@@ -4593,13 +5211,15 @@ function visualSlotHTML(b) {
 function painListHTML(items) {
   const sk = normalizeLandingStyle(S && S.meta && S.meta.landing_style) || 'empathy_story';
   const pCol = (S && S.brand && normalizeHexColor(S.brand.primary, true)) || '#1E3932';
-  return '<ul class="lb-list pain-bubble-list pain-list-' + sk + '">' + items.map((t, i) => {
+  const prepared = sk === 'empathy_story' ? diversifyPainEndings(items) : (items || []);
+  return '<ul class="lb-list pain-bubble-list pain-list-' + sk + '">' + prepared.map((t, i) => {
+    const balanced = balanceKoreanLines(t, 14);
     const delBtn = '<button class="li-del" data-act="item-del" data-html2canvas-ignore="true" title="이 항목 삭제">×</button>';
     if (sk === 'empathy_story') {
       const alignCls = (i % 2 === 1) ? 'align-right' : 'align-left';
       return '<li class="pain-bubble-empathy ' + alignCls + '">' +
-        '<span class="pain-empathy-quote-svg">' + renderEditorialSvgIcon('quote', pCol, 42) + '</span>' +
-        '<span class="li-text" contenteditable="true">' + esc(t) + '</span>' +
+        '<span class="pain-empathy-quote-svg">' + renderEditorialSvgIcon('quote', pCol, 26, 2.4) + '</span>' +
+        '<span class="li-text" contenteditable="true">' + highlightPainKeyPhrase(balanced, false) + '</span>' +
         delBtn +
       '</li>';
     }
@@ -4608,7 +5228,7 @@ function painListHTML(items) {
       return '<li class="pain-card-authority">' +
         '<span class="pain-num-typo">' + numStr + '</span>' +
         '<span class="pain-num-divider" aria-hidden="true"></span>' +
-        '<span class="li-text" contenteditable="true">' + highlightAuthorityKeyPhrase(t) + '</span>' +
+        '<span class="li-text" contenteditable="true">' + highlightPainKeyPhrase(balanced, true) + '</span>' +
         delBtn +
       '</li>';
     }
@@ -4616,28 +5236,27 @@ function painListHTML(items) {
       ? (['spark', 'gift', 'check'][i % 3])
       : (['check', 'calendar', 'megaphone'][i % 3]);
     return '<li class="pain-card-badge">' +
-      '<span class="pain-svg-badge">' + renderEditorialSvgIcon(icoName, pCol, 34) + '</span>' +
-      '<span class="li-text" contenteditable="true">' + esc(t) + '</span>' +
+      '<span class="pain-svg-badge">' + renderEditorialSvgIcon(icoName, pCol, 26, 2.4) + '</span>' +
+      '<span class="li-text" contenteditable="true">' + highlightPainKeyPhrase(balanced, false) + '</span>' +
       delBtn +
     '</li>';
   }).join('') + '</ul>';
 }
 function solListHTML(items) {
   const sm = getStyleMeta(S && S.meta && S.meta.landing_style);
+  const pCol = (S && S.brand && normalizeHexColor(S.brand.primary, true)) || '#1E3932';
   return '<div class="sol-timeline-wrap">' +
     '<div class="sol-timeline-spine" aria-hidden="true"></div>' +
     '<ul class="lb-list sol-step-list">' + items.map((t, i) => {
       const raw = String(t || '');
       const sepIdx = raw.indexOf(' — ');
       const headTxt = sepIdx !== -1 ? raw.slice(0, sepIdx).trim() : raw;
-      const subTxt = sepIdx !== -1 ? raw.slice(sepIdx + 3).trim() : '';
-      const nodeNum = '0' + (i + 1);
+      const subTxt = sepIdx !== -1 ? balanceKoreanLines(raw.slice(sepIdx + 3).trim(), 18) : '';
       const stepLabel = sm.stepPrefix(i);
-      const stepPillHtml = stepLabel !== nodeNum ? ('<span class="sol-num-typo">' + esc(stepLabel) + '</span>') : '';
       return '<li>' +
-        '<div class="sol-node-col"><span class="sol-node-dot">' + nodeNum + '</span></div>' +
+        '<div class="sol-node-col"><span class="sol-node-ring">' + renderTimelineRingSvg(pCol) + '</span></div>' +
         '<div class="sol-step-card">' +
-          stepPillHtml +
+          '<span class="sol-num-typo">' + esc(stepLabel) + '</span>' +
           '<div class="sol-text-col">' +
             '<div class="sol-item-head" contenteditable="true">' + esc(headTxt) + '</div>' +
             (subTxt ? ('<div class="sol-item-sub" contenteditable="true">' + esc(subTxt) + '</div>') : '') +
@@ -4661,33 +5280,39 @@ function blockHTML(b) {
     '</section>';
   if (b.step === 1) {
     const hasImgLogo = !!(S.brand && S.brand.logo);
+    const logoMeta = (S.brand && S.brand.logo_meta) || { shape: 'square', hasOpaqueColorBg: false, padColor: '#FFFFFF' };
+    const logoShape = logoMeta.shape || 'square';
+    const logoSeal = logoMeta.hasOpaqueColorBg ? '1' : '0';
     const chName = String((S.partner && S.partner.channel_name) || '').trim();
     const showTextLogo = !hasImgLogo && !!chName;
     const heroLogoHtml = '<div class="hero-logo-wrap" id="lc-hero-logo-wrap"' + ((hasImgLogo || showTextLogo) ? '' : ' hidden') + '>' +
-      '<img id="lc-hero-logo" class="hero-brand-logo" crossorigin="anonymous"' + (hasImgLogo ? (' src="' + esc(S.brand.logo) + '"') : ' hidden') + ' alt="">' +
-      '<span id="lc-hero-text-logo" class="hero-text-logo"' + (showTextLogo ? '' : ' hidden') + '>' + (showTextLogo ? (renderEditorialSvgIcon('spark', pCol, 30) + '<span>' + esc(chName) + '</span>') : '') + '</span>' +
+      '<span id="lc-hero-logo-pad" class="hero-logo-pad" data-logo-shape="' + esc(logoShape) + '" data-logo-seal="' + logoSeal + '"' + (hasImgLogo ? '' : ' hidden') + '>' +
+        '<img id="lc-hero-logo" class="hero-brand-logo" crossorigin="anonymous"' + (hasImgLogo ? (' src="' + esc(S.brand.logo) + '"') : ' hidden') + ' alt="">' +
+      '</span>' +
+      '<span id="lc-hero-text-logo" class="hero-text-logo"' + (showTextLogo ? '' : ' hidden') + '>' + (showTextLogo ? (renderEditorialSvgIcon('spark', pCol, 26, 2.4) + '<span>' + esc(chName) + '</span>') : '') + '</span>' +
     '</div>';
     const promiseIcons = sm.key === 'authority_expert' ? ['chart', 'compass', 'shield']
       : sm.key === 'benefit_commerce' ? ['gift', 'spark', 'check']
       : sm.key === 'event_recruit' ? ['megaphone', 'calendar', 'gift']
       : ['check', 'clipboard', 'chat'];
     const overlapCls = (b.show_visual === false) ? 'hero-overlap-card no-overlap' : 'hero-overlap-card';
+    const balancedHeroTitle = balanceKoreanLines(b.title || '', 16);
     return wrap('hero', '', renderAmbientCurveSvg(sm.key, '#F3E7C9'),
       '<div class="hero-top-row">' + heroLogoHtml + E('tag', b.tag || '핵심 혜택 안내', 'sec-eyebrow-txt', true) + '</div>' +
-      '<div class="lb-title ed" contenteditable="true" data-f="title">' + formatTwoLineAccentHtml(b.title, 'hero-hl') + '</div>' +
+      '<div class="lb-title ed" contenteditable="true" data-f="title">' + formatTwoLineAccentHtml(balancedHeroTitle, 'hero-hl') + '</div>' +
       E('subtitle', b.subtitle, 'lb-sub', true) +
       visualSlotHTML(b) +
       '<div class="' + overlapCls + '">' +
-        '<div class="hero-promise-row"><span class="hero-promise-ico">' + renderEditorialSvgIcon(promiseIcons[0], pCol, 30) + '</span>' + E('spec_1', b.spec_1 || '핵심 기준 정리', 'hero-spec-v', true) + '</div>' +
-        '<div class="hero-promise-row"><span class="hero-promise-ico">' + renderEditorialSvgIcon(promiseIcons[1], pCol, 30) + '</span>' + E('spec_2', b.spec_2 || '바로 쓰는 실천법', 'hero-spec-v', true) + '</div>' +
-        '<div class="hero-promise-row"><span class="hero-promise-ico">' + renderEditorialSvgIcon(promiseIcons[2], pCol, 30) + '</span>' + E('spec_3', b.spec_3 || '카톡 3초 무료 발송', 'hero-spec-v', true) + '</div>' +
+        '<div class="hero-promise-row"><span class="hero-promise-ico">' + renderEditorialSvgIcon(promiseIcons[0], pCol, 26, 2.4) + '</span>' + E('spec_1', b.spec_1 || '핵심 기준 정리', 'hero-spec-v', true) + '</div>' +
+        '<div class="hero-promise-row"><span class="hero-promise-ico">' + renderEditorialSvgIcon(promiseIcons[1], pCol, 26, 2.4) + '</span>' + E('spec_2', b.spec_2 || '바로 쓰는 실천법', 'hero-spec-v', true) + '</div>' +
+        '<div class="hero-promise-row"><span class="hero-promise-ico">' + renderEditorialSvgIcon(promiseIcons[2], pCol, 26, 2.4) + '</span>' + E('spec_3', b.spec_3 || '카톡 3초 무료 발송', 'hero-spec-v', true) + '</div>' +
       '</div>',
       blockTools(b)
     );
   }
   if (b.step === 2) {
-    const div2 = renderSectionDividerSvg(sm.key, tok.gradEnd, scCol, 0);
-    const bridgeRaw = b.bottom_quote || '혼자 고민하지 마세요.\n검증된 실전 공식으로 빠르게 해결해 드립니다.';
+    const div2 = renderSectionDividerSvg(sm.key, tok.gradEnd, tok.painBg, 0);
+    const bridgeRaw = balanceKoreanLines(b.bottom_quote || '혼자 고민하지 마세요.\n오늘 바로 쓰는 실천 가이드입니다.', 17);
     return wrap('pain', div2, '',
       '<div class="sec-eyebrow-txt">' + esc(b.eyebrow || sm.eyebrows.b2) + '</div>' +
       E('title', b.title, 'lb-title') +
@@ -4697,7 +5322,7 @@ function blockHTML(b) {
     );
   }
   if (b.step === 3) {
-    const div3 = renderSectionDividerSvg(sm.key, scCol, '#FFFFFF', 1);
+    const div3 = renderSectionDividerSvg(sm.key, tok.painBg, '#FFFFFF', 1);
     return wrap('solution', div3, '',
       '<div class="sec-eyebrow-txt">' + esc(b.eyebrow || sm.eyebrows.b3) + '</div>' +
       E('title', b.title, 'lb-title') +
@@ -4707,32 +5332,37 @@ function blockHTML(b) {
     );
   }
   if (b.step === 4) {
-    const div4 = renderSectionDividerSvg(sm.key, '#FFFFFF', scCol, 2);
+    const div4 = renderSectionDividerSvg(sm.key, '#FFFFFF', tok.trustBg, 2);
     const statCls = (b.show_visual === false) ? 'stat-card-wrap no-overlap' : 'stat-card-wrap';
+    const balancedStat = balanceKoreanLines(b.stat_highlight || '', 18);
     return wrap('trust', div4, renderAmbientCurveSvg(sm.key, pCol),
       '<div class="sec-eyebrow-txt">' + esc(b.eyebrow || sm.eyebrows.b4) + '</div>' +
       E('title', b.title, 'lb-title') +
       visualSlotHTML(b) +
       '<div class="' + statCls + '">' +
-        E('stat_highlight', b.stat_highlight, 'lb-stat') +
+        E('stat_highlight', balancedStat, 'lb-stat') +
       '</div>' +
       '<div class="trust-1col-stack">' +
-        '<div class="trust-check-card tone-white"><div class="trust-card-head"><span class="trust-card-ico">' + renderEditorialSvgIcon('target', pCol, 40) + '</span>' + E('rec1_title', b.rec1_title || '추천 대상', 'trust-check-title', true) + '</div>' + E('rec1_body', b.rec1_body || '시행착오 없이 검증된 핵심 가이드를 바로 적용하고 싶은 분', 'trust-check-b') + '</div>' +
-        '<div class="trust-check-card tone-tint"><div class="trust-card-head"><span class="trust-card-ico">' + renderEditorialSvgIcon('gift', pCol, 40) + '</span>' + E('rec2_title', b.rec2_title || '신청 즉시 혜택', 'trust-check-title', true) + '</div>' + E('rec2_body', b.rec2_body || '핵심 자료 즉시 발송 및 후속 맞춤 가이드 무료 제공', 'trust-check-b') + '</div>' +
+        '<div class="trust-check-card tone-white"><div class="trust-card-head"><span class="trust-card-ico">' + renderEditorialSvgIcon('target', pCol, 26, 2.4) + '</span>' + E('rec1_title', b.rec1_title || '추천 대상', 'trust-check-title', true) + '</div>' + E('rec1_body', balanceKoreanLines(b.rec1_body || '시행착오 없이 검증된 핵심 가이드를 바로 적용하고 싶은 분', 17), 'trust-check-b') + '</div>' +
+        '<div class="trust-check-card trust-benefit-card"><div class="trust-card-head"><span class="trust-card-ico">' + renderEditorialSvgIcon('gift', pCol, 26, 2.4) + '</span>' + E('rec2_title', b.rec2_title || '신청 즉시 혜택', 'trust-check-title', true) + '</div>' + E('rec2_body', balanceKoreanLines(b.rec2_body || '핵심 자료 즉시 발송 및 후속 맞춤 가이드 무료 제공', 17), 'trust-check-b') + '</div>' +
       '</div>',
       blockTools(b)
     );
   }
-  const div5 = renderSectionDividerSvg(sm.key, scCol, '#FFFFFF', 3);
-  const arrowClean = (b.arrow_text || sm.defaultArrow).replace(/\uBCF4\uB77C\uC0C9\s*/g, '');
+  const div5 = renderSectionDividerSvg(sm.key, tok.trustBg, '#FFFFFF', 3);
+  const div5End = renderSectionDividerSvg(sm.key, '#FFFFFF', tok.gradStart, 4);
+  const arrowClean = balanceKoreanLines((b.arrow_text || sm.defaultArrow).replace(/\uBCF4\uB77C\uC0C9\s*/g, ''), 16);
   return wrap('cue', div5, '',
-    '<div class="sec-eyebrow-txt">' + esc(b.eyebrow || sm.eyebrows.b5) + '</div>' +
-    '<div class="cue-1col-list">' +
-      '<div class="cue-list-row"><span class="cue-row-left"><span class="cue-row-ico">' + renderEditorialSvgIcon('chat', pCol, 30) + '</span><span class="cue-row-lbl">' + esc(sm.cueTh[0] || '접수 절차') + '</span></span>' + E('sum_method', b.sum_method || '카카오 3초 신청', 'cue-row-val', true) + '</div>' +
-      '<div class="cue-list-row"><span class="cue-row-left"><span class="cue-row-ico">' + renderEditorialSvgIcon('gift', pCol, 30) + '</span><span class="cue-row-lbl">' + esc(sm.cueTh[1] || '제공 자료') + '</span></span>' + E('sum_benefit', b.sum_benefit || '가이드 즉시 발송', 'cue-row-val', true) + '</div>' +
-      '<div class="cue-list-row"><span class="cue-row-left"><span class="cue-row-ico">' + renderEditorialSvgIcon('spark', pCol, 30) + '</span><span class="cue-row-lbl">' + esc(sm.cueTh[3] || '상담 안내') + '</span></span>' + E('sum_timing', b.sum_timing || '무료 열람 · 1:1 안내', 'cue-row-val', true) + '</div>' +
+    '<div class="cue-top-wrap">' +
+      '<div class="sec-eyebrow-txt">' + esc(b.eyebrow || sm.eyebrows.b5) + '</div>' +
+      '<div class="cue-1col-list">' +
+        '<div class="cue-list-row"><span class="cue-row-left"><span class="cue-row-ico">' + renderEditorialSvgIcon('chat', '#FFFFFF', 26, 2.4) + '</span><span class="cue-row-lbl">' + esc(sm.cueTh[0] || '접수 절차') + '</span></span>' + E('sum_method', b.sum_method || '카카오 3초 신청', 'cue-row-val', true) + '</div>' +
+        '<div class="cue-list-row"><span class="cue-row-left"><span class="cue-row-ico">' + renderEditorialSvgIcon('gift', '#FFFFFF', 26, 2.4) + '</span><span class="cue-row-lbl">' + esc(sm.cueTh[1] || '제공 자료') + '</span></span>' + E('sum_benefit', b.sum_benefit || '가이드 즉시 발송', 'cue-row-val', true) + '</div>' +
+        '<div class="cue-list-row"><span class="cue-row-left"><span class="cue-row-ico">' + renderEditorialSvgIcon('spark', '#FFFFFF', 26, 2.4) + '</span><span class="cue-row-lbl">' + esc(sm.cueTh[3] || '상담 안내') + '</span></span>' + E('sum_timing', b.sum_timing || '무료 열람 · 1:1 안내', 'cue-row-val', true) + '</div>' +
+      '</div>' +
     '</div>' +
-    '<div class="cue-callout-box">' +
+    div5End +
+    '<div class="cue-fullbleed-cta">' +
       E('notice', b.notice || sm.defaultNotice, 'lb-notice') +
       '<div class="lb-arrowtext ed" contenteditable="true" data-f="arrow_text">' + formatTwoLineAccentHtml(arrowClean, 'cta-hl') + '</div>' +
       '<div class="lb-chev">' + renderEditorialSvgIcon('arrowDown', '#111827', 34) + '</div>' +
@@ -6027,6 +6657,7 @@ function openJson(file) {
       S = stateFromData(JSON.parse(String(e.target.result).replace(/^\uFEFF/, '')), null);
       renderAll();
       renderExternalPlatformGuard(true);
+      if (S.brand && S.brand.logo) applyNormalizedPartnerLogo(S.brand.logo, S.brand.logo_auto_clean !== false);
       toast('✅ 불러오기 완료: ' + file.name, { type: 'ok' });
       if (S.meta.auto_generate_visuals || S.meta.industry_code === 'custom_ai') autoGenerateCampaignVisuals(false);
     }
@@ -6308,6 +6939,7 @@ async function loadIntake(id) {
     renderExternalPlatformGuard(true);
     renderQuickModeBanner(true);
     renderPaidIntakeList(PAID_INTAKE_LIST);
+    if (S.brand && S.brand.logo) applyNormalizedPartnerLogo(S.brand.logo, S.brand.logo_auto_clean !== false);
     if (S.meta.skip_image_gen) {
       toast('✅ 유료 접수 건 로드 완료 (이미지 보류 상태) — 상단 [🎨 AI 실사 이미지 자동 채우기]로 빈 슬롯을 바로 채울 수 있습니다.', { type: 'ok', ms: 6000 });
     } else {
@@ -6600,7 +7232,7 @@ async function callImagenPredictDirect(apiKey, modelName, promptText, aspectRati
   return 'data:' + mime + ';base64,' + b64;
 }
 
-async function callGasImageProxy(proxyUrl, guardedPrompt, aspectRatio, fetchFn) {
+async function callGasImageProxy(proxyUrl, guardedPrompt, aspectRatio, fetchFn, slotRole) {
   const fetcher = fetchFn || fetch;
   if (!proxyUrl) {
     const e = new Error('GAS 프록시 URL이 설정되지 않았습니다.');
@@ -6614,6 +7246,7 @@ async function callGasImageProxy(proxyUrl, guardedPrompt, aspectRatio, fetchFn) 
       action: 'generate_image',
       prompt: guardedPrompt,
       aspectRatio: aspectRatio || '4:3',
+      slotRole: slotRole || '',
       billingTrack: 'PAID_PRODUCTION',
       source: 'control_tower'
     })
@@ -6677,7 +7310,7 @@ async function generateLandingAiImage(rawPrompt, opts) {
 
   // 1) 클라이언트 API 키가 비어 있으면 로컬 실패 대신 즉시 GAS 프록시로 위임
   if (!apiKey && proxyUrl) {
-    const px = await callGasImageProxy(proxyUrl, guardedPrompt, aspectRatio, fetchFn);
+    const px = await callGasImageProxy(proxyUrl, guardedPrompt, aspectRatio, fetchFn, opts.slotRole || '');
     return finalizeImage(px.dataUrl, px.engine, { via: 'gas_proxy', protocol: px.protocol, billingTrack: px.billingTrack, costUsd: px.costUsd, costKrw: px.costKrw });
   }
 
@@ -6705,7 +7338,7 @@ async function generateLandingAiImage(rawPrompt, opts) {
   // 3) 클라이언트 호출이 모델/CORS/권한 문제로 모두 실패하면 즉시 GAS 프록시 2차 폴백
   if (proxyUrl && !opts.disableProxyFallback) {
     try {
-      const px2 = await callGasImageProxy(proxyUrl, guardedPrompt, aspectRatio, fetchFn);
+      const px2 = await callGasImageProxy(proxyUrl, guardedPrompt, aspectRatio, fetchFn, opts.slotRole || '');
       return finalizeImage(px2.dataUrl, px2.engine, { via: 'gas_proxy_fallback', protocol: px2.protocol, billingTrack: px2.billingTrack, costUsd: px2.costUsd, costKrw: px2.costKrw });
     } catch (pxErr) {
       lastStatus = (pxErr && pxErr.status) || lastStatus;
@@ -7002,7 +7635,7 @@ function bind() {
           renderQaPostItBanner();
           return toast(next ? '☑️ 고객 1회 수정사항 반영 확인을 완료했습니다!' : '☐ 수정사항 반영 확인을 해제했습니다.', { type: 'ok' });
         }
-        case 'logo-clear': S.brand.logo = null; return renderBrand();
+        case 'logo-clear': S.brand.logo = null; S.brand.logo_raw = null; S.brand.logo_meta = { shape: 'square', aspectRatio: 1, hasOpaqueColorBg: false, bgCleaned: false, padColor: '#FFFFFF' }; return renderBrand();
         case 'thumb-bg-clear': S.t1.bg_image = null; return renderT1();
         case 'thumb-png': await doThumbPng(); return toast('📸 썸네일 PNG(500×280)를 저장했습니다.', { type: 'ok' });
         case 'landing-png': await doLandingPng(); return toast('📸 ' + (S.t2.output_mode === 'FULL' ? '통이미지 1장' : '1~5단 분할 5장') + ' PNG를 저장했습니다.', { type: 'ok' });
@@ -7300,6 +7933,16 @@ function bind() {
     if (t.id === 'industry') loadPreset(t.value);
     if (t.id === 'json-file' && t.files[0]) { openJson(t.files[0]); t.value = ''; }
     if (t.id === 'form-active') { S.t3.is_active = t.checked; $('#form-active-s').textContent = '현재 ' + (t.checked ? 'ON' : 'OFF'); }
+    if (t.id === 'logo-auto-clean') {
+      S.brand.logo_auto_clean = !!t.checked;
+      if (S.brand.logo_raw || S.brand.logo) {
+        const norm = await applyNormalizedPartnerLogo(S.brand.logo_raw || S.brand.logo, S.brand.logo_auto_clean);
+        toast(S.brand.logo_auto_clean
+          ? ('✨ 로고 배경 자동 투명화 및 비율 적응(' + getLogoShapeBadgeText(norm) + ')을 적용했습니다.')
+          : '🖼️ 로고 원본 상태로 전환했습니다.', { type: 'ok' });
+      }
+      return;
+    }
     if (t.id === 'wz-toggle') setWebzine(t.checked);
     if (t.id === 'p-chid' || t.id === 'p-plan' || t.id === 'p-pro' || t.id === 'p-channel') { syncFromDom(); if (t.id === 'p-channel') renderBrand(); if (currentTab === 'tab4') renderT4(); if (currentTab === 'tab5') renderT5(); }
     if (t.hasAttribute && t.hasAttribute('data-lock') && !t.checked) { t.checked = true; toast('⚠️ 도달률 보장을 위해 이 스위치는 반드시 ON이어야 합니다.', { type: 'warn' }); }
@@ -7336,12 +7979,16 @@ function bind() {
         else if (t.id === 'logo-file') {
           const lockedBefore = !!(S.brand && S.brand.color_locked);
           const lockedHex = S.brand.primary;
-          S.brand.logo = url;
+          const autoClean = $('#logo-auto-clean') ? $('#logo-auto-clean').checked : (S.brand.logo_auto_clean !== false);
+          const norm = await applyNormalizedPartnerLogo(url, autoClean);
           if (lockedBefore && normalizeHexColor(lockedHex, true)) {
             S.brand.primary = normalizeHexColor(lockedHex, true);
+            renderBrand();
           }
-          renderBrand();
-          toast(lockedBefore ? ('🖼️ 로고 적용 완료! 고정된 브랜드 컬러(' + S.brand.primary + ')가 그대로 유지되었습니다.') : '🖼️ 로고가 화이트 패드 배지에 선명하게 적용되었습니다.', { type: 'ok' });
+          const shapeLbl = getLogoShapeBadgeText(norm);
+          toast(lockedBefore
+            ? ('🖼️ 로고 정규화 완료 (' + shapeLbl + ')! 고정된 브랜드 컬러(' + S.brand.primary + ') 유지')
+            : ('🖼️ 로고 스마트 정규화 완료 (' + shapeLbl + (norm && norm.bgCleaned ? ' · 배경 투명화' : '') + ')'), { type: 'ok' });
         }
         else if (t.dataset.act === 'vslot-upload') {
           syncFromDom();
@@ -7462,6 +8109,7 @@ function init() {
   const defaultProxy = (Eng && Eng.DEFAULT_PROXY_URL) || 'https://script.google.com/macros/s/AKfycbz-XDsBzinTqayvknhpCbCvHDFUC86exY9rs6AuxUGWFGg-NPiLET5QiekTHL1XuY9Tlw/exec';
   try { $('#proxy-url').value = localStorage.getItem('gmt_proxy_url') || defaultProxy; } catch (e) { $('#proxy-url').value = defaultProxy; }
   bind(); renderAll(); updateAiKeyBadge();
+  if (S.brand && S.brand.logo) applyNormalizedPartnerLogo(S.brand.logo, S.brand.logo_auto_clean !== false);
   // 로컬 테스트 환경에서 유료 샘플 + 로컬 E2E 브릿지 목록 기본 세팅 (새로고침 클릭 시 실서버 list_paid 즉시 조회)
   if (location.protocol === 'file:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
     loadDemoIntakeList(true);
@@ -7519,10 +8167,13 @@ function init() {
   renderBillingDashboard();
 
   window.LB = { state: () => { syncFromDom(); return S; }, qaMeta: () => ACTIVE_QA_META, paidList: () => PAID_INTAKE_LIST, toCampaignMaster, fixUrlSpacing, fixSheetVars, findBannedWords, loadPreset,
-                openState: d => { S = stateFromData(d, null); renderAll(); renderExternalPlatformGuard(true); renderQuickModeBanner(true); if (!S.meta.skip_image_gen && (S.meta.auto_generate_visuals || S.meta.industry_code === 'custom_ai')) autoGenerateCampaignVisuals(false); },
+                openState: d => { S = stateFromData(d, null); renderAll(); renderExternalPlatformGuard(true); renderQuickModeBanner(true); if (S.brand && S.brand.logo) applyNormalizedPartnerLogo(S.brand.logo, S.brand.logo_auto_clean !== false); if (!S.meta.skip_image_gen && (S.meta.auto_generate_visuals || S.meta.industry_code === 'custom_ai')) autoGenerateCampaignVisuals(false); },
                 sanitizeAndDecomposeCampaignJson, stripInternalMetaLabels, smartCompleteCopy, isBrokenOrTruncatedText, detectLandingDomain,
+                hasDanglingKoreanEnding, balanceKoreanLines, composeBalancedHeroHeadline, diversifyPainEndings, highlightPainKeyPhrase,
+                processPartnerLogoPixels, normalizePartnerLogoCanvas, applyNormalizedPartnerLogo, classifyLogoShapeByRatio, getLogoShapeBadgeText,
                 LANDING_STYLE_KEYS, LANDING_STYLE_META, normalizeLandingStyle, inferLandingStyleFromContext, buildShortThumbTitle, buildStylePersuasionBundle, applyLandingPersuasionStyle, renderPersuasionStyleBar,
-                renderEditorialSvgIcon, renderSectionDividerSvg, renderAmbientCurveSvg, KOREAN_CLOSEUP_COMPOSITION, NON_MEDICAL_ATTIRE_GUARD,
+                renderEditorialSvgIcon, renderTimelineRingSvg, renderSectionDividerSvg, renderAmbientCurveSvg,
+                KOREAN_CLOSEUP_COMPOSITION, THUMB_SINGLE_FOCAL_GUARD, SLOT2_DETAIL_COMPOSITION, SLOT3_HEADROOM_GUARD, NON_MEDICAL_ATTIRE_GUARD,
                 enforceKoreanVisualPrompt, buildDomainSlotPrompt, generateWarmEditorialVisualDataUrl, getDefaultSlotPrompt, getSlotVisualSrc, runDirectSlotAiImage,
                 buildImageModelWaterfall, discoverImageModelsDirect, callGeminiNativeImageDirect, callImagenPredictDirect, callGasImageProxy, generateLandingAiImage,
                 normalizeHexColor, applyBrandColorHarmony, deriveHarmoniousTint, computeBrandHarmonyTokens, computeRelativeLuminance, renderBrand,

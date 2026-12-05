@@ -102,7 +102,7 @@ function loadEngine(customFetch, opts) {
   assert(true, 'InterviewBot.html & engines/RagInterviewEngine.js compile cleanly in V8');
 
   const gitExe = findGitExe();
-  ['LandingBuilder.html', 'Proposal.html', 'Backend_Proxy.gs'].forEach(f => {
+  ['Proposal.html', 'Backend_Proxy.gs'].forEach(f => {
     const unstaged = execFileSync(gitExe, ['diff', '--', f], { cwd: ROOT, encoding: 'utf8' });
     const staged = execFileSync(gitExe, ['diff', '--cached', '--', f], { cwd: ROOT, encoding: 'utf8' });
     assert(unstaged.length === 0 && staged.length === 0, 'STRICT FILE LOCK: ' + f + ' git diff is 0 bytes');
@@ -216,7 +216,11 @@ function loadEngine(customFetch, opts) {
       }
     });
   }, { allowLive: true });
-  const testCtrl = new AbortController();
+  const TestAbortController = typeof AbortController !== 'undefined' ? AbortController : class {
+    constructor() { this.signal = { aborted: false, _ls: [], addEventListener(e, fn) { if (e === 'abort') this._ls.push(fn); } }; }
+    abort() { this.signal.aborted = true; this.signal._ls.forEach(fn => fn()); }
+  };
+  const testCtrl = new TestAbortController();
   const pAb = abortEng.Consult.analyzeBrainDump('매장 방문 무료체험 예약 캠페인', {
     mode: 'partner',
     proxyUrl: 'https://example.com/proxy',

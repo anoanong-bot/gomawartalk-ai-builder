@@ -1,11 +1,11 @@
 # 🤝 다음 세션 인수인계서 (`HANDOFF_NEXT_SESSION.md`)
 
-- **최종 갱신일시:** 2026-12-05 (KST · **V5.1-Step1 「2단계 HITL 1단계 — ① 고마워톡 소개(건너뛰기) ➔ ② 전 업종 중립 방향 잡기(4대 스타일 질문 제거·1턴 1결정·7회 보장) ➔ ③ 고마워톡 채우기 1~5(이원화 사진·알림톡 실제 링크 전용·무손실 JSON) + 3대 UX 안전장치(엔터 줄바꿈·뒤로가기 세션 유지·로딩 ✕ 중단)」** 완료)
-- **기준 버전:** Master PRD V5.1-Step1 / `InterviewBot.html` V5.1-Step1 (`?v=5.1.0`) / `engines/RagInterviewEngine.js` V5.1-Step1 / `LandingBuilder.html` V5.0 (잠금 무변경, `?v=5.0.0`) / `Backend_Proxy.gs` V5.0-visual-guards (잠금 무변경) / `Proposal.html` V4.6 (잠금 무변경) / `assets/gomawar-hand-only.png` V4.4.2 (`?v=4.6.0`) / `data/GomawartalkManual.js` V4.2
+- **최종 갱신일시:** 2026-12-05 (KST · **V5.1-Step2 「2단계 HITL 완결 — 항상 열려 있는 Gemini 마스터 고정 콘솔(`gmt-hitl-v5.1`) + 고마워톡 5대 탭 1:1 대칭 개편 + 한글 기본 이미지 프롬프트(개별 생성 시 영문 변환) + 필수/참고 이미지 스마트 처리 + 4단 세로 프로필 카드(`profile_card`)·무손실 크롭 + 76px 대형 24종 SVG」** 완료)
+- **기준 버전:** Master PRD V5.1-Step2 / `LandingBuilder.html` V5.1-Step2 (`?v=5.1.0`) / `InterviewBot.html` V5.1-Step1 (잠금 무변경, `?v=5.1.0`) / `engines/RagInterviewEngine.js` V5.1-Step1 (잠금 무변경) / `Backend_Proxy.gs` V5.0-visual-guards (잠금 무변경) / `Proposal.html` V4.6 (잠금 무변경) / `assets/gomawar-hand-only.png` V4.4.2 (`?v=4.6.0`) / `data/GomawartalkManual.js` V4.2
 - **본체 프로젝트 완공 목표일:** **2026년 11월 30일(월)** *(개발 팀장님 본체 어드민 내 구글 폼·시트 연동 마감일 **12월 7일**과 별도 구분)*
 - **핵심 워크스페이스:** `c:\gomawartalk-ai-builder`
 - **실서버 배포 URL:** `https://anoanong-bot.github.io/gomawartalk-ai-builder/`
-- **코드 검증 상태:** 전 파일 V8 구문 · 보안(비밀키 0건, 금지어 0건, 구형 텍스트 모델 0건, 잠금 3종 `LandingBuilder.html`/`Proposal.html`/`Backend_Proxy.gs` `git diff` 0바이트) · **`tests/test_v51_step1_interviewbot_hitl.js`(82/82)** · **`tests/test_v50_commercial_polish.js`(103/103)** · **`tests/test_v491_interviewbot_overhaul.js`(56/56)** · **`tests/test_v49_mobile_editorial_overhaul.js`(107/107)** · **`tests/test_v48_persuasion_styles.js`(139/139)** · **`tests/test_v47_landing_quality_surgery.js`(52/52)** · **`tests/test_v46_series_builder_and_ux.js`(110/110)** · **`tests/test_v45_token_guard_and_billing.js`(78/78)** · **`tests/test_v40_essence_upgrade.js`(236/236)** (총 **963/963 PASS**) + 헤드리스 Chrome CDP(`360×800` & `390×844`) 8개 핵심 화면 시각·레이아웃·뒤로가기 세션 유지 검수 **100% PASS**
+- **코드 검증 상태:** 전 파일 V8 구문 · 보안(비밀키 0건, 금지어 0건, 구형 텍스트 모델 0건, 잠금 4종 `InterviewBot.html`/`engines/RagInterviewEngine.js`/`Proposal.html`/`Backend_Proxy.gs` `git diff` 0바이트) · **`tests/test_v51_step2_cockpit_hitl.js`(54/54)** · **`tests/test_v51_step1_interviewbot_hitl.js`(81/81)** · **`tests/test_v50_commercial_polish.js`(103/103)** · **`tests/test_v491_interviewbot_overhaul.js`(56/56)** · **`tests/test_v49_mobile_editorial_overhaul.js`(107/107)** · **`tests/test_v48_persuasion_styles.js`(139/139)** · **`tests/test_v47_landing_quality_surgery.js`(52/52)** · **`tests/test_v46_series_builder_and_ux.js`(110/110)** · **`tests/test_v45_token_guard_and_billing.js`(78/78)** · **`tests/test_v40_essence_upgrade.js`(236/236)** (총 **1,016/1,016 PASS**) + 헤드리스 Chrome CDP(`1440×900` 조종석 & `360px` 모바일 신청페이지·4단 `profile_card` 0 head-crop) 시각 검수 **100% PASS**
 
 ---
 
@@ -710,3 +710,33 @@
 - [ ] **3순위 — 원격 저장소(`origin/master`) Push & GitHub Pages 실서버 실물 스마트폰(`360~390px`) 검수:**
   1. `InterviewBot.html` V5.1-Step1에서 ① 소개 건너뛰기, 엔터 줄바꿈, 로딩 `[✕ 중단]`, 스마트폰 물리 뒤로가기 세션 유지, 1/5 사진 이원화·3/5 실제 링크 확인
 - [ ] **4순위 — 기존 P0 과제:** `Backend_Proxy.gs` 카카오 로그인 `phone_number` 폴백 정밀 파싱 및 모바일 `-401` 유동 IP 영구 해결
+
+---
+
+## 23. [2026-12-05 V5.1-Step2 완료] 2단계 HITL 최종 완결 — 고정 Gemini 마스터 콘솔 · 고마워톡 5대 탭 대칭 조종석 · 한글 이미지 프롬프트 · 4단 세로 프로필 카드 · 76px 24종 SVG (`LandingBuilder.html`)
+
+### 완료된 기능
+- **1. [수술 1] 항상 열려 있는 메인 고정 『⚡ Gemini 마스터 명령어 콘솔』 (`#gemini-fixed-console`):**
+  - 좌측 컨트롤 컬럼 최상단 상시 개방 배치: `[📋 5탭 브리핑 복사 (Gemini 전달용)]`(`#btn-copy-gemini-brief`, 첫 줄 헤더 `[GOMAWARTALK_COCKPIT_SPEC: V5.1 | SCHEMA: gmt-hitl-v5.1 | TABS: 5 | SLOTS: thumb,slot1,slot2,slot3]`, `must_use_images`/`reference_images` 메타데이터 전용·Base64 0건), `<textarea id="gemini-cmd-input">`(순수 JSON·```` ```json ```` 코드블록·안내문 혼합 파싱), `[⚡ 명령어 적용]`, `[↩ Undo (최근 10단계)]`, `🔒 원문 잠금(Verbatim Lock)` 배지.
+  - `gmt-hitl-v5.1` `mode: "full"` & `mode: "patch"` 딥-머지 완벽 지원 + `verbatim_lock: true`(`\n` → `<br>`, `**핵심어**` → `<span class="hl-em">` 원문 100% 유지, 레거시 2단 1·3번 말풍선 중복 버그 보정) + 기존 생성/업로드 사진·로고 보존 + **명령어 적용 시 유료 AI 이미지 API 호출 0건** 보장.
+- **2. [수술 2] 고마워톡 5대 탭 1:1 대칭 개편 (`① 신청페이지 · 썸네일` ~ `⑤ 날짜지정 알림톡`):**
+  - 공통 액션(`JSON 열기`, `관제탑 붙여넣기`, `JSON 내보내기`, `탭1·전체 ZIP`) 상단 글로벌 헤더 이동.
+  - 탭 1(파트너 브리핑·초안·이원화 첨부 자산 갤러리 + 어드민 타이틀/설명문 복사 + `500×280` 썸네일·`1,000px` 신청페이지 통합 편집/다운로드), 탭 2(2/5 초안 대조 + 질문 카드/어드민 복사), 탭 3(3/5 초안·`actual_links` 대조 + 카카오 알림톡 실시간 미리보기·`#{이름}` 하이라이트·실시간 글자수·14자 버튼 가이드), 탭 4(`D+N` 시리즈 대조/복사), 탭 5(사용 토글 및 `이번 캠페인은 날짜지정 발송 미사용` 안내).
+- **3. [수술 3] 한글 기본 이미지 프롬프트(`prompt_ko`) + 개별 생성 영문 자동 변환 + 필수/참고 이미지 스마트 처리:**
+  - 전 슬롯(`thumb`, `1단`, `3단`, `4단`) `🇰🇷 이미지 생성 설명 (한글)` 기본 노출 + 영문 토글 보조 + 개별 `[🎨 이 슬롯 사진 생성]`(경로 A: `dirty_ko === false` & `prompt_en` 존재 시 번역 호출 0건 즉시 생성 / 경로 B: `dirty_ko === true` 수동 수정 시 `translateKoreanPromptForSlot` ➔ `buildSmartLocalKoToEnPrompt` 자동 변환 후 생성).
+  - `must_use_images` 자동 맞춤 배치(세로형 `w/h < 0.92` 또는 `인물/대표` ➔ 4단 `profile_card` `pos_y: 8%` 자동 전환; 가로/정방형 ➔ 1단/3단 `4:3`/`auto`) + `📌 파트너 필수 사진 적용됨 (실수 덮어쓰기 방지)` 보호 배지. `reference_images` 자동 삽입 0건 + `[📋 이미지 클립보드 복사]`(`ClipboardItem` PNG Blob) & `[⬇ 원본 저장]`.
+- **4. [수술 4] 4단 `profile_card` 레이아웃 · 무손실 크롭 제어 · 76px 대형 24종 SVG & 5단 아이콘 분리:**
+  - 4단 `wide` / `profile_card`(좌 `340×440` 세로 인물 + 우 `48px` 이름·`36px` 배지·`40px` 소개글, 전 텍스트 `≥ 36px` 유지) 전환 및 전 슬롯 `frame_ratio`(`16:10`/`4:3`/`auto`)·`pos_x`/`pos_y`/`zoom` 슬라이더 + `html2canvas` 캡처 전 `bakeVisualSlotCropsForCapture` 오프스크린 크롭 베이킹.
+  - `76×76px`(1단/4단) · `74×74px`(2단) 배지(`38×38px`, `stroke-width="2.7"`), 5단 딥 그린 캡슐 외부 `62×62px` 원형 SVG 배지 분리, Gemini 스킬 1:1 대응 **24종 SVG 아이콘 레지스트리** 완비.
+- **5. 파일 잠금 · 캐시 갱신(`?v=5.1.0`) · 전 10대 테스트 스위트 & 헤드리스 Chrome CDP 시각 검수:**
+  - 잠금 4종(`InterviewBot.html`, `engines/RagInterviewEngine.js`, `Proposal.html`, `Backend_Proxy.gs`) **`git diff` 0바이트** 무변경 엄수.
+  - 신규 `tests/test_v51_step2_cockpit_hitl.js`(**54/54 PASS**) 포함 전 10대 자동화 테스트 스위트 **1,016/1,016 PASS (0 FAIL)** + 헤드리스 Chrome CDP(`1440×900` 콘솔/5대 탭/알림톡 프리뷰 + `360px` 모바일 신청페이지·4단 `profile_card` 0 head-crop·5단 행 텍스트·62px 분리 SVG) 실측 및 시각 검수 **100% PASS**.
+
+### 다음 세션 체크리스트
+- [ ] **1순위 — 우측 모니터 Gemini 스킬(`gomawartalk-ai-director` v5.1) 최종 실전 E2E 드라이런:**
+  1. `InterviewBot.html` V5.1-Step1에서 생성한 무손실 JSON을 `LandingBuilder.html` V5.1-Step2에 로드 ➔ `[📋 5탭 브리핑 복사]` ➔ 우측 Gemini 스킬에 붙여넣기 ➔ 출력된 `gmt-hitl-v5.1` JSON을 고정 콘솔에 붙여넣어 `[⚡ 명령어 적용]` ➔ 개별 슬롯 AI 사진 생성 및 ZIP 다운로드까지 전 구간 리허설
+- [ ] **2순위 — Google Apps Script (`Backend_Proxy.gs`) 새 버전 배포 & 원격 저장소(`origin/master`) Push:**
+  1. V4.8.1 듀얼 프로토콜 이미지 라우팅 + V5.0 `enforceKoreanImagePrompt_()` 실서버 활성화
+  2. GitHub Pages 실서버(`InterviewBot.html` + `LandingBuilder.html`) 최종 확인
+- [ ] **3순위 — 기존 P0 과제:** `Backend_Proxy.gs` 카카오 로그인 `phone_number` 폴백 정밀 파싱 및 모바일 `-401` 유동 IP 영구 해결
+- [ ] **4순위 — Wave 1 외부 스토어 공식 앱(Track B) 착수 준비**

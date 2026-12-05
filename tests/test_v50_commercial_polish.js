@@ -192,9 +192,9 @@ function run() {
 
   // [1] Static Integrity, Cache ?v=5.0.0, Strict File Lock & Zero Backticks
   logs.push('\n[1] Static Integrity, ?v=5.0.0, File Lock (InterviewBot/RagInterviewEngine/Proposal) & html2canvas Guard');
-  assert(lbHtml.includes('engines/ImageCapturer.js?v=5.0.0'), 'LandingBuilder.html cache-busts ImageCapturer.js?v=5.0.0');
-  assert(lbHtml.includes('engines/RagInterviewEngine.js?v=5.0.0'), 'LandingBuilder.html cache-busts RagInterviewEngine.js?v=5.0.0');
-  assert(lbHtml.includes('<small>V5.0</small>'), 'LandingBuilder.html nav badge updated to V5.0');
+  assert(lbHtml.includes('engines/ImageCapturer.js?v=5.1.0'), 'LandingBuilder.html cache-busts ImageCapturer.js?v=5.1.0');
+  assert(lbHtml.includes('engines/RagInterviewEngine.js?v=5.1.0'), 'LandingBuilder.html cache-busts RagInterviewEngine.js?v=5.1.0');
+  assert(lbHtml.includes('<small>V5.1</small>'), 'LandingBuilder.html nav badge updated to V5.1');
   assert(gsSrc.indexOf('`') === -1, 'Backend_Proxy.gs has strictly 0 backticks');
   assert(!/\uB274\uC2A4\uB808\uD130/.test(lbHtml + gsSrc), '0 banned newsletter words');
   assert(!/gemini-(1\.5|2\.0|2\.5)(?!-[a-z0-9-]*image)/i.test(lbHtml + gsSrc), '0 legacy text Gemini 1.5/2.0/2.5 references');
@@ -409,12 +409,12 @@ function run() {
     // Block 2: key phrase highlight underline applied across all styles
     assert((html.match(/pain-key-hl/g) || []).length >= 3, '[' + sk + '] Block 2 highlights 1 key phrase per card with brand accent + cream underline');
 
-    // Block 5: full-bleed ending + crisp #FFFFFF stroke-width="2.4" SVG icons on deep green capsules
-    assert(html.includes('class="cue-top-wrap"') && html.includes('class="cue-fullbleed-cta"') && html.includes('stroke="#FFFFFF" stroke-width="2.4"'), '[' + sk + '] Block 5 renders deep green capsules with #FFFFFF bold 2.4px SVGs + edge-to-edge full-bleed CTA ending');
+    // Block 5: full-bleed ending + V5.1 separated 62px bold 2.7px SVG badge + deep green label capsule
+    assert(html.includes('class="cue-top-wrap"') && html.includes('class="cue-fullbleed-cta"') && html.includes('stroke-width="2.7"'), '[' + sk + '] Block 5 renders separated 62px bold 2.7px SVG badge + deep green label capsule + edge-to-edge full-bleed CTA ending');
   }
 
-  assert(canvasCss.includes('.hero-promise-ico{width:48px;height:48px') && canvasCss.includes('.trust-card-ico{width:48px;height:48px') && canvasCss.includes('.cue-row-ico{width:48px;height:48px'), 'Block 1, Block 4, and Block 5 all standardize crisp 48x48px SVG icon badges');
-  assert(canvasCss.includes('.cue-row-left{display:inline-flex;align-items:center;gap:14px;padding:10px 26px 10px 12px;border-radius:99px;background:var(--brand);color:#FFFFFF'), 'Block 5 left labels upgraded to high-contrast deep green capsule + #FFFFFF 36px Bold text');
+  assert(canvasCss.includes('.hero-promise-ico{width:76px;height:76px') && canvasCss.includes('.trust-card-ico{width:76px;height:76px') && canvasCss.includes('.cue-row-ico{width:62px;height:62px'), 'Block 1/4 (76x76px) and Block 5 (62x62px separated) standardize large mobile-crisp SVG icon badges');
+  assert(canvasCss.includes('.cue-row-left{display:inline-flex;align-items:center;justify-content:center;padding:12px 26px;border-radius:99px;background:var(--brand);color:#FFFFFF'), 'Block 5 left labels upgraded to high-contrast deep green capsule + #FFFFFF 36px Bold text');
   assert(canvasCss.includes('.cue-fullbleed-cta{width:1000px;margin:0;'), 'Block 5 CTA fills full 1,000px width with 0px margin (full-bleed magazine ending)');
 
   console.log(logs.join('\n'));

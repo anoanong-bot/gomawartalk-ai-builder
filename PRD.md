@@ -1274,3 +1274,29 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
 6. **파일 잠금 · 캐시 갱신(`?v=5.1.0`) · 전 9대 테스트 스위트 & Chrome CDP 모바일(`360×800`, `390×844`) 시각 검수:**
    - 잠금 3종(`LandingBuilder.html`, `Proposal.html`, `Backend_Proxy.gs`) **`git diff` 0바이트** 무변경 엄수. `InterviewBot.html` 스크립트 캐시 `?v=5.1.0` 갱신.
    - 신규 `tests/test_v51_step1_interviewbot_hitl.js`(**82/82 PASS**) 포함 전 9대 자동화 테스트 스위트 **963/963 PASS** + 헤드리스 Chrome CDP(`360×800`, `390×844`) 8개 핵심 화면(`소개 1컷/4컷`, `로딩 [✕ 중단]`, `방향 잡기 3팩트`, `1/5 이원화 이미지·링크 0개`, `3/5 알림톡 실제 링크`, `뒤로가기 3:3→3:2→3:1→방향 잡기 로그인 유지`) 실측 및 시각 검수 **100% PASS**.
+
+---
+
+## 30. V5.1-Step2 As-Built 핀셋 동기화 — 5대 탭 대칭 조종석 · 고정 Gemini 마스터 콘솔 · 한글 이미지 프롬프트 · 4단 세로 프로필 카드 · 76px 24종 SVG (`LandingBuilder.html`)
+
+- **동기화 일자:** 2026-12-05 (KST · Human-in-the-Loop 2단계 완결, `InterviewBot.html` · `engines/RagInterviewEngine.js` · `Proposal.html` · `Backend_Proxy.gs` 4개 파일 `git diff` 0바이트 잠금 엄수)
+- **핵심 구현 요약:**
+  1. **[수술 1] 항상 열려 있는 메인 고정 『⚡ Gemini 마스터 명령어 콘솔』 (`#gemini-fixed-console`):**
+     - 좌측 컨트롤 컬럼(`#side`) 최상단에 상시 개방 배치. 상단 `[📋 5탭 브리핑 복사 (Gemini 전달용)]`(`#btn-copy-gemini-brief`) 클릭 시 첫 줄 고정 헤더 `[GOMAWARTALK_COCKPIT_SPEC: V5.1 | SCHEMA: gmt-hitl-v5.1 | TABS: 5 | SLOTS: thumb,slot1,slot2,slot3]`와 브랜드·`direction_brief`·무손실 `raw_interview_log`·`tabs_5_drafts`(`partner_memo`, `actual_links`) 및 `must_use_images`/`reference_images` **메타데이터 전용(인덱스·역할 태그·WxH·방향 분류·캡션 — Base64 문자열 0건)** 브리핑을 복사.
+     - 상시 개방 `<textarea id="gemini-cmd-input">`에서 순수 JSON, ```` ```json ... ``` ```` 코드블록, 안내 문구 혼합 출력까지 최외곽 JSON 객체를 안전 파싱(`parseGeminiCommandInput`).
+     - **`gmt-hitl-v5.1` 스키마 (`mode: "full"` & `mode: "patch"` 딥-머지) + 최근 10단계 Undo 스택 (`#btn-undo-gemini-cmd`) + `🔒 원문 잠금(Verbatim Lock)`:** `verbatim_lock: true` 시 자동 요약·어절 절단 없이 `\n` → `<br>`, `**핵심어**` → `<span class="hl-em">` 원문 그대로 렌더링(레거시 2단 1·3번 말풍선 중복 버그도 `diversifyPainEndings`에서 중복 제거 보정). 명령어 적용 시 기존 생성/업로드 사진·로고 보존 및 **유료 AI 이미지 생성 API 호출 0건** 강제.
+  2. **[수술 2] 고마워톡 5대 탭 1:1 대칭 재편 (`① 신청페이지 · 썸네일` ~ `⑤ 날짜지정 알림톡`):**
+     - 공통 액션(`JSON 열기`, `관제탑 붙여넣기`, `JSON 내보내기`, `탭1·전체 ZIP`)을 상단 글로벌 툴바로 배치하고, 메인 5개 탭을 인터뷰봇(`1/5~5/5`) 및 실제 고마워톡 어드민과 1:1 대칭화.
+     - **탭 1(`신청페이지 · 썸네일`):** 접기/펼치기 가능한 파트너 브리핑·`1/5` 초안·이원화 첨부 자산 갤러리(`must_use_images` / `reference_images`) + 어드민 `신청페이지 타이틀`/`설명문` 원클릭 복사 + `500×280` 썸네일 & `1,000px` 신청페이지 통합 편집·실시간 프리뷰·개별/통합 다운로드.
+     - **탭 2(`신청질문 폼`) / 탭 3(`신청직후 첫 알림톡`) / 탭 4(`며칠뒤 알림톡 시리즈`) / 탭 5(`날짜지정 알림톡`):** 좌측 파트너 원본 초안·`partner_memo`·`actual_links` 대조 뷰 + 우측 어드민 등록용 정제 카드·카카오 알림톡 실시간 미리보기(`#{이름}` 하이라이트, 본문 실시간 글자 수, 버튼명 14자 가이드)·회차별 원클릭 복사·탭 5 미사용 토글(`이번 캠페인은 날짜지정 발송 미사용` 안내).
+  3. **[수술 3] 한글 이미지 프롬프트(`prompt_ko`) 기본 노출 + 개별 슬롯 생성 + 필수/참고 이미지 스마트 처리:**
+     - 전 슬롯(`thumb`, `1단`, `3단`, `4단`)에 `🇰🇷 이미지 생성 설명 (한글)`(`#vprompt-ko-*`)을 기본 메인으로 크게 노출하고 영문 프롬프트(`#vprompt-*`)는 보조 토글 `<details>`로 정리.
+     - 개별 `[🎨 이 슬롯 사진 생성]` 실행 시: **경로 A(`dirty_ko === false` & `prompt_en` 세팅)**는 추가 번역 호출 0건으로 즉시 생성, **경로 B(`dirty_ko === true` 수동 한글 수정)**는 `translateKoreanPromptForSlot`(Gemini/GAS 프록시 ➔ 실패·미설정 시 스마트 로컬 한➔영 변환기 `buildSmartLocalKoToEnPrompt` 폴백)으로 영문 변환 후 생성.
+     - `must_use_images` 자동 맞춤 배치 + **`📌 파트너 필수 사진 적용됨 (실수 덮어쓰기 방지)`** 보호 배지(`[🤖 AI 이미지로 전환]` 클릭 전까지 보호). 세로형(`w/h < 0.92`) 또는 `인물/대표` 태그는 4단 `profile_card`(`pos_y: 8%`)로 자동 전환, 가로/정방형은 1단/3단 `4:3`/`auto` 배치. `reference_images`는 절대 자동 삽입하지 않고 `[📋 이미지 클립보드 복사]`(Canvas PNG Blob → `ClipboardItem`) 및 `[⬇ 원본 저장]` 제공.
+  4. **[수술 4] 4단 `profile_card` 레이아웃 · 무손실 크롭 제어 · 76px 대형 24종 SVG & 5단 아이콘 분리:**
+     - **4단 `layout: "wide" | "profile_card"`:** 세로 인물 사진(`340×440px`, `pos_y: 8%`) + 우측 48px 이름·36px 경력 배지·40px 소개글 카드(하단 1열 추천/혜택 카드 유지, 모바일 전 텍스트 `≥ 36px` 불변식 100% 준수).
+     - **전 슬롯 크롭 제어 + 캡처 무손실 베이킹:** `frame_ratio`(`16:10` / `4:3` / `auto`) 및 `pos_x`/`pos_y`/`zoom` 슬라이더를 Gemini 명령어와 양방향 동기화하고, `html2canvas` 캡처 직전 `bakeVisualSlotCropsForCapture` 오프스크린 캔버스 크롭 베이킹으로 PNG/JPG 출력 일치 보장.
+     - **76px 대형 SVG & 24종 표준 아이콘 레지스트리:** `76×76px`(1단/4단) · `74×74px`(2단) 배지 내 `38×38px` `stroke-width="2.7"` 선명 SVG 통일, 5단 안내 행은 딥 그린 캡슐 외부 좌측에 `62×62px` 원형 SVG 배지를 분리(`.cue-row-badge-group`), Gemini 스킬 동기화용 24종 아이콘(`check`, `heart`, `chat`, `clock`, `calendar`, `gift`, `shield`, `chart`, `book`, `target`, `sparkles`, `user`, `users`, `store`, `map`, `phone`, `award`, `clipboard`, `play`, `camera`, `star`, `bell`, `thumbsup`, `compass`) 완비.
+  5. **캐시 갱신(`?v=5.1.0`), 전 10대 자동화 테스트 스위트 & 헤드리스 Chrome CDP 시각 검수:**
+     - `LandingBuilder.html` 스크립트 캐시 `?v=5.1.0` 및 상단 배지 `V5.1` 갱신, 잠금 4종(`InterviewBot.html`, `engines/RagInterviewEngine.js`, `Proposal.html`, `Backend_Proxy.gs`) **`git diff` 0바이트** 무변경 검증 완료.
+     - 신규 `tests/test_v51_step2_cockpit_hitl.js`(**54/54 PASS**) 포함 전 10대 자동화 테스트 스위트 **1,016/1,016 PASS (0 FAIL)** + 헤드리스 Chrome CDP(`1440×900` 조종석 콘솔/5대 탭/알림톡 프리뷰 + `360px` 모바일 신청페이지 1~5단 및 4단 `profile_card` 머리 잘림 0건·5단 행 텍스트·62px 분리 SVG) 실측 및 시각 검수 **100% PASS**.

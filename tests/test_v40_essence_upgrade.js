@@ -434,11 +434,11 @@ async function run() {
   const phaseBFnMatch = botHtml.match(/function renderBottomSheetPhaseB\(qNum, existingOverride, opts\) \{[\s\S]*?\r?\n\}\r?\n\r?\nasync function submitPhaseBAnswer/);
   const phaseBFnSrc = phaseBFnMatch ? phaseBFnMatch[0] : '';
   assert(phaseBFnSrc.includes("sh.classList.remove('is-gemini-dock')") && !phaseBFnSrc.includes('gemini-chat-bar') && !phaseBFnSrc.includes('btn-gemini-send'), 'V4.4 Phase B Isolation: Gemini chat bar is 100% excluded from Phase B 1/5~5/5');
-  assert(botHtml.includes('function restorePhaseAConfirmFromPhaseB()') && botHtml.includes('restorePhaseAConfirmFromPhaseB();') && botHtml.includes('#mobile-shell.is-kgm-active.is-phase-b .flt-launcher') && botHtml.includes('padding-right: 44px;'), 'V4.4 Back-Restore & Non-Overlap: 1/5 back restores Phase A confirm state cleanly & #flt-launcher keeps 0% chat overlap');
+  assert(botHtml.includes('function restorePhaseAConfirmFromPhaseB()') && botHtml.includes('restorePhaseAConfirmFromPhaseB();') && botHtml.includes('#mobile-shell.is-kgm-active.is-phase-b .flt-launcher') && botHtml.includes('justify-content: flex-end;'), 'V4.4/V4.9.1 Back-Restore & Kakao Alignment: 1/5 back restores Phase A confirm state cleanly & #flt-launcher keeps 0% chat padding interference');
 
-  // [11] V4.4.1+: toCleanDisplayText ([object Object] 0%), Phase B Top Recommended + scrollTop=0 & Cache-Busting ?v=4.6.0
-  logs.push('\n[11] V4.4.1+: [object Object] Eradication (toCleanDisplayText), Phase B Compact Header + Scroll-Top & ?v=4.6.0');
-  assert(/engines\/RagInterviewEngine\.js\?v=4\.(?:4\.1|5\.0|6\.0|6\.1|6\.2|6\.3)/.test(botHtml), 'V4.6.3 Cache Bust: RagInterviewEngine.js loaded with version query');
+  // [11] V4.4.1+: toCleanDisplayText ([object Object] 0%), Phase B Top Recommended + scrollTop=0 & Cache-Busting ?v=4.9.1
+  logs.push('\n[11] V4.4.1+: [object Object] Eradication (toCleanDisplayText), Phase B Compact Header + Scroll-Top & ?v=4.9.1');
+  assert(/engines\/RagInterviewEngine\.js\?v=4\.(?:4\.1|5\.0|6\.0|6\.1|6\.2|6\.3|9\.1)/.test(botHtml), 'V4.9.1 Cache Bust: RagInterviewEngine.js loaded with version query');
   assert(typeof engBox.RagInterviewEngine.toCleanDisplayText === 'function' && typeof Consult.toCleanDisplayText === 'function', 'V4.4.1 Normalizer: toCleanDisplayText exported on RagInterviewEngine & Consult');
 
   const toClean = engBox.RagInterviewEngine.toCleanDisplayText;

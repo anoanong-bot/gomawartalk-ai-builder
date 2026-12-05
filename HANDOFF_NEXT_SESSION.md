@@ -1,11 +1,11 @@
 # 🤝 다음 세션 인수인계서 (`HANDOFF_NEXT_SESSION.md`)
 
-- **최종 갱신일시:** 2026-12-04 (KST · **V4.9 「모바일 빅타이포 헌법 + 1열 에디토리얼 오버랩 + 모노톤 SVG 시스템 + 4대 스타일별 곡선/사선 분위기 분리 + 풀블리드 포스터 썸네일 & 클로즈업 한국인 비주얼」** 완료 · 오늘 작업 최종 마감 동기화)
-- **기준 버전:** Master PRD V4.9 / `LandingBuilder.html` V4.9 (`?v=4.9.0`) / `Backend_Proxy.gs` V4.9-closeup-prompt (`enforceKoreanImagePrompt_()` 최소 수정, 백틱 0건, V4.8.1 듀얼 프로토콜 이미지 라우팅·과금·서킷 브레이커 100% 보존) / `InterviewBot.html` V4.6.3 (잠금 무변경) / `Proposal.html` V4.6 (잠금 무변경) / `engines/RagInterviewEngine.js` V4.6.2 (잠금 무변경) / `assets/gomawar-hand-only.png` V4.4.2 (`?v=4.6.0`) / `data/GomawartalkManual.js` V4.2
+- **최종 갱신일시:** 2026-12-05 (KST · **V4.9.1 「인터뷰봇 카톡식 좌·우 말풍선 분리 + 모바일 더블서브밋·빈버블 완전 수정 + '방향 잡기' 자유 티키타카 개편 + 4대 랜딩 설득 스타일 JSON 직결」** 완료)
+- **기준 버전:** Master PRD V4.9.1 / `InterviewBot.html` V4.9.1 (`?v=4.9.1`) / `engines/RagInterviewEngine.js` V4.9.1 / `LandingBuilder.html` V4.9 (잠금 무변경, `?v=4.9.0`) / `Proposal.html` V4.6 (잠금 무변경) / `Backend_Proxy.gs` V4.9-closeup-prompt (잠금 무변경, 백틱 0건) / `assets/gomawar-hand-only.png` V4.4.2 (`?v=4.6.0`) / `data/GomawartalkManual.js` V4.2
 - **본체 프로젝트 완공 목표일:** **2026년 11월 30일(월)** *(개발 팀장님 본체 어드민 내 구글 폼·시트 연동 마감일 **12월 7일**과 별도 구분)*
 - **핵심 워크스페이스:** `c:\gomawartalk-ai-builder`
 - **실서버 배포 URL:** `https://anoanong-bot.github.io/gomawartalk-ai-builder/`
-- **코드 검증 상태:** 전 파일 V8 구문 · 보안(비밀키 0건, 금지어 0건, 구형 텍스트 모델 0건, `Backend_Proxy.gs` 백틱 0건, 잠금 3종 `InterviewBot.html`/`engines/RagInterviewEngine.js`/`Proposal.html` `git diff` 0바이트) · **`tests/test_v49_mobile_editorial_overhaul.js`(110/110)** · **`tests/test_v48_persuasion_styles.js`(141/141)** · **`tests/test_v47_landing_quality_surgery.js`(52/52)** · **`tests/test_v46_series_builder_and_ux.js`(110/110)** · **`tests/test_v45_token_guard_and_billing.js`(78/78)** · **`tests/test_v40_essence_upgrade.js`(236/236)** (총 **727/727 PASS**) + 헤드리스 Chrome CDP `html2canvas` 실전 추출(`empathy_story`/`authority_expert` DOM 최소 폰트 `36px`, `<34px` 위반 `0건`) & **`360px` 모바일 뷰포트 축소 렌더링 시각 검수 100% PASS**
+- **코드 검증 상태:** 전 파일 V8 구문 · 보안(비밀키 0건, 금지어 0건, 구형 텍스트 모델 0건, 음성 잔재 0건, 잠금 3종 `LandingBuilder.html`/`Proposal.html`/`Backend_Proxy.gs` `git diff` 0바이트) · **`tests/test_v491_interviewbot_overhaul.js`(59/59)** · **`tests/test_v49_mobile_editorial_overhaul.js`(110/110)** · **`tests/test_v48_persuasion_styles.js`(141/141)** · **`tests/test_v47_landing_quality_surgery.js`(52/52)** · **`tests/test_v46_series_builder_and_ux.js`(110/110)** · **`tests/test_v45_token_guard_and_billing.js`(78/78)** · **`tests/test_v40_essence_upgrade.js`(236/236)** (총 **786/786 PASS**) + 헤드리스 Chrome CDP(`360×800`, `390×844`) 실측(우측 끝 12px 정확 밀착, 연속 클릭 중복 0건·빈 아바타 행 0건·4대 스타일 카드 가로 오버플로 `0px`) **100% PASS**
 
 ---
 
@@ -613,3 +613,32 @@
 - **5. 파일 잠금 · 캐시 갱신(`?v=4.9.0`) · 자동화 테스트 & Chrome CDP `360px` 모바일 실측:**
   - 잠금 3종(`InterviewBot.html`, `engines/RagInterviewEngine.js`, `Proposal.html`) `git diff` 0바이트 엄수. `LandingBuilder.html` 캐시 `?v=4.9.0` 갱신.
   - 6대 자동화 테스트 스위트 **727/727 PASS** (`test_v49` 110/110, `test_v48` 141/141, `test_v47` 52/52, `test_v46` 110/110, `test_v45` 78/78, `test_v40` 236/236) + 헤드리스 Chrome CDP `html2canvas` 실전 추출(`500×280` 썸네일 + `1,000px` 랜딩) 및 **`360px` 모바일 축소 캡처본 시각 검수 100% PASS**.
+
+---
+
+## 20. [2026-12-05 V4.9.1 완료] 인터뷰봇 카톡식 좌·우 말풍선 분리 + 모바일 더블서브밋·빈버블 완전 수정 + '방향 잡기' 자유 티키타카 개편 + 4대 랜딩 설득 스타일 JSON 직결
+
+### 완료된 기능
+- **1. [과제 1] 카카오톡 스타일 좌·우 말풍선 시선 분산 UI 교정 (`InterviewBot.html`):**
+  - `#chat-stream` 좌우 대칭 패딩(`12px`) 통일 및 `.chat-bot-group`/`.chat-user-row`의 기존 우측 패딩(`44px`) 간섭 제거.
+  - 고마워(AI · 좌측 끝 밀착, `max-width: 78%`, `border-radius: 4px 18px 18px 18px`, 타임스탬프 우측 하단) ↔ 파트너(사용자 · 우측 끝 밀착 `justify-content: flex-end; margin-left: auto;`, `max-width: 76%`, `border-radius: 18px 4px 18px 18px`, 타임스탬프 좌측 하단) 완벽 분리.
+- **2. [과제 2] 모바일 중복 전송(더블 서브밋) + 고마워 빈 말풍선 잔류 버그 완전 박멸 (`InterviewBot.html`):**
+  - 동기식 `ST.isSending` 잠금(`finally` 해제) + `#btn-gemini-send` `disabled`/`.is-loading` 동기화 + `1,500ms` 동일 텍스트 디바운스 + 한글 IME 조합 중 Enter 가드(`e.isComposing || e.keyCode === 229`) + 단일 핸들러 정리로 2중 출력·2회 차감 원천 차단.
+  - `isBlankBubbleHtml()` 빈 메시지 DOM 생성 차단 + `cancelActiveChatSequence()`/`activeChatResolvers`/`cleanupEmptyBotGroups()`로 타이핑 취소 시 외부 `.chat-bot-group` 통째 제거(빈 `고마워` 아바타 행 0건).
+- **3. [과제 3] '방향 잡기(Phase A)' 카톡 흐름 전면 퇴출 & 전문 디렉터 자유 티키타카 (`engines/RagInterviewEngine.js`, `InterviewBot.html`):**
+  - Phase A AI 프롬프트·로컬 분석기·요약 카드 UI에서 `② 카톡 흐름`·`알림톡 여정`·`후속 발송` 언급 전면 제거(`stripPhaseAFlowMentions` 가드 포함).
+  - 짧은 기관명·직함·자격증 소개 입력은 성급히 결론짓지 않고 타깃·고민을 자연스럽게 되묻고 빠른 답변 칩 2~3개 제공. 대상·컨셉 파악 시 `[말풍선 1: 핵심 이해 브리핑]` ➔ `[말풍선 2: 3요소 요약 카드(① 핵심 대상 · ② 핵심 컨셉 · ③ 랜딩 스타일)]` ➔ `[말풍선 3: 전문가 확인 질문 + 빠른 답변 칩]` 3단 구조 + 자유 티키타카 & 상시 `[이 방향으로 고마워톡 내용 채우기 →]` 유지.
+- **4. [과제 4] 4대 랜딩 설득 스타일 원클릭 비교·선택 & 조종석 V4.9 JSON 직결 (`engines/RagInterviewEngine.js`, `InterviewBot.html`):**
+  - `LANDING_STYLE_KEYS` / `LANDING_PERSUASION_STYLES` (`empathy_story`, `authority_expert`, `benefit_commerce`, `event_recruit`) + `normalizeLandingStyle()` + `recommendLandingStyle()` 탑재.
+  - 카드 내 4대 스타일 칩 클릭 시 추가 API 0회로 5단 설득 흐름·CTA 톤 즉시 전환(`selectPhaseALandingStyle`), `1/5` 배치 생성 프롬프트 및 최종 `assembleCampaign()` JSON의 `meta.landing_style`·`tab2_landing_content.landing_style`·`meta.campaign_essence`에 직결해 조종석 V4.9와 100% 호환.
+- **5. 파일 잠금 · 캐시 갱신(`?v=4.9.1`) · 7대 테스트 스위트 & Chrome CDP 모바일 실측:**
+  - 잠금 3종(`LandingBuilder.html`, `Proposal.html`, `Backend_Proxy.gs`) `git diff` 0바이트 엄수. V4.6.3 HEX `#1E3932`, V4.6.1 `#auth-gate`/`✕` 모달, V4.6.2 노이즈 격리, `4/5`·`5/5` 시리즈 빌더, 무료 일일 쿼터·서킷 브레이커 100% 보존.
+  - 7대 테스트 스위트 **786/786 PASS** (`test_v491` 59/59, `test_v49` 110/110, `test_v48` 141/141, `test_v47` 52/52, `test_v46` 110/110, `test_v45` 78/78, `test_v40` 236/236) + 헤드리스 Chrome CDP(`360×800`, `390×844`) 실측 100% PASS.
+
+### 다음 세션 체크리스트
+- [ ] **1순위 — 원격 저장소(`origin/master`) Push & GitHub Pages 실서버 실물 스마트폰(`360~390px`) 검수:**
+  1. `InterviewBot.html` 실물 모바일에서 카톡식 좌·우 말풍선 분리, 1회 전송 시 중복/빈버블 0건, 3요소 요약 카드 + 4대 랜딩 스타일 칩 전환 확인
+  2. 생성된 JSON을 `LandingBuilder.html` V4.9 조종석에 불러와 `meta.landing_style` 자동 세팅 및 `500×280` 썸네일·`1,000px` 랜딩 확인
+- [ ] **2순위 — Google Apps Script (`Backend_Proxy.gs`) 새 버전 배포:** V4.8.1 듀얼 프로토콜 이미지 라우팅 및 V4.9 클로즈업 한국인 프롬프트 실서버 활성화
+- [ ] **3순위 — 기존 P0 과제:** `Backend_Proxy.gs` 카카오 로그인 `phone_number` 폴백 정밀 파싱 및 모바일 `-401` 유동 IP 영구 해결
+- [ ] **4순위 — Wave 1 외부 스토어 공식 앱(Track B) 착수 준비**

@@ -3805,7 +3805,10 @@
     // ★ V4.6.2 Phase A Turn 1 본질(targetPainPoint · coreOffer · keyPillars) 직결 반영
     var essenceCtx = (arguments[4] && typeof arguments[4] === 'object') ? arguments[4] : null;
     var essPain = essenceCtx ? toCleanDisplayText(essenceCtx.targetPainPoint, '') : '';
+    var essAudience = essenceCtx ? toCleanDisplayText(essenceCtx.targetAudience, '') : '';
     var essOffer = essenceCtx ? toCleanDisplayText(essenceCtx.coreOffer, '') : '';
+    var essStyleKey = essenceCtx ? normalizeLandingStyle(essenceCtx.landingStyle || '') : '';
+    var essStyleMeta = essStyleKey ? LANDING_PERSUASION_STYLES[essStyleKey] : null;
     var essPillars = (essenceCtx && Array.isArray(essenceCtx.keyPillars))
       ? essenceCtx.keyPillars.map(function (p) { return toCleanDisplayText(p, ''); }).filter(Boolean).slice(0, 6)
       : [];
@@ -3814,7 +3817,7 @@
 
     if (!isPolitics && !isPlayfulTone && (essPillars.length >= 2 || (essPain && essOffer))) {
       var pShortOffer = tFirst(essOffer || shortTopic, 34);
-      var pShortPain = tFirst(essPain, 36);
+      var pShortPain = tFirst(essPain || essAudience, 36);
       var p1 = essPillars[0] || '';
       var p2 = essPillars[1] || '';
       var p3 = essPillars[2] || '';
@@ -3823,13 +3826,35 @@
       var p6 = essPillars[5] || '';
       var pEarly = [p1, p2, p3].filter(Boolean).join('·') || shortTopic;
       var pLater = [p4, p5, p6].filter(Boolean).join('·') || pShortOffer;
-      q1List = [
-        pShortPain
-          ? (pShortPain + '을 위해 ' + pShortOffer + '을(를) 카톡으로 바로 받아보는 신청페이지')
-          : (pShortOffer + ' 핵심 내용을 카톡으로 바로 받아보는 신청페이지'),
-        pEarly + ' 핵심 체크 포인트와 ' + pLater + ' 안내를 한눈에 보고 1초 신청하는 페이지',
-        sub + ' 전문가가 정리한 ' + pShortOffer + ' 무료 안내·맞춤 상담 신청페이지'
-      ];
+      if (essStyleKey === 'authority_expert') {
+        q1List = [
+          pShortPain
+            ? (pShortPain + '을(를) 임상 근거·체계로 정밀 점검하는 ' + pShortOffer + ' 진단·상담 신청페이지')
+            : (sub + ' 전문 시스템으로 정밀 진단하는 ' + pShortOffer + ' 1:1 상담 신청페이지'),
+          pEarly + ' 핵심 기준과 ' + pLater + ' 전문 시스템을 비교 점검하고 1:1 정밀 상담을 예약하는 페이지',
+          sub + ' 전문가가 검증된 원칙으로 정리한 ' + pShortOffer + ' 사전 진단·상담 신청페이지'
+        ];
+      } else if (essStyleKey === 'benefit_commerce') {
+        q1List = [
+          pShortOffer + ' 핵심 혜택과 차별화 특장점 3가지를 한눈에 비교하고 한정 특전을 신청하는 페이지',
+          pEarly + ' 실속 구성과 ' + pLater + ' 실제 변화 포인트를 보고 전용 혜택을 바로 받는 신청페이지',
+          sub + ' 신청자 전용 ' + pShortOffer + ' 한정 혜택·체험권 즉시 신청페이지'
+        ];
+      } else if (essStyleKey === 'event_recruit') {
+        q1List = [
+          pShortOffer + ' 핵심 커리큘럼과 필수 참여 대상을 확인하고 선착순 자리를 신청하는 모집 페이지',
+          pEarly + '부터 ' + pLater + '까지 한 번에 익히는 ' + sub + ' 참여 모집·특전 신청페이지',
+          sub + ' 주최 ' + pShortOffer + ' 선착순 자리 예약 및 참여 특전 신청페이지'
+        ];
+      } else {
+        q1List = [
+          pShortPain
+            ? (pShortPain + '을 위해 ' + pShortOffer + '을(를) 부담 없이 받아보는 공감 가이드 신청페이지')
+            : (pShortOffer + ' 핵심 내용을 부담 없이 받아보는 신청페이지'),
+          pEarly + ' 일상 체크 포인트와 ' + pLater + ' 실천 가이드를 따뜻하게 안내하고 1초 신청하는 페이지',
+          sub + ' 전문가가 진심을 담아 정리한 ' + pShortOffer + ' 무료 가이드·안심 상담 신청페이지'
+        ];
+      }
       q2List = [
         '현재 가장 걱정되거나 먼저 확인하고 싶은 항목을 선택해 주세요 — \'' + tFirst(p1 ? (p1 + (p2 ? ('·' + p2) : '') + ' 확인') : '현재 상태 점검', 18) + '\' / \'' + tFirst(p4 || p3 || '가정·실천 방법 궁금', 18) + '\' / \'' + tFirst(p6 || p5 || '전문가 1:1 상담 희망', 18) + '\'',
         '지금 가장 마음이 쓰이는 상황을 골라주세요 — \'기다려도 될지 막막해요\' / \'집에서 먼저 해볼 방법이 궁금해요\' / \'체계적인 개별 상담을 받고 싶어요\'',
@@ -3850,6 +3875,33 @@
         '다음 주 수요일 오전 9시 30분에 ' + tFirst(pLater, 24) + ' 집중 안내와 사전 예약 링크를 전원에게 예약 발송합니다.',
         '이달 말일 오전 10시에 다음 달 ' + sub + ' 개별 상담·교육 우선 접수 오픈 안내를 신청자 전원에게 발송합니다.'
       ];
+    } else if (!isPolitics && !isPlayfulTone && essStyleMeta) {
+      var stOffer = tFirst(essOffer || shortTopic, 28);
+      if (essStyleKey === 'authority_expert') {
+        q1List = [
+          "'" + stOffer + "' 핵심 원인을 전문 기준으로 정밀 진단하고 1:1 상담을 예약하는 신청페이지",
+          sub + " 검증된 3단계 전문 시스템과 임상 근거를 확인하고 맞춤 진단을 신청하는 페이지",
+          "'" + stOffer + "' 선택 기준 체크리스트를 확인하고 1:1 전문가 상담을 접수하는 신청페이지"
+        ];
+      } else if (essStyleKey === 'benefit_commerce') {
+        q1List = [
+          "'" + stOffer + "' 핵심 혜택과 차별화 특장점 3가지를 비교하고 한정 특전을 신청하는 페이지",
+          "'" + stOffer + "' 실제 변화·만족 포인트와 제공 구성을 확인하고 전용 혜택을 받는 신청페이지",
+          sub + " 신청자 전용 '" + stOffer + "' 한정 혜택·체험권 즉시 신청페이지"
+        ];
+      } else if (essStyleKey === 'event_recruit') {
+        q1List = [
+          "'" + stOffer + "' 모집 핵심 브리핑과 커리큘럼을 확인하고 선착순 자리를 신청하는 페이지",
+          "'" + stOffer + "' 필수 참여 대상 체크 후 참여 특전과 선착순 접수를 완료하는 모집 페이지",
+          sub + " 주최 '" + stOffer + "' 일정·순서를 확인하고 빠르게 참여 신청하는 페이지"
+        ];
+      } else {
+        q1List = [
+          "'" + stOffer + "' 혼자 고민하던 마음을 안심시키고 일상 실천 3단계 가이드를 받는 신청페이지",
+          "'" + stOffer + "' 고민 공감 질문과 진정성 있는 실천 가이드를 부담 없이 신청하는 페이지",
+          sub + "의 따뜻한 시선으로 정리한 '" + stOffer + "' 무료 가이드·안심 상담 신청페이지"
+        ];
+      }
     }
 
     // ★ V4.6 Phase A 톤앤매너(유쾌·감성·혜택·전문·심플) 컨셉 상속 지원
@@ -4049,16 +4101,19 @@
     var batchChips = (batchMap && Array.isArray(batchMap[qNum]) && batchMap[qNum].length >= 2) ? batchMap[qNum] : null;
     var toneContext = String(ctx.toneStyle || ctx.campaignConcept || '').trim();
     var csd = (ctx.customScenarioData && typeof ctx.customScenarioData === 'object') ? ctx.customScenarioData : {};
+    var resolvedStyle = normalizeLandingStyle(ctx.landingStyle || csd.landingStyle || '') || '';
     var essenceCtx = {
       refinedCategory: toCleanDisplayText(ctx.refinedCategory || csd.refinedCategory || sub, ''),
+      targetAudience: toCleanDisplayText(ctx.targetAudience || csd.targetAudience, ''),
       targetPainPoint: toCleanDisplayText(ctx.targetPainPoint || csd.targetPainPoint, ''),
       coreOffer: toCleanDisplayText(ctx.coreOffer || csd.coreOffer || customGoal, ''),
+      landingStyle: resolvedStyle,
       keyPillars: Array.isArray(ctx.keyPillars) && ctx.keyPillars.length
         ? ctx.keyPillars
         : (Array.isArray(csd.keyPillars) ? csd.keyPillars : [])
     };
     var hasRichEssence = !!(essenceCtx.keyPillars.length >= 2 || (essenceCtx.targetPainPoint && essenceCtx.coreOffer));
-    var customScenarioMap = (customGoal || toneContext || hasRichEssence)
+    var customScenarioMap = (customGoal || toneContext || hasRichEssence || (qNum === 1 && resolvedStyle))
       ? CONSULT.buildCustomScenarioExamples(customGoal || essenceCtx.coreOffer || sub, sub, isPolitics, toneContext, essenceCtx)
       : null;
     var rawChips = batchChips
@@ -4173,8 +4228,11 @@
     var briefingSummary = toCleanDisplayText(ctx.brainBriefingSummary, '');
     var csdBatch = (ctx.customScenarioData && typeof ctx.customScenarioData === 'object') ? ctx.customScenarioData : {};
     var refinedCategory = toCleanDisplayText(ctx.refinedCategory || csdBatch.refinedCategory || sub, '');
+    var targetAudience = toCleanDisplayText(ctx.targetAudience || csdBatch.targetAudience, '');
     var targetPainPoint = toCleanDisplayText(ctx.targetPainPoint || csdBatch.targetPainPoint, '');
     var coreOffer = toCleanDisplayText(ctx.coreOffer || csdBatch.coreOffer, '');
+    var batchLandingStyle = normalizeLandingStyle(ctx.landingStyle || csdBatch.landingStyle || '') || '';
+    var batchStyleMeta = batchLandingStyle ? LANDING_PERSUASION_STYLES[batchLandingStyle] : null;
     var keyPillars = (Array.isArray(ctx.keyPillars) && ctx.keyPillars.length)
       ? ctx.keyPillars.map(function (p) { return toCleanDisplayText(p, ''); }).filter(Boolean).slice(0, 6)
       : (Array.isArray(csdBatch.keyPillars) ? csdBatch.keyPillars.map(function (p) { return toCleanDisplayText(p, ''); }).filter(Boolean).slice(0, 6) : []);
@@ -4185,10 +4243,10 @@
       : '';
 
     var sys = [
-      '당신은 고마워톡 수석 컨설턴트입니다. [세부 업종], [핵심 타깃·고민], [핵심 제안 가치], [핵심 소재·회차], 그리고 앞단 방향 잡기에서 합의된 [톤앤매너·기획 컨셉]을 100% 상속해 Q1~Q5 맞춤 예시 각 3개(총 15개)와 Q1 질문 1문장을 JSON 하나로 작성하세요.',
-      '규칙: 타 업종 혼입·URL/홈페이지 안내 오독·내부 용어(뜰채, 트랙 번호, ' + TOSS_BANNED_LIT + ') 금지. 각 예시 35~75자. 핵심 타깃 고민·제안 가치·구체 소재가 q1~q5 보기에 생생하게 살아나야 합니다!',
+      '당신은 고마워톡 수석 컨설턴트입니다. [세부 업종], [핵심 대상·고민], [핵심 제안 가치], [핵심 소재·회차], [확정된 4대 랜딩 설득 스타일], 그리고 앞단 방향 잡기에서 합의된 [톤앤매너·기획 컨셉]을 100% 상속해 Q1~Q5 맞춤 예시 각 3개(총 15개)와 Q1 질문 1문장을 JSON 하나로 작성하세요.',
+      '규칙: 타 업종 혼입·URL/홈페이지 안내 오독·내부 용어(뜰채, 트랙 번호, ' + TOSS_BANNED_LIT + ') 금지. 각 예시 35~75자. 핵심 타깃 고민·제안 가치·확정된 랜딩 설득 스타일·구체 소재가 q1~q5 보기에 생생하게 살아나야 합니다!',
       politicsRule,
-      '- q1(① 신청페이지): ' + (isPolitics ? '지역 유권자 대상 공약·소통 주제' : '합의된 타깃 고민·핵심 제안 가치·컨셉이 살아있는 모집 주제'),
+      '- q1(① 신청페이지): ' + (isPolitics ? '지역 유권자 대상 공약·소통 주제' : '확정된 4대 랜딩 설득 스타일의 톤·CTA와 타깃 고민·핵심 제안 가치가 살아있는 모집 주제'),
       "- q2(② 신청질문): 반드시 순수 질문과 선택지 형식 \"질문 — '선택지1' / '선택지2' / '선택지3'\" (앞단 원문 문장 그대로 붙여넣기 절대 금지! 핵심 고민·관찰 단서·유형 분기 질문 작성)",
       '- q3(③ 첫 알림톡): ' + (isPolitics ? '등록 확인·공약/행사 안내(상업어·채널추가 유도 금지)' : '순수 접수확인 정보성 알림톡(쿠폰·할인·특가·이벤트·무료증정·채널추가 유도 절대 금지)'),
       '- q4(④ 며칠뒤 자동): 핵심 소재·회차를 1차·2차·3차 흐름으로 이어주는 후속 메시지 아이디어 3종',
@@ -4198,8 +4256,10 @@
 
     var user = '[오늘 날짜] ' + todayYmd +
       '\n[세부 업종] ' + (sec ? sec.title : '기타') + ' / ' + (refinedCategory || sub) +
+      (targetAudience ? ('\n[핵심 대상(Target Audience)] ' + targetAudience) : '') +
       (targetPainPoint ? ('\n[핵심 타깃·고민(Pain Point)] ' + targetPainPoint) : '') +
       (coreOffer ? ('\n[핵심 제안 가치(Core Offer)] ' + coreOffer) : '') +
+      (batchStyleMeta ? ('\n[확정된 4대 랜딩 설득 스타일] ' + batchStyleMeta.label + ' (' + batchStyleMeta.key + ') · 흐름: ' + batchStyleMeta.flow.join(' → ') + ' · CTA 톤: ' + batchStyleMeta.ctaTone) : '') +
       (keyPillars.length ? ('\n[핵심 소재·회차(Key Pillars)] ' + keyPillars.join(', ')) : '') +
       (customGoal && customGoal !== coreOffer ? ('\n[목표] ' + customGoal) : '') +
       (extractedGoal && extractedGoal !== customGoal && extractedGoal !== coreOffer ? ('\n[보조목표] ' + extractedGoal) : '') +
@@ -5103,12 +5163,36 @@
     master.brand_assets.partner_photos = photos.slice();
     master.tab2_landing_content.bg_color = secondary;
 
-    // ★ V4.6.2 Phase A Turn 1 본질(refinedCategory, targetPainPoint, coreOffer, keyPillars)을 최종 JSON 메타 & 1,000px 랜딩 5단 블록에 직결!
+    // ★ V4.6.2 + V4.9.1 Phase A 본질(refinedCategory, targetAudience, targetPainPoint, coreOffer, keyPillars) & 4대 랜딩 설득 스타일(meta.landing_style)을 최종 JSON에 직결!
+    var essTargetAudience = toCleanDisplayText(ctx.targetAudience || pConcept.targetAudience || csdEss.targetAudience || essPainPoint, '');
+    var essConceptSummary = toCleanDisplayText(ctx.conceptSummary || pConcept.conceptSummary || csdEss.conceptSummary || essCoreOffer || A[1], '');
+    var explicitStyleKey = normalizeLandingStyle(
+      ctx.landingStyle || pConcept.landingStyle || csdEss.landingStyle ||
+      (ctx.brainBriefing && (ctx.brainBriefing.selectedLandingStyle || ctx.brainBriefing.recommendedLandingStyle)) || ''
+    );
+    var resolvedLandingStyle = explicitStyleKey || recommendLandingStyle({
+      rawText: [A[1], essTargetAudience, essPainPoint, essCoreOffer, essKeyPillars.join(' ')].filter(Boolean).join(' '),
+      refinedCategory: essRefinedCat || ctx.subIndustry || '',
+      targetAudience: essTargetAudience,
+      targetPainPoint: essPainPoint,
+      coreOffer: essCoreOffer || A[1] || '',
+      keyPillars: essKeyPillars,
+      toneStyle: pConcept.toneStyle || csdEss.toneStyle || '',
+      sectorId: ctx.sectorId || ''
+    }).key;
+
+    master.meta.landing_style = resolvedLandingStyle;
+    if (master.tab2_landing_content) {
+      master.tab2_landing_content.landing_style = resolvedLandingStyle;
+    }
     master.meta.campaign_essence = {
       refinedCategory: essRefinedCat || ctx.subIndustry || '',
+      targetAudience: essTargetAudience || '',
       targetPainPoint: essPainPoint || '',
       coreOffer: essCoreOffer || A[1] || '',
-      keyPillars: essKeyPillars.slice()
+      conceptSummary: essConceptSummary || essCoreOffer || A[1] || '',
+      keyPillars: essKeyPillars.slice(),
+      landingStyle: resolvedLandingStyle
     };
     var blocks = master.tab2_landing_content.blocks_1000px || [];
     if (!aiJson && (essPainPoint || essKeyPillars.length >= 2)) {
@@ -5508,6 +5592,274 @@
     return kept.length >= 2 ? kept.join(' ').replace(/^[,·\s]+/, '') : trimPhraseClean(s, maxLen);
   }
 
+  // ═══════════════════════════════════════════════════════════════
+  // ★ V4.9.1: 4대 랜딩 설득 스타일 (LandingBuilder.html V4.9와 키 100% 일치) + Phase A 자유 티키타카 유틸
+  // ═══════════════════════════════════════════════════════════════
+  var LANDING_STYLE_KEYS = ['empathy_story', 'authority_expert', 'benefit_commerce', 'event_recruit'];
+  var LANDING_PERSUASION_STYLES = {
+    empathy_story: {
+      key: 'empathy_story',
+      label: '공감·스토리형',
+      shortLabel: '공감·스토리',
+      icon: '💛',
+      badge: '불안 공감·안심',
+      bestFor: '불안·망설임이 큰 타깃 (예: 영유아 부모, 첫 시작 고민 고객)',
+      flow: ['고민 공감 질문', '안심 브릿지', '일상 실천 3단계 가이드', '진정성 스토리·추천 대상', '부담 없는 가이드 신청'],
+      ctaTone: '부담 없는 무료 가이드·체크리스트 신청'
+    },
+    authority_expert: {
+      key: 'authority_expert',
+      label: '권위·전문가형',
+      shortLabel: '권위·전문가',
+      icon: '🏛️',
+      badge: '임상·체계 검증',
+      bestFor: '실력·임상 근거·체계 검증이 중요한 타깃 (예: 타 기관 전원 고민, 전문 기관)',
+      flow: ['정밀 문제 진단', '차별화된 3단계 전문 시스템', '임상 근거·원장 원칙', '정밀 상담 대상', '1:1 진단·상담 예약'],
+      ctaTone: '전문 기준 점검 및 1:1 진단·상담 예약'
+    },
+    benefit_commerce: {
+      key: 'benefit_commerce',
+      label: '혜택·상품판매형',
+      shortLabel: '혜택·상품형',
+      icon: '🎁',
+      badge: '특전·즉시 전환',
+      bestFor: '직관적 혜택·특장점이 중요한 서비스·체험권·커머스',
+      flow: ['핵심 혜택·특전 강조', '차별화 특장점 3가지', '실제 변화·만족 포인트', '제공 구성 안내', '한정 혜택 즉시 신청'],
+      ctaTone: '신청자 전용 한정 혜택·체험권 즉시 신청'
+    },
+    event_recruit: {
+      key: 'event_recruit',
+      label: '이벤트·모집형',
+      shortLabel: '이벤트·모집',
+      icon: '📣',
+      badge: '선착순·참여 모집',
+      bestFor: '설명회, 특강, 무료 체험단, 챌린지·원데이 클래스 모집',
+      flow: ['모집 핵심 브리핑', '필수 참여 대상 체크', '핵심 커리큘럼·순서', '주최 신뢰·참여 특전', '선착순 자리 신청'],
+      ctaTone: '마감 전 선착순 자리·참여 신청 완료'
+    }
+  };
+
+  function normalizeLandingStyle(raw) {
+    var s = String(raw == null ? '' : raw).trim().toLowerCase();
+    if (!s) return '';
+    if (LANDING_PERSUASION_STYLES[s]) return s;
+    if (/empathy|story|공감|스토리/.test(s)) return 'empathy_story';
+    if (/authority|expert|clinic|권위|전문가|진단/.test(s)) return 'authority_expert';
+    if (/benefit|commerce|offer|sale|혜택|상품|판매/.test(s)) return 'benefit_commerce';
+    if (/event|recruit|webinar|seminar|이벤트|모집|특강/.test(s)) return 'event_recruit';
+    return '';
+  }
+
+  function recommendLandingStyle(ctx) {
+    ctx = ctx || {};
+    var text = [
+      ctx.rawText, ctx.refinedCategory, ctx.targetAudience, ctx.targetPainPoint,
+      ctx.coreOffer, ctx.toneStyle, Array.isArray(ctx.keyPillars) ? ctx.keyPillars.join(' ') : ''
+    ].filter(Boolean).join(' ');
+    var sectorId = String(ctx.sectorId || '');
+    var scores = {
+      empathy_story: 0,
+      authority_expert: 0,
+      benefit_commerce: 0,
+      event_recruit: 0
+    };
+
+    // 1) 이벤트·모집형 신호 (설명회, 특강, 세미나, 체험단, 챌린지, 선착순, 원데이, 기수)
+    if (/설명회|세미나|웨비나|특강|체험단|챌린지|원데이|공개\s*강좌|간담회|오픈\s*클래스|선착순\s*모집|기수\s*모집|모집\s*이벤트|참가자\s*모집|밸런스\s*게임|밸런스\s*테스트/.test(text)) {
+      scores.event_recruit += 5;
+    }
+    if (/모집|선착순|마감|커리큘럼|참여\s*특전|오픈런|행사|초대/.test(text)) {
+      scores.event_recruit += 2;
+    }
+
+    // 2) 혜택·상품판매형 신호 (할인, 쿠폰, 특가, 체험권, 견적, 쇼핑몰, 패키지, 공구, 무료 체험, 방문 혜택)
+    if (/할인|쿠폰|특가|체험권|우대권|공동구매|공구|쇼핑몰|신상|패키지|상품\s*판매|가격\s*혜택|첫\s*방문\s*혜택|견적서|조립\s*PC|맞춤\s*PC|무료\s*체험/.test(text)) {
+      scores.benefit_commerce += 5;
+    }
+    if (/혜택|특전|증정|1\+1|리뷰|가성비|구성|배송|주문|예약\s*할인/.test(text)) {
+      scores.benefit_commerce += 2;
+    }
+    if (sectorId === 'ecommerce' || sectorId === 'local_store') {
+      scores.benefit_commerce += 2;
+    }
+
+    // 3) 권위·전문가형 신호 (타 기관 전원, 3그룹, 임상 근거, 정밀 진단, 체계·시스템, BCBA, 세무/법무/의료 전문)
+    if (/타\s*기관|전원\s*고민|옮겨야|3그룹|정밀\s*진단|전문\s*시스템|임상\s*데이터|검증된\s*임상|전문\s*기관|재상담|치료\s*효과가\s*더디|효과가\s*없어|정체된|원장\s*직접|소장\s*직접|체계적\s*검증/.test(text)) {
+      scores.authority_expert += 6;
+    }
+    if (/임상|진단|시스템|원칙|전문가|BCBA|QBA|KBA|세무|회계|법무|변호사|노무|컨설팅|병원|클리닉|치과|한의원|정형외과|피부과|성형/.test(text)) {
+      scores.authority_expert += 2;
+    }
+    if (sectorId === 'professional') {
+      scores.authority_expert += 2;
+    }
+
+    // 4) 공감·스토리형 신호 (불안, 망설임, 영유아 부모, 1그룹, 치료 시작 고민, 기다려 보라고, 막막, 관찰 가이드, 일상 실천)
+    if (/1그룹|치료\s*시작\s*고민|기다려\s*보라|아빠도\s*늦게|말이\s*늦|진단\s*예약만\s*기다리|막막해하는|영유아\s*부모|불안|망설|혼자\s*고민|안심|발달\s*관찰\s*가이드|발달관찰가이드/.test(text)) {
+      scores.empathy_story += 7;
+    }
+    if (/공감|스토리|따뜻|위로|부담\s*없이|천천히|첫\s*시작|초보|부모님|학부모|일상\s*실천|가이드/.test(text)) {
+      scores.empathy_story += 2;
+    }
+
+    // 톤 지시 반영
+    if (/감성|공감|따뜻/.test(String(ctx.toneStyle || ''))) scores.empathy_story += 3;
+    if (/전문|신뢰|권위/.test(String(ctx.toneStyle || ''))) scores.authority_expert += 3;
+    if (/혜택|전환/.test(String(ctx.toneStyle || ''))) scores.benefit_commerce += 3;
+    if (/유쾌|위트/.test(String(ctx.toneStyle || ''))) scores.event_recruit += 3;
+
+    var bestKey = 'empathy_story';
+    var bestScore = -1;
+    for (var i = 0; i < LANDING_STYLE_KEYS.length; i++) {
+      var k = LANDING_STYLE_KEYS[i];
+      if (scores[k] > bestScore) {
+        bestScore = scores[k];
+        bestKey = k;
+      }
+    }
+
+    var reasons = {
+      empathy_story: '불안·망설임이 큰 고객의 마음을 먼저 안심시키고 부담 없이 가이드를 신청하게 이끄는 구조가 가장 잘 맞아요.',
+      authority_expert: '실력·임상 근거와 체계적인 전문 시스템을 신뢰감 있게 검증받아야 하는 고객에게 가장 설득력이 높아요.',
+      benefit_commerce: '핵심 혜택과 차별화 특장점을 직관적으로 보여줘 빠른 체험·신청 전환을 이끄는 데 가장 효과적이에요.',
+      event_recruit: '참여 대상과 핵심 커리큘럼·특전을 한눈에 정리해 선착순 신청을 유도하는 모집 구조가 가장 잘 어울려요.'
+    };
+    return {
+      key: bestKey,
+      meta: LANDING_PERSUASION_STYLES[bestKey],
+      reason: reasons[bestKey]
+    };
+  }
+
+  function stripPhaseAFlowMentions(str) {
+    var s = CONSULT.cleanPartnerText(String(str == null ? '' : str));
+    if (!s) return '';
+    // Phase A(방향 잡기) 응답에 카톡 흐름·알림톡 여정·후속 발송 문구가 섞이지 않도록 정제
+    s = s
+      .replace(/알림톡\s*여정/g, '캠페인 방향')
+      .replace(/카톡\s*흐름/g, '캠페인 구성')
+      .replace(/고마워톡\s*자동\s*시리즈로\s*이어주는/g, '핵심 메시지로 담아내는')
+      .replace(/후속\s*(?:카톡|자동)?\s*시리즈/g, '핵심 콘텐츠 구성')
+      .replace(/즉시\s*(?:오는\s*)?첫\s*알림톡/g, '핵심 신청 안내')
+      .replace(/며칠\s*뒤\s*자동\s*(?:시리즈|발송|카톡)?/g, '단계별 핵심 안내')
+      .replace(/알림톡/g, '안내 메시지')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+    return s;
+  }
+
+  function buildPhaseADiscoveryQuestions(ctx) {
+    ctx = ctx || {};
+    var cat = toCleanDisplayText(ctx.refinedCategory, '우리 브랜드');
+    var styleKey = normalizeLandingStyle(ctx.landingStyle) || 'empathy_story';
+    var hasPillars = Array.isArray(ctx.keyPillars) && ctx.keyPillars.length >= 2;
+    var hasPain = !!toCleanDisplayText(ctx.targetPainPoint, '');
+    var hasOffer = !!toCleanDisplayText(ctx.coreOffer, '');
+
+    if (ctx.needsTopicFollowUp) {
+      if (/발달|ABA|언어|치료|심리|상담/.test(cat)) {
+        return {
+          followUpQuestion: '이번에 어떤 부모님·고객층의 고민을 가장 먼저 도와드리고 싶으신가요?',
+          quickReplies: [
+            '말이 늦어 고민 중인 영유아 부모님',
+            '다른 기관에서 옮길지 고민 중인 부모님',
+            '무료 발달 점검·설명회 참여자 모집'
+          ]
+        };
+      }
+      if (/병원|치과|한의원|클리닉|도수|재활/.test(cat)) {
+        return {
+          followUpQuestion: '이번에 어떤 증상이나 고민을 가진 분들을 가장 먼저 만나고 싶으신가요?',
+          quickReplies: [
+            '처음 방문을 망설이는 초진 환자',
+            '정확한 원인 진단·전문 치료가 필요한 분',
+            '첫 체험·검진 혜택 안내 대상'
+          ]
+        };
+      }
+      if (/학원|교육|강의|코칭|과외/.test(cat)) {
+        return {
+          followUpQuestion: '이번에 어떤 고민을 가진 수강생(또는 학부모님)을 모으고 싶으신가요?',
+          quickReplies: [
+            '기초부터 차근차근 배우고 싶은 입문자',
+            '성적·실력 정체 원인을 진단받고 싶은 분',
+            '무료 특강·설명회 선착순 참여자'
+          ]
+        };
+      }
+      return {
+        followUpQuestion: '이번에 어떤 고객의 어떤 고민을 가장 먼저 해결해 주고 싶으신가요?',
+        quickReplies: [
+          '고민이 크지만 시작을 망설이는 신규 고객',
+          '전문성·실력을 비교 검증하는 고객',
+          '혜택·체험권이나 설명회 참여 고객'
+        ]
+      };
+    }
+
+    if (ctx.isRevision) {
+      return {
+        followUpQuestion: '수정해 드린 핵심 대상·컨셉과 랜딩 스타일이 마음에 드시나요? 더 강조하고 싶은 강점이나 고객 고민이 있으면 편하게 적어주세요!',
+        quickReplies: [
+          '대상·고민을 더 구체적으로 좁혀줘',
+          '전문성·근거가 더 돋보이게 바꿔줘',
+          '이 방향 그대로 내용 채우러 갈래요'
+        ]
+      };
+    }
+
+    if (styleKey === 'authority_expert') {
+      return {
+        followUpQuestion: '랜딩에서 고객이 가장 신뢰할 만한 **차별화 근거(임상 경력·시스템·성공 사례)** 중 꼭 넣고 싶은 포인트가 있으신가요?',
+        quickReplies: [
+          '검증된 전문 시스템·원칙을 강조하고 싶어요',
+          '실제 변화 사례와 비교 기준을 넣고 싶어요',
+          '조금 더 따뜻한 공감 톤도 섞어줘'
+        ]
+      };
+    }
+    if (styleKey === 'benefit_commerce') {
+      return {
+        followUpQuestion: '고객이 신청 버튼을 바로 누르게 만들 **가장 매력적인 첫 혜택이나 차별화 특장점**을 하나만 꼽는다면 무엇일까요?',
+        quickReplies: [
+          '첫 방문·신청자 전용 특별 혜택을 강조해줘',
+          '타사 대비 차별화 특장점 3가지를 살려줘',
+          '고객 불안 해소 스토리도 함께 담아줘'
+        ]
+      };
+    }
+    if (styleKey === 'event_recruit') {
+      return {
+        followUpQuestion: '모집 페이지에서 **선착순 마감·참여 특전**을 강하게 밀어볼까요, 아니면 **핵심 커리큘럼·얻어갈 가치** 중심으로 풀어볼까요?',
+        quickReplies: [
+          '핵심 커리큘럼과 얻어갈 가치 중심',
+          '선착순 자리·참여 특전 강조 중심',
+          '초보자도 부담 없게 공감 톤으로'
+        ]
+      };
+    }
+    if (hasPillars && hasPain) {
+      return {
+        followUpQuestion: '타깃의 고민과 핵심 소재가 아주 또렷하게 잡혔어요! 위 **추천 랜딩 스타일**을 비교해 보시고, 더 뾰족하게 강조하고 싶은 포인트가 있나요?',
+        quickReplies: [
+          '초보·불안한 마음을 더 따뜻하게 공감해줘',
+          '전문성·임상 근거 비중을 조금 더 높여줘',
+          '핵심 오퍼를 한눈에 보이게 더 간결하게'
+        ]
+      };
+    }
+    return {
+      followUpQuestion: hasOffer
+        ? '고객이 신청을 망설일 때 **가장 먼저 안심시켜 줄 핵심 이유**나 꼭 강조하고 싶은 강점이 있으신가요?'
+        : '고객에게 첫 선물처럼 건넬 **핵심 가이드·체험·상담 오퍼**를 무엇으로 잡으면 가장 반응이 좋을까요?',
+      quickReplies: [
+        '무료 가이드·체크리스트 제공 컨셉으로',
+        '1:1 정밀 진단·전문 상담 중심으로',
+        '체험 혜택·선착순 모집 컨셉으로'
+      ]
+    };
+  }
+
   // V4.6.2 Signal vs. Noise 4대 본질(세부 업종 · 핵심 타깃 고민 · 핵심 제안 가치 · 핵심 소재/회차) 로컬 정밀 추출기
   function extractCampaignEssenceLocal(rawText, det, fallbackTopic) {
     var cleanedNoise = stripBackgroundNoiseForParsing(rawText);
@@ -5564,14 +5916,29 @@
       }
     }
     if (!targetPainPoint) {
+      var bestPainCand = '';
       for (var j = 0; j < sentences.length; j++) {
-        if (/(?:고민|걱정|막막|기다리|망설|불안|힘들|어려|늦거나|아파|뻐근|부족)/.test(sentences[j]) && !/기획하고\s*싶|녹여\s*주/.test(sentences[j])) {
-          targetPainPoint = stripOrgDirectorPreamble(sentences[j])
-            .replace(/\s*(?:이에요|예요|입니다)\.?$/, '')
-            .trim();
+        var sj = sentences[j];
+        if (!/(?:고민|걱정|막막|기다리|망설|불안|힘들|어려|늦거나|아파|뻐근|부족)/.test(sj) || /기획하고\s*싶|녹여\s*주/.test(sj)) continue;
+        var strippedJ = stripOrgDirectorPreamble(sj)
+          .replace(/\s*(?:이에요|예요|입니다)\.?$/, '')
+          .replace(/(?:안내하고\s*싶어요|제안하고\s*싶어요|신청받고\s*싶어요|알리고\s*싶어요)\.?$/, '')
+          .trim();
+        // 실제 고객 고민(말이 늦/기다리/막막/불안/걱정)이 담긴 문장을 기관·직함 소개 문장보다 최우선 선택
+        var isRichPain = /(?:말이\s*늦|발달이\s*걱정|진단\s*예약|기다리|막막|불안|망설|아파|뻐근|힘들|어려)/.test(strippedJ);
+        var isIntroSentence = /(?:연구소장|원장님|BCBA|QBA|KBA|대상$)/.test(sj) && !isRichPain;
+        if (isRichPain) {
+          targetPainPoint = strippedJ;
           break;
         }
+        if (!isIntroSentence && !bestPainCand) bestPainCand = strippedJ;
+        else if (!bestPainCand) bestPainCand = strippedJ;
       }
+      if (!targetPainPoint && bestPainCand) targetPainPoint = bestPainCand;
+    }
+    if (targetPainPoint) {
+      // 문장 안에 "~께 ~를 안내하고 싶어요" 같은 오퍼 후반부가 붙어 있으면 타깃 고민 앞부분만 깔끔히 절단
+      targetPainPoint = targetPainPoint.replace(/\s*부모님께\s+.+$/, ' 부모님').replace(/\s*분들께\s+.+$/, ' 분들').replace(/\s*고객께\s+.+$/, ' 고객');
     }
     if (targetPainPoint) {
       targetPainPoint = balanceAndCleanParens(targetPainPoint);
@@ -5602,46 +5969,47 @@
       coreOffer = offerAsset;
     }
 
-    // 5) 고마워톡 실기능 맞춤 카톡 흐름(flowPreview) & Turn 1 원샷 컨설팅 말풍선(consultingReply)
+    // 5) V4.9.1 Phase A 핵심 이해 브리핑(consultingReply) — 카톡 흐름/알림톡 언급 0건, 타깃 고민·핵심 컨셉·소재(keyPillars) 중심!
     var flowPreview = '';
     var consultingReply = '';
     var shortAsset = trimPhraseClean(offerAsset || coreOffer || refinedCategory, 24);
     var shortTarget = trimPhraseClean(targetGroupShort || '관심 고객', 14);
     var shortPain = targetPainPoint ? condensePainPointForSummary(targetPainPoint, 42) : '';
+    var targetAudience = targetPainPoint
+      ? targetPainPoint
+      : (targetGroupShort ? (refinedCategory + ' 관련 고민이 있는 ' + targetGroupShort) : (refinedCategory + ' 핵심 관심 고객'));
+    var conceptSummary = coreOffer || offerAsset || fallbackTopic || (refinedCategory + ' 핵심 가치 제안');
 
     if (keyPillars.length >= 2) {
       var pGroup1 = keyPillars.slice(0, Math.min(3, keyPillars.length - 1)).join('·');
-      var pGroup2 = keyPillars.slice(Math.min(3, keyPillars.length - 1), 6).join(' → ');
-      var q2Hint = /발달|ABA|영유아|부모|아이|호명|눈맞춤/i.test(cleanedNoise)
-        ? '영유아 발달 고민·관찰 단서 신청질문'
-        : (shortTarget + ' 현재 고민·단계 신청질문');
-      flowPreview = '신청페이지(' + q2Hint + ') ➔ 즉시 첫 알림톡(' + shortAsset + ' 접수·확인 안내) ➔ 며칠뒤 자동 시리즈(' + pGroup1 + (pGroup2 ? (' → ' + pGroup2) : '') + ')';
+      var pGroup2 = keyPillars.slice(Math.min(3, keyPillars.length - 1), 6).join(' · ');
       var painLead = shortPain
-        ? ('**' + shortPain + '**의 불안한 마음을 먼저 안심시켜 드리는 게 이번 캠페인의 핵심이에요! ')
+        ? ('**' + shortPain + '**의 마음을 먼저 정확히 짚어 안심시켜 드리는 게 이번 캠페인의 핵심이에요! ')
         : ('**' + refinedCategory + '** 고객의 실제 고민에 먼저 공감하며 신뢰를 쌓는 구성이 핵심이에요! ');
       consultingReply = painLead +
-        '신청페이지에서 현재 가장 걱정되는 항목을 가볍게 선택받고, 신청 즉시 **' + shortAsset + '** 접수 확인 첫 알림톡을 보낸 뒤 **' +
-        pGroup1 + (pGroup2 ? (' → ' + pGroup2) : '') + '** 순서로 며칠뒤 자동 시리즈를 이어가는 구성은 어떠세요?';
+        '**' + shortAsset + '**을(를) 중심 오퍼로 세우고, **' +
+        pGroup1 + (pGroup2 ? (' · ' + pGroup2) : '') + '** 핵심 맥락을 랜딩페이지의 설득 흐름에 자연스럽게 녹여내면 첫인상부터 신뢰가 확 살아나요.';
     } else if (coreOffer && targetPainPoint) {
-      flowPreview = '신청페이지(' + trimPhraseClean(coreOffer, 24) + ' · 맞춤 신청질문) ➔ 즉시 첫 알림톡(접수 확인·핵심 안내) ➔ 며칠뒤 자동 시리즈(고민 해소·사례·상담 연결)';
-      consultingReply = '**' + shortPain + '**의 고민에 공감하며 **' + trimPhraseClean(coreOffer, 30) + '**로 부담 없이 첫 접점을 여는 방향이 아주 좋아요! ' +
-        '신청질문으로 고객 상황을 가볍게 나눈 뒤, 즉시 순수 정보성 첫 알림톡과 1일·3일 뒤 맞춤 후속 시리즈로 자연스럽게 상담·방문까지 이어지게 설계해 드릴게요.';
+      consultingReply = '**' + shortPain + '**의 고민에 정확히 공감하면서 **' + trimPhraseClean(coreOffer, 30) + '**로 부담 없이 첫 접점을 여는 방향이 아주 좋아요! ' +
+        '핵심 대상과 제안 가치를 뾰족하게 정리했으니, 아래에서 가장 잘 맞는 랜딩 스타일을 함께 골라볼까요?';
     }
 
     return {
       noiseCleaned: cleanedNoise,
       refinedCategory: refinedCategory,
+      targetAudience: CONSULT.cleanPartnerText(targetAudience),
       targetPainPoint: targetPainPoint,
       targetGroupShort: targetGroupShort,
       coreOffer: coreOffer,
+      conceptSummary: CONSULT.cleanPartnerText(conceptSummary),
       offerAsset: offerAsset,
       keyPillars: keyPillars.slice(0, 6),
-      flowPreview: CONSULT.cleanPartnerText(flowPreview),
-      consultingReply: CONSULT.cleanPartnerText(consultingReply)
+      flowPreview: '',
+      consultingReply: stripPhaseAFlowMentions(consultingReply)
     };
   }
 
-  // V4.3~V4.6.2 스마트 비즈니스 의미 추출기 (기계식 고정 문장 틀 폐지 · 4대 본질 중심 요약 생성)
+  // V4.3~V4.9.1 스마트 비즈니스 의미 추출기 (Phase A 카톡 흐름·알림톡 전면 퇴출 · 핵심 대상/컨셉 중심)
   CONSULT.extractSmartBusinessProfile = function (rawText, det, cleanTopic, essence) {
     var noiseFree = stripBackgroundNoiseForParsing(rawText || '');
     var cleaned = CONSULT.cleanSpeechFillers(noiseFree) || noiseFree;
@@ -5664,40 +6032,42 @@
 
     if (needsTopicFollowUp) {
       var shortBiz = subLabel.replace(/·클리닉$/, '').replace(/·컨설팅$/, '').trim() || '사업장';
-      var askHint = /병의원|치과|한의원/.test(subLabel)
-        ? '어떤 진료·검진 신청이나 안내를 진행하고 싶으신가요?'
-        : (/학원|교육|공부방/.test(subLabel)
-          ? '어떤 설명회·레벨테스트나 특강 모집을 진행하고 싶으신가요?'
-          : (/세무|회계|법무|전문직/.test(subLabel)
-            ? '어떤 상담 신청이나 절세·기장 안내를 진행하고 싶으신가요?'
-            : '이번 캠페인으로 어떤 고객에게 무엇을 안내하거나 신청받고 싶으신가요?'));
-      gomawarFollowUp = '**' + shortBiz + '**을 운영하시는군요! 이번 캠페인으로 ' + askHint;
+      var askHint = /발달|ABA|언어|치료|심리/.test(subLabel)
+        ? '어떤 부모님·아이의 어떤 고민을 가장 먼저 도와드리고 싶으신가요?'
+        : (/병의원|치과|한의원/.test(subLabel)
+          ? '어떤 고민을 가진 환자분들께 어떤 진료·상담 가치를 먼저 전하고 싶으신가요?'
+          : (/학원|교육|공부방/.test(subLabel)
+            ? '어떤 고민을 가진 학생·학부모님께 어떤 설명회·진단·특강을 제안하고 싶으신가요?'
+            : (/세무|회계|법무|전문직/.test(subLabel)
+              ? '어떤 고민을 가진 고객에게 어떤 전문 진단·상담 가치를 전하고 싶으신가요?'
+              : '이번 캠페인으로 어떤 고객의 어떤 고민을 가장 먼저 돕고 싶으신가요?')));
+      gomawarFollowUp = '**' + shortBiz + '**의 전문성이 잘 느껴지네요! ' + askHint;
       gomawarSummary = gomawarFollowUp;
     } else if (isPc && hasQuote) {
       var locPrefix = region ? (region + ' ') : '';
       var tgtText = isNationwide ? '전국 고객에게 맞춤 PC 견적 신청' : '고객에게 맞춤 PC 견적 신청';
-      var sendText = /견적서/.test(cleaned) ? '견적서와 안내 메시지' : '맞춤 견적 안내 메시지';
-      gomawarSummary = locPrefix + '조립 PC 전문점으로서 **' + tgtText + '**을 받고, 카카오톡으로 **' + sendText + '**를 자동 발송하는 캠페인이시군요!';
+      var sendText = /견적서/.test(cleaned) ? '투명한 사양·견적서 제안' : '맞춤 견적 제안';
+      gomawarSummary = locPrefix + '조립 PC 전문점으로서 **' + tgtText + '**을 받고, 고객 용도에 딱 맞는 **' + sendText + '**으로 신뢰를 얻는 캠페인 방향이시군요!';
     } else if (hasQuote) {
       var qLoc = region ? (region + ' ') : '';
       var qTgt = isNationwide ? '전국 고객에게' : '관심 고객에게';
-      gomawarSummary = qLoc + '**' + subLabel + '** 사업장으로서 ' + qTgt + ' **맞춤 견적 문의**를 받고, 카카오톡으로 **견적 안내와 후속 메시지**를 자동 발송하는 캠페인이시군요!';
+      gomawarSummary = qLoc + '**' + subLabel + '** 사업장으로서 ' + qTgt + ' **맞춤 견적 문의**를 받고, 투명한 기준과 전문성으로 신뢰를 주는 캠페인 방향이시군요!';
     } else if (ess && ess.targetPainPoint && ess.keyPillars && ess.keyPillars.length >= 2) {
       var pText = condensePainPointForSummary(ess.targetPainPoint, 42);
       var oText = trimPhraseClean(ess.offerAsset || ess.coreOffer || cleanTopic, 34);
       var oPart = pickKoreanParticle(oText, '을', '를');
       var kText = ess.keyPillars.slice(0, 4).join('·');
-      gomawarSummary = '**' + pText + '**을 위해 **' + oText + '**' + oPart + ' 제공하고, ' + kText + ' 핵심 맥락을 고마워톡 자동 시리즈로 이어주는 맞춤 캠페인으로 정리했어요!';
+      gomawarSummary = '**' + pText + '**을 위해 **' + oText + '**' + oPart + ' 핵심 가치로 제안하고, ' + kText + ' 핵심 맥락을 설득력 있게 담아내는 캠페인 방향으로 정리했어요!';
     } else if (ess && ess.targetPainPoint) {
       var pText2 = condensePainPointForSummary(ess.targetPainPoint, 42);
       var oText2 = trimPhraseClean(ess.coreOffer || cleanTopic, 36);
       var oPart2 = pickKoreanParticle(oText2, '을', '를');
-      gomawarSummary = '**' + pText2 + '**의 고민에 공감하며 **' + oText2 + '**' + oPart2 + ' 제안하고, 맞춤 신청질문과 후속 카톡 시리즈로 신뢰를 쌓는 캠페인으로 정리했어요!';
+      gomawarSummary = '**' + pText2 + '**의 고민에 깊이 공감하며 **' + oText2 + '**' + oPart2 + ' 핵심 가치로 제안하는 캠페인 방향으로 정리했어요!';
     } else {
       var sLoc = region ? (region + ' ') : '';
       var shortTopicClean = trimPhraseClean(cleanTopic, 40);
       var sPart = pickKoreanParticle(shortTopicClean, '을', '를');
-      gomawarSummary = sLoc + '**' + subLabel + '**의 강점을 살려 **' + shortTopicClean + '**' + sPart + ' 핵심 가치로 제안하고, 맞춤 신청질문·즉시 첫 알림톡·후속 시리즈로 자연스럽게 연결하는 캠페인으로 정리했어요!';
+      gomawarSummary = sLoc + '**' + subLabel + '**의 강점을 살려 **' + shortTopicClean + '**' + sPart + ' 핵심 가치로 제안하는 캠페인 방향으로 정리했어요!';
     }
 
     return {
@@ -5708,12 +6078,14 @@
       isPc: isPc,
       badgeLabel: subLabel,
       refinedCategory: subLabel,
+      targetAudience: ess ? ess.targetAudience : '',
       targetPainPoint: ess ? ess.targetPainPoint : '',
       coreOffer: ess ? (ess.coreOffer || cleanTopic) : cleanTopic,
+      conceptSummary: ess ? (ess.conceptSummary || ess.coreOffer || cleanTopic) : cleanTopic,
       keyPillars: ess ? ess.keyPillars : [],
       needsTopicFollowUp: needsTopicFollowUp,
-      gomawarSummary: CONSULT.cleanPartnerText(gomawarSummary),
-      gomawarFollowUp: CONSULT.cleanPartnerText(gomawarFollowUp)
+      gomawarSummary: stripPhaseAFlowMentions(gomawarSummary),
+      gomawarFollowUp: stripPhaseAFlowMentions(gomawarFollowUp)
     };
   };
 
@@ -5721,6 +6093,12 @@
     var noiseFree = stripBackgroundNoiseForParsing(rawText == null ? '' : rawText);
     var t = CONSULT.cleanSpeechFillers(noiseFree);
     if (!t) return { topic: '', hasTopic: false };
+    // ★ V4.9.1: 기관명·성함·직함·자격증만 나열한 짧은 자기소개 입력은 성급히 결론짓지 않고 되묻기(hasTopic:false)로 유도!
+    var hasCampaignIntentWord = /(?:신청|모집|안내|상담|가이드|체험|할인|쿠폰|이벤트|특강|설명회|세미나|견적|진단|검진|코칭|시리즈|홍보|알리|고민|부모|학부모|고객|환자|수강생|학생|직장인|타깃|타겟|랜딩|캠페인|기획|만들|받고|보내|유치|방문|예약|판매|공구|챌린지)/.test(t);
+    var looksLikeCredentialIntro = /(?:연구소|센터|클리닉|병원|의원|한의원|학원|스튜디오|공방|사무소|대표|원장|소장|연구소장|강사|교수|선생님|분석가|전문가|BCBA|QBA|KBA|자격|박사|석사)/i.test(t);
+    if (!hasCampaignIntentWord && looksLikeCredentialIntro && t.length <= 90) {
+      return { topic: '', hasTopic: false };
+    }
     // PC 조립·견적 발화 전용 클린 토픽 재작성 (원문 잘림/추임새 잔류 0%)
     if (/조립\s*PC|PC\s*조립|맞춤\s*PC|PC\s*견적|컴퓨터\s*조립|컴퓨터\s*견적/i.test(t) && /견적|문의|신청|상담|발송|보내/.test(t)) {
       var pcScope = /전국|어디서나/.test(t) ? '전국 ' : '';
@@ -5793,19 +6171,19 @@
         ? '책상 앞 1분 스트레칭 짤막 가이드 & 웃음 포인트 카드'
         : (shortBiz + '에서 가장 많이 웃고 공감한 1분 꿀팁 짤막 가이드');
       var consultingReply = isOfficeOrBody
-        ? ('좋아요 파트너님! 고객분들이 피식 웃으며 참여할 수 있게 **신청질문을 \'오후 3시 내 거북목·컨디션 각도 테스트\' 같은 유쾌한 자가진단**으로 꾸미고, 1일 뒤엔 **\'책상 앞 1분 스트레칭 짤막 가이드\'**, 3일 뒤엔 **채널 친구 전용 깜짝 체험 혜택**을 보내는 유쾌한 컨셉은 어떠세요?')
-        : ('좋아요 파트너님! 고객분들이 피식 웃으며 부담 없이 참여할 수 있게 **신청질문을 \'10초 자가진단·밸런스 게임\'**으로 꾸미고, 신청 즉시 **유형별 결과 확인 첫 알림톡**을 보낸 뒤 1일 뒤 **1분 꿀팁 짤막 가이드**와 3일 뒤 **깜짝 혜택**을 이어가는 유쾌한 컨셉은 어떠세요?');
+        ? ('좋아요 파트너님! 딱딱한 홍보 대신 고객분들이 피식 웃으며 빠져들 수 있게 **\'오후 3시 내 거북목·컨디션 각도 테스트\' 같은 유쾌한 10초 자가진단**으로 첫 화면을 열고, **책상 앞 1분 스트레칭 짤막 가이드**로 가볍게 참여 장벽을 낮추는 유쾌한 컨셉은 어떠세요?')
+        : ('좋아요 파트너님! 고객분들이 피식 웃으며 부담 없이 참여할 수 있게 **\'10초 자가진단·밸런스 게임\'**으로 첫 화면을 열고, **1분 꿀팁 짤막 가이드**와 참여 특전으로 흥미를 끌어올리는 유쾌한 컨셉은 어떠세요?');
       var revisedTopic = isOfficeOrBody
         ? ('피식 웃으며 참여하는 ' + shortBiz + ' 10초 자가진단 & 1분 꿀팁 캠페인')
         : ('피식 웃으며 참여하는 ' + shortBiz + ' 10초 밸런스 테스트 & 맞춤 추천 캠페인');
-      var flowPreview = '10초 자가진단·밸런스 질문 ➔ 즉시 결과 안내 첫 알림톡 ➔ 1일 뒤 ' + tFirst(d1Idea, 24) + ' ➔ 3일 뒤 깜짝 혜택';
       return {
         toneStyle: tone.label,
+        recommendedLandingStyle: 'event_recruit',
         campaignConcept: '유쾌한 10초 자가진단·밸런스 게임 참여형 컨셉',
         consultingReply: consultingReply,
-        gomawarSummary: '**' + shortBiz + '**의 딱딱한 홍보 대신 **재미있는 10초 자가진단·밸런스 테스트**로 참여 장벽을 낮추고, **1분 꿀팁 짤막 가이드 ➔ 깜짝 혜택**으로 자연스럽게 방문·상담을 이끄는 유쾌한 캠페인으로 방향을 바꿨어요!',
+        gomawarSummary: '**' + shortBiz + '**의 딱딱한 홍보 대신 **재미있는 10초 자가진단·밸런스 테스트**로 참여 장벽을 확 낮추고, **1분 꿀팁 짤막 가이드**로 가볍게 호감을 쌓는 유쾌한 컨셉으로 방향을 바꿨어요!',
         cleanTopic: revisedTopic,
-        flowPreview: flowPreview,
+        flowPreview: '',
         drafts: {
           1: revisedTopic,
           2: q2Idea,
@@ -5816,15 +6194,16 @@
     }
 
     if (tone && tone.key === 'warm') {
-      var warmReply = '따뜻한 공감이 느껴지는 방향 정말 좋아요! **신청페이지 헤드라인을 진심 어린 고민 공감 스토리**로 열고, 신청질문에서 고객의 현재 마음을 부드럽게 물어본 뒤 **1일 뒤 실제 변화 스토리**, **3일 뒤 부담 없는 1:1 안내**를 이어가는 감성 컨셉은 어떠세요?';
+      var warmReply = '따뜻한 공감이 느껴지는 방향 정말 좋아요! **랜딩 첫 화면을 진심 어린 고민 공감 질문**으로 열고, 고객의 불안한 마음을 안심시킨 뒤 **일상 실천 가이드와 따뜻한 1:1 안내**로 자연스럽게 이어지는 공감·스토리 컨셉은 어떠세요?';
       var warmTopic = shortBiz + ' 진심 공감 스토리 & 1:1 따뜻한 맞춤 안내';
       return {
         toneStyle: tone.label,
+        recommendedLandingStyle: 'empathy_story',
         campaignConcept: '진심 공감 스토리텔링 & 부담 없는 1:1 안내 컨셉',
         consultingReply: warmReply,
-        gomawarSummary: '**' + shortBiz + '**만의 따뜻한 시선으로 고객 고민에 먼저 공감하고, **스토리형 신청페이지 ➔ 안심 첫 알림톡 ➔ 진심 후기·부드러운 초대**로 신뢰를 쌓는 감성 캠페인으로 다시 정리했어요!',
+        gomawarSummary: '**' + shortBiz + '**만의 따뜻한 시선으로 고객 고민에 먼저 공감하고, **안심 브릿지와 일상 실천 가이드**로 부담 없이 마음을 여는 감성·공감 방향으로 다시 정리했어요!',
         cleanTopic: warmTopic,
-        flowPreview: '공감 스토리 신청 ➔ 즉시 안심 첫 알림톡 ➔ 1일 뒤 실제 변화 스토리 ➔ 3일 뒤 따뜻한 1:1 초대',
+        flowPreview: '',
         drafts: {
           1: warmTopic,
           2: "요즘 가장 마음이 쓰이는 고민을 편하게 골라주세요 — '처음이라 차근차근 알고 싶어요' / '내 상황에 맞는 이야기가 궁금해요' / '부담 없이 상담받아 보고 싶어요'",
@@ -5835,15 +6214,16 @@
     }
 
     if (tone && tone.key === 'benefit') {
-      var benReply = '전환을 확 끌어올리는 혜택 강조형으로 바꿔볼게요! **신청페이지 상단에 핵심 혜택을 선명하게 걸고**, 신청 즉시 **순수 접수확인 첫 알림톡(+카카오 시스템 채널추가 버튼 자동 노출)**으로 100% 도달시킨 뒤, **1일 뒤 채널 친구 전용 특별 혜택·쿠폰**과 **지정 날짜 마감 임박 리마인드**를 결합하는 구성은 어떠세요?';
-      var benTopic = shortBiz + ' 채널 친구 전용 특별 혜택 & 선착순 모집';
+      var benReply = '전환을 확 끌어올리는 혜택 강조형으로 바꿔볼게요! **랜딩 최상단에 핵심 혜택과 차별화 특장점 3가지**를 선명하게 보여주고, 실제 변화·만족 포인트와 **신청자 전용 한정 혜택**으로 빠른 결정을 이끄는 구성은 어떠세요?';
+      var benTopic = shortBiz + ' 신청자 전용 특별 혜택 & 선착순 모집';
       return {
         toneStyle: tone.label,
-        campaignConcept: '혜택·전환 극대화 (정보성 첫 알림톡 + 후속 전용 혜택·마감 리마인드)',
+        recommendedLandingStyle: 'benefit_commerce',
+        campaignConcept: '핵심 혜택·특장점 강조 & 한정 특전 즉시 전환 컨셉',
         consultingReply: benReply,
-        gomawarSummary: '**' + shortBiz + '** 신청페이지에서 확실한 참여 혜택을 제시하고, **100% 도달 첫 알림톡** 이후 **1일 뒤 전용 혜택 ➔ 마감일 지정 리마인드**로 방문·결제 전환을 극대화하는 방향으로 재설계했어요!',
+        gomawarSummary: '**' + shortBiz + '** 신청페이지에서 확실한 참여 혜택과 차별화 특장점을 직관적으로 제시해 빠른 체험·신청 전환을 끌어올리는 방향으로 재설계했어요!',
         cleanTopic: benTopic,
-        flowPreview: '혜택 강조 신청페이지 ➔ 즉시 접수확인 첫 알림톡 ➔ 1일 뒤 전용 혜택 광고 ➔ 마감일 날짜지정 리마인드',
+        flowPreview: '',
         drafts: {
           1: benTopic,
           2: "가장 받고 싶은 혜택을 선택해 주세요 — '첫 방문 특별 우대' / '맞춤 상담·체험 우선권' / '이달 한정 패키지 혜택'",
@@ -5854,15 +6234,16 @@
     }
 
     if (tone && tone.key === 'pro') {
-      var proReply = '전문성과 신뢰감이 돋보이는 구성으로 다듬어 볼게요! **신청질문으로 고객의 현재 수준·요건을 정교하게 파악**하고, 즉시 **체계적인 접수 확인 + 사전 체크리스트 첫 알림톡**을 보낸 뒤 **1일 뒤 검증 사례·데이터**, **3일 뒤 1:1 전담 상담 안내**로 이어가는 프리미엄 컨셉은 어떠세요?';
+      var proReply = '전문성과 신뢰감이 돋보이는 구성으로 다듬어 볼게요! **고객이 겪는 문제의 구조적 원인을 정밀하게 진단**하고, **차별화된 3단계 전문 시스템과 임상 근거·원칙**을 선명하게 보여줘 1:1 정밀 상담으로 이끄는 권위·전문가 컨셉은 어떠세요?';
       var proTopic = shortBiz + ' 전문가 진단 & 맞춤형 1:1 컨설팅 신청';
       return {
         toneStyle: tone.label,
-        campaignConcept: '전문가 진단·체크리스트 & 검증 사례 중심 프리미엄 신뢰 컨셉',
+        recommendedLandingStyle: 'authority_expert',
+        campaignConcept: '정밀 문제 진단 · 3단계 전문 시스템 & 검증 근거 중심 신뢰 컨셉',
         consultingReply: proReply,
-        gomawarSummary: '**' + shortBiz + '**의 전문성이 한눈에 전해지도록 **사전 진단 신청질문 ➔ 체크리스트 첫 알림톡 ➔ 검증 사례·1:1 맞춤 상담**으로 이어지는 신뢰 중심 캠페인으로 업그레이드했어요!',
+        gomawarSummary: '**' + shortBiz + '**의 전문성이 한눈에 전해지도록 **정밀 문제 진단과 검증된 3단계 전문 시스템**을 전면에 세우는 권위·신뢰 중심으로 업그레이드했어요!',
         cleanTopic: proTopic,
-        flowPreview: '사전 진단 신청질문 ➔ 즉시 체크리스트 첫 알림톡 ➔ 1일 뒤 검증 사례 ➔ 3일 뒤 1:1 전담 상담',
+        flowPreview: '',
         drafts: {
           1: proTopic,
           2: "현재 가장 중점적으로 검토 중인 항목을 선택해 주세요 — '정밀 진단·현황 점검' / '실제 사례·비용 비교' / '전담 전문가 1:1 상담'",
@@ -5873,15 +6254,16 @@
     }
 
     if (tone && tone.key === 'simple') {
-      var simReply = '군더더기 없이 딱 핵심만 깔끔하게 줄여볼게요! **신청질문은 1개(또는 생략)**로 진입 장벽을 없애고, **즉시 2줄 핵심 첫 알림톡**과 **1일 뒤 딱 1건의 깔끔한 후속 안내**만으로 부담 없이 완성하는 심플 컨셉은 어떠세요?';
-      var simTopic = shortBiz + ' 10초 간편 신청 & 핵심 요약 자동 안내';
+      var simReply = '군더더기 없이 딱 핵심만 깔끔하게 줄여볼게요! **고객이 3초 만에 이해할 핵심 가치 1가지**와 **간결한 3가지 포인트**만으로 부담 없이 바로 신청하게 만드는 심플·직관 컨셉은 어떠세요?';
+      var simTopic = shortBiz + ' 10초 간편 신청 & 핵심 가이드 안내';
       return {
         toneStyle: tone.label,
-        campaignConcept: '군더더기 없는 10초 간편 신청 & 2줄 핵심 자동 안내',
+        recommendedLandingStyle: 'benefit_commerce',
+        campaignConcept: '군더더기 없는 핵심 가치 1줄 & 10초 간편 신청 컨셉',
         consultingReply: simReply,
-        gomawarSummary: '**' + shortBiz + '** 고객이 3초 만에 이해하고 바로 신청할 수 있도록 **초간편 신청 ➔ 핵심 2줄 첫 알림톡 ➔ 1일 뒤 단 1건 후속 리마인드**로 군더더기를 싹 뺀 심플 캠페인으로 정리했어요!',
+        gomawarSummary: '**' + shortBiz + '** 고객이 3초 만에 핵심 혜택을 이해하고 부담 없이 바로 신청할 수 있도록 군더더기를 싹 뺀 심플·직관 방향으로 정리했어요!',
         cleanTopic: simTopic,
-        flowPreview: '초간편 신청 ➔ 즉시 핵심 2줄 첫 알림톡 ➔ 1일 뒤 깔끔한 후속 리마인드 1건',
+        flowPreview: '',
         drafts: {
           1: simTopic,
           3: '신청이 완료되었습니다. 핵심 안내와 이용 방법 링크를 첫 알림톡으로 바로 보내드릴게요.',
@@ -5892,15 +6274,16 @@
 
     // 일반 구체적 수정 요청 (예: "20대 직장인 여성 타겟으로 바꿔줘", "주말 클래스 강조해줘" 등)
     var revSnippet = tFirst(reviseClean.replace(/(?:으로|로)?\s*(?:바꿔\s*줘|해\s*줘|수정해\s*줘|추가해\s*줘|넣어\s*줘|반영해\s*줘|추천해\s*줘)\.?$/g, '').trim() || reviseClean, 34);
-    var genReply = '말씀해 주신 **\'' + revSnippet + '\'** 포인트를 중심에 두고 다시 짜봤어요! 신청페이지 헤드라인부터 신청질문 선택지, 그리고 1일·3일 뒤 후속 자동 메시지까지 이 포인트가 또렷하게 살아나도록 반영해 드렸어요.';
+    var genReply = '말씀해 주신 **\'' + revSnippet + '\'** 포인트를 중심에 두고 방향을 다시 잡아봤어요! 핵심 대상의 고민부터 랜딩 헤드라인과 핵심 가치 제안까지 이 포인트가 또렷하게 살아나도록 반영해 드렸어요.';
     var genTopic = revSnippet ? (shortBiz + ' · ' + revSnippet) : baseTopic;
     return {
       toneStyle: (prevBriefing && prevBriefing.toneStyle) || '맞춤 기획형',
+      recommendedLandingStyle: '',
       campaignConcept: revSnippet + ' 중심 맞춤 보완 컨셉',
       consultingReply: genReply,
-      gomawarSummary: '**' + shortBiz + '** 캠페인에 요청하신 **\'' + revSnippet + '\'** 방향을 반영해, 신청페이지·맞춤 질문·즉시 첫 알림톡·후속 자동 시리즈까지 하나의 흐름으로 새로 정리했어요!',
+      gomawarSummary: '**' + shortBiz + '** 캠페인에 요청하신 **\'' + revSnippet + '\'** 방향을 반영해 핵심 대상·컨셉과 랜딩 설득 구도를 새로 정리했어요!',
       cleanTopic: tFirst(genTopic, 60),
-      flowPreview: tFirst(revSnippet, 18) + ' 맞춤 신청 ➔ 즉시 첫 알림톡 ➔ 1일·3일 뒤 후속 시리즈',
+      flowPreview: '',
       drafts: {
         1: tFirst(genTopic, 68),
         4: '1일 뒤 ' + revSnippet + ' 핵심 안내와 사례를 보내고, 3일 뒤 채널 친구 전용 혜택 및 방문·상담 안내를 자동 발송합니다.'
@@ -6074,11 +6457,13 @@
       prefilledMap[5] = true;
     }
 
-    // 3. V4.6.2 첫 턴 원샷 본질 추출 & 보완 턴 컨설팅 반영 (Turn 1 하드코딩 프리셋 덮어쓰기 전면 폐지!)
+    // 3. V4.6.2 + V4.9.1 첫 턴 원샷 본질 추출 & 방향 잡기 3요소(① 핵심 대상 · ② 핵심 컨셉 · ③ 4대 랜딩 스타일) + 자유 티키타카 질문·빠른 답변 칩
     var toneDir = detectToneDirective(isRevision ? reviseRequest : noiseFreeText);
     var refinedCategory = bizProfile.refinedCategory || subLabel;
     var targetPainPoint = (essence && essence.targetPainPoint) || (prevBriefing && prevBriefing.targetPainPoint) || '';
+    var targetAudience = (essence && essence.targetAudience) || targetPainPoint || (prevBriefing && prevBriefing.targetAudience) || (refinedCategory + ' 핵심 관심 고객');
     var coreOffer = (essence && essence.coreOffer) || cleanTopic || (prevBriefing && prevBriefing.coreOffer) || '';
+    var conceptSummary = (essence && essence.conceptSummary) || coreOffer || cleanTopic || (prevBriefing && prevBriefing.conceptSummary) || '';
     var keyPillars = (essence && essence.keyPillars && essence.keyPillars.length)
       ? essence.keyPillars.slice(0, 6)
       : (prevBriefing && Array.isArray(prevBriefing.keyPillars) ? prevBriefing.keyPillars.slice(0, 6) : []);
@@ -6086,23 +6471,21 @@
     var toneStyle = (prevBriefing && prevBriefing.toneStyle) || (toneDir ? toneDir.label : '');
     var campaignConcept = (prevBriefing && prevBriefing.campaignConcept) ||
       (coreOffer && targetPainPoint ? (tFirst(targetPainPoint, 28) + ' 맞춤 ' + tFirst(coreOffer, 28)) : '');
-    var flowPreview = (essence && essence.flowPreview)
-      ? essence.flowPreview
-      : (cleanTopic
-        ? ('신청페이지(' + tFirst(cleanTopic, 22) + ') ➔ 즉시 첫 알림톡 ➔ 며칠뒤 맞춤 자동 시리즈')
-        : '신청 즉시 첫 알림톡 ➔ 후속 맞춤 자동 시리즈');
+    var flowPreview = '';
     var gomawarSummaryOut = bizProfile.gomawarSummary;
     var finalCleanTopic = cleanTopic;
     var needsFollowUpOut = isRevision ? false : bizProfile.needsTopicFollowUp;
+    var propStyleOverride = '';
 
     if (isRevision && reviseRequest) {
       var prop = buildManualConsultingProposal(toneDir, subLabel, cleanTopic, reviseRequest, prevBriefing);
       toneStyle = prop.toneStyle || toneStyle;
       campaignConcept = prop.campaignConcept || campaignConcept;
-      consultingReply = CONSULT.cleanPartnerText(prop.consultingReply);
-      gomawarSummaryOut = CONSULT.cleanPartnerText(prop.gomawarSummary);
+      consultingReply = stripPhaseAFlowMentions(prop.consultingReply);
+      gomawarSummaryOut = stripPhaseAFlowMentions(prop.gomawarSummary);
       finalCleanTopic = CONSULT.cleanPartnerText(prop.cleanTopic || cleanTopic);
-      flowPreview = CONSULT.cleanPartnerText(prop.flowPreview || flowPreview);
+      conceptSummary = CONSULT.cleanPartnerText(prop.cleanTopic || prop.campaignConcept || conceptSummary);
+      propStyleOverride = normalizeLandingStyle(prop.recommendedLandingStyle || '');
       if (prop.drafts) {
         [1, 2, 3, 4, 5].forEach(function (qn) {
           if (prop.drafts[qn]) {
@@ -6116,10 +6499,11 @@
       var initProp = buildManualConsultingProposal(toneDir, subLabel, cleanTopic, noiseFreeText, null);
       toneStyle = initProp.toneStyle;
       campaignConcept = initProp.campaignConcept;
-      flowPreview = CONSULT.cleanPartnerText(initProp.flowPreview);
-      consultingReply = CONSULT.cleanPartnerText(initProp.consultingReply);
-      gomawarSummaryOut = CONSULT.cleanPartnerText(initProp.gomawarSummary);
+      consultingReply = stripPhaseAFlowMentions(initProp.consultingReply);
+      gomawarSummaryOut = stripPhaseAFlowMentions(initProp.gomawarSummary);
       finalCleanTopic = CONSULT.cleanPartnerText(initProp.cleanTopic || cleanTopic);
+      conceptSummary = CONSULT.cleanPartnerText(initProp.cleanTopic || initProp.campaignConcept || conceptSummary);
+      propStyleOverride = normalizeLandingStyle(initProp.recommendedLandingStyle || '');
       if (initProp.drafts) {
         [1, 2, 3, 4].forEach(function (qn) {
           if (initProp.drafts[qn] && !prefilledMap[qn]) {
@@ -6130,6 +6514,33 @@
       }
     }
 
+    var styleRec = recommendLandingStyle({
+      rawText: text + ' ' + reviseRequest,
+      refinedCategory: refinedCategory,
+      targetAudience: targetAudience,
+      targetPainPoint: targetPainPoint,
+      coreOffer: coreOffer || finalCleanTopic,
+      keyPillars: keyPillars,
+      toneStyle: toneStyle,
+      sectorId: sectorId
+    });
+    var recommendedLandingStyle = propStyleOverride || styleRec.key;
+    var recommendedLandingStyleReason = (propStyleOverride && LANDING_PERSUASION_STYLES[propStyleOverride])
+      ? recommendLandingStyle({ toneStyle: toneStyle, rawText: LANDING_PERSUASION_STYLES[propStyleOverride].label }).reason
+      : styleRec.reason;
+
+    var discoveryQa = buildPhaseADiscoveryQuestions({
+      needsTopicFollowUp: needsFollowUpOut,
+      refinedCategory: refinedCategory,
+      targetAudience: targetAudience,
+      targetPainPoint: targetPainPoint,
+      coreOffer: coreOffer || finalCleanTopic,
+      keyPillars: keyPillars,
+      landingStyle: recommendedLandingStyle,
+      isRevision: isRevision,
+      reviseRequest: reviseRequest
+    });
+
     var missingQuestions = [];
     for (var q = 1; q <= 5; q++) {
       if (!prefilledMap[q]) missingQuestions.push(q);
@@ -6137,12 +6548,10 @@
 
     var summaryLine1 = finalCleanTopic
       ? gomawarSummaryOut.replace(/\*\*/g, '')
-      : ('[' + subLabel + '] 업종으로 확인했어요. 이번에 모집·안내할 내용은 ① 신청페이지에서 함께 정해 볼게요.');
-    var summaryLine2 = (promoOffer && promoOffer.hasPromo)
-      ? ('첫 알림톡으로 안전하게 접수를 확인하고, 후속 광고에서 ' + promoOffer.phrase + '로 전환을 높이는 흐름으로 정리했습니다.')
-      : (hasDateSignal
-        ? ('신청 즉시 첫 알림톡으로 신뢰를 쌓고, 지정하신 일정(' + suggestedDateReservation.date + ')에 맞춰 자동 발송되도록 설계했습니다.')
-        : flowPreview);
+      : ('[' + subLabel + '] 업종으로 확인했어요. 어떤 고객의 어떤 고민을 돕고 싶으신지 편하게 적어주세요.');
+    var summaryLine2 = LANDING_PERSUASION_STYLES[recommendedLandingStyle]
+      ? ('추천 랜딩 스타일: ' + LANDING_PERSUASION_STYLES[recommendedLandingStyle].label + ' — ' + recommendedLandingStyleReason)
+      : '';
 
     return {
       source: 'local',
@@ -6150,19 +6559,26 @@
       subIndustry: subLabel,
       refinedCategory: refinedCategory,
       badgeLabel: refinedCategory || subLabel,
+      targetAudience: CONSULT.cleanPartnerText(targetAudience),
       targetPainPoint: targetPainPoint,
       coreOffer: coreOffer || finalCleanTopic,
+      conceptSummary: CONSULT.cleanPartnerText(conceptSummary || coreOffer || finalCleanTopic),
       keyPillars: keyPillars,
+      recommendedLandingStyle: recommendedLandingStyle,
+      recommendedLandingStyleReason: recommendedLandingStyleReason,
+      selectedLandingStyle: recommendedLandingStyle,
+      followUpQuestion: stripPhaseAFlowMentions(discoveryQa.followUpQuestion),
+      quickReplies: discoveryQa.quickReplies.slice(0, 3),
       cleanedSpeech: cleanedSpeech,
       businessProfile: bizProfile,
       needsTopicFollowUp: needsFollowUpOut,
       toneStyle: toneStyle,
       campaignConcept: campaignConcept,
-      consultingReply: consultingReply,
-      flowPreview: flowPreview,
-      gomawarSummary: gomawarSummaryOut,
-      gomawarFollowUp: bizProfile.gomawarFollowUp,
-      goalSummary: summaryLine1 + '\n' + summaryLine2,
+      consultingReply: stripPhaseAFlowMentions(consultingReply),
+      flowPreview: '',
+      gomawarSummary: stripPhaseAFlowMentions(gomawarSummaryOut),
+      gomawarFollowUp: stripPhaseAFlowMentions(bizProfile.gomawarFollowUp),
+      goalSummary: summaryLine1 + (summaryLine2 ? ('\n' + summaryLine2) : ''),
       summaryLine1: summaryLine1,
       summaryLine2: summaryLine2,
       cleanTopic: finalCleanTopic,
@@ -6177,12 +6593,15 @@
         isCustomScenario: true,
         goalText: finalCleanTopic,
         refinedCategory: refinedCategory,
+        targetAudience: CONSULT.cleanPartnerText(targetAudience),
         targetPainPoint: targetPainPoint,
         coreOffer: coreOffer || finalCleanTopic,
+        conceptSummary: CONSULT.cleanPartnerText(conceptSummary || coreOffer || finalCleanTopic),
+        landingStyle: recommendedLandingStyle,
         keyPillars: keyPillars,
         toneStyle: toneStyle,
         campaignConcept: campaignConcept,
-        flowTitle: tFirst(subLabel + (toneStyle ? (' · ' + toneStyle) : ' 맞춤 자동 카톡'), 28),
+        flowTitle: tFirst(subLabel + (toneStyle ? (' · ' + toneStyle) : ' 맞춤 캠페인'), 28),
         reason: summaryLine1,
         pills: [
           tFirst(subLabel + ' 신청', 14),
@@ -6209,45 +6628,56 @@
       return (h && h.role === 'user' ? '파트너: ' : '고마워: ') + toCleanDisplayText(h && h.text, '');
     }).filter(Boolean).join('\n');
 
-    // ★ V4.6.2 슬림·고적중 Signal vs. Noise 원샷 컨설팅 프롬프트 (Turn 1부터 2차 컨설팅 수준 본질 타격, 토큰 효율 유지)
+    // ★ V4.9.1 Phase A(방향 잡기) 수석 디렉터 자유 티키타카 프롬프트 — 카톡 흐름·알림톡 전면 퇴출 & 3요소(핵심 대상·핵심 컨셉·4대 랜딩 스타일) 집중!
     var sys = [
-      '당신은 고마워톡 수석 AI 컨설턴트 "고마워"입니다. 첫 턴(Turn 1)부터 파트너가 다시 교정할 필요 없도록 단 한 번의 응답으로 캠페인 본질을 정확히 짚으세요.',
-      '기계식 틀("{업종}에서 {주제} 중심으로 고객 신청을 받고...", "공감 스토리 신청→즉시 안심 첫 알림톡→1일 뒤 실제 변화 스토리" 같은 뻔한 프리셋) 절대 금지!',
+      '당신은 고마워톡 수석 마케팅 디렉터 "고마워"입니다. 지금 단계는 [방향 잡기(Phase A)]이며, 파트너님과 자유롭게 티키타카하며 캠페인의 핵심 3요소(① 핵심 대상, ② 핵심 컨셉, ③ 4대 랜딩 스타일)를 뾰족하게 잡는 데만 집중하세요.',
+      '[절대 금지 — Phase A 영역 엄수]',
+      '- 이 단계에서는 "카톡 흐름", "알림톡", "알림톡 여정", "즉시 알림톡", "며칠뒤", "후속 발송", "1일 뒤", "7일 뒤", "14일 뒤", "날짜지정"을 절대 언급하지 마세요! (카톡 발송 여정은 다음 단계 "고마워톡 채우기 1~5"에서 다룹니다.)',
+      '- 기계식 틀("{업종}에서 {주제} 중심으로 고객 신청을 받고..." 같은 뻔한 프리셋) 절대 금지!',
       '[노이즈 격리(Signal vs. Noise)]',
-      '- URL(http/www/.co.kr/.com), 전화번호, 주소, 원장·대표 직함 소개, 괄호 부가 메모는 배경 참조로만 두고 절대 cleanTopic·요약 주인공("홈페이지 안내" 등)으로 삼지 마세요.',
+      '- URL(http/www/.co.kr/.com), 전화번호, 주소, 원장·대표 직함·자격증(BCBA 등) 나열은 배경 참조로만 두고 절대 cleanTopic·요약 주인공("홈페이지 안내" 등)으로 삼지 마세요.',
+      '- 단, 첫 입력이 기관명·성함·직함·자격증만 적힌 짧은 자기소개라면 성급히 결론짓지 말고 needsTopicFollowUp=true, cleanTopic=""로 두고, 누구의 어떤 고민을 가장 먼저 돕고 싶은지 자연스럽게 되묻는 gomawarFollowUp 1~2문장과 빠른 답변 칩(quickReplies 2~3개)을 제시하세요.',
       '[4대 본질 원샷 추출]',
-      '1) refinedCategory(subIndustry, 16자 이내): 고정 업종에 끼워 맞추지 말고 문맥의 실제 주체 도메인 추론(예: 본문에 "병원 진단 대기"가 있어도 주체가 발달연구소·ABA면 "아동발달·ABA센터").',
-      '2) targetPainPoint: 고객의 진짜 불안·망설임·문제 상황 1줄.',
-      '3) coreOffer: 고객에게 줄 실질 해결책·콘텐츠·혜택 1줄(cleanTopic·gomawarSummary의 주인공).',
-      '4) keyPillars: 입력문에 언급된 구체적 회차·관찰 단서·방법론·근거 키워드 배열(최대 6개).',
-      '[고마워톡 5대 실기능 맞춤 매핑]',
-      '① 신청페이지 ② 신청질문(유형 분기·자가진단) ③ 즉시 첫 알림톡(순수 정보성, 할인·쿠폰·채널추가 유도 금지) ④ 며칠뒤 자동 시리즈(초기 최대 3개) ⑤ 날짜지정 시리즈(초기 최대 3개).',
-      '- 입력 소재(keyPillars)를 위 5대 구조로 구체화해 flowPreview와 consultingReply(첫 턴·보완 턴 모두 필수, 핵심 공감+구체 설계 제안 2~3문장), gomawarSummary(핵심어 1~2개만 **굵게**, 1~2문장), drafts(1~5)를 작성하세요.',
-      '- 업종·신분만 적고 모집 내용이 전혀 없으면 needsTopicFollowUp=true, gomawarFollowUp에 되묻기 1문장, cleanTopic=""로 반환.',
-      '- 미지원 기능·카카오 규정 위반(알림톡 쿠폰/할인/채널추가 유도, 광고 20~08시, 실시간 맞춤 영상·1:1 AI채팅·카드결제·파일첨부) 감지 시 advice 제시. 금지어(' + TOSS_BANNED_LIT + ') 금지, 호칭 "파트너님".',
-      'JSON만 출력: {"needsTopicFollowUp":false,"gomawarFollowUp":"","sectorId":"online_edu|academy|professional|local_store|ecommerce|community|other","refinedCategory":"16자이내","subIndustry":"16자이내","toneStyle":"유쾌·위트형|감성·공감형|혜택·전환형|전문·신뢰형|심플·직관형|맞춤기획형","campaignConcept":"핵심 기획 컨셉 1줄","targetPainPoint":"고객 진짜 고민 1줄","coreOffer":"핵심 제안 가치 1줄","keyPillars":["핵심소재1","핵심소재2"],"consultingReply":"핵심 공감+고마워톡 구체 설계 제안(2~3문장, 첫 턴부터 필수)","gomawarSummary":"본질이 담긴 1~2문장(**핵심어**)","cleanTopic":"노이즈 제거된 핵심 모집 주제","flowPreview":"입력 소재가 반영된 실제 고마워톡 1줄 흐름","summaryLine1":"1줄요약","summaryLine2":"2줄요약","advice":[{"unsupportedItem":"...","alternativeTitle":"...","coachingCopy":"파트너님, [...]은 지원되지 않지만 대신 고마워톡의 [...]으로 구성하면 효과가 훨씬 뛰어납니다!"}],"drafts":{"1":"","2":"","3":"","4":"","5":""}}'
+      '1) refinedCategory(subIndustry, 16자 이내): 문맥의 실제 주체 도메인 추론(예: 본문에 "병원 진단 대기"가 있어도 주체가 발달연구소·ABA면 "아동발달·ABA센터").',
+      '2) targetAudience & targetPainPoint: ① 핵심 대상 — 타깃 고객과 진짜 불안·고민 1~2줄.',
+      '3) conceptSummary & coreOffer: ② 핵심 컨셉 — 고객에게 제안할 핵심 가치·오퍼 1~2줄(cleanTopic의 주인공).',
+      '4) keyPillars: 입력문에 언급된 구체적 소재·관찰 단서·방법론·근거 키워드 배열(최대 6개).',
+      '[4대 랜딩 설득 스타일 추천 (③ 랜딩 스타일)]',
+      '- empathy_story(공감·스토리형): 불안·망설임이 큰 타깃(영유아 부모, 첫 시작 고민) -> 고민 공감 → 안심 브릿지 → 일상 실천 3단계 → 진정성 스토리 → 부담 없는 가이드 신청.',
+      '- authority_expert(권위·전문가형): 실력·임상 근거·체계 검증이 중요한 타깃(타 기관 전원 고민, 전문 기관·병의원) -> 정밀 문제 진단 → 3단계 전문 시스템 → 임상 근거·원칙 → 정밀 상담 대상 → 1:1 진단·상담 예약.',
+      '- benefit_commerce(혜택·상품판매형): 직관적 혜택·특장점이 중요한 서비스·체험권·커머스 -> 핵심 혜택 강조 → 차별화 특장점 3가지 → 실제 변화·만족 → 제공 구성 → 한정 혜택 즉시 신청.',
+      '- event_recruit(이벤트·모집형): 설명회, 특강, 무료 체험단, 챌린지 모집 -> 모집 핵심 브리핑 → 필수 참여 대상 체크 → 커리큘럼·순서 → 주최 신뢰·특전 → 선착순 자리 신청.',
+      '- 맥락에 가장 맞는 1순위 recommendedLandingStyle(위 4개 키 중 정확히 1개)과 1줄 이유(recommendedLandingStyleReason)를 추천하세요.',
+      '[전문가 자유 티키타카 출력 규칙]',
+      '- consultingReply: 노이즈에 휘둘리지 않고 파트너 의도를 정확히 짚어 공감·요약하는 핵심 이해 브리핑(2~3문장, 알림톡/카톡 흐름 언급 금지).',
+      '- followUpQuestion: 부족하거나 갈림길인 지점에 대해 실제 마케팅 디렉터처럼 대답하기 쉬운 확인 질문 1~2개(알림톡/카톡 흐름 언급 금지).',
+      '- quickReplies: 터치 한 번으로 답할 수 있는 간결한 빠른 답변 칩 2~3개(각 24자 이내).',
+      '- 미지원 기능·카카오 규정 위반 요청이 명시된 경우에만 advice 제시. 금지어(' + TOSS_BANNED_LIT + ') 금지, 호칭 "파트너님".',
+      'JSON만 출력: {"needsTopicFollowUp":false,"gomawarFollowUp":"","sectorId":"online_edu|academy|professional|local_store|ecommerce|community|other","refinedCategory":"16자이내","subIndustry":"16자이내","toneStyle":"유쾌·위트형|감성·공감형|혜택·전환형|전문·신뢰형|심플·직관형|맞춤기획형","campaignConcept":"핵심 기획 컨셉 1줄","targetAudience":"① 핵심 대상(타깃과 진짜 고민 1~2줄)","targetPainPoint":"고객 진짜 고민 1줄","conceptSummary":"② 핵심 컨셉(제안할 핵심 가치·오퍼 1~2줄)","coreOffer":"핵심 제안 가치 1줄","keyPillars":["핵심소재1","핵심소재2"],"recommendedLandingStyle":"empathy_story|authority_expert|benefit_commerce|event_recruit","recommendedLandingStyleReason":"추천 이유 1줄","consultingReply":"핵심 이해 브리핑(2~3문장, 카톡흐름·알림톡 금지)","gomawarSummary":"핵심 방향 요약 1~2문장(**핵심어**)","followUpQuestion":"전문가 확인 질문 1~2개(카톡흐름·알림톡 금지)","quickReplies":["빠른답변1","빠른답변2","빠른답변3"],"cleanTopic":"노이즈 제거된 핵심 모집 주제","advice":[{"unsupportedItem":"...","alternativeTitle":"...","coachingCopy":"파트너님, [...]은 지원되지 않지만 대신 고마워톡의 [...]으로 구성하면 효과가 훨씬 뛰어납니다!"}],"drafts":{"1":"","2":"","3":"","4":"","5":""}}'
     ].join('\n');
 
     var userParts = [];
     if (isRevision && prevBriefing) {
-      userParts.push('[직전까지 합의된 캠페인 초안]\n' + JSON.stringify({
+      userParts.push('[직전까지 합의된 캠페인 방향]\n' + JSON.stringify({
         refinedCategory: prevBriefing.refinedCategory || prevBriefing.subIndustry || '',
         toneStyle: prevBriefing.toneStyle || '',
         campaignConcept: prevBriefing.campaignConcept || '',
+        targetAudience: prevBriefing.targetAudience || '',
         targetPainPoint: prevBriefing.targetPainPoint || '',
+        conceptSummary: prevBriefing.conceptSummary || '',
         coreOffer: prevBriefing.coreOffer || '',
+        recommendedLandingStyle: prevBriefing.selectedLandingStyle || prevBriefing.recommendedLandingStyle || '',
         keyPillars: Array.isArray(prevBriefing.keyPillars) ? prevBriefing.keyPillars : [],
-        cleanTopic: prevBriefing.cleanTopic || '',
-        gomawarSummary: prevBriefing.gomawarSummary || ''
+        cleanTopic: prevBriefing.cleanTopic || ''
       }));
     }
     if (historyText) {
       userParts.push('[이전 대화 이력]\n' + historyText);
     }
     if (isRevision && reviseRequest) {
-      userParts.push('[★ 파트너의 이번 수정·추천 요청 원문 — 최우선 반영!]\n' + reviseRequest);
+      userParts.push('[★ 파트너의 이번 보완·답변 원문 — 최우선 반영!]\n' + reviseRequest);
     } else {
-      userParts.push('[파트너 첫 입력 원문 — 노이즈 분리 후 4대 본질 원샷 추출!]\n' + String(rawText || '').trim());
+      userParts.push('[파트너 첫 입력 원문 — 노이즈 분리 후 핵심 3요소 추출!]\n' + String(rawText || '').trim());
     }
     var auxHints = {};
     if (local.needsTopicFollowUp && !isRevision) auxHints.possiblyIndustryOnly = true;
@@ -6257,14 +6687,14 @@
     if (Object.keys(auxHints).length) {
       userParts.push('[규정·입력 점검 참고] ' + JSON.stringify(auxHints));
     }
-    userParts.push('JSON만 출력하세요.');
+    userParts.push('JSON만 출력하세요. Phase A에서는 절대 알림톡/카톡 흐름을 언급하지 마세요.');
 
     return Promise.resolve().then(function () {
       return TOSS.callAI({
         mode: ctx.mode, proxyUrl: ctx.proxyUrl, token: ctx.token, userToken: ctx.userToken || ctx.token,
         kakao_user_id: ctx.kakao_user_id || '', deviceId: ctx.deviceId || '', tier: ctx.tier || '',
         chatPhase: ctx.chatPhase || (isRevision ? 'phase_a_revise' : 'phase_a'), isNewSession: !!ctx.isNewSession,
-        system: sys, user: userParts.join('\n\n'), temperature: isRevision ? 0.6 : 0.35, maxOutputTokens: 2048, thinkingBudget: 0
+        system: sys, user: userParts.join('\n\n'), temperature: isRevision ? 0.55 : 0.35, maxOutputTokens: 2048, thinkingBudget: 0
       });
     }).then(function (raw) {
       var o = extractJson(raw);
@@ -6284,15 +6714,23 @@
       if (o.needsTopicFollowUp === true && !o.cleanTopic) {
         merged.needsTopicFollowUp = true;
         if (o.gomawarFollowUp && String(o.gomawarFollowUp).trim().length >= 6) {
-          merged.gomawarFollowUp = CONSULT.cleanPartnerText(String(o.gomawarFollowUp).trim());
+          merged.gomawarFollowUp = stripPhaseAFlowMentions(String(o.gomawarFollowUp).trim());
         }
       }
-      // ★ V4.6.2: AI가 추출한 4대 본질(refinedCategory, targetPainPoint, coreOffer, keyPillars) & 원샷 컨설팅 응답을 로컬 틀로 덮어쓰지 않고 100% 보존!
+      if (o.targetAudience && String(o.targetAudience).trim().length >= 4) {
+        merged.targetAudience = stripPhaseAFlowMentions(balanceAndCleanParens(String(o.targetAudience).trim()));
+      }
       if (o.targetPainPoint && String(o.targetPainPoint).trim().length >= 4) {
-        merged.targetPainPoint = CONSULT.cleanPartnerText(balanceAndCleanParens(String(o.targetPainPoint).trim()));
+        merged.targetPainPoint = stripPhaseAFlowMentions(balanceAndCleanParens(String(o.targetPainPoint).trim()));
+        if (!o.targetAudience) merged.targetAudience = merged.targetPainPoint;
       }
       if (o.coreOffer && String(o.coreOffer).trim().length >= 4) {
-        merged.coreOffer = CONSULT.cleanPartnerText(balanceAndCleanParens(String(o.coreOffer).trim()));
+        merged.coreOffer = stripPhaseAFlowMentions(balanceAndCleanParens(String(o.coreOffer).trim()));
+      }
+      if (o.conceptSummary && String(o.conceptSummary).trim().length >= 4) {
+        merged.conceptSummary = stripPhaseAFlowMentions(balanceAndCleanParens(String(o.conceptSummary).trim()));
+      } else if (merged.coreOffer) {
+        merged.conceptSummary = merged.coreOffer;
       }
       if (Array.isArray(o.keyPillars) && o.keyPillars.length) {
         var aiPillars = o.keyPillars
@@ -6305,13 +6743,31 @@
         merged.toneStyle = CONSULT.cleanPartnerText(tFirst(String(o.toneStyle).trim(), 18));
       }
       if (o.campaignConcept && String(o.campaignConcept).trim()) {
-        merged.campaignConcept = CONSULT.cleanPartnerText(String(o.campaignConcept).trim());
+        merged.campaignConcept = stripPhaseAFlowMentions(String(o.campaignConcept).trim());
+      }
+      var aiStyle = normalizeLandingStyle(o.recommendedLandingStyle || o.landingStyle || '');
+      if (aiStyle) {
+        merged.recommendedLandingStyle = aiStyle;
+        merged.selectedLandingStyle = aiStyle;
+      }
+      if (o.recommendedLandingStyleReason && String(o.recommendedLandingStyleReason).trim().length >= 6) {
+        merged.recommendedLandingStyleReason = stripPhaseAFlowMentions(String(o.recommendedLandingStyleReason).trim());
       }
       if (o.consultingReply && String(o.consultingReply).trim().length >= 8) {
-        merged.consultingReply = CONSULT.cleanPartnerText(balanceAndCleanParens(String(o.consultingReply).trim()));
+        merged.consultingReply = stripPhaseAFlowMentions(balanceAndCleanParens(String(o.consultingReply).trim()));
       }
       if (o.gomawarSummary && String(o.gomawarSummary).trim().length >= 8) {
-        merged.gomawarSummary = CONSULT.cleanPartnerText(balanceAndCleanParens(String(o.gomawarSummary).trim()));
+        merged.gomawarSummary = stripPhaseAFlowMentions(balanceAndCleanParens(String(o.gomawarSummary).trim()));
+      }
+      if (o.followUpQuestion && String(o.followUpQuestion).trim().length >= 6) {
+        merged.followUpQuestion = stripPhaseAFlowMentions(balanceAndCleanParens(String(o.followUpQuestion).trim()));
+      }
+      if (Array.isArray(o.quickReplies) && o.quickReplies.length >= 2) {
+        var aiQr = o.quickReplies
+          .map(function (qItem) { return stripPhaseAFlowMentions(tFirst(toCleanDisplayText(qItem, ''), 34)); })
+          .filter(function (qItem) { return qItem && qItem.length >= 2; })
+          .slice(0, 3);
+        if (aiQr.length >= 2) merged.quickReplies = aiQr;
       }
       if (o.cleanTopic && String(o.cleanTopic).trim().length >= 4) {
         merged.cleanTopic = CONSULT.cleanPartnerText(tFirst(balanceAndCleanParens(String(o.cleanTopic).trim()), 80));
@@ -6319,13 +6775,12 @@
       } else if (merged.coreOffer && !merged.needsTopicFollowUp && !merged.cleanTopic) {
         merged.cleanTopic = tFirst(merged.coreOffer, 80);
       }
-      if (o.flowPreview && String(o.flowPreview).trim().length >= 6) {
-        merged.flowPreview = CONSULT.cleanPartnerText(balanceAndCleanParens(String(o.flowPreview).trim()));
-      }
-      if (o.summaryLine1) merged.summaryLine1 = CONSULT.cleanPartnerText(String(o.summaryLine1).trim());
+      merged.flowPreview = '';
+      if (o.summaryLine1) merged.summaryLine1 = stripPhaseAFlowMentions(String(o.summaryLine1).trim());
       else if (merged.gomawarSummary) merged.summaryLine1 = merged.gomawarSummary.replace(/\*\*/g, '');
-      if (o.summaryLine2) merged.summaryLine2 = CONSULT.cleanPartnerText(String(o.summaryLine2).trim());
-      else if (merged.flowPreview) merged.summaryLine2 = merged.flowPreview;
+      merged.summaryLine2 = LANDING_PERSUASION_STYLES[merged.recommendedLandingStyle]
+        ? ('추천 랜딩 스타일: ' + LANDING_PERSUASION_STYLES[merged.recommendedLandingStyle].label + ' — ' + merged.recommendedLandingStyleReason)
+        : '';
       merged.goalSummary = [merged.summaryLine1, merged.summaryLine2].filter(Boolean).join('\n');
 
       // 로컬에서 잡힌 필수 불가 기능 가드레일은 절대 누락시키지 않고 AI 조언과 병합
@@ -6368,12 +6823,15 @@
       if (merged.customScenarioData) {
         merged.customScenarioData.goalText = merged.cleanTopic || merged.customScenarioData.goalText;
         merged.customScenarioData.refinedCategory = merged.refinedCategory || merged.subIndustry;
+        merged.customScenarioData.targetAudience = merged.targetAudience || '';
         merged.customScenarioData.targetPainPoint = merged.targetPainPoint || '';
         merged.customScenarioData.coreOffer = merged.coreOffer || merged.cleanTopic || '';
+        merged.customScenarioData.conceptSummary = merged.conceptSummary || merged.coreOffer || merged.cleanTopic || '';
+        merged.customScenarioData.landingStyle = merged.recommendedLandingStyle || 'empathy_story';
         merged.customScenarioData.keyPillars = Array.isArray(merged.keyPillars) ? merged.keyPillars.slice(0, 6) : [];
         merged.customScenarioData.toneStyle = merged.toneStyle || '';
         merged.customScenarioData.campaignConcept = merged.campaignConcept || '';
-        merged.customScenarioData.flowTitle = tFirst(merged.subIndustry + (merged.toneStyle ? (' · ' + merged.toneStyle) : ' 맞춤 자동 카톡'), 28);
+        merged.customScenarioData.flowTitle = tFirst(merged.subIndustry + (merged.toneStyle ? (' · ' + merged.toneStyle) : ' 맞춤 캠페인'), 28);
         merged.customScenarioData.reason = merged.summaryLine1;
       }
       return sanitizeObject(merged);
@@ -7021,6 +7479,16 @@
   RagInterviewEngine.normalizeScheduledSeries = normalizeScheduledSeries;
   RagInterviewEngine.detectToneDirective = detectToneDirective;
   RagInterviewEngine.cleanUnsupportedReasonText = cleanUnsupportedReasonText;
+  RagInterviewEngine.LANDING_STYLE_KEYS = LANDING_STYLE_KEYS;
+  RagInterviewEngine.LANDING_PERSUASION_STYLES = LANDING_PERSUASION_STYLES;
+  RagInterviewEngine.normalizeLandingStyle = normalizeLandingStyle;
+  RagInterviewEngine.recommendLandingStyle = recommendLandingStyle;
+  RagInterviewEngine.stripPhaseAFlowMentions = stripPhaseAFlowMentions;
+  CONSULT.LANDING_STYLE_KEYS = LANDING_STYLE_KEYS;
+  CONSULT.LANDING_PERSUASION_STYLES = LANDING_PERSUASION_STYLES;
+  CONSULT.normalizeLandingStyle = normalizeLandingStyle;
+  CONSULT.recommendLandingStyle = recommendLandingStyle;
+  CONSULT.stripPhaseAFlowMentions = stripPhaseAFlowMentions;
   CONSULT.ensureFutureDateYmd = ensureFutureDateYmd;
   CONSULT.defaultFutureDateStr = defaultFutureDateStr;
   CONSULT.normalizeFollowUpSeries = normalizeFollowUpSeries;

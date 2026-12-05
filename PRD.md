@@ -1190,3 +1190,26 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
 5. **파일 잠금 · 캐시 갱신(`?v=4.9.0`) & 전수 검증 결과:**
    - 잠금 3종(`InterviewBot.html`, `engines/RagInterviewEngine.js`, `Proposal.html`) **`git diff` 0바이트** 엄수. `LandingBuilder.html` 캐시 `?v=4.9.0` 갱신. `Backend_Proxy.gs`는 `enforceKoreanImagePrompt_()`만 최소 수정(백틱 0건, V4.8.1 듀얼 프로토콜 이미지 라우팅·과금·서킷 브레이커 100% 보존).
    - 6대 자동화 테스트 스위트 **727/727 PASS**(`test_v49` **110/110**, `test_v48` **141/141**, `test_v47` **52/52**, `test_v46` **110/110**, `test_v45` **78/78**, `test_v40` **236/236**) + 헤드리스 Chrome CDP `html2canvas` 실측(`empathy_story` 43개 텍스트 노드 min `36px`/max `78px`, `authority_expert` 52개 텍스트 노드 min `36px`/max `78px`, `<34px` 위반 `0건`) 및 **`360px` 모바일 뷰포트 축소 렌더링 픽셀 시각 검수 100% PASS**.
+
+---
+
+## 27. V4.9.1 As-Built 핀셋 동기화 — 인터뷰봇 카톡식 좌·우 말풍선 분리 · 모바일 더블서브밋/빈버블 박멸 · '방향 잡기(Phase A)' 자유 티키타카 개편 · 4대 랜딩 설득 스타일 JSON 직결 (2026-12-05)
+
+1. **[과제 1] 카카오톡 스타일 좌·우 말풍선 시선 분산 UI 교정 (`InterviewBot.html`):**
+   - `#chat-stream` 좌우 대칭 패딩(`padding: 14px 12px 22px; overflow-x: hidden;`) 적용 및 기존 우측 패딩 간섭(`.chat-bot-group`/`.chat-user-row` `padding-right: 44px;`) 전면 제거.
+   - **고마워(AI · 왼쪽 화자):** 좌측 가장자리(`12px`) 밀착(`.chat-bot-group { justify-content: flex-start; padding-right: 0; }`), 동일 턴 연속 말풍선은 첫 말풍선에만 아바타·이름 표기, 흰 말풍선 좌상단 모서리만 각지게(`border-radius: 4px 18px 18px 18px`), 타임스탬프 우측 하단, 최대 폭 `78%`.
+   - **파트너(사용자 · 오른쪽 화자):** 채팅 행 전체 우측 끝 밀착(`.chat-user-row { width: 100%; display: flex; justify-content: flex-end; margin-left: auto; padding-right: 0; }`), 남색 말풍선 우상단 모서리만 각지게(`border-radius: 18px 4px 18px 18px`), 타임스탬프 좌측 하단(`[시간] [말풍선]`), 최대 폭 `76%`. (`360px` 실측 `userBubbleRight=348px`, `390px` 실측 `userBubbleRight=378px`, 우측 불필요 여백 `0px`).
+2. **[과제 2] 모바일 중복 전송(더블 서브밋) + 고마워 빈 말풍선 잔류 버그 완전 박멸 (`InterviewBot.html`):**
+   - **동기식 `inFlight` 락 & 디바운스 & IME 가드:** `runBrainDumpAnalysis()` 최상단에 동기식 플래그 `ST.isSending` 즉시 잠금 + `finally` 해제, `#btn-gemini-send` `disabled` 및 `.is-loading` 로딩 상태 동기화, 입력창 즉시 초기화, `1,500ms` 동일 텍스트 재전송 디바운스 가드(`ST.lastSentText`/`ST.lastSentAt`), 한글 IME 조합 중 Enter 이중 발사 차단(`e.isComposing || e.keyCode === 229`), 단일 `onkeydown`/`onclick` 핸들러 정돈으로 파트너 말풍선 2회 출력 및 무료 횟수 이중 차감 원천 봉쇄.
+   - **빈 말풍선 0건 가드:** `isBlankBubbleHtml()`로 공백·빈 HTML 전달 시 DOM 행 자체를 생성하지 않고 즉시 리턴. `cancelActiveChatSequence()` 및 `activeChatResolvers` 정산 시 `.chat-typing-dots`만 제거하지 않고 **외부 `.chat-bot-group` 컨테이너 전체를 `remove()`** + `cleanupEmptyBotGroups()` 호출로 아바타·`고마워` 이름만 둥둥 남는 빈 행 0건 보장.
+3. **[과제 3] '방향 잡기(Phase A)' 카톡 흐름 전면 퇴출 & 전문 디렉터 자유 티키타카 개편 (`engines/RagInterviewEngine.js` · `InterviewBot.html`):**
+   - Phase A AI 시스템 프롬프트, 로컬 분석기(`localAnalyzeBrainDump` / `extractCampaignEssenceLocal` / `extractSmartBusinessProfile` / `buildManualConsultingProposal` / `stripPhaseAFlowMentions`), 요약 카드 UI 전체에서 **`② 카톡 흐름`·`알림톡 여정`·`후속 발송` 언급 0건** 퇴출.
+   - 기관명·성함·직함·자격증만 나열한 짧은 첫 입력(예: `청라 ABA 아동발달연구소 민건홍 연구소장 국제행동분석가 (BCBA, QBA, KBA)`)은 성급히 결론짓지 않고 `needsTopicFollowUp=true`로 타깃·고민을 자연스럽게 되묻고 빠른 답변 칩 2~3개 제공.
+   - 대상·컨셉 파악 시 **3단 전문 디렉터 응답** 출력: `[말풍선 1] 핵심 이해 브리핑` ➔ `[말풍선 2] 방향 잡기 3요소 요약 카드(① 핵심 대상 · ② 핵심 컨셉 · ③ 랜딩 스타일)` ➔ `[말풍선 3] 전문가 확인 질문 + 빠른 답변 칩 2~3개`. 다회차 자유 티키타카 및 하단 `[이 방향으로 고마워톡 내용 채우기 →]` 상시 진입 유지.
+4. **[과제 4] 4대 랜딩페이지 설득 스타일 추천·비교·선택 & 조종석 V4.9 JSON 직결 (`engines/RagInterviewEngine.js` · `InterviewBot.html`):**
+   - `LandingBuilder.html` V4.9와 100% 동일한 4대 키(`LANDING_STYLE_KEYS` / `LANDING_PERSUASION_STYLES`: `empathy_story` 공감·스토리형, `authority_expert` 권위·전문가형, `benefit_commerce` 혜택·상품판매형, `event_recruit` 이벤트·모집형) 및 `normalizeLandingStyle()` · `recommendLandingStyle()` 탑재.
+   - 요약 카드 내 2×2 스타일 칩 클릭(`selectPhaseALandingStyle()`) 시 **추가 API 토큰 0**으로 5단 설득 흐름 미리보기·CTA 톤·`ST.landingStyle`·`ST.phaseAConcept.landingStyle` 즉시 전환(`#chat-stream` 위임 클릭 핸들러로 뒤로가기 복원 후에도 동작).
+   - 확정된 `landingStyle` 및 `targetAudience`·`targetPainPoint`·`coreOffer`·`keyPillars`를 `1/5 신청페이지` 배치 생성 프롬프트(`generateConsultExamplesBatch`) 및 최종 `CONSULT.assembleCampaign()` JSON의 `meta.landing_style`·`tab2_landing_content.landing_style`·`meta.campaign_essence`에 정확히 직렬화해 조종석 V4.9 `normalizeLandingStyle()`과 100% 직결.
+5. **파일 잠금 · 기존 자산 보존 · 캐시 갱신(`?v=4.9.1`) & 검증 결과:**
+   - 잠금 3종(`LandingBuilder.html`, `Proposal.html`, `Backend_Proxy.gs`) **`git diff` 0바이트** 무변경 엄수. `InterviewBot.html` 스크립트 캐시 `?v=4.9.1` 갱신 및 V4.6.3 HEX `#1E3932`, V4.6.1 `#auth-gate`/`✕` 모달, V4.6.2 노이즈 격리, `4/5`·`5/5` 시리즈 빌더, 쿼터·서킷 브레이커 100% 보존.
+   - 신규 `tests/test_v491_interviewbot_overhaul.js`(**59/59 PASS**) 포함 전 7대 자동화 테스트 스위트 **786/786 PASS** + 헤드리스 Chrome CDP(`360×800`, `390×844`) 실측(연속 3회 클릭 시 사용자 말풍선 1건·차감 1회·빈 아바타 행 0건·파트너 말풍선 우측 여백 12px 정확 밀착·4대 스타일 카드 가로 오버플로 `0px`) **100% PASS**.

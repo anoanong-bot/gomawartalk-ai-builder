@@ -89,7 +89,7 @@ function loadEngine(customFetch, opts) {
 
   // [1] Static Integrity, Cache Bust ?v=5.1.0 & STRICT FILE LOCK (LandingBuilder.html / Proposal.html / Backend_Proxy.gs)
   logs.push('\n[1] Static Integrity, ?v=5.1.0 Cache Bust & Strict File Lock (LandingBuilder/Proposal/Backend_Proxy)');
-  assert(botHtml.includes('engines/RagInterviewEngine.js?v=5.1.0'), 'InterviewBot.html loads RagInterviewEngine.js?v=5.1.0');
+  assert(botHtml.includes('engines/RagInterviewEngine.js?v=5.1.1'), 'InterviewBot.html loads RagInterviewEngine.js?v=5.1.1');
   assert(!/\uB274\uC2A4\uB808\uD130/.test(botHtml + engSrc + lbHtml + propHtml + gsSrc + manualSrc), '0 banned newsletter words across entire codebase');
   assert(!/gemini-(1\.5|2\.0|2\.5)(?!-[a-z0-9-]*image)/i.test(botHtml + engSrc + lbHtml + propHtml + gsSrc), '0 legacy text Gemini model names');
   assert(!/들려주세요|들려주기|말해주세요|말하듯/.test(botHtml + engSrc), '0 voice-based phrases in InterviewBot.html & RagInterviewEngine.js');
@@ -200,7 +200,7 @@ function loadEngine(customFetch, opts) {
 
   // [4] Surgery 1-3: Loading [✕ 중단] Button + AbortController + Input Restore + Zero Turn Deduction
   logs.push('\n[4] Surgery 1-3: Loading [✕ 중단] AbortController, Textarea Restore & Zero Turn Deduction');
-  assert(botHtml.includes('id="btn-loading-cancel"') && botHtml.includes('✕ 중단'), 'Loading overlay mounts prominent top-right [✕ 중단] button (#btn-loading-cancel)');
+  assert(botHtml.includes('id="btn-loading-cancel"') && !/중단/.test((botHtml.match(/<button[^>]*id="btn-loading-cancel"[^>]*>[\s\S]*?<\/button>/) || [''])[0]), 'Loading overlay mounts minimal top-right [×] button (#btn-loading-cancel)');
 
   // Test engine AbortSignal rejection without swallowing to local fallback
   let fetchAborted = false;
@@ -291,7 +291,7 @@ function loadEngine(customFetch, opts) {
   assert(botHtml.includes('id="hdr-proc-step0">① 소개</span>') && botHtml.includes('id="hdr-proc-step1">② 방향 잡기</span>') && botHtml.includes('id="hdr-proc-step2">③ 채우기 1~5</span>'), '3-step top progress bar (① 소개 — ② 방향 잡기 — ③ 채우기 1~5) mounted');
   assert(botHtml.includes('id="stage-intro"') && botHtml.includes('const INTRO_SLIDES = [') && botHtml.includes('id="btn-intro-skip-top">건너뛰기 ⏭</button>') && botHtml.includes('id="btn-intro-skip-bottom">건너뛰고 바로 방향 잡기 →</button>') && botHtml.includes('id="btn-intro-start"') && botHtml.includes('방향 잡기 시작하기 →'), '4-cut static intro & instant skip buttons mounted');
   assert(botHtml.includes('무료체험') && botHtml.includes('총 2회') && botHtml.includes('Starter') && botHtml.includes('월 2회') && botHtml.includes('Pro') && botHtml.includes('월 10회') && botHtml.includes('최대 <strong>7번</strong>'), '4th cut clearly displays Free(총 2회), Starter(월 2회), Pro(월 10회) & 7-turn universal discovery guarantee');
-  assert(botHtml.includes('right: 14px !important;') && botHtml.includes('<span class="flt-fab-label">질문</span>') && botHtml.includes('.flt-launcher.is-typing-dim') && botHtml.includes('opacity: 0.55;'), 'Single right-bottom floating 💬 + 질문 button (right: 14px) with mobile keyboard opacity 0.55 dim');
+  assert(botHtml.includes('right: 14px !important;') && !botHtml.includes('flt-fab-label">질문') && botHtml.includes('.flt-launcher.is-typing-dim'), 'Single right-bottom floating 3D ? orb (right: 14px) with typing-hide state');
   assert(botHtml.includes('💡 이곳에서의 질문은 방향 잡기 대화 횟수(7회)에서 차감되지 않으니 편하게 물어보세요.'), 'Q&A modal top displays free-quota notice badge (7회 미차감)');
 
   // [6] Surgery 4: Neutral 6-Category Discovery, Zero 4-Style Partner UI, Zero Copywriting Questions, 1-Turn-1-Decision, Instant Confirm Chip & Final Turn 0 Questions
@@ -428,6 +428,49 @@ function loadEngine(customFetch, opts) {
   assert(master.brand_assets.partner_photos.length === 1 && master.brand_assets.partner_photos[0] === 'data:image/jpeg;base64,MUST1', 'Only must_use_images auto-bind into brand_assets.partner_photos (reference_images NEVER injected)');
   assert(master.meta.landing_style === 'benefit_commerce' && master.tab1_basic_settings && master.tab2_landing_content && master.tab3_application_form && master.tab4_interval_messages, '100% backward compatibility with LandingBuilder V5.0 legacy schema preserved');
 
+  // [V5.1.1] [×] close button, 3D ? orb, 3 direction labels, brand-first intake, 1-day default interval
+  logs.push('\n[V5.1.1] [x] button · 3D ? orb · 3 direction labels · brand-first intake · default 1-day follow-up');
+  const cancelM = botHtml.match(/<button[^>]*id="btn-loading-cancel"[^>]*>([\s\S]*?)<\/button>/);
+  assert(!!cancelM && !/중단/.test(cancelM[0]) && /<svg/.test(cancelM[1]) && /stroke-width="2"/.test(cancelM[1]) && /aria-label="닫기"/.test(cancelM[0]), '#btn-loading-cancel has no 중단 text (0건), has [×] SVG stroke-width 2 and aria-label 닫기');
+  const cancelCss = (botHtml.match(/\.loading-cancel-btn \{[\s\S]*?\}/) || [''])[0];
+  assert(/top: 14px/.test(cancelCss) && /right: 14px/.test(cancelCss) && /width: 32px/.test(cancelCss) && /height: 32px/.test(cancelCss) && /border-radius: 50%/.test(cancelCss) && /background: #F1F5F9/.test(cancelCss) && /color: #64748B/.test(cancelCss) && /border: none/.test(cancelCss), '[×] button is a 32x32 light-gray circle at top/right 14px');
+  const fltM = botHtml.match(/<button[^>]*id="flt-fab"[^>]*>([\s\S]*?)<\/button>/);
+  assert(!!fltM && !/질문/.test(fltM[1]) && /<svg/.test(fltM[1]) && /aria-label="궁금한 점 질문하기"/.test(fltM[0]), 'Floating button has no 질문 text (0건) and renders 3D ? SVG');
+  assert(botHtml.includes('radial-gradient(circle at 32% 26%, #8CA6FF 0%, #4F6EF7 38%, #2D46C8 76%, #1D2E93 100%)') && botHtml.includes('inset 0 2px 4px rgba(255,255,255,0.45)') && botHtml.includes('inset 0 -3px 6px rgba(12, 20, 78, 0.42)') && botHtml.includes('0 6px 16px rgba(37, 58, 180, 0.34)'), '44px 3D sphere gradient + highlight + shade + outer shadow applied');
+  const dimCss = (botHtml.match(/\.flt-launcher\.is-typing-dim \{[\s\S]*?\}/) || [''])[0];
+  assert(/opacity: 0;/.test(dimCss) && /pointer-events: none;/.test(dimCss) && /scale\(0\.85\)/.test(dimCss), 'Typing state fully hides the orb (opacity 0 · pointer-events none · scale 0.85)');
+  assert(botHtml.includes('① 타깃 고객') && botHtml.includes('② 핵심 제안') && botHtml.includes('③ 최종 목표') && botHtml.includes('<span class="dir-sub-hint">누구에게 알릴까요?</span>') && botHtml.includes('<span class="dir-sub-hint">무엇을 제공·안내할까요?</span>') && botHtml.includes('<span class="dir-sub-hint">결국 어떤 행동을 원하시나요?</span>'), '3 direction labels with .dir-sub-hint subtitles');
+  assert(/\.dir-sub-hint \{[^}]*font-size: 11\.5px;[^}]*font-weight: 500;[^}]*color: #64748B;[^}]*margin-left: 6px;/.test(botHtml), '.dir-sub-hint style');
+  assert(!/연결 목적/.test(botHtml + engSrc) && !/핵심 대상/.test(botHtml + engSrc), '연결 목적 / 핵심 대상 0건 in InterviewBot.html + RagInterviewEngine.js');
+  assert(botHtml.includes('<span>발송합니다.</span>') && botHtml.includes('<span>바로 앞 메시지로부터</span>') && !botHtml.includes('메시지 로부터') && !botHtml.includes('<span>발송 합니다.</span>'), '4/5 card typos fixed');
+  assert(/Q4_OFFSET_OPTIONS = \[1, 2, 3, 5, 7, 10, 14, 30\]/.test(botHtml) && !/nextIdx === 1 \? 3 : 7/.test(botHtml), '4/5 interval options include 10 and old 3-day fallback removed');
+
+  const recsDef = [0, 1, 2].map(i => Consult.buildFollowUpSeriesRecommendations({ subIndustry: '필라테스', coreOffer: '무료체험' }, i)[0].offsetDays);
+  assert(recsDef.every(d => d === 1), '4/5 default interval is 1일 뒤 for every round');
+  assert(Consult.extractExplicitIntervalDays('주 1회 안내해 주세요') === 7 && Consult.extractExplicitIntervalDays('일주일에 한 번') === 7 && Consult.extractExplicitIntervalDays('7일마다') === 7 && Consult.extractExplicitIntervalDays('이틀 간격') === 2 && Consult.extractExplicitIntervalDays('2일 간격') === 2 && Consult.extractExplicitIntervalDays('3일 뒤') === 3 && Consult.extractExplicitIntervalDays('열흘') === 10 && Consult.extractExplicitIntervalDays('편하게 알려주세요') === 0, 'Explicit cadence phrases map to 7/2/3/10 (none ➔ 0)');
+  assert(Consult.buildFollowUpSeriesRecommendations({ subIndustry: '필라테스', preferredIntervalDays: Consult.extractExplicitIntervalDays('주 1회') }, 1)[0].offsetDays === 7, '"주 1회" ➔ 7일 뒤 prioritized');
+  assert(Consult.cleanBrandName('  @고마워톡  ') === '고마워톡', 'cleanBrandName trims spaces and leading @');
+  const greetRecs = Consult.buildFollowUpSeriesRecommendations({ subIndustry: '필라테스', brandName: '고마워톡' }, 0);
+  assert(greetRecs[0].message.indexOf('안녕하세요, 고마워톡입니다.') === 0, '4/5 draft greets with 안녕하세요, 고마워톡입니다.');
+  const hd = Consult.buildFiveTabHitlDrafts({ subIndustry: '필라테스', coreOffer: '무료체험', brandName: '고마워톡', prefilledAnswers: {} });
+  assert(hd.tab3_first_alimtalk.draft_message.indexOf('안녕하세요, 고마워톡입니다.') === 0, '3/5 draft greets with 안녕하세요, 고마워톡입니다.');
+  assert(master.meta.org_name === '모아 필라테스 성수' && master.meta.partner_name === '모아 필라테스 성수' && master.direction_brief.brand_name === '모아 필라테스 성수', 'assembleCampaign binds meta.org_name · meta.partner_name · direction_brief.brand_name');
+
+  assert(botHtml.includes('방향 잡기에 앞서 파트너님의 <strong>브랜드명(상호·기관명)</strong>을 알려주세요.<br><span style="font-size:12.5px;color:#64748B;">(운영 중인 카카오톡 채널이 있다면 <strong>카톡 채널명</strong>과 똑같이 적어주세요)</span>'), 'Brand-first opening bubble mounted');
+  assert(botHtml.includes("'예: 고마워톡'") && botHtml.includes('placeholder="예: 고마워톡"') && !/장희지 수학학원/.test(botHtml.replace(/bypassAuthForAdmin\([^)]*\)/g, '')), 'Brand placeholders are 예: 고마워톡 with 0 external company names');
+  assert(botHtml.includes('반갑습니다, <strong>『') && botHtml.includes('이번에 누구에게 무엇을 알리고 싶으신지 편하게 적어주세요.'), 'Welcome bubble mounted');
+  const brandSrcM = botHtml.match(/function extractBrandCandidateFromLongText[\s\S]*?(?=async function runBrainDumpAnalysis)/);
+  assert(!!brandSrcM, 'Brand intake handler present');
+  const bst = { brandName: '', phaseABrandPending: true, phaseATurnsUsed: 0, partnerInfo: {}, stage: 'brain', brainDumpText: 'x' };
+  const spoken = []; let aiCalls = 0;
+  const bsb = { ST: bst, Consult, esc: s => String(s), showBotToast() {}, bindChatStreamDelegatedEvents() {}, appendUserChatBubble() {}, hideBottomSheet() {}, snapshotPhaseABeforeLeave() {}, renderBottomSheetPhaseAInput() {}, revealBottomSheet() {}, saveInterviewDraft() {}, appendBotChatSequence(a) { spoken.push(a.join('')); return Promise.resolve(true); }, fetch() { aiCalls++; } };
+  vm.createContext(bsb); vm.runInContext(brandSrcM[0] + '\nthis.__h = handlePhaseABrandInput;', bsb);
+  const r1 = bsb.__h('  @고마워톡 ', null);
+  await Promise.resolve();
+  assert(r1.handled === true && bst.brandName === '고마워톡' && bst.partnerInfo.businessName === '고마워톡' && bst.phaseABrandPending === false && bst.phaseATurnsUsed === 0 && aiCalls === 0 && /『고마워톡』/.test(spoken[0] || ''), 'Brand input: stored without @, 0 API calls, 7회 not deducted, welcome bubble emitted');
+  bst.brandName = ''; bst.phaseABrandPending = true;
+  const r2 = bsb.__h('고마워톡 입니다. 성수동에서 필라테스 무료체험 신청을 받고 싶고 직장인 대상으로 안내하고 싶어요', null);
+  assert(r2.handled === false && bst.brandName === '고마워톡' && bst.phaseABrandPending === false && bst.phaseATurnsUsed === 0, 'Compound long input: brand candidate extracted and flow continues to first analysis');
   logs.push('\n=== V5.1-Step1 SUMMARY: ' + pass + ' PASS / ' + fail + ' FAIL ===');
   console.log(logs.join('\n'));
   process.exit(fail > 0 ? 1 : 0);

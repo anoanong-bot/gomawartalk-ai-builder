@@ -438,7 +438,7 @@ async function run() {
 
   // [11] V4.4.1+: toCleanDisplayText ([object Object] 0%), Phase B Top Recommended + scrollTop=0 & Cache-Busting ?v=4.9.1
   logs.push('\n[11] V4.4.1+: [object Object] Eradication (toCleanDisplayText), Phase B Compact Header + Scroll-Top & ?v=4.9.1');
-  assert(/engines\/RagInterviewEngine\.js\?v=(?:4\.(?:4\.1|5\.0|6\.0|6\.1|6\.2|6\.3|9\.1)|5\.1\.0)/.test(botHtml), 'V5.1.0 Cache Bust: RagInterviewEngine.js loaded with version query');
+  assert(/engines\/RagInterviewEngine\.js\?v=(?:4\.(?:4\.1|5\.0|6\.0|6\.1|6\.2|6\.3|9\.1)|5\.1\.[01])/.test(botHtml), 'V5.1.0 Cache Bust: RagInterviewEngine.js loaded with version query');
   assert(typeof engBox.RagInterviewEngine.toCleanDisplayText === 'function' && typeof Consult.toCleanDisplayText === 'function', 'V4.4.1 Normalizer: toCleanDisplayText exported on RagInterviewEngine & Consult');
 
   const toClean = engBox.RagInterviewEngine.toCleanDisplayText;

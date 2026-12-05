@@ -11,7 +11,7 @@
 <!-- 고마워톡 로컬 지식 카트리지 & 5단계 컨설턴트 인터뷰 엔진 (file:// 더블클릭 100% 호환) -->
 <script src="data/GomawartalkManual.js"></script>
 <script src="data/AlimtalkTemplates.js"></script>
-<script src="engines/RagInterviewEngine.js?v=5.1.0"></script>
+<script src="engines/RagInterviewEngine.js?v=5.1.1"></script>
 
 <style>
 :root {
@@ -3748,6 +3748,10 @@ button { cursor: pointer; border: none; background: none; }
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
+#chat-stream { padding-bottom: 64px; }
+#stage-3, #stage-4, #stage-5 { padding-bottom: 96px; }
+.sum-brand-name-badge { display: inline-block; align-self: flex-start; padding: 3px 10px; border-radius: 99px; background: #EEF2FF; color: #3730A3; font-size: 13px; font-weight: 800; margin-bottom: 4px; }
+.dir-sub-hint { font-size: 11.5px; font-weight: 500; color: #64748B; margin-left: 6px; white-space: nowrap; }
 .phase-a-card-label {
   display: flex;
   align-items: center;
@@ -6032,34 +6036,33 @@ button { cursor: pointer; border: none; background: none; }
   }
 }
 
-/* 로딩 팝업 우상단 [✕ 중단] 버튼 */
+/* 로딩 팝업 우상단 미니멀 [×] 원형 아이콘 버튼 (32×32 · 오터치 방지 확장 클릭영역) */
 .loading-cancel-btn {
   position: absolute;
-  top: 12px;
-  right: 12px;
-  min-height: 32px;
-  padding: 5px 11px;
-  border-radius: 99px;
+  top: 14px;
+  right: 14px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 50%;
   background: #F1F5F9;
-  border: 1px solid #CBD5E1;
-  color: #334155;
-  font-size: 12.5px;
-  font-weight: 800;
+  border: none;
+  color: #64748B;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 3px;
   z-index: 5;
+  cursor: pointer;
   transition: background 0.14s ease, color 0.14s ease, transform 0.12s ease;
 }
+.loading-cancel-btn::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; }
+.loading-cancel-btn svg { width: 14px; height: 14px; display: block; pointer-events: none; }
 .loading-cancel-btn:hover, .loading-cancel-btn:active {
-  background: #FEE2E2;
-  border-color: #FCA5A5;
-  color: #B91C1C;
-  transform: scale(0.97);
+  background: #E2E8F0;
+  color: #0F172A;
 }
-
-/* 수술 3: 단일 우측 하단 파란 말풍선(💬 + 작은 '질문' 라벨) — 상단 카드 간섭 완전 제거 */
+.loading-cancel-btn:active { transform: scale(0.94); }
+/* 수술 3: 단일 우측 하단 파란 말풍선(입체 3D ? 오브) — 상단 카드 간섭 완전 제거 */
 .flt-launcher,
 #mobile-shell.is-kgm-active .flt-launcher,
 #mobile-shell.is-kgm-active.is-phase-b .flt-launcher {
@@ -6084,37 +6087,28 @@ button { cursor: pointer; border: none; background: none; }
   }
 }
 .flt-launcher.is-typing-dim {
-  opacity: 0.55;
-  transform: scale(0.86);
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.85);
 }
 .flt-fab,
 #mobile-shell.is-kgm-active .flt-fab {
-  width: auto !important;
-  height: auto !important;
-  min-width: 50px;
-  padding: 5px 8px 5px;
-  border-radius: 18px;
-  background: linear-gradient(155deg, #3B82F6 0%, #1D4ED8 100%);
-  border: 1.5px solid rgba(255, 255, 255, 0.78);
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px;
+  padding: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 26%, #8CA6FF 0%, #4F6EF7 38%, #2D46C8 76%, #1D2E93 100%);
+  border: none;
   display: inline-flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  box-shadow: 0 8px 22px rgba(29, 78, 216, 0.34), 0 2px 6px rgba(15, 23, 42, 0.14);
+  box-shadow: inset 0 2px 4px rgba(255,255,255,0.45), inset 0 -3px 6px rgba(12, 20, 78, 0.42), 0 6px 16px rgba(37, 58, 180, 0.34);
 }
 .flt-fab-svg,
 #mobile-shell.is-kgm-active .flt-fab-svg {
-  width: 28px !important;
-  height: 28px !important;
-}
-.flt-fab-label {
-  font-size: 10.5px;
-  font-weight: 800;
-  color: #FFFFFF;
-  line-height: 1;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
+  width: 26px !important;
+  height: 26px !important;
 }
 .qa-free-quota-badge {
   margin: 10px 14px 4px;
@@ -7007,7 +7001,7 @@ button { cursor: pointer; border: none; background: none; }
             <span>1. 표시할 상호명 · 브랜드명</span>
             <span class="opt-badge req">필수</span>
           </div>
-          <input type="text" class="field-input" id="brand-name-input" placeholder="예) 한빛 세무회계, 장희지 수학학원" autocomplete="organization">
+          <input type="text" class="field-input" id="brand-name-input" placeholder="예: 고마워톡" autocomplete="organization">
           <div style="font-size:16.5px;color:var(--g700);line-height:1.5">신청 페이지 상단·텍스트 로고·카톡 채널 발신명으로 그대로 표시됩니다.</div>
         </div>
 
@@ -7256,7 +7250,7 @@ button { cursor: pointer; border: none; background: none; }
 <!-- ═════════ V3.0 단일 아이콘 모션 로딩 오버레이 (연필 드로잉 / 종이비행기 전송) ═════════ -->
 <div class="global-loading-overlay" id="global-loading-overlay" role="dialog" aria-modal="true" aria-live="polite" hidden>
   <div class="loading-card">
-    <button type="button" class="loading-cancel-btn" id="btn-loading-cancel" aria-label="진행 중인 요청 중단하기">✕ 중단</button>
+    <button type="button" class="loading-cancel-btn" id="btn-loading-cancel" aria-label="닫기"><svg viewBox="0 0 14 14" width="14" height="14" fill="none" aria-hidden="true"><path d="M3 3L11 11M11 3L3 11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     <div class="loading-spinner-wrap" aria-hidden="true">
       <div class="loading-motion-stage" id="loading-motion-stage" data-motion="pencil">
         <!-- 설계·요약 생성 중: 노트 위에 부드럽게 글을 써 내려가는 단일 연필 모션 -->
@@ -7338,22 +7332,10 @@ button { cursor: pointer; border: none; background: none; }
 <!-- ═════════ 플로팅 토스트 ═════════ -->
 <div class="bot-toast" id="bot-toast" role="status" aria-live="polite" hidden></div>
 
-<!-- ═════════ V5.1-Step1 우측 하단 단일 파란 말풍선 플로팅 버튼 (💬 + 작은 '질문' 라벨) ═════════ -->
+<!-- ═════════ V5.1-Step1 우측 하단 단일 파란 말풍선 플로팅 버튼 (입체 3D ? 오브) ═════════ -->
 <div class="flt-launcher is-gated" id="flt-launcher" hidden>
-  <button type="button" class="flt-fab" id="flt-fab" aria-label="무엇을 도와드릴까요? 질문 도우미 열기" title="질문 도우미 (대화 횟수 미차감)">
-    <svg class="flt-fab-svg" width="28" height="28" viewBox="0 0 52 52" fill="none" aria-hidden="true">
-      <defs>
-        <linearGradient id="ibFabBubble" x1="15" y1="15" x2="37" y2="39" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#FFFFFF"/>
-          <stop offset="100%" stop-color="#DCEBFF"/>
-        </linearGradient>
-      </defs>
-      <path d="M13 12H39C42.3 12 45 14.7 45 18V31C45 34.3 42.3 37 39 37H23.5L14.8 42.8C13.8 43.5 12.5 42.8 12.5 41.6V37C9.4 36.8 7 34.2 7 31V18C7 14.7 9.7 12 13 12Z" fill="url(#ibFabBubble)"/>
-      <circle cx="19" cy="24.5" r="2.6" fill="#2563EB"/>
-      <circle cx="26" cy="24.5" r="2.6" fill="#3B82F6"/>
-      <circle cx="33" cy="24.5" r="2.6" fill="#60A5FA"/>
-    </svg>
-    <span class="flt-fab-label">질문</span>
+  <button type="button" class="flt-fab" id="flt-fab" aria-label="궁금한 점 질문하기" title="질문 도우미 (대화 횟수 미차감)">
+    <svg class="flt-fab-svg" width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true"><path d="M9 10.2C9 7.9 10.7 6.4 13 6.4C15.3 6.4 17 7.8 17 9.8C17 11.4 16 12.2 14.9 12.9C13.8 13.6 13 14.2 13 15.6" transform="translate(0 1.3)" stroke="#14237A" stroke-opacity="0.55" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="13" cy="21.3" r="1.9" fill="#14237A" fill-opacity="0.55"/><path d="M9 10.2C9 7.9 10.7 6.4 13 6.4C15.3 6.4 17 7.8 17 9.8C17 11.4 16 12.2 14.9 12.9C13.8 13.6 13 14.2 13 15.6" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="13" cy="20" r="1.9" fill="#FFFFFF"/></svg>
   </button>
 </div>
 
@@ -7645,6 +7627,8 @@ const ST = {
   rawSubIndustry: '',
   subIndustry: '',
   brandName: '',
+  phaseABrandPending: false,
+  explicitIntervalDays: 0,
   extractedGoal: '',
   customScenarioInput: '',
   customScenarioData: null,
@@ -10006,9 +9990,9 @@ function resetConsultFlow() {
   ST.sectorId = '';
   ST.rawSubIndustry = '';
   ST.subIndustry = '';
-  ST.brandName = (IS_ADMIN_ENV && ST.partnerInfo.businessName && !/(?:\uB300\uD45C\uB2D8|\uC0AC\uC7A5\uB2D8|\uD30C\uD2B8\uB108\uB2D8)\s*$/.test(ST.partnerInfo.businessName))
-    ? ST.partnerInfo.businessName
-    : '';
+  ST.brandName = '';
+  ST.phaseABrandPending = false;
+  ST.explicitIntervalDays = 0;
   ST.extractedGoal = '';
   ST.customScenarioInput = '';
   ST.customScenarioData = null;
@@ -12032,23 +12016,7 @@ const PHOTO_SLOT_LABELS = [
 ];
 
 function getBrandNamePlaceholder(sectorId, subIndustry) {
-  const s = String(subIndustry || '') + ' ' + String(ST.rawSubIndustry || '');
-  if (Consult.isPoliticsDomain && Consult.isPoliticsDomain(s)) {
-    return '예) 홍길동 남양주시장 예비후보 캠프';
-  }
-  if (/교회|집회|부흥|찬양|목사|선교|성당|사찰/.test(s)) {
-    return '예) 은혜와진리교회 청년부';
-  }
-  if (sectorId === 'academy' || /학원|수학|영어|입시|강의|클래스/.test(s)) {
-    return '예) 장희지 수학학원, 서울입시연구소';
-  }
-  if (sectorId === 'local' || /카페|미용|헤어|네일|필라테스|헬스|병원|치과|한의원/.test(s)) {
-    return '예) 온기 로스터리 카페, 바른정형외과';
-  }
-  if (sectorId === 'pro' || /세무|회계|법무|변호사|노무|보험|부동산/.test(s)) {
-    return '예) 한빛 병의원 세무회계';
-  }
-  return '예) 한빛 세무회계, 장희지 수학학원';
+  return '예: 고마워톡';
 }
 
 function updateTextLogoPreview() {
@@ -12490,6 +12458,7 @@ function renderStage5SummaryCard() {
       : '<span class="brand-chip positive">✨ 문구 맞춤 AI 실사 자동 생성</span>';
 
     brandBar.innerHTML =
+      (String(ST.brandName || '').trim() ? '<div class="sum-brand-name-badge" id="summary-brand-name-badge">「' + esc(ST.brandName) + '」</div>' : '') +
       '<div style="font-size:16.5px;font-weight:800;color:var(--g700)">🎨 브랜드 디자인 재료</div>' +
       '<div class="sum-brand-row">' + logoBadge + colorBadge + photoBadge + '</div>';
   }
@@ -13269,9 +13238,11 @@ function openPhaseABrainStage(freshChat) {
   ST.phaseAMode = 'input';
   ST.phaseAExamplesOpen = false;
   goStage('brain');
-  const bubbles = [
-    '반가워요 파트너님! 이번에 <span class="kw-accent">어떤 고객</span>에게 <span class="kw-accent">무엇을 알리거나 신청</span>받고 싶으신가요? 편하게 적어주세요.'
-  ];
+  const needBrand = !String(ST.brandName || '').trim();
+  ST.phaseABrandPending = needBrand;
+  const bubbles = needBrand
+    ? ['안녕하세요! 방향 잡기에 앞서 파트너님의 <strong>브랜드명(상호·기관명)</strong>을 알려주세요.<br><span style="font-size:12.5px;color:#64748B;">(운영 중인 카카오톡 채널이 있다면 <strong>카톡 채널명</strong>과 똑같이 적어주세요)</span>']
+    : ['반가워요 파트너님! 이번에 <span class="kw-accent">어떤 고객</span>에게 <span class="kw-accent">무엇을 알리거나 신청</span>받고 싶으신가요? 편하게 적어주세요.'];
   ST.chatInitialized = true;
   appendBotChatSequence(bubbles).then(ok => {
     if (ok && ST.stage === 'brain') {
@@ -13383,9 +13354,12 @@ function renderBottomSheetPhaseAInput(mode) {
   sh.classList.add('is-gemini-dock');
   const isRevise = ST.phaseAMode === 'revise';
   const isFollowUp = ST.phaseAMode === 'followup';
-  const showFirstTurnHelpers = (ST.phaseAMode === 'input' && !ST.phaseAHasSubmitted);
+  const brandPending = !!ST.phaseABrandPending;
+  const showFirstTurnHelpers = (ST.phaseAMode === 'input' && !ST.phaseAHasSubmitted && !brandPending);
   const ts = getPhaseATurnState();
-  const placeholderText = isRevise
+  const placeholderText = brandPending
+    ? '예: 고마워톡'
+    : isRevise
     ? '보완·추가할 내용을 적어주세요 (엔터=줄바꿈 · 잔여 ' + ts.remaining + '회)'
     : '고마워에게 편하게 적어주세요 (엔터=줄바꿈 · 잔여 ' + ts.remaining + '회)';
 
@@ -13510,7 +13484,7 @@ function getLandingStyleMetaSafe(styleKey) {
   };
 }
 
-// ★ V5.1-Step1 수술 4: 파트너 대상 4대 랜딩 스타일 카드·질문 완전 제거 ➔ 오직 3대 핵심 방향 팩트(① 핵심 대상 · ② 핵심 제안 · ③ 연결 목적)만 간결하게 표시!
+// ★ V5.1-Step1 수술 4: 파트너 대상 4대 랜딩 스타일 카드·질문 완전 제거 ➔ 오직 3대 핵심 방향 팩트(① 타깃 고객 · ② 핵심 제안 · ③ 최종 목표)만 간결하게 표시!
 function buildPhaseASummaryCardHtml(res) {
   const cat6Label = toCleanDisplayText(res.category6Label, '');
   const catBadgeHtml = cat6Label
@@ -13529,15 +13503,15 @@ function buildPhaseASummaryCardHtml(res) {
     '<div class="chat-summary-chip">✨ ' + esc(ST.subIndustry || res.refinedCategory || '캠페인 방향') + catBadgeHtml + '</div>' +
     '<div class="phase-a-card-list">' +
       '<div class="phase-a-card-item">' +
-        '<div class="phase-a-card-label"><span>① 핵심 대상</span></div>' +
+        '<div class="phase-a-card-label"><span>① 타깃 고객<span class="dir-sub-hint">누구에게 알릴까요?</span></span></div>' +
         '<div class="phase-a-card-val">' + esc(targetText) + '</div>' +
       '</div>' +
       '<div class="phase-a-card-item">' +
-        '<div class="phase-a-card-label"><span>② 핵심 제안</span></div>' +
+        '<div class="phase-a-card-label"><span>② 핵심 제안<span class="dir-sub-hint">무엇을 제공·안내할까요?</span></span></div>' +
         '<div class="phase-a-card-val">' + esc(offerText) + '</div>' +
       '</div>' +
       '<div class="phase-a-card-item">' +
-        '<div class="phase-a-card-label"><span>③ 연결 목적</span></div>' +
+        '<div class="phase-a-card-label"><span>③ 최종 목표<span class="dir-sub-hint">결국 어떤 행동을 원하시나요?</span></span></div>' +
         '<div class="phase-a-card-val">' + esc(goalText) + '</div>' +
       '</div>' +
     '</div>' +
@@ -13604,8 +13578,52 @@ function bindChatStreamDelegatedEvents() {
   });
 }
 
-async function runBrainDumpAnalysis(overrideText) {
-  // ★ V4.9.1 동기식 전송 잠금(inFlight Lock) — 모바일 더블 탭·중복 이벤트 재진입 100% 차단!
+// ★ V5.1.1 방향 잡기 첫머리 브랜드명 수집 (API 호출 0회 · 잔여 7회 미차감)
+function extractBrandCandidateFromLongText(raw) {
+  let head = String(raw || '').split(/[\n,，.。:：\-–—(（~!?]/)[0].trim();
+  head = head.replace(/\s*(?:입니다|이에요|예요|이고요|인데요|인데|이요)$/, '').trim();
+  if (head.length > 20) head = head.split(/\s+/).slice(0, 2).join(' ').trim();
+  if (head.length > 20) head = head.slice(0, 20).trim();
+  return head;
+}
+
+function handlePhaseABrandInput(rawInput, ta) {
+  const raw = String(rawInput || '').trim();
+  const clean = (name) => (Consult && typeof Consult.cleanBrandName === 'function')
+    ? Consult.cleanBrandName(name)
+    : String(name || '').replace(/^[@＠\s]+/, '').trim();
+  const isCompound = raw.length >= 35;
+  const brand = clean(isCompound ? extractBrandCandidateFromLongText(raw) : raw);
+  if (!brand) {
+    showBotToast('브랜드명(상호·기관명)을 먼저 입력해 주세요!');
+    if (ta) ta.focus();
+    return { handled: true };
+  }
+  ST.brandName = brand;
+  ST.partnerInfo.businessName = brand;
+  ST.phaseABrandPending = false;
+  if (isCompound) {
+    return { handled: false };
+  }
+  ST.phaseADraftText = '';
+  if (ta) ta.value = '';
+  bindChatStreamDelegatedEvents();
+  appendUserChatBubble(raw);
+  hideBottomSheet();
+  appendBotChatSequence([
+    '반갑습니다, <strong>『' + esc(brand) + '』</strong> 파트너님! 👋<br>이번에 누구에게 무엇을 알리고 싶으신지 편하게 적어주세요.'
+  ]).then(ok => {
+    if (ST.stage === 'brain') {
+      snapshotPhaseABeforeLeave();
+      renderBottomSheetPhaseAInput('input');
+      revealBottomSheet();
+      try { saveInterviewDraft(); } catch (e) {}
+    }
+  });
+  return { handled: true };
+}
+
+async function runBrainDumpAnalysis(overrideText) {  // ★ V4.9.1 동기식 전송 잠금(inFlight Lock) — 모바일 더블 탭·중복 이벤트 재진입 100% 차단!
   if (ST.isSending) return null;
 
   const ta = $('#brain-dump-textarea');
@@ -13614,6 +13632,11 @@ async function runBrainDumpAnalysis(overrideText) {
     showBotToast('어떤 고객에게 무엇을 알리고 싶으신지 편하게 적어주세요!');
     if (ta) ta.focus();
     return null;
+  }
+
+  if (ST.phaseABrandPending) {
+    const brandRes = handlePhaseABrandInput(rawInput, ta);
+    if (brandRes.handled) return null;
   }
 
   // ★ V4.9.1 1,500ms 동일 텍스트 디바운스 가드 (중복 말풍선 + 횟수 2중 차감 원천 봉쇄)
@@ -13699,6 +13722,13 @@ async function runBrainDumpAnalysis(overrideText) {
     ? (ST.brainDumpText + '\n' + rawInput).trim()
     : rawInput;
   ST.brainDumpText = combinedRaw;
+  try {
+    const userTexts = (ST.phaseAHistory || []).filter(h => h && h.role === 'user').map(h => h.text).join('\n');
+    const exp = (Consult && typeof Consult.extractExplicitIntervalDays === 'function')
+      ? Consult.extractExplicitIntervalDays(userTexts + '\n' + combinedRaw)
+      : 0;
+    ST.explicitIntervalDays = exp || 0;
+  } catch (e) {}
 
   // ACTIVE_AI_ABORT 등록 (로딩 팝업 [✕ 중단] / 뒤로가기 시 즉시 abort + 복구)
   ACTIVE_AI_ABORT.active = true;
@@ -13722,9 +13752,11 @@ async function runBrainDumpAnalysis(overrideText) {
     conversationHistory: ST.phaseAHistory,
     isFinalTurn: isFinalTurnNow
   });
-  const safeLoadingBadge = (quickPreview && quickPreview.subIndustry && quickPreview.subIndustry !== '맞춤 캠페인')
-    ? quickPreview.subIndustry
-    : '핵심 방향 정리 중';
+  const safeLoadingBadge = String(ST.brandName || '').trim()
+    ? String(ST.brandName).trim()
+    : ((quickPreview && quickPreview.subIndustry && quickPreview.subIndustry !== '맞춤 캠페인')
+      ? quickPreview.subIndustry
+      : '핵심 방향 정리 중');
 
   showLoadingOverlay(wasRevise ? '고마워가 캠페인 방향을 다듬고 있어요' : '고마워가 핵심 방향을 정리하고 있어요', {
     subject: safeLoadingBadge,
@@ -13732,13 +13764,13 @@ async function runBrainDumpAnalysis(overrideText) {
     startPct: 24,
     echoSteps: wasRevise
       ? [
-          '수정 요청하신 핵심 대상·제안 파악 중',
-          '연결 목적과 캠페인 방향 재정리 중',
+          '수정 요청하신 타깃 고객·제안 파악 중',
+          '최종 목표와 캠페인 방향 재정리 중',
           '깔끔한 요약 카드 준비 중'
         ]
       : [
           '말씀하신 사업 의도와 대상 파악 중',
-          '핵심 제안과 연결 목적 3가지 정리 중',
+          '핵심 제안과 최종 목표 3가지 정리 중',
           '방향 요약 카드 준비 중'
         ]
   });
@@ -13863,7 +13895,7 @@ async function runBrainDumpAnalysis(overrideText) {
 
     // ★ V5.1-Step1 깔끔한 3대 방향 요약 출력:
     //   [말풍선 1] 핵심 이해 브리핑 (알림톡·4대스타일·카피질문 0건)
-    //   [말풍선 2] 3대 핵심 방향 요약 카드 (① 핵심 대상 · ② 핵심 제안 · ③ 연결 목적 — 4대 스타일 카드 완전 제거!)
+    //   [말풍선 2] 3대 핵심 방향 요약 카드 (① 타깃 고객 · ② 핵심 제안 · ③ 최종 목표 — 4대 스타일 카드 완전 제거!)
     //   [말풍선 3] 잔여 1회 이상: 1턴 1결정 단일 확인 질문 + 안내문 + 칩 2~3개 / 마지막 7회째(잔여 0회): 물음표 없는 마무리 안내!
     const briefingText = String(res.consultingReply || res.gomawarSummary || res.summaryLine1 || '').trim();
     const summaryCardHtml = buildPhaseASummaryCardHtml(res);
@@ -13885,7 +13917,7 @@ async function runBrainDumpAnalysis(overrideText) {
       });
     } else {
       const followQText = String(res.followUpQuestion || '').trim() ||
-        '위 3가지 핵심 방향(대상 · 제안 · 연결 목적)이 파트너님 의도와 맞으실까요?';
+        '위 3가지 핵심 방향(대상 · 제안 · 최종 목표)이 파트너님 의도와 맞으실까요?';
       const quickChipsHtml = buildQuickRepliesHtml(res.quickReplies);
       const questionBubbleHtml = '<div>' + formatGomawarHtml(followQText) + '</div>' + quickChipsHtml;
       outBubbles.push(questionBubbleHtml);
@@ -14037,6 +14069,7 @@ function hydrateFiveTabHitlDraftsFromPhaseA() {
         targetPainPoint: (ST.phaseAConcept && ST.phaseAConcept.targetPainPoint) || '',
         coreOffer: (ST.phaseAConcept && ST.phaseAConcept.coreOffer) || ST.customScenarioInput || '',
         conversionGoal: (ST.phaseAConcept && ST.phaseAConcept.conversionGoal) || (ST.brainBriefing && ST.brainBriefing.conversionGoal) || '',
+        brandName: ST.brandName || '',
         prefilledAnswers: ST.answers || {}
       })
     : createEmptyTabs5Drafts();
@@ -14083,6 +14116,8 @@ function buildStage3ExampleCtx() {
     deviceId: getDeviceId(),
     tier: (ST.quota && ST.quota.tier) || '가망고객',
     ownerName: ST.partnerInfo && ST.partnerInfo.ownerName,
+    brandName: ST.brandName || '',
+    preferredIntervalDays: Number(ST.explicitIntervalDays) || 0,
     sectorId: ST.sectorId,
     rawSubIndustry: ST.rawSubIndustry,
     subIndustry: ST.subIndustry,
@@ -14494,7 +14529,7 @@ function renderPhaseBQuestionInKgm(pack) {
 }
 
 /* ── V4.6 고마워톡 실제 UI 동일 '시리즈 메시지 빌더' (4/5 며칠뒤 자동 최대 3개 · 5/5 날짜지정 최대 3개) ── */
-const Q4_OFFSET_OPTIONS = [1, 2, 3, 5, 7, 14, 30];
+const Q4_OFFSET_OPTIONS = [1, 2, 3, 5, 7, 10, 14, 30];
 const Q4_HOURS = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21];
 const Q4_MINUTES = [0, 10, 20, 30, 40, 50];
 const MAX_SERIES_ITEMS = 3;
@@ -14646,7 +14681,7 @@ function renderBottomSheetPhaseBQ4Series(opts) {
           '<span class="gmt-step-num">1</span><span>번째 메시지</span>' +
           '<span>신청 시점 으로부터</span>' +
           '<span class="gmt-inline-pill">바로 즉시</span>' +
-          '<span>발송 합니다.</span>' +
+          '<span>발송합니다.</span>' +
         '</div>' +
         '<div class="gmt-msg-row">' +
           '<span class="gmt-target-pill">모두</span>' +
@@ -14709,9 +14744,9 @@ function renderBottomSheetPhaseBQ4Series(opts) {
         '<div class="gmt-timing-row">' +
           '<span class="gmt-new-tag">(신규)</span>' +
           '<span class="gmt-step-num">' + item.stepOrder + '</span><span>번째 메시지</span>' +
-          '<span>바로 앞 메시지 로부터</span>' +
+          '<span>바로 앞 메시지로부터</span>' +
           offsetSelHtml + hourSelHtml + minSelHtml +
-          '<span>발송 합니다.</span>' +
+          '<span>발송합니다.</span>' +
         '</div>' +
         nightNoteHtml +
         '<div class="gmt-msg-row">' +
@@ -14783,10 +14818,10 @@ function renderBottomSheetPhaseBQ4Series(opts) {
       if (ST.followUpSeries.length >= MAX_SERIES_ITEMS) return;
       const nextIdx = ST.followUpSeries.length;
       const recs = Consult.buildFollowUpSeriesRecommendations(ctxSeries, nextIdx);
-      const r0 = recs[0] || { title: (nextIdx + 1) + '차 후속 안내', offsetDays: nextIdx === 1 ? 3 : 7, hour: 10, minute: 0, message: '' };
+      const r0 = recs[0] || { title: (nextIdx + 1) + '차 후속 안내', offsetDays: Number(ST.explicitIntervalDays) || 1, hour: 10, minute: 0, message: '' };
       ST.followUpSeries.push({
         stepOrder: nextIdx + 2,
-        offsetDays: r0.offsetDays || (nextIdx === 1 ? 3 : 7),
+        offsetDays: r0.offsetDays || Number(ST.explicitIntervalDays) || 1,
         cumulativeDays: 0,
         hour: r0.hour !== undefined ? r0.hour : 10,
         minute: r0.minute !== undefined ? r0.minute : 0,
@@ -15605,7 +15640,7 @@ function renderBottomSheetQuick3() {
     '<div class="sheet-handle" aria-hidden="true"></div>' +
     '<div class="sheet-header-row"><span class="sheet-title">3/3 · 상호명 및 최종 초안 확인</span><span class="sheet-sub-pill">' + ST.quickItems.length + '건</span></div>' +
     '<div class="sheet-scroll-body">' +
-      '<input type="text" class="field-input" id="quick-brand-input" placeholder="표시할 상호명 · 채널명 (예: 장희지 수학학원)" value="' + esc(ST.brandName || ST.partnerInfo.businessName || '') + '">' +
+      '<input type="text" class="field-input" id="quick-brand-input" placeholder="표시할 상호명 · 채널명 (예: 고마워톡)" value="' + esc(ST.brandName || ST.partnerInfo.businessName || '') + '">' +
       '<div id="quick-summary-accordions" class="sum-acc-list"></div>' +
       '<div id="quick-submit-err" class="auth-msg-box err" hidden></div>' +
     '</div>' +

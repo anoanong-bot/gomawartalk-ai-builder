@@ -4322,7 +4322,7 @@
       : '';
 
     var sys = [
-      '당신은 고마워톡 수석 컨설턴트입니다. [세부 업종], [핵심 대상·고민], [핵심 제안 가치], [핵심 소재·회차], [확정된 4대 랜딩 설득 스타일], 그리고 앞단 방향 잡기에서 합의된 [톤앤매너·기획 컨셉]을 100% 상속해 Q1~Q5 맞춤 예시 각 3개(총 15개)와 Q1 질문 1문장을 JSON 하나로 작성하세요.',
+      '당신은 고마워톡 수석 컨설턴트입니다. [세부 업종], [타깃 고객·고민], [핵심 제안 가치], [핵심 소재·회차], [확정된 4대 랜딩 설득 스타일], 그리고 앞단 방향 잡기에서 합의된 [톤앤매너·기획 컨셉]을 100% 상속해 Q1~Q5 맞춤 예시 각 3개(총 15개)와 Q1 질문 1문장을 JSON 하나로 작성하세요.',
       '규칙: 타 업종 혼입·URL/홈페이지 안내 오독·내부 용어(뜰채, 트랙 번호, ' + TOSS_BANNED_LIT + ') 금지. 각 예시 35~75자. 핵심 타깃 고민·제안 가치·확정된 랜딩 설득 스타일·구체 소재가 q1~q5 보기에 생생하게 살아나야 합니다!',
       politicsRule,
       '- q1(① 신청페이지): ' + (isPolitics ? '지역 유권자 대상 공약·소통 주제' : '확정된 4대 랜딩 설득 스타일의 톤·CTA와 타깃 고민·핵심 제안 가치가 살아있는 모집 주제'),
@@ -4335,7 +4335,7 @@
 
     var user = '[오늘 날짜] ' + todayYmd +
       '\n[세부 업종] ' + (sec ? sec.title : '기타') + ' / ' + (refinedCategory || sub) +
-      (targetAudience ? ('\n[핵심 대상(Target Audience)] ' + targetAudience) : '') +
+      (targetAudience ? ('\n[타깃 고객(Target Audience)] ' + targetAudience) : '') +
       (targetPainPoint ? ('\n[핵심 타깃·고민(Pain Point)] ' + targetPainPoint) : '') +
       (coreOffer ? ('\n[핵심 제안 가치(Core Offer)] ' + coreOffer) : '') +
       (batchStyleMeta ? ('\n[확정된 4대 랜딩 설득 스타일] ' + batchStyleMeta.label + ' (' + batchStyleMeta.key + ') · 흐름: ' + batchStyleMeta.flow.join(' → ') + ' · CTA 톤: ' + batchStyleMeta.ctaTone) : '') +
@@ -4955,6 +4955,8 @@
     // 입력된 상호명·브랜드명 최우선 바인딩 (meta.brand_name, partner_info.channel_name, tab1_basic_settings.channel_name)
     var finalBrand = resolvedBrandName || ctx.subIndustry || master.partner_info.channel_name || '맞춤 브랜드';
     master.meta.brand_name = finalBrand;
+    master.meta.org_name = finalBrand;
+    master.meta.partner_name = finalBrand;
     master.partner_info.channel_name = finalBrand;
     if (master.tab1_basic_settings) {
       master.tab1_basic_settings.channel_name = finalBrand;
@@ -5431,6 +5433,7 @@
       category_6: cat6Meta.key,
       category_6_label: cat6Meta.label,
       target_audience: essTargetAudience || (essRefinedCat ? (essRefinedCat + ' 핵심 관심 고객') : '핵심 타깃 고객'),
+      brand_name: finalBrand,
       core_offer: essCoreOffer || A[1] || finalBrand,
       conversion_goal: essConversionGoal,
       internal_style_hint: resolvedLandingStyle
@@ -6103,7 +6106,7 @@
     if (ctx.needsTopicFollowUp) {
       if (/발달|ABA|언어|치료|심리|상담/.test(cat)) {
         return {
-          followUpQuestion: '이번에 가장 먼저 도와드리고 싶은 핵심 대상은 어떤 분들인가요?',
+          followUpQuestion: '이번에 가장 먼저 도와드리고 싶은 타깃 고객은 어떤 분들인가요?',
           quickReplies: [
             '시작을 망설이는 영유아·초기 상담 고객',
             '다른 곳과 비교·검증 중인 재상담 고객',
@@ -6154,15 +6157,15 @@
     // 2) 수정 요청 직후: 딱 1개 확인 질문 + 즉시 이동 확정 칩
     if (ctx.isRevision) {
       return {
-        followUpQuestion: '수정해 드린 3가지 핵심 방향(대상 · 제안 · 연결 목적)이 의도하신 대로 맞으실까요?',
+        followUpQuestion: '수정해 드린 3가지 핵심 방향(대상 · 제안 · 최종 목표)이 의도하신 대로 맞으실까요?',
         quickReplies: [
           '네, 이 방향이 맞아요',
-          '핵심 대상이나 제안을 조금 더 다듬고 싶어요'
+          '타깃 고객이나 제안을 조금 더 다듬고 싶어요'
         ]
       };
     }
 
-    // 3) 핵심 대상 · 핵심 제안 · 연결 목적 중 부족한 1가지만 집중 확인 (1턴 1결정 · 4대 스타일/카피 질문 0건)
+    // 3) 타깃 고객 · 핵심 제안 · 최종 목표 중 부족한 1가지만 집중 확인 (1턴 1결정 · 4대 스타일/카피 질문 0건)
     if (!hasTarget) {
       return {
         followUpQuestion: '이 제안을 가장 반길 핵심 고객층(상황이나 고민)을 한 가지로 좁히면 누구일까요?',
@@ -6204,7 +6207,7 @@
           : '대상이나 제안을 한 가지 더 보완할게요';
 
     return {
-      followUpQuestion: '위 3가지 핵심 방향(대상 · 제안 · 연결 목적)이 파트너님 의도와 맞으실까요?',
+      followUpQuestion: '위 3가지 핵심 방향(대상 · 제안 · 최종 목표)이 파트너님 의도와 맞으실까요?',
       quickReplies: [
         '네, 이 방향이 맞아요',
         goalChip
@@ -6343,7 +6346,7 @@
         pGroup1 + (pGroup2 ? (' · ' + pGroup2) : '') + '** 핵심 맥락을 랜딩페이지의 설득 흐름에 자연스럽게 녹여내면 첫인상부터 신뢰가 확 살아나요.';
     } else if (coreOffer && targetPainPoint) {
       consultingReply = '**' + shortPain + '**의 고민에 정확히 공감하면서 **' + trimPhraseClean(coreOffer, 30) + '**로 부담 없이 첫 접점을 여는 방향이 아주 좋아요! ' +
-        '핵심 대상·제안·연결 목적 3가지를 깔끔하게 정리해 두었어요.';
+        '타깃 고객·제안·최종 목표 3가지를 깔끔하게 정리해 두었어요.';
     }
 
     return {
@@ -6361,7 +6364,7 @@
     };
   }
 
-  // V4.3~V4.9.1 스마트 비즈니스 의미 추출기 (Phase A 카톡 흐름·알림톡 전면 퇴출 · 핵심 대상/컨셉 중심)
+  // V4.3~V4.9.1 스마트 비즈니스 의미 추출기 (Phase A 카톡 흐름·알림톡 전면 퇴출 · 타깃 고객/컨셉 중심)
   CONSULT.extractSmartBusinessProfile = function (rawText, det, cleanTopic, essence) {
     var noiseFree = stripBackgroundNoiseForParsing(rawText || '');
     var cleaned = CONSULT.cleanSpeechFillers(noiseFree) || noiseFree;
@@ -6626,14 +6629,14 @@
 
     // 일반 구체적 수정 요청 (예: "20대 직장인 여성 타겟으로 바꿔줘", "주말 클래스 강조해줘" 등)
     var revSnippet = tFirst(reviseClean.replace(/(?:으로|로)?\s*(?:바꿔\s*줘|해\s*줘|수정해\s*줘|추가해\s*줘|넣어\s*줘|반영해\s*줘|추천해\s*줘)\.?$/g, '').trim() || reviseClean, 34);
-    var genReply = '말씀해 주신 **\'' + revSnippet + '\'** 포인트를 중심에 두고 방향을 다시 잡아봤어요! 핵심 대상의 고민부터 랜딩 헤드라인과 핵심 가치 제안까지 이 포인트가 또렷하게 살아나도록 반영해 드렸어요.';
+    var genReply = '말씀해 주신 **\'' + revSnippet + '\'** 포인트를 중심에 두고 방향을 다시 잡아봤어요! 타깃 고객의 고민부터 랜딩 헤드라인과 핵심 가치 제안까지 이 포인트가 또렷하게 살아나도록 반영해 드렸어요.';
     var genTopic = revSnippet ? (shortBiz + ' · ' + revSnippet) : baseTopic;
     return {
       toneStyle: (prevBriefing && prevBriefing.toneStyle) || '맞춤 기획형',
       recommendedLandingStyle: '',
       campaignConcept: revSnippet + ' 중심 맞춤 보완 컨셉',
       consultingReply: genReply,
-      gomawarSummary: '**' + shortBiz + '** 캠페인에 요청하신 **\'' + revSnippet + '\'** 방향을 반영해 핵심 대상·컨셉과 랜딩 설득 구도를 새로 정리했어요!',
+      gomawarSummary: '**' + shortBiz + '** 캠페인에 요청하신 **\'' + revSnippet + '\'** 방향을 반영해 타깃 고객·컨셉과 랜딩 설득 구도를 새로 정리했어요!',
       cleanTopic: tFirst(genTopic, 60),
       flowPreview: '',
       drafts: {
@@ -6809,7 +6812,7 @@
       prefilledMap[5] = true;
     }
 
-    // 3. V4.6.2 + V4.9.1 첫 턴 원샷 본질 추출 & 방향 잡기 3요소(① 핵심 대상 · ② 핵심 컨셉 · ③ 4대 랜딩 스타일) + 자유 티키타카 질문·빠른 답변 칩
+    // 3. V4.6.2 + V4.9.1 첫 턴 원샷 본질 추출 & 방향 잡기 3요소(① 타깃 고객 · ② 핵심 컨셉 · ③ 4대 랜딩 스타일) + 자유 티키타카 질문·빠른 답변 칩
     var toneDir = detectToneDirective(isRevision ? reviseRequest : noiseFreeText);
     var refinedCategory = bizProfile.refinedCategory || subLabel;
     var targetPainPoint = (essence && essence.targetPainPoint) || (prevBriefing && prevBriefing.targetPainPoint) || '';
@@ -6881,7 +6884,7 @@
       ? recommendLandingStyle({ toneStyle: toneStyle, rawText: LANDING_PERSUASION_STYLES[propStyleOverride].label }).reason
       : styleRec.reason;
 
-    // ★ V5.1-Step1 전 업종 중립 6대 방향 분류 & ③ 연결 목적 추출 (4대 스타일은 내부 추천값으로만 조용히 기록)
+    // ★ V5.1-Step1 전 업종 중립 6대 방향 분류 & ③ 최종 목표 추출 (4대 스타일은 내부 추천값으로만 조용히 기록)
     var category6Meta = detectCampaignDirectionCategory6(
       [text, reviseRequest, refinedCategory, targetAudience, coreOffer, finalCleanTopic].filter(Boolean).join(' '),
       sectorId
@@ -6917,7 +6920,7 @@
     var summaryLine1 = finalCleanTopic
       ? stripPhaseACopywritingQuestions(gomawarSummaryOut.replace(/\*\*/g, ''))
       : ('[' + subLabel + '] 업종으로 확인했어요. 어떤 고객에게 무엇을 제안하고 싶으신지 편하게 적어주세요.');
-    var summaryLine2 = conversionGoal ? ('연결 목적: ' + conversionGoal) : '';
+    var summaryLine2 = conversionGoal ? ('최종 목표: ' + conversionGoal) : '';
 
     return {
       source: 'local',
@@ -7013,9 +7016,9 @@
     var sys = [
       '당신은 고마워톡 캠페인 방향 정리 도우미 "고마워"입니다. 지금 단계는 [② 방향 잡기]이며, 어떤 업종(센터, 병원, 로컬 매장, 커머스, 전문직, 교육, 모임 등)이 들어와도 편견 없이 아래 3가지 핵심 방향 팩트만 깔끔히 정리·보완하세요.',
       '[3대 핵심 방향 팩트]',
-      '1) targetAudience (① 핵심 대상): 누구에게(어떤 상황·고민·니즈를 가진 고객에게) 알리고 싶은지',
+      '1) targetAudience (① 타깃 고객): 누구에게(어떤 상황·고민·니즈를 가진 고객에게) 알리고 싶은지',
       '2) coreOffer (② 핵심 제안): 이번에 무엇을 제공하거나 제안하는지 (혜택, 상담, 예약, 쿠폰, 자료, 상품 등)',
-      '3) conversionGoal (③ 연결 목적): 신청 및 안내를 통해 최종적으로 어떤 행동(방문, 상담 예약, 구매, 참여 등)을 기대하는지',
+      '3) conversionGoal (③ 최종 목표): 신청 및 안내를 통해 최종적으로 어떤 행동(방문, 상담 예약, 구매, 참여 등)을 기대하는지',
       '[6대 중립 캠페인 방향 (category6)]',
       '- consult_inquiry(상담·진단·문의 접수), store_visit(매장 방문·예약 신청), event_recruit(모임·설명회·이벤트 모집), coupon_trial(쿠폰·무료체험 혜택 제공), product_preorder(상품·서비스 판매·사전예약), info_series(유용한 정보·체크리스트·소식 발송)',
       '[절대 금지 규칙]',
@@ -7030,7 +7033,7 @@
       '[노이즈 격리]',
       '- URL(http/www/.co.kr/.com), 전화번호, 주소, 직함·자격증 나열은 배경 참고로만 두고 cleanTopic 주인공으로 삼지 마세요.',
       '- 미지원 기능·카카오 규정 위반 요청이 명시된 경우에만 advice 제시. 금지어(' + TOSS_BANNED_LIT + ') 금지, 호칭 "파트너님".',
-      'JSON만 출력: {"needsTopicFollowUp":false,"gomawarFollowUp":"","sectorId":"online_edu|academy|professional|local_store|ecommerce|community|other","category6":"consult_inquiry|store_visit|event_recruit|coupon_trial|product_preorder|info_series","refinedCategory":"16자이내","subIndustry":"16자이내","targetAudience":"① 핵심 대상 1~2줄","targetPainPoint":"고객 고민·니즈 1줄","coreOffer":"② 핵심 제안 1~2줄","conceptSummary":"핵심 제안 요약 1줄","conversionGoal":"③ 연결 목적 1줄","keyPillars":["핵심소재1","핵심소재2"],"recommendedLandingStyle":"empathy_story|authority_expert|benefit_commerce|event_recruit","consultingReply":"파트너 의도에 맞장구치고 3대 팩트를 짚어주는 브리핑(2문장 이내, 알림톡·스타일·카피질문 금지)","gomawarSummary":"핵심 방향 요약 1~2문장(**핵심어**)","followUpQuestion":"단 1개의 핵심 확인 질문(마지막 턴이면 빈 문자열)","quickReplies":["네, 이 방향이 맞아요","보완 보기"],"cleanTopic":"노이즈 제거된 핵심 주제","advice":[{"unsupportedItem":"...","alternativeTitle":"...","coachingCopy":"파트너님, [...]은 지원되지 않지만 대신 고마워톡의 [...]으로 구성하면 효과가 훨씬 뛰어납니다!"}],"drafts":{"1":"","2":"","3":"","4":"","5":""}}'
+      'JSON만 출력: {"needsTopicFollowUp":false,"gomawarFollowUp":"","sectorId":"online_edu|academy|professional|local_store|ecommerce|community|other","category6":"consult_inquiry|store_visit|event_recruit|coupon_trial|product_preorder|info_series","refinedCategory":"16자이내","subIndustry":"16자이내","targetAudience":"① 타깃 고객 1~2줄","targetPainPoint":"고객 고민·니즈 1줄","coreOffer":"② 핵심 제안 1~2줄","conceptSummary":"핵심 제안 요약 1줄","conversionGoal":"③ 최종 목표 1줄","keyPillars":["핵심소재1","핵심소재2"],"recommendedLandingStyle":"empathy_story|authority_expert|benefit_commerce|event_recruit","consultingReply":"파트너 의도에 맞장구치고 3대 팩트를 짚어주는 브리핑(2문장 이내, 알림톡·스타일·카피질문 금지)","gomawarSummary":"핵심 방향 요약 1~2문장(**핵심어**)","followUpQuestion":"단 1개의 핵심 확인 질문(마지막 턴이면 빈 문자열)","quickReplies":["네, 이 방향이 맞아요","보완 보기"],"cleanTopic":"노이즈 제거된 핵심 주제","advice":[{"unsupportedItem":"...","alternativeTitle":"...","coachingCopy":"파트너님, [...]은 지원되지 않지만 대신 고마워톡의 [...]으로 구성하면 효과가 훨씬 뛰어납니다!"}],"drafts":{"1":"","2":"","3":"","4":"","5":""}}'
     ].join('\n');
 
     var userParts = [];
@@ -7179,7 +7182,7 @@
       merged.flowPreview = '';
       if (o.summaryLine1) merged.summaryLine1 = stripPhaseACopywritingQuestions(String(o.summaryLine1).trim());
       else if (merged.gomawarSummary) merged.summaryLine1 = merged.gomawarSummary.replace(/\*\*/g, '');
-      merged.summaryLine2 = merged.conversionGoal ? ('연결 목적: ' + merged.conversionGoal) : '';
+      merged.summaryLine2 = merged.conversionGoal ? ('최종 목표: ' + merged.conversionGoal) : '';
       merged.goalSummary = [merged.summaryLine1, merged.summaryLine2].filter(Boolean).join('\n');
 
       // 로컬에서 잡힌 필수 불가 기능 가드레일은 절대 누락시키지 않고 AI 조언과 병합
@@ -7888,6 +7891,8 @@
     var tab3Raw = toCleanDisplayText(pre[3], '') ||
       ('신청이 정상 접수되었습니다. 요청하신 ' + tFirst(offer, 28) + ' 관련 상세 안내와 이용 절차를 바로 확인하실 수 있습니다.');
     var tab3Msg = stripAlimtalkPromoCopy(tab3Raw, sub);
+    var brandForGreet = CONSULT.cleanBrandName(ctx.brandName);
+    if (brandForGreet && !/^안녕하세요/.test(tab3Msg)) tab3Msg = '안녕하세요, ' + brandForGreet + '입니다. ' + tab3Msg;
 
     return {
       tab1_landing: {
@@ -7924,6 +7929,71 @@
     };
   };
 
+  // ★ V5.1.1 브랜드명 정리 (앞뒤 공백 · 선행 @ · 감싼 따옴표 제거)
+  CONSULT.cleanBrandName = function (raw) {
+    var s = String(raw == null ? '' : raw).replace(/\s+/g, ' ').trim();
+    s = s.replace(/^[@＠\s]+/, '').replace(/^["'“”‘’「『\[]+|["'“”‘’」』\]]+$/g, '').trim();
+    return s.slice(0, 40);
+  };
+
+  // ★ V5.1.1 파트너가 직접 언급한 발송 간격(일) 추출 — 없으면 0
+  CONSULT.extractExplicitIntervalDays = function (text) {
+    var s = String(text || '');
+    if (!s) return 0;
+    if (/일주일|1\s*주일|한\s*주에|주\s*1\s*회|매주|7\s*일\s*(?:마다|간격|뒤|에\s*한)/.test(s)) return 7;
+    if (/열흘/.test(s)) return 10;
+    if (/이틀|2\s*일\s*(?:마다|간격|뒤)/.test(s)) return 2;
+    if (/사흘|3\s*일\s*(?:마다|간격|뒤)/.test(s)) return 3;
+    var m = s.match(/(\d{1,2})\s*일\s*(?:마다|간격|뒤)/);
+    if (m) {
+      var n = parseInt(m[1], 10);
+      if (n >= 1 && n <= 30) return n;
+    }
+    return 0;
+  };
+
+  // ★ V5.1.1 며칠뒤 알림톡 추천: 기본 '1일 뒤' (명시 주기가 있으면 우선) + 브랜드 인사말
+  (function () {
+    var origFollow = CONSULT.buildFollowUpSeriesRecommendations;
+    var origSched = CONSULT.buildScheduledSeriesRecommendations;
+    var greet = function (msg, brand) {
+      var m = String(msg || '');
+      if (!brand || !m || /^안녕하세요/.test(m)) return m;
+      return '안녕하세요, ' + brand + '입니다. ' + m;
+    };
+    if (typeof origFollow === 'function') {
+      CONSULT.buildFollowUpSeriesRecommendations = function (ctx, roundIndex) {
+        var recs = origFollow.call(CONSULT, ctx, roundIndex) || [];
+        var brand = CONSULT.cleanBrandName(ctx && ctx.brandName);
+        var days = Number(ctx && ctx.preferredIntervalDays) || 1;
+        return recs.map(function (r) {
+          return Object.assign({}, r, { offsetDays: days, message: greet(r.message, brand) });
+        });
+      };
+    }
+    var origStepOpts = CONSULT.buildPhaseBStepOptions;
+    if (typeof origStepOpts === 'function') {
+      CONSULT.buildPhaseBStepOptions = function (qNum, ctx) {
+        var out = origStepOpts.call(CONSULT, qNum, ctx);
+        var brand = CONSULT.cleanBrandName(ctx && ctx.brandName);
+        if (Number(qNum) === 3 && brand && out && Array.isArray(out.options)) {
+          out = Object.assign({}, out, {
+            options: out.options.map(function (o) {
+              return (o && !o.isSkip && o.text) ? Object.assign({}, o, { text: greet(o.text, brand) }) : o;
+            })
+          });
+        }
+        return out;
+      };
+    }
+    if (typeof origSched === 'function') {
+      CONSULT.buildScheduledSeriesRecommendations = function (ctx, roundIndex) {
+        var recs = origSched.call(CONSULT, ctx, roundIndex) || [];
+        var brand = CONSULT.cleanBrandName(ctx && ctx.brandName);
+        return recs.map(function (r) { return Object.assign({}, r, { message: greet(r.message, brand) }); });
+      };
+    }
+  })();
   // 정적 헬퍼 노출
   RagInterviewEngine.CAMPAIGN_DIRECTION_CATEGORIES_6 = CAMPAIGN_DIRECTION_CATEGORIES_6;
   RagInterviewEngine.detectCampaignDirectionCategory6 = detectCampaignDirectionCategory6;

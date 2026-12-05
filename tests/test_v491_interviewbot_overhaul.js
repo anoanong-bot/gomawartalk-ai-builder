@@ -233,7 +233,7 @@ function createMiniDom() {
 
   // [1] Static Integrity, Cache Bust ?v=4.9.1, Zero Forbidden Terms & Strict File Lock
   logs.push('\n[1] Static Integrity, ?v=4.9.1 Cache Bust & Strict File Lock (LandingBuilder/Proposal/Backend_Proxy)');
-  assert(botHtml.includes('engines/RagInterviewEngine.js?v=5.1.0'), 'InterviewBot.html loads RagInterviewEngine.js?v=5.1.0');
+  assert(botHtml.includes('engines/RagInterviewEngine.js?v=5.1.1'), 'InterviewBot.html loads RagInterviewEngine.js?v=5.1.1');
   assert(!/\uB274\uC2A4\uB808\uD130/.test(botHtml + engSrc + lbHtml + propHtml + gsSrc + manualSrc), '0 banned newsletter words across entire codebase');
   assert(!/gemini-(1\.5|2\.0|2\.5)(?!-[a-z0-9-]*image)/i.test(botHtml + engSrc + lbHtml + propHtml + gsSrc), '0 legacy text Gemini model names');
   assert(!/들려주세요|들려주기|말해주세요|말하듯/.test(botHtml + engSrc), '0 voice-based phrases in InterviewBot.html & RagInterviewEngine.js');
@@ -417,7 +417,7 @@ function createMiniDom() {
   );
 
   const cardHtml = cardApi.buildPhaseASummaryCardHtml(cnaba1);
-  assert(cardHtml.includes('① 핵심 대상') && cardHtml.includes('② 핵심 제안') && cardHtml.includes('③ 연결 목적'), 'V5.1 Summary card renders exact 3 core direction facts (① 핵심 대상, ② 핵심 제안, ③ 연결 목적)');
+  assert(cardHtml.includes('① 타깃 고객') && cardHtml.includes('② 핵심 제안') && cardHtml.includes('③ 최종 목표'), 'V5.1.1 Summary card renders exact 3 core direction facts (① 타깃 고객, ② 핵심 제안, ③ 최종 목표)');
   assert(!/카톡\s*흐름|알림톡/.test(cardHtml), 'Summary card HTML contains 0 mentions of 카톡 흐름 / 알림톡');
   assert(!cardHtml.includes('data-landing-style-chip') && !cardHtml.includes('data-landing-style-widget'), 'V5.1 Summary card completely removes 4-style selector widget/chips from partner UI');
 

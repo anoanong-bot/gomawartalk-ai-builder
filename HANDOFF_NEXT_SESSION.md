@@ -1,7 +1,7 @@
 # 🤝 다음 세션 인수인계서 (`HANDOFF_NEXT_SESSION.md`)
 
-- **최종 갱신일시:** 2026-12-05 (KST · **V5.1-Step2 「2단계 HITL 완결 — 항상 열려 있는 Gemini 마스터 고정 콘솔(`gmt-hitl-v5.1`) + 고마워톡 5대 탭 1:1 대칭 개편 + 한글 기본 이미지 프롬프트(개별 생성 시 영문 변환) + 필수/참고 이미지 스마트 처리 + 4단 세로 프로필 카드(`profile_card`)·무손실 크롭 + 76px 대형 24종 SVG」** 완료)
-- **기준 버전:** Master PRD V5.1-Step2 / `LandingBuilder.html` V5.1-Step2 (`?v=5.1.0`) / `InterviewBot.html` V5.1-Step1 (잠금 무변경, `?v=5.1.0`) / `engines/RagInterviewEngine.js` V5.1-Step1 (잠금 무변경) / `Backend_Proxy.gs` V5.0-visual-guards (잠금 무변경) / `Proposal.html` V4.6 (잠금 무변경) / `assets/gomawar-hand-only.png` V4.4.2 (`?v=4.6.0`) / `data/GomawartalkManual.js` V4.2
+- **최종 갱신일시:** 2026-12-05 (KST · **V5.1.1 「`[×]` 닫기 · 3D `?` 오브 · 브랜드명 선행 수집 · 3대 방향 라벨 · 1일 뒤 기본값」** 마감 완료)
+- **기준 버전:** Master PRD V5.1.1 / `LandingBuilder.html` V5.1-Step2 (잠금 무변경, `?v=5.1.0`) / `InterviewBot.html` V5.1.1 (`?v=5.1.1`) / `engines/RagInterviewEngine.js` V5.1.1 / `Backend_Proxy.gs` V5.0-visual-guards (잠금 무변경) / `Proposal.html` V4.6 (잠금 무변경) / `assets/gomawar-hand-only.png` V4.4.2 (`?v=4.6.0`) / `data/GomawartalkManual.js` V4.2
 - **본체 프로젝트 완공 목표일:** **2026년 11월 30일(월)** *(개발 팀장님 본체 어드민 내 구글 폼·시트 연동 마감일 **12월 7일**과 별도 구분)*
 - **핵심 워크스페이스:** `c:\gomawartalk-ai-builder`
 - **실서버 배포 URL:** `https://anoanong-bot.github.io/gomawartalk-ai-builder/`
@@ -596,6 +596,19 @@
 
 ---
 
+## 24. [2026-12-05 V5.1.1 마감] `InterviewBot.html` & `RagInterviewEngine.js` UI/UX 핀셋 정돈 (`?v=5.1.1`)
+
+### 완료된 기능
+- **`[×]` 닫기 & 3D `?` 플로팅 오브:** `#btn-loading-cancel` `32×32px` 원형 `[×]` SVG(`aria-label="닫기"`), `#flt-fab` `44×44px` 3D 블루 구체 + 화이트 3D `?` SVG(`<textarea>` 포커스 중 `opacity:0; pointer-events:none`, 하단 `[상세/수정]` 비간섭 여백 확보).
+- **3대 방향 라벨 & 1일 뒤 기본 간격:** 요약 카드·로딩·프롬프트·폴백 라벨을 `① 타깃 고객`·`② 핵심 제안`·`③ 최종 목표`로 통일(`연결 목적` 0건), `4/5` 기본 간격 `1일 뒤` 전환 및 명시 주기(`7/2/3/10일`) 우선 반영(`메시지로부터`, `발송합니다.` 띄어쓰기 교정).
+- **브랜드명 선행 수집:** `② 방향 잡기` 첫 말풍선에서 `브랜드명(상호·기관명)` 수집(선행 `@` 제거, API 0회·7회 미차감, 35자+ 장문은 즉시 분석 직행) ➔ 로딩 배지·`3/5~5/5` 인사말·완료 배지·아이덴티티 입력칸·`assembleCampaign()` JSON 연동 (`test_v51_step1_interviewbot_hitl.js` 104/104 PASS, 잠금 3종 무변경).
+
+### 다음 세션 체크리스트
+- [ ] **1순위:** `InterviewBot.html` V5.1.1 ↔ `LandingBuilder.html` V5.1-Step2 ↔ Gemini 스킬 E2E 드라이런 및 `origin/master` Push
+- [ ] **2순위:** `Backend_Proxy.gs` 실서버 배포 확인 및 카카오 `phone_number` / 모바일 `-401` P0 과제 점검
+
+---
+
 ## 19. [2026-12-04 V4.9 완료 · 오늘 작업 최종 마감] 모바일 빅타이포 헌법 + 1열 에디토리얼 오버랩 + 모노톤 SVG 시스템 + 4대 스타일별 곡선/사선 분위기 분리 + 풀블리드 포스터 썸네일 & 클로즈업 한국인 비주얼
 
 ### 완료된 기능
@@ -645,6 +658,19 @@
 
 ---
 
+## 24. [2026-12-05 V5.1.1 마감] `InterviewBot.html` & `RagInterviewEngine.js` UI/UX 핀셋 정돈 (`?v=5.1.1`)
+
+### 완료된 기능
+- **`[×]` 닫기 & 3D `?` 플로팅 오브:** `#btn-loading-cancel` `32×32px` 원형 `[×]` SVG(`aria-label="닫기"`), `#flt-fab` `44×44px` 3D 블루 구체 + 화이트 3D `?` SVG(`<textarea>` 포커스 중 `opacity:0; pointer-events:none`, 하단 `[상세/수정]` 비간섭 여백 확보).
+- **3대 방향 라벨 & 1일 뒤 기본 간격:** 요약 카드·로딩·프롬프트·폴백 라벨을 `① 타깃 고객`·`② 핵심 제안`·`③ 최종 목표`로 통일(`연결 목적` 0건), `4/5` 기본 간격 `1일 뒤` 전환 및 명시 주기(`7/2/3/10일`) 우선 반영(`메시지로부터`, `발송합니다.` 띄어쓰기 교정).
+- **브랜드명 선행 수집:** `② 방향 잡기` 첫 말풍선에서 `브랜드명(상호·기관명)` 수집(선행 `@` 제거, API 0회·7회 미차감, 35자+ 장문은 즉시 분석 직행) ➔ 로딩 배지·`3/5~5/5` 인사말·완료 배지·아이덴티티 입력칸·`assembleCampaign()` JSON 연동 (`test_v51_step1_interviewbot_hitl.js` 104/104 PASS, 잠금 3종 무변경).
+
+### 다음 세션 체크리스트
+- [ ] **1순위:** `InterviewBot.html` V5.1.1 ↔ `LandingBuilder.html` V5.1-Step2 ↔ Gemini 스킬 E2E 드라이런 및 `origin/master` Push
+- [ ] **2순위:** `Backend_Proxy.gs` 실서버 배포 확인 및 카카오 `phone_number` / 모바일 `-401` P0 과제 점검
+
+---
+
 ## 21. [2026-12-05 V5.0 완료] 상업 납품 99점 마감 — 미완결·외톨이 줄바꿈 영구 박멸 + 파트너 로고 자동 정규화 + AI 3컷 시각 다양성·헤드룸 25%·유령 0건 + 5단 명도 교차·선명한 SVG 시스템
 
 ### 완료된 기능
@@ -673,6 +699,19 @@
   2. 청라ABA 1그룹(`empathy_story`) & 3그룹(`authority_expert`) AI 실사 3컷(아이·엄마 교감 / 손·교구 클로즈업 / 전문가 헤드룸 25%) + `500×280` 유령 0건 썸네일 실전 생성 확인
 - [ ] **3순위 — 기존 P0 과제:** `Backend_Proxy.gs` 카카오 로그인 `phone_number` 폴백 정밀 파싱 및 모바일 `-401` 유동 IP 영구 해결
 - [ ] **4순위 — Wave 1 외부 스토어 공식 앱(Track B) 착수 준비**
+
+---
+
+## 24. [2026-12-05 V5.1.1 마감] `InterviewBot.html` & `RagInterviewEngine.js` UI/UX 핀셋 정돈 (`?v=5.1.1`)
+
+### 완료된 기능
+- **`[×]` 닫기 & 3D `?` 플로팅 오브:** `#btn-loading-cancel` `32×32px` 원형 `[×]` SVG(`aria-label="닫기"`), `#flt-fab` `44×44px` 3D 블루 구체 + 화이트 3D `?` SVG(`<textarea>` 포커스 중 `opacity:0; pointer-events:none`, 하단 `[상세/수정]` 비간섭 여백 확보).
+- **3대 방향 라벨 & 1일 뒤 기본 간격:** 요약 카드·로딩·프롬프트·폴백 라벨을 `① 타깃 고객`·`② 핵심 제안`·`③ 최종 목표`로 통일(`연결 목적` 0건), `4/5` 기본 간격 `1일 뒤` 전환 및 명시 주기(`7/2/3/10일`) 우선 반영(`메시지로부터`, `발송합니다.` 띄어쓰기 교정).
+- **브랜드명 선행 수집:** `② 방향 잡기` 첫 말풍선에서 `브랜드명(상호·기관명)` 수집(선행 `@` 제거, API 0회·7회 미차감, 35자+ 장문은 즉시 분석 직행) ➔ 로딩 배지·`3/5~5/5` 인사말·완료 배지·아이덴티티 입력칸·`assembleCampaign()` JSON 연동 (`test_v51_step1_interviewbot_hitl.js` 104/104 PASS, 잠금 3종 무변경).
+
+### 다음 세션 체크리스트
+- [ ] **1순위:** `InterviewBot.html` V5.1.1 ↔ `LandingBuilder.html` V5.1-Step2 ↔ Gemini 스킬 E2E 드라이런 및 `origin/master` Push
+- [ ] **2순위:** `Backend_Proxy.gs` 실서버 배포 확인 및 카카오 `phone_number` / 모바일 `-401` P0 과제 점검
 
 ---
 
@@ -740,3 +779,16 @@
   2. GitHub Pages 실서버(`InterviewBot.html` + `LandingBuilder.html`) 최종 확인
 - [ ] **3순위 — 기존 P0 과제:** `Backend_Proxy.gs` 카카오 로그인 `phone_number` 폴백 정밀 파싱 및 모바일 `-401` 유동 IP 영구 해결
 - [ ] **4순위 — Wave 1 외부 스토어 공식 앱(Track B) 착수 준비**
+
+---
+
+## 24. [2026-12-05 V5.1.1 마감] `InterviewBot.html` & `RagInterviewEngine.js` UI/UX 핀셋 정돈 (`?v=5.1.1`)
+
+### 완료된 기능
+- **`[×]` 닫기 & 3D `?` 플로팅 오브:** `#btn-loading-cancel` `32×32px` 원형 `[×]` SVG(`aria-label="닫기"`), `#flt-fab` `44×44px` 3D 블루 구체 + 화이트 3D `?` SVG(`<textarea>` 포커스 중 `opacity:0; pointer-events:none`, 하단 `[상세/수정]` 비간섭 여백 확보).
+- **3대 방향 라벨 & 1일 뒤 기본 간격:** 요약 카드·로딩·프롬프트·폴백 라벨을 `① 타깃 고객`·`② 핵심 제안`·`③ 최종 목표`로 통일(`연결 목적` 0건), `4/5` 기본 간격 `1일 뒤` 전환 및 명시 주기(`7/2/3/10일`) 우선 반영(`메시지로부터`, `발송합니다.` 띄어쓰기 교정).
+- **브랜드명 선행 수집:** `② 방향 잡기` 첫 말풍선에서 `브랜드명(상호·기관명)` 수집(선행 `@` 제거, API 0회·7회 미차감, 35자+ 장문은 즉시 분석 직행) ➔ 로딩 배지·`3/5~5/5` 인사말·완료 배지·아이덴티티 입력칸·`assembleCampaign()` JSON 연동 (`test_v51_step1_interviewbot_hitl.js` 104/104 PASS, 잠금 3종 무변경).
+
+### 다음 세션 체크리스트
+- [ ] **1순위:** `InterviewBot.html` V5.1.1 ↔ `LandingBuilder.html` V5.1-Step2 ↔ Gemini 스킬 E2E 드라이런 및 `origin/master` Push
+- [ ] **2순위:** `Backend_Proxy.gs` 실서버 배포 확인 및 카카오 `phone_number` / 모바일 `-401` P0 과제 점검

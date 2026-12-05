@@ -1300,3 +1300,11 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
   5. **캐시 갱신(`?v=5.1.0`), 전 10대 자동화 테스트 스위트 & 헤드리스 Chrome CDP 시각 검수:**
      - `LandingBuilder.html` 스크립트 캐시 `?v=5.1.0` 및 상단 배지 `V5.1` 갱신, 잠금 4종(`InterviewBot.html`, `engines/RagInterviewEngine.js`, `Proposal.html`, `Backend_Proxy.gs`) **`git diff` 0바이트** 무변경 검증 완료.
      - 신규 `tests/test_v51_step2_cockpit_hitl.js`(**54/54 PASS**) 포함 전 10대 자동화 테스트 스위트 **1,016/1,016 PASS (0 FAIL)** + 헤드리스 Chrome CDP(`1440×900` 조종석 콘솔/5대 탭/알림톡 프리뷰 + `360px` 모바일 신청페이지 1~5단 및 4단 `profile_card` 머리 잘림 0건·5단 행 텍스트·62px 분리 SVG) 실측 및 시각 검수 **100% PASS**.
+
+
+---
+
+## 31. V5.1.1 As-Built 핀셋 동기화 — `[×]` 닫기 · 3D `?` 오브 · 브랜드명 선행 수집 · 3대 방향 라벨 · 1일 뒤 기본값 (`InterviewBot.html`, `RagInterviewEngine.js`)
+
+- **동기화 일자:** 2026-12-05 (`LandingBuilder.html` · `Proposal.html` · `Backend_Proxy.gs` 무변경 잠금, `?v=5.1.1`)
+- **핵심 변경:** ① `#btn-loading-cancel`을 `32×32px` 연회색 원형 `[×]` SVG(`aria-label="닫기"`)로 정돈(abort·복원·7회 미차감 유지) ② 플로팅 질문 버튼을 `44×44px` 3D 블루 구체(`radial-gradient` + 입체 그림자 + 화이트 3D `?` SVG, 타이핑 중 숨김, 하단 여백 확보)로 교체 ③ 방향 요약 라벨을 `① 타깃 고객`(`누구에게 알릴까요?`)·`② 핵심 제안`(`무엇을 제공·안내할까요?`)·`③ 최종 목표`(`결국 어떤 행동을 원하시나요?`)로 통일(`연결 목적` 0건) ④ `4/5` 기본 간격 `1일 뒤`(`1`) 전환 및 명시 주기(`7/2/3/10일`) 우선 반영·띄어쓰기 교정 ⑤ `② 방향 잡기` 첫 말풍선에서 `브랜드명(상호·기관명)` 선행 수집(`@` 제거, API 0회·7회 미차감, 35자+ 장문은 즉시 분석 직행) 및 로딩 배지·`3/5~5/5` 인사말·완료 배지·아이덴티티 입력칸·`assembleCampaign()` 연동.

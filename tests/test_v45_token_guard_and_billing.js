@@ -189,7 +189,7 @@ async function run() {
 
   // [1] Static Integrity, Cache Bust ?v=4.6.1 (InterviewBot) / ?v=4.6.0 (Locked LandingBuilder), Thinking Cap & Zero Forbidden Terms
   logs.push('\n[1] V4.5/V4.6.1 Static Integrity, Cache Bust ?v=4.6.1 & Zero Live-API Leaks');
-  assert(botHtml.includes('engines/RagInterviewEngine.js?v=4.9.1'), 'InterviewBot.html loads RagInterviewEngine.js?v=4.9.1');
+  assert(botHtml.includes('engines/RagInterviewEngine.js?v=5.1.0'), 'InterviewBot.html loads RagInterviewEngine.js?v=5.1.0');
   assert(lbHtml.includes('engines/RagInterviewEngine.js?v=5.0.0'), 'LandingBuilder.html loads RagInterviewEngine.js?v=5.0.0');
   assert(gsSrc.indexOf('`') === -1, 'Backend_Proxy.gs maintains 0 backticks');
   assert(!/gemini-(1\.5|2\.0|2\.5)(?!-[a-z0-9-]*image)/i.test(botHtml + lbHtml + engSrc + gsSrc), '0 legacy text gemini-1.5/2.0/2.5 references');
@@ -254,8 +254,8 @@ async function run() {
   }
   assert(blockedImgErr && blockedImgErr.code === 'LOCAL_TEST_GUARD' && liveFetchCount === 0, 'generateImage rejects with LOCAL_TEST_GUARD and performs 0 network fetches');
 
-  // [3] Phase A Free (3 turns / daily 6) & Paid (10 turns) Cap & Exact Placeholders
-  logs.push('\n[3] Phase A Turn Caps & Exact Placeholder Strings (Free vs Paid)');
+  // [3] V5.1-Step1: Universal 7-Turn Phase A Cap Across All Plans (무료체험 / Starter / Pro 공통 최대 7회)
+  logs.push('\n[3] Phase A Universal 7-Turn Cap & Exact Placeholder Strings (Free / Starter / Pro)');
   const turnCode = botHtml.match(/const BILLING_SIM_STORAGE_KEY = 'gmt_v45_billing_state';[\s\S]*?function getPhaseAConfirmPlaceholder\(turnStateOpt\) \{[\s\S]*?\r?\n\}/)[0];
   const lsMap = {};
   const mockLS = {
@@ -263,38 +263,30 @@ async function run() {
     setItem: (k, v) => { lsMap[k] = String(v); },
     removeItem: k => { delete lsMap[k]; }
   };
-  const turnST = { quota: { tier: '가망고객' }, phaseATurnsUsed: 0, phaseATurnLimit: 3 };
+  const turnST = { quota: { tier: '가망고객' }, phaseATurnsUsed: 0, phaseATurnLimit: 7 };
   const turnApi = new Function('ST', 'isPaidTier', 'localStorage', turnCode + '\nreturn { getPhaseATurnState, getPhaseAConfirmPlaceholder, incrementDailyFreePhaseACount, getDailyFreePhaseACount };')(
     turnST,
     t => t === 'Starter' || t === 'Pro',
     mockLS
   );
 
-  // Free user progression: 1st input -> rem 2 -> 2nd -> rem 1 -> 3rd -> rem 0 (locked)
-  turnST.phaseATurnsUsed = 1; turnApi.incrementDailyFreePhaseACount(1);
-  assert(turnApi.getPhaseAConfirmPlaceholder() === '보완할 내용을 적어주세요 (무료 잔여 2회)', 'Free after 1st input: exact placeholder "보완할 내용을 적어주세요 (무료 잔여 2회)"');
-  turnST.phaseATurnsUsed = 2; turnApi.incrementDailyFreePhaseACount(1);
-  assert(turnApi.getPhaseAConfirmPlaceholder() === '보완할 내용을 적어주세요 (무료 잔여 1회)', 'Free after 2nd turn: exact placeholder "보완할 내용을 적어주세요 (무료 잔여 1회)"');
-  turnST.phaseATurnsUsed = 3; turnApi.incrementDailyFreePhaseACount(1);
-  const freeEndState = turnApi.getPhaseATurnState();
-  assert(freeEndState.locked === true && turnApi.getPhaseAConfirmPlaceholder(freeEndState) === '무료 대화가 끝났어요. 위 버튼으로 진행해 주세요', 'Free after 3rd turn: chat bar locked with exact copy "무료 대화가 끝났어요. 위 버튼으로 진행해 주세요"');
-
-  // Simulate X reset abuse: 2nd campaign uses 3 more turns (daily = 6), 3rd reset must stay locked!
-  turnST.phaseATurnsUsed = 0;
-  turnApi.incrementDailyFreePhaseACount(3);
-  assert(turnApi.getDailyFreePhaseACount() === 6 && turnApi.getPhaseATurnState().locked === true, 'Free X-reset anti-abuse: daily 6-turn safety cap locks free user even after resetting campaign');
-
-  // Paid Starter & Pro progression: 10 turns, NO tier name in placeholder
-  for (const paidTier of ['Starter', 'Pro']) {
-    turnST.quota.tier = paidTier;
+  // All plans (가망고객 / Starter / Pro) guarantee 7 turns per campaign
+  for (const tierName of ['가망고객', 'Starter', 'Pro']) {
+    turnST.quota.tier = tierName;
     turnST.phaseATurnsUsed = 1;
-    assert(turnApi.getPhaseAConfirmPlaceholder() === '보완할 내용을 적어주세요 (잔여 9회)', paidTier + ' after 1st input: exact placeholder "보완할 내용을 적어주세요 (잔여 9회)" (no tier name)');
+    assert(turnApi.getPhaseAConfirmPlaceholder() === '보완 내용을 적어주세요 (엔터=줄바꿈 · 잔여 6회)', tierName + ' after 1st input: exact placeholder (잔여 6회)');
     turnST.phaseATurnsUsed = 2;
-    assert(turnApi.getPhaseAConfirmPlaceholder() === '보완할 내용을 적어주세요 (잔여 8회)', paidTier + ' after 2nd turn: exact placeholder "보완할 내용을 적어주세요 (잔여 8회)"');
-    turnST.phaseATurnsUsed = 10;
-    const paidEnd = turnApi.getPhaseATurnState();
-    assert(paidEnd.locked === true && turnApi.getPhaseAConfirmPlaceholder(paidEnd) === '보완 대화가 완료되었어요. 위 버튼으로 진행해 주세요', paidTier + ' after 10th turn: chat bar locked with exact copy "보완 대화가 완료되었어요. 위 버튼으로 진행해 주세요"');
+    assert(turnApi.getPhaseAConfirmPlaceholder() === '보완 내용을 적어주세요 (엔터=줄바꿈 · 잔여 5회)', tierName + ' after 2nd turn: exact placeholder (잔여 5회)');
+    turnST.phaseATurnsUsed = 7;
+    const endState = turnApi.getPhaseATurnState();
+    assert(endState.locked === true && turnApi.getPhaseAConfirmPlaceholder(endState) === '방향 잡기 대화 7회를 모두 마쳤어요. 위 버튼으로 진행해 주세요', tierName + ' after 7th turn: chat bar locked at 0 remaining');
   }
+
+  // Daily free counter still tracks accurately across resets
+  turnST.quota.tier = '가망고객';
+  turnST.phaseATurnsUsed = 0;
+  turnApi.incrementDailyFreePhaseACount(7);
+  assert(turnApi.getDailyFreePhaseACount() === 7 && turnApi.getPhaseATurnState().remaining === 7, 'V5.1-Step1: Free user still gets full 7 turns in single campaign while daily counter tracks accurately');
 
   // Confirm button stays enabled even when chat bar is locked!
   const confirmFnSrc = botHtml.match(/function renderBottomSheetPhaseAConfirm\(\) \{[\s\S]*?\r?\n\}/)[0];

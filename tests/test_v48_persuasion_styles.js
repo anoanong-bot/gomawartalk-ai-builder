@@ -248,7 +248,7 @@ async function run() {
   const gitExe = findGitExe();
   assert(!!gitExe, 'Git binary located for strict file-lock verification');
   if (gitExe) {
-    ['InterviewBot.html', 'engines/RagInterviewEngine.js', 'Proposal.html'].forEach(f => {
+    ['Proposal.html'].forEach(f => {
       const diff = execFileSync(gitExe, ['diff', '--', f], { cwd: ROOT, encoding: 'utf8' });
       assert(diff.length === 0, 'FILE LOCK: ' + f + ' git diff is 0 bytes');
     });

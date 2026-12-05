@@ -1242,3 +1242,35 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
 6. **파일 잠금 · 캐시 갱신(`?v=5.0.0`) · 전 8대 테스트 스위트 & Chrome CDP `360px` 최종 검수:**
    - 잠금 3종(`InterviewBot.html`, `engines/RagInterviewEngine.js`, `Proposal.html`) **`git diff` 0바이트** 엄수. `LandingBuilder.html` 캐시 `?v=5.0.0` 및 상단 배지 `V5.0` 갱신.
    - 신규 `tests/test_v50_commercial_polish.js`(**105/105 PASS**) 포함 8대 자동화 테스트 스위트 **888/888 PASS** + 헤드리스 Chrome CDP `html2canvas` 실전 추출(`empathy_story` & `authority_expert` `500×280` + `1,000px`, 정방형 회색테두리 로고 자동 원형 정규화 & `3.5:1` 가로 워드마크 자동 필 배지 변환 실측) 및 **`360px` 모바일 축소 렌더링 시각 검수 100% PASS**.
+
+---
+
+## 29. V5.1-Step1 As-Built 핀셋 동기화 — 2단계 Human-in-the-Loop 1단계: 인터뷰봇 전면 개편(① 고마워톡 소개 · ② 전 업종 중립 방향 잡기 · ③ 고마워톡 채우기 1~5 자산 수집 + 3대 UX 안전장치) (2026-12-05)
+
+1. **[수술 1] 3대 치명적 UX 불편 완전 해체 (`InterviewBot.html`, `engines/RagInterviewEngine.js`):**
+   - **PC·모바일 공통 `Enter` = 무조건 줄바꿈(`\n`) 고정:** `#gemini-chat-input` 자동 높이 확장 `<textarea>`(최대 4~5줄 후 내부 스크롤)에서 단독 `Enter`, `Shift+Enter`, `Ctrl+Enter`, `Meta+Enter` 모두 전송·단계 이동을 엄격히 차단하고 줄바꿈(`\n`)만 수행. 전송은 오직 우측 `[↑]` 버튼(`#btn-gemini-send`) 클릭/터치 시에만 실행.
+   - **뒤로가기(`<` & 스마트폰/브라우저 `popstate`) 로그인 유지 & 단계별 복귀:** 로그인 성공 상태를 `sessionStorage`(`TAB_AUTH_SESSION_KEY = 'gmt_tab_auth_session_v51'`)에 유지해 뒤로가기 중 `#auth-gate` 재로그인 강제 추방 현상 완전 제거(새 탭 첫 진입·명시적 로그아웃 시에만 노출). `history.pushState` / `popstate`와 좌상단 `#btn-header-back`을 단일 단계 스택으로 통합(`열린 로딩/질문 도우미 팝업 먼저 닫기 ➔ 채우기 5/5 → 4/5 → 3/5 → 2/5 → 1/5 → ② 방향 잡기(대화·입력 100% 보존) → ① 고마워톡 소개 → 방식 선택 → 최상위 종료 확인 모달`).
+   - **프로세스 로딩 팝업 우상단 `[✕ 중단]` 버튼 신설:** `#btn-loading-cancel` 클릭(또는 뒤로가기) 시 `ACTIVE_AI_ABORT.abort()`로 진행 중인 `fetch`/프록시/직접 API 호출을 즉시 취소(`AbortError`/`USER_ABORTED`는 로컬 폴백 없이 즉시 상향 전달)하고 로딩을 닫은 뒤, 전송하려던 입력 문장을 `#gemini-chat-input`에 무손실 복원하며 미완료 말풍선 제거 및 `방향 잡기` 잔여 횟수(7회) 미차감 원상 복구.
+2. **[수술 2] 3단계 상단 진행 바 & 게임 인트로식 『① 고마워톡 소개』 신설 (`InterviewBot.html`):**
+   - 상단 진행 표시(`#hdr-process-nav`)를 **`① 소개` — `② 방향 잡기` — `③ 채우기 1~5`** 3단계로 개편.
+   - 캠페인 시작 시 AI 호출 0회 정적 4컷 온보딩 `#stage-intro` 제공: 카드 우상단 **`[건너뛰기 ⏭]`** 및 하단 **`[건너뛰고 바로 방향 잡기 →]`** 상시 배치(0.5초 즉시 스킵).
+   - 4컷 구성: 1컷(신청페이지 → 고객 명단 확보 → 내 카톡 채널 알림톡·시리즈) · 2컷(AI에게 편하게 방향만 전달 → 사람 전문가 직접 검수·세팅) · 3컷(엔터 줄바꿈 + 우측 파란 말풍선 `💬 질문` 팁) · 4컷(플랜별 안내: 무료체험 총 2회 / Starter 월 2회 / Pro 월 10회 + **모든 플랜 공통 1회 기획 시 방향 잡기 최대 7회** 보장, 하단 `[방향 잡기 시작하기 →]`).
+3. **[수술 3] 우측 플로팅 파란 말풍선(`💬`) 정돈 (`InterviewBot.html`):**
+   - 우측 하단(`right: 14px`, 하단 고정 액션 바 바로 위, `syncFloatingButtonPosition()`)에 단 1개의 파란 말풍선 플로팅 버튼(`💬` + `질문` 라벨)으로 중복 렌더링·텍스트 덮임 충돌 해소.
+   - 모바일 `<textarea>` 포커스 시 오터치 방지용 `.is-typing-dim`(`opacity: 0.55`) 자동 전환 및 포커스 해제 시 즉시 복귀.
+   - 질문 도우미 모달(`#flt-panel-qa`) 최상단에 **`💡 이곳에서의 질문은 방향 잡기 대화 횟수(7회)에서 차감되지 않으니 편하게 물어보세요.`** 배지(`#qa-free-quota-badge`) 고정 표시.
+4. **[수술 4] 『② 방향 잡기』 본질 개편 — 4대 스타일 질문 제거 · 전 업종 중립 · 1턴 1결정 · 전 플랜 7회 보장 (`engines/RagInterviewEngine.js`, `InterviewBot.html`):**
+   - 파트너 화면의 4대 랜딩 스타일 선택 카드·질문 전면 제거(매 턴 반복 출력 원천 차단). 조종석(`LandingBuilder.html` V5.0) 호환을 위해 엔진 내부에서만 `internalStyleHint` / `meta.landing_style`을 조용히 추천·기록.
+   - 강사·강의 편향 표현을 전면 걷어내고 6대 중립 캠페인 방향(`CAMPAIGN_DIRECTION_CATEGORIES_6`: ① 상담·진단·문의 접수, ② 매장 방문·예약 신청, ③ 모임·설명회·이벤트 모집, ④ 쿠폰·무료체험 혜택 제공, ⑤ 상품·서비스 판매·사전예약, ⑥ 유용한 정보·체크리스트·소식 발송) 전 업종 중립 분석(`detectCampaignDirectionCategory6`) 적용.
+   - 세부 카피라이팅·디자인 질문(`stripPhaseACopywritingQuestions`) 엄격 금지, 오직 **3대 방향 팩트(`① 핵심 대상 · ② 핵심 제안 · ③ 연결 목적`)**만 간결하게 정리.
+   - 1턴 1결정 + 빠른 답변 칩 위 행동 안내 캡션(`.chat-quick-guide`: `👇 아래 보기를 선택하거나, 하단 채팅창에 편하게 적어주세요 (엔터는 줄바꿈)`) 상시 노출, 긍정 확인 칩(`네, 이 방향이 맞아요`) 클릭 시 추가 토큰 0으로 `③ 고마워톡 채우기 1/5` 즉시 전환.
+   - 1회 캠페인 기획 내 전 플랜 공통 `방향 잡기` **최대 7회**(`PHASE_A_LIMIT_FREE = 7`, `PHASE_A_LIMIT_PAID = 7`, `DAILY_FREE_PHASE_A_LIMIT = 14`, 기존 플랜별 캠페인 생성 한도·서킷 브레이커 100% 보존), 7회차 마지막 턴에는 `?` 질문 0건으로 마무리하고 `[이 방향으로 고마워톡 내용 채우기 →]`만 안내.
+5. **[수술 5] 『③ 고마워톡 채우기 1~5』 배치 확인 · 이원화 이미지 수집 · 알림톡 실제 링크 전용 & 전문가 무손실 JSON 전달 (`engines/RagInterviewEngine.js`, `InterviewBot.html`):**
+   - `② 방향 잡기` 확정 내용을 5개 탭 초안으로 자동 배치(`CONSULT.buildFiveTabHitlDrafts` / `hydrateFiveTabHitlDraftsFromPhaseA`)해 동일 내용 재질문 없이 확인·수정·자산 첨부에 집중.
+   - **전 탭 공통(1~5):** 배치된 초안 수정 + 하단 **`📝 전문가에게 전달할 요청 메모 (선택)`**(`partner_memo`) 탑재.
+   - **이미지 이원화 수집(`1/5`, `4/5`, `5/5`):** **`📸 페이지에 꼭 넣을 사진 추가`**(`must_use`, 초록 실선 카드)와 **`👀 스타일·구성 참고용 이미지 추가`**(`reference`, 파랑 점선 카드) 2개 버튼 분리 + 업로드 후 원클릭 용도 전환(`[✅ 실제 삽입용 ⇄]` ↔ `[👀 참고용 ⇄]`) + 용도 태그 칩(`인물/대표`, `매장/현장`, `제품`, `로고` / `색감·분위기`, `레이아웃`, `문구 느낌`) + 한 줄 메모. 최종 캠페인 바인딩 시 `must_use_images`만 실제 비주얼 슬롯에 반영(`reference_images` 절대 자동 삽입 금지).
+   - **링크 입력칸 정책 엄수:** `1/5 신청페이지`·`2/5 신청폼` 링크 입력칸 `0개` 완전 배제. 오직 알림톡/발송 탭(`3/5 첫 알림톡`, `4/5 며칠뒤 자동 시리즈`, `5/5 날짜지정 시리즈`)에만 **`🔗 알림톡에 실제 넣을 연결 링크 (선택)`**(버튼 문구 + URL, `actual_links`) 배치.
+   - **2단계 조종석 연동용 무손실 JSON 직렬화 (`CONSULT.assembleCampaign`):** 기존 `LandingBuilder.html` V5.0 레거시 필드 100% 유지 + 최상위 `raw_interview_log`, `direction_brief`, `tabs_5_drafts` 및 `meta.hitl_draft_pack` 무손실 포함.
+6. **파일 잠금 · 캐시 갱신(`?v=5.1.0`) · 전 9대 테스트 스위트 & Chrome CDP 모바일(`360×800`, `390×844`) 시각 검수:**
+   - 잠금 3종(`LandingBuilder.html`, `Proposal.html`, `Backend_Proxy.gs`) **`git diff` 0바이트** 무변경 엄수. `InterviewBot.html` 스크립트 캐시 `?v=5.1.0` 갱신.
+   - 신규 `tests/test_v51_step1_interviewbot_hitl.js`(**82/82 PASS**) 포함 전 9대 자동화 테스트 스위트 **963/963 PASS** + 헤드리스 Chrome CDP(`360×800`, `390×844`) 8개 핵심 화면(`소개 1컷/4컷`, `로딩 [✕ 중단]`, `방향 잡기 3팩트`, `1/5 이원화 이미지·링크 0개`, `3/5 알림톡 실제 링크`, `뒤로가기 3:3→3:2→3:1→방향 잡기 로그인 유지`) 실측 및 시각 검수 **100% PASS**.

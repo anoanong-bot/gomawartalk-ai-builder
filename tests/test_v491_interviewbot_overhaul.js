@@ -233,7 +233,7 @@ function createMiniDom() {
 
   // [1] Static Integrity, Cache Bust ?v=4.9.1, Zero Forbidden Terms & Strict File Lock
   logs.push('\n[1] Static Integrity, ?v=4.9.1 Cache Bust & Strict File Lock (LandingBuilder/Proposal/Backend_Proxy)');
-  assert(botHtml.includes('engines/RagInterviewEngine.js?v=4.9.1'), 'InterviewBot.html loads RagInterviewEngine.js?v=4.9.1');
+  assert(botHtml.includes('engines/RagInterviewEngine.js?v=5.1.0'), 'InterviewBot.html loads RagInterviewEngine.js?v=5.1.0');
   assert(!/\uB274\uC2A4\uB808\uD130/.test(botHtml + engSrc + lbHtml + propHtml + gsSrc + manualSrc), '0 banned newsletter words across entire codebase');
   assert(!/gemini-(1\.5|2\.0|2\.5)(?!-[a-z0-9-]*image)/i.test(botHtml + engSrc + lbHtml + propHtml + gsSrc), '0 legacy text Gemini model names');
   assert(!/들려주세요|들려주기|말해주세요|말하듯/.test(botHtml + engSrc), '0 voice-based phrases in InterviewBot.html & RagInterviewEngine.js');
@@ -336,14 +336,17 @@ function createMiniDom() {
   await pPending;
   assert(csStub.querySelectorAll('.chat-bot-group').length === 0 && csStub.querySelectorAll('.chat-typing-dots').length === 0, 'Runtime: Cancelling typing dots removes ENTIRE outer .chat-bot-group (0 empty Gomawar avatar shells)');
 
-  // IME Enter guard runtime check
+  // V5.1-Step1: Enter NEVER submits (plain, Shift+Enter, Ctrl+Enter = newline only), ONLY #btn-gemini-send click triggers send!
   rtApi.bindGeminiChatBarEvents({});
   sendBtnStub.disabled = false;
   taStub.onkeydown({ key: 'Enter', isComposing: true, keyCode: 229, preventDefault() {} });
   taStub.onkeydown({ key: 'Enter', isComposing: false, keyCode: 229, preventDefault() {} });
-  assert(analyzeCalls === 0, 'Runtime: Korean IME Enter (isComposing / keyCode 229) triggers 0 sends');
   taStub.onkeydown({ key: 'Enter', isComposing: false, keyCode: 13, preventDefault() {} });
-  assert(analyzeCalls === 1, 'Runtime: Non-composing Enter triggers exactly 1 send');
+  taStub.onkeydown({ key: 'Enter', shiftKey: true, isComposing: false, keyCode: 13, preventDefault() {} });
+  taStub.onkeydown({ key: 'Enter', ctrlKey: true, isComposing: false, keyCode: 13, preventDefault() {} });
+  assert(analyzeCalls === 0, 'Runtime: Plain/Shift/Ctrl/IME Enter triggers 0 sends (Enter = newline only)');
+  sendBtnStub.onclick({ preventDefault() {}, stopPropagation() {} });
+  assert(analyzeCalls === 1, 'Runtime: Clicking #btn-gemini-send triggers exactly 1 send');
   rtST.isSending = true;
   sendBtnStub.onclick({ preventDefault() {}, stopPropagation() {} });
   taStub.onkeydown({ key: 'Enter', isComposing: false, keyCode: 13, preventDefault() {} });
@@ -386,10 +389,9 @@ function createMiniDom() {
   assert(commerce.recommendedLandingStyle === 'benefit_commerce', 'Style Auto-Rec [3/4]: Coupon/Benefit/Trial -> benefit_commerce');
   assert(eventRec.recommendedLandingStyle === 'event_recruit', 'Style Auto-Rec [4/4]: Seminar/Challenge Recruit -> event_recruit');
 
-  // Render summary card HTML and verify 3 elements + 4 interactive style chips + zero 카톡 흐름 + zero-token switch
+  // Render summary card HTML and verify 3 core direction facts (① 핵심 대상, ② 핵심 제안, ③ 연결 목적) + ZERO 4-style partner UI + ZERO 카톡 흐름
   const fnStyleMeta = botHtml.match(/function getLandingStyleMetaSafe\(styleKey\) \{[\s\S]*?\r?\n\}/)[0];
-  const fnPreviewInner = botHtml.match(/function buildLandingStylePreviewInnerHtml\(styleKey\) \{[\s\S]*?\r?\n\}/)[0];
-  const fnBuildCard = botHtml.match(/function buildPhaseASummaryCardHtml\(res, activeStyleKey\) \{[\s\S]*?\r?\n\}/)[0];
+  const fnBuildCard = botHtml.match(/function buildPhaseASummaryCardHtml\(res\) \{[\s\S]*?\r?\n\}/)[0];
   const fnSelectStyle = botHtml.match(/function selectPhaseALandingStyle\(styleKey\) \{[\s\S]*?\r?\n\}/)[0];
 
   const cardCs = new MiniEl('div');
@@ -403,7 +405,7 @@ function createMiniDom() {
   };
   const cardApi = new Function(
     'Consult', 'ST', '$', '$$', 'esc', 'toCleanDisplayText',
-    fnStyleMeta + '\n' + fnPreviewInner + '\n' + fnBuildCard + '\n' + fnSelectStyle +
+    fnStyleMeta + '\n' + fnBuildCard + '\n' + fnSelectStyle +
     '\nreturn { buildPhaseASummaryCardHtml, selectPhaseALandingStyle };'
   )(
     Consult,
@@ -414,19 +416,13 @@ function createMiniDom() {
     Engine.toCleanDisplayText
   );
 
-  const cardHtml = cardApi.buildPhaseASummaryCardHtml(cnaba1, 'empathy_story');
-  assert(cardHtml.includes('① 핵심 대상') && cardHtml.includes('② 핵심 컨셉') && cardHtml.includes('③ 랜딩 스타일'), 'Summary card renders exact 3 elements (① 핵심 대상, ② 핵심 컨셉, ③ 랜딩 스타일)');
+  const cardHtml = cardApi.buildPhaseASummaryCardHtml(cnaba1);
+  assert(cardHtml.includes('① 핵심 대상') && cardHtml.includes('② 핵심 제안') && cardHtml.includes('③ 연결 목적'), 'V5.1 Summary card renders exact 3 core direction facts (① 핵심 대상, ② 핵심 제안, ③ 연결 목적)');
   assert(!/카톡\s*흐름|알림톡/.test(cardHtml), 'Summary card HTML contains 0 mentions of 카톡 흐름 / 알림톡');
-  assert(Engine.LANDING_STYLE_KEYS.every(k => cardHtml.includes('data-landing-style-chip="' + k + '"')), 'Summary card renders all 4 interactive landing style selector chips');
+  assert(!cardHtml.includes('data-landing-style-chip') && !cardHtml.includes('data-landing-style-widget'), 'V5.1 Summary card completely removes 4-style selector widget/chips from partner UI');
 
-  // Mount card HTML into mini DOM and click-switch to authority_expert (0 API tokens!)
-  const cardWrap = new MiniEl('div');
-  cardWrap.innerHTML = cardHtml;
-  cardCs.appendChild(cardWrap);
   const switched = cardApi.selectPhaseALandingStyle('authority_expert');
-  const previewNode = cardCs.querySelector('[data-landing-style-preview]');
-  assert(switched === 'authority_expert' && cardST.landingStyle === 'authority_expert' && cardST.phaseAConcept.landingStyle === 'authority_expert' && cardST.examplesPrefetchKey === '', 'Zero-token style chip switch updates ST.landingStyle, phaseAConcept & invalidates 1/5 cache');
-  assert(previewNode && /권위·전문가형/.test(previewNode.innerHTML) && /정밀 문제 진단/.test(previewNode.innerHTML) && /1:1 진단·상담 예약/.test(previewNode.innerHTML), 'Zero-token style chip switch instantly updates 5-step persuasion flow preview & CTA tone');
+  assert(switched === 'authority_expert' && cardST.landingStyle === 'authority_expert' && cardST.phaseAConcept.landingStyle === 'authority_expert' && cardST.examplesPrefetchKey === '', 'Internal selectPhaseALandingStyle keeps LandingBuilder compatibility (0 API tokens)');
 
   // Downstream 1/5 batch & final assembleCampaign JSON -> LandingBuilder V4.9 normalizeLandingStyle() 100% compatibility
   for (const styleKey of Engine.LANDING_STYLE_KEYS) {

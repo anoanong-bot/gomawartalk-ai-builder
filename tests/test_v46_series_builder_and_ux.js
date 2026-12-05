@@ -70,7 +70,7 @@ async function run() {
 
   // [1] Static Integrity & Cache Bust ?v=4.6.3 (InterviewBot) / ?v=4.6.0 (Locked LandingBuilder/Proposal)
   logs.push('\n[1] Static Integrity, Cache Bust ?v=4.6.3 & Zero Forbidden Terms');
-  assert(botHtml.includes('engines/RagInterviewEngine.js?v=4.9.1'), 'InterviewBot.html loads RagInterviewEngine.js?v=4.9.1');
+  assert(botHtml.includes('engines/RagInterviewEngine.js?v=5.1.0'), 'InterviewBot.html loads RagInterviewEngine.js?v=5.1.0');
   assert(lbHtml.includes('engines/RagInterviewEngine.js?v=5.0.0'), 'LandingBuilder.html loads RagInterviewEngine.js?v=5.0.0');
   assert(propHtml.includes('content="4.6.0"'), 'Proposal.html carries V4.6.0 version meta');
   assert(gsSrc.indexOf('`') === -1, 'Backend_Proxy.gs keeps 0 backticks');
@@ -128,8 +128,8 @@ async function run() {
   assert(!!hdrHtmlMatch, '#kgm-chat-header found');
   const hdrHtml = hdrHtmlMatch ? hdrHtmlMatch[0] : '';
   assert(!hdrHtml.includes('gomawar-logo.png') && !hdrHtml.includes('hdr-avatar') && !hdrHtml.includes('고마워톡 전담 매니저') && !hdrHtml.includes('<span class="hdr-name">고마워</span>'), 'Logo and manager name completely removed from #kgm-chat-header');
-  assert(hdrHtml.includes('id="hdr-process-nav"') && hdrHtml.includes('● 방향 잡기') && hdrHtml.includes('고마워톡 채우기 1~5') && hdrHtml.includes('id="hdr-bottom-gauge"'), '2-step process bar & slim bottom gauge mounted in #kgm-chat-header');
-  assert(botHtml.includes("'● 고마워톡 채우기 ' + qn + '/5 · ' + stepName") && botHtml.includes("'✓ 고마워톡 채우기 완료'"), 'Header process bar covers Phase A, Phase B (1/5~5/5 + step name), and Final Complete states');
+  assert(hdrHtml.includes('id="hdr-process-nav"') && hdrHtml.includes('① 소개') && hdrHtml.includes('② 방향 잡기') && hdrHtml.includes('③ 채우기 1~5') && hdrHtml.includes('id="hdr-bottom-gauge"'), 'V5.1 3-step process bar & slim bottom gauge mounted in #kgm-chat-header');
+  assert(botHtml.includes("'③ 채우기 ' + qn + '/5'") && botHtml.includes("'✓ 채우기 완료'"), 'Header process bar covers Intro, Phase A, Phase B (1/5~5/5), and Final Complete states');
 
   // [5] Task 4 & Task 5: 3-Act Non-Blocking Intro & Infinite Wave Kakao Loading
   logs.push('\n[5] Task 4 & 5: 3-Act Non-Blocking Intro (No CRM, 2 Steps) & Infinite Wave Kakao Loading');
@@ -402,9 +402,9 @@ async function run() {
   assert(vApi.consumeValidKakaoOAuthPending() === false, 'V4.6.1 OAuth: Expired (>120s) handshake flag is rejected');
   assert(vApi.stripOAuthParamsFromUrl() === true && replacedUrl === '/InterviewBot.html', 'V4.6.1 OAuth: stripOAuthParamsFromUrl cleanly strips ?code and &state via history.replaceState');
 
-  // Case 5: Free user re-login after 4 turns -> Math.min(3, 6 - 4) = 2 remaining in fresh room!
+  // Case 5: V5.1-Step1 Universal 7-turn Phase A allowance + daily free counter preservation
   const turnCodeV461 = botHtml.match(/const BILLING_SIM_STORAGE_KEY = 'gmt_v45_billing_state';[\s\S]*?function getPhaseATurnState\(\) \{[\s\S]*?\r?\n\}/)[0];
-  const reLoginST = { quota: { tier: '가망고객' }, user: {}, partnerInfo: {}, phaseATurnsUsed: 0, phaseATurnLimit: 3 };
+  const reLoginST = { quota: { tier: '가망고객' }, user: {}, partnerInfo: {}, phaseATurnsUsed: 0, phaseATurnLimit: 7 };
   const reLoginApi = new Function('ST', 'isPaidTier', 'normalizeTier', 'normalizeKakaoPhone', 'localStorage', turnCodeV461 + '\nreturn { getPhaseATurnState, getDailyFreePhaseACount, incrementDailyFreePhaseACount };')(
     reLoginST,
     t => t === 'Starter' || t === 'Pro',
@@ -413,11 +413,11 @@ async function run() {
     { getItem: k => (k in vLs ? vLs[k] : null), setItem: (k, v) => { vLs[k] = String(v); }, removeItem: k => { delete vLs[k]; } }
   );
   const reLoginTurn0 = reLoginApi.getPhaseATurnState();
-  assert(reLoginTurn0.dailyUsed === 4 && reLoginTurn0.dailyRemaining === 2 && reLoginTurn0.remaining === 2 && reLoginTurn0.locked === false, 'V4.6.1 Quota Math: After 4 prior turns + fresh re-login, Math.min(3, 6-4) = 2 remaining');
-  reLoginST.phaseATurnsUsed = 1; reLoginApi.incrementDailyFreePhaseACount(1);
-  assert(reLoginApi.getPhaseATurnState().remaining === 1, 'V4.6.1 Quota Math: After 5th daily turn (1st in fresh room), remaining = 1');
-  reLoginST.phaseATurnsUsed = 2; reLoginApi.incrementDailyFreePhaseACount(1);
-  assert(reLoginApi.getPhaseATurnState().remaining === 0 && reLoginApi.getPhaseATurnState().locked === true, 'V4.6.1 Quota Math: After 6th daily turn (2nd in fresh room), remaining = 0 & locked=true');
+  assert(reLoginTurn0.dailyUsed === 4 && reLoginTurn0.limit === 7 && reLoginTurn0.remaining === 7 && reLoginTurn0.locked === false, 'V5.1 Quota Math: Single campaign guarantees full 7 turns while preserving prior dailyUsed=4');
+  reLoginST.phaseATurnsUsed = 6; reLoginApi.incrementDailyFreePhaseACount(1);
+  assert(reLoginApi.getPhaseATurnState().remaining === 1 && reLoginApi.getPhaseATurnState().locked === false, 'V5.1 Quota Math: After 6 turns in campaign, remaining = 1');
+  reLoginST.phaseATurnsUsed = 7; reLoginApi.incrementDailyFreePhaseACount(1);
+  assert(reLoginApi.getPhaseATurnState().remaining === 0 && reLoginApi.getPhaseATurnState().locked === true, 'V5.1 Quota Math: After 7th turn in campaign, remaining = 0 & locked=true');
 
   // [10] V4.6.2: Turn 1 One-Shot Essence Extraction (Cheongna ABA Regression + URL/Paren Bug Zero + Downstream Wiring)
   logs.push('\n[10] V4.6.2: Turn 1 One-Shot Essence Extraction (Cheongna ABA Regression & Downstream JSON)');
@@ -531,10 +531,10 @@ async function run() {
   );
   assert(
     !botHtml.includes("if (res.consultingReply && (wasRevise || res.toneStyle === '유쾌·위트형'))") &&
-    engSrc.includes('[노이즈 격리(Signal vs. Noise)]') &&
-    engSrc.includes('[4대 본질 원샷 추출]') &&
+    engSrc.includes('[노이즈 격리]') &&
+    engSrc.includes('[3대 핵심 방향 팩트]') &&
     !engSrc.includes('중심으로 고객 신청을 받고, 카카오톡으로 **첫 알림톡과 후속 안내**를 자동 발송하는 캠페인이시군요'),
-    'V4.6.2 Static Checks: Turn 1 consultingReply gate removed, Signal-vs-Noise prompt mounted, mechanical template completely removed'
+    'V4.6.2/V5.1 Static Checks: Turn 1 consultingReply gate removed, Signal-vs-Noise & 3-fact prompt mounted, mechanical template completely removed'
   );
 
   // [11] V4.6.3: Brand Color HEX Direct Input + 3 HSL Sliders + Logo AI Palette Two-Way Sync & Campaign JSON Fidelity

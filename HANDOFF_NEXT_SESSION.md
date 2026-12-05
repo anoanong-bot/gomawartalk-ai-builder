@@ -1,11 +1,11 @@
 # 🤝 다음 세션 인수인계서 (`HANDOFF_NEXT_SESSION.md`)
 
-- **최종 갱신일시:** 2026-12-05 (KST · **V5.0 「문장 미완결·외톨이 줄바꿈 영구 박멸 + 파트너 로고 자동 정규화 + AI 3컷 시각 다양성·헤드룸 25%·유령 0건 + 5단 명도 교차·선명한 SVG 시스템」** 상업 납품 99점 마감 완료)
-- **기준 버전:** Master PRD V5.0 / `LandingBuilder.html` V5.0 (`?v=5.0.0`) / `Backend_Proxy.gs` V5.0-visual-guards (최소 보강, 백틱 0건) / `InterviewBot.html` V4.9.1 (잠금 무변경, `?v=4.9.1`) / `engines/RagInterviewEngine.js` V4.9.1 (잠금 무변경) / `Proposal.html` V4.6 (잠금 무변경) / `assets/gomawar-hand-only.png` V4.4.2 (`?v=4.6.0`) / `data/GomawartalkManual.js` V4.2
+- **최종 갱신일시:** 2026-12-05 (KST · **V5.1-Step1 「2단계 HITL 1단계 — ① 고마워톡 소개(건너뛰기) ➔ ② 전 업종 중립 방향 잡기(4대 스타일 질문 제거·1턴 1결정·7회 보장) ➔ ③ 고마워톡 채우기 1~5(이원화 사진·알림톡 실제 링크 전용·무손실 JSON) + 3대 UX 안전장치(엔터 줄바꿈·뒤로가기 세션 유지·로딩 ✕ 중단)」** 완료)
+- **기준 버전:** Master PRD V5.1-Step1 / `InterviewBot.html` V5.1-Step1 (`?v=5.1.0`) / `engines/RagInterviewEngine.js` V5.1-Step1 / `LandingBuilder.html` V5.0 (잠금 무변경, `?v=5.0.0`) / `Backend_Proxy.gs` V5.0-visual-guards (잠금 무변경) / `Proposal.html` V4.6 (잠금 무변경) / `assets/gomawar-hand-only.png` V4.4.2 (`?v=4.6.0`) / `data/GomawartalkManual.js` V4.2
 - **본체 프로젝트 완공 목표일:** **2026년 11월 30일(월)** *(개발 팀장님 본체 어드민 내 구글 폼·시트 연동 마감일 **12월 7일**과 별도 구분)*
 - **핵심 워크스페이스:** `c:\gomawartalk-ai-builder`
 - **실서버 배포 URL:** `https://anoanong-bot.github.io/gomawartalk-ai-builder/`
-- **코드 검증 상태:** 전 파일 V8 구문 · 보안(비밀키 0건, 금지어 0건, 구형 텍스트 모델 0건, 백틱 `.gs` 0건, 잠금 3종 `InterviewBot.html`/`engines/RagInterviewEngine.js`/`Proposal.html` `git diff` 0바이트) · **`tests/test_v50_commercial_polish.js`(105/105)** · **`tests/test_v491_interviewbot_overhaul.js`(57/57)** · **`tests/test_v49_mobile_editorial_overhaul.js`(109/109)** · **`tests/test_v48_persuasion_styles.js`(141/141)** · **`tests/test_v47_landing_quality_surgery.js`(52/52)** · **`tests/test_v46_series_builder_and_ux.js`(110/110)** · **`tests/test_v45_token_guard_and_billing.js`(78/78)** · **`tests/test_v40_essence_upgrade.js`(236/236)** (총 **888/888 PASS**) + 헤드리스 Chrome CDP `html2canvas` 실전 추출(`500×280` + `1,000px`, 정방형/가로형 로고 자동 정규화) & `360px` 시각 검수 **100% PASS**
+- **코드 검증 상태:** 전 파일 V8 구문 · 보안(비밀키 0건, 금지어 0건, 구형 텍스트 모델 0건, 잠금 3종 `LandingBuilder.html`/`Proposal.html`/`Backend_Proxy.gs` `git diff` 0바이트) · **`tests/test_v51_step1_interviewbot_hitl.js`(82/82)** · **`tests/test_v50_commercial_polish.js`(103/103)** · **`tests/test_v491_interviewbot_overhaul.js`(56/56)** · **`tests/test_v49_mobile_editorial_overhaul.js`(107/107)** · **`tests/test_v48_persuasion_styles.js`(139/139)** · **`tests/test_v47_landing_quality_surgery.js`(52/52)** · **`tests/test_v46_series_builder_and_ux.js`(110/110)** · **`tests/test_v45_token_guard_and_billing.js`(78/78)** · **`tests/test_v40_essence_upgrade.js`(236/236)** (총 **963/963 PASS**) + 헤드리스 Chrome CDP(`360×800` & `390×844`) 8개 핵심 화면 시각·레이아웃·뒤로가기 세션 유지 검수 **100% PASS**
 
 ---
 
@@ -673,3 +673,40 @@
   2. 청라ABA 1그룹(`empathy_story`) & 3그룹(`authority_expert`) AI 실사 3컷(아이·엄마 교감 / 손·교구 클로즈업 / 전문가 헤드룸 25%) + `500×280` 유령 0건 썸네일 실전 생성 확인
 - [ ] **3순위 — 기존 P0 과제:** `Backend_Proxy.gs` 카카오 로그인 `phone_number` 폴백 정밀 파싱 및 모바일 `-401` 유동 IP 영구 해결
 - [ ] **4순위 — Wave 1 외부 스토어 공식 앱(Track B) 착수 준비**
+
+---
+
+## 22. [2026-12-05 V5.1-Step1 완료] 2단계 HITL 1단계 — ① 고마워톡 소개(건너뛰기) ➔ ② 전 업종 중립 방향 잡기 ➔ ③ 고마워톡 채우기 1~5 자산 수집 + 3대 UX 안전장치
+
+### 완료된 기능
+- **1. [수술 1] 3대 UX 안전장치 (`InterviewBot.html`, `engines/RagInterviewEngine.js`):**
+  - **PC·모바일 `Enter` = 무조건 줄바꿈(`\n`) 고정:** `#gemini-chat-input`에서 단독/Shift/Ctrl/Meta `Enter` 모두 전송·단계 이동 차단, 우측 `[↑]` 버튼(`#btn-gemini-send`) 클릭/터치 시에만 전송.
+  - **뒤로가기(`<` · `popstate`) 로그인 유지 & 단계별 복귀:** `sessionStorage`(`gmt_tab_auth_session_v51`) 탭 인증 유지로 `#auth-gate` 강제 복귀 0건, 단일 단계 스택(`팝업 먼저 닫기 ➔ 5/5→4/5→3/5→2/5→1/5→② 방향 잡기(대화 100% 보존)→① 소개→방식 선택→종료 모달`).
+  - **로딩 팝업 우상단 `[✕ 중단]`(`#btn-loading-cancel`):** `AbortController.abort()`로 진행 중인 `fetch`/AI 요청 즉시 취소(로컬 폴백 미실행) + 입력창 원문 복원 + 미완료 말풍선 정리 + `방향 잡기` 잔여 횟수(7회) 미차감 복구.
+- **2. [수술 2] 3단계 상단 진행 바 & 4컷 정적 『① 고마워톡 소개』 (`InterviewBot.html`):**
+  - 상단 진행 바 **`① 소개` — `② 방향 잡기` — `③ 채우기 1~5`** 개편.
+  - AI 호출 0회 4컷 게임 인트로(`#stage-intro`) + 우상단 `[건너뛰기 ⏭]` & 하단 `[건너뛰고 바로 방향 잡기 →]` 즉시 스킵, 4컷 플랜표(무료체험 총 2회 / Starter 월 2회 / Pro 월 10회) + 전 플랜 공통 `방향 잡기 최대 7회` 명시.
+- **3. [수술 3] 우측 플로팅 파란 말풍선(`💬`) 정돈 (`InterviewBot.html`):**
+  - 우측 하단(`right: 14px`, 하단 액션 바 바로 위) 단일 플로팅 버튼(`💬 질문`) 고정 + 모바일 `<textarea>` 포커스 시 `.is-typing-dim`(`opacity: 0.55`) 자동 전환.
+  - 질문 도우미 창 상단에 **`💡 이곳에서의 질문은 방향 잡기 대화 횟수(7회)에서 차감되지 않으니 편하게 물어보세요.`** 배지(`#qa-free-quota-badge`) 추가.
+- **4. [수술 4] 『② 방향 잡기』 전 업종 중립 · 4대 스타일 질문 제거 · 1턴 1결정 (`engines/RagInterviewEngine.js`, `InterviewBot.html`):**
+  - 파트너 대상 4대 랜딩 스타일 선택 카드·질문 완전 제거(조종석 V5.0 호환용 `internalStyleHint` / `meta.landing_style`만 내부 추천 유지).
+  - 강사 편향 제거 & 6대 중립 캠페인 방향(`CAMPAIGN_DIRECTION_CATEGORIES_6`) 전 업종 지원, 세부 카피/디자인 질문 금지(`stripPhaseACopywritingQuestions`), 오직 **3대 방향 팩트(`① 핵심 대상 · ② 핵심 제안 · ③ 연결 목적`)**만 요약.
+  - 빠른 답변 칩 위 행동 안내 캡션(`.chat-quick-guide`), 긍정 확인 칩(`네, 이 방향이 맞아요`) 클릭 시 추가 토큰 0으로 `1/5` 즉시 이동, 전 플랜 공통 **7회 보장**(`PHASE_A_LIMIT_FREE = 7`, `PHASE_A_LIMIT_PAID = 7`), 7회차 마지막 턴 `?` 질문 0건 마무리.
+- **5. [수술 5] 『③ 고마워톡 채우기 1~5』 자산 수집 & 무손실 JSON 직렬화 (`engines/RagInterviewEngine.js`, `InterviewBot.html`):**
+  - `② 방향 잡기` 결과 기반 5개 탭 초안 자동 배치(`CONSULT.buildFiveTabHitlDrafts`) + 전 탭 `📝 전문가에게 전달할 요청 메모`(`partner_memo`).
+  - `1/5`, `4/5`, `5/5` 이미지 이원화 수집(`📸 페이지에 꼭 넣을 사진 추가` `must_use` vs `👀 스타일·구성 참고용 이미지 추가` `reference` + 원클릭 용도 전환 + 역할 칩 + 메모; 최종 비주얼 슬롯에는 `must_use_images`만 바인딩).
+  - `1/5`·`2/5` 링크 입력칸 `0개`, 오직 알림톡/발송 탭(`3/5`, `4/5`, `5/5`)에만 `🔗 알림톡에 실제 넣을 연결 링크 (선택)`(`actual_links`) 배치.
+  - `CONSULT.assembleCampaign()`에 기존 레거시 호환 100% 유지 + `raw_interview_log`, `direction_brief`, `tabs_5_drafts`, `meta.hitl_draft_pack` 무손실 직렬화.
+- **6. 파일 잠금 · 캐시 갱신(`?v=5.1.0`) · 전 9대 테스트 스위트 & Chrome CDP 모바일 검수:**
+  - 잠금 3종(`LandingBuilder.html`, `Proposal.html`, `Backend_Proxy.gs`) **`git diff` 0바이트** 엄수.
+  - 9대 자동화 테스트 스위트 **963/963 PASS**(`test_v51_step1` 82/82 포함) + 헤드리스 Chrome CDP(`360×800`, `390×844`) 8개 핵심 화면 시각·레이아웃·뒤로가기 세션 유지 실측 **100% PASS**.
+
+### 다음 세션 체크리스트
+- [ ] **1순위 — V5.1-Step2 착수 (`LandingBuilder.html` 조종석 · `Proposal.html` · `Backend_Proxy.gs` 개편):**
+  1. `LandingBuilder.html`에서 1단계가 수집한 `raw_interview_log`, `direction_brief`, `tabs_5_drafts`(꼭 쓸 사진 `must_use_images` vs 참고 이미지 `reference_images` 갤러리 분리, 탭별 `partner_memo` 포스트잇, 3~5탭 `actual_links` 버튼 자동 바인딩)를 전문가 조종석에 완벽히 연동
+  2. 전문가 주도 4대 랜딩 설득 스타일 확정 및 원클릭 카피·비주얼 최종 빌드 파이프라인 완성
+- [ ] **2순위 — Google Apps Script (`Backend_Proxy.gs`) 새 버전 배포:** V4.8.1 듀얼 프로토콜 이미지 라우팅 + V5.0 `enforceKoreanImagePrompt_()` 실서버 활성화
+- [ ] **3순위 — 원격 저장소(`origin/master`) Push & GitHub Pages 실서버 실물 스마트폰(`360~390px`) 검수:**
+  1. `InterviewBot.html` V5.1-Step1에서 ① 소개 건너뛰기, 엔터 줄바꿈, 로딩 `[✕ 중단]`, 스마트폰 물리 뒤로가기 세션 유지, 1/5 사진 이원화·3/5 실제 링크 확인
+- [ ] **4순위 — 기존 P0 과제:** `Backend_Proxy.gs` 카카오 로그인 `phone_number` 폴백 정밀 파싱 및 모바일 `-401` 유동 IP 영구 해결

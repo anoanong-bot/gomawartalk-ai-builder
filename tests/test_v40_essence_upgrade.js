@@ -383,7 +383,7 @@ async function run() {
   assert(botHtml.includes('border-radius: 50%') && botHtml.includes('object-fit: cover') && botHtml.includes('overflow: hidden'), 'V4.3 Logo: Circular clipping rules prevent any dark rectangular corners');
   assert(botHtml.includes('#F5F4F9') && botHtml.includes('#6342E8') && botHtml.includes('#2C3553') && botHtml.includes('#F2EEFF') && botHtml.includes('#5336D6'), 'V4.3 Theme: Gomawar logo-harmonized lavender/violet/navy color system applied');
   assert(botHtml.includes('id="kgm-workspace"') && botHtml.includes('id="chat-stream"') && botHtml.includes('id="bottom-action-sheet"'), 'V4.3 Layout: Top #chat-stream + Bottom #bottom-action-sheet 2-zone split present');
-  assert(botHtml.includes('id="btn-phase-a-confirm"') && botHtml.includes('이 방향으로 고마워톡 내용 채우기 →') && botHtml.includes('보완·추가할 내용을 적어주세요...') && !botHtml.includes('내용 조금 수정·보완하기'), 'V4.4.1 Phase A: Single confirm CTA + text-only Gemini revision chat bar (old revise toggle removed)');
+  assert(botHtml.includes('id="btn-phase-a-confirm"') && botHtml.includes('이 방향으로 고마워톡 내용 채우기 →') && botHtml.includes('보완·추가할 내용을 적어주세요') && !botHtml.includes('내용 조금 수정·보완하기'), 'V4.4.1/V5.1 Phase A: Single confirm CTA + text-only Gemini revision chat bar (old revise toggle removed)');
   assert(botHtml.includes('id="sheet-edit-textarea"') && botHtml.includes('id="btn-sheet-phase-b-next"') && botHtml.includes("const nextLabel = '다음 (' + qNum + '/5) →';"), 'V4.3 Phase B: Pick-and-Edit drawer & single [다음 (N/5) →] CTA implemented');
   assert(botHtml.includes('ST.stage === \'mode\' || ST.stage === \'brain\' || ST.stage === 3 || ST.stage === \'quick\'') && botHtml.includes('if (bar) bar.hidden = true;'), 'V4.3 Single CTA: Legacy #sticky-cta-bar is strictly hidden in KGM stages (0 duplicate buttons)');
 
@@ -426,11 +426,11 @@ async function run() {
   assert(botHtml.includes('class="gemini-chat-bar"') && botHtml.includes('고마워에게 편하게 적어주세요...') && !botHtml.includes('id="btn-gemini-mic"') && botHtml.includes('id="btn-gemini-send"') && botHtml.includes('function syncGeminiChatBarHeight('), 'V4.4.1 Gemini Bar: .gemini-chat-bar, text-focused placeholder, circular #btn-gemini-send (no mic) & auto-resize helper present');
   assert(botHtml.includes('min-height: 50px;') && botHtml.includes('border-radius: 26px;') && botHtml.includes('max-height: 132px;') && botHtml.includes('.gemini-chat-bar.is-multiline') && botHtml.includes('border-radius: 20px;'), 'V4.4 Gemini Bar CSS: 50px pill (26px radius) -> auto-expand up to 132px (20px radius) styled');
   assert(botHtml.includes('💡 예시 보기 ') && botHtml.includes('📋 업종 목록에서 고르기') && phaseAInputFnSrc.includes('!ST.phaseAHasSubmitted'), 'V4.4 Phase A Helpers: First-turn-only [💡 예시 보기 ▾] & [📋 업종 목록에서 고르기] pills vanish permanently after 1st submit');
-  assert(botHtml.includes('id="kgm-chat-header"') && botHtml.includes('id="hdr-process-nav"') && botHtml.includes('● 방향 잡기') && botHtml.includes('고마워톡 채우기 1~5') && botHtml.includes('function renderHeaderProcessBar()'), 'V4.6 Header Modes: #kgm-chat-header uses 2-step process navigator (방향 잡기 -> 고마워톡 채우기 1~5 -> 완료)');
+  assert(botHtml.includes('id="kgm-chat-header"') && botHtml.includes('id="hdr-process-nav"') && botHtml.includes('① 소개') && botHtml.includes('② 방향 잡기') && botHtml.includes('③ 채우기 1~5') && botHtml.includes('function renderHeaderProcessBar()'), 'V5.1 Header Modes: #kgm-chat-header uses 3-step process navigator (① 소개 -> ② 방향 잡기 -> ③ 채우기 1~5 -> 완료)');
   assert(botHtml.includes('id="phase-bridge-overlay"') && botHtml.includes('✓ 방향 잡기 완료') && botHtml.includes('이제 고마워톡 내용 5가지만 골라 채워볼까요?') && botHtml.includes('추천 보기를 톡 누르고, 내 사업장에 맞게 살짝 다듬기만 하면 끝나요.') && botHtml.includes('showPhaseTransitionBridge(1850)'), 'V4.4.2 Transition Bridge: 1.85s #phase-bridge-overlay with all 3 finalized copy lines present');
   const proceedFnMatch = botHtml.match(/async function proceedFromBrainBriefingToPinpointQ\(\) \{[\s\S]*?\n\}/);
   const proceedFnSrc = proceedFnMatch ? proceedFnMatch[0] : '';
-  assert(proceedFnSrc.includes('ST.phaseAChatSnapshotHtml') && proceedFnSrc.includes('showPhaseTransitionBridge(1850)') && proceedFnSrc.includes('resetChatStream();') && proceedFnSrc.includes('jumpToInterviewQuestion(1);'), 'V4.4.2 Clean Phase B Entry: Snapshots Phase A chat, plays 1.85s bridge, clears #chat-stream, starts cleanly at 1/5');
+  assert(proceedFnSrc.includes('snapshotPhaseABeforeLeave()') && proceedFnSrc.includes('showPhaseTransitionBridge(1850)') && proceedFnSrc.includes('resetChatStream();') && proceedFnSrc.includes('jumpToInterviewQuestion(1);'), 'V4.4.2/V5.1 Clean Phase B Entry: Snapshots Phase A chat & draft, plays 1.85s bridge, clears #chat-stream, starts cleanly at 1/5');
   const phaseBFnMatch = botHtml.match(/function renderBottomSheetPhaseB\(qNum, existingOverride, opts\) \{[\s\S]*?\r?\n\}\r?\n\r?\nasync function submitPhaseBAnswer/);
   const phaseBFnSrc = phaseBFnMatch ? phaseBFnMatch[0] : '';
   assert(phaseBFnSrc.includes("sh.classList.remove('is-gemini-dock')") && !phaseBFnSrc.includes('gemini-chat-bar') && !phaseBFnSrc.includes('btn-gemini-send'), 'V4.4 Phase B Isolation: Gemini chat bar is 100% excluded from Phase B 1/5~5/5');
@@ -438,7 +438,7 @@ async function run() {
 
   // [11] V4.4.1+: toCleanDisplayText ([object Object] 0%), Phase B Top Recommended + scrollTop=0 & Cache-Busting ?v=4.9.1
   logs.push('\n[11] V4.4.1+: [object Object] Eradication (toCleanDisplayText), Phase B Compact Header + Scroll-Top & ?v=4.9.1');
-  assert(/engines\/RagInterviewEngine\.js\?v=4\.(?:4\.1|5\.0|6\.0|6\.1|6\.2|6\.3|9\.1)/.test(botHtml), 'V4.9.1 Cache Bust: RagInterviewEngine.js loaded with version query');
+  assert(/engines\/RagInterviewEngine\.js\?v=(?:4\.(?:4\.1|5\.0|6\.0|6\.1|6\.2|6\.3|9\.1)|5\.1\.0)/.test(botHtml), 'V5.1.0 Cache Bust: RagInterviewEngine.js loaded with version query');
   assert(typeof engBox.RagInterviewEngine.toCleanDisplayText === 'function' && typeof Consult.toCleanDisplayText === 'function', 'V4.4.1 Normalizer: toCleanDisplayText exported on RagInterviewEngine & Consult');
 
   const toClean = engBox.RagInterviewEngine.toCleanDisplayText;

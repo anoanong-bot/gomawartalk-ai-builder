@@ -555,11 +555,22 @@
       body.systemInstruction = { parts: [{ text: String(opts.systemInstruction) }] };
     }
 
-    return fetch(url, {
+    var fetchOpts = {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body)
-    }).then(function (res) {
+    };
+    if (opts.signal) {
+      if (opts.signal.aborted) {
+        var preAbort = new Error('USER_ABORTED');
+        preAbort.name = 'AbortError';
+        preAbort.code = 'USER_ABORTED';
+        return Promise.reject(preAbort);
+      }
+      fetchOpts.signal = opts.signal;
+    }
+
+    return fetch(url, fetchOpts).then(function (res) {
       return res.json().then(function (data) {
         if (!res.ok || data.error) {
           var msg = (data && data.error && data.error.message) ? data.error.message : ('HTTP ' + res.status);
@@ -591,6 +602,9 @@
     // ① 로컬 Gemini API 키가 있으면 gemini-3.8-flash 기본 호출 후, 404/종료 시 실시간 /v1beta/models 조회로 활성 모델 자동 폴백
     if (apiKey) {
       return callGeminiDirectModel(apiKey, model, opts).catch(function (err) {
+        if (err && (err.name === 'AbortError' || err.code === 'USER_ABORTED' || (opts.signal && opts.signal.aborted))) {
+          throw err;
+        }
         var shouldFallback = err.status === 404 || err.status === 400 || /not found|no longer available|not supported|deprecated|invalid/i.test(err.message || '');
         if (!shouldFallback) throw err;
         return discoverActiveModels(apiKey).then(function (disc) {
@@ -598,9 +612,16 @@
           if (!candidates.length) throw err;
           var idx = 0;
           function tryNext(lastErr) {
+            if (opts.signal && opts.signal.aborted) {
+              var abErr = new Error('USER_ABORTED');
+              abErr.name = 'AbortError';
+              abErr.code = 'USER_ABORTED';
+              throw abErr;
+            }
             if (idx >= candidates.length || idx >= 4) throw lastErr;
             var nextModel = candidates[idx++];
             return callGeminiDirectModel(apiKey, nextModel, opts).catch(function (e2) {
+              if (e2 && (e2.name === 'AbortError' || e2.code === 'USER_ABORTED')) throw e2;
               return tryNext(e2);
             });
           }
@@ -624,11 +645,21 @@
         thinkingBudget: capThinkingBudget(opts.thinkingBudget),
         conversationHistory: opts.contents || []
       };
-      return fetch(proxyUrl, {
+      var proxyFetchOpts = {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
-      }).then(function (res) {
+      };
+      if (opts.signal) {
+        if (opts.signal.aborted) {
+          var preAbortProxy = new Error('USER_ABORTED');
+          preAbortProxy.name = 'AbortError';
+          preAbortProxy.code = 'USER_ABORTED';
+          return Promise.reject(preAbortProxy);
+        }
+        proxyFetchOpts.signal = opts.signal;
+      }
+      return fetch(proxyUrl, proxyFetchOpts).then(function (res) {
         if (!res.ok) throw new Error('프록시 서버 응답 오류 (HTTP ' + res.status + ')');
         return res.json();
       }).then(function (data) {
@@ -776,11 +807,22 @@
         aspectRatio: aspectRatio || '16:9'
       }
     };
-    return fetch(url, {
+    var fetchOpts = {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body)
-    }).then(function (res) {
+    };
+    if (opts.signal) {
+      if (opts.signal.aborted) {
+        var preAbort = new Error('USER_ABORTED');
+        preAbort.name = 'AbortError';
+        preAbort.code = 'USER_ABORTED';
+        return Promise.reject(preAbort);
+      }
+      fetchOpts.signal = opts.signal;
+    }
+
+    return fetch(url, fetchOpts).then(function (res) {
       return res.json().then(function (data) {
         if (!res.ok || data.error) {
           throw new Error((data && data.error && data.error.message) || (modelName + ' HTTP ' + res.status));
@@ -807,11 +849,22 @@
         responseModalities: ['TEXT', 'IMAGE']
       }
     };
-    return fetch(url, {
+    var fetchOpts = {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body)
-    }).then(function (res) {
+    };
+    if (opts.signal) {
+      if (opts.signal.aborted) {
+        var preAbort = new Error('USER_ABORTED');
+        preAbort.name = 'AbortError';
+        preAbort.code = 'USER_ABORTED';
+        return Promise.reject(preAbort);
+      }
+      fetchOpts.signal = opts.signal;
+    }
+
+    return fetch(url, fetchOpts).then(function (res) {
       return res.json().then(function (data) {
         if (!res.ok || data.error) {
           throw new Error((data && data.error && data.error.message) || (modelName + ' HTTP ' + res.status));
@@ -1288,16 +1341,35 @@
       return Promise.reject(guardErr);
     }
     var timeoutMs = Number(opts.timeoutMs) || 24000;
+    var extSignal = opts.signal || null;
+    if (extSignal && extSignal.aborted) {
+      var preAb = new Error('USER_ABORTED');
+      preAb.name = 'AbortError';
+      preAb.code = 'USER_ABORTED';
+      return Promise.reject(preAb);
+    }
     var controller = (typeof AbortController === 'function') ? new AbortController() : null;
     var timer = controller ? setTimeout(function () { try { controller.abort(); } catch (e) {} }, timeoutMs) : null;
+    var onExtAbort = null;
+    if (extSignal && controller && typeof extSignal.addEventListener === 'function') {
+      onExtAbort = function () { try { controller.abort(); } catch (e) {} };
+      extSignal.addEventListener('abort', onExtAbort, { once: true });
+    }
+    var cleanupAbort = function () {
+      if (timer) { clearTimeout(timer); timer = null; }
+      if (extSignal && onExtAbort && typeof extSignal.removeEventListener === 'function') {
+        try { extSignal.removeEventListener('abort', onExtAbort); } catch (e) {}
+      }
+    };
     var fetchOpts = {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // Apps Script CORS 사전요청(preflight) 회피
       body: JSON.stringify(body)
     };
     if (controller) fetchOpts.signal = controller.signal;
+    else if (extSignal) fetchOpts.signal = extSignal;
     return fetch(u, fetchOpts).then(function (res) {
-      if (timer) clearTimeout(timer);
+      cleanupAbort();
       if (!res.ok) throw new Error('서버 응답 오류 (HTTP ' + res.status + ')');
       return res.json();
     }).then(function (data) {
@@ -1311,7 +1383,13 @@
       }
       return data;
     }).catch(function (err) {
-      if (timer) clearTimeout(timer);
+      cleanupAbort();
+      if (extSignal && extSignal.aborted) {
+        var userAb = new Error('USER_ABORTED');
+        userAb.name = 'AbortError';
+        userAb.code = 'USER_ABORTED';
+        throw userAb;
+      }
       throw err;
     });
   };
@@ -1379,6 +1457,7 @@
         temperature: o.temperature !== undefined ? o.temperature : 0.4,
         maxOutputTokens: maxTokens,
         thinkingBudget: tb,
+        signal: o.signal || null,
         forceLive: !!o.forceLive,
         allowLiveInLocal: !!o.allowLiveInLocal
       });
@@ -1399,7 +1478,7 @@
         temperature: o.temperature !== undefined ? o.temperature : 0.4,
         maxOutputTokens: maxTokens,
         thinkingBudget: tb
-      }, { timeoutMs: o.timeoutMs || 24000, forceLive: !!o.forceLive, allowLiveInLocal: !!o.allowLiveInLocal }).then(function (d) { return sanitizeText(d.reply || d.text || ''); });
+      }, { timeoutMs: o.timeoutMs || 24000, signal: o.signal || null, forceLive: !!o.forceLive, allowLiveInLocal: !!o.allowLiveInLocal }).then(function (d) { return sanitizeText(d.reply || d.text || ''); });
     }
     var ne = new Error('NO_LOCAL_KEY'); ne.code = 'NO_LOCAL_KEY';
     return Promise.reject(ne);
@@ -5293,6 +5372,178 @@
       });
     }
 
+    // ★ V5.1-Step1 Human-in-the-Loop 무손실 직렬화 (raw_interview_log · direction_brief · tabs_5_drafts + meta.hitl_draft_pack)
+    var normalizeHitlImageList = function (arr, forceUsage) {
+      if (!Array.isArray(arr)) return [];
+      return arr.filter(function (it) { return it && (it.dataUrl || it.url); }).map(function (it, idx) {
+        var u = forceUsage || (it.usage === 'reference' ? 'reference' : 'must_use');
+        return {
+          id: String(it.id || ('img_' + u + '_' + (idx + 1))),
+          dataUrl: String(it.dataUrl || it.url || ''),
+          usage: u,
+          roleTag: CONSULT.cleanPartnerText(it.roleTag || (u === 'must_use' ? '매장/현장' : '전체 구성')),
+          caption: CONSULT.cleanPartnerText(it.caption || ''),
+          fileName: String(it.fileName || ''),
+          kb: Number(it.kb) || 0
+        };
+      });
+    };
+    var normalizeActualLinks = function (arr) {
+      if (!Array.isArray(arr)) return [];
+      return arr.map(function (lk) {
+        if (!lk) return null;
+        var u = String(lk.url || '').trim();
+        var lbl = CONSULT.cleanPartnerText(lk.label || lk.name || '');
+        if (!u && !lbl) return null;
+        return { label: lbl || '바로가기', url: u };
+      }).filter(Boolean);
+    };
+
+    var rawLogSrc = Array.isArray(ctx.rawInterviewLog)
+      ? ctx.rawInterviewLog
+      : (Array.isArray(ctx.raw_interview_log) ? ctx.raw_interview_log : []);
+    var normalizedRawLog = rawLogSrc.map(function (entry, idx) {
+      if (typeof entry === 'string') {
+        return { turn: idx + 1, role: 'partner', text: String(entry), timestamp: '' };
+      }
+      if (!entry || typeof entry !== 'object') return null;
+      var txt = String(entry.text || '').trim();
+      if (!txt) return null;
+      return {
+        turn: Number(entry.turn) || (idx + 1),
+        role: String(entry.role || 'partner'),
+        text: txt,
+        timestamp: String(entry.timestamp || '')
+      };
+    }).filter(Boolean);
+
+    var bbHitl = (ctx.brainBriefing && typeof ctx.brainBriefing === 'object') ? ctx.brainBriefing : {};
+    var cat6Raw = ctx.category6 || pConcept.category6 || csdEss.category6 || bbHitl.category6 || '';
+    var cat6Meta = cat6Raw
+      ? getDirectionCategory6Meta(cat6Raw)
+      : detectCampaignDirectionCategory6([A[1], essTargetAudience, essCoreOffer, essRefinedCat].filter(Boolean).join(' '), ctx.sectorId);
+    var essConversionGoal = toCleanDisplayText(
+      ctx.conversionGoal || pConcept.conversionGoal || csdEss.conversionGoal || bbHitl.conversionGoal,
+      extractConversionGoalLocal([A[1], essCoreOffer].filter(Boolean).join(' '), cat6Meta, essRefinedCat || finalBrand)
+    );
+
+    var directionBrief = {
+      category_6: cat6Meta.key,
+      category_6_label: cat6Meta.label,
+      target_audience: essTargetAudience || (essRefinedCat ? (essRefinedCat + ' 핵심 관심 고객') : '핵심 타깃 고객'),
+      core_offer: essCoreOffer || A[1] || finalBrand,
+      conversion_goal: essConversionGoal,
+      internal_style_hint: resolvedLandingStyle
+    };
+
+    var rawTabs = (ctx.tabs5Drafts && typeof ctx.tabs5Drafts === 'object')
+      ? ctx.tabs5Drafts
+      : ((ctx.tabs_5_drafts && typeof ctx.tabs_5_drafts === 'object') ? ctx.tabs_5_drafts : {});
+    var t1In = rawTabs.tab1_landing || {};
+    var t2In = rawTabs.tab2_questions || {};
+    var t3In = rawTabs.tab3_first_alimtalk || {};
+    var t4In = rawTabs.tab4_delay_alimtalk || {};
+    var t5In = rawTabs.tab5_date_alimtalk || {};
+
+    var t1AllImgs = Array.isArray(t1In.images) ? t1In.images : [];
+    var t1MustUse = Array.isArray(t1In.must_use_images)
+      ? normalizeHitlImageList(t1In.must_use_images, 'must_use')
+      : normalizeHitlImageList(t1AllImgs.filter(function (x) { return x && x.usage !== 'reference'; }), 'must_use');
+    var t1Reference = Array.isArray(t1In.reference_images)
+      ? normalizeHitlImageList(t1In.reference_images, 'reference')
+      : normalizeHitlImageList(t1AllImgs.filter(function (x) { return x && x.usage === 'reference'; }), 'reference');
+
+    var t3Links = normalizeActualLinks(t3In.actual_links);
+    var t4Links = normalizeActualLinks(t4In.actual_links);
+    var t5Links = normalizeActualLinks(t5In.actual_links);
+    var t3Imgs = normalizeHitlImageList(t3In.images || [], null);
+
+    var tabs5Drafts = {
+      tab1_landing: {
+        draft_copy: CONSULT.cleanPartnerText(t1In.draft_copy || A[1] || directionBrief.core_offer),
+        partner_edited: !!(t1In.partner_edited || (ctx.userEditedQ && ctx.userEditedQ[1])),
+        partner_memo: CONSULT.cleanPartnerText(t1In.partner_memo || ''),
+        must_use_images: t1MustUse,
+        reference_images: t1Reference
+      },
+      tab2_questions: {
+        draft_questions: CONSULT.cleanPartnerText(t2In.draft_questions || A[2] || (q2Skipped ? '추가 질문 없이 이름·연락처만 간단히 받기' : '')),
+        partner_edited: !!(t2In.partner_edited || (ctx.userEditedQ && ctx.userEditedQ[2])),
+        partner_memo: CONSULT.cleanPartnerText(t2In.partner_memo || '')
+      },
+      tab3_first_alimtalk: {
+        draft_message: stripAlimtalkChannelAddSolicitation(t3In.draft_message || A[3] || ''),
+        partner_edited: !!(t3In.partner_edited || (ctx.userEditedQ && ctx.userEditedQ[3])),
+        partner_memo: CONSULT.cleanPartnerText(t3In.partner_memo || ''),
+        actual_links: t3Links,
+        images: t3Imgs
+      },
+      tab4_delay_alimtalk: {
+        draft_series: normalizedFollowUpSeries.slice(),
+        partner_edited: !!(t4In.partner_edited || (ctx.userEditedQ && ctx.userEditedQ[4])),
+        partner_memo: CONSULT.cleanPartnerText(t4In.partner_memo || ''),
+        actual_links: t4Links
+      },
+      tab5_date_alimtalk: {
+        draft_series: normalizedScheduledSeries.slice(),
+        partner_edited: !!(t5In.partner_edited || (ctx.userEditedQ && ctx.userEditedQ[5])),
+        partner_memo: CONSULT.cleanPartnerText(t5In.partner_memo || ''),
+        actual_links: t5Links
+      }
+    };
+
+    // Tab 1 '꼭 넣을 사진(must_use_images)'이 있고 Stage 4 사진이 비어 있으면 실제 삽입 슬롯에 자동 연결 (reference_images는 절대 삽입 금지!)
+    if (!photos.length && t1MustUse.length > 0) {
+      var mustUrls = t1MustUse.slice(0, 3).map(function (im) { return im.dataUrl; }).filter(Boolean);
+      if (mustUrls.length) {
+        master.brand_assets.photo_mode = 'uploaded';
+        master.brand_assets.partner_photos = mustUrls.slice();
+        if (mustUrls[0]) {
+          master.tab1_basic_settings.thumbnail_500x280.visual_image = mustUrls[0];
+          master.tab1_basic_settings.thumbnail_500x280.visual_source = 'partner_upload';
+          if (blocks[0]) { blocks[0].visual_image = mustUrls[0]; blocks[0].visual_source = 'partner_upload'; }
+        }
+        if (mustUrls[1] && blocks[2]) { blocks[2].visual_image = mustUrls[1]; blocks[2].visual_source = 'partner_upload'; }
+        if (mustUrls[2] && blocks[3]) { blocks[3].visual_image = mustUrls[2]; blocks[3].visual_source = 'partner_upload'; }
+      }
+    }
+
+    // Tab 3/4/5 실제 연결 링크(actual_links)가 입력되었으면 해당 알림톡/후속/날짜지정 버튼에 반영
+    if (t3Links.length && master.tab4_interval_messages && Array.isArray(master.tab4_interval_messages.sequence) && master.tab4_interval_messages.sequence[0]) {
+      var seq0Br = master.tab4_interval_messages.sequence[0].branches && master.tab4_interval_messages.sequence[0].branches[0];
+      if (seq0Br) {
+        seq0Br.buttons = t3Links.filter(function (l) { return l.url; }).map(function (l) {
+          return { name: l.label || '자세히 보기', link_type: 'WL', url: l.url };
+        });
+      }
+    }
+    if (t4Links.length && master.tab4_interval_messages && Array.isArray(master.tab4_interval_messages.sequence) && master.tab4_interval_messages.sequence[1]) {
+      var seq1Br = master.tab4_interval_messages.sequence[1].branches && master.tab4_interval_messages.sequence[1].branches[0];
+      if (seq1Br && t4Links[0] && t4Links[0].url) {
+        seq1Br.buttons = t4Links.filter(function (l) { return l.url; }).map(function (l) {
+          return { name: l.label || '자세히 보기', link_type: 'WL', url: l.url };
+        });
+      }
+    }
+    if (t5Links.length && Array.isArray(master.tab5_date_messages) && master.tab5_date_messages[0]) {
+      var d0Br = master.tab5_date_messages[0].branches && master.tab5_date_messages[0].branches[0];
+      if (d0Br && t5Links[0] && t5Links[0].url) {
+        d0Br.buttons = t5Links.filter(function (l) { return l.url; }).map(function (l) {
+          return { name: l.label || '자세히 보기', link_type: 'WL', url: l.url };
+        });
+      }
+    }
+
+    master.raw_interview_log = normalizedRawLog;
+    master.direction_brief = directionBrief;
+    master.tabs_5_drafts = tabs5Drafts;
+    master.meta.hitl_draft_pack = {
+      version: '5.1-step1',
+      raw_interview_log: normalizedRawLog,
+      direction_brief: directionBrief,
+      tabs_5_drafts: tabs5Drafts
+    };
+
     return sanitizeObject(master);
   };
 
@@ -5731,18 +5982,99 @@
     };
   }
 
+  // ★ V5.1-Step1 전 업종 중립 6대 캠페인 방향 (강사 편향 제거 · 센터/병원/매장/커머스/전문직/교육/모임 전 업종 공용)
+  var CAMPAIGN_DIRECTION_CATEGORIES_6 = [
+    { key: 'consult_inquiry', num: 1, label: '상담·진단·문의 접수', shortLabel: '상담·문의 접수', defaultGoal: '1:1 상담·진단 예약 및 문의 접수' },
+    { key: 'store_visit', num: 2, label: '매장 방문·예약 신청', shortLabel: '매장 방문·예약', defaultGoal: '매장 방문 및 예약 확정' },
+    { key: 'event_recruit', num: 3, label: '모임·설명회·이벤트 모집', shortLabel: '모임·이벤트 모집', defaultGoal: '행사·모임·설명회 참가 신청 완료' },
+    { key: 'coupon_trial', num: 4, label: '쿠폰·무료체험 혜택 제공', shortLabel: '쿠폰·무료체험', defaultGoal: '혜택·쿠폰 수령 후 첫 체험 및 방문 전환' },
+    { key: 'product_preorder', num: 5, label: '상품·서비스 판매·사전예약', shortLabel: '상품 판매·사전예약', defaultGoal: '상품 구매·사전예약 및 주문 전환' },
+    { key: 'info_series', num: 6, label: '유용한 정보·체크리스트·소식 발송', shortLabel: '정보·체크리스트', defaultGoal: '핵심 자료 수령 후 지속 신뢰·상담 연결' }
+  ];
+
+  function getDirectionCategory6Meta(catKey) {
+    var k = String(catKey || '').trim().toLowerCase();
+    for (var i = 0; i < CAMPAIGN_DIRECTION_CATEGORIES_6.length; i++) {
+      if (CAMPAIGN_DIRECTION_CATEGORIES_6[i].key === k) return CAMPAIGN_DIRECTION_CATEGORIES_6[i];
+    }
+    return CAMPAIGN_DIRECTION_CATEGORIES_6[0];
+  }
+
+  function detectCampaignDirectionCategory6(text, sectorId) {
+    var t = String(text || '');
+    var sec = String(sectorId || '');
+    var scores = {
+      consult_inquiry: 0,
+      store_visit: 0,
+      event_recruit: 0,
+      coupon_trial: 0,
+      product_preorder: 0,
+      info_series: 0
+    };
+    if (/상담|진단|문의|견적|검진|초진|전원|재상담|컨설팅|세무|법무|회계|노무|병원|치과|한의원|클리닉|발달|ABA|치료|심리|인테리어/.test(t)) scores.consult_inquiry += 4;
+    if (/방문\s*예약|매장\s*방문|오프라인\s*매장|가게|식당|카페|베이커리|미용실|헤어|네일|에스테틱|필라테스|요가|PT|헬스|예약\s*신청|방문\s*유도/.test(t)) scores.store_visit += 4;
+    if (/설명회|세미나|웨비나|모임|동호회|커뮤니티|간담회|오픈\s*클래스|원데이|챌린지|체험단|이벤트\s*모집|참가자\s*모집|선착순\s*모집|집회|행사|초대/.test(t)) scores.event_recruit += 5;
+    if (/쿠폰|할인권|무료\s*체험|체험권|첫\s*방문\s*혜택|샘플|증정|1\+1|특가\s*혜택|할인\s*혜택|우대권/.test(t)) scores.coupon_trial += 5;
+    if (/판매|사전\s*예약|사전예약|공구|공동구매|쇼핑몰|신상|주문|배송|산지\s*직송|과일|식품|패키지\s*구매|출시|론칭|커머스|제품/.test(t)) scores.product_preorder += 4;
+    if (/체크리스트|자료집|유용한\s*정보|꿀팁|소식|칼럼|리포트|정기\s*안내|팁\s*발송/.test(t)) scores.info_series += 6;
+    if (/가이드|PDF|관찰\s*가이드/.test(t)) scores.info_series += 4;
+
+    if (sec === 'professional') scores.consult_inquiry += 2;
+    else if (sec === 'local_store') scores.store_visit += 2;
+    else if (sec === 'community') scores.event_recruit += 2;
+    else if (sec === 'ecommerce') scores.product_preorder += 2;
+
+    var bestKey = 'consult_inquiry';
+    var bestScore = -1;
+    for (var i = 0; i < CAMPAIGN_DIRECTION_CATEGORIES_6.length; i++) {
+      var k = CAMPAIGN_DIRECTION_CATEGORIES_6[i].key;
+      if (scores[k] > bestScore) {
+        bestScore = scores[k];
+        bestKey = k;
+      }
+    }
+    return getDirectionCategory6Meta(bestKey);
+  }
+
+  function extractConversionGoalLocal(rawText, cat6Meta, subLabel) {
+    var t = String(rawText || '').replace(/\s+/g, ' ').trim();
+    var meta = cat6Meta || CAMPAIGN_DIRECTION_CATEGORIES_6[0];
+    var biz = toCleanDisplayText(subLabel, '');
+    if (/견적/.test(t)) return '맞춤 견적 문의 접수 및 상담·계약 연결';
+    if (/전원|타\s*기관|정밀\s*진단/.test(t)) return '1:1 정밀 진단 및 방문 상담 예약';
+    if (/상담\s*예약|상담\s*문의|상담\s*연결|상담받|무료\s*상담/.test(t)) return '1:1 맞춤 상담 예약 확정';
+    if (/방문\s*예약|매장\s*방문|첫\s*방문|내원|재방문/.test(t)) return '매장·현장 방문 예약 및 이용 전환';
+    if (/설명회|세미나|간담회|모임|행사|클래스|챌린지/.test(t)) return '모임·행사 참가 신청 및 당일 참석 유도';
+    if (/쿠폰|무료\s*체험|체험권|체험\s*신청/.test(t)) return '혜택·체험 신청 후 실제 방문 및 본 서비스 전환';
+    if (/사전\s*예약|사전예약|구매|주문|판매|공구|재구매/.test(t)) return '상품 사전예약·구매 및 단골 재주문 전환';
+    if (/가이드|체크리스트|자료|소식|관찰\s*가이드/.test(t)) return '핵심 자료 수령 후 자연스러운 상담·방문 연결';
+    return biz ? (biz + ' ' + meta.defaultGoal) : meta.defaultGoal;
+  }
+
+  function stripPhaseACopywritingQuestions(str) {
+    var s = stripPhaseAFlowMentions(str);
+    if (!s) return '';
+    // 지엽적 카피라이팅·디자인·4대 스타일 질문 문장 제거 (전문가가 2단계에서 직접 수행)
+    var sentences = s.split(/(?<=[.!?])\s+/);
+    var forbiddenRe = /(?:헤드카피|카피\s*후보|후보\s*3가지|신청\s*버튼\s*문구|버튼\s*문구|안심\s*약속\s*위치|섹션\s*위치|4대\s*랜딩|랜딩\s*스타일|공감·스토리형|권위·전문가형|혜택·상품판매형|이벤트·모집형|질문형으로\s*갈까요|공감형으로\s*갈까요)/;
+    var kept = sentences.filter(function (sent) { return !forbiddenRe.test(sent); });
+    return kept.join(' ').replace(/\s{2,}/g, ' ').trim();
+  }
+
   function stripPhaseAFlowMentions(str) {
     var s = CONSULT.cleanPartnerText(String(str == null ? '' : str));
     if (!s) return '';
-    // Phase A(방향 잡기) 응답에 카톡 흐름·알림톡 여정·후속 발송 문구가 섞이지 않도록 정제
+    // Phase A(방향 잡기) 응답에 카톡 흐름·알림톡 여정·후속 발송·4대 스타일 카드 문구가 섞이지 않도록 정제
     s = s
       .replace(/알림톡\s*여정/g, '캠페인 방향')
       .replace(/카톡\s*흐름/g, '캠페인 구성')
       .replace(/고마워톡\s*자동\s*시리즈로\s*이어주는/g, '핵심 메시지로 담아내는')
-      .replace(/후속\s*(?:카톡|자동)?\s*시리즈/g, '핵심 콘텐츠 구성')
+      .replace(/후속\s*(?:카톡|자동)?\s*시리즈/g, '핵심 안내 구성')
       .replace(/즉시\s*(?:오는\s*)?첫\s*알림톡/g, '핵심 신청 안내')
       .replace(/며칠\s*뒤\s*자동\s*(?:시리즈|발송|카톡)?/g, '단계별 핵심 안내')
       .replace(/알림톡/g, '안내 메시지')
+      .replace(/추천\s*랜딩\s*스타일/g, '핵심 방향')
+      .replace(/4대\s*랜딩\s*(?:설득\s*)?스타일/g, '캠페인 방향')
       .replace(/\s{2,}/g, ' ')
       .trim();
     return s;
@@ -5750,112 +6082,132 @@
 
   function buildPhaseADiscoveryQuestions(ctx) {
     ctx = ctx || {};
-    var cat = toCleanDisplayText(ctx.refinedCategory, '우리 브랜드');
-    var styleKey = normalizeLandingStyle(ctx.landingStyle) || 'empathy_story';
-    var hasPillars = Array.isArray(ctx.keyPillars) && ctx.keyPillars.length >= 2;
-    var hasPain = !!toCleanDisplayText(ctx.targetPainPoint, '');
-    var hasOffer = !!toCleanDisplayText(ctx.coreOffer, '');
+    // ★ V5.1-Step1 마지막 턴(7회차, 잔여 0회)에서는 추가 질문(물음표) 및 칩을 절대 출력하지 않음!
+    if (ctx.isFinalTurn) {
+      return {
+        followUpQuestion: '',
+        quickReplies: []
+      };
+    }
 
+    var cat = toCleanDisplayText(ctx.refinedCategory, '우리 사업장');
+    var cat6 = ctx.category6Meta || detectCampaignDirectionCategory6(
+      [ctx.rawText, cat, ctx.targetAudience, ctx.coreOffer, ctx.conversionGoal].filter(Boolean).join(' '),
+      ctx.sectorId
+    );
+    var hasTarget = !!(toCleanDisplayText(ctx.targetPainPoint, '') || (toCleanDisplayText(ctx.targetAudience, '').length >= 8 && !/핵심 관심 고객$/.test(String(ctx.targetAudience || ''))));
+    var hasOffer = !!toCleanDisplayText(ctx.coreOffer, '');
+    var hasGoal = !!toCleanDisplayText(ctx.conversionGoal, '');
+
+    // 1) 짧은 업종·소개만 입력된 경우: 전 업종 중립 단일 질문 (1턴 1결정)
     if (ctx.needsTopicFollowUp) {
       if (/발달|ABA|언어|치료|심리|상담/.test(cat)) {
         return {
-          followUpQuestion: '이번에 어떤 부모님·고객층의 고민을 가장 먼저 도와드리고 싶으신가요?',
+          followUpQuestion: '이번에 가장 먼저 도와드리고 싶은 핵심 대상은 어떤 분들인가요?',
           quickReplies: [
-            '말이 늦어 고민 중인 영유아 부모님',
-            '다른 기관에서 옮길지 고민 중인 부모님',
-            '무료 발달 점검·설명회 참여자 모집'
+            '시작을 망설이는 영유아·초기 상담 고객',
+            '다른 곳과 비교·검증 중인 재상담 고객',
+            '무료 점검·설명회 참여 희망 고객'
           ]
         };
       }
       if (/병원|치과|한의원|클리닉|도수|재활/.test(cat)) {
         return {
-          followUpQuestion: '이번에 어떤 증상이나 고민을 가진 분들을 가장 먼저 만나고 싶으신가요?',
+          followUpQuestion: '이번에 가장 먼저 만나고 싶은 고객층은 어떤 분들인가요?',
           quickReplies: [
-            '처음 방문을 망설이는 초진 환자',
-            '정확한 원인 진단·전문 치료가 필요한 분',
-            '첫 체험·검진 혜택 안내 대상'
+            '처음 방문·검진을 고민하는 신규 고객',
+            '증상·원인 정밀 상담이 필요한 고객',
+            '첫 방문 우대·체험 혜택 관심 고객'
           ]
         };
       }
-      if (/학원|교육|강의|코칭|과외/.test(cat)) {
+      if (/카페|식당|매장|베이커리|미용|네일|필라테스|요가|PT|헬스/.test(cat)) {
         return {
-          followUpQuestion: '이번에 어떤 고민을 가진 수강생(또는 학부모님)을 모으고 싶으신가요?',
+          followUpQuestion: '이번 캠페인으로 어떤 고객을 가장 먼저 불러모으고 싶으신가요?',
           quickReplies: [
-            '기초부터 차근차근 배우고 싶은 입문자',
-            '성적·실력 정체 원인을 진단받고 싶은 분',
-            '무료 특강·설명회 선착순 참여자'
+            '첫 방문·무료체험에 관심 있는 신규 고객',
+            '재방문 혜택을 받을 기존 단골 고객',
+            '시즌 신메뉴·특별 이벤트 관심 고객'
+          ]
+        };
+      }
+      if (/쇼핑몰|과일|식품|농산물|커머스|제품|상품/.test(cat)) {
+        return {
+          followUpQuestion: '이번에 어떤 고객에게 어떤 상품이나 혜택을 알리고 싶으신가요?',
+          quickReplies: [
+            '신상품·산지직송 사전예약 관심 고객',
+            '첫 구매 할인·체험 혜택 대상 고객',
+            '기존 구매 고객 재주문 안내'
           ]
         };
       }
       return {
-        followUpQuestion: '이번에 어떤 고객의 어떤 고민을 가장 먼저 해결해 주고 싶으신가요?',
+        followUpQuestion: '이번 캠페인으로 가장 먼저 알리고 싶은 대상과 핵심 제안은 무엇인가요?',
         quickReplies: [
-          '고민이 크지만 시작을 망설이는 신규 고객',
-          '전문성·실력을 비교 검증하는 고객',
-          '혜택·체험권이나 설명회 참여 고객'
+          '상담·진단·문의를 받고 싶어요',
+          '매장 방문·예약이나 쿠폰 혜택을 알리고 싶어요',
+          '모임·행사 모집이나 상품 판매를 알리고 싶어요'
         ]
       };
     }
 
+    // 2) 수정 요청 직후: 딱 1개 확인 질문 + 즉시 이동 확정 칩
     if (ctx.isRevision) {
       return {
-        followUpQuestion: '수정해 드린 핵심 대상·컨셉과 랜딩 스타일이 마음에 드시나요? 더 강조하고 싶은 강점이나 고객 고민이 있으면 편하게 적어주세요!',
+        followUpQuestion: '수정해 드린 3가지 핵심 방향(대상 · 제안 · 연결 목적)이 의도하신 대로 맞으실까요?',
         quickReplies: [
-          '대상·고민을 더 구체적으로 좁혀줘',
-          '전문성·근거가 더 돋보이게 바꿔줘',
-          '이 방향 그대로 내용 채우러 갈래요'
+          '네, 이 방향이 맞아요',
+          '핵심 대상이나 제안을 조금 더 다듬고 싶어요'
         ]
       };
     }
 
-    if (styleKey === 'authority_expert') {
+    // 3) 핵심 대상 · 핵심 제안 · 연결 목적 중 부족한 1가지만 집중 확인 (1턴 1결정 · 4대 스타일/카피 질문 0건)
+    if (!hasTarget) {
       return {
-        followUpQuestion: '랜딩에서 고객이 가장 신뢰할 만한 **차별화 근거(임상 경력·시스템·성공 사례)** 중 꼭 넣고 싶은 포인트가 있으신가요?',
+        followUpQuestion: '이 제안을 가장 반길 핵심 고객층(상황이나 고민)을 한 가지로 좁히면 누구일까요?',
         quickReplies: [
-          '검증된 전문 시스템·원칙을 강조하고 싶어요',
-          '실제 변화 사례와 비교 기준을 넣고 싶어요',
-          '조금 더 따뜻한 공감 톤도 섞어줘'
+          '처음 접해보는 신규 관심 고객',
+          '이미 비교·검토 중인 적극 고객',
+          '네, 이 방향이 맞아요'
         ]
       };
     }
-    if (styleKey === 'benefit_commerce') {
+    if (!hasOffer) {
       return {
-        followUpQuestion: '고객이 신청 버튼을 바로 누르게 만들 **가장 매력적인 첫 혜택이나 차별화 특장점**을 하나만 꼽는다면 무엇일까요?',
+        followUpQuestion: '고객이 부담 없이 신청하도록 건넬 핵심 제안(혜택·상담·예약·자료·상품 등)은 무엇인가요?',
         quickReplies: [
-          '첫 방문·신청자 전용 특별 혜택을 강조해줘',
-          '타사 대비 차별화 특장점 3가지를 살려줘',
-          '고객 불안 해소 스토리도 함께 담아줘'
+          '무료 상담·진단 또는 견적 안내',
+          '첫 방문·무료체험·쿠폰 혜택 제공',
+          '유용한 자료·체크리스트 또는 행사 참여'
         ]
       };
     }
-    if (styleKey === 'event_recruit') {
+    if (!hasGoal) {
       return {
-        followUpQuestion: '모집 페이지에서 **선착순 마감·참여 특전**을 강하게 밀어볼까요, 아니면 **핵심 커리큘럼·얻어갈 가치** 중심으로 풀어볼까요?',
+        followUpQuestion: '신청을 받은 뒤 최종적으로 고객이 어떤 행동(방문, 상담 예약, 구매, 참여 등)까지 이어지길 바라시나요?',
         quickReplies: [
-          '핵심 커리큘럼과 얻어갈 가치 중심',
-          '선착순 자리·참여 특전 강조 중심',
-          '초보자도 부담 없게 공감 톤으로'
+          '1:1 상담·방문 예약 확정',
+          '쿠폰·체험 사용 또는 상품 구매',
+          '네, 이 방향이 맞아요'
         ]
       };
     }
-    if (hasPillars && hasPain) {
-      return {
-        followUpQuestion: '타깃의 고민과 핵심 소재가 아주 또렷하게 잡혔어요! 위 **추천 랜딩 스타일**을 비교해 보시고, 더 뾰족하게 강조하고 싶은 포인트가 있나요?',
-        quickReplies: [
-          '초보·불안한 마음을 더 따뜻하게 공감해줘',
-          '전문성·임상 근거 비중을 조금 더 높여줘',
-          '핵심 오퍼를 한눈에 보이게 더 간결하게'
-        ]
-      };
-    }
+
+    // 4) 3대 팩트가 모두 선명히 정리된 경우: 깔끔한 단일 방향 확인 질문 + 즉시 이동 확정 칩!
+    var goalChip = (cat6 && cat6.key === 'store_visit')
+      ? '방문 예약 조건·혜택을 더 구체화하고 싶어요'
+      : (cat6 && cat6.key === 'product_preorder')
+        ? '상품 구성·가격 혜택을 더 강조하고 싶어요'
+        : (cat6 && cat6.key === 'event_recruit')
+          ? '모임 일정·참여 대상을 조금 더 수정할게요'
+          : '대상이나 제안을 한 가지 더 보완할게요';
+
     return {
-      followUpQuestion: hasOffer
-        ? '고객이 신청을 망설일 때 **가장 먼저 안심시켜 줄 핵심 이유**나 꼭 강조하고 싶은 강점이 있으신가요?'
-        : '고객에게 첫 선물처럼 건넬 **핵심 가이드·체험·상담 오퍼**를 무엇으로 잡으면 가장 반응이 좋을까요?',
+      followUpQuestion: '위 3가지 핵심 방향(대상 · 제안 · 연결 목적)이 파트너님 의도와 맞으실까요?',
       quickReplies: [
-        '무료 가이드·체크리스트 제공 컨셉으로',
-        '1:1 정밀 진단·전문 상담 중심으로',
-        '체험 혜택·선착순 모집 컨셉으로'
+        '네, 이 방향이 맞아요',
+        goalChip
       ]
     };
   }
@@ -5991,7 +6343,7 @@
         pGroup1 + (pGroup2 ? (' · ' + pGroup2) : '') + '** 핵심 맥락을 랜딩페이지의 설득 흐름에 자연스럽게 녹여내면 첫인상부터 신뢰가 확 살아나요.';
     } else if (coreOffer && targetPainPoint) {
       consultingReply = '**' + shortPain + '**의 고민에 정확히 공감하면서 **' + trimPhraseClean(coreOffer, 30) + '**로 부담 없이 첫 접점을 여는 방향이 아주 좋아요! ' +
-        '핵심 대상과 제안 가치를 뾰족하게 정리했으니, 아래에서 가장 잘 맞는 랜딩 스타일을 함께 골라볼까요?';
+        '핵심 대상·제안·연결 목적 3가지를 깔끔하게 정리해 두었어요.';
     }
 
     return {
@@ -6529,16 +6881,32 @@
       ? recommendLandingStyle({ toneStyle: toneStyle, rawText: LANDING_PERSUASION_STYLES[propStyleOverride].label }).reason
       : styleRec.reason;
 
+    // ★ V5.1-Step1 전 업종 중립 6대 방향 분류 & ③ 연결 목적 추출 (4대 스타일은 내부 추천값으로만 조용히 기록)
+    var category6Meta = detectCampaignDirectionCategory6(
+      [text, reviseRequest, refinedCategory, targetAudience, coreOffer, finalCleanTopic].filter(Boolean).join(' '),
+      sectorId
+    );
+    var conversionGoal = extractConversionGoalLocal(
+      [text, reviseRequest, finalCleanTopic].filter(Boolean).join(' '),
+      category6Meta,
+      refinedCategory
+    );
+
     var discoveryQa = buildPhaseADiscoveryQuestions({
+      rawText: text + ' ' + reviseRequest,
+      sectorId: sectorId,
       needsTopicFollowUp: needsFollowUpOut,
       refinedCategory: refinedCategory,
       targetAudience: targetAudience,
       targetPainPoint: targetPainPoint,
       coreOffer: coreOffer || finalCleanTopic,
+      conversionGoal: conversionGoal,
+      category6Meta: category6Meta,
       keyPillars: keyPillars,
       landingStyle: recommendedLandingStyle,
       isRevision: isRevision,
-      reviseRequest: reviseRequest
+      reviseRequest: reviseRequest,
+      isFinalTurn: !!ctx.isFinalTurn
     });
 
     var missingQuestions = [];
@@ -6547,11 +6915,9 @@
     }
 
     var summaryLine1 = finalCleanTopic
-      ? gomawarSummaryOut.replace(/\*\*/g, '')
-      : ('[' + subLabel + '] 업종으로 확인했어요. 어떤 고객의 어떤 고민을 돕고 싶으신지 편하게 적어주세요.');
-    var summaryLine2 = LANDING_PERSUASION_STYLES[recommendedLandingStyle]
-      ? ('추천 랜딩 스타일: ' + LANDING_PERSUASION_STYLES[recommendedLandingStyle].label + ' — ' + recommendedLandingStyleReason)
-      : '';
+      ? stripPhaseACopywritingQuestions(gomawarSummaryOut.replace(/\*\*/g, ''))
+      : ('[' + subLabel + '] 업종으로 확인했어요. 어떤 고객에게 무엇을 제안하고 싶으신지 편하게 적어주세요.');
+    var summaryLine2 = conversionGoal ? ('연결 목적: ' + conversionGoal) : '';
 
     return {
       source: 'local',
@@ -6559,25 +6925,29 @@
       subIndustry: subLabel,
       refinedCategory: refinedCategory,
       badgeLabel: refinedCategory || subLabel,
+      category6: category6Meta.key,
+      category6Label: category6Meta.label,
       targetAudience: CONSULT.cleanPartnerText(targetAudience),
       targetPainPoint: targetPainPoint,
       coreOffer: coreOffer || finalCleanTopic,
       conceptSummary: CONSULT.cleanPartnerText(conceptSummary || coreOffer || finalCleanTopic),
+      conversionGoal: CONSULT.cleanPartnerText(conversionGoal),
       keyPillars: keyPillars,
+      internalStyleHint: recommendedLandingStyle,
       recommendedLandingStyle: recommendedLandingStyle,
       recommendedLandingStyleReason: recommendedLandingStyleReason,
       selectedLandingStyle: recommendedLandingStyle,
-      followUpQuestion: stripPhaseAFlowMentions(discoveryQa.followUpQuestion),
-      quickReplies: discoveryQa.quickReplies.slice(0, 3),
+      followUpQuestion: ctx.isFinalTurn ? '' : stripPhaseACopywritingQuestions(discoveryQa.followUpQuestion),
+      quickReplies: ctx.isFinalTurn ? [] : discoveryQa.quickReplies.slice(0, 3),
       cleanedSpeech: cleanedSpeech,
       businessProfile: bizProfile,
       needsTopicFollowUp: needsFollowUpOut,
       toneStyle: toneStyle,
       campaignConcept: campaignConcept,
-      consultingReply: stripPhaseAFlowMentions(consultingReply),
+      consultingReply: stripPhaseACopywritingQuestions(consultingReply),
       flowPreview: '',
-      gomawarSummary: stripPhaseAFlowMentions(gomawarSummaryOut),
-      gomawarFollowUp: stripPhaseAFlowMentions(bizProfile.gomawarFollowUp),
+      gomawarSummary: stripPhaseACopywritingQuestions(gomawarSummaryOut),
+      gomawarFollowUp: stripPhaseACopywritingQuestions(bizProfile.gomawarFollowUp),
       goalSummary: summaryLine1 + (summaryLine2 ? ('\n' + summaryLine2) : ''),
       summaryLine1: summaryLine1,
       summaryLine2: summaryLine2,
@@ -6593,11 +6963,15 @@
         isCustomScenario: true,
         goalText: finalCleanTopic,
         refinedCategory: refinedCategory,
+        category6: category6Meta.key,
+        category6Label: category6Meta.label,
         targetAudience: CONSULT.cleanPartnerText(targetAudience),
         targetPainPoint: targetPainPoint,
         coreOffer: coreOffer || finalCleanTopic,
         conceptSummary: CONSULT.cleanPartnerText(conceptSummary || coreOffer || finalCleanTopic),
+        conversionGoal: CONSULT.cleanPartnerText(conversionGoal),
         landingStyle: recommendedLandingStyle,
+        internalStyleHint: recommendedLandingStyle,
         keyPillars: keyPillars,
         toneStyle: toneStyle,
         campaignConcept: campaignConcept,
@@ -6615,12 +6989,19 @@
 
   CONSULT.analyzeBrainDump = function (rawText, ctx) {
     ctx = ctx || {};
+    if (ctx.signal && ctx.signal.aborted) {
+      var preAbErr = new Error('USER_ABORTED');
+      preAbErr.name = 'AbortError';
+      preAbErr.code = 'USER_ABORTED';
+      return Promise.reject(preAbErr);
+    }
     var local = CONSULT.localAnalyzeBrainDump(rawText, ctx);
     if (!CONSULT.hasAiAvailable(ctx) || String(rawText || '').trim().length < 2) {
       return Promise.resolve(local);
     }
 
     var isRevision = !!ctx.isRevision;
+    var isFinalTurn = !!ctx.isFinalTurn;
     var reviseRequest = String(ctx.reviseRequest || '').trim();
     var prevBriefing = (ctx.previousBriefing && typeof ctx.previousBriefing === 'object') ? ctx.previousBriefing : null;
     var historyList = Array.isArray(ctx.conversationHistory) ? ctx.conversationHistory.slice(-8) : [];
@@ -6628,45 +7009,38 @@
       return (h && h.role === 'user' ? '파트너: ' : '고마워: ') + toCleanDisplayText(h && h.text, '');
     }).filter(Boolean).join('\n');
 
-    // ★ V4.9.1 Phase A(방향 잡기) 수석 디렉터 자유 티키타카 프롬프트 — 카톡 흐름·알림톡 전면 퇴출 & 3요소(핵심 대상·핵심 컨셉·4대 랜딩 스타일) 집중!
+    // ★ V5.1-Step1 Phase A(방향 잡기) 전 업종 중립 · 3대 방향 팩트 · 1턴 1결정 프롬프트 (4대 스타일·세부 카피 질문·강사 편향 완전 금지!)
     var sys = [
-      '당신은 고마워톡 수석 마케팅 디렉터 "고마워"입니다. 지금 단계는 [방향 잡기(Phase A)]이며, 파트너님과 자유롭게 티키타카하며 캠페인의 핵심 3요소(① 핵심 대상, ② 핵심 컨셉, ③ 4대 랜딩 스타일)를 뾰족하게 잡는 데만 집중하세요.',
-      '[절대 금지 — Phase A 영역 엄수]',
-      '- 이 단계에서는 "카톡 흐름", "알림톡", "알림톡 여정", "즉시 알림톡", "며칠뒤", "후속 발송", "1일 뒤", "7일 뒤", "14일 뒤", "날짜지정"을 절대 언급하지 마세요! (카톡 발송 여정은 다음 단계 "고마워톡 채우기 1~5"에서 다룹니다.)',
-      '- 기계식 틀("{업종}에서 {주제} 중심으로 고객 신청을 받고..." 같은 뻔한 프리셋) 절대 금지!',
-      '[노이즈 격리(Signal vs. Noise)]',
-      '- URL(http/www/.co.kr/.com), 전화번호, 주소, 원장·대표 직함·자격증(BCBA 등) 나열은 배경 참조로만 두고 절대 cleanTopic·요약 주인공("홈페이지 안내" 등)으로 삼지 마세요.',
-      '- 단, 첫 입력이 기관명·성함·직함·자격증만 적힌 짧은 자기소개라면 성급히 결론짓지 말고 needsTopicFollowUp=true, cleanTopic=""로 두고, 누구의 어떤 고민을 가장 먼저 돕고 싶은지 자연스럽게 되묻는 gomawarFollowUp 1~2문장과 빠른 답변 칩(quickReplies 2~3개)을 제시하세요.',
-      '[4대 본질 원샷 추출]',
-      '1) refinedCategory(subIndustry, 16자 이내): 문맥의 실제 주체 도메인 추론(예: 본문에 "병원 진단 대기"가 있어도 주체가 발달연구소·ABA면 "아동발달·ABA센터").',
-      '2) targetAudience & targetPainPoint: ① 핵심 대상 — 타깃 고객과 진짜 불안·고민 1~2줄.',
-      '3) conceptSummary & coreOffer: ② 핵심 컨셉 — 고객에게 제안할 핵심 가치·오퍼 1~2줄(cleanTopic의 주인공).',
-      '4) keyPillars: 입력문에 언급된 구체적 소재·관찰 단서·방법론·근거 키워드 배열(최대 6개).',
-      '[4대 랜딩 설득 스타일 추천 (③ 랜딩 스타일)]',
-      '- empathy_story(공감·스토리형): 불안·망설임이 큰 타깃(영유아 부모, 첫 시작 고민) -> 고민 공감 → 안심 브릿지 → 일상 실천 3단계 → 진정성 스토리 → 부담 없는 가이드 신청.',
-      '- authority_expert(권위·전문가형): 실력·임상 근거·체계 검증이 중요한 타깃(타 기관 전원 고민, 전문 기관·병의원) -> 정밀 문제 진단 → 3단계 전문 시스템 → 임상 근거·원칙 → 정밀 상담 대상 → 1:1 진단·상담 예약.',
-      '- benefit_commerce(혜택·상품판매형): 직관적 혜택·특장점이 중요한 서비스·체험권·커머스 -> 핵심 혜택 강조 → 차별화 특장점 3가지 → 실제 변화·만족 → 제공 구성 → 한정 혜택 즉시 신청.',
-      '- event_recruit(이벤트·모집형): 설명회, 특강, 무료 체험단, 챌린지 모집 -> 모집 핵심 브리핑 → 필수 참여 대상 체크 → 커리큘럼·순서 → 주최 신뢰·특전 → 선착순 자리 신청.',
-      '- 맥락에 가장 맞는 1순위 recommendedLandingStyle(위 4개 키 중 정확히 1개)과 1줄 이유(recommendedLandingStyleReason)를 추천하세요.',
-      '[전문가 자유 티키타카 출력 규칙]',
-      '- consultingReply: 노이즈에 휘둘리지 않고 파트너 의도를 정확히 짚어 공감·요약하는 핵심 이해 브리핑(2~3문장, 알림톡/카톡 흐름 언급 금지).',
-      '- followUpQuestion: 부족하거나 갈림길인 지점에 대해 실제 마케팅 디렉터처럼 대답하기 쉬운 확인 질문 1~2개(알림톡/카톡 흐름 언급 금지).',
-      '- quickReplies: 터치 한 번으로 답할 수 있는 간결한 빠른 답변 칩 2~3개(각 24자 이내).',
+      '당신은 고마워톡 캠페인 방향 정리 도우미 "고마워"입니다. 지금 단계는 [② 방향 잡기]이며, 어떤 업종(센터, 병원, 로컬 매장, 커머스, 전문직, 교육, 모임 등)이 들어와도 편견 없이 아래 3가지 핵심 방향 팩트만 깔끔히 정리·보완하세요.',
+      '[3대 핵심 방향 팩트]',
+      '1) targetAudience (① 핵심 대상): 누구에게(어떤 상황·고민·니즈를 가진 고객에게) 알리고 싶은지',
+      '2) coreOffer (② 핵심 제안): 이번에 무엇을 제공하거나 제안하는지 (혜택, 상담, 예약, 쿠폰, 자료, 상품 등)',
+      '3) conversionGoal (③ 연결 목적): 신청 및 안내를 통해 최종적으로 어떤 행동(방문, 상담 예약, 구매, 참여 등)을 기대하는지',
+      '[6대 중립 캠페인 방향 (category6)]',
+      '- consult_inquiry(상담·진단·문의 접수), store_visit(매장 방문·예약 신청), event_recruit(모임·설명회·이벤트 모집), coupon_trial(쿠폰·무료체험 혜택 제공), product_preorder(상품·서비스 판매·사전예약), info_series(유용한 정보·체크리스트·소식 발송)',
+      '[절대 금지 규칙]',
+      '- Phase A에서는 절대 알림톡/카톡 흐름을 언급하지 마세요 ("카톡 흐름", "알림톡", "알림톡 여정", "며칠뒤", "후속 발송" 금지).',
+      '- 파트너에게 4대 랜딩 스타일(공감·스토리형, 권위·전문가형, 혜택·상품판매형, 이벤트·모집형) 선택을 묻거나 언급하지 마세요! (recommendedLandingStyle JSON 필드에만 내부 참고용으로 조용히 기록하세요.)',
+      '- 지엽적인 카피라이팅·디자인 질문을 절대 하지 마세요 ("헤드카피를 공감형으로 갈까요 질문형으로 갈까요?", "헤드카피 후보 3가지를 볼까요?", "신청 버튼 문구를 무엇으로 할까요?", "안심 약속 위치를 조정할까요?" 등 엄격 금지!). 문구·디자인은 2단계에서 사람 전문가가 직접 다듬습니다.',
+      '- 강사·수강생·강의·가이드북 위주의 편향된 예시·용어를 억지로 끼워 넣지 마세요. 파트너 업종 언어를 그대로 존중하세요.',
+      '[1턴 1결정 및 마지막 턴 규칙]',
+      '- followUpQuestion은 반드시 3대 방향 팩트 중 확인·보완이 필요한 **단 1개의 핵심 질문**만 제시하세요 (질문 2개 나열 금지).',
+      '- quickReplies는 최대 2~3개(각 24자 이내)로 구성하고, 방향이 충분히 잡혔다면 "네, 이 방향이 맞아요" 칩을 첫 번째로 포함하세요.',
+      (isFinalTurn ? '- ★ 현재 마지막(7회차) 응답입니다! followUpQuestion은 반드시 빈 문자열(""), quickReplies는 빈 배열([])로 출력하고, 물음표(?)가 들어간 추가 질문을 절대 출력하지 마세요.' : '- 짧은 기관명·직함 자기소개만 입력된 경우에만 needsTopicFollowUp=true, cleanTopic=""로 두고 대상·제안을 묻는 1문장만 제시하세요.'),
+      '[노이즈 격리]',
+      '- URL(http/www/.co.kr/.com), 전화번호, 주소, 직함·자격증 나열은 배경 참고로만 두고 cleanTopic 주인공으로 삼지 마세요.',
       '- 미지원 기능·카카오 규정 위반 요청이 명시된 경우에만 advice 제시. 금지어(' + TOSS_BANNED_LIT + ') 금지, 호칭 "파트너님".',
-      'JSON만 출력: {"needsTopicFollowUp":false,"gomawarFollowUp":"","sectorId":"online_edu|academy|professional|local_store|ecommerce|community|other","refinedCategory":"16자이내","subIndustry":"16자이내","toneStyle":"유쾌·위트형|감성·공감형|혜택·전환형|전문·신뢰형|심플·직관형|맞춤기획형","campaignConcept":"핵심 기획 컨셉 1줄","targetAudience":"① 핵심 대상(타깃과 진짜 고민 1~2줄)","targetPainPoint":"고객 진짜 고민 1줄","conceptSummary":"② 핵심 컨셉(제안할 핵심 가치·오퍼 1~2줄)","coreOffer":"핵심 제안 가치 1줄","keyPillars":["핵심소재1","핵심소재2"],"recommendedLandingStyle":"empathy_story|authority_expert|benefit_commerce|event_recruit","recommendedLandingStyleReason":"추천 이유 1줄","consultingReply":"핵심 이해 브리핑(2~3문장, 카톡흐름·알림톡 금지)","gomawarSummary":"핵심 방향 요약 1~2문장(**핵심어**)","followUpQuestion":"전문가 확인 질문 1~2개(카톡흐름·알림톡 금지)","quickReplies":["빠른답변1","빠른답변2","빠른답변3"],"cleanTopic":"노이즈 제거된 핵심 모집 주제","advice":[{"unsupportedItem":"...","alternativeTitle":"...","coachingCopy":"파트너님, [...]은 지원되지 않지만 대신 고마워톡의 [...]으로 구성하면 효과가 훨씬 뛰어납니다!"}],"drafts":{"1":"","2":"","3":"","4":"","5":""}}'
+      'JSON만 출력: {"needsTopicFollowUp":false,"gomawarFollowUp":"","sectorId":"online_edu|academy|professional|local_store|ecommerce|community|other","category6":"consult_inquiry|store_visit|event_recruit|coupon_trial|product_preorder|info_series","refinedCategory":"16자이내","subIndustry":"16자이내","targetAudience":"① 핵심 대상 1~2줄","targetPainPoint":"고객 고민·니즈 1줄","coreOffer":"② 핵심 제안 1~2줄","conceptSummary":"핵심 제안 요약 1줄","conversionGoal":"③ 연결 목적 1줄","keyPillars":["핵심소재1","핵심소재2"],"recommendedLandingStyle":"empathy_story|authority_expert|benefit_commerce|event_recruit","consultingReply":"파트너 의도에 맞장구치고 3대 팩트를 짚어주는 브리핑(2문장 이내, 알림톡·스타일·카피질문 금지)","gomawarSummary":"핵심 방향 요약 1~2문장(**핵심어**)","followUpQuestion":"단 1개의 핵심 확인 질문(마지막 턴이면 빈 문자열)","quickReplies":["네, 이 방향이 맞아요","보완 보기"],"cleanTopic":"노이즈 제거된 핵심 주제","advice":[{"unsupportedItem":"...","alternativeTitle":"...","coachingCopy":"파트너님, [...]은 지원되지 않지만 대신 고마워톡의 [...]으로 구성하면 효과가 훨씬 뛰어납니다!"}],"drafts":{"1":"","2":"","3":"","4":"","5":""}}'
     ].join('\n');
 
     var userParts = [];
     if (isRevision && prevBriefing) {
-      userParts.push('[직전까지 합의된 캠페인 방향]\n' + JSON.stringify({
+      userParts.push('[직전까지 정리된 3대 방향]\n' + JSON.stringify({
         refinedCategory: prevBriefing.refinedCategory || prevBriefing.subIndustry || '',
-        toneStyle: prevBriefing.toneStyle || '',
-        campaignConcept: prevBriefing.campaignConcept || '',
+        category6: prevBriefing.category6 || '',
         targetAudience: prevBriefing.targetAudience || '',
-        targetPainPoint: prevBriefing.targetPainPoint || '',
-        conceptSummary: prevBriefing.conceptSummary || '',
         coreOffer: prevBriefing.coreOffer || '',
-        recommendedLandingStyle: prevBriefing.selectedLandingStyle || prevBriefing.recommendedLandingStyle || '',
+        conversionGoal: prevBriefing.conversionGoal || '',
         keyPillars: Array.isArray(prevBriefing.keyPillars) ? prevBriefing.keyPillars : [],
         cleanTopic: prevBriefing.cleanTopic || ''
       }));
@@ -6677,30 +7051,45 @@
     if (isRevision && reviseRequest) {
       userParts.push('[★ 파트너의 이번 보완·답변 원문 — 최우선 반영!]\n' + reviseRequest);
     } else {
-      userParts.push('[파트너 첫 입력 원문 — 노이즈 분리 후 핵심 3요소 추출!]\n' + String(rawText || '').trim());
+      userParts.push('[파트너 첫 입력 원문 — 노이즈 분리 후 3대 방향 팩트 추출!]\n' + String(rawText || '').trim());
     }
     var auxHints = {};
     if (local.needsTopicFollowUp && !isRevision) auxHints.possiblyIndustryOnly = true;
+    if (isFinalTurn) auxHints.isFinalTurn = true;
     if (local.adviceList && local.adviceList.length) {
       auxHints.warnings = local.adviceList.map(function (a) { return a.unsupportedItem; });
     }
     if (Object.keys(auxHints).length) {
       userParts.push('[규정·입력 점검 참고] ' + JSON.stringify(auxHints));
     }
-    userParts.push('JSON만 출력하세요. Phase A에서는 절대 알림톡/카톡 흐름을 언급하지 마세요.');
+    userParts.push('JSON만 출력하세요. Phase A에서는 절대 알림톡/카톡 흐름, 4대 스타일 질문, 헤드카피/버튼 문구 질문을 언급하지 마세요.');
 
     return Promise.resolve().then(function () {
       return TOSS.callAI({
         mode: ctx.mode, proxyUrl: ctx.proxyUrl, token: ctx.token, userToken: ctx.userToken || ctx.token,
         kakao_user_id: ctx.kakao_user_id || '', deviceId: ctx.deviceId || '', tier: ctx.tier || '',
         chatPhase: ctx.chatPhase || (isRevision ? 'phase_a_revise' : 'phase_a'), isNewSession: !!ctx.isNewSession,
-        system: sys, user: userParts.join('\n\n'), temperature: isRevision ? 0.55 : 0.35, maxOutputTokens: 2048, thinkingBudget: 0
+        signal: ctx.signal || null,
+        forceLive: !!ctx.forceLive,
+        allowLiveInLocal: !!ctx.allowLiveInLocal,
+        system: sys, user: userParts.join('\n\n'), temperature: isRevision ? 0.5 : 0.35, maxOutputTokens: 2048, thinkingBudget: 0
       });
     }).then(function (raw) {
+      if (ctx.signal && ctx.signal.aborted) {
+        var abAfter = new Error('USER_ABORTED');
+        abAfter.name = 'AbortError';
+        abAfter.code = 'USER_ABORTED';
+        throw abAfter;
+      }
       var o = extractJson(raw);
       if (!o || typeof o !== 'object') return local;
       var merged = Object.assign({}, local, { source: 'ai' });
       if (o.sectorId && CONSULT.getSector(o.sectorId)) merged.sectorId = o.sectorId;
+      if (o.category6) {
+        var c6 = getDirectionCategory6Meta(o.category6);
+        merged.category6 = c6.key;
+        merged.category6Label = c6.label;
+      }
       var aiCatRaw = String(o.refinedCategory || o.subIndustry || '').trim();
       if (aiCatRaw) {
         var cleanAiSub = CONSULT.cleanSpeechFillers(balanceAndCleanParens(aiCatRaw));
@@ -6714,23 +7103,26 @@
       if (o.needsTopicFollowUp === true && !o.cleanTopic) {
         merged.needsTopicFollowUp = true;
         if (o.gomawarFollowUp && String(o.gomawarFollowUp).trim().length >= 6) {
-          merged.gomawarFollowUp = stripPhaseAFlowMentions(String(o.gomawarFollowUp).trim());
+          merged.gomawarFollowUp = stripPhaseACopywritingQuestions(String(o.gomawarFollowUp).trim());
         }
       }
       if (o.targetAudience && String(o.targetAudience).trim().length >= 4) {
-        merged.targetAudience = stripPhaseAFlowMentions(balanceAndCleanParens(String(o.targetAudience).trim()));
+        merged.targetAudience = stripPhaseACopywritingQuestions(balanceAndCleanParens(String(o.targetAudience).trim()));
       }
       if (o.targetPainPoint && String(o.targetPainPoint).trim().length >= 4) {
-        merged.targetPainPoint = stripPhaseAFlowMentions(balanceAndCleanParens(String(o.targetPainPoint).trim()));
+        merged.targetPainPoint = stripPhaseACopywritingQuestions(balanceAndCleanParens(String(o.targetPainPoint).trim()));
         if (!o.targetAudience) merged.targetAudience = merged.targetPainPoint;
       }
       if (o.coreOffer && String(o.coreOffer).trim().length >= 4) {
-        merged.coreOffer = stripPhaseAFlowMentions(balanceAndCleanParens(String(o.coreOffer).trim()));
+        merged.coreOffer = stripPhaseACopywritingQuestions(balanceAndCleanParens(String(o.coreOffer).trim()));
       }
       if (o.conceptSummary && String(o.conceptSummary).trim().length >= 4) {
-        merged.conceptSummary = stripPhaseAFlowMentions(balanceAndCleanParens(String(o.conceptSummary).trim()));
+        merged.conceptSummary = stripPhaseACopywritingQuestions(balanceAndCleanParens(String(o.conceptSummary).trim()));
       } else if (merged.coreOffer) {
         merged.conceptSummary = merged.coreOffer;
+      }
+      if (o.conversionGoal && String(o.conversionGoal).trim().length >= 4) {
+        merged.conversionGoal = stripPhaseACopywritingQuestions(balanceAndCleanParens(String(o.conversionGoal).trim()));
       }
       if (Array.isArray(o.keyPillars) && o.keyPillars.length) {
         var aiPillars = o.keyPillars
@@ -6743,31 +7135,40 @@
         merged.toneStyle = CONSULT.cleanPartnerText(tFirst(String(o.toneStyle).trim(), 18));
       }
       if (o.campaignConcept && String(o.campaignConcept).trim()) {
-        merged.campaignConcept = stripPhaseAFlowMentions(String(o.campaignConcept).trim());
+        merged.campaignConcept = stripPhaseACopywritingQuestions(String(o.campaignConcept).trim());
       }
       var aiStyle = normalizeLandingStyle(o.recommendedLandingStyle || o.landingStyle || '');
       if (aiStyle) {
+        merged.internalStyleHint = aiStyle;
         merged.recommendedLandingStyle = aiStyle;
         merged.selectedLandingStyle = aiStyle;
       }
-      if (o.recommendedLandingStyleReason && String(o.recommendedLandingStyleReason).trim().length >= 6) {
-        merged.recommendedLandingStyleReason = stripPhaseAFlowMentions(String(o.recommendedLandingStyleReason).trim());
-      }
       if (o.consultingReply && String(o.consultingReply).trim().length >= 8) {
-        merged.consultingReply = stripPhaseAFlowMentions(balanceAndCleanParens(String(o.consultingReply).trim()));
+        merged.consultingReply = stripPhaseACopywritingQuestions(balanceAndCleanParens(String(o.consultingReply).trim()));
       }
       if (o.gomawarSummary && String(o.gomawarSummary).trim().length >= 8) {
-        merged.gomawarSummary = stripPhaseAFlowMentions(balanceAndCleanParens(String(o.gomawarSummary).trim()));
+        merged.gomawarSummary = stripPhaseACopywritingQuestions(balanceAndCleanParens(String(o.gomawarSummary).trim()));
       }
-      if (o.followUpQuestion && String(o.followUpQuestion).trim().length >= 6) {
-        merged.followUpQuestion = stripPhaseAFlowMentions(balanceAndCleanParens(String(o.followUpQuestion).trim()));
-      }
-      if (Array.isArray(o.quickReplies) && o.quickReplies.length >= 2) {
-        var aiQr = o.quickReplies
-          .map(function (qItem) { return stripPhaseAFlowMentions(tFirst(toCleanDisplayText(qItem, ''), 34)); })
-          .filter(function (qItem) { return qItem && qItem.length >= 2; })
-          .slice(0, 3);
-        if (aiQr.length >= 2) merged.quickReplies = aiQr;
+      if (isFinalTurn) {
+        merged.followUpQuestion = '';
+        merged.quickReplies = [];
+      } else {
+        if (o.followUpQuestion && String(o.followUpQuestion).trim().length >= 6) {
+          var cleanFq = stripPhaseACopywritingQuestions(balanceAndCleanParens(String(o.followUpQuestion).trim()));
+          // 1턴 1결정 보장: 물음표가 2개 이상이면 첫 번째 핵심 질문 1개만 유지
+          var firstQIdx = cleanFq.indexOf('?');
+          if (firstQIdx !== -1 && cleanFq.indexOf('?', firstQIdx + 1) !== -1) {
+            cleanFq = cleanFq.slice(0, firstQIdx + 1).trim();
+          }
+          if (cleanFq.length >= 6) merged.followUpQuestion = cleanFq;
+        }
+        if (Array.isArray(o.quickReplies) && o.quickReplies.length >= 2) {
+          var aiQr = o.quickReplies
+            .map(function (qItem) { return stripPhaseACopywritingQuestions(tFirst(toCleanDisplayText(qItem, ''), 34)); })
+            .filter(function (qItem) { return qItem && qItem.length >= 2; })
+            .slice(0, 3);
+          if (aiQr.length >= 2) merged.quickReplies = aiQr;
+        }
       }
       if (o.cleanTopic && String(o.cleanTopic).trim().length >= 4) {
         merged.cleanTopic = CONSULT.cleanPartnerText(tFirst(balanceAndCleanParens(String(o.cleanTopic).trim()), 80));
@@ -6776,11 +7177,9 @@
         merged.cleanTopic = tFirst(merged.coreOffer, 80);
       }
       merged.flowPreview = '';
-      if (o.summaryLine1) merged.summaryLine1 = stripPhaseAFlowMentions(String(o.summaryLine1).trim());
+      if (o.summaryLine1) merged.summaryLine1 = stripPhaseACopywritingQuestions(String(o.summaryLine1).trim());
       else if (merged.gomawarSummary) merged.summaryLine1 = merged.gomawarSummary.replace(/\*\*/g, '');
-      merged.summaryLine2 = LANDING_PERSUASION_STYLES[merged.recommendedLandingStyle]
-        ? ('추천 랜딩 스타일: ' + LANDING_PERSUASION_STYLES[merged.recommendedLandingStyle].label + ' — ' + merged.recommendedLandingStyleReason)
-        : '';
+      merged.summaryLine2 = merged.conversionGoal ? ('연결 목적: ' + merged.conversionGoal) : '';
       merged.goalSummary = [merged.summaryLine1, merged.summaryLine2].filter(Boolean).join('\n');
 
       // 로컬에서 잡힌 필수 불가 기능 가드레일은 절대 누락시키지 않고 AI 조언과 병합
@@ -6823,11 +7222,15 @@
       if (merged.customScenarioData) {
         merged.customScenarioData.goalText = merged.cleanTopic || merged.customScenarioData.goalText;
         merged.customScenarioData.refinedCategory = merged.refinedCategory || merged.subIndustry;
+        merged.customScenarioData.category6 = merged.category6 || 'consult_inquiry';
+        merged.customScenarioData.category6Label = merged.category6Label || '상담·진단·문의 접수';
         merged.customScenarioData.targetAudience = merged.targetAudience || '';
         merged.customScenarioData.targetPainPoint = merged.targetPainPoint || '';
         merged.customScenarioData.coreOffer = merged.coreOffer || merged.cleanTopic || '';
         merged.customScenarioData.conceptSummary = merged.conceptSummary || merged.coreOffer || merged.cleanTopic || '';
+        merged.customScenarioData.conversionGoal = merged.conversionGoal || '';
         merged.customScenarioData.landingStyle = merged.recommendedLandingStyle || 'empathy_story';
+        merged.customScenarioData.internalStyleHint = merged.internalStyleHint || merged.recommendedLandingStyle || 'empathy_story';
         merged.customScenarioData.keyPillars = Array.isArray(merged.keyPillars) ? merged.keyPillars.slice(0, 6) : [];
         merged.customScenarioData.toneStyle = merged.toneStyle || '';
         merged.customScenarioData.campaignConcept = merged.campaignConcept || '';
@@ -6836,6 +7239,9 @@
       }
       return sanitizeObject(merged);
     }).catch(function (err) {
+      if (err && (err.name === 'AbortError' || err.code === 'USER_ABORTED' || (ctx.signal && ctx.signal.aborted))) {
+        throw err;
+      }
       if (err && (err.circuitBlocked || err.dailyFreeLimitExceeded)) {
         throw err;
       }
@@ -7466,7 +7872,68 @@
     };
   };
 
+  // ★ V5.1-Step1 방향 잡기 결과 기반 5개 탭 자동 배치 초안 생성기 (1/5~5/5 재질문 방지)
+  CONSULT.buildFiveTabHitlDrafts = function (ctx) {
+    ctx = ctx || {};
+    var sub = toCleanDisplayText(ctx.refinedCategory || ctx.subIndustry, '우리 사업장');
+    var target = toCleanDisplayText(ctx.targetAudience || ctx.targetPainPoint, sub + ' 관심 고객');
+    var offer = toCleanDisplayText(ctx.coreOffer || ctx.cleanTopic || ctx.customScenarioInput, sub + ' 맞춤 안내');
+    var goal = toCleanDisplayText(ctx.conversionGoal, '상담·방문 신청 연결');
+    var pre = ctx.prefilledAnswers || {};
+
+    var tab1Copy = toCleanDisplayText(pre[1], '') ||
+      (target + '을(를) 위한 ' + offer + ' 안내 (' + goal + ')');
+    var tab2Q = toCleanDisplayText(pre[2], '') ||
+      '현재 가장 관심 있거나 궁금한 항목을 선택해 주세요 — \'빠른 상담·예약 희망\' / \'상세 안내 자료 먼저 보기\' / \'비용·일정 문의\'';
+    var tab3Raw = toCleanDisplayText(pre[3], '') ||
+      ('신청이 정상 접수되었습니다. 요청하신 ' + tFirst(offer, 28) + ' 관련 상세 안내와 이용 절차를 바로 확인하실 수 있습니다.');
+    var tab3Msg = stripAlimtalkPromoCopy(tab3Raw, sub);
+
+    return {
+      tab1_landing: {
+        draft_copy: CONSULT.cleanPartnerText(tab1Copy),
+        partner_edited: false,
+        partner_memo: '',
+        must_use_images: [],
+        reference_images: []
+      },
+      tab2_questions: {
+        draft_questions: CONSULT.cleanPartnerText(tab2Q),
+        partner_edited: false,
+        partner_memo: ''
+      },
+      tab3_first_alimtalk: {
+        draft_message: CONSULT.cleanPartnerText(tab3Msg),
+        partner_edited: false,
+        partner_memo: '',
+        actual_links: [],
+        images: []
+      },
+      tab4_delay_alimtalk: {
+        draft_series: [],
+        partner_edited: false,
+        partner_memo: '',
+        actual_links: []
+      },
+      tab5_date_alimtalk: {
+        draft_series: [],
+        partner_edited: false,
+        partner_memo: '',
+        actual_links: []
+      }
+    };
+  };
+
   // 정적 헬퍼 노출
+  RagInterviewEngine.CAMPAIGN_DIRECTION_CATEGORIES_6 = CAMPAIGN_DIRECTION_CATEGORIES_6;
+  RagInterviewEngine.detectCampaignDirectionCategory6 = detectCampaignDirectionCategory6;
+  RagInterviewEngine.extractConversionGoalLocal = extractConversionGoalLocal;
+  RagInterviewEngine.stripPhaseACopywritingQuestions = stripPhaseACopywritingQuestions;
+  RagInterviewEngine.buildFiveTabHitlDrafts = CONSULT.buildFiveTabHitlDrafts;
+  CONSULT.CAMPAIGN_DIRECTION_CATEGORIES_6 = CAMPAIGN_DIRECTION_CATEGORIES_6;
+  CONSULT.detectCampaignDirectionCategory6 = detectCampaignDirectionCategory6;
+  CONSULT.extractConversionGoalLocal = extractConversionGoalLocal;
+  CONSULT.stripPhaseACopywritingQuestions = stripPhaseACopywritingQuestions;
   RagInterviewEngine.DEFAULT_MODEL = DEFAULT_MODEL;
   RagInterviewEngine.DEFAULT_PROXY_URL = DEFAULT_PROXY_URL;
   RagInterviewEngine.MAX_THINKING_BUDGET = MAX_THINKING_BUDGET;

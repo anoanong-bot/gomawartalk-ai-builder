@@ -11,7 +11,7 @@
 <!-- 고마워톡 로컬 지식 카트리지 & 5단계 컨설턴트 인터뷰 엔진 (file:// 더블클릭 100% 호환) -->
 <script src="data/GomawartalkManual.js"></script>
 <script src="data/AlimtalkTemplates.js"></script>
-<script src="engines/RagInterviewEngine.js?v=4.9.1"></script>
+<script src="engines/RagInterviewEngine.js?v=5.1.0"></script>
 
 <style>
 :root {
@@ -2655,6 +2655,7 @@ button { cursor: pointer; border: none; background: none; }
 }
 .global-loading-overlay[hidden] { display: none !important; }
 .loading-card {
+  position: relative;
   width: 100%;
   max-width: 380px;
   background: #FFFFFF;
@@ -6009,6 +6010,583 @@ button { cursor: pointer; border: none; background: none; }
   border-radius: 8px;
   padding: 5px 8px;
 }
+
+/* ═════════ V5.1-Step1 CSS: 3단계 헤더 · 4컷 소개 · 로딩 [✕ 중단] · 단일 우하단 플로팅 💬 · Phase A 가이드 · Phase B HITL 재료/링크/메모 ═════════ */
+#kgm-chat-header.v46-process-header .hdr-process-nav {
+  gap: 3px;
+}
+#kgm-chat-header.v46-process-header .hdr-proc-pill {
+  padding: 4px 6px;
+  font-size: 10.5px;
+}
+#kgm-chat-header.v46-process-header .hdr-proc-conn {
+  width: 8px;
+}
+@media (max-width: 375px) {
+  #kgm-chat-header.v46-process-header .hdr-proc-pill {
+    padding: 3px 5px;
+    font-size: 10px;
+  }
+  #kgm-chat-header.v46-process-header .hdr-proc-conn {
+    width: 6px;
+  }
+}
+
+/* 로딩 팝업 우상단 [✕ 중단] 버튼 */
+.loading-cancel-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  min-height: 32px;
+  padding: 5px 11px;
+  border-radius: 99px;
+  background: #F1F5F9;
+  border: 1px solid #CBD5E1;
+  color: #334155;
+  font-size: 12.5px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  z-index: 5;
+  transition: background 0.14s ease, color 0.14s ease, transform 0.12s ease;
+}
+.loading-cancel-btn:hover, .loading-cancel-btn:active {
+  background: #FEE2E2;
+  border-color: #FCA5A5;
+  color: #B91C1C;
+  transform: scale(0.97);
+}
+
+/* 수술 3: 단일 우측 하단 파란 말풍선(💬 + 작은 '질문' 라벨) — 상단 카드 간섭 완전 제거 */
+.flt-launcher,
+#mobile-shell.is-kgm-active .flt-launcher,
+#mobile-shell.is-kgm-active.is-phase-b .flt-launcher {
+  position: fixed;
+  top: auto !important;
+  right: 14px !important;
+  bottom: calc(var(--flt-bottom-offset, 86px) + env(safe-area-inset-bottom, 0px)) !important;
+  z-index: 950;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.18s ease, transform 0.18s ease, bottom 0.18s ease;
+}
+@media (min-width: 1024px) {
+  #mobile-shell .flt-launcher,
+  #mobile-shell.is-kgm-active .flt-launcher,
+  #mobile-shell.is-kgm-active.is-phase-b .flt-launcher {
+    position: absolute !important;
+    top: auto !important;
+    right: 14px !important;
+    bottom: var(--flt-bottom-offset, 86px) !important;
+  }
+}
+.flt-launcher.is-typing-dim {
+  opacity: 0.55;
+  transform: scale(0.86);
+}
+.flt-fab,
+#mobile-shell.is-kgm-active .flt-fab {
+  width: auto !important;
+  height: auto !important;
+  min-width: 50px;
+  padding: 5px 8px 5px;
+  border-radius: 18px;
+  background: linear-gradient(155deg, #3B82F6 0%, #1D4ED8 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.78);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  box-shadow: 0 8px 22px rgba(29, 78, 216, 0.34), 0 2px 6px rgba(15, 23, 42, 0.14);
+}
+.flt-fab-svg,
+#mobile-shell.is-kgm-active .flt-fab-svg {
+  width: 28px !important;
+  height: 28px !important;
+}
+.flt-fab-label {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #FFFFFF;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.qa-free-quota-badge {
+  margin: 10px 14px 4px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: #EFF6FF;
+  border: 1px solid #BFDBFE;
+  color: #1E40AF;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.45;
+  word-break: keep-all;
+  flex-shrink: 0;
+}
+
+/* 수술 2: ① 고마워톡 소개 (4컷 게임 인트로 카드 + 즉시 건너뛰기) */
+#stage-intro {
+  padding: 16px 14px 28px;
+  gap: 12px;
+}
+.intro-slide-card {
+  position: relative;
+  background: #FFFFFF;
+  border: 1px solid #E5E1F5;
+  border-radius: 22px;
+  padding: 18px 16px 20px;
+  box-shadow: 0 10px 28px rgba(44, 53, 83, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.intro-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.intro-cut-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: #F2EEFF;
+  color: #5336D6;
+  font-size: 12px;
+  font-weight: 800;
+}
+.intro-skip-top {
+  padding: 6px 11px;
+  border-radius: 99px;
+  background: #F3F4F6;
+  border: 1px solid #D1D5DB;
+  color: #374151;
+  font-size: 12.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.intro-skip-top:hover, .intro-skip-top:active {
+  background: #E5E7EB;
+  color: #111827;
+}
+.intro-visual-box {
+  background: linear-gradient(135deg, #F6F4FF 0%, #EEF4FF 100%);
+  border: 1px solid #E0DAFA;
+  border-radius: 16px;
+  padding: 16px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+.intro-visual-emoji {
+  font-size: 34px;
+  line-height: 1;
+}
+.intro-flow-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.intro-flow-pill {
+  padding: 5px 10px;
+  border-radius: 99px;
+  background: #FFFFFF;
+  border: 1px solid #D9CEFF;
+  color: #2C3553;
+  font-size: 12px;
+  font-weight: 800;
+}
+.intro-flow-arrow {
+  font-size: 12px;
+  font-weight: 800;
+  color: #6342E8;
+}
+.intro-slide-title {
+  font-size: 19px;
+  font-weight: 800;
+  color: #1E2336;
+  line-height: 1.38;
+  letter-spacing: -0.025em;
+  word-break: keep-all;
+}
+.intro-slide-body {
+  font-size: 14.5px;
+  font-weight: 500;
+  color: #374151;
+  line-height: 1.62;
+  word-break: keep-all;
+}
+.intro-slide-body strong {
+  color: #1E2336;
+  font-weight: 800;
+}
+.intro-plan-table {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.intro-plan-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 13px;
+  background: #F8F7FC;
+  border: 1px solid #E5E1F4;
+}
+.intro-plan-row.is-pro {
+  background: #EFF6FF;
+  border-color: #BFDBFE;
+}
+.intro-plan-name {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #1E2336;
+  white-space: nowrap;
+}
+.intro-plan-desc {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #4B5563;
+  text-align: right;
+  word-break: keep-all;
+}
+.intro-turn-banner {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #ECFDF5;
+  border: 1px solid #A7F3D0;
+  color: #065F46;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.45;
+  text-align: center;
+  word-break: keep-all;
+}
+.intro-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 2px 0;
+}
+.intro-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 99px;
+  background: #D6D1EA;
+  transition: all 0.18s ease;
+}
+.intro-dot.is-active {
+  width: 24px;
+  background: #6342E8;
+}
+.intro-nav-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.intro-nav-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.intro-btn-prev {
+  min-width: 78px;
+  height: 50px;
+  padding: 0 14px;
+  border-radius: 14px;
+  background: #F3F2F8;
+  border: 1px solid #E2DEF0;
+  color: #374151;
+  font-size: 14.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.intro-btn-skip-bottom {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 14px;
+  border-radius: 13px;
+  background: #FFFFFF;
+  border: 1.5px solid #D9CEFF;
+  color: #5336D6;
+  font-size: 14px;
+  font-weight: 800;
+  text-align: center;
+}
+.intro-btn-skip-bottom:hover, .intro-btn-skip-bottom:active {
+  background: #F2EEFF;
+}
+
+/* 수술 4: Phase A 빠른 답변 칩 상단 행동 안내 문구 & 카테고리 뱃지 */
+.chat-quick-guide {
+  margin-top: 10px;
+  margin-bottom: 6px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: #F5F3FF;
+  border: 1px solid #E3DCFF;
+  color: #4C1D95;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+  word-break: keep-all;
+}
+.phase-a-cat-badge {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: #EEF2FF;
+  color: #3730A3;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+/* 수술 5: Phase B HITL 배치 확인 · 꼭 넣을 사진 vs 참고 이미지 · 실제 링크(3~5만) · 요청 메모 */
+.hitl-section-box {
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: 14px;
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.hitl-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #1E293B;
+}
+.hitl-section-sub {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #64748B;
+  line-height: 1.42;
+  word-break: keep-all;
+}
+.hitl-draft-box {
+  padding: 12px;
+  border-radius: 14px;
+  background: #FFFFFF;
+  border: 1.5px solid #CFC2FF;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.hitl-draft-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #4338CA;
+}
+.hitl-draft-badge {
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: #ECFDF5;
+  color: #047857;
+  font-size: 11px;
+  font-weight: 800;
+}
+.hitl-alt-toggle-btn {
+  align-self: flex-start;
+  padding: 5px 10px;
+  border-radius: 99px;
+  background: #F3F2F8;
+  border: 1px solid #DCD6F2;
+  color: #4A4660;
+  font-size: 12px;
+  font-weight: 700;
+}
+.hitl-img-upload-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.hitl-upload-btn {
+  min-height: 46px;
+  padding: 9px 10px;
+  border-radius: 12px;
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.35;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  word-break: keep-all;
+  transition: transform 0.12s ease;
+}
+.hitl-upload-btn:active { transform: scale(0.98); }
+.hitl-upload-btn.must-use {
+  background: #ECFDF5;
+  border: 1.5px solid #34D399;
+  color: #065F46;
+}
+.hitl-upload-btn.reference {
+  background: #EFF6FF;
+  border: 1.5px dashed #60A5FA;
+  color: #1E40AF;
+}
+.hitl-img-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.hitl-img-card {
+  padding: 10px;
+  border-radius: 12px;
+  background: #FFFFFF;
+  border: 1px solid #CBD5E1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.hitl-img-card.is-must { border-left: 4px solid #10B981; }
+.hitl-img-card.is-ref { border-left: 4px solid #3B82F6; }
+.hitl-img-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.hitl-img-thumb {
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+  object-fit: cover;
+  background: #F1F5F9;
+  border: 1px solid #E2E8F0;
+  flex-shrink: 0;
+}
+.hitl-img-top-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.hitl-usage-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+  padding: 4px 9px;
+  border-radius: 99px;
+  font-size: 11.5px;
+  font-weight: 800;
+  border: 1px solid transparent;
+}
+.hitl-usage-switch.is-must {
+  background: #ECFDF5;
+  border-color: #6EE7B7;
+  color: #065F46;
+}
+.hitl-usage-switch.is-ref {
+  background: #EFF6FF;
+  border-color: #93C5FD;
+  color: #1D4ED8;
+}
+.hitl-img-del {
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: #FFF1F2;
+  color: #BE123C;
+  font-size: 11.5px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+.hitl-role-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.hitl-role-chip {
+  padding: 4px 9px;
+  border-radius: 99px;
+  background: #F1F5F9;
+  border: 1px solid #E2E8F0;
+  color: #475569;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.hitl-role-chip.is-active {
+  background: #2C3553;
+  border-color: #2C3553;
+  color: #FFFFFF;
+}
+.hitl-caption-in,
+.hitl-link-in {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid #CBD5E1;
+  background: #FFFFFF;
+  font-size: 13px;
+  color: #0F172A;
+}
+.hitl-link-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 9px;
+  border-radius: 11px;
+  background: #FFFFFF;
+  border: 1px solid #DBEAFE;
+}
+.hitl-link-row-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #1D4ED8;
+}
+.hitl-link-add-btn {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: #EFF6FF;
+  border: 1px dashed #60A5FA;
+  color: #1D4ED8;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+.hitl-memo-ta {
+  width: 100%;
+  min-height: 62px;
+  padding: 9px 11px;
+  border-radius: 11px;
+  border: 1px solid #CBD5E1;
+  background: #FFFFFF;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #1E293B;
+  resize: vertical;
+}
 </style>
 </head>
 <body>
@@ -6231,9 +6809,11 @@ button { cursor: pointer; border: none; background: none; }
       <div class="app-header-top">
         <button type="button" class="btn-header-back is-placeholder" id="btn-header-back" aria-label="이전 단계">‹</button>
         <div class="hdr-process-nav" id="hdr-process-nav" aria-label="캠페인 진행 단계">
-          <span class="hdr-proc-pill is-active" id="hdr-proc-step1">● 방향 잡기</span>
+          <span class="hdr-proc-pill is-active" id="hdr-proc-step0">① 소개</span>
+          <span class="hdr-proc-conn" id="hdr-proc-conn0" aria-hidden="true"></span>
+          <span class="hdr-proc-pill" id="hdr-proc-step1">② 방향 잡기</span>
           <span class="hdr-proc-conn" id="hdr-proc-conn" aria-hidden="true"></span>
-          <span class="hdr-proc-pill is-step2" id="hdr-proc-step2">고마워톡 채우기 1~5</span>
+          <span class="hdr-proc-pill is-step2" id="hdr-proc-step2">③ 채우기 1~5</span>
         </div>
         <div class="header-btns">
           <button type="button" class="hbtn" id="btn-top-ai-cfg" hidden>🔑 AI</button>
@@ -6267,6 +6847,10 @@ button { cursor: pointer; border: none; background: none; }
     </div>
 
     <main class="stage-viewport" id="stage-viewport">
+
+      <!-- V5.1-Step1: ① 고마워톡 소개 (4컷 게임 인트로 · AI 호출 0회 · 즉시 건너뛰기) -->
+      <section class="stage-pane" id="stage-intro" hidden></section>
+      <input type="file" accept="image/*" id="hitl-tab-image-input" hidden>
 
       <!-- V4.3: mode / brain(Phase A) / quick / 3(Phase B)는 상단 #kgm-workspace(#chat-stream + #bottom-action-sheet)에서 단일 렌더링 -->
       <section class="stage-pane" id="stage-mode" hidden></section>
@@ -6672,6 +7256,7 @@ button { cursor: pointer; border: none; background: none; }
 <!-- ═════════ V3.0 단일 아이콘 모션 로딩 오버레이 (연필 드로잉 / 종이비행기 전송) ═════════ -->
 <div class="global-loading-overlay" id="global-loading-overlay" role="dialog" aria-modal="true" aria-live="polite" hidden>
   <div class="loading-card">
+    <button type="button" class="loading-cancel-btn" id="btn-loading-cancel" aria-label="진행 중인 요청 중단하기">✕ 중단</button>
     <div class="loading-spinner-wrap" aria-hidden="true">
       <div class="loading-motion-stage" id="loading-motion-stage" data-motion="pencil">
         <!-- 설계·요약 생성 중: 노트 위에 부드럽게 글을 써 내려가는 단일 연필 모션 -->
@@ -6753,37 +7338,22 @@ button { cursor: pointer; border: none; background: none; }
 <!-- ═════════ 플로팅 토스트 ═════════ -->
 <div class="bot-toast" id="bot-toast" role="status" aria-live="polite" hidden></div>
 
-<!-- ═════════ V3.0 우측 하단 3D 글로시 입체 챗봇 아이콘 런처 (외부 텍스트 0건 · 52px × 52px) ═════════ -->
+<!-- ═════════ V5.1-Step1 우측 하단 단일 파란 말풍선 플로팅 버튼 (💬 + 작은 '질문' 라벨) ═════════ -->
 <div class="flt-launcher is-gated" id="flt-launcher" hidden>
-  <button type="button" class="flt-fab" id="flt-fab" aria-label="무엇을 도와드릴까요? 질문·맞춤 구축 견적·오류 제보 열기" title="질문 · 맞춤 구축 견적 · 오류 제보">
-    <svg class="flt-fab-svg" width="52" height="52" viewBox="0 0 52 52" fill="none" aria-hidden="true">
+  <button type="button" class="flt-fab" id="flt-fab" aria-label="무엇을 도와드릴까요? 질문 도우미 열기" title="질문 도우미 (대화 횟수 미차감)">
+    <svg class="flt-fab-svg" width="28" height="28" viewBox="0 0 52 52" fill="none" aria-hidden="true">
       <defs>
-        <radialGradient id="ibFabSphere" cx="32%" cy="24%" r="76%">
-          <stop offset="0%" stop-color="#60A5FA"/>
-          <stop offset="46%" stop-color="#3182F6"/>
-          <stop offset="100%" stop-color="#1D4ED8"/>
-        </radialGradient>
-        <linearGradient id="ibFabGloss" x1="12" y1="5" x2="36" y2="28" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.72"/>
-          <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
-        </linearGradient>
         <linearGradient id="ibFabBubble" x1="15" y1="15" x2="37" y2="39" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stop-color="#FFFFFF"/>
           <stop offset="100%" stop-color="#DCEBFF"/>
         </linearGradient>
-        <filter id="ibFabDrop" x="9" y="12" width="34" height="32" filterUnits="userSpaceOnUse">
-          <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#0F172A" flood-opacity="0.24"/>
-        </filter>
       </defs>
-      <circle cx="26" cy="26" r="25" fill="url(#ibFabSphere)" stroke="rgba(255,255,255,0.65)" stroke-width="1.5"/>
-      <ellipse cx="22" cy="14" rx="14" ry="8" fill="url(#ibFabGloss)"/>
-      <g filter="url(#ibFabDrop)">
-        <path d="M16.5 16.5H35.5C37.98 16.5 40 18.52 40 21V30.5C40 32.98 37.98 35 35.5 35H24.6L18.4 39.2C17.6 39.74 16.5 39.18 16.5 38.2V35C14 34.88 12 32.88 12 30.5V21C12 18.52 14.02 16.5 16.5 16.5Z" fill="url(#ibFabBubble)"/>
-        <circle cx="20.4" cy="25.8" r="2.1" fill="#2563EB"/>
-        <circle cx="26" cy="25.8" r="2.1" fill="#3B82F6"/>
-        <circle cx="31.6" cy="25.8" r="2.1" fill="#60A5FA"/>
-      </g>
+      <path d="M13 12H39C42.3 12 45 14.7 45 18V31C45 34.3 42.3 37 39 37H23.5L14.8 42.8C13.8 43.5 12.5 42.8 12.5 41.6V37C9.4 36.8 7 34.2 7 31V18C7 14.7 9.7 12 13 12Z" fill="url(#ibFabBubble)"/>
+      <circle cx="19" cy="24.5" r="2.6" fill="#2563EB"/>
+      <circle cx="26" cy="24.5" r="2.6" fill="#3B82F6"/>
+      <circle cx="33" cy="24.5" r="2.6" fill="#60A5FA"/>
     </svg>
+    <span class="flt-fab-label">질문</span>
   </button>
 </div>
 
@@ -6807,6 +7377,7 @@ button { cursor: pointer; border: none; background: none; }
 
     <!-- 뷰 1 (기본 · 화면의 80%): 자유 질문 · 매뉴얼 답변 채팅 + 원클릭 [📌 설계 핀] -->
     <div class="flt-panel flt-panel-chat" id="flt-panel-qa">
+      <div class="qa-free-quota-badge" id="qa-free-quota-badge">💡 이곳에서의 질문은 방향 잡기 대화 횟수(7회)에서 차감되지 않으니 편하게 물어보세요.</div>
       <div class="qa-stream" id="qa-stream">
         <div class="qa-msg bot">고마워톡 공식 매뉴얼을 바탕으로 무엇이든 바로 답변해 드려요.</div>
       </div>
@@ -6990,6 +7561,16 @@ function normalizeAnswersMap(rawAnswers) {
   return out;
 }
 
+function createEmptyTabs5Drafts() {
+  return {
+    tab1_landing: { draft_copy: '', partner_edited: false, partner_memo: '', must_use_images: [], reference_images: [] },
+    tab2_questions: { draft_questions: '', partner_edited: false, partner_memo: '' },
+    tab3_first_alimtalk: { draft_message: '', partner_edited: false, partner_memo: '', actual_links: [], images: [] },
+    tab4_delay_alimtalk: { draft_series: [], partner_edited: false, partner_memo: '', actual_links: [] },
+    tab5_date_alimtalk: { draft_series: [], partner_edited: false, partner_memo: '', actual_links: [] }
+  };
+}
+
 /* ═══════════════ 5단계 컨설턴트 상태 ═══════════════ */
 const ST = {
   verified: false,
@@ -7013,18 +7594,22 @@ const ST = {
   },
   partnerInfo: { businessName: '', ownerName: '', phone: '', email: '', kakao_user_id: '', tier: '가망고객' },
 
-  stage: 'brain', // 'mode' | 'brain' | 'quick' | 1..5
+  stage: 'intro', // 'intro' | 'mode' | 'brain' | 'quick' | 1..5
+  introSlide: 0, // 0..3
+  introCompleted: false,
   campaignMode: 'FULL_SET', // 'FULL_SET' | 'QUICK_MESSAGE'
   brainDumpText: '',
+  phaseADraftText: '',
+  rawInterviewLog: [],
   brainBriefing: null,
   phaseAMode: 'input', // 'input' | 'followup' | 'confirm' | 'revise'
   phaseAExamplesOpen: false,
   phaseAHasSubmitted: false,
   phaseAConfirmed: false,
   phaseATurnsUsed: 0,
-  phaseATurnLimit: 3,
+  phaseATurnLimit: 7,
   phaseAHistory: [],
-  phaseAConcept: { refinedCategory: '', toneStyle: '', campaignConcept: '', consultingReply: '', flowPreview: '', targetAudience: '', targetPainPoint: '', coreOffer: '', conceptSummary: '', landingStyle: '', keyPillars: [] },
+  phaseAConcept: { refinedCategory: '', category6: '', category6Label: '', toneStyle: '', campaignConcept: '', consultingReply: '', flowPreview: '', targetAudience: '', targetPainPoint: '', coreOffer: '', conceptSummary: '', conversionGoal: '', landingStyle: '', keyPillars: [] },
   landingStyle: '',
   isSending: false,
   lastSentText: '',
@@ -7036,6 +7621,9 @@ const ST = {
   phaseBOptions: [],
   phaseBSelectedIdx: -1,
   phaseBEditDrawerOpen: false,
+  phaseBAltOpen: false,
+  tabs5Drafts: createEmptyTabs5Drafts(),
+  pendingHitlUpload: { tabKey: 'tab1_landing', usage: 'must_use' },
   followUpEnabled: true,
   followUpSeries: [],
   q4OpenEditIdx: -1,
@@ -7121,11 +7709,13 @@ const PHASE_B_SHORT_STEP_NAMES = {
   1: '신청페이지',
   2: '신청질문',
   3: '첫 알림톡',
-  4: '며칠뒤 자동',
-  5: '날짜지정'
+  4: '며칠뒤 알림톡',
+  5: '날짜지정 알림톡'
 };
 
 function renderHeaderProcessBar() {
+  const s0 = $('#hdr-proc-step0');
+  const conn0 = $('#hdr-proc-conn0');
   const s1 = $('#hdr-proc-step1');
   const conn = $('#hdr-proc-conn');
   const s2 = $('#hdr-proc-step2');
@@ -7134,24 +7724,39 @@ function renderHeaderProcessBar() {
   if (!s1 || !s2) return;
 
   const st = ST.stage;
-  if (st === 'brain' || st === 'mode' || st === 1 || st === 2) {
-    s1.className = 'hdr-proc-pill is-active';
-    s1.textContent = '● 방향 잡기';
+  if (st === 'intro' || st === 'mode') {
+    if (s0) { s0.className = 'hdr-proc-pill is-active'; s0.textContent = '① 소개'; }
+    if (conn0) conn0.className = 'hdr-proc-conn';
+    s1.className = 'hdr-proc-pill';
+    s1.textContent = '② 방향 잡기';
     if (conn) conn.className = 'hdr-proc-conn';
     s2.className = 'hdr-proc-pill is-step2';
-    s2.textContent = '고마워톡 채우기 1~5';
+    s2.textContent = '③ 채우기 1~5';
+    if (gauge) gauge.hidden = true;
+    return;
+  }
+
+  if (st === 'brain' || st === 1 || st === 2) {
+    if (s0) { s0.className = 'hdr-proc-pill is-done'; s0.textContent = '✓ 소개'; }
+    if (conn0) conn0.className = 'hdr-proc-conn is-done';
+    s1.className = 'hdr-proc-pill is-active';
+    s1.textContent = '② 방향 잡기';
+    if (conn) conn.className = 'hdr-proc-conn';
+    s2.className = 'hdr-proc-pill is-step2';
+    s2.textContent = '③ 채우기 1~5';
     if (gauge) gauge.hidden = true;
     return;
   }
 
   if (st === 3) {
     const qn = Math.max(1, Math.min(5, Number(ST.qNum) || 1));
-    const stepName = PHASE_B_SHORT_STEP_NAMES[qn] || '신청페이지';
+    if (s0) { s0.className = 'hdr-proc-pill is-done'; s0.textContent = '✓ 소개'; }
+    if (conn0) conn0.className = 'hdr-proc-conn is-done';
     s1.className = 'hdr-proc-pill is-done';
     s1.textContent = '✓ 방향 잡기';
     if (conn) conn.className = 'hdr-proc-conn is-done';
     s2.className = 'hdr-proc-pill is-step2 is-active';
-    s2.textContent = '● 고마워톡 채우기 ' + qn + '/5 · ' + stepName;
+    s2.textContent = '③ 채우기 ' + qn + '/5';
     if (gauge) gauge.hidden = false;
     if (fill) fill.style.width = Math.round((qn / 5) * 100) + '%';
     return;
@@ -7159,22 +7764,26 @@ function renderHeaderProcessBar() {
 
   if (st === 'quick') {
     const qk = Math.max(1, Math.min(3, Number(ST.quickStep) || 1));
+    if (s0) { s0.className = 'hdr-proc-pill is-done'; s0.textContent = '✓ 소개'; }
+    if (conn0) conn0.className = 'hdr-proc-conn is-done';
     s1.className = 'hdr-proc-pill is-done';
     s1.textContent = '✓ 방향 잡기';
     if (conn) conn.className = 'hdr-proc-conn is-done';
     s2.className = 'hdr-proc-pill is-step2 is-active';
-    s2.textContent = '● 퀵 메시지 ' + qk + '/3';
+    s2.textContent = '● 퀵 ' + qk + '/3';
     if (gauge) gauge.hidden = false;
     if (fill) fill.style.width = Math.round((qk / 3) * 100) + '%';
     return;
   }
 
   // Stage 4(브랜드 확인) & Stage 5(최종 요약/완료)
+  if (s0) { s0.className = 'hdr-proc-pill is-done'; s0.textContent = '✓ 소개'; }
+  if (conn0) conn0.className = 'hdr-proc-conn is-done';
   s1.className = 'hdr-proc-pill is-done';
   s1.textContent = '✓ 방향 잡기';
   if (conn) conn.className = 'hdr-proc-conn is-done';
   s2.className = 'hdr-proc-pill is-step2 is-done';
-  s2.textContent = '✓ 고마워톡 채우기 완료';
+  s2.textContent = '✓ 채우기 완료';
   if (gauge) gauge.hidden = false;
   if (fill) fill.style.width = '100%';
 }
@@ -7183,6 +7792,10 @@ function syncHeaderBadge() {
   renderHeaderProcessBar();
   const badge = $('#partner-badge');
   if (!badge) return;
+  if (ST.stage === 'intro') {
+    badge.textContent = '고마워톡 소개';
+    return;
+  }
   if (ST.stage === 'brain' || ST.stage === 'mode') {
     badge.textContent = '방향 잡기';
     return;
@@ -7274,6 +7887,29 @@ const LOADING_CTRL = {
   titleLocked: false
 };
 
+function syncFloatingButtonPosition() {
+  const launcher = $('#flt-launcher');
+  if (!launcher) return;
+  let bottomPx = 86;
+  try {
+    if (ST.stage === 'brain') {
+      const sh = $('#bottom-action-sheet');
+      const h = (sh && !sh.classList.contains('is-sheet-hidden') && !sh.classList.contains('is-sheet-collapsed') && sh.offsetHeight)
+        ? sh.offsetHeight
+        : (ST.phaseAMode === 'confirm' ? 136 : 82);
+      bottomPx = Math.max(84, Math.min(200, h + 12));
+    } else if (ST.stage === 3) {
+      bottomPx = 86;
+    } else if (ST.stage === 'mode') {
+      bottomPx = 86;
+    } else {
+      const bar = $('#sticky-cta-bar');
+      bottomPx = (bar && !bar.hidden && bar.offsetHeight) ? Math.min(130, bar.offsetHeight + 12) : 82;
+    }
+  } catch (e) {}
+  launcher.style.setProperty('--flt-bottom-offset', bottomPx + 'px');
+}
+
 function syncFloatingWidgetVisibility() {
   const launcher = $('#flt-launcher');
   const backdrop = $('#flt-sheet-backdrop');
@@ -7294,11 +7930,98 @@ function syncFloatingWidgetVisibility() {
   const canShow = inConsultView && !LOADING_CTRL.active && !ST.isPhaseBridgeActive;
   launcher.hidden = !canShow;
   launcher.classList.toggle('is-gated', !canShow);
+  if (canShow) syncFloatingButtonPosition();
   if (backdrop) {
     backdrop.classList.toggle('is-gated', !canShow);
     if (!canShow) backdrop.hidden = true;
   }
   return canShow;
+}
+
+/* ═══════════════ V5.1-Step1 진행 중 AI 요청 즉시 중단 (AbortController + 입력 원문/횟수 원상복구) ═══════════════ */
+const ACTIVE_AI_ABORT = {
+  active: false,
+  cancelled: false,
+  controller: null,
+  pendingInputText: '',
+  pendingUserBubbleEl: null,
+  prevTurnsUsed: 0,
+  prevBrainDumpText: '',
+  prevHistoryLen: 0,
+  prevRawLogLen: 0,
+  prevPhaseAMode: 'input',
+  onCancel: null
+};
+
+function cancelActiveAiRequest() {
+  const hadAbort = !!(ACTIVE_AI_ABORT.active || ACTIVE_AI_ABORT.controller);
+  const wasLoading = !!LOADING_CTRL.active;
+  if (!hadAbort && !wasLoading) return false;
+
+  ACTIVE_AI_ABORT.cancelled = true;
+  ACTIVE_AI_ABORT.active = false;
+  if (ACTIVE_AI_ABORT.controller) {
+    try { ACTIVE_AI_ABORT.controller.abort(); } catch (e) {}
+    ACTIVE_AI_ABORT.controller = null;
+  }
+  hideLoadingOverlay(false);
+
+  if (typeof ACTIVE_AI_ABORT.onCancel === 'function') {
+    const fn = ACTIVE_AI_ABORT.onCancel;
+    ACTIVE_AI_ABORT.onCancel = null;
+    try { fn(); } catch (e) {}
+  }
+
+  // Phase A 분석 중단 시: 미완료 말풍선 정리 + 원문 입력창 복원 + 잔여 횟수 미차감 원상복구
+  const restoreText = ACTIVE_AI_ABORT.pendingInputText || '';
+  if (ACTIVE_AI_ABORT.pendingUserBubbleEl && ACTIVE_AI_ABORT.pendingUserBubbleEl.parentNode) {
+    try { ACTIVE_AI_ABORT.pendingUserBubbleEl.remove(); } catch (e) {}
+  }
+  ACTIVE_AI_ABORT.pendingUserBubbleEl = null;
+
+  if (ST.stage === 'brain') {
+    ST.phaseATurnsUsed = ACTIVE_AI_ABORT.prevTurnsUsed;
+    ST.brainDumpText = ACTIVE_AI_ABORT.prevBrainDumpText;
+    if (Array.isArray(ST.phaseAHistory) && ST.phaseAHistory.length > ACTIVE_AI_ABORT.prevHistoryLen) {
+      ST.phaseAHistory = ST.phaseAHistory.slice(0, ACTIVE_AI_ABORT.prevHistoryLen);
+    }
+    if (Array.isArray(ST.rawInterviewLog) && ST.rawInterviewLog.length > ACTIVE_AI_ABORT.prevRawLogLen) {
+      ST.rawInterviewLog = ST.rawInterviewLog.slice(0, ACTIVE_AI_ABORT.prevRawLogLen);
+    }
+    ST.isSending = false;
+    ST.lastSentText = '';
+    ST.lastSentAt = 0;
+    ST.phaseADraftText = restoreText;
+
+    if (ST.brainBriefing && (ACTIVE_AI_ABORT.prevPhaseAMode === 'confirm' || ACTIVE_AI_ABORT.prevPhaseAMode === 'revise')) {
+      renderBottomSheetPhaseAConfirm();
+    } else {
+      renderBottomSheetPhaseAInput(ACTIVE_AI_ABORT.prevPhaseAMode === 'followup' ? 'followup' : 'input');
+    }
+    revealBottomSheet(true);
+
+    const ta = $('#brain-dump-textarea');
+    const barEl = $('#gemini-chat-bar');
+    const sendBtn = $('#btn-gemini-send');
+    if (ta && restoreText) {
+      ta.value = restoreText;
+      syncGeminiChatBarHeight(ta, barEl, sendBtn);
+      if (sendBtn) sendBtn.disabled = false;
+    }
+    // 기존 빠른 답변 칩이 비활성화되었었다면 재활성화
+    const cs = $('#chat-stream');
+    if (cs) {
+      const groups = $$('.chat-quick-replies', cs);
+      const lastGroup = groups[groups.length - 1];
+      if (lastGroup) $$('.chat-quick-chip', lastGroup).forEach(b => { b.disabled = false; });
+    }
+    showBotToast('요청을 중단했어요. 입력창에 복원했습니다.');
+  } else {
+    showBotToast('진행 중인 작업을 중단했어요.');
+  }
+  ACTIVE_AI_ABORT.pendingInputText = '';
+  syncFloatingWidgetVisibility();
+  return true;
 }
 
 function extractLoadingEchoKeyword(rawText, maxChars, joinTwoQuotes) {
@@ -7816,9 +8539,13 @@ function resetInMemorySessionAndDraftState() {
   ST.userToken = '';
   ST.user = { kakao_user_id: '', name: '', phone: '', email: '' };
   ST.partnerInfo = { businessName: '', ownerName: '', phone: '', email: '', kakao_user_id: '', tier: '가망고객' };
-  ST.stage = 'brain';
+  ST.stage = 'intro';
+  ST.introSlide = 0;
+  ST.introCompleted = false;
   ST.campaignMode = 'FULL_SET';
   ST.brainDumpText = '';
+  ST.phaseADraftText = '';
+  ST.rawInterviewLog = [];
   ST.brainBriefing = null;
   ST.phaseAMode = 'input';
   ST.phaseAExamplesOpen = false;
@@ -7827,7 +8554,7 @@ function resetInMemorySessionAndDraftState() {
   ST.phaseATurnsUsed = 0;
   ST.phaseATurnLimit = PHASE_A_LIMIT_FREE;
   ST.phaseAHistory = [];
-  ST.phaseAConcept = { refinedCategory: '', toneStyle: '', campaignConcept: '', consultingReply: '', flowPreview: '', targetAudience: '', targetPainPoint: '', coreOffer: '', conceptSummary: '', landingStyle: '', keyPillars: [] };
+  ST.phaseAConcept = { refinedCategory: '', category6: '', category6Label: '', toneStyle: '', campaignConcept: '', consultingReply: '', flowPreview: '', targetAudience: '', targetPainPoint: '', coreOffer: '', conceptSummary: '', conversionGoal: '', landingStyle: '', keyPillars: [] };
   ST.landingStyle = '';
   ST.isSending = false;
   ST.lastSentText = '';
@@ -7836,6 +8563,8 @@ function resetInMemorySessionAndDraftState() {
   ST.phaseBOptions = [];
   ST.phaseBSelectedIdx = -1;
   ST.phaseBEditDrawerOpen = false;
+  ST.phaseBAltOpen = false;
+  ST.tabs5Drafts = (typeof createEmptyTabs5Drafts === 'function') ? createEmptyTabs5Drafts() : {};
   ST.followUpEnabled = true;
   ST.followUpSeries = [];
   ST.q4OpenEditIdx = -1;
@@ -7907,8 +8636,14 @@ function resetInMemorySessionAndDraftState() {
 
 function returnToAuthGate() {
   cancelActiveChatSequence();
+  if (typeof ACTIVE_AI_ABORT !== 'undefined' && ACTIVE_AI_ABORT && ACTIVE_AI_ABORT.controller) {
+    try { ACTIVE_AI_ABORT.controller.abort(); } catch (e) {}
+    ACTIVE_AI_ABORT.controller = null;
+    ACTIVE_AI_ABORT.active = false;
+  }
   closeExitConfirmModal();
   clearKakaoOAuthPending();
+  if (typeof clearTabAuthSession === 'function') clearTabAuthSession();
   purgeStaleDraftAndSessionStorage();
   resetInMemorySessionAndDraftState();
   hideLoadingOverlay(false);
@@ -7994,16 +8729,58 @@ function showQuotaBlockedGate(quota) {
   }
 }
 
-/* ═══════════════ V4.5 일 3,000원 서킷 브레이커 & 앞단 방향 잡기 횟수 제한 ═══════════════ */
+/* ═══════════════ V4.5~V5.1 서킷 브레이커 · 탭 세션 로그인 유지(sessionStorage) · 방향 잡기 전 플랜 공통 7회 ═══════════════ */
 const BILLING_SIM_STORAGE_KEY = 'gmt_v45_billing_state';
 const DEVICE_ID_STORAGE_KEY = 'gmt_device_uid';
 const LEGACY_DEVICE_ID_STORAGE_KEY = 'gmt_v45_device_id';
 const LAST_AUTH_SESSION_KEY = 'gmt_last_auth_session_v46';
-const PHASE_A_LIMIT_FREE = 3;
-const PHASE_A_LIMIT_PAID = 10;
-const DAILY_FREE_PHASE_A_LIMIT = 6;
+const TAB_AUTH_SESSION_KEY = 'gmt_tab_auth_session_v51';
+const PHASE_A_LIMIT_FREE = 7;
+const PHASE_A_LIMIT_PAID = 7;
+const DAILY_FREE_PHASE_A_LIMIT = 14;
 let vipBannerTimer = null;
 let vipBannerHideTimer = null;
+
+function saveTabAuthSession(partnerInfo, token, isAdminBypass, quotaObj) {
+  try {
+    if (typeof sessionStorage === 'undefined' || !sessionStorage) return false;
+    const payload = {
+      verified: true,
+      partnerInfo: partnerInfo || ST.partnerInfo,
+      user: ST.user,
+      token: token || ST.partnerToken || ST.userToken || '',
+      userToken: ST.userToken || token || '',
+      isAdminBypass: !!isAdminBypass,
+      quota: quotaObj || ST.quota,
+      savedAt: Date.now()
+    };
+    sessionStorage.setItem(TAB_AUTH_SESSION_KEY, JSON.stringify(payload));
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function loadTabAuthSession() {
+  try {
+    if (typeof sessionStorage === 'undefined' || !sessionStorage) return null;
+    const raw = sessionStorage.getItem(TAB_AUTH_SESSION_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || parsed.verified !== true) return null;
+    return parsed;
+  } catch (e) {
+    return null;
+  }
+}
+
+function clearTabAuthSession() {
+  try {
+    if (typeof sessionStorage !== 'undefined' && sessionStorage) {
+      sessionStorage.removeItem(TAB_AUTH_SESSION_KEY);
+    }
+  } catch (e) {}
+}
 
 function getTodayKstParts() {
   // KST(UTC+9) 자정 기준 일일 리셋
@@ -8159,9 +8936,16 @@ function showDailyFreeExhaustedGate() {
 
 async function checkDailyFreeRefreshGuardOnLoad() {
   if (kakaoCallbackPending) return { action: 'kakao_callback' };
-  // V4.6.1: 새로고침·재접속 시 자동 이어하기 전면 폐지 — 진행 초안·이전 로그인 세션만 비우고 100% #auth-gate 시작!
-  // (영구 기기ID gmt_device_uid, KST 일일 무료 카운터 gmt_free_daily_YYYYMMDD, 서킷 브레이커 상태는 100% 보존)
+  // V5.1-Step1: 현재 브라우저 탭 세션(sessionStorage)에 인증 상태가 살아 있으면 뒤로가기/새로고침 시 #auth-gate로 추방하지 않고 로그인 유지!
+  // (새 탭 첫 진입이나 명시적 로그아웃 returnToAuthGate 시에만 #auth-gate 노출)
   purgeStaleDraftAndSessionStorage();
+  const tabAuth = loadTabAuthSession();
+  if (!ST.verified && tabAuth && tabAuth.verified) {
+    if (tabAuth.user) ST.user = Object.assign({}, ST.user, tabAuth.user);
+    if (tabAuth.userToken) ST.userToken = tabAuth.userToken;
+    unlockPartnerApp(tabAuth.partnerInfo || {}, tabAuth.token || 'TAB_SESSION_RESTORED', !!tabAuth.isAdminBypass, tabAuth.quota);
+    return { action: 'tab_session_restored', dailyFreeUsed: getDailyFreePhaseACount() };
+  }
   if (!ST.verified) {
     if ($('#consult-app')) $('#consult-app').hidden = true;
     if ($('#quota-blocked-gate')) $('#quota-blocked-gate').hidden = true;
@@ -8176,21 +8960,25 @@ async function checkDailyFreeRefreshGuardOnLoad() {
 
 function handlePageshowRestore(event) {
   if (!event || !event.persisted) return false;
-  // 모바일 브라우저 뒤로가기 캐시(bfcache) 복원 시에도 이전 진행 화면에 갇히지 않고 무조건 #auth-gate로 복귀
+  // V5.1-Step1: 탭 세션(sessionStorage)에 인증이 살아 있으면 bfcache 뒤로가기 시 로그인 게이트로 쫓아내지 않고 세션 유지!
   const hasActiveCallback = (typeof location !== 'undefined') && /[?&]code=/.test(location.search || '') && hasValidKakaoOAuthPending();
   if (hasActiveCallback) return false;
+  if (ST.verified || loadTabAuthSession()) {
+    return false;
+  }
   returnToAuthGate();
   return true;
 }
 
 function getPhaseATurnState() {
   const paid = isPaidTier(ST.quota && ST.quota.tier);
+  // ★ V5.1-Step1: 모든 플랜 공통으로 1회 캠페인 기획 안에서 '방향 잡기' 대화 최대 7회(잔여 7회) 보장!
   const limit = paid ? PHASE_A_LIMIT_PAID : PHASE_A_LIMIT_FREE;
   const used = Math.max(0, Number(ST.phaseATurnsUsed) || 0);
   const campaignRemaining = Math.max(0, limit - used);
   const dailyUsed = paid ? 0 : getDailyFreePhaseACount();
   const dailyRemaining = paid ? 999 : Math.max(0, DAILY_FREE_PHASE_A_LIMIT - dailyUsed);
-  const remaining = paid ? campaignRemaining : Math.min(campaignRemaining, dailyRemaining);
+  const remaining = campaignRemaining;
   ST.phaseATurnLimit = limit;
   return {
     isPaid: paid,
@@ -8208,13 +8996,9 @@ function getPhaseATurnState() {
 function getPhaseAConfirmPlaceholder(turnStateOpt) {
   const ts = turnStateOpt || getPhaseATurnState();
   if (ts.locked) {
-    return ts.isPaid
-      ? '보완 대화가 완료되었어요. 위 버튼으로 진행해 주세요'
-      : '무료 대화가 끝났어요. 위 버튼으로 진행해 주세요';
+    return '방향 잡기 대화 7회를 모두 마쳤어요. 위 버튼으로 진행해 주세요';
   }
-  return ts.isPaid
-    ? ('보완할 내용을 적어주세요 (잔여 ' + ts.remaining + '회)')
-    : ('보완할 내용을 적어주세요 (무료 잔여 ' + ts.remaining + '회)');
+  return '보완 내용을 적어주세요 (엔터=줄바꿈 · 잔여 ' + ts.remaining + '회)';
 }
 
 function readEffectiveCircuitBreaker(serverCb) {
@@ -8627,11 +9411,13 @@ function unlockPartnerApp(partnerInfo, token, isAdminBypass, quotaInfo) {
   }
 
   renderQuotaBadge();
+  saveTabAuthSession(ST.partnerInfo, ST.partnerToken, ST.isAdminBypass, ST.quota);
   $('#auth-gate').hidden = true;
   $('#quota-blocked-gate').hidden = true;
   if ($('#circuit-closed-gate')) $('#circuit-closed-gate').hidden = true;
   $('#consult-app').hidden = false;
   if (IS_ADMIN_ENV) $('#btn-top-ai-cfg').hidden = false;
+  initNavHistoryGuard();
   resetConsultFlow();
   syncHeaderBadge();
   syncFloatingWidgetVisibility();
@@ -8706,63 +9492,306 @@ function bypassAuthForAdmin(customBiz, customOwner, customTierMode) {
   }
 }
 
-/* ═══════════════ 공통 네비게이션 & 진행률 바 (한글 큼직한 위치 표기 + 통합 뒤로가기) ═══════════════ */
+/* ═══════════════ V5.1-Step1 ① 고마워톡 소개 (4컷 게임 인트로 · AI 호출 0회 · 즉시 건너뛰기) ═══════════════ */
+const INTRO_SLIDES = [
+  {
+    cutNum: 1,
+    badge: '1 / 4 · 고마워톡이란?',
+    emoji: '💬',
+    pills: ['신청페이지', '고객 명단 확보', '내 카톡 채널 알림톡·시리즈'],
+    title: '신청페이지 하나로 명단 확보부터 카톡 자동 안내까지',
+    body: '신청페이지 하나로 <strong>고객 명단 확보</strong>부터 <strong>내 카카오톡 채널 알림톡(신청 직후 안내 + 며칠뒤/날짜지정 시리즈 발송)</strong>까지 이어지는 고객 모집·관리 프로그램입니다.'
+  },
+  {
+    cutNum: 2,
+    badge: '2 / 4 · 진행 방식 — 전문가 검수',
+    emoji: '🤝',
+    pills: ['1. 편하게 방향 대화', '2. 사람 전문가 검수·세팅'],
+    title: '문구를 완벽하게 직접 쓰실 필요 없어요',
+    body: '<strong>AI 고마워에게 편하게 방향만 말씀해 주시면</strong>, 이후 <strong>사람 전문가가 직접 검토하고 다듬어 세팅</strong>해 드립니다. 부담 없이 생각나는 대로 편하게 적어주세요.'
+  },
+  {
+    cutNum: 3,
+    badge: '3 / 4 · 편리한 사용 팁',
+    emoji: '✨',
+    pills: ['Enter = 줄바꿈', '↑ 버튼 = 전송', '💬 = 무료 질문 도우미'],
+    title: '엔터는 줄바꿈, 궁금한 건 파란 말풍선(💬)으로',
+    body: '채팅창에서 <strong>엔터(Enter) 키로 편하게 줄바꿈</strong>하고 우측 <strong>전송(↑) 버튼</strong>으로 보내세요. 진행 중 궁금한 점은 언제든 우측 <strong>파란 말풍선(💬)</strong> 버튼을 눌러 물어보세요.'
+  },
+  {
+    cutNum: 4,
+    badge: '4 / 4 · 플랜별 안내',
+    emoji: '🚀',
+    pills: [],
+    title: '우리 사업장에 맞는 플랜으로 운영해 보세요',
+    body: '',
+    isPlanSlide: true
+  }
+];
+
+function openIntroStage(slideIdx) {
+  if (typeof slideIdx === 'number' && slideIdx >= 0 && slideIdx < INTRO_SLIDES.length) {
+    ST.introSlide = slideIdx;
+  } else if (ST.introSlide < 0 || ST.introSlide >= INTRO_SLIDES.length) {
+    ST.introSlide = 0;
+  }
+  goStage('intro');
+  renderIntroStage();
+}
+
+function skipIntroToBrain() {
+  ST.introCompleted = true;
+  if (ST.phaseAChatSnapshotHtml || (Array.isArray(ST.phaseAHistory) && ST.phaseAHistory.length > 0)) {
+    restorePhaseABrainWithPreservedState();
+  } else {
+    openPhaseABrainStage(true);
+  }
+}
+
+function renderIntroStage() {
+  const pane = $('#stage-intro');
+  if (!pane) return;
+  const idx = Math.max(0, Math.min(INTRO_SLIDES.length - 1, Number(ST.introSlide) || 0));
+  ST.introSlide = idx;
+  const slide = INTRO_SLIDES[idx];
+  const isLast = idx === INTRO_SLIDES.length - 1;
+
+  const visualInner = slide.isPlanSlide
+    ? '<div class="intro-plan-table">' +
+        '<div class="intro-plan-row"><span class="intro-plan-name">🎯 무료체험</span><span class="intro-plan-desc">총 2회 캠페인 기획·제안서 체험</span></div>' +
+        '<div class="intro-plan-row"><span class="intro-plan-name">⭐ Starter</span><span class="intro-plan-desc">월 2회 캠페인 전문가 초기 세팅</span></div>' +
+        '<div class="intro-plan-row is-pro"><span class="intro-plan-name">👑 Pro</span><span class="intro-plan-desc">월 10회 캠페인 및 심화 시리즈 운영</span></div>' +
+      '</div>' +
+      '<div class="intro-turn-banner">💡 모든 플랜 공통! 1회 기획 시 방향 잡기 대화를 최대 <strong>7번</strong>까지 넉넉하게 나눌 수 있어요.</div>'
+    : '<div class="intro-visual-box">' +
+        '<div class="intro-visual-emoji" aria-hidden="true">' + slide.emoji + '</div>' +
+        '<div class="intro-flow-pills">' +
+          slide.pills.map((p, pi) =>
+            (pi > 0 ? '<span class="intro-flow-arrow" aria-hidden="true">→</span>' : '') +
+            '<span class="intro-flow-pill">' + esc(p) + '</span>'
+          ).join('') +
+        '</div>' +
+      '</div>';
+
+  const dotsHtml = '<div class="intro-dots" aria-label="소개 슬라이드 위치">' +
+    INTRO_SLIDES.map((_, di) => '<span class="intro-dot' + (di === idx ? ' is-active' : '') + '"></span>').join('') +
+  '</div>';
+
+  const navBtnsHtml = isLast
+    ? '<div class="intro-nav-stack">' +
+        '<div class="intro-nav-row">' +
+          '<button type="button" class="intro-btn-prev" id="btn-intro-prev">← 이전</button>' +
+          '<button type="button" class="btn-primary" id="btn-intro-start" style="flex:1">방향 잡기 시작하기 →</button>' +
+        '</div>' +
+      '</div>'
+    : '<div class="intro-nav-stack">' +
+        '<div class="intro-nav-row">' +
+          (idx > 0 ? '<button type="button" class="intro-btn-prev" id="btn-intro-prev">← 이전</button>' : '') +
+          '<button type="button" class="btn-primary" id="btn-intro-next" style="flex:1">다음 →</button>' +
+        '</div>' +
+        '<button type="button" class="intro-btn-skip-bottom" id="btn-intro-skip-bottom">건너뛰고 바로 방향 잡기 →</button>' +
+      '</div>';
+
+  pane.innerHTML =
+    '<div class="intro-slide-card" data-intro-cut="' + slide.cutNum + '">' +
+      '<div class="intro-card-top">' +
+        '<span class="intro-cut-badge">' + esc(slide.badge) + '</span>' +
+        '<button type="button" class="intro-skip-top" id="btn-intro-skip-top">건너뛰기 ⏭</button>' +
+      '</div>' +
+      visualInner +
+      '<h2 class="intro-slide-title">' + esc(slide.title) + '</h2>' +
+      (slide.body ? ('<p class="intro-slide-body">' + slide.body + '</p>') : '') +
+      dotsHtml +
+      navBtnsHtml +
+    '</div>';
+
+  if ($('#btn-intro-skip-top')) $('#btn-intro-skip-top').onclick = () => skipIntroToBrain();
+  if ($('#btn-intro-skip-bottom')) $('#btn-intro-skip-bottom').onclick = () => skipIntroToBrain();
+  if ($('#btn-intro-start')) $('#btn-intro-start').onclick = () => skipIntroToBrain();
+  if ($('#btn-intro-next')) {
+    $('#btn-intro-next').onclick = () => {
+      if (ST.introSlide < INTRO_SLIDES.length - 1) {
+        ST.introSlide++;
+        renderIntroStage();
+      } else {
+        skipIntroToBrain();
+      }
+    };
+  }
+  if ($('#btn-intro-prev')) {
+    $('#btn-intro-prev').onclick = () => {
+      if (ST.introSlide > 0) {
+        ST.introSlide--;
+        renderIntroStage();
+      }
+    };
+  }
+  syncFloatingWidgetVisibility();
+}
+
+/* ═══════════════ 공통 네비게이션 · history.pushState / popstate 통합 단계 스택 ═══════════════ */
 const STAGE_LABELS = {
+  intro: '① 고마워톡 소개',
   mode: '시작 방식 선택',
-  brain: '1단계 · 캠페인 이야기',
+  brain: '② 방향 잡기',
   quick: '⚡ 단발 · 시리즈 퀵 모드',
   1: '1단계 · 업종 선택',
   2: '2단계 · 카톡 흐름 선택',
-  3: '3단계 · 맞춤 질문',
+  3: '③ 고마워톡 채우기',
   4: '4단계 · 브랜드 스타일',
   5: '5단계 · 최종 확인'
 };
 
-function handleHeaderBackClick() {
+let isHandlingPopstate = false;
+let navHistoryInitialized = false;
+
+function initNavHistoryGuard() {
+  try {
+    if (typeof history === 'undefined' || !history || typeof history.pushState !== 'function') return;
+    if (!navHistoryInitialized) {
+      history.replaceState({ gmtRoot: true, stage: 'root' }, '');
+      history.pushState({ gmtNav: true, stage: 'entry' }, '');
+      navHistoryInitialized = true;
+    }
+  } catch (e) {}
+}
+
+function pushNavHistoryState(stageTag, qNumOpt) {
+  if (isHandlingPopstate || !ST.verified) return;
+  try {
+    if (typeof history === 'undefined' || !history || typeof history.pushState !== 'function') return;
+    const cur = history.state;
+    const nextQ = stageTag === 3 ? (Number(qNumOpt || ST.qNum) || 1) : 0;
+    if (cur && cur.gmtNav && cur.stage === stageTag && (cur.qNum || 0) === nextQ) return;
+    history.pushState({ gmtNav: true, stage: stageTag, qNum: nextQ, ts: Date.now() }, '');
+  } catch (e) {}
+}
+
+function snapshotPhaseABeforeLeave() {
+  const cs = $('#chat-stream');
+  if (cs && cs.innerHTML.trim()) {
+    ST.phaseAChatSnapshotHtml = cs.innerHTML;
+  }
+  const ta = $('#brain-dump-textarea');
+  if (ta) {
+    ST.phaseADraftText = ta.value || '';
+  }
+}
+
+function restorePhaseABrainWithPreservedState() {
   cancelActiveChatSequence();
-  if (ST.stage === 'quick') {
-    if (ST.quickStep > 1) {
-      renderQuickStep(ST.quickStep - 1);
-      return;
+  ST.chatInitialized = true;
+  bindChatStreamDelegatedEvents();
+  const cs = $('#chat-stream');
+  if (cs && ST.phaseAChatSnapshotHtml) {
+    cs.innerHTML = ST.phaseAChatSnapshotHtml;
+    cleanupEmptyBotGroups(cs);
+  }
+  goStage('brain');
+  if (ST.brainBriefing) {
+    renderBottomSheetPhaseAConfirm();
+  } else {
+    renderBottomSheetPhaseAInput(ST.phaseAMode === 'followup' ? 'followup' : 'input');
+  }
+  revealBottomSheet(true);
+  const ta = $('#brain-dump-textarea');
+  if (ta && ST.phaseADraftText) {
+    ta.value = ST.phaseADraftText;
+    syncGeminiChatBarHeight(ta, $('#gemini-chat-bar'), $('#btn-gemini-send'));
+  }
+  scrollChatToBottom();
+}
+
+function handlePopstateBack() {
+  if (!ST.verified) return;
+  isHandlingPopstate = true;
+  try {
+    handleHeaderBackClick(true);
+    // 항상 1단계 안전 가드 엔트리를 유지해 다음 뒤로가기에서도 앱 이탈/로그인 추방 방지
+    if (typeof history !== 'undefined' && history && typeof history.pushState === 'function') {
+      history.pushState({ gmtNav: true, stage: ST.stage, qNum: ST.stage === 3 ? (ST.qNum || 1) : 0 }, '');
     }
-    if (isPaidTier(ST.quota && ST.quota.tier)) { openKgmModeStage(true); return; }
-    returnToAuthGate();
+  } finally {
+    isHandlingPopstate = false;
+  }
+}
+
+function handleHeaderBackClick(fromPopstate) {
+  // 1) 열려 있는 팝업/모달이 있으면 최우선으로 해당 팝업만 닫기 (뒤로가기 단계 이탈 금지!)
+  const exitModal = $('#exit-confirm-modal');
+  if (exitModal && !exitModal.hidden) {
+    closeExitConfirmModal();
     return;
   }
-  if (ST.stage === 'brain') {
-    if (ST.phaseAMode === 'revise' && ST.brainBriefing) {
-      ST.phaseAMode = 'confirm';
-      renderBottomSheetPhaseAConfirm();
-      revealBottomSheet(true);
-      return;
-    }
-    if (ST.phaseAMode === 'confirm') {
-      ST.phaseAMode = 'input';
-      renderBottomSheetPhaseAInput('input');
-      revealBottomSheet(true);
-      return;
-    }
-    if (isPaidTier(ST.quota && ST.quota.tier)) { openKgmModeStage(true); return; }
-    returnToAuthGate();
+  if (LOADING_CTRL.active || ACTIVE_AI_ABORT.active) {
+    cancelActiveAiRequest();
     return;
   }
-  if (ST.stage === 1) { openPhaseABrainStage(false); return; }
-  if (ST.stage === 2) { goStage(1); return; }
+  const fltBackdrop = $('#flt-sheet-backdrop');
+  if (fltBackdrop && !fltBackdrop.hidden) {
+    closeFloatingWidget();
+    return;
+  }
+  const aiModal = $('#ai-modal');
+  if (aiModal && !aiModal.hidden) {
+    aiModal.hidden = true;
+    return;
+  }
+
+  cancelActiveChatSequence();
+
+  // 2) 단계별 안전 역순 복귀 (채우기 5/5 -> 4/5 -> 3/5 -> 2/5 -> 1/5 -> ② 방향 잡기(대화·텍스트 100% 보존) -> ① 소개 -> 방식 선택 -> 최상위 종료 확인 모달)
+  if (ST.stage === 5) {
+    if (ST.submitted) { resetConsultFlow(); return; }
+    renderStage4BrandAssets();
+    goStage(4);
+    return;
+  }
+  if (ST.stage === 4) {
+    jumpToInterviewQuestion(Consult.TOTAL_Q);
+    return;
+  }
   if (ST.stage === 3) {
-    if (ST.qNum > 1) { jumpToInterviewQuestion(ST.qNum - 1); return; }
-    if (ST.brainBriefing) {
+    if (ST.qNum > 1) {
+      jumpToInterviewQuestion(ST.qNum - 1);
+      return;
+    }
+    if (ST.brainBriefing || ST.phaseAChatSnapshotHtml || (Array.isArray(ST.phaseAHistory) && ST.phaseAHistory.length > 0)) {
       restorePhaseAConfirmFromPhaseB();
       return;
     }
     goStage(2);
     return;
   }
-  if (ST.stage === 4) { jumpToInterviewQuestion(Consult.TOTAL_Q); return; }
-  if (ST.stage === 5) {
-    if (ST.submitted) { resetConsultFlow(); return; }
-    renderStage4BrandAssets();
-    goStage(4);
+  if (ST.stage === 2) { goStage(1); return; }
+  if (ST.stage === 1) { restorePhaseABrainWithPreservedState(); return; }
+  if (ST.stage === 'quick') {
+    if (ST.quickStep > 1) {
+      renderQuickStep(ST.quickStep - 1);
+      return;
+    }
+    if (isPaidTier(ST.quota && ST.quota.tier)) { openKgmModeStage(true); return; }
+    openExitConfirmModal();
+    return;
   }
+  if (ST.stage === 'brain') {
+    snapshotPhaseABeforeLeave();
+    openIntroStage(ST.introSlide || 0);
+    return;
+  }
+  if (ST.stage === 'intro') {
+    if (isPaidTier(ST.quota && ST.quota.tier)) {
+      openKgmModeStage(true);
+      return;
+    }
+    openExitConfirmModal();
+    return;
+  }
+  if (ST.stage === 'mode') {
+    openExitConfirmModal();
+    return;
+  }
+  openExitConfirmModal();
 }
 
 function updateStickyCtaBar() {
@@ -8774,8 +9803,8 @@ function updateStickyCtaBar() {
   });
   if (cap) { cap.hidden = true; cap.textContent = ''; }
 
-  // V4.3: KGM 2단 분리 워크스페이스(mode / brain / 3 / quick)에서는 #bottom-action-sheet의 단일 메인 버튼만 노출 (중복 버튼 0개 보장!)
-  if (ST.stage === 'mode' || ST.stage === 'brain' || ST.stage === 3 || ST.stage === 'quick') {
+  // V4.3~V5.1: intro / mode / brain / 3 / quick 에서는 각 영역 전용 CTA만 노출
+  if (ST.stage === 'intro' || ST.stage === 'mode' || ST.stage === 'brain' || ST.stage === 3 || ST.stage === 'quick') {
     if (bar) bar.hidden = true;
     return;
   }
@@ -8833,13 +9862,13 @@ function goStage(n) {
     shellEl.classList.toggle('is-phase-b', n === 3);
   }
 
-  ['mode', 'brain', 'quick', 1, 2, 3, 4, 5].forEach(k => {
+  ['intro', 'mode', 'brain', 'quick', 1, 2, 3, 4, 5].forEach(k => {
     const pane = $('#stage-' + k);
     if (pane) pane.hidden = (k !== n);
   });
 
   let pct = 10;
-  if (n === 'mode') pct = 10;
+  if (n === 'intro' || n === 'mode') pct = 5;
   else if (n === 'brain') pct = ST.phaseAMode === 'confirm' ? 16 : 10;
   else if (n === 'quick') pct = Math.round(((ST.quickStep || 1) / 3) * 100);
   else if (n === 3) pct = Math.round(((ST.qNum || 1) / Consult.TOTAL_Q) * 100);
@@ -8855,7 +9884,6 @@ function goStage(n) {
     const meta = Consult.Q_META[ST.qNum - 1] || Consult.Q_META[0];
     labelText = meta ? meta.courseLabel : '① 신청페이지';
     if (progTop) progTop.hidden = true;
-    // V4.6: 기존 헤더 아래 중복 단계 캡슐 줄(#q-course-bar)은 프로세스 중심 헤더에 통합·슬림화하여 모바일 세로 시야 극대화!
     if (courseBar) courseBar.hidden = true;
   } else {
     if (progTop) progTop.hidden = true;
@@ -8868,10 +9896,10 @@ function goStage(n) {
 
   const modeBadgeEl = $('#hdr-mode-badge');
   const progWrapEl = $('#hdr-progress-wrap');
-  const isPhaseAHeader = (n === 'brain' || n === 'mode');
+  const isPhaseAHeader = (n === 'intro' || n === 'brain' || n === 'mode');
   if (modeBadgeEl) {
     modeBadgeEl.hidden = !isPhaseAHeader;
-    if (isPhaseAHeader) modeBadgeEl.textContent = '방향 잡기';
+    if (isPhaseAHeader) modeBadgeEl.textContent = n === 'intro' ? '고마워톡 소개' : '방향 잡기';
   }
   if (progWrapEl) {
     progWrapEl.hidden = isPhaseAHeader;
@@ -8884,7 +9912,7 @@ function goStage(n) {
       progNumEl.textContent = (ST.quickStep || 1) + '/3';
     } else if (n === 3) {
       progNumEl.textContent = (ST.qNum || 1) + '/' + Consult.TOTAL_Q;
-    } else if (n === 'mode' || n === 'brain') {
+    } else if (n === 'intro' || n === 'mode' || n === 'brain') {
       progNumEl.textContent = '0/5';
     } else if (typeof n === 'number') {
       progNumEl.textContent = n + '/5';
@@ -8892,15 +9920,17 @@ function goStage(n) {
       progNumEl.textContent = '0/5';
     }
   }
-  if (!isKgmStage) {
+  if (!isKgmStage && n !== 'intro') {
     playKgmChatTyping(String(n));
   }
 
   const hdrBack = $('#btn-header-back');
   if (hdrBack) {
-    const isRoot = (n === 'mode') || (n === 'brain' && ST.phaseAMode === 'input' && !isPaidTier(ST.quota && ST.quota.tier));
+    const isRoot = (n === 'mode') || (n === 'intro' && !isPaidTier(ST.quota && ST.quota.tier));
     hdrBack.classList.toggle('is-placeholder', isRoot);
   }
+
+  pushNavHistoryState(n, n === 3 ? ST.qNum : 0);
 
   if (!isKgmStage && stageVp) stageVp.scrollTop = 0;
   if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
@@ -8911,21 +9941,26 @@ function goStage(n) {
       if (!isKgmStage && $('#stage-viewport')) $('#stage-viewport').scrollTop = 0;
       if (isKgmStage) scrollChatToBottom();
       if (n === 3) centerActiveCourseChip();
+      syncFloatingButtonPosition();
     });
   }
   updateStickyCtaBar();
+  syncFloatingButtonPosition();
   saveInterviewDraft();
 }
 
 function resetConsultFlow() {
-  // V4.6 무료 회원 일일 6회 소진 시 초기화/새 캠페인 시작 즉시 차단 (유료는 자유)
   const isPaidReset = isPaidTier(ST.quota && ST.quota.tier);
   if (!isPaidReset && getDailyFreePhaseACount() >= DAILY_FREE_PHASE_A_LIMIT) {
     showDailyFreeExhaustedGate();
     return;
   }
   ST.campaignMode = 'FULL_SET';
+  ST.introSlide = 0;
+  ST.introCompleted = false;
   ST.brainDumpText = '';
+  ST.phaseADraftText = '';
+  ST.rawInterviewLog = [];
   ST.brainBriefing = null;
   ST.phaseAMode = 'input';
   ST.phaseAExamplesOpen = false;
@@ -8934,7 +9969,7 @@ function resetConsultFlow() {
   ST.phaseATurnsUsed = 0;
   ST.phaseATurnLimit = isPaidReset ? PHASE_A_LIMIT_PAID : PHASE_A_LIMIT_FREE;
   ST.phaseAHistory = [];
-  ST.phaseAConcept = { refinedCategory: '', toneStyle: '', campaignConcept: '', consultingReply: '', flowPreview: '', targetAudience: '', targetPainPoint: '', coreOffer: '', conceptSummary: '', landingStyle: '', keyPillars: [] };
+  ST.phaseAConcept = { refinedCategory: '', category6: '', category6Label: '', toneStyle: '', campaignConcept: '', consultingReply: '', flowPreview: '', targetAudience: '', targetPainPoint: '', coreOffer: '', conceptSummary: '', conversionGoal: '', landingStyle: '', keyPillars: [] };
   ST.landingStyle = '';
   ST.isSending = false;
   ST.lastSentText = '';
@@ -8955,6 +9990,8 @@ function resetConsultFlow() {
   ST.phaseBOptions = [];
   ST.phaseBSelectedIdx = -1;
   ST.phaseBEditDrawerOpen = false;
+  ST.phaseBAltOpen = false;
+  ST.tabs5Drafts = (typeof createEmptyTabs5Drafts === 'function') ? createEmptyTabs5Drafts() : {};
   cancelActiveChatSequence();
   ST.chatInitialized = false;
   ST.prefilledQMap = { 1: false, 2: false, 3: false, 4: false, 5: false };
@@ -9026,11 +10063,11 @@ function resetConsultFlow() {
   renderStage1Sectors();
   resetChatStream();
 
-  // V4.3: 유료 파트너(Starter/Pro)는 KGM 채팅+바텀시트 모드 선택으로, 가망고객은 Phase A 열린 컨설팅으로 직행!
+  // V5.1-Step1: 유료 파트너(Starter/Pro)는 방식 선택 화면('mode')으로, 가망고객은 ① 고마워톡 소개('intro', 즉시 건너뛰기 지원)로 진입!
   if (isPaidTier(ST.quota && ST.quota.tier)) {
     openKgmModeStage(true);
   } else {
-    openPhaseABrainStage(true);
+    openIntroStage(0);
   }
 }
 
@@ -11536,6 +12573,11 @@ async function generateAndSubmitCampaign() {
       phaseAConcept: ST.phaseAConcept,
       brainBriefing: ST.brainBriefing,
       landingStyle: ST.landingStyle || (ST.phaseAConcept && ST.phaseAConcept.landingStyle) || (ST.brainBriefing && (ST.brainBriefing.selectedLandingStyle || ST.brainBriefing.recommendedLandingStyle)) || '',
+      category6: toCleanDisplayText((ST.phaseAConcept && ST.phaseAConcept.category6) || (ST.brainBriefing && ST.brainBriefing.category6), ''),
+      conversionGoal: toCleanDisplayText((ST.phaseAConcept && ST.phaseAConcept.conversionGoal) || (ST.brainBriefing && ST.brainBriefing.conversionGoal), ''),
+      rawInterviewLog: Array.isArray(ST.rawInterviewLog) ? ST.rawInterviewLog.slice() : [],
+      tabs5Drafts: ST.tabs5Drafts || createEmptyTabs5Drafts(),
+      userEditedQ: ST.userEditedQ || {},
       refinedCategory: toCleanDisplayText((ST.phaseAConcept && ST.phaseAConcept.refinedCategory) || ST.subIndustry, ''),
       targetAudience: toCleanDisplayText(ST.phaseAConcept && ST.phaseAConcept.targetAudience, ''),
       targetPainPoint: toCleanDisplayText(ST.phaseAConcept && ST.phaseAConcept.targetPainPoint, ''),
@@ -11765,16 +12807,16 @@ async function generateAndSubmitCampaign() {
 /* ── V4.0 Phase 3: 자유 이야기 보드 (예시 칩 · AI 컨설팅 브리핑 · 5단 코스 자동 초안 채움 & 빈칸 점프) ── */
 const BRAIN_DUMP_EXAMPLES = [
   {
-    title: '🏋️ PT·피트니스 체험 모집 & 쿠폰 자동화',
-    text: '3040 직장인 대상으로 6주 체형 교정 체험을 모집하고 싶어요. 신청할 때 관심 부위(거북목 / 복부 / 하체)를 고르게 하고, 신청 즉시 접수 확인 첫 알림톡을 보낸 뒤 1일·3일 뒤에 첫 방문 할인 쿠폰 광고를 자동으로 보내고 싶어요.'
+    title: '🏋️ 로컬 매장 · PT 체험 방문 & 예약 신청',
+    text: '3040 직장인 대상으로 6주 체형 교정 무료체험 방문 예약을 받고 싶어요. 신청할 때 관심 부위(거북목 / 복부 / 하체)를 고르게 하고, 방문 후 정규 등록으로 이어지게 만들고 싶어요.'
   },
   {
-    title: '🏫 학원 입시 설명회 예약 & 정각 리마인드',
-    text: '중3·고1 학부모님 대상으로 12월 24일 오전 9시 30분 겨울방학 수학 입시 설명회 참석자를 모으고 싶어요. 신청 시 자녀 학년을 질문으로 받고, 즉시 오시는 길 첫 알림톡을 보낸 뒤 설명회 당일 정각에 입장 안내를 보내주세요.'
+    title: '🩺 센터 · 병의원 정밀 상담 & 진단 문의',
+    text: '말이 늦거나 발달이 걱정되어 고민하는 영유아 부모님께 무료 발달 관찰 체크리스트를 안내하고, 부담 없이 1:1 정밀 상담 예약까지 연결하고 싶어요.'
   },
   {
     title: '🍎 산지직송 과일 사전예약 & 단골 재구매',
-    text: '햇부사 사과 수확 알림을 기다리는 고객을 모으고 싶어요. 선호 구성(가정용 5kg / 선물세트)을 설문으로 받고, 즉시 접수 확인 알림톡 후 다음 날 단골 전용 특가 혜택 광고를 보내고 싶습니다.'
+    text: '햇부사 사과 수확 알림을 기다리는 고객에게 가정용 5kg·선물세트 사전예약 주문을 받고, 단골 재구매로 이어지게 하고 싶습니다.'
   }
 ];
 
@@ -11978,12 +13020,14 @@ function revealBottomSheet(immediate) {
     sh.classList.remove('is-sheet-collapsed', 'is-sheet-hidden');
     if (shouldPinTop) resetPhaseBSheetScrollTop();
     scrollChatToBottom();
+    syncFloatingButtonPosition();
     return;
   }
   const wasHidden = sh.classList.contains('is-sheet-collapsed') || sh.classList.contains('is-sheet-hidden');
   if (!wasHidden) {
     if (shouldPinTop) resetPhaseBSheetScrollTop();
     scrollChatToBottom();
+    syncFloatingButtonPosition();
     return;
   }
   sh.classList.remove('is-sheet-collapsed');
@@ -11995,11 +13039,13 @@ function revealBottomSheet(immediate) {
       sh.classList.remove('is-sheet-hidden');
       if (shouldPinTop) resetPhaseBSheetScrollTop();
       scrollChatToBottom();
+      syncFloatingButtonPosition();
     });
   } else {
     sh.classList.remove('is-sheet-hidden');
     if (shouldPinTop) resetPhaseBSheetScrollTop();
     scrollChatToBottom();
+    syncFloatingButtonPosition();
   }
 }
 
@@ -12028,7 +13074,7 @@ function ensureChatDateCapsule() {
 
 function appendUserChatBubble(text) {
   const cs = $('#chat-stream');
-  if (!cs || !String(text || '').trim()) return;
+  if (!cs || !String(text || '').trim()) return null;
   ensureChatDateCapsule();
   const row = document.createElement('div');
   row.className = 'chat-user-row';
@@ -12037,6 +13083,7 @@ function appendUserChatBubble(text) {
     '<div class="chat-user-bubble">' + esc(String(text).trim()).replace(/\n/g, '<br>') + '</div>';
   cs.appendChild(row);
   scrollChatToBottom();
+  return row;
 }
 
 function appendBotChatSequence(bubbles, opts) {
@@ -12292,17 +13339,31 @@ function bindGeminiChatBarEvents(opts) {
     syncGeminiChatBarHeight(ta, barEl, sendBtn);
     ta.oninput = () => {
       syncGeminiChatBarHeight(ta, barEl, sendBtn);
+      ST.phaseADraftText = ta.value || '';
       if (opts.syncBrainDumpText) {
         ST.brainDumpText = (ta.value || '').trim();
       }
     };
+    // ★ V5.1-Step1 수술 1: PC·모바일 공통 Enter(단독/Shift/Ctrl/Meta 모두) = 무조건 줄바꿈(\n), 전송 절대 금지!
+    // 메시지 전송은 오직 우측 [↑] 전송 버튼(#btn-gemini-send) 직접 클릭/터치 시에만 실행!
     ta.onkeydown = e => {
       if (!e) return;
       if (e.isComposing || e.keyCode === 229) return;
-      if (e.key === 'Enter' && !e.shiftKey) {
-        e.preventDefault();
-        if (ST.isSending) return;
-        if (sendBtn && !sendBtn.disabled) runBrainDumpAnalysis();
+      if (e.key === 'Enter') {
+        if (e.ctrlKey || e.metaKey) {
+          if (typeof e.preventDefault === 'function') e.preventDefault();
+          const start = typeof ta.selectionStart === 'number' ? ta.selectionStart : (ta.value || '').length;
+          const end = typeof ta.selectionEnd === 'number' ? ta.selectionEnd : start;
+          const v = ta.value || '';
+          ta.value = v.slice(0, start) + '\n' + v.slice(end);
+          if (typeof ta.setSelectionRange === 'function') {
+            try { ta.setSelectionRange(start + 1, start + 1); } catch (ex) {}
+          }
+          syncGeminiChatBarHeight(ta, barEl, sendBtn);
+          ST.phaseADraftText = ta.value || '';
+        }
+        // 일반 Enter / Shift+Enter는 textarea 기본 줄바꿈(\n)만 허용하고 절대 전송하지 않음
+        return;
       }
     };
   }
@@ -12323,9 +13384,10 @@ function renderBottomSheetPhaseAInput(mode) {
   const isRevise = ST.phaseAMode === 'revise';
   const isFollowUp = ST.phaseAMode === 'followup';
   const showFirstTurnHelpers = (ST.phaseAMode === 'input' && !ST.phaseAHasSubmitted);
+  const ts = getPhaseATurnState();
   const placeholderText = isRevise
-    ? '보완·추가할 내용을 적어주세요...'
-    : '고마워에게 편하게 적어주세요...';
+    ? '보완·추가할 내용을 적어주세요 (엔터=줄바꿈 · 잔여 ' + ts.remaining + '회)'
+    : '고마워에게 편하게 적어주세요 (엔터=줄바꿈 · 잔여 ' + ts.remaining + '회)';
 
   const helperHtml = showFirstTurnHelpers
     ? '<div class="gemini-examples-card" id="brain-example-chips"' + (ST.phaseAExamplesOpen ? '' : ' hidden') + '>' +
@@ -12341,13 +13403,27 @@ function renderBottomSheetPhaseAInput(mode) {
       '</div>'
     : '';
 
-  sh.innerHTML =
-    helperHtml +
-    buildGeminiChatBarHtml(placeholderText);
+  const earlyProceedHtml = (ST.phaseATurnsUsed >= 1 && ST.brainBriefing)
+    ? '<button type="button" class="sheet-primary-btn" id="btn-phase-a-confirm">이 방향으로 고마워톡 내용 채우기 →</button>'
+    : '';
 
-  bindGeminiChatBarEvents({ syncBrainDumpText: !isRevise && !isFollowUp });
+  sh.innerHTML =
+    earlyProceedHtml +
+    helperHtml +
+    buildGeminiChatBarHtml(placeholderText, { locked: ts.locked });
+
+  if ($('#btn-phase-a-confirm')) {
+    $('#btn-phase-a-confirm').onclick = () => proceedFromBrainBriefingToPinpointQ();
+  }
+  if (!ts.locked) {
+    bindGeminiChatBarEvents({ syncBrainDumpText: !isRevise && !isFollowUp });
+  }
 
   const ta = $('#brain-dump-textarea');
+  if (ta && ST.phaseADraftText) {
+    ta.value = ST.phaseADraftText;
+    syncGeminiChatBarHeight(ta, $('#gemini-chat-bar'), $('#btn-gemini-send'));
+  }
   if ($('#btn-toggle-brain-examples')) {
     $('#btn-toggle-brain-examples').onclick = () => {
       ST.phaseAExamplesOpen = !ST.phaseAExamplesOpen;
@@ -12359,6 +13435,7 @@ function renderBottomSheetPhaseAInput(mode) {
         tgl.setAttribute('aria-expanded', ST.phaseAExamplesOpen ? 'true' : 'false');
       }
       scrollChatToBottom();
+      syncFloatingButtonPosition();
     };
   }
   $$('[data-brain-ex-fill]', sh).forEach(btn => {
@@ -12380,11 +13457,13 @@ function renderBottomSheetPhaseAInput(mode) {
   });
   if ($('#btn-brain-to-sectors')) {
     $('#btn-brain-to-sectors').onclick = () => {
+      snapshotPhaseABeforeLeave();
       renderStage1Sectors();
       goStage(1);
     };
   }
   scrollChatToBottom();
+  syncFloatingButtonPosition();
 }
 
 function renderBottomSheetPhaseAConfirm() {
@@ -12403,11 +13482,17 @@ function renderBottomSheetPhaseAConfirm() {
   }
   if (!turnState.locked) {
     bindGeminiChatBarEvents({ syncBrainDumpText: false });
+    const ta = $('#brain-dump-textarea');
+    if (ta && ST.phaseADraftText) {
+      ta.value = ST.phaseADraftText;
+      syncGeminiChatBarHeight(ta, $('#gemini-chat-bar'), $('#btn-gemini-send'));
+    }
   }
 
   const hdrBack = $('#btn-header-back');
   if (hdrBack) hdrBack.classList.remove('is-placeholder');
   scrollChatToBottom();
+  syncFloatingButtonPosition();
 }
 
 function getLandingStyleMetaSafe(styleKey) {
@@ -12420,51 +13505,20 @@ function getLandingStyleMetaSafe(styleKey) {
     label: '공감·스토리형',
     shortLabel: '공감·스토리',
     icon: '💛',
-    flow: ['고민 공감 질문', '안심 브릿지', '일상 실천 3단계 가이드', '진정성 스토리·추천 대상', '부담 없는 가이드 신청'],
-    ctaTone: '부담 없는 무료 가이드·체크리스트 신청'
+    flow: [],
+    ctaTone: ''
   };
 }
 
-function buildLandingStylePreviewInnerHtml(styleKey) {
-  const meta = getLandingStyleMetaSafe(styleKey);
-  const flowStr = Array.isArray(meta.flow) ? meta.flow.join(' → ') : '';
-  return (
-    '<div class="landing-style-preview-title">' + esc(meta.icon + ' ' + meta.label) + ' 5단 설득 흐름</div>' +
-    '<div class="landing-style-flow">' + esc(flowStr) + '</div>' +
-    '<div class="landing-style-cta">CTA 톤 · ' + esc(meta.ctaTone || '') + '</div>'
-  );
-}
-
-function buildPhaseASummaryCardHtml(res, activeStyleKey) {
-  const recKey = (Consult && typeof Consult.normalizeLandingStyle === 'function'
-    ? Consult.normalizeLandingStyle(res.recommendedLandingStyle)
-    : '') || 'empathy_story';
-  const curKey = (Consult && typeof Consult.normalizeLandingStyle === 'function'
-    ? Consult.normalizeLandingStyle(activeStyleKey || res.selectedLandingStyle || recKey)
-    : '') || recKey;
-  const recMeta = getLandingStyleMetaSafe(recKey);
-  const styleKeys = (Consult && Array.isArray(Consult.LANDING_STYLE_KEYS))
-    ? Consult.LANDING_STYLE_KEYS
-    : ['empathy_story', 'authority_expert', 'benefit_commerce', 'event_recruit'];
-
-  const toneBadgeHtml = res.toneStyle
-    ? ' <span style="display:inline-block;margin-left:4px;padding:2px 7px;border-radius:99px;background:#EDE9FE;color:#5B21B6;font-size:11px;font-weight:800">' + esc(res.toneStyle) + '</span>'
+// ★ V5.1-Step1 수술 4: 파트너 대상 4대 랜딩 스타일 카드·질문 완전 제거 ➔ 오직 3대 핵심 방향 팩트(① 핵심 대상 · ② 핵심 제안 · ③ 연결 목적)만 간결하게 표시!
+function buildPhaseASummaryCardHtml(res) {
+  const cat6Label = toCleanDisplayText(res.category6Label, '');
+  const catBadgeHtml = cat6Label
+    ? '<span class="phase-a-cat-badge">' + esc(cat6Label) + '</span>'
     : '';
   const targetText = toCleanDisplayText(res.targetAudience || res.targetPainPoint, (ST.subIndustry || '핵심 타깃') + ' 관심 고객');
-  const conceptText = toCleanDisplayText(res.conceptSummary || res.coreOffer || res.cleanTopic, (ST.subIndustry || '맞춤 캠페인') + ' 핵심 가치 제안');
-  const reasonText = toCleanDisplayText(res.recommendedLandingStyleReason, recMeta.bestFor || '');
-
-  const chipsHtml = styleKeys.map(k => {
-    const m = getLandingStyleMetaSafe(k);
-    const isSel = k === curKey;
-    const isRec = k === recKey;
-    const cls = 'landing-style-chip' + (isSel ? ' is-selected' : '') + (isRec ? ' is-recommended' : '');
-    return (
-      '<button type="button" class="' + cls + '" data-landing-style-chip="' + esc(k) + '" aria-pressed="' + (isSel ? 'true' : 'false') + '" title="' + esc(m.label) + '">' +
-        esc(m.icon + ' ' + (m.shortLabel || m.label)) +
-      '</button>'
-    );
-  }).join('');
+  const offerText = toCleanDisplayText(res.coreOffer || res.conceptSummary || res.cleanTopic, (ST.subIndustry || '맞춤 캠페인') + ' 핵심 제안');
+  const goalText = toCleanDisplayText(res.conversionGoal, '신청 후 상담·방문·참여 연결');
 
   const adviceList = Array.isArray(res.adviceList) ? res.adviceList : [];
   const adviceNoteHtml = adviceList.length
@@ -12472,34 +13526,26 @@ function buildPhaseASummaryCardHtml(res, activeStyleKey) {
     : '';
 
   return (
-    '<div class="chat-summary-chip">✨ ' + esc(ST.subIndustry || res.refinedCategory || '캠페인 방향') + toneBadgeHtml + '</div>' +
+    '<div class="chat-summary-chip">✨ ' + esc(ST.subIndustry || res.refinedCategory || '캠페인 방향') + catBadgeHtml + '</div>' +
     '<div class="phase-a-card-list">' +
       '<div class="phase-a-card-item">' +
         '<div class="phase-a-card-label"><span>① 핵심 대상</span></div>' +
         '<div class="phase-a-card-val">' + esc(targetText) + '</div>' +
       '</div>' +
       '<div class="phase-a-card-item">' +
-        '<div class="phase-a-card-label"><span>② 핵심 컨셉</span></div>' +
-        '<div class="phase-a-card-val">' + esc(conceptText) + '</div>' +
+        '<div class="phase-a-card-label"><span>② 핵심 제안</span></div>' +
+        '<div class="phase-a-card-val">' + esc(offerText) + '</div>' +
       '</div>' +
-      '<div class="landing-style-widget" data-landing-style-widget="1" data-selected-style="' + esc(curKey) + '">' +
-        '<div class="phase-a-card-label">' +
-          '<span>③ 랜딩 스타일</span>' +
-          '<span class="landing-style-ai-badge">✨ AI 추천 · ' + esc(recMeta.shortLabel || recMeta.label) + '</span>' +
-        '</div>' +
-        (reasonText ? ('<div class="landing-style-reason">' + esc(reasonText) + '</div>') : '') +
-        '<div class="landing-style-grid" role="group" aria-label="4대 랜딩 설득 스타일 비교 선택">' +
-          chipsHtml +
-        '</div>' +
-        '<div class="landing-style-preview" data-landing-style-preview="1">' +
-          buildLandingStylePreviewInnerHtml(curKey) +
-        '</div>' +
+      '<div class="phase-a-card-item">' +
+        '<div class="phase-a-card-label"><span>③ 연결 목적</span></div>' +
+        '<div class="phase-a-card-val">' + esc(goalText) + '</div>' +
       '</div>' +
     '</div>' +
     adviceNoteHtml
   );
 }
 
+// 조종석(LandingBuilder V5.0) 호환용 내부 기록 헬퍼 (파트너 화면에는 스타일 카드 노출 없음)
 function selectPhaseALandingStyle(styleKey) {
   const norm = (Consult && typeof Consult.normalizeLandingStyle === 'function')
     ? Consult.normalizeLandingStyle(styleKey)
@@ -12509,22 +13555,7 @@ function selectPhaseALandingStyle(styleKey) {
   if (ST.phaseAConcept) ST.phaseAConcept.landingStyle = norm;
   if (ST.brainBriefing) ST.brainBriefing.selectedLandingStyle = norm;
   if (ST.customScenarioData) ST.customScenarioData.landingStyle = norm;
-  // 스타일 전환 시 1/5 배치 캐시 키 무효화 (추가 API 호출 0회, 1/5 진입 시 반영)
   ST.examplesPrefetchKey = '';
-
-  const cs = $('#chat-stream');
-  if (cs) {
-    $$('[data-landing-style-widget]', cs).forEach(widget => {
-      widget.setAttribute('data-selected-style', norm);
-      $$('[data-landing-style-chip]', widget).forEach(chip => {
-        const isSel = chip.getAttribute('data-landing-style-chip') === norm;
-        chip.classList.toggle('is-selected', isSel);
-        chip.setAttribute('aria-pressed', isSel ? 'true' : 'false');
-      });
-      const prevEl = widget.querySelector('[data-landing-style-preview]');
-      if (prevEl) prevEl.innerHTML = buildLandingStylePreviewInnerHtml(norm);
-    });
-  }
   return norm;
 }
 
@@ -12534,6 +13565,7 @@ function buildQuickRepliesHtml(quickReplies) {
     : [];
   if (!list.length) return '';
   return (
+    '<div class="chat-quick-guide">👇 아래 보기를 선택하거나, 하단 채팅창에 편하게 적어주세요 (엔터는 줄바꿈)</div>' +
     '<div class="chat-quick-replies" role="group" aria-label="빠른 답변 선택">' +
       list.map(txt =>
         '<button type="button" class="chat-quick-chip" data-quick-reply="' + esc(txt) + '">' + esc(txt) + '</button>'
@@ -12551,14 +13583,6 @@ function bindChatStreamDelegatedEvents() {
   cs.addEventListener('click', e => {
     const target = e && e.target && e.target.closest ? e.target : null;
     if (!target) return;
-    const styleChip = target.closest('[data-landing-style-chip]');
-    if (styleChip) {
-      e.preventDefault();
-      e.stopPropagation();
-      const key = styleChip.getAttribute('data-landing-style-chip');
-      if (key) selectPhaseALandingStyle(key);
-      return;
-    }
     const quickChip = target.closest('[data-quick-reply]');
     if (quickChip) {
       e.preventDefault();
@@ -12570,7 +13594,8 @@ function bindChatStreamDelegatedEvents() {
       if (groupEl) {
         $$('.chat-quick-chip', groupEl).forEach(b => { b.disabled = true; });
       }
-      if (/이\s*방향\s*그대로\s*내용\s*채우러/.test(replyText) && ST.brainBriefing) {
+      // ★ V5.1-Step1 확정형 칩 클릭 시 AI 재호출 0회 · 횟수 미차감으로 즉시 ③ 고마워톡 채우기 1/5 이동!
+      if (/네,?\s*이\s*방향이\s*맞아요|이대로\s*내용\s*채우러|이\s*방향\s*그대로/.test(replyText) && ST.brainBriefing) {
         proceedFromBrainBriefingToPinpointQ();
       } else {
         runBrainDumpAnalysis(replyText);
@@ -12591,22 +13616,20 @@ async function runBrainDumpAnalysis(overrideText) {
     return null;
   }
 
-  // ★ V4.9.1 1,500ms 동일 텍스트 디바운스 가드 (중복 말풍선 + 무료 횟수 2중 차감 원천 봉쇄)
+  // ★ V4.9.1 1,500ms 동일 텍스트 디바운스 가드 (중복 말풍선 + 횟수 2중 차감 원천 봉쇄)
   const nowTs = Date.now();
   if (ST.lastSentText === rawInput && (nowTs - (ST.lastSentAt || 0)) < 1500) {
     return null;
   }
 
-  // V4.5 / V4.6 앞단 방향 잡기 횟수 제한(무료 3회/일 6회 · 유료 10회) & 무료 서킷 브레이커 이중 가드
+  // ★ V5.1-Step1 모든 플랜 공통 '방향 잡기' 최대 7회(잔여 7회) 가드 & 무료 서킷 브레이커
   const preTurnState = getPhaseATurnState();
   if (preTurnState.locked) {
     if (ST.brainBriefing) {
       renderBottomSheetPhaseAConfirm();
       revealBottomSheet(true);
     }
-    showBotToast(preTurnState.isPaid
-      ? '보완 대화가 완료되었어요. 위 버튼으로 진행해 주세요!'
-      : '무료 대화가 끝났어요. 위 버튼으로 진행해 주세요!');
+    showBotToast('방향 잡기 대화 7회를 모두 마쳤어요. 아래 버튼으로 다음 단계로 이동해 주세요!');
     return null;
   }
   if (!preTurnState.isPaid) {
@@ -12617,10 +13640,19 @@ async function runBrainDumpAnalysis(overrideText) {
     }
   }
 
+  // ★ V5.1-Step1 중단([✕ 중단]) 복구용 스냅샷 기록 + AbortController 준비
+  const prevTurnsSnap = Number(ST.phaseATurnsUsed) || 0;
+  const prevBrainDumpSnap = ST.brainDumpText || '';
+  const prevHistoryLenSnap = Array.isArray(ST.phaseAHistory) ? ST.phaseAHistory.length : 0;
+  const prevRawLogLenSnap = Array.isArray(ST.rawInterviewLog) ? ST.rawInterviewLog.length : 0;
+  const prevPhaseAModeSnap = ST.phaseAMode || 'input';
+  const abortCtrl = (typeof AbortController === 'function') ? new AbortController() : null;
+
   // 동기식 잠금 즉시 설정 + 전송 버튼 disabled/로딩 상태 동기화 + 입력창 즉시 비움
   ST.isSending = true;
   ST.lastSentText = rawInput;
   ST.lastSentAt = nowTs;
+  ST.phaseADraftText = '';
   const sendBtnNow = $('#btn-gemini-send');
   if (sendBtnNow) {
     sendBtnNow.disabled = true;
@@ -12636,29 +13668,50 @@ async function runBrainDumpAnalysis(overrideText) {
   const wasRevise = (ST.phaseAMode === 'revise' || ST.phaseAMode === 'confirm');
   const wasFollowUp = ST.phaseAMode === 'followup';
   const prevBriefingSnap = ST.brainBriefing ? Object.assign({}, ST.brainBriefing) : null;
+  const isFinalTurnNow = (prevTurnsSnap + 1) >= preTurnState.limit;
 
   // 사용자가 입력 후 전송하면 예시 UI는 화면에서 영구 소멸 + 분석·응답 중 바텀 시트 숨김!
   ST.phaseAHasSubmitted = true;
   ST.phaseAExamplesOpen = false;
   if ($('#brain-examples-toggle-wrap')) $('#brain-examples-toggle-wrap').remove();
   if ($('#brain-example-chips')) $('#brain-example-chips').remove();
-  // 기존 빠른 답변 칩 비활성화
   const csNow = $('#chat-stream');
   if (csNow) {
     $$('.chat-quick-chip', csNow).forEach(b => { b.disabled = true; });
   }
-  appendUserChatBubble(rawInput);
+  const userBubbleEl = appendUserChatBubble(rawInput);
   hideBottomSheet();
 
   if (!Array.isArray(ST.phaseAHistory)) ST.phaseAHistory = [];
   ST.phaseAHistory.push({ role: 'user', text: rawInput });
-  if (ST.phaseAHistory.length > 16) ST.phaseAHistory = ST.phaseAHistory.slice(-16);
+  if (ST.phaseAHistory.length > 20) ST.phaseAHistory = ST.phaseAHistory.slice(-20);
 
-  // 수정·보완 또는 업종만 말한 뒤 이어 적기인 경우 기존 맥락과 결합하되, 수정 요청 원문은 별도 전달
+  // ★ V5.1-Step1 무손실 원문 대화 로그 기록 (요약 손실 0건)
+  if (!Array.isArray(ST.rawInterviewLog)) ST.rawInterviewLog = [];
+  ST.rawInterviewLog.push({
+    turn: ST.rawInterviewLog.length + 1,
+    role: 'partner',
+    text: rawInput,
+    timestamp: new Date().toISOString()
+  });
+
   const combinedRaw = (wasRevise || wasFollowUp) && ST.brainDumpText
     ? (ST.brainDumpText + '\n' + rawInput).trim()
     : rawInput;
   ST.brainDumpText = combinedRaw;
+
+  // ACTIVE_AI_ABORT 등록 (로딩 팝업 [✕ 중단] / 뒤로가기 시 즉시 abort + 복구)
+  ACTIVE_AI_ABORT.active = true;
+  ACTIVE_AI_ABORT.cancelled = false;
+  ACTIVE_AI_ABORT.controller = abortCtrl;
+  ACTIVE_AI_ABORT.pendingInputText = rawInput;
+  ACTIVE_AI_ABORT.pendingUserBubbleEl = userBubbleEl;
+  ACTIVE_AI_ABORT.prevTurnsUsed = prevTurnsSnap;
+  ACTIVE_AI_ABORT.prevBrainDumpText = prevBrainDumpSnap;
+  ACTIVE_AI_ABORT.prevHistoryLen = prevHistoryLenSnap;
+  ACTIVE_AI_ABORT.prevRawLogLen = prevRawLogLenSnap;
+  ACTIVE_AI_ABORT.prevPhaseAMode = prevPhaseAModeSnap;
+  ACTIVE_AI_ABORT.onCancel = null;
 
   const quickPreview = Consult.localAnalyzeBrainDump(combinedRaw, {
     sectorId: ST.sectorId,
@@ -12666,11 +13719,12 @@ async function runBrainDumpAnalysis(overrideText) {
     isRevision: wasRevise,
     reviseRequest: wasRevise ? rawInput : '',
     previousBriefing: prevBriefingSnap,
-    conversationHistory: ST.phaseAHistory
+    conversationHistory: ST.phaseAHistory,
+    isFinalTurn: isFinalTurnNow
   });
   const safeLoadingBadge = (quickPreview && quickPreview.subIndustry && quickPreview.subIndustry !== '맞춤 캠페인')
     ? quickPreview.subIndustry
-    : '이야기 핵심 정리 중';
+    : '핵심 방향 정리 중';
 
   showLoadingOverlay(wasRevise ? '고마워가 캠페인 방향을 다듬고 있어요' : '고마워가 핵심 방향을 정리하고 있어요', {
     subject: safeLoadingBadge,
@@ -12678,14 +13732,14 @@ async function runBrainDumpAnalysis(overrideText) {
     startPct: 24,
     echoSteps: wasRevise
       ? [
-          '요청하신 수정 방향·핵심 대상 파악 중',
-          '핵심 컨셉과 4대 랜딩 설득 구조 매칭 중',
-          '새 캠페인 방향과 확인 질문 정리 중'
+          '수정 요청하신 핵심 대상·제안 파악 중',
+          '연결 목적과 캠페인 방향 재정리 중',
+          '깔끔한 요약 카드 준비 중'
         ]
       : [
-          '입력하신 핵심 비즈니스 의도 파악 중',
-          '핵심 대상·컨셉과 4대 랜딩 스타일 분석 중',
-          '맞춤 캠페인 방향 브리핑 정리 중'
+          '말씀하신 사업 의도와 대상 파악 중',
+          '핵심 제안과 연결 목적 3가지 정리 중',
+          '방향 요약 카드 준비 중'
         ]
   });
 
@@ -12699,27 +13753,39 @@ async function runBrainDumpAnalysis(overrideText) {
       deviceId: getDeviceId(),
       tier: (ST.quota && ST.quota.tier) || '가망고객',
       chatPhase: wasRevise ? 'phase_a_revise' : 'phase_a',
-      isNewSession: !wasRevise && ST.phaseATurnsUsed === 0,
+      isNewSession: !wasRevise && prevTurnsSnap === 0,
       isRevision: wasRevise,
       reviseRequest: wasRevise ? rawInput : '',
       previousBriefing: prevBriefingSnap,
       conversationHistory: ST.phaseAHistory.slice(-10),
       sectorId: ST.sectorId,
-      subIndustry: ST.subIndustry
+      subIndustry: ST.subIndustry,
+      isFinalTurn: isFinalTurnNow,
+      signal: abortCtrl ? abortCtrl.signal : undefined
     });
 
-    // 1회 호출 차감 (무료: 캠페인당 최대 3회 + 일일 안전상한 6회 / 유료: 캠페인당 최대 10회)
-    ST.phaseATurnsUsed = (Number(ST.phaseATurnsUsed) || 0) + 1;
+    // 중단 버튼이 이미 눌렸다면 결과 반영 및 횟수 차감 절대 금지!
+    if (ACTIVE_AI_ABORT.cancelled || (abortCtrl && abortCtrl.signal && abortCtrl.signal.aborted)) {
+      return null;
+    }
+
+    ACTIVE_AI_ABORT.active = false;
+    ACTIVE_AI_ABORT.controller = null;
+    ACTIVE_AI_ABORT.pendingUserBubbleEl = null;
+    ACTIVE_AI_ABORT.pendingInputText = '';
+
+    // 정상 완료된 경우에만 1회 차감 (최대 7회)
+    ST.phaseATurnsUsed = prevTurnsSnap + 1;
     if (!preTurnState.isPaid) {
       incrementDailyFreePhaseACount(1);
     }
 
+    // 4대 스타일은 조종석(LandingBuilder) 호환용으로 내부에만 조용히 기록 (파트너 화면 비노출)
     const resolvedStyle = (Consult && typeof Consult.normalizeLandingStyle === 'function'
-      ? Consult.normalizeLandingStyle(res.selectedLandingStyle || res.recommendedLandingStyle || ST.landingStyle)
+      ? Consult.normalizeLandingStyle(res.internalStyleHint || res.selectedLandingStyle || res.recommendedLandingStyle || ST.landingStyle)
       : '') || 'empathy_story';
-    res.recommendedLandingStyle = (Consult && typeof Consult.normalizeLandingStyle === 'function'
-      ? Consult.normalizeLandingStyle(res.recommendedLandingStyle)
-      : '') || resolvedStyle;
+    res.internalStyleHint = resolvedStyle;
+    res.recommendedLandingStyle = resolvedStyle;
     res.selectedLandingStyle = resolvedStyle;
 
     ST.brainBriefing = res;
@@ -12731,6 +13797,8 @@ async function runBrainDumpAnalysis(overrideText) {
     ST.extractedGoal = '';
     ST.phaseAConcept = {
       refinedCategory: toCleanDisplayText(res.refinedCategory || res.subIndustry, ''),
+      category6: toCleanDisplayText(res.category6, 'consult_inquiry'),
+      category6Label: toCleanDisplayText(res.category6Label, '상담·진단·문의 접수'),
       toneStyle: toCleanDisplayText(res.toneStyle, ''),
       campaignConcept: toCleanDisplayText(res.campaignConcept, ''),
       consultingReply: toCleanDisplayText(res.consultingReply, ''),
@@ -12739,6 +13807,7 @@ async function runBrainDumpAnalysis(overrideText) {
       targetPainPoint: toCleanDisplayText(res.targetPainPoint, ''),
       coreOffer: toCleanDisplayText(res.coreOffer || res.cleanTopic, ''),
       conceptSummary: toCleanDisplayText(res.conceptSummary || res.coreOffer || res.cleanTopic, ''),
+      conversionGoal: toCleanDisplayText(res.conversionGoal, ''),
       landingStyle: resolvedStyle,
       keyPillars: Array.isArray(res.keyPillars) ? res.keyPillars.map(x => toCleanDisplayText(x, '')).filter(Boolean).slice(0, 6) : []
     };
@@ -12777,9 +13846,9 @@ async function runBrainDumpAnalysis(overrideText) {
     hideLoadingOverlay(true);
 
     const postTurnState = getPhaseATurnState();
-    // 짧은 기관명·직함 소개 입력 시: 성급히 결론짓지 않고 자연스럽게 타깃·고민 되묻기 + 빠른 답변 칩 (카톡 흐름·알림톡 언급 0건)
+    // 짧은 기관명·직함 소개 입력 시: 단일 핵심 질문 + 빠른 답변 칩 (마지막 턴 제외)
     if (res.needsTopicFollowUp && !postTurnState.locked) {
-      const followUpPlain = res.gomawarFollowUp || ('**' + ST.subIndustry + '**의 전문성이 돋보이시네요! 이번에 어떤 고객의 어떤 고민을 가장 먼저 도와드리고 싶으신가요?');
+      const followUpPlain = res.gomawarFollowUp || ('**' + ST.subIndustry + '** 확인했어요! 이번에 어떤 고객에게 무엇을 가장 먼저 알리고 싶으신가요?');
       ST.phaseAHistory.push({ role: 'assistant', text: followUpPlain.replace(/\*\*/g, '') });
       const qrHtml = buildQuickRepliesHtml(res.quickReplies);
       const followUpHtml = '<div>' + formatGomawarHtml(followUpPlain) + '</div>' + qrHtml;
@@ -12792,30 +13861,39 @@ async function runBrainDumpAnalysis(overrideText) {
       return res;
     }
 
-    // ★ V4.9.1 전문 디렉터 방식 3단 말풍선:
-    //   [말풍선 1] 핵심 이해 브리핑
-    //   [말풍선 2] 방향 잡기 3요소 요약 카드 (① 핵심 대상 · ② 핵심 컨셉 · ③ 4대 랜딩 스타일 원클릭 비교·선택 — 카톡 흐름 0건!)
-    //   [말풍선 3] 전문가 확인 질문 + 빠른 답변 칩 2~3개
+    // ★ V5.1-Step1 깔끔한 3대 방향 요약 출력:
+    //   [말풍선 1] 핵심 이해 브리핑 (알림톡·4대스타일·카피질문 0건)
+    //   [말풍선 2] 3대 핵심 방향 요약 카드 (① 핵심 대상 · ② 핵심 제안 · ③ 연결 목적 — 4대 스타일 카드 완전 제거!)
+    //   [말풍선 3] 잔여 1회 이상: 1턴 1결정 단일 확인 질문 + 안내문 + 칩 2~3개 / 마지막 7회째(잔여 0회): 물음표 없는 마무리 안내!
     const briefingText = String(res.consultingReply || res.gomawarSummary || res.summaryLine1 || '').trim();
-    const summaryCardHtml = buildPhaseASummaryCardHtml(res, resolvedStyle);
-    const followQText = String(res.followUpQuestion || '').trim() ||
-      (wasRevise
-        ? '수정해 드린 핵심 대상·컨셉과 랜딩 스타일이 마음에 드시나요? 더 강조하고 싶은 포인트가 있으면 편하게 적어주세요!'
-        : '위 **핵심 대상·컨셉·랜딩 스타일** 중 더 뾰족하게 다듬고 싶은 부분이 있으신가요? 편하게 답해 주시거나 바로 다음 단계로 넘어가셔도 좋아요!');
-    const quickChipsHtml = postTurnState.locked ? '' : buildQuickRepliesHtml(res.quickReplies);
-    const questionBubbleHtml = '<div>' + formatGomawarHtml(followQText) + '</div>' + quickChipsHtml;
+    const summaryCardHtml = buildPhaseASummaryCardHtml(res);
 
     const outBubbles = [];
     if (briefingText) {
-      outBubbles.push(formatGomawarHtml(briefingText));
+      const safeBriefing = postTurnState.locked ? briefingText.replace(/\?/g, '.') : briefingText;
+      outBubbles.push(formatGomawarHtml(safeBriefing));
     }
     outBubbles.push({ html: summaryCardHtml, className: 'is-summary-card' });
-    outBubbles.push(questionBubbleHtml);
 
-    ST.phaseAHistory.push({
-      role: 'assistant',
-      text: [briefingText, res.targetAudience, res.conceptSummary, followQText].filter(Boolean).join(' / ')
-    });
+    if (postTurnState.locked) {
+      // ★ 마지막 7회째(잔여 0회): 물음표(?) 추가 질문 절대 출력 금지!
+      const finalCloseText = '방향 잡기 대화 7회를 모두 마쳤어요! 위 정리된 3가지 핵심 방향을 바탕으로 아래 **[이 방향으로 고마워톡 내용 채우기 →]** 버튼을 눌러 다음 단계로 이동해 주세요.';
+      outBubbles.push(formatGomawarHtml(finalCloseText));
+      ST.phaseAHistory.push({
+        role: 'assistant',
+        text: [briefingText, res.targetAudience, res.coreOffer, res.conversionGoal, finalCloseText].filter(Boolean).join(' / ')
+      });
+    } else {
+      const followQText = String(res.followUpQuestion || '').trim() ||
+        '위 3가지 핵심 방향(대상 · 제안 · 연결 목적)이 파트너님 의도와 맞으실까요?';
+      const quickChipsHtml = buildQuickRepliesHtml(res.quickReplies);
+      const questionBubbleHtml = '<div>' + formatGomawarHtml(followQText) + '</div>' + quickChipsHtml;
+      outBubbles.push(questionBubbleHtml);
+      ST.phaseAHistory.push({
+        role: 'assistant',
+        text: [briefingText, res.targetAudience, res.coreOffer, res.conversionGoal, followQText].filter(Boolean).join(' / ')
+      });
+    }
 
     const okConfirm = await appendBotChatSequence(outBubbles);
     if (okConfirm && ST.stage === 'brain') {
@@ -12825,6 +13903,13 @@ async function runBrainDumpAnalysis(overrideText) {
     saveInterviewDraft();
     return res;
   } catch (err) {
+    // ★ V5.1-Step1 사용자 [✕ 중단] AbortError 처리: 이미 복구 완료되었으므로 에러 토스트/상태 덮어쓰기 금지!
+    if (ACTIVE_AI_ABORT.cancelled || (err && (err.name === 'AbortError' || err.code === 'USER_ABORTED'))) {
+      return null;
+    }
+    ACTIVE_AI_ABORT.active = false;
+    ACTIVE_AI_ABORT.controller = null;
+    ACTIVE_AI_ABORT.pendingUserBubbleEl = null;
     hideLoadingOverlay(false);
     if (err && err.circuitBlocked) {
       showCircuitClosedGate(err.data && err.data.circuitBreaker, { alreadyCountedOnServer: false });
@@ -12836,7 +13921,7 @@ async function runBrainDumpAnalysis(overrideText) {
       if (!ST.brainBriefing) ST.brainBriefing = quickPreview;
       renderBottomSheetPhaseAConfirm();
       revealBottomSheet(true);
-      showBotToast('오늘 무료 대화 횟수(6회)를 모두 사용했어요. 위 버튼으로 계속 진행해 주세요!');
+      showBotToast('오늘 무료 대화 횟수를 모두 사용했어요. 위 버튼으로 계속 진행해 주세요!');
       return null;
     }
     if (ST.brainBriefing && wasRevise) {
@@ -12920,23 +14005,48 @@ function restorePhaseAConfirmFromPhaseB() {
     if (ST.phaseAChatSnapshotHtml) {
       cs.innerHTML = ST.phaseAChatSnapshotHtml;
       cleanupEmptyBotGroups(cs);
-      if (ST.landingStyle) selectPhaseALandingStyle(ST.landingStyle);
     } else {
       resetChatStream();
       ensureChatDateCapsule();
       const fallbackCard = ST.brainBriefing
-        ? { html: buildPhaseASummaryCardHtml(ST.brainBriefing, ST.landingStyle), className: 'is-summary-card' }
+        ? { html: buildPhaseASummaryCardHtml(ST.brainBriefing), className: 'is-summary-card' }
         : ('<div class="chat-summary-chip">✨ ' + esc(ST.subIndustry || '맞춤 캠페인') + '</div><div><span class="kw-accent">' + esc(ST.subIndustry || '맞춤 캠페인') + '</span> 방향으로 정리된 상태예요.</div>');
       appendBotChatSequence([
         fallbackCard,
-        '파트너님, 제가 정리한 <span class="kw-accent">이 캠페인 방향</span>이 맞으신가요? 보완하고 싶은 점이 있다면 아래에 바로 적어주세요!'
+        '파트너님, 정리된 3가지 핵심 방향을 확인하시고 보완할 점이 있다면 아래에 편하게 적어주세요.'
       ], { instant: true, skipSheetDelay: true, keepSheet: true });
     }
   }
   goStage('brain');
   renderBottomSheetPhaseAConfirm();
   revealBottomSheet(true);
+  const ta = $('#brain-dump-textarea');
+  if (ta && ST.phaseADraftText) {
+    ta.value = ST.phaseADraftText;
+    syncGeminiChatBarHeight(ta, $('#gemini-chat-bar'), $('#btn-gemini-send'));
+  }
   scrollChatToBottom();
+}
+
+function hydrateFiveTabHitlDraftsFromPhaseA() {
+  const built = (Consult && typeof Consult.buildFiveTabHitlDrafts === 'function')
+    ? Consult.buildFiveTabHitlDrafts({
+        refinedCategory: (ST.phaseAConcept && ST.phaseAConcept.refinedCategory) || ST.subIndustry,
+        subIndustry: ST.subIndustry,
+        targetAudience: (ST.phaseAConcept && ST.phaseAConcept.targetAudience) || (ST.brainBriefing && ST.brainBriefing.targetAudience) || '',
+        targetPainPoint: (ST.phaseAConcept && ST.phaseAConcept.targetPainPoint) || '',
+        coreOffer: (ST.phaseAConcept && ST.phaseAConcept.coreOffer) || ST.customScenarioInput || '',
+        conversionGoal: (ST.phaseAConcept && ST.phaseAConcept.conversionGoal) || (ST.brainBriefing && ST.brainBriefing.conversionGoal) || '',
+        prefilledAnswers: ST.answers || {}
+      })
+    : createEmptyTabs5Drafts();
+  if (!ST.tabs5Drafts) ST.tabs5Drafts = createEmptyTabs5Drafts();
+  if (!ST.tabs5Drafts.tab1_landing.draft_copy) ST.tabs5Drafts.tab1_landing.draft_copy = built.tab1_landing.draft_copy;
+  if (!ST.tabs5Drafts.tab2_questions.draft_questions) ST.tabs5Drafts.tab2_questions.draft_questions = built.tab2_questions.draft_questions;
+  if (!ST.tabs5Drafts.tab3_first_alimtalk.draft_message) ST.tabs5Drafts.tab3_first_alimtalk.draft_message = built.tab3_first_alimtalk.draft_message;
+  if (!ST.answers[1]) ST.answers[1] = ST.tabs5Drafts.tab1_landing.draft_copy;
+  if (!ST.answers[2]) ST.answers[2] = ST.tabs5Drafts.tab2_questions.draft_questions;
+  if (!ST.answers[3]) ST.answers[3] = ST.tabs5Drafts.tab3_first_alimtalk.draft_message;
 }
 
 async function proceedFromBrainBriefingToPinpointQ() {
@@ -12944,20 +14054,17 @@ async function proceedFromBrainBriefingToPinpointQ() {
   cancelActiveChatSequence();
   ST.phaseAConfirmed = true;
 
-  // 뒤로가기(<) 복원을 위해 앞단 Phase A 대화 말풍선 전체 스냅샷 보존
-  const cs = $('#chat-stream');
-  if (cs && cs.innerHTML.trim()) {
-    ST.phaseAChatSnapshotHtml = cs.innerHTML;
-  }
+  // 뒤로가기(<) 복원을 위해 앞단 Phase A 대화 말풍선 및 작성 중 텍스트 전체 스냅샷 보존
+  snapshotPhaseABeforeLeave();
+  hydrateFiveTabHitlDraftsFromPhaseA();
   hideBottomSheet();
 
-  // 약 1.85초 모드 전환 브릿지 화면 연출(윙크 ➔ 손 인사 3회 ➔ 밝은 미소 안착)과 동시에 Phase B 추천 보기 백그라운드 바인딩
+  // 약 1.85초 모드 전환 브릿지 화면 연출과 동시에 Phase B 추천 보기 백그라운드 바인딩
   await Promise.all([
     showPhaseTransitionBridge(1850),
     ensureStage3ExamplesBound({ silent: true })
   ]);
 
-  // 앞단 Phase A의 긴 주관식 스크롤을 깨끗이 비우고 새 화면에서 1/5부터 산뜻하게 시작!
   resetChatStream();
   ST.qNum = 1;
   hidePhaseTransitionBridge();
@@ -13049,18 +14156,296 @@ function renderCurrentQuestion() {
   jumpToInterviewQuestion(ST.qNum || 1);
 }
 
-/* ── Phase B: 고마워톡 5대 단계(1/5 ~ 5/5) 객관식 보기 선택 + 선택 바탕 수정(Pick-and-Edit) ── */
+/* ── V5.1-Step1 Phase B: 5개 영역 자동 배치 컨펌 + 꼭 쓸 사진/참고 이미지 분리 + 알림톡 실제 링크 전용(3~5만) + 요청 메모 ── */
 const PHASE_B_CHAT_PROMPTS = {
-  1: '<span class="kw-accent">① 신청페이지</span>에 담을 핵심 주제를 골라주세요.',
-  2: '<span class="kw-accent">② 신청질문</span>을 넣어 고객 유형별 맞춤 카톡을 보낼까요?',
-  3: '신청 즉시 나가는 <span class="kw-accent">③ 첫 알림톡</span>을 골라주세요. (순수 접수 안내)',
-  4: '신청 후 <span class="kw-accent">④ 며칠 뒤 자동 광고</span> 흐름을 골라볼까요?',
-  5: '<span class="kw-accent">⑤ 특정 날짜 지정 발송</span>이 필요하신가요?'
+  1: '잡힌 방향대로 <span class="kw-accent">1/5 신청페이지</span> 초안을 배치했어요. 문구를 확인·수정하시고, 꼭 넣을 사진이나 참고 이미지가 있다면 첨부해 주세요.',
+  2: '<span class="kw-accent">2/5 신청질문</span> 초안을 배치했어요. 수정하거나 질문 없이 간단히 받기(건너뛰기)를 선택하실 수 있어요.',
+  3: '신청 직후 발송되는 <span class="kw-accent">3/5 신청직후 첫 알림톡</span> 초안이에요. 문구 확인과 함께 실제 연결할 링크가 있다면 입력해 주세요.',
+  4: '<span class="kw-accent">4/5 며칠뒤 알림톡</span> 시리즈 초안이에요. 발송 간격·문구와 실제 연결할 링크, 요청 메모를 확인해 주세요.',
+  5: '<span class="kw-accent">5/5 날짜지정 알림톡</span>이에요. 특정 일시에 보낼 내용과 실제 연결 링크를 추가하시거나 건너뛰실 수 있어요.'
 };
+
+const HITL_ROLE_CHIPS_MUST = ['인물/대표', '매장/현장', '제품', '로고'];
+const HITL_ROLE_CHIPS_REF = ['전체 구성', '분위기·색감', '문구 톤'];
+
+function getTabKeyForQNum(qNum) {
+  return ({
+    1: 'tab1_landing',
+    2: 'tab2_questions',
+    3: 'tab3_first_alimtalk',
+    4: 'tab4_delay_alimtalk',
+    5: 'tab5_date_alimtalk'
+  })[Number(qNum) || 1] || 'tab1_landing';
+}
+
+function getAllHitlImagesForTab(tabKey) {
+  if (!ST.tabs5Drafts) ST.tabs5Drafts = createEmptyTabs5Drafts();
+  const td = ST.tabs5Drafts[tabKey];
+  if (!td) return [];
+  if (tabKey === 'tab1_landing') {
+    const mustList = Array.isArray(td.must_use_images) ? td.must_use_images : [];
+    const refList = Array.isArray(td.reference_images) ? td.reference_images : [];
+    return mustList.concat(refList);
+  }
+  return Array.isArray(td.images) ? td.images : [];
+}
+
+function addHitlImageItem(tabKey, imgObj) {
+  if (!ST.tabs5Drafts) ST.tabs5Drafts = createEmptyTabs5Drafts();
+  const td = ST.tabs5Drafts[tabKey];
+  if (!td || !imgObj) return null;
+  const usage = imgObj.usage === 'reference' ? 'reference' : 'must_use';
+  const item = {
+    id: imgObj.id || ('himg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+    dataUrl: String(imgObj.dataUrl || ''),
+    usage: usage,
+    roleTag: String(imgObj.roleTag || (usage === 'must_use' ? HITL_ROLE_CHIPS_MUST[0] : HITL_ROLE_CHIPS_REF[0])),
+    caption: String(imgObj.caption || ''),
+    fileName: String(imgObj.fileName || '이미지'),
+    kb: Number(imgObj.kb) || 0
+  };
+  if (tabKey === 'tab1_landing') {
+    if (usage === 'reference') td.reference_images.push(item);
+    else td.must_use_images.push(item);
+  } else if (tabKey === 'tab3_first_alimtalk') {
+    if (!Array.isArray(td.images)) td.images = [];
+    td.images.push(item);
+  }
+  return item;
+}
+
+function toggleHitlImageUsage(tabKey, imgId) {
+  if (!ST.tabs5Drafts) return null;
+  const td = ST.tabs5Drafts[tabKey];
+  if (!td) return null;
+  if (tabKey === 'tab1_landing') {
+    const mIdx = (td.must_use_images || []).findIndex(x => x && x.id === imgId);
+    if (mIdx !== -1) {
+      const moved = td.must_use_images.splice(mIdx, 1)[0];
+      moved.usage = 'reference';
+      moved.roleTag = HITL_ROLE_CHIPS_REF[0];
+      td.reference_images.push(moved);
+      return moved;
+    }
+    const rIdx = (td.reference_images || []).findIndex(x => x && x.id === imgId);
+    if (rIdx !== -1) {
+      const moved = td.reference_images.splice(rIdx, 1)[0];
+      moved.usage = 'must_use';
+      moved.roleTag = HITL_ROLE_CHIPS_MUST[0];
+      td.must_use_images.push(moved);
+      return moved;
+    }
+    return null;
+  }
+  if (Array.isArray(td.images)) {
+    const item = td.images.find(x => x && x.id === imgId);
+    if (item) {
+      item.usage = item.usage === 'reference' ? 'must_use' : 'reference';
+      item.roleTag = item.usage === 'reference' ? HITL_ROLE_CHIPS_REF[0] : HITL_ROLE_CHIPS_MUST[0];
+      return item;
+    }
+  }
+  return null;
+}
+
+function removeHitlImageItem(tabKey, imgId) {
+  if (!ST.tabs5Drafts || !ST.tabs5Drafts[tabKey]) return;
+  const td = ST.tabs5Drafts[tabKey];
+  if (tabKey === 'tab1_landing') {
+    td.must_use_images = (td.must_use_images || []).filter(x => x && x.id !== imgId);
+    td.reference_images = (td.reference_images || []).filter(x => x && x.id !== imgId);
+  } else if (Array.isArray(td.images)) {
+    td.images = td.images.filter(x => x && x.id !== imgId);
+  }
+}
+
+function findHitlImageItem(tabKey, imgId) {
+  const list = getAllHitlImagesForTab(tabKey);
+  return list.find(x => x && x.id === imgId) || null;
+}
+
+function renderHitlImagesBlockHtml(tabKey) {
+  const isTab1 = tabKey === 'tab1_landing';
+  const list = getAllHitlImagesForTab(tabKey);
+  const cardsHtml = list.map(img => {
+    const isMust = img.usage !== 'reference';
+    const roles = isMust ? HITL_ROLE_CHIPS_MUST : HITL_ROLE_CHIPS_REF;
+    const capPh = isMust ? '예) 원장 소개 자리에 꼭 넣어주세요' : '예) 예전 페이지 구성·분위기 참고용';
+    return '' +
+      '<div class="hitl-img-card ' + (isMust ? 'is-must' : 'is-ref') + '" data-hitl-img-card="' + esc(img.id) + '" data-hitl-usage="' + esc(img.usage) + '">' +
+        '<div class="hitl-img-top">' +
+          '<img class="hitl-img-thumb" src="' + esc(img.dataUrl) + '" alt="' + esc(img.fileName || '첨부 이미지') + '">' +
+          '<div class="hitl-img-top-meta">' +
+            '<button type="button" class="hitl-usage-switch ' + (isMust ? 'is-must' : 'is-ref') + '" data-img-toggle-usage="' + esc(img.id) + '" title="눌러서 실제 삽입용 / 참고용 전환">' +
+              (isMust ? '✅ 실제 삽입용 ⇄' : '👀 참고용 ⇄') +
+            '</button>' +
+            '<div style="font-size:11.5px;color:#64748B;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(img.fileName || '첨부 이미지') + (img.kb ? (' (' + img.kb + 'KB)') : '') + '</div>' +
+          '</div>' +
+          '<button type="button" class="hitl-img-del" data-img-del="' + esc(img.id) + '">삭제</button>' +
+        '</div>' +
+        '<div class="hitl-role-chips">' +
+          roles.map(r =>
+            '<button type="button" class="hitl-role-chip' + (img.roleTag === r ? ' is-active' : '') + '" data-img-role="' + esc(img.id) + ':' + esc(r) + '">' + esc(r) + '</button>'
+          ).join('') +
+        '</div>' +
+        '<input type="text" class="hitl-caption-in" data-img-caption="' + esc(img.id) + '" value="' + esc(img.caption || '') + '" placeholder="' + esc(capPh) + '">' +
+      '</div>';
+  }).join('');
+
+  return '' +
+    '<div class="hitl-section-box" data-hitl-images-box="' + esc(tabKey) + '">' +
+      '<div class="hitl-section-head">' +
+        '<span>🖼️ ' + (isTab1 ? '페이지 사진 · 참고 이미지 첨부 (선택)' : '알림톡 첨부 이미지 (선택)') + '</span>' +
+        '<span style="font-size:11px;color:#64748B;font-weight:700">' + list.length + '장</span>' +
+      '</div>' +
+      '<div class="hitl-section-sub">' +
+        (isTab1
+          ? '실제 디자인에 넣을 원본 사진과 느낌만 참고할 레퍼런스 이미지를 나눠서 올려주세요.'
+          : '알림톡·안내 메시지에 꼭 넣을 사진이나 참고 이미지가 있다면 추가해 주세요.') +
+      '</div>' +
+      '<div class="hitl-img-upload-row">' +
+        '<button type="button" class="hitl-upload-btn must-use" data-upload-usage="must_use" data-upload-tab="' + esc(tabKey) + '">📸 페이지에 꼭 넣을 사진 추가</button>' +
+        '<button type="button" class="hitl-upload-btn reference" data-upload-usage="reference" data-upload-tab="' + esc(tabKey) + '">👀 스타일·구성 참고용 이미지 추가</button>' +
+      '</div>' +
+      (cardsHtml ? ('<div class="hitl-img-list">' + cardsHtml + '</div>') : '') +
+    '</div>';
+}
+
+// ★ 수술 5-3 확정 규칙: 링크(URL) 입력란은 오직 3/5·4/5·5/5 알림톡 탭에만 노출 (1/5·2/5에는 절대 미생성, 참고용 링크란 없음!)
+function renderHitlActualLinksBlockHtml(tabKey) {
+  if (tabKey !== 'tab3_first_alimtalk' && tabKey !== 'tab4_delay_alimtalk' && tabKey !== 'tab5_date_alimtalk') {
+    return '';
+  }
+  if (!ST.tabs5Drafts) ST.tabs5Drafts = createEmptyTabs5Drafts();
+  const td = ST.tabs5Drafts[tabKey];
+  if (!Array.isArray(td.actual_links)) td.actual_links = [];
+  const rowsHtml = td.actual_links.map((lk, idx) => '' +
+    '<div class="hitl-link-row" data-actual-link-row="' + idx + '">' +
+      '<div class="hitl-link-row-head">' +
+        '<span>실제 연결 링크 ' + (idx + 1) + '</span>' +
+        '<button type="button" class="hitl-img-del" data-link-del="' + idx + '">삭제</button>' +
+      '</div>' +
+      '<input type="text" class="hitl-link-in" data-link-label="' + idx + '" value="' + esc(lk.label || '') + '" placeholder="버튼·링크 이름 (예: 예약 바로가기, 안내 영상, 오픈채팅)">' +
+      '<input type="url" class="hitl-link-in" data-link-url="' + idx + '" value="' + esc(lk.url || '') + '" placeholder="실제 연결 URL (예: https://...)">' +
+    '</div>'
+  ).join('');
+
+  return '' +
+    '<div class="hitl-section-box" data-actual-links-box="' + esc(tabKey) + '">' +
+      '<div class="hitl-section-head">' +
+        '<span>🔗 알림톡에 실제 넣을 연결 링크 (선택)</span>' +
+        '<span style="font-size:11px;color:#1D4ED8;font-weight:700">' + td.actual_links.length + '개</span>' +
+      '</div>' +
+      '<div class="hitl-section-sub">고객이 알림톡 버튼을 눌렀을 때 실제로 이동할 주소만 적어주세요. (예약 페이지, 영상, 자료 다운로드, 오픈채팅 등)</div>' +
+      rowsHtml +
+      '<button type="button" class="hitl-link-add-btn" data-link-add="' + esc(tabKey) + '">+ 실제 연결 링크 추가</button>' +
+    '</div>';
+}
+
+function renderHitlPartnerMemoHtml(tabKey) {
+  if (!ST.tabs5Drafts) ST.tabs5Drafts = createEmptyTabs5Drafts();
+  const td = ST.tabs5Drafts[tabKey] || {};
+  return '' +
+    '<div class="hitl-section-box" data-partner-memo-box="' + esc(tabKey) + '">' +
+      '<div class="hitl-section-head"><span>📝 전문가에게 전달할 요청 메모 (선택)</span></div>' +
+      '<textarea class="hitl-memo-ta" id="tab-partner-memo" data-partner-memo="' + esc(tabKey) + '" rows="2" placeholder="강조할 포인트, 빼야 할 표현, 발송 시점 희망사항 등을 편하게 남겨주세요.">' + esc(td.partner_memo || '') + '</textarea>' +
+    '</div>';
+}
+
+function bindHitlTabControls(sh, tabKey, rerenderFn) {
+  if (!sh || !ST.tabs5Drafts || !ST.tabs5Drafts[tabKey]) return;
+  const td = ST.tabs5Drafts[tabKey];
+
+  $$('[data-upload-usage]', sh).forEach(btn => {
+    btn.onclick = () => {
+      ST.pendingHitlUpload = {
+        tabKey: btn.dataset.uploadTab || tabKey,
+        usage: btn.dataset.uploadUsage === 'reference' ? 'reference' : 'must_use'
+      };
+      const fileInp = $('#hitl-tab-image-input');
+      if (fileInp) fileInp.click();
+    };
+  });
+
+  $$('[data-img-toggle-usage]', sh).forEach(btn => {
+    btn.onclick = () => {
+      toggleHitlImageUsage(tabKey, btn.dataset.imgToggleUsage);
+      if (typeof rerenderFn === 'function') rerenderFn();
+    };
+  });
+
+  $$('[data-img-del]', sh).forEach(btn => {
+    btn.onclick = () => {
+      removeHitlImageItem(tabKey, btn.dataset.imgDel);
+      if (typeof rerenderFn === 'function') rerenderFn();
+    };
+  });
+
+  $$('[data-img-role]', sh).forEach(btn => {
+    btn.onclick = () => {
+      const raw = String(btn.dataset.imgRole || '');
+      const sep = raw.indexOf(':');
+      if (sep === -1) return;
+      const id = raw.slice(0, sep);
+      const role = raw.slice(sep + 1);
+      const item = findHitlImageItem(tabKey, id);
+      if (item) {
+        item.roleTag = role;
+        if (typeof rerenderFn === 'function') rerenderFn();
+      }
+    };
+  });
+
+  $$('[data-img-caption]', sh).forEach(inp => {
+    inp.oninput = () => {
+      const item = findHitlImageItem(tabKey, inp.dataset.imgCaption);
+      if (item) item.caption = inp.value;
+    };
+  });
+
+  $$('[data-link-add]', sh).forEach(btn => {
+    btn.onclick = () => {
+      if (!Array.isArray(td.actual_links)) td.actual_links = [];
+      td.actual_links.push({ label: '', url: '' });
+      if (typeof rerenderFn === 'function') rerenderFn();
+    };
+  });
+  $$('[data-link-del]', sh).forEach(btn => {
+    btn.onclick = () => {
+      const idx = Number(btn.dataset.linkDel);
+      if (Array.isArray(td.actual_links)) td.actual_links.splice(idx, 1);
+      if (typeof rerenderFn === 'function') rerenderFn();
+    };
+  });
+  $$('[data-link-label]', sh).forEach(inp => {
+    inp.oninput = () => {
+      const idx = Number(inp.dataset.linkLabel);
+      if (Array.isArray(td.actual_links) && td.actual_links[idx]) {
+        td.actual_links[idx].label = inp.value;
+      }
+    };
+  });
+  $$('[data-link-url]', sh).forEach(inp => {
+    inp.oninput = () => {
+      const idx = Number(inp.dataset.linkUrl);
+      if (Array.isArray(td.actual_links) && td.actual_links[idx]) {
+        td.actual_links[idx].url = inp.value;
+      }
+    };
+  });
+
+  const memoTa = sh.querySelector('[data-partner-memo]');
+  if (memoTa) {
+    memoTa.oninput = () => {
+      td.partner_memo = memoTa.value;
+    };
+  }
+}
 
 function renderPhaseBQuestionInKgm(pack) {
   const qNum = Number(pack && pack.qNum) || ST.qNum || 1;
   ST.qNum = qNum;
+  hydrateFiveTabHitlDraftsFromPhaseA();
   const meta = Consult.Q_META[qNum - 1] || Consult.Q_META[0];
   const existing = toCleanDisplayText(ST.answers[qNum], '');
   const ctx = Object.assign(buildStage3ExampleCtx(), {
@@ -13071,7 +14456,6 @@ function renderPhaseBQuestionInKgm(pack) {
   });
   const built = Consult.buildPhaseBStepOptions(qNum, ctx);
   const rawOpts = Array.isArray(built.options) ? built.options.slice() : [];
-  // ★ V4.4.1: '추천' 배지가 달린 핵심 보기가 반드시 맨 위(index 0)에, 건너뛰기는 맨 아래에 고정
   const nonSkipOpts = rawOpts.filter(o => o && !o.isSkip);
   const skipOpts = rawOpts.filter(o => o && o.isSkip);
   const recIdx = nonSkipOpts.findIndex(o => o.isRecommended || /추천\s*1/.test(String(o.badge || '')));
@@ -13081,20 +14465,20 @@ function renderPhaseBQuestionInKgm(pack) {
   }
   ST.phaseBOptions = nonSkipOpts.concat(skipOpts);
 
-  // 기존에 이미 고른 답변이 있으면 일치하는 보기 표시만 유지, 단계 진입 시 수정 드로어는 항상 접힘(false)
-  let initIdx = -1;
+  let initIdx = 0;
   if (existing) {
     if (/건너뛰기|안 보냄|추가 질문 없이/.test(existing)) {
-      initIdx = ST.phaseBOptions.findIndex(o => o.isSkip);
+      const skIdx = ST.phaseBOptions.findIndex(o => o.isSkip);
+      initIdx = skIdx >= 0 ? skIdx : 0;
     } else {
       const exactIdx = ST.phaseBOptions.findIndex(o => !o.isSkip && toCleanDisplayText(o.text, '') === existing);
       initIdx = exactIdx >= 0 ? exactIdx : 0;
     }
   }
-  ST.phaseBSelectedIdx = initIdx;
-  ST.phaseBEditDrawerOpen = false;
+  ST.phaseBSelectedIdx = ST.phaseBOptions.length ? initIdx : -1;
+  ST.phaseBEditDrawerOpen = true;
+  ST.phaseBAltOpen = false;
 
-  // Phase B에서는 상단 #chat-stream에 이전 대화·날짜 캡슐 없이 현재 단계 핵심 질문 말풍선 1개만 컴팩트 노출
   const cs = $('#chat-stream');
   if (cs) cs.innerHTML = '';
 
@@ -13364,7 +14748,11 @@ function renderBottomSheetPhaseBQ4Series(opts) {
       '</button>' +
     '</div>' +
     '<div class="sheet-scroll-body" id="sheet-scroll-body">' +
-      '<div class="gmt-series-wrap">' + bodyInnerHtml + '</div>' +
+      '<div class="gmt-series-wrap">' +
+        bodyInnerHtml +
+        renderHitlActualLinksBlockHtml('tab4_delay_alimtalk') +
+        renderHitlPartnerMemoHtml('tab4_delay_alimtalk') +
+      '</div>' +
     '</div>' +
     '<div class="sheet-footer">' +
       '<button type="button" class="sheet-primary-btn" id="btn-sheet-phase-b-next">다음 (4/5) →</button>' +
@@ -13501,9 +14889,12 @@ function renderBottomSheetPhaseBQ4Series(opts) {
       const idx = Number(ta.dataset.q4Ta);
       if (ST.followUpSeries[idx]) {
         ST.followUpSeries[idx].message = ta.value;
+        ST.userEditedQ[4] = true;
+        if (ST.tabs5Drafts && ST.tabs5Drafts.tab4_delay_alimtalk) ST.tabs5Drafts.tab4_delay_alimtalk.partner_edited = true;
       }
     };
   });
+  bindHitlTabControls(sh, 'tab4_delay_alimtalk', () => renderBottomSheetPhaseBQ4Series());
   if ($('#btn-sheet-phase-b-next')) {
     $('#btn-sheet-phase-b-next').onclick = () => submitPhaseBAnswer();
   }
@@ -13610,7 +15001,11 @@ function renderBottomSheetPhaseBQ5Series(opts) {
       '</button>' +
     '</div>' +
     '<div class="sheet-scroll-body" id="sheet-scroll-body">' +
-      '<div class="gmt-series-wrap">' + bodyInnerHtml + '</div>' +
+      '<div class="gmt-series-wrap">' +
+        bodyInnerHtml +
+        renderHitlActualLinksBlockHtml('tab5_date_alimtalk') +
+        renderHitlPartnerMemoHtml('tab5_date_alimtalk') +
+      '</div>' +
     '</div>' +
     '<div class="sheet-footer">' +
       '<button type="button" class="sheet-primary-btn" id="btn-sheet-phase-b-next">다음 (5/5) →</button>' +
@@ -13734,9 +15129,12 @@ function renderBottomSheetPhaseBQ5Series(opts) {
       const idx = Number(ta.dataset.q5Ta);
       if (ST.scheduledSeries[idx]) {
         ST.scheduledSeries[idx].message = ta.value;
+        ST.userEditedQ[5] = true;
+        if (ST.tabs5Drafts && ST.tabs5Drafts.tab5_date_alimtalk) ST.tabs5Drafts.tab5_date_alimtalk.partner_edited = true;
       }
     };
   });
+  bindHitlTabControls(sh, 'tab5_date_alimtalk', () => renderBottomSheetPhaseBQ5Series());
   if ($('#btn-sheet-phase-b-next')) {
     $('#btn-sheet-phase-b-next').onclick = () => submitPhaseBAnswer();
   }
@@ -13744,7 +15142,6 @@ function renderBottomSheetPhaseBQ5Series(opts) {
 
 function renderBottomSheetPhaseB(qNum, existingOverride, opts) {
   opts = opts || {};
-  // V4.6 ★최우선 핵심★: 4/5 며칠뒤 자동 & 5/5 날짜지정은 고마워톡 실제 UI 동일 타임라인 시리즈 메시지 빌더(최대 3+3개)로 렌더링!
   if (qNum === 4) {
     renderBottomSheetPhaseBQ4Series(opts);
     return;
@@ -13757,79 +15154,132 @@ function renderBottomSheetPhaseB(qNum, existingOverride, opts) {
   const sh = $('#bottom-action-sheet');
   if (!sh) return;
   sh.classList.remove('is-gemini-dock');
+  const tabKey = getTabKeyForQNum(qNum);
+  const td = ST.tabs5Drafts && ST.tabs5Drafts[tabKey] ? ST.tabs5Drafts[tabKey] : {};
   const options = ST.phaseBOptions || [];
-  const selIdx = ST.phaseBSelectedIdx;
+  let selIdx = ST.phaseBSelectedIdx;
+  if (selIdx < 0 && options.length > 0) {
+    selIdx = 0;
+    ST.phaseBSelectedIdx = 0;
+  }
   const selOpt = (selIdx >= 0 && options[selIdx]) ? options[selIdx] : null;
   const meta = Consult.Q_META[qNum - 1] || Consult.Q_META[0];
   const existingClean = toCleanDisplayText(existingOverride, '');
 
-  const cardsHtml = options.map((opt, idx) => {
-    const isSel = idx === selIdx;
-    return '<button type="button" class="sheet-radio-card' + (isSel ? ' selected' : '') + (opt.isSkip ? ' is-skip' : '') + '" data-pb-opt="' + idx + '">' +
-      '<span class="sheet-radio-dot" aria-hidden="true"></span>' +
-      '<span class="sheet-radio-body">' +
-        '<span class="sheet-radio-top">' +
-          '<span class="sheet-radio-badge">' + esc(toCleanDisplayText(opt.badge, '')) + '</span>' +
-          '<span class="sheet-radio-title">' + esc(toCleanDisplayText(opt.title, '')) + '</span>' +
-        '</span>' +
-        (opt.isSkip ? '' : '<span class="sheet-radio-preview">' + esc(toCleanDisplayText(opt.text, '')) + '</span>') +
-      '</span>' +
-    '</button>';
-  }).join('');
-
-  // 선택한 보기의 텍스트는 항상 동기화하되, '선택 내용 다듬기' 드로어는 파트너가 보기를 직접 터치해 골랐을 때만 오픈!
-  let editDrawerHtml = '';
+  const draftFieldVal = qNum === 1 ? td.draft_copy : (qNum === 2 ? td.draft_questions : td.draft_message);
+  const currentText = (selOpt && !selOpt.isSkip)
+    ? (existingClean || toCleanDisplayText(selOpt.editedText !== undefined ? selOpt.editedText : (draftFieldVal || selOpt.text), ''))
+    : '';
   if (selOpt && !selOpt.isSkip) {
-    const currentText = existingClean
-      ? existingClean
-      : toCleanDisplayText(selOpt.editedText !== undefined ? selOpt.editedText : selOpt.text, '');
     selOpt.editedText = currentText;
-
-    if (ST.phaseBEditDrawerOpen) {
-      // V4.6 Task 7: 3/5 첫 알림톡에서 파트너가 직접 할인·특가·쿠폰 등을 입력해도 진행을 막지 않고 부드러운 비차단 안내 팁만 표시!
-      const q3SoftTipVisible = (qNum === 3) && /(?:할인|특가|쿠폰|이벤트|무료\s*증정|프로모션|세일|사은품)/.test(currentText);
-      const q3SoftTipHtml =
-        '<div class="sheet-soft-tip" id="q3-soft-promo-tip"' + (q3SoftTipVisible ? '' : ' hidden') + '>' +
-          '💡 첫 알림톡은 정보성 접수 안내로 발송되며, 혜택 문구는 전담 매니저가 카카오 심사 기준에 맞춰 안전하게 다듬어 세팅해 드려요.' +
-        '</div>';
-
-      editDrawerHtml =
-        '<div class="sheet-edit-drawer" id="sheet-edit-drawer">' +
-          '<div class="sheet-edit-head">' +
-            '<span>✏️ 선택 내용 다듬기 (그대로 다음 눌러도 돼요)</span>' +
-          '</div>' +
-          '<textarea class="sheet-ta" id="sheet-edit-textarea" rows="3">' + esc(currentText) + '</textarea>' +
-          (qNum === 3 ? q3SoftTipHtml : '') +
-        '</div>';
-    }
   }
 
+  const q3SoftTipVisible = (qNum === 3) && /(?:할인|특가|쿠폰|이벤트|무료\s*증정|프로모션|세일|사은품)/.test(currentText);
+  const q3SoftTipHtml =
+    '<div class="sheet-soft-tip" id="q3-soft-promo-tip"' + (q3SoftTipVisible ? '' : ' hidden') + '>' +
+      '💡 첫 알림톡은 정보성 접수 안내로 발송되며, 혜택 문구는 전담 매니저가 카카오 심사 기준에 맞춰 안전하게 다듬어 세팅해 드려요.' +
+    '</div>';
+
+  const skipOptIdx = options.findIndex(o => o && o.isSkip);
+  const isSkippedNow = !!(selOpt && selOpt.isSkip);
+  const q2SkipBtnHtml = (qNum === 2 && skipOptIdx >= 0)
+    ? '<button type="button" class="gmt-skip-toggle-btn' + (isSkippedNow ? ' is-active' : '') + '" id="btn-q2-skip-toggle">' +
+        (isSkippedNow ? '✓ 질문 없이 간단히 받기' : '질문 없이 간단히 받기') +
+      '</button>'
+    : '';
+
+  const draftBoxHtml = isSkippedNow
+    ? '<div class="gmt-series-skip-card">' +
+        '<div class="gmt-series-skip-title">추가 질문 없이 이름·연락처만 간단히 받아요</div>' +
+        '<div class="gmt-series-skip-desc">신청 장벽을 최소화합니다. 필요하면 상단 토글을 눌러 신청질문 초안을 다시 켤 수 있어요.</div>' +
+      '</div>'
+    : '<div class="hitl-draft-box" id="sheet-edit-drawer">' +
+        '<div class="hitl-draft-head">' +
+          '<span>✅ 배치된 초안 확인 · 직접 수정</span>' +
+          '<span class="hitl-draft-badge">방향 자동 반영</span>' +
+        '</div>' +
+        '<textarea class="sheet-ta" id="sheet-edit-textarea" rows="3" placeholder="원하시는 방향에 맞춰 편하게 수정해 주세요">' + esc(currentText) + '</textarea>' +
+        (qNum === 3 ? q3SoftTipHtml : '') +
+        (options.filter(o => o && !o.isSkip).length > 1
+          ? '<button type="button" class="hitl-alt-toggle-btn" id="btn-toggle-phaseb-alts">' +
+              (ST.phaseBAltOpen ? '✨ 다른 추천 초안 접기 ▴' : '✨ 다른 추천 초안 보기 ▾') +
+            '</button>'
+          : '') +
+      '</div>';
+
+  const cardsHtml = ST.phaseBAltOpen
+    ? '<div class="sheet-radio-list" id="sheet-radio-list" style="margin-top:8px">' +
+        options.map((opt, idx) => {
+          const isSel = idx === selIdx;
+          return '<button type="button" class="sheet-radio-card' + (isSel ? ' selected' : '') + (opt.isSkip ? ' is-skip' : '') + '" data-pb-opt="' + idx + '">' +
+            '<span class="sheet-radio-dot" aria-hidden="true"></span>' +
+            '<span class="sheet-radio-body">' +
+              '<span class="sheet-radio-top">' +
+                '<span class="sheet-radio-badge">' + esc(toCleanDisplayText(opt.badge, '')) + '</span>' +
+                '<span class="sheet-radio-title">' + esc(toCleanDisplayText(opt.title, '')) + '</span>' +
+              '</span>' +
+              (opt.isSkip ? '' : '<span class="sheet-radio-preview">' + esc(toCleanDisplayText(opt.text, '')) + '</span>') +
+            '</span>' +
+          '</button>';
+        }).join('') +
+      '</div>'
+    : '';
+
+  // ★ 수술 5 확정 구조:
+  //   1/5 신청페이지: 꼭 넣을 사진 vs 참고용 이미지 + 요청 메모 (외부 링크 입력란 0건!)
+  //   2/5 신청질문: 초안/건너뛰기 + 요청 메모 (외부 링크 입력란 0건!)
+  //   3/5 신청직후 첫 알림톡: 초안 + 실제 연결 링크(actual_links) + 알림톡 이미지(선택) + 요청 메모
+  const imagesHtml = (qNum === 1 || qNum === 3) ? renderHitlImagesBlockHtml(tabKey) : '';
+  const linksHtml = (qNum === 3) ? renderHitlActualLinksBlockHtml(tabKey) : '';
+  const memoHtml = renderHitlPartnerMemoHtml(tabKey);
+
   const nextLabel = '다음 (' + qNum + '/5) →';
-  const canProceed = !!selOpt;
+  const canProceed = !!selOpt || currentText.length > 0;
 
   sh.innerHTML =
     '<div class="sheet-handle" aria-hidden="true"></div>' +
     '<div class="sheet-header-row">' +
-      '<span class="sheet-title">' + esc((meta && meta.courseLabel) || (qNum + '단계 선택')) + '</span>' +
-      '<span class="sheet-sub-pill">' + qNum + '/5 · 보기 선택 시 수정 가능</span>' +
+      '<span class="sheet-title">' + esc((meta && meta.courseLabel) || (qNum + '단계 확인')) + '</span>' +
+      (q2SkipBtnHtml || ('<span class="sheet-sub-pill">' + qNum + '/5 · 배치 확인</span>')) +
     '</div>' +
     '<div class="sheet-scroll-body" id="sheet-scroll-body">' +
-      '<div class="sheet-radio-list" id="sheet-radio-list">' + cardsHtml + '</div>' +
-      editDrawerHtml +
+      draftBoxHtml +
+      cardsHtml +
+      linksHtml +
+      imagesHtml +
+      memoHtml +
     '</div>' +
     '<div class="sheet-footer">' +
       '<button type="button" class="sheet-primary-btn" id="btn-sheet-phase-b-next"' + (canProceed ? '' : ' disabled') + '>' + esc(nextLabel) + '</button>' +
     '</div>';
 
-  // ★ V4.4.1: 단계 진입 시(및 되돌아온 경우) 시트와 내부 목록 스크롤은 무조건 최상단(scrollTop = 0) 고정!
-  if (!opts.userPicked) {
+  if (!opts.userPicked && !opts.keepScroll) {
     resetPhaseBSheetScrollTop();
     if (typeof requestAnimationFrame === 'function') {
       requestAnimationFrame(() => resetPhaseBSheetScrollTop());
     }
   }
 
-  // 라디오 보기 카드 클릭 ➔ 즉시 선택 + '선택 내용 다듬기' 드로어 오픈
+  if ($('#btn-q2-skip-toggle') && skipOptIdx >= 0) {
+    $('#btn-q2-skip-toggle').onclick = () => {
+      if (isSkippedNow) {
+        ST.phaseBSelectedIdx = 0;
+        ST.skipFormQuestion = false;
+      } else {
+        ST.phaseBSelectedIdx = skipOptIdx;
+        ST.skipFormQuestion = true;
+      }
+      renderBottomSheetPhaseB(qNum, '', { userPicked: true, keepScroll: true });
+    };
+  }
+
+  if ($('#btn-toggle-phaseb-alts')) {
+    $('#btn-toggle-phaseb-alts').onclick = () => {
+      ST.phaseBAltOpen = !ST.phaseBAltOpen;
+      renderBottomSheetPhaseB(qNum, currentText, { userPicked: true, keepScroll: true });
+    };
+  }
+
   $$('[data-pb-opt]', sh).forEach(btn => {
     btn.onclick = () => {
       const idx = Number(btn.dataset.pbOpt);
@@ -13839,18 +15289,25 @@ function renderBottomSheetPhaseB(qNum, existingOverride, opts) {
       ST.phaseBEditDrawerOpen = !!(opt && !opt.isSkip);
       if (opt && !opt.isSkip) {
         if (qNum === 2) ST.skipFormQuestion = false;
+        if (qNum === 1) td.draft_copy = opt.text;
+        else if (qNum === 2) td.draft_questions = opt.text;
+        else if (qNum === 3) td.draft_message = opt.text;
       } else if (opt && opt.isSkip) {
         if (qNum === 2) ST.skipFormQuestion = true;
       }
-      renderBottomSheetPhaseB(qNum, opt && !opt.isSkip ? toCleanDisplayText(opt.editedText || opt.text, '') : '', { userPicked: true });
+      renderBottomSheetPhaseB(qNum, opt && !opt.isSkip ? toCleanDisplayText(opt.editedText || opt.text, '') : '', { userPicked: true, keepScroll: true });
     };
   });
 
   const editTa = $('#sheet-edit-textarea');
-  if (editTa && selOpt) {
+  if (editTa) {
     editTa.addEventListener('input', () => {
-      selOpt.editedText = editTa.value;
+      if (selOpt) selOpt.editedText = editTa.value;
       ST.userEditedQ[qNum] = true;
+      td.partner_edited = true;
+      if (qNum === 1) td.draft_copy = editTa.value;
+      else if (qNum === 2) td.draft_questions = editTa.value;
+      else if (qNum === 3) td.draft_message = editTa.value;
       if ($('#interview-textarea')) $('#interview-textarea').value = editTa.value;
       if (qNum === 3) {
         const tipEl = $('#q3-soft-promo-tip');
@@ -13860,6 +15317,11 @@ function renderBottomSheetPhaseB(qNum, existingOverride, opts) {
       }
     });
   }
+
+  bindHitlTabControls(sh, tabKey, () => {
+    const curVal = $('#sheet-edit-textarea') ? $('#sheet-edit-textarea').value : currentText;
+    renderBottomSheetPhaseB(qNum, curVal, { userPicked: true, keepScroll: true });
+  });
 
   if ($('#btn-sheet-phase-b-next')) {
     $('#btn-sheet-phase-b-next').onclick = () => submitPhaseBAnswer();
@@ -13890,6 +15352,9 @@ async function submitPhaseBAnswer() {
       };
       ST.answers[4] = summary4;
       appendUserChatBubble('며칠뒤 자동 시리즈 ' + ST.followUpSeries.length + '개 구성 완료');
+    }
+    if (ST.tabs5Drafts && ST.tabs5Drafts.tab4_delay_alimtalk) {
+      ST.tabs5Drafts.tab4_delay_alimtalk.draft_series = Array.isArray(ST.followUpSeries) ? ST.followUpSeries.slice() : [];
     }
     ST.guardrail = null;
     saveInterviewDraft();
@@ -13927,6 +15392,9 @@ async function submitPhaseBAnswer() {
       ST.answers[5] = summary5;
       appendUserChatBubble('날짜지정 시리즈 ' + ST.scheduledSeries.length + '개 구성 완료');
     }
+    if (ST.tabs5Drafts && ST.tabs5Drafts.tab5_date_alimtalk) {
+      ST.tabs5Drafts.tab5_date_alimtalk.draft_series = Array.isArray(ST.scheduledSeries) ? ST.scheduledSeries.slice() : [];
+    }
     ST.guardrail = null;
     saveInterviewDraft();
     const okDone = await appendBotChatSequence([
@@ -13938,18 +15406,22 @@ async function submitPhaseBAnswer() {
     return;
   }
 
-  // 1/5, 2/5, 3/5 라디오 선택 + 다듬기 (V4.6 Task 7: 알림톡 광고어/미지원 기능으로 진행 절대 차단 금지!)
+  // 1/5, 2/5, 3/5 배치 확인 + 다듬기 (V5.1-Step1: 초안 자동 배치 + 이미지/링크/메모 동기화)
   const selOpt = (ST.phaseBSelectedIdx >= 0 && ST.phaseBOptions[ST.phaseBSelectedIdx]) ? ST.phaseBOptions[ST.phaseBSelectedIdx] : null;
-  if (!selOpt) {
-    showBotToast('추천 보기 중 하나를 먼저 선택해 주세요!');
+  const editTa = $('#sheet-edit-textarea');
+  const tabKey = getTabKeyForQNum(qNum);
+  const td = (ST.tabs5Drafts && ST.tabs5Drafts[tabKey]) ? ST.tabs5Drafts[tabKey] : null;
+  if (!selOpt && (!editTa || !editTa.value.trim())) {
+    showBotToast('배치된 초안을 확인하거나 내용을 입력해 주세요!');
     return;
   }
 
   let finalText = '';
-  if (selOpt.isSkip) {
+  if (selOpt && selOpt.isSkip) {
     finalText = selOpt.text;
     if (qNum === 2) ST.skipFormQuestion = true;
     ST.answers[qNum] = finalText;
+    if (td && qNum === 2) td.draft_questions = finalText;
     ST.guardrail = null;
     appendUserChatBubble(selOpt.title);
     saveInterviewDraft();
@@ -13957,13 +15429,30 @@ async function submitPhaseBAnswer() {
     return;
   }
 
-  const editTa = $('#sheet-edit-textarea');
-  finalText = String((editTa ? editTa.value : selOpt.editedText) || selOpt.text || '').trim();
+  finalText = String((editTa ? editTa.value : (selOpt && selOpt.editedText)) || (selOpt && selOpt.text) || '').trim();
   if (qNum === 3 && finalText && typeof Consult.stripAlimtalkChannelAddSolicitation === 'function') {
     finalText = Consult.stripAlimtalkChannelAddSolicitation(finalText);
   }
 
   ST.answers[qNum] = finalText;
+  if (td) {
+    if (qNum === 1) {
+      td.draft_copy = finalText;
+      // 1/5 '꼭 넣을 사진(must_use_images)'이 첨부되어 있고 Stage 4 사진이 비어 있으면 자동 연동 (참고용은 절대 삽입 안 함)
+      const mustImgs = Array.isArray(td.must_use_images) ? td.must_use_images.filter(x => x && x.dataUrl) : [];
+      if (mustImgs.length > 0 && !ST.brandAssets.photos.some(Boolean)) {
+        for (let i = 0; i < Math.min(3, mustImgs.length); i++) {
+          ST.brandAssets.photos[i] = mustImgs[i].dataUrl;
+          ST.brandAssets.photoSizesKB[i] = mustImgs[i].kb || 0;
+        }
+        ST.brandAssets.photoMode = 'uploaded';
+      }
+    } else if (qNum === 2) {
+      td.draft_questions = finalText;
+    } else if (qNum === 3) {
+      td.draft_message = finalText;
+    }
+  }
   if ($('#interview-textarea')) $('#interview-textarea').value = finalText;
   ST.guardrail = null;
   if (qNum >= 1 && qNum <= 3) applyAutoTossFromText(qNum, finalText);
@@ -13996,7 +15485,7 @@ function renderQuickExamples() {
 function startFullCampaignFlow() {
   ST.campaignMode = 'FULL_SET';
   appendUserChatBubble('🚀 신규 고객 모집 풀 캠페인 세팅할게요');
-  openPhaseABrainStage(false);
+  openIntroStage(0);
 }
 
 function startQuickMessageFlow() {
@@ -14610,8 +16099,54 @@ function initPcShowcase() {
 /* ═══════════════ 이벤트 바인딩 ═══════════════ */
 $('#btn-kakao-login').onclick = handleKakaoLoginClick;
 $('#btn-admin-freepass').onclick = () => bypassAuthForAdmin();
-$('#btn-header-back').onclick = handleHeaderBackClick;
+$('#btn-header-back').onclick = () => handleHeaderBackClick(false);
 $('#btn-reset').onclick = handleExitButtonClick;
+if ($('#btn-loading-cancel')) {
+  $('#btn-loading-cancel').onclick = () => cancelActiveAiRequest();
+}
+if ($('#hitl-tab-image-input')) {
+  $('#hitl-tab-image-input').addEventListener('change', async e => {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    try {
+      const res = await compressImageOnCanvas(f, 1000, 0.82, false);
+      const pending = ST.pendingHitlUpload || { tabKey: 'tab1_landing', usage: 'must_use' };
+      addHitlImageItem(pending.tabKey, {
+        dataUrl: res.dataUrl,
+        usage: pending.usage,
+        fileName: f.name,
+        kb: res.kb
+      });
+      if (ST.stage === 3) {
+        const curVal = $('#sheet-edit-textarea') ? $('#sheet-edit-textarea').value : '';
+        renderBottomSheetPhaseB(ST.qNum, curVal, { userPicked: true, keepScroll: true });
+      }
+    } catch (err) {
+      showBotToast('이미지 업로드 중 오류가 발생했어요: ' + (err && err.message ? err.message : err));
+    }
+  });
+}
+// 수술 3: 모바일 채팅 입력창 포커스(키보드 올라옴) 시 우하단 플로팅 💬 버튼 오터치 방지 반투명 축소, 포커스 해제 시 즉시 복귀
+document.addEventListener('focusin', e => {
+  const el = e && e.target;
+  const launcher = $('#flt-launcher');
+  if (!launcher || !el) return;
+  const tag = String(el.tagName || '').toUpperCase();
+  if (tag === 'TEXTAREA' || (tag === 'INPUT' && /^(text|url|tel|search|email|number)$/i.test(el.type || 'text'))) {
+    launcher.classList.add('is-typing-dim');
+  }
+});
+document.addEventListener('focusout', () => {
+  const launcher = $('#flt-launcher');
+  if (!launcher) return;
+  setTimeout(() => {
+    const active = document.activeElement;
+    const tag = active ? String(active.tagName || '').toUpperCase() : '';
+    const stillTyping = tag === 'TEXTAREA' || (tag === 'INPUT' && /^(text|url|tel|search|email|number)$/i.test(active.type || 'text'));
+    if (!stillTyping) launcher.classList.remove('is-typing-dim');
+  }, 60);
+});
 if ($('#btn-exit-cancel')) $('#btn-exit-cancel').onclick = () => closeExitConfirmModal();
 if ($('#btn-exit-confirm')) $('#btn-exit-confirm').onclick = () => {
   closeExitConfirmModal();
@@ -14945,10 +16480,11 @@ syncFloatingWidgetVisibility();
 // V4.6.1: 카카오싱크 1회성 OAuth 핸드셰이크(?code=... + gmt_oauth_pending_ts)만 정밀 감지
 checkKakaoAuthCallbackOnLoad();
 
-// V4.6.1: 새로고침·재접속 시 자동 이어하기 전면 폐지 (100% #auth-gate 시작 보장) + 모바일 bfcache(pageshow) 복원 방어
+// V5.1-Step1: 탭 세션(sessionStorage) 기반 로그인 유지 + 스마트폰/브라우저 뒤로가기(popstate) 단계 스택 연결
 checkDailyFreeRefreshGuardOnLoad();
 if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
   window.addEventListener('pageshow', handlePageshowRestore);
+  window.addEventListener('popstate', handlePopstateBack);
 }
 
 /* ═══════════════ 외부/자동화 테스트 호환 인터페이스 (window.BOT) ═══════════════ */
@@ -15072,6 +16608,26 @@ window.BOT = {
   hideKakaoAuthOverlay,
   handleKakaoLoginClick,
   handleHeaderBackClick,
+  handlePopstateBack,
+  pushNavHistoryState,
+  initNavHistoryGuard,
+  TAB_AUTH_SESSION_KEY,
+  saveTabAuthSession,
+  loadTabAuthSession,
+  clearTabAuthSession,
+  ACTIVE_AI_ABORT,
+  cancelActiveAiRequest,
+  INTRO_SLIDES,
+  openIntroStage,
+  renderIntroStage,
+  skipIntroToBrain,
+  syncFloatingButtonPosition,
+  hydrateFiveTabHitlDraftsFromPhaseA,
+  addHitlImageItem,
+  toggleHitlImageUsage,
+  removeHitlImageItem,
+  renderHitlImagesBlockHtml,
+  renderHitlActualLinksBlockHtml,
   openFloatingWidget,
   closeFloatingWidget,
   switchFloatingTab,
@@ -15099,6 +16655,11 @@ window.BOT = {
     phaseAConcept: ST.phaseAConcept,
     brainBriefing: ST.brainBriefing,
     landingStyle: ST.landingStyle || (ST.phaseAConcept && ST.phaseAConcept.landingStyle) || (ST.brainBriefing && (ST.brainBriefing.selectedLandingStyle || ST.brainBriefing.recommendedLandingStyle)) || '',
+    category6: toCleanDisplayText((ST.phaseAConcept && ST.phaseAConcept.category6) || (ST.brainBriefing && ST.brainBriefing.category6), ''),
+    conversionGoal: toCleanDisplayText((ST.phaseAConcept && ST.phaseAConcept.conversionGoal) || (ST.brainBriefing && ST.brainBriefing.conversionGoal), ''),
+    rawInterviewLog: Array.isArray(ST.rawInterviewLog) ? ST.rawInterviewLog.slice() : [],
+    tabs5Drafts: ST.tabs5Drafts || createEmptyTabs5Drafts(),
+    userEditedQ: ST.userEditedQ || {},
     refinedCategory: toCleanDisplayText((ST.phaseAConcept && ST.phaseAConcept.refinedCategory) || ST.subIndustry, ''),
     targetAudience: toCleanDisplayText(ST.phaseAConcept && ST.phaseAConcept.targetAudience, ''),
     targetPainPoint: toCleanDisplayText(ST.phaseAConcept && ST.phaseAConcept.targetPainPoint, ''),

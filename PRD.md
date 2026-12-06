@@ -1308,3 +1308,13 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
 
 - **동기화 일자:** 2026-12-05 (`LandingBuilder.html` · `Proposal.html` · `Backend_Proxy.gs` 무변경 잠금, `?v=5.1.1`)
 - **핵심 변경:** ① `#btn-loading-cancel`을 `32×32px` 연회색 원형 `[×]` SVG(`aria-label="닫기"`)로 정돈(abort·복원·7회 미차감 유지) ② 플로팅 질문 버튼을 `44×44px` 3D 블루 구체(`radial-gradient` + 입체 그림자 + 화이트 3D `?` SVG, 타이핑 중 숨김, 하단 여백 확보)로 교체 ③ 방향 요약 라벨을 `① 타깃 고객`(`누구에게 알릴까요?`)·`② 핵심 제안`(`무엇을 제공·안내할까요?`)·`③ 최종 목표`(`결국 어떤 행동을 원하시나요?`)로 통일(`연결 목적` 0건) ④ `4/5` 기본 간격 `1일 뒤`(`1`) 전환 및 명시 주기(`7/2/3/10일`) 우선 반영·띄어쓰기 교정 ⑤ `② 방향 잡기` 첫 말풍선에서 `브랜드명(상호·기관명)` 선행 수집(`@` 제거, API 0회·7회 미차감, 35자+ 장문은 즉시 분석 직행) 및 로딩 배지·`3/5~5/5` 인사말·완료 배지·아이덴티티 입력칸·`assembleCampaign()` 연동.
+
+---
+
+## 32. V5.1.2 As-Built 핀셋 동기화 — 헤드리스 Chrome 모바일(`360×800` · `390×844`) 시각 폴리싱 · 3D `?` 오브 하단 레일 무겹침 도킹 · 전 10대 회귀 검증 완결 (`InterviewBot.html`, `RagInterviewEngine.js`)
+
+- **동기화 일자:** 2026-12-06 (`LandingBuilder.html` · `Proposal.html` · `Backend_Proxy.gs` 3종 `git diff` 0바이트 잠금 엄수, `?v=5.1.2`)
+- **핵심 보정 및 실측 검증:**
+  1. **3D `?` 오브 조형 고도화 & 전 화면 0px 겹침 도킹 (`InterviewBot.html`):** `.flt-fab::before` 상단 좌측 스페큘러 광택 하이라이트와 3중 레이어(딥인디고 드롭섀도 + 쿨블루 베벨 + `3.3` 화이트 베지어 곡선·점) SVG 적용. `<textarea>`/`<input>` 포커스 시 JS(`focus`/`focusin`) + CSS `:has(:focus)` 이중 숨김(`opacity: 0; pointer-events: none; transform: scale(0.85)`). `③ 채우기 1/5~5/5`(`.sheet-footer` `padding-right: 56px`) 및 `4~5단계`(`.sticky-cta-bar` `padding-right: 70px`) 하단 CTA 우측 레일에 `12px` 간격·세로 중앙 정렬 도킹(`syncFloatingButtonPosition()`)해 `[편집]`/`[삭제]` 카드 및 `채우기 완료` `[상세/수정]` 버튼과의 겹침을 전 스크롤 위치에서 `0px` 달성.
+  2. **`360px` 1줄 타이포 밸런스 & 브랜드 배지 상단 승격 (`InterviewBot.html`, `RagInterviewEngine.js`):** `.chat-bot-bubble.is-summary-card` 폭 `94%` 확장 및 `.dir-sub-hint` `letter-spacing: -0.03em; white-space: nowrap;` 보정으로 `360px`에서도 3대 라벨·부제 모두 `1줄(height 18px, overflow 0px)` 유지. `채우기 완료` 상단 히어로 카드(`.sum-hero-badges`)에 `#summary-brand-name-badge`(`「고마워톡」`) 배치, `4/5` 앵커 카드 `신청 시점으로부터` 띄어쓰기 교정, `extractExplicitIntervalDays` 확장(`7일 후`/`3일 주기`/`10일 뒤`/`2일 후`), `resetInMemorySessionAndDraftState` 상태 초기화 보완.
+  3. **전 10대 테스트 스위트 & Chrome CDP 모바일 시각 검수:** 총 **10대 스위트 1,047/1,047 PASS (0 FAIL)** (`test_v51_step1` 112/112 포함) + 헤드리스 Chrome CDP(`360×800` & `390×844`) 6대 핵심 화면(`브랜드 선행 수집·환영`, `로딩 [×]·「고마워톡」`, `3대 방향 요약·3D ?`, `포커스 숨김`, `4/5 1일 뒤`, `채우기 완료 top/mid/bottom`) `docOverflow === 0` 및 `gapCtaToOrb === 12px` 실측 **100% PASS**.

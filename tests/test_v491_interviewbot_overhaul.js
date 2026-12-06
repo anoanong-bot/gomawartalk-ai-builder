@@ -233,7 +233,7 @@ function createMiniDom() {
 
   // [1] Static Integrity, Cache Bust ?v=4.9.1, Zero Forbidden Terms & Strict File Lock
   logs.push('\n[1] Static Integrity, ?v=4.9.1 Cache Bust & Strict File Lock (LandingBuilder/Proposal/Backend_Proxy)');
-  assert(botHtml.includes('engines/RagInterviewEngine.js?v=5.1.1'), 'InterviewBot.html loads RagInterviewEngine.js?v=5.1.1');
+  assert(botHtml.includes('engines/RagInterviewEngine.js?v=5.1.2'), 'InterviewBot.html loads RagInterviewEngine.js?v=5.1.2');
   assert(!/\uB274\uC2A4\uB808\uD130/.test(botHtml + engSrc + lbHtml + propHtml + gsSrc + manualSrc), '0 banned newsletter words across entire codebase');
   assert(!/gemini-(1\.5|2\.0|2\.5)(?!-[a-z0-9-]*image)/i.test(botHtml + engSrc + lbHtml + propHtml + gsSrc), '0 legacy text Gemini model names');
   assert(!/들려주세요|들려주기|말해주세요|말하듯/.test(botHtml + engSrc), '0 voice-based phrases in InterviewBot.html & RagInterviewEngine.js');

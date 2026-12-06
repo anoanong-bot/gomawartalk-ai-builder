@@ -11,7 +11,7 @@
 <!-- 고마워톡 로컬 지식 카트리지 & 5단계 컨설턴트 인터뷰 엔진 (file:// 더블클릭 100% 호환) -->
 <script src="data/GomawartalkManual.js"></script>
 <script src="data/AlimtalkTemplates.js"></script>
-<script src="engines/RagInterviewEngine.js?v=5.1.1"></script>
+<script src="engines/RagInterviewEngine.js?v=5.1.2"></script>
 
 <style>
 :root {
@@ -617,7 +617,7 @@ button { cursor: pointer; border: none; background: none; }
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-top: 1px solid rgba(15, 23, 42, 0.08);
-  padding: 12px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+  padding: 12px 70px calc(14px + env(safe-area-inset-bottom, 0px)) 16px;
   box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.05);
   display: flex;
   flex-direction: column;
@@ -3701,9 +3701,9 @@ button { cursor: pointer; border: none; background: none; }
   animation: fadeSlide 0.22s ease;
 }
 .chat-bot-bubble.is-summary-card {
-  width: 78%;
-  max-width: 78%;
-  padding: 12px 12px;
+  width: 94%;
+  max-width: 94%;
+  padding: 11px 11px;
 }
 .chat-bot-bubble strong { color: #6342E8; font-weight: 700; }
 .chat-step-tag {
@@ -3748,18 +3748,19 @@ button { cursor: pointer; border: none; background: none; }
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
-#chat-stream { padding-bottom: 64px; }
-#stage-3, #stage-4, #stage-5 { padding-bottom: 96px; }
-.sum-brand-name-badge { display: inline-block; align-self: flex-start; padding: 3px 10px; border-radius: 99px; background: #EEF2FF; color: #3730A3; font-size: 13px; font-weight: 800; margin-bottom: 4px; }
-.dir-sub-hint { font-size: 11.5px; font-weight: 500; color: #64748B; margin-left: 6px; white-space: nowrap; }
+#chat-stream { padding-bottom: 84px; }
+#stage-3, #stage-4, #stage-5 { padding-bottom: 36px; }
+.sum-brand-name-badge { display: inline-flex; align-items: center; padding: 5px 12px; border-radius: 99px; background: rgba(255, 255, 255, 0.22); border: 1px solid rgba(255, 255, 255, 0.34); color: #FFFFFF; font-size: 15px; font-weight: 800; letter-spacing: -0.02em; }
+.dir-sub-hint { font-size: 11.5px; font-weight: 500; color: #64748B; margin-left: 6px; letter-spacing: -0.03em; white-space: nowrap; }
 .phase-a-card-label {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 4px 6px;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 800;
+  letter-spacing: -0.02em;
   color: #5336D6;
   margin-bottom: 3px;
 }
@@ -4069,6 +4070,10 @@ button { cursor: pointer; border: none; background: none; }
 }
 #mobile-shell.is-phase-b #bottom-action-sheet .sheet-scroll-body {
   overscroll-behavior: contain;
+  padding-bottom: 28px;
+}
+#mobile-shell.is-phase-b #bottom-action-sheet .sheet-footer {
+  padding-right: 56px;
 }
 /* ── V4.4 Phase A 제미나이(Gemini)식 슬림 자동 확장 채팅바 & 상단 도우미 캡슐 ── */
 .gemini-helper-row {
@@ -6091,8 +6096,15 @@ button { cursor: pointer; border: none; background: none; }
   pointer-events: none;
   transform: scale(0.85);
 }
+#mobile-shell:has(textarea:focus, input[type="text"]:focus, input[type="url"]:focus, input[type="tel"]:focus) .flt-launcher {
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.85);
+}
 .flt-fab,
 #mobile-shell.is-kgm-active .flt-fab {
+  position: relative;
+  overflow: hidden;
   width: 44px !important;
   height: 44px !important;
   min-width: 44px;
@@ -6104,11 +6116,30 @@ button { cursor: pointer; border: none; background: none; }
   align-items: center;
   justify-content: center;
   box-shadow: inset 0 2px 4px rgba(255,255,255,0.45), inset 0 -3px 6px rgba(12, 20, 78, 0.42), 0 6px 16px rgba(37, 58, 180, 0.34);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+.flt-fab::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 7px;
+  width: 21px;
+  height: 11px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0) 74%);
+  transform: rotate(-22deg);
+  pointer-events: none;
+}
+.flt-fab:active {
+  transform: scale(0.93);
 }
 .flt-fab-svg,
 #mobile-shell.is-kgm-active .flt-fab-svg {
+  position: relative;
+  z-index: 1;
   width: 26px !important;
   height: 26px !important;
+  filter: drop-shadow(0 1.5px 2px rgba(12, 22, 86, 0.42));
 }
 .qa-free-quota-badge {
   margin: 10px 14px 4px;
@@ -7335,7 +7366,13 @@ button { cursor: pointer; border: none; background: none; }
 <!-- ═════════ V5.1-Step1 우측 하단 단일 파란 말풍선 플로팅 버튼 (입체 3D ? 오브) ═════════ -->
 <div class="flt-launcher is-gated" id="flt-launcher" hidden>
   <button type="button" class="flt-fab" id="flt-fab" aria-label="궁금한 점 질문하기" title="질문 도우미 (대화 횟수 미차감)">
-    <svg class="flt-fab-svg" width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true"><path d="M9 10.2C9 7.9 10.7 6.4 13 6.4C15.3 6.4 17 7.8 17 9.8C17 11.4 16 12.2 14.9 12.9C13.8 13.6 13 14.2 13 15.6" transform="translate(0 1.3)" stroke="#14237A" stroke-opacity="0.55" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="13" cy="21.3" r="1.9" fill="#14237A" fill-opacity="0.55"/><path d="M9 10.2C9 7.9 10.7 6.4 13 6.4C15.3 6.4 17 7.8 17 9.8C17 11.4 16 12.2 14.9 12.9C13.8 13.6 13 14.2 13 15.6" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="13" cy="20" r="1.9" fill="#FFFFFF"/></svg>
+    <svg class="flt-fab-svg" width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+      <path d="M9.6 10.6C9.6 8.1 11.5 6.4 14.1 6.4C16.6 6.4 18.4 7.9 18.4 10.1C18.4 11.9 17.3 12.8 16.0 13.6C14.8 14.3 14.0 15.0 14.0 16.5" transform="translate(0.4 1.6)" stroke="#101D6E" stroke-opacity="0.58" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="14.4" cy="22.8" r="2.1" fill="#101D6E" fill-opacity="0.58"/>
+      <path d="M9.6 10.6C9.6 8.1 11.5 6.4 14.1 6.4C16.6 6.4 18.4 7.9 18.4 10.1C18.4 11.9 17.3 12.8 16.0 13.6C14.8 14.3 14.0 15.0 14.0 16.5" transform="translate(0 0.5)" stroke="#C7D7FF" stroke-opacity="0.55" stroke-width="3.35" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M9.6 10.6C9.6 8.1 11.5 6.4 14.1 6.4C16.6 6.4 18.4 7.9 18.4 10.1C18.4 11.9 17.3 12.8 16.0 13.6C14.8 14.3 14.0 15.0 14.0 16.5" stroke="#FFFFFF" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="14" cy="21.3" r="2.05" fill="#FFFFFF"/>
+    </svg>
   </button>
 </div>
 
@@ -7874,21 +7911,41 @@ const LOADING_CTRL = {
 function syncFloatingButtonPosition() {
   const launcher = $('#flt-launcher');
   if (!launcher) return;
-  let bottomPx = 86;
+  let bottomPx = 88;
   try {
+    const shell = $('#mobile-shell');
+    const isDesktopFrame = (typeof window !== 'undefined' && window.innerWidth >= 1024 && shell);
+    const baseBottom = isDesktopFrame
+      ? shell.getBoundingClientRect().bottom
+      : ((typeof window !== 'undefined' && window.innerHeight) ? window.innerHeight : 800);
+
     if (ST.stage === 'brain') {
       const sh = $('#bottom-action-sheet');
       const h = (sh && !sh.classList.contains('is-sheet-hidden') && !sh.classList.contains('is-sheet-collapsed') && sh.offsetHeight)
         ? sh.offsetHeight
-        : (ST.phaseAMode === 'confirm' ? 136 : 82);
-      bottomPx = Math.max(84, Math.min(200, h + 12));
+        : (ST.phaseAMode === 'confirm' ? 142 : 84);
+      bottomPx = Math.max(86, Math.min(220, h + 14));
     } else if (ST.stage === 3) {
-      bottomPx = 86;
+      const ctaBtn = $('#bottom-action-sheet .sheet-footer .sheet-primary-btn');
+      if (ctaBtn && ctaBtn.offsetHeight) {
+        const r = ctaBtn.getBoundingClientRect();
+        bottomPx = Math.max(12, Math.min(44, Math.round((baseBottom - r.bottom) + (r.height - 44) / 2)));
+      } else {
+        bottomPx = 15;
+      }
     } else if (ST.stage === 'mode') {
-      bottomPx = 86;
+      bottomPx = 88;
     } else {
       const bar = $('#sticky-cta-bar');
-      bottomPx = (bar && !bar.hidden && bar.offsetHeight) ? Math.min(130, bar.offsetHeight + 12) : 82;
+      const ctaBtn = (bar && !bar.hidden) ? bar.querySelector('.sticky-cta-row:not([hidden]) .btn-primary') : null;
+      if (ctaBtn && ctaBtn.offsetHeight) {
+        const r = ctaBtn.getBoundingClientRect();
+        bottomPx = Math.max(12, Math.min(44, Math.round((baseBottom - r.bottom) + (r.height - 44) / 2)));
+      } else if (bar && !bar.hidden && bar.offsetHeight) {
+        bottomPx = Math.max(14, Math.round((bar.offsetHeight - 44) / 2));
+      } else {
+        bottomPx = 22;
+      }
     }
   } catch (e) {}
   launcher.style.setProperty('--flt-bottom-offset', bottomPx + 'px');
@@ -8569,6 +8626,8 @@ function resetInMemorySessionAndDraftState() {
   ST.rawSubIndustry = '';
   ST.subIndustry = '';
   ST.brandName = '';
+  ST.phaseABrandPending = false;
+  ST.explicitIntervalDays = 0;
   ST.extractedGoal = '';
   ST.customScenarioInput = '';
   ST.customScenarioData = null;
@@ -12330,6 +12389,7 @@ function renderStage5SummaryCard() {
       : ('linear-gradient(155deg, ' + heroPrimary + ' 0%, #0F172A 100%)');
     heroEl.innerHTML =
       '<div class="sum-hero-badges">' +
+        (String(ST.brandName || '').trim() ? '<span class="sum-brand-name-badge" id="summary-brand-name-badge">「' + esc(ST.brandName) + '」</span>' : '') +
         '<span class="sum-hero-pill">' + (sec ? sec.icon : '✨') + ' ' + esc(toCleanDisplayText(ST.subIndustry, '') || (sec ? sec.shortTitle : '맞춤 업종')) + '</span>' +
         '<span class="sum-hero-pill accent">' + esc(toCleanDisplayText(sum.flowTitle, '맞춤 자동 카톡')) + '</span>' +
       '</div>' +
@@ -12458,8 +12518,7 @@ function renderStage5SummaryCard() {
       : '<span class="brand-chip positive">✨ 문구 맞춤 AI 실사 자동 생성</span>';
 
     brandBar.innerHTML =
-      (String(ST.brandName || '').trim() ? '<div class="sum-brand-name-badge" id="summary-brand-name-badge">「' + esc(ST.brandName) + '」</div>' : '') +
-      '<div style="font-size:16.5px;font-weight:800;color:var(--g700)">🎨 브랜드 디자인 재료</div>' +
+      '<div style="font-size:16.5px;font-weight:800;color:var(--g700)">🎨 브랜드 디자인 재료' + (String(ST.brandName || '').trim() ? (' · ' + esc(ST.brandName)) : '') + '</div>' +
       '<div class="sum-brand-row">' + logoBadge + colorBadge + photoBadge + '</div>';
   }
 
@@ -13308,6 +13367,19 @@ function bindGeminiChatBarEvents(opts) {
 
   if (ta) {
     syncGeminiChatBarHeight(ta, barEl, sendBtn);
+    ta.onfocus = () => {
+      const l = $('#flt-launcher');
+      if (l) l.classList.add('is-typing-dim');
+    };
+    ta.onblur = () => {
+      setTimeout(() => {
+        const l = $('#flt-launcher');
+        const active = document.activeElement;
+        const tag = active ? String(active.tagName || '').toUpperCase() : '';
+        const stillTyping = tag === 'TEXTAREA' || (tag === 'INPUT' && /^(text|url|tel|search|email|number)$/i.test(active.type || 'text'));
+        if (l && !stillTyping) l.classList.remove('is-typing-dim');
+      }, 60);
+    };
     ta.oninput = () => {
       syncGeminiChatBarHeight(ta, barEl, sendBtn);
       ST.phaseADraftText = ta.value || '';
@@ -14160,7 +14232,7 @@ async function ensureStage3ExamplesBound(opts) {
   const runBatch = (async () => {
     let batch = null;
     if (!silent) {
-      showLoadingOverlay('5단계 맞춤 추천 보기를 준비하고 있어요', { subject: ST.subIndustry || '맞춤 캠페인', icon: '✏️', context: 'questions' });
+      showLoadingOverlay('5단계 맞춤 추천 보기를 준비하고 있어요', { subject: ST.brandName || ST.subIndustry || '맞춤 캠페인', icon: '✏️', context: 'questions' });
     }
     try {
       ST.phaseBExamplesBatchCalls = (Number(ST.phaseBExamplesBatchCalls) || 0) + 1;
@@ -14679,7 +14751,7 @@ function renderBottomSheetPhaseBQ4Series(opts) {
         '</div>' +
         '<div class="gmt-timing-row">' +
           '<span class="gmt-step-num">1</span><span>번째 메시지</span>' +
-          '<span>신청 시점 으로부터</span>' +
+          '<span>신청 시점으로부터</span>' +
           '<span class="gmt-inline-pill">바로 즉시</span>' +
           '<span>발송합니다.</span>' +
         '</div>' +
@@ -14920,6 +14992,19 @@ function renderBottomSheetPhaseBQ4Series(opts) {
     };
   });
   $$('[data-q4-ta]', sh).forEach(ta => {
+    ta.onfocus = () => {
+      const l = $('#flt-launcher');
+      if (l) l.classList.add('is-typing-dim');
+    };
+    ta.onblur = () => {
+      setTimeout(() => {
+        const l = $('#flt-launcher');
+        const active = document.activeElement;
+        const tag = active ? String(active.tagName || '').toUpperCase() : '';
+        const stillTyping = tag === 'TEXTAREA' || (tag === 'INPUT' && /^(text|url|tel|search|email|number)$/i.test(active.type || 'text'));
+        if (l && !stillTyping) l.classList.remove('is-typing-dim');
+      }, 60);
+    };
     ta.oninput = () => {
       const idx = Number(ta.dataset.q4Ta);
       if (ST.followUpSeries[idx]) {
@@ -15160,6 +15245,19 @@ function renderBottomSheetPhaseBQ5Series(opts) {
     };
   });
   $$('[data-q5-ta]', sh).forEach(ta => {
+    ta.onfocus = () => {
+      const l = $('#flt-launcher');
+      if (l) l.classList.add('is-typing-dim');
+    };
+    ta.onblur = () => {
+      setTimeout(() => {
+        const l = $('#flt-launcher');
+        const active = document.activeElement;
+        const tag = active ? String(active.tagName || '').toUpperCase() : '';
+        const stillTyping = tag === 'TEXTAREA' || (tag === 'INPUT' && /^(text|url|tel|search|email|number)$/i.test(active.type || 'text'));
+        if (l && !stillTyping) l.classList.remove('is-typing-dim');
+      }, 60);
+    };
     ta.oninput = () => {
       const idx = Number(ta.dataset.q5Ta);
       if (ST.scheduledSeries[idx]) {
@@ -15802,6 +15900,19 @@ function renderQuickSummaryAccordions() {
     };
   });
   $$('[data-qbody-edit]', wrap).forEach(ta => {
+    ta.onfocus = () => {
+      const l = $('#flt-launcher');
+      if (l) l.classList.add('is-typing-dim');
+    };
+    ta.onblur = () => {
+      setTimeout(() => {
+        const l = $('#flt-launcher');
+        const active = document.activeElement;
+        const tag = active ? String(active.tagName || '').toUpperCase() : '';
+        const stillTyping = tag === 'TEXTAREA' || (tag === 'INPUT' && /^(text|url|tel|search|email|number)$/i.test(active.type || 'text'));
+        if (l && !stillTyping) l.classList.remove('is-typing-dim');
+      }, 60);
+    };
     ta.oninput = () => { ST.quickItems[Number(ta.dataset.qbodyEdit)].body = ta.value; saveInterviewDraft(); };
   });
   $$('[data-qbtn-edit]', wrap).forEach(inp => {

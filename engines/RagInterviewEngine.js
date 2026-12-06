@@ -7940,11 +7940,11 @@
   CONSULT.extractExplicitIntervalDays = function (text) {
     var s = String(text || '');
     if (!s) return 0;
-    if (/일주일|1\s*주일|한\s*주에|주\s*1\s*회|매주|7\s*일\s*(?:마다|간격|뒤|에\s*한)/.test(s)) return 7;
-    if (/열흘/.test(s)) return 10;
-    if (/이틀|2\s*일\s*(?:마다|간격|뒤)/.test(s)) return 2;
-    if (/사흘|3\s*일\s*(?:마다|간격|뒤)/.test(s)) return 3;
-    var m = s.match(/(\d{1,2})\s*일\s*(?:마다|간격|뒤)/);
+    if (/일주일|1\s*주일|한\s*주에|주\s*1\s*회|매주|7\s*일\s*(?:마다|간격|뒤|후|주기|에\s*한)/.test(s)) return 7;
+    if (/열흘|10\s*일\s*(?:마다|간격|뒤|후|주기|에\s*한)/.test(s)) return 10;
+    if (/이틀|2\s*일\s*(?:마다|간격|뒤|후|주기|에\s*한)/.test(s)) return 2;
+    if (/사흘|3\s*일\s*(?:마다|간격|뒤|후|주기|에\s*한)/.test(s)) return 3;
+    var m = s.match(/(\d{1,2})\s*일\s*(?:마다|간격|뒤|후|주기|에\s*한)/);
     if (m) {
       var n = parseInt(m[1], 10);
       if (n >= 1 && n <= 30) return n;

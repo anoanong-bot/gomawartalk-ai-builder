@@ -1,11 +1,11 @@
 # 🤝 다음 세션 인수인계서 (`HANDOFF_NEXT_SESSION.md`)
 
-- **최종 갱신일시:** 2026-12-05 (KST · **V5.1.1 「`[×]` 닫기 · 3D `?` 오브 · 브랜드명 선행 수집 · 3대 방향 라벨 · 1일 뒤 기본값」** 마감 완료)
-- **기준 버전:** Master PRD V5.1.1 / `LandingBuilder.html` V5.1-Step2 (잠금 무변경, `?v=5.1.0`) / `InterviewBot.html` V5.1.1 (`?v=5.1.1`) / `engines/RagInterviewEngine.js` V5.1.1 / `Backend_Proxy.gs` V5.0-visual-guards (잠금 무변경) / `Proposal.html` V4.6 (잠금 무변경) / `assets/gomawar-hand-only.png` V4.4.2 (`?v=4.6.0`) / `data/GomawartalkManual.js` V4.2
+- **최종 갱신일시:** 2026-12-06 (KST · **V5.1.2 「헤드리스 Chrome 모바일(`360×800` · `390×844`) 시각 폴리싱 · 3D `?` 오브 하단 레일 무겹침 도킹 · 전 10대 회귀 검증 완결」** 마감 완료)
+- **기준 버전:** Master PRD V5.1.2 / `LandingBuilder.html` V5.1-Step2 (잠금 무변경, `?v=5.1.0`) / `InterviewBot.html` V5.1.2 (`?v=5.1.2`) / `engines/RagInterviewEngine.js` V5.1.2 / `Backend_Proxy.gs` V5.0-visual-guards (잠금 무변경) / `Proposal.html` V4.6 (잠금 무변경) / `assets/gomawar-hand-only.png` V4.4.2 (`?v=4.6.0`) / `data/GomawartalkManual.js` V4.2
 - **본체 프로젝트 완공 목표일:** **2026년 11월 30일(월)** *(개발 팀장님 본체 어드민 내 구글 폼·시트 연동 마감일 **12월 7일**과 별도 구분)*
 - **핵심 워크스페이스:** `c:\gomawartalk-ai-builder`
 - **실서버 배포 URL:** `https://anoanong-bot.github.io/gomawartalk-ai-builder/`
-- **코드 검증 상태:** 전 파일 V8 구문 · 보안(비밀키 0건, 금지어 0건, 구형 텍스트 모델 0건, 잠금 4종 `InterviewBot.html`/`engines/RagInterviewEngine.js`/`Proposal.html`/`Backend_Proxy.gs` `git diff` 0바이트) · **`tests/test_v51_step2_cockpit_hitl.js`(54/54)** · **`tests/test_v51_step1_interviewbot_hitl.js`(81/81)** · **`tests/test_v50_commercial_polish.js`(103/103)** · **`tests/test_v491_interviewbot_overhaul.js`(56/56)** · **`tests/test_v49_mobile_editorial_overhaul.js`(107/107)** · **`tests/test_v48_persuasion_styles.js`(139/139)** · **`tests/test_v47_landing_quality_surgery.js`(52/52)** · **`tests/test_v46_series_builder_and_ux.js`(110/110)** · **`tests/test_v45_token_guard_and_billing.js`(78/78)** · **`tests/test_v40_essence_upgrade.js`(236/236)** (총 **1,016/1,016 PASS**) + 헤드리스 Chrome CDP(`1440×900` 조종석 & `360px` 모바일 신청페이지·4단 `profile_card` 0 head-crop) 시각 검수 **100% PASS**
+- **코드 검증 상태:** 전 파일 V8 구문 · 보안(비밀키 0건, 금지어 0건, 구형 텍스트 모델 0건, 잠금 3종 `LandingBuilder.html`/`Proposal.html`/`Backend_Proxy.gs` `git diff` 0바이트) · **`tests/test_v51_step1_interviewbot_hitl.js`(112/112)** · **`tests/test_v51_step2_cockpit_hitl.js`(54/54)** · **`tests/test_v50_commercial_polish.js`(103/103)** · **`tests/test_v491_interviewbot_overhaul.js`(56/56)** · **`tests/test_v49_mobile_editorial_overhaul.js`(107/107)** · **`tests/test_v48_persuasion_styles.js`(139/139)** · **`tests/test_v47_landing_quality_surgery.js`(52/52)** · **`tests/test_v46_series_builder_and_ux.js`(110/110)** · **`tests/test_v45_token_guard_and_billing.js`(78/78)** · **`tests/test_v40_essence_upgrade.js`(236/236)** (총 **1,047/1,047 PASS**) + 헤드리스 Chrome CDP(`360×800` & `390×844`) 6대 핵심 화면 실측 및 시각 검수 **100% PASS**
 
 ---
 
@@ -658,19 +658,6 @@
 
 ---
 
-## 24. [2026-12-05 V5.1.1 마감] `InterviewBot.html` & `RagInterviewEngine.js` UI/UX 핀셋 정돈 (`?v=5.1.1`)
-
-### 완료된 기능
-- **`[×]` 닫기 & 3D `?` 플로팅 오브:** `#btn-loading-cancel` `32×32px` 원형 `[×]` SVG(`aria-label="닫기"`), `#flt-fab` `44×44px` 3D 블루 구체 + 화이트 3D `?` SVG(`<textarea>` 포커스 중 `opacity:0; pointer-events:none`, 하단 `[상세/수정]` 비간섭 여백 확보).
-- **3대 방향 라벨 & 1일 뒤 기본 간격:** 요약 카드·로딩·프롬프트·폴백 라벨을 `① 타깃 고객`·`② 핵심 제안`·`③ 최종 목표`로 통일(`연결 목적` 0건), `4/5` 기본 간격 `1일 뒤` 전환 및 명시 주기(`7/2/3/10일`) 우선 반영(`메시지로부터`, `발송합니다.` 띄어쓰기 교정).
-- **브랜드명 선행 수집:** `② 방향 잡기` 첫 말풍선에서 `브랜드명(상호·기관명)` 수집(선행 `@` 제거, API 0회·7회 미차감, 35자+ 장문은 즉시 분석 직행) ➔ 로딩 배지·`3/5~5/5` 인사말·완료 배지·아이덴티티 입력칸·`assembleCampaign()` JSON 연동 (`test_v51_step1_interviewbot_hitl.js` 104/104 PASS, 잠금 3종 무변경).
-
-### 다음 세션 체크리스트
-- [ ] **1순위:** `InterviewBot.html` V5.1.1 ↔ `LandingBuilder.html` V5.1-Step2 ↔ Gemini 스킬 E2E 드라이런 및 `origin/master` Push
-- [ ] **2순위:** `Backend_Proxy.gs` 실서버 배포 확인 및 카카오 `phone_number` / 모바일 `-401` P0 과제 점검
-
----
-
 ## 21. [2026-12-05 V5.0 완료] 상업 납품 99점 마감 — 미완결·외톨이 줄바꿈 영구 박멸 + 파트너 로고 자동 정규화 + AI 3컷 시각 다양성·헤드룸 25%·유령 0건 + 5단 명도 교차·선명한 SVG 시스템
 
 ### 완료된 기능
@@ -699,19 +686,6 @@
   2. 청라ABA 1그룹(`empathy_story`) & 3그룹(`authority_expert`) AI 실사 3컷(아이·엄마 교감 / 손·교구 클로즈업 / 전문가 헤드룸 25%) + `500×280` 유령 0건 썸네일 실전 생성 확인
 - [ ] **3순위 — 기존 P0 과제:** `Backend_Proxy.gs` 카카오 로그인 `phone_number` 폴백 정밀 파싱 및 모바일 `-401` 유동 IP 영구 해결
 - [ ] **4순위 — Wave 1 외부 스토어 공식 앱(Track B) 착수 준비**
-
----
-
-## 24. [2026-12-05 V5.1.1 마감] `InterviewBot.html` & `RagInterviewEngine.js` UI/UX 핀셋 정돈 (`?v=5.1.1`)
-
-### 완료된 기능
-- **`[×]` 닫기 & 3D `?` 플로팅 오브:** `#btn-loading-cancel` `32×32px` 원형 `[×]` SVG(`aria-label="닫기"`), `#flt-fab` `44×44px` 3D 블루 구체 + 화이트 3D `?` SVG(`<textarea>` 포커스 중 `opacity:0; pointer-events:none`, 하단 `[상세/수정]` 비간섭 여백 확보).
-- **3대 방향 라벨 & 1일 뒤 기본 간격:** 요약 카드·로딩·프롬프트·폴백 라벨을 `① 타깃 고객`·`② 핵심 제안`·`③ 최종 목표`로 통일(`연결 목적` 0건), `4/5` 기본 간격 `1일 뒤` 전환 및 명시 주기(`7/2/3/10일`) 우선 반영(`메시지로부터`, `발송합니다.` 띄어쓰기 교정).
-- **브랜드명 선행 수집:** `② 방향 잡기` 첫 말풍선에서 `브랜드명(상호·기관명)` 수집(선행 `@` 제거, API 0회·7회 미차감, 35자+ 장문은 즉시 분석 직행) ➔ 로딩 배지·`3/5~5/5` 인사말·완료 배지·아이덴티티 입력칸·`assembleCampaign()` JSON 연동 (`test_v51_step1_interviewbot_hitl.js` 104/104 PASS, 잠금 3종 무변경).
-
-### 다음 세션 체크리스트
-- [ ] **1순위:** `InterviewBot.html` V5.1.1 ↔ `LandingBuilder.html` V5.1-Step2 ↔ Gemini 스킬 E2E 드라이런 및 `origin/master` Push
-- [ ] **2순위:** `Backend_Proxy.gs` 실서버 배포 확인 및 카카오 `phone_number` / 모바일 `-401` P0 과제 점검
 
 ---
 
@@ -789,6 +763,23 @@
 - **3대 방향 라벨 & 1일 뒤 기본 간격:** 요약 카드·로딩·프롬프트·폴백 라벨을 `① 타깃 고객`·`② 핵심 제안`·`③ 최종 목표`로 통일(`연결 목적` 0건), `4/5` 기본 간격 `1일 뒤` 전환 및 명시 주기(`7/2/3/10일`) 우선 반영(`메시지로부터`, `발송합니다.` 띄어쓰기 교정).
 - **브랜드명 선행 수집:** `② 방향 잡기` 첫 말풍선에서 `브랜드명(상호·기관명)` 수집(선행 `@` 제거, API 0회·7회 미차감, 35자+ 장문은 즉시 분석 직행) ➔ 로딩 배지·`3/5~5/5` 인사말·완료 배지·아이덴티티 입력칸·`assembleCampaign()` JSON 연동 (`test_v51_step1_interviewbot_hitl.js` 104/104 PASS, 잠금 3종 무변경).
 
+---
+
+## 25. [2026-12-06 V5.1.2 마감] V5.1.1 전체 회귀 검증(10대 스위트 1,047/1,047 PASS) 및 헤드리스 Chrome 모바일(`360×800` · `390×844`) 시각 폴리싱 (`?v=5.1.2`)
+
+### 완료된 기능
+- **3D `?` 구체 오브 조형 고도화 & 전 화면 0px 겹침 도킹 (`InterviewBot.html`):**
+  - `.flt-fab::before` 상단 좌측 스페큘러 광택 하이라이트 + 3중 레이어(딥인디고 드롭섀도·쿨블루 베벨·`3.3` 화이트 베지어 곡선·점) SVG 정교화.
+  - `<textarea>`/`<input>` 포커스 시 JS(`focus`/`focusin`) + CSS `:has(:focus)` 이중 숨김(`opacity: 0; pointer-events: none; transform: scale(0.85)`) 적용 및 포커스 해제 시 복귀 확인.
+  - `③ 채우기 1/5~5/5`(`.sheet-footer` `padding-right: 56px`) 및 `4~5단계`(`.sticky-cta-bar` `padding-right: 70px`) 하단 CTA 우측 레일에 `12px` 간격·세로 중앙 도킹(`syncFloatingButtonPosition()`)해 `[편집]`/`[삭제]` 카드 및 `채우기 완료` `[상세/수정]` 버튼과의 겹침을 전 스크롤 구간에서 `0px` 달성.
+- **`360px` 1줄 타이포 밸런스 · 상단 브랜드 배지 · 띄어쓰기·주기 확장 (`InterviewBot.html`, `engines/RagInterviewEngine.js`):**
+  - `.chat-bot-bubble.is-summary-card` 폭 `94%` 및 `.dir-sub-hint` `letter-spacing: -0.03em; white-space: nowrap;` 보정으로 `360px`에서 3대 방향 라벨·부제 3건 모두 1줄(`height 18px`, `overflow 0px`) 실측 검증.
+  - `채우기 완료` 상단 히어로 카드(`.sum-hero-badges`)에 `#summary-brand-name-badge`(`「고마워톡」`) 배치, `4/5` 앵커 카드 `신청 시점으로부터` 띄어쓰기 교정, `extractExplicitIntervalDays` 확장(`7일 후`/`3일 주기`/`10일 뒤`/`2일 후`), `resetInMemorySessionAndDraftState` 상태 초기화 보완.
+- **캐시 갱신(`?v=5.1.2`) · 파일 잠금 · 전 10대 스위트 & Chrome CDP 모바일 검수:**
+  - 잠금 3종(`LandingBuilder.html`, `Proposal.html`, `Backend_Proxy.gs`) `git diff` **0바이트** 엄수.
+  - **전 10대 자동화 테스트 스위트 1,047/1,047 PASS (0 FAIL)** (`test_v51_step1` 112/112, `test_v51_step2` 54/54, `test_v50` 103/103, `test_v491` 56/56, `test_v49` 107/107, `test_v48` 139/139, `test_v47` 52/52, `test_v46` 110/110, `test_v45` 78/78, `test_v40` 236/236) + 헤드리스 Chrome CDP(`360×800` & `390×844`) 6대 핵심 화면 실측·스크린샷 검수 **100% PASS** (`docOverflow === 0`, `gapCtaToOrb === 12px`).
+
 ### 다음 세션 체크리스트
-- [ ] **1순위:** `InterviewBot.html` V5.1.1 ↔ `LandingBuilder.html` V5.1-Step2 ↔ Gemini 스킬 E2E 드라이런 및 `origin/master` Push
-- [ ] **2순위:** `Backend_Proxy.gs` 실서버 배포 확인 및 카카오 `phone_number` / 모바일 `-401` P0 과제 점검
+- [ ] **1순위 — 원격 저장소(`origin/master`) Push & 실물 스마트폰(`360~390px`) GitHub Pages 검수:** `InterviewBot.html` V5.1.2(`?v=5.1.2`) ↔ `LandingBuilder.html` V5.1-Step2 ↔ Gemini 스킬 E2E 드라이런
+- [ ] **2순위 — `Backend_Proxy.gs` 실서버 배포 확인 및 카카오 `phone_number` / 모바일 `-401` P0 과제 점검**
+- [ ] **3순위 — Wave 1 외부 스토어 공식 앱(Track B) 착수 준비**

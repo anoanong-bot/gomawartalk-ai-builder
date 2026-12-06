@@ -89,7 +89,7 @@ function loadEngine(customFetch, opts) {
 
   // [1] Static Integrity, Cache Bust ?v=5.1.0 & STRICT FILE LOCK (LandingBuilder.html / Proposal.html / Backend_Proxy.gs)
   logs.push('\n[1] Static Integrity, ?v=5.1.0 Cache Bust & Strict File Lock (LandingBuilder/Proposal/Backend_Proxy)');
-  assert(botHtml.includes('engines/RagInterviewEngine.js?v=5.1.1'), 'InterviewBot.html loads RagInterviewEngine.js?v=5.1.1');
+  assert(botHtml.includes('engines/RagInterviewEngine.js?v=5.1.2'), 'InterviewBot.html loads RagInterviewEngine.js?v=5.1.2');
   assert(!/\uB274\uC2A4\uB808\uD130/.test(botHtml + engSrc + lbHtml + propHtml + gsSrc + manualSrc), '0 banned newsletter words across entire codebase');
   assert(!/gemini-(1\.5|2\.0|2\.5)(?!-[a-z0-9-]*image)/i.test(botHtml + engSrc + lbHtml + propHtml + gsSrc), '0 legacy text Gemini model names');
   assert(!/들려주세요|들려주기|말해주세요|말하듯/.test(botHtml + engSrc), '0 voice-based phrases in InterviewBot.html & RagInterviewEngine.js');
@@ -471,6 +471,18 @@ function loadEngine(customFetch, opts) {
   bst.brandName = ''; bst.phaseABrandPending = true;
   const r2 = bsb.__h('고마워톡 입니다. 성수동에서 필라테스 무료체험 신청을 받고 싶고 직장인 대상으로 안내하고 싶어요', null);
   assert(r2.handled === false && bst.brandName === '고마워톡' && bst.phaseABrandPending === false && bst.phaseATurnsUsed === 0, 'Compound long input: brand candidate extracted and flow continues to first analysis');
+
+  // [V5.1.2] CDP visual polish guards: ?v=5.1.2, bottom-rail orb docking, specular highlight, 360px summary card, 5/5 brand greeting & extended cadence phrases
+  logs.push('\n[V5.1.2] CDP visual polish · bottom-rail non-overlap · 360px single-line hints · ?v=5.1.2');
+  assert(botHtml.includes('engines/RagInterviewEngine.js?v=5.1.2'), 'Cache query bumped to ?v=5.1.2');
+  assert(botHtml.includes('<span>신청 시점으로부터</span>') && !botHtml.includes('시점 으로부터'), '4/5 anchor card spacing fixed (신청 시점으로부터)');
+  assert(botHtml.includes('.flt-fab::before') && botHtml.includes('#mobile-shell:has(textarea:focus'), '3D ? orb mounts top-left specular highlight and CSS :has(:focus) hide guard');
+  assert(botHtml.includes('padding: 12px 70px calc(14px + env(safe-area-inset-bottom, 0px)) 16px;') && botHtml.includes('#mobile-shell.is-phase-b #bottom-action-sheet .sheet-footer {') && botHtml.includes('padding-right: 56px;'), 'Stage 3 & Stage 4/5 CTA footers reserve clean right rail for 44px 3D ? orb (0px overlap)');
+  assert(botHtml.includes('width: 94%;') && botHtml.includes('max-width: 94%;') && botHtml.includes('letter-spacing: -0.03em; white-space: nowrap;'), 'Summary card widened to 94% with tight -0.03em .dir-sub-hint for 360px 1-line fit');
+  assert(botHtml.includes('id="summary-brand-name-badge"') && botHtml.includes('sum-hero-badges') && /sum-hero-badges[\s\S]{0,220}summary-brand-name-badge/.test(botHtml), '채우기 완료 top hero card mounts #summary-brand-name-badge');
+  assert(Consult.extractExplicitIntervalDays('7일 후 발송') === 7 && Consult.extractExplicitIntervalDays('3일 주기') === 3 && Consult.extractExplicitIntervalDays('10일 뒤 안내') === 10 && Consult.extractExplicitIntervalDays('2일 후 알림') === 2, 'Extended cadence phrases (7일 후 / 3일 주기 / 10일 뒤 / 2일 후) extracted cleanly');
+  const schedRecs = Consult.buildScheduledSeriesRecommendations({ subIndustry: '필라테스', brandName: '고마워톡' }, 0);
+  assert(schedRecs[0] && schedRecs[0].message.indexOf('안녕하세요, 고마워톡입니다.') === 0, '5/5 scheduled draft greets with 안녕하세요, 고마워톡입니다.');
   logs.push('\n=== V5.1-Step1 SUMMARY: ' + pass + ' PASS / ' + fail + ' FAIL ===');
   console.log(logs.join('\n'));
   process.exit(fail > 0 ? 1 : 0);

@@ -1318,3 +1318,31 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
   1. **3D `?` 오브 조형 고도화 & 전 화면 0px 겹침 도킹 (`InterviewBot.html`):** `.flt-fab::before` 상단 좌측 스페큘러 광택 하이라이트와 3중 레이어(딥인디고 드롭섀도 + 쿨블루 베벨 + `3.3` 화이트 베지어 곡선·점) SVG 적용. `<textarea>`/`<input>` 포커스 시 JS(`focus`/`focusin`) + CSS `:has(:focus)` 이중 숨김(`opacity: 0; pointer-events: none; transform: scale(0.85)`). `③ 채우기 1/5~5/5`(`.sheet-footer` `padding-right: 56px`) 및 `4~5단계`(`.sticky-cta-bar` `padding-right: 70px`) 하단 CTA 우측 레일에 `12px` 간격·세로 중앙 정렬 도킹(`syncFloatingButtonPosition()`)해 `[편집]`/`[삭제]` 카드 및 `채우기 완료` `[상세/수정]` 버튼과의 겹침을 전 스크롤 위치에서 `0px` 달성.
   2. **`360px` 1줄 타이포 밸런스 & 브랜드 배지 상단 승격 (`InterviewBot.html`, `RagInterviewEngine.js`):** `.chat-bot-bubble.is-summary-card` 폭 `94%` 확장 및 `.dir-sub-hint` `letter-spacing: -0.03em; white-space: nowrap;` 보정으로 `360px`에서도 3대 라벨·부제 모두 `1줄(height 18px, overflow 0px)` 유지. `채우기 완료` 상단 히어로 카드(`.sum-hero-badges`)에 `#summary-brand-name-badge`(`「고마워톡」`) 배치, `4/5` 앵커 카드 `신청 시점으로부터` 띄어쓰기 교정, `extractExplicitIntervalDays` 확장(`7일 후`/`3일 주기`/`10일 뒤`/`2일 후`), `resetInMemorySessionAndDraftState` 상태 초기화 보완.
   3. **전 10대 테스트 스위트 & Chrome CDP 모바일 시각 검수:** 총 **10대 스위트 1,047/1,047 PASS (0 FAIL)** (`test_v51_step1` 112/112 포함) + 헤드리스 Chrome CDP(`360×800` & `390×844`) 6대 핵심 화면(`브랜드 선행 수집·환영`, `로딩 [×]·「고마워톡」`, `3대 방향 요약·3D ?`, `포커스 숨김`, `4/5 1일 뒤`, `채우기 완료 top/mid/bottom`) `docOverflow === 0` 및 `gapCtaToOrb === 12px` 실측 **100% PASS**.
+
+---
+
+## 33. V5.2 As-Built 역방향 동기화 — 유료 이미지 API 완전 제거 · 초기 5탭 초안/버그 교정 · 프리뷰 클릭 단일 비주얼 스튜디오(순수 마우스 휠/드래그 Adjust · `Ctrl+V` 투입) · 필수/참고 사진 복사·추가 · 현재 탭 전용 Gemini 콘솔 (`LandingBuilder.html`)
+
+- **동기화 일자:** 2026-12-06 (`InterviewBot.html`, `engines/RagInterviewEngine.js`, `Proposal.html`, `Backend_Proxy.gs` 4종 **`git diff` 0바이트** 잠금 엄수, `LandingBuilder.html` `?v=5.2.0` / `V5.2`)
+- **핵심 구현 내역 (수술 1~5):**
+  1. **[수술 1] 조종석 유료 이미지 생성 API 완전 제거 (과금 원천 차단):**
+     - 탭 1 검수 요약 바의 `[AI 실사 이미지 자동 채우기]`, 슬롯별 `[🎨 이 슬롯 사진 생성]` · `[🎨 전체 비주얼 AI 일괄 생성]`, 영문 프롬프트 토글 및 V5.0 레거시 `#ai-img-modal`을 완전 삭제.
+     - `generateLandingAiImage`, `runDirectSlotAiImage`, `runBatchVisualAi`, `autoGenerateCampaignVisuals`, `fillDeferredAiVisuals`, `translateAiImgPrompt` 등 전 레거시 경로에 하드 가드 적용으로 조종석 내 유료 이미지 API `fetch` 호출 **`0건`** 보장.
+  2. **[수술 2] 초기 로드 시 5탭 초안 즉시 세팅 & 바인딩 버그 2건 교정:**
+     - `stateFromData()`에서 유료 이미지 생성 없이 탭 1~5 초안(브랜드/컬러, 어드민 타이틀·설명, 썸네일, 1~5단 카피, 4개 슬롯별 맞춤 한글 장면 설명 `prompt_ko`, 신청질문, 첫 알림톡, 며칠뒤 시리즈, 날짜지정 알림톡)을 즉시 세팅.
+     - **[버그 교정 A]:** `isSlotMustUseActive(obj)` 단일 진실 기준 적용으로 실제 `visual_source === "must_use"` 및 유효 이미지가 매핑된 슬롯에만 필수 사진 보호 배지 표시(Gemini 명령어 `source: "ai"` 지정 시 과거 `must_use` 배지/이미지 정상 해제). 미투입 슬롯은 캡처 제외(`data-html2canvas-ignore="true"`) 에디토리얼 플레이스홀더 카드(슬롯명 + 권장 비율 + 한글 프롬프트 미리보기 + `🖱️ 클릭하여 사진 넣기 · 프롬프트 복사`)로 분리 렌더링.
+     - **[버그 교정 B]:** `syncBlock4LayoutToggleUI()`로 `section4_trust.layout` (`wide` ↔ `profile_card`) 활성 스타일 및 `aria-pressed`를 메인 바·단일 스튜디오 팝업 양쪽에 100% 양방향 동기화.
+  3. **[수술 3] 프리뷰 사진 클릭 『단일 비주얼 스튜디오 팝업』 (`#visual-slot-studio-modal` · 슬라이더 0개 · 순수 마우스 Adjust):**
+     - 탭 1 상단 거대 3단 슬롯 제어 박스(`#vslot-control-deck`) 및 썸네일 하단 슬라이더 박스 완전 제거(`input[type="range"]` 전 파일 **0개**).
+     - 4개 프리뷰 슬롯(`thumb`, `1단`, `3단`, `4단`) 직접 클릭 시 단일 팝업 오픈: 비율 선택 칩(`16:9`·`4:3`·`3:4`·`1:1`·`원본 비율`, `thumb`은 `500×280 (16:9)` 고정, `4단`은 `와이드형`/`세로 프로필 카드` 스위치 병기) + `ESC`/바깥 클릭 닫기.
+     - **`Ctrl+V` 이미지 즉시 투입 · 파일 드래그 앤 드롭 · `[📁 내 PC 사진 선택]` · `[📌 꼭 넣을 사진 #N 넣기]`** 3경로 투입 + 순수 마우스 `pointerdown/move/up` 드래그 이동 및 `wheel` (`{ passive: false }`, 배경 스크롤 차단) `100%~220%` 확대·축소 + `computeSlotCropGeometry` 수학적 경계 클램프로 **빈 흰 여백 `0px`** 보장 및 `bakeVisualSlotCropsForCapture()` 오프스크린 캔버스 **1px 무오차** 동일 베이킹(더블클릭 및 `[↺ 정위치 초기화]` 지원).
+     - 하단 한글 단독 입력칸(`#vstudio-prompt-ko`) + **`[📋 제미나이 그림 생성용 복사]`**(`buildGeminiImagePromptCopyText` — 최신 한글 내용 + 현재 슬롯 비율 + 한국인 85mm 실사/헤드룸 25%/노텍스트·노워터마크 기준 + 썸네일 좌측 45% 여백 가드, 옛 영문 프롬프트 미혼입).
+  4. **[수술 4] `📌 꼭 넣을 사진` & `👀 참고용 이미지` 클립보드 복사 · 직접 추가 완비:**
+     - `must_use_images` 카드에도 `[📋 이미지 복사]`(`ClipboardItem` PNG) 및 `[⬇ 저장]` 버튼 추가, 양쪽 갤러리 상단 `[+ 사진 추가]` 버튼 + 박스 선택 후 `Ctrl+V` 클립보드 이미지 직접 추가(1,200px 이하 자동 압축) + 카드별 `[×]` 삭제 완비.
+  5. **[수술 5] 『현재 탭 전용 브리핑 복사』 단일 버튼화 & 탭별 독립 조종 (`gmt-hitl-v5.2`):**
+     - 고정 콘솔을 단일 동적 버튼(`#btn-copy-gemini-brief`: `📋 현재 탭(1.신청페이지~5.날짜지정 알림톡) 브리핑 복사`)으로 일원화.
+     - 복사 포맷 `[GOMAWARTALK_COCKPIT_SPEC: V5.2 | SCHEMA: gmt-hitl-v5.2 | ACTIVE_TAB: ...]` 3단 구성(공통 맥락 + 인터뷰 원문 & 현재 탭 파트너 재료만 + 실시간 `current_tab_json` Base64→`"[IMAGE_SET]"` 경량 치환, 타 탭 데이터 0건).
+     - 단일 탭 JSON 적용 시 타 4개 탭 무변경·기존 슬롯 사진/로고 보존(`"[IMAGE_SET]"` 에코 보호)·대상 탭 자동 화면 전환·10단계 `Undo`·`gmt-hitl-v5.1` 하위 호환 완비.
+  6. **전 11대 자동화 테스트 스위트 & 헤드리스 Chrome CDP 픽셀 실측 검수:**
+     - 신규 `tests/test_v52_cockpit_studio_overhaul.js`(**64/64 PASS**) 포함 **전 11대 자동화 테스트 스위트 1,111/1,111 PASS (0 FAIL)**.
+     - 헤드리스 Chrome CDP(`1440×900` 조종석 & `360px` 모바일 프리뷰)에서 실제 `ClipboardEvent('paste')` ➔ `WheelEvent`(115% 확대) ➔ `PointerEvent` 드래그 ➔ `bakeVisualSlotCropsForCapture()` 결과 캔버스(`900×675`) 픽셀 검사 결과 우하단 테스트 워터마크 **`0px`** · 빈 흰 가장자리 **`0px`** 및 탭 1➔4 자동 전환 실측 **100% PASS**.

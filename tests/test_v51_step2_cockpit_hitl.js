@@ -175,9 +175,9 @@ async function run() {
 
   // [1] Static Integrity, Cache ?v=5.1.0 & STRICT 4-FILE LOCK
   logs.push('\n[1] Static Integrity, ?v=5.1.0, V5.1 Badge & Strict 4-File Lock (InterviewBot/RagInterviewEngine/Proposal/Backend_Proxy)');
-  assert(lbHtml.includes('engines/ImageCapturer.js?v=5.1.0'), 'LandingBuilder.html loads ImageCapturer.js?v=5.1.0');
-  assert(lbHtml.includes('engines/RagInterviewEngine.js?v=5.1.0'), 'LandingBuilder.html loads RagInterviewEngine.js?v=5.1.0');
-  assert(lbHtml.includes('<small>V5.1</small>'), 'Top nav badge displays V5.1');
+  assert(lbHtml.includes('engines/ImageCapturer.js?v=5.2.0'), 'LandingBuilder.html loads ImageCapturer.js?v=5.2.0');
+  assert(lbHtml.includes('engines/RagInterviewEngine.js?v=5.2.0'), 'LandingBuilder.html loads RagInterviewEngine.js?v=5.2.0');
+  assert(lbHtml.includes('<small>V5.2</small>'), 'Top nav badge displays V5.2');
   assert(!/\uB274\uC2A4\uB808\uD130/.test(lbHtml), '0 banned newsletter words in LandingBuilder.html');
   assert(!/gemini-(1\.5|2\.0|2\.5)(?!-[a-z0-9-]*image)/i.test(lbHtml), '0 legacy text Gemini 1.5/2.0/2.5 references in LandingBuilder.html');
   assert(!/\uB300\uD45C\uB2D8|\uC0AC\uC7A5\uB2D8/.test(lbHtml), '0 banned honoree words in LandingBuilder.html');
@@ -288,11 +288,12 @@ async function run() {
   assert(st.t1.visual_image !== fakeRefB64 && st.t2.blocks.every(b => b.visual_image !== fakeRefB64), 'reference_images are NEVER auto-injected into landing visual slots');
   assert(st.t5.enabled === false, 'Tab 5 auto-detects disabled state when partner left tab5_date_alimtalk empty');
 
-  // Verify briefing copy format & ZERO Base64 leakage
-  const brief = api.buildGeminiMasterBriefing(st);
-  assert(brief.startsWith('[GOMAWARTALK_COCKPIT_SPEC: V5.1 | SCHEMA: gmt-hitl-v5.1 | TABS: 5 | SLOTS: thumb,slot1,slot2,slot3]'), 'Briefing starts with exact V5.1 spec header');
+  // Verify V5.2 per-tab briefing copy format & ZERO Base64 leakage
+  const brief = api.buildGeminiMasterBriefing(st, 'tab1');
+  const briefTab3 = api.buildGeminiMasterBriefing(st, 'tab3');
+  assert(brief.startsWith('[GOMAWARTALK_COCKPIT_SPEC: V5.2 | SCHEMA: gmt-hitl-v5.2 | ACTIVE_TAB: tab1_landing]'), 'Briefing starts with exact V5.2 per-tab spec header');
   assert(brief.includes('성수동 직장인 거북목 50분 무료체험 방문 예약 받고 싶어요.') && brief.includes('원장님 세로 독사진은 신뢰 섹션에 꼭 넣어주세요.'), 'Briefing includes 100% lossless raw_interview_log');
-  assert(brief.includes('store_visit') && brief.includes('거북목·어깨 결림이 고민인 3040 직장인') && brief.includes('원장님 경력 10년 강조 부탁드려요') && brief.includes('https://naver.me/moa-pilates'), 'Briefing includes direction_brief, 5-tab drafts, partner_memo & actual_links');
+  assert(brief.includes('거북목·어깨 결림이 고민인 3040 직장인') && brief.includes('원장님 경력 10년 강조 부탁드려요') && briefTab3.includes('https://naver.me/moa-pilates'), 'Per-tab briefings include direction_brief, active-tab partner_memo & tab3 actual_links');
   assert(brief.includes('[must_use #0]') && brief.includes('680x1020px (portrait)') && brief.includes('[must_use #1]') && brief.includes('1200x900px (landscape)') && brief.includes('[reference #0]') && brief.includes('1000x1000px (square)'), 'Briefing includes must_use & reference image metadata (index, role, WxH, portrait/landscape/square, caption)');
   assert(!/data:image\/|AAAA{10,}|BBBB{10,}|CCCC{10,}/.test(brief), 'Briefing contains STRICTLY 0 Base64 image strings');
 
@@ -451,33 +452,26 @@ async function run() {
   api.renderTab3FirstAlimtalk();
   assert(els['#t3-prev-body'].innerHTML.includes('<span class="var-hl">#{이름}</span>'), 'Tab 3 Kakao preview highlights #{이름} variable');
 
-  // [5] Surgery 3: Korean Primary Prompt UX (Path A 0-Translation vs Path B Auto Ko->En Translation) & Must-Use Protection
-  logs.push('\n[5] Surgery 3: Korean Primary Prompt UX (Path A vs Path B Ko->En Translation) & Must-Use Protection');
-  assert(lbHtml.includes('id="vprompt-ko-thumb"') && lbHtml.includes('id="vprompt-ko-1"') && lbHtml.includes('id="vprompt-ko-3"') && lbHtml.includes('id="vprompt-ko-4"'), 'All 4 visual slots expose Korean primary prompt textareas (#vprompt-ko-*)');
-  assert(lbHtml.includes('영문 촬영 프롬프트 확인/편집') && lbHtml.includes('🎨 이 슬롯 사진 생성'), 'English prompt tucked inside toggle and individual [🎨 이 슬롯 사진 생성] button mounted');
+  // [5] V5.2 Visual Studio Popup (Korean-only Prompt + Zero Paid Image API) & Must-Use Protection
+  logs.push('\n[5] V5.2 Visual Studio Popup (Korean-only Prompt + Zero Paid Image API) & Must-Use Protection');
+  assert(lbHtml.includes('id="visual-slot-studio-modal"') && lbHtml.includes('id="vstudio-prompt-ko"') && !lbHtml.includes('id="vslot-control-deck"'), 'V5.2 mounts single click-to-edit visual studio popup with Korean prompt textarea (no 3-slot deck)');
+  assert(lbHtml.includes('id="btn-vstudio-copy-prompt"') && !lbHtml.includes('이 슬롯 사진 생성') && !lbHtml.includes('AI 실사 이미지 자동 채우기'), 'V5.2 removes paid image API buttons and provides web Gemini Korean prompt copy button');
 
-  // Must-use protection blocks accidental overwrite on slot 4
+  // Must-use protection & zero paid image API guard
   api.resetTelemetryCounts();
   resetFetchCount();
   const blocked4 = await api.runDirectSlotAiImage(4, { skipDomSync: true, localOnly: true });
-  assert(blocked4 === false && api.getTelemetryCounts().imageApiCalls === 0, 'must_use_protected slot blocks accidental AI image overwrite until explicitly unlocked');
+  assert(blocked4 === false && api.getTelemetryCounts().imageApiCalls === 0 && getFetchCount() === 0, 'V5.2 blocks paid image API calls completely (0 API calls, 0 fetch)');
 
-  // Path A: dirty_ko === false & prompt_en preset by Gemini -> 0 translation calls!
   const stNow = api.getState();
   stNow.t2.blocks[2].must_use_protected = false;
   stNow.t2.blocks[2].dirty_ko = false;
-  stNow.t2.blocks[2].prompt_en = 'Close-up editorial shot of authentic Korean instructor hands on wooden pilates reformer';
   api.resetTelemetryCounts();
-  await api.runDirectSlotAiImage(3, { skipDomSync: true, localOnly: true });
-  assert(api.getTelemetryCounts().translationCalls === 0 && api.getTelemetryCounts().imageApiCalls === 1, 'Path A (dirty_ko=false): skips translation API (0 calls) and directly generates image using preset prompt_en');
+  const resBlocked3 = await api.runDirectSlotAiImage(3, { skipDomSync: true, localOnly: true });
+  assert(resBlocked3 === false && api.getTelemetryCounts().translationCalls === 0 && api.getTelemetryCounts().imageApiCalls === 0, 'V5.2 Guard: runDirectSlotAiImage performs 0 translation & 0 paid image API calls');
 
-  // Path B: user manually edits Korean prompt (dirty_ko = true) -> runs Ko->En translation first, updates prompt_en, then generates!
-  stNow.t2.blocks[2].prompt_ko = '따스한 햇살 아래 한국인 엄마가 아이와 그림책을 보며 손가락으로 가리키는 장면';
-  stNow.t2.blocks[2].dirty_ko = true;
-  if (els['#vprompt-ko-3']) els['#vprompt-ko-3'].value = stNow.t2.blocks[2].prompt_ko;
-  api.resetTelemetryCounts();
-  await api.runDirectSlotAiImage(3, { skipDomSync: true, localOnly: true });
-  assert(api.getTelemetryCounts().translationCalls === 1 && stNow.t2.blocks[2].dirty_ko === false && /Korean/i.test(stNow.t2.blocks[2].prompt_en) && /picture book|pointing/i.test(stNow.t2.blocks[2].prompt_en), 'Path B (dirty_ko=true): automatically translates Korean prompt to English studio prompt (1 translation call), updates prompt_en & clears dirty_ko');
+  const localEnCheck = api.buildSmartLocalKoToEnPrompt('따스한 햇살 아래 한국인 엄마가 아이와 그림책을 보며 손가락으로 가리키는 장면', 'slot2');
+  assert(/Korean/i.test(localEnCheck) && /picture book|pointing/i.test(localEnCheck), 'Local Korean-to-English helper remains valid without paid API calls');
 
   // [6] Surgery 4: All 24 Exact SVG Icon Keys + 76px/74px/62px Badge CSS + Profile Card Min-Font >= 36px
   logs.push('\n[6] Surgery 4: 24 Exact SVG Icon Keys, 76px/74px/62px Badges & Profile Card Font Floor (>=36px)');

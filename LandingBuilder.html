@@ -14,8 +14,8 @@
 <script src="vendor/jszip.min.js"></script>
 
 <!-- 범용 엔진 2종 (일반 <script src>, window 전역 등록) -->
-<script src="engines/ImageCapturer.js?v=5.1.0"></script>
-<script src="engines/RagInterviewEngine.js?v=5.1.0"></script>
+<script src="engines/ImageCapturer.js?v=5.2.0"></script>
+<script src="engines/RagInterviewEngine.js?v=5.2.0"></script>
 
 <!-- 고마워톡 전용 데이터 카트리지 3종 (window 전역 등록) -->
 <script src="data/GomawartalkManual.js"></script>
@@ -95,7 +95,7 @@ code{background:var(--g100);color:var(--purple-dk);padding:2px 6px;border-radius
 #nav{position:fixed;inset:0 0 auto 0;height:var(--nav-h);background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--g200);display:flex;align-items:stretch;z-index:1000;box-shadow:0 1px 8px rgba(15,23,42,.05)}
 .brand{display:flex;align-items:center;gap:10px;padding:0 18px;width:var(--side-w);min-width:var(--side-w);font-weight:800;color:var(--g900);border-right:1px solid var(--g200);font-size:15px;white-space:nowrap}
 .brand-mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#6D28D9,#4F46E5);color:#fff;display:grid;place-items:center;font-size:15px;box-shadow:0 3px 10px rgba(109,40,217,.3)}
-.brand small{font-weight:700;color:var(--purple);background:var(--purple-lt);border:1px solid var(--purple-bd);padding:2px 7px;border-radius:99px;font-size:10px;margin-left:auto}
+.brand small{font-weight:700;color:var(--purple);background:var(--purple-lt);border:1px solid var(--purple-bd);padding:2px 7px;border-radius:99px;font-size:10px;margin-left:4px}
 .menus{display:flex;flex:1;justify-content:center;align-items:center;gap:4px;padding:0 6px;min-width:0}
 .menu-btn{padding:7px 11px;border-radius:9px;font-weight:700;font-size:12.5px;color:var(--g500);white-space:nowrap;border:1px solid transparent}
 .menu-btn:hover{background:var(--g100);color:var(--g900)}
@@ -282,11 +282,18 @@ body.capturing .panel{display:block !important}
 #thumb .t-head{margin:0;width:100%;max-width:348px;font-family:var(--font-head);font-size:40px;font-weight:900;line-height:1.18;letter-spacing:-0.04em;color:var(--brand-on);text-shadow:0 2px 14px rgba(0,0,0,.32);white-space:pre-line;word-break:keep-all;text-wrap:balance}
 #thumb .t-head .t-hl{color:var(--brand-on-accent)}
 .thumb-frame{position:relative;border-radius:14px;overflow:hidden;box-shadow:0 16px 36px -10px rgba(15,23,42,.35);width:500px;max-width:100%;border:1px solid rgba(15,23,42,.12)}
-.thumb-vbar{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:8px 10px;border-radius:10px;background:rgba(15,23,42,.9);backdrop-filter:blur(6px);opacity:0;transition:opacity .15s;z-index:9}
-.thumb-frame:hover .thumb-vbar{opacity:1}
-.tvbtn{padding:6px 10px;border-radius:7px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);color:#fff;font-size:11.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
-.tvbtn:hover{background:rgba(255,255,255,.26)}
-.tvbtn.pri{background:linear-gradient(135deg,#7C3AED,#4F46E5);border-color:#A78BFA}
+.thumb-edit-pill{position:absolute;top:12px;right:12px;padding:7px 12px;border-radius:99px;background:rgba(15,23,42,.90);border:1px solid rgba(255,255,255,.28);color:#FFFFFF;font-size:11.5px;font-weight:800;cursor:pointer;z-index:10;opacity:0;transition:opacity .16s ease,transform .14s ease;box-shadow:0 6px 18px rgba(15,23,42,.28)}
+.thumb-frame:hover .thumb-edit-pill,.thumb-frame:focus-within .thumb-edit-pill{opacity:1}
+.thumb-edit-pill:hover{background:#4F46E5;transform:translateY(-1px)}
+.thumb-must-badge{position:absolute;bottom:12px;right:12px;padding:4px 9px;border-radius:99px;background:rgba(22,101,52,.92);border:1px solid #86EFAC;color:#FFFFFF;font-size:10.5px;font-weight:800;z-index:9;pointer-events:none}
+.thumb-must-badge[hidden]{display:none!important}
+.thumb-placeholder-overlay{position:absolute;top:0;right:0;width:62%;height:100%;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px 16px;text-align:center;background:rgba(15,23,42,.56);color:#FFFFFF;cursor:pointer;transition:background .16s ease}
+.thumb-placeholder-overlay:hover{background:rgba(15,23,42,.56)}
+.thumb-placeholder-overlay[hidden]{display:none!important}
+.thumb-ph-title{font-size:11.5px;font-weight:900;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.32);padding:3px 9px;border-radius:99px}
+.thumb-ph-prompt{font-size:11px;line-height:1.4;color:rgba(248,250,252,.94);max-height:46px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.thumb-ph-cta{margin-top:2px;padding:5px 10px;border-radius:99px;background:#FFFFFF;color:#0F172A;font-size:11px;font-weight:900;box-shadow:0 4px 12px rgba(0,0,0,.22)}
+body.capturing .thumb-edit-pill,body.capturing .thumb-must-badge,body.capturing .thumb-placeholder-overlay{display:none!important}
 
 /* ── 탭2 랜딩 캔버스 1000px (V5.0 상업 납품 99점 마감: 균형 줄바꿈 + 5단 명도 교차 + 스마트 로고 패드 + 48px 선명 SVG 배지 + 풀블리드 엔딩) ── */
 .mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
@@ -441,43 +448,48 @@ body.capturing .li-text:hover,body.capturing .li-text:focus,body.capturing .sol-
 .bt{padding:10px 18px;border-radius:12px;background:rgba(15,23,42,.88);color:#fff;font-size:20px;font-weight:700;cursor:pointer;line-height:1.2}
 .bt:hover{background:var(--purple)}
 
-/* ── 탭2 3대 핵심 비주얼 이미지 슬롯 (가로 900px 대형 프레임: Hero 900x620 / 3·4단 900x580 + 이마 보호 object-position: center 15% / 4단 center 12%) ── */
-.lb-visual-slot{position:relative;width:900px;max-width:100%;height:620px;margin-top:42px;border-radius:36px;overflow:hidden;box-sizing:border-box;background:#EEF0F3;border:1.5px solid rgba(15,23,42,.08);z-index:2}
+/* ── 탭2 3대 핵심 비주얼 이미지 슬롯 (V5.2 프리뷰 직접 클릭 -> 단일 스튜디오 팝업 + 에디토리얼 플레이스홀더 분리) ── */
+.lb-visual-slot{position:relative;width:900px;max-width:100%;height:675px;margin-top:42px;border-radius:36px;overflow:hidden;box-sizing:border-box;background:#EEF0F3;border:1.5px solid rgba(15,23,42,.08);z-index:2;cursor:pointer}
 .lb.hero .lb-visual-slot{border:1.5px solid rgba(255,255,255,.18)}
 .lb-visual-slot.slot-h580{height:580px}
+.lb-visual-slot.ratio-16-9{height:506px}
 .lb-visual-slot.ratio-16-10{height:562px}
 .lb-visual-slot.ratio-4-3{height:675px}
-.lb-visual-slot.ratio-auto{height:auto}
+.lb-visual-slot.ratio-3-4{height:1200px}
+.lb-visual-slot.ratio-1-1{height:900px}
+.lb-visual-slot.ratio-auto{height:auto;min-height:360px}
 .lb-visual-slot.ratio-auto .lb-visual-img{width:100%;height:auto;object-fit:contain}
-.lb-visual-img{width:100%;height:100%;object-fit:cover;object-position:center 15%;display:block}
+.trust-profile-photo-wrap{cursor:pointer}
+.trust-profile-photo-wrap.ratio-1-1{height:340px}
+.trust-profile-photo-wrap.ratio-16-9{height:191px}
+.trust-profile-photo-wrap.ratio-4-3{height:440px}
+.trust-profile-photo-wrap.ratio-3-4{height:440px}
+.lb-visual-img{width:100%;height:100%;object-fit:cover;object-position:center 15%;display:block;pointer-events:none}
 .lb.trust .lb-visual-img{object-position:center 12%}
-@keyframes vshimmer{0%{background-position:-900px 0}100%{background-position:900px 0}}
-.vslot-shimmer{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:40px;text-align:center;background:linear-gradient(90deg,#ECEEF1 0%,#F7F8FA 50%,#ECEEF1 100%);background-size:1800px 100%;animation:vshimmer 1.6s infinite linear;z-index:5}
-.vslot-shimmer-txt{font-family:var(--font-body);font-size:26px;font-weight:700;color:#4E5968;line-height:1.45}
-.t-shimmer{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:12px;text-align:center;background:linear-gradient(90deg,#ECEEF1 0%,#F7F8FA 50%,#ECEEF1 100%);background-size:600px 100%;animation:vshimmer 1.6s infinite linear;z-index:4;font-size:11px;font-weight:700;color:#4E5968;line-height:1.35}
-.t-shimmer[hidden]{display:none}
-.vslot-bar{position:absolute;top:16px;left:16px;right:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;padding:14px 18px;border-radius:18px;background:rgba(15,23,42,.88);backdrop-filter:blur(8px);opacity:0;transition:opacity .16s ease;z-index:8}
-.lb-visual-slot:hover .vslot-bar{opacity:1}
-.vbtn{padding:10px 18px;border-radius:12px;background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.28);color:#FFFFFF;font-family:var(--font-body);font-size:20px;font-weight:700;line-height:1.2;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
-.vbtn:hover{background:rgba(255,255,255,.26)}
-.vbtn.pri{background:linear-gradient(135deg,#7C3AED,#4F46E5);border-color:#A78BFA}
+.vslot-edit-pill{position:absolute;top:22px;right:22px;padding:14px 24px;border-radius:99px;background:rgba(15,23,42,.90);border:2px solid rgba(255,255,255,.32);color:#FFFFFF;font-family:var(--font-body);font-size:22px;font-weight:800;line-height:1.2;z-index:9;opacity:0;transition:opacity .16s ease,transform .14s ease;pointer-events:none;box-shadow:0 10px 26px rgba(15,23,42,.3)}
+.trust-profile-photo-wrap .vslot-edit-pill{top:14px;left:14px;right:14px;padding:10px 14px;font-size:17px;text-align:center}
+.lb-visual-slot:hover .vslot-edit-pill,.trust-profile-photo-wrap:hover .vslot-edit-pill{opacity:1;transform:translateY(-2px)}
+.vslot-must-overlay-badge{position:absolute;bottom:22px;left:22px;padding:10px 18px;border-radius:99px;background:rgba(22,101,52,.92);border:2px solid #86EFAC;color:#FFFFFF;font-family:var(--font-body);font-size:20px;font-weight:800;z-index:8;pointer-events:none;box-shadow:0 8px 20px rgba(0,0,0,.2)}
+.trust-profile-photo-wrap .vslot-must-overlay-badge{bottom:12px;left:12px;right:12px;font-size:15px;padding:7px 12px;text-align:center}
+.vslot-placeholder-overlay{position:absolute;inset:0;z-index:7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:38px 44px;text-align:center;background:linear-gradient(155deg,rgba(15,23,42,.62) 0%,rgba(30,41,59,.76) 100%);color:#FFFFFF;transition:background .16s ease}
+.lb-visual-slot:hover .vslot-placeholder-overlay,.trust-profile-photo-wrap:hover .vslot-placeholder-overlay{background:linear-gradient(155deg,rgba(30,27,75,.64) 0%,rgba(15,23,42,.78) 100%)}
+.vslot-ph-top{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.vslot-ph-slot{padding:9px 20px;border-radius:99px;background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.35);font-size:22px;font-weight:900;color:#FFFFFF}
+.vslot-ph-ratio{padding:9px 18px;border-radius:99px;background:#FACC15;color:#111827;font-size:21px;font-weight:900}
+.vslot-ph-prompt{max-width:740px;font-size:24px;line-height:1.48;font-weight:600;color:rgba(248,250,252,.95);background:rgba(15,23,42,.38);padding:16px 24px;border-radius:20px;border:1px solid rgba(255,255,255,.18)}
+.vslot-ph-cta{padding:14px 28px;border-radius:99px;background:#FFFFFF;color:#0F172A;font-size:23px;font-weight:900;box-shadow:0 10px 26px rgba(0,0,0,.28)}
+.trust-profile-photo-wrap .vslot-placeholder-overlay{padding:18px 16px;gap:10px}
+.trust-profile-photo-wrap .vslot-ph-slot,.trust-profile-photo-wrap .vslot-ph-ratio{font-size:15px;padding:5px 11px}
+.trust-profile-photo-wrap .vslot-ph-prompt{font-size:15px;padding:10px 12px;line-height:1.4}
+.trust-profile-photo-wrap .vslot-ph-cta{font-size:16px;padding:9px 14px}
+body.capturing .vslot-edit-pill,body.capturing .vslot-must-overlay-badge,body.capturing .vslot-placeholder-overlay{display:none!important}
 .vslot-hidden-bar{width:900px;max-width:100%;box-sizing:border-box;margin-top:28px;padding:18px 26px;border-radius:20px;border:2px dashed rgba(148,163,184,.55);background:rgba(15,23,42,.06);display:flex;align-items:center;justify-content:center}
 .lb.hero .vslot-hidden-bar{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.32)}
-.vslot-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;padding:11px 14px;background:linear-gradient(90deg,#F5F3FF,#EFF6FF);border:1px solid var(--purple-bd);border-radius:10px}
-.vtog{padding:6px 11px;border-radius:8px;border:1px solid var(--purple-bd);background:#fff;font-size:12px;font-weight:700;color:var(--g700);cursor:pointer}
+.vbtn{padding:10px 18px;border-radius:12px;background:rgba(15,23,42,.86);border:1.5px solid rgba(255,255,255,.28);color:#FFFFFF;font-family:var(--font-body);font-size:20px;font-weight:700;line-height:1.2;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.vbtn:hover{background:#4F46E5}
+.vslot-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;padding:10px 14px;background:linear-gradient(90deg,#F5F3FF,#EFF6FF);border:1px solid var(--purple-bd);border-radius:10px}
+.vtog{padding:5px 10px;border-radius:8px;border:1px solid var(--purple-bd);background:#fff;font-size:11.5px;font-weight:700;color:var(--g700);cursor:pointer}
 .vtog.on{background:var(--purple);color:#fff;border-color:var(--purple)}
-/* V4.7 3대 이미지 슬롯 직관적 프롬프트·생성·업로드 컨트롤 덱 */
-.vslot-deck{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
-@media(max-width:1280px){.vslot-deck{grid-template-columns:1fr}}
-.vslot-card{background:#fff;border:1px solid var(--g200);border-radius:11px;padding:11px 12px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow-sm)}
-.vslot-card-h{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
-.vslot-card-title{font-size:12px;font-weight:800;color:var(--g900)}
-.vslot-kr-badge{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:99px;font-size:10px;font-weight:800;background:#ECFDF5;color:#065F46;border:1px solid #A7F3D0;white-space:nowrap}
-.vslot-prompt-in{width:100%;min-height:54px;resize:vertical;padding:7px 9px;border:1px solid var(--g200);border-radius:8px;background:var(--g50);font-size:11.5px;line-height:1.45;color:var(--g700)}
-.vslot-prompt-in:focus{outline:none;background:#fff;border-color:var(--brand);box-shadow:0 0 0 2px rgba(30,57,50,.12)}
-.vslot-card-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.vslot-card-actions .act{flex:1;min-width:110px;padding:6px 8px;font-size:11.5px;text-align:center}
-.thumb-prompt-box{margin-top:10px;padding:10px 12px;background:var(--g50);border:1px solid var(--g200);border-radius:10px;display:flex;flex-direction:column;gap:7px}
 
 /* ── 탭3 ── */
 .warn{display:flex;gap:10px;align-items:flex-start;background:var(--amber-lt);border:1px solid var(--amber-bd);border-radius:11px;padding:13px 15px;font-size:12.5px;color:#78350F;line-height:1.6;margin-bottom:16px}
@@ -860,12 +872,18 @@ body:not(.wz-on) .wz-only{display:none}
 .partner-memo-box{padding:10px 13px;border-radius:10px;background:#FFFBEB;border:1.5px solid #FDE68A;color:#78350F;font-size:12.5px;font-weight:700;line-height:1.5;white-space:pre-wrap}
 .asset-gallery-split{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:1180px){.asset-gallery-split{grid-template-columns:1fr}}
-.asset-group{padding:11px 12px;border-radius:12px;background:#F8FAFC;border:1.5px solid var(--g200);display:flex;flex-direction:column;gap:8px}
+.asset-group{padding:11px 12px;border-radius:12px;background:#F8FAFC;border:1.5px solid var(--g200);display:flex;flex-direction:column;gap:8px;outline:none;transition:box-shadow .15s,border-color .15s}
 .asset-group.must-use{border-color:#86EFAC;background:#F0FDF4}
 .asset-group.reference{border-color:#93C5FD;background:#EFF6FF;border-style:dashed}
-.asset-group-h{font-size:12px;font-weight:900;color:var(--g900);display:flex;align-items:center;justify-content:space-between;gap:6px}
-.asset-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:9px}
-.asset-card{background:#FFFFFF;border:1px solid var(--g200);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.asset-group.paste-active{box-shadow:0 0 0 3px rgba(79,70,229,.22);border-color:#4F46E5}
+.asset-group-h{font-size:12px;font-weight:900;color:var(--g900);display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.asset-group-h-right{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.asset-add-btn{padding:4px 9px;border-radius:7px;background:#0F172A;color:#FFFFFF;font-size:11px;font-weight:800;white-space:nowrap}
+.asset-add-btn:hover{background:#4F46E5}
+.asset-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:9px}
+.asset-card{position:relative;background:#FFFFFF;border:1px solid var(--g200);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.asset-del-btn{position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:rgba(15,23,42,.74);color:#FFFFFF;font-size:13px;font-weight:900;display:grid;place-items:center;line-height:1;z-index:3}
+.asset-del-btn:hover{background:#DC2626}
 .asset-thumb{width:100%;height:110px;object-fit:cover;background:#E2E8F0;display:block}
 .asset-meta{padding:8px 9px;display:flex;flex-direction:column;gap:5px;font-size:11px}
 .asset-tags{display:flex;gap:4px;flex-wrap:wrap}
@@ -893,30 +911,59 @@ body:not(.wz-on) .wz-only{display:none}
 .t5-disabled-card{padding:38px 24px;text-align:center;border-radius:14px;background:#FFFFFF;border:2px dashed var(--g300);color:var(--g500)}
 .t5-disabled-card h3{font-size:16px;font-weight:900;color:var(--g900);margin:8px 0 6px}
 
-/* ── V5.1-Step2: 한글 이미지 프롬프트 기본 노출 & 무손실 크롭 슬라이더 ── */
-.vslot-must-badge{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 9px;border-radius:8px;background:#DCFCE7;border:1px solid #86EFAC;color:#166534;font-size:11px;font-weight:800}
+/* ── V5.2: 프리뷰 사진 클릭 『단일 비주얼 스튜디오 팝업』 (슬라이더 0개 · 순수 마우스 휠/드래그 Adjust · 한글 프롬프트 즉시 복사) ── */
+.vslot-must-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;background:#DCFCE7;border:1px solid #86EFAC;color:#166534;font-size:11px;font-weight:800}
 .vslot-must-badge[hidden]{display:none!important}
-.vslot-ko-lbl{font-size:11.5px;font-weight:800;color:#0F172A;display:flex;align-items:center;justify-content:space-between;gap:6px}
-.vslot-ko-in{width:100%;min-height:66px;resize:vertical;padding:8px 10px;border:1.5px solid #C7D2FE;border-radius:8px;background:#FFFFFF;font-size:12.5px;line-height:1.48;color:#0F172A;font-weight:600}
-.vslot-ko-in:focus{outline:none;border-color:var(--purple);box-shadow:0 0 0 3px rgba(109,40,217,.14)}
-.en-prompt-details{border:1px dashed var(--g200);border-radius:8px;padding:5px 8px;background:var(--g50)}
-.en-prompt-details summary{font-size:11px;font-weight:700;color:var(--g500);cursor:pointer;user-select:none}
-.en-prompt-details textarea{margin-top:6px;min-height:54px;font-family:'Consolas','D2Coding',monospace;font-size:10.5px}
-.vslot-crop-box{padding:8px 9px;border-radius:8px;background:var(--g50);border:1px solid var(--g200);display:flex;flex-direction:column;gap:6px}
-.vslot-crop-row{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--g700);font-weight:700}
-.vslot-crop-row label{min-width:62px;flex-shrink:0}
-.vslot-crop-row input[type=range]{flex:1;accent-color:var(--brand);cursor:pointer}
-.vslot-crop-val{min-width:36px;text-align:right;font-family:Consolas,monospace;font-size:11px;color:var(--g900)}
-.b4-layout-seg{display:flex;gap:6px;margin-top:2px}
-.b4-layout-btn{flex:1;padding:6px 8px;border-radius:8px;border:1.5px solid var(--g200);background:#FFFFFF;font-size:11.5px;font-weight:800;color:var(--g500);text-align:center}
-.b4-layout-btn.on{border-color:var(--brand);background:var(--brand-trust-bg);color:var(--brand)}
+.b4-layout-seg{display:inline-flex;gap:4px;padding:3px;border-radius:9px;background:var(--g100);border:1px solid var(--g200)}
+.b4-layout-btn{padding:5px 10px;border-radius:7px;border:1px solid transparent;background:transparent;font-size:11.5px;font-weight:800;color:var(--g500);text-align:center;white-space:nowrap}
+.b4-layout-btn.on{border-color:var(--brand);background:#FFFFFF;color:var(--brand);box-shadow:0 1px 3px rgba(15,23,42,.1)}
+#visual-slot-studio-modal{position:fixed;inset:0;background:rgba(15,23,42,.72);z-index:2200;display:grid;place-items:center;padding:18px}
+#visual-slot-studio-modal[hidden]{display:none!important}
+.vstudio-dialog{background:#FFFFFF;border-radius:20px;width:100%;max-width:740px;max-height:94vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 64px -16px rgba(15,23,42,.42);border:1px solid rgba(15,23,42,.1)}
+.vstudio-head{padding:14px 18px;border-bottom:1px solid var(--g200);background:linear-gradient(180deg,#FFFFFF,#F8FAFC);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.vstudio-head-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.vstudio-title{font-size:15px;font-weight:900;color:var(--g900);letter-spacing:-0.02em}
+.vstudio-ratio-bar{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.vstudio-ratio-chip{padding:5px 10px;border-radius:99px;border:1.5px solid var(--g200);background:#FFFFFF;color:var(--g700);font-size:11.5px;font-weight:800;white-space:nowrap}
+.vstudio-ratio-chip:hover{border-color:var(--purple-bd);color:var(--purple)}
+.vstudio-ratio-chip.on{background:#0F172A;border-color:#0F172A;color:#FFFFFF}
+.vstudio-ratio-fixed{padding:5px 11px;border-radius:99px;background:#EEF2FF;border:1px solid #C7D2FE;color:#3730A3;font-size:11.5px;font-weight:900}
+.vstudio-close-btn{width:34px;height:34px;border-radius:50%;background:var(--g100);border:1px solid var(--g200);color:var(--g700);font-size:18px;font-weight:800;display:grid;place-items:center;flex-shrink:0;line-height:1}
+.vstudio-close-btn:hover{background:#0F172A;border-color:#0F172A;color:#FFFFFF}
+.vstudio-body{padding:16px 18px 18px;overflow-y:auto;display:flex;flex-direction:column;gap:14px}
+.vstudio-stage-wrap{background:#0F172A;border-radius:16px;padding:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;position:relative}
+.vstudio-frame{position:relative;width:100%;max-width:540px;height:340px;border-radius:14px;overflow:hidden;background:#1E293B;border:2px solid rgba(255,255,255,.18);cursor:grab;user-select:none;touch-action:none;transition:border-color .15s,box-shadow .15s}
+.vstudio-frame.dragging{cursor:grabbing;border-color:#818CF8}
+.vstudio-frame.drag-over{border-color:#34D399;box-shadow:0 0 0 4px rgba(52,211,153,.3)}
+.vstudio-frame img{width:100%;height:100%;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.vstudio-empty-hint{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:20px;text-align:center;color:#E2E8F0;background:radial-gradient(circle at 50% 30%,rgba(99,102,241,.24),rgba(15,23,42,.82))}
+.vstudio-empty-hint[hidden]{display:none!important}
+.vstudio-empty-kbd{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:99px;background:#FFFFFF;color:#0F172A;font-size:13px;font-weight:900;box-shadow:0 6px 18px rgba(0,0,0,.28)}
+.vstudio-status-pill{position:absolute;left:12px;bottom:12px;padding:6px 12px;border-radius:99px;background:rgba(15,23,42,.84);border:1px solid rgba(255,255,255,.22);color:#F8FAFC;font-size:11.5px;font-weight:800;pointer-events:none;z-index:4}
+.vstudio-reset-btn{position:absolute;right:12px;bottom:12px;padding:6px 11px;border-radius:99px;background:rgba(255,255,255,.92);color:#0F172A;font-size:11.5px;font-weight:800;z-index:5;box-shadow:0 4px 12px rgba(0,0,0,.24)}
+.vstudio-reset-btn:hover{background:#FFFFFF;color:#4F46E5}
+.vstudio-insert-bar{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.vstudio-insert-left{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.vstudio-insert-right{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.vstudio-btn{padding:7px 11px;border-radius:8px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:#FFFFFF;font-size:11.5px;font-weight:800;display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+.vstudio-btn:hover{background:rgba(255,255,255,.22)}
+.vstudio-btn.must{background:rgba(16,185,129,.22);border-color:rgba(110,231,183,.55);color:#D1FAE5}
+.vstudio-btn.must:hover{background:rgba(16,185,129,.38)}
+.vstudio-prompt-panel{padding:14px;border-radius:14px;background:#F8FAFC;border:1.5px solid #C7D2FE;display:flex;flex-direction:column;gap:8px}
+.vstudio-prompt-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.vstudio-prompt-head label{font-size:12.5px;font-weight:900;color:#0F172A}
+#vstudio-prompt-ko{width:100%;min-height:84px;resize:vertical;padding:10px 12px;border:1.5px solid #C7D2FE;border-radius:10px;background:#FFFFFF;font-size:13px;line-height:1.55;color:#0F172A;font-weight:600}
+#vstudio-prompt-ko:focus{outline:none;border-color:var(--purple);box-shadow:0 0 0 3px rgba(109,40,217,.14)}
+.vstudio-prompt-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.vstudio-copy-prompt-btn{padding:10px 18px;border-radius:10px;background:linear-gradient(135deg,#10B981,#059669);color:#FFFFFF;font-size:13px;font-weight:900;box-shadow:0 4px 14px rgba(16,185,129,.32);display:inline-flex;align-items:center;gap:6px}
+.vstudio-copy-prompt-btn:hover{filter:brightness(1.06)}
 </style>
 </head>
 <body>
 
 <!-- ═════════ 상단 글로벌 네비게이션 ═════════ -->
 <nav id="nav">
-  <div class="brand"><span class="brand-mark">🎯</span>고마워톡 조종석 <small>V5.1</small></div>
+  <div class="brand"><span class="brand-mark">🎯</span>고마워톡 조종석 <small>V5.2</small></div>
   <div class="menus">
     <button class="menu-btn on" id="menu-admin" data-menu="admin">📋 고마워톡 5대 탭 작업실</button>
     <button class="menu-btn" id="menu-webzine" data-menu="webzine">✨ 모바일 웹진 스튜디오</button>
@@ -944,19 +991,19 @@ body:not(.wz-on) .wz-only{display:none}
 
 <!-- ═════════ 좌측 컨트롤 패널 ═════════ -->
 <aside id="side">
-  <!-- ★ V5.1-Step2 수술 1: 항상 열려 있는 메인 『⚡ Gemini 마스터 명령어 고정 콘솔』 -->
+  <!-- ★ V5.2 수술 5: 항상 열려 있는 메인 『⚡ Gemini 마스터 명령어 고정 콘솔』 (현재 탭 전용 단일 복사 버튼) -->
   <div id="gemini-fixed-console" data-always-open="true">
     <div class="gfc-head">
       <span class="gfc-title">⚡ Gemini 마스터 명령어 콘솔</span>
       <button type="button" class="gfc-lock-badge" id="verbatim-lock-badge" data-act="toggle-verbatim-lock" title="ON이면 Gemini 명령어 텍스트를 자동 요약·절단 없이 원문 그대로 렌더링합니다">🔒 원문 잠금 ON</button>
     </div>
-    <button type="button" class="gfc-copy-btn" id="btn-copy-gemini-brief" data-act="copy-gemini-brief">📋 5탭 브리핑 복사 (Gemini 전달용)</button>
-    <textarea id="gemini-cmd-input" rows="7" spellcheck="false" placeholder='우측 모니터 Gemini 스킬(gomawartalk-ai-director)이 출력한 JSON(코드블록 포함 가능)을 그대로 붙여넣으세요.&#10;예) {"schema":"gmt-hitl-v5.1","mode":"full","verbatim_lock":true,...}'></textarea>
+    <button type="button" class="gfc-copy-btn" id="btn-copy-gemini-brief" data-act="copy-gemini-brief">📋 현재 탭(1.신청페이지) 브리핑 복사</button>
+    <textarea id="gemini-cmd-input" rows="7" spellcheck="false" placeholder='우측 모니터 웹 Gemini가 출력한 현재 탭 JSON(코드블록 포함 가능)을 그대로 붙여넣으세요.&#10;예) {"schema":"gmt-hitl-v5.2","scope":"tab1_landing","mode":"patch","verbatim_lock":true,...}'></textarea>
     <div class="gfc-actions">
-      <button type="button" class="gfc-apply-btn" id="btn-apply-gemini-cmd" data-act="apply-gemini-cmd">⚡ 명령어 적용 (전체/부분 자동인식)</button>
+      <button type="button" class="gfc-apply-btn" id="btn-apply-gemini-cmd" data-act="apply-gemini-cmd">⚡ 명령어 적용 (현재 탭/전체 자동인식)</button>
       <button type="button" class="gfc-undo-btn" id="btn-undo-gemini-cmd" data-act="undo-gemini-cmd" disabled>↩ Undo (0)</button>
     </div>
-    <div class="gfc-status" id="gemini-cmd-status">명령어 적용 시 유료 이미지 API 자동 호출 0건 · 기존 생성/업로드 사진 보존</div>
+    <div class="gfc-status" id="gemini-cmd-status">조종석 유료 이미지 API 0건 · 해당 탭만 독립 반영 · 기존 슬롯 사진 100% 보존</div>
   </div>
 
   <div class="sec">
@@ -1098,13 +1145,27 @@ body:not(.wz-on) .wz-only{display:none}
         <div class="draft-brief-grid" id="t1-direction-brief-view"></div>
         <div id="t1-partner-draft-text-wrap"></div>
         <div class="asset-gallery-split" id="partner-assets-gallery">
-          <div class="asset-group must-use">
-            <div class="asset-group-h"><span>📌 꼭 넣을 사진 (must_use_images)</span><span class="hint">세로 인물 ➔ 4단 프로필 자동 전환</span></div>
-            <div class="asset-cards" id="must-use-gallery-list"><div class="hint">첨부된 필수 사진이 없습니다.</div></div>
+          <div class="asset-group must-use" id="asset-group-must-use" tabindex="0" data-asset-paste-box="must_use">
+            <div class="asset-group-h">
+              <span>📌 꼭 넣을 사진 (must_use_images)</span>
+              <div class="asset-group-h-right">
+                <span class="hint">선택 후 Ctrl+V 추가 지원</span>
+                <button type="button" class="asset-add-btn" id="btn-add-must-use" data-act="must-img-add">+ 사진 추가</button>
+                <input type="file" id="must-use-add-file" accept="image/*" multiple hidden>
+              </div>
+            </div>
+            <div class="asset-cards" id="must-use-gallery-list"><div class="hint">첨부된 필수 사진이 없습니다. [+ 사진 추가] 또는 박스 선택 후 Ctrl+V로 즉시 등록할 수 있습니다.</div></div>
           </div>
-          <div class="asset-group reference">
-            <div class="asset-group-h"><span>👀 참고용 이미지 (reference_images)</span><span class="hint">1초 복사 ➔ Gemini Ctrl+V 시각 분석</span></div>
-            <div class="asset-cards" id="reference-gallery-list"><div class="hint">첨부된 참고 이미지가 없습니다.</div></div>
+          <div class="asset-group reference" id="asset-group-reference" tabindex="0" data-asset-paste-box="reference">
+            <div class="asset-group-h">
+              <span>👀 참고용 이미지 (reference_images)</span>
+              <div class="asset-group-h-right">
+                <span class="hint">선택 후 Ctrl+V 추가 지원</span>
+                <button type="button" class="asset-add-btn" id="btn-add-reference" data-act="ref-img-add">+ 사진 추가</button>
+                <input type="file" id="reference-add-file" accept="image/*" multiple hidden>
+              </div>
+            </div>
+            <div class="asset-cards" id="reference-gallery-list"><div class="hint">첨부된 참고 이미지가 없습니다. [+ 사진 추가] 또는 박스 선택 후 Ctrl+V로 즉시 등록할 수 있습니다.</div></div>
           </div>
         </div>
       </div>
@@ -1122,17 +1183,17 @@ body:not(.wz-on) .wz-only{display:none}
           </select>
         </div>
         <div class="card-b">
-          <div class="thumb-frame">
-            <div class="thumb-vbar" data-html2canvas-ignore="true">
-              <button type="button" class="tvbtn pri" data-act="vslot-ai" data-step="thumb">🎨 AI 이미지 생성</button>
-              <label class="tvbtn">📁 내 사진 업로드<input type="file" accept="image/*" hidden data-act="vslot-upload" data-step="thumb"></label>
-              <button type="button" class="tvbtn" data-act="vslot-stock" data-step="thumb">🔄 추천 스톡 교체</button>
-              <button type="button" class="tvbtn" data-act="vslot-toggle" data-step="thumb">👁️ 비주얼 토글</button>
+          <div class="thumb-frame" id="thumb-frame-wrap" data-open-vstudio="thumb">
+            <button type="button" class="thumb-edit-pill" data-act="open-vstudio" data-step="thumb" data-html2canvas-ignore="true">🖼️ 사진 넣기 · 구도 조정 · 프롬프트 복사</button>
+            <span class="thumb-must-badge" id="thumb-must-badge" data-html2canvas-ignore="true" hidden>📌 파트너 필수 사진 적용됨</span>
+            <div class="thumb-placeholder-overlay" id="thumb-placeholder-overlay" data-act="open-vstudio" data-step="thumb" data-html2canvas-ignore="true">
+              <span class="thumb-ph-title">대표 썸네일 · 16:9</span>
+              <span class="thumb-ph-prompt" id="thumb-ph-prompt"></span>
+              <span class="thumb-ph-cta">🖱️ 클릭하여 사진 넣기 · 프롬프트 복사</span>
             </div>
             <div id="thumb">
               <div class="t-poster-photo" id="t-visual-wrap">
                 <img id="t-visual-img" data-w="620" data-h="560" crossorigin="anonymous" alt="">
-                <div class="t-shimmer" id="t-visual-shimmer" data-html2canvas-ignore="true" hidden><span>캠페인 맞춤 실사<br>이미지 생성 중…</span></div>
               </div>
               <div class="t-poster-feather" id="t-poster-feather"></div>
               <div class="t-in">
@@ -1144,34 +1205,12 @@ body:not(.wz-on) .wz-only{display:none}
               </div>
             </div>
           </div>
-          <div class="hint" style="margin-top:8px">개별 <b>[🎨 이 슬롯 사진 생성]</b> 또는 <b>[📁 내 PC 사진 업로드]</b>로 썸네일만 선택 교체하세요.</div>
+          <div class="hint" style="margin-top:8px">썸네일 오른쪽 사진 영역을 <b>직접 클릭</b>하면 단일 스튜디오 팝업이 열려 <code>Ctrl+V</code> 사진 투입·마우스 휠/드래그 구도 조정·제미나이 프롬프트 복사를 바로 할 수 있습니다.</div>
           <div class="row" style="margin-top:10px;flex-wrap:wrap">
             <button class="act pri" data-act="thumb-png">📸 썸네일 PNG 다운로드</button>
-            <button class="act" id="btn-gen-slot-thumb" data-act="vslot-ai-direct" data-step="thumb">🎨 이 슬롯 사진 생성</button>
-            <label class="act" style="cursor:pointer">📁 내 PC 사진 업로드<input type="file" accept="image/*" hidden data-act="vslot-upload" data-step="thumb"></label>
-            <button class="act" data-act="vslot-ai" data-step="thumb">⚙️ 상세 스튜디오</button>
+            <button class="act" data-act="open-vstudio" data-step="thumb">🖼️ 썸네일 사진 편집 · 프롬프트 복사</button>
             <label class="act" style="cursor:pointer">🖼️ 배경 전체 사진<input type="file" accept="image/*" id="thumb-bg-file" hidden></label>
             <button class="act" data-act="thumb-bg-clear">배경 제거</button>
-          </div>
-          <div class="thumb-prompt-box" data-slot-card="thumb">
-            <div class="vslot-must-badge" id="must-badge-thumb" hidden>
-              <span>📌 파트너 필수 사진 적용됨 (실수 덮어쓰기 방지)</span>
-              <button type="button" class="act sm" data-act="vslot-unlock-must" data-step="thumb">🤖 AI 이미지로 전환</button>
-            </div>
-            <div class="vslot-ko-lbl">
-              <span>🇰🇷 이미지 생성 설명 (한글 · 썸네일)</span>
-              <span class="vslot-kr-badge">🇰🇷 한국인 인물 자동 적용</span>
-            </div>
-            <textarea class="vslot-ko-in" id="vprompt-ko-thumb" data-vprompt-ko="thumb" placeholder="예) 따스한 햇살 아래 미소 짓는 한국인 원장님, 우측 배치·좌측 깔끔한 여백"></textarea>
-            <details class="en-prompt-details">
-              <summary>영문 촬영 프롬프트 확인/편집 (자동 변환)</summary>
-              <textarea class="vslot-prompt-in" id="vprompt-thumb" data-vprompt="thumb" placeholder="English photography prompt..."></textarea>
-            </details>
-            <div class="vslot-crop-box">
-              <div class="vslot-crop-row"><label>가로 위치</label><input type="range" min="0" max="100" value="50" data-crop-slot="thumb" data-crop-k="pos_x"><span class="vslot-crop-val" id="crop-val-thumb-x">50%</span></div>
-              <div class="vslot-crop-row"><label>세로 위치</label><input type="range" min="0" max="100" value="15" data-crop-slot="thumb" data-crop-k="pos_y"><span class="vslot-crop-val" id="crop-val-thumb-y">15%</span></div>
-              <div class="vslot-crop-row"><label>확대</label><input type="range" min="100" max="150" value="100" data-crop-slot="thumb" data-crop-k="zoom"><span class="vslot-crop-val" id="crop-val-thumb-z">100%</span></div>
-            </div>
           </div>
         </div>
       </div>
@@ -1206,10 +1245,10 @@ body:not(.wz-on) .wz-only{display:none}
       </div>
     </div>
 
-    <!-- 1,000px 신청페이지 통합 편집 · 슬롯 한글 프롬프트 · 크롭 제어 · 4단 프로필 전환 -->
+    <!-- 1,000px 신청페이지 출력 · 보기 배율 & 4단 레이아웃 간편 전환 (V5.2: 상단 거대 3단 슬롯 제어 박스 완전 제거 -> 프리뷰 사진 직접 클릭 편집) -->
     <div class="card">
       <div class="card-h">
-        <h3>📐 1,000px 신청페이지 출력 · 한글 이미지 슬롯 &amp; 크롭 제어</h3><span class="badge">가로 1,000px 고정</span>
+        <h3>📐 1,000px 신청페이지 출력 · 프리뷰 클릭 편집</h3><span class="badge">가로 1,000px 고정</span><span class="badge g">🖱️ 사진 클릭 ➔ Ctrl+V · 마우스 Adjust</span>
         <div class="font-toolbar" style="margin-left:auto;padding:5px 10px">
           <b>🔤 폰트 테마:</b>
           <select class="font-select" data-font-theme>
@@ -1225,12 +1264,14 @@ body:not(.wz-on) .wz-only{display:none}
           <label class="mode"><input type="radio" name="outmode" value="FULL" checked><div><b>통이미지 1장으로 한번에 출력 (PNG)</b><span>1단~5단을 이어 붙인 세로형 1장</span></div></label>
           <label class="mode"><input type="radio" name="outmode" value="SPLIT"><div><b>1단~5단 5개 이미지로 각각 분할 출력 (5장 PNG)</b><span>block1.png ~ block5.png 개별 5장</span></div></label>
         </div>
-        <div class="row" style="flex-wrap:wrap">
+        <div class="row" style="flex-wrap:wrap;gap:8px">
           <button class="act pri" data-act="landing-png">📸 신청페이지 PNG 다운로드</button>
           <button class="act" data-act="tab1-bundle-download">📦 썸네일+신청페이지 통합 다운로드</button>
-          <button class="act pri" style="background:linear-gradient(135deg,#059669,#047857)" data-act="vslot-ai-all">🎨 전체 비주얼 AI 일괄 생성 (3장)</button>
-          <button class="act" data-act="vslot-stock-all">🔄 전체 추천 스톡 일괄 교체</button>
-          <span class="hint" style="margin-left:8px">보기 배율</span>
+          <div class="b4-layout-seg" id="b4-layout-seg" title="4단 신뢰 섹션 레이아웃 전환">
+            <button type="button" class="b4-layout-btn on" data-act="b4-layout" data-b4-layout-btn="wide" data-layout="wide" aria-pressed="true">🖼️ 4단 와이드(wide)</button>
+            <button type="button" class="b4-layout-btn" data-act="b4-layout" data-b4-layout-btn="profile_card" data-layout="profile_card" aria-pressed="false">🪪 4단 세로 프로필 카드</button>
+          </div>
+          <span class="hint" style="margin-left:auto">보기 배율</span>
           <div class="seg" id="zoom-seg">
             <label title="모바일 375px 실물 폭으로 가독성 확인 (캡처 시에는 자동으로 1,000px 원본 폭으로 복원됩니다)"><input type="radio" name="zoom" value="0.375">📱 모바일 실물(375px)</label>
             <label><input type="radio" name="zoom" value="0.5">50%</label>
@@ -1239,119 +1280,11 @@ body:not(.wz-on) .wz-only{display:none}
           </div>
         </div>
         <div class="vslot-toolbar">
-          <b style="font-size:12.5px;color:var(--purple-dk)">🖼️ 3대 핵심 비주얼 슬롯 표시 제어 (가로 900px 대형 프레임):</b>
-          <button type="button" class="vtog on" id="vtog-1" data-act="vslot-toggle" data-step="1">👁️ 슬롯 1 (1단 Hero): 보이기</button>
-          <button type="button" class="vtog on" id="vtog-3" data-act="vslot-toggle" data-step="3">👁️ 슬롯 2 (3단 해결책): 보이기</button>
-          <button type="button" class="vtog on" id="vtog-4" data-act="vslot-toggle" data-step="4">👁️ 슬롯 3 (4단 신뢰·프로필): 보이기</button>
-          <span class="vslot-kr-badge" style="margin-left:auto">🇰🇷 한글 프롬프트 ➔ 생성 시 영문 자동 변환</span>
-        </div>
-        <div class="vslot-deck" id="vslot-control-deck">
-          <!-- 슬롯 1: 1단 Hero -->
-          <div class="vslot-card" data-slot-card="1">
-            <div class="vslot-card-h">
-              <span class="vslot-card-title">슬롯 1 · 1단 Hero 대표</span>
-              <span class="vslot-kr-badge">🇰🇷 한국인 자동 적용</span>
-            </div>
-            <div class="vslot-must-badge" id="must-badge-1" hidden>
-              <span>📌 파트너 필수 사진 적용됨 (실수 덮어쓰기 방지)</span>
-              <button type="button" class="act sm" data-act="vslot-unlock-must" data-step="1">🤖 AI 이미지로 전환</button>
-            </div>
-            <div class="vslot-ko-lbl"><span>🇰🇷 이미지 생성 설명 (한글)</span></div>
-            <textarea class="vslot-ko-in" id="vprompt-ko-1" data-vprompt-ko="1" placeholder="예) 햇살 드는 한국 원목 놀이방에서 아이와 눈 맞추며 블록 놀이하는 엄마"></textarea>
-            <details class="en-prompt-details">
-              <summary>영문 촬영 프롬프트 확인/편집</summary>
-              <textarea class="vslot-prompt-in" id="vprompt-1" data-vprompt="1" placeholder="English photography prompt..."></textarea>
-            </details>
-            <div class="vslot-crop-box">
-              <div class="vslot-crop-row">
-                <label>프레임 비율</label>
-                <select class="in" style="padding:4px 7px;font-size:11px" data-frame-ratio="1">
-                  <option value="4:3">4:3 스탠다드</option>
-                  <option value="16:10">16:10 와이드</option>
-                  <option value="auto">원본 비율 무손실 (Auto)</option>
-                </select>
-              </div>
-              <div class="vslot-crop-row"><label>가로 위치</label><input type="range" min="0" max="100" value="50" data-crop-slot="1" data-crop-k="pos_x"><span class="vslot-crop-val" id="crop-val-1-x">50%</span></div>
-              <div class="vslot-crop-row"><label>세로 위치</label><input type="range" min="0" max="100" value="15" data-crop-slot="1" data-crop-k="pos_y"><span class="vslot-crop-val" id="crop-val-1-y">15%</span></div>
-              <div class="vslot-crop-row"><label>확대</label><input type="range" min="100" max="150" value="100" data-crop-slot="1" data-crop-k="zoom"><span class="vslot-crop-val" id="crop-val-1-z">100%</span></div>
-            </div>
-            <div class="vslot-card-actions">
-              <button type="button" class="act pri" id="btn-gen-slot-1" data-act="vslot-ai-direct" data-step="1">🎨 이 슬롯 사진 생성</button>
-              <label class="act" style="cursor:pointer">📁 내 PC 사진 업로드<input type="file" accept="image/*" hidden data-act="vslot-upload" data-step="1"></label>
-            </div>
-          </div>
-          <!-- 슬롯 2: 3단 Solution -->
-          <div class="vslot-card" data-slot-card="3">
-            <div class="vslot-card-h">
-              <span class="vslot-card-title">슬롯 2 · 3단 핵심 제공·실천</span>
-              <span class="vslot-kr-badge">🇰🇷 한국인 자동 적용</span>
-            </div>
-            <div class="vslot-must-badge" id="must-badge-3" hidden>
-              <span>📌 파트너 필수 사진 적용됨 (실수 덮어쓰기 방지)</span>
-              <button type="button" class="act sm" data-act="vslot-unlock-must" data-step="3">🤖 AI 이미지로 전환</button>
-            </div>
-            <div class="vslot-ko-lbl"><span>🇰🇷 이미지 생성 설명 (한글)</span></div>
-            <textarea class="vslot-ko-in" id="vprompt-ko-3" data-vprompt-ko="3" placeholder="예) 원목 교구와 발달 관찰 체크리스트를 손으로 짚으며 함께 보는 클로즈업"></textarea>
-            <details class="en-prompt-details">
-              <summary>영문 촬영 프롬프트 확인/편집</summary>
-              <textarea class="vslot-prompt-in" id="vprompt-3" data-vprompt="3" placeholder="English photography prompt..."></textarea>
-            </details>
-            <div class="vslot-crop-box">
-              <div class="vslot-crop-row">
-                <label>프레임 비율</label>
-                <select class="in" style="padding:4px 7px;font-size:11px" data-frame-ratio="3">
-                  <option value="4:3">4:3 스탠다드</option>
-                  <option value="16:10">16:10 와이드</option>
-                  <option value="auto">원본 비율 무손실 (Auto)</option>
-                </select>
-              </div>
-              <div class="vslot-crop-row"><label>가로 위치</label><input type="range" min="0" max="100" value="50" data-crop-slot="3" data-crop-k="pos_x"><span class="vslot-crop-val" id="crop-val-3-x">50%</span></div>
-              <div class="vslot-crop-row"><label>세로 위치</label><input type="range" min="0" max="100" value="15" data-crop-slot="3" data-crop-k="pos_y"><span class="vslot-crop-val" id="crop-val-3-y">15%</span></div>
-              <div class="vslot-crop-row"><label>확대</label><input type="range" min="100" max="150" value="100" data-crop-slot="3" data-crop-k="zoom"><span class="vslot-crop-val" id="crop-val-3-z">100%</span></div>
-            </div>
-            <div class="vslot-card-actions">
-              <button type="button" class="act pri" id="btn-gen-slot-3" data-act="vslot-ai-direct" data-step="3">🎨 이 슬롯 사진 생성</button>
-              <label class="act" style="cursor:pointer">📁 내 PC 사진 업로드<input type="file" accept="image/*" hidden data-act="vslot-upload" data-step="3"></label>
-            </div>
-          </div>
-          <!-- 슬롯 3: 4단 Trust / Profile Card -->
-          <div class="vslot-card" data-slot-card="4">
-            <div class="vslot-card-h">
-              <span class="vslot-card-title">슬롯 3 · 4단 신뢰·프로필</span>
-              <span class="vslot-kr-badge">🇰🇷 헤드룸 25% 보호</span>
-            </div>
-            <div class="b4-layout-seg" id="b4-layout-seg">
-              <button type="button" class="b4-layout-btn on" data-act="b4-layout" data-layout="wide">🖼️ 와이드 (wide)</button>
-              <button type="button" class="b4-layout-btn" data-act="b4-layout" data-layout="profile_card">🪪 세로 프로필 카드</button>
-            </div>
-            <div class="vslot-must-badge" id="must-badge-4" hidden>
-              <span>📌 파트너 필수 사진 적용됨 (실수 덮어쓰기 방지)</span>
-              <button type="button" class="act sm" data-act="vslot-unlock-must" data-step="4">🤖 AI 이미지로 전환</button>
-            </div>
-            <div class="vslot-ko-lbl"><span>🇰🇷 이미지 생성 설명 (한글)</span></div>
-            <textarea class="vslot-ko-in" id="vprompt-ko-4" data-vprompt-ko="4" placeholder="예) 밝은 원목 상담실에서 미소 짓는 한국인 전문가 상반신 프로필, 머리 위 여유 공간"></textarea>
-            <details class="en-prompt-details">
-              <summary>영문 촬영 프롬프트 확인/편집</summary>
-              <textarea class="vslot-prompt-in" id="vprompt-4" data-vprompt="4" placeholder="English photography prompt..."></textarea>
-            </details>
-            <div class="vslot-crop-box">
-              <div class="vslot-crop-row">
-                <label>프레임 비율</label>
-                <select class="in" style="padding:4px 7px;font-size:11px" data-frame-ratio="4">
-                  <option value="4:3">4:3 스탠다드</option>
-                  <option value="16:10">16:10 와이드</option>
-                  <option value="auto">원본 비율 무손실 (Auto)</option>
-                </select>
-              </div>
-              <div class="vslot-crop-row"><label>가로 위치</label><input type="range" min="0" max="100" value="50" data-crop-slot="4" data-crop-k="pos_x"><span class="vslot-crop-val" id="crop-val-4-x">50%</span></div>
-              <div class="vslot-crop-row"><label>세로 위치</label><input type="range" min="0" max="100" value="12" data-crop-slot="4" data-crop-k="pos_y"><span class="vslot-crop-val" id="crop-val-4-y">12%</span></div>
-              <div class="vslot-crop-row"><label>확대</label><input type="range" min="100" max="150" value="100" data-crop-slot="4" data-crop-k="zoom"><span class="vslot-crop-val" id="crop-val-4-z">100%</span></div>
-            </div>
-            <div class="vslot-card-actions">
-              <button type="button" class="act pri" id="btn-gen-slot-4" data-act="vslot-ai-direct" data-step="4">🎨 이 슬롯 사진 생성</button>
-              <label class="act" style="cursor:pointer">📁 내 PC 사진 업로드<input type="file" accept="image/*" hidden data-act="vslot-upload" data-step="4"></label>
-            </div>
-          </div>
+          <b style="font-size:12px;color:var(--purple-dk)">🖼️ 비주얼 슬롯 표시:</b>
+          <button type="button" class="vtog on" id="vtog-1" data-act="vslot-toggle" data-step="1">👁️ 1단 Hero</button>
+          <button type="button" class="vtog on" id="vtog-3" data-act="vslot-toggle" data-step="3">👁️ 3단 핵심제공</button>
+          <button type="button" class="vtog on" id="vtog-4" data-act="vslot-toggle" data-step="4">👁️ 4단 신뢰·프로필</button>
+          <span class="hint" style="margin-left:auto">아래 프리뷰 사진을 <b>클릭</b>해 <code>Ctrl+V</code> 사진 투입·마우스 휠/드래그 구도 조정·제미나이 프롬프트 복사를 진행하세요.</span>
         </div>
       </div>
     </div>
@@ -1792,7 +1725,7 @@ body:not(.wz-on) .wz-only{display:none}
   <div class="modal" style="max-width:520px">
     <div class="modal-h"><h3>🔑 AI 엔진 설정 <span class="badge">인터뷰 봇과 자동 공유</span></h3><button class="act sm" data-act="ai-cfg-close">✕ 닫기</button></div>
     <div class="modal-b">
-      <div class="hint">① 로컬 테스트용 <b>Gemini API Key</b>(<code>AIza...</code>)를 입력하면 브라우저(<code>file://</code>)에서 직접 <b>gemini-3.8-flash</b>(미지원/종료 시 실시간 <code>/v1beta/models</code> 동적 탐색 폴백)를 호출해 좌측 <b>[핀셋 AI 수정]</b>, <b>[영문 이미지 프롬프트 변환]</b>, 인터뷰 봇 상담을 실시간 실행합니다.<br>② 배포 환경에서는 <b>Backend Proxy URL</b>을 입력해 API 키를 서버에 은닉할 수 있습니다.</div>
+      <div class="hint">① 로컬 테스트용 <b>Gemini API Key</b>(<code>AIza...</code>)를 입력하면 브라우저(<code>file://</code>)에서 직접 <b>gemini-3.8-flash</b>(미지원/종료 시 실시간 <code>/v1beta/models</code> 동적 탐색 폴백)를 호출해 좌측 <b>[핀셋 AI 수정]</b> 및 인터뷰 봇 상담을 실시간 실행합니다. (V5.2 조종석은 유료 이미지 생성 API를 호출하지 않습니다)<br>② 배포 환경에서는 <b>Backend Proxy URL</b>을 입력해 API 키를 서버에 은닉할 수 있습니다.</div>
       <div>
         <div class="lbl" style="margin-bottom:4px">① 로컬 테스트용 Gemini API Key (권장 · localStorage 저장)</div>
         <input class="in" type="password" id="ai-cfg-key" placeholder="AIzaSy... (Google AI Studio 발급 키)">
@@ -1816,33 +1749,61 @@ body:not(.wz-on) .wz-only{display:none}
   </div>
 </div>
 
-<!-- ═════════ [🎨 AI 비주얼 이미지 생성 스튜디오] 모달 ═════════ -->
-<div class="modal-bg" id="ai-img-modal" hidden>
-  <div class="modal" style="max-width:600px">
-    <div class="modal-h">
-      <h3>🎨 AI 비주얼 이미지 생성 스튜디오 <span class="badge g" id="ai-img-slot-badge">슬롯 1 · Hero</span></h3>
-      <button class="act sm" data-act="ai-img-close">✕ 닫기</button>
-    </div>
-    <div class="modal-b">
-      <div class="hint">현재 캠페인 주제와 해당 섹션 카피를 분석해 최적의 영문 프롬프트를 자동 작성했습니다. 한글로 원하는 장면을 입력해 수정하거나, 아래 영문 프롬프트로 즉시 이미지를 생성해 슬롯에 꽂아 넣을 수 있습니다.</div>
-      <div>
-        <div class="lbl" style="margin-bottom:5px">① 한글로 원하는 장면 수정 지시 (선택)</div>
-        <div class="row">
-          <input class="in" id="ai-img-kor" placeholder="예) 한국 학생들이 스트레스 받아하며 학교에서 공부하고 있다. 한 명의 학생에 집중 포커스">
-          <button type="button" class="act" id="btn-ai-img-translate" data-act="ai-img-translate">✨ 영문 프롬프트 반영</button>
+<!-- ═════════ [V5.2 단일 비주얼 스튜디오 팝업] 프리뷰 사진 클릭 ➔ Ctrl+V 투입 · 순수 마우스 휠/드래그 Adjust · 한글 프롬프트 즉시 복사 ═════════ -->
+<div id="visual-slot-studio-modal" role="dialog" aria-modal="true" aria-labelledby="vstudio-title" hidden>
+  <div class="vstudio-dialog">
+    <div class="vstudio-head">
+      <div class="vstudio-head-left">
+        <span class="vstudio-title" id="vstudio-title">1단 Hero 비주얼 편집</span>
+        <span class="vslot-must-badge" id="vstudio-must-badge" hidden>📌 파트너 필수 사진 적용됨</span>
+        <div class="vstudio-ratio-bar" id="vstudio-ratio-bar">
+          <button type="button" class="vstudio-ratio-chip" data-act="vstudio-ratio" data-ratio="16:9">16:9</button>
+          <button type="button" class="vstudio-ratio-chip on" data-act="vstudio-ratio" data-ratio="4:3">4:3</button>
+          <button type="button" class="vstudio-ratio-chip" data-act="vstudio-ratio" data-ratio="3:4">3:4</button>
+          <button type="button" class="vstudio-ratio-chip" data-act="vstudio-ratio" data-ratio="1:1">1:1</button>
+          <button type="button" class="vstudio-ratio-chip" data-act="vstudio-ratio" data-ratio="auto">원본 비율</button>
+        </div>
+        <span class="vstudio-ratio-fixed" id="vstudio-ratio-fixed" hidden>500×280 (16:9)</span>
+        <div class="b4-layout-seg" id="vstudio-b4-layout-seg" hidden>
+          <button type="button" class="b4-layout-btn on" data-act="b4-layout" data-b4-layout-btn="wide" data-layout="wide" aria-pressed="true">🖼️ 와이드형</button>
+          <button type="button" class="b4-layout-btn" data-act="b4-layout" data-b4-layout-btn="profile_card" data-layout="profile_card" aria-pressed="false">🪪 세로 프로필 카드</button>
         </div>
       </div>
-      <div>
-        <div class="lbl" style="margin-bottom:5px">② 영문 이미지 생성 프롬프트 <span class="badge g">🇰🇷 한국인 인물 자동 적용</span> <span class="badge">깨진 글자 방지 구문 자동 포함</span></div>
-        <textarea class="in" id="ai-img-prompt" style="height:90px;font-family:Consolas,monospace;font-size:12px;line-height:1.5" placeholder="English commercial photography prompt..."></textarea>
-        <div class="hint" style="margin-top:4px">* 모든 AI 생성 요청에 <code>authentic Korean people with natural Korean facial features, South Korean interior/lifestyle, NO Western/Caucasian faces, NO text, NO letters, NO watermarks</code> 가드가 자동 강제됩니다.</div>
+      <button type="button" class="vstudio-close-btn" id="btn-vstudio-close" data-act="vstudio-close" aria-label="닫기" title="닫기 (ESC)">×</button>
+    </div>
+
+    <div class="vstudio-body">
+      <div class="vstudio-stage-wrap">
+        <div class="vstudio-frame" id="vstudio-frame" tabindex="0">
+          <img id="vstudio-img" alt="" hidden>
+          <div class="vstudio-empty-hint" id="vstudio-empty-hint">
+            <span class="vstudio-empty-kbd">⌨️ Ctrl + V 로 웹 Gemini 이미지 바로 붙여넣기</span>
+            <span style="font-size:12px;color:#CBD5E1">또는 이미지 파일을 이 프레임 위로 드래그 앤 드롭 · 아래 [📁 내 PC 사진 선택]</span>
+          </div>
+          <div class="vstudio-status-pill" id="vstudio-adjust-status">현재 100% · 드래그: 위치 이동 / 휠: 확대·축소</div>
+          <button type="button" class="vstudio-reset-btn" id="btn-vstudio-reset" data-act="vstudio-reset" title="더블클릭으로도 정위치 초기화 가능">↺ 정위치 초기화</button>
+        </div>
+        <div class="vstudio-insert-bar">
+          <div class="vstudio-insert-left">
+            <label class="vstudio-btn">📁 내 PC 사진 선택<input type="file" accept="image/*" id="vstudio-file-input" hidden></label>
+            <div id="vstudio-must-chips" style="display:inline-flex;gap:6px;flex-wrap:wrap"></div>
+          </div>
+          <div class="vstudio-insert-right">
+            <button type="button" class="vstudio-btn" id="btn-vstudio-toggle-vis" data-act="vstudio-toggle-vis">🙈 슬롯 숨기기</button>
+            <button type="button" class="vstudio-btn" id="btn-vstudio-clear-img" data-act="vstudio-clear-img">🗑 사진 비우기</button>
+          </div>
+        </div>
       </div>
-      <div id="ai-img-status" class="hint" style="color:var(--purple);font-weight:700"></div>
-      <div class="row" style="justify-content:space-between;flex-wrap:wrap;margin-top:6px">
-        <button type="button" class="act" data-act="ai-img-stock">🔄 추천 스톡 사진으로 순환 교체</button>
-        <div class="row">
-          <button type="button" class="act" data-act="ai-img-close">취소</button>
-          <button type="button" class="act pri" id="btn-ai-img-run" data-act="ai-img-generate">🎨 Gemini / Imagen AI로 지금 생성</button>
+
+      <div class="vstudio-prompt-panel">
+        <div class="vstudio-prompt-head">
+          <label for="vstudio-prompt-ko">🇰🇷 이미지 장면 설명 (한글)</label>
+          <span class="hint">수정 즉시 반영 · 아래 버튼 클릭 시 우측 웹 Gemini 즉시 생성용 포맷으로 복사됩니다</span>
+        </div>
+        <textarea id="vstudio-prompt-ko" placeholder="원하는 한국인 인물·배경·분위기를 한글로 자유롭게 작성·수정하세요."></textarea>
+        <div class="vstudio-prompt-foot">
+          <span class="hint">워터마크 제거 팁: 사진 위에서 <b>마우스 휠로 110~115% 확대</b> 후 우측 하단을 프레임 밖으로 살짝 끌어내리세요.</span>
+          <button type="button" class="vstudio-copy-prompt-btn" id="btn-vstudio-copy-prompt" data-act="vstudio-copy-prompt">📋 제미나이 그림 생성용 복사</button>
         </div>
       </div>
     </div>
@@ -3661,9 +3622,98 @@ let PAID_INTAKE_LIST = [];
 let ACTIVE_QA_META = null;
 const GEMINI_UNDO_STACK = [];
 const MAX_GEMINI_UNDO = 10;
-const GOMAWARTALK_COCKPIT_SPEC_HEADER = '[GOMAWARTALK_COCKPIT_SPEC: V5.1 | SCHEMA: gmt-hitl-v5.1 | TABS: 5 | SLOTS: thumb,slot1,slot2,slot3]';
+const TAB_SCOPE_MAP = {
+  tab1: 'tab1_landing',
+  tab2: 'tab2_questions',
+  tab3: 'tab3_first_alimtalk',
+  tab4: 'tab4_delay_alimtalk',
+  tab5: 'tab5_date_alimtalk'
+};
+const SCOPE_TO_TAB_MAP = {
+  tab1_landing: 'tab1',
+  tab2_questions: 'tab2',
+  tab3_first_alimtalk: 'tab3',
+  tab4_delay_alimtalk: 'tab4',
+  tab5_date_alimtalk: 'tab5'
+};
+const TAB_BRIEF_BTN_LABEL = {
+  tab1: '📋 현재 탭(1.신청페이지) 브리핑 복사',
+  tab2: '📋 현재 탭(2.신청질문) 브리핑 복사',
+  tab3: '📋 현재 탭(3.첫 알림톡) 브리핑 복사',
+  tab4: '📋 현재 탭(4.며칠뒤 시리즈) 브리핑 복사',
+  tab5: '📋 현재 탭(5.날짜지정 알림톡) 브리핑 복사'
+};
+const GOMAWARTALK_COCKPIT_SPEC_HEADER = '[GOMAWARTALK_COCKPIT_SPEC: V5.2 | SCHEMA: gmt-hitl-v5.2 | ACTIVE_TAB: tab1_landing]';
 let LAST_TRANSLATION_CALL_COUNT = 0;
 let LAST_IMAGE_API_CALL_COUNT = 0;
+let ACTIVE_PASTE_GALLERY = null;
+
+function isSlotMustUseActive(obj) {
+  return !!(obj && obj.visual_source === 'must_use' && obj.visual_image && String(obj.visual_image).trim() && obj.must_use_protected !== false);
+}
+
+function normalizeFrameRatio(raw) {
+  const s = String(raw || '').trim().toLowerCase();
+  if (s === '16:9' || s === '4:3' || s === '3:4' || s === '1:1' || s === '16:10' || s === 'auto') return s;
+  return '4:3';
+}
+
+function getSlotFrameDimensions(stepOrThumb, objOpt) {
+  if (stepOrThumb === 'thumb' || stepOrThumb === 0) {
+    return { w: 620, h: 560, ratio: '16:9', ratioLabel: '16:9', cssCls: '', aspect: 620 / 560, slotKey: 'thumb', title: '대표 썸네일 (500×280) 비주얼 편집', shortName: '대표 썸네일' };
+  }
+  const step = Number(stepOrThumb);
+  const obj = objOpt || (S && S.t2 && S.t2.blocks && S.t2.blocks[step - 1]) || {};
+  const ratio = normalizeFrameRatio(obj.frame_ratio);
+  const isProfile = (step === 4 && obj.layout === 'profile_card');
+  const titleMap = {
+    1: '1단 Hero 비주얼 편집',
+    3: '3단 핵심 제공 비주얼 편집',
+    4: isProfile ? '4단 세로 프로필 카드 비주얼 편집' : '4단 신뢰·프로필 비주얼 편집'
+  };
+  const shortMap = {
+    1: '1단 Hero 대표 비주얼',
+    3: '3단 핵심 제공 비주얼',
+    4: isProfile ? '4단 세로 프로필 사진' : '4단 신뢰·프로필 비주얼'
+  };
+  const slotKey = step === 1 ? 'slot1' : (step === 3 ? 'slot2' : 'slot3');
+  if (isProfile) {
+    if (ratio === '1:1') return { w: 340, h: 340, ratio: '1:1', ratioLabel: '1:1', cssCls: 'ratio-1-1', aspect: 1, slotKey, title: titleMap[step], shortName: shortMap[step] };
+    if (ratio === '16:9') return { w: 340, h: 191, ratio: '16:9', ratioLabel: '16:9', cssCls: 'ratio-16-9', aspect: 340 / 191, slotKey, title: titleMap[step], shortName: shortMap[step] };
+    if (ratio === 'auto') return { w: 340, h: 440, ratio: 'auto', ratioLabel: '원본 비율', cssCls: 'ratio-auto', aspect: null, slotKey, title: titleMap[step], shortName: shortMap[step] };
+    return { w: 340, h: 440, ratio: '3:4', ratioLabel: '3:4', cssCls: 'ratio-3-4', aspect: 340 / 440, slotKey, title: titleMap[step], shortName: shortMap[step] };
+  }
+  if (ratio === '16:9') return { w: 900, h: 506, ratio: '16:9', ratioLabel: '16:9', cssCls: 'ratio-16-9', aspect: 900 / 506, slotKey, title: titleMap[step] || '비주얼 편집', shortName: shortMap[step] || '비주얼' };
+  if (ratio === '16:10') return { w: 900, h: 562, ratio: '16:10', ratioLabel: '16:10', cssCls: 'ratio-16-10', aspect: 900 / 562, slotKey, title: titleMap[step] || '비주얼 편집', shortName: shortMap[step] || '비주얼' };
+  if (ratio === '3:4') return { w: 900, h: 1200, ratio: '3:4', ratioLabel: '3:4', cssCls: 'ratio-3-4', aspect: 900 / 1200, slotKey, title: titleMap[step] || '비주얼 편집', shortName: shortMap[step] || '비주얼' };
+  if (ratio === '1:1') return { w: 900, h: 900, ratio: '1:1', ratioLabel: '1:1', cssCls: 'ratio-1-1', aspect: 1, slotKey, title: titleMap[step] || '비주얼 편집', shortName: shortMap[step] || '비주얼' };
+  if (ratio === 'auto') return { w: 900, h: 675, ratio: 'auto', ratioLabel: '원본 비율', cssCls: 'ratio-auto', aspect: null, slotKey, title: titleMap[step] || '비주얼 편집', shortName: shortMap[step] || '비주얼' };
+  return { w: 900, h: 675, ratio: '4:3', ratioLabel: '4:3', cssCls: 'ratio-4-3', aspect: 900 / 675, slotKey, title: titleMap[step] || '비주얼 편집', shortName: shortMap[step] || '비주얼' };
+}
+
+/* ★ V5.2 빈틈 방지 수학적 경계 클램프 (모달 Adjust · 본문 프리뷰 · 오프스크린 Canvas 베이킹 100% 동일 수식) */
+function computeSlotCropGeometry(iw, ih, fw, fh, posX, posY, zoomPct) {
+  const nw = Math.max(1, Number(iw) || 1);
+  const nh = Math.max(1, Number(ih) || 1);
+  const vw = Math.max(1, Number(fw) || 1);
+  const vh = Math.max(1, Number(fh) || 1);
+  const z = Math.max(100, Math.min(220, Number(zoomPct) || 100)) / 100;
+  const px = Math.max(0, Math.min(100, (posX !== undefined && posX !== null && !isNaN(Number(posX))) ? Number(posX) : 50));
+  const py = Math.max(0, Math.min(100, (posY !== undefined && posY !== null && !isNaN(Number(posY))) ? Number(posY) : 15));
+  const baseScale = Math.max(vw / nw, vh / nh);
+  const effScale = baseScale * z;
+  const rw = nw * effScale;
+  const rh = nh * effScale;
+  const maxOffsetX = Math.max(0, rw - vw);
+  const maxOffsetY = Math.max(0, rh - vh);
+  const left = -maxOffsetX * (px / 100);
+  const top = -maxOffsetY * (py / 100);
+  const sw = Math.min(nw, vw / effScale);
+  const sh = Math.min(nh, vh / effScale);
+  const sx = Math.max(0, Math.min(nw - sw, (nw - sw) * (px / 100)));
+  const sy = Math.max(0, Math.min(nh - sh, (nh - sh) * (py / 100)));
+  return { iw: nw, ih: nh, fw: vw, fh: vh, z, zoomPct: Math.round(z * 100), px, py, baseScale, effScale, rw, rh, maxOffsetX, maxOffsetY, left, top, sx, sy, sw, sh };
+}
 
 /* ═══════════════ 알림톡 템플릿 레지스트리 ═══════════════ */
 function getActiveTemplates() {
@@ -3840,14 +3890,14 @@ function normalizeBlocks(arr) {
       t.prompt_en = b.prompt_en || b.imagePrompt || '';
       t.prompt_ko = b.prompt_ko || '';
       t.dirty_ko = !!b.dirty_ko;
-      t.frame_ratio = b.frame_ratio || '4:3';
+      t.frame_ratio = normalizeFrameRatio(b.frame_ratio);
       t.pos_x = b.pos_x !== undefined ? Number(b.pos_x) : 50;
       t.pos_y = b.pos_y !== undefined ? Number(b.pos_y) : 15;
-      t.zoom = b.zoom !== undefined ? Number(b.zoom) : 100;
-      t.must_use_protected = !!b.must_use_protected;
+      t.zoom = b.zoom !== undefined ? Math.max(100, Math.min(220, Number(b.zoom) || 100)) : 100;
       t.stock_index = Number(b.stock_index || 0);
       t.visual_image = b.visual_image || null;
       t.visual_source = b.visual_source || '';
+      t.must_use_protected = isSlotMustUseActive({ visual_source: t.visual_source, visual_image: t.visual_image, must_use_protected: b.must_use_protected });
     }
     if (step === 2) {
       t.title = b.title || ''; t.items = (b.items && b.items.length ? b.items : ['']).slice();
@@ -3861,14 +3911,14 @@ function normalizeBlocks(arr) {
       t.prompt_en = b.prompt_en || b.imagePrompt || '';
       t.prompt_ko = b.prompt_ko || '';
       t.dirty_ko = !!b.dirty_ko;
-      t.frame_ratio = b.frame_ratio || '4:3';
+      t.frame_ratio = normalizeFrameRatio(b.frame_ratio);
       t.pos_x = b.pos_x !== undefined ? Number(b.pos_x) : 50;
       t.pos_y = b.pos_y !== undefined ? Number(b.pos_y) : 15;
-      t.zoom = b.zoom !== undefined ? Number(b.zoom) : 100;
-      t.must_use_protected = !!b.must_use_protected;
+      t.zoom = b.zoom !== undefined ? Math.max(100, Math.min(220, Number(b.zoom) || 100)) : 100;
       t.stock_index = Number(b.stock_index || 0);
       t.visual_image = b.visual_image || null;
       t.visual_source = b.visual_source || '';
+      t.must_use_protected = isSlotMustUseActive({ visual_source: t.visual_source, visual_image: t.visual_image, must_use_protected: b.must_use_protected });
     }
     if (step === 4) {
       t.title = b.title || ''; t.stat_highlight = b.stat_highlight || '';
@@ -3891,14 +3941,14 @@ function normalizeBlocks(arr) {
       t.prompt_en = b.prompt_en || b.imagePrompt || '';
       t.prompt_ko = b.prompt_ko || '';
       t.dirty_ko = !!b.dirty_ko;
-      t.frame_ratio = b.frame_ratio || '4:3';
+      t.frame_ratio = normalizeFrameRatio(b.frame_ratio);
       t.pos_x = b.pos_x !== undefined ? Number(b.pos_x) : 50;
       t.pos_y = b.pos_y !== undefined ? Number(b.pos_y) : (t.layout === 'profile_card' ? 8 : 12);
-      t.zoom = b.zoom !== undefined ? Number(b.zoom) : 100;
-      t.must_use_protected = !!b.must_use_protected;
+      t.zoom = b.zoom !== undefined ? Math.max(100, Math.min(220, Number(b.zoom) || 100)) : 100;
       t.stock_index = Number(b.stock_index || 0);
       t.visual_image = b.visual_image || null;
       t.visual_source = b.visual_source || '';
+      t.must_use_protected = isSlotMustUseActive({ visual_source: t.visual_source, visual_image: t.visual_image, must_use_protected: b.must_use_protected });
     }
     if (step === 5) {
       t.notice = b.notice || '카카오 로그인 한 번으로 별도 입력 없이 즉시 접수됩니다';
@@ -4086,8 +4136,9 @@ function stateFromData(rawInput, keep) {
     apply: t1.apply_btn_text || '', cancel: t1.cancel_btn_text || '', bg_image: null, form_only_mode: !!t1.form_only_mode,
     show_visual: th.show_visual !== false, imagePrompt: th.imagePrompt || th.prompt_en || '', prompt_en: th.prompt_en || th.imagePrompt || '',
     prompt_ko: th.prompt_ko || '', dirty_ko: !!th.dirty_ko,
-    frame_ratio: th.frame_ratio || '4:3', pos_x: th.pos_x !== undefined ? Number(th.pos_x) : 50, pos_y: th.pos_y !== undefined ? Number(th.pos_y) : 15,
-    zoom: th.zoom !== undefined ? Number(th.zoom) : 100, must_use_protected: !!th.must_use_protected,
+    frame_ratio: normalizeFrameRatio(th.frame_ratio || '16:9'), pos_x: th.pos_x !== undefined ? Number(th.pos_x) : 50, pos_y: th.pos_y !== undefined ? Number(th.pos_y) : 15,
+    zoom: th.zoom !== undefined ? Math.max(100, Math.min(220, Number(th.zoom) || 100)) : 100,
+    must_use_protected: isSlotMustUseActive({ visual_source: th.visual_source || '', visual_image: th.visual_image || null, must_use_protected: th.must_use_protected }),
     stock_index: Number(th.stock_index || 0),
     visual_image: th.visual_image || null, visual_source: th.visual_source || '', visual_loading: false
   };
@@ -4239,6 +4290,82 @@ function stateFromData(rawInput, keep) {
       ]
     };
   }
+  // ★ V5.2 수술 2: 초기 로드 시 '유료 이미지 생성 제외' 5탭 초안 즉시 세팅 & 슬롯별 맞춤 한글 장면 설명(prompt_ko) 초기화 + 필수 사진 보호 플래그 정밀 검증
+  s.meta.skip_image_gen = true;
+  const initCtxText = [s.partner.channel_name, s.t1.title, s.t1.headline, s.t1.desc, blocks[0] && blocks[0].title, blocks[0] && blocks[0].subtitle, dirBrief && dirBrief.target_audience, dirBrief && dirBrief.core_offer].join(' ');
+  const initDomKey = detectLandingDomain(initCtxText);
+  const initStyleKey = normalizeLandingStyle(s.meta.landing_style) || 'empathy_story';
+  if (!s.t1.prompt_ko) s.t1.prompt_ko = buildKoreanSlotPrompt('thumb', { domainKey: initDomKey, landingStyle: initStyleKey });
+  if (blocks[0] && !blocks[0].prompt_ko) blocks[0].prompt_ko = buildKoreanSlotPrompt('slot1', { domainKey: initDomKey, landingStyle: initStyleKey });
+  if (blocks[2] && !blocks[2].prompt_ko) blocks[2].prompt_ko = buildKoreanSlotPrompt('slot2', { domainKey: initDomKey, landingStyle: initStyleKey });
+  if (blocks[3] && !blocks[3].prompt_ko) blocks[3].prompt_ko = buildKoreanSlotPrompt('slot3', { domainKey: initDomKey, landingStyle: initStyleKey });
+
+  // 버그 교정 A: 전 슬롯 must_use_protected 오점등 방지 — 오직 visual_source === 'must_use' && 유효한 visual_image가 매핑된 슬롯만 true
+  s.t1.must_use_protected = isSlotMustUseActive(s.t1);
+  [0, 2, 3].forEach(bi => {
+    if (blocks[bi]) blocks[bi].must_use_protected = isSlotMustUseActive(blocks[bi]);
+  });
+
+  // 탭 2(신청질문): JSON에 questions가 비어 있고 tabs_5_drafts.tab2_questions 초안이 있으면 즉시 초안 질문 생성
+  if (!s.t3.questions.length && tabs5 && tabs5.tab2_questions && tabs5.tab2_questions.draft_questions) {
+    const rawQText = String(tabs5.tab2_questions.draft_questions || '').trim();
+    if (rawQText) {
+      const q1 = newQuestion('MULTIPLE_CHOICE');
+      q1.required = true;
+      q1.text = rawQText.split('\n')[0].replace(/^\d+[.)]\s*/, '').trim() || '현재 가장 관심 있는 항목을 선택해 주세요.';
+      const optMatches = rawQText.match(/(?:보기|선택지|옵션)\s*[:：]\s*([^\n]+)/);
+      if (optMatches && optMatches[1]) {
+        const parsedOpts = optMatches[1].split(/[\/,|]/).map(x => x.trim()).filter(Boolean).slice(0, 5);
+        if (parsedOpts.length >= 2) q1.options = parsedOpts.map(tx => newOption(tx));
+      }
+      s.t3.questions = [q1];
+    }
+  }
+  if (!s.t3.form_title) {
+    s.t3.form_title = (s.t1.title ? s.t1.title.replace(/^\[신청\]\s*/, '') + ' 신청서' : ((s.partner.channel_name || '캠페인') + ' 간편 신청서'));
+  }
+
+  // 탭 4(며칠뒤 시리즈): tab4_interval_messages 미지정 시 tabs_5_drafts.tab4_delay_alimtalk 초안 시리즈 즉시 반영
+  if (!(d.tab4_interval_messages && Array.isArray(d.tab4_interval_messages.sequence) && d.tab4_interval_messages.sequence.length) && tabs5 && tabs5.tab4_delay_alimtalk && Array.isArray(tabs5.tab4_delay_alimtalk.draft_series) && tabs5.tab4_delay_alimtalk.draft_series.length) {
+    const t4Links = Array.isArray(tabs5.tab4_delay_alimtalk.actual_links) ? tabs5.tab4_delay_alimtalk.actual_links : [];
+    s.t4.sequence = tabs5.tab4_delay_alimtalk.draft_series.map((ds, idx) => {
+      const dayOff = Number(ds.day_offset !== undefined ? ds.day_offset : (ds.days !== undefined ? ds.days : (idx === 0 ? 1 : (idx === 1 ? 3 : 7))));
+      const timingCode = dayOff <= 0 ? 'IMMEDIATE' : (dayOff === 1 ? 'AFTER_1_DAY_0900' : ('AFTER_' + dayOff + '_DAYS_0900'));
+      const stp = newIntervalStep(idx + 1, 'FREE_FRIENDTALK', timingCode);
+      stp.day_offset = dayOff;
+      const br = stp.branches[0];
+      const msgTxt = typeof ds === 'string' ? ds : (ds.body || ds.message || ds.text || '');
+      const ttlTxt = (typeof ds === 'object' && ds.title) ? ds.title : ('D+' + dayOff + ' 맞춤 안내');
+      br.body_text_400chars = msgTxt;
+      br.variables = { '콘텐츠 제목': ttlTxt, '콘텐츠 소개': msgTxt };
+      br.image_copy.headline = ttlTxt;
+      if (t4Links[idx]) {
+        br.buttons = [{ name: t4Links[idx].label || '자세히 보기', link_type: 'WL', webzine_anchor: '#sec-1', url: t4Links[idx].url || '' }];
+      }
+      return stp;
+    });
+  }
+
+  // 탭 5(날짜지정 알림톡): tabs_5_drafts.tab5_date_alimtalk에 초안 시리즈가 있으면 즉시 세팅
+  if (!(Array.isArray(d.tab5_date_messages) && d.tab5_date_messages.length) && !(s.partnerSeries.scheduledSeries.length > 0) && tabs5 && tabs5.tab5_date_alimtalk && Array.isArray(tabs5.tab5_date_alimtalk.draft_series) && tabs5.tab5_date_alimtalk.draft_series.length) {
+    const t5Links = Array.isArray(tabs5.tab5_date_alimtalk.actual_links) ? tabs5.tab5_date_alimtalk.actual_links : [];
+    s.t5.enabled = true;
+    s.t5.items = tabs5.tab5_date_alimtalk.draft_series.map((ds, idx) => {
+      const dt = (typeof ds === 'object' && (ds.send_datetime || ds.datetime || (ds.date && (ds.date + ' ' + (ds.time || '10:00'))))) || '2026-12-20 10:00';
+      const itm = newDateMsg('FREE_FRIENDTALK', dt);
+      itm.title = (typeof ds === 'object' && ds.title) ? ds.title : ('날짜지정 알림톡 #' + (idx + 1));
+      const br = itm.branches[0];
+      const msgTxt = typeof ds === 'string' ? ds : (ds.body || ds.message || ds.text || '');
+      br.body_text_400chars = msgTxt;
+      br.variables = { '콘텐츠 제목': itm.title, '콘텐츠 소개': msgTxt };
+      br.image_copy.headline = itm.title;
+      if (t5Links[idx]) {
+        br.buttons = [{ name: t5Links[idx].label || '자세히 보기', link_type: 'WL', webzine_anchor: '#sec-1', url: t5Links[idx].url || '' }];
+      }
+      return itm;
+    });
+  }
+
   return s;
 }
 
@@ -5813,52 +5940,39 @@ async function translateKoreanPromptForSlot(koreanText, slotRole, opts) {
 
 function getVisualImgInlineStyle(obj, defaultPosY) {
   const o = obj || {};
-  const ratio = o.frame_ratio || '4:3';
-  const px = o.pos_x !== undefined ? Number(o.pos_x) : 50;
-  const py = o.pos_y !== undefined ? Number(o.pos_y) : (defaultPosY !== undefined ? defaultPosY : 15);
-  const zm = o.zoom !== undefined ? Math.max(100, Math.min(150, Number(o.zoom) || 100)) : 100;
+  const ratio = normalizeFrameRatio(o.frame_ratio);
+  const px = Math.max(0, Math.min(100, o.pos_x !== undefined ? Number(o.pos_x) : 50));
+  const py = Math.max(0, Math.min(100, o.pos_y !== undefined ? Number(o.pos_y) : (defaultPosY !== undefined ? defaultPosY : 15)));
+  const zm = Math.max(100, Math.min(220, Number(o.zoom) || 100));
   if (ratio === 'auto') {
-    return 'width:100%;height:auto;object-fit:contain;object-position:' + px + '% ' + py + '%;transform:scale(' + (zm / 100).toFixed(2) + ');transform-origin:' + px + '% ' + py + '%;';
+    return 'width:100%;height:auto;object-fit:contain;object-position:' + px + '% ' + py + '%;transform:scale(' + (zm / 100).toFixed(3) + ');transform-origin:' + px + '% ' + py + '%;';
   }
-  return 'object-fit:cover;object-position:' + px + '% ' + py + '%;transform:scale(' + (zm / 100).toFixed(2) + ');transform-origin:' + px + '% ' + py + '%;';
+  return 'width:100%;height:100%;object-fit:cover;object-position:' + px + '% ' + py + '%;transform:scale(' + (zm / 100).toFixed(3) + ');transform-origin:' + px + '% ' + py + '%;';
+}
+
+function syncBlock4LayoutToggleUI() {
+  if (!S) return;
+  const b4 = S.t2 && S.t2.blocks && S.t2.blocks[3];
+  const curLayout = (b4 && b4.layout === 'profile_card') ? 'profile_card' : 'wide';
+  $$('[data-b4-layout-btn], #b4-layout-seg [data-layout], #vstudio-b4-layout-seg [data-layout]').forEach(btn => {
+    const isOn = btn.dataset.layout === curLayout;
+    btn.classList.toggle('on', isOn);
+    btn.setAttribute('aria-pressed', isOn ? 'true' : 'false');
+  });
 }
 
 function syncVisualPromptInputs() {
   if (!S) return;
-  const slots = [
-    { key: 'thumb', koEl: $('#vprompt-ko-thumb'), enEl: $('#vprompt-thumb'), badgeEl: $('#must-badge-thumb'), defY: 15 },
-    { key: 1, koEl: $('#vprompt-ko-1'), enEl: $('#vprompt-1'), badgeEl: $('#must-badge-1'), defY: 15 },
-    { key: 3, koEl: $('#vprompt-ko-3'), enEl: $('#vprompt-3'), badgeEl: $('#must-badge-3'), defY: 15 },
-    { key: 4, koEl: $('#vprompt-ko-4'), enEl: $('#vprompt-4'), badgeEl: $('#must-badge-4'), defY: 12 }
-  ];
-  slots.forEach(item => {
-    const obj = getSlotObj(item.key);
-    if (item.koEl && document.activeElement !== item.koEl) {
-      item.koEl.value = getDefaultSlotPromptKo(item.key);
-    }
-    if (item.enEl && document.activeElement !== item.enEl) {
-      item.enEl.value = (obj && (obj.prompt_en || obj.imagePrompt)) || getDefaultSlotPrompt(item.key);
-    }
-    if (item.badgeEl && obj) {
-      item.badgeEl.hidden = !obj.must_use_protected;
-    }
-    if (obj) {
-      const frSel = $('[data-frame-ratio="' + item.key + '"]');
-      if (frSel) frSel.value = obj.frame_ratio || '4:3';
-      const px = obj.pos_x !== undefined ? Number(obj.pos_x) : 50;
-      const py = obj.pos_y !== undefined ? Number(obj.pos_y) : item.defY;
-      const zm = obj.zoom !== undefined ? Number(obj.zoom) : 100;
-      const rx = $('[data-crop-slot="' + item.key + '"][data-crop-k="pos_x"]'); if (rx) rx.value = px;
-      const ry = $('[data-crop-slot="' + item.key + '"][data-crop-k="pos_y"]'); if (ry) ry.value = py;
-      const rz = $('[data-crop-slot="' + item.key + '"][data-crop-k="zoom"]'); if (rz) rz.value = zm;
-      if ($('#crop-val-' + item.key + '-x')) $('#crop-val-' + item.key + '-x').textContent = px + '%';
-      if ($('#crop-val-' + item.key + '-y')) $('#crop-val-' + item.key + '-y').textContent = py + '%';
-      if ($('#crop-val-' + item.key + '-z')) $('#crop-val-' + item.key + '-z').textContent = zm + '%';
-    }
-  });
-  const b4 = S.t2 && S.t2.blocks && S.t2.blocks[3];
-  const curLayout = (b4 && b4.layout === 'profile_card') ? 'profile_card' : 'wide';
-  $$('#b4-layout-seg [data-layout]').forEach(btn => btn.classList.toggle('on', btn.dataset.layout === curLayout));
+  syncBlock4LayoutToggleUI();
+  const thumbMustBadge = $('#thumb-must-badge');
+  if (thumbMustBadge) thumbMustBadge.hidden = !isSlotMustUseActive(S.t1);
+  const thumbPh = $('#thumb-placeholder-overlay');
+  const thumbPhPrompt = $('#thumb-ph-prompt');
+  if (thumbPh) {
+    const showPh = S.t1.show_visual !== false && !S.t1.visual_image;
+    thumbPh.hidden = !showPh;
+    if (thumbPhPrompt) thumbPhPrompt.textContent = getDefaultSlotPromptKo('thumb');
+  }
 }
 
 function renderT1() {
@@ -5879,17 +5993,12 @@ function renderT1() {
   const tok = computeBrandHarmonyTokens(pHex, (S && S.brand && S.brand.secondary) || null);
   const featherEl = $('#t-poster-feather');
   if (featherEl && featherEl.style) featherEl.style.background = tok.thumbFeather;
-  const vw = $('#t-visual-wrap'), vi = $('#t-visual-img'), vsh = $('#t-visual-shimmer');
+  const vw = $('#t-visual-wrap'), vi = $('#t-visual-img');
   if (vw && vi) {
     if (S.t1.show_visual !== false) {
       vw.hidden = false;
       vi.setAttribute('style', getVisualImgInlineStyle(S.t1, 15));
-      if (S.t1.visual_loading) {
-        if (vsh) vsh.hidden = false;
-      } else {
-        if (vsh) vsh.hidden = true;
-        vi.src = getSlotVisualSrc('thumb');
-      }
+      vi.src = getSlotVisualSrc('thumb');
     } else {
       vw.hidden = true;
     }
@@ -5908,42 +6017,46 @@ function updateTitleCounter() {
 }
 function blockTools(b, extra) {
   return '<div class="block-tools" data-html2canvas-ignore="true">' +
-    '<label class="bt" title="사진 교체 (장당 150KB 이하로 자동 압축)">📷 사진 교체<input type="file" accept="image/*" hidden data-act="block-img" data-step="' + b.step + '"></label>' +
-    (b.image ? '<button class="bt" data-act="block-img-clear" data-step="' + b.step + '">🗑 사진 제거</button>' : '') + (extra || '') + '</div>';
+    '<label class="bt" title="배경 사진 교체 (장당 150KB 이하로 자동 압축)">📷 배경 사진<input type="file" accept="image/*" hidden data-act="block-img" data-step="' + b.step + '"></label>' +
+    (b.image ? '<button class="bt" data-act="block-img-clear" data-step="' + b.step + '">🗑 배경 제거</button>' : '') + (extra || '') + '</div>';
 }
 function visualSlotHTML(b, extraOpts) {
   extraOpts = extraOpts || {};
-  const isH580 = b.step === 3 || b.step === 4;
-  const ratio = b.frame_ratio || '4:3';
-  const ratioCls = ratio === '16:10' ? ' ratio-16-10' : (ratio === 'auto' ? ' ratio-auto' : (isH580 ? ' slot-h580' : ' slot-hero'));
-  const h = ratio === '16:10' ? 562 : (isH580 ? 580 : 620);
   if (b.show_visual === false) {
     return '<div class="vslot-hidden-bar" data-html2canvas-ignore="true">' +
       '<button type="button" class="vbtn" data-act="vslot-toggle" data-step="' + b.step + '">👁️ 비주얼 이미지 슬롯 다시 보이기</button>' +
     '</div>';
   }
-  const shimmerHTML = b.visual_loading
-    ? '<div class="vslot-shimmer" data-html2canvas-ignore="true"><div class="vslot-shimmer-txt">캠페인 문구에 맞는 실사 이미지를<br>생성하고 있습니다...</div></div>'
-    : '';
-  const src = b.visual_loading ? '' : getSlotVisualSrc(b.step);
+  const dim = getSlotFrameDimensions(b.step, b);
+  const ratio = normalizeFrameRatio(b.frame_ratio);
+  const hasRealImg = !!(b.visual_image && String(b.visual_image).trim());
+  const isMustUse = isSlotMustUseActive(b);
+  const src = getSlotVisualSrc(b.step);
   const defY = extraOpts.isProfile ? 8 : (b.step === 4 ? 12 : 15);
   const imgStyle = getVisualImgInlineStyle(b, defY);
   const wrapCls = extraOpts.isProfile
-    ? ('trust-profile-photo-wrap' + (ratio === 'auto' ? ' ratio-auto' : ''))
-    : ('lb-visual-slot' + ratioCls);
-  const wAttr = extraOpts.isProfile ? 340 : 900;
-  const hAttr = extraOpts.isProfile ? 440 : h;
-  return '<div class="' + wrapCls + '" data-vslot="' + b.step + '" data-frame-ratio="' + esc(ratio) + '">' +
-    (src
-      ? '<img class="lb-visual-img' + (extraOpts.isProfile ? ' trust-profile-img' : '') + '" data-slot-img="' + b.step + '" data-w="' + wAttr + '" data-h="' + hAttr + '" crossorigin="anonymous" src="' + esc(src) + '" style="' + imgStyle + '" alt="">'
-      : '<img class="lb-visual-img' + (extraOpts.isProfile ? ' trust-profile-img' : '') + '" data-slot-img="' + b.step + '" data-w="' + wAttr + '" data-h="' + hAttr + '" crossorigin="anonymous" alt="" style="opacity:0">') +
-    shimmerHTML +
-    '<div class="vslot-bar" data-html2canvas-ignore="true">' +
-      '<button type="button" class="vbtn pri" data-act="vslot-ai" data-step="' + b.step + '">🎨 AI 이미지 생성</button>' +
-      '<label class="vbtn">📁 내 사진 업로드<input type="file" accept="image/*" hidden data-act="vslot-upload" data-step="' + b.step + '"></label>' +
-      '<button type="button" class="vbtn" data-act="vslot-stock" data-step="' + b.step + '">🔄 추천 스톡 교체</button>' +
-      '<button type="button" class="vbtn" data-act="vslot-toggle" data-step="' + b.step + '">🙈 숨기기</button>' +
-    '</div>' +
+    ? ('trust-profile-photo-wrap' + (dim.cssCls ? (' ' + dim.cssCls) : ''))
+    : ('lb-visual-slot' + (dim.cssCls ? (' ' + dim.cssCls) : ''));
+  const wAttr = dim.w;
+  const hAttr = dim.h;
+  const koPrompt = getDefaultSlotPromptKo(b.step);
+  const koSnippet = koPrompt.length > 68 ? (koPrompt.slice(0, 68) + '…') : koPrompt;
+  const mustBadgeHtml = isMustUse
+    ? '<span class="vslot-must-overlay-badge" data-must-badge-slot="' + b.step + '" data-html2canvas-ignore="true">📌 파트너 필수 사진 적용됨</span>'
+    : '';
+  const placeholderHtml = !hasRealImg
+    ? '<div class="vslot-placeholder-overlay" data-slot-placeholder="' + b.step + '" data-html2canvas-ignore="true">' +
+        '<div class="vslot-ph-top"><span class="vslot-ph-slot">' + esc(dim.shortName) + '</span><span class="vslot-ph-ratio">권장 비율 ' + esc(dim.ratioLabel) + '</span></div>' +
+        '<div class="vslot-ph-prompt">' + esc(koSnippet) + '</div>' +
+        '<span class="vslot-ph-cta">🖱️ 클릭하여 사진 넣기 · 프롬프트 복사</span>' +
+      '</div>'
+    : '';
+  const hoverPillHtml = '<span class="vslot-edit-pill" data-html2canvas-ignore="true">🖼️ 사진 넣기 · 구도 조정 · 프롬프트 복사</span>';
+  return '<div class="' + wrapCls + '" data-vslot="' + b.step + '" data-act="open-vstudio" data-step="' + b.step + '" data-frame-ratio="' + esc(ratio) + '" data-has-image="' + (hasRealImg ? '1' : '0') + '">' +
+    '<img class="lb-visual-img' + (extraOpts.isProfile ? ' trust-profile-img' : '') + '" data-slot-img="' + b.step + '" data-w="' + wAttr + '" data-h="' + hAttr + '" crossorigin="anonymous" src="' + esc(src) + '" style="' + imgStyle + '" alt="">' +
+    placeholderHtml +
+    mustBadgeHtml +
+    hoverPillHtml +
   '</div>';
 }
 function painListHTML(items, customIcons) {
@@ -6167,8 +6280,8 @@ function updateVisualToggleButtons() {
     if (!btn || !b) return;
     const on = b.show_visual !== false;
     btn.classList.toggle('on', on);
-    const name = st === 1 ? '슬롯 1 (1단 Hero 900×620)' : st === 3 ? '슬롯 2 (3단 해결책 900×580)' : '슬롯 3 (4단 신뢰증거 900×580)';
-    btn.textContent = (on ? '👁️ ' : '🙈 ') + name + ': ' + (on ? '보이기' : '숨김');
+    const name = st === 1 ? '1단 Hero' : st === 3 ? '3단 핵심제공' : '4단 신뢰·프로필';
+    btn.textContent = (on ? '👁️ ' : '🙈 ') + name;
   });
 }
 function renderT2() {
@@ -6905,139 +7018,389 @@ async function copyReferenceImageToClipboard(imgObj, btn) {
         btn.textContent = '✅ 복사됨 (Ctrl+V)';
         setTimeout(() => { btn.textContent = prev; }, 1600);
       }
-      toast('📋 참고 이미지가 클립보드에 복사되었습니다! 우측 Gemini 채팅창에서 Ctrl+V로 바로 붙여넣으세요.', { type: 'ok', ms: 4200 });
+      toast('📋 이미지가 클립보드에 복사되었습니다! 우측 웹 Gemini 채팅창에서 Ctrl+V로 바로 붙여넣으세요.', { type: 'ok', ms: 4200 });
       return true;
     }
     throw new Error('클립보드 이미지 API 미지원');
   } catch (e) {
-    toast('⚠️ 브라우저 클립보드 제한으로 이미지 복사 실패 — [⬇ 원본 저장] 버튼을 이용해 주세요.', { type: 'warn', ms: 4500 });
+    toast('⚠️ 브라우저 클립보드 제한으로 이미지 복사 실패 — [⬇ 저장] 버튼을 이용해 주세요.', { type: 'warn', ms: 4500 });
     return false;
   }
 }
 
-function downloadReferenceImage(imgObj, idx) {
+function downloadReferenceImage(imgObj, idx, prefix) {
   const src = typeof imgObj === 'string' ? imgObj : (imgObj && (imgObj.dataUrl || imgObj.src || ''));
   if (!src) return;
   const a = document.createElement('a');
   a.href = src;
-  a.download = (imgObj && imgObj.fileName) || ('reference_image_' + ((idx || 0) + 1) + '.png');
+  a.download = (imgObj && imgObj.fileName) || ((prefix || 'partner_image_') + ((idx || 0) + 1) + '.png');
   document.body.appendChild(a);
   a.click();
   a.remove();
-  toast('⬇ 참고 이미지 원본을 저장했습니다.', { type: 'ok' });
+  toast('⬇ 이미지 원본을 저장했습니다.', { type: 'ok' });
+}
+
+function ensureHitlTab1GalleryArrays(stateOpt) {
+  const st = stateOpt || S;
+  if (!st) return { mustUse: [], refs: [] };
+  if (!st.hitl || typeof st.hitl !== 'object') st.hitl = { raw_interview_log: [], direction_brief: null, tabs_5_drafts: null, hitl_draft_pack: null };
+  if (!st.hitl.tabs_5_drafts || typeof st.hitl.tabs_5_drafts !== 'object') st.hitl.tabs_5_drafts = {};
+  if (!st.hitl.tabs_5_drafts.tab1_landing || typeof st.hitl.tabs_5_drafts.tab1_landing !== 'object') st.hitl.tabs_5_drafts.tab1_landing = {};
+  if (!Array.isArray(st.hitl.tabs_5_drafts.tab1_landing.must_use_images)) st.hitl.tabs_5_drafts.tab1_landing.must_use_images = [];
+  if (!Array.isArray(st.hitl.tabs_5_drafts.tab1_landing.reference_images)) st.hitl.tabs_5_drafts.tab1_landing.reference_images = [];
+  return {
+    mustUse: st.hitl.tabs_5_drafts.tab1_landing.must_use_images,
+    refs: st.hitl.tabs_5_drafts.tab1_landing.reference_images
+  };
+}
+
+async function compressGalleryImageFile(fileOrBlob, maxSide) {
+  const limit = Number(maxSide) || 1200;
+  const rawDataUrl = await new Promise((resolve, reject) => {
+    const fr = new FileReader();
+    fr.onload = () => resolve(String(fr.result || ''));
+    fr.onerror = () => reject(new Error('파일 읽기 실패'));
+    fr.readAsDataURL(fileOrBlob);
+  });
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      const nw = img.naturalWidth || 800;
+      const nh = img.naturalHeight || 600;
+      const scale = Math.min(1, limit / Math.max(nw, nh));
+      const tw = Math.max(1, Math.round(nw * scale));
+      const th = Math.max(1, Math.round(nh * scale));
+      const c = document.createElement('canvas');
+      c.width = tw;
+      c.height = th;
+      const ctx = c.getContext('2d');
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(img, 0, 0, tw, th);
+      let outUrl = rawDataUrl;
+      try { outUrl = c.toDataURL('image/jpeg', 0.88); } catch (e) {}
+      resolve({
+        dataUrl: outUrl,
+        width: tw,
+        height: th,
+        orientation: classifyImageOrientation(tw, th),
+        fileName: (fileOrBlob && fileOrBlob.name) || ('photo_' + Date.now() + '.jpg')
+      });
+    };
+    img.onerror = () => resolve({
+      dataUrl: rawDataUrl,
+      width: 0,
+      height: 0,
+      orientation: 'square',
+      fileName: (fileOrBlob && fileOrBlob.name) || ('photo_' + Date.now() + '.jpg')
+    });
+    img.src = rawDataUrl;
+  });
+}
+
+async function addImageToPartnerGallery(kind, fileOrBlob, opts) {
+  opts = opts || {};
+  if (!S || !fileOrBlob) return null;
+  const { mustUse, refs } = ensureHitlTab1GalleryArrays(S);
+  const compressed = await compressGalleryImageFile(fileOrBlob, opts.maxSide || 1200);
+  const entry = {
+    dataUrl: compressed.dataUrl,
+    width: compressed.width,
+    height: compressed.height,
+    orientation: compressed.orientation,
+    fileName: compressed.fileName,
+    roleTag: opts.roleTag || (kind === 'must_use' ? '직접 추가 사진' : '참고 이미지'),
+    caption: opts.caption || (opts.viaPaste ? '클립보드 붙여넣기로 추가' : '조종석에서 직접 추가')
+  };
+  if (kind === 'must_use') mustUse.push(entry);
+  else refs.push(entry);
+  renderTab1PartnerDraftAndAssets();
+  if (!$('#visual-slot-studio-modal').hidden) renderVisualStudioModal();
+  if (!opts.silent) {
+    toast((kind === 'must_use' ? '📌 [꼭 넣을 사진]' : '👀 [참고용 이미지]') + '에 사진이 추가되었습니다 (' + (entry.width || '?') + '×' + (entry.height || '?') + 'px).', { type: 'ok' });
+  }
+  return entry;
+}
+
+function removeImageFromPartnerGallery(kind, idx) {
+  if (!S) return false;
+  const { mustUse, refs } = ensureHitlTab1GalleryArrays(S);
+  const arr = kind === 'must_use' ? mustUse : refs;
+  if (idx < 0 || idx >= arr.length) return false;
+  const removed = arr.splice(idx, 1)[0];
+  const removedSrc = removed && (removed.dataUrl || removed.src || '');
+  if (kind === 'must_use' && removedSrc) {
+    [S.t1, S.t2.blocks[0], S.t2.blocks[2], S.t2.blocks[3]].forEach(slotObj => {
+      if (slotObj && slotObj.visual_source === 'must_use' && slotObj.visual_image === removedSrc) {
+        slotObj.visual_image = null;
+        slotObj.visual_source = '';
+        slotObj.must_use_protected = false;
+      }
+    });
+    renderT1();
+    renderT2();
+  } else {
+    renderTab1PartnerDraftAndAssets();
+  }
+  if (!$('#visual-slot-studio-modal').hidden) renderVisualStudioModal();
+  toast('🗑 갤러리에서 이미지를 삭제했습니다.', { type: 'ok' });
+  return true;
 }
 
 function stripBase64FromBriefing(text) {
-  return String(text || '').replace(/data:image\/[a-zA-Z0-9.+-]+;base64,[A-Za-z0-9+/=\s]+/g, '[IMAGE_BASE64_OMITTED]');
+  return String(text || '').replace(/data:image\/[a-zA-Z0-9.+-]+;base64,[A-Za-z0-9+/=\s]+/g, '[IMAGE_SET]');
 }
 
-function buildGeminiMasterBriefing(stateOpt) {
+function buildCurrentTabSnapshotJson(stateOpt, tabIdOpt) {
   const st = stateOpt || S;
-  if (!st) return GOMAWARTALK_COCKPIT_SPEC_HEADER;
+  const tabId = tabIdOpt || currentTab || 'tab1';
+  if (!st) return {};
+  const slotLite = (obj, defRatio) => {
+    const o = obj || {};
+    return {
+      show: o.show_visual !== false,
+      source: o.visual_source || (o.visual_image ? 'uploaded' : 'ai'),
+      image: o.visual_image ? '[IMAGE_SET]' : null,
+      prompt_ko: o.prompt_ko || '',
+      frame_ratio: normalizeFrameRatio(o.frame_ratio || defRatio || '4:3'),
+      pos_x: o.pos_x !== undefined ? Number(o.pos_x) : 50,
+      pos_y: o.pos_y !== undefined ? Number(o.pos_y) : 15,
+      zoom: o.zoom !== undefined ? Number(o.zoom) : 100
+    };
+  };
+  if (tabId === 'tab1') {
+    const b1 = (st.t2 && st.t2.blocks && st.t2.blocks[0]) || {};
+    const b2 = (st.t2 && st.t2.blocks && st.t2.blocks[1]) || {};
+    const b3 = (st.t2 && st.t2.blocks && st.t2.blocks[2]) || {};
+    const b4 = (st.t2 && st.t2.blocks && st.t2.blocks[3]) || {};
+    const b5 = (st.t2 && st.t2.blocks && st.t2.blocks[4]) || {};
+    return {
+      brand: {
+        name: (st.partner && st.partner.channel_name) || (st.meta && st.meta.brand_name) || '',
+        owner_name: (st.partner && st.partner.owner_name) || '',
+        primary_color: (st.brand && st.brand.primary) || '#1E3932',
+        secondary_color: (st.brand && st.brand.secondary) || '#F7F5EF',
+        landing_style: normalizeLandingStyle(st.meta && st.meta.landing_style) || 'empathy_story',
+        font_theme: (st.brand && st.brand.font_theme) || 'modern',
+        logo: (st.brand && st.brand.logo) ? '[IMAGE_SET]' : null
+      },
+      tab1_landing: {
+        admin_title: (st.t1 && st.t1.title) || '',
+        admin_desc: (st.t1 && st.t1.desc) || '',
+        apply_btn: (st.t1 && st.t1.apply) || '',
+        cancel_btn: (st.t1 && st.t1.cancel) || '',
+        thumb: {
+          headline: (st.t1 && st.t1.headline) || '',
+          visual: slotLite(st.t1, '16:9')
+        },
+        hero: {
+          eyebrow: b1.tag || '',
+          title: b1.title || '',
+          subtitle: b1.subtitle || '',
+          promises: [b1.spec_1 || '', b1.spec_2 || '', b1.spec_3 || ''],
+          visual: slotLite(b1, '4:3')
+        },
+        section2_pain: {
+          eyebrow: b2.eyebrow || '',
+          title: b2.title || '',
+          items: Array.isArray(b2.items) ? b2.items.slice() : [],
+          bridge: b2.bottom_quote || ''
+        },
+        section3_solution: {
+          eyebrow: b3.eyebrow || '',
+          title: b3.title || '',
+          items: Array.isArray(b3.points) ? b3.points.slice() : [],
+          visual: slotLite(b3, '4:3')
+        },
+        section4_trust: {
+          eyebrow: b4.eyebrow || '',
+          title: b4.title || '',
+          layout: b4.layout === 'profile_card' ? 'profile_card' : 'wide',
+          quote: b4.stat_highlight || '',
+          profile: b4.profile ? clone(b4.profile) : null,
+          rec1_title: b4.rec1_title || '',
+          rec1_body: b4.rec1_body || '',
+          rec2_title: b4.rec2_title || '',
+          rec2_body: b4.rec2_body || '',
+          visual: slotLite(b4, b4.layout === 'profile_card' ? '3:4' : '4:3')
+        },
+        section5_cue: {
+          eyebrow: b5.eyebrow || '',
+          rows: Array.isArray(b5.rows) ? clone(b5.rows) : [
+            { label: '신청 방식', value: b5.sum_method || '' },
+            { label: '제공 자료', value: b5.sum_benefit || '' },
+            { label: '안내', value: b5.sum_timing || '' }
+          ],
+          notice: b5.notice || '',
+          cta_text: b5.arrow_text || ''
+        }
+      }
+    };
+  }
+  if (tabId === 'tab2') {
+    return {
+      tab2_questions: {
+        is_active: !!(st.t3 && st.t3.is_active !== false),
+        form_title: (st.t3 && st.t3.form_title) || '',
+        guide_text: (st.t3 && st.t3.guide_text) || '',
+        questions: ((st.t3 && st.t3.questions) || []).map(q => ({
+          type: q.type,
+          required: !!q.required,
+          text: q.text || '',
+          options: (q.options || []).map(o => ({ text: o.text || '', tag: o.tag || '', sheet_field: o.sheet_field || '', sheet_value: o.sheet_value || '' }))
+        }))
+      }
+    };
+  }
+  if (tabId === 'tab3') {
+    const a3 = st.t3_alimtalk || {};
+    return {
+      tab3_first_alimtalk: {
+        title: a3.title || '',
+        body: a3.body || '',
+        button_name: a3.button_name || '',
+        button_url: a3.button_url || ''
+      }
+    };
+  }
+  if (tabId === 'tab4') {
+    return {
+      tab4_delay_alimtalk: {
+        exclude_days: ((st.t4 && st.t4.exclude_days) || []).slice(),
+        items: ((st.t4 && st.t4.sequence) || []).map((step, i) => {
+          const br = (step.branches && step.branches[0]) || {};
+          return {
+            step: i + 1,
+            day_offset: step.day_offset !== undefined ? step.day_offset : (step.offset_days !== undefined ? step.offset_days : (i === 0 ? 0 : i * 3)),
+            timing: step.timing || '',
+            template_type: step.template_type || 'FREE_FRIENDTALK',
+            title: (br.variables && br.variables['콘텐츠 제목']) || (br.image_copy && br.image_copy.headline) || '',
+            body: br.body_text_400chars || (br.variables && br.variables['콘텐츠 소개']) || '',
+            buttons: (br.buttons || []).map(bt => ({ name: bt.name || '', url: bt.url || '' }))
+          };
+        })
+      }
+    };
+  }
+  return {
+    tab5_date_alimtalk: {
+      enabled: !(st.t5 && st.t5.enabled === false),
+      items: ((st.t5 && st.t5.items) || []).map(it => {
+        const br = (it.branches && it.branches[0]) || {};
+        return {
+          send_datetime: it.send_datetime || '',
+          title: it.title || '',
+          template_type: it.template_type || 'FREE_FRIENDTALK',
+          body: br.body_text_400chars || (br.variables && br.variables['콘텐츠 소개']) || '',
+          buttons: (br.buttons || []).map(bt => ({ name: bt.name || '', url: bt.url || '' }))
+        };
+      })
+    }
+  };
+}
+
+function buildGeminiMasterBriefing(stateOpt, tabIdOpt) {
+  const st = stateOpt || S;
+  const tabId = (tabIdOpt && TAB_SCOPE_MAP[tabIdOpt]) ? tabIdOpt : (TAB_SCOPE_MAP[currentTab] ? currentTab : 'tab1');
+  const activeScope = TAB_SCOPE_MAP[tabId] || 'tab1_landing';
+  const headerLine = '[GOMAWARTALK_COCKPIT_SPEC: V5.2 | SCHEMA: gmt-hitl-v5.2 | ACTIVE_TAB: ' + activeScope + ']';
+  if (!st) return headerLine;
+
   const { rawLog, dirBrief, tabs5, mustUse, refs } = getHitlDrafts(st);
   const styleKey = normalizeLandingStyle(st.meta && st.meta.landing_style) || 'empathy_story';
+  const brandName = (st.partner && st.partner.channel_name) || (st.meta && st.meta.brand_name) || '미지정';
+  const primaryColor = (st.brand && st.brand.primary) || '#1E3932';
+  const targetTxt = (dirBrief && dirBrief.target_audience) || (st.t1 && st.t1.title) || '미지정';
+  const offerTxt = (dirBrief && dirBrief.core_offer) || (st.t1 && st.t1.desc) || '미지정';
+  const goalTxt = (dirBrief && dirBrief.conversion_goal) || '카카오 채널 신청 및 맞춤 알림톡 연결';
+
   const lines = [
-    GOMAWARTALK_COCKPIT_SPEC_HEADER,
+    headerLine,
     '',
-    '## 1. 브랜드 · 조종석 기본 상태',
-    '- 브랜드/채널명: ' + ((st.partner && st.partner.channel_name) || (st.meta && st.meta.brand_name) || '미지정'),
-    '- 파트너 성함: ' + ((st.partner && st.partner.owner_name) || '미지정'),
-    '- 메인 브랜드 컬러: ' + ((st.brand && st.brand.primary) || '#1E3932'),
-    '- 현재 설득 스타일: ' + styleKey + ' (' + getStyleMeta(styleKey).label + ')',
-    '- 플랜: ' + ((st.partner && st.partner.current_plan) || 'STARTER'),
-    ''
+    '## 1. 캠페인 공통 핵심 맥락',
+    '- 브랜드/채널명: ' + brandName + ' | 메인 컬러: ' + primaryColor + ' | 설득 스타일: ' + styleKey + ' (' + getStyleMeta(styleKey).label + ')',
+    '- 타깃 고객: ' + targetTxt,
+    '- 핵심 제안: ' + offerTxt,
+    '- 최종 목표: ' + goalTxt,
+    '',
+    '## 2. 현재 탭 파트너 원본 재료 & 인터뷰 원문'
   ];
 
-  lines.push('## 2. 방향 잡기 브리핑 (direction_brief)');
-  if (dirBrief) {
-    lines.push('- 6대 방향 분류: ' + (dirBrief.category_6 || '미지정'));
-    lines.push('- 핵심 대상(target_audience): ' + (dirBrief.target_audience || ''));
-    lines.push('- 핵심 제안(core_offer): ' + (dirBrief.core_offer || ''));
-    lines.push('- 연결 목적(conversion_goal): ' + (dirBrief.conversion_goal || ''));
-    lines.push('- 내부 추천 스타일 힌트: ' + (dirBrief.internal_style_hint || styleKey));
-  } else {
-    lines.push('- (direction_brief 없음 — 현재 조종석 텍스트 기준)');
-    lines.push('- 타이틀: ' + (st.t1 && st.t1.title || ''));
-    lines.push('- 설명문: ' + (st.t1 && st.t1.desc || ''));
-  }
-
-  lines.push('', '## 3. 파트너 인터뷰 원문 전체 (raw_interview_log · 무손실)');
+  // 인터뷰 원문(무손실)
   if (rawLog.length) {
+    lines.push('- 인터뷰 원문(무손실):');
     rawLog.forEach((entry, idx) => {
       const role = entry && entry.role ? entry.role : 'partner';
       const txt = typeof entry === 'string' ? entry : (entry && (entry.text || entry.message || entry.content) || '');
-      lines.push((idx + 1) + '. [' + role + '] ' + txt);
+      lines.push('  ' + (idx + 1) + '. [' + role + '] ' + txt);
     });
   } else {
-    lines.push('(기록된 raw_interview_log 없음)');
+    lines.push('- 인터뷰 원문(무손실): (기록 없음)');
   }
 
-  lines.push('', '## 4. 고마워톡 5대 탭 파트너 초안 · 수정본 · 메모 · 실제 링크 (tabs_5_drafts)');
-  if (tabs5) {
-    const d1 = tabs5.tab1_landing || {};
-    lines.push('### [탭 1] 신청페이지 · 썸네일');
-    lines.push('- 초안/수정본(partner_edited=' + (!!d1.partner_edited) + '): ' + (d1.draft_copy || ''));
-    if (d1.partner_memo) lines.push('- 파트너 요청 메모(partner_memo): ' + d1.partner_memo);
-
-    const d2 = tabs5.tab2_questions || {};
-    lines.push('### [탭 2] 신청질문 (폼)');
-    lines.push('- 초안/수정본(partner_edited=' + (!!d2.partner_edited) + '): ' + (d2.draft_questions || ''));
-    if (d2.partner_memo) lines.push('- 파트너 요청 메모(partner_memo): ' + d2.partner_memo);
-
-    const d3 = tabs5.tab3_first_alimtalk || {};
-    lines.push('### [탭 3] 신청직후 첫 알림톡');
-    lines.push('- 초안/수정본(partner_edited=' + (!!d3.partner_edited) + '): ' + (d3.draft_message || ''));
-    if (d3.partner_memo) lines.push('- 파트너 요청 메모(partner_memo): ' + d3.partner_memo);
+  // 오직 현재 활성 탭의 파트너 초안/메모/실제 링크만 출력 (타 탭 불필요 데이터 0건!)
+  const curDraftObj = (tabs5 && tabs5[activeScope]) || null;
+  if (tabId === 'tab1') {
+    const d1 = curDraftObj || {};
+    lines.push('- 현재 탭 파트너 초안/메모 (1.신청페이지): ' + (d1.draft_copy || '(초안 없음)'));
+    if (d1.partner_memo) lines.push('  · 파트너 요청 메모: ' + d1.partner_memo);
+    lines.push('- 파트너 첨부 사진 메타데이터 (꼭 넣을 사진 ' + mustUse.length + '장 / 참고 이미지 ' + refs.length + '장 — Base64 미포함):');
+    if (mustUse.length) {
+      mustUse.forEach((im, idx) => {
+        const w = Number(im.width || im.w || 0), h = Number(im.height || im.h || 0);
+        const ori = im.orientation || classifyImageOrientation(w, h);
+        const dimStr = (w > 0 && h > 0) ? (w + 'x' + h + 'px') : '크기 미확인';
+        lines.push('  · [must_use #' + idx + '] 역할: ' + (im.roleTag || im.role_tag || '미지정') + ' | 해상도/비율: ' + dimStr + ' (' + ori + ') | 메모: ' + (im.caption || '없음'));
+      });
+    } else {
+      lines.push('  · 꼭 넣을 사진: 없음');
+    }
+    if (refs.length) {
+      refs.forEach((im, idx) => {
+        const w = Number(im.width || im.w || 0), h = Number(im.height || im.h || 0);
+        const ori = im.orientation || classifyImageOrientation(w, h);
+        const dimStr = (w > 0 && h > 0) ? (w + 'x' + h + 'px') : '크기 미확인';
+        lines.push('  · [reference #' + idx + '] 참고 포인트: ' + (im.roleTag || im.role_tag || '전체 구성') + ' | 해상도/비율: ' + dimStr + ' (' + ori + ') | 메모: ' + (im.caption || '없음'));
+      });
+    } else {
+      lines.push('  · 참고 이미지: 없음');
+    }
+  } else if (tabId === 'tab2') {
+    const d2 = curDraftObj || {};
+    lines.push('- 현재 탭 파트너 초안/메모 (2.신청질문): ' + (d2.draft_questions || '(초안 없음)'));
+    if (d2.partner_memo) lines.push('  · 파트너 요청 메모: ' + d2.partner_memo);
+  } else if (tabId === 'tab3') {
+    const d3 = curDraftObj || {};
+    lines.push('- 현재 탭 파트너 초안/메모 (3.첫 알림톡): ' + (d3.draft_message || '(초안 없음)'));
+    if (d3.partner_memo) lines.push('  · 파트너 요청 메모: ' + d3.partner_memo);
     if (Array.isArray(d3.actual_links) && d3.actual_links.length) {
-      lines.push('- 실제 연결 링크(actual_links): ' + d3.actual_links.map(l => '[' + (l.label || '링크') + '] ' + (l.url || '')).join(' | '));
+      lines.push('  · 실제 연결 링크(actual_links): ' + d3.actual_links.map(l => '[' + (l.label || '링크') + '] ' + (l.url || '')).join(' | '));
     }
-
-    const d4 = tabs5.tab4_delay_alimtalk || {};
-    lines.push('### [탭 4] 며칠뒤 알림톡 (시리즈)');
-    lines.push('- 초안 시리즈(partner_edited=' + (!!d4.partner_edited) + '): ' + JSON.stringify(d4.draft_series || []));
-    if (d4.partner_memo) lines.push('- 파트너 요청 메모(partner_memo): ' + d4.partner_memo);
+  } else if (tabId === 'tab4') {
+    const d4 = curDraftObj || {};
+    lines.push('- 현재 탭 파트너 초안/메모 (4.며칠뒤 시리즈): ' + JSON.stringify(d4.draft_series || []));
+    if (d4.partner_memo) lines.push('  · 파트너 요청 메모: ' + d4.partner_memo);
     if (Array.isArray(d4.actual_links) && d4.actual_links.length) {
-      lines.push('- 실제 연결 링크(actual_links): ' + d4.actual_links.map(l => '[' + (l.label || '링크') + '] ' + (l.url || '')).join(' | '));
+      lines.push('  · 실제 연결 링크(actual_links): ' + d4.actual_links.map(l => '[' + (l.label || '링크') + '] ' + (l.url || '')).join(' | '));
     }
-
-    const d5 = tabs5.tab5_date_alimtalk || {};
-    lines.push('### [탭 5] 날짜지정 알림톡');
-    lines.push('- 초안 시리즈(partner_edited=' + (!!d5.partner_edited) + '): ' + JSON.stringify(d5.draft_series || []));
-    if (d5.partner_memo) lines.push('- 파트너 요청 메모(partner_memo): ' + d5.partner_memo);
+  } else if (tabId === 'tab5') {
+    const d5 = curDraftObj || {};
+    lines.push('- 현재 탭 파트너 초안/메모 (5.날짜지정 알림톡): ' + JSON.stringify(d5.draft_series || []));
+    if (d5.partner_memo) lines.push('  · 파트너 요청 메모: ' + d5.partner_memo);
     if (Array.isArray(d5.actual_links) && d5.actual_links.length) {
-      lines.push('- 실제 연결 링크(actual_links): ' + d5.actual_links.map(l => '[' + (l.label || '링크') + '] ' + (l.url || '')).join(' | '));
+      lines.push('  · 실제 연결 링크(actual_links): ' + d5.actual_links.map(l => '[' + (l.label || '링크') + '] ' + (l.url || '')).join(' | '));
     }
-  } else {
-    lines.push('- [탭 1] ' + ((st.t2 && st.t2.blocks && st.t2.blocks[0] && st.t2.blocks[0].title) || st.t1.title || ''));
-    lines.push('- [탭 2] 질문 ' + ((st.t3 && st.t3.questions && st.t3.questions.length) || 0) + '개');
-    lines.push('- [탭 3] 첫 알림톡: ' + ((st.t3_alimtalk && st.t3_alimtalk.body) || ''));
-    lines.push('- [탭 4] 며칠뒤 시리즈: ' + ((st.t4 && st.t4.sequence && st.t4.sequence.length) || 0) + '건');
-    lines.push('- [탭 5] 날짜지정: ' + (st.t5 && st.t5.enabled === false ? '미사용' : (((st.t5 && st.t5.items && st.t5.items.length) || 0) + '건')));
   }
 
-  lines.push('', '## 5. 파트너 첨부 이미지 메타데이터 (Base64 미포함)');
-  lines.push('### 📌 꼭 넣을 사진 (must_use_images: ' + mustUse.length + '장)');
-  if (mustUse.length) {
-    mustUse.forEach((im, idx) => {
-      const w = Number(im.width || im.w || 0), h = Number(im.height || im.h || 0);
-      const ori = im.orientation || classifyImageOrientation(w, h);
-      const dimStr = (w > 0 && h > 0) ? (w + 'x' + h + 'px') : '크기 미확인';
-      lines.push('  - [must_use #' + idx + '] 역할: ' + (im.roleTag || im.role_tag || '미지정') + ' | 해상도/비율: ' + dimStr + ' (' + ori + ') | 메모: ' + (im.caption || '없음'));
-    });
-  } else {
-    lines.push('  - 없음');
-  }
-  lines.push('### 👀 참고용 이미지 (reference_images: ' + refs.length + '장 — 클립보드 복사로 Gemini 채팅에 별도 첨부)');
-  if (refs.length) {
-    refs.forEach((im, idx) => {
-      const w = Number(im.width || im.w || 0), h = Number(im.height || im.h || 0);
-      const ori = im.orientation || classifyImageOrientation(w, h);
-      const dimStr = (w > 0 && h > 0) ? (w + 'x' + h + 'px') : '크기 미확인';
-      lines.push('  - [reference #' + idx + '] 참고 포인트: ' + (im.roleTag || im.role_tag || '전체 구성') + ' | 해상도/비율: ' + dimStr + ' (' + ori + ') | 메모: ' + (im.caption || '없음'));
-    });
-  } else {
-    lines.push('  - 없음');
-  }
+  // 3. 현재 조종석 세팅 상태 (current_tab_json — Base64 경량 치환)
+  const snapshotJson = buildCurrentTabSnapshotJson(st, tabId);
+  lines.push(
+    '',
+    '## 3. 현재 조종석 세팅 상태 (current_tab_json)',
+    '```json',
+    JSON.stringify(snapshotJson, null, 2),
+    '```'
+  );
 
   return stripBase64FromBriefing(lines.join('\n')).replace(/\uB274\uC2A4\uB808\uD130/g, '정기 가이드');
 }
@@ -7099,15 +7462,20 @@ function applyVisualCmdToSlot(slotObj, vis, defaultPosY) {
     slotObj.imagePrompt = slotObj.prompt_en;
     slotObj.dirty_ko = false;
   }
-  if (vis.frame_ratio !== undefined) {
-    const fr = String(vis.frame_ratio).toLowerCase();
-    slotObj.frame_ratio = (fr === '16:10' || fr === '4:3' || fr === 'auto') ? fr : '4:3';
+  const rawRatio = vis.frame_ratio !== undefined ? vis.frame_ratio : vis.ratio;
+  if (rawRatio !== undefined) {
+    slotObj.frame_ratio = normalizeFrameRatio(rawRatio);
   }
   if (vis.pos_x !== undefined) slotObj.pos_x = Math.max(0, Math.min(100, Number(vis.pos_x)));
   if (vis.pos_y !== undefined) slotObj.pos_y = Math.max(0, Math.min(100, Number(vis.pos_y)));
   else if (slotObj.pos_y === undefined && defaultPosY !== undefined) slotObj.pos_y = defaultPosY;
-  if (vis.zoom !== undefined) slotObj.zoom = Math.max(100, Math.min(150, Number(vis.zoom)));
-  // 기존 생성/업로드 사진 보존: must_use_index 또는 image_url이 명시적으로 지정된 경우에만 교체
+  if (vis.zoom !== undefined) slotObj.zoom = Math.max(100, Math.min(220, Number(vis.zoom)));
+
+  // ★ V5.2 버그 교정 A & 기존 사진 보존:
+  // 1) must_use_index가 유효한 이미지를 가리킬 때만 must_use 적용 + 보호 ON
+  // 2) source === "ai" / "placeholder" / "none"으로 명시 변경 시, 과거 must_use 자동 매핑이 남아있다면 보호 해제 & 슬롯 비우기 (직접 붙여넣은 user_paste/user_upload는 유지)
+  // 3) image === "[IMAGE_SET]" 에코 값은 무시하여 기존 Base64 사진 100% 보존
+  const srcIntent = String(vis.source || '').trim().toLowerCase();
   if (vis.must_use_index !== undefined && vis.must_use_index !== null) {
     const { mustUse } = getHitlDrafts(S);
     const im = mustUse[Number(vis.must_use_index)];
@@ -7115,13 +7483,27 @@ function applyVisualCmdToSlot(slotObj, vis, defaultPosY) {
       slotObj.visual_image = im.dataUrl || im.src;
       slotObj.visual_source = 'must_use';
       slotObj.must_use_protected = true;
+    } else {
+      slotObj.must_use_protected = isSlotMustUseActive(slotObj);
     }
-  } else if (vis.image_url && typeof vis.image_url === 'string') {
+  } else if (vis.image_url && typeof vis.image_url === 'string' && vis.image_url !== '[IMAGE_SET]') {
     slotObj.visual_image = vis.image_url;
-    slotObj.visual_source = vis.source || 'command_url';
+    slotObj.visual_source = srcIntent || 'command_url';
+    slotObj.must_use_protected = isSlotMustUseActive(slotObj);
   } else if (vis.reset_image === true) {
     slotObj.visual_image = null;
+    slotObj.visual_source = '';
     slotObj.must_use_protected = false;
+  } else if (srcIntent === 'ai' || srcIntent === 'placeholder' || srcIntent === 'none') {
+    if (slotObj.visual_source === 'must_use') {
+      slotObj.visual_image = null;
+      slotObj.visual_source = 'ai';
+    } else if (!slotObj.visual_image) {
+      slotObj.visual_source = 'ai';
+    }
+    slotObj.must_use_protected = false;
+  } else {
+    slotObj.must_use_protected = isSlotMustUseActive(slotObj);
   }
 }
 
@@ -7140,6 +7522,10 @@ function updateGeminiConsoleUI() {
     const on = !!(S && S.verbatim_lock);
     lockBadge.classList.toggle('off', !on);
     lockBadge.textContent = on ? '🔒 원문 잠금 ON' : '🔓 원문 잠금 OFF';
+  }
+  const copyBtn = $('#btn-copy-gemini-brief');
+  if (copyBtn) {
+    copyBtn.textContent = TAB_BRIEF_BTN_LABEL[currentTab] || TAB_BRIEF_BTN_LABEL.tab1;
   }
   const undoBtn = $('#btn-undo-gemini-cmd');
   if (undoBtn) {
@@ -7419,12 +7805,24 @@ function applyGeminiMasterCommand(rawOrObj, opts) {
     appliedParts.push('탭5(날짜지정)');
   }
 
+  // ★ V5.2 수술 5: 단일 탭 명령어 적용 시 대상 탭으로 자동 화면 전환 (예: 탭1 보다가 tab4_delay_alimtalk JSON 적용 -> 자동 탭4 이동)
+  const touchedTabIds = [];
+  if (cmd.tab1_landing) touchedTabIds.push('tab1');
+  if (cmd.tab2_questions) touchedTabIds.push('tab2');
+  if (cmd.tab3_first_alimtalk) touchedTabIds.push('tab3');
+  if (cmd.tab4_delay_alimtalk) touchedTabIds.push('tab4');
+  if (cmd.tab5_date_alimtalk) touchedTabIds.push('tab5');
+  const scopeTabId = (cmd.scope && SCOPE_TO_TAB_MAP[String(cmd.scope).trim()]) || (touchedTabIds.length === 1 ? touchedTabIds[0] : null);
+
   renderAll();
+  if (scopeTabId && scopeTabId !== currentTab) {
+    switchTab(scopeTabId, { skipDomSync: true });
+  }
   updateGeminiConsoleUI();
   const statusTxt = '✅ [' + mode.toUpperCase() + '] 적용 완료 (' + (appliedParts.join(' · ') || '속성 갱신') + ') · 원문 잠금 ' + (S.verbatim_lock ? 'ON' : 'OFF') + ' · 유료 이미지 호출 0건';
   if ($('#gemini-cmd-status')) $('#gemini-cmd-status').textContent = statusTxt;
   if (!opts.silent) toast('⚡ ' + statusTxt, { type: 'ok', ms: 4800 });
-  return { ok: true, mode, appliedParts, verbatim_lock: S.verbatim_lock, undoDepth: GEMINI_UNDO_STACK.length };
+  return { ok: true, mode, scope: scopeTabId || currentTab, appliedParts, verbatim_lock: S.verbatim_lock, undoDepth: GEMINI_UNDO_STACK.length };
 }
 
 function undoGeminiMasterCommand() {
@@ -7493,22 +7891,27 @@ function renderTab1PartnerDraftAndAssets() {
   const mustEl = $('#must-use-gallery-list');
   if (mustEl) {
     if (!mustUse.length) {
-      mustEl.innerHTML = '<div class="hint">첨부된 필수 사진이 없습니다.</div>';
+      mustEl.innerHTML = '<div class="hint">첨부된 필수 사진이 없습니다. [+ 사진 추가] 또는 박스 선택 후 Ctrl+V로 즉시 등록할 수 있습니다.</div>';
     } else {
       mustEl.innerHTML = mustUse.map((im, idx) => {
         const src = typeof im === 'string' ? im : (im.dataUrl || im.src || '');
         const w = Number(im.width || im.w || 0), h = Number(im.height || im.h || 0);
         const ori = im.orientation || classifyImageOrientation(w, h);
         const dimTxt = (w > 0 && h > 0) ? (w + '×' + h) : ori;
-        return '<div class="asset-card">' +
+        return '<div class="asset-card" data-must-card="' + idx + '">' +
+          '<button type="button" class="asset-del-btn" data-act="must-img-del" data-idx="' + idx + '" title="이 사진 삭제" aria-label="삭제">×</button>' +
           (src ? ('<img class="asset-thumb" src="' + esc(src) + '" alt="">') : '') +
           '<div class="asset-meta">' +
             '<div class="asset-tags"><span class="asset-tag must">#' + idx + ' ' + esc(im.roleTag || '필수 사진') + '</span><span class="asset-tag ' + (ori === 'portrait' ? 'portrait' : '') + '">' + esc(dimTxt + ' · ' + getOrientationLabelKo(ori)) + '</span></div>' +
             (im.caption ? ('<div class="asset-caption">💬 ' + esc(im.caption) + '</div>') : '') +
             '<div class="asset-btns">' +
+              '<button type="button" class="pri" data-act="must-img-copy" data-idx="' + idx + '">📋 이미지 복사</button>' +
+              '<button type="button" data-act="must-img-download" data-idx="' + idx + '">⬇ 저장</button>' +
+            '</div>' +
+            '<div class="asset-btns">' +
               '<button type="button" data-act="must-apply" data-idx="' + idx + '" data-slot="1">1단</button>' +
               '<button type="button" data-act="must-apply" data-idx="' + idx + '" data-slot="3">3단</button>' +
-              '<button type="button" class="pri" data-act="must-apply" data-idx="' + idx + '" data-slot="4">4단 프로필</button>' +
+              '<button type="button" data-act="must-apply" data-idx="' + idx + '" data-slot="4">4단 프로필</button>' +
               '<button type="button" data-act="must-apply" data-idx="' + idx + '" data-slot="thumb">썸네일</button>' +
             '</div>' +
           '</div>' +
@@ -7520,20 +7923,21 @@ function renderTab1PartnerDraftAndAssets() {
   const refEl = $('#reference-gallery-list');
   if (refEl) {
     if (!refs.length) {
-      refEl.innerHTML = '<div class="hint">첨부된 참고 이미지가 없습니다.</div>';
+      refEl.innerHTML = '<div class="hint">첨부된 참고 이미지가 없습니다. [+ 사진 추가] 또는 박스 선택 후 Ctrl+V로 즉시 등록할 수 있습니다.</div>';
     } else {
       refEl.innerHTML = refs.map((im, idx) => {
         const src = typeof im === 'string' ? im : (im.dataUrl || im.src || '');
         const w = Number(im.width || im.w || 0), h = Number(im.height || im.h || 0);
         const ori = im.orientation || classifyImageOrientation(w, h);
-        return '<div class="asset-card">' +
+        return '<div class="asset-card" data-ref-card="' + idx + '">' +
+          '<button type="button" class="asset-del-btn" data-act="ref-img-del" data-idx="' + idx + '" title="이 사진 삭제" aria-label="삭제">×</button>' +
           (src ? ('<img class="asset-thumb" src="' + esc(src) + '" alt="">') : '') +
           '<div class="asset-meta">' +
             '<div class="asset-tags"><span class="asset-tag ref">👀 ' + esc(im.roleTag || '전체 구성') + '</span><span class="asset-tag">' + esc((w > 0 && h > 0 ? (w + '×' + h + ' · ') : '') + ori) + '</span></div>' +
             (im.caption ? ('<div class="asset-caption">💬 ' + esc(im.caption) + '</div>') : '') +
             '<div class="asset-btns">' +
-              '<button type="button" class="pri" data-act="ref-img-copy" data-idx="' + idx + '">📋 이미지 클립보드 복사</button>' +
-              '<button type="button" data-act="ref-img-download" data-idx="' + idx + '">⬇ 원본 저장</button>' +
+              '<button type="button" class="pri" data-act="ref-img-copy" data-idx="' + idx + '">📋 이미지 복사</button>' +
+              '<button type="button" data-act="ref-img-download" data-idx="' + idx + '">⬇ 저장</button>' +
             '</div>' +
           '</div>' +
         '</div>';
@@ -7771,10 +8175,6 @@ function renderQaPostItBanner() {
         : '✓ 비주얼 슬롯 완료') +
     '</span>';
 
-  const fillBtnHtml = flags.emptyVisualCount > 0
-    ? '<button type="button" class="qa-fill-btn" id="btn-qa-fill-visuals" data-act="qa-fill-visuals">🎨 AI 실사 이미지 자동 채우기 (' + flags.emptyVisualCount + '장)</button>'
-    : '';
-
   let memoBodyHtml = '';
   if (isEditMemo) {
     memoBodyHtml =
@@ -7794,7 +8194,7 @@ function renderQaPostItBanner() {
     memoBodyHtml =
       '<div class="qa-memo-body asis">' +
         '<div class="qa-memo-content" style="font-size:13.5px;font-weight:800">' +
-          '✅ [시나리오 그대로 세팅 요청] 추가 문구 수정 요청 없음 — AI 실사 이미지만 생성 후 바로 어드민에 세팅하세요.' +
+          '✅ [시나리오 그대로 세팅 요청] 프리뷰 사진 슬롯을 클릭해 우측 웹 Gemini 이미지를 Ctrl+V로 투입한 뒤 어드민에 세팅하세요.' +
         '</div>' +
       '</div>';
   }
@@ -7809,54 +8209,15 @@ function renderQaPostItBanner() {
       '</div>' +
       '<div class="qa-top-actions">' +
         '<div class="qa-flag-pills">' + flagPillsHtml + '</div>' +
-        fillBtnHtml +
       '</div>' +
     '</div>' +
     memoBodyHtml;
 }
 
 async function fillDeferredAiVisuals() {
-  const btn = $('#btn-qa-fill-visuals');
-  if (btn) { btn.disabled = true; btn.textContent = '⏳ AI 실사 이미지 생성 중…'; }
-  try {
-    const auth = resolveLandingAiImageAuth({});
-    if (auth.apiKey || auth.proxyUrl) {
-      await autoGenerateCampaignVisuals(false);
-    } else {
-      // 오프라인/키 미설정 환경에서도 빈 슬롯(thumb, 1, 3, 4)을 주제 맞춤 고화질 비주얼로 안전 채움
-      const IC = window.ImageCapturer;
-      const slots = ['thumb', 1, 3, 4];
-      for (let i = 0; i < slots.length; i++) {
-        const slot = slots[i];
-        const obj = slot === 'thumb' ? S.t1 : (S.t2 && S.t2.blocks && S.t2.blocks[slot - 1]);
-        if (!obj || obj.show_visual === false || obj.visual_image) continue;
-        const dim = getSlotDimensions(slot);
-        const pool = getStockPool(dim.slotKey);
-        const url = (!pool.preferWarmArtwork && pool.stocks && pool.stocks.length)
-          ? pool.stocks[Number(obj.stock_index || 0) % pool.stocks.length]
-          : '';
-        if (IC && IC.urlToSafeDataUrl && url) {
-          obj.visual_image = await IC.urlToSafeDataUrl(url, { width: dim.w, height: dim.h, primary: S.brand.primary, variant: i + 1 });
-        } else {
-          obj.visual_image = generateWarmEditorialVisualDataUrl({
-            width: dim.w,
-            height: dim.h,
-            primary: (S && S.brand && S.brand.primary) || '#1E3932',
-            slotRole: dim.slotKey,
-            domainKey: detectLandingDomain(getCampaignContextText()),
-            variant: i
-          });
-        }
-      }
-      renderT1(); renderT2();
-      toast('🎨 보류되었던 빈 비주얼 슬롯에 맞춤 고화질 이미지를 채웠습니다! (실제 AI 생성은 상단 [🔑 AI 엔진 설정] 연결 시 작동)', { type: 'ok', ms: 5500 });
-    }
-    if (S && S.meta) S.meta.skip_image_gen = false;
-    renderQaPostItBanner();
-  } finally {
-    const b2 = $('#btn-qa-fill-visuals');
-    if (b2) { b2.disabled = false; }
-  }
+  // ★ V5.2 과금 원천 차단 가드: 조종석 내 유료 이미지 API 일괄 호출 완전 비활성화 (fetch 0건)
+  toast('ℹ️ V5.2부터 유료 이미지 API 호출이 제거되었습니다. 프리뷰 사진을 클릭해 웹 Gemini 이미지를 Ctrl+V로 바로 붙여넣으세요.', { type: 'warn', ms: 5000 });
+  return { disabled: true, ok: false, blockedByV52: true, apiCalls: 0 };
 }
 
 /* ═══════════════ 배율 / 캡처 / ZIP ═══════════════ */
@@ -7873,22 +8234,23 @@ async function bakeVisualSlotCropsForCapture() {
   const backups = [];
   if (typeof document === 'undefined' || typeof Image === 'undefined') return backups;
   const targets = [
-    { el: $('#t-visual-img'), obj: S && S.t1, defW: 310, defH: 280, defY: 15 },
-    { el: $('#lc img[data-slot-img="1"]'), obj: S && S.t2 && S.t2.blocks[0], defW: 900, defH: 620, defY: 15 },
-    { el: $('#lc img[data-slot-img="3"]'), obj: S && S.t2 && S.t2.blocks[2], defW: 900, defH: 580, defY: 15 },
-    { el: $('#lc img[data-slot-img="4"]'), obj: S && S.t2 && S.t2.blocks[3], defW: 900, defH: 580, defY: 12 }
+    { key: 'thumb', el: $('#t-visual-img'), obj: S && S.t1, defY: 15 },
+    { key: 1, el: $('#lc img[data-slot-img="1"]'), obj: S && S.t2 && S.t2.blocks[0], defY: 15 },
+    { key: 3, el: $('#lc img[data-slot-img="3"]'), obj: S && S.t2 && S.t2.blocks[2], defY: 15 },
+    { key: 4, el: $('#lc img[data-slot-img="4"]'), obj: S && S.t2 && S.t2.blocks[3], defY: (S && S.t2 && S.t2.blocks[3] && S.t2.blocks[3].layout === 'profile_card') ? 8 : 12 }
   ];
   for (const item of targets) {
     const imgEl = item.el;
     const obj = item.obj;
-    if (!imgEl || !obj || imgEl.hidden) continue;
+    if (!imgEl || !obj || imgEl.hidden || obj.show_visual === false) continue;
     const src = imgEl.getAttribute('src') || '';
-    if (!src || obj.frame_ratio === 'auto') continue;
+    if (!src) continue;
+    const ratio = normalizeFrameRatio(obj.frame_ratio);
+    const zoomPct = Math.max(100, Math.min(220, Number(obj.zoom) || 100));
+    if (ratio === 'auto' && zoomPct <= 100) continue;
+    const dim = getSlotFrameDimensions(item.key, obj);
     const px = obj.pos_x !== undefined ? Number(obj.pos_x) : 50;
     const py = obj.pos_y !== undefined ? Number(obj.pos_y) : item.defY;
-    const zm = Math.max(100, Math.min(150, Number(obj.zoom) || 100)) / 100;
-    const rectW = Number(imgEl.getAttribute('data-w')) || imgEl.clientWidth || item.defW;
-    const rectH = Number(imgEl.getAttribute('data-h')) || imgEl.clientHeight || item.defH;
     try {
       const loaded = await new Promise((resolve, reject) => {
         const im = new Image();
@@ -7897,23 +8259,20 @@ async function bakeVisualSlotCropsForCapture() {
         im.onerror = () => reject(new Error('decode'));
         im.src = src;
       });
-      const iw = loaded.naturalWidth || rectW;
-      const ih = loaded.naturalHeight || rectH;
+      const iw = loaded.naturalWidth || dim.w;
+      const ih = loaded.naturalHeight || dim.h;
+      const rectW = Number(imgEl.getAttribute('data-w')) || dim.w;
+      const rectH = (ratio === 'auto') ? Math.max(1, Math.round(rectW * (ih / iw))) : (Number(imgEl.getAttribute('data-h')) || dim.h);
+      const geom = computeSlotCropGeometry(iw, ih, rectW, rectH, px, py, zoomPct);
       const c = document.createElement('canvas');
       c.width = rectW;
       c.height = rectH;
       const ctx = c.getContext('2d');
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'high';
-      const baseScale = Math.max(rectW / iw, rectH / ih);
-      const effScale = baseScale * zm;
-      const sw = rectW / effScale;
-      const sh = rectH / effScale;
-      const sx = Math.max(0, Math.min(iw - sw, (iw - sw) * (px / 100)));
-      const sy = Math.max(0, Math.min(ih - sh, (ih - sh) * (py / 100)));
-      ctx.drawImage(loaded, sx, sy, sw, sh, 0, 0, rectW, rectH);
-      const baked = c.toDataURL('image/jpeg', 0.92);
-      backups.push({ el: imgEl, src, style: imgEl.getAttribute('style') || '' });
+      ctx.drawImage(loaded, geom.sx, geom.sy, geom.sw, geom.sh, 0, 0, rectW, rectH);
+      const baked = c.toDataURL('image/png');
+      backups.push({ key: item.key, el: imgEl, src, style: imgEl.getAttribute('style') || '', bakedDataUrl: baked, geom, width: rectW, height: rectH });
       imgEl.src = baked;
       imgEl.setAttribute('style', 'width:100%;height:100%;object-fit:fill;transform:none;');
     } catch (e) {}
@@ -8057,14 +8416,16 @@ const TAB_NAME = {
   tab4: '탭 4 — 며칠뒤 알림톡 (시리즈)',
   tab5: '탭 5 — 날짜지정 알림톡'
 };
-function switchTab(id) {
-  if (S) syncFromDom();
+function switchTab(id, opts) {
+  opts = opts || {};
+  if (S && !opts.skipDomSync) syncFromDom();
   currentTab = id;
   $$('.tab-btn').forEach(b => b.classList.toggle('on', b.dataset.tab === id));
   $$('#ws-admin .panel').forEach(p => p.classList.toggle('on', p.id === id));
   if ($('#ai-tab')) $('#ai-tab').textContent = TAB_NAME[id] || id;
   renderAI();
   renderPersuasionStyleBar();
+  updateGeminiConsoleUI();
   if (id === 'tab1') applyZoom();
   if (id === 'tab2') renderT3();
   if (id === 'tab3') renderTab3FirstAlimtalk();
@@ -8454,8 +8815,7 @@ function openJson(file) {
       probeHitlImagesDimensions();
       renderExternalPlatformGuard(true);
       if (S.brand && S.brand.logo) applyNormalizedPartnerLogo(S.brand.logo, S.brand.logo_auto_clean !== false);
-      toast('✅ 불러오기 완료: ' + file.name, { type: 'ok' });
-      if (S.meta.auto_generate_visuals || S.meta.industry_code === 'custom_ai') autoGenerateCampaignVisuals(false);
+      toast('✅ 불러오기 완료: ' + file.name + ' (5탭 초안 즉시 세팅 완료)', { type: 'ok' });
     }
     catch (err) { toast('JSON 파싱 오류: ' + err.message, { type: 'err', ms: 6000 }); }
   };
@@ -8736,12 +9096,7 @@ async function loadIntake(id) {
     renderQuickModeBanner(true);
     renderPaidIntakeList(PAID_INTAKE_LIST);
     if (S.brand && S.brand.logo) applyNormalizedPartnerLogo(S.brand.logo, S.brand.logo_auto_clean !== false);
-    if (S.meta.skip_image_gen) {
-      toast('✅ 유료 접수 건 로드 완료 (이미지 보류 상태) — 상단 [🎨 AI 실사 이미지 자동 채우기]로 빈 슬롯을 바로 채울 수 있습니다.', { type: 'ok', ms: 6000 });
-    } else {
-      toast('✅ 유료 접수 건을 불러왔습니다.', { type: 'ok' });
-      if (S.meta.auto_generate_visuals || S.meta.industry_code === 'custom_ai') autoGenerateCampaignVisuals(false);
-    }
+    toast('✅ 유료 접수 건 로드 완료 — 프리뷰 사진을 클릭해 웹 Gemini 이미지를 Ctrl+V로 투입하세요.', { type: 'ok', ms: 6000 });
   }
   catch (e) { toast('불러오기 실패: ' + e.message, { type: 'err' }); }
 }
@@ -8783,601 +9138,294 @@ function cycleSlotStock(stepRaw, silent) {
   if (!silent) toast('🔄 추천 스톡 사진 #' + (obj.stock_index + 1) + '(으)로 교체했습니다. (CORS 안전 DataURL 자동 변환)', { type: 'ok' });
 }
 
-let lastTranslatedKor = '';
+/* ═══════════════ V5.2 수술 3: 프리뷰 사진 클릭 『단일 비주얼 스튜디오 팝업』 (슬라이더 0개 · Ctrl+V 투입 · 순수 마우스 휠/드래그 Adjust · 즉시 생성 한글 프롬프트 복사) ═══════════════ */
+let activeVisualStudioSlot = null;
+let vstudioDragState = null;
+
+function getSlotDefaultPosY(slotKey, objOpt) {
+  const obj = objOpt || getSlotObj(slotKey);
+  if (slotKey === 4 || slotKey === '4') return (obj && obj.layout === 'profile_card') ? 8 : 12;
+  return 15;
+}
+
+function buildGeminiImagePromptCopyText(slotKey, customKoOpt, customRatioOpt) {
+  const key = (slotKey === 'thumb' || slotKey === 0) ? 'thumb' : Number(slotKey || 1);
+  const obj = getSlotObj(key) || {};
+  const dim = getSlotFrameDimensions(key, obj);
+  const koRaw = (customKoOpt !== undefined && customKoOpt !== null)
+    ? String(customKoOpt).trim()
+    : (obj.prompt_ko && String(obj.prompt_ko).trim() ? String(obj.prompt_ko).trim() : getDefaultSlotPromptKo(key));
+  const ratioLabel = customRatioOpt
+    ? (customRatioOpt === 'auto' ? '원본 비율' : String(customRatioOpt))
+    : (key === 'thumb' ? '16:9' : dim.ratioLabel);
+  const lines = [
+    '[즉시 이미지 생성 요청] 부연 설명이나 코드 출력 없이, 아래 장면을 고화질 실사 사진으로 바로 생성해줘. (권장 비율 설정: ' + ratioLabel + ')',
+    '',
+    '■ 장면 설명:',
+    koRaw,
+    '',
+    '■ 필수 촬영·구도 기준:',
+    '- 자연스러운 한국인 인물 및 한국 일상/실내 감성 (서구권 얼굴·배경 배제), 85mm 인물 아웃포커싱 자연광 실사',
+    '- 크롭 및 여백 조정이 편하도록 인물 정수리 위 25% 여유 공간(Headroom)과 사방 가장자리 여백을 넉넉히 확보 (이마·정수리 잘림 금지)',
+    '- 사진 내부에 글자·간판 텍스트·워터마크 문구 생성 금지 (비의료 업종 시 의사 흰 가운·청진기 배제)'
+  ];
+  if (key === 'thumb') {
+    lines.push('- 좌측 45% 영역은 제목 텍스트가 올라갈 깨끗한 아웃포커싱 배경 여백으로 비워두고(좌측 제2인물 금지), 주인공은 우측 1/3 지점에 배치');
+  }
+  return lines.join('\n').replace(/\uB274\uC2A4\uB808\uD130/g, '정기 가이드');
+}
+
+function syncLivePreviewSlotStyle(slotKey) {
+  const obj = getSlotObj(slotKey);
+  if (!obj) return;
+  const defY = getSlotDefaultPosY(slotKey, obj);
+  const styleStr = getVisualImgInlineStyle(obj, defY);
+  if (slotKey === 'thumb') {
+    const vi = $('#t-visual-img');
+    if (vi) {
+      vi.setAttribute('style', styleStr);
+      if (obj.visual_image) vi.src = obj.visual_image;
+    }
+    syncVisualPromptInputs();
+  } else {
+    const img = $('#lc img[data-slot-img="' + slotKey + '"]');
+    if (img) {
+      img.setAttribute('style', styleStr);
+      if (obj.visual_image) img.src = obj.visual_image;
+    }
+  }
+}
+
+function updateVisualStudioFrameSize(slotKey, obj, imgEl) {
+  const frame = $('#vstudio-frame');
+  if (!frame) return;
+  const dim = getSlotFrameDimensions(slotKey, obj);
+  const maxW = 540, maxH = 340;
+  let aspect = dim.aspect;
+  if (!aspect) {
+    const nw = (imgEl && imgEl.naturalWidth) || 4;
+    const nh = (imgEl && imgEl.naturalHeight) || 3;
+    aspect = nw / nh;
+  }
+  let fw = maxW, fh = Math.round(maxW / aspect);
+  if (fh > maxH) {
+    fh = maxH;
+    fw = Math.round(maxH * aspect);
+  }
+  frame.style.width = Math.max(180, fw) + 'px';
+  frame.style.height = Math.max(150, fh) + 'px';
+}
+
+function renderVisualStudioModal() {
+  const modal = $('#visual-slot-studio-modal');
+  if (!modal || modal.hidden || activeVisualStudioSlot === null) return;
+  const slotKey = activeVisualStudioSlot;
+  const obj = getSlotObj(slotKey);
+  if (!obj) return;
+  const isThumb = slotKey === 'thumb';
+  const dim = getSlotFrameDimensions(slotKey, obj);
+  const ratio = normalizeFrameRatio(obj.frame_ratio);
+  const defY = getSlotDefaultPosY(slotKey, obj);
+  const hasRealImg = !!(obj.visual_image && String(obj.visual_image).trim());
+  const zm = Math.max(100, Math.min(220, Number(obj.zoom) || 100));
+
+  if ($('#vstudio-title')) $('#vstudio-title').textContent = dim.title;
+  if ($('#vstudio-must-badge')) $('#vstudio-must-badge').hidden = !isSlotMustUseActive(obj);
+
+  const ratioBar = $('#vstudio-ratio-bar');
+  const ratioFixed = $('#vstudio-ratio-fixed');
+  if (ratioBar && ratioFixed) {
+    ratioBar.hidden = isThumb;
+    ratioFixed.hidden = !isThumb;
+    if (!isThumb) {
+      $$('.vstudio-ratio-chip', ratioBar).forEach(btn => {
+        btn.classList.toggle('on', btn.dataset.ratio === ratio);
+      });
+    }
+  }
+
+  const b4Seg = $('#vstudio-b4-layout-seg');
+  if (b4Seg) {
+    b4Seg.hidden = (slotKey !== 4);
+    syncBlock4LayoutToggleUI();
+  }
+
+  const imgEl = $('#vstudio-img');
+  const emptyHint = $('#vstudio-empty-hint');
+  if (imgEl && emptyHint) {
+    if (hasRealImg) {
+      imgEl.hidden = false;
+      emptyHint.hidden = true;
+      if (imgEl.getAttribute('src') !== obj.visual_image) imgEl.src = obj.visual_image;
+      imgEl.setAttribute('style', getVisualImgInlineStyle(obj, defY));
+    } else {
+      imgEl.hidden = true;
+      imgEl.removeAttribute('src');
+      emptyHint.hidden = false;
+    }
+  }
+  updateVisualStudioFrameSize(slotKey, obj, imgEl);
+
+  const stPill = $('#vstudio-adjust-status');
+  if (stPill) {
+    stPill.hidden = !hasRealImg;
+    stPill.textContent = '현재 ' + Math.round(zm) + '% · 드래그: 위치 이동 / 휠: 확대·축소';
+  }
+  const resetBtn = $('#btn-vstudio-reset');
+  if (resetBtn) resetBtn.hidden = !hasRealImg;
+
+  const toggleBtn = $('#btn-vstudio-toggle-vis');
+  if (toggleBtn) toggleBtn.textContent = obj.show_visual === false ? '👁️ 슬롯 다시 보이기' : '🙈 슬롯 숨기기';
+  const clearBtn = $('#btn-vstudio-clear-img');
+  if (clearBtn) clearBtn.hidden = !hasRealImg;
+
+  const mustChipsEl = $('#vstudio-must-chips');
+  if (mustChipsEl) {
+    const { mustUse } = getHitlDrafts(S);
+    mustChipsEl.innerHTML = mustUse.map((im, idx) =>
+      '<button type="button" class="vstudio-btn must" data-act="vstudio-apply-must" data-idx="' + idx + '">📌 꼭 넣을 사진 #' + (idx + 1) + ' 넣기</button>'
+    ).join('');
+  }
+
+  const koEl = $('#vstudio-prompt-ko');
+  if (koEl && document.activeElement !== koEl) {
+    koEl.value = getDefaultSlotPromptKo(slotKey);
+  }
+}
+
+function openVisualSlotStudio(stepRaw) {
+  if (S) syncFromDom();
+  activeVisualStudioSlot = (stepRaw === 'thumb' || stepRaw === 0 || stepRaw === '0') ? 'thumb' : Number(stepRaw);
+  const modal = $('#visual-slot-studio-modal');
+  if (!modal) return false;
+  modal.hidden = false;
+  renderVisualStudioModal();
+  const frame = $('#vstudio-frame');
+  if (frame && frame.focus) { try { frame.focus({ preventScroll: true }); } catch (e) {} }
+  return true;
+}
+
+function closeVisualSlotStudio() {
+  const modal = $('#visual-slot-studio-modal');
+  if (modal) modal.hidden = true;
+  vstudioDragState = null;
+  activeVisualStudioSlot = null;
+}
 
 function openAiImgModal(stepRaw) {
-  syncFromDom();
-  activeAiImgSlot = stepRaw === 'thumb' ? 'thumb' : Number(stepRaw);
-  lastTranslatedKor = '';
-  const dim = getSlotDimensions(activeAiImgSlot);
-  $('#ai-img-slot-badge').textContent = dim.label;
-  $('#ai-img-kor').value = '';
-  $('#ai-img-prompt').value = getDefaultSlotPrompt(activeAiImgSlot);
-  const stEl = $('#ai-img-status');
-  stEl.textContent = '';
-  stEl.style.color = 'var(--purple)';
-  const trBtn = $('#btn-ai-img-translate');
-  if (trBtn) { trBtn.disabled = false; trBtn.textContent = '✨ 영문 프롬프트 반영'; }
-  const runBtn = $('#btn-ai-img-run');
-  if (runBtn) { runBtn.disabled = false; runBtn.textContent = '🎨 Gemini / Imagen AI로 지금 생성'; }
-  $('#ai-img-modal').hidden = false;
+  return openVisualSlotStudio(stepRaw);
 }
+
+function applySlotVisualImageDataUrl(slotKey, dataUrl, sourceTag) {
+  const obj = getSlotObj(slotKey);
+  if (!obj || !dataUrl) return false;
+  const defY = getSlotDefaultPosY(slotKey, obj);
+  obj.show_visual = true;
+  obj.visual_image = dataUrl;
+  obj.visual_source = sourceTag || 'user_upload';
+  obj.must_use_protected = (sourceTag === 'must_use');
+  obj.pos_x = 50;
+  obj.pos_y = defY;
+  obj.zoom = 100;
+  if (slotKey === 'thumb') renderT1(); else renderT2();
+  renderQaPostItBanner();
+  renderVisualStudioModal();
+  return true;
+}
+
+async function applySlotVisualFile(slotKey, fileOrBlob, sourceTag) {
+  if (!fileOrBlob) return false;
+  const compressed = await compressGalleryImageFile(fileOrBlob, 1600);
+  const ok = applySlotVisualImageDataUrl(slotKey, compressed.dataUrl, sourceTag || 'user_upload');
+  if (ok) {
+    toast(sourceTag === 'user_paste'
+      ? '📋 클립보드 이미지가 프레임에 즉시 적용되었습니다! 마우스 드래그·휠로 구도를 맞춰 보세요.'
+      : '📁 사진이 슬롯에 적용되었습니다! 마우스 드래그·휠로 구도를 맞춰 보세요.', { type: 'ok' });
+  }
+  return ok;
+}
+
+function applyStudioWheelZoom(deltaY, slotKeyOpt) {
+  const slotKey = slotKeyOpt !== undefined ? slotKeyOpt : activeVisualStudioSlot;
+  const obj = getSlotObj(slotKey);
+  if (!obj || !obj.visual_image) return null;
+  const step = deltaY < 0 ? 5 : -5;
+  const nextZoom = Math.max(100, Math.min(220, Math.round((Number(obj.zoom) || 100) + step)));
+  obj.zoom = nextZoom;
+  obj.pos_x = Math.max(0, Math.min(100, obj.pos_x !== undefined ? Number(obj.pos_x) : 50));
+  obj.pos_y = Math.max(0, Math.min(100, obj.pos_y !== undefined ? Number(obj.pos_y) : getSlotDefaultPosY(slotKey, obj)));
+  syncLivePreviewSlotStyle(slotKey);
+  renderVisualStudioModal();
+  return nextZoom;
+}
+
+function applyStudioDragMove(dx, dy, startPosX, startPosY, frameW, frameH, imgW, imgH, slotKeyOpt) {
+  const slotKey = slotKeyOpt !== undefined ? slotKeyOpt : activeVisualStudioSlot;
+  const obj = getSlotObj(slotKey);
+  if (!obj || !obj.visual_image) return null;
+  const geom = computeSlotCropGeometry(imgW, imgH, frameW, frameH, startPosX, startPosY, obj.zoom || 100);
+  let nextX = startPosX;
+  let nextY = startPosY;
+  if (geom.maxOffsetX > 0.5) {
+    nextX = Math.max(0, Math.min(100, startPosX - (dx / geom.maxOffsetX) * 100));
+  }
+  if (geom.maxOffsetY > 0.5) {
+    nextY = Math.max(0, Math.min(100, startPosY - (dy / geom.maxOffsetY) * 100));
+  }
+  obj.pos_x = Math.round(nextX * 10) / 10;
+  obj.pos_y = Math.round(nextY * 10) / 10;
+  syncLivePreviewSlotStyle(slotKey);
+  renderVisualStudioModal();
+  return { pos_x: obj.pos_x, pos_y: obj.pos_y };
+}
+
+function resetStudioAdjust(slotKeyOpt) {
+  const slotKey = slotKeyOpt !== undefined ? slotKeyOpt : activeVisualStudioSlot;
+  const obj = getSlotObj(slotKey);
+  if (!obj) return;
+  obj.pos_x = 50;
+  obj.pos_y = getSlotDefaultPosY(slotKey, obj);
+  obj.zoom = 100;
+  syncLivePreviewSlotStyle(slotKey);
+  renderVisualStudioModal();
+  toast('↺ 사진 위치와 배율(100%)을 정위치로 초기화했습니다.', { type: 'ok', ms: 2000 });
+}
+
+/* ═══════════════ V5.2 수술 1: 조종석 유료 이미지 API 완전 차단 안전 가드 (네트워크 fetch 0건 절대 보장) ═══════════════ */
+const V52_IMAGE_API_DISABLED_MSG = 'V5.2에서 조종석 유료 이미지 생성 API 호출이 완전 제거되었습니다. 프리뷰 사진을 클릭해 웹 Gemini 이미지를 Ctrl+V로 투입해 주세요.';
 
 async function translateAiImgPrompt() {
-  const kor = $('#ai-img-kor').value.trim();
-  const stEl = $('#ai-img-status');
-  if (!kor) {
-    stEl.style.color = 'var(--red)';
-    stEl.textContent = '❌ ① 한글로 원하는 장면 수정 지시 입력란에 내용을 먼저 입력해 주세요.';
-    toast('한글 장면 지시어를 먼저 입력해 주세요.', { type: 'warn' });
-    return null;
-  }
-  const Eng = window.RagInterviewEngine;
-  const trBtn = $('#btn-ai-img-translate');
-  if (trBtn) {
-    trBtn.disabled = true;
-    trBtn.textContent = '⏳ 영문 프롬프트 변환 중...';
-  }
-  stEl.style.color = 'var(--purple)';
-  stEl.textContent = '⏳ Gemini AI가 입력하신 한글 장면 묘사를 상업 사진용 영문 프롬프트로 변환하고 있습니다…';
-
-  try {
-    let translated = '';
-    if (Eng && typeof Eng.translateKoreanToImagePrompt === 'function' && Eng.getConfig && Eng.getConfig().isConnected) {
-      translated = await Eng.translateKoreanToImagePrompt(kor);
-    } else {
-      translated = translateKoreanSceneHintsLocally(kor, detectLandingDomain(getCampaignContextText()));
-    }
-    const dim = getSlotDimensions(activeAiImgSlot || 1);
-    const koreanGuarded = enforceKoreanVisualPrompt(translated, { slotRole: dim.slotKey });
-    $('#ai-img-prompt').value = koreanGuarded;
-    lastTranslatedKor = kor;
-
-    // 현재 슬롯의 imagePrompt 상태에도 즉시 저장
-    const isThumb = activeAiImgSlot === 'thumb';
-    const obj = isThumb ? S.t1 : (S.t2.blocks[Number(activeAiImgSlot) - 1] || null);
-    if (obj) obj.imagePrompt = koreanGuarded;
-    syncVisualPromptInputs();
-
-    stEl.style.color = 'var(--green)';
-    stEl.textContent = '✅ 한국인 인물 가드가 포함된 영문 상업 사진 프롬프트로 반영되었습니다!';
-    toast('✨ 한국인 인물 자동 적용 영문 프롬프트로 변환·반영되었습니다.', { type: 'ok' });
-    return koreanGuarded;
-  } catch (err) {
-    // 오프라인/키 미설정 시에도 로컬 한국인 인물 영문 매핑으로 즉시 변환
-    const dim = getSlotDimensions(activeAiImgSlot || 1);
-    const localGuarded = enforceKoreanVisualPrompt(kor, { slotRole: dim.slotKey });
-    $('#ai-img-prompt').value = localGuarded;
-    lastTranslatedKor = kor;
-    const isThumb = activeAiImgSlot === 'thumb';
-    const obj = isThumb ? S.t1 : (S.t2.blocks[Number(activeAiImgSlot) - 1] || null);
-    if (obj) obj.imagePrompt = localGuarded;
-    syncVisualPromptInputs();
-    stEl.style.color = 'var(--green)';
-    stEl.textContent = '✅ 로컬 한국인 인물 프롬프트 엔진으로 영문 변환되었습니다.';
-    return localGuarded;
-  } finally {
-    if (trBtn) {
-      trBtn.disabled = false;
-      trBtn.textContent = '✨ 영문 프롬프트 반영';
-    }
-  }
+  return { disabled: true, ok: false, blockedByV52: true, reason: V52_IMAGE_API_DISABLED_MSG };
 }
-
-/* ═══════════════ V4.8.1 수술 1: 듀얼 프로토콜(:generateContent + :predict) AI 이미지 생성 · GAS 프록시 자동 라우팅 ═══════════════ */
-const IMAGE_MODEL_FALLBACK_WATERFALL = [
-  { protocol: 'generateContent', name: 'models/gemini-2.5-flash-image' },
-  { protocol: 'predict', name: 'models/imagen-3.0-generate-002' },
-  { protocol: 'predict', name: 'models/imagen-4.0-fast-generate-001' },
-  { protocol: 'generateContent', name: 'models/gemini-2.0-flash-exp-image-generation' },
-  { protocol: 'generateContent', name: 'models/gemini-3-pro-image-preview' },
-  { protocol: 'predict', name: 'models/imagen-4.0-generate-001' }
-];
-
 function resolveLandingAiImageAuth(opts) {
   opts = opts || {};
   const Eng = window.RagInterviewEngine;
   const cfg = (Eng && typeof Eng.getConfig === 'function') ? (Eng.getConfig() || {}) : {};
   const domProxy = ($('#proxy-url') && $('#proxy-url').value) ? $('#proxy-url').value.trim() : '';
-  const apiKey = String(opts.apiKey !== undefined ? opts.apiKey : (cfg.apiKey || '')).trim();
-  const proxyUrl = String(opts.proxyUrl !== undefined ? opts.proxyUrl : (cfg.proxyUrl || domProxy || '')).trim();
-  return { apiKey, proxyUrl };
-}
-
-function buildImageModelWaterfall(discoveredModels) {
-  const queue = [];
-  const seen = {};
-  function pushCand(protocol, rawName) {
-    let nm = String(rawName || '').trim();
-    if (!nm) return;
-    if (nm.indexOf('models/') !== 0) nm = 'models/' + nm;
-    const key = protocol + '::' + nm.toLowerCase();
-    if (seen[key]) return;
-    seen[key] = true;
-    queue.push({ protocol, name: nm });
-  }
-  const disc = Array.isArray(discoveredModels) ? discoveredModels : [];
-  const gemModels = [];
-  const imgModels = [];
-  disc.forEach(item => {
-    const nm = String((item && item.name) || '').trim();
-    const methods = Array.isArray(item && item.supportedGenerationMethods) ? item.supportedGenerationMethods : [];
-    const lower = nm.toLowerCase();
-    if (lower.indexOf('models/imagen-') === 0 && methods.indexOf('predict') !== -1) {
-      imgModels.push(nm);
-    } else if (lower.indexOf('image') !== -1 && lower.indexOf('imagen-') === -1 && methods.indexOf('generateContent') !== -1) {
-      gemModels.push(nm);
-    }
-  });
-  gemModels.sort((a, b) => {
-    const sc = s => {
-      const l = s.toLowerCase();
-      if (l.includes('2.5-flash-image') && !l.includes('preview')) return 100;
-      if (l.includes('3.1-flash-image')) return 95;
-      if (l.includes('2.5-flash-image')) return 90;
-      if (l.includes('3-pro-image')) return 85;
-      if (l.includes('flash')) return 75;
-      return 50;
-    };
-    return sc(b) - sc(a);
-  });
-  imgModels.sort((a, b) => {
-    const sc = s => {
-      const l = s.toLowerCase();
-      if (l.includes('imagen-4.0-fast')) return 95;
-      if (l.includes('imagen-4.0-generate')) return 90;
-      if (l.includes('imagen-3.0-generate-002')) return 85;
-      if (l.includes('imagen-3')) return 75;
-      return 50;
-    };
-    return sc(b) - sc(a);
-  });
-  gemModels.forEach(nm => pushCand('generateContent', nm));
-  imgModels.forEach(nm => pushCand('predict', nm));
-  IMAGE_MODEL_FALLBACK_WATERFALL.forEach(c => pushCand(c.protocol, c.name));
-  return queue;
-}
-
-async function discoverImageModelsDirect(apiKey, fetchFn) {
-  const fetcher = fetchFn || fetch;
-  try {
-    const res = await fetcher('https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(apiKey), { method: 'GET' });
-    if (!res || !res.ok) return [];
-    const data = await res.json();
-    return (data && Array.isArray(data.models)) ? data.models : [];
-  } catch (e) {
-    return [];
-  }
-}
-
-async function callGeminiNativeImageDirect(apiKey, modelName, promptText, fetchFn) {
-  const fetcher = fetchFn || fetch;
-  const fullName = modelName.indexOf('models/') === 0 ? modelName : ('models/' + modelName);
-  const url = 'https://generativelanguage.googleapis.com/v1beta/' + fullName + ':generateContent?key=' + encodeURIComponent(apiKey);
-  const modalitiesList = [['TEXT', 'IMAGE'], ['IMAGE']];
-  let lastErr = null;
-  for (let i = 0; i < modalitiesList.length; i++) {
-    const res = await fetcher(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: promptText }] }],
-        generationConfig: { responseModalities: modalitiesList[i] }
-      })
-    });
-    if (res && res.ok) {
-      const data = await res.json();
-      const cands = (data && Array.isArray(data.candidates)) ? data.candidates : [];
-      for (let ci = 0; ci < cands.length; ci++) {
-        const parts = (cands[ci] && cands[ci].content && Array.isArray(cands[ci].content.parts)) ? cands[ci].content.parts : [];
-        for (let pi = 0; pi < parts.length; pi++) {
-          const inl = parts[pi] && (parts[pi].inlineData || parts[pi].inline_data);
-          if (inl && inl.data) {
-            const mime = inl.mimeType || inl.mime_type || 'image/png';
-            return 'data:' + mime + ';base64,' + inl.data;
-          }
-        }
-      }
-      const noImgErr = new Error(fullName + ' 응답에 inlineData 이미지가 없습니다.');
-      noImgErr.status = 200;
-      throw noImgErr;
-    }
-    let errMsg = 'HTTP ' + (res ? res.status : 0);
-    try {
-      const errJson = res ? await res.json() : null;
-      if (errJson && errJson.error && errJson.error.message) errMsg = errJson.error.message;
-    } catch (e) {}
-    lastErr = new Error(errMsg);
-    lastErr.status = res ? res.status : 0;
-    if (!res || res.status !== 400) break;
-  }
-  throw lastErr || new Error(fullName + ' 호출 실패');
-}
-
-async function callImagenPredictDirect(apiKey, modelName, promptText, aspectRatio, fetchFn) {
-  const fetcher = fetchFn || fetch;
-  const fullName = modelName.indexOf('models/') === 0 ? modelName : ('models/' + modelName);
-  const url = 'https://generativelanguage.googleapis.com/v1beta/' + fullName + ':predict?key=' + encodeURIComponent(apiKey);
-  const res = await fetcher(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      instances: [{ prompt: promptText }],
-      parameters: { sampleCount: 1, aspectRatio: aspectRatio || '4:3' }
-    })
-  });
-  if (!res || !res.ok) {
-    let errMsg = 'HTTP ' + (res ? res.status : 0);
-    try {
-      const errJson = res ? await res.json() : null;
-      if (errJson && errJson.error && errJson.error.message) errMsg = errJson.error.message;
-    } catch (e) {}
-    const err = new Error(errMsg);
-    err.status = res ? res.status : 0;
-    throw err;
-  }
-  const data = await res.json();
-  const pred = (data && data.predictions && data.predictions[0]) || (data && data.generatedImages && data.generatedImages[0]);
-  const b64 = pred && (pred.bytesBase64Encoded || (pred.image && (pred.image.bytesBase64Encoded || pred.image.imageBytes)));
-  const mime = (pred && (pred.mimeType || (pred.image && pred.image.mimeType))) || 'image/png';
-  if (!b64) {
-    const noB64 = new Error(fullName + ' 응답에 bytesBase64Encoded 이미지가 없습니다.');
-    noB64.status = 200;
-    throw noB64;
-  }
-  return 'data:' + mime + ';base64,' + b64;
-}
-
-async function callGasImageProxy(proxyUrl, guardedPrompt, aspectRatio, fetchFn, slotRole) {
-  const fetcher = fetchFn || fetch;
-  if (!proxyUrl) {
-    const e = new Error('GAS 프록시 URL이 설정되지 않았습니다.');
-    e.status = 0;
-    throw e;
-  }
-  const res = await fetcher(proxyUrl, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({
-      action: 'generate_image',
-      prompt: guardedPrompt,
-      aspectRatio: aspectRatio || '4:3',
-      slotRole: slotRole || '',
-      billingTrack: 'PAID_PRODUCTION',
-      source: 'control_tower'
-    })
-  });
-  if (!res || !res.ok) {
-    const e = new Error('GAS 프록시 이미지 생성 오류 (HTTP ' + (res ? res.status : 0) + ')');
-    e.status = res ? res.status : 0;
-    throw e;
-  }
-  const data = await res.json();
-  if (!data || !data.dataUrl) {
-    const e = new Error((data && data.error) || 'GAS 프록시 이미지 응답이 비어 있습니다.');
-    e.status = (data && data.lastStatus) || 500;
-    throw e;
-  }
   return {
-    dataUrl: data.dataUrl,
-    engine: data.engine || 'gas-proxy',
-    protocol: data.protocol || 'proxy',
-    via: 'gas_proxy',
-    billingTrack: data.billingTrack || 'PAID_PRODUCTION',
-    costUsd: data.costUsd,
-    costKrw: data.costKrw
+    apiKey: String(opts.apiKey !== undefined ? opts.apiKey : (cfg.apiKey || '')).trim(),
+    proxyUrl: String(opts.proxyUrl !== undefined ? opts.proxyUrl : (cfg.proxyUrl || domProxy || '')).trim()
   };
 }
-
-async function generateLandingAiImage(rawPrompt, opts) {
-  opts = opts || {};
-  LAST_IMAGE_API_CALL_COUNT++;
-  const fetchFn = opts.fetchFn || (typeof fetch === 'function' ? fetch : null);
-  if (!fetchFn) throw new Error('브라우저 fetch API를 사용할 수 없습니다.');
-
-  const auth = resolveLandingAiImageAuth(opts);
-  const apiKey = auth.apiKey;
-  const proxyUrl = auth.proxyUrl;
-  const targetW = opts.width || 880;
-  const targetH = opts.height || 500;
-  const aspectRatio = opts.aspectRatio || (targetW === targetH ? '1:1' : (targetW / targetH >= 1.55 ? '16:9' : '4:3'));
-
-  // 모든 모델 호출 직전 무조건 한국인 인물 강제 가드 유지
-  const guardedPrompt = enforceKoreanVisualPrompt(rawPrompt, { slotRole: opts.slotRole || 'slot1' });
-  if (typeof opts.onPromptResolved === 'function') {
-    try { opts.onPromptResolved(guardedPrompt); } catch (e) {}
-  }
-
-  async function finalizeImage(rawDataUrl, engineUsed, extra) {
-    let outUrl = rawDataUrl;
-    const IC = window.ImageCapturer;
-    if (!opts.skipNormalize && IC && typeof IC.normalizeToCoverDataUrl === 'function') {
-      try {
-        outUrl = await IC.normalizeToCoverDataUrl(rawDataUrl, targetW, targetH, 0.88);
-      } catch (e) {
-        outUrl = rawDataUrl;
-      }
-    }
-    return Object.assign({ dataUrl: outUrl, prompt: guardedPrompt, engine: engineUsed }, extra || {});
-  }
-
-  if (!apiKey && !proxyUrl) {
-    throw new Error('Gemini API Key와 GAS 프록시 URL이 모두 설정되지 않았습니다. 상단 [🔑 AI 엔진 설정]에서 API 키 또는 프록시 URL을 등록해 주세요.');
-  }
-
-  // 1) 클라이언트 API 키가 비어 있으면 로컬 실패 대신 즉시 GAS 프록시로 위임
-  if (!apiKey && proxyUrl) {
-    const px = await callGasImageProxy(proxyUrl, guardedPrompt, aspectRatio, fetchFn, opts.slotRole || '');
-    return finalizeImage(px.dataUrl, px.engine, { via: 'gas_proxy', protocol: px.protocol, billingTrack: px.billingTrack, costUsd: px.costUsd, costKrw: px.costKrw });
-  }
-
-  // 2) 클라이언트 API 키가 있는 경우: v1beta/models 동적 탐색 + 듀얼 프로토콜 워터폴 직접 시도
-  let lastStatus = 0;
-  let lastReason = '';
-  const discovered = await discoverImageModelsDirect(apiKey, fetchFn);
-  const queue = buildImageModelWaterfall(discovered);
-
-  for (let i = 0; i < queue.length; i++) {
-    const cand = queue[i];
-    try {
-      const rawUrl = cand.protocol === 'generateContent'
-        ? await callGeminiNativeImageDirect(apiKey, cand.name, guardedPrompt, fetchFn)
-        : await callImagenPredictDirect(apiKey, cand.name, guardedPrompt, aspectRatio, fetchFn);
-      if (rawUrl) {
-        return finalizeImage(rawUrl, cand.name, { via: 'direct', protocol: cand.protocol });
-      }
-    } catch (errCand) {
-      lastStatus = (errCand && errCand.status) || lastStatus;
-      lastReason = (errCand && errCand.message) || String(errCand);
-    }
-  }
-
-  // 3) 클라이언트 호출이 모델/CORS/권한 문제로 모두 실패하면 즉시 GAS 프록시 2차 폴백
-  if (proxyUrl && !opts.disableProxyFallback) {
-    try {
-      const px2 = await callGasImageProxy(proxyUrl, guardedPrompt, aspectRatio, fetchFn, opts.slotRole || '');
-      return finalizeImage(px2.dataUrl, px2.engine, { via: 'gas_proxy_fallback', protocol: px2.protocol, billingTrack: px2.billingTrack, costUsd: px2.costUsd, costKrw: px2.costKrw });
-    } catch (pxErr) {
-      lastStatus = (pxErr && pxErr.status) || lastStatus;
-      lastReason = '직접호출(' + (lastReason || '실패') + ') · 프록시 폴백(' + ((pxErr && pxErr.message) || '실패') + ')';
-    }
-  }
-
-  throw new Error('HTTP ' + (lastStatus || 0) + ' — ' + (lastReason || 'API 키 권한 또는 모델 할당량을 확인해 주세요.'));
+function buildImageModelWaterfall() { return []; }
+async function discoverImageModelsDirect() { return []; }
+async function callGeminiNativeImageDirect() { throw new Error(V52_IMAGE_API_DISABLED_MSG); }
+async function callImagenPredictDirect() { throw new Error(V52_IMAGE_API_DISABLED_MSG); }
+async function callGasImageProxy() { throw new Error(V52_IMAGE_API_DISABLED_MSG); }
+async function generateLandingAiImage() {
+  return { disabled: true, ok: false, blockedByV52: true, apiCalls: 0, reason: V52_IMAGE_API_DISABLED_MSG };
 }
-
-async function runDirectSlotAiImage(stepRaw, opts) {
-  opts = opts || {};
-  if (!opts.skipDomSync) syncFromDom();
-  const slot = stepRaw === 'thumb' ? 'thumb' : Number(stepRaw);
-  const isThumb = slot === 'thumb';
-  const obj = isThumb ? S.t1 : (S.t2.blocks[Number(slot) - 1] || null);
-  if (!obj) return false;
-  if (obj.must_use_protected && !opts.forceOverwriteMustUse) {
-    toast('📌 파트너 필수 사진 보호 중입니다. AI 이미지로 교체하려면 [🤖 AI 이미지로 전환]을 먼저 눌러 주세요.', { type: 'warn', ms: 4800 });
-    return false;
-  }
-  const dim = getSlotDimensions(slot);
-  const koEl = $('#vprompt-ko-' + slot);
-  const enEl = $('#vprompt-' + slot);
-  const koVal = (koEl && koEl.value || obj.prompt_ko || '').trim();
-  const existingEn = (enEl && enEl.value || obj.prompt_en || obj.imagePrompt || '').trim();
-  let finalEnPrompt = '';
-  // 경로 A: Gemini 명령어로 prompt_en이 세팅되고 한글을 수동 수정하지 않은 경우 -> 번역 호출 없이 즉시 생성
-  if (!obj.dirty_ko && existingEn && !/[\uAC00-\uD7A3]/.test(existingEn)) {
-    finalEnPrompt = enforceKoreanVisualPrompt(existingEn, { slotRole: dim.slotKey });
-  } else {
-    // 경로 B: 한글 설명을 수동 수정했거나 영문 프롬프트가 비어 있는 경우 -> 한->영 정밀 변환 후 생성
-    const sourceKo = koVal || getDefaultSlotPromptKo(slot);
-    obj.prompt_ko = sourceKo;
-    finalEnPrompt = await translateKoreanPromptForSlot(sourceKo, dim.slotKey, opts);
-    obj.dirty_ko = false;
-  }
-  obj.prompt_en = finalEnPrompt;
-  obj.imagePrompt = finalEnPrompt;
-  if (enEl) enEl.value = finalEnPrompt;
-  obj.show_visual = true;
-  obj.visual_loading = true;
-  if (isThumb) renderT1(); else renderT2();
-  try {
-    const ok = await generateSlotAiImage(slot, finalEnPrompt, false);
-    return ok;
-  } finally {
-    obj.visual_loading = false;
-    if (isThumb) renderT1(); else renderT2();
-  }
+async function runDirectSlotAiImage() {
+  toast('ℹ️ ' + V52_IMAGE_API_DISABLED_MSG, { type: 'warn', ms: 4500 });
+  return false;
 }
-
-async function generateSlotAiImage(targetSlot, customPrompt, isBatch) {
-  const slot = targetSlot !== undefined ? targetSlot : activeAiImgSlot;
-  if (!slot) return false;
-  const isThumb = slot === 'thumb';
-  const obj = isThumb ? S.t1 : S.t2.blocks[Number(slot) - 1];
-  if (!obj) return false;
-  const dim = getSlotDimensions(slot);
-  const stEl = $('#ai-img-status');
-  const runBtn = $('#btn-ai-img-run');
-
-  // [사용성 안전장치] 사용자가 ① 한글 수정 지시 칸에 글자를 적어놓고 [✨ 영문 프롬프트 반영]을 누르지 않은 채
-  // 바로 [🎨 Gemini / Imagen AI로 지금 생성]을 누른 경우, 변경된 한글 입력값을 감지해 자동으로 먼저 영문 변환 수행
-  if (!isBatch && customPrompt === undefined) {
-    const korVal = ($('#ai-img-kor') && $('#ai-img-kor').value || '').trim();
-    if (korVal && korVal !== lastTranslatedKor) {
-      const autoTranslated = await translateAiImgPrompt();
-      if (!autoTranslated) return false;
-    }
-  }
-
-  const rawPromptText = String(customPrompt !== undefined ? customPrompt : ($('#ai-img-prompt').value || getDefaultSlotPrompt(slot))).trim();
-  const promptText = enforceKoreanVisualPrompt(rawPromptText, { slotRole: dim.slotKey });
-
-  if (!isBatch) {
-    if (runBtn) {
-      runBtn.disabled = true;
-      runBtn.textContent = '⏳ AI 한국인 이미지 생성 중...';
-    }
-    if (stEl) {
-      stEl.style.color = 'var(--purple)';
-      stEl.textContent = '🎨 한국인 인물 가드 적용 · Gemini / Imagen 듀얼 엔진으로 고해상도 비주얼 이미지를 생성하고 있습니다…';
-    }
-  }
-
-  try {
-    const res = await generateLandingAiImage(promptText, {
-      width: dim.w,
-      height: dim.h,
-      aspectRatio: dim.ratio || (isThumb ? '1:1' : '16:9'),
-      slotRole: dim.slotKey,
-      onPromptResolved: function (resolvedEng) {
-        const guarded = enforceKoreanVisualPrompt(resolvedEng, { slotRole: dim.slotKey });
-        if (!isBatch && $('#ai-img-prompt')) $('#ai-img-prompt').value = guarded;
-      }
-    });
-    obj.show_visual = true;
-    obj.imagePrompt = enforceKoreanVisualPrompt(res.prompt || promptText, { slotRole: dim.slotKey });
-    obj.visual_image = res.dataUrl;
-    recordControlTowerImageLocal(res.engine || 'models/gemini-2.5-flash-image', 1);
-    if (isThumb) renderT1(); else renderT2();
-    if (!isBatch) {
-      if (stEl) {
-        stEl.style.color = 'var(--green)';
-        stEl.textContent = '✅ 생성 완료 (' + res.engine + ') — 슬롯에 즉시 적용되었습니다!';
-      }
-      $('#ai-img-modal').hidden = true;
-      toast('🎨 한국인 맞춤 AI 비주얼 이미지가 생성되어 슬롯에 적용되었습니다! (' + res.engine + ')', { type: 'ok' });
-    }
-    return true;
-  } catch (err) {
-    if (!isBatch) {
-      // 모달/직접 생성 실패 시: 거짓 성공 처리나 모달 강제 종료 없이 빨간색 에러 사유를 정확히 표시
-      if (stEl) {
-        stEl.style.color = 'var(--red)';
-        stEl.textContent = '❌ AI 이미지 생성 실패: ' + err.message;
-      }
-      toast('❌ AI 이미지 생성 실패: ' + err.message, { type: 'err', ms: 6500 });
-      return false;
-    }
-    // 상단 [전체 비주얼 일괄 생성] 배치 실행 시에만 오프라인 안전 웜 에디토리얼 폴백 허용 (오피스 스톡 절대 금지)
-    obj.show_visual = true;
-    obj.stock_index = ((Number(obj.stock_index) || 0) + 1) % 3;
-    obj.visual_image = generateWarmEditorialVisualDataUrl({
-      width: dim.w,
-      height: dim.h,
-      primary: (S && S.brand && S.brand.primary) || '#1E3932',
-      slotRole: dim.slotKey,
-      domainKey: detectLandingDomain(getCampaignContextText()),
-      variant: obj.stock_index
-    });
-    if (isThumb) renderT1(); else renderT2();
-    return false;
-  } finally {
-    if (!isBatch && runBtn) {
-      runBtn.disabled = false;
-      runBtn.textContent = '🎨 Gemini / Imagen AI로 지금 생성';
-    }
-  }
-}
-
+async function generateSlotAiImage() { return false; }
 async function runBatchVisualAi() {
-  syncFromDom();
-  const slots = [1, 3, 4];
-  toast('🎨 3대 핵심 비주얼 슬롯(1단 Hero · 3단 해결책 · 4단 신뢰증거) AI 일괄 생성을 시작합니다…', { type: 'ok', ms: 4000 });
-  slots.forEach(st => { const b = S.t2.blocks[st - 1]; if (b) { b.show_visual = true; b.visual_loading = true; } });
-  renderT2();
-  let apiCount = 0;
-  for (let i = 0; i < slots.length; i++) {
-    const st = slots[i];
-    const prompt = getDefaultSlotPrompt(st);
-    const ok = await generateSlotAiImage(st, prompt, true);
-    const b = S.t2.blocks[st - 1];
-    if (b) b.visual_loading = false;
-    renderT2();
-    if (ok) apiCount++;
-  }
-  if (apiCount > 0) {
-    toast('✨ 3대 비주얼 슬롯 AI 이미지 일괄 생성(' + apiCount + '/3장)이 완료되었습니다!', { type: 'ok', ms: 5500 });
-  } else {
-    toast('✨ 3대 비주얼 슬롯에 캠페인 주제 맞춤 고해상도 비주얼 3장이 일괄 세팅되었습니다! (실제 AI 생성은 상단 [🔑 AI 엔진 설정]에서 API 키 또는 프록시 연결 시 작동)', { type: 'ok', ms: 6000 });
-  }
+  toast('ℹ️ ' + V52_IMAGE_API_DISABLED_MSG, { type: 'warn', ms: 4500 });
+  return { disabled: true, ok: false, blockedByV52: true, apiCalls: 0 };
 }
-
-async function autoGenerateCampaignVisuals(forceRegen) {
-  const auth = resolveLandingAiImageAuth({});
-  const slots = ['thumb', 1, 3, 4];
-  const partnerFilled = [1, 3, 4].filter(st => {
-    const b = S.t2 && S.t2.blocks && S.t2.blocks[st - 1];
-    return b && b.visual_image && b.visual_source === 'partner_upload';
-  }).length;
-  const pending = slots.filter(slot => {
-    const obj = slot === 'thumb' ? S.t1 : (S.t2 && S.t2.blocks && S.t2.blocks[slot - 1]);
-    return obj && obj.show_visual !== false && (forceRegen || !obj.visual_image);
-  });
-  if (!pending.length) {
-    if (partnerFilled > 0) {
-      toast('📸 파트너가 첨부한 실제 사진 ' + partnerFilled + '장이 비주얼 슬롯에 최우선 배치되었습니다!', { type: 'ok', ms: 4500 });
-    }
-    return { generated: 0, mode: partnerFilled > 0 ? 'partner_photos_all' : 'cached' };
-  }
-
-  // API 키/프록시 모두 미연결 시: 파트너 사진은 유지하고 빈 슬롯에만 주제 맞춤 아트워크 표시
-  if (!auth.apiKey && !auth.proxyUrl) {
-    pending.forEach(slot => {
-      const obj = slot === 'thumb' ? S.t1 : S.t2.blocks[slot - 1];
-      if (obj) obj.visual_loading = false;
-    });
-    renderT1(); renderT2();
-    if (partnerFilled > 0) {
-      toast('📸 파트너 첨부 실사 ' + partnerFilled + '장 우선 배치 완료 (빈 슬롯은 주제 맞춤 추천 이미지 적용)', { type: 'ok', ms: 5000 });
-    }
-    return { generated: 0, mode: 'topic_stock' };
-  }
-
-  const myToken = ++autoVisualGenToken;
-  pending.forEach(slot => {
-    const obj = slot === 'thumb' ? S.t1 : S.t2.blocks[slot - 1];
-    if (obj) { obj.show_visual = true; obj.visual_loading = true; }
-  });
-  renderT1(); renderT2();
-  toast(
-    partnerFilled > 0
-      ? ('📸 파트너 첨부 실사 ' + partnerFilled + '장 우선 배치 · 빈 슬롯 ' + pending.length + '장 AI 실사 자동 생성 중…')
-      : ('🎨 캠페인 문구에 맞는 실사 비주얼 ' + pending.length + '장을 AI로 자동 생성하고 있습니다…'),
-    { type: 'ok', ms: 4500 }
-  );
-
-  let okCount = 0;
-  for (let i = 0; i < pending.length; i++) {
-    if (myToken !== autoVisualGenToken) return { generated: okCount, mode: 'cancelled' };
-    const slot = pending[i];
-    const isThumb = slot === 'thumb';
-    const obj = isThumb ? S.t1 : S.t2.blocks[slot - 1];
-    if (!obj) continue;
-    const dim = getSlotDimensions(slot);
-    const prompt = enforceKoreanVisualPrompt(getDefaultSlotPrompt(slot), { slotRole: dim.slotKey });
-    try {
-      const res = await generateLandingAiImage(prompt, {
-        width: dim.w,
-        height: dim.h,
-        aspectRatio: dim.ratio || (isThumb ? '1:1' : '16:9'),
-        slotRole: dim.slotKey
-      });
-      if (myToken !== autoVisualGenToken) return { generated: okCount, mode: 'cancelled' };
-      obj.visual_image = res.dataUrl;
-      obj.imagePrompt = res.prompt || prompt;
-      obj.visual_loading = false;
-      recordControlTowerImageLocal(res.engine || 'models/gemini-2.5-flash-image', 1);
-      okCount++;
-    } catch (err) {
-      if (myToken !== autoVisualGenToken) return { generated: okCount, mode: 'cancelled' };
-      obj.visual_loading = false;
-    }
-    if (isThumb) renderT1(); else renderT2();
-  }
-
-  if (okCount > 0) {
-    toast('✨ 캠페인 맞춤 AI 실사 비주얼 ' + okCount + '/' + pending.length + '장 자동 생성이 완료되었습니다!', { type: 'ok', ms: 5500 });
-  }
-  return { generated: okCount, mode: okCount > 0 ? 'ai_generated' : 'topic_stock' };
+async function autoGenerateCampaignVisuals() {
+  return { generated: 0, mode: 'disabled_v52', blockedByV52: true, apiCalls: 0 };
 }
 
 /* ═══════════════ 이벤트 ═══════════════ */
@@ -9412,6 +9460,31 @@ function bind() {
       return copyText(txt, cp);
     }
     const cb = t.closest('[data-copy-branch]'); if (cb) return copyText(S.t2.branch_links[+cb.dataset.copyBranch] || '', cb);
+
+    // ★ V5.2: 모달 바깥 배경 클릭 닫기
+    if (t && t.id === 'visual-slot-studio-modal') {
+      closeVisualSlotStudio();
+      return;
+    }
+
+    // ★ V5.2: 파트너 첨부 사진 박스 선택 (Ctrl+V 클립보드 이미지 직접 추가 대상 활성화)
+    const pasteBox = t.closest && t.closest('[data-asset-paste-box]');
+    if (pasteBox) {
+      ACTIVE_PASTE_GALLERY = pasteBox.dataset.assetPasteBox;
+      $$('[data-asset-paste-box]').forEach(box => box.classList.toggle('paste-active', box === pasteBox));
+    } else if (!t.closest || !t.closest('#partner-assets-gallery')) {
+      if (ACTIVE_PASTE_GALLERY) {
+        ACTIVE_PASTE_GALLERY = null;
+        $$('[data-asset-paste-box]').forEach(box => box.classList.remove('paste-active'));
+      }
+    }
+
+    // ★ V5.2: 썸네일 프리뷰 클릭 시 텍스트(#t-head) 편집 방해 없이 스튜디오 팝업 오픈
+    const thumbHit = t.closest && t.closest('#thumb-frame-wrap');
+    if (thumbHit && !t.closest('[contenteditable]') && !t.closest('[data-act]')) {
+      openVisualSlotStudio('thumb');
+      return;
+    }
 
     const a = t.closest('[data-act]'); if (!a) return;
     const act = a.dataset.act, sc = a.dataset.sc, mi = +a.dataset.mi, bi = +a.dataset.bi, qi = +a.dataset.q, oi = +a.dataset.o, step = +a.dataset.step, idx = +a.dataset.idx, ci = +a.dataset.ci;
@@ -9474,9 +9547,87 @@ function bind() {
             obj.must_use_protected = false;
             obj.visual_source = '';
             syncVisualPromptInputs();
-            toast('🤖 AI 이미지 전환 보호가 해제되었습니다. 이제 [🎨 이 슬롯 사진 생성]을 누를 수 있습니다.', { type: 'ok' });
+            toast('🔓 필수 사진 보호가 해제되었습니다. 프리뷰를 클릭해 새 이미지를 Ctrl+V로 교체할 수 있습니다.', { type: 'ok' });
           }
           return;
+        }
+        case 'open-vstudio': {
+          return openVisualSlotStudio(a.dataset.step);
+        }
+        case 'vstudio-close': {
+          return closeVisualSlotStudio();
+        }
+        case 'vstudio-ratio': {
+          const obj = getSlotObj(activeVisualStudioSlot);
+          if (obj && activeVisualStudioSlot !== 'thumb') {
+            obj.frame_ratio = normalizeFrameRatio(a.dataset.ratio);
+            obj.pos_x = Math.max(0, Math.min(100, obj.pos_x !== undefined ? Number(obj.pos_x) : 50));
+            obj.pos_y = Math.max(0, Math.min(100, obj.pos_y !== undefined ? Number(obj.pos_y) : getSlotDefaultPosY(activeVisualStudioSlot, obj)));
+            renderT2();
+            renderVisualStudioModal();
+          }
+          return;
+        }
+        case 'vstudio-reset': {
+          return resetStudioAdjust(activeVisualStudioSlot);
+        }
+        case 'vstudio-toggle-vis': {
+          if (activeVisualStudioSlot !== null) {
+            toggleSlotVisual(activeVisualStudioSlot);
+            renderVisualStudioModal();
+          }
+          return;
+        }
+        case 'vstudio-clear-img': {
+          const obj = getSlotObj(activeVisualStudioSlot);
+          if (obj) {
+            obj.visual_image = null;
+            obj.visual_source = '';
+            obj.must_use_protected = false;
+            obj.pos_x = 50;
+            obj.pos_y = getSlotDefaultPosY(activeVisualStudioSlot, obj);
+            obj.zoom = 100;
+            if (activeVisualStudioSlot === 'thumb') renderT1(); else renderT2();
+            renderQaPostItBanner();
+            renderVisualStudioModal();
+            toast('🗑 슬롯 이미지를 비웠습니다. Ctrl+V로 새 이미지를 붙여넣을 수 있습니다.', { type: 'ok' });
+          }
+          return;
+        }
+        case 'vstudio-apply-must': {
+          const { mustUse } = getHitlDrafts(S);
+          const im = mustUse[idx];
+          const src = im && (typeof im === 'string' ? im : (im.dataUrl || im.src || ''));
+          if (src && activeVisualStudioSlot !== null) {
+            applySlotVisualImageDataUrl(activeVisualStudioSlot, src, 'must_use');
+            toast('📌 파트너 꼭 넣을 사진 #' + (idx + 1) + '을 적용했습니다.', { type: 'ok' });
+          }
+          return;
+        }
+        case 'vstudio-copy-prompt': {
+          if (activeVisualStudioSlot === null) return;
+          const koEl = $('#vstudio-prompt-ko');
+          const obj = getSlotObj(activeVisualStudioSlot);
+          const latestKo = koEl ? koEl.value.trim() : getDefaultSlotPromptKo(activeVisualStudioSlot);
+          if (obj) { obj.prompt_ko = latestKo; obj.dirty_ko = true; }
+          const promptOut = buildGeminiImagePromptCopyText(activeVisualStudioSlot, latestKo);
+          return copyText(promptOut, a);
+        }
+        case 'must-img-copy': {
+          const { mustUse } = getHitlDrafts(S);
+          return await copyReferenceImageToClipboard(mustUse[idx], a);
+        }
+        case 'must-img-download': {
+          const { mustUse } = getHitlDrafts(S);
+          return downloadReferenceImage(mustUse[idx], idx, 'must_use_image_');
+        }
+        case 'must-img-add': {
+          const inp = $('#must-use-add-file');
+          if (inp) inp.click();
+          return;
+        }
+        case 'must-img-del': {
+          return removeImageFromPartnerGallery('must_use', idx);
         }
         case 'ref-img-copy': {
           const { refs } = getHitlDrafts(S);
@@ -9484,7 +9635,15 @@ function bind() {
         }
         case 'ref-img-download': {
           const { refs } = getHitlDrafts(S);
-          return downloadReferenceImage(refs[idx], idx);
+          return downloadReferenceImage(refs[idx], idx, 'reference_image_');
+        }
+        case 'ref-img-add': {
+          const inp = $('#reference-add-file');
+          if (inp) inp.click();
+          return;
+        }
+        case 'ref-img-del': {
+          return removeImageFromPartnerGallery('reference', idx);
         }
         case 'b4-layout': {
           const b4 = S.t2 && S.t2.blocks && S.t2.blocks[3];
@@ -9492,6 +9651,8 @@ function bind() {
             b4.layout = a.dataset.layout === 'profile_card' ? 'profile_card' : 'wide';
             if (b4.layout === 'profile_card' && (b4.pos_y === undefined || b4.pos_y > 15)) b4.pos_y = 8;
             renderT2();
+            syncBlock4LayoutToggleUI();
+            if (!$('#visual-slot-studio-modal').hidden) renderVisualStudioModal();
             toast(b4.layout === 'profile_card' ? '🪪 4단을 [세로 인물 프로필 소개 카드] 레이아웃으로 전환했습니다.' : '🖼️ 4단을 [와이드 비주얼] 레이아웃으로 전환했습니다.', { type: 'ok' });
           }
           return;
@@ -9671,21 +9832,9 @@ function bind() {
         }
         case 'vslot-toggle': return toggleSlotVisual(a.dataset.step);
         case 'vslot-stock': return cycleSlotStock(a.dataset.step);
-        case 'vslot-stock-all': {
-          [1, 3, 4].forEach(st => cycleSlotStock(st, true));
-          return toast('🔄 3대 비주얼 슬롯(1단·3단·4단)을 모두 다음 비주얼 시드로 교체했습니다!', { type: 'ok' });
-        }
-        case 'vslot-ai': return openAiImgModal(a.dataset.step);
-        case 'vslot-ai-direct': return await runDirectSlotAiImage(a.dataset.step);
+        case 'vslot-ai': return openVisualSlotStudio(a.dataset.step);
+        case 'vslot-ai-direct': return openVisualSlotStudio(a.dataset.step);
         case 'vslot-ai-all': return await runBatchVisualAi();
-        case 'ai-img-close': $('#ai-img-modal').hidden = true; return;
-        case 'ai-img-translate': return await translateAiImgPrompt();
-        case 'ai-img-generate': return await generateSlotAiImage();
-        case 'ai-img-stock': {
-          if (activeAiImgSlot) cycleSlotStock(activeAiImgSlot);
-          $('#ai-img-modal').hidden = true;
-          return;
-        }
         case 'billing-refresh': return await refreshBillingStats(false);
         case 'billing-save-limit': return await saveBillingDailyLimit();
         case 'billing-apply-override': return await applyBillingSimulatorOverride();
@@ -9731,44 +9880,20 @@ function bind() {
     if (t.matches('[data-q][data-o][data-f]')) { S.t3.questions[+t.dataset.q].options[+t.dataset.o][t.dataset.f] = t.value; validateRow(t.closest('tr')); }
     if (t.dataset && t.dataset.qtext !== undefined) S.t3.questions[+t.dataset.qtext].text = readText(t);
     if (t.dataset && t.dataset.branch !== undefined) S.t2.branch_links[+t.dataset.branch] = t.value.trim();
-    if (t.dataset && t.dataset.vpromptKo !== undefined) {
-      const vp = t.dataset.vpromptKo;
-      const obj = getSlotObj(vp === 'thumb' ? 'thumb' : Number(vp));
+    if (t.id === 'vstudio-prompt-ko' && activeVisualStudioSlot !== null) {
+      const obj = getSlotObj(activeVisualStudioSlot);
       if (obj) {
         obj.prompt_ko = t.value;
         obj.dirty_ko = true;
-      }
-      markCustomEdited('vprompt_' + vp);
-    }
-    if (t.dataset && t.dataset.vprompt !== undefined) {
-      const vp = t.dataset.vprompt;
-      const obj = getSlotObj(vp === 'thumb' ? 'thumb' : Number(vp));
-      if (obj) {
-        obj.imagePrompt = t.value;
-        obj.prompt_en = t.value;
-        obj.dirty_ko = false;
-      }
-      markCustomEdited('vprompt_' + vp);
-    }
-    if (t.dataset && t.dataset.cropSlot !== undefined) {
-      const sl = t.dataset.cropSlot;
-      const ck = t.dataset.cropK;
-      const obj = getSlotObj(sl === 'thumb' ? 'thumb' : Number(sl));
-      const val = Number(t.value);
-      if (obj && ck) {
-        obj[ck] = val;
-        const suffix = ck === 'pos_x' ? 'x' : (ck === 'pos_y' ? 'y' : 'z');
-        const valEl = $('#crop-val-' + sl + '-' + suffix);
-        if (valEl) valEl.textContent = val + '%';
-        if (sl === 'thumb') {
-          const vi = $('#t-visual-img');
-          if (vi) vi.setAttribute('style', getVisualImgInlineStyle(obj, 15));
+        if (activeVisualStudioSlot === 'thumb') {
+          const phEl = $('#thumb-ph-prompt');
+          if (phEl) phEl.textContent = t.value;
         } else {
-          const img = $('#lc img[data-slot-img="' + sl + '"]');
-          const defY = Number(sl) === 4 ? (obj.layout === 'profile_card' ? 8 : 12) : 15;
-          if (img) img.setAttribute('style', getVisualImgInlineStyle(obj, defY));
+          const phPromptEl = $('#lc [data-slot-placeholder="' + activeVisualStudioSlot + '"] .vslot-ph-prompt');
+          if (phPromptEl) phPromptEl.textContent = t.value.length > 68 ? (t.value.slice(0, 68) + '…') : t.value;
         }
       }
+      markCustomEdited('vprompt_' + activeVisualStudioSlot);
     }
     if (t.id === 't3-title-input' || t.id === 't3-body-input' || t.id === 't3-btn-name' || t.id === 't3-btn-url') {
       if (!S.t3_alimtalk) S.t3_alimtalk = { template_id: 'f5af8a838d06a71e678e565a513d34a61ffa7b1c', title: '', body: '', button_name: '', button_url: '' };
@@ -9942,6 +10067,23 @@ function bind() {
     }
 
     if (t.type === 'file' && t.files && t.files[0]) {
+      if (t.id === 'vstudio-file-input') {
+        const f = t.files[0]; t.value = '';
+        if (activeVisualStudioSlot !== null) {
+          try { await applySlotVisualFile(activeVisualStudioSlot, f, 'user_upload'); }
+          catch (err) { toast('❌ ' + err.message, { type: 'err' }); }
+        }
+        return;
+      }
+      if (t.id === 'must-use-add-file' || t.id === 'reference-add-file') {
+        const kind = t.id === 'must-use-add-file' ? 'must_use' : 'reference';
+        const files = Array.from(t.files); t.value = '';
+        for (const f of files) {
+          try { await addImageToPartnerGallery(kind, f); }
+          catch (err) { toast('❌ ' + err.message, { type: 'err' }); }
+        }
+        return;
+      }
       const f = t.files[0]; t.value = '';
       try {
         const url = await compressFile(f);
@@ -9962,19 +10104,8 @@ function bind() {
         }
         else if (t.dataset.act === 'vslot-upload') {
           syncFromDom();
-          const st = t.dataset.step;
-          const dim = getSlotDimensions(st);
-          const IC = window.ImageCapturer;
-          const cropped = (IC && IC.normalizeToCoverDataUrl) ? await IC.normalizeToCoverDataUrl(url, dim.w, dim.h, 0.85) : url;
-          if (st === 'thumb') {
-            S.t1.show_visual = true;
-            S.t1.visual_image = cropped;
-            renderT1();
-          } else {
-            const b = S.t2.blocks[+st - 1];
-            if (b) { b.show_visual = true; b.visual_image = cropped; renderT2(); }
-          }
-          toast('📁 내 사진이 슬롯 비율(' + dim.w + '×' + dim.h + 'px)에 맞춰 선명하게 삽입되었습니다!', { type: 'ok' });
+          const st = t.dataset.step === 'thumb' ? 'thumb' : Number(t.dataset.step);
+          await applySlotVisualFile(st, f, 'user_upload');
         }
         else if (t.dataset.act === 'block-img') { syncLandingFromDom(); S.t2.blocks[+t.dataset.step - 1].image = url; renderT2(); }
         else if (t.dataset.act === 'ft-img') { getMsgList(sc)[mi].branches[bi].image_base64 = url; rerenderScope(sc); }
@@ -10009,11 +10140,133 @@ function bind() {
       const sc = t.dataset.sc; if (sc) rerenderScope(sc);
     }
   });
-  document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches && e.target.matches('[data-single]')) e.preventDefault(); });
-  document.addEventListener('paste', e => {
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && $('#visual-slot-studio-modal') && !$('#visual-slot-studio-modal').hidden) {
+      closeVisualSlotStudio();
+      return;
+    }
+    if (e.key === 'Enter' && e.target.matches && e.target.matches('[data-single]')) e.preventDefault();
+  });
+
+  // ★ V5.2: 순수 마우스 Adjust (드래그 이동 + 휠 확대/축소 + 더블클릭 정위치 초기화 + 파일 드래그 앤 드롭)
+  const vsFrame = $('#vstudio-frame');
+  if (vsFrame) {
+    vsFrame.addEventListener('wheel', e => {
+      e.preventDefault();
+      e.stopPropagation();
+      applyStudioWheelZoom(e.deltaY, activeVisualStudioSlot);
+    }, { passive: false });
+
+    vsFrame.addEventListener('pointerdown', e => {
+      if (e.target && e.target.closest && e.target.closest('button')) return;
+      const obj = getSlotObj(activeVisualStudioSlot);
+      if (!obj || !obj.visual_image) return;
+      const imgEl = $('#vstudio-img');
+      const rect = vsFrame.getBoundingClientRect();
+      vstudioDragState = {
+        pointerId: e.pointerId,
+        startClientX: e.clientX,
+        startClientY: e.clientY,
+        startPosX: obj.pos_x !== undefined ? Number(obj.pos_x) : 50,
+        startPosY: obj.pos_y !== undefined ? Number(obj.pos_y) : getSlotDefaultPosY(activeVisualStudioSlot, obj),
+        frameW: rect.width || vsFrame.clientWidth || 500,
+        frameH: rect.height || vsFrame.clientHeight || 340,
+        imgW: (imgEl && imgEl.naturalWidth) || 1200,
+        imgH: (imgEl && imgEl.naturalHeight) || 900
+      };
+      vsFrame.classList.add('dragging');
+      if (typeof vsFrame.setPointerCapture === 'function') {
+        try { vsFrame.setPointerCapture(e.pointerId); } catch (err) {}
+      }
+      e.preventDefault();
+    });
+
+    vsFrame.addEventListener('pointermove', e => {
+      if (!vstudioDragState) return;
+      const dx = e.clientX - vstudioDragState.startClientX;
+      const dy = e.clientY - vstudioDragState.startClientY;
+      applyStudioDragMove(
+        dx, dy,
+        vstudioDragState.startPosX, vstudioDragState.startPosY,
+        vstudioDragState.frameW, vstudioDragState.frameH,
+        vstudioDragState.imgW, vstudioDragState.imgH,
+        activeVisualStudioSlot
+      );
+    });
+
+    const endVstudioDrag = e => {
+      if (!vstudioDragState) return;
+      vsFrame.classList.remove('dragging');
+      if (e && typeof vsFrame.releasePointerCapture === 'function') {
+        try { vsFrame.releasePointerCapture(e.pointerId); } catch (err) {}
+      }
+      vstudioDragState = null;
+    };
+    vsFrame.addEventListener('pointerup', endVstudioDrag);
+    vsFrame.addEventListener('pointercancel', endVstudioDrag);
+    vsFrame.addEventListener('dblclick', e => {
+      if (e.target && e.target.closest && e.target.closest('button')) return;
+      resetStudioAdjust(activeVisualStudioSlot);
+    });
+
+    vsFrame.addEventListener('dragover', e => {
+      e.preventDefault();
+      vsFrame.classList.add('drag-over');
+    });
+    vsFrame.addEventListener('dragleave', () => vsFrame.classList.remove('drag-over'));
+    vsFrame.addEventListener('drop', async e => {
+      e.preventDefault();
+      vsFrame.classList.remove('drag-over');
+      const files = e.dataTransfer && e.dataTransfer.files;
+      if (files && files[0] && /^image\//i.test(files[0].type || 'image/')) {
+        await applySlotVisualFile(activeVisualStudioSlot, files[0], 'user_upload');
+      }
+    });
+  }
+
+  // ★ V5.2: 통합 Ctrl+V 클립보드 이미지 붙여넣기 (1순위: 열린 단일 스튜디오 팝업 / 2순위: 선택된 필수·참고 사진 갤러리 박스)
+  document.addEventListener('paste', async e => {
+    const cd = e.clipboardData || window.clipboardData;
+    let imgFile = null;
+    if (cd) {
+      if (cd.items && cd.items.length) {
+        for (let i = 0; i < cd.items.length; i++) {
+          const it = cd.items[i];
+          if (it && it.type && it.type.indexOf('image/') === 0) {
+            imgFile = typeof it.getAsFile === 'function' ? it.getAsFile() : null;
+            if (imgFile) break;
+          }
+        }
+      }
+      if (!imgFile && cd.files && cd.files.length) {
+        for (let i = 0; i < cd.files.length; i++) {
+          if (cd.files[i] && cd.files[i].type && cd.files[i].type.indexOf('image/') === 0) {
+            imgFile = cd.files[i];
+            break;
+          }
+        }
+      }
+    }
+
+    const studioModal = $('#visual-slot-studio-modal');
+    if (imgFile && studioModal && !studioModal.hidden && activeVisualStudioSlot !== null) {
+      e.preventDefault();
+      try { await applySlotVisualFile(activeVisualStudioSlot, imgFile, 'user_paste'); }
+      catch (err) { toast('❌ 클립보드 이미지 적용 실패: ' + err.message, { type: 'err' }); }
+      return;
+    }
+
+    const activeGallery = ACTIVE_PASTE_GALLERY || (e.target && e.target.closest && e.target.closest('[data-asset-paste-box]') && e.target.closest('[data-asset-paste-box]').dataset.assetPasteBox);
+    if (imgFile && activeGallery) {
+      e.preventDefault();
+      try { await addImageToPartnerGallery(activeGallery, imgFile, { viaPaste: true }); }
+      catch (err) { toast('❌ 클립보드 갤러리 추가 실패: ' + err.message, { type: 'err' }); }
+      return;
+    }
+
     const el = e.target.closest && e.target.closest('[contenteditable]'); if (!el) return;
     e.preventDefault();
-    let txt = (e.clipboardData || window.clipboardData).getData('text/plain');
+    let txt = (cd && cd.getData) ? cd.getData('text/plain') : '';
     if (el.hasAttribute('data-single')) txt = txt.replace(/\s*\r?\n\s*/g, ' ');
     document.execCommand('insertText', false, txt);
   });
@@ -10090,14 +10343,7 @@ function init() {
   }
 
   if (fromBot && bridged) {
-    if (S.meta.skip_image_gen) {
-      toast('🚀 인터뷰 봇 텍스트 5대 탭 기획안이 로드되었습니다! 상단 [🎨 AI 실사 이미지 자동 채우기]로 이미지를 바로 생성할 수 있습니다.', { type: 'ok', ms: 6500 });
-    } else {
-      toast('🚀 인터뷰 봇에서 생성한 100% 맞춤형 캠페인이 탭 1~5 전체에 자동 세팅되었습니다!', { type: 'ok', ms: 6000 });
-      autoGenerateCampaignVisuals(false);
-    }
-  } else if (bridged && !S.meta.skip_image_gen && (S.meta.auto_generate_visuals || S.meta.industry_code === 'custom_ai')) {
-    autoGenerateCampaignVisuals(false);
+    toast('🚀 인터뷰 봇 5대 탭 초안이 즉시 세팅되었습니다! 프리뷰 사진을 클릭해 웹 Gemini 이미지를 Ctrl+V로 바로 붙여넣으세요.', { type: 'ok', ms: 6000 });
   }
 
   // 다른 탭(InterviewBot.html / Proposal.html)에서 브릿지 캠페인·확정 메모·API 키가 갱신되면 실시간 연동
@@ -10137,9 +10383,13 @@ function init() {
   renderBillingDashboard();
 
   window.LB = { state: () => { syncFromDom(); return S; }, qaMeta: () => ACTIVE_QA_META, paidList: () => PAID_INTAKE_LIST, toCampaignMaster, fixUrlSpacing, fixSheetVars, findBannedWords, loadPreset,
-                openState: d => { S = stateFromData(d, null); renderAll(); probeHitlImagesDimensions(); renderExternalPlatformGuard(true); renderQuickModeBanner(true); if (S.brand && S.brand.logo) applyNormalizedPartnerLogo(S.brand.logo, S.brand.logo_auto_clean !== false); if (!S.meta.skip_image_gen && (S.meta.auto_generate_visuals || S.meta.industry_code === 'custom_ai')) autoGenerateCampaignVisuals(false); },
-                GOMAWARTALK_COCKPIT_SPEC_HEADER, EDITORIAL_SVG_ICON_KEYS_24,
-                buildGeminiMasterBriefing, parseGeminiCommandInput, applyGeminiMasterCommand, undoGeminiMasterCommand, updateGeminiConsoleUI,
+                openState: d => { S = stateFromData(d, null); renderAll(); probeHitlImagesDimensions(); renderExternalPlatformGuard(true); renderQuickModeBanner(true); if (S.brand && S.brand.logo) applyNormalizedPartnerLogo(S.brand.logo, S.brand.logo_auto_clean !== false); },
+                GOMAWARTALK_COCKPIT_SPEC_HEADER, TAB_SCOPE_MAP, SCOPE_TO_TAB_MAP, TAB_BRIEF_BTN_LABEL, EDITORIAL_SVG_ICON_KEYS_24,
+                isSlotMustUseActive, normalizeFrameRatio, getSlotFrameDimensions, computeSlotCropGeometry,
+                openVisualSlotStudio, closeVisualSlotStudio, renderVisualStudioModal, buildGeminiImagePromptCopyText,
+                applySlotVisualImageDataUrl, applySlotVisualFile, applyStudioWheelZoom, applyStudioDragMove, resetStudioAdjust, syncBlock4LayoutToggleUI,
+                ensureHitlTab1GalleryArrays, compressGalleryImageFile, addImageToPartnerGallery, removeImageFromPartnerGallery,
+                buildCurrentTabSnapshotJson, buildGeminiMasterBriefing, parseGeminiCommandInput, applyGeminiMasterCommand, undoGeminiMasterCommand, updateGeminiConsoleUI,
                 classifyImageOrientation, applyMustUseImageToState, applyMustUseImageToSlot, copyReferenceImageToClipboard, downloadReferenceImage,
                 buildKoreanSlotPrompt, getDefaultSlotPromptKo, buildSmartLocalKoToEnPrompt, translateKoreanPromptForSlot,
                 renderInlineEmphasisHtml, getVisualImgInlineStyle, bakeVisualSlotCropsForCapture,

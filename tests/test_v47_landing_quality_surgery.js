@@ -156,8 +156,8 @@ async function run() {
 
   // [1] Static Integrity, Cache Bust ?v=4.7.0, File Lock & Forbidden Words
   logs.push('\n[1] Static Integrity, File Lock & Zero Forbidden Terms');
-  assert(lbHtml.includes('engines/RagInterviewEngine.js?v=5.1.0'), 'LandingBuilder.html cache-busts RagInterviewEngine.js?v=5.1.0');
-  assert(lbHtml.includes('engines/ImageCapturer.js?v=5.1.0'), 'LandingBuilder.html cache-busts ImageCapturer.js?v=5.1.0');
+  assert(lbHtml.includes('engines/RagInterviewEngine.js?v=5.2.0'), 'LandingBuilder.html cache-busts RagInterviewEngine.js?v=5.2.0');
+  assert(lbHtml.includes('engines/ImageCapturer.js?v=5.2.0'), 'LandingBuilder.html cache-busts ImageCapturer.js?v=5.2.0');
   assert(gsSrc.indexOf('`') === -1, 'Backend_Proxy.gs has 0 backticks');
   assert(!/gemini-(1\.5|2\.0|2\.5)(?!-[a-z0-9-]*image)/i.test(lbHtml + gsSrc), '0 legacy text Gemini 1.5/2.0/2.5 references');
   assert(!/\uB274\uC2A4\uB808\uD130/.test(lbHtml + gsSrc), '0 banned newsletter words');
@@ -355,7 +355,7 @@ async function run() {
   api.renderBrand();
   assert(cleanedState.brand.primary === '#1E3932' && cssVars['--brand'] === '#1E3932', 'Locked #1E3932 survives logo upload without shifting to olive/green');
   assert(lbHtml.includes('id="c-primary-hex"') && lbHtml.includes('id="btn-color-lock"') && lbHtml.includes('data-pal="#1E3932,#F6F5F0"'), 'Sidebar UI mounts HEX direct input, color lock button & #1E3932 preset swatch');
-  assert(lbHtml.includes('id="vslot-control-deck"') && lbHtml.includes('id="vprompt-1"') && lbHtml.includes('id="vprompt-3"') && lbHtml.includes('id="vprompt-4"') && lbHtml.includes('id="vprompt-thumb"'), 'Cockpit mounts 3-slot + thumbnail prompt & Korean AI generation control deck');
+  assert(lbHtml.includes('id="visual-slot-studio-modal"') && lbHtml.includes('id="vstudio-prompt-ko"') && lbHtml.includes('id="btn-vstudio-copy-prompt"') && !lbHtml.includes('id="vslot-control-deck"'), 'V5.2: Cockpit replaces legacy 3-slot deck with click-to-edit single visual studio modal & Korean prompt copy');
 
   console.log(logs.join('\n'));
   console.log('\n=== V4.7 SUMMARY: ' + pass + ' PASS / ' + fail + ' FAIL ===');

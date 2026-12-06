@@ -1,11 +1,11 @@
 # 🤝 다음 세션 인수인계서 (`HANDOFF_NEXT_SESSION.md`)
 
-- **최종 갱신일시:** 2026-12-06 (KST · **V5.1.2 「헤드리스 Chrome 모바일(`360×800` · `390×844`) 시각 폴리싱 · 3D `?` 오브 하단 레일 무겹침 도킹 · 전 10대 회귀 검증 완결」** 마감 완료)
-- **기준 버전:** Master PRD V5.1.2 / `LandingBuilder.html` V5.1-Step2 (잠금 무변경, `?v=5.1.0`) / `InterviewBot.html` V5.1.2 (`?v=5.1.2`) / `engines/RagInterviewEngine.js` V5.1.2 / `Backend_Proxy.gs` V5.0-visual-guards (잠금 무변경) / `Proposal.html` V4.6 (잠금 무변경) / `assets/gomawar-hand-only.png` V4.4.2 (`?v=4.6.0`) / `data/GomawartalkManual.js` V4.2
+- **최종 갱신일시:** 2026-12-06 (KST · **V5.2 「조종석 유료 이미지 API 완전 제거 + 초기 5탭 초안/버그 교정 + 프리뷰 클릭 단일 비주얼 스튜디오(Ctrl+V · 순수 마우스 휠/드래그 Adjust · 한글 프롬프트 즉시 복사) + 필수/참고 사진 복사·추가 + 현재 탭 전용 Gemini 콘솔」** 마감 완료)
+- **기준 버전:** Master PRD V5.2 / `LandingBuilder.html` V5.2 (`?v=5.2.0`) / `InterviewBot.html` V5.1.2 (잠금 무변경, `?v=5.1.2`) / `engines/RagInterviewEngine.js` V5.1.2 (잠금 무변경) / `Backend_Proxy.gs` V5.0-visual-guards (잠금 무변경) / `Proposal.html` V4.6 (잠금 무변경) / `assets/gomawar-hand-only.png` V4.4.2 (`?v=4.6.0`) / `data/GomawartalkManual.js` V4.2
 - **본체 프로젝트 완공 목표일:** **2026년 11월 30일(월)** *(개발 팀장님 본체 어드민 내 구글 폼·시트 연동 마감일 **12월 7일**과 별도 구분)*
 - **핵심 워크스페이스:** `c:\gomawartalk-ai-builder`
 - **실서버 배포 URL:** `https://anoanong-bot.github.io/gomawartalk-ai-builder/`
-- **코드 검증 상태:** 전 파일 V8 구문 · 보안(비밀키 0건, 금지어 0건, 구형 텍스트 모델 0건, 잠금 3종 `LandingBuilder.html`/`Proposal.html`/`Backend_Proxy.gs` `git diff` 0바이트) · **`tests/test_v51_step1_interviewbot_hitl.js`(112/112)** · **`tests/test_v51_step2_cockpit_hitl.js`(54/54)** · **`tests/test_v50_commercial_polish.js`(103/103)** · **`tests/test_v491_interviewbot_overhaul.js`(56/56)** · **`tests/test_v49_mobile_editorial_overhaul.js`(107/107)** · **`tests/test_v48_persuasion_styles.js`(139/139)** · **`tests/test_v47_landing_quality_surgery.js`(52/52)** · **`tests/test_v46_series_builder_and_ux.js`(110/110)** · **`tests/test_v45_token_guard_and_billing.js`(78/78)** · **`tests/test_v40_essence_upgrade.js`(236/236)** (총 **1,047/1,047 PASS**) + 헤드리스 Chrome CDP(`360×800` & `390×844`) 6대 핵심 화면 실측 및 시각 검수 **100% PASS**
+- **코드 검증 상태:** 전 파일 V8 구문 · 보안(비밀키 0건, 금지어 0건, 구형 모델 0건, 잠금 4종 `InterviewBot.html`/`engines/RagInterviewEngine.js`/`Proposal.html`/`Backend_Proxy.gs` `git diff` 0바이트) · **`tests/test_v52_cockpit_studio_overhaul.js`(64/64)** · **`tests/test_v51_step2_cockpit_hitl.js`(54/54)** · **`tests/test_v51_step1_interviewbot_hitl.js`(112/112)** · **`tests/test_v50_commercial_polish.js`(103/103)** · **`tests/test_v491_interviewbot_overhaul.js`(56/56)** · **`tests/test_v49_mobile_editorial_overhaul.js`(107/107)** · **`tests/test_v48_persuasion_styles.js`(139/139)** · **`tests/test_v47_landing_quality_surgery.js`(52/52)** · **`tests/test_v46_series_builder_and_ux.js`(110/110)** · **`tests/test_v45_token_guard_and_billing.js`(78/78)** · **`tests/test_v40_essence_upgrade.js`(236/236)** (총 **11대 스위트 1,111/1,111 PASS**) + 헤드리스 Chrome CDP(`1440×900` & `360px`) 실제 `Ctrl+V`/휠 115%/드래그/`bakeVisualSlotCropsForCapture` 픽셀 검증(워터마크 `0px`, 빈 흰 여백 `0px`) **100% PASS**
 
 ---
 
@@ -783,3 +783,30 @@
 - [ ] **1순위 — 원격 저장소(`origin/master`) Push & 실물 스마트폰(`360~390px`) GitHub Pages 검수:** `InterviewBot.html` V5.1.2(`?v=5.1.2`) ↔ `LandingBuilder.html` V5.1-Step2 ↔ Gemini 스킬 E2E 드라이런
 - [ ] **2순위 — `Backend_Proxy.gs` 실서버 배포 확인 및 카카오 `phone_number` / 모바일 `-401` P0 과제 점검**
 - [ ] **3순위 — Wave 1 외부 스토어 공식 앱(Track B) 착수 준비**
+
+---
+
+## 26. [2026-12-06 V5.2 완료] 조종석 유료 이미지 API 완전 제거 · 초기 5탭 초안/버그 교정 · 프리뷰 클릭 단일 비주얼 스튜디오(순수 마우스 휠/드래그 Adjust · `Ctrl+V` 투입) · 필수/참고 복사·추가 · 현재 탭 전용 Gemini 콘솔 (`LandingBuilder.html` `?v=5.2.0`)
+
+### 완료된 기능
+- **[수술 1] 유료 이미지 생성 API 완전 제거 (과금 원천 차단):**
+  - 탭 1 다크 요약 바 `[AI 실사 이미지 자동 채우기]`, 슬롯별 `[🎨 이 슬롯 사진 생성]`/`[🎨 전체 비주얼 AI 일괄 생성]`, 영문 프롬프트 토글 및 구버전 `#ai-img-modal` 완전 삭제 + 전 레거시 이미지 생성 함수 하드 가드 적용(`fetch` 및 유료 이미지 API 호출 **0건**).
+- **[수술 2] 초기 5탭 완성형 초안 즉시 세팅 & 기존 바인딩 버그 2건 교정:**
+  - 파트너 JSON 로드 즉시 5탭 초안 + 4개 슬롯별 맞춤 한글 장면 설명 `prompt_ko` 자동 세팅.
+  - **버그 교정 A:** `isSlotMustUseActive()` 기준 정립으로 `source === "must_use"` + 유효 이미지 매핑 슬롯에만 보호 배지 표시(Gemini `source: "ai"` 지정 시 과거 배지/이미지 정상 해제), 빈 슬롯은 캡처 제외(`data-html2canvas-ignore="true"`) 에디토리얼 플레이스홀더 카드 렌더링.
+  - **버그 교정 B:** `syncBlock4LayoutToggleUI()`로 `section4_trust.layout` (`wide` ↔ `profile_card`) 활성 상태를 메인 바·단일 스튜디오 팝업 양쪽에 100% 동기화.
+- **[수술 3] 프리뷰 사진 클릭 『단일 비주얼 스튜디오 팝업』 (`#visual-slot-studio-modal`):**
+  - 상단 3단 슬롯 제어 박스(`#vslot-control-deck`) 및 전 파일 `input[type="range"]` 슬라이더 **0개** 완전 제거.
+  - 4개 프리뷰 슬롯(`thumb`, `1단`, `3단`, `4단`) 클릭 시 단일 팝업 오픈: 비율 칩(`16:9`·`4:3`·`3:4`·`1:1`·`원본 비율`), `Ctrl+V` 이미지 즉시 투입·드래그 앤 드롭·파일 선택·꼭 넣을 사진 빠른 칩, 순수 마우스 `pointer` 드래그 + `wheel`(`{ passive: false }`, `100%~220%`) 확대/축소, 빈틈 방지 수학적 경계 클램프(`computeSlotCropGeometry`) 및 `bakeVisualSlotCropsForCapture` 1px 동일 베이킹, 한글 단독 입력칸 + `[📋 제미나이 그림 생성용 복사]` 완비.
+- **[수술 4] `📌 꼭 넣을 사진` & `👀 참고용 이미지` 클립보드 복사 · 직접 추가 완비:**
+  - `must_use_images` 카드에도 `[📋 이미지 복사]`(`ClipboardItem` PNG)·`[⬇ 저장]`·`[×]` 삭제 추가, 양쪽 박스 상단 `[+ 사진 추가]` 및 박스 선택 후 `Ctrl+V` 클립보드 이미지 직접 추가(1,200px 자동 압축) 구현.
+- **[수술 5] 『현재 탭 전용 브리핑 복사』 단일 버튼화 & 탭별 독립 조종:**
+  - 단일 동적 버튼(`#btn-copy-gemini-brief`: `📋 현재 탭(1.신청페이지~5.날짜지정 알림톡) 브리핑 복사`)으로 일원화, V5.2 3단 브리핑(타 탭 데이터 0건, 실시간 `current_tab_json` Base64→`"[IMAGE_SET]"`), 단일 탭 JSON 적용 시 타 4탭 무변경·기존 슬롯 사진/로고 보존·대상 탭 자동 전환·10단계 `Undo`·`v5.1` 하위 호환 완성.
+- **검증 및 파일 잠금:**
+  - 잠금 4종(`InterviewBot.html`, `engines/RagInterviewEngine.js`, `Proposal.html`, `Backend_Proxy.gs`) **`git diff` 0바이트** 엄수.
+  - 신규 `tests/test_v52_cockpit_studio_overhaul.js`(**64/64**) 포함 **전 11대 테스트 스위트 1,111/1,111 PASS (0 FAIL)** + 헤드리스 Chrome CDP(`1440×900` & `360px`) 실제 `Ctrl+V`/휠 115%/드래그/베이킹 픽셀 검증(워터마크 `0px`, 빈 흰 가장자리 `0px`) **100% PASS**.
+
+### 다음 세션 체크리스트
+- [ ] **1순위 — 우측 웹 Gemini(`gomawartalk-ai-director`) ↔ `LandingBuilder.html` V5.2 실전 E2E 드라이런:** 탭 1~5별 현재 탭 브리핑 복사 ➔ 단일 탭 JSON 패치 ➔ 프리뷰 클릭 한글 프롬프트 복사 ➔ 웹 Gemini 그림 생성 ➔ 팝업 `Ctrl+V` 붙여넣기·휠 115% 워터마크 제거 ➔ ZIP 다운로드 전 구간 리허설
+- [ ] **2순위 — 원격 저장소(`origin/master`) Push & GitHub Pages 실서버 확인 + `Backend_Proxy.gs` 실서버 배포 점검**
+- [ ] **3순위 — 카카오 `phone_number` / 모바일 `-401` P0 과제 점검 및 Wave 1 외부 스토어 공식 앱(Track B) 착수 준비**

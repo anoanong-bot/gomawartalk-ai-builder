@@ -223,8 +223,8 @@ async function run() {
 
   // [1] Static Integrity, Cache ?v=4.9.0 & Strict File Lock
   logs.push('\n[1] Static Integrity, ?v=5.0.0 Cache Bust & Strict File Lock');
-  assert(lbHtml.includes('engines/ImageCapturer.js?v=5.1.0'), 'LandingBuilder.html cache-busts ImageCapturer.js?v=5.1.0');
-  assert(lbHtml.includes('engines/RagInterviewEngine.js?v=5.1.0'), 'LandingBuilder.html cache-busts RagInterviewEngine.js?v=5.1.0');
+  assert(lbHtml.includes('engines/ImageCapturer.js?v=5.2.0'), 'LandingBuilder.html cache-busts ImageCapturer.js?v=5.2.0');
+  assert(lbHtml.includes('engines/RagInterviewEngine.js?v=5.2.0'), 'LandingBuilder.html cache-busts RagInterviewEngine.js?v=5.2.0');
   assert(lbHtml.includes('id="persuasion-style-bar"'), 'Top 4-style persuasion switcher bar (#persuasion-style-bar) mounted');
   assert(['empathy_story', 'authority_expert', 'benefit_commerce', 'event_recruit'].every(k => lbHtml.includes('data-landing-style="' + k + '"')), 'All 4 persuasion style buttons present in top bar');
   assert(lbHtml.includes('id="btn-psb-preserve"') && lbHtml.includes('id="btn-psb-reassemble"') && lbHtml.includes('id="f-thumb-head"'), 'Custom-edit preserve toggle, force reassemble button & thumbnail big-title editor mounted');
@@ -442,68 +442,30 @@ async function run() {
     }
     return { ok: false, status: 404, json: async () => ({ error: { message: 'Not found' } }) };
   };
+  // V5.2: Cockpit paid image API hard-disabled (0 network fetch calls), while Backend_Proxy.gs dual-protocol stays intact
+  let v52FetchCount = 0;
+  const mockFetchGuard = async () => { v52FetchCount++; throw new Error('Should NEVER be called in V5.2'); };
   const resGem = await api.generateLandingAiImage('아이와 블록 놀이하는 엄마', {
-    apiKey: 'TEST_KEY_123', proxyUrl: '', skipNormalize: true, fetchFn: mockFetchGeminiOnly
+    apiKey: 'TEST_KEY_123', proxyUrl: '', skipNormalize: true, fetchFn: mockFetchGuard
   });
-  assert(resGem.dataUrl === 'data:image/png;base64,R0VNSU5JSU1B' && resGem.protocol === 'generateContent' && mod400RetryCount === 1, 'Client direct: generateContent-only Gemini model extracts inlineData & retries ["IMAGE"] on HTTP 400');
-  assert(/authentic Korean people/i.test(capturedPromptA) && /NO Western\/Caucasian/i.test(capturedPromptA), 'Client direct: enforces Korean person visual prompt guard before generateContent');
+  assert(resGem && resGem.disabled === true && resGem.blockedByV52 === true && v52FetchCount === 0, 'V5.2 Guard: generateLandingAiImage blocks paid direct Gemini image fetch (0 calls)');
+  const guardedPromptPreview = api.enforceKoreanVisualPrompt('아이와 블록 놀이하는 엄마', { slotRole: 'slot1' });
+  assert(/authentic Korean people/i.test(guardedPromptPreview) && /NO Western\/Caucasian/i.test(guardedPromptPreview), 'Korean person visual prompt guard function remains intact');
 
-  // 7-2. LandingBuilder: v1beta/models has predict-only Imagen model
-  const mockFetchImagenOnly = async (url) => {
-    if (url.includes('/v1beta/models?key=')) {
-      return {
-        ok: true, status: 200,
-        json: async () => ({
-          models: [{ name: 'models/imagen-4.0-fast-generate-001', supportedGenerationMethods: ['predict'] }]
-        })
-      };
-    }
-    if (url.includes('imagen-4.0-fast-generate-001:predict')) {
-      return {
-        ok: true, status: 200,
-        json: async () => ({
-          predictions: [{ mimeType: 'image/jpeg', bytesBase64Encoded: 'SU1BR0VOUFJFRElDVA==' }]
-        })
-      };
-    }
-    return { ok: false, status: 404, json: async () => ({ error: { message: 'Not found' } }) };
-  };
   const resImg = await api.generateLandingAiImage('Warm consultation room', {
-    apiKey: 'TEST_KEY_123', proxyUrl: '', skipNormalize: true, fetchFn: mockFetchImagenOnly
+    apiKey: 'TEST_KEY_123', proxyUrl: '', skipNormalize: true, fetchFn: mockFetchGuard
   });
-  assert(resImg.dataUrl === 'data:image/jpeg;base64,SU1BR0VOUFJFRElDVA==' && resImg.protocol === 'predict', 'Client direct: predict-only Imagen model extracts bytesBase64Encoded');
+  assert(resImg && resImg.blockedByV52 === true && v52FetchCount === 0, 'V5.2 Guard: Imagen predict path blocked in cockpit (0 network calls)');
 
-  // 7-3. LandingBuilder: Empty client API key delegates immediately to GAS Proxy
-  let proxyCallBody = null;
-  const mockFetchProxyOnly = async (url, init) => {
-    if (url === 'https://script.google.com/macros/s/MOCK/exec') {
-      proxyCallBody = JSON.parse(init.body);
-      return {
-        ok: true, status: 200,
-        json: async () => ({ ok: true, dataUrl: 'data:image/png;base64,UFJPWFlJTUc=', engine: 'models/gemini-2.5-flash-image', protocol: 'generateContent' })
-      };
-    }
-    throw new Error('Should not call direct Google API when apiKey is empty');
-  };
   const resProxy = await api.generateLandingAiImage('발달 관찰 놀이', {
-    apiKey: '', proxyUrl: 'https://script.google.com/macros/s/MOCK/exec', skipNormalize: true, fetchFn: mockFetchProxyOnly
+    apiKey: '', proxyUrl: 'https://script.google.com/macros/s/MOCK/exec', skipNormalize: true, fetchFn: mockFetchGuard
   });
-  assert(resProxy.via === 'gas_proxy' && resProxy.dataUrl === 'data:image/png;base64,UFJPWFlJTUc=' && proxyCallBody && proxyCallBody.action === 'generate_image', 'Empty client API key immediately delegates to GAS proxy (action=generate_image)');
+  assert(resProxy && resProxy.blockedByV52 === true && v52FetchCount === 0, 'V5.2 Guard: GAS proxy image path blocked in cockpit (0 network calls)');
 
-  // 7-4. LandingBuilder: Direct API fails (403/CORS) -> automatic 2nd-tier fallback to GAS Proxy
-  const mockFetchDirectFailThenProxy = async (url, init) => {
-    if (url.includes('generativelanguage.googleapis.com')) {
-      return { ok: false, status: 403, json: async () => ({ error: { message: 'API key restricted' } }) };
-    }
-    if (url === 'https://script.google.com/macros/s/MOCK/exec') {
-      return { ok: true, status: 200, json: async () => ({ ok: true, dataUrl: 'data:image/png;base64,RkFMTEJBQ0s=', engine: 'models/imagen-3.0-generate-002', protocol: 'predict' }) };
-    }
-    return { ok: false, status: 500, json: async () => ({}) };
-  };
   const resFb = await api.generateLandingAiImage('놀이 코칭', {
-    apiKey: 'RESTRICTED_KEY', proxyUrl: 'https://script.google.com/macros/s/MOCK/exec', skipNormalize: true, fetchFn: mockFetchDirectFailThenProxy
+    apiKey: 'RESTRICTED_KEY', proxyUrl: 'https://script.google.com/macros/s/MOCK/exec', skipNormalize: true, fetchFn: mockFetchGuard
   });
-  assert(resFb.via === 'gas_proxy_fallback' && resFb.dataUrl === 'data:image/png;base64,RkFMTEJBQ0s=', 'Direct API 403/CORS failure automatically falls back to GAS proxy');
+  assert(resFb && resFb.blockedByV52 === true && v52FetchCount === 0, 'V5.2 Guard: fallback image path blocked in cockpit (0 network calls)');
 
   // 7-5. Backend_Proxy.gs handleGenerateImageProxy_ dual-protocol verification (generateContent + predict)
   function runGasImageTest(mockUrlFetch) {

@@ -157,6 +157,9 @@ function stripIgnoredEditorNodes(html) {
     .replace(/<div class="vslot-bar"[\s\S]*?<\/div>/g, '')
     .replace(/<div class="vslot-shimmer"[\s\S]*?<\/div>/g, '')
     .replace(/<div class="vslot-hidden-bar"[\s\S]*?<\/div>/g, '')
+    .replace(/<div class="vslot-placeholder-overlay"[\s\S]*?<span class="vslot-ph-cta"[\s\S]*?<\/span><\/div>/g, '')
+    .replace(/<span class="vslot-must-overlay-badge"[\s\S]*?<\/span>/g, '')
+    .replace(/<span class="vslot-edit-pill"[\s\S]*?<\/span>/g, '')
     .replace(/<button class="li-del"[\s\S]*?<\/button>/g, '');
 }
 
@@ -181,9 +184,9 @@ function run() {
 
   // [1] Static Integrity, Cache ?v=5.0.0, File Lock & html2canvas Guard
   logs.push('\n[1] Static Integrity, ?v=5.0.0 Cache Bust, File Lock & html2canvas Safety Guard');
-  assert(lbHtml.includes('engines/ImageCapturer.js?v=5.1.0'), 'LandingBuilder.html loads ImageCapturer.js?v=5.1.0');
-  assert(lbHtml.includes('engines/RagInterviewEngine.js?v=5.1.0'), 'LandingBuilder.html loads RagInterviewEngine.js?v=5.1.0');
-  assert(lbHtml.includes('<small>V5.1</small>'), 'Top nav badge displays V5.1');
+  assert(lbHtml.includes('engines/ImageCapturer.js?v=5.2.0'), 'LandingBuilder.html loads ImageCapturer.js?v=5.2.0');
+  assert(lbHtml.includes('engines/RagInterviewEngine.js?v=5.2.0'), 'LandingBuilder.html loads RagInterviewEngine.js?v=5.2.0');
+  assert(lbHtml.includes('<small>V5.2</small>'), 'Top nav badge displays V5.2');
   assert(gsSrc.indexOf('`') === -1, 'Backend_Proxy.gs maintains strictly 0 backticks');
   assert(!/gemini-(1\.5|2\.0|2\.5)(?!-[a-z0-9-]*image)/i.test(lbHtml + gsSrc), '0 legacy text Gemini 1.5/2.0/2.5 references');
   assert(!/\uB274\uC2A4\uB808\uD130/.test(lbHtml + gsSrc), '0 banned newsletter words');
@@ -285,7 +288,7 @@ function run() {
     assert(!cleanBlocksHtml.includes('hero-value-grid') && !cleanBlocksHtml.includes('trust-2col-grid') && !cleanBlocksHtml.includes('cue-3col-grid'), '[' + stKey + '] 0 legacy narrow multi-column boxes (.hero-value-grid/.trust-2col-grid/.cue-3col-grid)');
     // New 1-column editorial components
     assert(cleanBlocksHtml.includes('hero-overlap-card') && (cleanBlocksHtml.match(/class="hero-promise-row"/g) || []).length === 3, '[' + stKey + '] Block 1 renders -60px editorial hero-overlap-card with 3 promise rows');
-    assert(cleanBlocksHtml.includes('data-w="900" data-h="620"') && cleanBlocksHtml.includes('data-w="900" data-h="580"'), '[' + stKey + '] Visual frames upgraded to 900x620 (Hero) and 900x580 (Blocks 3 & 4)');
+    assert(cleanBlocksHtml.includes('data-w="900" data-h="675"') || (cleanBlocksHtml.includes('data-w="900" data-h="620"') && cleanBlocksHtml.includes('data-w="900" data-h="580"')), '[' + stKey + '] Visual frames render full-width 900px ratio-matched frames (900x675 4:3)');
     assert(cleanBlocksHtml.includes('sol-timeline-wrap') && cleanBlocksHtml.includes('sol-timeline-spine') && (cleanBlocksHtml.match(/class="sol-node-ring"/g) || []).length === 3 && (cleanBlocksHtml.match(/class="sol-num-typo"/g) || []).length === 3, '[' + stKey + '] Block 3 renders vertical timeline spine with 3 double-ring SVG nodes & single badges');
     assert(cleanBlocksHtml.includes('trust-1col-stack') && cleanBlocksHtml.includes('tone-white') && cleanBlocksHtml.includes('trust-benefit-card') && !cleanBlocksHtml.includes('tone-tint'), '[' + stKey + '] Block 4 renders overlap philosophy card + 1-col pure-white cards (0 muddy tone-tint)');
     assert(cleanBlocksHtml.includes('cue-1col-list') && (cleanBlocksHtml.match(/class="cue-list-row"/g) || []).length === 3 && cleanBlocksHtml.includes('data-svg-icon="arrowDown"'), '[' + stKey + '] Block 5 renders 1-col 3-row big list + poster CTA with inline SVG downward arrow');

@@ -14,8 +14,8 @@
 <script src="vendor/jszip.min.js"></script>
 
 <!-- 범용 엔진 2종 (일반 <script src>, window 전역 등록) -->
-<script src="engines/ImageCapturer.js?v=5.2.1"></script>
-<script src="engines/RagInterviewEngine.js?v=5.2.1"></script>
+<script src="engines/ImageCapturer.js?v=5.2.2"></script>
+<script src="engines/RagInterviewEngine.js?v=5.2.2"></script>
 
 <!-- 고마워톡 전용 데이터 카트리지 3종 (window 전역 등록) -->
 <script src="data/GomawartalkManual.js"></script>
@@ -72,7 +72,7 @@
   --shadow-card:0 1px 3px rgba(15,23,42,.05), 0 8px 24px -10px rgba(15,23,42,.08);
   --shadow-pop:0 12px 32px -8px rgba(15,23,42,.18);
   /* 브랜드 컬러 (썸네일·랜딩·배너 캔버스 전용 — JS가 hex로 직접 계산해 주입, html2canvas 100% 호환) */
-  --brand:#4F46E5; --brand-dk:#3730A3; --brand-dkr:#1E1B4B; --brand-lt:#F7F5EF; --brand-pain-bg:#F7F5EF; --brand-trust-bg:#EDF3F0; --brand-card-tint:#F2F6F4; --brand-soft-hl:rgba(243,231,201,.78);
+  --brand:#4F46E5; --brand-dk:#3730A3; --brand-dkr:#1E1B4B; --brand-card-em:#1E1B4B; --brand-lt:#F7F5EF; --brand-pain-bg:#F7F5EF; --brand-trust-bg:#EDF3F0; --brand-card-tint:#F2F6F4; --brand-soft-hl:rgba(243,231,201,.78);
   --brand-thumb-feather:linear-gradient(90deg,rgb(79,70,229) 0%,rgb(79,70,229) 37%,rgba(79,70,229,.92) 46%,rgba(79,70,229,.52) 58%,rgba(79,70,229,.12) 73%,rgba(79,70,229,0) 88%);
   --brand-grad-start:#4F46E5; --brand-grad-mid:#3730A3; --brand-grad-end:#1E1B4B; --brand-glow:rgba(255,255,255,.16);
   --brand-on:#FFFFFF; --brand-on-sub:rgba(255,255,255,.90); --brand-on-accent:#F3E7C9;
@@ -310,9 +310,10 @@ body.capturing .thumb-edit-pill,body.capturing .thumb-must-badge,body.capturing 
 #lc{width:1000px;transform-origin:0 0;background:#FFFFFF;font-family:var(--font-body);word-break:keep-all;text-wrap:balance;letter-spacing:-0.025em}
 #lc *,#thumb *{word-break:keep-all;text-wrap:balance}
 .lb{position:relative;width:1000px;padding:0;box-sizing:border-box;display:flex;flex-direction:column;align-items:stretch;background-size:cover;background-position:center;overflow:hidden;word-break:keep-all}
+.lb+.lb{margin-top:-2px}
 .lb.has-img::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,23,42,.52),rgba(15,23,42,.78));z-index:1}
-.lb-divider{position:relative;width:1000px;height:84px;display:block;line-height:0;overflow:hidden;margin-top:-1px;z-index:2;flex-shrink:0}
-.lb-divider svg{display:block;width:1000px;height:84px}
+.lb-divider{position:relative;width:1000px;height:86px;display:block;line-height:0;font-size:0;overflow:hidden;margin-top:-2px;margin-bottom:-2px;z-index:2;flex-shrink:0}
+.lb-divider svg{display:block;width:1000px;height:86px;vertical-align:top}
 .lb-ambient-svg{position:absolute;inset:0;width:1000px;height:100%;pointer-events:none;z-index:1;overflow:hidden}
 .lb-body{position:relative;z-index:2;width:1000px;padding:88px 50px 96px;box-sizing:border-box;display:flex;flex-direction:column;align-items:stretch}
 
@@ -322,8 +323,8 @@ body.capturing .thumb-edit-pill,body.capturing .thumb-must-badge,body.capturing 
 .lb.trust .sec-eyebrow-txt{background:#FFFFFF;border:1.5px solid rgba(15,23,42,.08)}
 .lb-title{font-family:var(--font-head);font-size:68px;font-weight:800;line-height:1.22;letter-spacing:-0.03em;word-break:keep-all;text-wrap:balance;width:100%;white-space:pre-line}
 
-/* 섹션 1: 매거진 표지형 HERO (#1E3932 브랜드 메인 컬러 + 스마트 로고 패드 + 900x620 비주얼 + -60px 오버랩 약속 카드) */
-.lb.hero{background:linear-gradient(165deg,var(--brand-grad-start) 0%,var(--brand-grad-mid) 56%,var(--brand-grad-end) 100%);color:var(--brand-on)}
+/* 섹션 1: 매거진 표지형 HERO (#1E3932 브랜드 메인 컬러 + 스마트 로고 패드 + 900x506 16:9 비주얼 + -60px 오버랩 약속 카드) */
+.lb.hero{background-color:var(--brand-grad-end);background-image:linear-gradient(180deg,var(--brand-grad-start) 0%,var(--brand-grad-mid) 56%,var(--brand-grad-end) 92%,var(--brand-grad-end) 100%);color:var(--brand-on)}
 .lb.hero .lb-body{padding:84px 50px 96px}
 .hero-top-row{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:38px;flex-wrap:wrap}
 .hero-logo-wrap{display:flex;align-items:center}
@@ -346,23 +347,24 @@ body.capturing .thumb-edit-pill,body.capturing .thumb-must-badge,body.capturing 
 .lb.hero .lb-title{font-size:80px;font-weight:900;line-height:1.18;letter-spacing:-0.035em;color:var(--brand-on)}
 .lb.hero .lb-title .hero-hl{color:var(--brand-on-accent)}
 .lb-sub{font-family:var(--font-body);font-size:44px;line-height:1.46;letter-spacing:-0.02em;color:var(--brand-on-sub);font-weight:600;width:100%;margin-top:26px}
-.hero-overlap-card{position:relative;z-index:3;margin:-60px 28px 0;padding:40px 44px;border-radius:32px;background:#FFFFFF;border:1.5px solid rgba(15,23,42,.08);box-shadow:0 22px 48px -16px rgba(15,23,42,.28);display:flex;flex-direction:column;box-sizing:border-box}
+.hero-overlap-card{position:relative;z-index:3;margin:-60px 28px 0;padding:40px 44px;border-radius:32px;background:#FFFFFF;color:#1E293B;border:1.5px solid rgba(15,23,42,.08);box-shadow:0 22px 48px -16px rgba(15,23,42,.28);display:flex;flex-direction:column;box-sizing:border-box}
 .hero-overlap-card.no-overlap{margin:40px 0 0}
 .hero-promise-row{display:flex;align-items:center;gap:22px;padding:22px 0;border-bottom:1.5px solid rgba(15,23,42,.08)}
 .hero-promise-row:first-child{padding-top:4px}
 .hero-promise-row:last-child{padding-bottom:4px;border-bottom:none}
 .hero-promise-ico{width:76px;height:76px;border-radius:20px;background:var(--brand-trust-bg);display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.hero-spec-v{flex:1;font-family:var(--font-body);font-size:44px;font-weight:800;color:#191F28;letter-spacing:-0.025em;line-height:1.38;text-align:left}
+.hero-spec-v{flex:1;font-family:var(--font-body);font-size:44px;font-weight:800;color:#1E293B;letter-spacing:-0.025em;line-height:1.38;text-align:left;word-break:keep-all}
+.lb.hero .hero-overlap-card .hl-em,.lb.hero .hero-overlap-card strong,.lb.hero .hero-overlap-card b,
+.hero-overlap-card .hl-em,.hero-overlap-card strong,.hero-overlap-card b{color:var(--brand-card-em,#132621);font-weight:900;background:var(--brand-trust-bg,#EDF3F0);border-bottom:3px solid var(--brand);padding:1px 9px;border-radius:8px;word-break:keep-all}
 
-/* 섹션 2: 웜 크림 아이보리 (#F7F5EF) 배경 + 4대 설득 스타일 1열 카드 + 브랜드 핵심 하이라이트 밑줄 + 균형 2줄 브릿지 배너 */
+/* 섹션 2: 웜 크림 아이보리 (#F7F5EF) 배경 + 4대 설득 스타일 1열 일자 정렬 카드 + 브랜드 핵심 하이라이트 밑줄 + 균형 2줄 브릿지 배너 */
 .lb.pain{background:var(--brand-pain-bg);color:#191F28}
 .lb.pain .lb-title{font-size:68px;color:#191F28;line-height:1.22}
 .lb.pain .lb-list{width:900px;max-width:100%;list-style:none;margin-top:44px;display:flex;flex-direction:column;gap:24px}
-.lb.pain .lb-list li{width:auto;box-sizing:border-box;position:relative;display:flex;flex-direction:row;align-items:center;gap:24px;padding:38px 44px;background:#FFFFFF;border:1.5px solid rgba(15,23,42,.08);border-radius:28px;box-shadow:0 8px 24px -14px rgba(15,23,42,.10)}
-.lb.pain .lb-list li.pain-bubble-empathy{align-items:flex-start;padding:40px 44px;border-radius:36px 36px 36px 10px;border-left:8px solid var(--brand)}
-.lb.pain .lb-list li.pain-bubble-empathy.align-left{margin-right:48px}
-.lb.pain .lb-list li.pain-bubble-empathy.align-right{margin-left:48px;border-radius:36px 36px 10px 36px;border-left:1.5px solid rgba(15,23,42,.08);border-right:8px solid var(--brand)}
-.pain-empathy-quote-svg{width:74px;height:74px;border-radius:20px;background:var(--brand-pain-bg);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:4px}
+.lb.pain .lb-list li{width:100%;box-sizing:border-box;position:relative;display:flex;flex-direction:row;align-items:center;gap:24px;padding:38px 44px;background:#FFFFFF;border:1.5px solid rgba(15,23,42,.08);border-radius:28px;box-shadow:0 8px 24px -14px rgba(15,23,42,.10)}
+.lb.pain .lb-list li.pain-bubble-empathy{width:100%;margin-left:0;margin-right:0;align-items:center;padding:38px 44px;border-radius:28px;border-left:8px solid var(--brand)}
+.lb.pain .lb-list li.pain-bubble-empathy.align-left,.lb.pain .lb-list li.pain-bubble-empathy.align-right{margin-left:0;margin-right:0;border-radius:28px;border-left:8px solid var(--brand);border-right:1.5px solid rgba(15,23,42,.08)}
+.pain-empathy-quote-svg{width:74px;height:74px;border-radius:20px;background:var(--brand-pain-bg);display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .lb.pain .lb-list li.pain-card-authority{padding:38px 44px;border-radius:22px;border-left:8px solid var(--brand);gap:28px}
 .pain-num-typo{font-family:var(--font-head);font-size:60px;font-weight:900;line-height:1;color:var(--brand);letter-spacing:-0.04em;flex-shrink:0;min-width:82px;text-align:center}
 .pain-num-divider{width:2px;height:66px;background:rgba(15,23,42,.12);flex-shrink:0}
@@ -370,9 +372,9 @@ body.capturing .thumb-edit-pill,body.capturing .thumb-must-badge,body.capturing 
 .lb.pain .li-text{font-size:46px;line-height:1.42;font-weight:800;color:#191F28;letter-spacing:-0.025em}
 .lb.pain .pain-bubble-empathy .li-text{font-size:48px;line-height:1.42}
 .pain-auth-hl,.pain-key-hl,.hl-em{color:var(--brand);font-weight:900;background:linear-gradient(180deg,rgba(255,255,255,0) 64%,var(--brand-soft-hl) 64%);padding:0 4px;border-radius:4px}
-.lb.hero .hl-em,.pain-bottom-quote .hl-em,.cue-fullbleed-cta .hl-em,#thumb .hl-em{color:var(--brand-on-accent);background:rgba(243,231,201,.18);padding:0 5px;border-radius:6px}
-.pain-bottom-quote{width:900px;max-width:100%;box-sizing:border-box;margin-top:40px;padding:50px 46px;border-radius:32px;background:var(--brand);color:var(--brand-on);text-align:center}
-.pain-bottom-quote .ed{font-family:var(--font-head);font-size:46px;line-height:1.42;font-weight:800;color:var(--brand-on);white-space:pre-line}
+.lb.hero .lb-title .hl-em,.lb.hero .lb-title strong,.lb.hero .lb-title b,.lb.hero .lb-sub .hl-em,.lb.hero .lb-sub strong,.lb.hero .lb-sub b,.lb.hero .sec-eyebrow-txt .hl-em,.pain-bottom-quote .hl-em,.pain-bottom-quote strong,.pain-bottom-quote b,.cue-fullbleed-cta .hl-em,.cue-fullbleed-cta strong,.cue-fullbleed-cta b,#thumb .hl-em,#thumb strong,#thumb b{color:var(--brand-on-accent);background:rgba(243,231,201,.18);padding:0 5px;border-radius:6px}
+.pain-bottom-quote{width:900px;max-width:100%;box-sizing:border-box;margin-top:44px;padding:48px 52px;border-radius:32px;background:var(--brand);color:var(--brand-on);text-align:center;word-break:keep-all}
+.pain-bottom-quote .ed{font-family:var(--font-head);font-size:46px;line-height:1.44;font-weight:800;color:var(--brand-on);white-space:pre-line;word-break:keep-all;text-wrap:balance}
 .pain-bottom-quote .bridge-hl{color:var(--brand-on-accent)}
 
 /* 섹션 3: 맑은 순백 화이트 (#FFFFFF) 배경 + 숫자 없는 26x26 이중 링 SVG 타임라인 + 카드 내부 단일 배지 */
@@ -395,7 +397,10 @@ body.capturing .thumb-edit-pill,body.capturing .thumb-must-badge,body.capturing 
 .lb.trust .lb-title{font-size:68px;color:#191F28;line-height:1.22}
 .stat-card-wrap{position:relative;z-index:3;margin:-56px 28px 40px;background:#FFFFFF;border:1.5px solid rgba(15,23,42,.08);border-left:10px solid var(--brand);border-radius:28px;padding:42px 46px;color:#191F28;box-shadow:0 20px 44px -18px rgba(15,23,42,.18);box-sizing:border-box}
 .stat-card-wrap.no-overlap{margin:40px 0 36px}
-.lb-stat{font-family:var(--font-head);font-size:46px;font-weight:800;color:#191F28;line-height:1.42;letter-spacing:-0.025em;white-space:pre-line}
+.stat-card-wrap.trust-wide-board{display:flex;flex-direction:column;gap:22px}
+.trust-wide-meta{display:flex;flex-direction:column;gap:16px}
+.trust-wide-quote-wrap{margin-top:4px;padding:24px 28px;border-radius:20px;background:var(--brand-pain-bg);border-left:8px solid var(--brand)}
+.lb-stat{font-family:var(--font-head);font-size:44px;font-weight:800;color:#191F28;line-height:1.42;letter-spacing:-0.025em;white-space:pre-line;word-break:keep-all}
 .trust-1col-stack{width:900px;max-width:100%;display:flex;flex-direction:column;gap:26px;box-sizing:border-box}
 .trust-check-card{width:100%;box-sizing:border-box;background:#FFFFFF;border:1.5px solid rgba(15,23,42,.08);border-radius:30px;padding:44px 48px;display:flex;flex-direction:column;gap:22px;box-shadow:0 10px 26px -16px rgba(15,23,42,.12)}
 .trust-check-card.tone-white{background:#FFFFFF}
@@ -415,7 +420,7 @@ body.capturing .thumb-edit-pill,body.capturing .thumb-must-badge,body.capturing 
 .trust-profile-info{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:20px}
 .trust-profile-name{font-family:var(--font-head);font-size:48px;font-weight:900;line-height:1.22;letter-spacing:-0.03em;color:#191F28}
 .trust-profile-badges{display:flex;flex-wrap:wrap;gap:12px}
-.trust-profile-badge{display:inline-flex;align-items:center;padding:10px 22px;border-radius:99px;background:var(--brand-trust-bg);color:var(--brand);font-family:var(--font-body);font-size:36px;font-weight:800;line-height:1.2}
+.trust-profile-badge{display:inline-flex;align-items:center;padding:10px 22px;border-radius:99px;background:var(--brand-trust-bg);border:1.5px solid rgba(15,23,42,.10);color:var(--brand-card-em,var(--brand-dkr));font-family:var(--font-body);font-size:36px;font-weight:800;line-height:1.2}
 .trust-profile-bio{font-family:var(--font-body);font-size:40px;font-weight:600;line-height:1.44;color:#334155;letter-spacing:-0.02em;white-space:pre-line}
 .trust-profile-quote{padding:22px 26px;border-radius:22px;background:var(--brand-pain-bg);border-left:8px solid var(--brand);font-family:var(--font-head);font-size:40px;font-weight:800;line-height:1.4;color:#191F28;white-space:pre-line}
 
@@ -423,15 +428,15 @@ body.capturing .thumb-edit-pill,body.capturing .thumb-must-badge,body.capturing 
 .lb.cue{background:#FFFFFF;color:#191F28;align-items:stretch;text-align:left}
 .lb.cue .lb-body{padding:0;width:1000px}
 .cue-top-wrap{width:1000px;box-sizing:border-box;background:#FFFFFF;padding:84px 50px 52px;display:flex;flex-direction:column;align-items:stretch}
-.cue-1col-list{width:900px;max-width:100%;box-sizing:border-box;background:var(--brand-pain-bg);border:1.5px solid rgba(15,23,42,.08);border-radius:34px;padding:12px 42px;display:flex;flex-direction:column}
-.cue-list-row{display:flex;align-items:center;justify-content:space-between;gap:22px;padding:30px 0;border-bottom:1.5px solid rgba(15,23,42,.09)}
+.cue-1col-list{width:900px;max-width:100%;box-sizing:border-box;background:var(--brand-pain-bg);border:1.5px solid rgba(15,23,42,.08);border-radius:34px;padding:12px 28px;display:flex;flex-direction:column}
+.cue-list-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:28px 0;border-bottom:1.5px solid rgba(15,23,42,.09)}
 .cue-list-row:last-child{border-bottom:none}
-.cue-row-badge-group{display:inline-flex;align-items:center;gap:14px;flex-shrink:0}
+.cue-row-badge-group{display:inline-flex;align-items:center;gap:10px;flex-shrink:0}
 .cue-row-ico{width:62px;height:62px;border-radius:50%;background:var(--brand-trust-bg);border:1.5px solid rgba(15,23,42,.08);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
-.cue-row-left{display:inline-flex;align-items:center;justify-content:center;padding:12px 26px;border-radius:99px;background:var(--brand);color:#FFFFFF;flex-shrink:0}
-.cue-row-lbl{font-family:var(--font-body);font-size:36px;font-weight:800;color:#FFFFFF;line-height:1.2;white-space:nowrap}
-.cue-row-val{flex:1;min-width:0;text-align:right;font-family:var(--font-head);font-size:46px;font-weight:800;color:#191F28;line-height:1.34;letter-spacing:-0.025em}
-.cue-fullbleed-cta{width:1000px;margin:0;box-sizing:border-box;background:linear-gradient(155deg,var(--brand-grad-start) 0%,var(--brand-grad-end) 100%);color:var(--brand-on);padding:56px 56px 84px;text-align:center;position:relative;border-radius:0}
+.cue-row-left{display:inline-flex;align-items:center;justify-content:center;padding:10px 18px;min-width:168px;border-radius:99px;background:var(--brand);color:#FFFFFF;flex-shrink:0}
+.cue-row-lbl{font-family:var(--font-body);font-size:36px;font-weight:800;color:#FFFFFF;line-height:1.2;letter-spacing:-0.03em;white-space:nowrap}
+.cue-row-val{flex:1;min-width:0;text-align:right;font-family:var(--font-body);font-size:44px;font-weight:800;color:#191F28;line-height:1.34;letter-spacing:-0.035em;word-break:keep-all}
+.cue-fullbleed-cta{width:1000px;margin:0;box-sizing:border-box;background-color:var(--brand-grad-start);background-image:linear-gradient(180deg,var(--brand-grad-start) 0%,var(--brand-grad-start) 8%,var(--brand-grad-end) 100%);color:var(--brand-on);padding:56px 56px 84px;text-align:center;position:relative;border-radius:0}
 .lb-notice{font-family:var(--font-body);font-size:36px;color:var(--brand-on-sub);margin-bottom:24px;font-weight:700;line-height:1.42}
 .lb-arrowtext{font-family:var(--font-head);font-size:56px;font-weight:900;color:var(--brand-on);line-height:1.30;letter-spacing:-0.03em;white-space:pre-line}
 .lb-arrowtext .cta-hl{color:var(--brand-on-accent)}
@@ -940,7 +945,11 @@ body:not(.wz-on) .wz-only{display:none}
 .vstudio-empty-hint[hidden]{display:none!important}
 .vstudio-empty-kbd{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:99px;background:#FFFFFF;color:#0F172A;font-size:13px;font-weight:900;box-shadow:0 6px 18px rgba(0,0,0,.28)}
 .vstudio-status-pill{position:absolute;left:12px;bottom:12px;padding:6px 12px;border-radius:99px;background:rgba(15,23,42,.84);border:1px solid rgba(255,255,255,.22);color:#F8FAFC;font-size:11.5px;font-weight:800;pointer-events:none;z-index:4}
-.vstudio-reset-btn{position:absolute;right:12px;bottom:12px;padding:6px 11px;border-radius:99px;background:rgba(255,255,255,.92);color:#0F172A;font-size:11.5px;font-weight:800;z-index:5;box-shadow:0 4px 12px rgba(0,0,0,.24)}
+.vstudio-frame-actions{position:absolute;right:12px;bottom:12px;display:inline-flex;align-items:center;gap:6px;z-index:5}
+.vstudio-wm-btn{padding:6px 11px;border-radius:99px;background:linear-gradient(135deg,#6D28D9,#4F46E5);color:#FFFFFF;font-size:11.5px;font-weight:800;border:1px solid rgba(255,255,255,.28);box-shadow:0 4px 12px rgba(79,70,229,.34)}
+.vstudio-wm-btn:hover{filter:brightness(1.08)}
+.vstudio-wm-btn.active{background:linear-gradient(135deg,#059669,#047857);box-shadow:0 4px 12px rgba(5,150,105,.34)}
+.vstudio-reset-btn{padding:6px 11px;border-radius:99px;background:rgba(255,255,255,.92);color:#0F172A;font-size:11.5px;font-weight:800;box-shadow:0 4px 12px rgba(0,0,0,.24)}
 .vstudio-reset-btn:hover{background:#FFFFFF;color:#4F46E5}
 .vstudio-insert-bar{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .vstudio-insert-left{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -964,7 +973,7 @@ body:not(.wz-on) .wz-only{display:none}
 
 <!-- ═════════ 상단 글로벌 네비게이션 ═════════ -->
 <nav id="nav">
-  <div class="brand"><span class="brand-mark">🎯</span>고마워톡 조종석 <small>V5.2.1</small></div>
+  <div class="brand"><span class="brand-mark">🎯</span>고마워톡 조종석 <small>V5.2.2</small></div>
   <div class="menus">
     <button class="menu-btn on" id="menu-admin" data-menu="admin">📋 고마워톡 5대 탭 작업실</button>
     <button class="menu-btn" id="menu-webzine" data-menu="webzine">✨ 모바일 웹진 스튜디오</button>
@@ -1782,7 +1791,10 @@ body:not(.wz-on) .wz-only{display:none}
             <span style="font-size:12px;color:#CBD5E1">또는 이미지 파일을 이 프레임 위로 드래그 앤 드롭 · 아래 [📁 내 PC 사진 선택]</span>
           </div>
           <div class="vstudio-status-pill" id="vstudio-adjust-status">현재 100% · 드래그: 위치 이동 / 휠: 확대·축소</div>
-          <button type="button" class="vstudio-reset-btn" id="btn-vstudio-reset" data-act="vstudio-reset" title="더블클릭으로도 정위치 초기화 가능">↺ 정위치 초기화</button>
+          <div class="vstudio-frame-actions">
+            <button type="button" class="vstudio-wm-btn" id="btn-studio-watermark-cut" data-act="vstudio-watermark-cut" title="배율 114% 확대 후 좌상단 정렬로 우측 하단 워터마크를 1클릭으로 밀어냅니다">✨ 워터마크 1초 컷</button>
+            <button type="button" class="vstudio-reset-btn" id="btn-vstudio-reset" data-act="vstudio-reset" title="더블클릭으로도 정위치 초기화 가능">↺ 정위치 초기화</button>
+          </div>
         </div>
         <div class="vstudio-insert-bar">
           <div class="vstudio-insert-left">
@@ -1933,15 +1945,25 @@ function computeBrandHarmonyTokens(primaryHex, secondaryHex) {
   const gradEnd = shade(p, isDark ? -0.28 : -0.18);
   const footRgb = hexToRgb(shade(p, -0.45));
   const softHl = 'rgba(243,231,201,0.78)';
+  const trustBgHex = tint.trustBg || '#EDF3F0';
+  const trustBgLum = computeRelativeLuminance(trustBgHex);
+  let cardEm = shade(p, -0.48);
+  for (let ci = 0; ci < 5; ci++) {
+    const fgLum = computeRelativeLuminance(cardEm);
+    const ratio = (Math.max(trustBgLum, fgLum) + 0.05) / (Math.min(trustBgLum, fgLum) + 0.05);
+    if (ratio >= 7.5) break;
+    cardEm = mixHex(cardEm, '#0F172A', 0.42);
+  }
   const thumbFeather = 'linear-gradient(90deg, rgb(' + r + ',' + g + ',' + b + ') 0%, rgb(' + r + ',' + g + ',' + b + ') 39%, rgba(' + r + ',' + g + ',' + b + ',0.92) 47%, rgba(' + r + ',' + g + ',' + b + ',0.52) 59%, rgba(' + r + ',' + g + ',' + b + ',0.12) 74%, rgba(' + r + ',' + g + ',' + b + ',0) 88%)';
   return {
     primary: p,
     secondary: sc,
     painBg: tint.painBg || '#F7F5EF',
-    trustBg: tint.trustBg || '#EDF3F0',
+    trustBg: trustBgHex,
     rgb: [r, g, b],
     cardTint: tint.cardTint,
     softHl: softHl,
+    cardEm: cardEm,
     thumbFeather: thumbFeather,
     dk: shade(p, -0.22),
     dkr: shade(p, -0.48),
@@ -3654,10 +3676,10 @@ function isSlotMustUseActive(obj) {
   return !!(obj && obj.visual_source === 'must_use' && obj.visual_image && String(obj.visual_image).trim() && obj.must_use_protected !== false);
 }
 
-function normalizeFrameRatio(raw) {
+function normalizeFrameRatio(raw, fallbackRatio) {
   const s = String(raw || '').trim().toLowerCase();
   if (s === '16:9' || s === '4:3' || s === '3:4' || s === '1:1' || s === '16:10' || s === 'auto') return s;
-  return '4:3';
+  return fallbackRatio || '4:3';
 }
 
 function getSlotFrameDimensions(stepOrThumb, objOpt) {
@@ -3759,7 +3781,7 @@ function blankBlocks() {
       spec_1: '실전 압축 핵심 가이드 제공', spec_2: '카카오톡 1초 신청 · 즉시 발송', spec_3: '유형별 1:1 맞춤 처방 연동',
       promise_icons: null,
       show_visual: true, imagePrompt: '', prompt_ko: '', prompt_en: '', dirty_ko: false,
-      frame_ratio: '4:3', pos_x: 50, pos_y: 15, zoom: 100, must_use_protected: false,
+      frame_ratio: '16:9', pos_x: 50, pos_y: 15, zoom: 100, must_use_protected: false,
       stock_index: 0, visual_image: null, visual_source: ''
     },
     {
@@ -3892,7 +3914,7 @@ function normalizeBlocks(arr) {
       t.prompt_en = b.prompt_en || b.imagePrompt || '';
       t.prompt_ko = b.prompt_ko || '';
       t.dirty_ko = !!b.dirty_ko;
-      t.frame_ratio = normalizeFrameRatio(b.frame_ratio);
+      t.frame_ratio = normalizeFrameRatio(b.frame_ratio, '16:9');
       t.pos_x = b.pos_x !== undefined ? Number(b.pos_x) : 50;
       t.pos_y = b.pos_y !== undefined ? Number(b.pos_y) : 15;
       t.zoom = b.zoom !== undefined ? Math.max(100, Math.min(220, Number(b.zoom) || 100)) : 100;
@@ -3943,7 +3965,7 @@ function normalizeBlocks(arr) {
       t.prompt_en = b.prompt_en || b.imagePrompt || '';
       t.prompt_ko = b.prompt_ko || '';
       t.dirty_ko = !!b.dirty_ko;
-      t.frame_ratio = normalizeFrameRatio(b.frame_ratio);
+      t.frame_ratio = normalizeFrameRatio(b.frame_ratio, (b.visual_source === 'must_use' && t.layout !== 'profile_card') ? 'auto' : '4:3');
       t.pos_x = b.pos_x !== undefined ? Number(b.pos_x) : 50;
       t.pos_y = b.pos_y !== undefined ? Number(b.pos_y) : (t.layout === 'profile_card' ? 8 : 12);
       t.zoom = b.zoom !== undefined ? Math.max(100, Math.min(220, Number(b.zoom) || 100)) : 100;
@@ -4061,6 +4083,147 @@ function normalizeMessageItem(raw, isDate) {
     item.branches[0].cards_800x600 = raw.cards_800x600.map((c, ci) => Object.assign(newCarouselCard(ci + 1), c));
   }
   return item;
+}
+
+function extractPartnerProfileFromCampaignData(rawInput, state) {
+  const d = rawInput || {};
+  const m = d.meta || {};
+  const pi = d.partner_info || {};
+  const b4 = state && state.t2 && state.t2.blocks && state.t2.blocks[3];
+  const existing = (b4 && b4.profile && typeof b4.profile === 'object') ? b4.profile : {};
+  const tabs5 = (state && state.hitl && state.hitl.tabs_5_drafts) || d.tabs_5_drafts || (m.hitl_draft_pack && m.hitl_draft_pack.tabs_5_drafts) || null;
+  const rawLog = (state && state.hitl && Array.isArray(state.hitl.raw_interview_log)) ? state.hitl.raw_interview_log : (Array.isArray(d.raw_interview_log) ? d.raw_interview_log : []);
+  const dirBrief = (state && state.hitl && state.hitl.direction_brief) || d.direction_brief || (m.hitl_draft_pack && m.hitl_draft_pack.direction_brief) || null;
+  const piProf = (pi.profile && typeof pi.profile === 'object') ? pi.profile : {};
+  const ans = d.answers || m.answers || m.raw_answers || {};
+
+  const ownerName = String(pi.owner_name || m.owner_name || piProf.name || '').replace(/(?:\uB300\uD45C\uB2D8|\uC0AC\uC7A5\uB2D8)/g, '').trim();
+  const channelName = String((state && state.partner && state.partner.channel_name) || m.brand_name || pi.channel_name || '').trim();
+
+  const textSources = [
+    pi.bio, pi.intro, pi.career, pi.credentials, Array.isArray(pi.badges) ? pi.badges.join(' · ') : '',
+    piProf.bio, piProf.intro, piProf.role, Array.isArray(piProf.badges) ? piProf.badges.join(' · ') : '',
+    dirBrief && dirBrief.expert_intro, dirBrief && dirBrief.credentials, dirBrief && dirBrief.core_offer,
+    tabs5 && tabs5.tab1_landing && tabs5.tab1_landing.draft_copy,
+    tabs5 && tabs5.tab1_landing && tabs5.tab1_landing.partner_memo,
+    d.summary, d.q1, d.q2, d.q3, d.q4, d.q5,
+    ans[1], ans['1'], ans[2], ans['2'], ans[3], ans['3'], ans[4], ans['4'], ans[5], ans['5'],
+    b4 && b4.stat_highlight
+  ];
+  rawLog.forEach(item => {
+    if (!item) return;
+    const txt = typeof item === 'string' ? item : (item.text || item.content || item.message || '');
+    if (txt) textSources.push(txt);
+  });
+  const corpus = textSources.filter(Boolean).map(x => String(x)).join('\n');
+
+  // 1) 핵심 자격·학위·경력 배지 추출 (기존 명시 배지 최우선)
+  const badges = [];
+  const seenKey = new Set();
+  const pushBadge = rawVal => {
+    const cleaned = String(rawVal || '')
+      .replace(/[\uB300\uD45C\uB2D8\uC0AC\uC7A5\uB2D8]/g, '')
+      .replace(/\s+/g, ' ')
+      .replace(/^[,·•\-\s]+|[,·•\-\s]+$/g, '')
+      .trim();
+    if (!cleaned || cleaned.length < 2 || cleaned.length > 26) return;
+    const k = cleaned.toUpperCase().replace(/\s+/g, '');
+    if (seenKey.has(k)) return;
+    seenKey.add(k);
+    badges.push(cleaned);
+  };
+
+  if (Array.isArray(existing.badges) && existing.badges.length) {
+    existing.badges.forEach(pushBadge);
+  } else {
+    if (Array.isArray(piProf.badges)) piProf.badges.forEach(pushBadge);
+    if (Array.isArray(pi.badges)) pi.badges.forEach(pushBadge);
+    if (Array.isArray(pi.credentials)) pi.credentials.forEach(pushBadge);
+
+    const acroRe = /\b(BCBA-D|BCBA|QBA|KBA|BCaBA|RBT|SLP|OTR|CPA|CFA|CES|NSCA|NASM|Ph\.?D)\b/gi;
+    let mAcro;
+    while ((mAcro = acroRe.exec(corpus)) !== null) {
+      const tok = mAcro[1];
+      pushBadge(/^ph\.?d$/i.test(tok) ? 'Ph.D' : (tok === 'BCaBA' ? 'BCaBA' : tok.toUpperCase()));
+    }
+    const krCredRe = /(?:국제행동분석(?:전문)?가|행동분석전문가|언어재활사|임상심리전문가|임상심리사|상담심리사|물리치료사|작업치료사|소아청소년과\s*전문의|정신건강의학과\s*전문의|전문의|한의사|변호사|세무사|회계사|노무사|변리사|공인중개사|건축사)/g;
+    let mKr;
+    while ((mKr = krCredRe.exec(corpus)) !== null) pushBadge(mKr[0]);
+
+    const degRe = /(?:[가-힣]{1,8}\s+)?(?:박사(?:\s*수료)?|석사)/g;
+    let mDeg;
+    while ((mDeg = degRe.exec(corpus)) !== null) {
+      const deg = mDeg[0].replace(/님$/, '').trim();
+      if (!/^(?:우리|그|이|저)\s/.test(deg)) pushBadge(deg);
+    }
+
+    const expRe = /(?:(?:임상|현장|지도|교육|진료|상담|강의)\s*경력\s*\d{1,2}\s*년(?:\s*이상|\+)?|\d{1,2}\s*년(?:\s*이상|\+)?\s*(?:임상|현장|지도|교육|진료|상담|전문)(?:\s*경력)?)/g;
+    let mExp;
+    while ((mExp = expRe.exec(corpus)) !== null) pushBadge(mExp[0]);
+  }
+
+  // 2) 대표/원장 성함 및 기관명 추출
+  let name = String(existing.name || '').trim();
+  let role = String(existing.role || pi.role || piProf.role || '').trim();
+  if (!role) {
+    const roleMatch = corpus.match(/(?:대표\s*원장|원장|소장|센터장|수석\s*전문가|전문의|대표\s*강사|전문가)/);
+    if (roleMatch) role = roleMatch[0].replace(/\s+/g, ' ').trim();
+  }
+  if (!name) {
+    if (ownerName) {
+      const hasRoleInOwner = /(?:원장|소장|센터장|대표|박사|강사|전문의|전문가|선생님)$/.test(ownerName);
+      const roleSuffix = (!hasRoleInOwner && role && /^(?:대표\s*원장|원장|소장|센터장|전문의|전문가)$/.test(role)) ? (' ' + role) : '';
+      name = ownerName + roleSuffix + (channelName && ownerName.indexOf(channelName) === -1 ? (' · ' + channelName) : '');
+    } else if (channelName && (badges.length > 0 || (b4 && b4.layout === 'profile_card'))) {
+      name = channelName;
+    }
+  }
+
+  // 3) 핵심 임상·경력 이력(bio) 추출 (철학 인용문 stat_highlight 제외, 구체적 자격·임상 경력 문장 최우선)
+  let bio = String(existing.bio || pi.bio || piProf.bio || pi.intro || piProf.intro || '').trim();
+  if (!bio) {
+    const bioSources = textSources.slice(0, -1).filter(Boolean).map(x => String(x)).join('\n');
+    const statNorm = String((b4 && b4.stat_highlight) || '').replace(/\s+/g, ' ').trim();
+    const rawSents = bioSources
+      .split(/[\n]+|(?<=[.!?])\s+/)
+      .map(s => String(s || '').replace(/\s+/g, ' ').trim())
+      .filter(s => s.length >= 10 && s.length <= 150);
+    const credSentRe = /(?:BCBA|QBA|KBA|박사|석사|경력|\d{1,2}\s*년|원장|소장|임상|자격|전공|치료사|재활사|전문의|행동분석|전문가)/i;
+    const richCareerRe = /(?:BCBA|QBA|KBA|박사|석사|경력|\d{1,2}\s*년|자격|전공|치료사|재활사|전문의|상담|가정|임상)/i;
+    const imgInstructRe = /(?:사진|세로\s*인물|프로필에\s*사용|꼭\s*넣어|참고용|첨부|업로드)/;
+    const scored = [];
+    for (let i = 0; i < rawSents.length; i++) {
+      const st = rawSents[i];
+      if (!credSentRe.test(st) || imgInstructRe.test(st)) continue;
+      if (statNorm && statNorm.indexOf(st) !== -1) continue;
+      const cleaned = st.replace(/(?:\uB300\uD45C\uB2D8|\uC0AC\uC7A5\uB2D8)/g, '파트너').replace(/\uB274\uC2A4\uB808\uD130/g, '정기 가이드').trim();
+      if (!cleaned) continue;
+      let sc = 1;
+      if (richCareerRe.test(cleaned)) sc += 5;
+      if (/\d{1,2}\s*년/.test(cleaned)) sc += 3;
+      if (/\b(?:BCBA|QBA|KBA)\b/i.test(cleaned)) sc += 3;
+      if (/^(?:[가-힣A-Za-z0-9\s]+)(?:원장|소장|대표)입니다\.?$/.test(cleaned)) sc -= 3;
+      if (!scored.some(x => x.text === cleaned)) scored.push({ text: cleaned, score: sc, idx: i });
+    }
+    scored.sort((a, b) => (b.score - a.score) || (a.idx - b.idx));
+    if (scored.length) {
+      const top = scored.filter(x => x.score >= 3);
+      const chosen = (top.length ? top : scored).slice(0, 2).map(x => x.text);
+      bio = chosen.join(' ');
+      if (bio.length > 125) bio = chosen[0].slice(0, 123);
+    } else if (badges.length > 0) {
+      bio = (channelName ? (channelName + ' ') : '') + badges.slice(0, 3).join(' · ') + ' 자격을 바탕으로 현장의 검증된 기준을 직접 안내합니다.';
+    }
+  }
+
+  const quote = String(existing.quote || '').trim();
+  return {
+    name: name.replace(/(?:\uB300\uD45C\uB2D8|\uC0AC\uC7A5\uB2D8)/g, '').trim(),
+    role: role,
+    badges: badges.slice(0, 6),
+    bio: bio.replace(/(?:\uB300\uD45C\uB2D8|\uC0AC\uC7A5\uB2D8)/g, '').trim(),
+    quote: quote
+  };
 }
 
 function stateFromData(rawInput, keep) {
@@ -4302,6 +4465,14 @@ function stateFromData(rawInput, keep) {
   if (blocks[2] && !blocks[2].prompt_ko) blocks[2].prompt_ko = buildKoreanSlotPrompt('slot2', { domainKey: initDomKey, landingStyle: initStyleKey });
   if (blocks[3] && !blocks[3].prompt_ko) blocks[3].prompt_ko = buildKoreanSlotPrompt('slot3', { domainKey: initDomKey, landingStyle: initStyleKey });
 
+  // ★ V5.2.2 수술 3: 4단(진심 동행) 핵심 자격·이력 자동 추출 보강 & 실물 사진 부재 시 AI 원장님 인물 프로필 기본 세팅
+  if (blocks[3]) {
+    blocks[3].profile = extractPartnerProfileFromCampaignData(rawInput || d, s);
+    if (!blocks[3].visual_image && !blocks[3].visual_source) {
+      blocks[3].visual_source = 'ai';
+    }
+  }
+
   // 버그 교정 A: 전 슬롯 must_use_protected 오점등 방지 — 오직 visual_source === 'must_use' && 유효한 visual_image가 매핑된 슬롯만 true
   s.t1.must_use_protected = isSlotMustUseActive(s.t1);
   [0, 2, 3].forEach(bi => {
@@ -4424,11 +4595,14 @@ function syncLandingFromDom() {
       b.title = f('title');
       const stTxt = f('stat_highlight');
       if (stTxt) b.stat_highlight = stTxt;
-      if (b.layout === 'profile_card') {
+      const pn = f('profile_name');
+      const pb = f('profile_bio');
+      const pq = f('profile_quote');
+      if (pn || pb || pq || b.layout === 'profile_card') {
         if (!b.profile) b.profile = { name: '', role: '', badges: [], bio: '', quote: '' };
-        const pn = f('profile_name'); if (pn) b.profile.name = pn;
-        const pb = f('profile_bio'); if (pb) b.profile.bio = pb;
-        const pq = f('profile_quote'); if (pq) b.profile.quote = pq;
+        if (pn) b.profile.name = pn;
+        if (pb) b.profile.bio = pb;
+        if (pq) b.profile.quote = pq;
       }
       b.rec1_title = f('rec1_title') || b.rec1_title; b.rec1_body = f('rec1_body') || b.rec1_body;
       b.rec2_title = f('rec2_title') || b.rec2_title; b.rec2_body = f('rec2_body') || b.rec2_body;
@@ -4878,6 +5052,7 @@ function applyBrandColorHarmony(primaryHex, opts) {
   r.setProperty('--brand', tok.primary);
   r.setProperty('--brand-dk', tok.dk);
   r.setProperty('--brand-dkr', tok.dkr);
+  r.setProperty('--brand-card-em', tok.cardEm || tok.dkr);
   r.setProperty('--brand-lt', (S && S.brand && normalizeHexColor(S.brand.secondary, true)) || tok.secondary);
   r.setProperty('--brand-pain-bg', tok.painBg);
   r.setProperty('--brand-trust-bg', tok.trustBg);
@@ -5684,29 +5859,30 @@ function renderSectionDividerSvg(styleKey, topBgHex, bottomBgHex, transitionIdx)
   const topHex = normalizeHexColor(topBgHex, true) || '#1E3932';
   const botHex = normalizeHexColor(bottomBgHex, true) || '#FFFFFF';
   const alt = Number(transitionIdx || 0) % 2 === 1;
+  const topRect = '<rect x="-2" y="-2" width="1004" height="90" fill="' + topHex + '"/>';
   let inner = '';
   if (sk === 'authority_expert') {
-    const pts = alt ? '0,14 1000,72 1000,85 0,85' : '0,72 1000,14 1000,85 0,85';
-    const lx1 = '0', ly1 = alt ? '14' : '72', lx2 = '1000', ly2 = alt ? '72' : '14';
-    inner = '<polygon points="' + pts + '" fill="' + botHex + '"/>' +
+    const pts = alt ? '-2,14 1002,72 1002,88 -2,88' : '-2,72 1002,14 1002,88 -2,88';
+    const lx1 = '-2', ly1 = alt ? '14' : '72', lx2 = '1002', ly2 = alt ? '72' : '14';
+    inner = topRect + '<polygon points="' + pts + '" fill="' + botHex + '"/>' +
             '<line x1="' + lx1 + '" y1="' + ly1 + '" x2="' + lx2 + '" y2="' + ly2 + '" stroke="#D8C394" stroke-width="3"/>';
   } else if (sk === 'benefit_commerce') {
     const d = alt
-      ? 'M0,18 C280,82 720,6 1000,66 L1000,85 L0,85 Z'
-      : 'M0,66 C280,6 720,82 1000,18 L1000,85 L0,85 Z';
-    inner = '<path d="' + d + '" fill="' + botHex + '"/>';
+      ? 'M-2,18 C280,82 720,6 1002,66 L1002,88 L-2,88 Z'
+      : 'M-2,66 C280,6 720,82 1002,18 L1002,88 L-2,88 Z';
+    inner = topRect + '<path d="' + d + '" fill="' + botHex + '"/>';
   } else if (sk === 'event_recruit') {
-    const d = 'M0,12 Q500,84 1000,12 L1000,85 L0,85 Z';
-    inner = '<path d="' + d + '" fill="' + botHex + '"/>';
+    const d = 'M-2,12 Q500,84 1002,12 L1002,88 L-2,88 Z';
+    inner = topRect + '<path d="' + d + '" fill="' + botHex + '"/>';
   } else {
-    // empathy_story: 완만하고 따뜻한 대형 아치/웨이브 곡선
+    // empathy_story: 완만하고 따뜻한 대형 아치/웨이브 곡선 (상하 2px 오버랩으로 1px 흰 실선 원천 차단)
     const d = alt
-      ? 'M0,26 Q500,86 1000,26 L1000,85 L0,85 Z'
-      : 'M0,56 Q270,0 530,40 T1000,26 L1000,85 L0,85 Z';
-    inner = '<path d="' + d + '" fill="' + botHex + '"/>';
+      ? 'M-2,26 Q500,84 1002,26 L1002,88 L-2,88 Z'
+      : 'M-2,56 Q270,2 530,40 T1002,26 L1002,88 L-2,88 Z';
+    inner = topRect + '<path d="' + d + '" fill="' + botHex + '"/>';
   }
-  return '<div class="lb-divider" data-divider-style="' + sk + '" data-top-bg="' + topHex + '" data-bot-bg="' + botHex + '" style="background:' + topHex + '">' +
-    '<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="84" viewBox="0 0 1000 84" preserveAspectRatio="none" style="display:block;width:1000px;height:84px" aria-hidden="true">' + inner + '</svg>' +
+  return '<div class="lb-divider" data-divider-style="' + sk + '" data-top-bg="' + topHex + '" data-bot-bg="' + botHex + '" style="background:' + topHex + ';display:block;margin-top:-2px;margin-bottom:-2px">' +
+    '<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="86" viewBox="0 0 1000 84" preserveAspectRatio="none" style="display:block;width:1000px;height:86px;vertical-align:top" aria-hidden="true">' + inner + '</svg>' +
   '</div>';
 }
 
@@ -5825,25 +6001,25 @@ function buildKoreanSlotPrompt(slotKey, opts) {
       thumb: '따스한 햇살이 드는 한국 원목 거실에서 어린아이와 눈 맞추며 미소 짓는 한국인 엄마 (우측 배치, 좌측 깔끔한 여백)',
       slot1: '햇살 드는 한국 원목 놀이방에서 아이와 눈높이를 맞추고 원목 블록 놀이를 함께하며 미소 짓는 한국인 엄마',
       slot2: '따뜻한 자연광 아래 한국인 엄마와 아이의 손이 원목 교구와 글자 없는 깔끔한 그림책을 함께 짚는 클로즈업',
-      slot3: '밝고 정돈된 원목 톤 한국 아동발달연구소 상담실에서 베이지 니트 차림으로 신뢰감 있게 미소 짓는 한국인 전문가 상반신 (머리 위 여유 공간 25%)'
+      slot3: '따뜻한 자연광이 드는 원목 상담실·연구소를 배경으로 온화하고 신뢰감 있게 미소 짓는 한국인 원장님 1인 상반신 인물 프로필 실사, 단정한 니트와 셔츠 차림'
     },
     academy_edu: {
       thumb: '햇살 드는 한국 학원 학습 공간에서 자신감 있게 미소 짓는 한국인 학생 (우측 배치, 좌측 깔끔한 여백)',
       slot1: '따뜻한 자연광이 드는 한국 학원 교실에서 학습 플래너를 보며 한국인 학생을 다정하게 지도하는 한국인 강사',
       slot2: '원목 책상 위 오답노트와 주간 학습 플래너를 한국인 학생의 손으로 꼼꼼히 정리하는 클로즈업',
-      slot3: '정돈된 한국 교육센터 상담실에서 학부모에게 맞춤 학습 로드맵을 차분히 설명하는 한국인 원장 상반신 (머리 위 여백 25%)'
+      slot3: '따뜻한 자연광이 드는 정돈된 원목 교육 상담실을 배경으로 온화하고 신뢰감 있게 미소 짓는 한국인 원장님 1인 상반신 인물 프로필 실사, 단정한 니트와 셔츠 차림'
     },
     fitness_rehab: {
       thumb: '햇살 드는 한국 필라테스·체형 스튜디오에서 미소 짓는 한국인 강사 (우측 배치, 좌측 깔끔한 여백)',
       slot1: '따뜻한 원목 톤 한국 웰니스 스튜디오에서 직장인 고객의 바른 자세를 1:1로 부드럽게 코칭하는 한국인 강사',
       slot2: '밝은 한국 가정 거실 매트 위에서 목·어깨 스트레칭과 체형 체크 가이드를 실천하는 클로즈업',
-      slot3: '깔끔한 한국 체형 관리 상담실에서 차분하게 체형 분석 가이드를 안내하는 한국인 전문가 상반신 (머리 위 여백 25%)'
+      slot3: '따뜻한 자연광이 드는 원목 웰니스 스튜디오 상담실을 배경으로 온화하고 신뢰감 있게 미소 짓는 한국인 원장님 1인 상반신 인물 프로필 실사, 단정한 니트와 셔츠 차림'
     },
     medical_clinic: {
       thumb: '밝고 미니멀한 한국 클리닉에서 안심되는 미소를 짓는 한국인 전문의 (우측 배치, 좌측 깔끔한 여백)',
       slot1: '따뜻한 자연광이 드는 한국 병원 상담실에서 환자의 이야기를 경청하며 차분히 상담하는 한국인 전문의',
       slot2: '밝은 한국 가정 식탁에서 깨끗한 무지 노트와 따뜻한 허브티를 함께 두고 마주한 가족의 손 클로즈업',
-      slot3: '깨끗한 한국 클리닉 상담실에서 신뢰감 있게 건강 가이드를 설명하는 한국인 전문의 상반신 (머리 위 여백 25%)'
+      slot3: '밝고 따뜻한 자연광이 드는 깔끔한 한국 클리닉 상담실을 배경으로 온화하고 신뢰감 있게 미소 짓는 한국인 전문의 원장님 1인 상반신 인물 프로필 실사'
     }
   };
   const generic = {
@@ -5851,25 +6027,25 @@ function buildKoreanSlotPrompt(slotKey, opts) {
       thumb: '따스한 자연광이 드는 한국 실내 공간에서 편안하게 미소 짓는 한국인 인물 (우측 배치, 좌측 깔끔한 여백)',
       slot1: '햇살 드는 한국 실내 공간에서 진심 어린 공감과 안도감으로 미소 짓는 한국인 인물',
       slot2: '따뜻한 창가 원목 테이블 위에서 원목 교구와 깨끗한 무지 노트·그림책을 펼치는 한국인의 손 클로즈업',
-      slot3: '정돈된 원목 상담 공간에서 스마트 캐주얼 차림으로 따뜻하게 미소 짓는 한국인 전문가 상반신 (머리 위 여백 25%)'
+      slot3: '따뜻한 자연광이 드는 원목 상담실·연구소를 배경으로 온화하고 신뢰감 있게 미소 짓는 한국인 원장님 1인 상반신 인물 프로필 실사, 단정한 니트와 셔츠 차림'
     },
     authority_expert: {
       thumb: '정돈된 한국 전문 연구소·상담실에서 신뢰감 있게 미소 짓는 한국인 전문가 (우측 배치, 좌측 깔끔한 여백)',
       slot1: '깔끔한 원목·자연광 한국 상담실에서 진단 차트를 보며 한국인 고객과 1:1로 소통하는 한국인 전문가',
       slot2: '정돈된 오크 책상 위 깨끗한 무지 노트와 만년필·태블릿을 짚으며 정리하는 한국인 전문가의 손 클로즈업',
-      slot3: '품격 있는 한국 전문 상담 공간에서 네이비·오트밀 자켓 차림으로 차분히 미소 짓는 한국인 디렉터 상반신 (머리 위 여백 25%)'
+      slot3: '품격 있는 자연광 원목 상담실·연구소를 배경으로 차분하고 신뢰감 있게 미소 짓는 한국인 원장님 1인 상반신 인물 프로필 실사, 단정한 셔츠와 자켓 차림'
     },
     benefit_commerce: {
       thumb: '세련된 한국 라이프스타일 공간에서 전용 혜택 패키지를 들고 환하게 웃는 한국인 고객 (우측 배치, 좌측 여백)',
       slot1: '밝고 감각적인 한국 실내 공간에서 만족스럽게 서비스·구성을 체험하며 미소 짓는 한국인 고객',
       slot2: '햇살 드는 한국 스튜디오 테이블 위에서 정갈한 전용 패키지와 혜택 카드를 펼치는 한국인의 손 클로즈업',
-      slot3: '아늑한 한국 부티크 라운지에서 전용 패키지를 들고 친절하게 미소 짓는 한국인 호스트 상반신 (머리 위 여백 25%)'
+      slot3: '따뜻한 자연광이 드는 세련된 원목 라운지를 배경으로 친절하고 신뢰감 있게 미소 짓는 한국인 대표 전문가 1인 상반신 인물 프로필 실사, 단정한 니트와 셔츠 차림'
     },
     event_recruit: {
       thumb: '밝고 세련된 한국 세미나 스튜디오에서 자신감 있게 미소 짓는 한국인 강연자 (우측 배치, 좌측 깔끔한 여백)',
       slot1: '따뜻한 원목 포인트 한국 소규모 클래스 스튜디오에서 참석자와 활기차게 소통하는 한국인 전문가',
       slot2: '세미나 라운지 테이블에서 커리큘럼 워크북에 핵심 포인트를 필기하는 한국인의 손 클로즈업',
-      slot3: '따스한 한국 클래스 라운지에서 워크북을 들고 친근하게 미소 짓는 한국인 호스트 상반신 (머리 위 여백 25%)'
+      slot3: '따뜻한 자연광이 드는 원목 클래스 스튜디오를 배경으로 온화하고 신뢰감 있게 미소 짓는 한국인 원장님 1인 상반신 인물 프로필 실사, 단정한 니트와 셔츠 차림'
     }
   };
   if (mapByDomain[domainKey] && mapByDomain[domainKey][key]) return mapByDomain[domainKey][key];
@@ -6073,8 +6249,7 @@ function painListHTML(items, customIcons) {
     const delBtn = '<button class="li-del" data-act="item-del" data-html2canvas-ignore="true" title="이 항목 삭제">×</button>';
     const overrideIco = Array.isArray(customIcons) && customIcons[i] ? customIcons[i] : '';
     if (sk === 'empathy_story') {
-      const alignCls = (i % 2 === 1) ? 'align-right' : 'align-left';
-      return '<li class="pain-bubble-empathy ' + alignCls + '">' +
+      return '<li class="pain-bubble-empathy">' +
         '<span class="pain-empathy-quote-svg">' + renderEditorialSvgIcon(overrideIco || 'quote', pCol, 38, 2.7) + '</span>' +
         '<span class="li-text" contenteditable="true">' + bodyHtml + '</span>' +
         delBtn +
@@ -6199,28 +6374,45 @@ function blockHTML(b) {
     const statTxt = verbatim ? (b.stat_highlight || '') : balanceKoreanLines(b.stat_highlight || '', 18);
     const rec1BodyTxt = verbatim ? (b.rec1_body || '') : balanceKoreanLines(b.rec1_body || '시행착오 없이 검증된 핵심 가이드를 바로 적용하고 싶은 분', 17);
     const rec2BodyTxt = verbatim ? (b.rec2_body || '') : balanceKoreanLines(b.rec2_body || '핵심 자료 즉시 발송 및 후속 맞춤 가이드 무료 제공', 17);
+    const pf = b.profile || {};
+    const pfName = String(pf.name || '').trim();
+    const pfBadges = (Array.isArray(pf.badges) && pf.badges.length ? pf.badges : (pf.role ? [pf.role] : []))
+      .map(x => String(x || '').trim()).filter(Boolean).slice(0, 6);
+    const pfBio = String(pf.bio || '').trim();
+    const cardQuote = String(pf.quote || statTxt || '').trim();
+    const wideQuote = String(statTxt || pf.quote || '').trim();
     let topTrustVisualHtml = '';
     if (isProfile) {
-      const pf = b.profile || {};
-      const pfName = pf.name || ((S.partner && S.partner.owner_name) ? (S.partner.owner_name + ' · ' + (S.partner.channel_name || '')) : ((S.partner && S.partner.channel_name) || '전담 전문가'));
-      const pfBadges = Array.isArray(pf.badges) && pf.badges.length ? pf.badges : (pf.role ? [pf.role] : ['현장 전담 전문가', '1:1 맞춤 안내']);
-      const pfBio = pf.bio || statTxt || '현장 경험을 바탕으로 꼭 필요한 핵심 기준만 알기 쉽게 정리했습니다.';
-      const pfQuote = pf.quote || statTxt;
+      const cardName = pfName || ((S.partner && S.partner.owner_name) ? (S.partner.owner_name + ' · ' + (S.partner.channel_name || '')) : ((S.partner && S.partner.channel_name) || ''));
+      const cardBadges = pfBadges.length ? pfBadges : [];
+      const cardBio = pfBio || '';
       topTrustVisualHtml =
         '<div class="trust-profile-card" data-b4-layout="profile_card">' +
           visualSlotHTML(b, { isProfile: true }) +
           '<div class="trust-profile-info">' +
-            E('profile_name', pfName, 'trust-profile-name', false) +
-            '<div class="trust-profile-badges">' + pfBadges.slice(0, 3).map(bg => '<span class="trust-profile-badge">' + esc(bg) + '</span>').join('') + '</div>' +
-            E('profile_bio', pfBio, 'trust-profile-bio', false) +
-            (pfQuote && pfQuote !== pfBio ? ('<div class="trust-profile-quote">' + E('profile_quote', pfQuote, '', false) + '</div>') : '') +
+            (cardName ? E('profile_name', cardName, 'trust-profile-name', false) : '') +
+            (cardBadges.length ? ('<div class="trust-profile-badges">' + cardBadges.map(bg => '<span class="trust-profile-badge">' + esc(bg) + '</span>').join('') + '</div>') : '') +
+            (cardBio ? E('profile_bio', cardBio, 'trust-profile-bio', false) : '') +
+            (cardQuote && cardQuote !== cardBio ? ('<div class="trust-profile-quote">' + E('profile_quote', cardQuote, '', false) + '</div>') : '') +
           '</div>' +
         '</div>';
     } else {
+      const hasWideMeta = !!(pfName || pfBadges.length || pfBio);
+      const wideMetaHtml = hasWideMeta
+        ? ('<div class="trust-wide-meta">' +
+            (pfName ? E('profile_name', pfName, 'trust-profile-name', false) : '') +
+            (pfBadges.length ? ('<div class="trust-profile-badges">' + pfBadges.map(bg => '<span class="trust-profile-badge">' + esc(bg) + '</span>').join('') + '</div>') : '') +
+            (pfBio ? E('profile_bio', pfBio, 'trust-profile-bio', false) : '') +
+          '</div>')
+        : '';
+      const wideQuoteHtml = wideQuote
+        ? (hasWideMeta ? ('<div class="trust-wide-quote-wrap">' + E('stat_highlight', wideQuote, 'lb-stat') + '</div>') : E('stat_highlight', wideQuote, 'lb-stat'))
+        : '';
       topTrustVisualHtml =
         visualSlotHTML(b) +
-        '<div class="' + statCls + '" data-b4-layout="wide">' +
-          E('stat_highlight', statTxt, 'lb-stat') +
+        '<div class="' + statCls + (hasWideMeta ? ' trust-wide-board' : '') + '" data-b4-layout="wide">' +
+          wideMetaHtml +
+          wideQuoteHtml +
         '</div>';
     }
     return wrap('trust', div4, renderAmbientCurveSvg(sm.key, pCol),
@@ -7200,7 +7392,7 @@ function buildCurrentTabSnapshotJson(stateOpt, tabIdOpt) {
           title: b1.title || '',
           subtitle: b1.subtitle || '',
           promises: [b1.spec_1 || '', b1.spec_2 || '', b1.spec_3 || ''],
-          visual: slotLite(b1, '4:3')
+          visual: slotLite(b1, '16:9')
         },
         section2_pain: {
           eyebrow: b2.eyebrow || '',
@@ -7224,7 +7416,7 @@ function buildCurrentTabSnapshotJson(stateOpt, tabIdOpt) {
           rec1_body: b4.rec1_body || '',
           rec2_title: b4.rec2_title || '',
           rec2_body: b4.rec2_body || '',
-          visual: slotLite(b4, b4.layout === 'profile_card' ? '3:4' : '4:3')
+          visual: slotLite(b4, b4.layout === 'profile_card' ? '3:4' : (b4.visual_source === 'must_use' ? 'auto' : '4:3'))
         },
         section5_cue: {
           eyebrow: b5.eyebrow || '',
@@ -9303,9 +9495,17 @@ function renderVisualStudioModal() {
   updateVisualStudioFrameSize(slotKey, obj, imgEl);
 
   const stPill = $('#vstudio-adjust-status');
+  const wmCutActive = !!(obj.watermark_cut && zm >= 114);
   if (stPill) {
     stPill.hidden = !hasRealImg;
-    stPill.textContent = '현재 ' + Math.round(zm) + '% · 드래그: 위치 이동 / 휠: 확대·축소';
+    stPill.textContent = wmCutActive
+      ? ('현재 ' + Math.round(zm) + '% · 워터마크 컷 적용')
+      : ('현재 ' + Math.round(zm) + '% · 드래그: 위치 이동 / 휠: 확대·축소');
+  }
+  const wmBtn = $('#btn-studio-watermark-cut');
+  if (wmBtn) {
+    wmBtn.hidden = !hasRealImg;
+    wmBtn.classList.toggle('active', wmCutActive);
   }
   const resetBtn = $('#btn-vstudio-reset');
   if (resetBtn) resetBtn.hidden = !hasRealImg;
@@ -9363,6 +9563,7 @@ function applySlotVisualImageDataUrl(slotKey, dataUrl, sourceTag) {
   obj.pos_x = 50;
   obj.pos_y = defY;
   obj.zoom = 100;
+  obj.watermark_cut = false;
   if (slotKey === 'thumb') renderT1(); else renderT2();
   renderQaPostItBanner();
   renderVisualStudioModal();
@@ -9388,6 +9589,7 @@ function applyStudioWheelZoom(deltaY, slotKeyOpt) {
   const step = deltaY < 0 ? 5 : -5;
   const nextZoom = Math.max(100, Math.min(220, Math.round((Number(obj.zoom) || 100) + step)));
   obj.zoom = nextZoom;
+  if (nextZoom < 114) obj.watermark_cut = false;
   obj.pos_x = Math.max(0, Math.min(100, obj.pos_x !== undefined ? Number(obj.pos_x) : 50));
   obj.pos_y = Math.max(0, Math.min(100, obj.pos_y !== undefined ? Number(obj.pos_y) : getSlotDefaultPosY(slotKey, obj)));
   syncLivePreviewSlotStyle(slotKey);
@@ -9415,6 +9617,22 @@ function applyStudioDragMove(dx, dy, startPosX, startPosY, frameW, frameH, imgW,
   return { pos_x: obj.pos_x, pos_y: obj.pos_y };
 }
 
+function applyStudioWatermarkCut(slotKeyOpt) {
+  const slotKey = slotKeyOpt !== undefined ? slotKeyOpt : activeVisualStudioSlot;
+  const obj = getSlotObj(slotKey);
+  if (!obj || !obj.visual_image) return null;
+  const curZoom = Math.round(Number(obj.zoom) || 100);
+  const nextZoom = Math.max(114, Math.min(220, curZoom));
+  obj.zoom = nextZoom;
+  obj.pos_x = 0;
+  obj.pos_y = 0;
+  obj.watermark_cut = true;
+  syncLivePreviewSlotStyle(slotKey);
+  renderVisualStudioModal();
+  toast('✨ 워터마크 1초 컷 적용 (' + nextZoom + '% · 좌상단 정렬) — 드래그로 얼굴 높이를 미세 조정할 수 있습니다.', { type: 'ok', ms: 2600 });
+  return { zoom: obj.zoom, pos_x: obj.pos_x, pos_y: obj.pos_y, watermark_cut: true };
+}
+
 function resetStudioAdjust(slotKeyOpt) {
   const slotKey = slotKeyOpt !== undefined ? slotKeyOpt : activeVisualStudioSlot;
   const obj = getSlotObj(slotKey);
@@ -9422,6 +9640,7 @@ function resetStudioAdjust(slotKeyOpt) {
   obj.pos_x = 50;
   obj.pos_y = getSlotDefaultPosY(slotKey, obj);
   obj.zoom = 100;
+  obj.watermark_cut = false;
   syncLivePreviewSlotStyle(slotKey);
   renderVisualStudioModal();
   toast('↺ 사진 위치와 배율(100%)을 정위치로 초기화했습니다.', { type: 'ok', ms: 2000 });
@@ -9608,6 +9827,9 @@ function bind() {
           }
           return;
         }
+        case 'vstudio-watermark-cut': {
+          return applyStudioWatermarkCut(activeVisualStudioSlot);
+        }
         case 'vstudio-reset': {
           return resetStudioAdjust(activeVisualStudioSlot);
         }
@@ -9627,6 +9849,7 @@ function bind() {
             obj.pos_x = 50;
             obj.pos_y = getSlotDefaultPosY(activeVisualStudioSlot, obj);
             obj.zoom = 100;
+            obj.watermark_cut = false;
             if (activeVisualStudioSlot === 'thumb') renderT1(); else renderT2();
             renderQaPostItBanner();
             renderVisualStudioModal();
@@ -10427,7 +10650,8 @@ function init() {
                 GOMAWARTALK_COCKPIT_SPEC_HEADER, TAB_SCOPE_MAP, SCOPE_TO_TAB_MAP, TAB_BRIEF_BTN_LABEL, EDITORIAL_SVG_ICON_KEYS_24,
                 isSlotMustUseActive, normalizeFrameRatio, getSlotFrameDimensions, computeSlotCropGeometry,
                 openVisualSlotStudio, closeVisualSlotStudio, renderVisualStudioModal, buildGeminiImagePromptCopyText,
-                applySlotVisualImageDataUrl, applySlotVisualFile, applyStudioWheelZoom, applyStudioDragMove, resetStudioAdjust, syncBlock4LayoutToggleUI,
+                applySlotVisualImageDataUrl, applySlotVisualFile, applyStudioWheelZoom, applyStudioDragMove, applyStudioWatermarkCut, resetStudioAdjust, syncBlock4LayoutToggleUI,
+                extractPartnerProfileFromCampaignData,
                 ensureHitlTab1GalleryArrays, compressGalleryImageFile, addImageToPartnerGallery, removeImageFromPartnerGallery,
                 buildCurrentTabSnapshotJson, buildGeminiMasterBriefing, parseGeminiCommandInput, applyGeminiMasterCommand, undoGeminiMasterCommand, updateGeminiConsoleUI,
                 classifyImageOrientation, applyMustUseImageToState, applyMustUseImageToSlot, copyReferenceImageToClipboard, downloadReferenceImage,

@@ -192,9 +192,9 @@ function run() {
 
   // [1] Static Integrity, Cache ?v=5.0.0, Strict File Lock & Zero Backticks
   logs.push('\n[1] Static Integrity, ?v=5.0.0, File Lock (InterviewBot/RagInterviewEngine/Proposal) & html2canvas Guard');
-  assert(lbHtml.includes('engines/ImageCapturer.js?v=5.2.1'), 'LandingBuilder.html cache-busts ImageCapturer.js?v=5.2.1');
-  assert(lbHtml.includes('engines/RagInterviewEngine.js?v=5.2.1'), 'LandingBuilder.html cache-busts RagInterviewEngine.js?v=5.2.1');
-  assert(lbHtml.includes('<small>V5.2.1</small>'), 'LandingBuilder.html nav badge updated to V5.2.1');
+  assert(lbHtml.includes('engines/ImageCapturer.js?v=5.2.2'), 'LandingBuilder.html cache-busts ImageCapturer.js?v=5.2.2');
+  assert(lbHtml.includes('engines/RagInterviewEngine.js?v=5.2.2'), 'LandingBuilder.html cache-busts RagInterviewEngine.js?v=5.2.2');
+  assert(lbHtml.includes('<small>V5.2.2</small>'), 'LandingBuilder.html nav badge updated to V5.2.2');
   assert(gsSrc.indexOf('`') === -1, 'Backend_Proxy.gs has strictly 0 backticks');
   assert(!/\uB274\uC2A4\uB808\uD130/.test(lbHtml + gsSrc), '0 banned newsletter words');
   assert(!/gemini-(1\.5|2\.0|2\.5)(?!-[a-z0-9-]*image)/i.test(lbHtml + gsSrc), '0 legacy text Gemini 1.5/2.0/2.5 references');
@@ -414,7 +414,7 @@ function run() {
   }
 
   assert(canvasCss.includes('.hero-promise-ico{width:76px;height:76px') && canvasCss.includes('.trust-card-ico{width:76px;height:76px') && canvasCss.includes('.cue-row-ico{width:62px;height:62px'), 'Block 1/4 (76x76px) and Block 5 (62x62px separated) standardize large mobile-crisp SVG icon badges');
-  assert(canvasCss.includes('.cue-row-left{display:inline-flex;align-items:center;justify-content:center;padding:12px 26px;border-radius:99px;background:var(--brand);color:#FFFFFF'), 'Block 5 left labels upgraded to high-contrast deep green capsule + #FFFFFF 36px Bold text');
+  assert(canvasCss.includes('.cue-row-left{display:inline-flex;align-items:center;justify-content:center;padding:10px 18px;min-width:168px;border-radius:99px;background:var(--brand);color:#FFFFFF'), 'Block 5 left labels upgraded to compact high-contrast deep green capsule + #FFFFFF 36px Bold text');
   assert(canvasCss.includes('.cue-fullbleed-cta{width:1000px;margin:0;'), 'Block 5 CTA fills full 1,000px width with 0px margin (full-bleed magazine ending)');
 
   console.log(logs.join('\n'));

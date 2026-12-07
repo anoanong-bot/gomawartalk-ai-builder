@@ -190,7 +190,7 @@ async function run() {
   // [1] Static Integrity, Cache Bust ?v=4.6.1 (InterviewBot) / ?v=4.6.0 (Locked LandingBuilder), Thinking Cap & Zero Forbidden Terms
   logs.push('\n[1] V4.5/V4.6.1 Static Integrity, Cache Bust ?v=4.6.1 & Zero Live-API Leaks');
   assert(botHtml.includes('engines/RagInterviewEngine.js?v=5.1.2'), 'InterviewBot.html loads RagInterviewEngine.js?v=5.1.2');
-  assert(lbHtml.includes('engines/RagInterviewEngine.js?v=5.2.1'), 'LandingBuilder.html loads RagInterviewEngine.js?v=5.2.1');
+  assert(lbHtml.includes('engines/RagInterviewEngine.js?v=5.2.2'), 'LandingBuilder.html loads RagInterviewEngine.js?v=5.2.2');
   assert(gsSrc.indexOf('`') === -1, 'Backend_Proxy.gs maintains 0 backticks');
   assert(!/gemini-(1\.5|2\.0|2\.5)(?!-[a-z0-9-]*image)/i.test(botHtml + lbHtml + engSrc + gsSrc), '0 legacy text gemini-1.5/2.0/2.5 references');
   assert(!/\uB274\uC2A4\uB808\uD130/.test(botHtml + lbHtml + engSrc + manualSrc + gsSrc), '0 banned newsletter words');

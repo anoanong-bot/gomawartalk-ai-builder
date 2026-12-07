@@ -1,11 +1,11 @@
 # 🤝 다음 세션 인수인계서 (`HANDOFF_NEXT_SESSION.md`)
 
-- **최종 갱신일시:** 2026-12-07 (KST · **V5.2.1 「비주얼 스튜디오 비율 연동 영문 분할·글자 방지 하이브리드 복사 가드 + `#studio-ratio-sync-hint` + 초기 `prompt_ko` 인쇄물 소품 순화」** 핀셋 패치 완료)
-- **기준 버전:** Master PRD V5.2.1 / `LandingBuilder.html` V5.2.1 (`?v=5.2.1`) / `InterviewBot.html` V5.1.2 (잠금 무변경, `?v=5.1.2`) / `engines/RagInterviewEngine.js` V5.1.2 (잠금 무변경) / `Backend_Proxy.gs` V5.0-visual-guards (잠금 무변경) / `Proposal.html` V4.6 (잠금 무변경) / `assets/gomawar-hand-only.png` V4.4.2 (`?v=4.6.0`) / `data/GomawartalkManual.js` V4.2
+- **최종 갱신일시:** 2026-12-07 (KST · **V5.2.2 「공감·스토리형 5대 시각·레이아웃 결함 교정 · 4단 `wide` 자격·이력 보드 상시 노출 & AI 원장님 프로필 · 스튜디오 『✨ 워터마크 1초 컷』」** 마감 패치 완료)
+- **기준 버전:** Master PRD V5.2.2 / `LandingBuilder.html` V5.2.2 (`?v=5.2.2`) / `InterviewBot.html` V5.1.2 (잠금 무변경, `?v=5.1.2`) / `engines/RagInterviewEngine.js` V5.1.2 (잠금 무변경) / `Backend_Proxy.gs` V5.0-visual-guards (잠금 무변경) / `Proposal.html` V4.6 (잠금 무변경) / `assets/gomawar-hand-only.png` V4.4.2 (`?v=4.6.0`) / `data/GomawartalkManual.js` V4.2
 - **본체 프로젝트 완공 목표일:** **2026년 11월 30일(월)** *(개발 팀장님 본체 어드민 내 구글 폼·시트 연동 마감일 **12월 7일**과 별도 구분)*
 - **핵심 워크스페이스:** `c:\gomawartalk-ai-builder`
 - **실서버 배포 URL:** `https://anoanong-bot.github.io/gomawartalk-ai-builder/`
-- **코드 검증 상태:** 전 파일 V8 구문 · 보안(비밀키 0건, 금지어 0건, 구형 모델 0건, 잠금 4종 `InterviewBot.html`/`engines/RagInterviewEngine.js`/`Proposal.html`/`Backend_Proxy.gs` `git diff` 0바이트) · **`tests/test_v52_cockpit_studio_overhaul.js`(67/67)** · **`tests/test_v51_step2_cockpit_hitl.js`(54/54)** · **`tests/test_v51_step1_interviewbot_hitl.js`(112/112)** · **`tests/test_v50_commercial_polish.js`(103/103)** · **`tests/test_v491_interviewbot_overhaul.js`(56/56)** · **`tests/test_v49_mobile_editorial_overhaul.js`(107/107)** · **`tests/test_v48_persuasion_styles.js`(139/139)** · **`tests/test_v47_landing_quality_surgery.js`(52/52)** · **`tests/test_v46_series_builder_and_ux.js`(110/110)** · **`tests/test_v45_token_guard_and_billing.js`(78/78)** · **`tests/test_v40_essence_upgrade.js`(236/236)** (총 **11대 스위트 1,114/1,114 PASS · 0 FAIL**)
+- **코드 검증 상태:** 전 파일 V8 구문 · 보안(비밀키 0건, 금지어 0건, 구형 모델 0건, 잠금 4종 `InterviewBot.html`/`engines/RagInterviewEngine.js`/`Proposal.html`/`Backend_Proxy.gs` `git diff` 0바이트) · **`tests/test_v522_empathy_story_polish.js`(51/51)** · **`tests/test_v52_cockpit_studio_overhaul.js`(67/67)** · **`tests/test_v51_step2_cockpit_hitl.js`(54/54)** · **`tests/test_v51_step1_interviewbot_hitl.js`(112/112)** · **`tests/test_v50_commercial_polish.js`(103/103)** · **`tests/test_v491_interviewbot_overhaul.js`(56/56)** · **`tests/test_v49_mobile_editorial_overhaul.js`(107/107)** · **`tests/test_v48_persuasion_styles.js`(139/139)** · **`tests/test_v47_landing_quality_surgery.js`(52/52)** · **`tests/test_v46_series_builder_and_ux.js`(110/110)** · **`tests/test_v45_token_guard_and_billing.js`(78/78)** · **`tests/test_v40_essence_upgrade.js`(236/236)** (총 **12대 스위트 1,165/1,165 PASS · 0 FAIL** + 헤드리스 Chrome CDP 실측/육안 검수 100% PASS)
 
 ---
 
@@ -827,3 +827,31 @@
 - **검증 및 파일 잠금:**
   - 잠금 4종(`InterviewBot.html`, `engines/RagInterviewEngine.js`, `Proposal.html`, `Backend_Proxy.gs`) **`git diff` 0바이트** 엄수.
   - `LandingBuilder.html` 버전 배지 `V5.2.1` / 캐시 쿼리 `?v=5.2.1` 갱신, 전 11대 자동화 테스트 스위트 **1,114/1,114 PASS (0 FAIL)** (`test_v52_cockpit_studio_overhaul.js` 67/67).
+
+---
+
+## 28. [2026-12-07 V5.2.2 완료] 『💛 공감·스토리형 (`empathy_story`)』 실전 출력 5대 시각·레이아웃 결함 교정 · 4단 `wide` 자격·이력 보드 상시 노출 & AI 원장님 프로필 · 스튜디오 『✨ 워터마크 1초 컷』 (`LandingBuilder.html` `?v=5.2.2`)
+
+### 완료된 기능
+- **[수술 1] 1단 약속 카드 단일 행 유지 & 흰 카드 고대비 강조 교정 + 웨이브 경계 `1px` 흰 실선 제거:**
+  - `.lb.hero` 연노랑 강조 스코프를 어두운 배경 요소로만 한정하고, 흰색 약속 카드(`.hero-overlap-card`) 내부 본문 `#1E293B` + `.hl-em`/`strong`/`b` 고대비 `--brand-card-em` (`computeBrandHarmonyTokens().cardEm`, WCAG `>= 7:1` 보장, `#1E3932` 실측 `15.28:1`) + 브랜드 틴트·하단 밑줄·`keep-all` 적용(심플 단일 행 구조 유지).
+  - `.lb.hero` 하단 `180deg` 솔리드 `gradEnd` 평탄화 + `.lb+.lb{margin-top:-2px}` + `.lb-divider` 상하 `-2px` 오버랩 및 풀블리드 `<rect>`/`y=88` 확장으로 `1,000px` 캡처 히어로-웨이브 경계 흰 실선 **`0px`** 달성.
+- **[수술 2] `empathy_story` 2·3·5단 시각 리듬 및 모바일 줄바꿈 정돈:**
+  - 2단 공감 체크 지그재그 오프셋 제거 ➔ 3개 카드 반듯한 일자 좌우 정렬(`painLeftDiff: 0`, `painWidthDiff: 0`) + 하단 다크 브릿지 박스 `keep-all` 균형 패딩.
+  - 초기 기본 슬롯 비율 리듬 최적화: **1단 Hero `16:9` ➔ 3단 실천 가이드 `4:3` ➔ 4단 진심 동행 `4:3`(AI 인물) / `auto`(실물 `must_use` 와이드)** (스튜디오 수동 `3:4`/`1:1` 변경 유지).
+  - 5단 안내 표 좌측 배지 컴팩트 고정 폭(`min-width: 168px`, `flex-shrink: 0`) + 우측 `value` 가용 폭 확장(`586px`, `44px` Pretendard, `keep-all`)으로 15~18자 문구 3행 모두 1줄(`59px`) 표시 달성.
+- **[수술 3] 4단 `진심 동행` `wide`/`profile_card` 양쪽 자격·이력 보드 상시 노출 & AI 원장님 프로필:**
+  - `wide` 모드에서도 ① 이름(`profile.name`) ➔ ② 핵심 자격 배지(`profile.badges`, `BCBA`/`QBA`/`KBA` 등 최대 6개) ➔ ③ 임상·경력 이력(`profile.bio`) ➔ ④ 철학 인용문(`stat_highlight`/`profile.quote`) 4대 계층 전수 렌더링(빈 필드만 조건부 숨김).
+  - `extractPartnerProfileFromCampaignData()` 신설로 초기 JSON 로드 시 인터뷰 원문·파트너 소개의 자격증·학위·임상 경력 자동 추출 보강.
+  - 실물 사진 부재 시(`source: "ai"`) 4단 초기 `prompt_ko`를 따뜻한 한국인 원장님/대표 전문가 1인 상반신 인물 프로필 실사로 세팅(비의료 의사 가운·청진기 배제 가드 유지, `must_use_images` 첨부 시 최우선 매핑 유지).
+- **[수술 4] 스튜디오 팝업 `[✨ 워터마크 1초 컷]` (`#btn-studio-watermark-cut`) 추가:**
+  - `[↺ 정위치 초기화]` 옆 버튼 1클릭(`applyStudioWatermarkCut`) 시 `zoom = Math.max(114, curZoom)` + `pos_x = 0, pos_y = 0` 즉시 적용(우측·하단 `>= 12.28%` 워터마크 구간 프레임 외곽 제거, 빈틈 `0px`), 상태 캡슐(`현재 114% · 워터마크 컷 적용`)·팝업·본문 프리뷰 동시 반영 + 직후 드래그 얼굴 높이 미세 조정 및 `bakeVisualSlotCropsForCapture()` 1:1 베이킹 완결.
+- **검증 및 파일 잠금:**
+  - 잠금 4종(`InterviewBot.html`, `engines/RagInterviewEngine.js`, `Proposal.html`, `Backend_Proxy.gs`) **`git diff` 0바이트** 엄수.
+  - 신규 `tests/test_v522_empathy_story_polish.js`(**51/51 PASS**) 포함 **전 12대 자동화 테스트 스위트 1,165/1,165 PASS (0 FAIL)**.
+  - 헤드리스 Chrome CDP(`1440×900` & `1,000px` `html2canvas` 캡처) 청라ABA(`empathy_story`) 실측/육안 검수 + `thumb`/`slot 1` 워터마크 컷 베이킹 캔버스 픽셀 전수 검사(워터마크 픽셀 **`0`개**, 빈 여백 픽셀 **`0`개**) **100% PASS**.
+
+### 다음 세션 체크리스트
+- [ ] **1순위 — 나머지 3대 설득 유형(`권위·전문가형`, `혜택·상품판매형`, `이벤트·모집형`) 실전 출력 검수 및 우측 웹 Gemini ↔ `LandingBuilder.html` V5.2.2 풀 E2E 드라이런**
+- [ ] **2순위 — 원격 저장소(`origin/master`) Push & GitHub Pages 실서버 확인 + `Backend_Proxy.gs` 실서버 배포 점검**
+- [ ] **3순위 — 카카오 `phone_number` / 모바일 `-401` P0 과제 점검 및 Wave 1 외부 스토어 공식 앱(Track B) 착수 준비**

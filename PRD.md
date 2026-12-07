@@ -1361,3 +1361,27 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
   3. **초기 `prompt_ko` 글자 유발 소품 단어 순화 (`buildKoreanSlotPrompt`):**
      - 초기 추천 한글 프롬프트에서 깨진 글자를 유발하던 `체크리스트`/`설문지`/`안내문` 표현을 `글자 없는 깔끔한 그림책`, `깨끗한 무지 노트` 등 시각 소품 표현으로 순화.
   4. **검증:** `tests/test_v52_cockpit_studio_overhaul.js`(**67/67 PASS**) 포함 전 11대 테스트 스위트 **1,114/1,114 PASS (0 FAIL)**.
+
+---
+
+## 35. V5.2.2 마감 패치 As-Built 동기화 — 『💛 공감·스토리형 (`empathy_story`)』 실전 출력 5대 시각·레이아웃 결함 교정 · 4단 자격·이력 보드 상시 노출 & AI 원장님 프로필 · 스튜디오 『✨ 워터마크 1초 컷』 (`LandingBuilder.html`)
+
+- **동기화 일자:** 2026-12-07 (`InterviewBot.html`, `engines/RagInterviewEngine.js`, `Proposal.html`, `Backend_Proxy.gs` 4종 **`git diff` 0바이트** 잠금 엄수, `LandingBuilder.html` `?v=5.2.2` / `V5.2.2`)
+- **핵심 구현 내역 (수술 1~4):**
+  1. **[수술 1] 1단 약속 카드 단일 행 유지 & 흰 카드 `strong`/`hl-em` 고대비 교정 + 웨이브 경계 `1px` 흰 실선 완전 제거:**
+     - `.lb.hero` 내부 어두운 배경용 연노랑(`--brand-on-accent`) 강조 스코프를 `.lb-title`/`.lb-sub`/`.sec-eyebrow-txt`로 한정하고, 흰색 약속 카드(`.hero-overlap-card`) 내부 일반 텍스트는 다크 차콜 `#1E293B`, `.hl-em`/`strong`/`b` 강조는 `computeBrandHarmonyTokens().cardEm` (`--brand-card-em`, 전 브랜드 컬러 WCAG 명도 대비 `>= 7:1` 수학적 보장, `#1E3932` 실측 `15.28:1`) + 브랜드 틴트 배경·하단 포인트 밑줄·`word-break: keep-all`로 교정(아이콘+1줄 심플 단일 행 레이아웃 유지).
+     - `.lb.hero` 하단 그라데이션을 `180deg` 솔리드 `gradEnd`로 평탄화하고, `.lb + .lb { margin-top: -2px }`, `.lb-divider` `display: block; margin-top: -2px; margin-bottom: -2px`, `renderSectionDividerSvg()` 풀블리드 `<rect x="-2" y="-2" width="1004" height="90">` + `y=88` 오버랩으로 `1,000px` 캡처 시 히어로-웨이브 경계 흰 실선 픽셀 **`0개`** 달성.
+  2. **[수술 2] `empathy_story` 2·3·5단 시각 리듬 및 모바일 줄바꿈 정돈:**
+     - 2단 공감 체크(`section2_pain`)에서 좌우 비대칭 지그재그(`align-left`/`align-right`) 오프셋을 제거하고 3개 카드 모두 반듯한 일자 좌우 정렬(`.pain-bubble-empathy`, `leftDiff === 0`, `widthDiff === 0`, 좌측 8px 포인트 보더 + 따옴표 SVG 배지)로 통일 + 하단 다크 브릿지 박스 `word-break: keep-all` 및 균형 패딩(`48px 52px`) 적용.
+     - 신규 캠페인 초기 슬롯 기본 프레임 비율을 **1단 Hero `16:9` ➔ 3단 실천 가이드 `4:3` ➔ 4단 진심 동행 `4:3`(AI 인물) / `auto`(실물 `must_use` 와이드)**의 가로 중심 리듬으로 최적화(스튜디오 팝업 `3:4`/`1:1` 수동 변경 유지).
+     - 5단 안내 표(`.cue-1col-list`)의 좌측 배지 그룹(`.cue-row-left`: `padding: 10px 18px; min-width: 168px; flex-shrink: 0`)을 컴팩트 고정 폭으로 정돈하고 우측 `.cue-row-val` 가용 폭을 `586px`까지 확장(`44px` Pretendard Bold, `word-break: keep-all`)해 15~18자 핵심 안내 문구가 3행 모두 깔끔한 1줄(`height 59px`)로 출력되도록 개선.
+  3. **[수술 3] 4단 `진심 동행 (section4_trust)` `wide`/`profile_card` 양쪽 자격·이력 보드 상시 노출 & AI 원장님 프로필:**
+     - `blockHTML()` 4단 `layout: "wide"` 모드에서도 비주얼 사진 바로 아래 `.stat-card-wrap.trust-wide-board` 내부에 **① 대표/원장 성함·기관명(`profile.name`) ➔ ② 핵심 자격·학위 알약 배지(`profile.badges`, 최대 6개, `36px` 고대비 브랜드 틴트 필) ➔ ③ 임상·경력 이력(`profile.bio`, `40px`) ➔ ④ 진심 동행 철학 인용문(`stat_highlight`/`profile.quote`)** 4대 계층을 전수 노출(실제로 비어 있는 필드만 조건부 숨김, `syncLandingFromDom` 양방향 동기화 포함).
+     - `extractPartnerProfileFromCampaignData()` 신설로 `stateFromData()` 초기 JSON 로드 시 인터뷰 원문·파트너 소개에서 `BCBA`, `QBA`, `KBA`, 학위(`박사`/`석사`), 임상 경력(`N년`) 및 핵심 이력을 누락 없이 자동 추출.
+     - `must_use_images` 첨부 시 최우선 매핑을 유지하되, 실물 사진이 없을 때(`source: "ai"`)는 4단 초기 `prompt_ko`를 따뜻한 한국인 원장님/대표 전문가 1인 상반신 인물 프로필 실사로 기본 세팅(비의료 업종 의사 흰 가운·청진기 배제 가드 유지).
+  4. **[수술 4] 스튜디오 팝업(`#visual-slot-studio-modal`) 『✨ 워터마크 1초 컷』 (`#btn-studio-watermark-cut`):**
+     - 팝업 프레임 컨트롤 바(`[↺ 정위치 초기화]` 옆)에 `[✨ 워터마크 1초 컷]` 버튼(`applyStudioWatermarkCut`) 추가.
+     - 클릭 즉시 `zoom = Math.max(114, curZoom)`, `pos_x = 0`, `pos_y = 0` 설정(우측·하단 가장자리 `>= 12.28%` 영역을 프레임 밖으로 제거, 빈틈 `0px`) ➔ 팝업 프리뷰·상태 캡슐(`현재 114% · 워터마크 컷 적용`)·본문 실시간 프리뷰 동시 반영 + 직후 드래그 미세 조정 및 `bakeVisualSlotCropsForCapture()` 1:1 오프스크린 캔버스 베이킹 완결.
+  5. **전 12대 자동화 테스트 스위트 & 헤드리스 Chrome CDP 픽셀 실측 검수:**
+     - 신규 `tests/test_v522_empathy_story_polish.js`(**51/51 PASS**) 포함 **전 12대 테스트 스위트 1,165/1,165 PASS (0 FAIL)**.
+     - 헤드리스 Chrome CDP(`1440×900` & `1,000px` `html2canvas` 실측)에서 청라ABA(`empathy_story`) 1단 약속 카드 강조 명도 대비 **`15.28:1`**, 히어로-웨이브 경계 흰 실선 **`0px`**, 2단 3카드 좌측 정렬 오차 **`0px`**, 4단 `wide` 모드 `BCBA · QBA · KBA · 임상 경력 12년` 노출, 5단 3행 1줄(`59px`), 그리고 `thumb`/`slot 1` `[✨ 워터마크 1초 컷]` 베이킹 캔버스 워터마크 픽셀 **`0`개** · 빈 여백 픽셀 **`0`개** 육안 및 픽셀 검수 **100% PASS**.

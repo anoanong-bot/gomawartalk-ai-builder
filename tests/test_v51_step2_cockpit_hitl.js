@@ -175,9 +175,9 @@ async function run() {
 
   // [1] Static Integrity, Cache ?v=5.1.0 & STRICT 4-FILE LOCK
   logs.push('\n[1] Static Integrity, ?v=5.1.0, V5.1 Badge & Strict 4-File Lock (InterviewBot/RagInterviewEngine/Proposal/Backend_Proxy)');
-  assert(lbHtml.includes('engines/ImageCapturer.js?v=5.2.3'), 'LandingBuilder.html loads ImageCapturer.js?v=5.2.3');
-  assert(lbHtml.includes('engines/RagInterviewEngine.js?v=5.2.3'), 'LandingBuilder.html loads RagInterviewEngine.js?v=5.2.3');
-  assert(lbHtml.includes('<small>V5.2.3</small>'), 'Top nav badge displays V5.2.3');
+  assert(lbHtml.includes('engines/ImageCapturer.js?v=5.2.4'), 'LandingBuilder.html loads ImageCapturer.js?v=5.2.4');
+  assert(lbHtml.includes('engines/RagInterviewEngine.js?v=5.2.4'), 'LandingBuilder.html loads RagInterviewEngine.js?v=5.2.4');
+  assert(lbHtml.includes('<small>V5.2.4</small>'), 'Top nav badge displays V5.2.4');
   assert(!/\uB274\uC2A4\uB808\uD130/.test(lbHtml), '0 banned newsletter words in LandingBuilder.html');
   assert(!/gemini-(1\.5|2\.0|2\.5)(?!-[a-z0-9-]*image)/i.test(lbHtml), '0 legacy text Gemini 1.5/2.0/2.5 references in LandingBuilder.html');
   assert(!/\uB300\uD45C\uB2D8|\uC0AC\uC7A5\uB2D8/.test(lbHtml), '0 banned honoree words in LandingBuilder.html');
@@ -493,7 +493,7 @@ async function run() {
   }
   assert(all24DistinctAndValid && svgBodies.size === 24, 'All 24 SVG icon keys render unique, valid 38x38px stroke-width=2.7 inline SVGs');
 
-  assert(lbHtml.includes('.hero-promise-ico{width:76px;height:76px') && lbHtml.includes('.trust-card-ico{width:76px;height:76px') && lbHtml.includes('.pain-svg-badge{width:74px;height:74px') && lbHtml.includes('.cue-row-ico{width:62px;height:62px'), 'CSS upgrades icon badges to 76px (Hero/Trust), 74px (Pain), and 62px separated circular badge (Block 5)');
+  assert(lbHtml.includes('.hero-promise-ico{width:76px;height:76px') && lbHtml.includes('.trust-card-ico{width:76px;height:76px') && lbHtml.includes('.pain-svg-badge{width:68px;height:68px') && lbHtml.includes('.cue-row-ico{width:62px;height:62px'), 'CSS upgrades icon badges to 76px (Hero/Trust), 68px circular/outline (Pain V5.2.4), and 62px separated circular badge (Block 5)');
   assert(lbHtml.includes('.trust-profile-photo-wrap{position:relative;width:340px;height:440px') && lbHtml.includes('.trust-profile-name{font-family:var(--font-head);font-size:48px') && lbHtml.includes('.trust-profile-badge{') && lbHtml.includes('font-size:36px') && lbHtml.includes('.trust-profile-bio{font-family:var(--font-body);font-size:40px'), 'Block 4 profile_card enforces 340x440 portrait frame, 48px name, 36px badges, 40px bio (>=36px mobile floor)');
 
   console.log(logs.join('\n'));

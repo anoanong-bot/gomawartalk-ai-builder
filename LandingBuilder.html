@@ -5,17 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>고마워톡 AI 캠페인 조종석 — LandingBuilder (Phase 2)</title>
 
-<!-- 명품 한글 웹폰트 5종 CDN 로드 (crossorigin="anonymous" — html2canvas 캡처 시 폰트 유지) -->
+<!-- V5.2.4: Pretendard 단일 명품 한글 서체 CDN 로드 (crossorigin="anonymous" — html2canvas 캡처 시 줄바꿈·베이스라인 100% 일치) -->
 <link rel="stylesheet" crossorigin="anonymous" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" crossorigin="anonymous" href="https://cdn.jsdelivr.net/gh/sun-typeface/SUITE@2/fonts/static/woff2/SUITE.css">
 
 <!-- 외부 라이브러리: vendor/ 로컬 번들 (file:// 더블클릭 + 오프라인에서도 100% 동작, CORS 없음) -->
 <script src="vendor/html2canvas.min.js"></script>
 <script src="vendor/jszip.min.js"></script>
 
 <!-- 범용 엔진 2종 (일반 <script src>, window 전역 등록) -->
-<script src="engines/ImageCapturer.js?v=5.2.3"></script>
-<script src="engines/RagInterviewEngine.js?v=5.2.3"></script>
+<script src="engines/ImageCapturer.js?v=5.2.4"></script>
+<script src="engines/RagInterviewEngine.js?v=5.2.4"></script>
 
 <!-- 고마워톡 전용 데이터 카트리지 3종 (window 전역 등록) -->
 <script src="data/GomawartalkManual.js"></script>
@@ -23,43 +22,6 @@
 <script src="data/IndustryPresets.js"></script>
 
 <style>
-/* 한글 웹폰트 @font-face 정의 (GmarketSans, S-Core Dream, MaruBuri) */
-@font-face{
-  font-family:'GmarketSans';
-  src:url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansMedium.woff') format('woff');
-  font-weight:500;font-style:normal;font-display:swap;
-}
-@font-face{
-  font-family:'GmarketSans';
-  src:url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansBold.woff') format('woff');
-  font-weight:700;font-style:normal;font-display:swap;
-}
-@font-face{
-  font-family:'SCoreDream';
-  src:url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/S-CoreDream-5Medium.woff') format('woff');
-  font-weight:500;font-style:normal;font-display:swap;
-}
-@font-face{
-  font-family:'SCoreDream';
-  src:url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/S-CoreDream-6Bold.woff') format('woff');
-  font-weight:700;font-style:normal;font-display:swap;
-}
-@font-face{
-  font-family:'SCoreDream';
-  src:url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/S-CoreDream-8Heavy.woff') format('woff');
-  font-weight:800;font-style:normal;font-display:swap;
-}
-@font-face{
-  font-family:'MaruBuri';
-  src:url('https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-Regular.woff2') format('woff2');
-  font-weight:400;font-style:normal;font-display:swap;
-}
-@font-face{
-  font-family:'MaruBuri';
-  src:url('https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-Bold.woff2') format('woff2');
-  font-weight:700;font-style:normal;font-display:swap;
-}
-
 :root{
   --purple:#6D28D9; --purple-md:#7C3AED; --purple-dk:#4C1D95; --purple-lt:#F5F3FF; --purple-bd:#DDD6FE;
   --yellow:#FACC15; --yellow-dk:#A16207; --yellow-lt:#FEF9C3;
@@ -71,20 +33,22 @@
   --shadow-sm:0 1px 2px rgba(15,23,42,.04);
   --shadow-card:0 1px 3px rgba(15,23,42,.05), 0 8px 24px -10px rgba(15,23,42,.08);
   --shadow-pop:0 12px 32px -8px rgba(15,23,42,.18);
-  /* 브랜드 컬러 (썸네일·랜딩·배너 캔버스 전용 — JS가 hex로 직접 계산해 주입, html2canvas 100% 호환) */
-  --brand:#4F46E5; --brand-primary:#4F46E5; --brand-dk:#3730A3; --brand-dkr:#1E1B4B; --brand-card-em:#1E1B4B; --brand-lt:#F7F5EF; --brand-pain-bg:#F7F5EF; --brand-trust-bg:#EDF3F0; --brand-card-tint:#F2F6F4; --brand-soft-hl:rgba(243,231,201,.78);
+  /* 브랜드 컬러 (썸네일·랜딩·배너 캔버스 전용 — JS가 hex/rgba로 직접 계산해 주입, html2canvas 100% 호환) */
+  --brand:#4F46E5; --brand-primary:#4F46E5; --brand-rgb:79, 70, 229; --brand-dk:#3730A3; --brand-dkr:#1E1B4B; --brand-card-em:#1E1B4B; --brand-lt:#F7F5EF; --brand-pain-bg:#F7F5EF; --brand-trust-bg:#EDF3F0; --brand-card-tint:#F2F6F4; --brand-soft-hl:rgba(243,231,201,.78);
+  --brand-bd-09:rgba(79,70,229,0.09); --brand-bd-11:rgba(79,70,229,0.11); --brand-bd-12:rgba(79,70,229,0.12); --brand-bd-13:rgba(79,70,229,0.13); --brand-bd-14:rgba(79,70,229,0.14); --brand-bd-20:rgba(79,70,229,0.20); --brand-bd-24:rgba(79,70,229,0.24);
+  --brand-tint-08:rgba(79,70,229,0.08); --brand-num-45:rgba(30,27,75,0.45); --brand-quote-40:rgba(79,70,229,0.40);
   --brand-thumb-feather:linear-gradient(90deg,rgb(79,70,229) 0%,rgb(79,70,229) 37%,rgba(79,70,229,.92) 46%,rgba(79,70,229,.52) 58%,rgba(79,70,229,.12) 73%,rgba(79,70,229,0) 88%);
   --brand-grad-start:#4F46E5; --brand-grad-mid:#3730A3; --brand-grad-end:#1E1B4B; --brand-glow:rgba(255,255,255,.16);
   --brand-on:#FFFFFF; --brand-on-sub:rgba(255,255,255,.90); --brand-on-accent:#F3E7C9;
   --brand-accent-bd:rgba(243,231,201,.44); --brand-badge-bg:rgba(255,255,255,.13);
   --brand-foot-bg:rgba(12,24,20,.46); --brand-spec-bg:rgba(255,255,255,.10); --brand-spec-bd:rgba(255,255,255,.20);
-  /* 4종 한글 웹폰트 테마 변수 (기본: ① 모던 임팩트 GmarketSans + Pretendard) */
-  --font-head:'GmarketSans','Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
-  --font-body:'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  /* V5.2.4: Pretendard 단일 서체 고정 (500/600/700/800 굵기 위계로만 대비 표현) */
+  --font-head:'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+  --font-body:'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased}
-body{font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;font-size:13.5px;color:var(--g700);background:#EEF2F6;word-break:keep-all;line-height:1.5}
+body{font-family:'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;font-size:13.5px;color:var(--g700);background:#EEF2F6;word-break:keep-all;line-height:1.5}
 button{font-family:inherit;font-size:12.5px;cursor:pointer;border:none;background:none;color:inherit;transition:background .15s,color .15s,border-color .15s,transform .1s,box-shadow .15s}
 button:active{transform:translateY(1px)}
 input,select,textarea{font-family:inherit;font-size:13px;color:var(--g700)}
@@ -301,10 +265,10 @@ body.capturing .thumb-edit-pill,body.capturing .thumb-must-badge,body.capturing 
 .mode:hover{border-color:var(--g300)}
 .mode:has(input:checked){border-color:var(--purple);background:var(--purple-lt);box-shadow:0 4px 14px -6px rgba(109,40,217,.25)}
 .mode input{accent-color:var(--purple);margin-top:3px}.mode b{display:block;font-size:13.5px;color:var(--g900)}.mode span{font-size:11.5px;color:var(--g500)}
-.font-toolbar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:linear-gradient(90deg,#F5F3FF,#EEF2FF);border:1px solid var(--purple-bd);border-radius:10px;flex-wrap:wrap}
-.font-toolbar b{font-size:12.5px;color:var(--purple-dk);display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
-.font-select{padding:7px 11px;border:1.5px solid var(--purple-bd);border-radius:8px;background:#fff;font-weight:700;font-size:12.5px;color:var(--g900);cursor:pointer;min-width:255px}
-.font-select:focus{outline:none;border-color:var(--purple)}
+.design-theme-toolbar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:linear-gradient(90deg,#F5F3FF,#EEF2FF);border:1px solid var(--purple-bd);border-radius:10px;flex-wrap:wrap}
+.design-theme-toolbar b{font-size:12.5px;color:var(--purple-dk);display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.design-theme-select{padding:7px 11px;border:1.5px solid var(--purple-bd);border-radius:8px;background:#fff;font-weight:700;font-size:12.5px;color:var(--g900);cursor:pointer;min-width:225px}
+.design-theme-select:focus{outline:none;border-color:var(--purple)}
 
 #lz{position:relative;overflow:hidden;background:#fff;border:1px solid var(--g300);border-radius:12px;box-shadow:0 16px 40px -12px rgba(15,23,42,.22);margin:0 auto 0 0}
 #lc{width:1000px;transform-origin:0 0;background:#FFFFFF;font-family:var(--font-body);word-break:keep-all;text-wrap:balance;letter-spacing:-0.025em}
@@ -357,19 +321,19 @@ body.capturing .thumb-edit-pill,body.capturing .thumb-must-badge,body.capturing 
 .lb.hero .hero-overlap-card .hl-em,.lb.hero .hero-overlap-card strong,.lb.hero .hero-overlap-card b,
 .hero-overlap-card .hl-em,.hero-overlap-card strong,.hero-overlap-card b{color:var(--brand-card-em,#132621);font-weight:800;background:transparent!important;background-image:none!important;border:none!important;border-bottom:none!important;padding:0!important;border-radius:0!important;box-shadow:none!important;word-break:keep-all}
 
-/* 섹션 2: 웜 크림 아이보리 (#F7F5EF) 배경 + 4대 설득 스타일 1열 일자 정렬 카드 + 실 DOM 좌측 포인트 바 + 안 A 순수 고대비 Bold + 균형 2줄 브릿지 배너 */
+/* 섹션 2: 웜 크림 아이보리 (#F7F5EF) 배경 + 왼쪽 세로 띠 0% · V5.2.4 디자인 테마 3종 정밀 대응 + 안 A 순수 고대비 Bold + 균형 2줄 브릿지 배너 */
 .lb.pain{background-color:var(--brand-pain-bg);background-image:linear-gradient(180deg,var(--brand-grad-end) 0px,var(--brand-grad-end) 12px,var(--brand-pain-bg) 12px,var(--brand-pain-bg) 100%);color:#191F28}
 .lb.pain .lb-title{font-size:68px;color:#191F28;line-height:1.22}
-.lb.pain .lb-list{width:900px;max-width:100%;list-style:none;margin-top:44px;display:flex;flex-direction:column;gap:24px}
-.lb.pain .lb-list li{width:100%;box-sizing:border-box;position:relative;display:flex;flex-direction:row;align-items:center;gap:24px;padding:38px 44px;background:#FFFFFF;border:1.5px solid rgba(15,23,42,.08);border-radius:28px;box-shadow:0 8px 24px -14px rgba(15,23,42,.10)}
-.lb.pain .lb-list li.pain-bubble-empathy{width:100%;margin-left:0;margin-right:0;position:relative;overflow:hidden;align-items:center;padding:38px 44px 38px 50px;border-radius:28px;border:1.5px solid rgba(15,23,42,.08)}
-.lb.pain .lb-list li.pain-bubble-empathy.align-left,.lb.pain .lb-list li.pain-bubble-empathy.align-right{margin-left:0;margin-right:0;position:relative;overflow:hidden;border-radius:28px;border:1.5px solid rgba(15,23,42,.08)}
-.pain-accent-bar{position:absolute;left:0;top:0;bottom:0;width:8px;background:var(--brand-primary,var(--brand));pointer-events:none;z-index:1}
-.pain-empathy-quote-svg{width:74px;height:74px;border-radius:20px;background:var(--brand-pain-bg);display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.lb.pain .lb-list li.pain-card-authority{position:relative;overflow:hidden;padding:38px 44px 38px 50px;border-radius:22px;border:1.5px solid rgba(15,23,42,.08);gap:28px}
-.pain-num-typo{font-family:var(--font-head);font-size:60px;font-weight:900;line-height:1;color:var(--brand);letter-spacing:-0.04em;flex-shrink:0;min-width:82px;text-align:center}
+.lb.pain .lb-list{width:900px;max-width:100%;list-style:none;margin-top:44px;display:flex;flex-direction:column;gap:24px;box-sizing:border-box}
+.lb.pain .lb-list li{width:100%;box-sizing:border-box;position:relative;display:flex;flex-direction:row;align-items:center;gap:24px;padding:38px 44px;background:#FFFFFF;border:1px solid var(--brand-bd-11);border-radius:24px;box-shadow:0 10px 28px rgba(15,23,42,.04)}
+.lb.pain .lb-list li.pain-bubble-empathy{width:100%;margin-left:0;margin-right:0;position:relative;overflow:hidden;align-items:center;padding:38px 44px;border-radius:24px;border:1px solid var(--brand-bd-11);box-shadow:0 10px 28px rgba(15,23,42,.04)}
+.lb.pain .lb-list li.pain-bubble-empathy.align-left,.lb.pain .lb-list li.pain-bubble-empathy.align-right{margin-left:0;margin-right:0;position:relative;overflow:hidden;border-radius:24px;border:1px solid var(--brand-bd-11)}
+.pain-ed-num{display:none;font-family:var(--font-head);font-size:44px;font-weight:800;line-height:1;color:var(--brand-num-45);letter-spacing:-0.03em;min-width:68px;flex-shrink:0;align-items:center}
+.pain-empathy-quote-svg{width:68px;height:68px;border-radius:50%;background:var(--brand-tint-08);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.lb.pain .lb-list li.pain-card-authority{position:relative;overflow:hidden;padding:38px 44px;border-radius:24px;border:1px solid var(--brand-bd-11);box-shadow:0 10px 28px rgba(15,23,42,.04);gap:28px}
+.pain-num-typo{font-family:var(--font-head);font-size:60px;font-weight:800;line-height:1;color:var(--brand);letter-spacing:-0.04em;flex-shrink:0;min-width:82px;text-align:center}
 .pain-num-divider{width:2px;height:66px;background:rgba(15,23,42,.12);flex-shrink:0}
-.pain-svg-badge{width:74px;height:74px;border-radius:20px;background:var(--brand-trust-bg);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.pain-svg-badge{width:68px;height:68px;border-radius:50%;background:var(--brand-tint-08);display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .lb.pain .li-text{font-size:46px;line-height:1.42;font-weight:500;color:#334155;letter-spacing:-0.025em}
 .lb.pain .pain-bubble-empathy .li-text{font-size:48px;line-height:1.42;font-weight:500;color:#334155}
 .pain-auth-hl,.pain-key-hl,.hl-em,
@@ -395,37 +359,40 @@ body.capturing .thumb-edit-pill,body.capturing .thumb-must-badge,body.capturing 
 .sol-item-head{font-family:var(--font-head);font-size:50px;font-weight:800;line-height:1.28;color:#191F28;letter-spacing:-0.025em;outline:none;cursor:text}
 .sol-item-sub{font-family:var(--font-body);font-size:44px;font-weight:600;line-height:1.46;color:#4E5968;letter-spacing:-0.02em;outline:none;cursor:text;white-space:pre-line}
 
-/* 섹션 4: 깨끗한 소프트 세이지 틴트 (#EDF3F0) + -56px 오버랩 철학 카드 + 순백 화이트 추천/혜택 카드 (진흙색 영구 퇴출) */
+/* 섹션 4: 깨끗한 소프트 세이지 틴트 (#EDF3F0) + 왼쪽 세로 띠 0% 정갈한 프로필·인용문 보드 (V5.2.4 디자인 테마 3종 대응) */
 .lb.trust{background-color:var(--brand-trust-bg);background-image:linear-gradient(180deg,#FFFFFF 0px,#FFFFFF 12px,var(--brand-trust-bg) 12px,var(--brand-trust-bg) 100%);color:#191F28}
 .lb.trust .lb-title{font-size:68px;color:#191F28;line-height:1.22}
-.stat-card-wrap{position:relative;z-index:3;margin:-56px 28px 40px;background:#FFFFFF;border:1.5px solid rgba(15,23,42,.08);border-left:10px solid var(--brand);border-radius:28px;padding:42px 46px;color:#191F28;box-shadow:0 20px 44px -18px rgba(15,23,42,.18);box-sizing:border-box}
+.trust-top-rule{display:none;position:absolute;top:0;left:0;right:0;height:3px;background:var(--brand-primary,var(--brand));pointer-events:none;z-index:2}
+.trust-quote-mark{display:block;font-family:var(--font-head);font-size:58px;font-weight:800;line-height:0.75;color:var(--brand-quote-40);margin-bottom:6px;user-select:none}
+.trust-ed-accent-line{display:none;width:40px;height:2px;background:var(--brand-primary,var(--brand));margin:28px 0 22px;flex-shrink:0}
+.stat-card-wrap{position:relative;overflow:hidden;z-index:3;margin:-56px 28px 40px;background:#FFFFFF;border:1px solid var(--brand-bd-12);border-radius:28px;padding:42px 46px;color:#191F28;box-shadow:0 12px 32px rgba(15,23,42,.05);box-sizing:border-box}
 .stat-card-wrap.no-overlap{margin:40px 0 36px}
 .stat-card-wrap.trust-wide-board{display:flex;flex-direction:column;gap:22px}
 .trust-wide-meta{display:flex;flex-direction:column;gap:16px}
-.trust-wide-quote-wrap{margin-top:4px;padding:24px 28px;border-radius:20px;background:var(--brand-pain-bg);border-left:8px solid var(--brand)}
+.trust-wide-quote-wrap{margin-top:4px;padding:34px 38px;border:none;border-radius:20px;background:var(--brand-pain-bg);display:flex;flex-direction:column}
 .lb-stat{font-family:var(--font-head);font-size:44px;font-weight:800;color:#191F28;line-height:1.42;letter-spacing:-0.025em;white-space:pre-line;word-break:keep-all}
 .trust-1col-stack{width:900px;max-width:100%;display:flex;flex-direction:column;gap:26px;box-sizing:border-box}
-.trust-check-card{width:100%;box-sizing:border-box;background:#FFFFFF;border:1.5px solid rgba(15,23,42,.08);border-radius:30px;padding:44px 48px;display:flex;flex-direction:column;gap:22px;box-shadow:0 10px 26px -16px rgba(15,23,42,.12)}
+.trust-check-card{width:100%;box-sizing:border-box;background:#FFFFFF;border:1px solid var(--brand-bd-12);border-radius:28px;padding:44px 48px;display:flex;flex-direction:column;gap:22px;box-shadow:0 10px 28px rgba(15,23,42,.04)}
 .trust-check-card.tone-white{background:#FFFFFF}
-.trust-check-card.trust-benefit-card{background:#FFFFFF;border-top:2px solid #D8C394;border-left:8px solid var(--brand)}
+.trust-check-card.trust-benefit-card{background:#FFFFFF;border:1px solid var(--brand-bd-12)}
 .trust-card-head{display:flex;align-items:center;gap:18px}
-.trust-card-ico{width:76px;height:76px;border-radius:20px;background:var(--brand-trust-bg);display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.trust-check-card.trust-benefit-card .trust-card-ico{background:#F7F5EF}
+.trust-card-ico{width:76px;height:76px;border-radius:50%;background:var(--brand-tint-08);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.trust-check-card.trust-benefit-card .trust-card-ico{background:var(--brand-pain-bg)}
 .trust-check-title{font-family:var(--font-head);font-size:36px;font-weight:800;color:var(--brand);line-height:1.25}
 .trust-check-b{font-family:var(--font-body);font-size:46px;color:#191F28;line-height:1.44;font-weight:700;letter-spacing:-0.02em;white-space:pre-line}
 
-/* V5.1 4단 세로 인물 프로필 소개 카드 (layout: "profile_card", 1,000px 캔버스 · 정수리 여백 8% 보호 · 최소 폰트 36px 엄수) */
-.trust-profile-card{width:900px;max-width:100%;box-sizing:border-box;margin:40px 0 36px;background:#FFFFFF;border:1.5px solid rgba(15,23,42,.08);border-radius:34px;padding:42px;display:flex;flex-direction:row;align-items:stretch;gap:38px;box-shadow:0 16px 38px -16px rgba(15,23,42,.16)}
-.trust-profile-photo-wrap{position:relative;width:340px;height:440px;flex-shrink:0;border-radius:28px;overflow:hidden;background:#EEF0F3;border:1.5px solid rgba(15,23,42,.08)}
+/* V5.2.4 4단 세로 인물 프로필 소개 카드 (layout: "profile_card", 왼쪽 세로 띠 0%, 1,000px 캔버스 · 정수리 여백 8% 보호 · 최소 폰트 36px 엄수) */
+.trust-profile-card{position:relative;overflow:hidden;width:900px;max-width:100%;box-sizing:border-box;margin:40px 0 36px;background:#FFFFFF;border:1px solid var(--brand-bd-12);border-radius:28px;padding:42px;display:flex;flex-direction:row;align-items:stretch;gap:38px;box-shadow:0 12px 32px rgba(15,23,42,.05)}
+.trust-profile-photo-wrap{position:relative;width:340px;height:440px;flex-shrink:0;border-radius:24px;overflow:hidden;background:#EEF0F3;border:1px solid var(--brand-bd-12)}
 .trust-profile-photo-wrap.ratio-auto{height:auto}
 .trust-profile-photo-wrap.ratio-auto .lb-visual-img{height:auto;object-fit:contain}
 .trust-profile-photo-wrap .lb-visual-img{width:100%;height:100%;object-fit:cover;object-position:center 8%;display:block}
 .trust-profile-info{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:20px}
-.trust-profile-name{font-family:var(--font-head);font-size:48px;font-weight:900;line-height:1.22;letter-spacing:-0.03em;color:#191F28}
+.trust-profile-name{font-family:var(--font-head);font-size:48px;font-weight:800;line-height:1.22;letter-spacing:-0.03em;color:#191F28}
 .trust-profile-badges{display:flex;flex-wrap:wrap;gap:12px}
-.trust-profile-badge{display:inline-flex;align-items:center;padding:10px 22px;border-radius:99px;background:var(--brand-trust-bg);border:1.5px solid rgba(15,23,42,.10);color:var(--brand-card-em,var(--brand-dkr));font-family:var(--font-body);font-size:36px;font-weight:800;line-height:1.2}
-.trust-profile-bio{font-family:var(--font-body);font-size:40px;font-weight:600;line-height:1.44;color:#334155;letter-spacing:-0.02em;white-space:pre-line}
-.trust-profile-quote{padding:22px 26px;border-radius:22px;background:var(--brand-pain-bg);border-left:8px solid var(--brand);font-family:var(--font-head);font-size:40px;font-weight:800;line-height:1.4;color:#191F28;white-space:pre-line}
+.trust-profile-badge{display:inline-flex;align-items:center;padding:10px 22px;border-radius:99px;background:var(--brand-trust-bg);border:1px solid var(--brand-bd-12);color:var(--brand-card-em,var(--brand-dkr));font-family:var(--font-body);font-size:36px;font-weight:700;line-height:1.2}
+.trust-profile-bio{font-family:var(--font-body);font-size:40px;font-weight:500;line-height:1.44;color:#334155;letter-spacing:-0.02em;white-space:pre-line}
+.trust-profile-quote{padding:34px 38px;border:none;border-radius:20px;background:var(--brand-pain-bg);font-family:var(--font-head);font-size:40px;font-weight:800;line-height:1.4;color:#191F28;white-space:pre-line;display:flex;flex-direction:column}
 
 /* 섹션 5: 상단 순백 화이트 (#FFFFFF) 3행 요약(좌측 독립 62px 소프트 틴트 SVG 배지 + 딥 그린 캡슐 라벨) + SVG 디바이더 + 하단 풀블리드 매거진 엔딩 */
 .lb.cue{background-color:#FFFFFF;background-image:linear-gradient(180deg,var(--brand-trust-bg) 0px,var(--brand-trust-bg) 12px,#FFFFFF 12px,#FFFFFF 100%);color:#191F28;align-items:stretch;text-align:left}
@@ -807,15 +774,15 @@ body:not(.wz-on) .wz-only{display:none}
 #lc[data-style="empathy_story"] .trust-check-card{border-radius:34px}
 #lc[data-style="empathy_story"] .pain-bottom-quote{border-radius:36px}
 
-/* ② 권위·전문가형: 우상단 포인트 에디토리얼 프레임 + 크림 골드/그린 이중 포인트 바 + 절도 있는 매거진 리듬 */
+/* ② 권위·전문가형: 우상단 포인트 에디토리얼 프레임 + 상단 포인트 바 + 절도 있는 매거진 리듬 (왼쪽 세로 띠 0%) */
 #lc[data-style="authority_expert"] .lb-visual-slot{border-radius:20px 88px 20px 20px;border:2px solid var(--brand-accent-bd)}
 #lc[data-style="authority_expert"] .hero-overlap-card{border-radius:22px;border-top:6px solid var(--brand-on-accent)}
-#lc[data-style="authority_expert"] .sol-step-card{border-radius:22px;border-top:5px solid var(--brand);border-left:1.5px solid rgba(15,23,42,.10)}
+#lc[data-style="authority_expert"] .sol-step-card{border-radius:22px;border:1px solid var(--brand-bd-12);border-top:4px solid var(--brand)}
 #lc[data-style="authority_expert"] .sol-num-typo{border-radius:12px;background:var(--brand);color:var(--brand-on)}
-#lc[data-style="authority_expert"] .stat-card-wrap{border-radius:20px;border:2px solid #D8C394;border-left:10px solid var(--brand);box-shadow:0 20px 44px -18px rgba(15,23,42,.18)}
-#lc[data-style="authority_expert"] .trust-check-card{border-radius:22px;border-top:5px solid var(--brand)}
-#lc[data-style="authority_expert"] .trust-check-card.trust-benefit-card{border-top:2px solid #D8C394;border-left:8px solid var(--brand)}
-#lc[data-style="authority_expert"] .cue-1col-list{border-radius:24px;border:1.5px solid rgba(15,23,42,.12)}
+#lc[data-style="authority_expert"] .stat-card-wrap{border-radius:24px;border:1px solid var(--brand-bd-12);box-shadow:0 12px 32px rgba(15,23,42,.05)}
+#lc[data-style="authority_expert"] .trust-check-card{border-radius:24px;border:1px solid var(--brand-bd-12)}
+#lc[data-style="authority_expert"] .trust-check-card.trust-benefit-card{border:1px solid var(--brand-bd-12)}
+#lc[data-style="authority_expert"] .cue-1col-list{border-radius:24px;border:1px solid var(--brand-bd-12)}
 
 /* ③ 혜택·상품판매형: 큼직한 48px 라운드 쇼케이스 프레임 + 크림 골드 플로팅 혜택 오버랩 */
 #lc[data-style="benefit_commerce"] .lb-visual-slot{border-radius:48px}
@@ -826,8 +793,68 @@ body:not(.wz-on) .wz-only{display:none}
 /* ④ 이벤트·모집형: 포스터형 프레임 + 세션 하이라이트 오버랩 */
 #lc[data-style="event_recruit"] .lb-visual-slot{border-radius:36px 36px 20px 20px}
 #lc[data-style="event_recruit"] .hero-overlap-card{border-radius:28px;border-top:8px solid var(--brand-on-accent)}
-#lc[data-style="event_recruit"] .sol-step-card{border-radius:24px;border:1.5px solid rgba(15,23,42,.10)}
+#lc[data-style="event_recruit"] .sol-step-card{border-radius:24px;border:1px solid var(--brand-bd-12)}
 #lc[data-style="event_recruit"] .sol-num-typo{border-radius:12px;background:var(--brand-dk);color:var(--brand-on)}
+
+/* ── V5.2.4: Pretendard 기반 『🎨 디자인 테마 3종』 (왼쪽 세로 띠 0% · html2canvas 100% 동일 렌더링) ── */
+/* 테마 ① soft_card — 톤온톤 소프트 카드 (토스·애플·프리미엄 클리닉 감성, 기본값) */
+#lc[data-design-theme="soft_card"] .lb.pain .lb-list{background:transparent;border:none;border-radius:0;box-shadow:none;padding:0;gap:24px}
+#lc[data-design-theme="soft_card"] .lb.pain .lb-list li{background:#FFFFFF;border-radius:24px;border:1px solid var(--brand-bd-11);box-shadow:0 10px 28px rgba(15,23,42,.04);padding:38px 44px}
+#lc[data-design-theme="soft_card"] .pain-ed-num{display:none}
+#lc[data-design-theme="soft_card"] .pain-empathy-quote-svg,
+#lc[data-design-theme="soft_card"] .pain-svg-badge{width:68px;height:68px;border-radius:50%;background:var(--brand-tint-08);border:none}
+#lc[data-design-theme="soft_card"] .stat-card-wrap,
+#lc[data-design-theme="soft_card"] .trust-profile-card{background:#FFFFFF;border-radius:28px;border:1px solid var(--brand-bd-12);box-shadow:0 12px 32px rgba(15,23,42,.05)}
+#lc[data-design-theme="soft_card"] .trust-top-rule{display:none}
+#lc[data-design-theme="soft_card"] .trust-wide-quote-wrap,
+#lc[data-design-theme="soft_card"] .trust-profile-quote{background:var(--brand-pain-bg);border:none;border-radius:20px;padding:34px 38px}
+#lc[data-design-theme="soft_card"] .trust-quote-mark{display:block}
+#lc[data-design-theme="soft_card"] .trust-ed-accent-line{display:none}
+#lc[data-design-theme="soft_card"] .trust-check-card,
+#lc[data-design-theme="soft_card"] .trust-check-card.trust-benefit-card{background:#FFFFFF;border-radius:28px;border:1px solid var(--brand-bd-12);box-shadow:0 10px 28px rgba(15,23,42,.04)}
+#lc[data-design-theme="soft_card"] .sol-step-card{border-radius:28px;border:1px solid var(--brand-bd-11);box-shadow:0 10px 28px rgba(15,23,42,.035)}
+
+/* 테마 ② editorial_sheet — 에디토리얼 매거진 시트 (1장 통합 시트 + 01/02/03 넘버링 + 수평 헤어라인 + 노박스 인용문) */
+#lc[data-design-theme="editorial_sheet"] .lb.pain .lb-list{background:#FFFFFF;border-radius:28px;border:1px solid var(--brand-bd-13);box-shadow:0 8px 24px rgba(15,23,42,.035);padding:12px 44px;gap:0}
+#lc[data-design-theme="editorial_sheet"] .lb.pain .lb-list li{background:transparent;border:none;border-radius:0;box-shadow:none;padding:34px 4px;border-bottom:1px solid var(--brand-bd-09);gap:24px}
+#lc[data-design-theme="editorial_sheet"] .lb.pain .lb-list li:last-child{border-bottom:none}
+#lc[data-design-theme="editorial_sheet"] .pain-ed-num{display:inline-flex}
+#lc[data-design-theme="editorial_sheet"] .pain-empathy-quote-svg,
+#lc[data-design-theme="editorial_sheet"] .pain-svg-badge,
+#lc[data-design-theme="editorial_sheet"] .pain-num-typo,
+#lc[data-design-theme="editorial_sheet"] .pain-num-divider{display:none}
+#lc[data-design-theme="editorial_sheet"] .stat-card-wrap,
+#lc[data-design-theme="editorial_sheet"] .trust-profile-card{background:#FFFFFF;border-radius:28px;border:1px solid var(--brand-bd-13);box-shadow:0 8px 24px rgba(15,23,42,.035)}
+#lc[data-design-theme="editorial_sheet"] .trust-top-rule{display:none}
+#lc[data-design-theme="editorial_sheet"] .trust-wide-quote-wrap,
+#lc[data-design-theme="editorial_sheet"] .trust-profile-quote{background:transparent;border:none;border-radius:0;padding:0;margin-top:0}
+#lc[data-design-theme="editorial_sheet"] .trust-quote-mark{display:none}
+#lc[data-design-theme="editorial_sheet"] .trust-ed-accent-line{display:block;width:40px;height:2px;background:var(--brand-primary,var(--brand));margin:28px 0 22px}
+#lc[data-design-theme="editorial_sheet"] .trust-profile-badge{background:var(--brand-pain-bg);border:1px solid var(--brand-bd-13)}
+#lc[data-design-theme="editorial_sheet"] .trust-check-card,
+#lc[data-design-theme="editorial_sheet"] .trust-check-card.trust-benefit-card{background:#FFFFFF;border-radius:26px;border:1px solid var(--brand-bd-13);box-shadow:0 8px 24px rgba(15,23,42,.035)}
+#lc[data-design-theme="editorial_sheet"] .sol-step-card{background:#FFFFFF;border-radius:26px;border:1px solid var(--brand-bd-13);box-shadow:0 8px 24px rgba(15,23,42,.035)}
+
+/* 테마 ③ hairline_frame — 헤어라인 스펙 프레임 (무그림자 1.5px 크리스프 프레임 + 3px 상단 탑 라인 + 아웃라인 배지 + 상하 헤어라인 인용) */
+#lc[data-design-theme="hairline_frame"] .lb.pain .lb-list{background:transparent;border:none;border-radius:0;box-shadow:none;padding:0;gap:20px}
+#lc[data-design-theme="hairline_frame"] .lb.pain .lb-list li{background:#FFFFFF;border-radius:16px;border:1.5px solid var(--brand-bd-20);box-shadow:none;padding:36px 42px}
+#lc[data-design-theme="hairline_frame"] .pain-ed-num{display:none}
+#lc[data-design-theme="hairline_frame"] .pain-empathy-quote-svg,
+#lc[data-design-theme="hairline_frame"] .pain-svg-badge{width:68px;height:68px;border-radius:14px;background:#FFFFFF;border:1.5px solid var(--brand-bd-24)}
+#lc[data-design-theme="hairline_frame"] .stat-card-wrap,
+#lc[data-design-theme="hairline_frame"] .trust-profile-card{background:#FFFFFF;border-radius:20px;border:1.5px solid var(--brand-bd-20);box-shadow:none}
+#lc[data-design-theme="hairline_frame"] .trust-top-rule{display:block}
+#lc[data-design-theme="hairline_frame"] .trust-profile-badge{background:#FFFFFF;border:1.5px solid var(--brand-bd-24);color:var(--brand-card-em,var(--brand-dkr))}
+#lc[data-design-theme="hairline_frame"] .trust-wide-quote-wrap,
+#lc[data-design-theme="hairline_frame"] .trust-profile-quote{background:transparent;border:none;border-top:1px solid var(--brand-bd-14);border-bottom:1px solid var(--brand-bd-14);border-radius:0;padding:24px 4px;margin-top:8px}
+#lc[data-design-theme="hairline_frame"] .trust-quote-mark,
+#lc[data-design-theme="hairline_frame"] .trust-ed-accent-line{display:none}
+#lc[data-design-theme="hairline_frame"] .trust-check-card,
+#lc[data-design-theme="hairline_frame"] .trust-check-card.trust-benefit-card{background:#FFFFFF;border-radius:16px;border:1.5px solid var(--brand-bd-20);box-shadow:none}
+#lc[data-design-theme="hairline_frame"] .trust-card-ico{background:#FFFFFF;border:1.5px solid var(--brand-bd-24);border-radius:14px}
+#lc[data-design-theme="hairline_frame"] .sol-step-card{background:#FFFFFF;border-radius:16px;border:1.5px solid var(--brand-bd-20);box-shadow:none}
+#lc[data-design-theme="hairline_frame"] .hero-overlap-card{border-radius:20px;border:1.5px solid var(--brand-bd-20);box-shadow:none}
+#lc[data-design-theme="hairline_frame"] .cue-1col-list{background:#FFFFFF;border-radius:20px;border:1.5px solid var(--brand-bd-20);box-shadow:none}
 
 /* V5.0 사이드바 로고 자동 투명화 토글 & 비율 배지 */
 .logo-clean-bar{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 9px;border-radius:8px;background:#fff;border:1px solid var(--g200);font-size:11px;font-weight:700;color:var(--g700)}
@@ -860,6 +887,16 @@ body:not(.wz-on) .wz-only{display:none}
 }
 #gemini-cmd-input::placeholder{color:rgba(203,213,225,.65)}
 #gemini-cmd-input:focus{outline:none;border-color:#A5B4FC;box-shadow:0 0 0 3px rgba(99,102,241,.28);background:rgba(15,23,42,.92)}
+.gfc-visual-lock-row{
+  display:flex;align-items:center;gap:7px;padding:7px 10px;border-radius:9px;
+  background:rgba(16,185,129,.16);border:1px solid rgba(16,185,129,.45);
+  color:#ECFDF5;font-size:11.5px;font-weight:800;cursor:pointer;user-select:none;
+  transition:background .15s,border-color .15s,color .15s;
+}
+.gfc-visual-lock-row.off{background:rgba(148,163,184,.14);border-color:rgba(148,163,184,.36);color:#CBD5E1}
+.gfc-visual-lock-row input{accent-color:#10B981;width:15px;height:15px;cursor:pointer;flex-shrink:0}
+.gfc-visual-lock-pill{margin-left:auto;padding:2px 7px;border-radius:99px;font-size:10px;font-weight:900;background:#10B981;color:#06281E}
+.gfc-visual-lock-row.off .gfc-visual-lock-pill{background:rgba(148,163,184,.32);color:#E2E8F0}
 .gfc-actions{display:flex;gap:6px;align-items:center}
 .gfc-apply-btn{flex:1.4;padding:9px 10px;border-radius:9px;background:linear-gradient(135deg,#7C3AED,#4F46E5);color:#FFFFFF;font-size:12px;font-weight:900;box-shadow:0 4px 12px rgba(79,70,229,.35)}
 .gfc-apply-btn:hover{filter:brightness(1.08)}
@@ -976,7 +1013,7 @@ body:not(.wz-on) .wz-only{display:none}
 
 <!-- ═════════ 상단 글로벌 네비게이션 ═════════ -->
 <nav id="nav">
-  <div class="brand"><span class="brand-mark">🎯</span>고마워톡 조종석 <small>V5.2.3</small></div>
+  <div class="brand"><span class="brand-mark">🎯</span>고마워톡 조종석 <small>V5.2.4</small></div>
   <div class="menus">
     <button class="menu-btn on" id="menu-admin" data-menu="admin">📋 고마워톡 5대 탭 작업실</button>
     <button class="menu-btn" id="menu-webzine" data-menu="webzine">✨ 모바일 웹진 스튜디오</button>
@@ -1012,11 +1049,16 @@ body:not(.wz-on) .wz-only{display:none}
     </div>
     <button type="button" class="gfc-copy-btn" id="btn-copy-gemini-brief" data-act="copy-gemini-brief">📋 현재 탭(1.신청페이지) 브리핑 복사</button>
     <textarea id="gemini-cmd-input" rows="7" spellcheck="false" placeholder='우측 모니터 웹 Gemini가 출력한 현재 탭 JSON(코드블록 포함 가능)을 그대로 붙여넣으세요.&#10;예) {"schema":"gmt-hitl-v5.2","scope":"tab1_landing","mode":"patch","verbatim_lock":true,...}'></textarea>
+    <label class="gfc-visual-lock-row" id="gfc-visual-lock-row" title="켜두면 Gemini JSON 명령어를 적용해도 내가 넣은 사진·비율·드래그 위치·워터마크 컷·4단 레이아웃·로고가 절대 초기화되지 않습니다">
+      <input type="checkbox" id="chk-lock-visual-state" checked>
+      <span>🔒 내 사진·비율·구도 보호</span>
+      <small class="gfc-visual-lock-pill" id="visual-lock-state-pill">ON</small>
+    </label>
     <div class="gfc-actions">
       <button type="button" class="gfc-apply-btn" id="btn-apply-gemini-cmd" data-act="apply-gemini-cmd">⚡ 명령어 적용 (현재 탭/전체 자동인식)</button>
       <button type="button" class="gfc-undo-btn" id="btn-undo-gemini-cmd" data-act="undo-gemini-cmd" disabled>↩ Undo (0)</button>
     </div>
-    <div class="gfc-status" id="gemini-cmd-status">조종석 유료 이미지 API 0건 · 해당 탭만 독립 반영 · 기존 슬롯 사진 100% 보존</div>
+    <div class="gfc-status" id="gemini-cmd-status">조종석 유료 이미지 API 0건 · 🔒 사진·비율·구도 보호 ON · 문구/컬러/테마만 안전 반영</div>
   </div>
 
   <div class="sec">
@@ -1188,12 +1230,7 @@ body:not(.wz-on) .wz-only{display:none}
       <div class="card" style="flex:0 0 auto">
         <div class="card-h">
           <h3>🖼️ 대표 썸네일 캡처기</h3><span class="badge">500×280px · 16:9</span>
-          <select class="font-select" data-font-theme style="margin-left:auto;min-width:230px;padding:5px 9px;font-size:12px" title="썸네일·랜딩 한글 웹폰트 테마 실시간 전환">
-            <option value="modern">① 모던 임팩트 (GmarketSans + Pretendard)</option>
-            <option value="edu">② 교육·특강 정석 (S-Core Dream + Pretendard)</option>
-            <option value="serif">③ 전문가·품격 명조 (MaruBuri + Pretendard)</option>
-            <option value="round">④ 소프트 라운드 (SUITE)</option>
-          </select>
+          <span class="badge g" style="margin-left:auto">Pretendard 단일 서체</span>
         </div>
         <div class="card-b">
           <div class="thumb-frame" id="thumb-frame-wrap" data-open-vstudio="thumb">
@@ -1262,13 +1299,12 @@ body:not(.wz-on) .wz-only{display:none}
     <div class="card">
       <div class="card-h">
         <h3>📐 1,000px 신청페이지 출력 · 프리뷰 클릭 편집</h3><span class="badge">가로 1,000px 고정</span><span class="badge g">🖱️ 사진 클릭 ➔ Ctrl+V · 마우스 Adjust</span>
-        <div class="font-toolbar" style="margin-left:auto;padding:5px 10px">
-          <b>🔤 폰트 테마:</b>
-          <select class="font-select" data-font-theme>
-            <option value="modern">① 모던 임팩트 (GmarketSans + Pretendard)</option>
-            <option value="edu">② 교육·특강 정석 (S-Core Dream + Pretendard)</option>
-            <option value="serif">③ 전문가·품격 명조 (MaruBuri + Pretendard)</option>
-            <option value="round">④ 소프트 라운드 (SUITE)</option>
+        <div class="design-theme-toolbar" style="margin-left:auto;padding:5px 10px">
+          <b>🎨 디자인 테마:</b>
+          <select class="design-theme-select" id="sel-design-theme" data-design-theme title="랜딩페이지 카드·인용문 에디토리얼 디자인 테마 실시간 전환 (Pretendard 단일 서체 · 왼쪽 세로 띠 0%)">
+            <option value="soft_card">① 톤온톤 소프트 카드 (기본)</option>
+            <option value="editorial_sheet">② 에디토리얼 매거진 시트</option>
+            <option value="hairline_frame">③ 헤어라인 스펙 프레임</option>
           </select>
         </div>
       </div>
@@ -3869,6 +3905,7 @@ function blankState() {
     platform: { source_platform: 'NATIVE', credit_balance: null, external_mapping: null },
     pinned_consult_notes: [],
     verbatim_lock: false,
+    designTheme: 'soft_card',
     hitl: {
       raw_interview_log: [],
       direction_brief: null,
@@ -3877,12 +3914,12 @@ function blankState() {
     },
     meta: { use_webzine: false, webzine_base_url: 'https://gomawartalk.com/webzine/sample.html', industry_code: '', landing_style: 'empathy_story', landing_style_source: 'inferred' },
     partner: { owner_name: '', channel_name: '장희지 수학학원', channel_id_num: '15', current_plan: 'STARTER', pro_upgrade_requested: false },
-    brand: { primary: '#4F46E5', secondary: '#EEF2FF', logo: null, logo_raw: null, logo_auto_clean: true, logo_meta: { shape: 'square', aspectRatio: 1, hasOpaqueColorBg: false, bgCleaned: false, padColor: '#FFFFFF' }, font_theme: 'modern' },
+    brand: { primary: '#4F46E5', secondary: '#EEF2FF', logo: null, logo_raw: null, logo_auto_clean: true, logo_meta: { shape: 'square', aspectRatio: 1, hasOpaqueColorBg: false, bgCleaned: false, padColor: '#FFFFFF' }, design_theme: 'soft_card' },
     t1: {
       badge: '', headline: '', subtext: '', title: '', desc: '', apply: '', cancel: '', bg_image: null, form_only_mode: false,
-      show_visual: true, imagePrompt: '', prompt_ko: '', prompt_en: '', dirty_ko: false,
-      frame_ratio: '4:3', pos_x: 50, pos_y: 15, zoom: 100, must_use_protected: false,
-      stock_index: 0, visual_image: null, visual_source: ''
+      show_visual: true, hidden: false, imagePrompt: '', prompt_ko: '', prompt_en: '', dirty_ko: false,
+      frame_ratio: '4:3', pos_x: 50, pos_y: 15, zoom: 100, must_use_protected: false, must_use_index: null,
+      stock_index: 0, visual_image: null, visual_source: '', source: ''
     },
     t2: { output_mode: 'FULL', bg_color: '#F8FAFC', use_shorts: false, shorts_url: '', blocks: blankBlocks(), branch_links: ['', '', '', '', ''] },
     t3: { is_active: true, form_title: '', guide_text: GUIDE_DEFAULT, questions: [] },
@@ -4299,7 +4336,8 @@ function stateFromData(rawInput, keep) {
     s.brand.logo_raw = keep.brand.logo_raw || keep.brand.logo || null;
     s.brand.logo_auto_clean = keep.brand.logo_auto_clean !== false;
     s.brand.logo_meta = keep.brand.logo_meta ? clone(keep.brand.logo_meta) : { shape: 'square', aspectRatio: 1, hasOpaqueColorBg: false, bgCleaned: false, padColor: '#FFFFFF' };
-    s.brand.font_theme = keep.brand.font_theme || 'modern';
+    s.brand.design_theme = normalizeDesignTheme((keep.brand && keep.brand.design_theme) || keep.designTheme);
+    s.designTheme = s.brand.design_theme;
     s.meta.use_webzine = keep.meta.use_webzine;
     s.meta.webzine_base_url = keep.meta.webzine_base_url;
     s.passthrough = clone(keep.passthrough);
@@ -4330,7 +4368,13 @@ function stateFromData(rawInput, keep) {
       s.brand.logo_meta = Object.assign({ shape: 'square', aspectRatio: 1, hasOpaqueColorBg: false, bgCleaned: false, padColor: '#FFFFFF' }, ba.logo_meta);
     }
   }
-  if (ba.font_theme) s.brand.font_theme = ba.font_theme;
+  const rawDesignTheme = ba.design_theme || ba.designTheme || d.design_theme || d.designTheme || (m && (m.design_theme || m.designTheme));
+  if (rawDesignTheme) {
+    s.brand.design_theme = normalizeDesignTheme(rawDesignTheme);
+  }
+  s.brand.design_theme = normalizeDesignTheme(s.brand.design_theme);
+  s.designTheme = s.brand.design_theme;
+  // 하위 호환: 과거 저장본의 font_theme / fontTheme 키는 에러 없이 안전 무시 (Pretendard 단일 서체 고정)
   s.brand.color_theme_id = ba.color_theme_id || '';
   s.brand.photo_mode = ba.photo_mode || '';
   s.brand.partner_photos = Array.isArray(ba.partner_photos) ? ba.partner_photos.filter(Boolean).slice(0, 3) : [];
@@ -4681,7 +4725,7 @@ function toCampaignMaster() {
             created_at: ts.toISOString(), mode: S.meta.mode || 'FULL_SET', quick_delivery_type: S.meta.quick_delivery_type || '', landing_style: normalizeLandingStyle(S.meta && S.meta.landing_style) || 'empathy_story', use_webzine: !!S.meta.use_webzine, webzine_base_url: S.meta.webzine_base_url || '' },
     partner_info: { owner_name: S.partner.owner_name, phone: '', channel_name: S.partner.channel_name, channel_id_num: S.partner.channel_id_num,
                     current_plan: S.partner.current_plan, pro_upgrade_requested: S.partner.pro_upgrade_requested, industry_code: S.meta.industry_code || '', track_id: '' },
-    brand_assets: { primary_color: S.brand.primary, secondary_color: S.brand.secondary, font_theme: S.brand.font_theme || 'modern', logo_base64: S.brand.logo, logo_auto_clean: S.brand.logo_auto_clean !== false, logo_meta: S.brand.logo_meta || null, block_images_base64: images },
+    brand_assets: { primary_color: S.brand.primary, secondary_color: S.brand.secondary, design_theme: normalizeDesignTheme((S.brand && S.brand.design_theme) || S.designTheme), logo_base64: S.brand.logo, logo_auto_clean: S.brand.logo_auto_clean !== false, logo_meta: S.brand.logo_meta || null, block_images_base64: images },
     tab1_basic_settings: {
       channel_name: S.partner.channel_name || S.meta.brand_name || '',
       thumbnail_500x280: {
@@ -4756,29 +4800,26 @@ function toCampaignMaster() {
   return out;
 }
 
-/* ═══════════════ 렌더링: 공통 / 탭 1~3 ═══════════════ */
-const FONT_THEMES = {
-  modern: {
-    label: '① 모던 임팩트 (GmarketSans + Pretendard)',
-    head: "'GmarketSans','Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif",
-    body: "'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif"
+/* ═══════════════ 렌더링: 공통 / 탭 1~3 (V5.2.4 Pretendard 단일 서체 & 디자인 테마 3종) ═══════════════ */
+const PRETENDARD_FONT_STACK = "'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif";
+const DESIGN_THEMES = {
+  soft_card: {
+    key: 'soft_card',
+    label: '① 톤온톤 소프트 카드 (기본)'
   },
-  edu: {
-    label: '② 교육·특강 정석 (S-Core Dream + Pretendard)',
-    head: "'SCoreDream','Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif",
-    body: "'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif"
+  editorial_sheet: {
+    key: 'editorial_sheet',
+    label: '② 에디토리얼 매거진 시트'
   },
-  serif: {
-    label: '③ 전문가·품격 명조 (MaruBuri + Pretendard)',
-    head: "'MaruBuri','Nanum Myeongjo','Batang',serif",
-    body: "'Pretendard','Apple SD Gothic Neo','Malgun Gothic',sans-serif"
-  },
-  round: {
-    label: '④ 소프트 라운드 (SUITE)',
-    head: "'SUITE','Pretendard','Apple SD Gothic Neo',sans-serif",
-    body: "'SUITE','Pretendard','Apple SD Gothic Neo',sans-serif"
+  hairline_frame: {
+    key: 'hairline_frame',
+    label: '③ 헤어라인 스펙 프레임'
   }
 };
+function normalizeDesignTheme(raw) {
+  const k = String(raw || '').trim().toLowerCase();
+  return DESIGN_THEMES[k] ? k : 'soft_card';
+}
 
 /* ═══════════════ V5.0 수술 2: 파트너 로고 스마트 자동 정규화 엔진 (외곽 투명화 · 빈 여백 크롭 · 비율 자동 분류) ═══════════════ */
 function classifyLogoShapeByRatio(ratio) {
@@ -5089,8 +5130,22 @@ function applyBrandColorHarmony(primaryHex, opts) {
   }
 
   const r = document.documentElement.style;
+  const rgbArr = Array.isArray(tok.rgb) ? tok.rgb : hexToRgb(tok.primary);
+  const [brR, brG, brB] = rgbArr;
+  const [dkrR, dkrG, dkrB] = hexToRgb(tok.dkr || tok.primary);
   r.setProperty('--brand', tok.primary);
   r.setProperty('--brand-primary', tok.primary);
+  r.setProperty('--brand-rgb', brR + ', ' + brG + ', ' + brB);
+  r.setProperty('--brand-bd-09', 'rgba(' + brR + ',' + brG + ',' + brB + ',0.09)');
+  r.setProperty('--brand-bd-11', 'rgba(' + brR + ',' + brG + ',' + brB + ',0.11)');
+  r.setProperty('--brand-bd-12', 'rgba(' + brR + ',' + brG + ',' + brB + ',0.12)');
+  r.setProperty('--brand-bd-13', 'rgba(' + brR + ',' + brG + ',' + brB + ',0.13)');
+  r.setProperty('--brand-bd-14', 'rgba(' + brR + ',' + brG + ',' + brB + ',0.14)');
+  r.setProperty('--brand-bd-20', 'rgba(' + brR + ',' + brG + ',' + brB + ',0.20)');
+  r.setProperty('--brand-bd-24', 'rgba(' + brR + ',' + brG + ',' + brB + ',0.24)');
+  r.setProperty('--brand-tint-08', 'rgba(' + brR + ',' + brG + ',' + brB + ',0.08)');
+  r.setProperty('--brand-num-45', 'rgba(' + dkrR + ',' + dkrG + ',' + dkrB + ',0.45)');
+  r.setProperty('--brand-quote-40', 'rgba(' + brR + ',' + brG + ',' + brB + ',0.40)');
   r.setProperty('--brand-dk', tok.dk);
   r.setProperty('--brand-dkr', tok.dkr);
   r.setProperty('--brand-card-em', tok.cardEm || tok.dkr);
@@ -5121,12 +5176,15 @@ function renderBrand() {
   const p = normalizeHexColor(S.brand.primary, true) || '#4F46E5';
   const sc = normalizeHexColor(S.brand.secondary, true) || deriveHarmoniousTint(p).lt;
   const tok = applyBrandColorHarmony(p, { secondary: sc, autoSecondary: false });
-  const ftKey = (S.brand && FONT_THEMES[S.brand.font_theme]) ? S.brand.font_theme : 'modern';
-  const ft = FONT_THEMES[ftKey];
+  const dtKey = normalizeDesignTheme((S.brand && S.brand.design_theme) || S.designTheme);
+  S.brand.design_theme = dtKey;
+  S.designTheme = dtKey;
   const r = document.documentElement.style;
-  r.setProperty('--font-head', ft.head);
-  r.setProperty('--font-body', ft.body);
-  $$('[data-font-theme]').forEach(sel => { sel.value = ftKey; });
+  r.setProperty('--font-head', PRETENDARD_FONT_STACK);
+  r.setProperty('--font-body', PRETENDARD_FONT_STACK);
+  const lcEl = $('#lc');
+  if (lcEl) lcEl.dataset.designTheme = dtKey;
+  $$('[data-design-theme]').forEach(sel => { sel.value = dtKey; });
   $('#c-primary').value = p;
   const pHexEl = $('#c-primary-hex');
   if (pHexEl && document.activeElement !== pHexEl) pHexEl.value = p;
@@ -6299,19 +6357,19 @@ function painListHTML(items, customIcons) {
       : (/\*\*[^*]+?\*\*/.test(String(t || '')) ? renderInlineEmphasisHtml(balanceKoreanLines(t, 14), true) : highlightPainKeyPhrase(balanceKoreanLines(t, 14), sk === 'authority_expert'));
     const delBtn = '<button class="li-del" data-act="item-del" data-html2canvas-ignore="true" title="이 항목 삭제">×</button>';
     const overrideIco = Array.isArray(customIcons) && customIcons[i] ? customIcons[i] : '';
+    const edNumStr = '0' + (i + 1);
     if (sk === 'empathy_story') {
       return '<li class="pain-bubble-empathy">' +
-        '<span class="pain-accent-bar" aria-hidden="true"></span>' +
-        '<span class="pain-empathy-quote-svg">' + renderEditorialSvgIcon(overrideIco || 'quote', pCol, 38, 2.7) + '</span>' +
+        '<span class="pain-ed-num" aria-hidden="true">' + edNumStr + '</span>' +
+        '<span class="pain-empathy-quote-svg">' + renderEditorialSvgIcon(overrideIco || 'quote', pCol, 36, 2.5) + '</span>' +
         '<span class="li-text" contenteditable="true">' + bodyHtml + '</span>' +
         delBtn +
       '</li>';
     }
     if (sk === 'authority_expert') {
-      const numStr = '0' + (i + 1);
       return '<li class="pain-card-authority">' +
-        '<span class="pain-accent-bar" aria-hidden="true"></span>' +
-        '<span class="pain-num-typo">' + numStr + '</span>' +
+        '<span class="pain-ed-num" aria-hidden="true">' + edNumStr + '</span>' +
+        '<span class="pain-num-typo">' + edNumStr + '</span>' +
         '<span class="pain-num-divider" aria-hidden="true"></span>' +
         '<span class="li-text" contenteditable="true">' + bodyHtml + '</span>' +
         delBtn +
@@ -6321,7 +6379,8 @@ function painListHTML(items, customIcons) {
       ? (['sparkles', 'gift', 'check'][i % 3])
       : (['check', 'calendar', 'bell'][i % 3]));
     return '<li class="pain-card-badge">' +
-      '<span class="pain-svg-badge">' + renderEditorialSvgIcon(icoName, pCol, 38, 2.7) + '</span>' +
+      '<span class="pain-ed-num" aria-hidden="true">' + edNumStr + '</span>' +
+      '<span class="pain-svg-badge">' + renderEditorialSvgIcon(icoName, pCol, 36, 2.5) + '</span>' +
       '<span class="li-text" contenteditable="true">' + bodyHtml + '</span>' +
       delBtn +
     '</li>';
@@ -6441,12 +6500,13 @@ function blockHTML(b) {
       const cardBio = pfBio || '';
       topTrustVisualHtml =
         '<div class="trust-profile-card" data-b4-layout="profile_card">' +
+          '<div class="trust-top-rule" aria-hidden="true"></div>' +
           visualSlotHTML(b, { isProfile: true }) +
           '<div class="trust-profile-info">' +
             (cardName ? E('profile_name', cardName, 'trust-profile-name', false) : '') +
             (cardBadges.length ? ('<div class="trust-profile-badges">' + cardBadges.map(bg => '<span class="trust-profile-badge">' + esc(bg) + '</span>').join('') + '</div>') : '') +
             (cardBio ? E('profile_bio', cardBio, 'trust-profile-bio', false) : '') +
-            (cardQuote && cardQuote !== cardBio ? ('<div class="trust-profile-quote">' + E('profile_quote', cardQuote, '', false) + '</div>') : '') +
+            (cardQuote && cardQuote !== cardBio ? ('<div class="trust-profile-quote"><span class="trust-quote-mark" aria-hidden="true">“</span><span class="trust-ed-accent-line" aria-hidden="true"></span>' + E('profile_quote', cardQuote, '', false) + '</div>') : '') +
           '</div>' +
         '</div>';
     } else {
@@ -6459,11 +6519,12 @@ function blockHTML(b) {
           '</div>')
         : '';
       const wideQuoteHtml = wideQuote
-        ? (hasWideMeta ? ('<div class="trust-wide-quote-wrap">' + E('stat_highlight', wideQuote, 'lb-stat') + '</div>') : E('stat_highlight', wideQuote, 'lb-stat'))
+        ? (hasWideMeta ? ('<div class="trust-wide-quote-wrap"><span class="trust-quote-mark" aria-hidden="true">“</span><span class="trust-ed-accent-line" aria-hidden="true"></span>' + E('stat_highlight', wideQuote, 'lb-stat') + '</div>') : ('<div class="trust-wide-quote-wrap"><span class="trust-quote-mark" aria-hidden="true">“</span><span class="trust-ed-accent-line" aria-hidden="true"></span>' + E('stat_highlight', wideQuote, 'lb-stat') + '</div>'))
         : '';
       topTrustVisualHtml =
         visualSlotHTML(b) +
         '<div class="' + statCls + (hasWideMeta ? ' trust-wide-board' : '') + '" data-b4-layout="wide">' +
+          '<div class="trust-top-rule" aria-hidden="true"></div>' +
           wideMetaHtml +
           wideQuoteHtml +
         '</div>';
@@ -6533,8 +6594,16 @@ function updateVisualToggleButtons() {
 }
 function renderT2() {
   const sk = normalizeLandingStyle(S && S.meta && S.meta.landing_style) || 'empathy_story';
+  const dtKey = normalizeDesignTheme((S && S.brand && S.brand.design_theme) || (S && S.designTheme));
+  if (S) {
+    if (S.brand) S.brand.design_theme = dtKey;
+    S.designTheme = dtKey;
+  }
   const lc = $('#lc');
-  if (lc) lc.dataset.style = sk;
+  if (lc) {
+    lc.dataset.style = sk;
+    lc.dataset.designTheme = dtKey;
+  }
   $('#lc').innerHTML = S.t2.blocks.map(blockHTML).join('');
   S.t2.blocks.forEach(b => { if (b.image) $('#lc .lb[data-block-step="' + b.step + '"]').style.backgroundImage = 'url(' + b.image + ')'; });
   $('#lc').style.background = S.t2.bg_color;
@@ -7404,9 +7473,12 @@ function buildCurrentTabSnapshotJson(stateOpt, tabIdOpt) {
   if (!st) return {};
   const slotLite = (obj, defRatio) => {
     const o = obj || {};
+    const srcVal = o.visual_source || o.source || (o.visual_image ? 'custom' : 'ai');
     return {
       show: o.show_visual !== false,
-      source: o.visual_source || (o.visual_image ? 'uploaded' : 'ai'),
+      hidden: o.show_visual === false,
+      source: srcVal,
+      must_use_index: (srcVal === 'must_use' && o.must_use_index !== undefined) ? o.must_use_index : null,
       image: o.visual_image ? '[IMAGE_SET]' : null,
       prompt_ko: o.prompt_ko || '',
       frame_ratio: normalizeFrameRatio(o.frame_ratio || defRatio || '4:3'),
@@ -7428,7 +7500,7 @@ function buildCurrentTabSnapshotJson(stateOpt, tabIdOpt) {
         primary_color: (st.brand && st.brand.primary) || '#1E3932',
         secondary_color: (st.brand && st.brand.secondary) || '#F7F5EF',
         landing_style: normalizeLandingStyle(st.meta && st.meta.landing_style) || 'empathy_story',
-        font_theme: (st.brand && st.brand.font_theme) || 'modern',
+        design_theme: normalizeDesignTheme((st.brand && st.brand.design_theme) || st.designTheme),
         logo: (st.brand && st.brand.logo) ? '[IMAGE_SET]' : null
       },
       tab1_landing: {
@@ -7555,6 +7627,7 @@ function buildGeminiMasterBriefing(stateOpt, tabIdOpt) {
 
   const { rawLog, dirBrief, tabs5, mustUse, refs } = getHitlDrafts(st);
   const styleKey = normalizeLandingStyle(st.meta && st.meta.landing_style) || 'empathy_story';
+  const designThemeKey = normalizeDesignTheme((st.brand && st.brand.design_theme) || st.designTheme);
   const brandName = (st.partner && st.partner.channel_name) || (st.meta && st.meta.brand_name) || '미지정';
   const primaryColor = (st.brand && st.brand.primary) || '#1E3932';
   const targetTxt = (dirBrief && dirBrief.target_audience) || (st.t1 && st.t1.title) || '미지정';
@@ -7565,7 +7638,7 @@ function buildGeminiMasterBriefing(stateOpt, tabIdOpt) {
     headerLine,
     '',
     '## 1. 캠페인 공통 핵심 맥락',
-    '- 브랜드/채널명: ' + brandName + ' | 메인 컬러: ' + primaryColor + ' | 설득 스타일: ' + styleKey + ' (' + getStyleMeta(styleKey).label + ')',
+    '- 브랜드/채널명: ' + brandName + ' | 메인 컬러: ' + primaryColor + ' | 설득 스타일: ' + styleKey + ' (' + getStyleMeta(styleKey).label + ') | 디자인 테마: ' + designThemeKey + ' (' + DESIGN_THEMES[designThemeKey].label + ')',
     '- 타깃 고객: ' + targetTxt,
     '- 핵심 제안: ' + offerTxt,
     '- 최종 목표: ' + goalTxt,
@@ -7697,9 +7770,105 @@ function sanitizeCmdStr(v) {
   return String(v == null ? '' : v).replace(/\uB274\uC2A4\uB808\uD130/g, '정기 가이드').replace(/\uBCF4\uB77C\uC0C9\s*/g, '');
 }
 
-function applyVisualCmdToSlot(slotObj, vis, defaultPosY) {
+function isVisualStateLockActive(opts) {
+  if (opts && opts.lockVisual !== undefined) return !!opts.lockVisual;
+  const chk = $('#chk-lock-visual-state');
+  if (chk && chk.checked !== undefined) return !!chk.checked;
+  return true;
+}
+
+function captureSlotVisualSnapshot(obj) {
+  if (!obj) return null;
+  return {
+    visual_image: obj.visual_image || null,
+    visual_source: obj.visual_source || '',
+    source: obj.source !== undefined ? obj.source : (obj.visual_source || ''),
+    must_use_index: obj.must_use_index !== undefined ? obj.must_use_index : null,
+    must_use_protected: !!obj.must_use_protected,
+    frame_ratio: obj.frame_ratio,
+    pos_x: obj.pos_x,
+    pos_y: obj.pos_y,
+    zoom: obj.zoom,
+    watermark_cut: !!obj.watermark_cut,
+    show_visual: obj.show_visual !== false,
+    hidden: obj.show_visual === false
+  };
+}
+
+function restoreSlotVisualSnapshot(obj, snap) {
+  if (!obj || !snap) return;
+  obj.visual_image = snap.visual_image;
+  obj.visual_source = snap.visual_source;
+  obj.source = snap.source;
+  obj.must_use_index = snap.must_use_index;
+  obj.must_use_protected = snap.must_use_protected;
+  if (snap.frame_ratio !== undefined) obj.frame_ratio = snap.frame_ratio;
+  if (snap.pos_x !== undefined) obj.pos_x = snap.pos_x;
+  if (snap.pos_y !== undefined) obj.pos_y = snap.pos_y;
+  if (snap.zoom !== undefined) obj.zoom = snap.zoom;
+  obj.watermark_cut = snap.watermark_cut;
+  obj.show_visual = snap.show_visual;
+  obj.hidden = snap.hidden;
+}
+
+function captureVisualStateSnapshot(st) {
+  const blocks = (st && st.t2 && Array.isArray(st.t2.blocks)) ? st.t2.blocks : [];
+  const b4 = blocks[3] || null;
+  return {
+    thumb: captureSlotVisualSnapshot(st && st.t1),
+    b1: captureSlotVisualSnapshot(blocks[0]),
+    b3: captureSlotVisualSnapshot(blocks[2]),
+    b4: captureSlotVisualSnapshot(b4),
+    b4_layout: b4 ? (b4.layout === 'profile_card' ? 'profile_card' : 'wide') : 'wide',
+    logo: (st && st.brand) ? (st.brand.logo || null) : null,
+    logo_raw: (st && st.brand) ? (st.brand.logo_raw || null) : null,
+    logo_auto_clean: (st && st.brand) ? (st.brand.logo_auto_clean !== false) : true,
+    logo_meta: (st && st.brand && st.brand.logo_meta) ? clone(st.brand.logo_meta) : null
+  };
+}
+
+function restoreVisualStateSnapshot(st, snap) {
+  if (!st || !snap) return;
+  const blocks = (st.t2 && Array.isArray(st.t2.blocks)) ? st.t2.blocks : [];
+  restoreSlotVisualSnapshot(st.t1, snap.thumb);
+  restoreSlotVisualSnapshot(blocks[0], snap.b1);
+  restoreSlotVisualSnapshot(blocks[2], snap.b3);
+  restoreSlotVisualSnapshot(blocks[3], snap.b4);
+  if (blocks[3]) blocks[3].layout = snap.b4_layout;
+  if (st.brand) {
+    st.brand.logo = snap.logo;
+    st.brand.logo_raw = snap.logo_raw;
+    st.brand.logo_auto_clean = snap.logo_auto_clean;
+    if (snap.logo_meta) st.brand.logo_meta = clone(snap.logo_meta);
+  }
+}
+
+function applyVisualCmdToSlot(slotObj, vis, defaultPosY, lockVisualOn) {
   if (!slotObj || !vis || typeof vis !== 'object') return;
-  if (vis.show !== undefined) slotObj.show_visual = !!vis.show;
+  // ★ V5.2.4 수술 3: 🔒 내 사진·비율·구도 보호 ON이면 빈 슬롯의 한글 장면 설명(prompt_ko)만 갱신 허용, 나머지 모든 비주얼/비율/위치/줌/숨김/소스 완전 보호!
+  if (lockVisualOn) {
+    const hasExistingImg = !!(slotObj.visual_image && String(slotObj.visual_image).trim());
+    if (!hasExistingImg && vis.prompt_ko !== undefined) {
+      slotObj.prompt_ko = sanitizeCmdStr(vis.prompt_ko);
+      slotObj.dirty_ko = false;
+    }
+    return;
+  }
+
+  const prevImage = slotObj.visual_image || null;
+  const prevSource = slotObj.visual_source || '';
+  const prevZoom = Number(slotObj.zoom) || 100;
+  const prevPosX = slotObj.pos_x !== undefined ? Number(slotObj.pos_x) : 50;
+  const prevPosY = slotObj.pos_y !== undefined ? Number(slotObj.pos_y) : defaultPosY;
+  const prevWatermarkCut = !!slotObj.watermark_cut;
+
+  if (vis.hidden !== undefined) {
+    slotObj.show_visual = !vis.hidden;
+    slotObj.hidden = !!vis.hidden;
+  } else if (vis.show !== undefined) {
+    slotObj.show_visual = !!vis.show;
+    slotObj.hidden = !vis.show;
+  }
   if (vis.prompt_ko !== undefined) {
     slotObj.prompt_ko = sanitizeCmdStr(vis.prompt_ko);
     slotObj.dirty_ko = false;
@@ -7713,22 +7882,18 @@ function applyVisualCmdToSlot(slotObj, vis, defaultPosY) {
   if (rawRatio !== undefined) {
     slotObj.frame_ratio = normalizeFrameRatio(rawRatio);
   }
-  if (vis.pos_x !== undefined) slotObj.pos_x = Math.max(0, Math.min(100, Number(vis.pos_x)));
-  if (vis.pos_y !== undefined) slotObj.pos_y = Math.max(0, Math.min(100, Number(vis.pos_y)));
-  else if (slotObj.pos_y === undefined && defaultPosY !== undefined) slotObj.pos_y = defaultPosY;
-  if (vis.zoom !== undefined) slotObj.zoom = Math.max(100, Math.min(220, Number(vis.zoom)));
 
-  // ★ V5.2 버그 교정 A & 기존 사진 보존:
-  // 1) must_use_index가 유효한 이미지를 가리킬 때만 must_use 적용 + 보호 ON
-  // 2) source === "ai" / "placeholder" / "none"으로 명시 변경 시, 과거 must_use 자동 매핑이 남아있다면 보호 해제 & 슬롯 비우기 (직접 붙여넣은 user_paste/user_upload는 유지)
-  // 3) image === "[IMAGE_SET]" 에코 값은 무시하여 기존 Base64 사진 100% 보존
+  // ★ V5.2/V5.2.4: 잠금 해제 상태에서의 이미지 소스 전환 처리
   const srcIntent = String(vis.source || '').trim().toLowerCase();
   if (vis.must_use_index !== undefined && vis.must_use_index !== null) {
     const { mustUse } = getHitlDrafts(S);
-    const im = mustUse[Number(vis.must_use_index)];
+    const mIdx = Number(vis.must_use_index);
+    const im = mustUse[mIdx];
     if (im && (im.dataUrl || im.src)) {
       slotObj.visual_image = im.dataUrl || im.src;
       slotObj.visual_source = 'must_use';
+      slotObj.source = 'must_use';
+      slotObj.must_use_index = mIdx;
       slotObj.must_use_protected = true;
     } else {
       slotObj.must_use_protected = isSlotMustUseActive(slotObj);
@@ -7736,21 +7901,43 @@ function applyVisualCmdToSlot(slotObj, vis, defaultPosY) {
   } else if (vis.image_url && typeof vis.image_url === 'string' && vis.image_url !== '[IMAGE_SET]') {
     slotObj.visual_image = vis.image_url;
     slotObj.visual_source = srcIntent || 'command_url';
+    slotObj.source = slotObj.visual_source;
+    slotObj.must_use_index = null;
     slotObj.must_use_protected = isSlotMustUseActive(slotObj);
   } else if (vis.reset_image === true) {
     slotObj.visual_image = null;
     slotObj.visual_source = '';
+    slotObj.source = '';
+    slotObj.must_use_index = null;
     slotObj.must_use_protected = false;
   } else if (srcIntent === 'ai' || srcIntent === 'placeholder' || srcIntent === 'none') {
     if (slotObj.visual_source === 'must_use') {
       slotObj.visual_image = null;
       slotObj.visual_source = 'ai';
+      slotObj.source = 'ai';
+      slotObj.must_use_index = null;
     } else if (!slotObj.visual_image) {
       slotObj.visual_source = 'ai';
+      slotObj.source = 'ai';
+      slotObj.must_use_index = null;
     }
     slotObj.must_use_protected = false;
   } else {
     slotObj.must_use_protected = isSlotMustUseActive(slotObj);
+  }
+
+  // 잠금 해제 상태에서도 이미지 소스가 바뀌지 않았다면 기존 사용자 커스텀 크롭(zoom/pos_x/pos_y)을 템플릿 기본값(100/50/15)으로 불필요하게 리셋하지 않음
+  const imageChanged = (slotObj.visual_image || null) !== prevImage || (slotObj.visual_source || '') !== prevSource;
+  const hasUserCustomCrop = prevWatermarkCut || prevZoom !== 100 || prevPosX !== 50 || (defaultPosY !== undefined && prevPosY !== defaultPosY);
+  const isDefaultTemplateCrop = (vis.zoom === undefined || Number(vis.zoom) === 100) &&
+    (vis.pos_x === undefined || Number(vis.pos_x) === 50) &&
+    (vis.pos_y === undefined || Number(vis.pos_y) === 15 || Number(vis.pos_y) === 12 || Number(vis.pos_y) === 8);
+
+  if (imageChanged || !hasUserCustomCrop || !isDefaultTemplateCrop) {
+    if (vis.pos_x !== undefined) slotObj.pos_x = Math.max(0, Math.min(100, Number(vis.pos_x)));
+    if (vis.pos_y !== undefined) slotObj.pos_y = Math.max(0, Math.min(100, Number(vis.pos_y)));
+    else if (slotObj.pos_y === undefined && defaultPosY !== undefined) slotObj.pos_y = defaultPosY;
+    if (vis.zoom !== undefined) slotObj.zoom = Math.max(100, Math.min(220, Number(vis.zoom)));
   }
 }
 
@@ -7769,6 +7956,14 @@ function updateGeminiConsoleUI() {
     const on = !!(S && S.verbatim_lock);
     lockBadge.classList.toggle('off', !on);
     lockBadge.textContent = on ? '🔒 원문 잠금 ON' : '🔓 원문 잠금 OFF';
+  }
+  const visLockChk = $('#chk-lock-visual-state');
+  const visLockRow = $('#gfc-visual-lock-row');
+  const visLockPill = $('#visual-lock-state-pill');
+  if (visLockChk) {
+    const vOn = !!visLockChk.checked;
+    if (visLockRow) visLockRow.classList.toggle('off', !vOn);
+    if (visLockPill) visLockPill.textContent = vOn ? 'ON' : 'OFF';
   }
   const copyBtn = $('#btn-copy-gemini-brief');
   if (copyBtn) {
@@ -7789,6 +7984,9 @@ function applyGeminiMasterCommand(rawOrObj, opts) {
 
   if (!opts.skipDomSync) syncFromDom();
   pushGeminiUndoSnapshot(cmd.mode || 'auto');
+
+  const visualLockOn = isVisualStateLockActive(opts);
+  const preVisualSnap = captureVisualStateSnapshot(S);
 
   // 모드 자동 인식 (명시된 mode 우선, 미명시 시 구조로 full/patch 판별)
   const explicitMode = String(cmd.mode || '').toLowerCase();
@@ -7821,7 +8019,13 @@ function applyGeminiMasterCommand(rawOrObj, opts) {
       const ns = normalizeLandingStyle(br.landing_style);
       if (ns) { S.meta.landing_style = ns; S.meta.landing_style_source = 'manual'; }
     }
-    if (br.font_theme && FONT_THEMES[br.font_theme]) S.brand.font_theme = br.font_theme;
+    const reqDesignTheme = br.design_theme || br.designTheme;
+    if (reqDesignTheme && DESIGN_THEMES[String(reqDesignTheme).trim().toLowerCase()]) {
+      const dt = normalizeDesignTheme(reqDesignTheme);
+      S.brand.design_theme = dt;
+      S.designTheme = dt;
+    }
+    // 하위 호환: br.font_theme / br.fontTheme 키가 들어와도 에러 없이 안전 무시 (Pretendard 단일 서체 유지)
     appliedParts.push('브랜드');
   }
 
@@ -7834,7 +8038,7 @@ function applyGeminiMasterCommand(rawOrObj, opts) {
     if (l1.cancel_btn !== undefined || l1.cancel_btn_text !== undefined) S.t1.cancel = sanitizeCmdStr(l1.cancel_btn !== undefined ? l1.cancel_btn : l1.cancel_btn_text);
     if (l1.thumb && typeof l1.thumb === 'object') {
       if (l1.thumb.headline !== undefined) S.t1.headline = sanitizeCmdStr(l1.thumb.headline);
-      applyVisualCmdToSlot(S.t1, l1.thumb.visual || l1.thumb, 15);
+      applyVisualCmdToSlot(S.t1, l1.thumb.visual || l1.thumb, 15, visualLockOn);
     }
     const b1 = S.t2.blocks[0], b2 = S.t2.blocks[1], b3 = S.t2.blocks[2], b4 = S.t2.blocks[3], b5 = S.t2.blocks[4];
     if (l1.hero && typeof l1.hero === 'object' && b1) {
@@ -7854,7 +8058,7 @@ function applyGeminiMasterCommand(rawOrObj, opts) {
       if (h.spec_1 !== undefined) b1.spec_1 = sanitizeCmdStr(h.spec_1);
       if (h.spec_2 !== undefined) b1.spec_2 = sanitizeCmdStr(h.spec_2);
       if (h.spec_3 !== undefined) b1.spec_3 = sanitizeCmdStr(h.spec_3);
-      applyVisualCmdToSlot(b1, h.visual || (h.prompt_ko || h.prompt_en ? h : null), 15);
+      applyVisualCmdToSlot(b1, h.visual || (h.prompt_ko || h.prompt_en ? h : null), 15, visualLockOn);
     }
     if (l1.section2_pain && typeof l1.section2_pain === 'object' && b2) {
       const p2 = l1.section2_pain;
@@ -7881,15 +8085,15 @@ function applyGeminiMasterCommand(rawOrObj, opts) {
           return sb ? (hd + ' — ' + sb) : hd;
         });
       }
-      applyVisualCmdToSlot(b3, s3.visual || (s3.prompt_ko || s3.prompt_en ? s3 : null), 15);
+      applyVisualCmdToSlot(b3, s3.visual || (s3.prompt_ko || s3.prompt_en ? s3 : null), 15, visualLockOn);
     }
     if (l1.section4_trust && typeof l1.section4_trust === 'object' && b4) {
       const s4 = l1.section4_trust;
       if (s4.eyebrow !== undefined) b4.eyebrow = sanitizeCmdStr(s4.eyebrow);
       if (s4.title !== undefined) b4.title = sanitizeCmdStr(s4.title);
-      if (s4.layout !== undefined) {
+      if (!visualLockOn && s4.layout !== undefined) {
         b4.layout = s4.layout === 'profile_card' ? 'profile_card' : 'wide';
-        if (b4.layout === 'profile_card' && (!s4.visual || s4.visual.pos_y === undefined)) b4.pos_y = 8;
+        if (b4.layout === 'profile_card' && b4.pos_y === undefined && (!s4.visual || s4.visual.pos_y === undefined)) b4.pos_y = 8;
       }
       if ((s4.profile && typeof s4.profile === 'object') || s4.profile_name !== undefined || s4.profile_bio !== undefined || Array.isArray(s4.profile_badges)) {
         const sp = (s4.profile && typeof s4.profile === 'object') ? s4.profile : {};
@@ -7921,7 +8125,7 @@ function applyGeminiMasterCommand(rawOrObj, opts) {
       if (s4.rec2_title !== undefined) b4.rec2_title = sanitizeCmdStr(s4.rec2_title);
       if (s4.rec2_body !== undefined) b4.rec2_body = sanitizeCmdStr(s4.rec2_body);
       if (s4.rec2_icon !== undefined) b4.rec2_icon = sanitizeCmdStr(s4.rec2_icon);
-      applyVisualCmdToSlot(b4, s4.visual || (s4.prompt_ko || s4.prompt_en ? s4 : null), b4.layout === 'profile_card' ? 8 : 12);
+      applyVisualCmdToSlot(b4, s4.visual || (s4.prompt_ko || s4.prompt_en ? s4 : null), b4.layout === 'profile_card' ? 8 : 12, visualLockOn);
     }
     if (l1.section5_cue && typeof l1.section5_cue === 'object' && b5) {
       const s5 = l1.section5_cue;
@@ -8052,6 +8256,11 @@ function applyGeminiMasterCommand(rawOrObj, opts) {
     appliedParts.push('탭5(날짜지정)');
   }
 
+  // ★ V5.2.4 수술 3: 🔒 내 사진·비율·구도 보호 ON이면 4개 슬롯의 사진/비율/드래그/줌/워터마크컷/숨김 + 4단 layout + brand.logo 100% 하드 락 복원
+  if (visualLockOn) {
+    restoreVisualStateSnapshot(S, preVisualSnap);
+  }
+
   // ★ V5.2 수술 5: 단일 탭 명령어 적용 시 대상 탭으로 자동 화면 전환 (예: 탭1 보다가 tab4_delay_alimtalk JSON 적용 -> 자동 탭4 이동)
   const touchedTabIds = [];
   if (cmd.tab1_landing) touchedTabIds.push('tab1');
@@ -8066,10 +8275,10 @@ function applyGeminiMasterCommand(rawOrObj, opts) {
     switchTab(scopeTabId, { skipDomSync: true });
   }
   updateGeminiConsoleUI();
-  const statusTxt = '✅ [' + mode.toUpperCase() + '] 적용 완료 (' + (appliedParts.join(' · ') || '속성 갱신') + ') · 원문 잠금 ' + (S.verbatim_lock ? 'ON' : 'OFF') + ' · 유료 이미지 호출 0건';
+  const statusTxt = '✅ [' + mode.toUpperCase() + '] 적용 완료 (' + (appliedParts.join(' · ') || '속성 갱신') + ') · ' + (visualLockOn ? '🔒 사진·비율·구도 보호됨' : '🔓 비주얼 변경 허용') + ' · 유료 이미지 호출 0건';
   if ($('#gemini-cmd-status')) $('#gemini-cmd-status').textContent = statusTxt;
   if (!opts.silent) toast('⚡ ' + statusTxt, { type: 'ok', ms: 4800 });
-  return { ok: true, mode, scope: scopeTabId || currentTab, appliedParts, verbatim_lock: S.verbatim_lock, undoDepth: GEMINI_UNDO_STACK.length };
+  return { ok: true, mode, scope: scopeTabId || currentTab, appliedParts, verbatim_lock: S.verbatim_lock, visual_locked: visualLockOn, undoDepth: GEMINI_UNDO_STACK.length };
 }
 
 function undoGeminiMasterCommand() {
@@ -9361,6 +9570,7 @@ function toggleSlotVisual(stepRaw) {
   syncFromDom();
   if (stepRaw === 'thumb') {
     S.t1.show_visual = S.t1.show_visual === false;
+    S.t1.hidden = !S.t1.show_visual;
     renderT1();
     toast(S.t1.show_visual ? '👁️ 썸네일 비주얼 카드를 표시합니다.' : '🙈 썸네일 비주얼 카드를 숨겼습니다.', { type: 'ok' });
     return;
@@ -9369,6 +9579,7 @@ function toggleSlotVisual(stepRaw) {
   const b = S.t2.blocks[st - 1];
   if (!b) return;
   b.show_visual = b.show_visual === false;
+  b.hidden = !b.show_visual;
   renderT2();
   toast(b.show_visual ? '👁️ 비주얼 슬롯을 표시합니다.' : '🙈 비주얼 슬롯을 숨겼습니다.', { type: 'ok' });
 }
@@ -9605,14 +9816,19 @@ function openAiImgModal(stepRaw) {
   return openVisualSlotStudio(stepRaw);
 }
 
-function applySlotVisualImageDataUrl(slotKey, dataUrl, sourceTag) {
+function applySlotVisualImageDataUrl(slotKey, dataUrl, sourceTag, mustUseIdxOpt) {
   const obj = getSlotObj(slotKey);
   if (!obj || !dataUrl) return false;
   const defY = getSlotDefaultPosY(slotKey, obj);
+  const isMust = sourceTag === 'must_use';
   obj.show_visual = true;
+  obj.hidden = false;
   obj.visual_image = dataUrl;
-  obj.visual_source = sourceTag || 'user_upload';
-  obj.must_use_protected = (sourceTag === 'must_use');
+  // ★ V5.2.4 수술 3 원인 A 근본 수정: Ctrl+V 붙여넣기 / 파일 업로드 / 드롭 투입 즉시 source = "custom", must_use_index = null 전환!
+  obj.visual_source = isMust ? 'must_use' : 'custom';
+  obj.source = obj.visual_source;
+  obj.must_use_index = isMust ? (mustUseIdxOpt !== undefined ? Number(mustUseIdxOpt) : (obj.must_use_index ?? 0)) : null;
+  obj.must_use_protected = isMust;
   obj.pos_x = 50;
   obj.pos_y = defY;
   obj.zoom = 100;
@@ -9626,11 +9842,12 @@ function applySlotVisualImageDataUrl(slotKey, dataUrl, sourceTag) {
 async function applySlotVisualFile(slotKey, fileOrBlob, sourceTag) {
   if (!fileOrBlob) return false;
   const compressed = await compressGalleryImageFile(fileOrBlob, 1600);
-  const ok = applySlotVisualImageDataUrl(slotKey, compressed.dataUrl, sourceTag || 'user_upload');
+  const isPaste = sourceTag === 'user_paste';
+  const ok = applySlotVisualImageDataUrl(slotKey, compressed.dataUrl, 'custom', null);
   if (ok) {
-    toast(sourceTag === 'user_paste'
-      ? '📋 클립보드 이미지가 프레임에 즉시 적용되었습니다! 마우스 드래그·휠로 구도를 맞춰 보세요.'
-      : '📁 사진이 슬롯에 적용되었습니다! 마우스 드래그·휠로 구도를 맞춰 보세요.', { type: 'ok' });
+    toast(isPaste
+      ? '📋 클립보드 이미지가 프레임에 즉시 적용되었습니다! (source: custom · 마우스 드래그·휠 조정 가능)'
+      : '📁 사진이 슬롯에 적용되었습니다! (source: custom · 마우스 드래그·휠 조정 가능)', { type: 'ok' });
   }
   return ok;
 }
@@ -9898,6 +10115,8 @@ function bind() {
           if (obj) {
             obj.visual_image = null;
             obj.visual_source = '';
+            obj.source = '';
+            obj.must_use_index = null;
             obj.must_use_protected = false;
             obj.pos_x = 50;
             obj.pos_y = getSlotDefaultPosY(activeVisualStudioSlot, obj);
@@ -9915,7 +10134,7 @@ function bind() {
           const im = mustUse[idx];
           const src = im && (typeof im === 'string' ? im : (im.dataUrl || im.src || ''));
           if (src && activeVisualStudioSlot !== null) {
-            applySlotVisualImageDataUrl(activeVisualStudioSlot, src, 'must_use');
+            applySlotVisualImageDataUrl(activeVisualStudioSlot, src, 'must_use', idx);
             toast('📌 파트너 꼭 넣을 사진 #' + (idx + 1) + '을 적용했습니다.', { type: 'ok' });
           }
           return;
@@ -10330,11 +10549,20 @@ function bind() {
       renderT5();
       return;
     }
-    if (t.hasAttribute && t.hasAttribute('data-font-theme')) {
-      S.brand.font_theme = t.value;
+    if (t.hasAttribute && t.hasAttribute('data-design-theme')) {
+      const dt = normalizeDesignTheme(t.value);
+      S.brand.design_theme = dt;
+      S.designTheme = dt;
       renderBrand();
-      if (currentTab === 'tab1') applyZoom();
-      toast('🔤 한글 웹폰트 테마가 [' + (FONT_THEMES[t.value] ? FONT_THEMES[t.value].label : t.value) + ']로 적용되었습니다.', { type: 'ok' });
+      renderT2();
+      toast('🎨 디자인 테마가 [' + DESIGN_THEMES[dt].label + ']로 적용되었습니다.', { type: 'ok' });
+      return;
+    }
+    if (t.id === 'chk-lock-visual-state') {
+      updateGeminiConsoleUI();
+      toast(t.checked
+        ? '🔒 내 사진·비율·구도 보호 ON — JSON 적용 시 기존 사진·비율·드래그·워터마크 컷이 100% 보존됩니다.'
+        : '🔓 내 사진·비율·구도 보호 OFF — JSON의 visual/layout 명령이 반영됩니다 (Undo 복원 가능).', { type: t.checked ? 'ok' : 'warn' });
       return;
     }
     if (t.name === 'outmode') S.t2.output_mode = t.value;
@@ -10707,6 +10935,7 @@ function init() {
                 extractPartnerProfileFromCampaignData,
                 ensureHitlTab1GalleryArrays, compressGalleryImageFile, addImageToPartnerGallery, removeImageFromPartnerGallery,
                 buildCurrentTabSnapshotJson, buildGeminiMasterBriefing, parseGeminiCommandInput, applyGeminiMasterCommand, undoGeminiMasterCommand, updateGeminiConsoleUI,
+                PRETENDARD_FONT_STACK, DESIGN_THEMES, normalizeDesignTheme, isVisualStateLockActive, captureVisualStateSnapshot, restoreVisualStateSnapshot,
                 classifyImageOrientation, applyMustUseImageToState, applyMustUseImageToSlot, copyReferenceImageToClipboard, downloadReferenceImage,
                 buildKoreanSlotPrompt, getDefaultSlotPromptKo, buildSmartLocalKoToEnPrompt, translateKoreanPromptForSlot,
                 renderInlineEmphasisHtml, getVisualImgInlineStyle, bakeVisualSlotCropsForCapture,

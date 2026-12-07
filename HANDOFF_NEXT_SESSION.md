@@ -1,11 +1,11 @@
 # 🤝 다음 세션 인수인계서 (`HANDOFF_NEXT_SESSION.md`)
 
-- **최종 갱신일시:** 2026-12-07 (KST · **V5.2.3 「조종석 프리뷰 ↔ `html2canvas` JPG 3대 렌더링 불일치 제거(`안 A` 순수 Bold · 실 DOM `.pain-accent-bar` · 웨이브 0px 이음새) & 4단 초안 `bio` URL/중복 괄호 정제」** 핀셋 패치 완료)
-- **기준 버전:** Master PRD V5.2.3 / `LandingBuilder.html` V5.2.3 (`?v=5.2.3`) / `InterviewBot.html` V5.1.2 (잠금 무변경, `?v=5.1.2`) / `engines/RagInterviewEngine.js` V5.1.2 (잠금 무변경) / `Backend_Proxy.gs` V5.0-visual-guards (잠금 무변경) / `Proposal.html` V4.6 (잠금 무변경) / `assets/gomawar-hand-only.png` V4.4.2 (`?v=4.6.0`) / `data/GomawartalkManual.js` V4.2
+- **최종 갱신일시:** 2026-12-07 (KST · **V5.2.4 「Pretendard 단일 서체 · 왼쪽 세로 띠 0% 『🎨 디자인 테마 3종』(`soft_card`/`editorial_sheet`/`hairline_frame`) & JSON 적용 시 『🔒 내 사진·비율·구도 보호』 하드 락」** 업그레이드 완료)
+- **기준 버전:** Master PRD V5.2.4 / `LandingBuilder.html` V5.2.4 (`?v=5.2.4`) / `InterviewBot.html` V5.1.2 (잠금 무변경, `?v=5.1.2`) / `engines/RagInterviewEngine.js` V5.1.2 (잠금 무변경) / `Backend_Proxy.gs` V5.0-visual-guards (잠금 무변경) / `Proposal.html` V4.6 (잠금 무변경) / `assets/gomawar-hand-only.png` V4.4.2 (`?v=4.6.0`) / `data/GomawartalkManual.js` V4.2
 - **본체 프로젝트 완공 목표일:** **2026년 11월 30일(월)** *(개발 팀장님 본체 어드민 내 구글 폼·시트 연동 마감일 **12월 7일**과 별도 구분)*
 - **핵심 워크스페이스:** `c:\gomawartalk-ai-builder`
 - **실서버 배포 URL:** `https://anoanong-bot.github.io/gomawartalk-ai-builder/`
-- **코드 검증 상태:** 전 파일 V8 구문 · 보안(비밀키 0건, 금지어 0건, 구형 모델 0건, 잠금 4종 `InterviewBot.html`/`engines/RagInterviewEngine.js`/`Proposal.html`/`Backend_Proxy.gs` `git diff` 0바이트) · **`tests/test_v522_empathy_story_polish.js`(55/55)** · **`tests/test_v52_cockpit_studio_overhaul.js`(67/67)** · **`tests/test_v51_step2_cockpit_hitl.js`(54/54)** · **`tests/test_v51_step1_interviewbot_hitl.js`(112/112)** · **`tests/test_v50_commercial_polish.js`(103/103)** · **`tests/test_v491_interviewbot_overhaul.js`(56/56)** · **`tests/test_v49_mobile_editorial_overhaul.js`(107/107)** · **`tests/test_v48_persuasion_styles.js`(139/139)** · **`tests/test_v47_landing_quality_surgery.js`(52/52)** · **`tests/test_v46_series_builder_and_ux.js`(110/110)** · **`tests/test_v45_token_guard_and_billing.js`(78/78)** · **`tests/test_v40_essence_upgrade.js`(236/236)** (총 **12대 스위트 1,169/1,169 PASS · 0 FAIL** + 헤드리스 Chrome CDP 조종석 DOM vs `html2canvas` JPG 실측·육안 검수 100% PASS)
+- **코드 검증 상태:** 전 파일 V8 구문 · 보안(비밀키 0건, 금지어 0건, 구형 모델 0건, 잠금 4종 `InterviewBot.html`/`engines/RagInterviewEngine.js`/`Proposal.html`/`Backend_Proxy.gs` `git diff` 0바이트) · **`tests/test_v524_design_themes_and_visual_lock.js`(41/41)** · **`tests/test_v522_empathy_story_polish.js`(55/55)** · **`tests/test_v52_cockpit_studio_overhaul.js`(67/67)** · **`tests/test_v51_step2_cockpit_hitl.js`(54/54)** · **`tests/test_v51_step1_interviewbot_hitl.js`(112/112)** · **`tests/test_v50_commercial_polish.js`(103/103)** · **`tests/test_v491_interviewbot_overhaul.js`(56/56)** · **`tests/test_v49_mobile_editorial_overhaul.js`(107/107)** · **`tests/test_v48_persuasion_styles.js`(139/139)** · **`tests/test_v47_landing_quality_surgery.js`(52/52)** · **`tests/test_v46_series_builder_and_ux.js`(110/110)** · **`tests/test_v45_token_guard_and_billing.js`(78/78)** · **`tests/test_v40_essence_upgrade.js`(236/236)** (총 **13대 스위트 1,210/1,210 PASS · 0 FAIL** + 헤드리스 Chrome CDP 3종 디자인 테마 `1,000px` `html2canvas` JPG & 비주얼 하드 락 실측·육안 검수 100% PASS)
 
 ---
 
@@ -876,5 +876,28 @@
 
 ### 다음 세션 체크리스트
 - [ ] **1순위 — 나머지 3대 설득 유형(`권위·전문가형`, `혜택·상품판매형`, `이벤트·모집형`) 실전 출력 검수 및 우측 웹 Gemini ↔ `LandingBuilder.html` V5.2.3 풀 E2E 드라이런**
+- [ ] **2순위 — 원격 저장소(`origin/master`) Push & GitHub Pages 실서버 확인 + `Backend_Proxy.gs` 실서버 배포 점검**
+- [ ] **3순위 — 카카오 `phone_number` / 모바일 `-401` P0 과제 점검 및 Wave 1 외부 스토어 공식 앱(Track B) 착수 준비**
+
+---
+
+## 30. [2026-12-07 V5.2.4 완료] Pretendard 서체 단일화 · 왼쪽 세로 띠 0% 『🎨 디자인 테마 3종』(`soft_card` / `editorial_sheet` / `hairline_frame`) & JSON 적용 시 『🔒 내 사진·비율·구도 보호』 하드 락 (`LandingBuilder.html` `?v=5.2.4`)
+
+### 완료된 기능
+- **[수술 1] `🔤 폰트 테마` 폐지 ➔ Pretendard 단일 서체 고정 & `🎨 디자인 테마:` 3종 드롭다운 신설:**
+  - 구형 외부 폰트(`GmarketSans`, `SCoreDream`, `MaruBuri`, `SUITE`)와 `[data-font-theme]` 드롭다운을 전면 제거하고, 신청페이지(`.lb`)와 썸네일(`500×280`) 전체 서체를 `'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif` 하나로 단일 고정(`500`/`600`/`700`/`800` 굵기 대비).
+  - 1,000px 툴바에 **`🎨 디자인 테마:`** (`#sel-design-theme`, `S.designTheme` / `brand.design_theme`, 기본값 `"soft_card"`) 3종 드롭다운 배치 및 `current_tab_json` · Gemini JSON 명령어 양방향 연동(과거 `font_theme`/`fontTheme` 키 무오류 무시).
+- **[수술 2] 왼쪽 세로 색깔 띠(`.pain-accent-bar` · `border-left: 4~10px`) 100% 퇴출 & 3종 고급 에디토리얼 테마 구현:**
+  - 2단 공감 카드·3단 스텝 카드·4단 바깥 프로필/스탯 카드·4단 안쪽 인용 박스·4단 혜택 카드에서 모든 좌측 세로 색깔 띠를 완전 제거하고 `applyBrandColorHarmony()` 브랜드 `rgba()` 토큰 기반 3종 테마(`soft_card` 톤온톤 소프트 카드 + 크림 인용면/`“` 오픈 따옴표 · `editorial_sheet` 1장 통합 시트+`01/02/03`+수평선+`40×2px` 노박스 인용문 · `hairline_frame` 무그림자 `1.5px` 프레임+상단 `3px` 탑 라인+아웃라인 배지+상하 헤어라인 인용문) 구현 및 `안 A` 순수 Bold 유지.
+- **[수술 3] 스튜디오 사진 투입 시 `source: "custom"` 즉시 전환 & 콘솔 `🔒 내 사진·비율·구도 보호` (`#chk-lock-visual-state`, 기본 ON) 하드 락:**
+  - 4개 슬롯(`thumb`, `1`, `3`, `4`)에 `Ctrl+V` / PC 파일 업로드·드롭 투입 즉시 `visual_source = "custom"`, `must_use_index = null`, `must_use_protected = false` 전환.
+  - `#chk-lock-visual-state` 기본 ON 상태에서 `"mode": "full"`/`"patch"` Gemini JSON 적용 시 4개 슬롯 이미지·`source`·`must_use_index`·`frame_ratio`·`pos_x`/`pos_y`·`zoom`·`watermark_cut`·`show_visual`/`hidden`, 4단 `layout`, `brand.logo` 100% 보호(빈 슬롯 `prompt_ko` 및 텍스트/컬러/디자인 테마/프로필 이력만 반영). 잠금 해제 시에도 이미지 소스 불변 슬롯의 커스텀 크롭 비초기화 + 1클릭 `Undo` 복원 완결.
+- **검증 및 파일 잠금:**
+  - 잠금 4종(`InterviewBot.html`, `engines/RagInterviewEngine.js`, `Proposal.html`, `Backend_Proxy.gs`) **`git diff` 0바이트** 엄수.
+  - 신규 `tests/test_v524_design_themes_and_visual_lock.js`(**41/41 PASS**) 포함 **전 13대 자동화 테스트 스위트 1,210/1,210 PASS (0 FAIL)**.
+  - 헤드리스 Chrome CDP(`1440×900` & `1,000px` `html2canvas` JPG) 청라ABA 3종 디자인 테마 실측/육안 검수 및 스튜디오 `Ctrl+V` → `3:4` → 워터마크 컷 → `mode: "full"` JSON 적용 후 무손실 유지 **100% PASS**.
+
+### 다음 세션 체크리스트
+- [ ] **1순위 — 나머지 3대 설득 유형(`권위·전문가형`, `혜택·상품판매형`, `이벤트·모집형`) × 3종 디자인 테마(`soft_card` · `editorial_sheet` · `hairline_frame`) 조합 실전 출력 검수 및 웹 Gemini ↔ `LandingBuilder.html` V5.2.4 풀 E2E 드라이런**
 - [ ] **2순위 — 원격 저장소(`origin/master`) Push & GitHub Pages 실서버 확인 + `Backend_Proxy.gs` 실서버 배포 점검**
 - [ ] **3순위 — 카카오 `phone_number` / 모바일 `-401` P0 과제 점검 및 Wave 1 외부 스토어 공식 앱(Track B) 착수 준비**

@@ -199,11 +199,11 @@ async function run() {
   const lbHtml = readUtf8('LandingBuilder.html');
   logs.push('=== V5.2.2 Empathy Story Polish, Section 4 Credentials Board & 1-Click Watermark Cut Verification ===');
 
-  // [0] Static Integrity, V5.2.3 Version Bump & Strict 4-File Lock
-  logs.push('\n[0] Static Integrity, V5.2.3 Version Bump & Strict 4-File Lock');
-  assert(lbHtml.includes('engines/ImageCapturer.js?v=5.2.3'), 'LandingBuilder.html loads ImageCapturer.js?v=5.2.3');
-  assert(lbHtml.includes('engines/RagInterviewEngine.js?v=5.2.3'), 'LandingBuilder.html loads RagInterviewEngine.js?v=5.2.3');
-  assert(lbHtml.includes('<small>V5.2.3</small>'), 'Top nav badge displays V5.2.3');
+  // [0] Static Integrity, V5.2.4 Version Bump & Strict 4-File Lock
+  logs.push('\n[0] Static Integrity, V5.2.4 Version Bump & Strict 4-File Lock');
+  assert(lbHtml.includes('engines/ImageCapturer.js?v=5.2.4'), 'LandingBuilder.html loads ImageCapturer.js?v=5.2.4');
+  assert(lbHtml.includes('engines/RagInterviewEngine.js?v=5.2.4'), 'LandingBuilder.html loads RagInterviewEngine.js?v=5.2.4');
+  assert(lbHtml.includes('<small>V5.2.4</small>'), 'Top nav badge displays V5.2.4');
   assert(!/\uB274\uC2A4\uB808\uD130/.test(lbHtml), '0 banned newsletter words in LandingBuilder.html');
   assert(!/gemini-(?:1\.5|2\.0|2\.5)/i.test(lbHtml), '0 legacy Gemini 1.5/2.0/2.5 references in LandingBuilder.html');
   assert(!/\uB300\uD45C\uB2D8|\uC0AC\uC7A5\uB2D8/.test(lbHtml), '0 banned honoree words in LandingBuilder.html');
@@ -308,15 +308,15 @@ async function run() {
   assert((htmlB1.match(/class="hero-promise-row"/g) || []).length === 3, 'Block 1 maintains 3 simple single-row hero-promise-row cards');
   assert(htmlB1.includes('<span class="hl-em">18~36개월</span>'), 'Block 1 promise row renders **bold** emphasis as .hl-em inside white overlap card');
 
-  // Block 2 straight left alignment (no align-right zigzag) + real DOM .pain-accent-bar (no jagged border-left)
+  // Block 2 straight left alignment (no align-right zigzag) + V5.2.4 border-left-free / 0 .pain-accent-bar
   const htmlB2 = api.blockHTML(stAba.t2.blocks[1]);
   assert((htmlB2.match(/class="pain-bubble-empathy"/g) || []).length === 3, 'Block 2 empathy_story renders 3 uniformly aligned .pain-bubble-empathy cards');
-  assert((htmlB2.match(/<li class="pain-bubble-empathy"><span class="pain-accent-bar" aria-hidden="true"><\/span>/g) || []).length === 3, 'V5.2.3: Block 2 empathy cards mount real DOM <span class="pain-accent-bar" aria-hidden="true"> as first child');
+  assert(!htmlB2.includes('pain-accent-bar') && !lbHtml.includes('pain-accent-bar'), 'V5.2.4: Block 2 completely removes legacy .pain-accent-bar vertical left stripe');
   assert(!htmlB2.includes('align-right') && !htmlB2.includes('align-left'), 'Block 2 removes asymmetric align-left/align-right zigzag classes');
   assert(
-    lbHtml.includes('.lb.pain .lb-list li.pain-bubble-empathy{width:100%;margin-left:0;margin-right:0;position:relative;overflow:hidden;align-items:center;padding:38px 44px 38px 50px;border-radius:28px;border:1.5px solid rgba(15,23,42,.08)}') &&
-    lbHtml.includes('.pain-accent-bar{position:absolute;left:0;top:0;bottom:0;width:8px;background:var(--brand-primary,var(--brand));pointer-events:none;z-index:1}'),
-    'V5.2.3: Block 2 removes border-left:8px and uses overflow:hidden + absolute .pain-accent-bar for smooth rounded corners in html2canvas'
+    lbHtml.includes('.lb.pain .lb-list li.pain-bubble-empathy{width:100%;margin-left:0;margin-right:0;position:relative;overflow:hidden;align-items:center;padding:38px 44px;border-radius:24px;border:1px solid var(--brand-bd-11);box-shadow:0 10px 28px rgba(15,23,42,.04)}') &&
+    !lbHtml.includes('border-left:8px') && !lbHtml.includes('border-left:10px'),
+    'V5.2.4: Block 2 uses border-left-free soft card / editorial sheet / hairline frame design themes with 0 thick left stripes'
   );
   assert(lbHtml.includes('.pain-bottom-quote{width:900px;max-width:100%;box-sizing:border-box;margin-top:44px;padding:48px 52px;border-radius:32px;background:var(--brand);color:var(--brand-on);text-align:center;word-break:keep-all}'), 'Block 2 dark bridge box has keep-all & balanced padding');
 

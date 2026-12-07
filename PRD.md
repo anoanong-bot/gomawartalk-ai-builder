@@ -1405,3 +1405,26 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
   4. **전 12대 자동화 테스트 스위트 & 헤드리스 Chrome CDP(조종석 DOM vs `html2canvas` JPG) 검증:**
      - `tests/test_v522_empathy_story_polish.js`(**55/55 PASS**) 포함 **전 12대 테스트 스위트 1,169/1,169 PASS (0 FAIL)**.
      - 헤드리스 Chrome CDP 청라ABA(`empathy_story`) 실측/육안 대조에서 1·2단 6개 `.hl-em` 전원 `backgroundImage === "none"`, `backgroundColor === "rgba(0, 0, 0, 0)"`, `borderBottomWidth === "0px"`, `fontWeight === 800`, 웨이브 상·하단 회색 실선 `0px`, 2단 3개 카드 `.pain-accent-bar` 매끄러운 라운드 클리핑, `bio` 내 `http`/`www.`/`(BCBA, QBA, KBA)` 0건 및 조종석 ↔ `html2canvas` JPG 100% 일치 확인.
+
+---
+
+## 37. V5.2.4 업그레이드 As-Built 동기화 — Pretendard 단일 서체 · 왼쪽 세로 띠 0% 『🎨 디자인 테마 3종』 & JSON 적용 시 『🔒 내 사진·비율·구도 보호』 하드 락 (`LandingBuilder.html`)
+
+- **동기화 일자:** 2026-12-07 (`InterviewBot.html`, `engines/RagInterviewEngine.js`, `Proposal.html`, `Backend_Proxy.gs` 4종 **`git diff` 0바이트** 잠금 엄수, `LandingBuilder.html` `?v=5.2.4` / `V5.2.4`)
+- **핵심 구현 내역 (수술 1~3):**
+  1. **[수술 1] `🔤 폰트 테마` 폐지 ➔ Pretendard 단일 서체 고정 & `🎨 디자인 테마:` 3종 드롭다운 신설:**
+     - 구형 외부 폰트 CDN/`@font-face`(`GmarketSans`, `SCoreDream`, `MaruBuri`, `SUITE`) 및 `[data-font-theme]` 드롭다운을 100% 제거하고, 신청페이지(`.lb` 전 섹션)와 썸네일(`500×280`)의 제목·본문 서체를 **`'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif`**(`PRETENDARD_FONT_STACK`) 하나로 단일 고정(`500`/`600`/`700`/`800` 굵기 위계 대비).
+     - 조종석 1,000px 툴바에 **`🎨 디자인 테마:`** (`#sel-design-theme`, `[data-design-theme]`, `S.designTheme` / `S.brand.design_theme`, 기본값 `"soft_card"`) 3종(`soft_card` · `editorial_sheet` · `hairline_frame`) 실시간 전환 드롭다운 배치 및 `current_tab_json.brand.design_theme` · `applyGeminiMasterCommand` 양방향 연동(과거 `font_theme`/`fontTheme` 키는 에러 없이 안전 무시).
+  2. **[수술 2] AI 클리셰 ‘박스 왼쪽 세로 색깔 띠’ 전면 퇴출 & `html2canvas`-안전 에디토리얼 디자인 테마 3종 정밀 구현:**
+     - 랜딩페이지 전 구간(2단 공감 카드, 3단 스텝 카드, 4단 바깥 프로필/스탯 카드, 4단 안쪽 인용문 박스, 4단 혜택 카드)에서 두꺼운 좌측 컬러 `border-left` (`4px~10px`) 및 `<span class="pain-accent-bar">`를 100% 제거(`0건`)하고, `applyBrandColorHarmony()`에서 `--brand-rgb` 및 구체적 `rgba()` 브랜드 보더/틴트 토큰(`--brand-bd-09`~`24`, `--brand-tint-08`, `--brand-num-45`, `--brand-quote-40`)을 실시간 계산·주입.
+     - **`soft_card` (톤온톤 소프트 카드, 기본값):** 2단 순백 독립 카드(`border-radius: 24px`, `1px solid` 브랜드 틴트 보더, 은은한 원형 아이콘 틴트) + 4단 정갈한 페이퍼 카드(`border-radius: 28px`) 내부 테두리 없는 톤온톤 크림 인용면 + 상단 세련된 오픈 따옴표(`“`, `.trust-quote-mark`).
+     - **`editorial_sheet` (에디토리얼 매거진 시트):** 2단 3문항을 **1장의 대형 화이트 시트**(`.lb-list`, `border-radius: 28px`, `padding: 12px 44px`)로 통합하고 수평 헤어라인(`1px`) + 좌측 `01`·`02`·`03` 넘버링(`.pain-ed-num`, `font-weight: 800`, 다크 브랜드 0.45) 배치 + 4단 투명 노박스 인용문 & `40px × 2px` 브랜드 수평 악센트 라인(`.trust-ed-accent-line`).
+     - **`hairline_frame` (헤어라인 스펙 프레임):** 무그림자 크리스프 프레임(`border: 1.5px solid`, `box-shadow: none`) + 4단 카드 상단 `3px` 실 DOM 탑 라인(`.trust-top-rule`) + 화이트 아웃라인 자격 배지(`.trust-profile-badge`) + 상·하단 `1px` 수평 헤어라인 인용 스펙 블록.
+     - 3개 테마 모두 `V5.2.3`의 **안 A 순수 고대비 Bold 강조(`background: transparent !important`, `font-weight: 800`)** 유지.
+  3. **[수술 3] JSON 적용 시 『🔒 내 사진·비율·구도 보호』 하드 락 & `source: "custom"` 즉시 전환:**
+     - **원인 A 해결:** 4개 비주얼 슬롯(`thumb`, `1단`, `3단`, `4단`)에 `Ctrl+V` 클립보드 붙여넣기 또는 내 PC 파일 업로드/드롭으로 사진을 투입하는 즉시 `visual_source = "custom"`, `source = "custom"`, `must_use_index = null`, `must_use_protected = false`로 전환해 과거 `"must_use"` 잔류 덮어쓰기 원천 차단.
+     - **원인 B 해결:** 좌측 Gemini 고정 콘솔 `[⚡ 명령어 적용]` 바로 위에 **`#chk-lock-visual-state` (`🔒 내 사진·비율·구도 보호`, 기본값 `checked = true`)** 추가. 잠금 ON 상태에서는 `"mode": "full"`/`"patch"` 여부와 무관하게 4개 슬롯의 이미지·`source`·`must_use_index`·`frame_ratio`·`pos_x`/`pos_y`·`zoom`·`watermark_cut`·`show_visual`/`hidden`, 4단 `layout`, `brand.logo`를 적용 직전 스냅샷으로 100% 하드 락 보호하고, 오직 빈 슬롯의 한글 장면 설명(`prompt_ko`) 및 카피/컬러/디자인 테마/자격·이력·안내 표 등 텍스트·스타일만 정상 반영.
+     - 잠금 해제(`checked = false`) 시에만 `visual`/`layout` 변경을 허용하되 이미지 소스가 바뀌지 않은 슬롯의 커스텀 `zoom`/`pos_x`/`pos_y`는 불필요하게 기본값으로 리셋하지 않으며, 전 적용은 1클릭 `Undo` 스택으로 즉시 복원 가능.
+  4. **전 13대 자동화 테스트 스위트 & 헤드리스 Chrome CDP(`1440×900` & `1,000px` `html2canvas` JPG) 실측·육안 검증:**
+     - 신규 `tests/test_v524_design_themes_and_visual_lock.js`(**41/41 PASS**) 포함 **전 13대 테스트 스위트 1,210/1,210 PASS (0 FAIL)**.
+     - 헤드리스 Chrome CDP 청라ABA(`empathy_story`) 실측·육안 검수: 3개 디자인 테마 전원 `.pain-accent-bar === 0`, 좌측 두꺼운 컬러 보더 `0건`, Pretendard 단일 서체·`안 A` 순수 Bold 100% 일치, `soft_card` / `editorial_sheet` / `hairline_frame` `1,000px` `html2canvas` JPG 차별성 확인 및 스튜디오 `Ctrl+V` → `3:4` → `[✨ 워터마크 1초 컷]` → `mode: "full"` JSON 적용 후 커스텀 사진·비율·구도·4단 레이아웃 100% 무손실 유지 실측 PASS.

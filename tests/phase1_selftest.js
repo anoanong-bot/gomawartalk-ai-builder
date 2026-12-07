@@ -161,14 +161,14 @@
     window.LB.switchTab('tab2'); await sleep(100);
     const full = await window.LB.withCapture(() => IC.captureLanding1000px('lc', 'FULL', 'x', { download: false }));
     const fd = await imgDims(full[0].dataUrl);
-    ok('통이미지 1장(가로 1000px×scale2=2000)', full.length === 1 && fd.w === 2000 && fd.h > 3000, fd.w + 'x' + fd.h);
+    ok('통이미지 1장(가로 1000px 고화질 JPG · <8MB)', full.length === 1 && fd.w === 1000 && fd.h > 1500 && /^data:image\/jpeg/.test(full[0].dataUrl) && bytes(full[0].dataUrl) < 8 * 1024 * 1024, fd.w + 'x' + fd.h + ' ' + Math.round(bytes(full[0].dataUrl) / 1024) + 'KB');
     const tf = document.createElement('textarea'); tf.id = 'cap-full'; tf.value = full[0].dataUrl; tf.hidden = true; document.body.appendChild(tf);
 
     const split = await window.LB.withCapture(() => IC.captureLanding1000px('lc', 'SPLIT', 'x', { download: false }));
     const dims = []; for (const s of split) dims.push(await imgDims(s.dataUrl));
-    ok('5분할 5장 출력(각 가로 2000)', split.length === 5 && dims.every(d => d.w === 2000), dims.map(d => d.w + 'x' + d.h).join(' | '));
+    ok('5분할 5장 출력(각 가로 1000px 무이음새 JPG)', split.length === 5 && dims.every(d => d.w === 1000) && split.every(s => /^data:image\/jpeg/.test(s.dataUrl)), dims.map(d => d.w + 'x' + d.h).join(' | '));
     const sumH = dims.reduce((a, d) => a + d.h, 0);
-    ok('5분할 높이 합 ≈ 통이미지 높이', Math.abs(sumH - fd.h) <= 10, sumH + ' vs ' + fd.h);
+    ok('5분할 높이 합 === 통이미지 높이', sumH === fd.h, sumH + ' vs ' + fd.h);
     const ts = document.createElement('textarea'); ts.id = 'cap-split1'; ts.value = split[4].dataUrl; ts.hidden = true; document.body.appendChild(ts);
 
     // 배율과 무관하게 캡처 크기 동일한지

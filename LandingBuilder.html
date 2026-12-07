@@ -13,8 +13,8 @@
 <script src="vendor/jszip.min.js"></script>
 
 <!-- 범용 엔진 2종 (일반 <script src>, window 전역 등록) -->
-<script src="engines/ImageCapturer.js?v=5.2.4"></script>
-<script src="engines/RagInterviewEngine.js?v=5.2.4"></script>
+<script src="engines/ImageCapturer.js?v=5.2.5"></script>
+<script src="engines/RagInterviewEngine.js?v=5.2.5"></script>
 
 <!-- 고마워톡 전용 데이터 카트리지 3종 (window 전역 등록) -->
 <script src="data/GomawartalkManual.js"></script>
@@ -221,31 +221,36 @@ body.capturing .panel{display:block !important}
 .seg input{display:none}
 .seg label:has(input:checked){background:var(--purple);color:#fff}
 
-/* ── 탭1 썸네일 캔버스 500x280 (V5.0 풀블리드 포스터 블렌딩 + 우측 단일 포컬 + 스마트 로고 자동 적응 패드 + 균형 타이포) ── */
+/* ── 탭1 썸네일 캔버스 500x280 (V5.2.5 카톡 2:1 OG 안전영역 보정: 상단 25px · 하단 38px · line-height 1.22 · 프리뷰 전용 안전선) ── */
 #thumb{position:relative;width:500px;height:280px;overflow:hidden;font-family:var(--font-body);word-break:keep-all;text-wrap:balance;background-color:var(--brand);background-size:cover;background-position:center;color:var(--brand-on);flex-shrink:0}
 #thumb.has-img::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(9,13,22,.48) 0%,rgba(9,13,22,.82) 100%);z-index:1}
 #thumb .t-poster-photo{position:absolute;top:0;right:0;width:62%;height:280px;z-index:1;overflow:hidden;background:var(--brand-dkr)}
 #thumb .t-poster-photo[hidden]{display:none!important}
 #thumb .t-poster-photo img{width:100%;height:100%;object-fit:cover;object-position:center 15%;display:block}
 #thumb .t-poster-feather{position:absolute;inset:0;z-index:2;pointer-events:none;background:var(--brand-thumb-feather)}
-#thumb .t-in{position:relative;width:100%;height:100%;padding:20px 24px 22px 24px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;z-index:3;box-sizing:border-box}
-#thumb .t-brand-row{display:flex;align-items:center;gap:8px;min-height:40px}
-/* V5.0 파트너 로고 스마트 비율 자동 적응 패드 (썸네일 500x280) */
+#thumb .t-in{position:relative;width:100%;height:100%;padding:25px 24px 38px 24px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;z-index:3;box-sizing:border-box}
+#thumb .t-brand-row{display:flex;align-items:center;gap:8px;min-height:36px}
+/* V5.0/V5.2.5 파트너 로고 스마트 비율 자동 적응 패드 (썸네일 500x280 · 카톡 2:1 상단 16px 크롭 안전 여유) */
 #thumb .t-logo-pad{display:inline-flex;align-items:center;justify-content:center;background:#FFFFFF;border:2px solid rgba(216,195,148,.75);box-shadow:0 4px 14px rgba(0,0,0,.20);overflow:hidden;box-sizing:border-box;flex-shrink:0}
 #thumb .t-logo-pad[hidden]{display:none!important}
-#thumb .t-logo-pad[data-logo-shape="square"]{width:66px;height:66px;border-radius:50%;padding:8px}
-#thumb .t-logo-pad[data-logo-shape="wide"]{height:52px;min-width:108px;max-width:195px;border-radius:999px;padding:8px 18px}
-#thumb .t-logo-pad[data-logo-shape="tall"]{height:68px;max-width:84px;border-radius:18px;padding:7px 11px}
+#thumb .t-logo-pad[data-logo-shape="square"]{width:58px;height:58px;border-radius:50%;padding:7px}
+#thumb .t-logo-pad[data-logo-shape="wide"]{height:46px;min-width:100px;max-width:185px;border-radius:999px;padding:7px 16px}
+#thumb .t-logo-pad[data-logo-shape="tall"]{height:58px;max-width:76px;border-radius:16px;padding:6px 10px}
 #thumb .t-logo-pad[data-logo-seal="1"]{padding:0;border:2px solid rgba(255,255,255,.85);background:var(--logo-seal-bg,#FFFFFF)}
 #thumb .t-logo-pad[data-logo-seal="1"][data-logo-shape="wide"]{border-radius:14px}
 #thumb .t-logo-pad[data-logo-seal="1"][data-logo-shape="tall"]{border-radius:14px}
 #thumb .t-logo{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block}
 #thumb .t-logo-pad[data-logo-seal="1"] .t-logo{width:100%;height:100%;object-fit:cover}
-#thumb .t-text-logo{display:inline-flex;align-items:center;gap:6px;max-width:248px;padding:7px 14px;border-radius:99px;background:#FFFFFF;color:var(--brand-dkr,#111827);font-family:var(--font-head);font-size:13px;font-weight:900;letter-spacing:-0.02em;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.16)}
+#thumb .t-text-logo{display:inline-flex;align-items:center;gap:6px;max-width:248px;padding:6px 13px;border-radius:99px;background:#FFFFFF;color:var(--brand-dkr,#111827);font-family:var(--font-head);font-size:13px;font-weight:900;letter-spacing:-0.02em;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.16)}
 #thumb .t-text-logo[hidden]{display:none!important}
-#thumb .t-head{margin:0;width:100%;max-width:348px;font-family:var(--font-head);font-size:40px;font-weight:900;line-height:1.18;letter-spacing:-0.04em;color:var(--brand-on);text-shadow:0 2px 14px rgba(0,0,0,.32);white-space:pre-line;word-break:keep-all;text-wrap:balance}
+#thumb .t-head{margin:0;width:100%;max-width:348px;font-family:var(--font-head);font-size:38px;font-weight:900;line-height:1.22;letter-spacing:-0.04em;color:var(--brand-on);text-shadow:0 2px 14px rgba(0,0,0,.32);white-space:pre-line;word-break:keep-all;text-wrap:balance}
 #thumb .t-head .t-hl{color:var(--brand-on-accent)}
 .thumb-frame{position:relative;border-radius:14px;overflow:hidden;box-shadow:0 16px 36px -10px rgba(15,23,42,.35);width:500px;max-width:100%;border:1px solid rgba(15,23,42,.12)}
+.thumb-kakao-safe-guide{position:absolute;inset:0;z-index:7;pointer-events:none}
+.thumb-kakao-safe-line{position:absolute;left:0;right:0;height:0;border-top:1px dashed rgba(255,255,255,.45);box-shadow:0 1px 0 rgba(15,23,42,.20);pointer-events:none}
+.thumb-kakao-safe-line.top{top:16px}
+.thumb-kakao-safe-line.bottom{bottom:16px}
+.thumb-kakao-safe-tag{position:absolute;top:2px;left:10px;font-size:9.5px;font-weight:700;letter-spacing:-0.01em;color:rgba(255,255,255,.68);text-shadow:0 1px 2px rgba(0,0,0,.55);pointer-events:none;user-select:none}
 .thumb-edit-pill{position:absolute;top:12px;right:12px;padding:7px 12px;border-radius:99px;background:rgba(15,23,42,.90);border:1px solid rgba(255,255,255,.28);color:#FFFFFF;font-size:11.5px;font-weight:800;cursor:pointer;z-index:10;opacity:0;transition:opacity .16s ease,transform .14s ease;box-shadow:0 6px 18px rgba(15,23,42,.28)}
 .thumb-frame:hover .thumb-edit-pill,.thumb-frame:focus-within .thumb-edit-pill{opacity:1}
 .thumb-edit-pill:hover{background:#4F46E5;transform:translateY(-1px)}
@@ -257,7 +262,7 @@ body.capturing .panel{display:block !important}
 .thumb-ph-title{font-size:11.5px;font-weight:900;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.32);padding:3px 9px;border-radius:99px}
 .thumb-ph-prompt{font-size:11px;line-height:1.4;color:rgba(248,250,252,.94);max-height:46px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
 .thumb-ph-cta{margin-top:2px;padding:5px 10px;border-radius:99px;background:#FFFFFF;color:#0F172A;font-size:11px;font-weight:900;box-shadow:0 4px 12px rgba(0,0,0,.22)}
-body.capturing .thumb-edit-pill,body.capturing .thumb-must-badge,body.capturing .thumb-placeholder-overlay{display:none!important}
+body.capturing .thumb-edit-pill,body.capturing .thumb-must-badge,body.capturing .thumb-placeholder-overlay,body.capturing .thumb-kakao-safe-guide{display:none!important}
 
 /* ── 탭2 랜딩 캔버스 1000px (V5.0 상업 납품 99점 마감: 균형 줄바꿈 + 5단 명도 교차 + 스마트 로고 패드 + 48px 선명 SVG 배지 + 풀블리드 엔딩) ── */
 .mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
@@ -395,7 +400,7 @@ body.capturing .thumb-edit-pill,body.capturing .thumb-must-badge,body.capturing 
 .trust-profile-quote{padding:34px 38px;border:none;border-radius:20px;background:var(--brand-pain-bg);font-family:var(--font-head);font-size:40px;font-weight:800;line-height:1.4;color:#191F28;white-space:pre-line;display:flex;flex-direction:column}
 
 /* 섹션 5: 상단 순백 화이트 (#FFFFFF) 3행 요약(좌측 독립 62px 소프트 틴트 SVG 배지 + 딥 그린 캡슐 라벨) + SVG 디바이더 + 하단 풀블리드 매거진 엔딩 */
-.lb.cue{background-color:#FFFFFF;background-image:linear-gradient(180deg,var(--brand-trust-bg) 0px,var(--brand-trust-bg) 12px,#FFFFFF 12px,#FFFFFF 100%);color:#191F28;align-items:stretch;text-align:left}
+.lb.cue{background-color:var(--brand-grad-end);background-image:linear-gradient(180deg,var(--brand-trust-bg) 0px,var(--brand-trust-bg) 12px,#FFFFFF 12px,#FFFFFF 50%,var(--brand-grad-end) 50%,var(--brand-grad-end) 100%);color:#191F28;align-items:stretch;text-align:left}
 .lb.cue .lb-body{padding:0;width:1000px}
 .cue-top-wrap{width:1000px;box-sizing:border-box;background:#FFFFFF;padding:84px 50px 52px;display:flex;flex-direction:column;align-items:stretch}
 .cue-1col-list{width:900px;max-width:100%;box-sizing:border-box;background:var(--brand-pain-bg);border:1.5px solid rgba(15,23,42,.08);border-radius:34px;padding:12px 28px;display:flex;flex-direction:column}
@@ -1013,7 +1018,7 @@ body:not(.wz-on) .wz-only{display:none}
 
 <!-- ═════════ 상단 글로벌 네비게이션 ═════════ -->
 <nav id="nav">
-  <div class="brand"><span class="brand-mark">🎯</span>고마워톡 조종석 <small>V5.2.4</small></div>
+  <div class="brand"><span class="brand-mark">🎯</span>고마워톡 조종석 <small>V5.2.5</small></div>
   <div class="menus">
     <button class="menu-btn on" id="menu-admin" data-menu="admin">📋 고마워톡 5대 탭 작업실</button>
     <button class="menu-btn" id="menu-webzine" data-menu="webzine">✨ 모바일 웹진 스튜디오</button>
@@ -1234,6 +1239,11 @@ body:not(.wz-on) .wz-only{display:none}
         </div>
         <div class="card-b">
           <div class="thumb-frame" id="thumb-frame-wrap" data-open-vstudio="thumb">
+            <div class="thumb-kakao-safe-guide" id="thumb-kakao-safe-guide" data-html2canvas-ignore="true" aria-hidden="true">
+              <span class="thumb-kakao-safe-line top" data-html2canvas-ignore="true"></span>
+              <span class="thumb-kakao-safe-line bottom" data-html2canvas-ignore="true"></span>
+              <span class="thumb-kakao-safe-tag" data-html2canvas-ignore="true">카톡 2:1 공유 안전영역</span>
+            </div>
             <button type="button" class="thumb-edit-pill" data-act="open-vstudio" data-step="thumb" data-html2canvas-ignore="true">🖼️ 사진 넣기 · 구도 조정 · 프롬프트 복사</button>
             <span class="thumb-must-badge" id="thumb-must-badge" data-html2canvas-ignore="true" hidden>📌 파트너 필수 사진 적용됨</span>
             <div class="thumb-placeholder-overlay" id="thumb-placeholder-overlay" data-act="open-vstudio" data-step="thumb" data-html2canvas-ignore="true">
@@ -1310,11 +1320,11 @@ body:not(.wz-on) .wz-only{display:none}
       </div>
       <div class="card-b">
         <div class="mode-grid">
-          <label class="mode"><input type="radio" name="outmode" value="FULL" checked><div><b>통이미지 1장으로 한번에 출력 (PNG)</b><span>1단~5단을 이어 붙인 세로형 1장</span></div></label>
-          <label class="mode"><input type="radio" name="outmode" value="SPLIT"><div><b>1단~5단 5개 이미지로 각각 분할 출력 (5장 PNG)</b><span>block1.png ~ block5.png 개별 5장</span></div></label>
+          <label class="mode"><input type="radio" name="outmode" value="FULL" checked><div><b>통이미지 1장으로 한번에 출력 (고화질 JPG)</b><span>가로 1,000px · 어드민 10MB 제한 최적화 (1.5~3.5MB)</span></div></label>
+          <label class="mode"><input type="radio" name="outmode" value="SPLIT"><div><b>1단~5단 5개 이미지로 각각 분할 출력 (5장 JPG)</b><span>block1.jpg ~ block5.jpg · 단일 캔버스 무이음새 분할</span></div></label>
         </div>
         <div class="row" style="flex-wrap:wrap;gap:8px">
-          <button class="act pri" data-act="landing-png">📸 신청페이지 PNG 다운로드</button>
+          <button class="act pri" data-act="landing-png">📸 신청페이지 JPG 다운로드</button>
           <button class="act" data-act="tab1-bundle-download">📦 썸네일+신청페이지 통합 다운로드</button>
           <div class="b4-layout-seg" id="b4-layout-seg" title="4단 신뢰 섹션 레이아웃 전환">
             <button type="button" class="b4-layout-btn on" data-act="b4-layout" data-b4-layout-btn="wide" data-layout="wide" aria-pressed="true">🖼️ 4단 와이드(wide)</button>
@@ -6075,13 +6085,13 @@ function applyThumbnailAutoFitTypography() {
   const cleanLen = cpLen(txt.replace(/\n/g, ''));
   const lines = txt.split('\n').filter(Boolean);
   const maxLineLen = lines.reduce((m, l) => Math.max(m, cpLen(l)), 0);
-  let px = 42;
-  if (cleanLen > 30 || maxLineLen > 14 || lines.length >= 4) px = 36;
-  else if (cleanLen > 22 || maxLineLen > 12 || lines.length >= 3) px = 38;
-  else if (cleanLen > 17 || maxLineLen > 10) px = 40;
-  else px = 43;
+  let px = 38;
+  if (cleanLen > 30 || maxLineLen > 14 || lines.length >= 4) px = 34;
+  else if (cleanLen > 22 || maxLineLen > 12 || lines.length >= 3) px = 36;
+  else if (cleanLen > 17 || maxLineLen > 10) px = 38;
+  else px = 40;
   headEl.style.fontSize = px + 'px';
-  headEl.style.lineHeight = '1.18';
+  headEl.style.lineHeight = '1.22';
 }
 
 function applyHeroAutoFitTypography() {
@@ -10248,7 +10258,7 @@ function bind() {
         case 'logo-clear': S.brand.logo = null; S.brand.logo_raw = null; S.brand.logo_meta = { shape: 'square', aspectRatio: 1, hasOpaqueColorBg: false, bgCleaned: false, padColor: '#FFFFFF' }; return renderBrand();
         case 'thumb-bg-clear': S.t1.bg_image = null; return renderT1();
         case 'thumb-png': await doThumbPng(); return toast('📸 썸네일 PNG(500×280)를 저장했습니다.', { type: 'ok' });
-        case 'landing-png': await doLandingPng(); return toast('📸 ' + (S.t2.output_mode === 'FULL' ? '통이미지 1장' : '1~5단 분할 5장') + ' PNG를 저장했습니다.', { type: 'ok' });
+        case 'landing-png': await doLandingPng(); return toast('📸 ' + (S.t2.output_mode === 'FULL' ? '통이미지 1장(1,000px)' : '1~5단 무이음새 분할 5장') + ' JPG를 저장했습니다.', { type: 'ok' });
         case 'zip': { toast('전체 에셋 ZIP 패키징 중…'); const n = await doZip(); return toast('📦 ' + n + ' 저장 완료', { type: 'ok' }); }
         case 'block-img-clear': S.t2.blocks[step - 1].image = null; syncLandingFromDom(); return renderT2();
         case 'item-add': { syncLandingFromDom(); const b = S.t2.blocks[step - 1]; (b.items || b.points).push(''); renderT2(); const l = $$('#lc .lb[data-block-step="' + step + '"] .li-text'); return l[l.length - 1] && l[l.length - 1].focus(); }

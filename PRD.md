@@ -1428,3 +1428,26 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
   4. **전 13대 자동화 테스트 스위트 & 헤드리스 Chrome CDP(`1440×900` & `1,000px` `html2canvas` JPG) 실측·육안 검증:**
      - 신규 `tests/test_v524_design_themes_and_visual_lock.js`(**41/41 PASS**) 포함 **전 13대 테스트 스위트 1,210/1,210 PASS (0 FAIL)**.
      - 헤드리스 Chrome CDP 청라ABA(`empathy_story`) 실측·육안 검수: 3개 디자인 테마 전원 `.pain-accent-bar === 0`, 좌측 두꺼운 컬러 보더 `0건`, Pretendard 단일 서체·`안 A` 순수 Bold 100% 일치, `soft_card` / `editorial_sheet` / `hairline_frame` `1,000px` `html2canvas` JPG 차별성 확인 및 스튜디오 `Ctrl+V` → `3:4` → `[✨ 워터마크 1초 컷]` → `mode: "full"` JSON 적용 후 커스텀 사진·비율·구도·4단 레이아웃 100% 무손실 유지 실측 PASS.
+
+---
+
+## 38. V5.2.5 최종 마감 패치 As-Built 동기화 — 통이미지 1,000px 고화질 경량화(10MB 어드민 제한 통과) · 개별 5장 단일 통캔버스 무이음새 슬라이싱(1px 경계 실선 0건) · 썸네일 카카오톡 `2:1` OG 안전영역 보정 (`engines/ImageCapturer.js` · `LandingBuilder.html`)
+
+- **동기화 일자:** 2026-12-07 (`InterviewBot.html`, `engines/RagInterviewEngine.js`, `Proposal.html`, `Backend_Proxy.gs` 4종 **`git diff` 0바이트** 잠금 엄수, `LandingBuilder.html` `?v=5.2.5` / `V5.2.5`)
+- **핵심 구현 내역 (수술 1~3):**
+  1. **[수술 1] 통이미지 1장(`1000px`) 고화질 경량화 — 어드민 `10MB` 제한 통과 (`engines/ImageCapturer.js`):**
+     - `html2canvas` `scale: 2` 2배율 슈퍼샘플링 캡처 후 오프스크린 `<canvas>`(`ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';`, 불투명 `#ffffff` 선채움)에서 최종 출력 가로 해상도를 고마워톡 표준 **`1000px` 정밀 고정**(높이 비율 비례 `Math.round` + 외곽 서브픽셀 1px 흰 띠 자동 트리밍 `trimOuterSubpixelEdge`)으로 리사이즈(`downsampleToWidth`).
+     - **적응형 JPEG 바이트 상한 루프(`encodeCanvasJpegAdaptive`):** 기본 `image/jpeg` (초기 품질 `0.88`)로 인코딩 후 실측 바이트(`dataUrlBytes`)가 **`4.5MB`**를 초과하면 `0.82` → `0.76` → `0.70` 순으로 단계적 하향, 초장문 페이지에서도 어드민 한도(`10MB`) 대비 여유 있는 **`8.0MB` 미만** 강제 보장(`0.64 → 0.58 → 0.52 → 0.46 → 0.40` 폴백 가드 포함). 파일명 `_full_1000px.jpg` 및 ZIP 패키징 자동 연동.
+  2. **[수술 2] 개별 5장 분할 다운로드 `1px` 경계 실선 제거 — 단일 통캔버스 정수 슬라이싱 (`engines/ImageCapturer.js` · `LandingBuilder.html`):**
+     - `SPLIT` 모드에서 5개 섹션을 개별 `html2canvas` 호출하던 방식을 폐지하고, 먼저 이음새 없는 전체 통캔버스(`#lc`) **단 1회 렌더링 + `1000px` 다운샘플링** 후 5등분 슬라이싱(`computeSeamlessSliceCuts`).
+     - 모든 절단 시작/끝 Y좌표와 높이를 **`Math.round` 정수 픽셀**로 스냅(5장 높이 합 === 통이미지 높이, 0px 오차)하며, 직속 상단 `.lb-divider` 웨이브 패스가 완전히 끝난 다음 섹션 상단 단색(솔리드 배경) 안전 구간(`+4px ~ +28px`)에서 상·하 `8px` 윈도우 RGB 편차가 최소(`0`)인 행을 자동 선택(`pickCleanSolidCutRow`)해 JPEG 8×8 블록 경계 링잉·1px 실선을 원천 차단.
+     - `.lb.cue` 하단 배경을 `var(--brand-grad-end)`로 연속화해 5단 최하단 1px 흰 배경 비침까지 제거하고, 각 슬라이스를 `1000px` 불투명 JPEG(`0.90`, 장당 `< 4.0MB` 적응형 가드 포함, `_block1.jpg ~ _block5.jpg`)으로 출력.
+  3. **[수술 3] 대표 썸네일(`500 × 280`) 카카오톡 공유(`2:1` OG 크롭) 안전영역 보정 (`LandingBuilder.html`):**
+     - 저장 파일 해상도는 고마워톡 어드민 표준 **`500 × 280` PNG**를 유지하면서, 실제 카카오톡 채팅방 링크 미리보기(`500×248`, 상·하 각 `16px` 크롭)에서도 상단 원형 로고와 하단 2줄 타이틀이 잘리지 않도록 `#thumb .t-in` 패딩을 **`padding: 25px 24px 38px 24px`**(상단 `25px` → 크롭 후 `+9px`, 하단 `38px` → 크롭 후 `+22px` 여유), 원형 로고 배지 `58×58px`, `#thumb .t-head` 및 `applyThumbnailAutoFitTypography()` 행간을 **`line-height: 1.22`**(`fontSize 34~40px`)로 재배치.
+     - 조종석 `.thumb-frame` 위(`#thumb` 바깥)에 상단 `16px` / 하단 `16px` 위치의 은은한 점선 안전선 가이드(`#thumb-kakao-safe-guide`, `data-html2canvas-ignore="true"`, `pointer-events: none`, `body.capturing` 숨김)를 추가해 실제 썸네일 캡처에는 절대 찍히지 않으면서 공유 영역을 직관적으로 확인 가능.
+  4. **전 14대 자동화 테스트 스위트 & 헤드리스 Chrome CDP 실측·육안 검수:**
+     - 신규 `tests/test_v525_export_diet_and_kakao_og.js`(**32/32 PASS**) 포함 **전 14대 테스트 스위트 1,242/1,242 PASS (0 FAIL)**.
+     - 헤드리스 Chrome CDP(청라ABA + 고엔트로피 실사 테스트 사진 4장 주입) 실측:
+       - 통이미지 1장(`청라ABA_full_1000px.jpg`): **`1000 × 9521`**, **`878,230 bytes` (`0.84MB`)**, `q=0.88`, 글자 선명도 우수.
+       - 개별 5장(`block1~5.jpg`): 각 `1000px` 폭, 높이 합 `9521 === 9521`, 장당 `104~284KB`, 5장 전체 최상단·최하단 `1px` 행 vs `2px` 안쪽 행 이상 픽셀 **`0건`**(`totalEdgeAnomalies === 0`).
+       - 썸네일(`500×280` PNG): 안전선 누출 `0px`(`guideLeakTop=0`, `guideLeakBot=0`), `500×248` 카카오톡 `2:1` 시뮬레이션 크롭 기준 로고 상단 여유 **`+9px`**, 2줄 타이틀(`말 느린 우리 아이, / 집에서 체크하세요`) 하단 여유 **`+22px`**, 로고-타이틀 간격 **`66px`** 육안 검수 **100% PASS**.

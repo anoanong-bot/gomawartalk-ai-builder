@@ -229,9 +229,9 @@ async function run() {
 
   // [0] Static Integrity, Version Bump (?v=5.2.4 / V5.2.4), Forbidden Words & 4-File Lock
   logs.push('\n[0] Static Integrity, V5.2.4 Version Bump, Forbidden Words & Strict 4-File Lock');
-  assert(lbHtml.includes('engines/ImageCapturer.js?v=5.2.4'), 'LandingBuilder.html loads ImageCapturer.js?v=5.2.4');
-  assert(lbHtml.includes('engines/RagInterviewEngine.js?v=5.2.4'), 'LandingBuilder.html loads RagInterviewEngine.js?v=5.2.4');
-  assert(lbHtml.includes('<small>V5.2.4</small>'), 'Top nav badge displays V5.2.4');
+  assert(lbHtml.includes('engines/ImageCapturer.js?v=5.2.5'), 'LandingBuilder.html loads ImageCapturer.js?v=5.2.5');
+  assert(lbHtml.includes('engines/RagInterviewEngine.js?v=5.2.5'), 'LandingBuilder.html loads RagInterviewEngine.js?v=5.2.5');
+  assert(lbHtml.includes('<small>V5.2.5</small>'), 'Top nav badge displays V5.2.5');
   assert(!/\uB274\uC2A4\uB808\uD130/.test(lbHtml), 'Zero forbidden word occurrences in LandingBuilder.html');
 
   const gitExe = findGitExe();

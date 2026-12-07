@@ -1,11 +1,11 @@
 # 🤝 다음 세션 인수인계서 (`HANDOFF_NEXT_SESSION.md`)
 
-- **최종 갱신일시:** 2026-12-07 (KST · **V5.2.4 「Pretendard 단일 서체 · 왼쪽 세로 띠 0% 『🎨 디자인 테마 3종』(`soft_card`/`editorial_sheet`/`hairline_frame`) & JSON 적용 시 『🔒 내 사진·비율·구도 보호』 하드 락」** 업그레이드 완료)
-- **기준 버전:** Master PRD V5.2.4 / `LandingBuilder.html` V5.2.4 (`?v=5.2.4`) / `InterviewBot.html` V5.1.2 (잠금 무변경, `?v=5.1.2`) / `engines/RagInterviewEngine.js` V5.1.2 (잠금 무변경) / `Backend_Proxy.gs` V5.0-visual-guards (잠금 무변경) / `Proposal.html` V4.6 (잠금 무변경) / `assets/gomawar-hand-only.png` V4.4.2 (`?v=4.6.0`) / `data/GomawartalkManual.js` V4.2
+- **최종 갱신일시:** 2026-12-07 (KST · **V5.2.5 「통이미지 `1,000px` 고화질 경량화(`10MB` 어드민 제한 통과) · 개별 5장 단일 통캔버스 무이음새 슬라이싱(`1px` 경계 실선 0건) · 대표 썸네일 카카오톡 `2:1` OG 안전영역 보정」** 최종 마감 패치 완료)
+- **기준 버전:** Master PRD V5.2.5 / `LandingBuilder.html` V5.2.5 (`?v=5.2.5`) / `engines/ImageCapturer.js` V5.2.5 / `InterviewBot.html` V5.1.2 (잠금 무변경, `?v=5.1.2`) / `engines/RagInterviewEngine.js` V5.1.2 (잠금 무변경) / `Backend_Proxy.gs` V5.0-visual-guards (잠금 무변경) / `Proposal.html` V4.6 (잠금 무변경) / `assets/gomawar-hand-only.png` V4.4.2 (`?v=4.6.0`) / `data/GomawartalkManual.js` V4.2
 - **본체 프로젝트 완공 목표일:** **2026년 11월 30일(월)** *(개발 팀장님 본체 어드민 내 구글 폼·시트 연동 마감일 **12월 7일**과 별도 구분)*
 - **핵심 워크스페이스:** `c:\gomawartalk-ai-builder`
 - **실서버 배포 URL:** `https://anoanong-bot.github.io/gomawartalk-ai-builder/`
-- **코드 검증 상태:** 전 파일 V8 구문 · 보안(비밀키 0건, 금지어 0건, 구형 모델 0건, 잠금 4종 `InterviewBot.html`/`engines/RagInterviewEngine.js`/`Proposal.html`/`Backend_Proxy.gs` `git diff` 0바이트) · **`tests/test_v524_design_themes_and_visual_lock.js`(41/41)** · **`tests/test_v522_empathy_story_polish.js`(55/55)** · **`tests/test_v52_cockpit_studio_overhaul.js`(67/67)** · **`tests/test_v51_step2_cockpit_hitl.js`(54/54)** · **`tests/test_v51_step1_interviewbot_hitl.js`(112/112)** · **`tests/test_v50_commercial_polish.js`(103/103)** · **`tests/test_v491_interviewbot_overhaul.js`(56/56)** · **`tests/test_v49_mobile_editorial_overhaul.js`(107/107)** · **`tests/test_v48_persuasion_styles.js`(139/139)** · **`tests/test_v47_landing_quality_surgery.js`(52/52)** · **`tests/test_v46_series_builder_and_ux.js`(110/110)** · **`tests/test_v45_token_guard_and_billing.js`(78/78)** · **`tests/test_v40_essence_upgrade.js`(236/236)** (총 **13대 스위트 1,210/1,210 PASS · 0 FAIL** + 헤드리스 Chrome CDP 3종 디자인 테마 `1,000px` `html2canvas` JPG & 비주얼 하드 락 실측·육안 검수 100% PASS)
+- **코드 검증 상태:** 전 파일 V8 구문 · 보안(비밀키 0건, 금지어 0건, 구형 모델 0건, 잠금 4종 `InterviewBot.html`/`engines/RagInterviewEngine.js`/`Proposal.html`/`Backend_Proxy.gs` `git diff` 0바이트) · **`tests/test_v525_export_diet_and_kakao_og.js`(32/32)** · **`tests/test_v524_design_themes_and_visual_lock.js`(41/41)** · **`tests/test_v522_empathy_story_polish.js`(55/55)** · **`tests/test_v52_cockpit_studio_overhaul.js`(67/67)** · **`tests/test_v51_step2_cockpit_hitl.js`(54/54)** · **`tests/test_v51_step1_interviewbot_hitl.js`(112/112)** · **`tests/test_v50_commercial_polish.js`(103/103)** · **`tests/test_v491_interviewbot_overhaul.js`(56/56)** · **`tests/test_v49_mobile_editorial_overhaul.js`(107/107)** · **`tests/test_v48_persuasion_styles.js`(139/139)** · **`tests/test_v47_landing_quality_surgery.js`(52/52)** · **`tests/test_v46_series_builder_and_ux.js`(110/110)** · **`tests/test_v45_token_guard_and_billing.js`(78/78)** · **`tests/test_v40_essence_upgrade.js`(236/236)** (총 **14대 스위트 1,242/1,242 PASS · 0 FAIL** + 헤드리스 Chrome CDP 청라ABA 실측: `1000×9521` 통이미지 `0.84MB`, 5분할 상·하단 `1px` 이상 픽셀 `0건`, 썸네일 `500×248` 카톡 `2:1` 크롭 상단 `+9px`·하단 `+22px` 여유 육안 검수 100% PASS)
 
 ---
 
@@ -901,3 +901,27 @@
 - [ ] **1순위 — 나머지 3대 설득 유형(`권위·전문가형`, `혜택·상품판매형`, `이벤트·모집형`) × 3종 디자인 테마(`soft_card` · `editorial_sheet` · `hairline_frame`) 조합 실전 출력 검수 및 웹 Gemini ↔ `LandingBuilder.html` V5.2.4 풀 E2E 드라이런**
 - [ ] **2순위 — 원격 저장소(`origin/master`) Push & GitHub Pages 실서버 확인 + `Backend_Proxy.gs` 실서버 배포 점검**
 - [ ] **3순위 — 카카오 `phone_number` / 모바일 `-401` P0 과제 점검 및 Wave 1 외부 스토어 공식 앱(Track B) 착수 준비**
+
+---
+
+## 31. [2026-12-07 V5.2.5 최종 마감 패치 완료] 통이미지 `1,000px` 고화질 경량화(`10MB` 어드민 제한 통과) · 개별 5장 단일 통캔버스 무이음새 슬라이싱(`1px` 경계 실선 0건) · 썸네일 카카오톡 `2:1` OG 안전영역 보정 (`engines/ImageCapturer.js` · `LandingBuilder.html` `?v=5.2.5`)
+
+### 완료된 기능
+- **[수술 1] 통이미지 1장(`1,000px`) 고화질 경량화 — 어드민 `10MB` 제한 통과 (`engines/ImageCapturer.js`):**
+  - `html2canvas` 2배율(`scale: 2`) 슈퍼샘플링 후 오프스크린 캔버스(`imageSmoothingEnabled: true`, `imageSmoothingQuality: 'high'`, 불투명 `#ffffff` 선채움)에서 고마워톡 표준 **`1,000px` 정밀 리사이즈**(`downsampleToWidth` + `trimOuterSubpixelEdge`).
+  - **적응형 JPEG 바이트 상한 루프(`encodeCanvasJpegAdaptive`):** 기본 `image/jpeg` (`q=0.88`) ➔ `4.5MB` 초과 시 `0.82 → 0.76 → 0.70` 단계 하향 ➔ 초장문 페이지도 어드민 한도(`10MB`) 대비 **`8.0MB` 미만** 강제 보장(`_full_1000px.jpg`, ZIP 자동 연동).
+- **[수술 2] 개별 5장 분할 다운로드 `1px` 경계 실선 제거 — 단일 통캔버스 정수 슬라이싱 (`engines/ImageCapturer.js` · `LandingBuilder.html`):**
+  - 5개 섹션 개별 `html2canvas` 캡처 폐지 ➔ 이음새 없는 전체 통캔버스(`#lc`) **단 1회 렌더링** 후 정수 Y좌표(`Math.round`) 슬라이싱(`computeSeamlessSliceCuts`).
+  - 직속 상단 `.lb-divider` 웨이브 패스가 끝난 다음 섹션 상단 단색(솔리드 배경) 안전 지점에서 상·하 `8px` 윈도우 RGB 편차 최소 행 자동 탐색(`pickCleanSolidCutRow`) + `.lb.cue` 하단 배경 `var(--brand-grad-end)` 연속화 ➔ 5장 모두 `1,000px` 불투명 JPEG(`0.90`, 장당 `< 4.0MB` 가드, `_block1.jpg ~ _block5.jpg`).
+- **[수술 3] 대표 썸네일(`500×280`) 카카오톡 `2:1` OG 안전영역 보정 (`LandingBuilder.html`):**
+  - 다운로드 해상도 `500×280` PNG 유지 + `#thumb .t-in` 패딩 `25px 24px 38px 24px`, 원형 로고 `58×58px`, 타이틀 `line-height: 1.22`(`34~40px`) 재배치로 카톡 상·하 `16px` 크롭(`500×248`) 후에도 상단 로고 `+9px`·하단 타이틀 `+22px` 여유 공간 확보.
+  - 조종석 `.thumb-frame` 전용 상·하 `16px` 은은한 점선 안전선 가이드(`#thumb-kakao-safe-guide`, `data-html2canvas-ignore="true"`, `pointer-events: none`, `body.capturing` 숨김) 추가.
+- **검증 및 파일 잠금:**
+  - 잠금 4종(`InterviewBot.html`, `engines/RagInterviewEngine.js`, `Proposal.html`, `Backend_Proxy.gs`) **`git diff` 0바이트** 엄수.
+  - 신규 `tests/test_v525_export_diet_and_kakao_og.js`(**32/32 PASS**) 포함 **전 14대 자동화 테스트 스위트 1,242/1,242 PASS (0 FAIL)**.
+  - 헤드리스 Chrome CDP 청라ABA(실사 테스트 사진 4장 주입) 실측·육안 검수: 통이미지 `1000×9521` **`0.84MB`(`878,230B`, `q=0.88`)**, 개별 5장 높이 합 `9521===9521`·상하 `1px` 경계 이상 픽셀 **`0건`**, `500×280` 안전선 누출 **`0px`** 및 `500×248` 카톡 `2:1` 크롭 로고·2줄 타이틀 여유 배치 **100% PASS**.
+
+### 다음 세션 체크리스트
+- [ ] **1순위 — 원격 저장소(`origin/master`) Push & GitHub Pages 실서버 확인 (고마워톡 어드민 실제 10MB 업로드 및 카카오톡 공유 실물 테스트)**
+- [ ] **2순위 — 나머지 3대 설득 유형(`권위·전문가형`, `혜택·상품판매형`, `이벤트·모집형`) × 3종 디자인 테마(`soft_card` · `editorial_sheet` · `hairline_frame`) 조합 실전 출력 검수**
+- [ ] **3순위 — `Backend_Proxy.gs` 실서버 배포 점검 및 카카오 `phone_number` / 모바일 `-401` P0 과제, Wave 1 외부 스토어 공식 앱(Track B) 착수 준비**

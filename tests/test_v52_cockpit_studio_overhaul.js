@@ -121,7 +121,7 @@ function bootLandingBuilderSandbox(lbHtml) {
   ['#btn-copy-gemini-brief', '#gemini-cmd-input', '#gemini-cmd-status', '#btn-undo-gemini-cmd', '#verbatim-lock-badge',
    '#visual-slot-studio-modal', '#vstudio-title', '#vstudio-must-badge', '#vstudio-ratio-bar', '#vstudio-ratio-fixed',
    '#vstudio-b4-layout-seg', '#vstudio-frame', '#vstudio-img', '#vstudio-empty-hint', '#vstudio-adjust-status',
-   '#btn-vstudio-toggle-vis', '#btn-vstudio-clear-img', '#vstudio-must-chips', '#vstudio-prompt-ko',
+   '#btn-vstudio-toggle-vis', '#btn-vstudio-clear-img', '#vstudio-must-chips', '#vstudio-prompt-ko', '#studio-ratio-sync-hint',
    '#thumb-must-badge', '#thumb-placeholder-overlay', '#thumb-ph-prompt', '#t-visual-wrap', '#t-visual-img',
    '#must-use-gallery-list', '#reference-gallery-list', '#t1-assets-count-badge', '#t1-direction-brief-view', '#t1-partner-draft-text-wrap',
    '#qa-postit-banner', '#toasts', '#lc', '#lz', '#thumb', '#t-head', '#f-thumb-head', '#f-title', '#f-desc', '#f-apply', '#f-cancel',
@@ -204,6 +204,7 @@ function bootLandingBuilderSandbox(lbHtml) {
       GOMAWARTALK_COCKPIT_SPEC_HEADER, TAB_SCOPE_MAP, SCOPE_TO_TAB_MAP, TAB_BRIEF_BTN_LABEL,
       isSlotMustUseActive, normalizeFrameRatio, getSlotFrameDimensions, computeSlotCropGeometry,
       openVisualSlotStudio, closeVisualSlotStudio, renderVisualStudioModal, buildGeminiImagePromptCopyText,
+      STUDIO_RATIO_DIRECTIVES, STUDIO_RATIO_SYNC_HINTS, getStudioRatioDirective, getStudioRatioSyncHint, buildKoreanSlotPrompt,
       applySlotVisualImageDataUrl, applyStudioWheelZoom, applyStudioDragMove, resetStudioAdjust, syncBlock4LayoutToggleUI,
       ensureHitlTab1GalleryArrays, removeImageFromPartnerGallery,
       stateFromData, blockHTML, visualSlotHTML, renderT1, renderT2, renderAll, renderQaPostItBanner,
@@ -233,11 +234,11 @@ async function run() {
   const lbHtml = readUtf8('LandingBuilder.html');
   logs.push('=== V5.2 Cockpit Studio Overhaul & Zero Paid Image API Verification ===');
 
-  // [0] Static Integrity, Version Bump (?v=5.2.0 / V5.2) & Strict 4-File Lock
-  logs.push('\n[0] Static Integrity, ?v=5.2.0, V5.2 Badge & Strict 4-File Lock');
-  assert(lbHtml.includes('engines/ImageCapturer.js?v=5.2.0'), 'LandingBuilder.html loads ImageCapturer.js?v=5.2.0');
-  assert(lbHtml.includes('engines/RagInterviewEngine.js?v=5.2.0'), 'LandingBuilder.html loads RagInterviewEngine.js?v=5.2.0');
-  assert(lbHtml.includes('<small>V5.2</small>'), 'Top nav badge displays V5.2');
+  // [0] Static Integrity, Version Bump (?v=5.2.1 / V5.2.1) & Strict 4-File Lock
+  logs.push('\n[0] Static Integrity, ?v=5.2.1, V5.2.1 Badge & Strict 4-File Lock');
+  assert(lbHtml.includes('engines/ImageCapturer.js?v=5.2.1'), 'LandingBuilder.html loads ImageCapturer.js?v=5.2.1');
+  assert(lbHtml.includes('engines/RagInterviewEngine.js?v=5.2.1'), 'LandingBuilder.html loads RagInterviewEngine.js?v=5.2.1');
+  assert(lbHtml.includes('<small>V5.2.1</small>'), 'Top nav badge displays V5.2.1');
   assert(!/\uB274\uC2A4\uB808\uD130/.test(lbHtml), '0 banned newsletter words in LandingBuilder.html');
   assert(!/gemini-(?:1\.5|2\.0|2\.5)/i.test(lbHtml), '0 legacy Gemini 1.5/2.0/2.5 references in LandingBuilder.html');
   assert(!/\uB300\uD45C\uB2D8|\uC0AC\uC7A5\uB2D8/.test(lbHtml), '0 banned honoree words in LandingBuilder.html');
@@ -465,25 +466,96 @@ async function run() {
   api.resetStudioAdjust(1);
   assert(st.t2.blocks[0].zoom === 100 && st.t2.blocks[0].pos_x === 50 && st.t2.blocks[0].pos_y === 15, 'resetStudioAdjust restores zoom=100%, pos_x=50%, pos_y=15%');
 
-  // Korean prompt copy format verification (latest Korean edit used, zero stale English!)
+  // V5.2.1 Hybrid Korean Scene + Ratio-Linked English Anti-Split & Anti-Text Guard verification
+  assert(lbHtml.includes('id="studio-ratio-sync-hint"'), 'Studio popup mounts #studio-ratio-sync-hint real-time ratio sync badge');
   st.t2.blocks[0].prompt_en = 'STALE_OLD_ENGLISH_PROMPT_MUST_NOT_APPEAR';
-  st.t2.blocks[0].frame_ratio = '16:9';
-  const copiedSlot1Prompt = api.buildGeminiImagePromptCopyText(1, '따스한 창가 원목 테이블에서 교구를 만지며 웃는 한국인 엄마와 아이');
+  const customKoText = '따스한 창가 원목 테이블에서 교구를 만지며 웃는 한국인 엄마와 아이';
+  st.t2.blocks[0].prompt_ko = customKoText;
+  els['#vstudio-prompt-ko'].value = customKoText;
+
+  const expectedRatioSync = {
+    '16:9': {
+      hint: '✨ 16:9 가로 와이드 · 단일컷 영문 구도 자동 결합',
+      label: 'Target Aspect Ratio: 16:9',
+      directive: 'Single 16:9 wide horizontal full-bleed photograph, expansive side breathing space, natural horizontal subject arrangement.'
+    },
+    '3:4': {
+      hint: '✨ 3:4 세로 단일컷 · 상하 분할방지 영문 구도 자동 결합',
+      label: 'Target Aspect Ratio: 3:4',
+      directive: 'Single 3:4 vertical portrait full-bleed photograph, cohesive single vertical composition (natural vertical framing or high-angle perspective), STRICTLY NO stacked horizontal panels, NO split-screen, NO diptych.'
+    },
+    '4:3': {
+      hint: '✨ 4:3 클래식 가로 · 단일컷 영문 구도 자동 결합',
+      label: 'Target Aspect Ratio: 4:3',
+      directive: 'Single 4:3 classic horizontal editorial photograph, balanced subject and environment framing.'
+    },
+    '1:1': {
+      hint: '✨ 1:1 정방형 중앙 · 단일컷 영문 구도 자동 결합',
+      label: 'Target Aspect Ratio: 1:1',
+      directive: 'Single 1:1 square centered editorial photograph, clean balanced framing on all sides.'
+    },
+    'auto': {
+      hint: '✨ 원본 비율 · 단일컷 영문 구도 자동 결합',
+      label: 'Target Aspect Ratio: 원본 비율',
+      directive: 'Single natural uncropped full-bleed editorial photograph.'
+    }
+  };
+
+  let allRatioSynced = true;
+  ['16:9', '3:4', '4:3', '1:1', 'auto'].forEach(r => {
+    st.t2.blocks[0].frame_ratio = r;
+    api.renderVisualStudioModal();
+    const out = api.buildGeminiImagePromptCopyText(1, els['#vstudio-prompt-ko'].value);
+    const exp = expectedRatioSync[r];
+    if (
+      els['#vstudio-prompt-ko'].value !== customKoText ||
+      els['#studio-ratio-sync-hint'].textContent !== exp.hint ||
+      !out.includes(exp.label) ||
+      !out.includes(exp.directive) ||
+      !out.includes('■ Scene (Korean):\n' + customKoText) ||
+      !out.includes('■ Mandatory Composition & Quality Rules (English):') ||
+      !out.includes('STRICTLY ONE single full-bleed photograph: NO split-screen, NO diptych, NO multi-panel layout, NO collage, NO white borders or divider lines.') ||
+      !out.includes('ZERO text, ZERO Korean or English letters, ZERO printed checklist lines on paper or books') ||
+      out.includes('STALE_OLD_ENGLISH_PROMPT_MUST_NOT_APPEAR') ||
+      out.includes('Asymmetric poster composition:')
+    ) {
+      allRatioSynced = false;
+    }
+  });
+  assert(allRatioSynced, 'V5.2.1 Ratio chips (16:9 -> 3:4 -> 4:3 -> 1:1 -> auto) preserve Korean textarea verbatim while syncing #studio-ratio-sync-hint & English ratioDirective');
+
+  // 3:4 specific anti-split guard & legacy split-inducing phrasing 0-occurrence check
+  st.t2.blocks[0].frame_ratio = '3:4';
+  const copied34Prompt = api.buildGeminiImagePromptCopyText(1, customKoText);
   assert(
-    copiedSlot1Prompt.includes('[즉시 이미지 생성 요청]') &&
-    copiedSlot1Prompt.includes('권장 비율 설정: 16:9') &&
-    copiedSlot1Prompt.includes('따스한 창가 원목 테이블에서 교구를 만지며 웃는 한국인 엄마와 아이') &&
-    copiedSlot1Prompt.includes('정수리 위 25% 여유 공간(Headroom)') &&
-    !copiedSlot1Prompt.includes('STALE_OLD_ENGLISH_PROMPT_MUST_NOT_APPEAR') &&
-    !copiedSlot1Prompt.includes('좌측 45% 영역'),
-    'Slot 1 Korean prompt copy outputs exact immediate-generation format with latest Korean text, 16:9 ratio & 0 stale English'
+    copied34Prompt.includes('STRICTLY NO stacked horizontal panels, NO split-screen, NO diptych') &&
+    !copied34Prompt.includes('사방 가장자리 여백') &&
+    !copied34Prompt.includes('크롭 및 여백 조정') &&
+    !copied34Prompt.includes('정수리 위 25%'),
+    'V5.2.1 3:4 prompt includes strict anti-split guard and 0 legacy split-inducing phrases (사방 가장자리 여백 / 크롭 및 여백 조정)'
   );
+
   const copiedThumbPrompt = api.buildGeminiImagePromptCopyText('thumb', '햇살 아래 웃는 한국인 아동발달 전문가');
   assert(
-    copiedThumbPrompt.includes('권장 비율 설정: 16:9') &&
-    copiedThumbPrompt.includes('좌측 45% 영역은 제목 텍스트가 올라갈 깨끗한 아웃포커싱 배경 여백'),
-    'Thumb prompt copy appends left-45% negative space & right-third subject placement rule'
+    copiedThumbPrompt.includes('Target Aspect Ratio: 16:9') &&
+    copiedThumbPrompt.includes('Asymmetric poster composition: place the single focal subject strictly in the RIGHT THIRD, leaving the ENTIRE LEFT 45% as clean softly blurred background negative space with NO second person on the left.'),
+    'Thumb prompt copy appends English asymmetric right-third / left-45% negative space rule'
   );
+
+  // V5.2.1 Preset prompt_ko text-inducing prop cleanup check (0 체크리스트 / 설문지 / 안내문)
+  const domainsToCheck = ['child_dev_aba', 'academy_edu', 'fitness_rehab', 'medical_clinic', 'custom_ai'];
+  const stylesToCheck = ['empathy_story', 'authority_expert', 'benefit_commerce', 'event_recruit'];
+  const slotsToCheck = ['thumb', 'slot1', 'slot2', 'slot3'];
+  let presetHasTextProp = false;
+  domainsToCheck.forEach(domainKey => {
+    stylesToCheck.forEach(landingStyle => {
+      slotsToCheck.forEach(slotKey => {
+        const p = api.buildKoreanSlotPrompt(slotKey, { domainKey, landingStyle });
+        if (/체크리스트|설문지|안내문/.test(p)) presetHasTextProp = true;
+      });
+    });
+  });
+  assert(!presetHasTextProp && !/체크리스트|설문지|안내문/.test(st.t2.blocks[2].prompt_ko || ''), 'V5.2.1 Initial prompt_ko presets contain 0 text-inducing prop words (체크리스트/설문지/안내문)');
   api.closeVisualSlotStudio();
 
   // [4] Surgery 4: Must-Use & Reference Photo Galleries Clipboard Copy + Add + Delete

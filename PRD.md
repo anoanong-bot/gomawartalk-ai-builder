@@ -1346,3 +1346,18 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
   6. **전 11대 자동화 테스트 스위트 & 헤드리스 Chrome CDP 픽셀 실측 검수:**
      - 신규 `tests/test_v52_cockpit_studio_overhaul.js`(**64/64 PASS**) 포함 **전 11대 자동화 테스트 스위트 1,111/1,111 PASS (0 FAIL)**.
      - 헤드리스 Chrome CDP(`1440×900` 조종석 & `360px` 모바일 프리뷰)에서 실제 `ClipboardEvent('paste')` ➔ `WheelEvent`(115% 확대) ➔ `PointerEvent` 드래그 ➔ `bakeVisualSlotCropsForCapture()` 결과 캔버스(`900×675`) 픽셀 검사 결과 우하단 테스트 워터마크 **`0px`** · 빈 흰 가장자리 **`0px`** 및 탭 1➔4 자동 전환 실측 **100% PASS**.
+
+---
+
+## 34. V5.2.1 핀셋 패치 As-Built 동기화 — 비주얼 스튜디오 비율 연동 영문 분할·글자 방지 가드 및 초기 `prompt_ko` 순화 (`LandingBuilder.html`)
+
+- **동기화 일자:** 2026-12-07 (`InterviewBot.html`, `engines/RagInterviewEngine.js`, `Proposal.html`, `Backend_Proxy.gs` 4종 **`git diff` 0바이트** 잠금 엄수, `LandingBuilder.html` `?v=5.2.1` / `V5.2.1`)
+- **핵심 패치 내역:**
+  1. **비율 칩 연동 『한글 장면 + 영문 촬영·분할방지 가드』 하이브리드 복사 포맷 (`buildGeminiImagePromptCopyText`):**
+     - 하단 `🇰🇷 이미지 장면 설명 (한글)` `<textarea id="vstudio-prompt-ko">` 1칸을 유지하며, 상단 비율 칩(`16:9`·`4:3`·`3:4`·`1:1`·`원본 비율`) 전환 시 사용자 한글 원문을 절대 덮어쓰지 않음.
+     - 복사 시 `■ Scene (Korean)` + `■ Mandatory Composition & Quality Rules (English)` 하이브리드 포맷으로 출력: 선택 비율별 영문 `ratioDirective`(`3:4`는 `STRICTLY NO stacked horizontal panels, NO split-screen, NO diptych` 포함), 단일 풀블리드·분할/콜라주/테두리 금지, 자연스러운 여백(인물 시 헤드룸 / 손 클로즈업 시 얼굴 비강제), `ZERO text / ZERO printed checklist lines` 가드, `thumb` 전용 우측 1/3·좌측 45% 여백 영문 가드 결합(기존 분할·여백 충돌 유발 문구 `사방 가장자리 여백`·`크롭 및 여백 조정`·무조건 `정수리 위 25%` 제거).
+  2. **실시간 비율 연동 상태 안내 배지 (`#studio-ratio-sync-hint`):**
+     - 팝업 하단에 선택된 비율 칩과 즉시 동기화되는 1줄 상태 배지(`16:9`/`4:3`/`3:4`/`1:1`/`auto`) 표시.
+  3. **초기 `prompt_ko` 글자 유발 소품 단어 순화 (`buildKoreanSlotPrompt`):**
+     - 초기 추천 한글 프롬프트에서 깨진 글자를 유발하던 `체크리스트`/`설문지`/`안내문` 표현을 `글자 없는 깔끔한 그림책`, `깨끗한 무지 노트` 등 시각 소품 표현으로 순화.
+  4. **검증:** `tests/test_v52_cockpit_studio_overhaul.js`(**67/67 PASS**) 포함 전 11대 테스트 스위트 **1,114/1,114 PASS (0 FAIL)**.

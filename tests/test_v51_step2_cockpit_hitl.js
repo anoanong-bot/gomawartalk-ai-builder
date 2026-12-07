@@ -175,9 +175,9 @@ async function run() {
 
   // [1] Static Integrity, Cache ?v=5.1.0 & STRICT 4-FILE LOCK
   logs.push('\n[1] Static Integrity, ?v=5.1.0, V5.1 Badge & Strict 4-File Lock (InterviewBot/RagInterviewEngine/Proposal/Backend_Proxy)');
-  assert(lbHtml.includes('engines/ImageCapturer.js?v=5.2.0'), 'LandingBuilder.html loads ImageCapturer.js?v=5.2.0');
-  assert(lbHtml.includes('engines/RagInterviewEngine.js?v=5.2.0'), 'LandingBuilder.html loads RagInterviewEngine.js?v=5.2.0');
-  assert(lbHtml.includes('<small>V5.2</small>'), 'Top nav badge displays V5.2');
+  assert(lbHtml.includes('engines/ImageCapturer.js?v=5.2.1'), 'LandingBuilder.html loads ImageCapturer.js?v=5.2.1');
+  assert(lbHtml.includes('engines/RagInterviewEngine.js?v=5.2.1'), 'LandingBuilder.html loads RagInterviewEngine.js?v=5.2.1');
+  assert(lbHtml.includes('<small>V5.2.1</small>'), 'Top nav badge displays V5.2.1');
   assert(!/\uB274\uC2A4\uB808\uD130/.test(lbHtml), '0 banned newsletter words in LandingBuilder.html');
   assert(!/gemini-(1\.5|2\.0|2\.5)(?!-[a-z0-9-]*image)/i.test(lbHtml), '0 legacy text Gemini 1.5/2.0/2.5 references in LandingBuilder.html');
   assert(!/\uB300\uD45C\uB2D8|\uC0AC\uC7A5\uB2D8/.test(lbHtml), '0 banned honoree words in LandingBuilder.html');

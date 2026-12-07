@@ -1,11 +1,11 @@
 # 🤝 다음 세션 인수인계서 (`HANDOFF_NEXT_SESSION.md`)
 
-- **최종 갱신일시:** 2026-12-06 (KST · **V5.2 「조종석 유료 이미지 API 완전 제거 + 초기 5탭 초안/버그 교정 + 프리뷰 클릭 단일 비주얼 스튜디오(Ctrl+V · 순수 마우스 휠/드래그 Adjust · 한글 프롬프트 즉시 복사) + 필수/참고 사진 복사·추가 + 현재 탭 전용 Gemini 콘솔」** 마감 완료)
-- **기준 버전:** Master PRD V5.2 / `LandingBuilder.html` V5.2 (`?v=5.2.0`) / `InterviewBot.html` V5.1.2 (잠금 무변경, `?v=5.1.2`) / `engines/RagInterviewEngine.js` V5.1.2 (잠금 무변경) / `Backend_Proxy.gs` V5.0-visual-guards (잠금 무변경) / `Proposal.html` V4.6 (잠금 무변경) / `assets/gomawar-hand-only.png` V4.4.2 (`?v=4.6.0`) / `data/GomawartalkManual.js` V4.2
+- **최종 갱신일시:** 2026-12-07 (KST · **V5.2.1 「비주얼 스튜디오 비율 연동 영문 분할·글자 방지 하이브리드 복사 가드 + `#studio-ratio-sync-hint` + 초기 `prompt_ko` 인쇄물 소품 순화」** 핀셋 패치 완료)
+- **기준 버전:** Master PRD V5.2.1 / `LandingBuilder.html` V5.2.1 (`?v=5.2.1`) / `InterviewBot.html` V5.1.2 (잠금 무변경, `?v=5.1.2`) / `engines/RagInterviewEngine.js` V5.1.2 (잠금 무변경) / `Backend_Proxy.gs` V5.0-visual-guards (잠금 무변경) / `Proposal.html` V4.6 (잠금 무변경) / `assets/gomawar-hand-only.png` V4.4.2 (`?v=4.6.0`) / `data/GomawartalkManual.js` V4.2
 - **본체 프로젝트 완공 목표일:** **2026년 11월 30일(월)** *(개발 팀장님 본체 어드민 내 구글 폼·시트 연동 마감일 **12월 7일**과 별도 구분)*
 - **핵심 워크스페이스:** `c:\gomawartalk-ai-builder`
 - **실서버 배포 URL:** `https://anoanong-bot.github.io/gomawartalk-ai-builder/`
-- **코드 검증 상태:** 전 파일 V8 구문 · 보안(비밀키 0건, 금지어 0건, 구형 모델 0건, 잠금 4종 `InterviewBot.html`/`engines/RagInterviewEngine.js`/`Proposal.html`/`Backend_Proxy.gs` `git diff` 0바이트) · **`tests/test_v52_cockpit_studio_overhaul.js`(64/64)** · **`tests/test_v51_step2_cockpit_hitl.js`(54/54)** · **`tests/test_v51_step1_interviewbot_hitl.js`(112/112)** · **`tests/test_v50_commercial_polish.js`(103/103)** · **`tests/test_v491_interviewbot_overhaul.js`(56/56)** · **`tests/test_v49_mobile_editorial_overhaul.js`(107/107)** · **`tests/test_v48_persuasion_styles.js`(139/139)** · **`tests/test_v47_landing_quality_surgery.js`(52/52)** · **`tests/test_v46_series_builder_and_ux.js`(110/110)** · **`tests/test_v45_token_guard_and_billing.js`(78/78)** · **`tests/test_v40_essence_upgrade.js`(236/236)** (총 **11대 스위트 1,111/1,111 PASS**) + 헤드리스 Chrome CDP(`1440×900` & `360px`) 실제 `Ctrl+V`/휠 115%/드래그/`bakeVisualSlotCropsForCapture` 픽셀 검증(워터마크 `0px`, 빈 흰 여백 `0px`) **100% PASS**
+- **코드 검증 상태:** 전 파일 V8 구문 · 보안(비밀키 0건, 금지어 0건, 구형 모델 0건, 잠금 4종 `InterviewBot.html`/`engines/RagInterviewEngine.js`/`Proposal.html`/`Backend_Proxy.gs` `git diff` 0바이트) · **`tests/test_v52_cockpit_studio_overhaul.js`(67/67)** · **`tests/test_v51_step2_cockpit_hitl.js`(54/54)** · **`tests/test_v51_step1_interviewbot_hitl.js`(112/112)** · **`tests/test_v50_commercial_polish.js`(103/103)** · **`tests/test_v491_interviewbot_overhaul.js`(56/56)** · **`tests/test_v49_mobile_editorial_overhaul.js`(107/107)** · **`tests/test_v48_persuasion_styles.js`(139/139)** · **`tests/test_v47_landing_quality_surgery.js`(52/52)** · **`tests/test_v46_series_builder_and_ux.js`(110/110)** · **`tests/test_v45_token_guard_and_billing.js`(78/78)** · **`tests/test_v40_essence_upgrade.js`(236/236)** (총 **11대 스위트 1,114/1,114 PASS · 0 FAIL**)
 
 ---
 
@@ -807,6 +807,23 @@
   - 신규 `tests/test_v52_cockpit_studio_overhaul.js`(**64/64**) 포함 **전 11대 테스트 스위트 1,111/1,111 PASS (0 FAIL)** + 헤드리스 Chrome CDP(`1440×900` & `360px`) 실제 `Ctrl+V`/휠 115%/드래그/베이킹 픽셀 검증(워터마크 `0px`, 빈 흰 가장자리 `0px`) **100% PASS**.
 
 ### 다음 세션 체크리스트
-- [ ] **1순위 — 우측 웹 Gemini(`gomawartalk-ai-director`) ↔ `LandingBuilder.html` V5.2 실전 E2E 드라이런:** 탭 1~5별 현재 탭 브리핑 복사 ➔ 단일 탭 JSON 패치 ➔ 프리뷰 클릭 한글 프롬프트 복사 ➔ 웹 Gemini 그림 생성 ➔ 팝업 `Ctrl+V` 붙여넣기·휠 115% 워터마크 제거 ➔ ZIP 다운로드 전 구간 리허설
+- [ ] **1순위 — 우측 웹 Gemini(`gomawartalk-ai-director`) ↔ `LandingBuilder.html` V5.2.1 실전 E2E 드라이런:** 탭 1~5별 현재 탭 브리핑 복사 ➔ 단일 탭 JSON 패치 ➔ 프리뷰 클릭 비율별(`3:4` 포함) 하이브리드 프롬프트 복사 ➔ 웹 Gemini 단일컷 실사 생성 확인 ➔ 팝업 `Ctrl+V` 붙여넣기·휠 115% 워터마크 제거 ➔ ZIP 다운로드 전 구간 리허설
 - [ ] **2순위 — 원격 저장소(`origin/master`) Push & GitHub Pages 실서버 확인 + `Backend_Proxy.gs` 실서버 배포 점검**
 - [ ] **3순위 — 카카오 `phone_number` / 모바일 `-401` P0 과제 점검 및 Wave 1 외부 스토어 공식 앱(Track B) 착수 준비**
+
+---
+
+## 27. [2026-12-07 V5.2.1 완료] 비주얼 스튜디오 `3:4` 분할·깨진 글자 원천 차단 하이브리드 복사 가드 & 초기 `prompt_ko` 순화 (`LandingBuilder.html` `?v=5.2.1`)
+
+### 완료된 기능
+- **[패치 1] 비율 칩 연동 『한글 장면 + 영문 촬영·분할방지 가드』 하이브리드 복사 포맷 (`buildGeminiImagePromptCopyText`):**
+  - `<textarea id="vstudio-prompt-ko">` 1칸 유지 및 비율 칩(`16:9`·`4:3`·`3:4`·`1:1`·`원본 비율`) 전환 시 사용자 한글 원문 100% 보존.
+  - 기존 분할·여백 충돌 유발 문구(`크롭 및 여백 조정이 편하도록`, `사방 가장자리 여백`, 무조건 `정수리 위 25%`) 완전 제거.
+  - 선택 비율별 영문 `ratioDirective`(`3:4` 상하 분할·split-screen·diptych 금지 포함) + 단일 풀블리드·글자/체크리스트 선 금지 + `thumb` 전용 우측 1/3·좌측 45% 여백 영문 가드 결합 출력.
+- **[패치 2] 실시간 비율 연동 상태 안내 UI (`#studio-ratio-sync-hint`):**
+  - 팝업 하단에 현재 선택 비율 칩과 즉시 동기화되는 1줄 상태 배지(`16:9`/`4:3`/`3:4`/`1:1`/`auto`) 추가.
+- **[패치 3] 초기 추천 `prompt_ko` 인쇄물 단어 순화 (`buildKoreanSlotPrompt`):**
+  - `체크리스트`/`설문지`/`안내문` 표현 제거 ➔ `글자 없는 깔끔한 그림책`, `깨끗한 무지 노트` 등 시각 소품으로 교체.
+- **검증 및 파일 잠금:**
+  - 잠금 4종(`InterviewBot.html`, `engines/RagInterviewEngine.js`, `Proposal.html`, `Backend_Proxy.gs`) **`git diff` 0바이트** 엄수.
+  - `LandingBuilder.html` 버전 배지 `V5.2.1` / 캐시 쿼리 `?v=5.2.1` 갱신, 전 11대 자동화 테스트 스위트 **1,114/1,114 PASS (0 FAIL)** (`test_v52_cockpit_studio_overhaul.js` 67/67).

@@ -223,8 +223,8 @@ async function run() {
 
   // [1] Static Integrity, Cache ?v=4.9.0 & Strict File Lock
   logs.push('\n[1] Static Integrity, ?v=5.0.0 Cache Bust & Strict File Lock');
-  assert(lbHtml.includes('engines/ImageCapturer.js?v=5.2.0'), 'LandingBuilder.html cache-busts ImageCapturer.js?v=5.2.0');
-  assert(lbHtml.includes('engines/RagInterviewEngine.js?v=5.2.0'), 'LandingBuilder.html cache-busts RagInterviewEngine.js?v=5.2.0');
+  assert(lbHtml.includes('engines/ImageCapturer.js?v=5.2.1'), 'LandingBuilder.html cache-busts ImageCapturer.js?v=5.2.1');
+  assert(lbHtml.includes('engines/RagInterviewEngine.js?v=5.2.1'), 'LandingBuilder.html cache-busts RagInterviewEngine.js?v=5.2.1');
   assert(lbHtml.includes('id="persuasion-style-bar"'), 'Top 4-style persuasion switcher bar (#persuasion-style-bar) mounted');
   assert(['empathy_story', 'authority_expert', 'benefit_commerce', 'event_recruit'].every(k => lbHtml.includes('data-landing-style="' + k + '"')), 'All 4 persuasion style buttons present in top bar');
   assert(lbHtml.includes('id="btn-psb-preserve"') && lbHtml.includes('id="btn-psb-reassemble"') && lbHtml.includes('id="f-thumb-head"'), 'Custom-edit preserve toggle, force reassemble button & thumbnail big-title editor mounted');

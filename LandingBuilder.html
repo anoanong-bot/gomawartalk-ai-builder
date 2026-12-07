@@ -14,8 +14,8 @@
 <script src="vendor/jszip.min.js"></script>
 
 <!-- 범용 엔진 2종 (일반 <script src>, window 전역 등록) -->
-<script src="engines/ImageCapturer.js?v=5.2.0"></script>
-<script src="engines/RagInterviewEngine.js?v=5.2.0"></script>
+<script src="engines/ImageCapturer.js?v=5.2.1"></script>
+<script src="engines/RagInterviewEngine.js?v=5.2.1"></script>
 
 <!-- 고마워톡 전용 데이터 카트리지 3종 (window 전역 등록) -->
 <script src="data/GomawartalkManual.js"></script>
@@ -955,6 +955,7 @@ body:not(.wz-on) .wz-only{display:none}
 #vstudio-prompt-ko{width:100%;min-height:84px;resize:vertical;padding:10px 12px;border:1.5px solid #C7D2FE;border-radius:10px;background:#FFFFFF;font-size:13px;line-height:1.55;color:#0F172A;font-weight:600}
 #vstudio-prompt-ko:focus{outline:none;border-color:var(--purple);box-shadow:0 0 0 3px rgba(109,40,217,.14)}
 .vstudio-prompt-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.vstudio-ratio-sync-hint{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;padding:5px 11px;border-radius:99px;background:#EEF2FF;border:1px solid #C7D2FE;color:#3730A3;font-size:11.5px;font-weight:800;letter-spacing:-0.01em}
 .vstudio-copy-prompt-btn{padding:10px 18px;border-radius:10px;background:linear-gradient(135deg,#10B981,#059669);color:#FFFFFF;font-size:13px;font-weight:900;box-shadow:0 4px 14px rgba(16,185,129,.32);display:inline-flex;align-items:center;gap:6px}
 .vstudio-copy-prompt-btn:hover{filter:brightness(1.06)}
 </style>
@@ -963,7 +964,7 @@ body:not(.wz-on) .wz-only{display:none}
 
 <!-- ═════════ 상단 글로벌 네비게이션 ═════════ -->
 <nav id="nav">
-  <div class="brand"><span class="brand-mark">🎯</span>고마워톡 조종석 <small>V5.2</small></div>
+  <div class="brand"><span class="brand-mark">🎯</span>고마워톡 조종석 <small>V5.2.1</small></div>
   <div class="menus">
     <button class="menu-btn on" id="menu-admin" data-menu="admin">📋 고마워톡 5대 탭 작업실</button>
     <button class="menu-btn" id="menu-webzine" data-menu="webzine">✨ 모바일 웹진 스튜디오</button>
@@ -1801,6 +1802,7 @@ body:not(.wz-on) .wz-only{display:none}
           <span class="hint">수정 즉시 반영 · 아래 버튼 클릭 시 우측 웹 Gemini 즉시 생성용 포맷으로 복사됩니다</span>
         </div>
         <textarea id="vstudio-prompt-ko" placeholder="원하는 한국인 인물·배경·분위기를 한글로 자유롭게 작성·수정하세요."></textarea>
+        <div class="vstudio-ratio-sync-hint" id="studio-ratio-sync-hint">✨ 4:3 클래식 가로 · 단일컷 영문 구도 자동 결합</div>
         <div class="vstudio-prompt-foot">
           <span class="hint">워터마크 제거 팁: 사진 위에서 <b>마우스 휠로 110~115% 확대</b> 후 우측 하단을 프레임 밖으로 살짝 끌어내리세요.</span>
           <button type="button" class="vstudio-copy-prompt-btn" id="btn-vstudio-copy-prompt" data-act="vstudio-copy-prompt">📋 제미나이 그림 생성용 복사</button>
@@ -5822,7 +5824,7 @@ function buildKoreanSlotPrompt(slotKey, opts) {
     child_dev_aba: {
       thumb: '따스한 햇살이 드는 한국 원목 거실에서 어린아이와 눈 맞추며 미소 짓는 한국인 엄마 (우측 배치, 좌측 깔끔한 여백)',
       slot1: '햇살 드는 한국 원목 놀이방에서 아이와 눈높이를 맞추고 원목 블록 놀이를 함께하며 미소 짓는 한국인 엄마',
-      slot2: '따뜻한 자연광 아래 한국인 엄마와 아이의 손이 원목 교구와 발달 관찰 체크리스트·그림책을 함께 짚는 클로즈업',
+      slot2: '따뜻한 자연광 아래 한국인 엄마와 아이의 손이 원목 교구와 글자 없는 깔끔한 그림책을 함께 짚는 클로즈업',
       slot3: '밝고 정돈된 원목 톤 한국 아동발달연구소 상담실에서 베이지 니트 차림으로 신뢰감 있게 미소 짓는 한국인 전문가 상반신 (머리 위 여유 공간 25%)'
     },
     academy_edu: {
@@ -5840,7 +5842,7 @@ function buildKoreanSlotPrompt(slotKey, opts) {
     medical_clinic: {
       thumb: '밝고 미니멀한 한국 클리닉에서 안심되는 미소를 짓는 한국인 전문의 (우측 배치, 좌측 깔끔한 여백)',
       slot1: '따뜻한 자연광이 드는 한국 병원 상담실에서 환자의 이야기를 경청하며 차분히 상담하는 한국인 전문의',
-      slot2: '밝은 한국 가정 식탁에서 일상 건강 체크리스트와 가이드를 함께 살펴보는 가족의 손 클로즈업',
+      slot2: '밝은 한국 가정 식탁에서 깨끗한 무지 노트와 따뜻한 허브티를 함께 두고 마주한 가족의 손 클로즈업',
       slot3: '깨끗한 한국 클리닉 상담실에서 신뢰감 있게 건강 가이드를 설명하는 한국인 전문의 상반신 (머리 위 여백 25%)'
     }
   };
@@ -5848,13 +5850,13 @@ function buildKoreanSlotPrompt(slotKey, opts) {
     empathy_story: {
       thumb: '따스한 자연광이 드는 한국 실내 공간에서 편안하게 미소 짓는 한국인 인물 (우측 배치, 좌측 깔끔한 여백)',
       slot1: '햇살 드는 한국 실내 공간에서 진심 어린 공감과 안도감으로 미소 짓는 한국인 인물',
-      slot2: '따뜻한 창가 원목 테이블 위에서 핵심 체크리스트와 가이드북을 짚으며 확인하는 한국인의 손 클로즈업',
+      slot2: '따뜻한 창가 원목 테이블 위에서 원목 교구와 깨끗한 무지 노트·그림책을 펼치는 한국인의 손 클로즈업',
       slot3: '정돈된 원목 상담 공간에서 스마트 캐주얼 차림으로 따뜻하게 미소 짓는 한국인 전문가 상반신 (머리 위 여백 25%)'
     },
     authority_expert: {
       thumb: '정돈된 한국 전문 연구소·상담실에서 신뢰감 있게 미소 짓는 한국인 전문가 (우측 배치, 좌측 깔끔한 여백)',
       slot1: '깔끔한 원목·자연광 한국 상담실에서 진단 차트를 보며 한국인 고객과 1:1로 소통하는 한국인 전문가',
-      slot2: '정돈된 오크 책상 위 진단 체크리스트와 만년필을 짚으며 분석하는 한국인 전문가의 손 클로즈업',
+      slot2: '정돈된 오크 책상 위 깨끗한 무지 노트와 만년필·태블릿을 짚으며 정리하는 한국인 전문가의 손 클로즈업',
       slot3: '품격 있는 한국 전문 상담 공간에서 네이비·오트밀 자켓 차림으로 차분히 미소 짓는 한국인 디렉터 상반신 (머리 위 여백 25%)'
     },
     benefit_commerce: {
@@ -9148,6 +9150,32 @@ function getSlotDefaultPosY(slotKey, objOpt) {
   return 15;
 }
 
+const STUDIO_RATIO_DIRECTIVES = {
+  '16:9': 'Single 16:9 wide horizontal full-bleed photograph, expansive side breathing space, natural horizontal subject arrangement.',
+  '4:3': 'Single 4:3 classic horizontal editorial photograph, balanced subject and environment framing.',
+  '3:4': 'Single 3:4 vertical portrait full-bleed photograph, cohesive single vertical composition (natural vertical framing or high-angle perspective), STRICTLY NO stacked horizontal panels, NO split-screen, NO diptych.',
+  '1:1': 'Single 1:1 square centered editorial photograph, clean balanced framing on all sides.',
+  'auto': 'Single natural uncropped full-bleed editorial photograph.'
+};
+
+const STUDIO_RATIO_SYNC_HINTS = {
+  '16:9': '✨ 16:9 가로 와이드 · 단일컷 영문 구도 자동 결합',
+  '4:3': '✨ 4:3 클래식 가로 · 단일컷 영문 구도 자동 결합',
+  '3:4': '✨ 3:4 세로 단일컷 · 상하 분할방지 영문 구도 자동 결합',
+  '1:1': '✨ 1:1 정방형 중앙 · 단일컷 영문 구도 자동 결합',
+  'auto': '✨ 원본 비율 · 단일컷 영문 구도 자동 결합'
+};
+
+function getStudioRatioDirective(ratioRaw) {
+  const key = normalizeFrameRatio(ratioRaw);
+  return STUDIO_RATIO_DIRECTIVES[key] || STUDIO_RATIO_DIRECTIVES['4:3'];
+}
+
+function getStudioRatioSyncHint(ratioRaw) {
+  const key = normalizeFrameRatio(ratioRaw);
+  return STUDIO_RATIO_SYNC_HINTS[key] || STUDIO_RATIO_SYNC_HINTS['4:3'];
+}
+
 function buildGeminiImagePromptCopyText(slotKey, customKoOpt, customRatioOpt) {
   const key = (slotKey === 'thumb' || slotKey === 0) ? 'thumb' : Number(slotKey || 1);
   const obj = getSlotObj(key) || {};
@@ -9155,22 +9183,26 @@ function buildGeminiImagePromptCopyText(slotKey, customKoOpt, customRatioOpt) {
   const koRaw = (customKoOpt !== undefined && customKoOpt !== null)
     ? String(customKoOpt).trim()
     : (obj.prompt_ko && String(obj.prompt_ko).trim() ? String(obj.prompt_ko).trim() : getDefaultSlotPromptKo(key));
-  const ratioLabel = customRatioOpt
-    ? (customRatioOpt === 'auto' ? '원본 비율' : String(customRatioOpt))
-    : (key === 'thumb' ? '16:9' : dim.ratioLabel);
+  const ratioKey = customRatioOpt
+    ? normalizeFrameRatio(customRatioOpt)
+    : (key === 'thumb' ? '16:9' : normalizeFrameRatio(obj.frame_ratio || dim.ratio));
+  const ratioLabel = ratioKey === 'auto' ? '원본 비율' : ratioKey;
+  const ratioDirective = getStudioRatioDirective(ratioKey);
   const lines = [
-    '[즉시 이미지 생성 요청] 부연 설명이나 코드 출력 없이, 아래 장면을 고화질 실사 사진으로 바로 생성해줘. (권장 비율 설정: ' + ratioLabel + ')',
+    '[즉시 이미지 생성 요청] 부연 설명이나 코드 출력 없이, 아래 장면을 분할 없는 단일 1장 고화질 실사 사진으로 바로 생성해줘. (Target Aspect Ratio: ' + ratioLabel + ')',
     '',
-    '■ 장면 설명:',
+    '■ Scene (Korean):',
     koRaw,
     '',
-    '■ 필수 촬영·구도 기준:',
-    '- 자연스러운 한국인 인물 및 한국 일상/실내 감성 (서구권 얼굴·배경 배제), 85mm 인물 아웃포커싱 자연광 실사',
-    '- 크롭 및 여백 조정이 편하도록 인물 정수리 위 25% 여유 공간(Headroom)과 사방 가장자리 여백을 넉넉히 확보 (이마·정수리 잘림 금지)',
-    '- 사진 내부에 글자·간판 텍스트·워터마크 문구 생성 금지 (비의료 업종 시 의사 흰 가운·청진기 배제)'
+    '■ Mandatory Composition & Quality Rules (English):',
+    '- ' + ratioDirective,
+    '- STRICTLY ONE single full-bleed photograph: NO split-screen, NO diptych, NO multi-panel layout, NO collage, NO white borders or divider lines.',
+    '- Authentic South Korean people and contemporary Korean home/studio aesthetic, 85mm natural window light, shallow depth of field, realistic commercial editorial photography.',
+    '- Natural breathing room around the main subject so it does not crowd frame edges (if human faces/heads appear in the scene, leave comfortable headroom above heads; if it is a hands/object close-up, focus purely on hands and objects without forcing faces).',
+    '- ZERO text, ZERO Korean or English letters, ZERO printed checklist lines on paper or books, NO watermarks, NO white doctor lab coat or stethoscope unless medical.'
   ];
   if (key === 'thumb') {
-    lines.push('- 좌측 45% 영역은 제목 텍스트가 올라갈 깨끗한 아웃포커싱 배경 여백으로 비워두고(좌측 제2인물 금지), 주인공은 우측 1/3 지점에 배치');
+    lines.push('- Asymmetric poster composition: place the single focal subject strictly in the RIGHT THIRD, leaving the ENTIRE LEFT 45% as clean softly blurred background negative space with NO second person on the left.');
   }
   return lines.join('\n').replace(/\uB274\uC2A4\uB808\uD130/g, '정기 가이드');
 }
@@ -9242,6 +9274,10 @@ function renderVisualStudioModal() {
         btn.classList.toggle('on', btn.dataset.ratio === ratio);
       });
     }
+  }
+  const ratioSyncHintEl = $('#studio-ratio-sync-hint');
+  if (ratioSyncHintEl) {
+    ratioSyncHintEl.textContent = getStudioRatioSyncHint(isThumb ? '16:9' : ratio);
   }
 
   const b4Seg = $('#vstudio-b4-layout-seg');
@@ -9560,6 +9596,10 @@ function bind() {
         case 'vstudio-ratio': {
           const obj = getSlotObj(activeVisualStudioSlot);
           if (obj && activeVisualStudioSlot !== 'thumb') {
+            const koEl = $('#vstudio-prompt-ko');
+            if (koEl && koEl.value && koEl.value.trim()) {
+              obj.prompt_ko = koEl.value;
+            }
             obj.frame_ratio = normalizeFrameRatio(a.dataset.ratio);
             obj.pos_x = Math.max(0, Math.min(100, obj.pos_x !== undefined ? Number(obj.pos_x) : 50));
             obj.pos_y = Math.max(0, Math.min(100, obj.pos_y !== undefined ? Number(obj.pos_y) : getSlotDefaultPosY(activeVisualStudioSlot, obj)));

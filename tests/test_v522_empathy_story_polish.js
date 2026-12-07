@@ -199,11 +199,11 @@ async function run() {
   const lbHtml = readUtf8('LandingBuilder.html');
   logs.push('=== V5.2.2 Empathy Story Polish, Section 4 Credentials Board & 1-Click Watermark Cut Verification ===');
 
-  // [0] Static Integrity, V5.2.2 Version Bump & Strict 4-File Lock
-  logs.push('\n[0] Static Integrity, V5.2.2 Version Bump & Strict 4-File Lock');
-  assert(lbHtml.includes('engines/ImageCapturer.js?v=5.2.2'), 'LandingBuilder.html loads ImageCapturer.js?v=5.2.2');
-  assert(lbHtml.includes('engines/RagInterviewEngine.js?v=5.2.2'), 'LandingBuilder.html loads RagInterviewEngine.js?v=5.2.2');
-  assert(lbHtml.includes('<small>V5.2.2</small>'), 'Top nav badge displays V5.2.2');
+  // [0] Static Integrity, V5.2.3 Version Bump & Strict 4-File Lock
+  logs.push('\n[0] Static Integrity, V5.2.3 Version Bump & Strict 4-File Lock');
+  assert(lbHtml.includes('engines/ImageCapturer.js?v=5.2.3'), 'LandingBuilder.html loads ImageCapturer.js?v=5.2.3');
+  assert(lbHtml.includes('engines/RagInterviewEngine.js?v=5.2.3'), 'LandingBuilder.html loads RagInterviewEngine.js?v=5.2.3');
+  assert(lbHtml.includes('<small>V5.2.3</small>'), 'Top nav badge displays V5.2.3');
   assert(!/\uB274\uC2A4\uB808\uD130/.test(lbHtml), '0 banned newsletter words in LandingBuilder.html');
   assert(!/gemini-(?:1\.5|2\.0|2\.5)/i.test(lbHtml), '0 legacy Gemini 1.5/2.0/2.5 references in LandingBuilder.html');
   assert(!/\uB300\uD45C\uB2D8|\uC0AC\uC7A5\uB2D8/.test(lbHtml), '0 banned honoree words in LandingBuilder.html');
@@ -225,16 +225,27 @@ async function run() {
 
   const { api, els } = bootSandbox(lbHtml);
 
-  // [1] Surgery 1: Hero Promises Single-Row + High-Contrast Emphasis Scope Fix + 0px Wave Seam
-  logs.push('\n[1] Surgery 1: Hero Promises Single-Row, High-Contrast Strong/hl-em & Zero Wave 1px Hairline');
+  // [1] Surgery 1 + V5.2.3 Plan A: Hero Promises Single-Row, Pure Bold High-Contrast Emphasis & Zero Wave Hairline
+  logs.push('\n[1] Surgery 1 + V5.2.3 Plan A: Pure Bold Emphasis (No BG/Border/Gradient), Zero Wave Seam & Left Accent Bar');
   assert(!lbHtml.includes('.lb.hero .hl-em,'), 'Removed unscoped .lb.hero .hl-em selector that leaked cream text into white promise card');
   assert(
-    lbHtml.includes('.lb.hero .hero-overlap-card .hl-em,.lb.hero .hero-overlap-card strong,.lb.hero .hero-overlap-card b'),
-    'Scoped high-contrast .hl-em / strong / b styling specifically for white .hero-overlap-card'
+    lbHtml.includes('.lb.hero .hero-overlap-card .hl-em,.lb.hero .hero-overlap-card strong,.lb.hero .hero-overlap-card b') &&
+    lbHtml.includes('color:var(--brand-card-em,#132621);font-weight:800;background:transparent!important;background-image:none!important;border:none!important;border-bottom:none!important;padding:0!important;border-radius:0!important;box-shadow:none!important'),
+    'V5.2.3 Plan A: White .hero-overlap-card emphasis uses pure high-contrast var(--brand-card-em) Bold (transparent bg, no border/gradient/padding)'
   );
   assert(
-    lbHtml.includes('.hero-spec-v{flex:1;font-family:var(--font-body);font-size:44px;font-weight:800;color:#1E293B;letter-spacing:-0.025em;line-height:1.38;text-align:left;word-break:keep-all}'),
-    'Promise card body text uses crisp dark charcoal #1E293B + word-break: keep-all in single-row layout'
+    lbHtml.includes('.hero-spec-v{flex:1;font-family:var(--font-body);font-size:44px;font-weight:500;color:#334155;letter-spacing:-0.025em;line-height:1.38;text-align:left;word-break:keep-all}'),
+    'V5.2.3 Plan A: Promise card body text uses clean medium slate #334155 (weight 500) to maximize contrast with 800 Bold emphasis'
+  );
+  assert(
+    !lbHtml.includes('linear-gradient(180deg,rgba(255,255,255,0) 64%,var(--brand-soft-hl) 64%)') &&
+    lbHtml.includes('.lb.pain .pain-bubble-empathy .hl-em,.lb.pain .pain-bubble-empathy strong,.lb.pain .pain-bubble-empathy b{color:var(--brand-card-em,#132621);font-weight:800;background:transparent!important;background-image:none!important;border:none!important'),
+    'V5.2.3 Plan A: Removed html2canvas-breaking linear-gradient highlighter from Block 2; unified pure high-contrast Bold typography'
+  );
+  assert(
+    lbHtml.includes('--brand-primary:#4F46E5;') &&
+    lbHtml.includes("r.setProperty('--brand-primary', tok.primary);"),
+    'V5.2.3: Exposes --brand-primary CSS custom property in sync with --brand'
   );
 
   // Verify WCAG >= 7:1 contrast ratio across 6 diverse brand colors (including light/pastel amber & mint!)
@@ -247,16 +258,19 @@ async function run() {
   });
   assert(allHighContrast, 'computeBrandHarmonyTokens().cardEm guarantees WCAG >= 7:1 contrast on tint & white across 6 brand colors');
 
-  // Verify Hero-to-Pain wave seam elimination (0px gap)
+  // Verify Hero-to-Pain wave seam elimination (0px top & bottom hairline in scaled preview and html2canvas)
   assert(lbHtml.includes('.lb+.lb{margin-top:-2px}'), 'Consecutive .lb sections overlap by -2px to eliminate subpixel white gap');
-  assert(lbHtml.includes('.lb-divider{position:relative;width:1000px;height:86px;display:block;line-height:0;font-size:0;overflow:hidden;margin-top:-2px;margin-bottom:-2px'), '.lb-divider uses display:block + -2px top/bottom overlap');
+  assert(lbHtml.includes('.lb-divider{position:relative;width:1000px;height:86px;display:block;line-height:0;font-size:0;overflow:hidden;margin-top:-2px;margin-bottom:-2px;border:none;outline:none;box-shadow:none'), '.lb-divider uses display:block + -2px top/bottom overlap + border:none');
   assert(lbHtml.includes('.lb.hero{background-color:var(--brand-grad-end);background-image:linear-gradient(180deg,var(--brand-grad-start) 0%,var(--brand-grad-mid) 56%,var(--brand-grad-end) 92%,var(--brand-grad-end) 100%)'), 'Hero dark gradient flattens cleanly to solid gradEnd along bottom edge (0 color step)');
   const divSvg = api.renderSectionDividerSvg('empathy_story', '#13241F', '#F7F5EF', 0);
   assert(
     divSvg.includes('margin-top:-2px;margin-bottom:-2px') &&
-    divSvg.includes('<rect x="-2" y="-2" width="1004" height="90" fill="#13241F"/>') &&
-    divSvg.includes('L1002,88 L-2,88 Z'),
-    'renderSectionDividerSvg renders full-bleed top rect + -2px..1002px/88px overlap path (0px hairline)'
+    divSvg.includes('border:none;outline:none;box-shadow:none') &&
+    divSvg.includes('viewBox="0 0 1000 86"') &&
+    !divSvg.includes('<rect ') &&
+    divSvg.includes('L1002,90 L-2,90 Z" fill="#F7F5EF"/>') &&
+    divSvg.includes('L1002,-4 L-2,-4 Z" fill="#13241F"/>'),
+    'V5.2.3: renderSectionDividerSvg uses split non-bleeding top/bottom wave paths without full-height <rect> (0px seam above & below wave)'
   );
 
   // [2] Surgery 2: Empathy Story Block 2 Straight Alignment, Default Ratio Rhythm & Block 5 Expanded Value Width
@@ -294,11 +308,16 @@ async function run() {
   assert((htmlB1.match(/class="hero-promise-row"/g) || []).length === 3, 'Block 1 maintains 3 simple single-row hero-promise-row cards');
   assert(htmlB1.includes('<span class="hl-em">18~36개월</span>'), 'Block 1 promise row renders **bold** emphasis as .hl-em inside white overlap card');
 
-  // Block 2 straight left alignment (no align-right zigzag)
+  // Block 2 straight left alignment (no align-right zigzag) + real DOM .pain-accent-bar (no jagged border-left)
   const htmlB2 = api.blockHTML(stAba.t2.blocks[1]);
   assert((htmlB2.match(/class="pain-bubble-empathy"/g) || []).length === 3, 'Block 2 empathy_story renders 3 uniformly aligned .pain-bubble-empathy cards');
+  assert((htmlB2.match(/<li class="pain-bubble-empathy"><span class="pain-accent-bar" aria-hidden="true"><\/span>/g) || []).length === 3, 'V5.2.3: Block 2 empathy cards mount real DOM <span class="pain-accent-bar" aria-hidden="true"> as first child');
   assert(!htmlB2.includes('align-right') && !htmlB2.includes('align-left'), 'Block 2 removes asymmetric align-left/align-right zigzag classes');
-  assert(lbHtml.includes('.lb.pain .lb-list li.pain-bubble-empathy{width:100%;margin-left:0;margin-right:0;align-items:center;padding:38px 44px;border-radius:28px;border-left:8px solid var(--brand)}'), 'Block 2 CSS enforces 0px asymmetric offset & left accent border');
+  assert(
+    lbHtml.includes('.lb.pain .lb-list li.pain-bubble-empathy{width:100%;margin-left:0;margin-right:0;position:relative;overflow:hidden;align-items:center;padding:38px 44px 38px 50px;border-radius:28px;border:1.5px solid rgba(15,23,42,.08)}') &&
+    lbHtml.includes('.pain-accent-bar{position:absolute;left:0;top:0;bottom:0;width:8px;background:var(--brand-primary,var(--brand));pointer-events:none;z-index:1}'),
+    'V5.2.3: Block 2 removes border-left:8px and uses overflow:hidden + absolute .pain-accent-bar for smooth rounded corners in html2canvas'
+  );
   assert(lbHtml.includes('.pain-bottom-quote{width:900px;max-width:100%;box-sizing:border-box;margin-top:44px;padding:48px 52px;border-radius:32px;background:var(--brand);color:var(--brand-on);text-align:center;word-break:keep-all}'), 'Block 2 dark bridge box has keep-all & balanced padding');
 
   // Initial default slot ratio rhythm: Hero 16:9 -> Solution 4:3 -> Trust 4:3 (AI)
@@ -335,6 +354,21 @@ async function run() {
   assert(
     profAuto.bio && /12년|BCBA|상담/.test(profAuto.bio),
     'stateFromData auto-extracts clinical career bio ("' + profAuto.bio + '")'
+  );
+
+  // V5.2.3 Patch 3: URL & duplicate credential parentheses sanitization in extractPartnerProfileFromCampaignData
+  const abaUrlNoiseJson = JSON.parse(JSON.stringify(abaNoPhotoJson));
+  abaUrlNoiseJson.raw_interview_log = [
+    { role: 'partner', text: '청라ABA 아동발달연구소 민건홍 원장입니다. 국제행동분석전문가(BCBA, QBA, KBA) 자격을 보유하고 있으며 임상 경력 12년 동안 1,000가정 이상을 상담했습니다. https://cnaba.co.kr/expert-profile/ www.cnaba.co.kr/about' }
+  ];
+  const profUrlCleaned = api.extractPartnerProfileFromCampaignData(abaUrlNoiseJson, null);
+  assert(
+    profUrlCleaned &&
+    profUrlCleaned.badges.includes('BCBA') && profUrlCleaned.badges.includes('QBA') && profUrlCleaned.badges.includes('KBA') &&
+    !/https?:\/\//i.test(profUrlCleaned.bio) && !/www\./i.test(profUrlCleaned.bio) &&
+    !profUrlCleaned.bio.includes('(BCBA, QBA, KBA)') &&
+    /12년|상담/.test(profUrlCleaned.bio),
+    'V5.2.3 Patch 3: extractPartnerProfileFromCampaignData strips URLs (https://, www.) & duplicate (BCBA, QBA, KBA) from auto bio ("' + (profUrlCleaned && profUrlCleaned.bio) + '")'
   );
 
   // Render Block 4 in layout="wide" -> MUST display name + badges + bio + quote!

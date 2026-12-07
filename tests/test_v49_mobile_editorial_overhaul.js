@@ -184,9 +184,9 @@ function run() {
 
   // [1] Static Integrity, Cache ?v=5.0.0, File Lock & html2canvas Guard
   logs.push('\n[1] Static Integrity, ?v=5.0.0 Cache Bust, File Lock & html2canvas Safety Guard');
-  assert(lbHtml.includes('engines/ImageCapturer.js?v=5.2.2'), 'LandingBuilder.html loads ImageCapturer.js?v=5.2.2');
-  assert(lbHtml.includes('engines/RagInterviewEngine.js?v=5.2.2'), 'LandingBuilder.html loads RagInterviewEngine.js?v=5.2.2');
-  assert(lbHtml.includes('<small>V5.2.2</small>'), 'Top nav badge displays V5.2.2');
+  assert(lbHtml.includes('engines/ImageCapturer.js?v=5.2.3'), 'LandingBuilder.html loads ImageCapturer.js?v=5.2.3');
+  assert(lbHtml.includes('engines/RagInterviewEngine.js?v=5.2.3'), 'LandingBuilder.html loads RagInterviewEngine.js?v=5.2.3');
+  assert(lbHtml.includes('<small>V5.2.3</small>'), 'Top nav badge displays V5.2.3');
   assert(gsSrc.indexOf('`') === -1, 'Backend_Proxy.gs maintains strictly 0 backticks');
   assert(!/gemini-(1\.5|2\.0|2\.5)(?!-[a-z0-9-]*image)/i.test(lbHtml + gsSrc), '0 legacy text Gemini 1.5/2.0/2.5 references');
   assert(!/\uB274\uC2A4\uB808\uD130/.test(lbHtml + gsSrc), '0 banned newsletter words');

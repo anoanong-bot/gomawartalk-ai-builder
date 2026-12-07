@@ -1,11 +1,11 @@
 # 🤝 다음 세션 인수인계서 (`HANDOFF_NEXT_SESSION.md`)
 
-- **최종 갱신일시:** 2026-12-07 (KST · **V5.2.2 「공감·스토리형 5대 시각·레이아웃 결함 교정 · 4단 `wide` 자격·이력 보드 상시 노출 & AI 원장님 프로필 · 스튜디오 『✨ 워터마크 1초 컷』」** 마감 패치 완료)
-- **기준 버전:** Master PRD V5.2.2 / `LandingBuilder.html` V5.2.2 (`?v=5.2.2`) / `InterviewBot.html` V5.1.2 (잠금 무변경, `?v=5.1.2`) / `engines/RagInterviewEngine.js` V5.1.2 (잠금 무변경) / `Backend_Proxy.gs` V5.0-visual-guards (잠금 무변경) / `Proposal.html` V4.6 (잠금 무변경) / `assets/gomawar-hand-only.png` V4.4.2 (`?v=4.6.0`) / `data/GomawartalkManual.js` V4.2
+- **최종 갱신일시:** 2026-12-07 (KST · **V5.2.3 「조종석 프리뷰 ↔ `html2canvas` JPG 3대 렌더링 불일치 제거(`안 A` 순수 Bold · 실 DOM `.pain-accent-bar` · 웨이브 0px 이음새) & 4단 초안 `bio` URL/중복 괄호 정제」** 핀셋 패치 완료)
+- **기준 버전:** Master PRD V5.2.3 / `LandingBuilder.html` V5.2.3 (`?v=5.2.3`) / `InterviewBot.html` V5.1.2 (잠금 무변경, `?v=5.1.2`) / `engines/RagInterviewEngine.js` V5.1.2 (잠금 무변경) / `Backend_Proxy.gs` V5.0-visual-guards (잠금 무변경) / `Proposal.html` V4.6 (잠금 무변경) / `assets/gomawar-hand-only.png` V4.4.2 (`?v=4.6.0`) / `data/GomawartalkManual.js` V4.2
 - **본체 프로젝트 완공 목표일:** **2026년 11월 30일(월)** *(개발 팀장님 본체 어드민 내 구글 폼·시트 연동 마감일 **12월 7일**과 별도 구분)*
 - **핵심 워크스페이스:** `c:\gomawartalk-ai-builder`
 - **실서버 배포 URL:** `https://anoanong-bot.github.io/gomawartalk-ai-builder/`
-- **코드 검증 상태:** 전 파일 V8 구문 · 보안(비밀키 0건, 금지어 0건, 구형 모델 0건, 잠금 4종 `InterviewBot.html`/`engines/RagInterviewEngine.js`/`Proposal.html`/`Backend_Proxy.gs` `git diff` 0바이트) · **`tests/test_v522_empathy_story_polish.js`(51/51)** · **`tests/test_v52_cockpit_studio_overhaul.js`(67/67)** · **`tests/test_v51_step2_cockpit_hitl.js`(54/54)** · **`tests/test_v51_step1_interviewbot_hitl.js`(112/112)** · **`tests/test_v50_commercial_polish.js`(103/103)** · **`tests/test_v491_interviewbot_overhaul.js`(56/56)** · **`tests/test_v49_mobile_editorial_overhaul.js`(107/107)** · **`tests/test_v48_persuasion_styles.js`(139/139)** · **`tests/test_v47_landing_quality_surgery.js`(52/52)** · **`tests/test_v46_series_builder_and_ux.js`(110/110)** · **`tests/test_v45_token_guard_and_billing.js`(78/78)** · **`tests/test_v40_essence_upgrade.js`(236/236)** (총 **12대 스위트 1,165/1,165 PASS · 0 FAIL** + 헤드리스 Chrome CDP 실측/육안 검수 100% PASS)
+- **코드 검증 상태:** 전 파일 V8 구문 · 보안(비밀키 0건, 금지어 0건, 구형 모델 0건, 잠금 4종 `InterviewBot.html`/`engines/RagInterviewEngine.js`/`Proposal.html`/`Backend_Proxy.gs` `git diff` 0바이트) · **`tests/test_v522_empathy_story_polish.js`(55/55)** · **`tests/test_v52_cockpit_studio_overhaul.js`(67/67)** · **`tests/test_v51_step2_cockpit_hitl.js`(54/54)** · **`tests/test_v51_step1_interviewbot_hitl.js`(112/112)** · **`tests/test_v50_commercial_polish.js`(103/103)** · **`tests/test_v491_interviewbot_overhaul.js`(56/56)** · **`tests/test_v49_mobile_editorial_overhaul.js`(107/107)** · **`tests/test_v48_persuasion_styles.js`(139/139)** · **`tests/test_v47_landing_quality_surgery.js`(52/52)** · **`tests/test_v46_series_builder_and_ux.js`(110/110)** · **`tests/test_v45_token_guard_and_billing.js`(78/78)** · **`tests/test_v40_essence_upgrade.js`(236/236)** (총 **12대 스위트 1,169/1,169 PASS · 0 FAIL** + 헤드리스 Chrome CDP 조종석 DOM vs `html2canvas` JPG 실측·육안 검수 100% PASS)
 
 ---
 
@@ -852,6 +852,29 @@
   - 헤드리스 Chrome CDP(`1440×900` & `1,000px` `html2canvas` 캡처) 청라ABA(`empathy_story`) 실측/육안 검수 + `thumb`/`slot 1` 워터마크 컷 베이킹 캔버스 픽셀 전수 검사(워터마크 픽셀 **`0`개**, 빈 여백 픽셀 **`0`개**) **100% PASS**.
 
 ### 다음 세션 체크리스트
-- [ ] **1순위 — 나머지 3대 설득 유형(`권위·전문가형`, `혜택·상품판매형`, `이벤트·모집형`) 실전 출력 검수 및 우측 웹 Gemini ↔ `LandingBuilder.html` V5.2.2 풀 E2E 드라이런**
+- [ ] **1순위 — 나머지 3대 설득 유형(`권위·전문가형`, `혜택·상품판매형`, `이벤트·모집형`) 실전 출력 검수 및 우측 웹 Gemini ↔ `LandingBuilder.html` V5.2.3 풀 E2E 드라이런**
+- [ ] **2순위 — 원격 저장소(`origin/master`) Push & GitHub Pages 실서버 확인 + `Backend_Proxy.gs` 실서버 배포 점검**
+- [ ] **3순위 — 카카오 `phone_number` / 모바일 `-401` P0 과제 점검 및 Wave 1 외부 스토어 공식 앱(Track B) 착수 준비**
+
+---
+
+## 29. [2026-12-07 V5.2.3 완료] 조종석 프리뷰 ↔ `html2canvas` JPG 3대 렌더링 불일치 제거 (`안 A` 순수 Bold · 실 DOM `.pain-accent-bar` · 웨이브 0px 이음새) & 4단 초안 `bio` URL/중복 괄호 정제 (`LandingBuilder.html` `?v=5.2.3`)
+
+### 완료된 기능
+- **[패치 1] 1단 약속 카드 & 2단 공감 카드 『안 A — 초심플 고대비 Bold』 통일:**
+  - `.hero-overlap-card` 및 `.lb.pain` 카드 내부 `.hl-em`/`strong`/`b`/`.pain-key-hl`/`.pain-auth-hl`에서 `html2canvas` 글자 덮임·줄바꿈 누락을 유발하던 `linear-gradient` 형광펜, 배경 박스, `border-bottom` 밑줄, 패딩, 그림자를 전면 제거(`background: transparent !important; background-image: none !important; border: none !important; padding: 0 !important; box-shadow: none !important;`).
+  - 순수 고대비 타이포그래피 **`color: var(--brand-card-em)` (WCAG 7:1+) + `font-weight: 800`**으로 통일하고, 일반 카드 본문(`.hero-spec-v`, `.lb.pain .li-text`)을 `#334155` + `font-weight: 500`으로 조정해 2줄 이상 줄바꿈 시에도 조종석과 `html2canvas` JPG가 1px 오차 없이 동일 렌더링.
+- **[패치 2] 조종석 프리뷰 ↔ 다운로드 이미지 시각 불일치 2곳 제거:**
+  - **웨이브 경계선 상·하단 회색 가로선 `0px` 제거:** `renderSectionDividerSvg()` 풀블리드 `<rect>` 제거 및 상·하단 분리 패스(`y=-4` / `y=90`) + `viewBox="0 0 1000 86"` + `.lb-divider` `border: none; outline: none; box-shadow: none` + `.lb.pain`/`.lb.solution`/`.lb.trust`/`.lb.cue` 상단 `12px` 경계색 매칭 그라데이션으로 축소(`scale()`) 프리뷰와 `html2canvas` JPG 양쪽 모두 1px 실선 완전 소멸.
+  - **2단 공감 카드 좌측 포인트 바 곡선 깨짐 해결:** `.pain-bubble-empathy`/`.pain-card-authority`에서 `border-left: 8px` 제거 ➔ `position: relative; overflow: hidden;` + 카드 첫 자식 실 DOM `<span class="pain-accent-bar" aria-hidden="true"></span>`(`width: 8px; background: var(--brand-primary, var(--brand));`) 적용 및 `--brand-primary` CSS 변수 동기화로 좌측 상·하단 라운드 클리핑 완벽 구현.
+- **[패치 3] 4단 `extractPartnerProfileFromCampaignData()` 초안 `bio` URL 및 중복 괄호 정제:**
+  - `sanitizeBioText()`로 클릭 불가능한 URL(`https?://...`, `www....`)과 이미 `profile.badges`에 추출된 중복 자격 괄호 표기(예: `(BCBA, QBA, KBA)`) 자동 제거·공백 정돈, 및 `bioSources` 분리로 마지막 `raw_interview_log` 항목 누락 버그 함께 교정.
+- **검증 및 파일 잠금:**
+  - 잠금 4종(`InterviewBot.html`, `engines/RagInterviewEngine.js`, `Proposal.html`, `Backend_Proxy.gs`) **`git diff` 0바이트** 엄수.
+  - `tests/test_v522_empathy_story_polish.js`(**55/55 PASS**) 포함 **전 12대 자동화 테스트 스위트 1,169/1,169 PASS (0 FAIL)**.
+  - 헤드리스 Chrome CDP 청라ABA(`empathy_story`) 실측/육안 대조: 1·2단 6개 `.hl-em` 전원 `backgroundImage === "none"`, `backgroundColor === "rgba(0, 0, 0, 0)"`, `borderBottomWidth === "0px"`, `fontWeight === 800`, 웨이브 상·하단 회색 실선 `0px`, 2단 좌측 포인트 바 라운드 깨짐 `0건`, `bio` 내 `http`/`www.`/`(BCBA, QBA, KBA)` `0건`, 조종석 ↔ `html2canvas` JPG 100% 일치 확인.
+
+### 다음 세션 체크리스트
+- [ ] **1순위 — 나머지 3대 설득 유형(`권위·전문가형`, `혜택·상품판매형`, `이벤트·모집형`) 실전 출력 검수 및 우측 웹 Gemini ↔ `LandingBuilder.html` V5.2.3 풀 E2E 드라이런**
 - [ ] **2순위 — 원격 저장소(`origin/master`) Push & GitHub Pages 실서버 확인 + `Backend_Proxy.gs` 실서버 배포 점검**
 - [ ] **3순위 — 카카오 `phone_number` / 모바일 `-401` P0 과제 점검 및 Wave 1 외부 스토어 공식 앱(Track B) 착수 준비**

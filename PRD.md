@@ -1385,3 +1385,23 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
   5. **전 12대 자동화 테스트 스위트 & 헤드리스 Chrome CDP 픽셀 실측 검수:**
      - 신규 `tests/test_v522_empathy_story_polish.js`(**51/51 PASS**) 포함 **전 12대 테스트 스위트 1,165/1,165 PASS (0 FAIL)**.
      - 헤드리스 Chrome CDP(`1440×900` & `1,000px` `html2canvas` 실측)에서 청라ABA(`empathy_story`) 1단 약속 카드 강조 명도 대비 **`15.28:1`**, 히어로-웨이브 경계 흰 실선 **`0px`**, 2단 3카드 좌측 정렬 오차 **`0px`**, 4단 `wide` 모드 `BCBA · QBA · KBA · 임상 경력 12년` 노출, 5단 3행 1줄(`59px`), 그리고 `thumb`/`slot 1` `[✨ 워터마크 1초 컷]` 베이킹 캔버스 워터마크 픽셀 **`0`개** · 빈 여백 픽셀 **`0`개** 육안 및 픽셀 검수 **100% PASS**.
+
+---
+
+## 36. V5.2.3 핀셋 패치 As-Built 동기화 — 조종석 프리뷰 ↔ `html2canvas` JPG 3대 렌더링 불일치 완전 제거 (`안 A` 순수 Bold · 실 DOM 좌측 포인트 바 · 웨이브 상·하단 0px 이음새) & 4단 초안 `bio` URL/중복 괄호 정제 (`LandingBuilder.html`)
+
+- **동기화 일자:** 2026-12-07 (`InterviewBot.html`, `engines/RagInterviewEngine.js`, `Proposal.html`, `Backend_Proxy.gs` 4종 **`git diff` 0바이트** 잠금 엄수, `LandingBuilder.html` `?v=5.2.3` / `V5.2.3`)
+- **핵심 구현 내역 (패치 1~3):**
+  1. **[패치 1] 1단 약속 카드 & 2단 공감 카드 『안 A — 초심플 고대비 Bold』 통일 (`html2canvas` 100% 일치):**
+     - `html2canvas`가 줄바꿈·공백 포함 인라인 강조(`linear-gradient` 형광펜, `border-bottom` 밑줄, `background` 배경 박스)를 그릴 때 뒤쪽 일반 글자를 덮거나 일부 줄 강조를 누락하는 문제를 원천 차단.
+     - 1단 흰색 약속 카드(`.hero-overlap-card`) 및 2단 공감 체크 카드(`.lb.pain .lb-list li`, `.pain-bubble-empathy`, `.pain-key-hl`, `.pain-auth-hl`) 내부 `.hl-em`/`strong`/`b`에서 배경·그라데이션·밑줄·패딩·그림자를 전면 제거(`background: transparent !important; background-image: none !important; border: none !important; border-bottom: none !important; padding: 0 !important; border-radius: 0 !important; box-shadow: none !important;`).
+     - 강조 텍스트는 순수 타이포그래피 **`color: var(--brand-card-em, #132621)` (WCAG 7:1+ 고대비) + `font-weight: 800`**으로 통일하고, 카드 내 일반 본문(`.hero-spec-v`, `.lb.pain .li-text`)은 **`#334155` + `font-weight: 500`**으로 설정해 2줄 이상 꺾여도 조종석과 `html2canvas` 다운로드 JPG가 1px 오차 없이 동일하게 렌더링.
+  2. **[패치 2] 조종석 프리뷰 ↔ 다운로드 이미지 시각 불일치 2곳 완전 제거:**
+     - **웨이브 경계선 상·하단 1px 회색 가로선 `0px` 제거:** `renderSectionDividerSvg()`에서 풀블리드 배경 `<rect>`를 제거하고 상단(`topHex`, `y=-4`까지)·하단(`botHex`, `y=90`까지) 분리 패스 + `viewBox="0 0 1000 86"` + `.lb-divider` `border: none; outline: none; box-shadow: none` + `.lb.pain`/`.lb.solution`/`.lb.trust`/`.lb.cue` 상단 `12px` 경계색 매칭 그라데이션을 적용해 조종석 축소(`scale()`) 프리뷰와 `html2canvas` 2배율 JPG 양쪽 모두 이음새 `0px` 달성.
+     - **2단 공감 카드 좌측 포인트 바 곡선 깨짐 해결:** `.pain-bubble-empathy`(및 `.pain-card-authority`)에서 `border-left: 8px solid`를 제거하고 카드 래퍼에 `position: relative; overflow: hidden;`을 적용한 뒤 카드 첫 자식으로 실 DOM 요소 `<span class="pain-accent-bar" aria-hidden="true"></span>`(`position: absolute; left: 0; top: 0; bottom: 0; width: 8px; background: var(--brand-primary, var(--brand));`)을 배치해 브라우저와 `html2canvas` 양쪽 모두 매끄러운 좌측 라운드 포인트 바로 렌더링(`--brand-primary` CSS 변수 동기화 추가).
+  3. **[패치 3] 4단 `extractPartnerProfileFromCampaignData()` 초안 `bio` URL 및 중복 자격 괄호 정제:**
+     - 초기 파트너 JSON 로드 시 `profile.bio` 자동 추출 단계(`sanitizeBioText`)에서 클릭 불가능한 URL(`https?://...`, `www....`)과 이미 `profile.badges`에 추출된 중복 자격 괄호 표기(예: `(BCBA, QBA, KBA)`) 및 잔여 빈 괄호·공백을 정규식으로 깨끗하게 제거.
+     - 아울러 `textSources.slice(0, -1)`가 마지막 `raw_interview_log` 항목을 잘라내던 기존 결함을 수정해 `bioSources`와 `corpus`를 분리, `stat_highlight`만 정확히 제외하도록 보강.
+  4. **전 12대 자동화 테스트 스위트 & 헤드리스 Chrome CDP(조종석 DOM vs `html2canvas` JPG) 검증:**
+     - `tests/test_v522_empathy_story_polish.js`(**55/55 PASS**) 포함 **전 12대 테스트 스위트 1,169/1,169 PASS (0 FAIL)**.
+     - 헤드리스 Chrome CDP 청라ABA(`empathy_story`) 실측/육안 대조에서 1·2단 6개 `.hl-em` 전원 `backgroundImage === "none"`, `backgroundColor === "rgba(0, 0, 0, 0)"`, `borderBottomWidth === "0px"`, `fontWeight === 800`, 웨이브 상·하단 회색 실선 `0px`, 2단 3개 카드 `.pain-accent-bar` 매끄러운 라운드 클리핑, `bio` 내 `http`/`www.`/`(BCBA, QBA, KBA)` 0건 및 조종석 ↔ `html2canvas` JPG 100% 일치 확인.

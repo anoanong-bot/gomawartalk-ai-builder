@@ -7490,11 +7490,11 @@ button { cursor: pointer; border: none; background: none; }
 'use strict';
 
 /* ═══════════════════════════════════════════════════════════════════════════
- * [상단 분리 설정 객체] 카카오 JavaScript 키 & Backend_Proxy.gs 배포 URL
- * (주의: 공개 파일이므로 GEMINI_API_KEY, KAKAO_REST_API_KEY 등 비밀 키 절대 기입 금지)
+ * [상단 분리 설정 객체] 인터뷰봇 전용 카카오 REST API 키(공개 OAuth client_id) & Backend_Proxy.gs 배포 URL
+ * (주의: 공개 파일이므로 GEMINI_API_KEY, KAKAO_CLIENT_SECRET 등 비밀 키 절대 기입 금지)
  * ═══════════════════════════════════════════════════════════════════════════ */
 const PARTNER_BOT_CONFIG = {
-  KAKAO_JS_KEY: 'cccf4ab7d320791a8a0bb9d3002cfd98',
+  KAKAO_REST_API_KEY: '17227991c476d2ae9519c9c5b9436ab6',
   BACKEND_PROXY_URL: 'https://script.google.com/macros/s/AKfycbz-XDsBzinTqayvknhpCbCvHDFUC86exY9rs6AuxUGWFGg-NPiLET5QiekTHL1XuY9Tlw/exec',
   UPGRADE_INQUIRY_URL: 'https://gomawartalk.com'
 };
@@ -9311,62 +9311,27 @@ function getKakaoRedirectUri() {
 function handleKakaoLoginClick() {
   const loginBtn = $('#btn-kakao-login');
   if (loginBtn && loginBtn.disabled) return;
-  const jsKey = (PARTNER_BOT_CONFIG.KAKAO_JS_KEY || '').trim();
-  if (!window.Kakao) {
-    showAuthMessage('카카오 SDK를 불러오지 못했습니다. 네트워크 연결을 확인해 주세요.', true);
-    return;
-  }
-  try {
-    if (!window.Kakao.isInitialized() && jsKey && jsKey !== 'YOUR_KAKAO_JAVASCRIPT_KEY') {
-      window.Kakao.init(jsKey);
-    }
-  } catch (e) {}
-
-  if (!window.Kakao.isInitialized()) {
-    showAuthMessage('카카오싱크 앱 키(KAKAO_JS_KEY)가 아직 등록되지 않았습니다. 관리자에게 설정을 요청해 주세요.', true);
+  const restApiKey = (PARTNER_BOT_CONFIG.KAKAO_REST_API_KEY || '').trim();
+  if (!restApiKey) {
+    showAuthMessage('카카오싱크 앱 키(KAKAO_REST_API_KEY)가 아직 등록되지 않았습니다. 관리자에게 설정을 요청해 주세요.', true);
     return;
   }
 
   // ★ V3.4 클릭 시 2단계 진행률/연필 팝업을 띄우지 않고 버튼 자체만 '카카오 연결 중...'으로 즉시 전환!
   setKakaoLoginBtnState(true);
 
-  // 카카오 JS SDK v2 표준 인가 코드(Kakao Sync OAuth) 리다이렉트 우선
+  // 표준 REST OAuth 2.0 인가 리다이렉트 (Backend_Proxy.gs 토큰 교환용 전용 REST API 키와 100% 통일)
   const KAKAO_ACTIVE_SCOPES = 'profile_nickname,profile_image,name,phone_number,plusfriends';
-  if (window.Kakao.Auth && typeof window.Kakao.Auth.authorize === 'function') {
-    // V4.6.1: 사용자가 직접 버튼을 눌렀을 때만 120초 유효 1회성 OAuth 핸드셰이크 플래그 발급
-    markKakaoOAuthPending();
-    window.Kakao.Auth.authorize({
-      redirectUri: getKakaoRedirectUri(),
-      scope: KAKAO_ACTIVE_SCOPES
-    });
-    return;
-  }
-
-  // 구형 SDK 팝업 로그인 폴백 (액세스 토큰을 백엔드 verifyUserAndQuota로 전달)
-  if (window.Kakao.Auth && typeof window.Kakao.Auth.login === 'function') {
-    window.Kakao.Auth.login({
-      scope: KAKAO_ACTIVE_SCOPES,
-      success: function (authObj) {
-        const accessToken = (authObj && authObj.access_token) ||
-          (window.Kakao.Auth.getAccessToken && window.Kakao.Auth.getAccessToken()) || '';
-        if (accessToken) {
-          verifyUserAndQuotaWithBackend({ accessToken: accessToken });
-        } else {
-          clearKakaoOAuthPending();
-          setKakaoLoginBtnState(false);
-          showAuthMessage('카카오 액세스 토큰을 확인하지 못했습니다. 다시 시도해 주세요.', true);
-        }
-      },
-      fail: function (err) {
-        clearKakaoOAuthPending();
-        setKakaoLoginBtnState(false);
-        showAuthMessage('카카오 로그인이 취소되었거나 실패했습니다: ' + JSON.stringify(err), true);
-      }
-    });
-  } else {
-    clearKakaoOAuthPending();
-    setKakaoLoginBtnState(false);
-  }
+  const redirectUri = getKakaoRedirectUri();
+  // V4.6.1: 사용자가 직접 버튼을 눌렀을 때만 120초 유효 1회성 OAuth 핸드셰이크 플래그 발급
+  markKakaoOAuthPending();
+  const authorizeUrl =
+    'https://kauth.kakao.com/oauth/authorize' +
+    '?client_id=' + encodeURIComponent(restApiKey) +
+    '&redirect_uri=' + encodeURIComponent(redirectUri) +
+    '&response_type=code' +
+    '&scope=' + encodeURIComponent(KAKAO_ACTIVE_SCOPES);
+  location.href = authorizeUrl;
 }
 
 function checkKakaoAuthCallbackOnLoad() {

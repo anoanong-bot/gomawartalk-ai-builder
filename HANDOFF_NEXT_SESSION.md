@@ -925,3 +925,20 @@
 - [ ] **1순위 — 원격 저장소(`origin/master`) Push & GitHub Pages 실서버 확인 (고마워톡 어드민 실제 10MB 업로드 및 카카오톡 공유 실물 테스트)**
 - [ ] **2순위 — 나머지 3대 설득 유형(`권위·전문가형`, `혜택·상품판매형`, `이벤트·모집형`) × 3종 디자인 테마(`soft_card` · `editorial_sheet` · `hairline_frame`) 조합 실전 출력 검수**
 - [ ] **3순위 — `Backend_Proxy.gs` 실서버 배포 점검 및 카카오 `phone_number` / 모바일 `-401` P0 과제, Wave 1 외부 스토어 공식 앱(Track B) 착수 준비**
+
+---
+
+## 32. [2026-12-08 긴급 패치 완료] `InterviewBot.html` 카카오 로그인 전용 REST API 키 전환 (`HTTP 401 ip mismatched` 해결)
+
+### 완료된 기능
+- **`InterviewBot.html` OAuth 인가 키 통일 및 표준 REST 리다이렉트 전환:**
+  - `PARTNER_BOT_CONFIG`에서 기존 `KAKAO_JS_KEY` (`cccf4ab...`)를 인터뷰봇 전용 REST API 키 `KAKAO_REST_API_KEY` (`17227991c476d2ae9519c9c5b9436ab6`, 허용 IP 비움 · 클라이언트 시크릿 비활성화)로 교체.
+  - `handleKakaoLoginClick()`을 카카오 JS SDK `Kakao.Auth.authorize` 대신 `https://kauth.kakao.com/oauth/authorize?client_id=...&redirect_uri=...&response_type=code&scope=profile_nickname,profile_image,name,phone_number,plusfriends` 표준 REST OAuth 리다이렉트로 전환해 인가-토큰 키 100% 일치 보장 (`markKakaoOAuthPending()` 120초 핸드셰이크 유지).
+- **`Backend_Proxy.gs` 확인 (코드 수정 불필요):**
+  - `exchangeKakaoCodeForToken_()`는 하드코딩 없이 `PropertiesService.getScriptProperties().getProperty("KAKAO_REST_API_KEY")`를 읽으며, `KAKAO_CLIENT_SECRET`이 비어 있을 때 `client_secret` 필드를 이미 생략하도록 구현되어 있음.
+- **잠금 파일 무변경 엄수:** `LandingBuilder.html`, `Proposal.html`, `engines/RagInterviewEngine.js` `git diff` 0바이트.
+
+### 다음 세션 체크리스트
+- [ ] **1순위 (즉시 배포) — GitHub Desktop `Push origin` 실행 + Apps Script `프로젝트 설정 → 스크립트 속성`에서 `KAKAO_REST_API_KEY`를 `17227991c476d2ae9519c9c5b9436ab6`으로 변경(`KAKAO_CLIENT_SECRET` 비움/삭제) 후 LTE/5G 외부 IP에서 카카오 로그인 실테스트**
+- [ ] **2순위 — 나머지 3대 설득 유형(`권위·전문가형`, `혜택·상품판매형`, `이벤트·모집형`) × 3종 디자인 테마 조합 실전 출력 검수**
+- [ ] **3순위 — Wave 1 외부 스토어 공식 앱(Track B) 착수 준비**

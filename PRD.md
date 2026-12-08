@@ -1451,3 +1451,16 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
        - 통이미지 1장(`청라ABA_full_1000px.jpg`): **`1000 × 9521`**, **`878,230 bytes` (`0.84MB`)**, `q=0.88`, 글자 선명도 우수.
        - 개별 5장(`block1~5.jpg`): 각 `1000px` 폭, 높이 합 `9521 === 9521`, 장당 `104~284KB`, 5장 전체 최상단·최하단 `1px` 행 vs `2px` 안쪽 행 이상 픽셀 **`0건`**(`totalEdgeAnomalies === 0`).
        - 썸네일(`500×280` PNG): 안전선 누출 `0px`(`guideLeakTop=0`, `guideLeakBot=0`), `500×248` 카카오톡 `2:1` 시뮬레이션 크롭 기준 로고 상단 여유 **`+9px`**, 2줄 타이틀(`말 느린 우리 아이, / 집에서 체크하세요`) 하단 여유 **`+22px`**, 로고-타이틀 간격 **`66px`** 육안 검수 **100% PASS**.
+
+
+---
+
+## 39. 2026-12-08 긴급 인증 패치 As-Built 동기화 — `InterviewBot.html` 인터뷰봇 전용 카카오 REST API 키 전환 (`HTTP 401 ip mismatched` 해소)
+
+- **동기화 일자:** 2026-12-08 (`LandingBuilder.html`, `Proposal.html`, `engines/RagInterviewEngine.js`, `Backend_Proxy.gs` 코드 무변경)
+- **핵심 변경 내역:**
+  1. **`InterviewBot.html` 표준 REST OAuth 2.0 리다이렉트 일원화:**
+     - `PARTNER_BOT_CONFIG`의 기존 본 서비스 `KAKAO_JS_KEY`(`cccf4ab...`) 의존을 제거하고, 허용 IP 미설정·클라이언트 시크릿 비활성화 인터뷰봇 전용 REST API 키(`KAKAO_REST_API_KEY: '17227991c476d2ae9519c9c5b9436ab6'`)를 공개 OAuth `client_id`로 설정.
+     - `handleKakaoLoginClick()`을 `https://kauth.kakao.com/oauth/authorize?client_id=...&redirect_uri=...&response_type=code&scope=profile_nickname,profile_image,name,phone_number,plusfriends` 직접 리다이렉트로 전환(`markKakaoOAuthPending()` 120초 1회성 핸드셰이크 유지).
+  2. **`Backend_Proxy.gs` 토큰 교환 정합성 확인:**
+     - `exchangeKakaoCodeForToken_()`는 `PropertiesService.getScriptProperties()`에서 `KAKAO_REST_API_KEY`를 동적 조회하고, `KAKAO_CLIENT_SECRET`은 빈 값일 때 `client_secret` 파라미터를 자동 생략하므로 코드 재배포 없이 Apps Script 스크립트 속성만 갱신하면 즉시 적용됨.

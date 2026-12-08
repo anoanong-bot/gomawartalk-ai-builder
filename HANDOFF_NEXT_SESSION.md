@@ -1,6 +1,6 @@
 # 🤝 다음 세션 인수인계서 (`HANDOFF_NEXT_SESSION.md`)
 
-- **최종 갱신일시:** 2026-12-08 (KST · **구글 시트 `파트너캠페인관제탑` 36px·CLIP 영구 고정 · `전화번호|업종` 틀 고정 · `S열` 돋보기(`🔍`) 상세 모달 패치 완료**)
+- **최종 갱신일시:** 2026-12-08 (KST · **`InterviewBot.html` 사진·참고 이미지 `1/5 신청페이지` 단계 통합 + 꼬리(태그) 개편 + 마지막 4번 사진 카드 비파괴 숨김 완료**)
 - **기준 버전:** Master PRD V5.2.5 / `LandingBuilder.html` V5.2.5 (`?v=5.2.5`) / `engines/ImageCapturer.js` V5.2.5 / `InterviewBot.html` V5.1.2 (잠금 무변경, `?v=5.1.2`) / `engines/RagInterviewEngine.js` V5.1.2 (잠금 무변경) / `Backend_Proxy.gs` V5.0-visual-guards (잠금 무변경) / `Proposal.html` V4.6 (잠금 무변경) / `assets/gomawar-hand-only.png` V4.4.2 (`?v=4.6.0`) / `data/GomawartalkManual.js` V4.2
 - **본체 프로젝트 완공 목표일:** **2026년 11월 30일(월)** *(개발 팀장님 본체 어드민 내 구글 폼·시트 연동 마감일 **12월 7일**과 별도 구분)*
 - **핵심 워크스페이스:** `c:\gomawartalk-ai-builder`
@@ -964,3 +964,26 @@
 - [ ] **1순위 (구글 시트 즉시 반영) — `고마워톡_통합관제탑` > `확장 프로그램 > Apps Script`에 `Sheet_ControlTower_Magnifier.gs` 추가(및 `Backend_Proxy.gs` 웹앱 최신 배포) 후 시트 상단 `🔍 관제탑 돋보기` 메뉴에서 `⚙️ S열 돋보기 클릭 자동열기 설치` → `📏 행 높이 36px 통일 + 전화번호 틀 고정` 실행**
 - [ ] **2순위 — GitHub Desktop `Push origin` 및 카카오 `KAKAO_REST_API_KEY` 스크립트 속성 적용 후 LTE/5G 외부 IP 카카오 로그인 실테스트**
 - [ ] **3순위 — 나머지 3대 설득 유형 × 3종 디자인 테마 조합 실전 출력 검수 및 Wave 1 외부 스토어 공식 앱(Track B) 착수 준비**
+
+---
+
+## 34. [2026-12-08 완료] `InterviewBot.html` 사진·참고 이미지 `1/5 신청페이지` 단계 통합 · 꼬리(태그) 개편 · 마지막 4번 카드 비파괴 숨김
+
+### 완료된 기능
+- **[수술 2] `1/5 신청페이지(tab1_landing)` 사진·참고 이미지 UI 통합 및 UX 개편 (`InterviewBot.html`):**
+  - 모호한 `'대표'` 표기(`'인물/대표'`, `'1번 · 대표 메인'`) 제거 및 중립·명확한 태그 칩(`메인/배경`, `본인 프로필`, `로고`, `매장/현장`, `상품/서비스`, `혜택/자료`, `후기/인증`) + 꼬리(태그) 직접 입력 필드(`data-img-custom-tag`) 적용(기존 배열 주석 보존).
+  - 꼭 넣을 실제 사진 최대 3장(`MAX_LANDING_MUST_USE_PHOTOS = 3`) 업로드 제한 + 안내 문구 + `✨ 사진이 없어요 — 문구에 맞춰 AI 실사 자동 생성` 토글(`#btn-landing-ai-photo-mode`) 통합(0장 선택 토글 / 1~2장 우선 반영 + 빈 칸 AI 자동 보완 안내 / 3장 완료 표시).
+  - 기존 `👀 참고 이미지(reference_images)` 영역 분리 유지(실제 삽입 슬롯 혼입 0건).
+- **[수술 3] 마지막 단계(Stage 4) `4. 랜딩에 넣을 실제 사진 / 참고 이미지` 비파괴 숨김 & 순번 자동 정렬:**
+  - `INTERVIEW_FEATURE_FLAGS.SHOW_FINAL_STEP_PHOTO_CARD: false` 및 `html.flag-hide-final-photo #stage4-photo-card { display: none !important; }` 적용, `applyFinalStepPhotoCardGuard()` · `syncStage4CardNumbers()`로 노출 카드 순번(`1.`, `2.`, `3.`, ...) 연속 정렬 및 Stage 5 편집 점프 버튼(`✏️ 신청페이지·사진 변경` / `✏️ 로고·컬러 변경`) 정렬.
+- **[수술 4] 최종 요약(Stage 5) & 제출 JSON 페이로드 하위 호환 자동 동기화:**
+  - `syncLandingPhotosToBrandAssets()` · `enrichMasterPhotoPayload(master)`로 `tab1_landing`의 `must_use_images`·`roleTag`·`reference_images`·`ai_photo_auto`를 `ST.brandAssets` 및 `master.brand_assets`(`partner_photos`, `photo_mode`, `partner_photo_tags`, `partner_photo_meta`, `ai_photo_auto`, `reference_image_count`)·`tabs_5_drafts.tab1_landing`·`meta.hitl_draft_pack`에 자동 동기화.
+  - Stage 5 요약 바(`#summary-brand-bar`) 및 `① 신청페이지` 아코디언에 사진 썸네일+`#태그`, AI 실사 자동 보완/생성 상태, 참고 이미지 썸네일·장수 표시.
+- **검증 및 파일 잠금:**
+  - 잠금 4개 파일(`LandingBuilder.html`, `Proposal.html`, `engines/RagInterviewEngine.js`, `Backend_Proxy.gs`) **`git diff` 0바이트** 엄수 및 직전 커밋(`3851f85`, `7414b2d`) 카카오 REST OAuth · `INTERVIEW_FEATURE_FLAGS` 동작 유지.
+  - `InterviewBot.html` 인라인 `<script>` 추출 `node --check` 구문 오류 `0건`, 신규 사진 통합 기능 검증 `30/30 PASS`, 기존 자동화 테스트 스위트 확인 완료.
+
+### 다음 세션 체크리스트
+- [ ] **1순위 — GitHub Desktop `Push origin` 실행 후 모바일/PC 실서버에서 `1/5 신청페이지` 사진(0~3장+태그+AI 토글)·참고 이미지 → Stage 4(1~3번 카드만 표시) → Stage 5 요약 → 제출 JSON E2E 실테스트**
+- [ ] **2순위 — `고마워톡_통합관제탑` Apps Script에 `Sheet_ControlTower_Magnifier.gs` 반영 및 카카오 `KAKAO_REST_API_KEY` 스크립트 속성 적용 후 LTE/5G 로그인 실테스트**
+- [ ] **3순위 — 기존 `test_v46` / `test_v51_step1` 테스트 하네스의 `INTERVIEW_FEATURE_FLAGS` 주입 정합화(선택) 및 Wave 1 외부 스토어 공식 앱(Track B) 착수 준비**

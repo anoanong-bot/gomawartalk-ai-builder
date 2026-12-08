@@ -1098,6 +1098,42 @@ button { cursor: pointer; border: none; background: none; }
   flex-wrap: wrap;
   gap: 8px;
 }
+.sum-photo-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 4px;
+  border-radius: 10px;
+  background: #F8FAFC;
+  border: 1px solid #CBD5E1;
+  font-size: 13px;
+  font-weight: 700;
+  color: #1E293B;
+}
+.sum-photo-chip.is-ref {
+  background: #EFF6FF;
+  border-color: #BFDBFE;
+  color: #1E40AF;
+}
+.sum-photo-tag {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: inherit;
+  white-space: nowrap;
+}
+.sum-landing-photo-meta {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  font-size: 13px;
+  color: #334155;
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
 .brand-chip {
   display: inline-flex;
   align-items: center;
@@ -6179,6 +6215,11 @@ html.flag-hide-intro #auth-gate.is-intro-staging .auth-actions {
   transform: none !important;
   pointer-events: auto !important;
 }
+/* [피처 플래그] SHOW_FINAL_STEP_PHOTO_CARD === false 일 때 마지막 단계(Stage 4) 4번 사진 카드 비파괴 숨김 */
+html.flag-hide-final-photo #stage4-photo-card,
+#stage4-photo-card[data-photo-card-disabled="1"] {
+  display: none !important;
+}
 .intro-slide-card {
   position: relative;
   background: #FFFFFF;
@@ -6493,6 +6534,118 @@ html.flag-hide-intro #auth-gate.is-intro-staging .auth-actions {
   background: #EFF6FF;
   border: 1.5px dashed #60A5FA;
   color: #1E40AF;
+}
+.hitl-upload-btn:disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+  transform: none;
+}
+.hitl-photo-subcard {
+  padding: 10px;
+  border-radius: 12px;
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.hitl-photo-subcard.is-ref-block {
+  background: #F8FAFF;
+  border-color: #DBEAFE;
+}
+.hitl-photo-subhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #0F172A;
+}
+.hitl-photo-count-pill {
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: #EEF2FF;
+  color: #3730A3;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.hitl-photo-count-pill.is-done {
+  background: #ECFDF5;
+  color: #047857;
+}
+.hitl-ai-photo-status {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #ECFDF5;
+  border: 1px solid #A7F3D0;
+  color: #065F46;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.45;
+  word-break: keep-all;
+}
+.hitl-ai-photo-btn {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  border: 1.5px solid #CBD5E1;
+  background: #FFFFFF;
+  color: #334155;
+  font-size: 12.5px;
+  font-weight: 800;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  word-break: keep-all;
+}
+.hitl-ai-photo-btn.active {
+  border-color: #3182F6;
+  background: #EFF6FF;
+  color: #1D4ED8;
+}
+.hitl-ai-photo-btn.is-muted {
+  background: #F8FAFC;
+  border-color: #E2E8F0;
+  color: #64748B;
+}
+.hitl-ai-photo-check {
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.hitl-custom-tag-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.hitl-custom-tag-lbl {
+  font-size: 11px;
+  font-weight: 800;
+  color: #475569;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.hitl-custom-tag-in {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 9px;
+  border-radius: 8px;
+  border: 1px solid #CBD5E1;
+  background: #F8FAFC;
+  font-size: 12px;
+  font-weight: 700;
+  color: #0F172A;
+}
+.hitl-custom-tag-in:focus {
+  outline: none;
+  border-color: #3182F6;
+  background: #FFFFFF;
 }
 .hitl-img-list {
   display: flex;
@@ -7041,14 +7194,14 @@ html.flag-hide-intro #auth-gate.is-intro-staging .auth-actions {
             <div class="kgm-sender-name">고마워</div>
             <div class="kgm-typing-bubble" aria-hidden="true"><span></span><span></span><span></span></div>
             <div class="kgm-bubble">마지막으로 <span class="kw-accent">상호명과 브랜드 스타일</span>을 담아주세요.</div>
-            <div class="kgm-bubble sub">상호명만 적어주시면 로고나 사진이 없어도 깔끔하게 세팅해 드려요.</div>
+            <div class="kgm-bubble sub" id="stage4-sub-bubble">상호명만 적어주시면 로고나 사진이 없어도 깔끔하게 세팅해 드려요.</div>
           </div>
         </div>
 
         <!-- 4-1. 표시할 상호명 · 브랜드명 (필수) -->
-        <div class="card" id="brand-name-card">
+        <div class="card" id="brand-name-card" data-stage4-card="brand_name">
           <div class="asset-section-title">
-            <span>1. 표시할 상호명 · 브랜드명</span>
+            <span data-stage4-card-title="표시할 상호명 · 브랜드명">1. 표시할 상호명 · 브랜드명</span>
             <span class="opt-badge req">필수</span>
           </div>
           <input type="text" class="field-input" id="brand-name-input" placeholder="예: 고마워톡" autocomplete="organization">
@@ -7056,9 +7209,9 @@ html.flag-hide-intro #auth-gate.is-intro-staging .auth-actions {
         </div>
 
         <!-- 4-2. 브랜드 로고 이미지 (선택) -->
-        <div class="card">
+        <div class="card" data-stage4-card="logo">
           <div class="asset-section-title">
-            <span>2. 브랜드 로고 이미지</span>
+            <span data-stage4-card-title="브랜드 로고 이미지">2. 브랜드 로고 이미지</span>
             <span class="opt-badge">선택</span>
           </div>
           <label class="upload-dropzone" id="logo-dropzone">
@@ -7085,9 +7238,9 @@ html.flag-hide-intro #auth-gate.is-intro-staging .auth-actions {
         </div>
 
         <!-- 4-3. 원하는 브랜드 컬러 톤 선택 -->
-        <div class="card">
+        <div class="card" data-stage4-card="color">
           <div class="asset-section-title">
-            <span>3. 원하는 브랜드 컬러 톤</span>
+            <span data-stage4-card-title="원하는 브랜드 컬러 톤">3. 원하는 브랜드 컬러 톤</span>
             <span class="opt-badge" id="selected-color-badge">자동 추천</span>
           </div>
           <div class="color-grid" id="color-theme-grid"></div>
@@ -7136,10 +7289,10 @@ html.flag-hide-intro #auth-gate.is-intro-staging .auth-actions {
           </div>
         </div>
 
-        <!-- 4-4. 랜딩에 넣을 실제 사진 / 참고 이미지 (최대 3장, 선택) -->
-        <div class="card">
+        <!-- 4-4. 랜딩에 넣을 실제 사진 / 참고 이미지 (최대 3장, 선택 — SHOW_FINAL_STEP_PHOTO_CARD 플래그로 비파괴 숨김, 1/5 신청페이지 단계로 통합) -->
+        <div class="card" id="stage4-photo-card" data-stage4-card="photo">
           <div class="asset-section-title">
-            <span>4. 랜딩에 넣을 실제 사진 / 참고 이미지</span>
+            <span data-stage4-card-title="랜딩에 넣을 실제 사진 / 참고 이미지">4. 랜딩에 넣을 실제 사진 / 참고 이미지</span>
             <span class="opt-badge">최대 3장 · 선택</span>
           </div>
           <p style="font-size:17px;color:var(--g700);line-height:1.55">
@@ -7184,7 +7337,8 @@ html.flag-hide-intro #auth-gate.is-intro-staging .auth-actions {
           <div class="card" style="padding:18px 18px;gap:12px">
             <div class="jump-edit-row">
               <button type="button" class="jump-edit-btn" data-jump="1">✏️ 분야·흐름 변경</button>
-              <button type="button" class="jump-edit-btn" data-jump="4">✏️ 로고·컬러·사진 변경</button>
+              <button type="button" class="jump-edit-btn" data-jump="3" id="btn-jump-landing-photo">✏️ 신청페이지·사진 변경</button>
+              <button type="button" class="jump-edit-btn" data-jump="4" id="btn-jump-brand-style">✏️ 로고·컬러·사진 변경</button>
             </div>
             <div style="font-size:16.5px;color:var(--g700);line-height:1.5">한 번에 고쳐달라고 요청하실 내용이 있으면 적어주세요.</div>
             <div class="revise-row">
@@ -7524,8 +7678,57 @@ const PARTNER_BOT_CONFIG = {
 const INTERVIEW_FEATURE_FLAGS = {
   SHOW_INTRO_SECTION: false,           // '소개' 파트 노출 여부 (추후 보강 후 true 전환)
   SHOW_CAMPAIGN_MODE_SELECTOR: false,  // 풀캠페인 vs 단발 시리즈 선택 UI 노출 여부 (추후 보강 후 true 전환)
-  FORCE_PRO_FULL_CAMPAIGN: true        // 선택 UI 숨김 시 기본값을 풀캠페인으로 자동 고정
+  FORCE_PRO_FULL_CAMPAIGN: true,       // 선택 UI 숨김 시 기본값을 풀캠페인으로 자동 고정
+  SHOW_FINAL_STEP_PHOTO_CARD: false    // 마지막 단계(Stage 4) '4. 랜딩에 넣을 실제 사진 / 참고 이미지' 카드 노출 여부 (1/5 신청페이지로 통합)
 };
+
+function syncStage4CardNumbers() {
+  if (typeof document === 'undefined') return;
+  const stage4 = document.getElementById('stage-4');
+  if (!stage4) return;
+  const cards = Array.from(stage4.querySelectorAll('.card[data-stage4-card]'));
+  let seq = 1;
+  cards.forEach(card => {
+    const isHidden = card.hidden || card.getAttribute('data-photo-card-disabled') === '1' || card.style.display === 'none';
+    const titleEl = card.querySelector('[data-stage4-card-title]');
+    if (!titleEl) return;
+    const baseTitle = titleEl.getAttribute('data-stage4-card-title') || '';
+    if (!isHidden) {
+      titleEl.textContent = seq + '. ' + baseTitle;
+      seq++;
+    }
+  });
+}
+
+function applyFinalStepPhotoCardGuard() {
+  const hidePhotoCard = !INTERVIEW_FEATURE_FLAGS.SHOW_FINAL_STEP_PHOTO_CARD;
+  if (typeof document !== 'undefined' && document.documentElement) {
+    document.documentElement.classList.toggle('flag-hide-final-photo', hidePhotoCard);
+  }
+  const photoCard = (typeof document !== 'undefined') ? document.getElementById('stage4-photo-card') : null;
+  if (photoCard) {
+    if (hidePhotoCard) {
+      photoCard.hidden = true;
+      photoCard.setAttribute('data-photo-card-disabled', '1');
+      photoCard.style.setProperty('display', 'none', 'important');
+    } else {
+      photoCard.hidden = false;
+      photoCard.removeAttribute('data-photo-card-disabled');
+      photoCard.style.removeProperty('display');
+    }
+  }
+  const subBubble = (typeof document !== 'undefined') ? document.getElementById('stage4-sub-bubble') : null;
+  if (subBubble) {
+    subBubble.textContent = hidePhotoCard
+      ? '상호명만 적어주시면 로고가 없어도 깔끔하게 세팅해 드려요.'
+      : '상호명만 적어주시면 로고나 사진이 없어도 깔끔하게 세팅해 드려요.';
+  }
+  const jumpLandingBtn = (typeof document !== 'undefined') ? document.getElementById('btn-jump-landing-photo') : null;
+  const jumpBrandBtn = (typeof document !== 'undefined') ? document.getElementById('btn-jump-brand-style') : null;
+  if (jumpLandingBtn) jumpLandingBtn.hidden = !hidePhotoCard;
+  if (jumpBrandBtn) jumpBrandBtn.textContent = hidePhotoCard ? '✏️ 로고·컬러 변경' : '✏️ 로고·컬러·사진 변경';
+  syncStage4CardNumbers();
+}
 
 function applyIntroFeatureFlagGuard() {
   const hideIntro = !INTERVIEW_FEATURE_FLAGS.SHOW_INTRO_SECTION;
@@ -7553,6 +7756,7 @@ function applyIntroFeatureFlagGuard() {
     if (s1) { s1.classList.add('is-active'); s1.textContent = '① 방향 잡기'; }
     if (s2) s2.textContent = '② 채우기 1~5';
   }
+  applyFinalStepPhotoCardGuard();
 }
 applyIntroFeatureFlagGuard();
 
@@ -7639,7 +7843,15 @@ function normalizeAnswersMap(rawAnswers) {
 
 function createEmptyTabs5Drafts() {
   return {
-    tab1_landing: { draft_copy: '', partner_edited: false, partner_memo: '', must_use_images: [], reference_images: [] },
+    tab1_landing: {
+      draft_copy: '',
+      partner_edited: false,
+      partner_memo: '',
+      must_use_images: [],
+      reference_images: [],
+      photo_mode: 'ai_auto', // 'uploaded' | 'ai_auto'
+      ai_photo_auto: true    // 0장일 때 AI 실사 자동 생성 선택 상태 (1~2장일 때는 빈 칸 자동 보완)
+    },
     tab2_questions: { draft_questions: '', partner_edited: false, partner_memo: '' },
     tab3_first_alimtalk: { draft_message: '', partner_edited: false, partner_memo: '', actual_links: [], images: [] },
     tab4_delay_alimtalk: { draft_series: [], partner_edited: false, partner_memo: '', actual_links: [] },
@@ -7770,9 +7982,13 @@ const ST = {
     primaryColor: '#182232',
     secondaryColor: '#F6F7F9',
     isCustomColor: false,
-    photos: [null, null, null], // 최대 3장 (Slot 1 Hero, Slot 2 Solution, Slot 3 Trust)
+    photos: [null, null, null], // 최대 3장 (1/5 신청페이지 꼭 넣을 사진과 자동 동기화)
     photoSizesKB: [0, 0, 0],
-    photoMode: 'ai_auto' // 'uploaded' | 'ai_auto'
+    photoTags: ['', '', ''],
+    photoMeta: [],
+    referenceImages: [],
+    photoMode: 'ai_auto', // 'uploaded' | 'ai_auto'
+    aiPhotoAuto: true
   },
 
   summaryOpenIdx: 0, // Step 5 아코디언 열림 항목 번호 (0=모두 접힘, 1~5=해당 항목 열림)
@@ -8724,7 +8940,8 @@ function resetInMemorySessionAndDraftState() {
   ST.brandAssets = {
     logoBase64: null, logoMode: 'text_auto', logoName: '', logoDominantHex: '', logoPalette: [],
     colorThemeId: '', colorThemeLabel: '', primaryColor: '#182232', secondaryColor: '#F6F7F9',
-    isCustomColor: false, photos: [null, null, null], photoSizesKB: [0, 0, 0], photoMode: 'ai_auto'
+    isCustomColor: false, photos: [null, null, null], photoSizesKB: [0, 0, 0], photoTags: ['', '', ''],
+    photoMeta: [], referenceImages: [], photoMode: 'ai_auto', aiPhotoAuto: true
   };
   if ($('#chat-stream')) $('#chat-stream').innerHTML = '';
   if ($('#bottom-action-sheet')) {
@@ -10168,7 +10385,8 @@ function resetConsultFlow() {
   ST.brandAssets = {
     logoBase64: null, logoMode: 'text_auto', logoName: '', logoDominantHex: '', logoPalette: [],
     colorThemeId: '', colorThemeLabel: '', primaryColor: '#182232', secondaryColor: '#F6F7F9',
-    isCustomColor: false, photos: [null, null, null], photoSizesKB: [0, 0, 0], photoMode: 'ai_auto'
+    isCustomColor: false, photos: [null, null, null], photoSizesKB: [0, 0, 0], photoTags: ['', '', ''],
+    photoMeta: [], referenceImages: [], photoMode: 'ai_auto', aiPhotoAuto: true
   };
   ST.summaryOpenIdx = 0;
   ST.summaryEditIdx = 0;
@@ -12158,8 +12376,14 @@ function compressImageOnCanvas(file, maxWidth, quality, keepAlphaPng) {
   });
 }
 
+// [레거시 보존] 기존 4번 카드 고정 슬롯 라벨('대표' 단어 오해 방지로 중립 명칭 적용; SHOW_FINAL_STEP_PHOTO_CARD=false로 기본 숨김)
+// const PHOTO_SLOT_LABELS_LEGACY = [
+//   { idx: 0, title: '1번 · 대표 메인', sub: 'Hero · 썸네일' },
+//   { idx: 1, title: '2번 · 혜택/자료', sub: '3단 솔루션' },
+//   { idx: 2, title: '3번 · 현장/신뢰', sub: '4단 신뢰증거' }
+// ];
 const PHOTO_SLOT_LABELS = [
-  { idx: 0, title: '1번 · 대표 메인', sub: 'Hero · 썸네일' },
+  { idx: 0, title: '1번 · 메인/배경', sub: 'Hero · 썸네일' },
   { idx: 1, title: '2번 · 혜택/자료', sub: '3단 솔루션' },
   { idx: 2, title: '3번 · 현장/신뢰', sub: '4단 신뢰증거' }
 ];
@@ -12201,6 +12425,7 @@ function proceedToStage5WithBrandGuard() {
 }
 
 function renderStage4BrandAssets() {
+  if (typeof applyFinalStepPhotoCardGuard === 'function') applyFinalStepPhotoCardGuard();
   // 1) 상호명 · 브랜드명 입력칸 동기화 (업종별 자연스러운 예시 placeholder)
   const brandInp = $('#brand-name-input');
   const brandCard = $('#brand-name-card');
@@ -12431,6 +12656,12 @@ function shortLine(text, max) {
 
 function renderStage5SummaryCard() {
   if (ST.isSubmitting || ST.isSubmitted) return;
+  if (typeof syncLandingPhotosToBrandAssets === 'function') {
+    syncLandingPhotosToBrandAssets();
+  }
+  if (typeof applyFinalStepPhotoCardGuard === 'function') {
+    applyFinalStepPhotoCardGuard();
+  }
   const cleanAnswers = normalizeAnswersMap(ST.answers);
   const sum = ST.summary || Consult.localSummary({
     sectorId: ST.sectorId, subIndustry: toCleanDisplayText(ST.subIndustry, ''), customScenarioInput: toCleanDisplayText(ST.customScenarioInput, ''), customScenarioData: ST.customScenarioData, flowId: ST.flowId, customFlows: ST.customFlows,
@@ -12441,7 +12672,13 @@ function renderStage5SummaryCard() {
   const sec = Consult.getSector(ST.sectorId);
   const flow = Consult.getFlow(ST.sectorId, ST.flowId, ST.customFlows, toCleanDisplayText(ST.subIndustry, ''), ST.customScenarioData);
   const pills = Consult.buildFlowPills(flow);
-  const photos = ST.brandAssets.photos.filter(Boolean);
+  const t1Draft = (ST.tabs5Drafts && ST.tabs5Drafts.tab1_landing) ? ST.tabs5Drafts.tab1_landing : {};
+  const mustImgs = Array.isArray(t1Draft.must_use_images) ? t1Draft.must_use_images.filter(x => x && x.dataUrl).slice(0, 3) : [];
+  const refImgs = Array.isArray(t1Draft.reference_images) ? t1Draft.reference_images.filter(x => x && x.dataUrl) : [];
+  const photos = mustImgs.length ? mustImgs.map(x => x.dataUrl) : ST.brandAssets.photos.filter(Boolean);
+  const aiPhotoAutoSelected = mustImgs.length > 0
+    ? (mustImgs.length < 3)
+    : (t1Draft.ai_photo_auto !== false && ST.brandAssets.aiPhotoAuto !== false);
 
   // ① 상단 '내 캠페인 한눈에 보기' 히어로 카드 (업종 배지 + 헤드라인 + 시리즈 구성 요약 — [object Object] 0건 보장!)
   const fCount = (ST.followUpEnabled && Array.isArray(ST.followUpSeries)) ? ST.followUpSeries.length : 0;
@@ -12533,6 +12770,19 @@ function renderStage5SummaryCard() {
               '</div>'
             ).join('') +
           '</div>';
+        } else if (m.n === 1) {
+          const mustSummaryTxt = mustImgs.length > 0
+            ? ('📸 꼭 넣을 사진 ' + mustImgs.length + '장 (' + mustImgs.map(im => '#' + (im.roleTag || '사진')).join(', ') + ')' + (mustImgs.length < 3 ? (' + ✨ 빈 칸 ' + (3 - mustImgs.length) + '장 AI 실사 자동 보완') : ''))
+            : (aiPhotoAutoSelected ? '✨ 사진 없음 — 문구에 맞춰 AI 실사 자동 생성 선택됨' : '📷 실제 사진 미첨부');
+          const refSummaryTxt = refImgs.length > 0
+            ? ('👀 참고 이미지 ' + refImgs.length + '장 (' + refImgs.map(im => '#' + (im.roleTag || '참고')).join(', ') + ')')
+            : '';
+          seriesDetailHtml =
+            '<div class="sum-acc-full">' + esc(fullText) + '</div>' +
+            '<div class="sum-landing-photo-meta">' +
+              '<div>' + esc(mustSummaryTxt) + '</div>' +
+              (refSummaryTxt ? ('<div>' + esc(refSummaryTxt) + '</div>') : '') +
+            '</div>';
         }
         bodyHtml =
           '<div class="sum-acc-body">' +
@@ -12593,23 +12843,49 @@ function renderStage5SummaryCard() {
     };
   });
 
-  // ③ 세련된 브랜드 디자인 재료 요약 바 (긍정 텍스트 로고 + 원형 컬러 스와치 + 사진 썸네일/AI 실사 배지)
+  // ③ 세련된 브랜드 디자인 재료 요약 바 (긍정 텍스트 로고 + 원형 컬러 스와치 + 꼬리표 사진 썸네일/AI 실사/참고 이미지 배지)
   const brandBar = $('#summary-brand-bar');
   if (brandBar) {
     const logoBadge = ST.brandAssets.logoBase64
       ? '<span class="brand-chip"><img class="sum-logo" style="height:20px;padding:1px 4px;border:none" src="' + ST.brandAssets.logoBase64 + '" alt="로고"> 로고 첨부됨</span>'
       : '<span class="brand-chip positive">✨ 상호명 텍스트 로고 적용</span>';
     const colorBadge = '<span class="brand-chip"><span class="color-dot" style="background:' + esc(ST.brandAssets.primaryColor) + '"></span>' + esc(ST.brandAssets.colorThemeLabel || ST.brandAssets.primaryColor) + '</span>';
+    const photoThumbsHtml = mustImgs.length
+      ? mustImgs.map((im, idx) =>
+          '<span class="sum-photo-chip">' +
+            '<img class="sum-thumb" style="width:40px;height:30px" src="' + esc(im.dataUrl) + '" alt="' + esc(im.roleTag || ('첨부 사진 ' + (idx + 1))) + '">' +
+            '<span class="sum-photo-tag">#' + esc(im.roleTag || '실제 사진') + '</span>' +
+          '</span>'
+        ).join('')
+      : photos.map((p, idx) =>
+          '<span class="sum-photo-chip">' +
+            '<img class="sum-thumb" style="width:40px;height:30px" src="' + esc(p) + '" alt="첨부 사진">' +
+            '<span class="sum-photo-tag">#' + esc((ST.brandAssets.photoTags && ST.brandAssets.photoTags[idx]) || '실제 사진') + '</span>' +
+          '</span>'
+        ).join('');
     const photoBadge = photos.length
-      ? '<div class="summary-assets-row">' +
-          photos.map(p => '<img class="sum-thumb" style="width:44px;height:32px" src="' + p + '" alt="첨부 사진">').join('') +
-          '<span class="brand-chip">📸 실사 ' + photos.length + '장' + (photos.length < 3 ? (' + AI ' + (3 - photos.length) + '장') : '') + '</span>' +
+      ? '<div class="summary-assets-row" id="summary-must-photos-row">' +
+          photoThumbsHtml +
+          '<span class="brand-chip">📸 실사 ' + photos.length + '장' + (photos.length < 3 ? (' + ✨ AI ' + (3 - photos.length) + '장 자동 보완') : '') + '</span>' +
         '</div>'
-      : '<span class="brand-chip positive">✨ 문구 맞춤 AI 실사 자동 생성</span>';
+      : (aiPhotoAutoSelected
+          ? '<span class="brand-chip positive" id="summary-ai-photo-badge">✨ 문구 맞춤 AI 실사 자동 생성</span>'
+          : '<span class="brand-chip" id="summary-ai-photo-badge">📷 실제 사진 미첨부</span>');
+    const refBadge = refImgs.length
+      ? '<div class="summary-assets-row" id="summary-ref-photos-row">' +
+          refImgs.map((im, idx) =>
+            '<span class="sum-photo-chip is-ref">' +
+              '<img class="sum-thumb" style="width:36px;height:28px" src="' + esc(im.dataUrl) + '" alt="' + esc(im.roleTag || ('참고 이미지 ' + (idx + 1))) + '">' +
+              '<span class="sum-photo-tag">#' + esc(im.roleTag || '참고') + '</span>' +
+            '</span>'
+          ).join('') +
+          '<span class="brand-chip">👀 참고 이미지 ' + refImgs.length + '장</span>' +
+        '</div>'
+      : '';
 
     brandBar.innerHTML =
       '<div style="font-size:16.5px;font-weight:800;color:var(--g700)">🎨 브랜드 디자인 재료' + (String(ST.brandName || '').trim() ? (' · ' + esc(ST.brandName)) : '') + '</div>' +
-      '<div class="sum-brand-row">' + logoBadge + colorBadge + photoBadge + '</div>';
+      '<div class="sum-brand-row">' + logoBadge + colorBadge + photoBadge + refBadge + '</div>';
   }
 
   // ④ Q&A [📌 이번 설계에 반영] 추가 요청 칩 렌더링
@@ -12677,6 +12953,9 @@ async function generateAndSubmitCampaign() {
     }
 
     // V2.3 원가 방어: 인터뷰 제출 단계에서는 텍스트 JSON만 생성 (이미지 생성 보류)
+    if (typeof syncLandingPhotosToBrandAssets === 'function') {
+      syncLandingPhotosToBrandAssets();
+    }
     const cleanAnswers = normalizeAnswersMap(ST.answers);
     const ctx = {
       mode: getAiMode(),
@@ -12729,12 +13008,16 @@ async function generateAndSubmitCampaign() {
         primaryColor: ST.brandAssets.primaryColor,
         secondaryColor: ST.brandAssets.secondaryColor,
         photos: ST.brandAssets.photos.filter(Boolean),
-        photoMode: ST.brandAssets.photos.some(Boolean) ? 'uploaded' : 'ai_auto'
+        photoTags: Array.isArray(ST.brandAssets.photoTags) ? ST.brandAssets.photoTags.filter((_, idx) => !!ST.brandAssets.photos[idx]) : [],
+        photoMeta: Array.isArray(ST.brandAssets.photoMeta) ? ST.brandAssets.photoMeta.slice(0, 3) : [],
+        referenceImages: Array.isArray(ST.brandAssets.referenceImages) ? ST.brandAssets.referenceImages.slice() : [],
+        photoMode: ST.brandAssets.photos.some(Boolean) ? 'uploaded' : 'ai_auto',
+        aiPhotoAuto: ST.brandAssets.photos.some(Boolean) ? (ST.brandAssets.photos.filter(Boolean).length < 3) : (ST.brandAssets.aiPhotoAuto !== false)
       }
     };
 
     // V4.5 Phase B ➔ 최종 접수까지 Gemini API 추가 호출 0회 (100% 로컬 조립 0원 확정)
-    const master = Consult.assembleCampaign(null, ctx);
+    const master = enrichMasterPhotoPayload(Consult.assembleCampaign(null, ctx));
 
     if (!master.meta) master.meta = {};
     master.meta.skip_image_gen = true;
@@ -14374,8 +14657,91 @@ const PHASE_B_CHAT_PROMPTS = {
   5: '<span class="kw-accent">5/5 날짜지정 알림톡</span>이에요. 특정 일시에 보낼 내용과 실제 연결 링크를 추가하시거나 건너뛰실 수 있어요.'
 };
 
-const HITL_ROLE_CHIPS_MUST = ['인물/대표', '매장/현장', '제품', '로고'];
+// [레거시 보존] 기존 태그 배열('대표' 표기 오해 방지로 중립·명확한 태그 체계로 교체)
+// const HITL_ROLE_CHIPS_MUST_LEGACY = ['인물/대표', '매장/현장', '제품', '로고'];
+const HITL_ROLE_CHIPS_MUST = ['메인/배경', '본인 프로필', '로고', '매장/현장', '상품/서비스', '혜택/자료', '후기/인증'];
 const HITL_ROLE_CHIPS_REF = ['전체 구성', '분위기·색감', '문구 톤'];
+const MAX_LANDING_MUST_USE_PHOTOS = 3;
+
+function syncLandingPhotosToBrandAssets(opts) {
+  opts = opts || {};
+  if (!ST.tabs5Drafts) ST.tabs5Drafts = createEmptyTabs5Drafts();
+  if (!ST.tabs5Drafts.tab1_landing) {
+    ST.tabs5Drafts.tab1_landing = createEmptyTabs5Drafts().tab1_landing;
+  }
+  const td = ST.tabs5Drafts.tab1_landing;
+  if (!Array.isArray(td.must_use_images)) td.must_use_images = [];
+  if (!Array.isArray(td.reference_images)) td.reference_images = [];
+  if (typeof td.ai_photo_auto !== 'boolean') td.ai_photo_auto = true;
+
+  const hideFinalPhotoCard = (typeof INTERVIEW_FEATURE_FLAGS !== 'undefined') ? !INTERVIEW_FEATURE_FLAGS.SHOW_FINAL_STEP_PHOTO_CARD : true;
+  const mustImgs = td.must_use_images.filter(x => x && x.dataUrl).slice(0, MAX_LANDING_MUST_USE_PHOTOS);
+  const refImgs = td.reference_images.filter(x => x && x.dataUrl);
+
+  // 마지막 단계 4번 카드가 숨김 상태이거나, 1/5 신청페이지에서 직접 변경된 경우 항상 단방향 동기화(참고용 이미지는 절대 photos 슬롯에 넣지 않음!)
+  if (opts.fromLanding || hideFinalPhotoCard || mustImgs.length > 0) {
+    ST.brandAssets.photos = [0, 1, 2].map(i => (mustImgs[i] ? mustImgs[i].dataUrl : null));
+    ST.brandAssets.photoSizesKB = [0, 1, 2].map(i => (mustImgs[i] ? (Number(mustImgs[i].kb) || 0) : 0));
+    ST.brandAssets.photoTags = [0, 1, 2].map(i => (mustImgs[i] ? String(mustImgs[i].roleTag || '') : ''));
+    ST.brandAssets.photoMeta = mustImgs.map((im, idx) => ({
+      slot: idx + 1,
+      id: String(im.id || ('must_' + (idx + 1))),
+      roleTag: String(im.roleTag || ''),
+      caption: String(im.caption || ''),
+      fileName: String(im.fileName || ''),
+      kb: Number(im.kb) || 0
+    }));
+    ST.brandAssets.referenceImages = refImgs.map((im, idx) => ({
+      id: String(im.id || ('ref_' + (idx + 1))),
+      dataUrl: String(im.dataUrl || ''),
+      roleTag: String(im.roleTag || HITL_ROLE_CHIPS_REF[0]),
+      caption: String(im.caption || ''),
+      fileName: String(im.fileName || ''),
+      kb: Number(im.kb) || 0
+    }));
+    ST.brandAssets.photoMode = mustImgs.length > 0 ? 'uploaded' : 'ai_auto';
+    ST.brandAssets.aiPhotoAuto = mustImgs.length > 0 ? (mustImgs.length < MAX_LANDING_MUST_USE_PHOTOS) : !!td.ai_photo_auto;
+    td.photo_mode = ST.brandAssets.photoMode;
+  }
+  return {
+    mustImgs,
+    refImgs,
+    photoMode: ST.brandAssets.photoMode,
+    aiPhotoAuto: ST.brandAssets.aiPhotoAuto
+  };
+}
+
+function enrichMasterPhotoPayload(master) {
+  if (!master || typeof master !== 'object') return master;
+  const synced = syncLandingPhotosToBrandAssets();
+  const mustImgs = synced.mustImgs || [];
+  const refImgs = synced.refImgs || [];
+  const resolvedPhotoMode = (mustImgs.length > 0 || (ST.brandAssets.photos && ST.brandAssets.photos.some(Boolean))) ? 'uploaded' : 'ai_auto';
+  const resolvedAiAuto = mustImgs.length > 0 ? (mustImgs.length < MAX_LANDING_MUST_USE_PHOTOS) : !!synced.aiPhotoAuto;
+
+  if (!master.brand_assets) master.brand_assets = {};
+  master.brand_assets.photo_mode = resolvedPhotoMode;
+  master.brand_assets.ai_photo_auto = resolvedAiAuto;
+  master.brand_assets.partner_photo_tags = mustImgs.map(im => String(im.roleTag || ''));
+  master.brand_assets.partner_photo_meta = mustImgs.map((im, idx) => ({
+    slot: idx + 1,
+    id: String(im.id || ('must_' + (idx + 1))),
+    roleTag: String(im.roleTag || ''),
+    caption: String(im.caption || ''),
+    fileName: String(im.fileName || ''),
+    kb: Number(im.kb) || 0
+  }));
+  master.brand_assets.reference_image_count = refImgs.length;
+  if (master.tabs_5_drafts && master.tabs_5_drafts.tab1_landing) {
+    master.tabs_5_drafts.tab1_landing.photo_mode = resolvedPhotoMode;
+    master.tabs_5_drafts.tab1_landing.ai_photo_auto = resolvedAiAuto;
+  }
+  if (master.meta && master.meta.hitl_draft_pack && master.meta.hitl_draft_pack.tabs_5_drafts && master.meta.hitl_draft_pack.tabs_5_drafts.tab1_landing) {
+    master.meta.hitl_draft_pack.tabs_5_drafts.tab1_landing.photo_mode = resolvedPhotoMode;
+    master.meta.hitl_draft_pack.tabs_5_drafts.tab1_landing.ai_photo_auto = resolvedAiAuto;
+  }
+  return master;
+}
 
 function getTabKeyForQNum(qNum) {
   return ({
@@ -14404,6 +14770,16 @@ function addHitlImageItem(tabKey, imgObj) {
   const td = ST.tabs5Drafts[tabKey];
   if (!td || !imgObj) return null;
   const usage = imgObj.usage === 'reference' ? 'reference' : 'must_use';
+  const maxMust = (typeof MAX_LANDING_MUST_USE_PHOTOS === 'number') ? MAX_LANDING_MUST_USE_PHOTOS : 3;
+  if (tabKey === 'tab1_landing' && usage === 'must_use') {
+    if (!Array.isArray(td.must_use_images)) td.must_use_images = [];
+    if (td.must_use_images.length >= maxMust) {
+      if (typeof showBotToast === 'function') {
+        showBotToast('꼭 넣을 실제 사진은 최대 ' + maxMust + '장까지 올릴 수 있어요. 기존 사진을 삭제하거나 참고 이미지로 전환해 주세요.');
+      }
+      return null;
+    }
+  }
   const item = {
     id: imgObj.id || ('himg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
     dataUrl: String(imgObj.dataUrl || ''),
@@ -14414,8 +14790,13 @@ function addHitlImageItem(tabKey, imgObj) {
     kb: Number(imgObj.kb) || 0
   };
   if (tabKey === 'tab1_landing') {
-    if (usage === 'reference') td.reference_images.push(item);
-    else td.must_use_images.push(item);
+    if (usage === 'reference') {
+      if (!Array.isArray(td.reference_images)) td.reference_images = [];
+      td.reference_images.push(item);
+    } else {
+      td.must_use_images.push(item);
+    }
+    if (typeof syncLandingPhotosToBrandAssets === 'function') syncLandingPhotosToBrandAssets({ fromLanding: true });
   } else if (tabKey === 'tab3_first_alimtalk') {
     if (!Array.isArray(td.images)) td.images = [];
     td.images.push(item);
@@ -14427,6 +14808,7 @@ function toggleHitlImageUsage(tabKey, imgId) {
   if (!ST.tabs5Drafts) return null;
   const td = ST.tabs5Drafts[tabKey];
   if (!td) return null;
+  const maxMust = (typeof MAX_LANDING_MUST_USE_PHOTOS === 'number') ? MAX_LANDING_MUST_USE_PHOTOS : 3;
   if (tabKey === 'tab1_landing') {
     const mIdx = (td.must_use_images || []).findIndex(x => x && x.id === imgId);
     if (mIdx !== -1) {
@@ -14434,14 +14816,22 @@ function toggleHitlImageUsage(tabKey, imgId) {
       moved.usage = 'reference';
       moved.roleTag = HITL_ROLE_CHIPS_REF[0];
       td.reference_images.push(moved);
+      if (typeof syncLandingPhotosToBrandAssets === 'function') syncLandingPhotosToBrandAssets({ fromLanding: true });
       return moved;
     }
     const rIdx = (td.reference_images || []).findIndex(x => x && x.id === imgId);
     if (rIdx !== -1) {
+      if ((td.must_use_images || []).length >= maxMust) {
+        if (typeof showBotToast === 'function') {
+          showBotToast('꼭 넣을 실제 사진은 최대 ' + maxMust + '장까지 가능해요. 기존 사진 1장을 삭제하거나 참고용으로 바꾼 뒤 전환해 주세요.');
+        }
+        return null;
+      }
       const moved = td.reference_images.splice(rIdx, 1)[0];
       moved.usage = 'must_use';
       moved.roleTag = HITL_ROLE_CHIPS_MUST[0];
       td.must_use_images.push(moved);
+      if (typeof syncLandingPhotosToBrandAssets === 'function') syncLandingPhotosToBrandAssets({ fromLanding: true });
       return moved;
     }
     return null;
@@ -14463,6 +14853,7 @@ function removeHitlImageItem(tabKey, imgId) {
   if (tabKey === 'tab1_landing') {
     td.must_use_images = (td.must_use_images || []).filter(x => x && x.id !== imgId);
     td.reference_images = (td.reference_images || []).filter(x => x && x.id !== imgId);
+    if (typeof syncLandingPhotosToBrandAssets === 'function') syncLandingPhotosToBrandAssets({ fromLanding: true });
   } else if (Array.isArray(td.images)) {
     td.images = td.images.filter(x => x && x.id !== imgId);
   }
@@ -14473,47 +14864,123 @@ function findHitlImageItem(tabKey, imgId) {
   return list.find(x => x && x.id === imgId) || null;
 }
 
+function renderHitlSingleImageCardHtml(img, idxLabel, isTab1) {
+  const isMust = img.usage !== 'reference';
+  const roles = isMust ? HITL_ROLE_CHIPS_MUST : HITL_ROLE_CHIPS_REF;
+  const capPh = isMust ? '예) 상단 배경이나 소개 영역에 꼭 넣어주세요' : '예) 예전 페이지 구성·분위기 참고용';
+  const customTagHtml = (isTab1 && isMust)
+    ? '<div class="hitl-custom-tag-row">' +
+        '<span class="hitl-custom-tag-lbl">🏷️ 꼬리(태그)</span>' +
+        '<input type="text" class="hitl-custom-tag-in" data-img-custom-tag="' + esc(img.id) + '" value="' + esc(img.roleTag || '') + '" placeholder="직접 입력 가능 (예: 원장님, 시술 전후)">' +
+      '</div>'
+    : '';
+  return '' +
+    '<div class="hitl-img-card ' + (isMust ? 'is-must' : 'is-ref') + '" data-hitl-img-card="' + esc(img.id) + '" data-hitl-usage="' + esc(img.usage) + '">' +
+      '<div class="hitl-img-top">' +
+        '<img class="hitl-img-thumb" src="' + esc(img.dataUrl) + '" alt="' + esc(img.fileName || '첨부 이미지') + '">' +
+        '<div class="hitl-img-top-meta">' +
+          '<button type="button" class="hitl-usage-switch ' + (isMust ? 'is-must' : 'is-ref') + '" data-img-toggle-usage="' + esc(img.id) + '" title="눌러서 실제 삽입용 / 참고용 전환">' +
+            (isMust ? ('✅ ' + (idxLabel ? (idxLabel + ' · ') : '') + '실제 삽입용 ⇄') : '👀 참고용 ⇄') +
+          '</button>' +
+          '<div style="font-size:11.5px;color:#64748B;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(img.fileName || '첨부 이미지') + (img.kb ? (' (' + img.kb + 'KB)') : '') + '</div>' +
+        '</div>' +
+        '<button type="button" class="hitl-img-del" data-img-del="' + esc(img.id) + '">삭제</button>' +
+      '</div>' +
+      '<div class="hitl-role-chips">' +
+        roles.map(r =>
+          '<button type="button" class="hitl-role-chip' + (img.roleTag === r ? ' is-active' : '') + '" data-img-role="' + esc(img.id) + ':' + esc(r) + '">' + esc(r) + '</button>'
+        ).join('') +
+      '</div>' +
+      customTagHtml +
+      '<input type="text" class="hitl-caption-in" data-img-caption="' + esc(img.id) + '" value="' + esc(img.caption || '') + '" placeholder="' + esc(capPh) + '">' +
+    '</div>';
+}
+
 function renderHitlImagesBlockHtml(tabKey) {
   const isTab1 = tabKey === 'tab1_landing';
-  const list = getAllHitlImagesForTab(tabKey);
-  const cardsHtml = list.map(img => {
-    const isMust = img.usage !== 'reference';
-    const roles = isMust ? HITL_ROLE_CHIPS_MUST : HITL_ROLE_CHIPS_REF;
-    const capPh = isMust ? '예) 원장 소개 자리에 꼭 넣어주세요' : '예) 예전 페이지 구성·분위기 참고용';
-    return '' +
-      '<div class="hitl-img-card ' + (isMust ? 'is-must' : 'is-ref') + '" data-hitl-img-card="' + esc(img.id) + '" data-hitl-usage="' + esc(img.usage) + '">' +
-        '<div class="hitl-img-top">' +
-          '<img class="hitl-img-thumb" src="' + esc(img.dataUrl) + '" alt="' + esc(img.fileName || '첨부 이미지') + '">' +
-          '<div class="hitl-img-top-meta">' +
-            '<button type="button" class="hitl-usage-switch ' + (isMust ? 'is-must' : 'is-ref') + '" data-img-toggle-usage="' + esc(img.id) + '" title="눌러서 실제 삽입용 / 참고용 전환">' +
-              (isMust ? '✅ 실제 삽입용 ⇄' : '👀 참고용 ⇄') +
-            '</button>' +
-            '<div style="font-size:11.5px;color:#64748B;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(img.fileName || '첨부 이미지') + (img.kb ? (' (' + img.kb + 'KB)') : '') + '</div>' +
-          '</div>' +
-          '<button type="button" class="hitl-img-del" data-img-del="' + esc(img.id) + '">삭제</button>' +
-        '</div>' +
-        '<div class="hitl-role-chips">' +
-          roles.map(r =>
-            '<button type="button" class="hitl-role-chip' + (img.roleTag === r ? ' is-active' : '') + '" data-img-role="' + esc(img.id) + ':' + esc(r) + '">' + esc(r) + '</button>'
-          ).join('') +
-        '</div>' +
-        '<input type="text" class="hitl-caption-in" data-img-caption="' + esc(img.id) + '" value="' + esc(img.caption || '') + '" placeholder="' + esc(capPh) + '">' +
-      '</div>';
-  }).join('');
+  if (!ST.tabs5Drafts) ST.tabs5Drafts = createEmptyTabs5Drafts();
+  const td = ST.tabs5Drafts[tabKey] || {};
 
+  if (isTab1) {
+    const mustList = Array.isArray(td.must_use_images) ? td.must_use_images.filter(x => x && x.dataUrl) : [];
+    const refList = Array.isArray(td.reference_images) ? td.reference_images.filter(x => x && x.dataUrl) : [];
+    const mustCount = mustList.length;
+    const remainAiCount = Math.max(0, MAX_LANDING_MUST_USE_PHOTOS - mustCount);
+    const aiAutoSelected = (td.ai_photo_auto !== false);
+    const isAiOnlySelected = (mustCount === 0 && aiAutoSelected);
+    const mustFull = mustCount >= MAX_LANDING_MUST_USE_PHOTOS;
+
+    const statusPillText = mustCount === 0
+      ? (isAiOnlySelected ? '✨ AI 실사 3장 자동 생성' : '0 / 3장')
+      : (remainAiCount > 0 ? ('실사 ' + mustCount + '장 + AI ' + remainAiCount + '장 보완') : '실사 3/3장 완료');
+
+    const mustCardsHtml = mustList.map((img, i) => renderHitlSingleImageCardHtml(img, '사진 ' + (i + 1), true)).join('');
+    const refCardsHtml = refList.map(img => renderHitlSingleImageCardHtml(img, '', true)).join('');
+
+    const priorityBannerHtml = mustCount > 0
+      ? '<div class="hitl-ai-photo-status" id="landing-photo-priority-status">' +
+          (remainAiCount > 0
+            ? ('✅ 올리신 실제 사진 <strong>' + mustCount + '장</strong>이 최우선 배치되고, 비어 있는 <strong>' + remainAiCount + '칸</strong>은 AI가 문구에 맞춰 실사 이미지를 자동 보완해 드려요.')
+            : '✅ 올리신 실제 사진 <strong>3장</strong>이 최우선 배치돼요.') +
+        '</div>'
+      : '';
+
+    const aiToggleBtnHtml =
+      '<button type="button" class="hitl-ai-photo-btn' + (isAiOnlySelected ? ' active' : (mustCount > 0 ? ' is-muted' : '')) + '" id="btn-landing-ai-photo-mode" data-landing-ai-photo-toggle="1"' + (mustCount > 0 ? ' disabled aria-disabled="true"' : '') + '>' +
+        '<span>✨ 사진이 없어요 — 문구에 맞춰 AI 실사 자동 생성</span>' +
+        '<span class="hitl-ai-photo-check" id="landing-ai-photo-check">' +
+          (mustCount > 0
+            ? (remainAiCount > 0 ? ('부족한 ' + remainAiCount + '장 자동 보완') : '실사 3장 우선 적용')
+            : (isAiOnlySelected ? '✅ 선택됨' : '선택하기')) +
+        '</span>' +
+      '</button>';
+
+    return '' +
+      '<div class="hitl-section-box" data-hitl-images-box="tab1_landing">' +
+        '<div class="hitl-section-head">' +
+          '<span>🖼️ 신청페이지 사진 · 참고 이미지 (선택)</span>' +
+          '<span style="font-size:11px;color:#64748B;font-weight:700">실사 ' + mustCount + '/3 · 참고 ' + refList.length + '장</span>' +
+        '</div>' +
+
+        '<!-- 1) 꼭 넣을 실제 사진 (최대 3장 · 꼬리/태그 + AI 실사 자동 생성 통합) -->' +
+        '<div class="hitl-photo-subcard" data-landing-must-photo-box="1">' +
+          '<div class="hitl-photo-subhead">' +
+            '<span>📸 꼭 넣을 실제 사진 (최대 3장)</span>' +
+            '<span class="hitl-photo-count-pill' + (mustFull ? ' is-done' : '') + '" id="landing-must-photo-pill">' + esc(statusPillText) + '</span>' +
+          '</div>' +
+          '<div class="hitl-section-sub">사진을 최대 3장 올리고 꼬리(태그)를 달아주시면 최우선 배치하고, 비어 있는 칸은 AI가 문구에 맞춰 실사 이미지를 자동 생성해 드려요.</div>' +
+          '<button type="button" class="hitl-upload-btn must-use" data-upload-usage="must_use" data-upload-tab="tab1_landing"' + (mustFull ? ' disabled' : '') + '>' +
+            (mustFull ? '✅ 꼭 넣을 실제 사진 3/3장 첨부 완료' : ('📸 페이지에 꼭 넣을 사진 추가 (' + mustCount + '/3)')) +
+          '</button>' +
+          (mustCardsHtml ? ('<div class="hitl-img-list">' + mustCardsHtml + '</div>') : '') +
+          priorityBannerHtml +
+          aiToggleBtnHtml +
+        '</div>' +
+
+        '<!-- 2) 참고 이미지 (기존 유지: 분위기·구성 레퍼런스 전용) -->' +
+        '<div class="hitl-photo-subcard is-ref-block" data-landing-ref-photo-box="1">' +
+          '<div class="hitl-photo-subhead">' +
+            '<span>👀 참고 이미지 (분위기·구성 레퍼런스)</span>' +
+            '<span style="font-size:11px;color:#1D4ED8;font-weight:800">' + refList.length + '장</span>' +
+          '</div>' +
+          '<div class="hitl-section-sub">실제 페이지에 그대로 넣지 않고, 원하시는 분위기·색감·구성 참고용으로만 활용해요.</div>' +
+          '<button type="button" class="hitl-upload-btn reference" data-upload-usage="reference" data-upload-tab="tab1_landing">👀 스타일·구성 참고용 이미지 추가</button>' +
+          (refCardsHtml ? ('<div class="hitl-img-list">' + refCardsHtml + '</div>') : '') +
+        '</div>' +
+      '</div>';
+  }
+
+  const list = getAllHitlImagesForTab(tabKey);
+  const cardsHtml = list.map(img => renderHitlSingleImageCardHtml(img, '', false)).join('');
   return '' +
     '<div class="hitl-section-box" data-hitl-images-box="' + esc(tabKey) + '">' +
       '<div class="hitl-section-head">' +
-        '<span>🖼️ ' + (isTab1 ? '페이지 사진 · 참고 이미지 첨부 (선택)' : '알림톡 첨부 이미지 (선택)') + '</span>' +
+        '<span>🖼️ 알림톡 첨부 이미지 (선택)</span>' +
         '<span style="font-size:11px;color:#64748B;font-weight:700">' + list.length + '장</span>' +
       '</div>' +
-      '<div class="hitl-section-sub">' +
-        (isTab1
-          ? '실제 디자인에 넣을 원본 사진과 느낌만 참고할 레퍼런스 이미지를 나눠서 올려주세요.'
-          : '알림톡·안내 메시지에 꼭 넣을 사진이나 참고 이미지가 있다면 추가해 주세요.') +
-      '</div>' +
+      '<div class="hitl-section-sub">알림톡·안내 메시지에 꼭 넣을 사진이나 참고 이미지가 있다면 추가해 주세요.</div>' +
       '<div class="hitl-img-upload-row">' +
-        '<button type="button" class="hitl-upload-btn must-use" data-upload-usage="must_use" data-upload-tab="' + esc(tabKey) + '">📸 페이지에 꼭 넣을 사진 추가</button>' +
+        '<button type="button" class="hitl-upload-btn must-use" data-upload-usage="must_use" data-upload-tab="' + esc(tabKey) + '">📸 꼭 넣을 사진 추가</button>' +
         '<button type="button" class="hitl-upload-btn reference" data-upload-usage="reference" data-upload-tab="' + esc(tabKey) + '">👀 스타일·구성 참고용 이미지 추가</button>' +
       '</div>' +
       (cardsHtml ? ('<div class="hitl-img-list">' + cardsHtml + '</div>') : '') +
@@ -14567,9 +15034,18 @@ function bindHitlTabControls(sh, tabKey, rerenderFn) {
 
   $$('[data-upload-usage]', sh).forEach(btn => {
     btn.onclick = () => {
+      const targetTab = btn.dataset.uploadTab || tabKey;
+      const targetUsage = btn.dataset.uploadUsage === 'reference' ? 'reference' : 'must_use';
+      if (targetTab === 'tab1_landing' && targetUsage === 'must_use') {
+        const curMust = Array.isArray(td.must_use_images) ? td.must_use_images.filter(x => x && x.dataUrl) : [];
+        if (curMust.length >= MAX_LANDING_MUST_USE_PHOTOS) {
+          showBotToast('꼭 넣을 실제 사진은 최대 ' + MAX_LANDING_MUST_USE_PHOTOS + '장까지 올릴 수 있어요.');
+          return;
+        }
+      }
       ST.pendingHitlUpload = {
-        tabKey: btn.dataset.uploadTab || tabKey,
-        usage: btn.dataset.uploadUsage === 'reference' ? 'reference' : 'must_use'
+        tabKey: targetTab,
+        usage: targetUsage
       };
       const fileInp = $('#hitl-tab-image-input');
       if (fileInp) fileInp.click();
@@ -14600,17 +15076,52 @@ function bindHitlTabControls(sh, tabKey, rerenderFn) {
       const item = findHitlImageItem(tabKey, id);
       if (item) {
         item.roleTag = role;
+        if (tabKey === 'tab1_landing') syncLandingPhotosToBrandAssets({ fromLanding: true });
         if (typeof rerenderFn === 'function') rerenderFn();
       }
+    };
+  });
+
+  $$('[data-img-custom-tag]', sh).forEach(inp => {
+    inp.oninput = () => {
+      const id = inp.dataset.imgCustomTag;
+      const item = findHitlImageItem(tabKey, id);
+      if (!item) return;
+      const typed = String(inp.value || '').trim();
+      item.roleTag = typed || HITL_ROLE_CHIPS_MUST[0];
+      const card = inp.closest ? inp.closest('[data-hitl-img-card]') : null;
+      if (card) {
+        $$('[data-img-role]', card).forEach(chip => {
+          const raw = String(chip.dataset.imgRole || '');
+          const sep = raw.indexOf(':');
+          const r = sep === -1 ? '' : raw.slice(sep + 1);
+          chip.classList.toggle('is-active', !!typed && r === typed);
+        });
+      }
+      if (tabKey === 'tab1_landing') syncLandingPhotosToBrandAssets({ fromLanding: true });
     };
   });
 
   $$('[data-img-caption]', sh).forEach(inp => {
     inp.oninput = () => {
       const item = findHitlImageItem(tabKey, inp.dataset.imgCaption);
-      if (item) item.caption = inp.value;
+      if (item) {
+        item.caption = inp.value;
+        if (tabKey === 'tab1_landing') syncLandingPhotosToBrandAssets({ fromLanding: true });
+      }
     };
   });
+
+  const aiPhotoBtn = sh.querySelector('[data-landing-ai-photo-toggle]');
+  if (aiPhotoBtn && tabKey === 'tab1_landing') {
+    aiPhotoBtn.onclick = () => {
+      const curMust = Array.isArray(td.must_use_images) ? td.must_use_images.filter(x => x && x.dataUrl) : [];
+      if (curMust.length > 0) return;
+      td.ai_photo_auto = !(td.ai_photo_auto !== false);
+      syncLandingPhotosToBrandAssets({ fromLanding: true });
+      if (typeof rerenderFn === 'function') rerenderFn();
+    };
+  }
 
   $$('[data-link-add]', sh).forEach(btn => {
     btn.onclick = () => {
@@ -15673,15 +16184,8 @@ async function submitPhaseBAnswer() {
   if (td) {
     if (qNum === 1) {
       td.draft_copy = finalText;
-      // 1/5 '꼭 넣을 사진(must_use_images)'이 첨부되어 있고 Stage 4 사진이 비어 있으면 자동 연동 (참고용은 절대 삽입 안 함)
-      const mustImgs = Array.isArray(td.must_use_images) ? td.must_use_images.filter(x => x && x.dataUrl) : [];
-      if (mustImgs.length > 0 && !ST.brandAssets.photos.some(Boolean)) {
-        for (let i = 0; i < Math.min(3, mustImgs.length); i++) {
-          ST.brandAssets.photos[i] = mustImgs[i].dataUrl;
-          ST.brandAssets.photoSizesKB[i] = mustImgs[i].kb || 0;
-        }
-        ST.brandAssets.photoMode = 'uploaded';
-      }
+      // 1/5 '꼭 넣을 실제 사진(must_use_images, 최대 3장)' · 꼬리(태그) · AI 실사 자동 생성 상태를 ST.brandAssets와 자동 동기화 (참고용은 절대 삽입 안 함)
+      syncLandingPhotosToBrandAssets({ fromLanding: true });
     } else if (qNum === 2) {
       td.draft_questions = finalText;
     } else if (qNum === 3) {
@@ -16371,8 +16875,17 @@ if ($('#hitl-tab-image-input')) {
     e.target.value = '';
     if (!f) return;
     try {
-      const res = await compressImageOnCanvas(f, 1000, 0.82, false);
       const pending = ST.pendingHitlUpload || { tabKey: 'tab1_landing', usage: 'must_use' };
+      if (pending.tabKey === 'tab1_landing' && pending.usage === 'must_use') {
+        const curMust = (ST.tabs5Drafts && ST.tabs5Drafts.tab1_landing && Array.isArray(ST.tabs5Drafts.tab1_landing.must_use_images))
+          ? ST.tabs5Drafts.tab1_landing.must_use_images.filter(x => x && x.dataUrl)
+          : [];
+        if (curMust.length >= MAX_LANDING_MUST_USE_PHOTOS) {
+          showBotToast('꼭 넣을 실제 사진은 최대 ' + MAX_LANDING_MUST_USE_PHOTOS + '장까지 올릴 수 있어요.');
+          return;
+        }
+      }
+      const res = await compressImageOnCanvas(f, 1000, 0.82, false);
       addHitlImageItem(pending.tabKey, {
         dataUrl: res.dataUrl,
         usage: pending.usage,
@@ -16879,6 +17392,13 @@ window.BOT = {
   ACTIVE_AI_ABORT,
   cancelActiveAiRequest,
   INTERVIEW_FEATURE_FLAGS,
+  applyFinalStepPhotoCardGuard,
+  syncStage4CardNumbers,
+  HITL_ROLE_CHIPS_MUST,
+  HITL_ROLE_CHIPS_REF,
+  MAX_LANDING_MUST_USE_PHOTOS,
+  syncLandingPhotosToBrandAssets,
+  enrichMasterPhotoPayload,
   INTRO_SLIDES,
   openIntroStage,
   renderIntroStage,
@@ -16910,42 +17430,52 @@ window.BOT = {
   commitHexColorInput,
   buildLogoAiPalette,
   generateAndSubmitCampaign,
-  buildCampaignMasterJson: () => ST.lastGeneratedCampaign || Consult.assembleCampaign(null, {
-    skipImageGen: true,
-    sectorId: ST.sectorId, subIndustry: toCleanDisplayText(ST.subIndustry, ''), brandName: toCleanDisplayText(ST.brandName, ''),
-    customScenarioInput: toCleanDisplayText(ST.customScenarioInput, ''), customScenarioData: ST.customScenarioData, flowId: ST.flowId,
-    phaseAConcept: ST.phaseAConcept,
-    brainBriefing: ST.brainBriefing,
-    landingStyle: ST.landingStyle || (ST.phaseAConcept && ST.phaseAConcept.landingStyle) || (ST.brainBriefing && (ST.brainBriefing.selectedLandingStyle || ST.brainBriefing.recommendedLandingStyle)) || '',
-    category6: toCleanDisplayText((ST.phaseAConcept && ST.phaseAConcept.category6) || (ST.brainBriefing && ST.brainBriefing.category6), ''),
-    conversionGoal: toCleanDisplayText((ST.phaseAConcept && ST.phaseAConcept.conversionGoal) || (ST.brainBriefing && ST.brainBriefing.conversionGoal), ''),
-    rawInterviewLog: Array.isArray(ST.rawInterviewLog) ? ST.rawInterviewLog.slice() : [],
-    tabs5Drafts: ST.tabs5Drafts || createEmptyTabs5Drafts(),
-    userEditedQ: ST.userEditedQ || {},
-    refinedCategory: toCleanDisplayText((ST.phaseAConcept && ST.phaseAConcept.refinedCategory) || ST.subIndustry, ''),
-    targetAudience: toCleanDisplayText(ST.phaseAConcept && ST.phaseAConcept.targetAudience, ''),
-    targetPainPoint: toCleanDisplayText(ST.phaseAConcept && ST.phaseAConcept.targetPainPoint, ''),
-    coreOffer: toCleanDisplayText(ST.phaseAConcept && ST.phaseAConcept.coreOffer, ''),
-    conceptSummary: toCleanDisplayText(ST.phaseAConcept && ST.phaseAConcept.conceptSummary, ''),
-    keyPillars: Array.isArray(ST.phaseAConcept && ST.phaseAConcept.keyPillars) ? ST.phaseAConcept.keyPillars.slice(0, 6) : [],
-    answers: normalizeAnswersMap(ST.answers),
-    skipFormQuestion: ST.skipFormQuestion,
-    intervalConfig: ST.intervalConfig,
-    dateReservation: ST.dateReservation,
-    followUpEnabled: ST.followUpEnabled,
-    followUpSeries: Array.isArray(ST.followUpSeries) ? ST.followUpSeries.slice(0, 3) : [],
-    scheduledEnabled: ST.scheduledEnabled,
-    scheduledSeries: Array.isArray(ST.scheduledSeries) ? ST.scheduledSeries.slice(0, 3) : [],
-    pinnedConsultNotes: ST.pinnedConsultNotes.map(x => toCleanDisplayText(x, '')).filter(Boolean),
-    partner: Object.assign({}, ST.partnerInfo, { businessName: toCleanDisplayText(ST.brandName, ''), channel_name: toCleanDisplayText(ST.brandName, '') }), brandAssets: {
-      logoBase64: ST.brandAssets.logoBase64,
-      colorThemeId: ST.brandAssets.colorThemeId,
-      colorThemeLabel: ST.brandAssets.colorThemeLabel,
-      primaryColor: ST.brandAssets.primaryColor,
-      secondaryColor: ST.brandAssets.secondaryColor, photos: ST.brandAssets.photos.filter(Boolean),
-      photoMode: ST.brandAssets.photos.some(Boolean) ? 'uploaded' : 'ai_auto'
-    }
-  })
+  buildCampaignMasterJson: () => {
+    if (ST.lastGeneratedCampaign) return ST.lastGeneratedCampaign;
+    syncLandingPhotosToBrandAssets();
+    return enrichMasterPhotoPayload(Consult.assembleCampaign(null, {
+      skipImageGen: true,
+      sectorId: ST.sectorId, subIndustry: toCleanDisplayText(ST.subIndustry, ''), brandName: toCleanDisplayText(ST.brandName, ''),
+      customScenarioInput: toCleanDisplayText(ST.customScenarioInput, ''), customScenarioData: ST.customScenarioData, flowId: ST.flowId,
+      phaseAConcept: ST.phaseAConcept,
+      brainBriefing: ST.brainBriefing,
+      landingStyle: ST.landingStyle || (ST.phaseAConcept && ST.phaseAConcept.landingStyle) || (ST.brainBriefing && (ST.brainBriefing.selectedLandingStyle || ST.brainBriefing.recommendedLandingStyle)) || '',
+      category6: toCleanDisplayText((ST.phaseAConcept && ST.phaseAConcept.category6) || (ST.brainBriefing && ST.brainBriefing.category6), ''),
+      conversionGoal: toCleanDisplayText((ST.phaseAConcept && ST.phaseAConcept.conversionGoal) || (ST.brainBriefing && ST.brainBriefing.conversionGoal), ''),
+      rawInterviewLog: Array.isArray(ST.rawInterviewLog) ? ST.rawInterviewLog.slice() : [],
+      tabs5Drafts: ST.tabs5Drafts || createEmptyTabs5Drafts(),
+      userEditedQ: ST.userEditedQ || {},
+      refinedCategory: toCleanDisplayText((ST.phaseAConcept && ST.phaseAConcept.refinedCategory) || ST.subIndustry, ''),
+      targetAudience: toCleanDisplayText(ST.phaseAConcept && ST.phaseAConcept.targetAudience, ''),
+      targetPainPoint: toCleanDisplayText(ST.phaseAConcept && ST.phaseAConcept.targetPainPoint, ''),
+      coreOffer: toCleanDisplayText(ST.phaseAConcept && ST.phaseAConcept.coreOffer, ''),
+      conceptSummary: toCleanDisplayText(ST.phaseAConcept && ST.phaseAConcept.conceptSummary, ''),
+      keyPillars: Array.isArray(ST.phaseAConcept && ST.phaseAConcept.keyPillars) ? ST.phaseAConcept.keyPillars.slice(0, 6) : [],
+      answers: normalizeAnswersMap(ST.answers),
+      skipFormQuestion: ST.skipFormQuestion,
+      intervalConfig: ST.intervalConfig,
+      dateReservation: ST.dateReservation,
+      followUpEnabled: ST.followUpEnabled,
+      followUpSeries: Array.isArray(ST.followUpSeries) ? ST.followUpSeries.slice(0, 3) : [],
+      scheduledEnabled: ST.scheduledEnabled,
+      scheduledSeries: Array.isArray(ST.scheduledSeries) ? ST.scheduledSeries.slice(0, 3) : [],
+      pinnedConsultNotes: ST.pinnedConsultNotes.map(x => toCleanDisplayText(x, '')).filter(Boolean),
+      partner: Object.assign({}, ST.partnerInfo, { businessName: toCleanDisplayText(ST.brandName, ''), channel_name: toCleanDisplayText(ST.brandName, '') }),
+      brandAssets: {
+        logoBase64: ST.brandAssets.logoBase64,
+        colorThemeId: ST.brandAssets.colorThemeId,
+        colorThemeLabel: ST.brandAssets.colorThemeLabel,
+        primaryColor: ST.brandAssets.primaryColor,
+        secondaryColor: ST.brandAssets.secondaryColor,
+        photos: ST.brandAssets.photos.filter(Boolean),
+        photoTags: Array.isArray(ST.brandAssets.photoTags) ? ST.brandAssets.photoTags.filter((_, idx) => !!ST.brandAssets.photos[idx]) : [],
+        photoMeta: Array.isArray(ST.brandAssets.photoMeta) ? ST.brandAssets.photoMeta.slice(0, 3) : [],
+        referenceImages: Array.isArray(ST.brandAssets.referenceImages) ? ST.brandAssets.referenceImages.slice() : [],
+        photoMode: ST.brandAssets.photos.some(Boolean) ? 'uploaded' : 'ai_auto',
+        aiPhotoAuto: ST.brandAssets.photos.some(Boolean) ? (ST.brandAssets.photos.filter(Boolean).length < 3) : (ST.brandAssets.aiPhotoAuto !== false)
+      }
+    }));
+  }
 };
 
 })();

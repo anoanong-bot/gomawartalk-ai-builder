@@ -1483,3 +1483,19 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
      - `onMagnifierSheetEdit(e)`: `파트너캠페인관제탑` 5행 이후 `S열(19열)` 체크박스 클릭(`true`) 감지 즉시 `false`로 되돌리고 `openRowMagnifierModal_(sheet, row)` 실행.
      - `openRowMagnifierModal_(sheet, row)`: `720×620` HTML 모달(전 출력 텍스트 HTML 이스케이프 및 HTTP/HTTPS URL 검증) — 상단 요약 바(실명·등급 배지·세팅확정상태·전화번호·업종·누적/당월 사용횟수), 제안서(`J열`)/드라이브 JSON(`M열`) 새 탭 바로가기, 고객 1회 수정 메모(`L열`) 강조 카드, 진행상태·회로차단로그(`O열`) 모노스페이스 스크롤 뷰어(최신 로그 하단 자동 스크롤 + `[📋 전체 로그 복사]` 원클릭 버튼).
 
+
+---
+
+## 41. 2026-12-08 `InterviewBot.html` 사진·참고 이미지 입력 단계 통합 & 마지막 4번 카드 비파괴 숨김 As-Built 동기화
+
+- **동기화 일자:** 2026-12-08 (`LandingBuilder.html`, `Proposal.html`, `engines/RagInterviewEngine.js`, `Backend_Proxy.gs` 4종 **`git diff` 0바이트** 잠금 엄수)
+- **핵심 구현 내역 (수술 1~4):**
+  1. **`1/5 신청페이지` 단계로 꼭 넣을 사진(최대 3장 · 꼬리/Tag + AI 실사 자동 생성) & 참고 이미지 통합:**
+     - 모호한 `'대표'` 표기(`'인물/대표'`, `'1번 · 대표 메인'`)를 중립·명확한 태그 체계(`HITL_ROLE_CHIPS_MUST`: `메인/배경`, `본인 프로필`, `로고`, `매장/현장`, `상품/서비스`, `혜택/자료`, `후기/인증`) + 직접 꼬리(태그) 입력칸(`data-img-custom-tag`)으로 교체(레거시 주석 보존).
+     - `must_use_images` 최대 3장(`MAX_LANDING_MUST_USE_PHOTOS = 3`) 제한 및 안내 문구(`"사진을 최대 3장 올리고 꼬리(태그)를 달아주시면 최우선 배치하고, 비어 있는 칸은 AI가 문구에 맞춰 실사 이미지를 자동 생성해 드려요."`)·`✨ 사진이 없어요 — 문구에 맞춰 AI 실사 자동 생성` 토글(`#btn-landing-ai-photo-mode`) 통합: 0장일 때 토글 선택 가능, 1~3장 업로드 시 업로드 사진 우선 반영 + 부족한 `(3-N)`장 AI 실사 자동 보완 상태를 직관적으로 표시.
+     - 기존 `👀 참고 이미지(reference_images)` 업로드 영역을 분리 유지하여 실제 삽입 슬롯(`ST.brandAssets.photos`) 혼입 0건 보장.
+  2. **마지막 단계(Stage 4) `4. 랜딩에 넣을 실제 사진 / 참고 이미지` 비파괴 숨김 & 카드 번호 자동 정렬:**
+     - `INTERVIEW_FEATURE_FLAGS.SHOW_FINAL_STEP_PHOTO_CARD: false` 추가, `html.flag-hide-final-photo #stage4-photo-card { display: none !important; }` + `applyFinalStepPhotoCardGuard()` · `syncStage4CardNumbers()`로 비파괴 숨김 및 노출 카드 순번(`1.`, `2.`, `3.`, ...) 연속 정렬 보장. Stage 5 편집 점프 버튼도 `✏️ 신청페이지·사진 변경`(`data-jump="3"`) / `✏️ 로고·컬러 변경`(`data-jump="4"`)으로 정렬.
+  3. **최종 요약(Stage 5) & 제출 JSON 페이로드 하위 호환 동기화:**
+     - `syncLandingPhotosToBrandAssets()` · `enrichMasterPhotoPayload(master)`로 `tab1_landing`의 `must_use_images`(최대 3장 + 각 `roleTag`/`caption`), `reference_images`, `ai_photo_auto`, `photo_mode`를 `ST.brandAssets`(`photos[0..2]`, `photoSizesKB`, `photoTags`, `photoMeta`, `photoMode`, `aiPhotoAuto`, `referenceImages`) 및 최종 `master` JSON(`brand_assets.partner_photos`, `photo_mode`, `partner_photo_tags`, `partner_photo_meta`, `ai_photo_auto`, `reference_image_count`, `tabs_5_drafts.tab1_landing`, `meta.hitl_draft_pack`)에 자동 동기화해 `Backend_Proxy.gs` · `Proposal.html` · `LandingBuilder.html` 100% 하위 호환 보장.
+     - Stage 5 최종 요약 화면(`#summary-brand-bar` 및 `① 신청페이지` 아코디언)에 업로드 사진 썸네일+`#태그` 칩, AI 보완/자동 생성 배지, 참고 이미지 썸네일·장수 배지 표시.

@@ -168,6 +168,10 @@ var COL_STATUS_LOG = 14;      // O: 진행상태·회로차단로그
 var COL_SOURCE_PLATFORM = 15; // P: 연동플랫폼 (NATIVE / GOOGLE_FORMS / CAFE24 / IMWEB 등)
 var COL_CREDIT_BALANCE = 16;  // Q: 잔여크레딧 (본체 구독자 "-", 외부 종량제 앱 잔여 크레딧)
 var COL_EXTERNAL_MAPPING = 17;// R: 외부매핑상태 (본체 구독자 "-", 외부 플랫폼 매핑 요약)
+var COL_MAGNIFIER = 18;       // S: 🔍상세 (19열 돋보기 체크박스 — A~R 18컬럼 인덱스 절대 유지)
+var CONTROL_ROW_HEIGHT_PX = 36;
+var CONTROL_MAGNIFIER_HEADER = "🔍상세";
+var CONTROL_MAGNIFIER_COL_WIDTH = 64;
 
 /* =========================================================================
  * 공통 유틸리티
@@ -479,7 +483,8 @@ function setupV23ControlTowerSheet() {
   sheet.setRowHeight(2, 26);
   sheet.setRowHeight(3, 22);
   sheet.setRowHeight(4, 30);
-  sheet.setFrozenRows(4);
+  applyControlTowerFreeze_(sheet);
+  ensureMagnifierColumnHeader_(sheet);
 
   // 데이터 행(5~1000행) 서식 및 드롭다운 유효성 검사 적용
   var validationEndRow = Math.max(1000, sheet.getMaxRows());
@@ -507,13 +512,19 @@ function setupV23ControlTowerSheet() {
     .build();
   sheet.getRange(5, COL_CONFIRM_STATUS + 1, dataRowCount, 1).setDataValidation(confirmRule);
 
-  // 컬럼 폭 및 줄바꿈 정리 (A~O 기존 유지 + P~R 외부 플랫폼 확장 3컬럼)
+  // 컬럼 폭 및 줄바꿈 정리 (A~O 기존 유지 + P~R 외부 플랫폼 확장 3컬럼 + S열 돋보기 64px)
   var colWidths = [155, 130, 95, 125, 130, 100, 95, 95, 120, 220, 125, 260, 220, 200, 280, 120, 100, 140];
   for (var c = 0; c < colWidths.length; c++) {
     sheet.setColumnWidth(c + 1, colWidths[c]);
   }
-  sheet.getRange(5, COL_REVISION_MEMO + 1, dataRowCount, 1).setWrap(true);
-  sheet.getRange(5, COL_STATUS_LOG + 1, dataRowCount, 1).setWrap(true);
+  var dataRange = sheet.getRange(5, 1, dataRowCount, maxCols);
+  if (SpreadsheetApp.WrapStrategy && typeof dataRange.setWrapStrategy === "function") {
+    dataRange.setWrapStrategy(SpreadsheetApp.WrapStrategy.CLIP);
+  } else {
+    dataRange.setWrap(false);
+  }
+  dataRange.setVerticalAlignment("middle");
+  sheet.setColumnWidth(COL_MAGNIFIER + 1, CONTROL_MAGNIFIER_COL_WIDTH);
 
   Logger.log("[setupV23ControlTowerSheet] 통합 관제탑 시트 초기화 완료: " + sheet.getName());
   return {
@@ -599,6 +610,213 @@ function ensureRowDropdowns_(sheet, rowNumber) {
   sheet.getRange(rowNumber, COL_LAST_MONTH + 1).setNumberFormat("@");
   sheet.getRange(rowNumber, COL_TIER + 1).setDataValidation(tierRule);
   sheet.getRange(rowNumber, COL_CONFIRM_STATUS + 1).setDataValidation(confirmRule);
+}
+
+/* =========================================================================
+ * 관제탑 컴팩트 행 서식(36px · CLIP · middle · S열 돋보기 체크박스) & 틀 고정 헬퍼
+ * ========================================================================= */
+function applyControlTowerFreeze_(sheet) {
+  var result = { frozenRows: 4, frozenColumns: 4 };
+  if (!sheet) return result;
+  try {
+    var headerRow = 4;
+    var phoneColIdx = 4; // D열 기본 폴백
+    var headerCols = CONTROL_HEADERS_V23.length; // 18 (A~R)
+    var headers = sheet.getRange(headerRow, 1, 1, headerCols).getValues()[0];
+    for (var i = 0; i < headers.length; i++) {
+      if (String(headers[i] || "").trim() === "전화번호") {
+        phoneColIdx = i + 1;
+        break;
+      }
+    }
+    if (typeof sheet.setFrozenRows === "function") {
+      sheet.setFrozenRows(headerRow);
+    }
+    if (typeof sheet.setFrozenColumns === "function") {
+      sheet.setFrozenColumns(phoneColIdx);
+    }
+    result.frozenRows = headerRow;
+    result.frozenColumns = phoneColIdx;
+  } catch (err) {
+    Logger.log("[applyControlTowerFreeze_ Warning] " + err);
+  }
+  return result;
+}
+
+function ensureMagnifierColumnHeader_(sheet) {
+  if (!sheet) return;
+  try {
+    var magCol = COL_MAGNIFIER + 1; // 19 (S열)
+    if (typeof sheet.getMaxColumns === "function" && sheet.getMaxColumns() < magCol) {
+      sheet.insertColumnsAfter(sheet.getMaxColumns(), magCol - sheet.getMaxColumns());
+    }
+    var headerCell = sheet.getRange(4, magCol);
+    var curVal = String(headerCell.getValue() || "").trim();
+    if (!curVal) {
+      try {
+        var refHeader = sheet.getRange(4, CONTROL_HEADERS_V23.length);
+        if (typeof refHeader.copyTo === "function" && SpreadsheetApp.CopyPasteType) {
+          refHeader.copyTo(headerCell, SpreadsheetApp.CopyPasteType.PASTE_FORMAT, false);
+        }
+      } catch (copyErr) {
+        headerCell
+          .setBackground("#182232")
+          .setFontColor("#FFFFFF")
+          .setFontWeight("bold")
+          .setHorizontalAlignment("center")
+          .setVerticalAlignment("middle");
+      }
+      headerCell.setValue(CONTROL_MAGNIFIER_HEADER);
+    }
+    if (typeof sheet.setColumnWidth === "function") {
+      sheet.setColumnWidth(magCol, CONTROL_MAGNIFIER_COL_WIDTH);
+    }
+  } catch (err) {
+    Logger.log("[ensureMagnifierColumnHeader_ Warning] " + err);
+  }
+}
+
+function enforceCompactControlTowerRow_(sheet, rowIdx) {
+  if (!sheet || !rowIdx || rowIdx < 2) return;
+  try {
+    var sheetName = (typeof sheet.getName === "function") ? String(sheet.getName() || "").trim() : "";
+    var isControlSheet = (sheetName === SHEET_NAME_CONTROL);
+    var isHistorySheet = (sheetName === SHEET_NAME_HISTORY);
+    var fmtCols = isControlSheet
+      ? CONTROL_HEADERS_V23.length
+      : (isHistorySheet ? HISTORY_HEADERS_V25.length : Math.min(sheet.getLastColumn() || CONTROL_HEADERS_V23.length, CONTROL_HEADERS_V23.length));
+    if (fmtCols < 1) fmtCols = 1;
+
+    var rowRange = sheet.getRange(rowIdx, 1, 1, fmtCols);
+    if (SpreadsheetApp.WrapStrategy && typeof rowRange.setWrapStrategy === "function") {
+      rowRange.setWrapStrategy(SpreadsheetApp.WrapStrategy.CLIP);
+    } else if (typeof rowRange.setWrap === "function") {
+      rowRange.setWrap(false);
+    }
+    if (typeof rowRange.setVerticalAlignment === "function") {
+      rowRange.setVerticalAlignment("middle");
+    }
+    if (typeof sheet.setRowHeight === "function") {
+      sheet.setRowHeight(rowIdx, CONTROL_ROW_HEIGHT_PX);
+    }
+
+    if (isControlSheet) {
+      var magCol = COL_MAGNIFIER + 1; // 19 (S열)
+      if (typeof sheet.getMaxColumns === "function" && sheet.getMaxColumns() < magCol) {
+        sheet.insertColumnsAfter(sheet.getMaxColumns(), magCol - sheet.getMaxColumns());
+      }
+      var magCell = sheet.getRange(rowIdx, magCol);
+      var hasCheckbox = false;
+      try {
+        var dv = (typeof magCell.getDataValidation === "function") ? magCell.getDataValidation() : null;
+        if (dv && typeof dv.getCriteriaType === "function" && SpreadsheetApp.DataValidationCriteria) {
+          hasCheckbox = (dv.getCriteriaType() === SpreadsheetApp.DataValidationCriteria.CHECKBOX);
+        }
+      } catch (dvErr) {}
+
+      if (!hasCheckbox && typeof magCell.insertCheckboxes === "function") {
+        magCell.insertCheckboxes();
+        magCell.setValue(false);
+      } else if (magCell.getValue() === "" || magCell.getValue() === null) {
+        magCell.setValue(false);
+      }
+      if (typeof magCell.setHorizontalAlignment === "function") {
+        magCell.setHorizontalAlignment("center");
+      }
+      if (typeof magCell.setVerticalAlignment === "function") {
+        magCell.setVerticalAlignment("middle");
+      }
+    }
+  } catch (err) {
+    Logger.log("[enforceCompactControlTowerRow_ Warning] " + err);
+  }
+}
+
+function normalizeAllControlTowerRows() {
+  var sheet = getOrInitControlSheet_();
+  if (!sheet) {
+    throw new Error("통합 관제탑 시트(" + SHEET_NAME_CONTROL + ")를 찾을 수 없습니다.");
+  }
+
+  var freezeInfo = applyControlTowerFreeze_(sheet);
+  ensureMagnifierColumnHeader_(sheet);
+
+  var lastRow = sheet.getLastRow();
+  var normalizedRows = 0;
+  var magCol = COL_MAGNIFIER + 1; // 19 (S열)
+
+  if (lastRow >= 5) {
+    normalizedRows = lastRow - 4;
+    var dataRange = sheet.getRange(5, 1, normalizedRows, CONTROL_HEADERS_V23.length);
+    if (SpreadsheetApp.WrapStrategy && typeof dataRange.setWrapStrategy === "function") {
+      dataRange.setWrapStrategy(SpreadsheetApp.WrapStrategy.CLIP);
+    } else if (typeof dataRange.setWrap === "function") {
+      dataRange.setWrap(false);
+    }
+    dataRange.setVerticalAlignment("middle");
+
+    if (typeof sheet.setRowHeights === "function") {
+      sheet.setRowHeights(5, normalizedRows, CONTROL_ROW_HEIGHT_PX);
+    } else {
+      for (var r = 5; r <= lastRow; r++) {
+        sheet.setRowHeight(r, CONTROL_ROW_HEIGHT_PX);
+      }
+    }
+
+    var magRange = sheet.getRange(5, magCol, normalizedRows, 1);
+    if (typeof magRange.insertCheckboxes === "function") {
+      magRange.insertCheckboxes();
+    }
+    var falseVals = [];
+    for (var i = 0; i < normalizedRows; i++) {
+      falseVals.push([false]);
+    }
+    magRange.setValues(falseVals);
+    magRange.setHorizontalAlignment("center");
+    magRange.setVerticalAlignment("middle");
+  }
+  if (typeof sheet.setColumnWidth === "function") {
+    sheet.setColumnWidth(magCol, CONTROL_MAGNIFIER_COL_WIDTH);
+  }
+
+  // 보조 탭 [캠페인접수이력]도 동일하게 36px · CLIP 통일
+  var historyNormalized = 0;
+  try {
+    var ss = getControlSpreadsheet_();
+    var hSheet = ss ? ss.getSheetByName(SHEET_NAME_HISTORY) : null;
+    if (hSheet && hSheet.getLastRow() >= 2) {
+      historyNormalized = hSheet.getLastRow() - 1;
+      var hRange = hSheet.getRange(2, 1, historyNormalized, HISTORY_HEADERS_V25.length);
+      if (SpreadsheetApp.WrapStrategy && typeof hRange.setWrapStrategy === "function") {
+        hRange.setWrapStrategy(SpreadsheetApp.WrapStrategy.CLIP);
+      } else if (typeof hRange.setWrap === "function") {
+        hRange.setWrap(false);
+      }
+      hRange.setVerticalAlignment("middle");
+      if (typeof hSheet.setRowHeights === "function") {
+        hSheet.setRowHeights(2, historyNormalized, CONTROL_ROW_HEIGHT_PX);
+      } else {
+        for (var hr = 2; hr <= hSheet.getLastRow(); hr++) {
+          hSheet.setRowHeight(hr, CONTROL_ROW_HEIGHT_PX);
+        }
+      }
+    }
+  } catch (hErr) {
+    Logger.log("[normalizeAllControlTowerRows History Warning] " + hErr);
+  }
+
+  Logger.log(
+    "[normalizeAllControlTowerRows] 완료: 관제탑 " + normalizedRows + "행 / 접수이력 " + historyNormalized +
+    "행 (높이 36px · CLIP · 틀고정 " + freezeInfo.frozenRows + "행 " + freezeInfo.frozenColumns + "열)"
+  );
+  return {
+    ok: true,
+    sheetName: sheet.getName(),
+    normalizedRows: normalizedRows,
+    historyNormalizedRows: historyNormalized,
+    frozenRows: freezeInfo.frozenRows,
+    frozenColumns: freezeInfo.frozenColumns
+  };
 }
 
 /* =========================================================================
@@ -980,6 +1198,7 @@ function appendCampaignHistoryRow_(entry) {
       hSheet.getRange(rowNum, HCOL_KAKAO_ID + 1).setNumberFormat("@");
       hSheet.getRange(rowNum, HCOL_PHONE + 1).setNumberFormat("@");
     } catch (fmtErr) {}
+    enforceCompactControlTowerRow_(hSheet, rowNum);
     return rowNum;
   } catch (err) {
     Logger.log("[appendCampaignHistoryRow_ Warning] " + err);
@@ -1140,6 +1359,7 @@ function deduplicateControlTowerRows_(sheet, headerRow) {
 
       sheet.getRange(keepItem.rowNum, 1, 1, colCount).setValues([merged]);
       ensureRowDropdowns_(sheet, keepItem.rowNum);
+      enforceCompactControlTowerRow_(sheet, keepItem.rowNum);
 
       for (var d = 1; d < items.length; d++) {
         rowsToDelete.push(items[d].rowNum);
@@ -1360,6 +1580,7 @@ function verifyUserAndQuota(body) {
       ];
       sheet.getRange(newRowNum, 1, 1, CONTROL_HEADERS_V23.length).setValues([initialRow]);
       ensureRowDropdowns_(sheet, newRowNum);
+      enforceCompactControlTowerRow_(sheet, newRowNum);
     } else {
       tier = lookup.bestTier;
       totalUsed = lookup.maxTotalUsed;
@@ -1388,6 +1609,7 @@ function verifyUserAndQuota(body) {
         monthlyUsed = 0;
         lastMonth = currentMonth;
       }
+      enforceCompactControlTowerRow_(sheet, targetRowNum);
     }
 
     var quota = evaluateQuota_(tier, totalUsed, monthlyUsed, lastMonth, currentMonth);
@@ -1959,6 +2181,7 @@ function handleSubmitCampaign_(body) {
           sheet.getRange(writeRowNum, 1, 1, CONTROL_HEADERS_V23.length).setValues([rowData]);
         }
         ensureRowDropdowns_(sheet, writeRowNum);
+        enforceCompactControlTowerRow_(sheet, writeRowNum);
 
         // 회차별 제안서·JSON 링크 보존용 보조 탭 [캠페인접수이력]에 건별 1행 기록
         appendCampaignHistoryRow_({
@@ -2066,6 +2289,7 @@ function handleConfirmProposal_(body) {
           sheet.getRange(matchedRowNum, COL_CONFIRM_STATUS + 1).setValue(CONFIRM_REQUESTED);
           sheet.getRange(matchedRowNum, COL_REVISION_MEMO + 1).setValue(storedMemo);
           sheet.getRange(matchedRowNum, COL_STATUS_LOG + 1).setValue(nextLog);
+          enforceCompactControlTowerRow_(sheet, matchedRowNum);
           break;
         }
       }
@@ -2090,6 +2314,7 @@ function handleConfirmProposal_(body) {
           }
           hSheet.getRange(matchedHistoryRowNum, HCOL_CONFIRM_STATUS + 1).setValue(CONFIRM_REQUESTED);
           hSheet.getRange(matchedHistoryRowNum, HCOL_REVISION_MEMO + 1).setValue(storedMemo);
+          enforceCompactControlTowerRow_(hSheet, matchedHistoryRowNum);
           break;
         }
       }
@@ -2108,6 +2333,7 @@ function handleConfirmProposal_(body) {
         sheet.getRange(matchedRowNum, COL_CONFIRM_STATUS + 1).setValue(CONFIRM_REQUESTED);
         sheet.getRange(matchedRowNum, COL_REVISION_MEMO + 1).setValue(storedMemo);
         sheet.getRange(matchedRowNum, COL_STATUS_LOG + 1).setValue(ownerNextLog);
+        enforceCompactControlTowerRow_(sheet, matchedRowNum);
       }
     }
 
@@ -2175,6 +2401,7 @@ function postGoogleChatWebhook_(textMessage, sheetRowForLog) {
           if (sheet) {
             var prevCell = String(sheet.getRange(sheetRowForLog, COL_STATUS_LOG + 1).getValue() || "");
             sheet.getRange(sheetRowForLog, COL_STATUS_LOG + 1).setValue(appendLogEntry_(prevCell, missingMsg));
+            enforceCompactControlTowerRow_(sheet, sheetRowForLog);
           }
         } catch (logErr) {
           Logger.log("[GoogleChat Missing Log Warning] " + logErr);
@@ -2223,6 +2450,7 @@ function recordCircuitBreakerError_(channelName, errSummary, sheetRowForLog) {
       if (sheet) {
         var prevCell = String(sheet.getRange(sheetRowForLog, COL_STATUS_LOG + 1).getValue() || "");
         sheet.getRange(sheetRowForLog, COL_STATUS_LOG + 1).setValue(appendLogEntry_(prevCell, logLabel));
+        enforceCompactControlTowerRow_(sheet, sheetRowForLog);
       }
     }
 

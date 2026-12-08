@@ -1,6 +1,6 @@
 # 🤝 다음 세션 인수인계서 (`HANDOFF_NEXT_SESSION.md`)
 
-- **최종 갱신일시:** 2026-12-07 (KST · **V5.2.5 「통이미지 `1,000px` 고화질 경량화(`10MB` 어드민 제한 통과) · 개별 5장 단일 통캔버스 무이음새 슬라이싱(`1px` 경계 실선 0건) · 대표 썸네일 카카오톡 `2:1` OG 안전영역 보정」** 최종 마감 패치 완료)
+- **최종 갱신일시:** 2026-12-08 (KST · **구글 시트 `파트너캠페인관제탑` 36px·CLIP 영구 고정 · `전화번호|업종` 틀 고정 · `S열` 돋보기(`🔍`) 상세 모달 패치 완료**)
 - **기준 버전:** Master PRD V5.2.5 / `LandingBuilder.html` V5.2.5 (`?v=5.2.5`) / `engines/ImageCapturer.js` V5.2.5 / `InterviewBot.html` V5.1.2 (잠금 무변경, `?v=5.1.2`) / `engines/RagInterviewEngine.js` V5.1.2 (잠금 무변경) / `Backend_Proxy.gs` V5.0-visual-guards (잠금 무변경) / `Proposal.html` V4.6 (잠금 무변경) / `assets/gomawar-hand-only.png` V4.4.2 (`?v=4.6.0`) / `data/GomawartalkManual.js` V4.2
 - **본체 프로젝트 완공 목표일:** **2026년 11월 30일(월)** *(개발 팀장님 본체 어드민 내 구글 폼·시트 연동 마감일 **12월 7일**과 별도 구분)*
 - **핵심 워크스페이스:** `c:\gomawartalk-ai-builder`
@@ -942,3 +942,25 @@
 - [ ] **1순위 (즉시 배포) — GitHub Desktop `Push origin` 실행 + Apps Script `프로젝트 설정 → 스크립트 속성`에서 `KAKAO_REST_API_KEY`를 `17227991c476d2ae9519c9c5b9436ab6`으로 변경(`KAKAO_CLIENT_SECRET` 비움/삭제) 후 LTE/5G 외부 IP에서 카카오 로그인 실테스트**
 - [ ] **2순위 — 나머지 3대 설득 유형(`권위·전문가형`, `혜택·상품판매형`, `이벤트·모집형`) × 3종 디자인 테마 조합 실전 출력 검수**
 - [ ] **3순위 — Wave 1 외부 스토어 공식 앱(Track B) 착수 준비**
+
+---
+
+## 33. [2026-12-08 관제탑 시트 UX 패치 완료] `파트너캠페인관제탑` 36px·CLIP 고정 · `전화번호|업종` 틀 고정 · `S열` 돋보기(`🔍`) 상세 모달 (`Backend_Proxy.gs` · `Sheet_ControlTower_Magnifier.gs`)
+
+### 완료된 기능
+- **`Backend_Proxy.gs` 행 높이 36px · `CLIP` 영구 고정 & `전화번호|업종` 틀 고정:**
+  - `enforceCompactControlTowerRow_(sheet, rowIdx)` 공용 헬퍼 추가 및 `파트너캠페인관제탑`·`캠페인접수이력` 모든 쓰기/업데이트 지점(`setupV23ControlTowerSheet`, `appendCampaignHistoryRow_`, `deduplicateControlTowerRows_`, `verifyUserAndQuota`, `handleSubmitCampaign_`, `handleConfirmProposal_`, `postGoogleChatWebhook_`, `recordCircuitBreakerError_`) 자동 연동.
+  - `applyControlTowerFreeze_(sheet)` 추가: 4행 헤더에서 `"전화번호"` 열 동적 탐색(기본값 `4`, D열) → `setFrozenRows(4)` + `setFrozenColumns(phoneColIdx)` 적용.
+  - `normalizeAllControlTowerRows()` 추가: 기존 전체 행 `36px`·`CLIP`·`middle`·`S열(19열)` 체크박스 일괄 적용 및 `4행 S열` 헤더(`"🔍상세"`, `64px`) 자동 세팅 (`A~R` 18컬럼 및 `P~R` 외부 소켓 인덱스 100% 보존).
+- **`Sheet_ControlTower_Magnifier.gs` 신설 (`Backend_Proxy.gs` 공용/단독 겸용):**
+  - `onOpen()` 커스텀 메뉴 **`🔍 관제탑 돋보기`** (`🔍 선택한 행 로그·메모 크게 보기` / `📏 행 높이 36px 통일 + 전화번호 틀 고정` / `⚙️ S열 돋보기 클릭 자동열기 설치 (최초 1회)`).
+  - `installMagnifierEditTrigger()` 설치형 `onEdit` 트리거 1클릭 자동 등록(중복 제거 포함) 및 `onMagnifierSheetEdit(e)` `S열(19열)` 체크박스 클릭 감지 → 즉시 체크 해제 후 `openRowMagnifierModal_(sheet, row)` 실행.
+  - `720×620` HTML 상세 모달(전 출력 텍스트 HTML 이스케이프): 상단 요약 바(실명·등급·세팅확정상태·전화번호·업종·누적/당월 횟수), 제안서(`J열`)/드라이브 JSON(`M열`) 새 탭 바로가기, 고객 1회 수정 메모(`L열`) 강조 카드, 진행상태·회로차단로그(`O열`) 모노스페이스 로그 뷰어(하단 최신 로그 자동 스크롤 + `[📋 전체 로그 복사]` 원클릭 버튼).
+- **검증 및 파일 잠금:**
+  - 잠금 4개 파일(`InterviewBot.html`, `LandingBuilder.html`, `Proposal.html`, `engines/RagInterviewEngine.js`) **`git diff` 0바이트** 엄수.
+  - `Backend_Proxy.gs` 및 `Sheet_ControlTower_Magnifier.gs` Node 구문·백틱 0건·금지어 0건·모의 GAS 단위 테스트 PASS 및 기존 14대 자동화 테스트 스위트 전수 0 FAIL 검증 완료.
+
+### 다음 세션 체크리스트
+- [ ] **1순위 (구글 시트 즉시 반영) — `고마워톡_통합관제탑` > `확장 프로그램 > Apps Script`에 `Sheet_ControlTower_Magnifier.gs` 추가(및 `Backend_Proxy.gs` 웹앱 최신 배포) 후 시트 상단 `🔍 관제탑 돋보기` 메뉴에서 `⚙️ S열 돋보기 클릭 자동열기 설치` → `📏 행 높이 36px 통일 + 전화번호 틀 고정` 실행**
+- [ ] **2순위 — GitHub Desktop `Push origin` 및 카카오 `KAKAO_REST_API_KEY` 스크립트 속성 적용 후 LTE/5G 외부 IP 카카오 로그인 실테스트**
+- [ ] **3순위 — 나머지 3대 설득 유형 × 3종 디자인 테마 조합 실전 출력 검수 및 Wave 1 외부 스토어 공식 앱(Track B) 착수 준비**

@@ -1464,3 +1464,22 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
      - `handleKakaoLoginClick()`을 `https://kauth.kakao.com/oauth/authorize?client_id=...&redirect_uri=...&response_type=code&scope=profile_nickname,profile_image,name,phone_number,plusfriends` 직접 리다이렉트로 전환(`markKakaoOAuthPending()` 120초 1회성 핸드셰이크 유지).
   2. **`Backend_Proxy.gs` 토큰 교환 정합성 확인:**
      - `exchangeKakaoCodeForToken_()`는 `PropertiesService.getScriptProperties()`에서 `KAKAO_REST_API_KEY`를 동적 조회하고, `KAKAO_CLIENT_SECRET`은 빈 값일 때 `client_secret` 파라미터를 자동 생략하므로 코드 재배포 없이 Apps Script 스크립트 속성만 갱신하면 즉시 적용됨.
+
+---
+
+## 40. 2026-12-08 구글 시트 `파트너캠페인관제탑` 컴팩트 36px 고정 · `전화번호|업종` 틀 고정 · `S열` 돋보기 상세 모달 (`Backend_Proxy.gs` · `Sheet_ControlTower_Magnifier.gs`)
+
+- **동기화 일자:** 2026-12-08 (`InterviewBot.html`, `LandingBuilder.html`, `Proposal.html`, `engines/RagInterviewEngine.js` 4종 **`git diff` 0바이트** 잠금 엄수)
+- **대상 스프레드시트:** `고마워톡_통합관제탑` (`1T0xTWOTXqsIruUSxdkOHM9WQGIPIxbNwKqzbsbVMwZc`) — `파트너캠페인관제탑` (및 보조 탭 `캠페인접수이력`)
+- **핵심 구현 내역:**
+  1. **컬럼 불변식 엄수:** `4행 헤더(A~R열, 1~18열)` 및 `P~R열` 외부 플랫폼 확장 소켓 인덱스는 일절 이동·삭제하지 않으며, 돋보기(`🔍상세`) 컬럼은 맨 끝 **`S열(19열, 너비 64px)`**에만 배치.
+  2. **`Backend_Proxy.gs` 컴팩트 행 서식 & 틀 고정 자동 강제:**
+     - `enforceCompactControlTowerRow_(sheet, rowIdx)`: `파트너캠페인관제탑`·`캠페인접수이력`의 모든 행 추가·업데이트(`setupV23ControlTowerSheet`, `appendCampaignHistoryRow_`, `deduplicateControlTowerRows_`, `verifyUserAndQuota`, `handleSubmitCampaign_`, `handleConfirmProposal_`, `postGoogleChatWebhook_`, `recordCircuitBreakerError_`) 직후 `SpreadsheetApp.WrapStrategy.CLIP` · 세로 정렬 `middle` · 행 높이 `36px` 강제 및 `파트너캠페인관제탑` `S열(19열)` 체크박스 자동 삽입(`false` 초기화).
+     - `applyControlTowerFreeze_(sheet)`: 4행 헤더(`A~R`)에서 `"전화번호"` 열을 동적 탐색(미탐색 시 기본값 `4`, D열)하여 `setFrozenRows(4)` + `setFrozenColumns(phoneColIdx)` 적용(`전화번호|업종` 사이 세로 틀 고정).
+     - `normalizeAllControlTowerRows()`: 기존 전체 데이터 행(5행~끝 및 `캠페인접수이력` 2행~끝) 일괄 `36px`·`CLIP`·`middle`·`S열` 체크박스 및 `4행 S열` 헤더(`"🔍상세"`, 기존 헤더 서식 복사) 정리.
+  3. **`Sheet_ControlTower_Magnifier.gs` 독립/공용 겸용 돋보기 모달 모듈:**
+     - `onOpen()` 커스텀 메뉴 **`🔍 관제탑 돋보기`** (`🔍 선택한 행 로그·메모 크게 보기` / `📏 행 높이 36px 통일 + 전화번호 틀 고정` / `⚙️ S열 돋보기 클릭 자동열기 설치 (최초 1회)`).
+     - `installMagnifierEditTrigger()`: 기존 중복 트리거 정리 후 설치형 `onEdit` 트리거(`onMagnifierSheetEdit`) 1클릭 등록.
+     - `onMagnifierSheetEdit(e)`: `파트너캠페인관제탑` 5행 이후 `S열(19열)` 체크박스 클릭(`true`) 감지 즉시 `false`로 되돌리고 `openRowMagnifierModal_(sheet, row)` 실행.
+     - `openRowMagnifierModal_(sheet, row)`: `720×620` HTML 모달(전 출력 텍스트 HTML 이스케이프 및 HTTP/HTTPS URL 검증) — 상단 요약 바(실명·등급 배지·세팅확정상태·전화번호·업종·누적/당월 사용횟수), 제안서(`J열`)/드라이브 JSON(`M열`) 새 탭 바로가기, 고객 1회 수정 메모(`L열`) 강조 카드, 진행상태·회로차단로그(`O열`) 모노스페이스 스크롤 뷰어(최신 로그 하단 자동 스크롤 + `[📋 전체 로그 복사]` 원클릭 버튼).
+

@@ -6160,6 +6160,25 @@ button { cursor: pointer; border: none; background: none; }
   padding: 16px 14px 28px;
   gap: 12px;
 }
+/* [피처 플래그 핫픽스] SHOW_INTRO_SECTION === false 일 때 '소개' 영역 전면 비파괴 숨김 가드 */
+html.flag-hide-intro #stage-intro,
+#stage-intro[data-intro-disabled="1"] {
+  display: none !important;
+}
+html.flag-hide-intro #hdr-proc-step0,
+html.flag-hide-intro #hdr-proc-conn0 {
+  display: none !important;
+}
+html.flag-hide-intro #auth-gate .rex-welcome-col,
+html.flag-hide-intro #auth-gate #auth-reassure-card {
+  display: none !important;
+}
+html.flag-hide-intro #auth-gate.is-intro-staging .auth-rex-title,
+html.flag-hide-intro #auth-gate.is-intro-staging .auth-actions {
+  opacity: 1 !important;
+  transform: none !important;
+  pointer-events: auto !important;
+}
 .intro-slide-card {
   position: relative;
   background: #FFFFFF;
@@ -7499,6 +7518,44 @@ const PARTNER_BOT_CONFIG = {
   UPGRADE_INQUIRY_URL: 'https://gomawartalk.com'
 };
 
+/* ═══════════════════════════════════════════════════════════════════════════
+ * [피처 플래그] 화면 노출 제어 (기존 HTML/CSS/JS 삭제 없이 1초 원복 가능)
+ * ═══════════════════════════════════════════════════════════════════════════ */
+const INTERVIEW_FEATURE_FLAGS = {
+  SHOW_INTRO_SECTION: false,           // '소개' 파트 노출 여부 (추후 보강 후 true 전환)
+  SHOW_CAMPAIGN_MODE_SELECTOR: false,  // 풀캠페인 vs 단발 시리즈 선택 UI 노출 여부 (추후 보강 후 true 전환)
+  FORCE_PRO_FULL_CAMPAIGN: true        // 선택 UI 숨김 시 기본값을 풀캠페인으로 자동 고정
+};
+
+function applyIntroFeatureFlagGuard() {
+  const hideIntro = !INTERVIEW_FEATURE_FLAGS.SHOW_INTRO_SECTION;
+  if (typeof document !== 'undefined' && document.documentElement) {
+    document.documentElement.classList.toggle('flag-hide-intro', hideIntro);
+  }
+  const introPane = (typeof document !== 'undefined') ? document.getElementById('stage-intro') : null;
+  if (introPane) {
+    if (hideIntro) {
+      introPane.hidden = true;
+      introPane.setAttribute('data-intro-disabled', '1');
+      introPane.style.setProperty('display', 'none', 'important');
+    } else {
+      introPane.removeAttribute('data-intro-disabled');
+      introPane.style.removeProperty('display');
+    }
+  }
+  const s0 = (typeof document !== 'undefined') ? document.getElementById('hdr-proc-step0') : null;
+  const conn0 = (typeof document !== 'undefined') ? document.getElementById('hdr-proc-conn0') : null;
+  const s1 = (typeof document !== 'undefined') ? document.getElementById('hdr-proc-step1') : null;
+  const s2 = (typeof document !== 'undefined') ? document.getElementById('hdr-proc-step2') : null;
+  if (hideIntro) {
+    if (s0) { s0.hidden = true; s0.classList.remove('is-active'); }
+    if (conn0) conn0.hidden = true;
+    if (s1) { s1.classList.add('is-active'); s1.textContent = '① 방향 잡기'; }
+    if (s2) s2.textContent = '② 채우기 1~5';
+  }
+}
+applyIntroFeatureFlagGuard();
+
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -7613,9 +7670,9 @@ const ST = {
   },
   partnerInfo: { businessName: '', ownerName: '', phone: '', email: '', kakao_user_id: '', tier: '가망고객' },
 
-  stage: 'intro', // 'intro' | 'mode' | 'brain' | 'quick' | 1..5
+  stage: INTERVIEW_FEATURE_FLAGS.SHOW_INTRO_SECTION ? 'intro' : 'brain', // 'intro' | 'mode' | 'brain' | 'quick' | 1..5
   introSlide: 0, // 0..3
-  introCompleted: false,
+  introCompleted: !INTERVIEW_FEATURE_FLAGS.SHOW_INTRO_SECTION,
   campaignMode: 'FULL_SET', // 'FULL_SET' | 'QUICK_MESSAGE'
   brainDumpText: '',
   phaseADraftText: '',
@@ -7744,15 +7801,21 @@ function renderHeaderProcessBar() {
   const fill = $('#stage-progress-fill');
   if (!s1 || !s2) return;
 
+  const showIntro = !!INTERVIEW_FEATURE_FLAGS.SHOW_INTRO_SECTION;
+  if (s0) s0.hidden = !showIntro;
+  if (conn0) conn0.hidden = !showIntro;
+  const s1Num = showIntro ? '② ' : '① ';
+  const s2Num = showIntro ? '③ ' : '② ';
+
   const st = ST.stage;
   if (st === 'intro' || st === 'mode') {
     if (s0) { s0.className = 'hdr-proc-pill is-active'; s0.textContent = '① 소개'; }
     if (conn0) conn0.className = 'hdr-proc-conn';
     s1.className = 'hdr-proc-pill';
-    s1.textContent = '② 방향 잡기';
+    s1.textContent = s1Num + '방향 잡기';
     if (conn) conn.className = 'hdr-proc-conn';
     s2.className = 'hdr-proc-pill is-step2';
-    s2.textContent = '③ 채우기 1~5';
+    s2.textContent = s2Num + '채우기 1~5';
     if (gauge) gauge.hidden = true;
     return;
   }
@@ -7761,10 +7824,10 @@ function renderHeaderProcessBar() {
     if (s0) { s0.className = 'hdr-proc-pill is-done'; s0.textContent = '✓ 소개'; }
     if (conn0) conn0.className = 'hdr-proc-conn is-done';
     s1.className = 'hdr-proc-pill is-active';
-    s1.textContent = '② 방향 잡기';
+    s1.textContent = s1Num + '방향 잡기';
     if (conn) conn.className = 'hdr-proc-conn';
     s2.className = 'hdr-proc-pill is-step2';
-    s2.textContent = '③ 채우기 1~5';
+    s2.textContent = s2Num + '채우기 1~5';
     if (gauge) gauge.hidden = true;
     return;
   }
@@ -7777,7 +7840,7 @@ function renderHeaderProcessBar() {
     s1.textContent = '✓ 방향 잡기';
     if (conn) conn.className = 'hdr-proc-conn is-done';
     s2.className = 'hdr-proc-pill is-step2 is-active';
-    s2.textContent = '③ 채우기 ' + qn + '/5';
+    s2.textContent = s2Num + '채우기 ' + qn + '/5';
     if (gauge) gauge.hidden = false;
     if (fill) fill.style.width = Math.round((qn / 5) * 100) + '%';
     return;
@@ -8580,9 +8643,9 @@ function resetInMemorySessionAndDraftState() {
   ST.userToken = '';
   ST.user = { kakao_user_id: '', name: '', phone: '', email: '' };
   ST.partnerInfo = { businessName: '', ownerName: '', phone: '', email: '', kakao_user_id: '', tier: '가망고객' };
-  ST.stage = 'intro';
+  ST.stage = INTERVIEW_FEATURE_FLAGS.SHOW_INTRO_SECTION ? 'intro' : 'brain';
   ST.introSlide = 0;
-  ST.introCompleted = false;
+  ST.introCompleted = !INTERVIEW_FEATURE_FLAGS.SHOW_INTRO_SECTION;
   ST.campaignMode = 'FULL_SET';
   ST.brainDumpText = '';
   ST.phaseADraftText = '';
@@ -9538,6 +9601,10 @@ const INTRO_SLIDES = [
 ];
 
 function openIntroStage(slideIdx) {
+  if (!INTERVIEW_FEATURE_FLAGS.SHOW_INTRO_SECTION) {
+    skipIntroToBrain();
+    return;
+  }
   if (typeof slideIdx === 'number' && slideIdx >= 0 && slideIdx < INTRO_SLIDES.length) {
     ST.introSlide = slideIdx;
   } else if (ST.introSlide < 0 || ST.introSlide >= INTRO_SLIDES.length) {
@@ -9557,6 +9624,11 @@ function skipIntroToBrain() {
 }
 
 function renderIntroStage() {
+  if (!INTERVIEW_FEATURE_FLAGS.SHOW_INTRO_SECTION) {
+    applyIntroFeatureFlagGuard();
+    skipIntroToBrain();
+    return;
+  }
   const pane = $('#stage-intro');
   if (!pane) return;
   const idx = Math.max(0, Math.min(INTRO_SLIDES.length - 1, Number(ST.introSlide) || 0));
@@ -9641,11 +9713,11 @@ function renderIntroStage() {
 const STAGE_LABELS = {
   intro: '① 고마워톡 소개',
   mode: '시작 방식 선택',
-  brain: '② 방향 잡기',
+  brain: INTERVIEW_FEATURE_FLAGS.SHOW_INTRO_SECTION ? '② 방향 잡기' : '① 방향 잡기',
   quick: '⚡ 단발 · 시리즈 퀵 모드',
   1: '1단계 · 업종 선택',
   2: '2단계 · 카톡 흐름 선택',
-  3: '③ 고마워톡 채우기',
+  3: INTERVIEW_FEATURE_FLAGS.SHOW_INTRO_SECTION ? '③ 고마워톡 채우기' : '② 고마워톡 채우기',
   4: '4단계 · 브랜드 스타일',
   5: '5단계 · 최종 확인'
 };
@@ -9778,17 +9850,26 @@ function handleHeaderBackClick(fromPopstate) {
       renderQuickStep(ST.quickStep - 1);
       return;
     }
-    if (isPaidTier(ST.quota && ST.quota.tier)) { openKgmModeStage(true); return; }
+    if (INTERVIEW_FEATURE_FLAGS.SHOW_CAMPAIGN_MODE_SELECTOR && isPaidTier(ST.quota && ST.quota.tier)) { openKgmModeStage(true); return; }
     openExitConfirmModal();
     return;
   }
   if (ST.stage === 'brain') {
-    snapshotPhaseABeforeLeave();
-    openIntroStage(ST.introSlide || 0);
+    if (INTERVIEW_FEATURE_FLAGS.SHOW_INTRO_SECTION) {
+      snapshotPhaseABeforeLeave();
+      openIntroStage(ST.introSlide || 0);
+      return;
+    }
+    if (INTERVIEW_FEATURE_FLAGS.SHOW_CAMPAIGN_MODE_SELECTOR && isPaidTier(ST.quota && ST.quota.tier)) {
+      snapshotPhaseABeforeLeave();
+      openKgmModeStage(true);
+      return;
+    }
+    openExitConfirmModal();
     return;
   }
   if (ST.stage === 'intro') {
-    if (isPaidTier(ST.quota && ST.quota.tier)) {
+    if (INTERVIEW_FEATURE_FLAGS.SHOW_CAMPAIGN_MODE_SELECTOR && isPaidTier(ST.quota && ST.quota.tier)) {
       openKgmModeStage(true);
       return;
     }
@@ -9857,6 +9938,28 @@ function updateStickyCtaBar() {
 }
 
 function goStage(n) {
+  if (!INTERVIEW_FEATURE_FLAGS.SHOW_INTRO_SECTION && n === 'intro') {
+    ST.introCompleted = true;
+    applyIntroFeatureFlagGuard();
+    const cs = $('#chat-stream');
+    if (!ST.chatInitialized && (!cs || !cs.innerHTML.trim())) {
+      openPhaseABrainStage(true);
+      return;
+    }
+    n = 'brain';
+  }
+  if (!INTERVIEW_FEATURE_FLAGS.SHOW_CAMPAIGN_MODE_SELECTOR && n === 'mode') {
+    if (INTERVIEW_FEATURE_FLAGS.FORCE_PRO_FULL_CAMPAIGN) {
+      ST.campaignMode = 'FULL_SET';
+    }
+    ST.introCompleted = !INTERVIEW_FEATURE_FLAGS.SHOW_INTRO_SECTION;
+    const cs = $('#chat-stream');
+    if (!ST.chatInitialized && (!cs || !cs.innerHTML.trim())) {
+      openPhaseABrainStage(true);
+      return;
+    }
+    n = 'brain';
+  }
   cancelActiveChatSequence();
   ST.stage = n;
   const isKgmStage = (n === 'mode' || n === 'brain' || n === 3 || n === 'quick');
@@ -9874,6 +9977,13 @@ function goStage(n) {
     const pane = $('#stage-' + k);
     if (pane) pane.hidden = (k !== n);
   });
+  if (!INTERVIEW_FEATURE_FLAGS.SHOW_INTRO_SECTION) {
+    const introPane = $('#stage-intro');
+    if (introPane) {
+      introPane.hidden = true;
+      introPane.style.setProperty('display', 'none', 'important');
+    }
+  }
 
   let pct = 10;
   if (n === 'intro' || n === 'mode') pct = 5;
@@ -9934,7 +10044,12 @@ function goStage(n) {
 
   const hdrBack = $('#btn-header-back');
   if (hdrBack) {
-    const isRoot = (n === 'mode') || (n === 'intro' && !isPaidTier(ST.quota && ST.quota.tier));
+    const canShowMode = !!INTERVIEW_FEATURE_FLAGS.SHOW_CAMPAIGN_MODE_SELECTOR && isPaidTier(ST.quota && ST.quota.tier);
+    const canShowIntro = !!INTERVIEW_FEATURE_FLAGS.SHOW_INTRO_SECTION;
+    const isRoot =
+      (n === 'mode') ||
+      (n === 'intro' && !canShowMode) ||
+      (n === 'brain' && !canShowIntro && !canShowMode);
     hdrBack.classList.toggle('is-placeholder', isRoot);
   }
 
@@ -9965,7 +10080,7 @@ function resetConsultFlow() {
   }
   ST.campaignMode = 'FULL_SET';
   ST.introSlide = 0;
-  ST.introCompleted = false;
+  ST.introCompleted = !INTERVIEW_FEATURE_FLAGS.SHOW_INTRO_SECTION;
   ST.brainDumpText = '';
   ST.phaseADraftText = '';
   ST.rawInterviewLog = [];
@@ -10071,11 +10186,21 @@ function resetConsultFlow() {
   renderStage1Sectors();
   resetChatStream();
 
-  // V5.1-Step1: 유료 파트너(Starter/Pro)는 방식 선택 화면('mode')으로, 가망고객은 ① 고마워톡 소개('intro', 즉시 건너뛰기 지원)로 진입!
-  if (isPaidTier(ST.quota && ST.quota.tier)) {
+  // V5.1-Step1 + 피처 플래그 제어:
+  // - SHOW_CAMPAIGN_MODE_SELECTOR=false + FORCE_PRO_FULL_CAMPAIGN=true 시 유료(Starter/Pro)도 풀캠페인('FULL_SET')으로 자동 고정
+  // - SHOW_INTRO_SECTION=false 시 '소개' 스킵 후 즉시 방향 잡기(Phase A)로 직행
+  if (isPaidTier(ST.quota && ST.quota.tier) && INTERVIEW_FEATURE_FLAGS.SHOW_CAMPAIGN_MODE_SELECTOR) {
     openKgmModeStage(true);
   } else {
-    openIntroStage(0);
+    if (INTERVIEW_FEATURE_FLAGS.FORCE_PRO_FULL_CAMPAIGN) {
+      ST.campaignMode = 'FULL_SET';
+    }
+    if (INTERVIEW_FEATURE_FLAGS.SHOW_INTRO_SECTION) {
+      openIntroStage(0);
+    } else {
+      ST.introCompleted = true;
+      openPhaseABrainStage(true);
+    }
   }
 }
 
@@ -13212,6 +13337,18 @@ function appendBotChatSequence(bubbles, opts) {
 
 /* ── 유료 파트너 모드 선택 (KGM 채팅창 + 바텀 시트) ── */
 function openKgmModeStage(freshChat) {
+  if (!INTERVIEW_FEATURE_FLAGS.SHOW_CAMPAIGN_MODE_SELECTOR) {
+    if (INTERVIEW_FEATURE_FLAGS.FORCE_PRO_FULL_CAMPAIGN) {
+      ST.campaignMode = 'FULL_SET';
+    }
+    if (INTERVIEW_FEATURE_FLAGS.SHOW_INTRO_SECTION) {
+      openIntroStage(0);
+    } else {
+      ST.introCompleted = true;
+      openPhaseABrainStage(!!freshChat);
+    }
+    return;
+  }
   if (freshChat) resetChatStream();
   goStage('mode');
   const tierLabel = (ST.quota && ST.quota.tier === 'Pro')
@@ -15583,7 +15720,12 @@ function renderQuickExamples() {
 function startFullCampaignFlow() {
   ST.campaignMode = 'FULL_SET';
   appendUserChatBubble('🚀 신규 고객 모집 풀 캠페인 세팅할게요');
-  openIntroStage(0);
+  if (INTERVIEW_FEATURE_FLAGS.SHOW_INTRO_SECTION) {
+    openIntroStage(0);
+  } else {
+    ST.introCompleted = true;
+    openPhaseABrainStage(false);
+  }
 }
 
 function startQuickMessageFlow() {
@@ -16045,6 +16187,14 @@ function playIntroBubbleTyping() {
   if (introAct2Timer) { clearTimeout(introAct2Timer); introAct2Timer = null; }
   if (introTypingTimer) { clearTimeout(introTypingTimer); introTypingTimer = null; }
   if (introRevealTimer) { clearTimeout(introRevealTimer); introRevealTimer = null; }
+
+  if (!INTERVIEW_FEATURE_FLAGS.SHOW_INTRO_SECTION) {
+    if (gate) {
+      gate.classList.remove('is-intro-staging', 'is-intro-act1');
+      gate.classList.add('is-intro-ready');
+    }
+    return;
+  }
 
   // 1막 (0.0s): 80px 고마워 로고 먼저 등장 + 오른쪽 눈 윙크 ➔ 손바닥 인사 흔들기
   triggerGomawarLogoAnim($('#rex-intro-avatar'));
@@ -16728,6 +16878,7 @@ window.BOT = {
   clearTabAuthSession,
   ACTIVE_AI_ABORT,
   cancelActiveAiRequest,
+  INTERVIEW_FEATURE_FLAGS,
   INTRO_SLIDES,
   openIntroStage,
   renderIntroStage,

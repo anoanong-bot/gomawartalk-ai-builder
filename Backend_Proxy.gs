@@ -1,12 +1,15 @@
 /**
  * Backend_Proxy.gs
- * [클라우드 보안 배관] 고마워톡 AI 캠페인 빌더 Google Apps Script 웹앱 백엔드 (V5.4 관제탑 심플 다이어트 + PRO 채널 마스터·관리자 합산 쿼터)
+ * [클라우드 보안 배관] 고마워톡 AI 캠페인 빌더 Google Apps Script 웹앱 백엔드 (V5.5 관제탑 ↔ 캠페인접수이력 양방향 워크플로우 & 전 시트 최신 날짜순 정렬)
  *
  * 주요 기능:
- *   1) 통합 관제탑 시트 자동 초기화 & 무손실 V5 마이그레이션
- *      - setupV23ControlTowerSheet()        : 상단 모바일 리모컨(1~3행) + V5 심플 11열(+숨김 _SYS_META) + 전화번호 5열 틀고정 + 드롭다운 자동 세팅
- *      - migrateControlTowerToSimpleV5()    : 기존 관제탑 데이터를 유실 없이 11열(+숨김 _SYS_META) 구조로 자동 이관 + 채널별 마스터->관리자 정렬
- *      - sortAndGroupControlTowerRows(sheet): 동일 채널 연속 배치 & 마스터(위) -> 관리자(아래) 자동 정렬 + PRO 합산 사용횟수 동기화
+ *   1) 통합 관제탑 시트 자동 초기화 & 무손실 V5.5 마이그레이션
+ *      - setupV23ControlTowerSheet()        : 상단 모바일 리모컨(1~3행) + V5.5 심플 12열(+숨김 _SYS_META, 완료 체크박스 포함) + 전화번호 5열 틀고정 + 드롭다운 자동 세팅
+ *      - migrateControlTowerToSimpleV5()    : 기존 V2.3(19열)/V5.4(12열)/V5.5(13열) 관제탑 및 캠페인접수이력을 백업 후 유실 없이 V5.5 12열(+숨김 _SYS_META) 구조로 자동 이관
+ *      - archiveControlTowerRowToHistory()  : 관제탑 [완료] 체크 -> 세팅완료 전환 후 [캠페인접수이력] 이동 + 양 시트 최신 날짜순 정렬
+ *      - restoreHistoryRowToControlTower()  : [캠페인접수이력] [관제탑 이동] 체크 -> 작업상태 복원 후 관제탑 복귀 + 양 시트 최신 날짜순 정렬
+ *      - sortAndGroupControlTowerRows(sheet): 동일 채널 최신순 그룹핑 & 마스터(위) -> 관리자(아래) -> 동일 역할 내 최신순 정렬 + 양 시트 통합 PRO 합산 사용횟수 동기화
+ *      - sortAllOperationalSheetsByLatestDate(): 스프레드시트 내 날짜/일시 보유 전 운영 시트 최신 날짜 최상단(내림차순) 정렬 통일
  *
  *   2) doPost(e)
  *      - action === "verifyUserAndQuota" : 카카오싱크(인가코드/토큰) 검증 + 카톡 닉네임 저장 + PRO 채널 합산 10회 쿼터 검증 + 마스터->관리자 정렬
@@ -85,7 +88,7 @@ var BILLING_HEADERS_V45 = [
   "예상KRW"
 ];
 
-// V5.4 관제탑 심플 11열(+12열 숨김 _SYS_META) 표준 헤더
+// V5.5 관제탑 심플 12열(+13열 숨김 _SYS_META) 표준 헤더
 var CONTROL_HEADERS_V5 = [
   "채널명",
   "역할",
@@ -97,13 +100,31 @@ var CONTROL_HEADERS_V5 = [
   "세팅상태",
   "접수일시",
   "상세보기",
+  "완료",
   "비고",
   "_SYS_META"
 ];
-var CONTROL_VISIBLE_COL_COUNT_V5 = 11;
-var CONTROL_TOTAL_COL_COUNT_V5 = 12;
+var HISTORY_HEADERS_V5 = [
+  "채널명",
+  "역할",
+  "성함",
+  "카톡 닉네임",
+  "전화번호",
+  "플랜",
+  "사용횟수",
+  "세팅상태",
+  "접수일시",
+  "상세보기",
+  "관제탑 이동",
+  "비고",
+  "_SYS_META"
+];
+var CONTROL_VISIBLE_COL_COUNT_V5 = 12;
+var CONTROL_TOTAL_COL_COUNT_V5 = 13;
 var CONTROL_SYS_META_HEADER = "_SYS_META";
 var CONTROL_DETAIL_HEADER = "상세보기";
+var CONTROL_COMPLETE_HEADER = "완료";
+var HISTORY_RESTORE_HEADER = "관제탑 이동";
 
 // 레거시 V2.3 헤더 목록 (마이그레이션 및 구 시트 하위 호환 참조용)
 var CONTROL_HEADERS_V23 = [
@@ -659,16 +680,19 @@ function getControlSchema_(sheet, headerRowOpt) {
     settingStatus: matchHeaderIndex_(headers, ["세팅상태", "세팅확정상태"]),
     createdAt: matchHeaderIndex_(headers, ["접수일시"]),
     detail: matchHeaderIndex_(headers, ["상세보기", "🔍 상세", "🔍상세"]),
+    complete: matchHeaderIndex_(headers, ["완료", "완료이동", "아카이브"]),
+    moveToControl: matchHeaderIndex_(headers, ["관제탑 이동", "관제탑이동", "관제탑 복귀", "관제탑복귀"]),
     note: matchHeaderIndex_(headers, ["비고", "운영자비고", "운영자메모"]),
     sysMeta: matchHeaderIndex_(headers, ["_SYS_META"]),
-    // 레거시 V2.3 컬럼 하위 호환 인덱스
+    // 레거시 V2.3 / 구 캠페인접수이력(V2.5) 컬럼 하위 호환 인덱스
     kakaoId: matchHeaderIndex_(headers, ["kakao_user_id", "카카오ID"]),
     industry: matchHeaderIndex_(headers, ["업종"]),
+    round: matchHeaderIndex_(headers, ["회차"]),
     totalUsed: matchHeaderIndex_(headers, ["누적사용횟수"]),
     monthlyUsed: matchHeaderIndex_(headers, ["당월사용횟수"]),
     lastMonth: matchHeaderIndex_(headers, ["최근사용월(YYYY-MM)", "최근사용월"]),
     proposalUrl: matchHeaderIndex_(headers, ["제안서고유URL"]),
-    revisionMemo: matchHeaderIndex_(headers, ["고객1회수정메모"]),
+    revisionMemo: matchHeaderIndex_(headers, ["고객1회수정메모", "고객수정메모"]),
     driveLink: matchHeaderIndex_(headers, ["드라이브JSON링크"]),
     fileId: matchHeaderIndex_(headers, ["파일ID", "파일 ID"]),
     statusLog: matchHeaderIndex_(headers, ["진행상태·회로차단로그", "진행상태"]),
@@ -686,17 +710,23 @@ function getControlSchema_(sheet, headerRowOpt) {
   }
 
   var isSimpleV5 = (map.sysMeta !== -1) || (map.channelName !== -1 && map.role !== -1 && map.kakaoNickname !== -1);
-  var colCount = isSimpleV5
+  var isV55 = isSimpleV5 && (map.complete !== -1 || map.moveToControl !== -1);
+  var isHistorySchema = (map.moveToControl !== -1);
+  var colCount = isV55
     ? Math.max(CONTROL_TOTAL_COL_COUNT_V5, lastNonEmptyHeaderCol)
-    : Math.max(lastNonEmptyHeaderCol, CONTROL_HEADERS_V23.length);
+    : (isSimpleV5
+      ? Math.max((map.sysMeta !== -1 ? (map.sysMeta + 1) : 12), lastNonEmptyHeaderCol)
+      : Math.max(lastNonEmptyHeaderCol, map.externalMapping !== -1 ? CONTROL_HEADERS_V23.length : HISTORY_HEADERS_V25.length));
 
   return {
     headerRow: hRow,
     headers: headers,
     map: map,
     isSimpleV5: isSimpleV5,
+    isV55: isV55,
+    isHistorySchema: isHistorySchema,
     colCount: colCount,
-    visibleColCount: (map.sysMeta !== -1) ? map.sysMeta : (isSimpleV5 ? CONTROL_VISIBLE_COL_COUNT_V5 : Math.min(colCount, CONTROL_HEADERS_V23.length))
+    visibleColCount: (map.sysMeta !== -1) ? map.sysMeta : (isV55 ? CONTROL_VISIBLE_COL_COUNT_V5 : (isSimpleV5 ? 11 : Math.min(colCount, CONTROL_HEADERS_V23.length)))
   };
 }
 
@@ -858,6 +888,20 @@ function parseControlRow_(rowArr, schema, rowNum) {
   );
   var isEmpty = !hasBusinessIdentity;
 
+  var prevSettingStatus = cellToCleanString_(meta.prevSettingStatus);
+  var completedAt = cellToCleanString_(meta.completedAt);
+  var v55RowMode = cellToCleanString_(meta.v55RowMode);
+  var legacyMonthlyBonus = (typeof meta.legacyMonthlyBonus === "number" && Number.isFinite(meta.legacyMonthlyBonus))
+    ? Math.max(0, Math.floor(meta.legacyMonthlyBonus))
+    : null;
+  var legacyTotalBonus = (typeof meta.legacyTotalBonus === "number" && Number.isFinite(meta.legacyTotalBonus))
+    ? Math.max(0, Math.floor(meta.legacyTotalBonus))
+    : null;
+  var legacyBonusMonth = normalizeYearMonth_(meta.legacyBonusMonth || "");
+  var createdAtMs = (typeof meta.createdAtMs === "number" && Number.isFinite(meta.createdAtMs) && meta.createdAtMs > 0)
+    ? meta.createdAtMs
+    : 0;
+
   return {
     rowNum: rowNum || -1,
     isEmpty: isEmpty,
@@ -873,7 +917,14 @@ function parseControlRow_(rowArr, schema, rowNum) {
     personalMonthlyUsed: personalMonthlyUsed,
     activeMonth: activeMonth,
     settingStatus: settingStatus,
+    prevSettingStatus: prevSettingStatus,
+    completedAt: completedAt,
+    v55RowMode: v55RowMode,
+    legacyMonthlyBonus: legacyMonthlyBonus,
+    legacyTotalBonus: legacyTotalBonus,
+    legacyBonusMonth: legacyBonusMonth,
     createdAt: createdAt,
+    createdAtMs: createdAtMs,
     registeredAt: cellToCleanString_(meta.registeredAt) || createdAt || "",
     note: note,
     kakaoId: kakaoId,
@@ -932,6 +983,27 @@ function buildSysMetaJson_(rec) {
     adminMonthlyUsed: Math.max(0, parseInt(rec.adminMonthlyUsed, 10) || 0),
     channelMemberCount: Math.max(1, parseInt(rec.channelMemberCount, 10) || 1)
   };
+  if (rec.prevSettingStatus) {
+    metaObj.prevSettingStatus = String(rec.prevSettingStatus);
+  }
+  if (rec.completedAt) {
+    metaObj.completedAt = String(rec.completedAt);
+  }
+  if (rec.v55RowMode) {
+    metaObj.v55RowMode = String(rec.v55RowMode);
+  }
+  if (typeof rec.legacyMonthlyBonus === "number" && Number.isFinite(rec.legacyMonthlyBonus)) {
+    metaObj.legacyMonthlyBonus = Math.max(0, Math.floor(rec.legacyMonthlyBonus));
+  }
+  if (typeof rec.legacyTotalBonus === "number" && Number.isFinite(rec.legacyTotalBonus)) {
+    metaObj.legacyTotalBonus = Math.max(0, Math.floor(rec.legacyTotalBonus));
+  }
+  if (rec.legacyBonusMonth) {
+    metaObj.legacyBonusMonth = String(rec.legacyBonusMonth);
+  }
+  if (typeof rec.createdAtMs === "number" && Number.isFinite(rec.createdAtMs) && rec.createdAtMs > 0) {
+    metaObj.createdAtMs = rec.createdAtMs;
+  }
   if (rec.circuitBreaker) {
     metaObj.circuitBreaker = String(rec.circuitBreaker);
   }
@@ -962,6 +1034,8 @@ function serializeControlRow_(rec, schema, usageDisplayOpt) {
     if (m.settingStatus !== -1) row[m.settingStatus] = String(rec.settingStatus || CONFIRM_UNCHECKED);
     if (m.createdAt !== -1) row[m.createdAt] = rec.createdAt ? formatCellTimestamp_(rec.createdAt) : "";
     if (m.detail !== -1) row[m.detail] = false;
+    if (m.complete !== -1) row[m.complete] = false;
+    if (m.moveToControl !== -1) row[m.moveToControl] = false;
     if (m.note !== -1) row[m.note] = String(rec.note || "");
     if (m.sysMeta !== -1) row[m.sysMeta] = buildSysMetaJson_(rec);
     return row;
@@ -989,7 +1063,19 @@ function serializeControlRow_(rec, schema, usageDisplayOpt) {
   return row;
 }
 
-function readAllControlRecords_(sheet, schemaOpt) {
+function getEffectiveSortTimestampMs_(rec) {
+  if (!rec) return 0;
+  var cellMs = safeTimestampMs_(rec.createdAt);
+  var metaMs = (typeof rec.createdAtMs === "number" && Number.isFinite(rec.createdAtMs) && rec.createdAtMs > 0)
+    ? rec.createdAtMs
+    : 0;
+  if (cellMs > 0 && metaMs > 0 && Math.abs(cellMs - metaMs) <= 60000) {
+    return metaMs;
+  }
+  return cellMs || 0;
+}
+
+function readAllControlRecords_(sheet, schemaOpt, sourceTagOpt) {
   var schema = schemaOpt || getControlSchema_(sheet);
   var out = [];
   if (!sheet) return { schema: schema, records: out };
@@ -997,13 +1083,45 @@ function readAllControlRecords_(sheet, schemaOpt) {
   if (lastRow <= schema.headerRow) return { schema: schema, records: out };
   var numRows = lastRow - schema.headerRow;
   var values = sheet.getRange(schema.headerRow + 1, 1, numRows, schema.colCount).getValues();
+  var srcTag = sourceTagOpt || "CONTROL";
   for (var i = 0; i < values.length; i++) {
     var rec = parseControlRow_(values[i], schema, schema.headerRow + 1 + i);
     if (!rec.isEmpty) {
+      rec._sourceSheet = srcTag;
       out.push(rec);
     }
   }
   return { schema: schema, records: out };
+}
+
+function readAllHistoryRecords_(ssOpt) {
+  var ss = ssOpt || getControlSpreadsheet_();
+  if (!ss) return { sheet: null, schema: null, records: [] };
+  var hSheet = ss.getSheetByName(SHEET_NAME_HISTORY);
+  if (!hSheet) return { sheet: null, schema: null, records: [] };
+  var hSchema = getControlSchema_(hSheet);
+  var loaded = readAllControlRecords_(hSheet, hSchema, "HISTORY");
+  return { sheet: hSheet, schema: loaded.schema, records: loaded.records };
+}
+
+function readCombinedControlAndHistoryRecords_(ssOpt, controlSheetOpt) {
+  var ss = ssOpt ||
+    ((controlSheetOpt && typeof controlSheetOpt.getParent === "function") ? controlSheetOpt.getParent() : null) ||
+    getControlSpreadsheet_();
+  var cSheet = controlSheetOpt || (ss ? findControlSheet_(ss) : null);
+  var cLoaded = cSheet ? readAllControlRecords_(cSheet, null, "CONTROL") : { schema: null, records: [] };
+  var hLoaded = readAllHistoryRecords_(ss);
+  var combined = cLoaded.records.concat(hLoaded.records);
+  return {
+    ss: ss,
+    controlSheet: cSheet,
+    controlSchema: cLoaded.schema,
+    controlRecords: cLoaded.records,
+    historySheet: hLoaded.sheet,
+    historySchema: hLoaded.schema,
+    historyRecords: hLoaded.records,
+    combinedRecords: combined
+  };
 }
 
 function getEffectiveRecordMonthly_(rec, currentMonth) {
@@ -1014,18 +1132,160 @@ function getEffectiveRecordMonthly_(rec, currentMonth) {
   return 0;
 }
 
-function computeChannelUsageMap_(records, currentMonth) {
+function computeCombinedUserAndChannelUsage_(records, currentMonth) {
+  var list = Array.isArray(records) ? records : [];
+  var curMonth = currentMonth || getCurrentYearMonth_();
+
+  // 1) 동일 사용자(kakaoId 또는 유효 전화번호) 그룹 통합 (다중 캠페인 행 및 양 시트 합산 중복 방지)
+  var userBuckets = [];
+  var uidToIdx = {};
+  var phoneToIdx = {};
+  var recToUserKey = [];
+
+  for (var i = 0; i < list.length; i++) {
+    var rec = list[i];
+    var uid = cellToCleanString_(rec.kakaoId);
+    var ph = normalizePhone_(rec.phone || "");
+    var phValid = isValidPhoneForMatch_(ph);
+
+    var uIdx = -1;
+    if (uid && uidToIdx.hasOwnProperty(uid)) {
+      uIdx = uidToIdx[uid];
+    } else if (phValid && phoneToIdx.hasOwnProperty(ph)) {
+      uIdx = phoneToIdx[ph];
+    }
+
+    if (uIdx === -1) {
+      uIdx = userBuckets.length;
+      var uKey = uid
+        ? ("UID::" + uid)
+        : (phValid ? ("PH::" + ph) : ("ROW::" + (rec._sourceSheet || "CTRL") + "::" + (rec.rowNum || i) + "::" + i));
+      userBuckets.push({
+        userKey: uKey,
+        kakaoId: uid,
+        phone: phValid ? ph : "",
+        realName: rec.realName || "",
+        kakaoNickname: rec.kakaoNickname || "",
+        plan: normalizeTier_(rec.plan),
+        role: normalizeRole_(rec.role, rec.plan),
+        channelName: rec.channelName || "",
+        channelId: rec.channelId || "",
+        channelKey: "",
+        latestRolePrioritySrc: -1,
+        latestRoleTs: -1,
+        currentMonthFileIds: {},
+        allFileIds: {},
+        maxLegacyMonthlyBonus: 0,
+        maxLegacyTotalBonus: 0,
+        monthlyUsed: 0,
+        totalUsed: 0,
+        records: []
+      });
+    }
+
+    var ub = userBuckets[uIdx];
+    ub.records.push(rec);
+    recToUserKey.push(ub.userKey);
+    if (uid) {
+      uidToIdx[uid] = uIdx;
+      if (!ub.kakaoId) ub.kakaoId = uid;
+    }
+    if (phValid) {
+      phoneToIdx[ph] = uIdx;
+      if (!ub.phone) ub.phone = ph;
+    }
+
+    var rPlan = normalizeTier_(rec.plan);
+    if (tierRank_(rPlan) > tierRank_(ub.plan)) {
+      ub.plan = rPlan;
+    }
+    if (rec.realName && (!ub.realName || ub.realName === "고객님" || ub.realName === "파트너님")) {
+      ub.realName = rec.realName;
+    }
+    if (rec.kakaoNickname) {
+      ub.kakaoNickname = rec.kakaoNickname;
+    }
+    var rCk = normalizeChannelKey_(rec.channelName, rec.channelId);
+    if (!isUnassignedChannelKey_(rCk)) {
+      ub.channelKey = rCk;
+      if (rec.channelName) ub.channelName = rec.channelName;
+      if (rec.channelId) ub.channelId = rec.channelId;
+    }
+
+    // 역할은 관제탑 활성 행 우선 + 최신 시각 우선 (운영자 시트 수동 역할 수정 즉시 반영)
+    var srcPri = (rec._sourceSheet === "HISTORY") ? 1 : 2;
+    var rTs = getEffectiveSortTimestampMs_(rec);
+    if (srcPri > ub.latestRolePrioritySrc || (srcPri === ub.latestRolePrioritySrc && rTs >= ub.latestRoleTs)) {
+      ub.latestRolePrioritySrc = srcPri;
+      ub.latestRoleTs = rTs;
+      ub.role = normalizeRole_(rec.role, ub.plan);
+    }
+
+    // 고유 fileId 기준 당월/누적 건수 + fileId 없는 레거시/사전등록 보정 (중복 카운트 방지)
+    var fid = cellToCleanString_(rec.fileId);
+    var recMonth = normalizeYearMonth_(rec.createdAt) || normalizeYearMonth_(rec.activeMonth);
+    var rowMode = cellToCleanString_(rec.v55RowMode);
+    var effMon = getEffectiveRecordMonthly_(rec, curMonth);
+
+    if (fid) {
+      ub.allFileIds[fid] = true;
+      if (recMonth === curMonth) {
+        ub.currentMonthFileIds[fid] = true;
+      }
+    }
+
+    var legacyMonBonus = 0;
+    var legacyTotBonus = 0;
+    if (rowMode === "CAMPAIGN" || rowMode === "LOGIN") {
+      if (typeof rec.legacyMonthlyBonus === "number" && rec.legacyMonthlyBonus > 0 && rec.legacyBonusMonth === curMonth) {
+        legacyMonBonus = rec.legacyMonthlyBonus;
+      }
+      if (typeof rec.legacyTotalBonus === "number" && rec.legacyTotalBonus > 0) {
+        legacyTotBonus = rec.legacyTotalBonus;
+      }
+    } else if (typeof rec.legacyMonthlyBonus === "number" || typeof rec.legacyTotalBonus === "number") {
+      if (typeof rec.legacyMonthlyBonus === "number" && rec.legacyMonthlyBonus > 0 && rec.legacyBonusMonth === curMonth) {
+        legacyMonBonus = rec.legacyMonthlyBonus;
+      }
+      if (typeof rec.legacyTotalBonus === "number" && rec.legacyTotalBonus > 0) {
+        legacyTotBonus = rec.legacyTotalBonus;
+      }
+    } else {
+      // 레거시 V2.3 / V5.4 무태그 행 호환: fileId 없으면 당월/누적 그대로, fileId 있으면 1건 초과분만 보정
+      if (!fid) {
+        legacyMonBonus = effMon;
+        legacyTotBonus = Math.max(0, parseInt(rec.personalTotalUsed, 10) || 0);
+      } else {
+        legacyMonBonus = Math.max(0, effMon - 1);
+        legacyTotBonus = Math.max(0, (parseInt(rec.personalTotalUsed, 10) || 0) - 1);
+      }
+    }
+
+    if (legacyMonBonus > ub.maxLegacyMonthlyBonus) ub.maxLegacyMonthlyBonus = legacyMonBonus;
+    if (legacyTotBonus > ub.maxLegacyTotalBonus) ub.maxLegacyTotalBonus = legacyTotBonus;
+  }
+
+  var byUserKey = {};
   var byChannel = {};
-  for (var i = 0; i < records.length; i++) {
-    var r = records[i];
-    if (normalizeTier_(r.plan) !== TIER_PRO) continue;
+
+  for (var u = 0; u < userBuckets.length; u++) {
+    var b = userBuckets[u];
+    b.role = normalizeRole_(b.role, b.plan);
+    var curFileCnt = Object.keys(b.currentMonthFileIds).length;
+    var allFileCnt = Object.keys(b.allFileIds).length;
+    b.monthlyUsed = curFileCnt + b.maxLegacyMonthlyBonus;
+    b.totalUsed = Math.max(b.monthlyUsed, allFileCnt + b.maxLegacyTotalBonus);
+    byUserKey[b.userKey] = b;
+
+    if (b.plan !== TIER_PRO) continue;
     // 채널명이 비어 있는 파트너는 공용 그룹 합산 대상에서 완전 제외 (행별 독립 쿼터)
-    var ck = normalizeChannelKey_(r.channelName, r.channelId);
+    var ck = normalizeChannelKey_(b.channelName, b.channelId);
     if (isUnassignedChannelKey_(ck)) continue;
+
     if (!byChannel[ck]) {
       byChannel[ck] = {
         channelKey: ck,
-        channelName: r.channelName || "",
+        channelName: b.channelName || "",
         totalMonthlyUsed: 0,
         masterMonthlyUsed: 0,
         adminMonthlyUsed: 0,
@@ -1036,31 +1296,38 @@ function computeChannelUsageMap_(records, currentMonth) {
         members: []
       };
     }
-    var bucket = byChannel[ck];
-    var effMon = getEffectiveRecordMonthly_(r, currentMonth);
-    var normRole = normalizeRole_(r.role, r.plan);
-    bucket.totalMonthlyUsed += effMon;
-    bucket.memberCount += 1;
-    if (normRole === ROLE_MASTER) {
-      bucket.masterMonthlyUsed += effMon;
-      bucket.hasMaster = true;
-      if (!bucket.masterKakaoId && r.kakaoId) bucket.masterKakaoId = r.kakaoId;
-      if (!bucket.masterPhone && r.phone) bucket.masterPhone = r.phone;
+    var ch = byChannel[ck];
+    ch.totalMonthlyUsed += b.monthlyUsed;
+    ch.memberCount += 1;
+    if (b.role === ROLE_MASTER) {
+      ch.masterMonthlyUsed += b.monthlyUsed;
+      ch.hasMaster = true;
+      if (!ch.masterKakaoId && b.kakaoId) ch.masterKakaoId = b.kakaoId;
+      if (!ch.masterPhone && b.phone) ch.masterPhone = b.phone;
     } else {
-      bucket.adminMonthlyUsed += effMon;
+      ch.adminMonthlyUsed += b.monthlyUsed;
     }
-    if (!bucket.channelName && r.channelName) bucket.channelName = r.channelName;
-    bucket.members.push({
-      rowNum: r.rowNum,
-      name: r.realName,
-      kakaoNickname: r.kakaoNickname,
-      kakaoId: r.kakaoId,
-      role: normRole,
-      monthlyUsed: effMon,
-      totalUsed: r.personalTotalUsed
+    if (!ch.channelName && b.channelName) ch.channelName = b.channelName;
+    ch.members.push({
+      userKey: b.userKey,
+      name: b.realName,
+      kakaoNickname: b.kakaoNickname,
+      kakaoId: b.kakaoId,
+      role: b.role,
+      monthlyUsed: b.monthlyUsed,
+      totalUsed: b.totalUsed
     });
   }
-  return byChannel;
+
+  return {
+    byUserKey: byUserKey,
+    recToUserKey: recToUserKey,
+    byChannel: byChannel
+  };
+}
+
+function computeChannelUsageMap_(records, currentMonth) {
+  return computeCombinedUserAndChannelUsage_(records, currentMonth).byChannel;
 }
 
 function appendControlRowLog_(sheet, rowNum, entryText) {
@@ -1086,13 +1353,13 @@ function appendControlRowLog_(sheet, rowNum, entryText) {
 }
 
 /* =========================================================================
- * 0-B. 통합 관제탑 시트 스키마 자동 초기화 함수 (V5 심플 11열 + 숨김 _SYS_META)
+ * 0-B. 통합 관제탑 시트 스키마 자동 초기화 함수 (V5.5 심플 12열 + 숨김 _SYS_META)
  * ========================================================================= */
 function buildV5RemoteRows_() {
   return [
     [
-      "고마워톡 통합 관제탑 (V5 심플)",
-      "총 파트너",
+      "고마워톡 통합 관제탑 (V5.5)",
+      "총 활성건",
       "=COUNTA(C5:C)",
       "가망고객",
       "=COUNTIF(F5:F,\"가망고객\")",
@@ -1102,11 +1369,12 @@ function buildV5RemoteRows_() {
       "=COUNTIF(F5:F,\"PRO\")",
       "세팅완료",
       "=COUNTIF(H5:H,\"세팅완료\")",
+      "",
       ""
     ],
     [
       "운영 가이드",
-      "PRO 동일 채널은 마스터(위)->관리자(아래) 자동 정렬 & 월 10회 합산",
+      "PRO 동일 채널은 마스터(위)->관리자(아래) 최신순 정렬 & 월 10회 합산",
       "",
       "",
       "",
@@ -1115,7 +1383,8 @@ function buildV5RemoteRows_() {
       "기준월",
       "=TEXT(TODAY(),\"yyyy-mm\")",
       "상세보기",
-      "J열 체크박스 클릭",
+      "J열 상세 / K열 완료→이력",
+      "",
       ""
     ],
     [
@@ -1129,7 +1398,8 @@ function buildV5RemoteRows_() {
       "",
       "4행 헤더 삭제 금지",
       "",
-      "L열 _SYS_META 자동 숨김",
+      "K열 완료 체크→이력 이동",
+      "M열 _SYS_META 자동 숨김",
       ""
     ]
   ];
@@ -1147,7 +1417,7 @@ function applyV5SheetLayoutAndValidations_(sheet, startRowOpt) {
   var dataRowCount = Math.max(1, maxRows - (dataStart - 1));
   var m = schema.map;
 
-  // 레거시 V2.3의 구 드롭다운/유효성 검사(특히 구 K열 세팅확정상태 -> 현 K열 비고) 잔존으로 인한 쓰기 차단 방지
+  // 레거시 V2.3의 구 드롭다운/유효성 검사(특히 구 K열 세팅확정상태 등) 잔존으로 인한 쓰기 차단 방지
   try {
     var fullDataRange = sheet.getRange(dataStart, 1, dataRowCount, schema.colCount);
     if (typeof fullDataRange.clearDataValidations === "function") {
@@ -1198,8 +1468,9 @@ function applyV5SheetLayoutAndValidations_(sheet, startRowOpt) {
     sheet.getRange(dataStart, m.settingStatus + 1, dataRowCount, 1).setDataValidation(confirmRule);
   }
 
-  // 컬럼 폭 지정 (심플 11열 + 숨김 _SYS_META)
-  var v5Widths = [165, 108, 96, 125, 130, 92, 138, 125, 142, 74, 220, 60];
+  // 컬럼 폭 지정 (심플 12열 + 숨김 _SYS_META)
+  var actionColWidth = schema.isHistorySchema ? 88 : 68;
+  var v5Widths = [165, 108, 96, 125, 130, 92, 138, 125, 142, 74, actionColWidth, 220, 60];
   if (typeof sheet.setColumnWidth === "function") {
     for (var c = 0; c < v5Widths.length && c < schema.colCount; c++) {
       sheet.setColumnWidth(c + 1, v5Widths[c]);
@@ -1239,17 +1510,17 @@ function setupV23ControlTowerSheet() {
 
   if (sheet) {
     var existingSchema = getControlSchema_(sheet);
-    if (existingSchema.isSimpleV5) {
+    if (existingSchema.isV55) {
       isExistingV5 = true;
     } else if (sheet.getLastRow() >= 5) {
-      // 기존 운영 데이터가 있는 레거시 시트는 파괴하지 않고 무손실 마이그레이션 수행
+      // 기존 운영 데이터가 있는 V2.3 또는 V5.4 시트는 파괴하지 않고 무손실 마이그레이션 수행
       return migrateControlTowerToSimpleV5(sheet);
     }
   } else {
     sheet = ss.insertSheet(SHEET_NAME_CONTROL);
   }
 
-  var totalCols = CONTROL_HEADERS_V5.length; // 12 (11 visible + _SYS_META)
+  var totalCols = CONTROL_HEADERS_V5.length; // 13 (12 visible + _SYS_META)
   if (typeof sheet.getMaxColumns === "function" && sheet.getMaxColumns() < totalCols) {
     sheet.insertColumnsAfter(sheet.getMaxColumns(), totalCols - sheet.getMaxColumns());
   }
@@ -1292,7 +1563,7 @@ function setupV23ControlTowerSheet() {
 
   applyV5SheetLayoutAndValidations_(sheet, 5);
 
-  Logger.log("[setupV23ControlTowerSheet] V5 심플 통합 관제탑 시트 초기화 완료: " + sheet.getName());
+  Logger.log("[setupV23ControlTowerSheet] V5.5 심플 통합 관제탑 시트 초기화 완료: " + sheet.getName());
   return {
     ok: true,
     sheetName: sheet.getName(),
@@ -1375,16 +1646,62 @@ function applyControlTowerFreeze_(sheet) {
   return result;
 }
 
+function ensureCheckboxCell_(sheet, rowIdx, colIdx) {
+  if (!sheet || !rowIdx || !colIdx || colIdx < 1) return;
+  try {
+    var cell = sheet.getRange(rowIdx, colIdx);
+    var hasCheckbox = false;
+    try {
+      var dv = (typeof cell.getDataValidation === "function") ? cell.getDataValidation() : null;
+      if (dv && typeof dv.getCriteriaType === "function" && SpreadsheetApp.DataValidationCriteria) {
+        hasCheckbox = (dv.getCriteriaType() === SpreadsheetApp.DataValidationCriteria.CHECKBOX);
+      }
+    } catch (dvErr) {}
+
+    if (!hasCheckbox && typeof cell.insertCheckboxes === "function") {
+      cell.insertCheckboxes();
+      cell.setValue(false);
+    } else if (cell.getValue() === "" || cell.getValue() === null) {
+      cell.setValue(false);
+    }
+    if (typeof cell.setHorizontalAlignment === "function") {
+      cell.setHorizontalAlignment("center");
+    }
+    if (typeof cell.setVerticalAlignment === "function") {
+      cell.setVerticalAlignment("middle");
+    }
+  } catch (err) {
+    Logger.log("[ensureCheckboxCell_ Warning] " + err);
+  }
+}
+
+function ensureCheckboxColumnRange_(sheet, startRow, numRows, colIdx) {
+  if (!sheet || !startRow || numRows < 1 || !colIdx || colIdx < 1) return;
+  try {
+    var rng = sheet.getRange(startRow, colIdx, numRows, 1);
+    if (typeof rng.insertCheckboxes === "function") {
+      rng.insertCheckboxes();
+    }
+    var falses = [];
+    for (var i = 0; i < numRows; i++) falses.push([false]);
+    rng.setValues(falses);
+    if (typeof rng.setHorizontalAlignment === "function") rng.setHorizontalAlignment("center");
+    if (typeof rng.setVerticalAlignment === "function") rng.setVerticalAlignment("middle");
+  } catch (err) {
+    Logger.log("[ensureCheckboxColumnRange_ Warning] " + err);
+  }
+}
+
 function enforceCompactControlTowerRow_(sheet, rowIdx) {
   if (!sheet || !rowIdx || rowIdx < 2) return;
   try {
     var sheetName = (typeof sheet.getName === "function") ? String(sheet.getName() || "").trim() : "";
     var isControlSheet = (sheetName === SHEET_NAME_CONTROL || sheetName === SHEET_NAME_CONTROL_ALT);
     var isHistorySheet = (sheetName === SHEET_NAME_HISTORY);
-    var schema = isControlSheet ? getControlSchema_(sheet) : null;
-    var fmtCols = isControlSheet
+    var schema = (isControlSheet || isHistorySheet) ? getControlSchema_(sheet) : null;
+    var fmtCols = schema
       ? schema.colCount
-      : (isHistorySheet ? HISTORY_HEADERS_V25.length : Math.max(1, typeof sheet.getLastColumn === "function" ? sheet.getLastColumn() : 12));
+      : Math.max(1, typeof sheet.getLastColumn === "function" ? sheet.getLastColumn() : 12);
     if (fmtCols < 1) fmtCols = 1;
 
     var rowRange = sheet.getRange(rowIdx, 1, 1, fmtCols);
@@ -1400,33 +1717,19 @@ function enforceCompactControlTowerRow_(sheet, rowIdx) {
       sheet.setRowHeight(rowIdx, CONTROL_ROW_HEIGHT_PX);
     }
 
-    if (isControlSheet && schema && schema.map.detail !== -1) {
-      var magCol = schema.map.detail + 1;
-      var magCell = sheet.getRange(rowIdx, magCol);
-      var hasCheckbox = false;
-      try {
-        var dv = (typeof magCell.getDataValidation === "function") ? magCell.getDataValidation() : null;
-        if (dv && typeof dv.getCriteriaType === "function" && SpreadsheetApp.DataValidationCriteria) {
-          hasCheckbox = (dv.getCriteriaType() === SpreadsheetApp.DataValidationCriteria.CHECKBOX);
-        }
-      } catch (dvErr) {}
-
-      if (!hasCheckbox && typeof magCell.insertCheckboxes === "function") {
-        magCell.insertCheckboxes();
-        magCell.setValue(false);
-      } else if (magCell.getValue() === "" || magCell.getValue() === null) {
-        magCell.setValue(false);
+    if (schema) {
+      if (schema.map.detail !== -1) {
+        ensureCheckboxCell_(sheet, rowIdx, schema.map.detail + 1);
       }
-      if (typeof magCell.setHorizontalAlignment === "function") {
-        magCell.setHorizontalAlignment("center");
+      if (schema.map.complete !== -1) {
+        ensureCheckboxCell_(sheet, rowIdx, schema.map.complete + 1);
       }
-      if (typeof magCell.setVerticalAlignment === "function") {
-        magCell.setVerticalAlignment("middle");
+      if (schema.map.moveToControl !== -1) {
+        ensureCheckboxCell_(sheet, rowIdx, schema.map.moveToControl + 1);
       }
-    }
-
-    if (isControlSheet && schema && schema.map.sysMeta !== -1 && typeof sheet.hideColumns === "function") {
-      try { sheet.hideColumns(schema.map.sysMeta + 1); } catch (eHide) {}
+      if (schema.map.sysMeta !== -1 && typeof sheet.hideColumns === "function") {
+        try { sheet.hideColumns(schema.map.sysMeta + 1); } catch (eHide) {}
+      }
     }
   } catch (err) {
     Logger.log("[enforceCompactControlTowerRow_ Warning] " + err);
@@ -1434,7 +1737,8 @@ function enforceCompactControlTowerRow_(sheet, rowIdx) {
 }
 
 /* =========================================================================
- * 0-D. 동일 채널 연속 배치 & 마스터(위) -> 관리자(아래) 자동 정렬 + PRO 합산 표기 동기화
+ * 0-D. 동일 채널 최신순 그룹핑 & 마스터(위) -> 관리자(아래) -> 동일 역할 내 최신순 자동 정렬
+ *      + 양 시트(관제탑 + 캠페인접수이력) 통합 PRO 합산 사용횟수 동기화
  * ========================================================================= */
 function sortAndGroupControlTowerRows(sheetOpt) {
   var sheet = sheetOpt || getOrInitControlSheet_();
@@ -1459,34 +1763,40 @@ function sortAndGroupControlTowerRows(sheetOpt) {
   var currentMonth = getCurrentYearMonth_();
 
   var items = [];
+  var controlRecs = [];
   for (var i = 0; i < rawValues.length; i++) {
     var rec = parseControlRow_(rawValues[i], schema, hRow + 1 + i);
     if (rec.isEmpty) continue;
+    rec._sourceSheet = "CONTROL";
     // Starter 및 무료/가망고객은 역할 '마스터' 강제 고정
     rec.plan = normalizeTier_(rec.plan);
     rec.role = normalizeRole_(rec.role, rec.plan);
     var normCk = normalizeChannelKey_(rec.channelName, rec.channelId);
     rec.channelKey = isUnassignedChannelKey_(normCk) ? "" : normCk;
 
-    var ts = safeTimestampMs_(rec.createdAt);
+    var ts = getEffectiveSortTimestampMs_(rec);
     var regTs = safeTimestampMs_(rec.registeredAt) || ts;
     items.push({
       rec: rec,
+      recIdx: controlRecs.length,
       origIdx: i,
       ts: ts,
       regTs: regTs,
       rolePriority: rolePriority_(rec.role, rec.plan)
     });
+    controlRecs.push(rec);
   }
 
   if (items.length === 0) {
     return { ok: true, sortedRows: 0, groupCount: 0, rowHeight: CONTROL_ROW_HEIGHT_PX };
   }
 
-  // PRO 채널별 합산 사용횟수 계산 (채널명 공백 행은 computeChannelUsageMap_ 내부에서 제외)
-  var allRecs = [];
-  for (var ai = 0; ai < items.length; ai++) allRecs.push(items[ai].rec);
-  var chUsageMap = computeChannelUsageMap_(allRecs, currentMonth);
+  // 관제탑 + 캠페인접수이력 양 시트 합산 사용횟수 계산 (채널명 공백 행은 독립 격리)
+  var ss = (typeof sheet.getParent === "function") ? (sheet.getParent() || getControlSpreadsheet_()) : getControlSpreadsheet_();
+  var historyLoaded = readAllHistoryRecords_(ss);
+  var combinedRecs = controlRecs.concat(historyLoaded.records || []);
+  var usageState = computeCombinedUserAndChannelUsage_(combinedRecs, currentMonth);
+  var chUsageMap = usageState.byChannel;
 
   // 동일 채널 그룹핑 (빈 채널명은 행별 고유 폴백 키 __unassigned_<...>로 독립 취급)
   var groupMap = {};
@@ -1522,22 +1832,35 @@ function sortAndGroupControlTowerRows(sheetOpt) {
     return a.minOrigIdx - b.minOrigIdx;
   });
 
-  // 2차 정렬: 동일 채널 그룹 내부 — 마스터(1) -> 관리자(2), 동일 역할 내 등록/접수 순
+  // 2차 정렬: 동일 채널 그룹 내부 — 마스터(1) -> 관리자(2)
+  // 3차 정렬: 동일 역할 내 최신 접수일시 내림차순 (공백은 하단)
   var sortedRows = [];
   var sortedItems = [];
   for (var g = 0; g < groupList.length; g++) {
     var gItems = groupList[g].items;
     gItems.sort(function (a, b) {
       if (a.rolePriority !== b.rolePriority) return a.rolePriority - b.rolePriority;
+      var tsA = (typeof a.ts === "number" && Number.isFinite(a.ts)) ? a.ts : 0;
+      var tsB = (typeof b.ts === "number" && Number.isFinite(b.ts)) ? b.ts : 0;
+      if (tsB !== tsA) return tsB - tsA;
       var regA = (typeof a.regTs === "number" && Number.isFinite(a.regTs)) ? a.regTs : 0;
       var regB = (typeof b.regTs === "number" && Number.isFinite(b.regTs)) ? b.regTs : 0;
-      if (regA !== regB) return regA - regB;
+      if (regB !== regA) return regB - regA;
       return a.origIdx - b.origIdx;
     });
 
     for (var k = 0; k < gItems.length; k++) {
-      var recObj = gItems[k].rec;
-      var effMon = getEffectiveRecordMonthly_(recObj, currentMonth);
+      var itemEntry = gItems[k];
+      var recObj = itemEntry.rec;
+      var uKey = usageState.recToUserKey[itemEntry.recIdx];
+      var uBucket = uKey ? usageState.byUserKey[uKey] : null;
+      var effMon = uBucket ? uBucket.monthlyUsed : getEffectiveRecordMonthly_(recObj, currentMonth);
+      var effTot = uBucket ? uBucket.totalUsed : recObj.personalTotalUsed;
+      recObj.personalTotalUsed = effTot;
+      if (recObj.activeMonth === currentMonth || effMon > 0) {
+        recObj.personalMonthlyUsed = effMon;
+      }
+
       var ckNow = recObj.channelKey;
       var chBucket = (recObj.plan === TIER_PRO && !isUnassignedChannelKey_(ckNow) && chUsageMap[ckNow]) ? chUsageMap[ckNow] : null;
       if (chBucket) {
@@ -1553,7 +1876,7 @@ function sortAndGroupControlTowerRows(sheetOpt) {
       }
       var usageText = formatUsageDisplay_(
         recObj.plan,
-        recObj.personalTotalUsed,
+        effTot,
         effMon,
         recObj.channelMonthlyUsed,
         recObj.channelMemberCount
@@ -1572,7 +1895,7 @@ function sortAndGroupControlTowerRows(sheetOpt) {
 
   sheet.getRange(hRow + 1, 1, sortedRows.length, schema.colCount).setValues(sortedRows);
 
-  // 정렬 후 행 높이 36px 고정 + CLIP + middle + 체크박스 + 관리자 시각적 배경 구분
+  // 정렬 후 행 높이 36px 고정 + CLIP + middle + 체크박스(상세보기/완료) + 관리자 시각적 배경 구분
   var writtenCount = sortedItems.length;
   if (writtenCount > 0) {
     var dataRange = sheet.getRange(hRow + 1, 1, writtenCount, schema.colCount);
@@ -1593,15 +1916,10 @@ function sortAndGroupControlTowerRows(sheetOpt) {
     }
 
     if (schema.map.detail !== -1) {
-      var detailRange = sheet.getRange(hRow + 1, schema.map.detail + 1, writtenCount, 1);
-      if (typeof detailRange.insertCheckboxes === "function") {
-        detailRange.insertCheckboxes();
-      }
-      var falses = [];
-      for (var fi = 0; fi < writtenCount; fi++) falses.push([false]);
-      detailRange.setValues(falses);
-      if (typeof detailRange.setHorizontalAlignment === "function") detailRange.setHorizontalAlignment("center");
-      if (typeof detailRange.setVerticalAlignment === "function") detailRange.setVerticalAlignment("middle");
+      ensureCheckboxColumnRange_(sheet, hRow + 1, writtenCount, schema.map.detail + 1);
+    }
+    if (schema.map.complete !== -1) {
+      ensureCheckboxColumnRange_(sheet, hRow + 1, writtenCount, schema.map.complete + 1);
     }
 
     // 관리자 행에 은은한 배경 음영 적용으로 종속 관계 가독성 강화
@@ -1637,10 +1955,650 @@ function sortAndGroupControlTowerRows(sheetOpt) {
 }
 
 /* =========================================================================
- * 0-E. 기존 관제탑 시트 무손실 V5 심플 컬럼 마이그레이션 (2중 안전장치: 자동 백업 + 행 수 검증)
+ * 0-D2. [V5.5] 캠페인접수이력 V5.5 12열(+_SYS_META) 구조 통일, 양방향 이동 & 전 시트 최신순 정렬
  * ========================================================================= */
-function createMigrationBackupTab_(ss, sheet) {
-  var backupName = "백업_V23_" + formatDateKst_(new Date(), "yyyyMMdd_HHmm");
+function ensureCampaignHistorySheet_(ssOpt) {
+  var ss = ssOpt || getControlSpreadsheet_();
+  if (!ss) return null;
+  var sheet = ss.getSheetByName(SHEET_NAME_HISTORY);
+  var totalCols = HISTORY_HEADERS_V5.length; // 13
+
+  if (!sheet) {
+    sheet = ss.insertSheet(SHEET_NAME_HISTORY);
+    if (typeof sheet.getMaxColumns === "function" && sheet.getMaxColumns() < totalCols) {
+      sheet.insertColumnsAfter(sheet.getMaxColumns(), totalCols - sheet.getMaxColumns());
+    }
+    if (typeof sheet.getMaxRows === "function" && sheet.getMaxRows() < 1000) {
+      sheet.insertRowsAfter(sheet.getMaxRows(), 1000 - sheet.getMaxRows());
+    }
+    sheet.getRange(1, 1, 1, totalCols)
+      .setValues([HISTORY_HEADERS_V5])
+      .setBackground("#182232")
+      .setFontColor("#FFFFFF")
+      .setFontWeight("bold")
+      .setHorizontalAlignment("center")
+      .setVerticalAlignment("middle");
+    if (typeof sheet.setRowHeight === "function") {
+      sheet.setRowHeight(1, 30);
+    }
+    applyV5SheetLayoutAndValidations_(sheet, 2);
+    return sheet;
+  }
+
+  var existingSchema = getControlSchema_(sheet);
+  if (!existingSchema.isV55 || existingSchema.map.moveToControl === -1) {
+    migrateCampaignHistoryToSimpleV5_(ss, sheet);
+    sheet = ss.getSheetByName(SHEET_NAME_HISTORY);
+  }
+  return sheet;
+}
+
+function migrateCampaignHistoryToSimpleV5_(ssOpt, historySheetOpt) {
+  var ss = ssOpt ||
+    ((historySheetOpt && typeof historySheetOpt.getParent === "function") ? historySheetOpt.getParent() : null) ||
+    getControlSpreadsheet_();
+  var sheet = historySheetOpt || (ss ? ss.getSheetByName(SHEET_NAME_HISTORY) : null);
+  if (!sheet) {
+    return { ok: true, skipped: true, migratedRows: 0 };
+  }
+
+  var backupSheetName = createMigrationBackupTab_(ss, sheet, "백업_이력_");
+  var oldSchema = getControlSchema_(sheet);
+  var oldHeaderRow = oldSchema.headerRow;
+  var oldLastRow = sheet.getLastRow();
+  var beforeCount = 0;
+  var oldRecords = [];
+  var currentMonth = getCurrentYearMonth_();
+
+  if (oldLastRow > oldHeaderRow) {
+    var oldData = sheet.getRange(oldHeaderRow + 1, 1, oldLastRow - oldHeaderRow, oldSchema.colCount).getValues();
+    for (var i = 0; i < oldData.length; i++) {
+      var rawRow = oldData[i];
+      if (!isValidRawControlRow_(rawRow, oldSchema)) continue;
+      beforeCount++;
+
+      var rec = parseControlRow_(rawRow, oldSchema, oldHeaderRow + 1 + i);
+      rec.isEmpty = false;
+      rec._sourceSheet = "HISTORY";
+      rec.plan = normalizeTier_(rec.plan);
+      rec.role = normalizeRole_(rec.role, rec.plan);
+
+      if ((!rec.channelName || !rec.kakaoNickname) && rec.fileId) {
+        var restored = tryRestoreChannelMetaFromDrive_(rec.fileId);
+        if (!rec.channelName && restored.channelName) rec.channelName = restored.channelName;
+        if (!rec.kakaoNickname && restored.kakaoNickname) rec.kakaoNickname = restored.kakaoNickname;
+      }
+      if (!rec.channelName && rec.industry && !rec.note) {
+        rec.note = "[업종: " + rec.industry + "]";
+      }
+      if (!oldSchema.isSimpleV5) {
+        rec.v55RowMode = rec.fileId ? "CAMPAIGN" : "LEGACY";
+        if (!rec.fileId) {
+          var legacyEff = getEffectiveRecordMonthly_(rec, currentMonth);
+          rec.legacyMonthlyBonus = legacyEff;
+          rec.legacyBonusMonth = legacyEff > 0 ? currentMonth : "";
+          rec.legacyTotalBonus = Math.max(1, rec.personalTotalUsed || 1);
+        } else {
+          rec.legacyMonthlyBonus = 0;
+          rec.legacyTotalBonus = 0;
+        }
+      }
+      var normCk = normalizeChannelKey_(rec.channelName, rec.channelId);
+      rec.channelKey = isUnassignedChannelKey_(normCk) ? "" : normCk;
+      oldRecords.push(rec);
+    }
+  }
+
+  var fixedHistorySchema = buildFixedV5Schema_(1, true);
+  var totalCols = HISTORY_HEADERS_V5.length; // 13
+  var migratedMatrix = [];
+  if (oldRecords.length > 0) {
+    var cSheet = ss ? findControlSheet_(ss) : null;
+    var cRecs = cSheet ? readAllControlRecords_(cSheet, null, "CONTROL").records : [];
+    var usageState = computeCombinedUserAndChannelUsage_(oldRecords.concat(cRecs), currentMonth);
+    var chMap = usageState.byChannel;
+
+    for (var r = 0; r < oldRecords.length; r++) {
+      var recItem = oldRecords[r];
+      var uKey = usageState.recToUserKey[r];
+      var uBucket = uKey ? usageState.byUserKey[uKey] : null;
+      var effMon = uBucket ? uBucket.monthlyUsed : getEffectiveRecordMonthly_(recItem, currentMonth);
+      var effTot = uBucket ? uBucket.totalUsed : Math.max(1, recItem.personalTotalUsed);
+      recItem.personalTotalUsed = effTot;
+      recItem.personalMonthlyUsed = effMon;
+
+      var ck = recItem.channelKey;
+      var bucket = (recItem.plan === TIER_PRO && !isUnassignedChannelKey_(ck) && chMap[ck]) ? chMap[ck] : null;
+      if (bucket) {
+        recItem.channelMonthlyUsed = bucket.totalMonthlyUsed;
+        recItem.masterMonthlyUsed = bucket.masterMonthlyUsed;
+        recItem.adminMonthlyUsed = bucket.adminMonthlyUsed;
+        recItem.channelMemberCount = bucket.memberCount;
+      } else {
+        recItem.channelMonthlyUsed = effMon;
+        recItem.masterMonthlyUsed = (recItem.role === ROLE_MASTER) ? effMon : 0;
+        recItem.adminMonthlyUsed = (recItem.role === ROLE_ADMIN) ? effMon : 0;
+        recItem.channelMemberCount = 1;
+      }
+      var usageText = formatUsageDisplay_(recItem.plan, effTot, effMon, recItem.channelMonthlyUsed, recItem.channelMemberCount);
+      migratedMatrix.push(serializeControlRow_(recItem, fixedHistorySchema, usageText));
+    }
+  }
+
+  var afterCount = migratedMatrix.length;
+  if (afterCount !== beforeCount) {
+    var abortMsg = "캠페인접수이력 마이그레이션 행 수 불일치로 중단했습니다. (변환 전: " + beforeCount + "행 / 변환 후: " + afterCount + "행)";
+    Logger.log("[migrateCampaignHistoryToSimpleV5_ ABORTED] " + abortMsg);
+    return {
+      ok: false,
+      aborted: true,
+      reason: "ROW_COUNT_MISMATCH",
+      sheetName: sheet.getName(),
+      backupSheetName: backupSheetName,
+      beforeCount: beforeCount,
+      afterCount: afterCount,
+      migratedRows: 0,
+      error: abortMsg
+    };
+  }
+
+  var curMaxCols = (typeof sheet.getMaxColumns === "function") ? sheet.getMaxColumns() : totalCols;
+  var curMaxRows = (typeof sheet.getMaxRows === "function") ? Math.max(sheet.getMaxRows(), oldLastRow, 10) : Math.max(oldLastRow, 10);
+  try {
+    var clrCols = Math.max(curMaxCols, oldSchema.colCount, totalCols);
+    if (typeof sheet.getMaxColumns === "function" && clrCols > sheet.getMaxColumns()) clrCols = sheet.getMaxColumns();
+    var preClr = sheet.getRange(2, 1, Math.max(1, curMaxRows - 1), Math.max(1, clrCols));
+    if (typeof preClr.clearDataValidations === "function") preClr.clearDataValidations();
+  } catch (preClrErr) {}
+
+  if (curMaxCols < totalCols && typeof sheet.insertColumnsAfter === "function") {
+    sheet.insertColumnsAfter(curMaxCols, totalCols - curMaxCols);
+  }
+  var nowMaxCols = (typeof sheet.getMaxColumns === "function") ? sheet.getMaxColumns() : totalCols;
+  if (nowMaxCols > totalCols) {
+    var delOk = false;
+    try {
+      if (typeof sheet.deleteColumns === "function") {
+        sheet.deleteColumns(totalCols + 1, nowMaxCols - totalCols);
+        delOk = true;
+      }
+    } catch (dErr) {}
+    if (!delOk) {
+      try { sheet.getRange(1, totalCols + 1, Math.max(oldLastRow, 10), nowMaxCols - totalCols).clearContent(); } catch (cErr) {}
+    }
+  }
+
+  sheet.getRange(1, 1, 1, totalCols)
+    .setValues([HISTORY_HEADERS_V5])
+    .setBackground("#182232")
+    .setFontColor("#FFFFFF")
+    .setFontWeight("bold")
+    .setHorizontalAlignment("center")
+    .setVerticalAlignment("middle");
+  if (typeof sheet.setRowHeight === "function") {
+    sheet.setRowHeight(1, 30);
+  }
+
+  var clearEndRow = Math.max(oldLastRow, 1 + migratedMatrix.length);
+  if (clearEndRow >= 2) {
+    var blankGrid = [];
+    for (var br = 0; br < (clearEndRow - 1); br++) {
+      var bRow = [];
+      for (var bc = 0; bc < totalCols; bc++) bRow.push("");
+      blankGrid.push(bRow);
+    }
+    sheet.getRange(2, 1, clearEndRow - 1, totalCols).setValues(blankGrid);
+  }
+  if (migratedMatrix.length > 0) {
+    sheet.getRange(2, 1, migratedMatrix.length, totalCols).setValues(migratedMatrix);
+  }
+
+  applyV5SheetLayoutAndValidations_(sheet, 2);
+  sortCampaignHistorySheet_(sheet);
+
+  return {
+    ok: true,
+    sheetName: sheet.getName(),
+    backupSheetName: backupSheetName,
+    beforeCount: beforeCount,
+    afterCount: afterCount,
+    migratedRows: migratedMatrix.length,
+    visibleColumns: CONTROL_VISIBLE_COL_COUNT_V5,
+    totalColumns: CONTROL_TOTAL_COL_COUNT_V5
+  };
+}
+
+function sortCampaignHistorySheet_(sheetOpt) {
+  var ss = (sheetOpt && typeof sheetOpt.getParent === "function")
+    ? (sheetOpt.getParent() || getControlSpreadsheet_())
+    : getControlSpreadsheet_();
+  var sheet = sheetOpt || (ss ? ss.getSheetByName(SHEET_NAME_HISTORY) : null);
+  if (!sheet) {
+    return { ok: true, skipped: true, sortedRows: 0, rowHeight: CONTROL_ROW_HEIGHT_PX };
+  }
+
+  var schema = getControlSchema_(sheet);
+  var hRow = schema.headerRow;
+  var lastRow = sheet.getLastRow();
+  if (lastRow <= hRow) {
+    return { ok: true, sheetName: sheet.getName(), sortedRows: 0, rowHeight: CONTROL_ROW_HEIGHT_PX };
+  }
+
+  var numRows = lastRow - hRow;
+  var rawValues = sheet.getRange(hRow + 1, 1, numRows, schema.colCount).getValues();
+  var currentMonth = getCurrentYearMonth_();
+  var items = [];
+  var historyRecs = [];
+
+  for (var i = 0; i < rawValues.length; i++) {
+    var rec = parseControlRow_(rawValues[i], schema, hRow + 1 + i);
+    if (rec.isEmpty) continue;
+    rec._sourceSheet = "HISTORY";
+    rec.plan = normalizeTier_(rec.plan);
+    rec.role = normalizeRole_(rec.role, rec.plan);
+    var normCk = normalizeChannelKey_(rec.channelName, rec.channelId);
+    rec.channelKey = isUnassignedChannelKey_(normCk) ? "" : normCk;
+    items.push({
+      rec: rec,
+      recIdx: historyRecs.length,
+      origIdx: i,
+      ts: getEffectiveSortTimestampMs_(rec)
+    });
+    historyRecs.push(rec);
+  }
+
+  if (items.length === 0) {
+    return { ok: true, sheetName: sheet.getName(), sortedRows: 0, rowHeight: CONTROL_ROW_HEIGHT_PX };
+  }
+
+  // 관제탑 + 캠페인접수이력 양 시트 통합 사용횟수 계산
+  var cSheet = ss ? findControlSheet_(ss) : null;
+  var cRecs = cSheet ? readAllControlRecords_(cSheet, null, "CONTROL").records : [];
+  var usageState = computeCombinedUserAndChannelUsage_(historyRecs.concat(cRecs), currentMonth);
+  var chUsageMap = usageState.byChannel;
+
+  // 최신 접수일시 최상단(내림차순), 공백 날짜는 하단 배치
+  items.sort(function (a, b) {
+    var tsA = (typeof a.ts === "number" && Number.isFinite(a.ts)) ? a.ts : 0;
+    var tsB = (typeof b.ts === "number" && Number.isFinite(b.ts)) ? b.ts : 0;
+    if (tsB !== tsA) return tsB - tsA;
+    return a.origIdx - b.origIdx;
+  });
+
+  var sortedRows = [];
+  for (var k = 0; k < items.length; k++) {
+    var it = items[k];
+    var recObj = it.rec;
+    var uKey = usageState.recToUserKey[it.recIdx];
+    var uBucket = uKey ? usageState.byUserKey[uKey] : null;
+    var effMon = uBucket ? uBucket.monthlyUsed : getEffectiveRecordMonthly_(recObj, currentMonth);
+    var effTot = uBucket ? uBucket.totalUsed : recObj.personalTotalUsed;
+    recObj.personalTotalUsed = effTot;
+    if (recObj.activeMonth === currentMonth || effMon > 0) {
+      recObj.personalMonthlyUsed = effMon;
+    }
+
+    var ckNow = recObj.channelKey;
+    var chBucket = (recObj.plan === TIER_PRO && !isUnassignedChannelKey_(ckNow) && chUsageMap[ckNow]) ? chUsageMap[ckNow] : null;
+    if (chBucket) {
+      recObj.channelMonthlyUsed = chBucket.totalMonthlyUsed;
+      recObj.masterMonthlyUsed = chBucket.masterMonthlyUsed;
+      recObj.adminMonthlyUsed = chBucket.adminMonthlyUsed;
+      recObj.channelMemberCount = chBucket.memberCount;
+    } else {
+      recObj.channelMonthlyUsed = effMon;
+      recObj.masterMonthlyUsed = (recObj.role === ROLE_MASTER) ? effMon : 0;
+      recObj.adminMonthlyUsed = (recObj.role === ROLE_ADMIN) ? effMon : 0;
+      recObj.channelMemberCount = 1;
+    }
+    var usageText = formatUsageDisplay_(recObj.plan, effTot, effMon, recObj.channelMonthlyUsed, recObj.channelMemberCount);
+    sortedRows.push(serializeControlRow_(recObj, schema, usageText));
+  }
+
+  while (sortedRows.length < numRows) {
+    var blank = [];
+    for (var bc = 0; bc < schema.colCount; bc++) blank.push("");
+    sortedRows.push(blank);
+  }
+
+  sheet.getRange(hRow + 1, 1, sortedRows.length, schema.colCount).setValues(sortedRows);
+
+  var writtenCount = items.length;
+  var dataRange = sheet.getRange(hRow + 1, 1, writtenCount, schema.colCount);
+  if (SpreadsheetApp.WrapStrategy && typeof dataRange.setWrapStrategy === "function") {
+    dataRange.setWrapStrategy(SpreadsheetApp.WrapStrategy.CLIP);
+  } else if (typeof dataRange.setWrap === "function") {
+    dataRange.setWrap(false);
+  }
+  if (typeof dataRange.setVerticalAlignment === "function") {
+    dataRange.setVerticalAlignment("middle");
+  }
+  if (typeof sheet.setRowHeights === "function") {
+    sheet.setRowHeights(hRow + 1, writtenCount, CONTROL_ROW_HEIGHT_PX);
+  } else if (typeof sheet.setRowHeight === "function") {
+    for (var r = 0; r < writtenCount; r++) {
+      sheet.setRowHeight(hRow + 1 + r, CONTROL_ROW_HEIGHT_PX);
+    }
+  }
+  if (schema.map.detail !== -1) {
+    ensureCheckboxColumnRange_(sheet, hRow + 1, writtenCount, schema.map.detail + 1);
+  }
+  if (schema.map.moveToControl !== -1) {
+    ensureCheckboxColumnRange_(sheet, hRow + 1, writtenCount, schema.map.moveToControl + 1);
+  }
+  for (var dr = 0; dr < writtenCount; dr++) {
+    ensureRowDropdowns_(sheet, hRow + 1 + dr);
+  }
+  if (schema.map.sysMeta !== -1 && typeof sheet.hideColumns === "function") {
+    try { sheet.hideColumns(schema.map.sysMeta + 1); } catch (eH) {}
+  }
+  applyControlTowerFreeze_(sheet);
+
+  return {
+    ok: true,
+    sheetName: sheet.getName(),
+    sortedRows: writtenCount,
+    rowHeight: CONTROL_ROW_HEIGHT_PX
+  };
+}
+
+/**
+ * [V5.5] 관제탑 [완료] 체크박스 TRUE -> 세팅완료 전환 + [캠페인접수이력] 이동 + 양 시트 최신순 자동 정렬
+ */
+function archiveControlTowerRowToHistory(controlSheetOpt, rowNum) {
+  var cSheet = controlSheetOpt || getOrInitControlSheet_();
+  if (!cSheet) {
+    return { ok: false, error: "통합 관제탑 시트를 찾을 수 없습니다." };
+  }
+  var ss = (typeof cSheet.getParent === "function") ? (cSheet.getParent() || getControlSpreadsheet_()) : getControlSpreadsheet_();
+  var cSchema = getControlSchema_(cSheet);
+  if (!rowNum || rowNum <= cSchema.headerRow || rowNum > cSheet.getLastRow()) {
+    return { ok: false, error: "유효한 관제탑 데이터 행 번호가 아닙니다: " + rowNum };
+  }
+
+  var rowArr = cSheet.getRange(rowNum, 1, 1, cSchema.colCount).getValues()[0];
+  var rec = parseControlRow_(rowArr, cSchema, rowNum);
+  if (rec.isEmpty) {
+    if (cSchema.map.complete !== -1) cSheet.getRange(rowNum, cSchema.map.complete + 1).setValue(false);
+    return { ok: false, error: "빈 행은 캠페인접수이력으로 이동할 수 없습니다." };
+  }
+
+  var prevStatus = rec.settingStatus || CONFIRM_UNCHECKED;
+  var completedAt = getShortNowDisplay_();
+  rec.prevSettingStatus = prevStatus;
+  rec.completedAt = completedAt;
+  rec.settingStatus = CONFIRM_DONE;
+  rec.statusLog = appendLogEntry_(
+    rec.statusLog,
+    "관제탑 완료 처리 -> 캠페인접수이력 이동 (기존 세팅상태: " + prevStatus + ")"
+  );
+
+  var hSheet = ensureCampaignHistorySheet_(ss);
+  if (!hSheet) {
+    return { ok: false, error: "캠페인접수이력 시트를 생성하거나 찾을 수 없습니다." };
+  }
+  var hSchema = getControlSchema_(hSheet);
+  var targetRow = Math.max(hSchema.headerRow + 1, hSheet.getLastRow() + 1);
+  var hRowOut = serializeControlRow_(rec, hSchema);
+  hSheet.getRange(targetRow, 1, 1, hSchema.colCount).setValues([hRowOut]);
+  ensureRowDropdowns_(hSheet, targetRow);
+  enforceCompactControlTowerRow_(hSheet, targetRow);
+
+  // 관제탑에서 원본 행 삭제
+  if (typeof cSheet.deleteRow === "function") {
+    cSheet.deleteRow(rowNum);
+  }
+
+  // 이동 직후 두 시트 모두 최신 날짜 최상단 자동 정렬 + 사용횟수 동기화 + 36px 고정
+  var cSort = sortAndGroupControlTowerRows(cSheet);
+  var hSort = sortCampaignHistorySheet_(hSheet);
+
+  return {
+    ok: true,
+    action: "ARCHIVE_TO_HISTORY",
+    fileId: rec.fileId || "",
+    realName: rec.realName || "",
+    channelName: rec.channelName || "",
+    prevSettingStatus: prevStatus,
+    completedAt: completedAt,
+    settingStatus: CONFIRM_DONE,
+    controlRows: cSort.sortedRows || 0,
+    historyRows: hSort.sortedRows || 0
+  };
+}
+
+/**
+ * [V5.5] 캠페인접수이력 [관제탑 이동] 체크박스 TRUE -> 관제탑 복귀 + 작업상태 복원 + 양 시트 최신순 자동 정렬
+ */
+function restoreHistoryRowToControlTower(historySheetOpt, rowNum) {
+  var ss = (historySheetOpt && typeof historySheetOpt.getParent === "function")
+    ? (historySheetOpt.getParent() || getControlSpreadsheet_())
+    : getControlSpreadsheet_();
+  var hSheet = historySheetOpt || (ss ? ss.getSheetByName(SHEET_NAME_HISTORY) : null);
+  if (!hSheet) {
+    return { ok: false, error: "캠페인접수이력 시트를 찾을 수 없습니다." };
+  }
+  var hSchema = getControlSchema_(hSheet);
+  if (!rowNum || rowNum <= hSchema.headerRow || rowNum > hSheet.getLastRow()) {
+    return { ok: false, error: "유효한 캠페인접수이력 데이터 행 번호가 아닙니다: " + rowNum };
+  }
+
+  var rowArr = hSheet.getRange(rowNum, 1, 1, hSchema.colCount).getValues()[0];
+  var rec = parseControlRow_(rowArr, hSchema, rowNum);
+  if (rec.isEmpty) {
+    if (hSchema.map.moveToControl !== -1) hSheet.getRange(rowNum, hSchema.map.moveToControl + 1).setValue(false);
+    return { ok: false, error: "빈 행은 관제탑으로 이동할 수 없습니다." };
+  }
+
+  var prevStatus = cellToCleanString_(rec.prevSettingStatus || (rec.rawMeta && rec.rawMeta.prevSettingStatus));
+  if (rec.settingStatus === CONFIRM_DONE) {
+    if (prevStatus && prevStatus !== CONFIRM_DONE) {
+      rec.settingStatus = prevStatus;
+    } else {
+      rec.settingStatus = CONFIRM_REQUESTED;
+    }
+  }
+  rec.statusLog = appendLogEntry_(
+    rec.statusLog,
+    "캠페인접수이력 -> 관제탑 복귀 (복원 세팅상태: " + rec.settingStatus + ")"
+  );
+
+  var cSheet = (ss ? findControlSheet_(ss) : null) || getOrInitControlSheet_();
+  if (!cSheet) {
+    return { ok: false, error: "통합 관제탑 시트를 찾을 수 없습니다." };
+  }
+  var cSchema = getControlSchema_(cSheet);
+  var targetRow = Math.max(cSchema.headerRow + 1, cSheet.getLastRow() + 1);
+  var cRowOut = serializeControlRow_(rec, cSchema);
+  cSheet.getRange(targetRow, 1, 1, cSchema.colCount).setValues([cRowOut]);
+  ensureRowDropdowns_(cSheet, targetRow);
+  enforceCompactControlTowerRow_(cSheet, targetRow);
+
+  // 캠페인접수이력에서 원본 행 삭제
+  if (typeof hSheet.deleteRow === "function") {
+    hSheet.deleteRow(rowNum);
+  }
+
+  // 복귀 직후 두 시트 모두 최신 날짜 최상단 자동 정렬 + 사용횟수 동기화 + 36px 고정
+  var cSort = sortAndGroupControlTowerRows(cSheet);
+  var hSort = sortCampaignHistorySheet_(hSheet);
+
+  return {
+    ok: true,
+    action: "RESTORE_TO_CONTROL",
+    fileId: rec.fileId || "",
+    realName: rec.realName || "",
+    channelName: rec.channelName || "",
+    restoredSettingStatus: rec.settingStatus,
+    controlRows: cSort.sortedRows || 0,
+    historyRows: hSort.sortedRows || 0
+  };
+}
+
+/**
+ * [V5.5] 범용 최신 날짜 최상단(내림차순) 정렬 — 날짜/일시 열 보유 모든 운영 시트 지원 (백업 탭 자동 제외)
+ */
+function sortSheetByLatestDateDesc_(sheet, optionsOpt) {
+  if (!sheet) return { ok: false, error: "시트가 없습니다." };
+  var name = (typeof sheet.getName === "function") ? String(sheet.getName() || "").trim() : "";
+  if (name.indexOf("백업_") === 0) {
+    return { ok: true, skipped: true, reason: "BACKUP_SHEET", sheetName: name, sortedRows: 0 };
+  }
+  if (name === SHEET_NAME_CONTROL || name === SHEET_NAME_CONTROL_ALT) {
+    return sortAndGroupControlTowerRows(sheet);
+  }
+  if (name === SHEET_NAME_HISTORY) {
+    return sortCampaignHistorySheet_(sheet);
+  }
+
+  var lastRow = sheet.getLastRow();
+  if (lastRow <= 1) {
+    return { ok: true, skipped: true, reason: "NO_DATA_ROWS", sheetName: name, sortedRows: 0 };
+  }
+
+  var scanRows = Math.min(lastRow, 10);
+  var lastCol = (typeof sheet.getLastColumn === "function") ? sheet.getLastColumn() : 0;
+  var maxCol = (typeof sheet.getMaxColumns === "function") ? sheet.getMaxColumns() : 20;
+  var scanCols = lastCol > 0 ? Math.min(lastCol, maxCol || lastCol) : Math.min(20, maxCol || 20);
+  if (scanCols < 1) {
+    return { ok: true, skipped: true, reason: "NO_COLUMNS", sheetName: name, sortedRows: 0 };
+  }
+
+  var dateAliases = [
+    "접수일시", "기록일시", "발생일시", "생성일시", "등록일시", "수정일시", "처리일시",
+    "일시", "날짜", "created_at", "createdat", "timestamp", "date", "time"
+  ];
+  var headerVals = sheet.getRange(1, 1, scanRows, scanCols).getValues();
+  var headerRow = -1;
+  var dateColIdx = -1;
+  var dateHeaderName = "";
+  var colCount = scanCols;
+
+  for (var r = 0; r < headerVals.length; r++) {
+    var row = headerVals[r];
+    var foundIdx = matchHeaderIndex_(row, dateAliases);
+    if (foundIdx !== -1) {
+      headerRow = r + 1;
+      dateColIdx = foundIdx;
+      dateHeaderName = String(row[foundIdx] || "").trim();
+      var nonEmptyLast = 0;
+      for (var c = row.length - 1; c >= 0; c--) {
+        if (String(row[c] || "").trim() !== "") {
+          nonEmptyLast = c + 1;
+          break;
+        }
+      }
+      if (nonEmptyLast > 0) colCount = Math.max(nonEmptyLast, lastCol || nonEmptyLast);
+      if (maxCol > 0 && colCount > maxCol) colCount = maxCol;
+      break;
+    }
+  }
+
+  if (headerRow === -1 || dateColIdx === -1) {
+    return { ok: true, skipped: true, reason: "NO_DATE_COLUMN", sheetName: name, sortedRows: 0 };
+  }
+  if (lastRow <= headerRow) {
+    return { ok: true, sheetName: name, headerRow: headerRow, dateHeader: dateHeaderName, sortedRows: 0 };
+  }
+
+  var numRows = lastRow - headerRow;
+  var data = sheet.getRange(headerRow + 1, 1, numRows, colCount).getValues();
+  var nonEmptyItems = [];
+  for (var i = 0; i < data.length; i++) {
+    var rowArr = data[i];
+    var hasAny = false;
+    for (var j = 0; j < rowArr.length; j++) {
+      if (rowArr[j] !== "" && rowArr[j] !== null && rowArr[j] !== undefined) {
+        hasAny = true;
+        break;
+      }
+    }
+    if (!hasAny) continue;
+    nonEmptyItems.push({
+      row: rowArr,
+      ts: safeTimestampMs_(rowArr[dateColIdx]),
+      origIdx: i
+    });
+  }
+
+  nonEmptyItems.sort(function (a, b) {
+    var tsA = (typeof a.ts === "number" && Number.isFinite(a.ts)) ? a.ts : 0;
+    var tsB = (typeof b.ts === "number" && Number.isFinite(b.ts)) ? b.ts : 0;
+    if (tsB !== tsA) return tsB - tsA;
+    return a.origIdx - b.origIdx;
+  });
+
+  var outGrid = [];
+  for (var k = 0; k < nonEmptyItems.length; k++) {
+    outGrid.push(nonEmptyItems[k].row);
+  }
+  while (outGrid.length < numRows) {
+    var blank = [];
+    for (var bc = 0; bc < colCount; bc++) blank.push("");
+    outGrid.push(blank);
+  }
+
+  sheet.getRange(headerRow + 1, 1, outGrid.length, colCount).setValues(outGrid);
+
+  return {
+    ok: true,
+    sheetName: name,
+    headerRow: headerRow,
+    dateHeader: dateHeaderName,
+    sortedRows: nonEmptyItems.length
+  };
+}
+
+function sortAllOperationalSheetsByLatestDate(ssOpt) {
+  var ss = ssOpt || getControlSpreadsheet_();
+  if (!ss) {
+    return { ok: false, error: "연결된 스프레드시트를 찾을 수 없습니다.", sortedSheets: [], skippedSheets: [], totalSortedSheets: 0 };
+  }
+
+  var sheets = [];
+  if (typeof ss.getSheets === "function") {
+    sheets = ss.getSheets() || [];
+  } else {
+    var knownNames = [SHEET_NAME_CONTROL, SHEET_NAME_CONTROL_ALT, SHEET_NAME_HISTORY, SHEET_NAME_BILLING, SHEET_NAME_REPORTS];
+    for (var i = 0; i < knownNames.length; i++) {
+      var found = ss.getSheetByName(knownNames[i]);
+      if (found) sheets.push(found);
+    }
+  }
+
+  var sortedSheets = [];
+  var skippedSheets = [];
+  for (var sIdx = 0; sIdx < sheets.length; sIdx++) {
+    var sh = sheets[sIdx];
+    if (!sh) continue;
+    var res = sortSheetByLatestDateDesc_(sh);
+    if (res && res.ok && !res.skipped) {
+      sortedSheets.push({
+        sheetName: res.sheetName || sh.getName(),
+        sortedRows: res.sortedRows || 0
+      });
+    } else {
+      skippedSheets.push({
+        sheetName: (res && res.sheetName) || sh.getName(),
+        reason: (res && res.reason) || "SKIPPED"
+      });
+    }
+  }
+
+  return {
+    ok: true,
+    sortedSheets: sortedSheets,
+    skippedSheets: skippedSheets,
+    totalSortedSheets: sortedSheets.length
+  };
+}
+
+/* =========================================================================
+ * 0-E. 기존 관제탑 시트 무손실 V5.5 심플 컬럼 마이그레이션 (2중 안전장치: 자동 백업 + 행 수 검증)
+ * ========================================================================= */
+function createMigrationBackupTab_(ss, sheet, prefixOpt) {
+  var prefix = prefixOpt || "백업_V23_";
+  var backupName = prefix + formatDateKst_(new Date(), "yyyyMMdd_HHmm");
   if (!ss || !sheet || typeof sheet.copyTo !== "function") {
     return "";
   }
@@ -1663,11 +2621,12 @@ function createMigrationBackupTab_(ss, sheet) {
   }
 }
 
-function buildFixedV5Schema_(headerRowOpt) {
-  var hRow = headerRowOpt || 4;
+function buildFixedV5Schema_(headerRowOpt, isHistoryOpt) {
+  var hRow = headerRowOpt || (isHistoryOpt ? 1 : 4);
+  var isHist = !!isHistoryOpt;
   return {
     headerRow: hRow,
-    headers: CONTROL_HEADERS_V5.slice(),
+    headers: isHist ? HISTORY_HEADERS_V5.slice() : CONTROL_HEADERS_V5.slice(),
     map: {
       channelName: 0,
       role: 1,
@@ -1679,10 +2638,13 @@ function buildFixedV5Schema_(headerRowOpt) {
       settingStatus: 7,
       createdAt: 8,
       detail: 9,
-      note: 10,
-      sysMeta: 11,
+      complete: isHist ? -1 : 10,
+      moveToControl: isHist ? 10 : -1,
+      note: 11,
+      sysMeta: 12,
       kakaoId: -1,
       industry: -1,
+      round: -1,
       totalUsed: -1,
       monthlyUsed: -1,
       lastMonth: -1,
@@ -1696,6 +2658,8 @@ function buildFixedV5Schema_(headerRowOpt) {
       externalMapping: -1
     },
     isSimpleV5: true,
+    isV55: true,
+    isHistorySchema: isHist,
     colCount: CONTROL_TOTAL_COL_COUNT_V5,
     visibleColCount: CONTROL_VISIBLE_COL_COUNT_V5
   };
@@ -1711,13 +2675,14 @@ function migrateControlTowerToSimpleV5(sheetOpt) {
   }
 
   // [안전장치 1] 원본 시트를 1셀도 건드리기 전에 백업 탭(백업_V23_YYYYMMDD_HHmm) 즉시 복제
-  var backupSheetName = createMigrationBackupTab_(ss, sheet);
+  var backupSheetName = createMigrationBackupTab_(ss, sheet, "백업_V23_");
 
   var oldSchema = getControlSchema_(sheet);
   var oldHeaderRow = oldSchema.headerRow;
   var oldLastRow = sheet.getLastRow();
   var beforeCount = 0;
   var oldRecords = [];
+  var currentMonth = getCurrentYearMonth_();
 
   if (oldLastRow > oldHeaderRow) {
     var oldData = sheet.getRange(oldHeaderRow + 1, 1, oldLastRow - oldHeaderRow, oldSchema.colCount).getValues();
@@ -1728,6 +2693,7 @@ function migrateControlTowerToSimpleV5(sheetOpt) {
 
       var rec = parseControlRow_(rawRow, oldSchema, oldHeaderRow + 1 + i);
       rec.isEmpty = false;
+      rec._sourceSheet = "CONTROL";
       rec.plan = normalizeTier_(rec.plan);
       rec.role = normalizeRole_(rec.role, rec.plan);
 
@@ -1747,22 +2713,63 @@ function migrateControlTowerToSimpleV5(sheetOpt) {
         rec.note = "[업종: " + rec.industry + "]";
       }
 
+      // V2.3 / V5.4 -> V5.5 이관 시 당월·누적 레거시 사용량 보정치 보존 (중복 카운트 방지)
+      if (!oldSchema.isV55 && !rec.v55RowMode) {
+        var effOldMon = getEffectiveRecordMonthly_(rec, currentMonth);
+        var effOldTot = Math.max(0, parseInt(rec.personalTotalUsed, 10) || 0);
+        if (!rec.fileId) {
+          rec.v55RowMode = (effOldMon > 0 || effOldTot > 0) ? "LEGACY" : "LOGIN";
+          rec.legacyMonthlyBonus = effOldMon;
+          rec.legacyBonusMonth = effOldMon > 0 ? currentMonth : "";
+          rec.legacyTotalBonus = effOldTot;
+        } else if (effOldMon > 1 || effOldTot > 1) {
+          rec.v55RowMode = "LEGACY";
+          rec.legacyMonthlyBonus = Math.max(0, effOldMon - 1);
+          rec.legacyBonusMonth = (effOldMon > 1) ? currentMonth : "";
+          rec.legacyTotalBonus = Math.max(0, effOldTot - 1);
+        } else {
+          rec.v55RowMode = "CAMPAIGN";
+          rec.legacyMonthlyBonus = 0;
+          rec.legacyBonusMonth = "";
+          rec.legacyTotalBonus = 0;
+        }
+      }
+
       var normCk = normalizeChannelKey_(rec.channelName, rec.channelId);
       rec.channelKey = isUnassignedChannelKey_(normCk) ? "" : normCk;
       oldRecords.push(rec);
     }
   }
 
-  // 고정 12열 V5 스키마로 변환 행렬을 원본 수정 전에 메모리에서 먼저 완조립
-  var fixedV5Schema = buildFixedV5Schema_(4);
-  var totalCols = CONTROL_HEADERS_V5.length; // 12
+  // 기존 구형 [캠페인접수이력] 탭이 존재하면 함께 백업 후 V5.5 12열(+_SYS_META) 구조로 무손실 변환
+  var historyMigration = null;
+  var existingHistSheet = ss ? ss.getSheetByName(SHEET_NAME_HISTORY) : null;
+  if (existingHistSheet) {
+    var existingHistSchema = getControlSchema_(existingHistSheet);
+    if (!existingHistSchema.isV55 || existingHistSchema.map.moveToControl === -1) {
+      historyMigration = migrateCampaignHistoryToSimpleV5_(ss, existingHistSheet);
+    }
+  }
+
+  // 고정 13열 V5.5 스키마로 변환 행렬을 원본 수정 전에 메모리에서 먼저 완조립
+  var fixedV5Schema = buildFixedV5Schema_(4, false);
+  var totalCols = CONTROL_HEADERS_V5.length; // 13
   var migratedMatrix = [];
   if (oldRecords.length > 0) {
-    var currentMonth = getCurrentYearMonth_();
-    var chMap = computeChannelUsageMap_(oldRecords, currentMonth);
+    var hLoadedForMig = readAllHistoryRecords_(ss);
+    var usageState = computeCombinedUserAndChannelUsage_(oldRecords.concat(hLoadedForMig.records || []), currentMonth);
+    var chMap = usageState.byChannel;
     for (var r = 0; r < oldRecords.length; r++) {
       var recItem = oldRecords[r];
-      var effMon = getEffectiveRecordMonthly_(recItem, currentMonth);
+      var uKey = usageState.recToUserKey[r];
+      var uBucket = uKey ? usageState.byUserKey[uKey] : null;
+      var effMon = uBucket ? uBucket.monthlyUsed : getEffectiveRecordMonthly_(recItem, currentMonth);
+      var effTot = uBucket ? uBucket.totalUsed : recItem.personalTotalUsed;
+      recItem.personalTotalUsed = effTot;
+      if (recItem.activeMonth === currentMonth || effMon > 0) {
+        recItem.personalMonthlyUsed = effMon;
+      }
+
       var ck = recItem.channelKey;
       var bucket = (recItem.plan === TIER_PRO && !isUnassignedChannelKey_(ck) && chMap[ck]) ? chMap[ck] : null;
       if (bucket) {
@@ -1778,7 +2785,7 @@ function migrateControlTowerToSimpleV5(sheetOpt) {
       }
       var usageText = formatUsageDisplay_(
         recItem.plan,
-        recItem.personalTotalUsed,
+        effTot,
         effMon,
         recItem.channelMonthlyUsed,
         recItem.channelMemberCount
@@ -1832,7 +2839,7 @@ function migrateControlTowerToSimpleV5(sheetOpt) {
     sheet.insertColumnsAfter(curMaxCols, totalCols - curMaxCols);
   }
 
-  // 기존 13열 이후 불필요 구 컬럼(최근사용월/연동플랫폼/외부매핑상태/구 S열 등) 정리
+  // 기존 14열 이후 불필요 구 컬럼(최근사용월/연동플랫폼/외부매핑상태/구 S열 등) 정리
   var currentMaxColsNow = (typeof sheet.getMaxColumns === "function") ? sheet.getMaxColumns() : totalCols;
   if (currentMaxColsNow > totalCols) {
     var deletedExtraCols = false;
@@ -1844,7 +2851,7 @@ function migrateControlTowerToSimpleV5(sheetOpt) {
     } catch (delColErr) {
       Logger.log("[migrateControlTowerToSimpleV5 deleteColumns Warning] " + delColErr);
     }
-    // 병합 셀 등으로 deleteColumns 실패 시에도 구 13열 이후 헤더/내용을 확실히 비워 스키마 충돌 차단
+    // 병합 셀 등으로 deleteColumns 실패 시에도 구 14열 이후 헤더/내용을 확실히 비워 스키마 충돌 차단
     if (!deletedExtraCols) {
       try {
         var clearRows = Math.max(oldLastRow, 10);
@@ -1855,7 +2862,7 @@ function migrateControlTowerToSimpleV5(sheetOpt) {
     }
   }
 
-  // 1~3행 모바일 리모컨 + 4행 V5 심플 11열(+숨김 _SYS_META) 헤더 재구성
+  // 1~3행 모바일 리모컨 + 4행 V5.5 심플 12열(+숨김 _SYS_META) 헤더 재구성
   var remoteRows = buildV5RemoteRows_();
   sheet.getRange(1, 1, 3, totalCols).setValues(remoteRows);
   sheet.getRange(1, 1, 1, totalCols)
@@ -1889,7 +2896,7 @@ function migrateControlTowerToSimpleV5(sheetOpt) {
     sheet.setRowHeight(4, 30);
   }
 
-  // 기존 데이터 행 영역 초기화 후 V5 스키마로 무손실 이관 기록
+  // 기존 데이터 행 영역 초기화 후 V5.5 스키마로 무손실 이관 기록
   var clearEndRow = Math.max(oldLastRow, 4 + migratedMatrix.length);
   if (clearEndRow >= 5) {
     var existingDataSpan = clearEndRow - 4;
@@ -1913,11 +2920,15 @@ function migrateControlTowerToSimpleV5(sheetOpt) {
   // 틀 고정(5열 전화번호까지), 드롭다운, 숨김 _SYS_META 적용
   applyV5SheetLayoutAndValidations_(sheet, 5);
   var freezeInfo = applyControlTowerFreeze_(sheet);
-  // 채널별 마스터->관리자 자동 정렬 + 36px 행 높이 + 상세보기 체크박스 일괄 적용
+  // 채널별 마스터->관리자 최신순 자동 정렬 + 36px 행 높이 + 상세보기/완료 체크박스 일괄 적용
   var sortInfo = sortAndGroupControlTowerRows(sheet);
 
+  if (ss && ss.getSheetByName(SHEET_NAME_HISTORY)) {
+    sortCampaignHistorySheet_(ss.getSheetByName(SHEET_NAME_HISTORY));
+  }
+
   Logger.log(
-    "[migrateControlTowerToSimpleV5] 무손실 이관 완료: " + beforeCount + "행 -> " + migratedMatrix.length +
+    "[migrateControlTowerToSimpleV5] V5.5 무손실 이관 완료: " + beforeCount + "행 -> " + migratedMatrix.length +
     "행 (백업탭: " + (backupSheetName || "미생성") + ") / 틀고정 " +
     freezeInfo.frozenRows + "행 " + freezeInfo.frozenColumns + "열 / 그룹 " + (sortInfo.groupCount || 0) + "개"
   );
@@ -1925,6 +2936,7 @@ function migrateControlTowerToSimpleV5(sheetOpt) {
     ok: true,
     sheetName: sheet.getName(),
     backupSheetName: backupSheetName,
+    historyMigration: historyMigration,
     beforeCount: beforeCount,
     afterCount: afterCount,
     migratedRows: migratedMatrix.length,
@@ -1967,21 +2979,13 @@ function normalizeAllControlTowerRows() {
     }
 
     if (schema.map.detail !== -1) {
-      var magCol = schema.map.detail + 1;
-      var magRange = sheet.getRange(schema.headerRow + 1, magCol, normalizedRows, 1);
-      if (typeof magRange.insertCheckboxes === "function") {
-        magRange.insertCheckboxes();
-      }
-      var falseVals = [];
-      for (var i = 0; i < normalizedRows; i++) {
-        falseVals.push([false]);
-      }
-      magRange.setValues(falseVals);
-      magRange.setHorizontalAlignment("center");
-      magRange.setVerticalAlignment("middle");
+      ensureCheckboxColumnRange_(sheet, schema.headerRow + 1, normalizedRows, schema.map.detail + 1);
       if (typeof sheet.setColumnWidth === "function") {
-        sheet.setColumnWidth(magCol, CONTROL_MAGNIFIER_COL_WIDTH);
+        sheet.setColumnWidth(schema.map.detail + 1, CONTROL_MAGNIFIER_COL_WIDTH);
       }
+    }
+    if (schema.map.complete !== -1) {
+      ensureCheckboxColumnRange_(sheet, schema.headerRow + 1, normalizedRows, schema.map.complete + 1);
     }
 
     if (schema.map.sysMeta !== -1 && typeof sheet.hideColumns === "function") {
@@ -1989,26 +2993,39 @@ function normalizeAllControlTowerRows() {
     }
   }
 
-  // 보조 탭 [캠페인접수이력]도 동일하게 36px · CLIP 통일
+  // 보조 탭 [캠페인접수이력]도 동일하게 36px · CLIP · 체크박스 · 5열 틀고정 통일
   var historyNormalized = 0;
   try {
     var ss = getControlSpreadsheet_();
     var hSheet = ss ? ss.getSheetByName(SHEET_NAME_HISTORY) : null;
-    if (hSheet && hSheet.getLastRow() >= 2) {
-      historyNormalized = hSheet.getLastRow() - 1;
-      var hRange = hSheet.getRange(2, 1, historyNormalized, HISTORY_HEADERS_V25.length);
-      if (SpreadsheetApp.WrapStrategy && typeof hRange.setWrapStrategy === "function") {
-        hRange.setWrapStrategy(SpreadsheetApp.WrapStrategy.CLIP);
-      } else if (typeof hRange.setWrap === "function") {
-        hRange.setWrap(false);
-      }
-      hRange.setVerticalAlignment("middle");
-      if (typeof hSheet.setRowHeights === "function") {
-        hSheet.setRowHeights(2, historyNormalized, CONTROL_ROW_HEIGHT_PX);
-      } else {
-        for (var hr = 2; hr <= hSheet.getLastRow(); hr++) {
-          hSheet.setRowHeight(hr, CONTROL_ROW_HEIGHT_PX);
+    if (hSheet) {
+      var hSchema = getControlSchema_(hSheet);
+      if (hSheet.getLastRow() > hSchema.headerRow) {
+        historyNormalized = hSheet.getLastRow() - hSchema.headerRow;
+        var hRange = hSheet.getRange(hSchema.headerRow + 1, 1, historyNormalized, hSchema.colCount);
+        if (SpreadsheetApp.WrapStrategy && typeof hRange.setWrapStrategy === "function") {
+          hRange.setWrapStrategy(SpreadsheetApp.WrapStrategy.CLIP);
+        } else if (typeof hRange.setWrap === "function") {
+          hRange.setWrap(false);
         }
+        hRange.setVerticalAlignment("middle");
+        if (typeof hSheet.setRowHeights === "function") {
+          hSheet.setRowHeights(hSchema.headerRow + 1, historyNormalized, CONTROL_ROW_HEIGHT_PX);
+        } else {
+          for (var hr = hSchema.headerRow + 1; hr <= hSheet.getLastRow(); hr++) {
+            hSheet.setRowHeight(hr, CONTROL_ROW_HEIGHT_PX);
+          }
+        }
+        if (hSchema.map.detail !== -1) {
+          ensureCheckboxColumnRange_(hSheet, hSchema.headerRow + 1, historyNormalized, hSchema.map.detail + 1);
+        }
+        if (hSchema.map.moveToControl !== -1) {
+          ensureCheckboxColumnRange_(hSheet, hSchema.headerRow + 1, historyNormalized, hSchema.map.moveToControl + 1);
+        }
+        if (hSchema.map.sysMeta !== -1 && typeof hSheet.hideColumns === "function") {
+          try { hSheet.hideColumns(hSchema.map.sysMeta + 1); } catch (hHideErr) {}
+        }
+        applyControlTowerFreeze_(hSheet);
       }
     }
   } catch (hErr2) {
@@ -2415,56 +3432,55 @@ function isValidPhoneForMatch_(normPhone) {
 }
 
 function getOrCreateHistorySheet_() {
-  var ss = getControlSpreadsheet_();
-  if (!ss) return null;
-  var sheet = ss.getSheetByName(SHEET_NAME_HISTORY);
-  if (!sheet) {
-    sheet = ss.insertSheet(SHEET_NAME_HISTORY);
-    var colCount = HISTORY_HEADERS_V25.length; // 12
-    if (sheet.getMaxColumns && sheet.getMaxColumns() < colCount) {
-      sheet.insertColumnsAfter(sheet.getMaxColumns(), colCount - sheet.getMaxColumns());
-    }
-    sheet.getRange(1, 1, 1, colCount)
-      .setValues([HISTORY_HEADERS_V25])
-      .setBackground("#182232")
-      .setFontColor("#FFFFFF")
-      .setFontWeight("bold")
-      .setHorizontalAlignment("center")
-      .setVerticalAlignment("middle");
-    if (sheet.setFrozenRows) sheet.setFrozenRows(1);
-    var widths = [155, 130, 95, 125, 95, 70, 140, 220, 220, 200, 125, 250];
-    for (var i = 0; i < widths.length; i++) {
-      if (sheet.setColumnWidth) sheet.setColumnWidth(i + 1, widths[i]);
-    }
-  }
-  return sheet;
+  return ensureCampaignHistorySheet_(getControlSpreadsheet_());
 }
 
 function appendCampaignHistoryRow_(entry) {
   try {
-    var hSheet = getOrCreateHistorySheet_();
+    var hSheet = ensureCampaignHistorySheet_(getControlSpreadsheet_());
     if (!hSheet) return -1;
-    var rowNum = Math.max(2, hSheet.getLastRow() + 1);
-    var rowVals = [
-      String(entry.createdAt || getNowDisplay_()),
-      String(entry.kakaoUserId || ""),
-      String(entry.realName || ""),
-      String(entry.phone || ""),
-      normalizeTier_(entry.tier),
-      Number(entry.round) || 1,
-      String(entry.industry || ""),
-      String(entry.proposalUrl || ""),
-      String(entry.driveLink || ""),
-      String(entry.fileId || ""),
-      String(entry.confirmStatus || CONFIRM_UNCHECKED),
-      String(entry.revisionMemo || "")
-    ];
-    hSheet.getRange(rowNum, 1, 1, HISTORY_HEADERS_V25.length).setValues([rowVals]);
-    try {
-      hSheet.getRange(rowNum, HCOL_KAKAO_ID + 1).setNumberFormat("@");
-      hSheet.getRange(rowNum, HCOL_PHONE + 1).setNumberFormat("@");
-    } catch (fmtErr) {}
+    var hSchema = getControlSchema_(hSheet);
+    var rowNum = Math.max(hSchema.headerRow + 1, hSheet.getLastRow() + 1);
+    var nowMs = new Date().getTime();
+    var rec = {
+      rowNum: rowNum,
+      channelName: String(entry.channelName || ""),
+      channelId: String(entry.channelId || ""),
+      channelKey: normalizeChannelKey_(entry.channelName || "", entry.channelId || ""),
+      role: normalizeRole_(entry.role || ROLE_MASTER, entry.tier),
+      realName: String(entry.realName || ""),
+      kakaoNickname: String(entry.kakaoNickname || ""),
+      phone: normalizePhone_(entry.phone || ""),
+      plan: normalizeTier_(entry.tier),
+      personalTotalUsed: Number(entry.round) || 1,
+      personalMonthlyUsed: 1,
+      activeMonth: normalizeYearMonth_(entry.createdAt || "") || getCurrentYearMonth_(),
+      settingStatus: String(entry.confirmStatus || CONFIRM_DONE),
+      createdAt: formatCellTimestamp_(entry.createdAt || getShortNowDisplay_()),
+      createdAtMs: nowMs,
+      registeredAt: formatCellTimestamp_(entry.createdAt || getShortNowDisplay_()),
+      note: String(entry.note || ""),
+      kakaoId: String(entry.kakaoUserId || ""),
+      industry: String(entry.industry || ""),
+      fileId: String(entry.fileId || ""),
+      driveLink: String(entry.driveLink || ""),
+      proposalUrl: String(entry.proposalUrl || ""),
+      revisionMemo: String(entry.revisionMemo || ""),
+      campaignSummary: String(entry.campaignSummary || ""),
+      appliedQuestions: String(entry.appliedQuestions || ""),
+      appliedTags: String(entry.appliedTags || ""),
+      partnerRequest: String(entry.partnerRequest || entry.revisionMemo || ""),
+      statusLog: String(entry.statusLog || ""),
+      v55RowMode: entry.fileId ? "CAMPAIGN" : "LEGACY",
+      legacyMonthlyBonus: 0,
+      legacyTotalBonus: 0,
+      legacyBonusMonth: ""
+    };
+    var rowVals = serializeControlRow_(rec, hSchema);
+    hSheet.getRange(rowNum, 1, 1, hSchema.colCount).setValues([rowVals]);
+    ensureRowDropdowns_(hSheet, rowNum);
     enforceCompactControlTowerRow_(hSheet, rowNum);
+    sortCampaignHistorySheet_(hSheet);
     return rowNum;
   } catch (err) {
     Logger.log("[appendCampaignHistoryRow_ Warning] " + err);
@@ -2473,143 +3489,71 @@ function appendCampaignHistoryRow_(entry) {
 }
 
 /* =========================================================================
- * 기존 중복 행 자동 병합 정리 (1인 1행 Strict Upsert 보증 — 헤더 동적 매핑)
- *  - 동일 kakao_user_id (또는 유효 전화번호) 중복 행만 병합 (같은 채널 다른 사람은 유지!)
+ * [V5.5] 중복 행 안전 정리 (다중 캠페인 개별 보존: 서로 다른 fileId 행은 절대 병합하지 않음!)
+ *  - 동일 fileId 완전 중복 행 또는 동일인의 빈(fileId 공백) 유령 로그인 중복 행만 정리
  * ========================================================================= */
 function deduplicateControlTowerRows_(sheet, headerRow) {
   var result = { mergedGroups: 0, deletedRows: 0 };
   if (!sheet) return result;
   try {
     var schema = getControlSchema_(sheet, headerRow);
-    var loaded = readAllControlRecords_(sheet, schema);
+    var loaded = readAllControlRecords_(sheet, schema, "CONTROL");
     var records = loaded.records;
     if (records.length <= 1) return result;
 
-    var groups = [];
-    var uidToGroup = {};
-    var phoneToGroup = {};
+    var dupGroupsMap = {};
+    var dupGroupsList = [];
+
+    function pushDupGroup_(key, rec) {
+      if (!dupGroupsMap[key]) {
+        dupGroupsMap[key] = { key: key, items: [] };
+        dupGroupsList.push(dupGroupsMap[key]);
+      }
+      dupGroupsMap[key].items.push(rec);
+    }
 
     for (var i = 0; i < records.length; i++) {
       var rec = records[i];
-      var rUid = String(rec.kakaoId || "").trim();
-      var rPhone = normalizePhone_(rec.phone || "");
-      var hasValidPhone = isValidPhoneForMatch_(rPhone);
-      if (!rUid && !hasValidPhone) continue;
-
-      var gIdx = -1;
-      if (rUid && uidToGroup.hasOwnProperty(rUid)) {
-        gIdx = uidToGroup[rUid];
-      } else if (hasValidPhone && phoneToGroup.hasOwnProperty(rPhone)) {
-        gIdx = phoneToGroup[rPhone];
+      var fid = cellToCleanString_(rec.fileId);
+      if (fid) {
+        // 동일 fileId가 2행 이상 중복 기록된 경우만 병합 (서로 다른 fileId 캠페인은 개별 보존!)
+        pushDupGroup_("FILE::" + fid, rec);
+      } else {
+        var rUid = cellToCleanString_(rec.kakaoId);
+        var rPhone = normalizePhone_(rec.phone || "");
+        var hasValidPhone = isValidPhoneForMatch_(rPhone);
+        if (rUid) {
+          pushDupGroup_("EMPTY_UID::" + rUid, rec);
+        } else if (hasValidPhone) {
+          pushDupGroup_("EMPTY_PH::" + rPhone, rec);
+        }
       }
-
-      if (gIdx === -1) {
-        gIdx = groups.length;
-        groups.push({ items: [] });
-      }
-      groups[gIdx].items.push(rec);
-      if (rUid) uidToGroup[rUid] = gIdx;
-      if (hasValidPhone) phoneToGroup[rPhone] = gIdx;
     }
 
     var rowsToDelete = [];
-
-    for (var g = 0; g < groups.length; g++) {
-      var items = groups[g].items;
+    for (var g = 0; g < dupGroupsList.length; g++) {
+      var items = dupGroupsList[g].items;
       if (items.length <= 1) continue;
 
       result.mergedGroups++;
       var keepRec = items[0];
-      var latestRec = items[items.length - 1];
-      var merged = JSON.parse(JSON.stringify(latestRec));
-
+      var merged = JSON.parse(JSON.stringify(items[items.length - 1]));
       var bestTier = TIER_LEAD;
-      var bestRole = ROLE_MASTER;
-      var hasExplicitAdmin = false;
-      var hasExplicitMaster = false;
-      var maxTotal = 0;
-      var latestMonth = "";
-      var latestMonthly = 0;
-      var distinctFiles = {};
-      var distinctFileCount = 0;
-      var bestUid = "";
-      var bestName = "";
-      var bestNick = "";
-      var bestPhone = "";
-      var bestChannel = "";
-      var bestChannelId = "";
-      var bestIndustry = "";
-      var bestProposalUrl = "";
-      var bestDriveLink = "";
-      var bestFileId = "";
-      var bestNote = "";
-      var combinedLogs = [];
-
       for (var k = 0; k < items.length; k++) {
         var r = items[k];
-        if (r.kakaoId && (!bestUid || r.kakaoId.indexOf("LEGACY_") !== 0)) bestUid = r.kakaoId;
-        if (r.realName && r.realName !== "고객님" && r.realName !== "대표님") bestName = r.realName;
-        else if (r.realName && !bestName) bestName = r.realName;
-        if (r.kakaoNickname) bestNick = r.kakaoNickname;
-        if (isValidPhoneForMatch_(r.phone)) bestPhone = r.phone;
-        else if (r.phone && !bestPhone) bestPhone = r.phone;
-        if (r.channelName) bestChannel = r.channelName;
-        if (r.channelId) bestChannelId = r.channelId;
-        if (r.industry) bestIndustry = r.industry;
-        if (r.note) bestNote = r.note;
         if (tierRank_(r.plan) > tierRank_(bestTier)) bestTier = r.plan;
-        if (r.role === ROLE_ADMIN) hasExplicitAdmin = true;
-        if (r.role === ROLE_MASTER) hasExplicitMaster = true;
-        if (r.personalTotalUsed > maxTotal) maxTotal = r.personalTotalUsed;
-        if (r.fileId && !distinctFiles[r.fileId]) {
-          distinctFiles[r.fileId] = true;
-          distinctFileCount++;
-        }
-        if (r.fileId) {
-          bestFileId = r.fileId;
-          if (r.proposalUrl) bestProposalUrl = r.proposalUrl;
-          if (r.driveLink) bestDriveLink = r.driveLink;
-        }
-        var mon = r.activeMonth || normalizeYearMonth_(r.createdAt);
-        if (!latestMonth || mon > latestMonth) {
-          latestMonth = mon;
-          latestMonthly = r.personalMonthlyUsed;
-        } else if (mon === latestMonth && r.personalMonthlyUsed > latestMonthly) {
-          latestMonthly = r.personalMonthlyUsed;
-        }
-        if (r.statusLog) combinedLogs.push(r.statusLog);
+        if (r.kakaoId && !merged.kakaoId) merged.kakaoId = r.kakaoId;
+        if (r.realName && (!merged.realName || merged.realName === "고객님")) merged.realName = r.realName;
+        if (r.kakaoNickname && !merged.kakaoNickname) merged.kakaoNickname = r.kakaoNickname;
+        if (isValidPhoneForMatch_(r.phone) && !isValidPhoneForMatch_(merged.phone)) merged.phone = r.phone;
+        if (r.channelName && !merged.channelName) merged.channelName = r.channelName;
+        if (r.note && !merged.note) merged.note = r.note;
+        if (r.personalTotalUsed > merged.personalTotalUsed) merged.personalTotalUsed = r.personalTotalUsed;
+        if (r.personalMonthlyUsed > merged.personalMonthlyUsed) merged.personalMonthlyUsed = r.personalMonthlyUsed;
       }
-
-      bestRole = normalizeRole_(hasExplicitMaster ? ROLE_MASTER : (hasExplicitAdmin ? ROLE_ADMIN : ROLE_MASTER), bestTier);
-      var accurateTotal = Math.max(maxTotal, distinctFileCount);
-      var accurateMonthly = Math.min(accurateTotal, Math.max(latestMonthly, (latestMonth === getCurrentYearMonth_() && distinctFileCount > 0 && latestMonthly === 0) ? 1 : latestMonthly));
-
-      merged.kakaoId = bestUid || merged.kakaoId;
-      merged.realName = bestName || merged.realName;
-      merged.kakaoNickname = bestNick || merged.kakaoNickname;
-      merged.phone = bestPhone || merged.phone;
-      merged.channelName = bestChannel || merged.channelName;
-      merged.channelId = bestChannelId || merged.channelId;
-      merged.channelKey = normalizeChannelKey_(merged.channelName, merged.channelId);
-      merged.industry = bestIndustry || merged.industry;
       merged.plan = bestTier;
-      merged.role = bestRole;
-      merged.personalTotalUsed = accurateTotal;
-      merged.personalMonthlyUsed = accurateMonthly;
-      merged.activeMonth = latestMonth || getCurrentYearMonth_();
-      merged.proposalUrl = bestProposalUrl || merged.proposalUrl;
-      merged.driveLink = bestDriveLink || merged.driveLink;
-      merged.fileId = bestFileId || merged.fileId;
-      merged.note = bestNote || merged.note;
-
-      var mergedLogText = combinedLogs.join("\n");
-      if (mergedLogText.length > 1700) {
-        mergedLogText = mergedLogText.slice(mergedLogText.length - 1700);
-      }
-      merged.statusLog = appendLogEntry_(
-        mergedLogText,
-        "자동정리: 동일인 중복 행 " + items.length + "건 1인1행 병합 완료 (플랜:" + bestTier + " / 누적:" + accurateTotal + "회)"
-      );
+      merged.role = normalizeRole_(merged.role, bestTier);
+      merged.channelKey = normalizeChannelKey_(merged.channelName, merged.channelId);
 
       var serialized = serializeControlRow_(merged, schema);
       sheet.getRange(keepRec.rowNum, 1, 1, schema.colCount).setValues([serialized]);
@@ -2639,6 +3583,7 @@ function findUserRowsInControlSheet_(sheet, headerRow, kakaoUserId, normPhone) {
     matchedIndices: [],
     latestRowNumber: -1,
     openEmptyFileRowNumber: -1,
+    openEmptyFileRecord: null,
     bestTier: TIER_LEAD,
     bestRole: ROLE_MASTER,
     maxTotalUsed: 0,
@@ -2651,13 +3596,14 @@ function findUserRowsInControlSheet_(sheet, headerRow, kakaoUserId, normPhone) {
 
   if (!sheet) return result;
   var schema = getControlSchema_(sheet, headerRow);
-  var loaded = readAllControlRecords_(sheet, schema);
+  var loaded = readAllControlRecords_(sheet, schema, "CONTROL");
   result.schema = schema;
   result.allRecords = loaded.records;
 
   var targetUid = String(kakaoUserId || "").trim();
   var targetPhone = normalizePhone_(normPhone || "");
   var targetPhoneValid = isValidPhoneForMatch_(targetPhone);
+  var bestTs = -1;
 
   for (var i = 0; i < loaded.records.length; i++) {
     var rec = loaded.records[i];
@@ -2666,11 +3612,16 @@ function findUserRowsInControlSheet_(sheet, headerRow, kakaoUserId, normPhone) {
     if (!uidMatch && !phoneMatch) continue;
 
     result.matchedIndices.push(rec.rowNum);
-    result.latestRowNumber = rec.rowNum;
-    result.latestRecord = rec;
+    var rTs = getEffectiveSortTimestampMs_(rec);
+    if (result.latestRecord === null || rTs >= bestTs) {
+      bestTs = rTs;
+      result.latestRowNumber = rec.rowNum;
+      result.latestRecord = rec;
+    }
 
     if (!rec.fileId && result.openEmptyFileRowNumber === -1) {
       result.openEmptyFileRowNumber = rec.rowNum;
+      result.openEmptyFileRecord = rec;
     }
     if (tierRank_(rec.plan) > tierRank_(result.bestTier)) {
       result.bestTier = rec.plan;
@@ -2692,6 +3643,123 @@ function findUserRowsInControlSheet_(sheet, headerRow, kakaoUserId, normPhone) {
   }
 
   return result;
+}
+
+/**
+ * [V5.5] 관제탑 + 캠페인접수이력 양 시트 통합 사용자 조회
+ *  - 관제탑 행을 모두 완료로 이관해 0건이더라도 캠페인접수이력에서 플랜/역할/채널명 승계
+ *  - 양 시트 고유 fileId + 레거시 보정 합산 사용량 산출
+ */
+function findUserRowsAcrossSheets_(ss, controlSheet, headerRow, kakaoUserId, normPhone, currentMonthOpt) {
+  var currentMonth = currentMonthOpt || getCurrentYearMonth_();
+  var cSchema = controlSheet ? getControlSchema_(controlSheet, headerRow) : null;
+  var cLoaded = controlSheet ? readAllControlRecords_(controlSheet, cSchema, "CONTROL") : { schema: null, records: [] };
+  var hLoaded = readAllHistoryRecords_(ss);
+  var combinedRecords = cLoaded.records.concat(hLoaded.records || []);
+
+  var targetUid = String(kakaoUserId || "").trim();
+  var targetPhone = normalizePhone_(normPhone || "");
+  var targetPhoneValid = isValidPhoneForMatch_(targetPhone);
+
+  var controlMatched = [];
+  var historyMatched = [];
+  var openEmptyFileRowNumber = -1;
+  var openEmptyFileRecord = null;
+  var latestControlRecord = null;
+  var latestControlTs = -1;
+  var latestHistoryRecord = null;
+  var latestHistoryTs = -1;
+  var bestTier = TIER_LEAD;
+  var latestLastMonth = "";
+
+  for (var i = 0; i < combinedRecords.length; i++) {
+    var rec = combinedRecords[i];
+    var uidMatch = (targetUid !== "" && rec.kakaoId !== "" && rec.kakaoId === targetUid);
+    var phoneMatch = (targetPhoneValid && isValidPhoneForMatch_(rec.phone) && rec.phone === targetPhone);
+    if (!uidMatch && !phoneMatch) continue;
+
+    if (tierRank_(rec.plan) > tierRank_(bestTier)) {
+      bestTier = rec.plan;
+    }
+    var rMonth = normalizeYearMonth_(rec.createdAt) || normalizeYearMonth_(rec.activeMonth);
+    if (rMonth && (!latestLastMonth || rMonth > latestLastMonth)) {
+      latestLastMonth = rMonth;
+    }
+
+    var rTs = getEffectiveSortTimestampMs_(rec);
+    if (rec._sourceSheet === "HISTORY") {
+      historyMatched.push(rec);
+      if (latestHistoryRecord === null || rTs >= latestHistoryTs) {
+        latestHistoryTs = rTs;
+        latestHistoryRecord = rec;
+      }
+    } else {
+      controlMatched.push(rec);
+      if (!rec.fileId && openEmptyFileRowNumber === -1) {
+        openEmptyFileRowNumber = rec.rowNum;
+        openEmptyFileRecord = rec;
+      }
+      if (latestControlRecord === null || rTs >= latestControlTs) {
+        latestControlTs = rTs;
+        latestControlRecord = rec;
+      }
+    }
+  }
+
+  var latestProfileRecord = null;
+  if (latestControlRecord && latestHistoryRecord) {
+    // 관제탑 활성 행과 이력 행이 모두 있을 때: 최신 시각 우선 (단, 채널/역할 보강을 위해 두 기록 참조)
+    latestProfileRecord = (latestControlTs >= latestHistoryTs) ? latestControlRecord : latestHistoryRecord;
+  } else {
+    latestProfileRecord = latestControlRecord || latestHistoryRecord || null;
+  }
+
+  // 양 시트 통합 사용량 산출 (고유 fileId 중복 제거 + 레거시 보정)
+  var usageState = computeCombinedUserAndChannelUsage_(combinedRecords, currentMonth);
+  var matchedUserBucket = null;
+  var allUserKeys = Object.keys(usageState.byUserKey);
+  for (var uk = 0; uk < allUserKeys.length; uk++) {
+    var ub = usageState.byUserKey[allUserKeys[uk]];
+    var uMatch = (targetUid !== "" && ub.kakaoId === targetUid) ||
+      (targetPhoneValid && ub.phone && ub.phone === targetPhone);
+    if (uMatch) {
+      matchedUserBucket = ub;
+      break;
+    }
+  }
+
+  var combinedTotalUsed = matchedUserBucket ? matchedUserBucket.totalUsed : 0;
+  var combinedMonthlyUsed = matchedUserBucket ? matchedUserBucket.monthlyUsed : 0;
+  var matchedIndices = [];
+  for (var ci = 0; ci < controlMatched.length; ci++) {
+    matchedIndices.push(controlMatched[ci].rowNum);
+  }
+
+  return {
+    schema: cLoaded.schema,
+    historySheet: hLoaded.sheet,
+    controlRecords: cLoaded.records,
+    historyRecords: hLoaded.records,
+    combinedRecords: combinedRecords,
+    allRecords: combinedRecords,
+    matchedIndices: matchedIndices,
+    controlMatchedRecords: controlMatched,
+    historyMatchedRecords: historyMatched,
+    hasAnyHistoryOrControl: (controlMatched.length > 0 || historyMatched.length > 0),
+    latestRowNumber: latestControlRecord ? latestControlRecord.rowNum : -1,
+    latestRecord: latestControlRecord,
+    latestHistoryRecord: latestHistoryRecord,
+    latestProfileRecord: latestProfileRecord,
+    openEmptyFileRowNumber: openEmptyFileRowNumber,
+    openEmptyFileRecord: openEmptyFileRecord,
+    bestTier: bestTier,
+    bestRole: latestProfileRecord ? normalizeRole_(latestProfileRecord.role, bestTier) : ROLE_MASTER,
+    maxTotalUsed: combinedTotalUsed,
+    latestMonthlyUsed: combinedMonthlyUsed,
+    latestLastMonth: combinedMonthlyUsed > 0 ? currentMonth : (latestLastMonth || currentMonth),
+    usageState: usageState,
+    userBucket: matchedUserBucket
+  };
 }
 
 function resolveChannelAndRoleForUser_(allRecords, currentRec, reqChannelName, reqChannelId, reqRole, currentTier, kakaoUserId, normPhone) {
@@ -2756,7 +3824,7 @@ function resolveChannelAndRoleForUser_(allRecords, currentRec, reqChannelName, r
 }
 
 /**
- * 카카오싱크 인증 & PRO 채널 합산 쿼터 서버단 강제 검증 엔트리포인트
+ * 카카오싱크 인증 & PRO 채널 합산 쿼터 서버단 강제 검증 엔트리포인트 (V5.5 양 시트 통합 조회)
  */
 function verifyUserAndQuota(body) {
   var req = body || {};
@@ -2853,7 +3921,7 @@ function verifyUserAndQuota(body) {
     profile.kakao_nickname = reqNick;
   }
 
-  // 3) 통합 관제탑 시트 조회/자동 기록, PRO 역할 매칭, 채널 합산 쿼터 검증 및 마스터->관리자 정렬
+  // 3) 관제탑 + 캠페인접수이력 양 시트 통합 조회, 플랜/역할/채널명 승계, 합산 쿼터 검증 및 최신순 정렬
   var lock = LockService.getScriptLock();
   var locked = lock.tryLock(10000);
   try {
@@ -2867,10 +3935,12 @@ function verifyUserAndQuota(body) {
       };
     }
 
+    var ss = (typeof sheet.getParent === "function") ? (sheet.getParent() || getControlSpreadsheet_()) : getControlSpreadsheet_();
     var headerRow = detectControlHeaderRow_(sheet);
     deduplicateControlTowerRows_(sheet, headerRow);
-    var lookup = findUserRowsInControlSheet_(sheet, headerRow, profile.kakao_user_id, profile.phone);
+    var lookup = findUserRowsAcrossSheets_(ss, sheet, headerRow, profile.kakao_user_id, profile.phone, currentMonth);
     var schema = lookup.schema || getControlSchema_(sheet, headerRow);
+    var nowMs = new Date().getTime();
     var nowShort = getShortNowDisplay_();
     var reqChannelName = String(req.channelName || req.channel_name || req.businessName || "").trim();
     var reqChannelId = String(req.channelId || req.channel_id || "").trim();
@@ -2881,15 +3951,16 @@ function verifyUserAndQuota(body) {
     var channelName = reqChannelName;
     var channelId = reqChannelId;
     var channelKey = normalizeChannelKey_(channelName, channelId);
-    var totalUsed = 0;
-    var monthlyUsed = 0;
-    var lastMonth = currentMonth;
+    var totalUsed = lookup.maxTotalUsed || 0;
+    var monthlyUsed = lookup.latestMonthlyUsed || 0;
+    var lastMonth = lookup.latestLastMonth || currentMonth;
 
-    if (lookup.matchedIndices.length === 0) {
+    if (!lookup.hasAnyHistoryOrControl) {
+      // 최초 신규 사용자: 관제탑에 1행 생성 (fileId 공백, v55RowMode="LOGIN")
       var legacyTier = lookupLegacyApprovedTier_(profile.phone, profile.email);
       var baseTier = legacyTier || (req.plan || req.tier ? normalizeTier_(req.plan || req.tier) : TIER_LEAD);
       var resolvedNew = resolveChannelAndRoleForUser_(
-        lookup.allRecords, null, reqChannelName, reqChannelId, reqRole, baseTier, profile.kakao_user_id, profile.phone
+        lookup.combinedRecords, null, reqChannelName, reqChannelId, reqRole, baseTier, profile.kakao_user_id, profile.phone
       );
       tier = resolvedNew.tier;
       role = resolvedNew.role;
@@ -2913,6 +3984,7 @@ function verifyUserAndQuota(body) {
         activeMonth: currentMonth,
         settingStatus: CONFIRM_UNCHECKED,
         createdAt: nowShort,
+        createdAtMs: nowMs,
         registeredAt: nowShort,
         note: "",
         kakaoId: profile.kakao_user_id,
@@ -2925,6 +3997,10 @@ function verifyUserAndQuota(body) {
         appliedQuestions: "",
         appliedTags: "",
         partnerRequest: "",
+        v55RowMode: "LOGIN",
+        legacyMonthlyBonus: 0,
+        legacyTotalBonus: 0,
+        legacyBonusMonth: "",
         statusLog: appendLogEntry_("", "카카오싱크 최초 인증 (" + formatPlanDisplay_(tier) + " · " + role + (profile.kakaoNickname ? (" · 닉네임:" + profile.kakaoNickname) : "") + ")"),
         circuitBreaker: "",
         billingMeta: {}
@@ -2933,11 +4009,82 @@ function verifyUserAndQuota(body) {
       sheet.getRange(newRowNum, 1, 1, schema.colCount).setValues([initRowArr]);
       ensureRowDropdowns_(sheet, newRowNum);
       enforceCompactControlTowerRow_(sheet, newRowNum);
+    } else if (lookup.controlMatchedRecords.length === 0) {
+      // 모든 이전 캠페인이 [완료] 처리되어 캠페인접수이력에만 존재하는 재방문 파트너 -> 이력에서 플랜/역할/채널명 승계!
+      var histProfile = lookup.latestHistoryRecord || lookup.latestProfileRecord;
+      var resolvedReturning = resolveChannelAndRoleForUser_(
+        lookup.combinedRecords, histProfile, reqChannelName, reqChannelId, reqRole, lookup.bestTier, profile.kakao_user_id, profile.phone
+      );
+      tier = resolvedReturning.tier;
+      role = resolvedReturning.role;
+      channelName = resolvedReturning.channelName;
+      channelId = resolvedReturning.channelId;
+      channelKey = resolvedReturning.channelKey;
+      if (!profile.kakaoNickname && histProfile && histProfile.kakaoNickname) {
+        profile.kakaoNickname = histProfile.kakaoNickname;
+      }
+
+      // 사전 쿼터가 남아 있을 때만 깔끔한 단일 활성 대기 행(v55RowMode="LOGIN") 생성 (유령 중복 행 방지)
+      var preChMap = lookup.usageState ? lookup.usageState.byChannel : computeChannelUsageMap_(lookup.combinedRecords, currentMonth);
+      var preChBucket = (tier === TIER_PRO && channelKey && preChMap[channelKey]) ? preChMap[channelKey] : null;
+      var preCheckQuota = evaluateQuota_(tier, totalUsed, monthlyUsed, lastMonth, currentMonth, {
+        role: role,
+        channelName: channelName,
+        channelKey: channelKey,
+        channelMonthlyUsed: preChBucket ? preChBucket.totalMonthlyUsed : monthlyUsed,
+        masterMonthlyUsed: preChBucket ? preChBucket.masterMonthlyUsed : (role === ROLE_MASTER ? monthlyUsed : 0),
+        adminMonthlyUsed: preChBucket ? preChBucket.adminMonthlyUsed : (role === ROLE_ADMIN ? monthlyUsed : 0),
+        memberCount: preChBucket ? preChBucket.memberCount : 1
+      });
+
+      if (preCheckQuota.allowed) {
+        var retRowNum = Math.max(headerRow + 1, sheet.getLastRow() + 1);
+        var retRec = {
+          rowNum: retRowNum,
+          channelName: channelName,
+          channelId: channelId,
+          channelKey: channelKey,
+          role: role,
+          realName: profile.name || (histProfile ? histProfile.realName : "파트너님"),
+          kakaoNickname: profile.kakaoNickname || (histProfile ? histProfile.kakaoNickname : ""),
+          phone: profile.phone || (histProfile ? histProfile.phone : ""),
+          plan: tier,
+          personalTotalUsed: totalUsed,
+          personalMonthlyUsed: monthlyUsed,
+          activeMonth: currentMonth,
+          settingStatus: CONFIRM_UNCHECKED,
+          createdAt: nowShort,
+          createdAtMs: nowMs,
+          registeredAt: (histProfile && histProfile.registeredAt) || nowShort,
+          note: "",
+          kakaoId: profile.kakao_user_id || (histProfile ? histProfile.kakaoId : ""),
+          industry: String(req.industry || (histProfile ? histProfile.industry : "")).trim(),
+          fileId: "",
+          driveLink: "",
+          proposalUrl: "",
+          revisionMemo: "",
+          campaignSummary: "",
+          appliedQuestions: "",
+          appliedTags: "",
+          partnerRequest: "",
+          v55RowMode: "LOGIN",
+          legacyMonthlyBonus: 0,
+          legacyTotalBonus: 0,
+          legacyBonusMonth: "",
+          statusLog: appendLogEntry_("", "캠페인접수이력 등급 승계 재인증 (" + formatPlanDisplay_(tier) + " · " + role + " / 당월 " + monthlyUsed + "회)"),
+          circuitBreaker: "",
+          billingMeta: {}
+        };
+        sheet.getRange(retRowNum, 1, 1, schema.colCount).setValues([serializeControlRow_(retRec, schema)]);
+        ensureRowDropdowns_(sheet, retRowNum);
+        enforceCompactControlTowerRow_(sheet, retRowNum);
+      }
     } else {
-      var targetRec = lookup.latestRecord;
-      var targetRowNum = lookup.latestRowNumber;
+      // 관제탑에 기존 행 존재: 빈 fileId 행이 있으면 그 행, 없으면 최신 활성 행의 프로필만 안전 보강 (기존 fileId 덮어쓰지 않음)
+      var targetRec = lookup.openEmptyFileRecord || lookup.latestRecord;
+      var targetRowNum = targetRec.rowNum;
       var resolvedExist = resolveChannelAndRoleForUser_(
-        lookup.allRecords, targetRec, reqChannelName, reqChannelId, reqRole, lookup.bestTier, profile.kakao_user_id, profile.phone
+        lookup.combinedRecords, lookup.latestProfileRecord || targetRec, reqChannelName, reqChannelId, reqRole, lookup.bestTier, profile.kakao_user_id, profile.phone
       );
       tier = resolvedExist.tier;
       role = resolvedExist.role;
@@ -2945,11 +4092,6 @@ function verifyUserAndQuota(body) {
       channelId = resolvedExist.channelId;
       channelKey = resolvedExist.channelKey;
 
-      totalUsed = lookup.maxTotalUsed;
-      lastMonth = lookup.latestLastMonth || normalizeYearMonth_(targetRec.createdAt) || currentMonth;
-      monthlyUsed = (lastMonth === currentMonth) ? lookup.latestMonthlyUsed : 0;
-
-      // 실명/카톡닉네임/전화번호/kakaoId/채널/역할 보강 & 월 변경 시 당월사용횟수 0 자동 리셋
       var updatedRec = JSON.parse(JSON.stringify(targetRec));
       if (!updatedRec.kakaoId && profile.kakao_user_id) updatedRec.kakaoId = profile.kakao_user_id;
       if (profile.name && (!updatedRec.realName || updatedRec.realName === "고객님" || updatedRec.realName === "대표님")) {
@@ -2968,10 +4110,9 @@ function verifyUserAndQuota(body) {
       updatedRec.channelKey = channelKey;
       updatedRec.plan = tier;
       updatedRec.role = role;
-      if (lastMonth !== currentMonth && isPaidTier_(tier)) {
+      if (lastMonth !== currentMonth && isPaidTier_(tier) && monthlyUsed === 0) {
         updatedRec.personalMonthlyUsed = 0;
         updatedRec.activeMonth = currentMonth;
-        monthlyUsed = 0;
       }
 
       var updatedRowArr = serializeControlRow_(updatedRec, schema);
@@ -2980,15 +4121,21 @@ function verifyUserAndQuota(body) {
       enforceCompactControlTowerRow_(sheet, targetRowNum);
     }
 
-    // 동일 채널 연속 배치 & 마스터(위) -> 관리자(아래) 자동 정렬 + PRO 합산 사용횟수 갱신
+    // 동일 채널 최신순 배치 & 마스터(위) -> 관리자(아래) 자동 정렬 + 양 시트 통합 PRO 합산 사용횟수 갱신
     if (schema.isSimpleV5) {
       sortAndGroupControlTowerRows(sheet);
     }
 
-    // 최신 시트 기준 PRO 채널 합산 사용량 재산출
-    var refreshedLoaded = readAllControlRecords_(sheet, schema);
-    var chUsageMap = computeChannelUsageMap_(refreshedLoaded.records, currentMonth);
+    // 최신 양 시트(관제탑 + 캠페인접수이력) 기준 PRO 채널 합산 사용량 재산출
+    var refreshedCombined = readCombinedControlAndHistoryRecords_(ss, sheet);
+    var usageAfter = computeCombinedUserAndChannelUsage_(refreshedCombined.combinedRecords, currentMonth);
+    var chUsageMap = usageAfter.byChannel;
     var chBucket = (tier === TIER_PRO && channelKey && chUsageMap[channelKey]) ? chUsageMap[channelKey] : null;
+    var postLookupUser = findUserRowsAcrossSheets_(ss, sheet, headerRow, profile.kakao_user_id, profile.phone, currentMonth);
+    totalUsed = postLookupUser.maxTotalUsed;
+    monthlyUsed = postLookupUser.latestMonthlyUsed;
+    lastMonth = postLookupUser.latestLastMonth;
+
     var channelQuotaCtx = {
       role: role,
       channelName: channelName,
@@ -3199,7 +4346,10 @@ function listPaidCampaigns_() {
   }
 
   var currentMonth = getCurrentYearMonth_();
-  var chUsageMap = computeChannelUsageMap_(records, currentMonth);
+  var ss = (typeof sheet.getParent === "function") ? (sheet.getParent() || getControlSpreadsheet_()) : getControlSpreadsheet_();
+  var combined = readCombinedControlAndHistoryRecords_(ss, sheet);
+  var usageState = computeCombinedUserAndChannelUsage_(combined.combinedRecords, currentMonth);
+  var chUsageMap = usageState.byChannel;
   var paidList = [];
 
   for (var i = 0; i < records.length; i++) {
@@ -3217,10 +4367,13 @@ function listPaidCampaigns_() {
     var createdDisplay = formatCellTimestamp_(rec.createdAt) || (fMeta ? fMeta.createdTime : "");
     var labelBase = channelName || realName || "파트너";
     var fallbackName = "[" + formatPlanDisplay_(tier) + "] " + labelBase + (industry ? ("_" + industry) : "") + ".json";
-    var tsVal = fMeta ? fMeta.ts : (parseTimestampMs_(createdDisplay) || (i + 1));
+    var tsVal = getEffectiveSortTimestampMs_(rec) || (fMeta ? fMeta.ts : (parseTimestampMs_(createdDisplay) || (i + 1)));
 
     var chBucket = (tier === TIER_PRO && rec.channelKey && chUsageMap[rec.channelKey]) ? chUsageMap[rec.channelKey] : null;
-    var effMon = getEffectiveRecordMonthly_(rec, currentMonth);
+    var uKey = usageState.recToUserKey[i];
+    var uBucket = uKey ? usageState.byUserKey[uKey] : null;
+    var effMon = uBucket ? uBucket.monthlyUsed : getEffectiveRecordMonthly_(rec, currentMonth);
+    var effTot = uBucket ? uBucket.totalUsed : rec.personalTotalUsed;
 
     paidList.push({
       id: fileId,
@@ -3236,7 +4389,7 @@ function listPaidCampaigns_() {
       kakaoNickname: rec.kakaoNickname || "",
       phone: normalizePhone_(rec.phone || ""),
       industry: industry,
-      totalUsed: rec.personalTotalUsed,
+      totalUsed: effTot,
       monthlyUsed: effMon,
       channelMonthlyUsed: chBucket ? chBucket.totalMonthlyUsed : effMon,
       masterMonthlyUsed: chBucket ? chBucket.masterMonthlyUsed : effMon,
@@ -3345,31 +4498,30 @@ function handleLoadProposal_(fileId) {
       }
     }
 
-    // 메인 관제탑에 없는 이전 회차 fileId인 경우 [캠페인접수이력] 보조 탭에서 접수 상태/소유자 조회
+    // 메인 관제탑에 없는 완료/이전 회차 fileId인 경우 [캠페인접수이력] 탭에서 스키마 동적 조회
     if (!foundControlByFileId) {
-      var hSheetMeta = getControlSpreadsheet_() ? getControlSpreadsheet_().getSheetByName(SHEET_NAME_HISTORY) : null;
-      if (hSheetMeta && hSheetMeta.getLastRow() > 1) {
-        var hRows = hSheetMeta.getRange(2, 1, hSheetMeta.getLastRow() - 1, HISTORY_HEADERS_V25.length).getValues();
-        for (var hi = hRows.length - 1; hi >= 0; hi--) {
-          if (String(hRows[hi][HCOL_FILE_ID] || "").trim() === fileId) {
-            proposalMeta.tier = normalizeTier_(hRows[hi][HCOL_TIER]);
-            proposalMeta.liveTier = proposalMeta.tier;
-            liveTier = proposalMeta.tier;
-            proposalMeta.confirmStatus = String(hRows[hi][HCOL_CONFIRM_STATUS] || CONFIRM_UNCHECKED).trim();
-            proposalMeta.hasRevisionMemo = (String(hRows[hi][HCOL_REVISION_MEMO] || "").trim() !== "");
-            proposalMeta.createdAt = formatCellTimestamp_(hRows[hi][HCOL_CREATED_AT]) || proposalMeta.createdAt;
-            if (!lookupKakaoId) lookupKakaoId = String(hRows[hi][HCOL_KAKAO_ID] || "").trim();
-            if (!lookupPhone) lookupPhone = normalizePhone_(hRows[hi][HCOL_PHONE] || "");
-            break;
-          }
+      var hLoadedMeta = readAllHistoryRecords_(getControlSpreadsheet_());
+      for (var hi = 0; hi < hLoadedMeta.records.length; hi++) {
+        var hRec = hLoadedMeta.records[hi];
+        if (String(hRec.fileId || "").trim() === fileId) {
+          proposalMeta.tier = normalizeTier_(hRec.plan);
+          proposalMeta.liveTier = proposalMeta.tier;
+          liveTier = proposalMeta.tier;
+          proposalMeta.confirmStatus = String(hRec.settingStatus || CONFIRM_UNCHECKED).trim();
+          proposalMeta.hasRevisionMemo = (String(hRec.revisionMemo || "").trim() !== "");
+          proposalMeta.createdAt = formatCellTimestamp_(hRec.createdAt) || proposalMeta.createdAt;
+          if (!lookupKakaoId) lookupKakaoId = String(hRec.kakaoId || "").trim();
+          if (!lookupPhone) lookupPhone = normalizePhone_(hRec.phone || "");
+          break;
         }
       }
     }
 
-    // 이전 회차 fileId이거나 직접 fileId 매칭이 없더라도, 파트너캠페인관제탑 동일인 행의 실시간 플랜(liveTier) 최우선 적용
+    // 이전 회차 fileId이거나 직접 fileId 매칭이 없더라도, 양 시트 동일인 행의 실시간 플랜(liveTier) 최우선 적용
     if (sheet && !foundLiveControlTier && (lookupKakaoId || lookupPhone)) {
-      var ownerLookup = findUserRowsInControlSheet_(sheet, headerRow, lookupKakaoId, lookupPhone);
-      if (ownerLookup && ownerLookup.matchedIndices && ownerLookup.matchedIndices.length > 0) {
+      var ssLive = (typeof sheet.getParent === "function") ? (sheet.getParent() || getControlSpreadsheet_()) : getControlSpreadsheet_();
+      var ownerLookup = findUserRowsAcrossSheets_(ssLive, sheet, headerRow, lookupKakaoId, lookupPhone);
+      if (ownerLookup && ownerLookup.hasAnyHistoryOrControl) {
         liveTier = normalizeTier_(ownerLookup.bestTier);
         foundLiveControlTier = true;
         proposalMeta.tier = liveTier;
@@ -3491,23 +4643,28 @@ function handleSubmitCampaign_(body) {
 
   try {
     var sheet = getOrInitControlSheet_();
+    var ss = (sheet && typeof sheet.getParent === "function") ? (sheet.getParent() || getControlSpreadsheet_()) : getControlSpreadsheet_();
     var headerRow = sheet ? detectControlHeaderRow_(sheet) : 4;
     if (sheet) {
       deduplicateControlTowerRows_(sheet, headerRow);
     }
     var lookup = (sheet && (kakaoUserId || normPhone))
-      ? findUserRowsInControlSheet_(sheet, headerRow, kakaoUserId, normPhone)
+      ? findUserRowsAcrossSheets_(ss, sheet, headerRow, kakaoUserId, normPhone, currentMonth)
       : null;
     var schema = (lookup && lookup.schema) || (sheet ? getControlSchema_(sheet, headerRow) : null);
-    var allRecords = (lookup && lookup.allRecords) ? lookup.allRecords : (sheet ? readAllControlRecords_(sheet, schema).records : []);
-    var existingRec = (lookup && lookup.latestRecord) ? lookup.latestRecord : null;
+    var combinedRecords = (lookup && lookup.combinedRecords)
+      ? lookup.combinedRecords
+      : (sheet ? readCombinedControlAndHistoryRecords_(ss, sheet).combinedRecords : []);
+    var profileRec = (lookup && lookup.latestProfileRecord) ? lookup.latestProfileRecord : null;
+    var emptySlotRec = (lookup && lookup.openEmptyFileRecord) ? lookup.openEmptyFileRecord : null;
+    var emptySlotRowNum = (lookup && lookup.openEmptyFileRowNumber > 0) ? lookup.openEmptyFileRowNumber : -1;
 
     var currentTotalUsed = lookup ? lookup.maxTotalUsed : 0;
     var currentMonthlyUsed = lookup ? lookup.latestMonthlyUsed : 0;
     var lastUsedMonth = lookup ? lookup.latestLastMonth : "";
 
     var baseTier = TIER_LEAD;
-    if (lookup && lookup.matchedIndices.length > 0) {
+    if (lookup && lookup.hasAnyHistoryOrControl) {
       baseTier = lookup.bestTier;
     } else if (isAdminBypass) {
       baseTier = TIER_PRO;
@@ -3517,14 +4674,14 @@ function handleSubmitCampaign_(body) {
     }
 
     var resolvedCh = resolveChannelAndRoleForUser_(
-      allRecords, existingRec, reqChannelName, reqChannelId, reqRole, baseTier, kakaoUserId, normPhone
+      combinedRecords, profileRec, reqChannelName, reqChannelId, reqRole, baseTier, kakaoUserId, normPhone
     );
     userTier = resolvedCh.tier;
     userRole = resolvedCh.role;
     resolvedChannelName = resolvedCh.channelName;
     resolvedChannelKey = resolvedCh.channelKey;
 
-    var chUsageBefore = computeChannelUsageMap_(allRecords, currentMonth);
+    var chUsageBefore = computeChannelUsageMap_(combinedRecords, currentMonth);
     var chBucketBefore = (userTier === TIER_PRO && resolvedChannelKey && chUsageBefore[resolvedChannelKey])
       ? chUsageBefore[resolvedChannelKey]
       : null;
@@ -3568,7 +4725,9 @@ function handleSubmitCampaign_(body) {
     driveUrl = savedFile.getUrl();
     proposalUrl = buildProposalUrl_(fileId);
 
-    // (3) 횟수 차감 및 V5 통합 관제탑 기록 + 채널별 마스터->관리자 자동 정렬
+    // (3) [V5.5] 다중 캠페인 개별 보존:
+    //     - 사전등록/최초 로그인 빈 행(fileId 공백)이 있으면 해당 빈 행을 제자리 채움
+    //     - 이미 fileId가 있는 기존 캠페인이 있으면 덮어쓰지 않고 새 활성 캠페인 행으로 추가!
     var nextTotalUsed = currentTotalUsed + 1;
     var nextMonthlyUsed = effPrevPersonalMonthly + 1;
     var industryDisplay = String(
@@ -3576,48 +4735,72 @@ function handleSubmitCampaign_(body) {
     ).trim();
     var bizMeta = extractCampaignBusinessMeta_(payload);
 
-    var resolvedUid = kakaoUserId || ("LEGACY_" + (normPhone || tsFile));
+    var resolvedUid = kakaoUserId || (profileRec ? profileRec.kakaoId : "") || ("LEGACY_" + (normPhone || tsFile));
     var resolvedName = ownerName;
-    var resolvedPhone = normPhone || String(partner.phone || "");
-    var resolvedNick = kakaoNickname || (existingRec ? existingRec.kakaoNickname : "");
+    var resolvedPhone = normPhone || String(partner.phone || "") || (profileRec ? profileRec.phone : "");
+    var resolvedNick = kakaoNickname || (profileRec ? profileRec.kakaoNickname : "");
 
     if (sheet && schema) {
       try {
-        var targetRec = existingRec ? JSON.parse(JSON.stringify(existingRec)) : {
-          rowNum: -1,
-          channelName: "",
-          channelId: "",
-          channelKey: "",
-          role: ROLE_MASTER,
-          realName: "",
-          kakaoNickname: "",
-          phone: "",
-          plan: TIER_LEAD,
-          personalTotalUsed: 0,
-          personalMonthlyUsed: 0,
+        var fillEmptySlot = (emptySlotRowNum > 0 && emptySlotRec);
+        var preservedLegacyMonthly = 0;
+        var preservedLegacyTotal = 0;
+        var preservedLegacyMonth = "";
+        if (fillEmptySlot) {
+          if (typeof emptySlotRec.legacyMonthlyBonus === "number" && emptySlotRec.legacyMonthlyBonus > 0) {
+            preservedLegacyMonthly = emptySlotRec.legacyMonthlyBonus;
+            preservedLegacyMonth = emptySlotRec.legacyBonusMonth || currentMonth;
+          } else if (emptySlotRec.v55RowMode !== "LOGIN" && emptySlotRec.v55RowMode !== "CAMPAIGN") {
+            var emptyEffMon = getEffectiveRecordMonthly_(emptySlotRec, currentMonth);
+            if (emptyEffMon > 0) {
+              preservedLegacyMonthly = emptyEffMon;
+              preservedLegacyMonth = currentMonth;
+            }
+          }
+          if (typeof emptySlotRec.legacyTotalBonus === "number" && emptySlotRec.legacyTotalBonus > 0) {
+            preservedLegacyTotal = emptySlotRec.legacyTotalBonus;
+          } else if (emptySlotRec.v55RowMode !== "LOGIN" && emptySlotRec.v55RowMode !== "CAMPAIGN" && emptySlotRec.personalTotalUsed > 0) {
+            preservedLegacyTotal = emptySlotRec.personalTotalUsed;
+          }
+        }
+
+        var baseProfile = fillEmptySlot ? emptySlotRec : profileRec;
+        var targetRec = {
+          rowNum: fillEmptySlot ? emptySlotRowNum : -1,
+          channelName: (baseProfile && baseProfile.channelName) || "",
+          channelId: (baseProfile && baseProfile.channelId) || "",
+          channelKey: (baseProfile && baseProfile.channelKey) || "",
+          role: (baseProfile && baseProfile.role) || ROLE_MASTER,
+          realName: (baseProfile && baseProfile.realName) || "",
+          kakaoNickname: (baseProfile && baseProfile.kakaoNickname) || "",
+          phone: (baseProfile && baseProfile.phone) || "",
+          plan: (baseProfile && baseProfile.plan) || TIER_LEAD,
+          personalTotalUsed: nextTotalUsed,
+          personalMonthlyUsed: nextMonthlyUsed,
           activeMonth: currentMonth,
           settingStatus: CONFIRM_UNCHECKED,
           createdAt: tsShort,
-          registeredAt: tsShort,
-          note: "",
-          kakaoId: "",
-          industry: "",
-          fileId: "",
-          driveLink: "",
-          proposalUrl: "",
+          createdAtMs: now.getTime(),
+          registeredAt: (baseProfile && baseProfile.registeredAt) || tsShort,
+          note: (fillEmptySlot && emptySlotRec.note) ? emptySlotRec.note : "",
+          kakaoId: (baseProfile && baseProfile.kakaoId) || "",
+          industry: industryDisplay || (baseProfile && baseProfile.industry) || "",
+          fileId: fileId,
+          driveLink: driveUrl,
+          proposalUrl: proposalUrl,
           revisionMemo: "",
-          campaignSummary: "",
-          appliedQuestions: "",
-          appliedTags: "",
-          partnerRequest: "",
-          statusLog: "",
+          campaignSummary: bizMeta.campaignSummary || "",
+          appliedQuestions: bizMeta.appliedQuestions || "",
+          appliedTags: bizMeta.appliedTags || "",
+          partnerRequest: bizMeta.partnerRequest || "",
+          v55RowMode: "CAMPAIGN",
+          legacyMonthlyBonus: preservedLegacyMonthly,
+          legacyTotalBonus: preservedLegacyTotal,
+          legacyBonusMonth: preservedLegacyMonth,
+          statusLog: fillEmptySlot ? (emptySlotRec.statusLog || "") : "",
           circuitBreaker: "",
           billingMeta: {}
         };
-
-        var prevFileId = String(targetRec.fileId || "").trim();
-        var prevConfirm = String(targetRec.settingStatus || "").trim();
-        var prevMemo = String(targetRec.revisionMemo || "").trim();
 
         if (!targetRec.kakaoId || (resolvedUid && resolvedUid.indexOf("LEGACY_") !== 0)) {
           targetRec.kakaoId = resolvedUid;
@@ -3649,30 +4832,13 @@ function handleSubmitCampaign_(body) {
         targetRec.channelName = resolvedChannelName || targetRec.channelName;
         targetRec.channelId = resolvedCh.channelId || targetRec.channelId;
         targetRec.channelKey = normalizeChannelKey_(targetRec.channelName, targetRec.channelId);
-        targetRec.industry = industryDisplay || targetRec.industry;
-        targetRec.personalTotalUsed = nextTotalUsed;
-        targetRec.personalMonthlyUsed = nextMonthlyUsed;
-        targetRec.activeMonth = currentMonth;
-        targetRec.createdAt = tsShort;
-        if (!targetRec.registeredAt) targetRec.registeredAt = tsShort;
-        targetRec.settingStatus = CONFIRM_UNCHECKED;
-        targetRec.fileId = fileId;
-        targetRec.driveLink = driveUrl;
-        targetRec.proposalUrl = proposalUrl;
-        targetRec.campaignSummary = bizMeta.campaignSummary || targetRec.campaignSummary;
-        targetRec.appliedQuestions = bizMeta.appliedQuestions || targetRec.appliedQuestions;
-        targetRec.appliedTags = bizMeta.appliedTags || targetRec.appliedTags;
-        if (bizMeta.partnerRequest) targetRec.partnerRequest = bizMeta.partnerRequest;
 
         var logSummary = "캠페인 JSON 저장 완료 (" + formatPlanDisplay_(userTier) + " · " + targetRec.role + " / 본인 누적 " + nextTotalUsed + "회 · 당월 " + nextMonthlyUsed + "회 / fileId:" + fileId + ")";
-        if (prevFileId && prevFileId !== fileId) {
-          logSummary = "이전회차 아카이브(fileId:" + prevFileId + ", 상태:" + (prevConfirm || CONFIRM_UNCHECKED) + (prevMemo ? (", 메모:" + prevMemo.slice(0, 40)) : "") + ") -> " + logSummary;
-        }
         targetRec.statusLog = appendLogEntry_(targetRec.statusLog, logSummary);
 
         var rowValuesOut = serializeControlRow_(targetRec, schema);
-        if (lookup && lookup.matchedIndices.length > 0) {
-          writeRowNum = lookup.matchedIndices[0];
+        if (fillEmptySlot) {
+          writeRowNum = emptySlotRowNum;
           sheet.getRange(writeRowNum, 1, 1, schema.colCount).setValues([rowValuesOut]);
         } else {
           writeRowNum = Math.max(headerRow + 1, sheet.getLastRow() + 1);
@@ -3681,52 +4847,49 @@ function handleSubmitCampaign_(body) {
         ensureRowDropdowns_(sheet, writeRowNum);
         enforceCompactControlTowerRow_(sheet, writeRowNum);
 
-        // 동일 채널 연속 배치 & 마스터(위) -> 관리자(아래) 자동 정렬 + PRO 채널 합산 사용횟수 셀 동기화
+        // 관제탑 최신순·마스터->관리자 자동 정렬 + 양 시트 사용횟수 표기 동기화
         if (schema.isSimpleV5) {
           sortAndGroupControlTowerRows(sheet);
-          var postLookup = findUserRowsInControlSheet_(sheet, headerRow, resolvedUid, resolvedPhone);
-          if (postLookup && postLookup.latestRowNumber > 0) {
-            writeRowNum = postLookup.latestRowNumber;
+          var cAfterList = readAllControlRecords_(sheet, schema, "CONTROL").records;
+          for (var wi = 0; wi < cAfterList.length; wi++) {
+            if (cAfterList[wi].fileId === fileId) {
+              writeRowNum = cAfterList[wi].rowNum;
+              break;
+            }
+          }
+          if (ss && ss.getSheetByName(SHEET_NAME_HISTORY)) {
+            sortCampaignHistorySheet_(ss.getSheetByName(SHEET_NAME_HISTORY));
           }
         }
-
-        // 회차별 제안서·JSON 링크 보존용 보조 탭 [캠페인접수이력]에 건별 1행 기록
-        appendCampaignHistoryRow_({
-          createdAt: tsDisplay,
-          kakaoUserId: resolvedUid,
-          realName: resolvedName,
-          phone: resolvedPhone,
-          tier: userTier,
-          round: nextTotalUsed,
-          industry: industryDisplay,
-          proposalUrl: proposalUrl,
-          driveLink: driveUrl,
-          fileId: fileId,
-          confirmStatus: CONFIRM_UNCHECKED,
-          revisionMemo: ""
-        });
       } catch (sheetErr) {
         Logger.log("[Sheet Log Warning] " + sheetErr);
       }
     }
 
-    // 최종 정렬·갱신된 시트 기준 PRO 채널 합산 쿼터 반환
-    var afterRecords = (sheet && schema) ? readAllControlRecords_(sheet, schema).records : [];
-    var chUsageAfter = computeChannelUsageMap_(afterRecords, currentMonth);
+    // 최종 양 시트(관제탑 + 캠페인접수이력) 기준 PRO 채널 합산 쿼터 반환
+    var afterCombined = (sheet && schema) ? readCombinedControlAndHistoryRecords_(ss, sheet).combinedRecords : [];
+    var usageAfter = computeCombinedUserAndChannelUsage_(afterCombined, currentMonth);
+    var chUsageAfter = usageAfter.byChannel;
     var chBucketAfter = (userTier === TIER_PRO && resolvedChannelKey && chUsageAfter[resolvedChannelKey])
       ? chUsageAfter[resolvedChannelKey]
       : null;
+    var postUserLookup = (sheet && (resolvedUid || resolvedPhone))
+      ? findUserRowsAcrossSheets_(ss, sheet, headerRow, resolvedUid, resolvedPhone, currentMonth)
+      : null;
+    var finalTotalUsed = postUserLookup ? Math.max(nextTotalUsed, postUserLookup.maxTotalUsed) : nextTotalUsed;
+    var finalMonthlyUsed = postUserLookup ? Math.max(nextMonthlyUsed, postUserLookup.latestMonthlyUsed) : nextMonthlyUsed;
+
     var postChannelCtx = {
       role: userRole,
       channelName: resolvedChannelName,
       channelKey: resolvedChannelKey,
-      channelMonthlyUsed: chBucketAfter ? chBucketAfter.totalMonthlyUsed : nextMonthlyUsed,
-      masterMonthlyUsed: chBucketAfter ? chBucketAfter.masterMonthlyUsed : (userRole === ROLE_MASTER ? nextMonthlyUsed : 0),
-      adminMonthlyUsed: chBucketAfter ? chBucketAfter.adminMonthlyUsed : (userRole === ROLE_ADMIN ? nextMonthlyUsed : 0),
+      channelMonthlyUsed: chBucketAfter ? chBucketAfter.totalMonthlyUsed : finalMonthlyUsed,
+      masterMonthlyUsed: chBucketAfter ? chBucketAfter.masterMonthlyUsed : (userRole === ROLE_MASTER ? finalMonthlyUsed : 0),
+      adminMonthlyUsed: chBucketAfter ? chBucketAfter.adminMonthlyUsed : (userRole === ROLE_ADMIN ? finalMonthlyUsed : 0),
       memberCount: chBucketAfter ? chBucketAfter.memberCount : 1
     };
 
-    updatedQuota = evaluateQuota_(userTier, nextTotalUsed, nextMonthlyUsed, currentMonth, currentMonth, postChannelCtx);
+    updatedQuota = evaluateQuota_(userTier, finalTotalUsed, finalMonthlyUsed, currentMonth, currentMonth, postChannelCtx);
   } finally {
     if (locked) {
       lock.releaseLock();
@@ -3819,24 +4982,33 @@ function handleConfirmProposal_(body) {
 
     var matchedHistoryRowNum = -1;
     var historyOwnerUid = "";
-    var hSheet = getControlSpreadsheet_() ? getControlSpreadsheet_().getSheetByName(SHEET_NAME_HISTORY) : null;
-    if (hSheet && hSheet.getLastRow() > 1) {
-      var hVals = hSheet.getRange(2, 1, hSheet.getLastRow() - 1, HISTORY_HEADERS_V25.length).getValues();
-      for (var hi = hVals.length - 1; hi >= 0; hi--) {
-        if (String(hVals[hi][HCOL_FILE_ID] || "").trim() === fileId) {
-          matchedHistoryRowNum = 2 + hi;
-          historyOwnerUid = String(hVals[hi][HCOL_KAKAO_ID] || "").trim();
+    var hLoadedConfirm = readAllHistoryRecords_(getControlSpreadsheet_());
+    var hSheet = hLoadedConfirm.sheet;
+    var hSchemaConfirm = hLoadedConfirm.schema;
+    if (hSheet && hSchemaConfirm && hLoadedConfirm.records.length > 0) {
+      for (var hi = 0; hi < hLoadedConfirm.records.length; hi++) {
+        var hRecC = hLoadedConfirm.records[hi];
+        if (String(hRecC.fileId || "").trim() === fileId) {
+          matchedHistoryRowNum = hRecC.rowNum;
+          historyOwnerUid = String(hRecC.kakaoId || "").trim();
           if (matchedRowNum === -1) {
-            customerName = String(hVals[hi][HCOL_REAL_NAME] || "").trim() || customerName || "고객님";
-            customerPhone = normalizePhone_(hVals[hi][HCOL_PHONE] || "") || customerPhone;
-            customerIndustry = String(hVals[hi][HCOL_INDUSTRY] || "").trim() || customerIndustry;
-            currentTier = normalizeTier_(hVals[hi][HCOL_TIER]);
-            proposalUrl = String(hVals[hi][HCOL_PROPOSAL_URL] || "").trim() || proposalUrl;
-            driveLink = String(hVals[hi][HCOL_DRIVE_LINK] || "").trim() || driveLink;
+            customerName = String(hRecC.realName || "").trim() || customerName || "고객님";
+            customerPhone = normalizePhone_(hRecC.phone || "") || customerPhone;
+            customerIndustry = String(hRecC.industry || "").trim() || customerIndustry;
+            currentTier = normalizeTier_(hRecC.plan);
+            proposalUrl = String(hRecC.proposalUrl || "").trim() || proposalUrl;
+            driveLink = String(hRecC.driveLink || "").trim() || driveLink;
           }
-          hSheet.getRange(matchedHistoryRowNum, HCOL_CONFIRM_STATUS + 1).setValue(CONFIRM_REQUESTED);
-          hSheet.getRange(matchedHistoryRowNum, HCOL_REVISION_MEMO + 1).setValue(storedMemo);
+          hRecC.settingStatus = CONFIRM_REQUESTED;
+          hRecC.revisionMemo = storedMemo;
+          hRecC.partnerRequest = storedMemo;
+          hRecC.statusLog = appendLogEntry_(
+            hRecC.statusLog,
+            "HUMAN_QA_READY 확정 접수 (" + selectedPlan + " / " + modeLabel + ")"
+          );
+          hSheet.getRange(matchedHistoryRowNum, 1, 1, hSchemaConfirm.colCount).setValues([serializeControlRow_(hRecC, hSchemaConfirm)]);
           enforceCompactControlTowerRow_(hSheet, matchedHistoryRowNum);
+          sortCampaignHistorySheet_(hSheet);
           break;
         }
       }
@@ -4168,7 +5340,6 @@ function handleReportIssue_(body) {
   try {
     var rSheet = getOrCreateReportSheet_();
     if (rSheet) {
-      rowNumber = Math.max(2, rSheet.getLastRow() + 1);
       var rowValues = [
         tsDisplay,
         reasonLabel,
@@ -4180,7 +5351,14 @@ function handleReportIssue_(body) {
         blackboxJsonStr,
         "접수"
       ];
-      rSheet.getRange(rowNumber, 1, 1, REPORT_HEADERS_V25.length).setValues([rowValues]);
+      var existingLast = rSheet.getLastRow();
+      var existingRows = (existingLast >= 2)
+        ? rSheet.getRange(2, 1, existingLast - 1, REPORT_HEADERS_V25.length).getValues()
+        : [];
+      var combinedReportRows = [rowValues].concat(existingRows);
+      rSheet.getRange(2, 1, combinedReportRows.length, REPORT_HEADERS_V25.length).setValues(combinedReportRows);
+      sortSheetByLatestDateDesc_(rSheet);
+      rowNumber = 2;
       sheetSaved = true;
     }
   } catch (sheetErr) {
@@ -4782,9 +5960,10 @@ function resolveChatBillingContext_(body) {
     try {
       var sheet = getOrInitControlSheet_();
       if (sheet) {
+        var ssChat = (typeof sheet.getParent === "function") ? (sheet.getParent() || getControlSpreadsheet_()) : getControlSpreadsheet_();
         var hRow = detectControlHeaderRow_(sheet);
-        var lookup = findUserRowsInControlSheet_(sheet, hRow, userId, decoded.phone || "");
-        if (lookup && lookup.matchedIndices && lookup.matchedIndices.length > 0) {
+        var lookup = findUserRowsAcrossSheets_(ssChat, sheet, hRow, userId, decoded.phone || "");
+        if (lookup && lookup.hasAnyHistoryOrControl) {
           tier = normalizeTier_(lookup.bestTier);
         }
       }
@@ -5216,12 +6395,11 @@ function recordBillingUsage_(entry) {
 
     saveBillingLedger_(ledger);
 
-    // 감사 로그 시트 기록 (best-effort)
+    // 감사 로그 시트 기록 (best-effort · V5.5 최신 일시 최상단 내림차순 유지)
     try {
       var bSheet = getOrCreateBillingSheet_();
       if (bSheet) {
-        var nextR = Math.max(2, bSheet.getLastRow() + 1);
-        bSheet.getRange(nextR, 1, 1, BILLING_HEADERS_V45.length).setValues([[
+        var newBillingRow = [
           getNowDisplay_(),
           track,
           kind,
@@ -5235,7 +6413,14 @@ function recordBillingUsage_(entry) {
           imageCount,
           costObj.usd,
           costObj.krw
-        ]]);
+        ];
+        var bLast = bSheet.getLastRow();
+        var existingBilling = (bLast >= 2)
+          ? bSheet.getRange(2, 1, bLast - 1, BILLING_HEADERS_V45.length).getValues()
+          : [];
+        var allBillingRows = [newBillingRow].concat(existingBilling);
+        bSheet.getRange(2, 1, allBillingRows.length, BILLING_HEADERS_V45.length).setValues(allBillingRows);
+        sortSheetByLatestDateDesc_(bSheet);
       }
     } catch (sheetErr) {
       Logger.log("[recordBillingUsage_ Sheet Warning] " + sheetErr);

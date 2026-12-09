@@ -1559,3 +1559,28 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
      - **`채널명` 공백 행 독립 분리 가드 & `접수일시` 공백 행 안전 정렬:** `resolveChannelAndRoleForUser_`, `computeChannelUsageMap_`, `sortAndGroupControlTowerRows`(및 단독 돋보기 동등 함수)에서 공백 `채널명`을 공용 그룹 대상에서 제외하고 행별 고유 폴백 키(`__unassigned_<kakaoId || phone || rowIndex>`)로 독립 취급(사전 등록 PRO 고객 간 쿼터 합산·`↳ 관리자` 강제 전환 차단). `접수일시` 공백 행은 `Number.isFinite` 기반 `0` 폴백으로 날짜가 있는 행 하단에 원래 등록 순 배치(빈 `접수일시` 유지).
      - **조종석 상단 UI 버전 배지 갱신 (`LandingBuilder.html`):** 좌측 상단 `고마워톡 조종석 <small>V5.4</small>`로 업데이트(`gmt-hitl-v5.2`, `GOMAWARTALK_COCKPIT_SPEC` 스키마 식별자 100% 보존).
      - 신규 자동화 테스트 `tests/test_v54_control_tower_overhaul.js` **83/83 PASS (0 FAIL)** + 기존 핵심 스위트(`test_v45` 78/78, `test_v53` 59/59, `test_v40` 236/236, `test_v491` 56/56) 전원 PASS.
+
+
+---
+
+## 44. 2026-12-09 V5.5 관제탑 ↔ 캠페인접수이력 양방향 워크플로우 & 전 시트 최신 날짜순 정렬 As-Built 동기화 (`Backend_Proxy.gs` · `Sheet_ControlTower_Magnifier.gs` · `LandingBuilder.html`)
+
+- **동기화 일자:** 2026-12-09 (비파괴 원칙 · V5.4 무손실 마이그레이션 안전장치 100% 보존)
+- **핵심 구현 내역 (5대 요구사항):**
+  1. **관제탑 `상세보기` 옆 `완료` 체크박스 ➔ `캠페인접수이력` 이동 (`Backend_Proxy.gs`, `Sheet_ControlTower_Magnifier.gs`):**
+     - 관제탑 4행 표준 헤더(`CONTROL_HEADERS_V5`)를 **12개 노출열 + 13열 숨김 `_SYS_META`**로 확장: `채널명 | 역할 | 성함 | 카톡 닉네임 | 전화번호(5열 틀고정) | 플랜 | 사용횟수 | 세팅상태 | 접수일시 | 상세보기 | 완료 | 비고 | _SYS_META(숨김)`.
+     - `migrateControlTowerToSimpleV5` 및 `setupV23ControlTowerSheet`는 실서버 **V2.3(19열)** · **V5.4(11열+숨김)** · **V5.5(12열+숨김)** 어느 상태에서 실행해도 자동 백업 탭(`백업_V23_YYYYMMDD_HHmm`) 생성 + `beforeCount !== afterCount` 중단 가드 + `clearDataValidations()` 선제 해제 후 무손실 13열 구조로 이관·정규화(`완료` 열 기본 `FALSE` 체크박스).
+     - `onMagnifierSheetEdit`에서 관제탑 `완료` 체크박스 `TRUE` 감지 시 `archiveControlTowerRowToHistory` 실행: `_SYS_META`에 `prevSettingStatus`·`completedAt`(KST) 기록 후 `세팅상태='세팅완료'` 전환 ➔ `캠페인접수이력`으로 전체 행 이동(`관제탑 이동=FALSE`) 및 관제탑 행 삭제 ➔ 양 시트 최신 날짜순 자동 정렬 + `36px` 행 높이·체크박스·드롭다운 유지.
+  2. **`캠페인접수이력` 12열(+`_SYS_META`) 구조 통일 & `관제탑 이동` 복귀 + 조종석 `list_paid` 연동:**
+     - `ensureCampaignHistorySheet_` 및 `migrateCampaignHistoryToSimpleV5_`로 `캠페인접수이력`을 관제탑과 호환되는 12열(+13열 숨김 `_SYS_META`) 스키마로 통일(`상세보기` 옆 `관제탑 이동` 체크박스 배치, 기존 구형 `캠페인접수이력` 탭 존재 시 `백업_이력_YYYYMMDD_HHmm` 자동 복제 후 무손실 변환).
+     - `캠페인접수이력`에서도 `상세보기` 체크박스 클릭 시 동일한 `[🔍 상세]` 돋보기 모달 오픈(`onMagnifierSheetEdit` 및 메뉴 `openSelectedRowMagnifierModal` 양 시트 지원).
+     - `캠페인접수이력`에서 `관제탑 이동` 체크박스 `TRUE` 체크 시 `restoreHistoryRowToControlTower` 실행: 전체 행(`_SYS_META.fileId`·원본 메타 포함)을 관제탑으로 복귀(`완료=FALSE`, `'세팅완료'`였던 경우 `_SYS_META.prevSettingStatus` 미완료 상태 또는 `'결제·세팅요청'`으로 복원) ➔ 양 시트 최신 날짜순 정렬. 조종석 `doGet(action=list_paid)`은 활성 관제탑 행만 조회하므로 `완료` 시 정리되고 `관제탑 이동` 복귀 시 즉시 재노출.
+  3. **다중 캠페인 개별 보존 & 양 시트 통합 등급·10회 쿼터 무결성 (`Backend_Proxy.gs`):**
+     - `handleSubmitCampaign_`: `fileId`가 비어 있는 사전등록/최초 로그인 행은 제자리 채우고, 이미 `fileId`가 존재하는 기존 캠페인 이후 추가 제출(2~5회차 등) 시 덮어쓰지 않고 **새 활성 캠페인 행으로 추가**(`deduplicateControlTowerRows_`도 동일 `fileId` 중복 및 빈 `fileId` 중복만 정리하고 서로 다른 `fileId` 행은 개별 보존).
+     - `findUserRowsAcrossSheets_` & `computeCombinedUserAndChannelUsage_`로 `verifyUserAndQuota`, `handleSubmitCampaign_`, `resolveChannelAndRoleForUser_`, `computeChannelUsageMap_`, `listPaidCampaigns_`, `resolveChatBillingContext_`, 돋보기 모달이 모두 **`고마워톡_통합관제탑` + `캠페인접수이력` 양 시트를 통합 조회**: 관제탑 행이 0건이 되어도 `캠페인접수이력`에서 `PRO`/`Starter`·역할·채널명 승계(`가망고객` 초기화 방지), 고유 `fileId` 중복제거 + 레거시 보정 기반 당월 합산 쿼터(Starter 2회 / PRO 동일 채널 마스터+관리자 10회) 정확 검증 및 양 시트 `사용횟수` 표기 동기화.
+  4. **전 운영 시트 '최신 날짜 최상단(내림차순)' 정렬 통일 & 조종석 배지 `V5.5`:**
+     - 관제탑(`sortAndGroupControlTowerRows`): 1차 채널 그룹 최신 `접수일시` 내림차순(공백 하단) ➔ 2차 동일 PRO 채널 내 `👑 마스터`(위) ➔ `↳ 관리자`(아래) ➔ 3차 동일 역할 내 최신 `접수일시` 내림차순.
+     - `캠페인접수이력`(`sortCampaignHistorySheet_`) 및 `AI토큰과금장부`·`파트너제보함` 등 날짜/일시 열 보유 전 운영 시트(`sortSheetByLatestDateDesc_`, `sortAllOperationalSheetsByLatestDate`): 행 추가·이동 시 최신 일시 최상단 내림차순 자동 정렬(백업 탭 `백업_*` 제외), 상단 `🔍 관제탑 돋보기` 메뉴에 **`🔄 전체 시트 최신 날짜순 정렬`**(`sortAllOperationalSheetsMenu`) 등록.
+     - `LandingBuilder.html` 좌측 상단 버전 배지 `<small>V5.4</small>` ➔ `<small>V5.5</small>` 갱신(`gmt-hitl-v5.2`, `GOMAWARTALK_COCKPIT_SPEC` 100% 보존).
+  5. **자동화 테스트 검증:**
+     - 신규 `tests/test_v55_archive_and_sort_workflow.js` **68/68 PASS** + 현행화된 `tests/test_v54_control_tower_overhaul.js` **83/83 PASS** + `test_v53` **59/59 PASS** + `test_v45` **78/78 PASS** + `test_v40` **236/236 PASS** + `test_v491` **56/56 PASS** (전 6개 스위트 총 580/580 PASS, 0 FAIL).

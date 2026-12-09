@@ -1,20 +1,23 @@
 /**
  * Sheet_ControlTower_Magnifier.gs
- * [구글 시트 관제탑 돋보기·자동정렬·마이그레이션 UI 모듈] 고마워톡 통합 관제탑 (V5 심플 11열 + 숨김 _SYS_META)
+ * [구글 시트 관제탑 돋보기·양방향 이동·자동정렬·마이그레이션 UI 모듈] 고마워톡 통합 관제탑 (V5.5 심플 12열 + 숨김 _SYS_META)
  *
  * 주요 기능:
  *   1) onOpen()                              : 상단 커스텀 메뉴 [🔍 관제탑 돋보기] 생성
  *      - 🔍 선택한 행 상세보기 모달 열기
  *      - 🔄 채널별 마스터→관리자 정렬
+ *      - 🔄 전체 시트 최신 날짜순 정렬
  *      - ✨ 관제탑 심플 컬럼 마이그레이션 (데이터 보존)
  *      - 📏 행 높이 36px 통일 + 전화번호 틀 고정
  *      - ⚙️ 돋보기·자동정렬 트리거 설치 (최초 1회)
  *   2) installMagnifierEditTrigger()         : 설치형 onEdit 트리거(onMagnifierSheetEdit) 1클릭 자동 등록
- *   3) onMagnifierSheetEdit(e)               : 헤더 이름 기반 동적 컬럼 탐색
- *      - [상세보기] 체크박스 클릭 감지 -> 체크 해제 후 업그레이드된 상세 모달 즉시 오픈
- *      - [채널명 / 역할 / 플랜] 수동 수정 감지 -> 마스터(위)->관리자(아래) 자동 정렬 + 36px 행 높이 유지
+ *   3) onMagnifierSheetEdit(e)               : 헤더 이름 기반 동적 컬럼 탐색 (관제탑 + 캠페인접수이력 양 시트 지원)
+ *      - [상세보기] 체크박스 클릭 감지 -> 체크 해제 후 업그레이드된 상세 모달 즉시 오픈 (관제탑/이력 공통)
+ *      - 관제탑 [완료] 체크박스 클릭 감지 -> 세팅완료 전환 후 [캠페인접수이력] 이동 + 양 시트 최신 날짜순 정렬
+ *      - [캠페인접수이력] [관제탑 이동] 체크박스 클릭 감지 -> 작업상태 복원 후 관제탑 복귀 + 양 시트 최신 날짜순 정렬
+ *      - [채널명 / 역할 / 플랜] 수동 수정 감지 -> 마스터(위)->관리자(아래) 최신순 자동 정렬 + 36px 행 높이 유지
  *   4) buildRowMagnifierHtml_(sheet, row)    : 740x660 HTML 상세 모달 생성
- *      - 상단 요약: 채널명, 플랜·역할(마스터/관리자), 성함(카톡 닉네임), 전화번호, 접수일시, 채널 합산 사용량(마스터 N회 + 관리자 M회 / 총 10회)
+ *      - 상단 요약: 채널명, 플랜·역할(마스터/관리자), 성함(카톡 닉네임), 전화번호, 접수일시, 양 시트 통합 채널 합산 사용량
  *      - 중단 비즈니스 내용: 캠페인 요약, 신청 질문/태그, 파트너 요청사항·수정메모, 운영자 비고
  *      - 하단 접이식 [⚙️ 시스템·연동 상세]: 파일 ID(드라이브 원본 JSON 바로가기 링크), 카카오 ID, 회로차단/과금 상태, 시스템 로그
  *
@@ -42,6 +45,23 @@ var MAG_HEADERS_V5 = [
   "세팅상태",
   "접수일시",
   "상세보기",
+  "완료",
+  "비고",
+  "_SYS_META"
+];
+
+var MAG_HISTORY_HEADERS_V5 = [
+  "채널명",
+  "역할",
+  "성함",
+  "카톡 닉네임",
+  "전화번호",
+  "플랜",
+  "사용횟수",
+  "세팅상태",
+  "접수일시",
+  "상세보기",
+  "관제탑 이동",
   "비고",
   "_SYS_META"
 ];
@@ -55,6 +75,7 @@ function onOpen() {
       .createMenu("🔍 관제탑 돋보기")
       .addItem("🔍 선택한 행 상세보기 모달 열기", "openSelectedRowMagnifierModal")
       .addItem("🔄 채널별 마스터→관리자 정렬", "sortControlTowerByChannelMenu")
+      .addItem("🔄 전체 시트 최신 날짜순 정렬", "sortAllOperationalSheetsMenu")
       .addSeparator()
       .addItem("✨ 관제탑 심플 컬럼 마이그레이션 (데이터 보존)", "migrateControlTowerToSimpleV5Menu")
       .addItem("📏 행 높이 36px 통일 + 전화번호 틀 고정", "normalizeControlTowerRowsMenu")
@@ -71,6 +92,15 @@ function onOpen() {
 function magIsControlSheetName_(name) {
   var s = String(name || "").trim();
   return (s === MAG_SHEET_NAME_CONTROL || s === MAG_SHEET_NAME_CONTROL_ALT);
+}
+
+function magIsHistorySheetName_(name) {
+  var s = String(name || "").trim();
+  return (s === MAG_SHEET_NAME_HISTORY);
+}
+
+function magIsSupportedSheetName_(name) {
+  return magIsControlSheetName_(name) || magIsHistorySheetName_(name);
 }
 
 function magGetSpreadsheet_() {
@@ -158,16 +188,18 @@ function magGetSchema_(sheet, headerRowOpt) {
     settingStatus: magFindHeaderIdx_(headers, ["세팅상태", "세팅확정상태"]),
     createdAt: magFindHeaderIdx_(headers, ["접수일시"]),
     detail: magFindHeaderIdx_(headers, ["상세보기", "🔍 상세", "🔍상세"]),
+    complete: magFindHeaderIdx_(headers, ["완료", "완료이동", "아카이브"]),
+    moveToControl: magFindHeaderIdx_(headers, ["관제탑 이동", "관제탑이동", "관제탑 복귀", "관제탑복귀"]),
     note: magFindHeaderIdx_(headers, ["비고", "운영자비고", "운영자메모"]),
     sysMeta: magFindHeaderIdx_(headers, ["_SYS_META"]),
-    // 레거시 V2.3 하위 호환
+    // 레거시 V2.3 / 구 캠페인접수이력(V2.5) 하위 호환
     kakaoId: magFindHeaderIdx_(headers, ["kakao_user_id", "카카오ID"]),
     industry: magFindHeaderIdx_(headers, ["업종"]),
     totalUsed: magFindHeaderIdx_(headers, ["누적사용횟수"]),
     monthlyUsed: magFindHeaderIdx_(headers, ["당월사용횟수"]),
     lastMonth: magFindHeaderIdx_(headers, ["최근사용월(YYYY-MM)", "최근사용월"]),
     proposalUrl: magFindHeaderIdx_(headers, ["제안서고유URL"]),
-    revisionMemo: magFindHeaderIdx_(headers, ["고객1회수정메모"]),
+    revisionMemo: magFindHeaderIdx_(headers, ["고객1회수정메모", "고객수정메모"]),
     driveLink: magFindHeaderIdx_(headers, ["드라이브JSON링크"]),
     fileId: magFindHeaderIdx_(headers, ["파일ID", "파일 ID"]),
     statusLog: magFindHeaderIdx_(headers, ["진행상태·회로차단로그", "진행상태"])
@@ -181,7 +213,12 @@ function magGetSchema_(sheet, headerRowOpt) {
     }
   }
   var isSimpleV5 = (map.sysMeta !== -1) || (map.channelName !== -1 && map.role !== -1 && map.kakaoNickname !== -1);
-  var colCount = isSimpleV5 ? Math.max(MAG_HEADERS_V5.length, lastNonEmpty) : Math.max(lastNonEmpty, 18);
+  var isV55 = isSimpleV5 && (map.complete !== -1 || map.moveToControl !== -1);
+  var colCount = isV55
+    ? Math.max(MAG_HEADERS_V5.length, lastNonEmpty)
+    : (isSimpleV5
+      ? Math.max((map.sysMeta !== -1 ? (map.sysMeta + 1) : 12), lastNonEmpty)
+      : Math.max(lastNonEmpty, 12));
 
   return {
     headerRow: hRow,
@@ -189,6 +226,7 @@ function magGetSchema_(sheet, headerRowOpt) {
     headers: headers,
     map: map,
     isSimpleV5: isSimpleV5,
+    isV55: isV55,
     colCount: colCount
   };
 }
@@ -519,13 +557,27 @@ function installMagnifierEditTrigger() {
 }
 
 /* =========================================================================
- * 4. 설치형 onEdit 핸들러: 동적 [상세보기] 클릭 감지 + [채널명/역할/플랜] 수정 시 자동 정렬
+ * 4. 설치형 onEdit 핸들러: 관제탑 + 캠페인접수이력 양 시트 지원
+ *    - [상세보기] 체크박스 클릭 -> 모달 오픈 (양 시트 공통)
+ *    - 관제탑 [완료] 체크박스 클릭 -> 세팅완료 전환 후 [캠페인접수이력] 이동 + 양 시트 최신순 정렬
+ *    - [캠페인접수이력] [관제탑 이동] 체크박스 클릭 -> 작업상태 복원 후 관제탑 복귀 + 양 시트 최신순 정렬
+ *    - [채널명 / 역할 / 플랜] 수동 수정 -> 자동 정렬 + 36px 고정
  * ========================================================================= */
+function magIsCheckboxTriggered_(e) {
+  var rawVal = (typeof e.value !== "undefined") ? e.value : e.range.getValue();
+  var rawStr = String(rawVal === null || rawVal === undefined ? "" : rawVal).trim().toUpperCase();
+  return (rawVal === true || rawStr === "TRUE" || rawStr === "🔍 상세" || e.range.getValue() === true);
+}
+
 function onMagnifierSheetEdit(e) {
   try {
     if (!e || !e.range) return;
     var sheet = e.range.getSheet();
-    if (!sheet || !magIsControlSheetName_(sheet.getName())) return;
+    if (!sheet) return;
+    var sheetName = sheet.getName();
+    var isControl = magIsControlSheetName_(sheetName);
+    var isHistory = magIsHistorySheetName_(sheetName);
+    if (!isControl && !isHistory) return;
 
     var schema = magGetSchema_(sheet);
     var row = e.range.getRow();
@@ -533,31 +585,81 @@ function onMagnifierSheetEdit(e) {
     if (row < schema.dataStartRow) return;
 
     var detailCol = (schema.map.detail !== -1) ? (schema.map.detail + 1) : -1;
+    var completeCol = (schema.map.complete !== -1) ? (schema.map.complete + 1) : -1;
+    var moveToControlCol = (schema.map.moveToControl !== -1) ? (schema.map.moveToControl + 1) : -1;
     var channelCol = (schema.map.channelName !== -1) ? (schema.map.channelName + 1) : -1;
     var roleCol = (schema.map.role !== -1) ? (schema.map.role + 1) : -1;
     var planCol = (schema.map.plan !== -1) ? (schema.map.plan + 1) : -1;
+    var createdAtCol = (schema.map.createdAt !== -1) ? (schema.map.createdAt + 1) : -1;
 
-    // 1) 동적 [상세보기] 체크박스 클릭 감지 -> 체크 해제 후 모달 즉시 오픈
+    // 1) 동적 [상세보기] 체크박스 클릭 감지 -> 체크 해제 후 모달 즉시 오픈 (관제탑 + 캠페인접수이력 공통)
     if (detailCol !== -1 && col === detailCol) {
-      var rawVal = (typeof e.value !== "undefined") ? e.value : e.range.getValue();
-      var rawStr = String(rawVal === null || rawVal === undefined ? "" : rawVal).trim().toUpperCase();
-      var isTriggered = (rawVal === true || rawStr === "TRUE" || rawStr === "🔍 상세" || e.range.getValue() === true);
-      if (!isTriggered) return;
-
+      if (!magIsCheckboxTriggered_(e)) return;
       e.range.setValue(false);
       if (typeof SpreadsheetApp.flush === "function") SpreadsheetApp.flush();
       openRowMagnifierModal_(sheet, row);
       return;
     }
 
-    // 2) 운영자가 [채널명 / 역할 / 플랜] 수동 변경 시 즉시 마스터->관리자 자동 정렬 + 36px 고정
-    if ((channelCol !== -1 && col === channelCol) ||
+    // 2) 관제탑 [완료] 체크박스 클릭 감지 -> [캠페인접수이력] 이동 + 양 시트 최신순 정렬
+    if (isControl && completeCol !== -1 && col === completeCol) {
+      if (!magIsCheckboxTriggered_(e)) return;
+      var archiveRes = (typeof archiveControlTowerRowToHistory === "function")
+        ? archiveControlTowerRowToHistory(sheet, row)
+        : magArchiveRowToHistoryStandalone_(sheet, row);
+      try {
+        var ssA = magGetSpreadsheet_();
+        if (ssA && archiveRes && archiveRes.ok) {
+          ssA.toast(
+            "[" + (archiveRes.channelName || archiveRes.realName || "파트너") + "] 세팅완료 처리 후 [캠페인접수이력]으로 이동했습니다.",
+            "✅ 완료 이력 이동",
+            5
+          );
+        }
+      } catch (tA) {}
+      return;
+    }
+
+    // 3) [캠페인접수이력] [관제탑 이동] 체크박스 클릭 감지 -> 관제탑 복귀 + 양 시트 최신순 정렬
+    if (isHistory && moveToControlCol !== -1 && col === moveToControlCol) {
+      if (!magIsCheckboxTriggered_(e)) return;
+      var restoreRes = (typeof restoreHistoryRowToControlTower === "function")
+        ? restoreHistoryRowToControlTower(sheet, row)
+        : magRestoreRowToControlStandalone_(sheet, row);
+      try {
+        var ssR = magGetSpreadsheet_();
+        if (ssR && restoreRes && restoreRes.ok) {
+          ssR.toast(
+            "[" + (restoreRes.channelName || restoreRes.realName || "파트너") + "] 관제탑으로 복귀했습니다. (상태: " + (restoreRes.restoredSettingStatus || "결제·세팅요청") + ")",
+            "↩️ 관제탑 복귀 완료",
+            5
+          );
+        }
+      } catch (tR) {}
+      return;
+    }
+
+    // 4) 운영자가 [채널명 / 역할 / 플랜 / 접수일시] 수동 변경 시 즉시 최신순 자동 정렬 + 36px 고정
+    if (isControl && ((channelCol !== -1 && col === channelCol) ||
         (roleCol !== -1 && col === roleCol) ||
-        (planCol !== -1 && col === planCol)) {
+        (planCol !== -1 && col === planCol) ||
+        (createdAtCol !== -1 && col === createdAtCol))) {
       if (typeof sortAndGroupControlTowerRows === "function") {
         sortAndGroupControlTowerRows(sheet);
       } else {
         magSortAndGroupStandalone_(sheet);
+      }
+      return;
+    }
+
+    if (isHistory && ((channelCol !== -1 && col === channelCol) ||
+        (roleCol !== -1 && col === roleCol) ||
+        (planCol !== -1 && col === planCol) ||
+        (createdAtCol !== -1 && col === createdAtCol))) {
+      if (typeof sortCampaignHistorySheet_ === "function") {
+        sortCampaignHistorySheet_(sheet);
+      } else {
+        magSortHistoryStandalone_(sheet);
       }
     }
   } catch (err) {
@@ -577,10 +679,10 @@ function openSelectedRowMagnifierModal() {
   }
 
   var sheet = ss.getActiveSheet();
-  if (!sheet || !magIsControlSheetName_(sheet.getName())) {
+  if (!sheet || !magIsSupportedSheetName_(sheet.getName())) {
     ui.alert(
       "시트 안내",
-      "[" + MAG_SHEET_NAME_CONTROL + "] 시트에서 고객 데이터 행(5행 이후)을 선택한 뒤 실행해 주세요.",
+      "[" + MAG_SHEET_NAME_CONTROL + "] 또는 [" + MAG_SHEET_NAME_HISTORY + "] 시트에서 고객 데이터 행을 선택한 뒤 실행해 주세요.",
       ui.ButtonSet.OK
     );
     return;
@@ -613,11 +715,29 @@ function sortControlTowerByChannelMenu() {
     var ss = magGetSpreadsheet_();
     if (ss) {
       ss.toast(
-        "채널별 마스터->관리자 정렬 완료 (" + (res.sortedRows || 0) + "행 / " + (res.groupCount || 0) + "개 그룹 · 높이 36px)",
+        "채널별 마스터->관리자 최신순 정렬 완료 (" + (res.sortedRows || 0) + "행 / " + (res.groupCount || 0) + "개 그룹 · 높이 36px)",
         "🔄 정렬 완료",
         5
       );
     }
+  } catch (tErr) {}
+  return res;
+}
+
+function sortAllOperationalSheetsMenu() {
+  var ss = magGetSpreadsheet_();
+  if (!ss) {
+    throw new Error("활성 스프레드시트를 찾을 수 없습니다.");
+  }
+  var res = (typeof sortAllOperationalSheetsByLatestDate === "function")
+    ? sortAllOperationalSheetsByLatestDate(ss)
+    : magSortAllOperationalSheetsStandalone_(ss);
+  try {
+    ss.toast(
+      "전체 운영 시트 " + (res.totalSortedSheets || 0) + "개 최신 날짜순(내림차순) 정렬 완료",
+      "🔄 전체 시트 정렬 완료",
+      5
+    );
   } catch (tErr) {}
   return res;
 }
@@ -681,8 +801,8 @@ function magApplyFreeze_(sheet) {
   return { frozenRows: schema.headerRow, frozenColumns: phoneColIdx };
 }
 
-function magNormalizeStandalone_() {
-  var sheet = magGetControlSheet_();
+function magNormalizeStandalone_(sheetOpt) {
+  var sheet = sheetOpt || magGetControlSheet_();
   if (!sheet) throw new Error("통합 관제탑 시트를 찾을 수 없습니다.");
   var schema = magGetSchema_(sheet);
   var freezeInfo = magApplyFreeze_(sheet);
@@ -702,8 +822,12 @@ function magNormalizeStandalone_() {
     } else {
       for (var r = schema.dataStartRow; r <= lastRow; r++) sheet.setRowHeight(r, MAG_ROW_HEIGHT_PX);
     }
-    if (schema.map.detail !== -1) {
-      var dRange = sheet.getRange(schema.dataStartRow, schema.map.detail + 1, normalizedRows, 1);
+    var cbCols = [];
+    if (schema.map.detail !== -1) cbCols.push(schema.map.detail + 1);
+    if (schema.map.complete !== -1) cbCols.push(schema.map.complete + 1);
+    if (schema.map.moveToControl !== -1) cbCols.push(schema.map.moveToControl + 1);
+    for (var ci = 0; ci < cbCols.length; ci++) {
+      var dRange = sheet.getRange(schema.dataStartRow, cbCols[ci], normalizedRows, 1);
       if (typeof dRange.insertCheckboxes === "function") dRange.insertCheckboxes();
       var falses = [];
       for (var i = 0; i < normalizedRows; i++) falses.push([false]);
@@ -820,6 +944,9 @@ function magSortAndGroupStandalone_(sheet) {
     var gItems = groups[g].items;
     gItems.sort(function (a, b) {
       if (a.rolePri !== b.rolePri) return a.rolePri - b.rolePri;
+      var tsA = (typeof a.ts === "number" && Number.isFinite(a.ts)) ? a.ts : 0;
+      var tsB = (typeof b.ts === "number" && Number.isFinite(b.ts)) ? b.ts : 0;
+      if (tsB !== tsA) return tsB - tsA;
       return a.origIdx - b.origIdx;
     });
     for (var k = 0; k < gItems.length; k++) {
@@ -827,6 +954,8 @@ function magSortAndGroupStandalone_(sheet) {
       if (m.role !== -1) cur.row[m.role] = magFormatRole_(cur.role, cur.plan);
       if (m.plan !== -1) cur.row[m.plan] = magFormatPlan_(cur.plan);
       if (m.detail !== -1) cur.row[m.detail] = false;
+      if (m.complete !== -1) cur.row[m.complete] = false;
+      if (m.moveToControl !== -1) cur.row[m.moveToControl] = false;
       var bucket = (cur.plan === "Pro" && !magIsUnassignedChannelKey_(cur.ck) && chTotals[cur.ck]) ? chTotals[cur.ck] : null;
       if (m.usage !== -1) {
         if (cur.plan === "Pro") {
@@ -867,8 +996,167 @@ function magSortAndGroupStandalone_(sheet) {
     outRows.push(blank);
   }
   sheet.getRange(schema.dataStartRow, 1, outRows.length, schema.colCount).setValues(outRows);
-  magNormalizeStandalone_();
+  magNormalizeStandalone_(sheet);
   return { ok: true, sortedRows: items.length, groupCount: groups.length, rowHeight: MAG_ROW_HEIGHT_PX };
+}
+
+function magEnsureHistorySheetStandalone_(ss) {
+  if (!ss) return null;
+  var hSheet = ss.getSheetByName(MAG_SHEET_NAME_HISTORY);
+  var totalCols = MAG_HISTORY_HEADERS_V5.length;
+  if (!hSheet) {
+    hSheet = ss.insertSheet(MAG_SHEET_NAME_HISTORY);
+    if (typeof hSheet.getMaxColumns === "function" && hSheet.getMaxColumns() < totalCols) {
+      hSheet.insertColumnsAfter(hSheet.getMaxColumns(), totalCols - hSheet.getMaxColumns());
+    }
+    hSheet.getRange(1, 1, 1, totalCols).setValues([MAG_HISTORY_HEADERS_V5]);
+    if (typeof hSheet.setFrozenRows === "function") hSheet.setFrozenRows(1);
+    if (typeof hSheet.setFrozenColumns === "function") hSheet.setFrozenColumns(5);
+    if (typeof hSheet.hideColumns === "function") {
+      try { hSheet.hideColumns(totalCols); } catch (eH) {}
+    }
+  }
+  return hSheet;
+}
+
+function magSortHistoryStandalone_(sheet) {
+  if (!sheet) return { ok: true, sortedRows: 0 };
+  var schema = magGetSchema_(sheet);
+  var lastRow = sheet.getLastRow();
+  if (lastRow < schema.dataStartRow) return { ok: true, sortedRows: 0 };
+  var numRows = lastRow - schema.headerRow;
+  var vals = sheet.getRange(schema.dataStartRow, 1, numRows, schema.colCount).getValues();
+  var m = schema.map;
+  var items = [];
+  for (var i = 0; i < vals.length; i++) {
+    var row = vals[i].slice();
+    if (!magIsValidRawRow_(row, schema)) continue;
+    var ts = magSafeTimestampMs_(m.createdAt !== -1 ? magReadCell_(row, m.createdAt) : "");
+    if (m.detail !== -1) row[m.detail] = false;
+    if (m.moveToControl !== -1) row[m.moveToControl] = false;
+    items.push({ row: row, ts: ts, origIdx: i });
+  }
+  items.sort(function (a, b) {
+    if (b.ts !== a.ts) return b.ts - a.ts;
+    return a.origIdx - b.origIdx;
+  });
+  var out = [];
+  for (var k = 0; k < items.length; k++) out.push(items[k].row);
+  while (out.length < numRows) {
+    var b = [];
+    for (var c = 0; c < schema.colCount; c++) b.push("");
+    out.push(b);
+  }
+  sheet.getRange(schema.dataStartRow, 1, out.length, schema.colCount).setValues(out);
+  magNormalizeStandalone_(sheet);
+  return { ok: true, sheetName: sheet.getName(), sortedRows: items.length };
+}
+
+function magArchiveRowToHistoryStandalone_(controlSheet, rowNum) {
+  var ss = (controlSheet && typeof controlSheet.getParent === "function") ? (controlSheet.getParent() || magGetSpreadsheet_()) : magGetSpreadsheet_();
+  var schema = magGetSchema_(controlSheet);
+  var rowVals = controlSheet.getRange(rowNum, 1, 1, schema.colCount).getValues()[0];
+  var m = schema.map;
+  var meta = (m.sysMeta !== -1) ? magParseSysMeta_(magReadCell_(rowVals, m.sysMeta)) : {};
+  var prevStatus = (m.settingStatus !== -1 ? magCellStr_(magReadCell_(rowVals, m.settingStatus)) : "") || "미확인";
+  meta.prevSettingStatus = prevStatus;
+  meta.completedAt = magFormatDateKst_(new Date(), "yyyy-MM-dd HH:mm");
+  if (m.settingStatus !== -1) rowVals[m.settingStatus] = "세팅완료";
+  if (m.detail !== -1) rowVals[m.detail] = false;
+  if (m.complete !== -1) rowVals[m.complete] = false;
+  if (m.sysMeta !== -1) rowVals[m.sysMeta] = JSON.stringify(meta);
+
+  var hSheet = magEnsureHistorySheetStandalone_(ss);
+  var hSchema = magGetSchema_(hSheet);
+  var targetRow = Math.max(hSchema.dataStartRow, hSheet.getLastRow() + 1);
+  hSheet.getRange(targetRow, 1, 1, Math.min(rowVals.length, hSchema.colCount)).setValues([rowVals.slice(0, hSchema.colCount)]);
+  if (typeof controlSheet.deleteRow === "function") controlSheet.deleteRow(rowNum);
+  magSortAndGroupStandalone_(controlSheet);
+  magSortHistoryStandalone_(hSheet);
+  return {
+    ok: true,
+    channelName: m.channelName !== -1 ? magCellStr_(rowVals[m.channelName]) : "",
+    realName: m.realName !== -1 ? magCellStr_(rowVals[m.realName]) : "",
+    prevSettingStatus: prevStatus,
+    completedAt: meta.completedAt
+  };
+}
+
+function magRestoreRowToControlStandalone_(historySheet, rowNum) {
+  var ss = (historySheet && typeof historySheet.getParent === "function") ? (historySheet.getParent() || magGetSpreadsheet_()) : magGetSpreadsheet_();
+  var hSchema = magGetSchema_(historySheet);
+  var rowVals = historySheet.getRange(rowNum, 1, 1, hSchema.colCount).getValues()[0];
+  var m = hSchema.map;
+  var meta = (m.sysMeta !== -1) ? magParseSysMeta_(magReadCell_(rowVals, m.sysMeta)) : {};
+  var curStatus = (m.settingStatus !== -1 ? magCellStr_(magReadCell_(rowVals, m.settingStatus)) : "") || "세팅완료";
+  var restoredStatus = curStatus;
+  if (curStatus === "세팅완료") {
+    restoredStatus = (meta.prevSettingStatus && meta.prevSettingStatus !== "세팅완료") ? meta.prevSettingStatus : "결제·세팅요청";
+  }
+  if (m.settingStatus !== -1) rowVals[m.settingStatus] = restoredStatus;
+  if (m.detail !== -1) rowVals[m.detail] = false;
+  if (m.moveToControl !== -1) rowVals[m.moveToControl] = false;
+  if (m.sysMeta !== -1) rowVals[m.sysMeta] = JSON.stringify(meta);
+
+  var cSheet = magGetControlSheet_();
+  var cSchema = magGetSchema_(cSheet);
+  var targetRow = Math.max(cSchema.dataStartRow, cSheet.getLastRow() + 1);
+  cSheet.getRange(targetRow, 1, 1, Math.min(rowVals.length, cSchema.colCount)).setValues([rowVals.slice(0, cSchema.colCount)]);
+  if (typeof historySheet.deleteRow === "function") historySheet.deleteRow(rowNum);
+  magSortAndGroupStandalone_(cSheet);
+  magSortHistoryStandalone_(historySheet);
+  return {
+    ok: true,
+    channelName: m.channelName !== -1 ? magCellStr_(rowVals[m.channelName]) : "",
+    realName: m.realName !== -1 ? magCellStr_(rowVals[m.realName]) : "",
+    restoredSettingStatus: restoredStatus
+  };
+}
+
+function magSortAllOperationalSheetsStandalone_(ss) {
+  var sheets = (ss && typeof ss.getSheets === "function") ? (ss.getSheets() || []) : [];
+  var sorted = [];
+  var dateAliases = ["접수일시", "기록일시", "발생일시", "생성일시", "등록일시", "일시", "날짜", "timestamp", "date"];
+  for (var i = 0; i < sheets.length; i++) {
+    var sh = sheets[i];
+    if (!sh) continue;
+    var nm = String(sh.getName() || "").trim();
+    if (nm.indexOf("백업_") === 0) continue;
+    if (magIsControlSheetName_(nm)) {
+      magSortAndGroupStandalone_(sh);
+      sorted.push(nm);
+      continue;
+    }
+    if (magIsHistorySheetName_(nm)) {
+      magSortHistoryStandalone_(sh);
+      sorted.push(nm);
+      continue;
+    }
+    var lr = sh.getLastRow();
+    if (lr <= 1) continue;
+    var scanR = Math.min(lr, 10);
+    var scanC = Math.min(Math.max(typeof sh.getLastColumn === "function" ? sh.getLastColumn() : 12, 1), 20);
+    var hdrs = sh.getRange(1, 1, scanR, scanC).getValues();
+    var hRow = -1;
+    var dCol = -1;
+    for (var r = 0; r < hdrs.length; r++) {
+      var idx = magFindHeaderIdx_(hdrs[r], dateAliases);
+      if (idx !== -1) { hRow = r + 1; dCol = idx; break; }
+    }
+    if (hRow === -1 || lr <= hRow) continue;
+    var nRows = lr - hRow;
+    var data = sh.getRange(hRow + 1, 1, nRows, scanC).getValues();
+    var list = [];
+    for (var j = 0; j < data.length; j++) {
+      list.push({ row: data[j], ts: magSafeTimestampMs_(data[j][dCol]), origIdx: j });
+    }
+    list.sort(function (a, b) { return b.ts !== a.ts ? (b.ts - a.ts) : (a.origIdx - b.origIdx); });
+    var out = [];
+    for (var k = 0; k < list.length; k++) out.push(list[k].row);
+    sh.getRange(hRow + 1, 1, out.length, scanC).setValues(out);
+    sorted.push(nm);
+  }
+  return { ok: true, sortedSheets: sorted, totalSortedSheets: sorted.length };
 }
 
 function magMigrateStandalone_(sheet) {
@@ -964,6 +1252,7 @@ function magMigrateStandalone_(sheet) {
       status,
       createdAt,
       false,
+      false,
       note,
       JSON.stringify(metaOut)
     ]);
@@ -984,6 +1273,9 @@ function magMigrateStandalone_(sheet) {
     if (typeof dvRange.clearDataValidations === "function") dvRange.clearDataValidations();
   } catch (dvClrErr) {}
 
+  if (typeof sheet.getMaxColumns === "function" && sheet.getMaxColumns() < totalCols && typeof sheet.insertColumnsAfter === "function") {
+    sheet.insertColumnsAfter(sheet.getMaxColumns(), totalCols - sheet.getMaxColumns());
+  }
   if (typeof sheet.getMaxColumns === "function" && sheet.getMaxColumns() > totalCols) {
     var deletedExtra = false;
     try {
@@ -1026,7 +1318,7 @@ function magMigrateStandalone_(sheet) {
     beforeCount: beforeCount,
     afterCount: afterCount,
     migratedRows: migrated.length,
-    visibleColumns: 11,
+    visibleColumns: 12,
     totalColumns: totalCols,
     frozenRows: freezeInfo.frozenRows,
     frozenColumns: freezeInfo.frozenColumns,
@@ -1037,7 +1329,7 @@ function magMigrateStandalone_(sheet) {
 
 /* =========================================================================
  * 7. 업그레이드된 상세 모달 HTML 빌드 & 렌더링 (width: 740, height: 660)
- *    - 상단 핵심 요약: 채널명, 플랜·역할, 성함(카톡 닉네임), 전화번호, 접수일시, 채널 합산 사용량
+ *    - 상단 핵심 요약: 채널명, 플랜·역할, 성함(카톡 닉네임), 전화번호, 접수일시, 양 시트 통합 채널 합산 사용량
  *    - 중단 비즈니스 내용: 캠페인 요약, 신청 질문/태그, 파트너 요청사항·수정메모, 비고
  *    - 하단 접이식 [⚙️ 시스템·연동 상세]: 파일 ID(드라이브 바로가기), 카카오 ID, 회로차단/과금 상태, 로그
  * ========================================================================= */
@@ -1053,43 +1345,105 @@ function magComputeChannelSummaryForRow_(sheet, schema, targetChannelKey, target
   };
   if (magNormalizeTier_(targetPlan) !== "Pro" || magIsUnassignedChannelKey_(targetChannelKey) || !sheet) return summary;
 
-  var lastRow = sheet.getLastRow();
-  if (lastRow < schema.dataStartRow) return summary;
+  // Backend_Proxy.gs 공존 시 양 시트(관제탑 + 캠페인접수이력) 통합·중복제거 집계 엔진 최우선 사용
+  if (typeof readCombinedControlAndHistoryRecords_ === "function" && typeof computeCombinedUserAndChannelUsage_ === "function") {
+    try {
+      var ssComb = (typeof sheet.getParent === "function") ? (sheet.getParent() || magGetSpreadsheet_()) : magGetSpreadsheet_();
+      var combined = readCombinedControlAndHistoryRecords_(ssComb);
+      var usage = computeCombinedUserAndChannelUsage_(combined.combinedRecords, magFormatDateKst_(new Date(), "yyyy-MM"));
+      var bucket = usage && usage.byChannel ? usage.byChannel[targetChannelKey] : null;
+      if (bucket) {
+        summary.isProChannel = true;
+        summary.totalMonthly = bucket.totalMonthlyUsed || 0;
+        summary.masterMonthly = bucket.masterMonthlyUsed || 0;
+        summary.adminMonthly = bucket.adminMonthlyUsed || 0;
+        summary.memberCount = bucket.memberCount || 0;
+        summary.members = bucket.members || [];
+        return summary;
+      }
+    } catch (combErr) {
+      Logger.log("[magComputeChannelSummaryForRow_ Combined Fallback] " + combErr);
+    }
+  }
 
-  var m = schema.map;
+  // 단독 실행(Standalone) 시 관제탑 + 캠페인접수이력 양 시트에서 사용자/fileId 중복 제거 집계
+  var ss = (typeof sheet.getParent === "function") ? (sheet.getParent() || magGetSpreadsheet_()) : magGetSpreadsheet_();
+  var targetSheets = [];
+  if (ss) {
+    var cs = ss.getSheetByName(MAG_SHEET_NAME_CONTROL) || ss.getSheetByName(MAG_SHEET_NAME_CONTROL_ALT);
+    var hs = ss.getSheetByName(MAG_SHEET_NAME_HISTORY);
+    if (cs) targetSheets.push(cs);
+    if (hs) targetSheets.push(hs);
+  }
+  if (targetSheets.length === 0) targetSheets.push(sheet);
+
   var curYm = magFormatDateKst_(new Date(), "yyyy-MM");
-  var vals = sheet.getRange(schema.dataStartRow, 1, lastRow - schema.headerRow, schema.colCount).getValues();
+  var userMap = {};
+  var userList = [];
 
-  for (var i = 0; i < vals.length; i++) {
-    var r = vals[i];
-    var meta = (m.sysMeta !== -1) ? magParseSysMeta_(magReadCell_(r, m.sysMeta)) : {};
-    var chName = magCellStr_(m.channelName !== -1 ? magReadCell_(r, m.channelName) : "") || magCellStr_(meta.channelName);
-    var ck = magNormalizeChannelKey_(chName, meta.channelId || "");
-    if (magIsUnassignedChannelKey_(ck) || ck !== targetChannelKey) continue;
+  for (var sIdx = 0; sIdx < targetSheets.length; sIdx++) {
+    var sh = targetSheets[sIdx];
+    var sc = magGetSchema_(sh);
+    var lr = sh.getLastRow();
+    if (lr < sc.dataStartRow) continue;
+    var m = sc.map;
+    var vals = sh.getRange(sc.dataStartRow, 1, lr - sc.headerRow, sc.colCount).getValues();
+    for (var i = 0; i < vals.length; i++) {
+      var r = vals[i];
+      var meta = (m.sysMeta !== -1) ? magParseSysMeta_(magReadCell_(r, m.sysMeta)) : {};
+      var chName = magCellStr_(m.channelName !== -1 ? magReadCell_(r, m.channelName) : "") || magCellStr_(meta.channelName);
+      var ck = magNormalizeChannelKey_(chName, meta.channelId || "");
+      if (magIsUnassignedChannelKey_(ck) || ck !== targetChannelKey) continue;
 
-    var plan = magNormalizeTier_((m.plan !== -1 ? magReadCell_(r, m.plan) : "") || meta.plan || "가망고객");
-    if (plan !== "Pro") continue;
+      var plan = magNormalizeTier_((m.plan !== -1 ? magReadCell_(r, m.plan) : "") || meta.plan || "가망고객");
+      if (plan !== "Pro") continue;
 
-    var role = magNormalizeRole_((m.role !== -1 ? magReadCell_(r, m.role) : "") || meta.role || "마스터", plan);
-    var createdAt = magFormatCellVal_((m.createdAt !== -1 ? magReadCell_(r, m.createdAt) : "") || meta.createdAt || "");
-    var ym = magNormalizeYearMonth_(createdAt) || magNormalizeYearMonth_(meta.lastUsedMonth || "");
-    var usageParsed = (m.usage !== -1) ? magParseUsageCell_(magReadCell_(r, m.usage)) : { hasValue: false, personal: 0 };
-    var pMon = (typeof meta.personalMonthlyUsed === "number")
-      ? meta.personalMonthlyUsed
-      : (m.monthlyUsed !== -1 ? (parseInt(magReadCell_(r, m.monthlyUsed), 10) || 0) : (usageParsed.hasValue ? usageParsed.personal : 0));
-    var effMon = (!ym || ym === curYm) ? pMon : 0;
+      var role = magNormalizeRole_((m.role !== -1 ? magReadCell_(r, m.role) : "") || meta.role || "마스터", plan);
+      var uid = magCellStr_(m.kakaoId !== -1 ? magReadCell_(r, m.kakaoId) : "") || magCellStr_(meta.kakaoId);
+      var ph = magCellStr_(m.phone !== -1 ? magReadCell_(r, m.phone) : "").replace(/[^0-9]/g, "");
+      var uKey = uid ? ("UID:" + uid) : (ph ? ("PH:" + ph) : ("ROW:" + sIdx + ":" + i));
 
+      if (!userMap[uKey]) {
+        userMap[uKey] = {
+          name: String((m.realName !== -1 ? magReadCell_(r, m.realName) : "") || meta.realName || "파트너").trim(),
+          kakaoNickname: String((m.kakaoNickname !== -1 ? magReadCell_(r, m.kakaoNickname) : "") || meta.kakaoNickname || "").trim(),
+          role: role,
+          fileIds: {},
+          maxLegacy: 0
+        };
+        userList.push(userMap[uKey]);
+      }
+      var ub = userMap[uKey];
+      var fid = magCellStr_(m.fileId !== -1 ? magReadCell_(r, m.fileId) : "") || magCellStr_(meta.fileId);
+      var createdAt = magFormatCellVal_((m.createdAt !== -1 ? magReadCell_(r, m.createdAt) : "") || meta.createdAt || "");
+      var ym = magNormalizeYearMonth_(createdAt) || magNormalizeYearMonth_(meta.lastUsedMonth || "");
+      var usageParsed = (m.usage !== -1) ? magParseUsageCell_(magReadCell_(r, m.usage)) : { hasValue: false, personal: 0 };
+      var pMon = (typeof meta.personalMonthlyUsed === "number")
+        ? meta.personalMonthlyUsed
+        : (m.monthlyUsed !== -1 ? (parseInt(magReadCell_(r, m.monthlyUsed), 10) || 0) : (usageParsed.hasValue ? usageParsed.personal : 0));
+      var effMon = (!ym || ym === curYm) ? pMon : 0;
+
+      if (fid && (!ym || ym === curYm)) {
+        ub.fileIds[fid] = true;
+      } else if (!fid && effMon > ub.maxLegacy) {
+        ub.maxLegacy = effMon;
+      }
+    }
+  }
+
+  for (var u = 0; u < userList.length; u++) {
+    var mItem = userList[u];
+    var mUsed = Object.keys(mItem.fileIds).length + mItem.maxLegacy;
     summary.isProChannel = true;
-    summary.totalMonthly += effMon;
+    summary.totalMonthly += mUsed;
     summary.memberCount += 1;
-    if (role === "마스터") summary.masterMonthly += effMon;
-    else summary.adminMonthly += effMon;
-
+    if (mItem.role === "마스터") summary.masterMonthly += mUsed;
+    else summary.adminMonthly += mUsed;
     summary.members.push({
-      name: String((m.realName !== -1 ? magReadCell_(r, m.realName) : "") || meta.realName || "파트너").trim(),
-      kakaoNickname: String((m.kakaoNickname !== -1 ? magReadCell_(r, m.kakaoNickname) : "") || meta.kakaoNickname || "").trim(),
-      role: role,
-      monthlyUsed: effMon
+      name: mItem.name,
+      kakaoNickname: mItem.kakaoNickname,
+      role: mItem.role,
+      monthlyUsed: mUsed
     });
   }
   return summary;

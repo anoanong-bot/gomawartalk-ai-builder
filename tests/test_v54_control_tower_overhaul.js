@@ -428,13 +428,13 @@ async function run() {
   assert(sb1.menuItems.some(m => m.label.includes('관제탑 심플 컬럼 마이그레이션 (데이터 보존)')), 'Menu registers [✨ 관제탑 심플 컬럼 마이그레이션 (데이터 보존)]');
 
   const initRes = sb1.box.setupV23ControlTowerSheet();
-  assert(initRes.ok === true && initRes.columns === 11 && initRes.totalColumns === 12, 'setupV23ControlTowerSheet creates V5 11 visible + 1 hidden _SYS_META schema');
+  assert(initRes.ok === true && initRes.columns === 12 && initRes.totalColumns === 13, 'setupV23ControlTowerSheet creates V5.5 12 visible + 1 hidden _SYS_META schema');
   const hdrs = sb1.sheetData['파트너캠페인관제탑'][3];
-  const expectedHdrs = ['채널명', '역할', '성함', '카톡 닉네임', '전화번호', '플랜', '사용횟수', '세팅상태', '접수일시', '상세보기', '비고', '_SYS_META'];
-  assert(JSON.stringify(hdrs) === JSON.stringify(expectedHdrs), 'Row 4 headers match exact 11 visible + _SYS_META spec');
+  const expectedHdrs = ['채널명', '역할', '성함', '카톡 닉네임', '전화번호', '플랜', '사용횟수', '세팅상태', '접수일시', '상세보기', '완료', '비고', '_SYS_META'];
+  assert(JSON.stringify(hdrs) === JSON.stringify(expectedHdrs), 'Row 4 headers match exact 12 visible + _SYS_META spec');
   assert(!hdrs.includes('최근사용월(YYYY-MM)') && !hdrs.includes('연동플랫폼') && !hdrs.includes('외부매핑상태') && !hdrs.includes('잔여크레딧'), 'Legacy redundant columns completely removed');
   assert(sb1.sheetMeta['파트너캠페인관제탑'].frozenRows === 4 && sb1.sheetMeta['파트너캠페인관제탑'].frozenCols === 5, 'Frozen rows=4 & frozen columns=5 (up to 전화번호)');
-  assert(sb1.sheetMeta['파트너캠페인관제탑'].hiddenCols[12] === true, '_SYS_META column (col 12) is auto-hidden');
+  assert(sb1.sheetMeta['파트너캠페인관제탑'].hiddenCols[13] === true, '_SYS_META column (col 13) is auto-hidden');
 
   // Register PRO Master & PRO Admin (same channel with whitespace difference!)
   sb1.kakaoProfileMap['TOK_MASTER'] = {
@@ -529,10 +529,10 @@ async function run() {
   const metaCafe = JSON.stringify({ schemaVersion: 5, kakaoId: 'K_CAFE', channelName: '해피카페', channelKey: '해피카페', role: '마스터', plan: 'Starter', personalTotalUsed: 1, personalMonthlyUsed: 1, lastUsedMonth: sb2.box.getCurrentYearMonth_(), registeredAt: '2026-12-09 10:00' });
   const metaMaster = JSON.stringify({ schemaVersion: 5, kakaoId: 'K_BARUN_M', channelName: '바른 치과', channelKey: '바른치과', role: '마스터', plan: 'Pro', personalTotalUsed: 3, personalMonthlyUsed: 3, lastUsedMonth: sb2.box.getCurrentYearMonth_(), registeredAt: '2026-12-09 11:00' });
 
-  s2Sheet.getRange(5, 1, 3, 12).setValues([
-    ['바른치과', '관리자', '이실장', '실장이', '01022223333', 'PRO', '2/10회', '미확인', '2026-12-09 09:00', false, '', metaAdmin],
-    ['해피카페', '마스터', '최사장', '카페최', '01044445555', 'Starter', '1/2회', '미확인', '2026-12-09 10:00', false, '', metaCafe],
-    ['바른 치과', '마스터', '정원장', '원장정', '01066667777', 'PRO', '3/10회', '미확인', '2026-12-09 11:00', false, '', metaMaster]
+  s2Sheet.getRange(5, 1, 3, 13).setValues([
+    ['바른치과', '관리자', '이실장', '실장이', '01022223333', 'PRO', '2/10회', '미확인', '2026-12-09 09:00', false, false, '', metaAdmin],
+    ['해피카페', '마스터', '최사장', '카페최', '01044445555', 'Starter', '1/2회', '미확인', '2026-12-09 10:00', false, false, '', metaCafe],
+    ['바른 치과', '마스터', '정원장', '원장정', '01066667777', 'PRO', '3/10회', '미확인', '2026-12-09 11:00', false, false, '', metaMaster]
   ]);
 
   const sortRes = sb2.box.sortAndGroupControlTowerRows(s2Sheet);
@@ -570,8 +570,8 @@ async function run() {
     personalMonthlyUsed: 10,
     lastUsedMonth: prevYm
   });
-  s3Sheet.getRange(5, 1, 1, 12).setValues([[
-    '스마일한의원', '👑 마스터', '한원장', '이전달닉네임', '01077778888', 'PRO', '10/10회', '세팅완료', prevYm + '-20 14:30', false, '', prevMeta
+  s3Sheet.getRange(5, 1, 1, 13).setValues([[
+    '스마일한의원', '👑 마스터', '한원장', '이전달닉네임', '01077778888', 'PRO', '10/10회', '세팅완료', prevYm + '-20 14:30', false, false, '', prevMeta
   ]]);
   sb3.kakaoProfileMap['TOK_PREV'] = {
     id: 'K_PREV_PRO',
@@ -600,9 +600,9 @@ async function run() {
   };
   const sb4 = createCombinedGasSandbox(backendSrc, magnifierSrc, legacySheetInit);
   const migRes = sb4.box.migrateControlTowerToSimpleV5();
-  assert(migRes.ok === true && migRes.migratedRows === 3 && migRes.visibleColumns === 11 && migRes.totalColumns === 12, 'migrateControlTowerToSimpleV5 migrates all 3 legacy rows into 11 visible + 1 hidden _SYS_META');
+  assert(migRes.ok === true && migRes.migratedRows === 3 && migRes.visibleColumns === 12 && migRes.totalColumns === 13, 'migrateControlTowerToSimpleV5 migrates all 3 legacy rows into 12 visible + 1 hidden _SYS_META');
   assert(migRes.frozenCols === undefined ? migRes.frozenColumns === 5 : migRes.frozenCols === 5, 'Migration sets frozenColumns=5 (전화번호)');
-  assert(sb4.sheetMeta['파트너캠페인관제탑'].hiddenCols[12] === true, 'Migration auto-hides _SYS_META column');
+  assert(sb4.sheetMeta['파트너캠페인관제탑'].hiddenCols[13] === true, 'Migration auto-hides _SYS_META column');
   assert(sb4.sheetMeta['파트너캠페인관제탑'].rowHeights[5] === 36 && sb4.sheetMeta['파트너캠페인관제탑'].rowHeights[6] === 36 && sb4.sheetMeta['파트너캠페인관제탑'].rowHeights[7] === 36, 'Migration enforces 36px height on all migrated rows');
 
   // Cockpit list_paid compatibility on migrated V5 sheet
@@ -695,7 +695,7 @@ async function run() {
 
   // Verify 오은진 (Drive JSON channel + nickname recovery, Date formatted, Pro -> PRO, _SYS_META lossless)
   const oejRow = prodRows.find(r => r[2] === '오은진');
-  const oejMeta = oejRow ? JSON.parse(oejRow[11]) : {};
+  const oejMeta = oejRow ? JSON.parse(oejRow[12]) : {};
   assert(!!oejRow && oejRow[0] === '오은진 수학공부방' && oejRow[3] === '은진쌤' && oejRow[5] === 'PRO' && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(oejRow[8]),
     '오은진 row recovers 채널명/카톡닉네임 from Drive JSON, normalizes Pro->PRO, and safely formats Date object');
   assert(oejMeta.industry === '수학공부방' && oejMeta.proposalUrl.includes('FID_OEJ') && oejMeta.revisionMemo === '오은진 메모 보존' &&
@@ -705,8 +705,8 @@ async function run() {
 
   // Verify Drive error resilience + [업종: ...] note fallback
   const adminRow = prodRows.find(r => r[2] === '관리자(로컬테스트)');
-  const adminMeta = adminRow ? JSON.parse(adminRow[11]) : {};
-  assert(!!adminRow && adminRow[0] === '' && adminRow[10] === '[업종: 수학공부방]' && adminMeta.kakaoId === 'ADMIN_LOCAL_TEST_01',
+  const adminMeta = adminRow ? JSON.parse(adminRow[12]) : {};
+  assert(!!adminRow && adminRow[0] === '' && adminRow[11] === '[업종: 수학공부방]' && adminMeta.kakaoId === 'ADMIN_LOCAL_TEST_01',
     'ADMIN_LOCAL_TEST row survives Drive permission error with empty 채널명 & [업종: 수학공부방] auxiliary note');
 
   // Verify all 3 same-name 최성민 rows preserved (including blank-phone row)
@@ -725,7 +725,7 @@ async function run() {
     'Two blank-channel PRO partners stay independent 👑 마스터 (never converted to ↳ 관리자)');
   assert(minRow[6] === '0/10회' && kimRow[6] === '2/10회',
     'Two blank-channel PRO partners do NOT share/sum PRO 10-use quota (민건홍=' + (minRow && minRow[6]) + ', 김정은=' + (kimRow && kimRow[6]) + ')');
-  assert(minRow[10] === '[업종: 병의원·클리닉]' && kimRow[10] === '[업종: 필라테스]',
+  assert(minRow[11] === '[업종: 병의원·클리닉]' && kimRow[11] === '[업종: 필라테스]',
     'Blank-channel rows with 업종 receive [업종: ...] note fallback when 비고 is empty');
   assert(minRow[8] === '' && kimRow[8] === '' && minIdx >= 4 && kimIdx > minIdx,
     'Blank 접수일시 pre-registered rows stay blank and sort cleanly below dated rows in original registration order (minIdx=' + minIdx + ', kimIdx=' + kimIdx + ')');
@@ -771,8 +771,8 @@ async function run() {
   assert(mergedMig.ok === true && mergedMig.beforeCount === 7 && mergedMig.afterCount === 7 && mergedRows.length === 7,
     'Migration survives deleteColumns error (merged cells) by clearing cols 13+ and keeping all 7/7 rows intact');
 
-  // Verify LandingBuilder.html top cockpit badge V5.4 & preserved gmt-hitl-v5.2 / GOMAWARTALK_COCKPIT_SPEC protocol
-  assert(lbHtml.includes('고마워톡 조종석 <small>V5.4</small>'), 'LandingBuilder.html top cockpit badge updated to V5.4');
+  // Verify LandingBuilder.html top cockpit badge V5.5 & preserved gmt-hitl-v5.2 / GOMAWARTALK_COCKPIT_SPEC protocol
+  assert(lbHtml.includes('고마워톡 조종석 <small>V5.5</small>'), 'LandingBuilder.html top cockpit badge updated to V5.5');
   assert(lbHtml.includes('gmt-hitl-v5.2') && lbHtml.includes('GOMAWARTALK_COCKPIT_SPEC'), 'LandingBuilder.html preserves gmt-hitl-v5.2 & GOMAWARTALK_COCKPIT_SPEC schema identifiers');
 
   logs.push('\n=== V5.4 SUMMARY: ' + pass + ' PASS / ' + fail + ' FAIL ===');

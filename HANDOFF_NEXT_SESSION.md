@@ -1,11 +1,11 @@
 # 🤝 다음 세션 인수인계서 (`HANDOFF_NEXT_SESSION.md`)
 
-- **최종 갱신일시:** 2026-12-09 (KST · **V5.4 최종 핫픽스 & 마감 완료: 실서버 V2.3 19열 시트 무손실 마이그레이션 2중 안전장치(자동 백업 탭 `백업_V23_YYYYMMDD_HHmm` + `beforeCount !== afterCount` 무결성 가드) · `Date`/`Number`/`Boolean` 런타임 타입 및 구 유효성 검사 충돌 근본 수정 · 공백 `채널명` 행 독립 분리(`__unassigned_*`) & 공백 `접수일시` 안전 정렬 · 조종석 상단 배지 `V5.4` 갱신**)
-- **기준 버전:** Master PRD V5.4 / `Backend_Proxy.gs` V5.4 / `Sheet_ControlTower_Magnifier.gs` V5.4 / `InterviewBot.html` V5.4 / `LandingBuilder.html` V5.4 / `engines/RagInterviewEngine.js` V5.3 / `engines/ImageCapturer.js` V5.2.5 / `Proposal.html` V4.6 / `assets/gomawar-hand-only.png` V4.4.2 / `data/GomawartalkManual.js` V4.2
+- **최종 갱신일시:** 2026-12-09 (KST · **V5.5 마감 완료: 관제탑 12열(+숨김 `_SYS_META`) `완료` 체크박스 ➔ `캠페인접수이력` 양방향 이동(`관제탑 이동` 복귀) & 조종석 `list_paid` 연동 · 다중 캠페인 개별 `fileId` 보존 & 양 시트 통합 PRO 10회 합산 쿼터 · 전 운영 시트 최신 날짜 최상단 내림차순 정렬 통일 · 조종석 상단 배지 `V5.5` 갱신**)
+- **기준 버전:** Master PRD V5.5 / `Backend_Proxy.gs` V5.5 / `Sheet_ControlTower_Magnifier.gs` V5.5 / `InterviewBot.html` V5.4 / `LandingBuilder.html` V5.5 / `engines/RagInterviewEngine.js` V5.3 / `engines/ImageCapturer.js` V5.2.5 / `Proposal.html` V4.6 / `assets/gomawar-hand-only.png` V4.4.2 / `data/GomawartalkManual.js` V4.2
 - **본체 프로젝트 완공 목표일:** **2026년 11월 30일(월)** *(개발 팀장님 본체 어드민 내 구글 폼·시트 연동 마감일 **12월 7일**과 별도 구분)*
 - **핵심 워크스페이스:** `c:\gomawartalk-ai-builder`
 - **실서버 배포 URL:** `https://anoanong-bot.github.io/gomawartalk-ai-builder/`
-- **코드 검증 상태:** 전 수정 파일(`Backend_Proxy.gs`, `Sheet_ControlTower_Magnifier.gs`, `InterviewBot.html`, `LandingBuilder.html`) V8 구문 · 백틱 0건 · 보안(비밀키 0건, 금지어 0건, 구형 텍스트 모델 0건) 통과 · **`tests/test_v54_control_tower_overhaul.js`(83/83 PASS)** · **`tests/test_v45_token_guard_and_billing.js`(78/78 PASS)** · **`tests/test_v53_zero_dna_and_ux_overhaul.js`(59/59 PASS)** · **`tests/test_v40_essence_upgrade.js`(236/236 PASS)** · **`tests/test_v491_interviewbot_overhaul.js`(56/56 PASS)**
+- **코드 검증 상태:** 전 수정 파일(`Backend_Proxy.gs`, `Sheet_ControlTower_Magnifier.gs`, `LandingBuilder.html`, `InterviewBot.html`) V8 구문 · 백틱 0건 · 보안(비밀키 0건, 금지어 0건, 구형 텍스트 모델 0건) 통과 · **`tests/test_v55_archive_and_sort_workflow.js`(68/68 PASS)** · **`tests/test_v54_control_tower_overhaul.js`(83/83 PASS)** · **`tests/test_v53_zero_dna_and_ux_overhaul.js`(59/59 PASS)** · **`tests/test_v45_token_guard_and_billing.js`(78/78 PASS)** · **`tests/test_v40_essence_upgrade.js`(236/236 PASS)** · **`tests/test_v491_interviewbot_overhaul.js`(56/56 PASS)** (총 580/580 PASS)
 
 ---
 
@@ -1030,4 +1030,32 @@
 ### 다음 세션 체크리스트
 - [ ] **1순위 (GAS 실서버 반영) — Apps Script에 최신 `Backend_Proxy.gs` & `Sheet_ControlTower_Magnifier.gs` 반영 및 웹앱 새 버전 배포 ➔ 복원된 `고마워톡_통합관제탑`(V2.3 19열) 시트에서 `[✨ 관제탑 심플 컬럼 마이그레이션 (데이터 보존)]` 실행 ➔ 자동 생성된 `백업_V23_*` 탭과 7행 전원 보존 여부 최종 육안 확인**
 - [ ] **2순위 — GitHub Desktop `Push origin` 후 실서버 조종석 `V5.4` 배지 및 `유료 파트너 접수 목록 새로고침`, 카카오 로그인 `카톡 닉네임` 표시 실동작 점검**
+- [ ] **3순위 — Wave 1 외부 스토어 공식 앱(Track B) 착수 준비**
+
+
+---
+
+## 37. [2026-12-09 V5.5 마감 완료] 관제탑 ↔ 캠페인접수이력 양방향 워크플로우 & 전 시트 최신 날짜순 정렬 (`Backend_Proxy.gs` · `Sheet_ControlTower_Magnifier.gs` · `LandingBuilder.html` · `tests/test_v55_archive_and_sort_workflow.js`)
+
+### 완료된 기능
+- **관제탑 12열(+13열 숨김 `_SYS_META`) 확장 & `완료` ➔ `캠페인접수이력` 이동 (`Backend_Proxy.gs`, `Sheet_ControlTower_Magnifier.gs`):**
+  - `CONTROL_HEADERS_V5` / `MAG_HEADERS_V5`에 `상세보기` 바로 오른쪽 `완료` 체크박스 열을 추가(총 12개 노출열 + 13열 숨김 `_SYS_META`, 5열 전화번호 틀고정, 기본 `FALSE`).
+  - V5.4 2중 무손실 마이그레이션 안전장치(`백업_V23_YYYYMMDD_HHmm` 자동 복제, `beforeCount !== afterCount` 중단 가드, `clearDataValidations()`, `formatDateKst_`, 공백 `채널명` 독립 격리)를 유지하며 **V2.3(19열) / V5.4(12열) / V5.5(13열)** 어느 상태에서 실행해도 무손실 이관·정규화 완료.
+  - `onMagnifierSheetEdit`에서 관제탑 `완료` 체크 시 `archiveControlTowerRowToHistory`(단독 폴백 포함) 실행: `_SYS_META.prevSettingStatus`·`completedAt`(KST) 기록 후 `세팅상태='세팅완료'` 전환 ➔ `캠페인접수이력` 이동(`관제탑 이동=FALSE`)·관제탑 행 삭제·양 시트 최신순 자동 정렬·`36px` 행 높이 유지.
+- **`캠페인접수이력` 12열(+`_SYS_META`) 구조 통일 & `관제탑 이동` 복귀 + 조종석 `list_paid` 연동:**
+  - `ensureCampaignHistorySheet_` · `migrateCampaignHistoryToSimpleV5_`로 `캠페인접수이력`을 `상세보기 | 관제탑 이동 | 비고 | _SYS_META(숨김)` 13열 스키마로 통일(구형 `캠페인접수이력` 존재 시 `백업_이력_YYYYMMDD_HHmm` 복제 후 무손실 변환).
+  - `캠페인접수이력`에서도 `상세보기` 체크박스·메뉴로 동일한 `[🔍 상세]` 모달 지원, `관제탑 이동` 체크 시 `restoreHistoryRowToControlTower`로 원본 메타 보존 복귀(`완료=FALSE`, `'세팅완료'`는 이전 미완료 상태 또는 `'결제·세팅요청'` 복원) 및 조종석 `doGet(action=list_paid)` 즉시 재노출.
+- **다중 캠페인 개별 보존 & 양 시트 통합 등급·10회 쿼터 무결성 (`Backend_Proxy.gs`):**
+  - `handleSubmitCampaign_`: `fileId` 공백 행(사전등록·최초 로그인)은 제자리 갱신하고, 이미 `fileId`가 있는 기존 캠페인 이후 추가 제출 시 덮어쓰지 않고 **새 활성 캠페인 행으로 추가**(`deduplicateControlTowerRows_`도 동일 `fileId` 중복·빈 `fileId` 중복만 정리).
+  - `findUserRowsAcrossSheets_` · `computeCombinedUserAndChannelUsage_`로 관제탑 + `캠페인접수이력` 양 시트 합산 조회 구현: 관제탑 0건 상태에서도 `캠페인접수이력`에서 `PRO`/`Starter`·역할·채널명 승계(`가망고객` 초기화 방지), 고유 `fileId` 중복 제거 + 레거시 보정 기반 당월 합산 쿼터(Starter 2회 / PRO 마스터+관리자 10회) 검증 및 양 시트 `사용횟수` 표기 동기화.
+- **전 운영 시트 '최신 날짜 최상단(내림차순)' 정렬 통일 & 조종석 배지 `V5.5`:**
+  - 관제탑(`sortAndGroupControlTowerRows`) 1차 채널 최신순 ➔ 2차 마스터(위)/관리자(아래) ➔ 3차 동일 역할 내 최신 `접수일시` 내림차순 정렬.
+  - `캠페인접수이력`·`AI토큰과금장부`·`파트너제보함` 등 날짜/일시 보유 전 운영 시트(`sortSheetByLatestDateDesc_`, `sortAllOperationalSheetsByLatestDate`) 내림차순 자동 정렬(백업 탭 `백업_*` 제외) 및 상단 메뉴 **`🔄 전체 시트 최신 날짜순 정렬`** 등록.
+  - `LandingBuilder.html` 좌측 상단 배지 `V5.4` ➔ `V5.5` 갱신(`gmt-hitl-v5.2`, `GOMAWARTALK_COCKPIT_SPEC` 보존) 및 `PRD.md` 44절 동기화.
+- **테스트 검증 완료 (전 6대 스위트 580/580 PASS, 0 FAIL):**
+  - `tests/test_v55_archive_and_sort_workflow.js` **68/68 PASS**, `tests/test_v54_control_tower_overhaul.js` **83/83 PASS**, `test_v53` **59/59 PASS**, `test_v45` **78/78 PASS**, `test_v40` **236/236 PASS**, `test_v491` **56/56 PASS**.
+
+### 다음 세션 체크리스트
+- [ ] **1순위 (GAS 실서버 반영) — Apps Script에 최신 `Backend_Proxy.gs` & `Sheet_ControlTower_Magnifier.gs` 반영 및 웹앱 새 버전 배포 ➔ `고마워톡_통합관제탑`에서 `[✨ 관제탑 심플 컬럼 마이그레이션 (데이터 보존)]` 실행(자동 백업 탭 + 12열 `완료` 체크박스 + 구 `캠페인접수이력` 변환 확인) ➔ `[🔄 전체 시트 최신 날짜순 정렬]` 및 `완료` ↔ `관제탑 이동` 양방향 실동작 점검**
+- [ ] **2순위 — GitHub Desktop `Push origin` 후 실서버 조종석 `V5.5` 배지 및 `유료 파트너 접수 목록 새로고침`(완료 시 정리 / 관제탑 이동 시 재노출) 실동작 확인**
 - [ ] **3순위 — Wave 1 외부 스토어 공식 앱(Track B) 착수 준비**

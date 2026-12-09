@@ -29,7 +29,7 @@
   --red:#DC2626; --red-lt:#FEF2F2; --red-bd:#FECACA;
   --amber:#D97706; --amber-lt:#FFFBEB; --amber-bd:#FDE68A;
   --g50:#F8FAFC; --g100:#F1F5F9; --g200:#E2E8F0; --g300:#CBD5E1; --g400:#94A3B8; --g500:#64748B; --g700:#334155; --g900:#0F172A;
-  --nav-h:58px; --tab-h:48px; --side-w:352px; --radius:10px;
+  --nav-h:94px; --tab-h:48px; --side-w:352px; --radius:10px;
   --shadow-sm:0 1px 2px rgba(15,23,42,.04);
   --shadow-card:0 1px 3px rgba(15,23,42,.05), 0 8px 24px -10px rgba(15,23,42,.08);
   --shadow-pop:0 12px 32px -8px rgba(15,23,42,.18);
@@ -55,17 +55,22 @@ input,select,textarea{font-family:inherit;font-size:13px;color:var(--g700)}
 [hidden]{display:none!important}
 code{background:var(--g100);color:var(--purple-dk);padding:2px 6px;border-radius:5px;font-size:11.5px;font-family:'Consolas','D2Coding',monospace}
 
-/* ── 상단 글로벌 네비 ── */
-#nav{position:fixed;inset:0 0 auto 0;height:var(--nav-h);background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--g200);display:flex;align-items:stretch;z-index:1000;box-shadow:0 1px 8px rgba(15,23,42,.05)}
-.brand{display:flex;align-items:center;gap:10px;padding:0 18px;width:var(--side-w);min-width:var(--side-w);font-weight:800;color:var(--g900);border-right:1px solid var(--g200);font-size:15px;white-space:nowrap}
+/* ── 상단 글로벌 네비 (V6.1 2-Row 반응형 플렉스 헤더 · 1280px~1920px+ 버튼 겹침 0%) ── */
+#nav{position:fixed;inset:0 0 auto 0;min-height:var(--nav-h);height:auto;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-bottom:1px solid var(--g200);display:flex;flex-direction:column;z-index:1000;box-shadow:0 2px 10px rgba(15,23,42,.06)}
+.nav-row-primary{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 12px;padding:7px 16px;border-bottom:1px solid var(--g100);min-height:50px}
+.nav-left{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;min-width:0;flex:1 1 auto}
+.brand{display:inline-flex;align-items:center;gap:8px;padding:0;width:auto;min-width:auto;font-weight:800;color:var(--g900);border-right:none;font-size:15px;white-space:nowrap;flex-shrink:0}
 .brand-mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#6D28D9,#4F46E5);color:#fff;display:grid;place-items:center;font-size:15px;box-shadow:0 3px 10px rgba(109,40,217,.3)}
-.brand small{font-weight:700;color:var(--purple);background:var(--purple-lt);border:1px solid var(--purple-bd);padding:2px 7px;border-radius:99px;font-size:10px;margin-left:4px}
-.menus{display:flex;flex:1;justify-content:center;align-items:center;gap:4px;padding:0 6px;min-width:0}
-.menu-btn{padding:7px 11px;border-radius:9px;font-weight:700;font-size:12.5px;color:var(--g500);white-space:nowrap;border:1px solid transparent}
+.brand small{font-weight:700;color:var(--purple);background:var(--purple-lt);border:1px solid var(--purple-bd);padding:2px 7px;border-radius:99px;font-size:10px;margin-left:2px}
+.menus{position:static;left:auto;transform:none;display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;padding:0;min-width:0}
+.menu-btn{padding:6px 11px;border-radius:9px;font-weight:700;font-size:12.5px;color:var(--g500);white-space:nowrap;border:1px solid transparent}
 .menu-btn:hover{background:var(--g100);color:var(--g900)}
 .menu-btn.on{color:var(--purple);background:var(--purple-lt);border-color:var(--purple-bd);box-shadow:0 1px 3px rgba(109,40,217,.1)}
-.nav-right{display:flex;align-items:center;gap:5px;padding:0 10px;flex-shrink:0}
-.nbtn{padding:6px 9px;border-radius:8px;background:#fff;border:1px solid var(--g200);font-weight:700;font-size:11.5px;color:var(--g700);white-space:nowrap;box-shadow:var(--shadow-sm)}
+.nav-right-primary{display:flex;align-items:center;flex-wrap:wrap;gap:8px;flex-shrink:0}
+.nav-row-secondary{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 10px;padding:5px 16px;background:#FAFCFF;min-height:40px}
+.nav-secondary-hint{font-size:11px;font-weight:700;color:var(--g500);white-space:nowrap}
+.nav-right{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:0;margin-left:auto}
+.nbtn{padding:6px 10px;border-radius:8px;background:#fff;border:1px solid var(--g200);font-weight:700;font-size:11.5px;color:var(--g700);white-space:nowrap;box-shadow:var(--shadow-sm)}
 .nbtn:hover{background:var(--g50);border-color:var(--g300)}
 .nbtn.pri{background:linear-gradient(135deg,#7C3AED,#5B21B6);color:#fff;border-color:transparent;box-shadow:0 3px 10px rgba(109,40,217,.25)}
 .nbtn.pri:hover{filter:brightness(1.06)}
@@ -86,14 +91,14 @@ body.ws-webzine #tabbar,body.ws-billing #tabbar{display:none}
 /* ── 사이드바 & 세로형 모니터 대응 접기/펼치기 토글 ── */
 #side{position:fixed;left:0;top:var(--nav-h);bottom:0;width:var(--side-w);background:#fff;border-right:1px solid var(--g200);overflow-y:auto;padding:16px 14px 36px;z-index:800;display:flex;flex-direction:column;gap:14px;transition:transform .22s ease,opacity .22s ease}
 #side::-webkit-scrollbar{width:6px} #side::-webkit-scrollbar-thumb{background:var(--g200);border-radius:99px}
-.side-toggle-btn{margin-left:auto;padding:5px 9px;border-radius:8px;background:var(--g50);border:1px solid var(--g200);font-size:11px;font-weight:800;color:var(--g700);white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+.side-toggle-btn{margin-left:0;padding:5px 9px;border-radius:8px;background:var(--g50);border:1px solid var(--g200);font-size:11px;font-weight:800;color:var(--g700);white-space:nowrap;display:inline-flex;align-items:center;gap:4px;flex-shrink:0}
 .side-toggle-btn:hover{background:var(--purple-lt);border-color:var(--purple-bd);color:var(--purple)}
 #side-edge-toggle{position:fixed;left:var(--side-w);top:50%;transform:translateY(-50%);z-index:920;width:22px;height:64px;border-radius:0 10px 10px 0;background:#FFFFFF;border-top:1px solid var(--g300);border-right:1px solid var(--g300);border-bottom:1px solid var(--g300);box-shadow:3px 0 12px rgba(15,23,42,.10);color:var(--g700);font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:left .22s ease,background .15s,color .15s}
 #side-edge-toggle:hover{background:var(--purple);color:#FFFFFF;border-color:var(--purple)}
 body.side-collapsed #side{transform:translateX(-100%);opacity:0;pointer-events:none}
 body.side-collapsed #tabbar{left:0}
 body.side-collapsed #main{margin-left:0}
-body.side-collapsed .brand{width:auto;min-width:auto;padding-right:12px}
+body.side-collapsed .brand{width:auto;min-width:auto}
 body.side-collapsed #side-edge-toggle{left:0;width:28px;background:var(--purple);color:#FFFFFF;border-color:var(--purple)}
 body.capturing #side-edge-toggle{display:none!important}
 .sec{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--g100);border-radius:12px;background:var(--g50)}
@@ -166,10 +171,6 @@ body.capturing #side-edge-toggle{display:none!important}
 .hex-lock-btn.locked{background:#ECFDF5;border-color:#A7F3D0;color:#065F46}
 .hex-meta-line{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:10.5px;color:var(--g500)}
 .hex-contrast-pill{padding:2px 7px;border-radius:99px;font-weight:800;font-size:10px;background:var(--brand);color:var(--brand-on);border:1px solid rgba(15,23,42,.12)}
-#ai-text{width:100%;height:74px;resize:vertical;padding:8px 10px;border:1px solid var(--g200);border-radius:8px;background:#fff;line-height:1.5;font-size:12px}
-#ai-text:focus{outline:none;border-color:var(--purple-md);box-shadow:0 0 0 3px rgba(124,58,237,.14)}
-#ai-log{display:flex;flex-direction:column;gap:4px}
-.ai-item{font-size:11px;background:#fff;border:1px solid var(--g200);border-radius:7px;padding:6px 8px;color:var(--g700);line-height:1.4}
 
 /* ── 메인 ── */
 #main{margin-left:var(--side-w);padding:calc(var(--nav-h) + var(--tab-h) + 22px) 28px 72px;min-width:0;transition:margin-left .22s ease}
@@ -338,13 +339,14 @@ body.capturing .thumb-edit-pill,body.capturing .thumb-must-badge,body.capturing 
 .pain-num-typo{font-family:var(--font-head);font-size:56px;font-weight:800;line-height:1;color:var(--brand);letter-spacing:-0.04em;flex-shrink:0;min-width:82px;text-align:center}
 .pain-num-divider{width:2px;height:72px;background:rgba(15,23,42,.12);flex-shrink:0;margin-top:6px}
 .pain-svg-badge{width:72px;height:72px;border-radius:22px;background:var(--brand-tint-08);display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.lb.pain .li-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px;font-size:46px;line-height:1.62;font-weight:500;color:#334155;letter-spacing:-0.025em;word-break:keep-all;text-wrap:balance}
+.lb.pain .li-text{flex:1;min-width:0;display:block;font-size:46px;line-height:1.62;font-weight:500;color:#334155;letter-spacing:-0.025em;word-break:keep-all;text-wrap:balance}
 .lb.pain .pain-bubble-empathy .li-text{font-size:46px;line-height:1.62;font-weight:500;color:#334155}
 .pain-item-head{display:block;font-family:var(--font-head);font-size:48px;font-weight:800;line-height:1.42;color:#191F28}
-.pain-item-sub{display:block;font-family:var(--font-body);font-size:42px;font-weight:500;line-height:1.62;color:#4E5968}
+.pain-item-sub{display:block;margin-top:10px;font-family:var(--font-body);font-size:42px;font-weight:500;line-height:1.62;color:#4E5968}
 .pain-auth-hl,.pain-key-hl,.hl-em,
 .lb.pain .lb-list li .hl-em,.lb.pain .lb-list li strong,.lb.pain .lb-list li b,
 .lb.pain .pain-bubble-empathy .hl-em,.lb.pain .pain-bubble-empathy strong,.lb.pain .pain-bubble-empathy b{color:var(--brand-card-em,#132621);font-weight:800;background:transparent!important;background-image:none!important;border:none!important;border-bottom:none!important;padding:0!important;border-radius:0!important;box-shadow:none!important;word-break:keep-all}
+#lc .hl-em,#lc strong,#lc b,.lb.pain .li-text .hl-em,.lb.pain .li-text strong,.lb.pain .li-text b{display:inline}
 .lb.hero .lb-title .hl-em,.lb.hero .lb-title strong,.lb.hero .lb-title b,.lb.hero .lb-sub .hl-em,.lb.hero .lb-sub strong,.lb.hero .lb-sub b,.lb.hero .sec-eyebrow-txt .hl-em,.pain-bottom-quote .hl-em,.pain-bottom-quote strong,.pain-bottom-quote b,.cue-fullbleed-cta .hl-em,.cue-fullbleed-cta strong,.cue-fullbleed-cta b,#thumb .hl-em,#thumb strong,#thumb b{color:var(--brand-on-accent);font-weight:800;background:transparent!important;background-image:none!important;border:none!important;border-bottom:none!important;padding:0!important;border-radius:0!important;box-shadow:none!important}
 .pain-bottom-quote{width:888px;max-width:100%;box-sizing:border-box;margin-top:60px;padding:48px 46px;border-radius:32px;background:var(--brand);color:var(--brand-on);text-align:center;word-break:keep-all;display:flex;flex-direction:column;gap:30px}
 .pain-ba-visual{display:flex;align-items:stretch;justify-content:center;gap:20px;width:100%}
@@ -840,10 +842,12 @@ body:not(.wz-on) .wz-only{display:none}
 #lc[data-design-theme="editorial_sheet"] .lb.pain .lb-list li{background:transparent;border:none;border-radius:0;box-shadow:none;padding:34px 4px;border-bottom:1px solid var(--brand-bd-09);gap:24px}
 #lc[data-design-theme="editorial_sheet"] .lb.pain .lb-list li:last-child{border-bottom:none}
 #lc[data-design-theme="editorial_sheet"] .pain-ed-num{display:inline-flex}
+#lc[data-design-theme="editorial_sheet"] .pain-check-badge,
+#lc[data-design-theme="editorial_sheet"] .pain-check-num-pill,
 #lc[data-design-theme="editorial_sheet"] .pain-empathy-quote-svg,
 #lc[data-design-theme="editorial_sheet"] .pain-svg-badge,
 #lc[data-design-theme="editorial_sheet"] .pain-num-typo,
-#lc[data-design-theme="editorial_sheet"] .pain-num-divider{display:none}
+#lc[data-design-theme="editorial_sheet"] .pain-num-divider{display:none!important}
 #lc[data-design-theme="editorial_sheet"] .stat-card-wrap,
 #lc[data-design-theme="editorial_sheet"] .trust-profile-card{background:#FFFFFF;border-radius:28px;border:1px solid var(--brand-bd-13);box-shadow:0 8px 24px rgba(15,23,42,.035)}
 #lc[data-design-theme="editorial_sheet"] .trust-top-rule{display:none}
@@ -1057,47 +1061,118 @@ body:not(.wz-on) .wz-only{display:none}
 .partner-diff-copy{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:6px;background:#FFF7ED;border:1px solid #FB923C;color:#C2410C;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap}
 .partner-diff-copy:hover{background:#FFEDD5}
 .partner-diff-highlight{outline:2.5px solid #F97316!important;outline-offset:2px;background-color:#FFF7ED!important;border-color:#F97316!important}
+
+/* ═════════ V6.1 탭1 1열(썸네일+어드민 텍스트) & 2열(좌측 375px 실물 + 우측 통합 조종 패널) ═════════ */
+.tab1-row1-grid{display:grid;grid-template-columns:minmax(520px,550px) minmax(0,1fr);gap:18px;align-items:stretch;margin-bottom:18px}
+.tab1-row1-grid>.card{margin-bottom:0;display:flex;flex-direction:column}
+.tab1-row1-grid>.card>.card-b{flex:1;display:flex;flex-direction:column;gap:12px}
+@media(max-width:1240px){.tab1-row1-grid{grid-template-columns:1fr}}
+
+.tab1-cockpit-grid{display:grid;grid-template-columns:409px minmax(0,1fr);gap:20px;align-items:start;margin-bottom:18px}
+@media(max-width:1080px){.tab1-cockpit-grid{grid-template-columns:1fr}}
+
+.tab1-preview-col{min-width:0}
+.tab1-preview-card{background:#fff;border:1px solid var(--g200);border-radius:16px;box-shadow:var(--shadow-card);overflow:hidden}
+.tab1-preview-stage{background:linear-gradient(180deg,#E2E8F0 0%,#EEF2F6 100%);padding:16px;display:flex;flex-direction:column;align-items:center}
+.tab1-preview-stage #lz{margin:0 auto;border-radius:14px;box-shadow:0 18px 42px -12px rgba(15,23,42,.28)}
+.tab1-preview-foot-hint{margin-top:10px;text-align:center;font-size:11px;color:var(--g500);line-height:1.45}
+
+.tab1-cockpit-panel{position:sticky;top:calc(var(--nav-h) + var(--tab-h) + 14px);max-height:calc(100vh - var(--nav-h) - var(--tab-h) - 28px);overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding-right:4px;min-width:0}
+.tab1-cockpit-panel::-webkit-scrollbar{width:6px}
+.tab1-cockpit-panel::-webkit-scrollbar-thumb{background:var(--g300);border-radius:99px}
+.cockpit-card{background:#fff;border:1px solid var(--g200);border-radius:14px;box-shadow:var(--shadow-card);overflow:hidden}
+.cockpit-card-h{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--g100);background:linear-gradient(180deg,#FFFFFF,#FAFCFF)}
+.cockpit-card-h h3{font-size:13.5px;font-weight:900;color:var(--g900);letter-spacing:-.02em;display:inline-flex;align-items:center;gap:6px}
+.cockpit-card-b{padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+
+/* 우측 조종 패널 내 설득 스타일 콤팩트 2x2 그리드 */
+.tab1-cockpit-panel #persuasion-style-bar{margin-bottom:0;padding:12px;border-radius:12px;box-shadow:none}
+.tab1-cockpit-panel #persuasion-style-bar .psb-chips{grid-template-columns:repeat(2,1fr);gap:8px}
+@media(max-width:720px){.tab1-cockpit-panel #persuasion-style-bar .psb-chips{grid-template-columns:1fr}}
+
+/* 우측 조종 패널 로고 3종 컨트롤 */
+.logo-preview-strip{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;background:var(--g50);border:1px solid var(--g200)}
+.logo-preview-thumb{width:52px;height:52px;border-radius:10px;background:#fff;border:1px solid var(--g200);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
+.logo-preview-thumb img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.logo-preview-empty{font-size:10.5px;font-weight:800;color:var(--g400);text-align:center;line-height:1.25}
+.logo-preview-meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.logo-preview-status{font-size:12px;font-weight:800;color:var(--g900);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.logo-ctrl-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.logo-ctrl-row .sbtn{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:8px 6px;font-size:11.5px;white-space:nowrap}
+.logo-ctrl-row .sbtn.is-empty{opacity:.58;background:var(--g100);color:var(--g500);border-color:var(--g200)}
+
+/* 우측 조종 패널 단별(1~5단) 비주얼·사진·구도 컨트롤 */
+.cockpit-slot-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.cockpit-slot-tab{padding:7px 4px;border-radius:9px;border:1.5px solid var(--g200);background:#fff;color:var(--g600,var(--g500));font-size:11px;font-weight:800;text-align:center;white-space:nowrap}
+.cockpit-slot-tab:hover{border-color:var(--purple-bd);color:var(--purple)}
+.cockpit-slot-tab.on{background:var(--purple);border-color:var(--purple);color:#fff;box-shadow:0 2px 8px rgba(109,40,217,.22)}
+.cockpit-mini-stage{position:relative;width:100%;height:190px;border-radius:12px;overflow:hidden;background:#0F172A;border:1.5px solid var(--g300);cursor:grab;user-select:none;touch-action:none;display:flex;align-items:center;justify-content:center}
+.cockpit-mini-stage.dragging{cursor:grabbing;border-color:var(--purple)}
+.cockpit-mini-stage img{width:100%;height:100%;display:block;pointer-events:none;-webkit-user-drag:none}
+.cockpit-mini-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px;text-align:center;color:#E2E8F0;font-size:11.5px;font-weight:700;background:radial-gradient(circle at 50% 35%,rgba(99,102,241,.28),rgba(15,23,42,.86))}
+.cockpit-mini-empty[hidden]{display:none!important}
+.cockpit-mini-pill{position:absolute;left:10px;bottom:10px;padding:4px 9px;border-radius:99px;background:rgba(15,23,42,.84);border:1px solid rgba(255,255,255,.22);color:#F8FAFC;font-size:10.5px;font-weight:800;pointer-events:none;z-index:3}
+.cockpit-ratio-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.cockpit-ratio-btn{padding:5px 9px;border-radius:99px;border:1.5px solid var(--g200);background:#fff;color:var(--g700);font-size:11px;font-weight:800}
+.cockpit-ratio-btn.on{background:#0F172A;border-color:#0F172A;color:#fff}
+.cockpit-must-chips{display:flex;gap:6px;flex-wrap:wrap}
+.cockpit-must-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:8px;background:#ECFDF5;border:1px solid #86EFAC;color:#166534;font-size:11px;font-weight:800}
+.cockpit-must-chip:hover{background:#DCFCE7}
+.cockpit-must-chip img{width:20px;height:20px;border-radius:4px;object-fit:cover}
+.cockpit-prompt-box{width:100%;min-height:66px;resize:vertical;padding:8px 10px;border:1.5px solid #C7D2FE;border-radius:9px;background:#F8FAFC;font-size:12px;line-height:1.5;color:#0F172A;font-weight:600}
+.cockpit-prompt-box:focus{outline:none;background:#fff;border-color:var(--purple)}
+.cockpit-export-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:720px){.cockpit-export-btns{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 
-<!-- ═════════ 상단 글로벌 네비게이션 ═════════ -->
+<!-- ═════════ 상단 글로벌 네비게이션 (V6.1 2-Row 반응형 플렉스 헤더 · 겹침 0%) ═════════ -->
 <nav id="nav">
-  <div class="brand">
-    <span class="brand-mark">🎯</span>고마워톡 조종석 <small>V6.0</small>
-    <button type="button" class="side-toggle-btn" id="btn-toggle-sidebar" data-act="toggle-sidebar" aria-expanded="true" title="좌측 패널 접기/펼치기 (Ctrl + \)">◀ 패널 접기</button>
+  <div class="nav-row-primary">
+    <div class="nav-left">
+      <div class="brand">
+        <span class="brand-mark">🎯</span>고마워톡 조종석 <small>V6.1</small>
+      </div>
+      <button type="button" class="side-toggle-btn" id="btn-toggle-sidebar" data-act="toggle-sidebar" aria-expanded="true" title="좌측 패널 접기/펼치기 (Ctrl + \)">◀ 패널 접기</button>
+      <div class="menus">
+        <button class="menu-btn on" id="menu-admin" data-menu="admin">📋 고마워톡 5대 탭 작업실</button>
+        <button class="menu-btn" id="menu-webzine" data-menu="webzine">✨ 모바일 웹진 스튜디오</button>
+        <button class="menu-btn" id="menu-billing" data-menu="billing">⚡ AI 토큰·과금 관제 <span class="ct-nav-pill" id="ct-nav-pill">₩0</span></button>
+      </div>
+    </div>
+    <div class="nav-right-primary">
+      <button type="button" class="cloud-save-btn" id="btn-cloud-save-final" data-act="cloud-save-final" title="현재 조종석 작업본을 구글 드라이브 클라우드 원본 JSON에 덮어쓰기 반영합니다">
+        <span id="cloud-save-btn-label">☁️ 최종본 클라우드 반영</span>
+        <span class="cloud-dirty-dot" id="cloud-dirty-dot" aria-label="미저장 변경 있음" hidden></span>
+      </button>
+      <button type="button" class="nbtn partner-link-btn" id="btn-copy-partner-edit-link" data-act="copy-partner-edit-link" title="파트너에게 카톡/알림톡으로 전달할 전용 수정 바로가기 링크 복사">🔗 파트너 전용 수정 링크 복사</button>
+    </div>
   </div>
-  <div class="menus">
-    <button class="menu-btn on" id="menu-admin" data-menu="admin">📋 고마워톡 5대 탭 작업실</button>
-    <button class="menu-btn" id="menu-webzine" data-menu="webzine">✨ 모바일 웹진 스튜디오</button>
-    <button class="menu-btn" id="menu-billing" data-menu="billing">⚡ AI 토큰·과금 관제 <span class="ct-nav-pill" id="ct-nav-pill">₩0</span></button>
-  </div>
-  <div class="nav-right">
-    <button type="button" class="cloud-save-btn" id="btn-cloud-save-final" data-act="cloud-save-final" title="현재 조종석 작업본을 구글 드라이브 클라우드 원본 JSON에 덮어쓰기 반영합니다">
-      <span id="cloud-save-btn-label">☁️ 최종본 클라우드 반영</span>
-      <span class="cloud-dirty-dot" id="cloud-dirty-dot" aria-label="미저장 변경 있음" hidden></span>
-    </button>
-    <button type="button" class="nbtn partner-link-btn" id="btn-copy-partner-edit-link" data-act="copy-partner-edit-link" title="파트너에게 카톡/알림톡으로 전달할 전용 수정 바로가기 링크 복사">🔗 파트너 전용 수정 링크 복사</button>
-    <button class="nbtn" id="btn-ai-cfg" data-act="ai-cfg-open" title="로컬 Gemini API Key 또는 Backend Proxy 설정 (인터뷰 봇과 자동 공유)">🔑 AI 엔진</button>
-    <button class="wz-pill" id="nav-wz" title="모바일 웹진 사용 ON/OFF"><i></i><span id="nav-wz-text">웹진 OFF</span></button>
-    <button class="nbtn" data-act="intake-refresh" title="구글 시트 유료 접수 목록 불러오기">🔄 접수 목록</button>
-    <button class="nbtn" data-act="json-open" title="JSON 파일 불러오기">📂 JSON 열기</button>
-    <button class="nbtn" id="btn-nav-paste-json" data-act="json-paste-focus" title="관제탑 붙여넣기 (클립보드 또는 마스터 명령어 JSON)">📋 관제탑 붙여넣기</button>
-    <button class="nbtn" data-act="json-save" title="최종 JSON 내보내기">💾 JSON 내보내기</button>
-    <button class="nbtn pri" data-act="zip" title="탭1 이미지 통합 및 전체 에셋 ZIP 다운로드">📸 탭1·전체 ZIP</button>
+  <div class="nav-row-secondary">
+    <span class="nav-secondary-hint">🚀 V6.1 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링</span>
+    <div class="nav-right">
+      <button class="nbtn" id="btn-ai-cfg" data-act="ai-cfg-open" title="로컬 Gemini API Key 또는 Backend Proxy 설정 (인터뷰 봇과 자동 공유)">🔑 AI 엔진</button>
+      <button class="wz-pill" id="nav-wz" title="모바일 웹진 사용 ON/OFF"><i></i><span id="nav-wz-text">웹진 OFF</span></button>
+      <button class="nbtn" data-act="intake-refresh" title="구글 시트 유료 접수 목록 불러오기">🔄 접수 목록</button>
+      <button class="nbtn" data-act="json-open" title="JSON 파일 불러오기">📂 JSON 열기</button>
+      <button class="nbtn" id="btn-nav-paste-json" data-act="json-paste-focus" title="관제탑 붙여넣기 (클립보드 또는 마스터 명령어 JSON)">📋 관제탑 붙여넣기</button>
+      <button class="nbtn" data-act="json-save" title="최종 JSON 내보내기">💾 JSON 내보내기</button>
+      <button class="nbtn pri" data-act="zip" title="탭1 이미지 통합 및 전체 에셋 ZIP 다운로드">📸 탭1·전체 ZIP</button>
+    </div>
   </div>
 </nav>
 
 <!-- ═════════ 고마워톡 5대 탭 바 (인터뷰봇 1/5~5/5 · 어드민 1:1 대칭) ═════════ -->
 <div id="tabbar">
-  <button class="tab-btn on" data-tab="tab1">① 신청페이지 · 썸네일</button>
+  <button class="tab-btn on" data-tab="tab1">① 썸네일 · 신청페이지</button>
   <button class="tab-btn" data-tab="tab2">② 신청질문 (폼)</button>
   <button class="tab-btn" data-tab="tab3">③ 신청직후 첫 알림톡</button>
   <button class="tab-btn" data-tab="tab4">④ 며칠뒤 알림톡 (시리즈) <span class="tab-cnt" id="cnt-tab4">0</span></button>
   <button class="tab-btn" data-tab="tab5">⑤ 날짜지정 알림톡 <span class="tab-cnt" id="cnt-tab5">0</span></button>
 </div>
 
-<!-- ═════════ 좌측 컨트롤 패널 ═════════ -->
+<!-- ═════════ 좌측 컨트롤 패널 (V6.1 다이어트: 마스터 명령어 콘솔 · 파트너 정보 · 유료 접수 목록) ═════════ -->
 <aside id="side">
   <!-- ★ V5.2 수술 5: 항상 열려 있는 메인 『⚡ Gemini 마스터 명령어 고정 콘솔』 (현재 탭 전용 단일 복사 버튼) -->
   <div id="gemini-fixed-console" data-always-open="true">
@@ -1105,7 +1180,7 @@ body:not(.wz-on) .wz-only{display:none}
       <span class="gfc-title">⚡ Gemini 마스터 명령어 콘솔</span>
       <button type="button" class="gfc-lock-badge" id="verbatim-lock-badge" data-act="toggle-verbatim-lock" title="ON이면 Gemini 명령어 텍스트를 자동 요약·절단 없이 원문 그대로 렌더링합니다">🔒 원문 잠금 ON</button>
     </div>
-    <button type="button" class="gfc-copy-btn" id="btn-copy-gemini-brief" data-act="copy-gemini-brief">📋 현재 탭(1.신청페이지) 브리핑 복사</button>
+    <button type="button" class="gfc-copy-btn" id="btn-copy-gemini-brief" data-act="copy-gemini-brief">📋 현재 탭(1.썸네일·신청페이지) 브리핑 복사</button>
     <textarea id="gemini-cmd-input" rows="7" spellcheck="false" placeholder='우측 모니터 웹 Gemini가 출력한 현재 탭 JSON(코드블록 포함 가능)을 그대로 붙여넣으세요.&#10;예) {"schema":"gmt-hitl-v5.2","scope":"tab1_landing","mode":"patch","verbatim_lock":true,...}'></textarea>
     <label class="gfc-visual-lock-row" id="gfc-visual-lock-row" title="켜두면 Gemini JSON 명령어를 적용해도 내가 넣은 사진·비율·드래그 위치·워터마크 컷·4단 레이아웃·로고가 절대 초기화되지 않습니다">
       <input type="checkbox" id="chk-lock-visual-state" checked>
@@ -1117,20 +1192,6 @@ body:not(.wz-on) .wz-only{display:none}
       <button type="button" class="gfc-undo-btn" id="btn-undo-gemini-cmd" data-act="undo-gemini-cmd" disabled>↩ Undo (0)</button>
     </div>
     <div class="gfc-status" id="gemini-cmd-status">조종석 유료 이미지 API 0건 · 🔒 사진·비율·구도 보호 ON · 문구/컬러/테마만 안전 반영</div>
-  </div>
-
-  <div class="sec">
-    <div class="sec-h"><span>🏢 6대 주력 업종 샘플 불러오기</span></div>
-    <select class="in" id="industry">
-      <option value="">— 업종을 선택하세요 —</option>
-      <option value="online_edu">🎓 온라인 강사 / 유튜버 / 지식창업·코칭</option>
-      <option value="academy">🏫 학원 / 교습소 / 교육기관</option>
-      <option value="pro_ngo_church">💼 세무·법무·노무·컨설팅 &amp; 🏛️ 비영리·교회</option>
-      <option value="medical">🏥 병원 / 의원 / 치과 / 한의원 / 약국</option>
-      <option value="local_store">☕ 오프라인 매장 (카페·식당·뷰티·피트니스)</option>
-      <option value="commerce">🛒 쇼핑몰 / 브랜드 커머스</option>
-    </select>
-    <div class="hint">선택 즉시 <b>탭 1~5 전체 데이터</b>가 실시간 동기화됩니다. (교체 직후 [되돌리기] 가능)</div>
   </div>
 
   <div class="sec">
@@ -1147,55 +1208,6 @@ body:not(.wz-on) .wz-only{display:none}
     <div id="intake"><div class="intake-empty">구글 시트에서 <b>Starter / Pro</b> 등급으로<br>설정된 유료 고객 건만 안전하게 표시됩니다.</div></div>
     <div class="row"><button class="sbtn" data-act="json-open">📂 .json 불러오기</button><button class="sbtn" data-act="json-save">💾 .json 저장하기</button></div>
     <input type="file" id="json-file" accept=".json,application/json" hidden>
-  </div>
-
-  <div class="sec">
-    <div class="sec-h"><span>🎨 브랜드 컬러 &amp; 로고</span><button type="button" class="hex-lock-btn" id="btn-color-lock" data-act="color-lock-toggle" title="고정 ON 상태에서는 로고 업로드 시 브랜드 컬러가 덮어쓰이지 않습니다">🔓 자동 허용</button></div>
-    <div class="hex-direct-box">
-      <div class="hex-direct-head">
-        <span>HEX 코드 직접 입력</span>
-        <span class="hex-contrast-pill" id="hex-contrast-pill">#4F46E5 · 화이트</span>
-      </div>
-      <div class="hex-direct-row">
-        <input type="color" id="c-primary" value="#4F46E5" style="width:34px;height:32px;border:1px solid var(--g200);border-radius:7px;padding:2px;background:#fff;cursor:pointer;flex-shrink:0" title="컬러 피커 선택">
-        <input class="hex-direct-input" id="c-primary-hex" value="#4F46E5" maxlength="9" placeholder="#1E3932" spellcheck="false" autocomplete="off" aria-label="브랜드 메인 HEX 코드 직접 입력">
-      </div>
-      <div class="hex-meta-line">
-        <span><code>#1E3932</code> 또는 <code>1e3932</code> 입력 즉시 반영</span>
-      </div>
-    </div>
-    <div class="swatches" title="추천 브랜드 팔레트 원클릭 적용">
-      <button class="swatch" style="background:#1E3932" data-pal="#1E3932,#F6F5F0" title="스타벅스 스타일 딥 그린 · 웜 아이보리 (#1E3932)"></button>
-      <button class="swatch" style="background:#1B3B2B" data-pal="#1B3B2B,#FAF8F5" title="딥 포레스트 그린 · 웜 아이보리 (식품·유기농·라이프)"></button>
-      <button class="swatch" style="background:#182232" data-pal="#182232,#F6F7F9" title="에디토리얼 차콜 네이비 · 퓨어 쿨 그레이 (교육·비즈니스·금융)"></button>
-      <button class="swatch" style="background:#2C221E" data-pal="#2C221E,#FBF9F6" title="웜 에스프레소 · 소프트 샌드 (뷰티·클래스·감성 모임)"></button>
-      <button class="swatch" style="background:#4F46E5" data-pal="#4F46E5,#EEF2FF" title="인디고"></button>
-      <button class="swatch" style="background:#7C3AED" data-pal="#7C3AED,#F5F3FF" title="로열 퍼플"></button>
-      <button class="swatch" style="background:#059669" data-pal="#059669,#ECFDF5" title="에메랄드"></button>
-      <button class="swatch" style="background:#0284C7" data-pal="#0284C7,#F0F9FF" title="스카이 블루"></button>
-      <button class="swatch" style="background:#E11D48" data-pal="#E11D48,#FFF1F2" title="로즈"></button>
-      <button class="swatch" style="background:#D97706" data-pal="#D97706,#FFFBEB" title="앰버"></button>
-    </div>
-    <div class="color-row">
-      <div class="color-cell"><span class="hint">보조 배경 틴트 (자동 조화)</span><div class="row"><input type="color" id="c-secondary" value="#EEF2FF"><input class="in" id="c-secondary-hex" value="#EEF2FF" maxlength="9" style="padding:5px 7px;font-family:Consolas,monospace;font-weight:700"></div></div>
-    </div>
-    <div class="row"><label class="sbtn" style="cursor:pointer">🖼️ 로고 교체<input type="file" accept="image/*" id="logo-file" hidden></label><button class="sbtn" data-act="logo-clear">로고 제거</button></div>
-    <div class="logo-clean-bar">
-      <label class="logo-clean-toggle" title="흰/회색 배경 및 외곽 회색 테두리를 자동으로 투명화하고 빈 여백을 크롭합니다">
-        <input type="checkbox" id="logo-auto-clean" checked>
-        <span>✨ 로고 배경 자동 투명화</span>
-      </label>
-      <span class="logo-shape-badge" id="logo-shape-badge" hidden>원형 심볼</span>
-    </div>
-  </div>
-
-  <div class="sec">
-    <div class="sec-h"><span>🤖 핀셋 AI 수정 지시창</span></div>
-    <div class="hint">현재 탭: <b id="ai-tab" style="color:var(--purple)">탭 1 — 신청페이지 · 썸네일</b></div>
-    <textarea id="ai-text" placeholder="예) 타이틀을 더 짧고 강렬하게 바꿔줘&#10;예) 2회차 알림톡 본문을 친근하게 다듬어줘"></textarea>
-    <button class="sbtn pri" data-act="ai-send">✨ 이 탭만 AI 수정 요청</button>
-    <div class="hint">Phase 4(Backend_Proxy.gs) 연동 시 실시간 실행됩니다.</div>
-    <div id="ai-log"></div>
   </div>
 </aside>
 
@@ -1218,41 +1230,7 @@ body:not(.wz-on) .wz-only{display:none}
   <!-- ───── V6.0 상단 [✏️ 파트너 셀프 수정 요청 요약 & 변경 항목 하이라이트] 배너 ───── -->
   <div id="partner-diff-banner" hidden></div>
 
-  <!-- ───── V4.8-Step2: 조종석 상단 '4대 랜딩 설득 스타일' 실시간 전환 바 (탭 1 썸네일 · 1,000px 랜딩 즉시 연동) ───── -->
-  <div id="persuasion-style-bar" data-active-style="empathy_story">
-    <div class="psb-top">
-      <div class="psb-title-wrap">
-        <span class="psb-title">🎯 랜딩 설득 스타일</span>
-        <span class="psb-source-pill" id="psb-source-pill">맥락 자동 추론</span>
-        <span class="psb-custom-badge" id="psb-custom-badge" hidden>✍️ 수동 수정 0곳 보호 중</span>
-      </div>
-      <div class="psb-controls">
-        <button type="button" class="psb-lock-btn on" id="btn-psb-preserve" data-act="style-preserve-toggle" title="스타일 전환 시 기존 문구는 항상 안전하게 보존됩니다">🔒 스타일 전환 시 문구 보존 ON</button>
-        <button type="button" class="psb-reset-btn" id="btn-psb-ai-rewrite" data-act="style-ai-rewrite" title="파트너 인터뷰 원문을 기반으로 현재 선택한 설득 스타일 어조에 맞춰 AI 문구를 다시 작성합니다">✨ 현재 스타일로 AI 문구 다시 쓰기</button>
-      </div>
-    </div>
-    <div class="psb-chips" id="psb-chips">
-      <button type="button" class="psb-chip on" data-act="style-select" data-landing-style="empathy_story">
-        <span class="psb-chip-h">💛 공감·스토리형 <span class="psb-chip-tag">STORY</span></span>
-        <span class="psb-chip-sub">속마음 공감 · 따뜻한 안심 체크 · 실천 가이드</span>
-      </button>
-      <button type="button" class="psb-chip" data-act="style-select" data-landing-style="authority_expert">
-        <span class="psb-chip-h">🏛️ 권위·전문가형 <span class="psb-chip-tag">EXPERT</span></span>
-        <span class="psb-chip-sub">핵심 진단 · 구조적 원인 · 3단계 전문 시스템</span>
-      </button>
-      <button type="button" class="psb-chip" data-act="style-select" data-landing-style="benefit_commerce">
-        <span class="psb-chip-h">🎁 혜택·상품판매형 <span class="psb-chip-tag">BENEFIT</span></span>
-        <span class="psb-chip-sub">핵심 특전 오퍼 · 실질 비교 · 전용 혜택 전환</span>
-      </button>
-      <button type="button" class="psb-chip" data-act="style-select" data-landing-style="event_recruit">
-        <span class="psb-chip-h">📣 이벤트·모집형 <span class="psb-chip-tag">EVENT</span></span>
-        <span class="psb-chip-sub">특별 모집 브리핑 · 참여 대상 · 세션 커리큘럼</span>
-      </button>
-    </div>
-    <div class="psb-flow-strip" id="psb-flow-strip"></div>
-  </div>
-
-  <!-- ───── 탭 1: 신청페이지 · 썸네일 (통합 편집 + 파트너 초안/자산 갤러리) ───── -->
+  <!-- ───── 탭 1: ① 썸네일 · 신청페이지 (V6.1 1열: 썸네일+어드민 텍스트 / 2열: 좌측 375px 실물 뷰 + 우측 통합 조종 패널) ───── -->
   <div class="panel on" id="tab1">
     <!-- 접기/펼치기 가능한 파트너 초안 대조 & 첨부 자산 갤러리 카드 -->
     <div class="partner-draft-card" id="tab1-partner-draft-card">
@@ -1290,10 +1268,12 @@ body:not(.wz-on) .wz-only{display:none}
       </div>
     </div>
 
-    <div class="flexwrap">
-      <div class="card" style="flex:0 0 auto">
+    <!-- ═══ [1열 — 썸네일 & 어드민 등록용 텍스트 (상단 2컬럼 카드)] ═══ -->
+    <div class="tab1-row1-grid" id="tab1-row1-grid">
+      <!-- 1열 좌측 카드: 썸네일 미리보기 & 조작 -->
+      <div class="card" id="tab1-thumb-card">
         <div class="card-h">
-          <h3>🖼️ 대표 썸네일 캡처기</h3><span class="badge">500×280px · 16:9</span>
+          <h3>🖼️ 썸네일 미리보기 &amp; 조작</h3><span class="badge">500×280px · 16:9</span>
           <span class="badge g" style="margin-left:auto">Pretendard 단일 서체</span>
         </div>
         <div class="card-b">
@@ -1324,23 +1304,26 @@ body:not(.wz-on) .wz-only{display:none}
               </div>
             </div>
           </div>
-          <div class="hint" style="margin-top:8px">썸네일 오른쪽 사진 영역을 <b>직접 클릭</b>하면 단일 스튜디오 팝업이 열려 <code>Ctrl+V</code> 사진 투입·마우스 휠/드래그 구도 조정·제미나이 프롬프트 복사를 바로 할 수 있습니다.</div>
-          <div class="row" style="margin-top:10px;flex-wrap:wrap">
-            <button class="act pri" data-act="thumb-png">📸 썸네일 PNG 다운로드</button>
-            <button class="act" data-act="open-vstudio" data-step="thumb">🖼️ 썸네일 사진 편집 · 프롬프트 복사</button>
-            <label class="act" style="cursor:pointer">🖼️ 배경 전체 사진<input type="file" accept="image/*" id="thumb-bg-file" hidden></label>
-            <button class="act" data-act="thumb-bg-clear">배경 제거</button>
+          <div class="field" style="margin-bottom:0">
+            <div class="lbl">✍️ 썸네일 타이틀 편집 <span class="badge g">2줄 완결형 · **핵심어** 강조 지원</span></div>
+            <textarea class="in" id="f-thumb-head" rows="2" style="resize:vertical;font-weight:800;line-height:1.4" placeholder="예) 기다리면 말 트인다는데&#10;지금 정말 괜찮을까요?"></textarea>
+          </div>
+          <div class="row" style="flex-wrap:wrap;gap:6px">
+            <button type="button" class="act pri" data-act="thumb-png">📸 썸네일 PNG 다운로드</button>
+            <label class="act" style="cursor:pointer">📁 썸네일 이미지 업로드<input type="file" accept="image/*" data-act="vslot-upload" data-step="thumb" hidden></label>
+            <button type="button" class="act" data-act="slot-copy-prompt" data-step="thumb">📋 프롬프트 복사</button>
+            <button type="button" class="act" data-act="open-vstudio" data-step="thumb">🎛️ 구도·스튜디오</button>
+            <button type="button" class="act" data-act="slot-clear-img" data-step="thumb">↺ 이미지 초기화</button>
+            <label class="act sm" style="cursor:pointer">🖼️ 배경 전체<input type="file" accept="image/*" id="thumb-bg-file" hidden></label>
+            <button type="button" class="act sm" data-act="thumb-bg-clear">배경 제거</button>
           </div>
         </div>
       </div>
 
-      <div class="card" style="flex:1;min-width:380px">
-        <div class="card-h"><h3>📝 어드민 등록용 텍스트 (신청페이지 타이틀 · 설명문 · 버튼명)</h3><span class="hint">어드민 [기본 설정] 입력칸에 그대로 붙여넣기</span></div>
+      <!-- 1열 우측 카드: 어드민 등록용 텍스트 -->
+      <div class="card" id="tab1-admin-text-card">
+        <div class="card-h"><h3>📝 어드민 등록용 텍스트</h3><span class="hint">어드민 [기본 설정] 입력칸에 그대로 붙여넣기</span></div>
         <div class="card-b">
-          <div class="field">
-            <div class="lbl">🖼️ 썸네일 빅타이틀 <span class="badge g">2줄 완결형 · **핵심어** 강조 지원</span></div>
-            <div class="copy-row"><textarea class="in" id="f-thumb-head" rows="2" style="resize:vertical;font-weight:800;line-height:1.4" placeholder="예) 기다리면 말 트인다는데&#10;지금 정말 괜찮을까요?"></textarea></div>
-          </div>
           <div class="field">
             <div class="lbl">📌 신청페이지 타이틀 (admin_title) <span class="badge y">30자 이내</span></div>
             <div class="copy-row"><div class="box ed" id="f-title" contenteditable="true" data-single></div><button class="copy" data-copy="#f-title">복사</button></div>
@@ -1351,7 +1334,7 @@ body:not(.wz-on) .wz-only{display:none}
           </div>
           <div class="field">
             <div class="lbl">📋 신청페이지 설명문 (admin_desc)</div>
-            <div class="copy-row"><div class="box ed" id="f-desc" contenteditable="true" style="min-height:66px"></div><button class="copy" data-copy="#f-desc">복사</button></div>
+            <div class="copy-row"><div class="box ed" id="f-desc" contenteditable="true" style="min-height:84px"></div><button class="copy" data-copy="#f-desc">복사</button></div>
           </div>
           <div class="grid2">
             <div class="field">
@@ -1367,92 +1350,248 @@ body:not(.wz-on) .wz-only{display:none}
       </div>
     </div>
 
-    <!-- 1,000px 신청페이지 출력 · 보기 배율 & 4단 레이아웃 간편 전환 (V5.2: 상단 거대 3단 슬롯 제어 박스 완전 제거 -> 프리뷰 사진 직접 클릭 편집) -->
-    <div class="card">
-      <div class="card-h">
-        <h3>📐 1,000px 신청페이지 출력 · 프리뷰 클릭 편집</h3><span class="badge">가로 1,000px 고정</span><span class="badge g">🖱️ 사진 클릭 ➔ Ctrl+V · 마우스 Adjust</span>
-        <div class="design-theme-toolbar" style="margin-left:auto;padding:5px 10px">
-          <b>🎨 디자인 테마:</b>
-          <select class="design-theme-select" id="sel-design-theme" data-design-theme title="랜딩페이지 카드·인용문 에디토리얼 디자인 테마 실시간 전환 (Pretendard 단일 서체 · 왼쪽 세로 띠 0%)">
-            <option value="soft_card">① 톤온톤 소프트 카드 (기본)</option>
-            <option value="editorial_sheet">② 에디토리얼 매거진 시트</option>
-            <option value="hairline_frame">③ 헤어라인 스펙 프레임</option>
-          </select>
-        </div>
-      </div>
-      <div class="card-b">
-        <div class="mode-grid">
-          <label class="mode"><input type="radio" name="outmode" value="FULL" checked><div><b>통이미지 1장으로 한번에 출력 (고화질 JPG)</b><span>가로 1,000px · 어드민 10MB 제한 최적화 (1.5~3.5MB)</span></div></label>
-          <label class="mode"><input type="radio" name="outmode" value="SPLIT"><div><b>1단~5단 5개 이미지로 각각 분할 출력 (5장 JPG)</b><span>block1.jpg ~ block5.jpg · 단일 캔버스 무이음새 분할</span></div></label>
-        </div>
-        <div class="row" style="flex-wrap:wrap;gap:8px">
-          <button class="act pri" data-act="landing-png">📸 신청페이지 JPG 다운로드</button>
-          <button class="act" data-act="tab1-bundle-download">📦 썸네일+신청페이지 통합 다운로드</button>
-          <div class="b4-layout-seg" id="b4-layout-seg" title="4단 신뢰 섹션 레이아웃 전환">
-            <button type="button" class="b4-layout-btn on" data-act="b4-layout" data-b4-layout-btn="wide" data-layout="wide" aria-pressed="true">🖼️ 4단 와이드(wide)</button>
-            <button type="button" class="b4-layout-btn" data-act="b4-layout" data-b4-layout-btn="profile_card" data-layout="profile_card" aria-pressed="false">🪪 4단 세로 프로필 카드</button>
+    <!-- ═══ [2열 — 신청페이지(랜딩) 좌측 375px 실물 뷰 & 우측 통합 조종 패널] ═══ -->
+    <div class="tab1-cockpit-grid" id="tab1-row2-workspace">
+      <!-- 2열 좌측 컬럼: 모바일 실물 375px 단일 뷰포트 -->
+      <div class="tab1-preview-col" id="tab1-landing-preview-col">
+        <div class="tab1-preview-card">
+          <div class="card-h" style="padding:12px 14px">
+            <h3 style="font-size:13.5px">📱 신청페이지 실물 뷰</h3>
+            <span class="badge">모바일 375px 고정</span>
+            <span class="badge g" style="margin-left:auto">출고 1,000px</span>
           </div>
-          <span class="hint" style="margin-left:auto">보기 배율</span>
-          <div class="seg" id="zoom-seg">
-            <label title="모바일 375px 실물 폭으로 가독성 확인 (캡처 시에는 자동으로 1,000px 원본 폭으로 복원됩니다)"><input type="radio" name="zoom" value="0.375">📱 모바일 실물(375px)</label>
-            <label><input type="radio" name="zoom" value="0.5">50%</label>
-            <label><input type="radio" name="zoom" value="0.75" checked>75%</label>
-            <label><input type="radio" name="zoom" value="1">100%</label>
+          <div class="tab1-preview-stage">
+            <div class="hint" style="margin-bottom:10px;text-align:center">글자 클릭 ➔ 직접 수정 · 사진 클릭 ➔ 스튜디오 · 블록 호버 ➔ 배경/항목 조작</div>
+            <div id="lz"><div id="lc" class="landing-canvas-1000"></div></div>
+            <div class="tab1-preview-foot-hint">↓ 이 아래에 고마워톡 자체 [신청하기] 버튼이 붙습니다 (가짜 상단 헤더 · 하단 신청 버튼 없음)</div>
           </div>
         </div>
-        <div class="vslot-toolbar">
-          <b style="font-size:12px;color:var(--purple-dk)">🖼️ 비주얼 슬롯 표시:</b>
-          <button type="button" class="vtog on" id="vtog-1" data-act="vslot-toggle" data-step="1">👁️ 1단 Hero</button>
-          <button type="button" class="vtog on" id="vtog-3" data-act="vslot-toggle" data-step="3">👁️ 3단 핵심제공</button>
-          <button type="button" class="vtog on" id="vtog-4" data-act="vslot-toggle" data-step="4">👁️ 4단 신뢰·프로필</button>
-          <span class="hint" style="margin-left:auto">아래 프리뷰 사진을 <b>클릭</b>해 <code>Ctrl+V</code> 사진 투입·마우스 휠/드래그 구도 조정·제미나이 프롬프트 복사를 진행하세요.</span>
-        </div>
       </div>
-    </div>
 
-    <div class="card">
-      <div class="card-h"><h3>🏗️ 가로 1,000px 5단 전환 공식 랜딩 캔버스</h3><span class="badge g">글자 클릭 → 직접 수정</span><span class="badge r">가짜 상단 헤더 · 하단 신청 버튼 없음</span></div>
-      <div class="card-b" style="background:var(--g100)">
-        <div class="hint" style="margin-bottom:10px">상단바와 하단 [신청하기] 버튼은 고마워톡이 자동으로 붙여 줍니다. 블록 위에 마우스를 올리면 [사진 교체]·[항목 추가] 도구가 나타납니다. (도구는 캡처 PNG에 포함되지 않습니다)</div>
-        <div id="lz"><div id="lc" class="landing-canvas-1000"></div></div>
-        <div class="hint" style="margin-top:10px;text-align:center">↓ 이 아래에 고마워톡 자체 [신청하기] 버튼이 붙습니다 (가짜 버튼 생성 금지)</div>
-      </div>
-    </div>
+      <!-- 2열 우측 컬럼: 신청페이지 통합 조종 패널 (Sticky + 독립 스크롤) -->
+      <div class="tab1-cockpit-panel" id="tab1-cockpit-panel">
 
-    <div class="card">
-      <div class="card-h"><h3>📱 쇼츠(9:16) 자동시작 · 에디터 배경색 · 브랜치(관문형 6-B) 링크 가이드</h3></div>
-      <div class="card-b">
-        <div class="grid2">
-          <div>
-            <div class="field">
-              <div class="lbl">▶ 쇼츠(9:16) 자동시작 신청페이지 <label style="font-weight:600"><input type="checkbox" id="use-shorts" style="accent-color:var(--purple)"> 사용</label></div>
-              <div class="copy-row"><input class="in" id="shorts-url" placeholder="https://www.youtube.com/shorts/영상ID"><button class="copy" data-copy="#shorts-url">복사</button></div>
-              <div class="hint">어드민 [신청페이지 내용]에서 쇼츠형을 고르고 위 URL을 붙여넣으면 진입 즉시 자동 재생됩니다.</div>
+        <!-- ① 설득 스타일 & 디자인 테마 & 컬러 -->
+        <div class="cockpit-card" id="cockpit-sec-style-theme">
+          <div class="cockpit-card-h">
+            <h3>🎨 ① 설득 스타일 · 디자인 테마 · 브랜드 컬러</h3>
+            <button type="button" class="hex-lock-btn" id="btn-color-lock" data-act="color-lock-toggle" title="고정 ON 상태에서는 로고 업로드 시 브랜드 컬러가 덮어쓰이지 않습니다">🔓 자동 허용</button>
+          </div>
+          <div class="cockpit-card-b">
+            <!-- 4대 랜딩 설득 스타일 -->
+            <div id="persuasion-style-bar" data-active-style="empathy_story">
+              <div class="psb-top">
+                <div class="psb-title-wrap">
+                  <span class="psb-title">🎯 설득 스타일</span>
+                  <span class="psb-source-pill" id="psb-source-pill">맥락 자동 추론</span>
+                  <span class="psb-custom-badge" id="psb-custom-badge" hidden>✍️ 수동 수정 0곳 보호 중</span>
+                </div>
+                <div class="psb-controls">
+                  <button type="button" class="psb-lock-btn on" id="btn-psb-preserve" data-act="style-preserve-toggle" title="스타일 전환 시 기존 문구는 항상 안전하게 보존됩니다">🔒 문구 보존 ON</button>
+                  <button type="button" class="psb-reset-btn" id="btn-psb-ai-rewrite" data-act="style-ai-rewrite" title="파트너 인터뷰 원문을 기반으로 현재 선택한 설득 스타일 어조에 맞춰 AI 문구를 다시 작성합니다">✨ 스타일로 AI 다시 쓰기</button>
+                </div>
+              </div>
+              <div class="psb-chips" id="psb-chips">
+                <button type="button" class="psb-chip on" data-act="style-select" data-landing-style="empathy_story">
+                  <span class="psb-chip-h">💛 공감·스토리형 <span class="psb-chip-tag">STORY</span></span>
+                  <span class="psb-chip-sub">속마음 공감 · 안심 체크 · 실천 가이드</span>
+                </button>
+                <button type="button" class="psb-chip" data-act="style-select" data-landing-style="authority_expert">
+                  <span class="psb-chip-h">🏛️ 권위·전문가형 <span class="psb-chip-tag">EXPERT</span></span>
+                  <span class="psb-chip-sub">핵심 진단 · 구조적 원인 · 전문 시스템</span>
+                </button>
+                <button type="button" class="psb-chip" data-act="style-select" data-landing-style="benefit_commerce">
+                  <span class="psb-chip-h">🎁 혜택·상품판매형 <span class="psb-chip-tag">BENEFIT</span></span>
+                  <span class="psb-chip-sub">핵심 특전 오퍼 · 실질 비교 · 전용 혜택</span>
+                </button>
+                <button type="button" class="psb-chip" data-act="style-select" data-landing-style="event_recruit">
+                  <span class="psb-chip-h">📣 이벤트·모집형 <span class="psb-chip-tag">EVENT</span></span>
+                  <span class="psb-chip-sub">특별 모집 브리핑 · 대상 · 커리큘럼</span>
+                </button>
+              </div>
+              <div class="psb-flow-strip" id="psb-flow-strip"></div>
             </div>
-            <div class="field">
-              <div class="lbl">🎨 에디터 배경색 (HEX) <span class="badge y">이미지 가장자리와 동일하게</span></div>
-              <div class="row"><input type="color" id="bg-color" value="#F8FAFC" style="width:40px;height:34px;border:1px solid var(--g200);border-radius:6px;padding:2px"><input class="in" id="bg-hex" value="#F8FAFC" maxlength="7" style="max-width:110px"><button class="copy" data-copy="#bg-hex">복사</button></div>
-              <div class="hint">어드민 에디터의 [배경색]에 이 HEX를 입력하면 이미지 좌우 여백이 어색하게 비치지 않습니다.</div>
+
+            <!-- 디자인 테마 3종 -->
+            <div class="design-theme-toolbar">
+              <b>🖌️ 디자인 테마 3종:</b>
+              <select class="design-theme-select" id="sel-design-theme" data-design-theme title="랜딩페이지 카드·인용문 에디토리얼 디자인 테마 실시간 전환 (Pretendard 단일 서체 · 왼쪽 세로 띠 0%)">
+                <option value="soft_card">① 톤온톤 소프트 카드 (기본)</option>
+                <option value="editorial_sheet">② 에디토리얼 매거진 시트</option>
+                <option value="hairline_frame">③ 헤어라인 스펙 프레임</option>
+              </select>
+            </div>
+
+            <!-- 브랜드 메인 컬러 피커 · HEX 입력 · 팔레트 -->
+            <div class="hex-direct-box">
+              <div class="hex-direct-head">
+                <span>🎨 브랜드 메인 컬러 (HEX 직접 입력)</span>
+                <span class="hex-contrast-pill" id="hex-contrast-pill">#4F46E5 · 화이트</span>
+              </div>
+              <div class="hex-direct-row">
+                <input type="color" id="c-primary" value="#4F46E5" style="width:36px;height:34px;border:1px solid var(--g200);border-radius:7px;padding:2px;background:#fff;cursor:pointer;flex-shrink:0" title="컬러 피커 선택">
+                <input class="hex-direct-input" id="c-primary-hex" value="#4F46E5" maxlength="9" placeholder="#1E3932" spellcheck="false" autocomplete="off" aria-label="브랜드 메인 HEX 코드 직접 입력">
+                <input type="color" id="c-secondary" value="#EEF2FF" style="width:32px;height:34px;border:1px solid var(--g200);border-radius:7px;padding:2px;background:#fff;cursor:pointer;flex-shrink:0" title="보조 배경 틴트">
+                <input class="in" id="c-secondary-hex" value="#EEF2FF" maxlength="9" style="width:94px;padding:6px 8px;font-family:Consolas,monospace;font-weight:700;font-size:12px" title="보조 배경 틴트 HEX">
+              </div>
+              <div class="swatches" title="추천 브랜드 팔레트 원클릭 적용">
+                <button class="swatch" style="background:#1E3932" data-pal="#1E3932,#F6F5F0" title="스타벅스 스타일 딥 그린 · 웜 아이보리 (#1E3932)"></button>
+                <button class="swatch" style="background:#1B3B2B" data-pal="#1B3B2B,#FAF8F5" title="딥 포레스트 그린 · 웜 아이보리"></button>
+                <button class="swatch" style="background:#182232" data-pal="#182232,#F6F7F9" title="에디토리얼 차콜 네이비 · 퓨어 쿨 그레이"></button>
+                <button class="swatch" style="background:#2C221E" data-pal="#2C221E,#FBF9F6" title="웜 에스프레소 · 소프트 샌드"></button>
+                <button class="swatch" style="background:#4F46E5" data-pal="#4F46E5,#EEF2FF" title="인디고"></button>
+                <button class="swatch" style="background:#7C3AED" data-pal="#7C3AED,#F5F3FF" title="로열 퍼플"></button>
+                <button class="swatch" style="background:#059669" data-pal="#059669,#ECFDF5" title="에메랄드"></button>
+                <button class="swatch" style="background:#0284C7" data-pal="#0284C7,#F0F9FF" title="스카이 블루"></button>
+                <button class="swatch" style="background:#E11D48" data-pal="#E11D48,#FFF1F2" title="로즈"></button>
+                <button class="swatch" style="background:#D97706" data-pal="#D97706,#FFFBEB" title="앰버"></button>
+              </div>
             </div>
           </div>
-          <div>
-            <div class="lbl" style="margin-bottom:6px">🔗 브랜치(관문형 6-B) — 단별 이미지 이동 링크 복사 <span class="badge">이미지 클릭 시 이동</span></div>
-            <div id="branch-wrap"></div>
-            <div class="field wz-only" style="margin-top:8px"><div class="lbl">📑 웹진 기본 URL (웹진 ON일 때만 표시)</div><input class="in" id="wz-base-url" placeholder="https://gomawartalk.com/webzine/202611_xxx.html"></div>
+        </div>
+
+        <!-- ② 브랜드 로고 관리 (교체 · 제거 · 파트너 원본 복구) -->
+        <div class="cockpit-card" id="cockpit-sec-logo">
+          <div class="cockpit-card-h">
+            <h3>🏷️ ② 브랜드 로고 관리</h3>
+            <span class="logo-shape-badge" id="logo-shape-badge" hidden>원형 심볼</span>
+          </div>
+          <div class="cockpit-card-b">
+            <div class="logo-preview-strip">
+              <div class="logo-preview-thumb" id="cockpit-logo-thumb">
+                <img id="cockpit-logo-preview-img" alt="브랜드 로고" hidden>
+                <span class="logo-preview-empty" id="cockpit-logo-preview-empty">로고<br>미적용</span>
+              </div>
+              <div class="logo-preview-meta">
+                <div class="logo-preview-status">
+                  <span id="cockpit-logo-status-text">텍스트 배지 모드</span>
+                  <span class="badge g" id="cockpit-logo-orig-badge" hidden>파트너 원본 보관됨</span>
+                </div>
+                <span class="hint">로고를 교체·제거해도 파트너 최초 제출 원본은 클라우드 저장 후에도 안전하게 보존됩니다.</span>
+              </div>
+            </div>
+            <div class="logo-ctrl-row">
+              <label class="sbtn" id="btn-logo-replace" style="cursor:pointer">🖼️ 로고 교체<input type="file" accept="image/*" id="logo-file" hidden></label>
+              <button type="button" class="sbtn" id="btn-logo-clear" data-act="logo-clear">🗑️ 로고 제거</button>
+              <button type="button" class="sbtn pri" id="btn-logo-restore-partner" data-act="logo-restore-partner" data-has-original="0">↺ 파트너 원본 로고 복구</button>
+            </div>
+            <div class="logo-clean-bar">
+              <label class="logo-clean-toggle" title="흰/회색 배경 및 외곽 회색 테두리를 자동으로 투명화하고 빈 여백을 크롭합니다">
+                <input type="checkbox" id="logo-auto-clean" checked>
+                <span>✨ 로고 배경 자동 투명화</span>
+              </label>
+            </div>
           </div>
         </div>
-      </div>
-    </div>
 
-    <div class="card">
-      <div class="card-h"><h3>⚙️ 도달 보장 스위치 체크 가이드</h3><span class="badge r">주황색 = 강제 ON</span><span class="hint">어드민 [기본 설정] 화면의 스위치를 아래와 똑같이 맞추세요</span></div>
-      <div class="card-b">
-        <div class="sw req"><div class="sw-t"><div class="sw-n">📌 상단바 보이기 <span class="badge r">강제 ON</span></div><div class="sw-d">상단 노란색 [채널 추가] 유도 영역 — Off 시 채널 추가 유도가 불가능합니다.</div></div><label class="tg"><input type="checkbox" data-lock checked><span></span></label></div>
-        <div class="sw"><div class="sw-t"><div class="sw-n">🧩 화면 모드</div><div class="sw-d">일반 모드 = 신청페이지 + 폼 / 폼전용 모드 = 현장 접수·QR 체크인용 (특수 뷰 6-A)</div></div>
-          <div class="seg"><label><input type="radio" name="formmode" value="normal" checked>일반 모드</label><label><input type="radio" name="formmode" value="formonly">폼전용 모드</label></div></div>
-        <div class="sw req"><div class="sw-t"><div class="sw-n">🔔 실패시 안내 알림톡 <span class="badge r">강제 ON</span></div><div class="sw-d">채널 추가 전 고객에게 광고 메시지가 실패하면 미수신 안내 알림톡을 자동 발송합니다.</div></div><label class="tg"><input type="checkbox" data-lock checked><span></span></label></div>
-        <div class="sw req"><div class="sw-t"><div class="sw-n">🔁 실패시 다음날 재시도 (익일 09시 2회 루프) <span class="badge r">강제 ON</span></div><div class="sw-d">채널 추가 전 고객 2회 자동 안내 — 다음날 오전 9시에 최대 2회 재시도하여 도달률을 극대화합니다.</div></div><label class="tg"><input type="checkbox" data-lock checked><span></span></label></div>
-        <div class="sw req"><div class="sw-t"><div class="sw-n">✅ 신청시 마케팅 수신동의 팝업 표시 <span class="badge r">강제 ON</span></div><div class="sw-d">광고 메시지(이미지형·캐러셀·M형) 발송 대상 확보에 필수 — Off 시 이후 발송 대상이 급감합니다.</div></div><label class="tg"><input type="checkbox" data-lock checked><span></span></label></div>
+        <!-- ③ 단별(1단~5단) 비주얼 · 사진 · 구도 컨트롤 -->
+        <div class="cockpit-card" id="cockpit-sec-slots">
+          <div class="cockpit-card-h">
+            <h3>🖼️ ③ 단별(1단~5단) 비주얼 · 사진 · 구도 컨트롤</h3>
+            <div class="b4-layout-seg" id="b4-layout-seg" title="4단 신뢰 섹션 레이아웃 전환">
+              <button type="button" class="b4-layout-btn on" data-act="b4-layout" data-b4-layout-btn="wide" data-layout="wide" aria-pressed="true">🖼️ 4단 와이드</button>
+              <button type="button" class="b4-layout-btn" data-act="b4-layout" data-b4-layout-btn="profile_card" data-layout="profile_card" aria-pressed="false">🪪 4단 프로필</button>
+            </div>
+          </div>
+          <div class="cockpit-card-b">
+            <div class="vslot-toolbar" style="margin-top:0">
+              <b style="font-size:11.5px;color:var(--purple-dk)">슬롯 표시:</b>
+              <button type="button" class="vtog on" id="vtog-1" data-act="vslot-toggle" data-step="1">👁️ 1단 Hero</button>
+              <button type="button" class="vtog on" id="vtog-3" data-act="vslot-toggle" data-step="3">👁️ 3단 핵심제공</button>
+              <button type="button" class="vtog on" id="vtog-4" data-act="vslot-toggle" data-step="4">👁️ 4단 신뢰·프로필</button>
+            </div>
+
+            <!-- 1단~5단 선택 탭 -->
+            <div class="cockpit-slot-tabs" id="cockpit-slot-tabs">
+              <button type="button" class="cockpit-slot-tab on" data-act="cockpit-select-slot" data-step="1">1단 Hero</button>
+              <button type="button" class="cockpit-slot-tab" data-act="cockpit-select-slot" data-step="2">2단 고민</button>
+              <button type="button" class="cockpit-slot-tab" data-act="cockpit-select-slot" data-step="3">3단 핵심</button>
+              <button type="button" class="cockpit-slot-tab" data-act="cockpit-select-slot" data-step="4">4단 신뢰</button>
+              <button type="button" class="cockpit-slot-tab" data-act="cockpit-select-slot" data-step="5">5단 신청</button>
+            </div>
+
+            <!-- 비주얼 슬롯(1/3/4단) 통합 크롭·비율·필수사진·프롬프트 컨트롤 -->
+            <div id="cockpit-visual-slot-body">
+              <div class="cockpit-mini-stage" id="cockpit-mini-stage" title="드래그로 위치 이동 · 마우스 휠로 확대/축소 · 더블클릭 초기화">
+                <img id="cockpit-mini-img" alt="" hidden>
+                <div class="cockpit-mini-empty" id="cockpit-mini-empty">
+                  <span id="cockpit-mini-empty-title">사진 미적용 슬롯</span>
+                  <span>아래 [📁 사진 업로드] 또는 프롬프트 복사 후 375px 프리뷰를 클릭해 붙여넣으세요</span>
+                </div>
+                <span class="cockpit-mini-pill" id="cockpit-mini-pill" hidden>100% · 드래그 이동 / 휠 줌</span>
+              </div>
+
+              <div class="row" style="flex-wrap:wrap;gap:6px;margin-top:8px">
+                <label class="act sm pri" style="cursor:pointer">📁 사진 업로드<input type="file" accept="image/*" id="cockpit-slot-file" hidden></label>
+                <button type="button" class="act sm" id="btn-cockpit-wm-cut" data-act="cockpit-slot-wm-cut">✨ 워터마크 컷</button>
+                <button type="button" class="act sm" id="btn-cockpit-zoom-in" data-act="cockpit-slot-zoom" data-dir="in">🔍+</button>
+                <button type="button" class="act sm" id="btn-cockpit-zoom-out" data-act="cockpit-slot-zoom" data-dir="out">🔍-</button>
+                <button type="button" class="act sm" id="btn-cockpit-reset" data-act="cockpit-slot-reset">↺ 초기화</button>
+                <button type="button" class="act sm" id="btn-cockpit-clear" data-act="cockpit-slot-clear">🗑️ 비우기</button>
+                <button type="button" class="act sm" id="btn-cockpit-open-studio" data-act="cockpit-open-studio">🎛️ 크게 편집</button>
+              </div>
+
+              <div class="cockpit-ratio-row" id="cockpit-ratio-row" style="margin-top:8px">
+                <span class="hint" style="font-weight:800;color:var(--g700)">프레임 비율:</span>
+                <button type="button" class="cockpit-ratio-btn" data-act="cockpit-slot-ratio" data-ratio="16:9">16:9</button>
+                <button type="button" class="cockpit-ratio-btn on" data-act="cockpit-slot-ratio" data-ratio="4:3">4:3</button>
+                <button type="button" class="cockpit-ratio-btn" data-act="cockpit-slot-ratio" data-ratio="3:4">3:4</button>
+                <button type="button" class="cockpit-ratio-btn" data-act="cockpit-slot-ratio" data-ratio="1:1">1:1</button>
+                <button type="button" class="cockpit-ratio-btn" data-act="cockpit-slot-ratio" data-ratio="auto">원본 비율</button>
+              </div>
+
+              <div id="cockpit-must-wrap" style="margin-top:8px" hidden>
+                <div class="hint" style="font-weight:800;color:#166534;margin-bottom:4px">📌 파트너 필수 사진(must_use) 원클릭 배치:</div>
+                <div class="cockpit-must-chips" id="cockpit-must-chips"></div>
+              </div>
+
+              <div style="margin-top:8px;display:flex;flex-direction:column;gap:6px">
+                <div class="row" style="justify-content:space-between">
+                  <span class="hint" style="font-weight:800;color:var(--g900)">🇰🇷 장면 설명 한글 프롬프트</span>
+                  <button type="button" class="act sm pri" id="btn-cockpit-copy-prompt" data-act="cockpit-copy-prompt">📋 즉시 이미지 생성 요청 복사</button>
+                </div>
+                <textarea class="cockpit-prompt-box" id="cockpit-slot-prompt-ko" rows="2" placeholder="원하는 사진 장면을 한글로 입력하고 복사하세요."></textarea>
+              </div>
+            </div>
+
+            <!-- 2단/5단(텍스트 중심 섹션) 전용 빠른 조작 -->
+            <div id="cockpit-text-slot-body" hidden>
+              <div class="hint" id="cockpit-text-slot-desc" style="padding:10px 12px;border-radius:10px;background:var(--g50);border:1px solid var(--g200);line-height:1.55">
+                이 섹션은 텍스트·카드 중심 블록입니다. 좌측 375px 실물 뷰에서 글자를 클릭해 직접 수정하거나, 아래 버튼으로 섹션 배경 사진 및 항목을 조절할 수 있습니다.
+              </div>
+            </div>
+
+            <!-- 1~5단 공통: 섹션 배경 사진 & 항목 추가 -->
+            <div class="row" style="flex-wrap:wrap;gap:6px;padding-top:8px;border-top:1px solid var(--g100)">
+              <label class="act sm" style="cursor:pointer">🖼️ <span id="cockpit-bg-step-lbl">1단</span> 배경 사진<input type="file" accept="image/*" id="cockpit-block-bg-file" hidden></label>
+              <button type="button" class="act sm" id="btn-cockpit-bg-clear" data-act="cockpit-block-bg-clear">배경 제거</button>
+              <button type="button" class="act sm pri" id="btn-cockpit-item-add" data-act="cockpit-item-add" hidden>＋ 항목 추가</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ④ 신청페이지 추출 액션 (공식 1,000px 고해상도 렌더링 파이프라인 유지) -->
+        <div class="cockpit-card" id="cockpit-sec-export">
+          <div class="cockpit-card-h">
+            <h3>📸 ④ 신청페이지 추출 액션</h3>
+            <span class="badge g">공식 1,000px 고해상도 출력</span>
+          </div>
+          <div class="cockpit-card-b">
+            <div class="mode-grid" style="margin-bottom:0">
+              <label class="mode" style="padding:10px 12px"><input type="radio" name="outmode" value="FULL" checked><div><b>통이미지 1장 (1,000px)</b><span>어드민 10MB 제한 최적화</span></div></label>
+              <label class="mode" style="padding:10px 12px"><input type="radio" name="outmode" value="SPLIT"><div><b>1~5단 분할 5장</b><span>block1~5 무이음새 분할</span></div></label>
+            </div>
+            <div class="cockpit-export-btns">
+              <button type="button" class="act pri" data-act="landing-png-full">📸 신청페이지 통이미지 저장 (1,000px)</button>
+              <button type="button" class="act pri" data-act="landing-png-split">📑 1~5단 분할 이미지 저장 (5장)</button>
+            </div>
+            <div class="row" style="flex-wrap:wrap;gap:6px">
+              <button type="button" class="act" data-act="landing-png">⬇️ 선택 모드로 저장</button>
+              <button type="button" class="act" data-act="tab1-bundle-download">📦 썸네일+신청페이지 통합 다운로드</button>
+            </div>
+          </div>
+        </div>
+
       </div>
     </div>
 
@@ -1753,7 +1892,7 @@ body:not(.wz-on) .wz-only{display:none}
       </div>
       <div class="ct-split-grid">
         <div class="ct-split-box">
-          <span class="ct-split-lbl">💬 유료 텍스트 (Starter·Pro·핀셋 AI)</span>
+          <span class="ct-split-lbl">💬 유료 텍스트 (Starter·Pro)</span>
           <span class="ct-split-val" id="ct-paid-text-krw">₩0</span>
           <span class="ct-split-sub" id="ct-paid-text-meta">오늘 0회 ($0.0000) · 월 ₩0</span>
         </div>
@@ -1846,7 +1985,7 @@ body:not(.wz-on) .wz-only{display:none}
   <div class="modal" style="max-width:520px">
     <div class="modal-h"><h3>🔑 AI 엔진 설정 <span class="badge">인터뷰 봇과 자동 공유</span></h3><button class="act sm" data-act="ai-cfg-close">✕ 닫기</button></div>
     <div class="modal-b">
-      <div class="hint">① 로컬 테스트용 <b>Gemini API Key</b>(<code>AIza...</code>)를 입력하면 브라우저(<code>file://</code>)에서 직접 <b>gemini-3.8-flash</b>(미지원/종료 시 실시간 <code>/v1beta/models</code> 동적 탐색 폴백)를 호출해 좌측 <b>[핀셋 AI 수정]</b> 및 인터뷰 봇 상담을 실시간 실행합니다. (V5.2 조종석은 유료 이미지 생성 API를 호출하지 않습니다)<br>② 배포 환경에서는 <b>Backend Proxy URL</b>을 입력해 API 키를 서버에 은닉할 수 있습니다.</div>
+      <div class="hint">① 로컬 테스트용 <b>Gemini API Key</b>(<code>AIza...</code>)를 입력하면 브라우저(<code>file://</code>)에서 직접 <b>gemini-3.8-flash</b>(미지원/종료 시 실시간 <code>/v1beta/models</code> 동적 탐색 폴백)를 호출해 설득 스타일 AI 문구 재작성 및 인터뷰 봇 상담을 실시간 실행합니다. (V5.2+ 조종석은 유료 이미지 생성 API를 호출하지 않습니다)<br>② 배포 환경에서는 <b>Backend Proxy URL</b>을 입력해 API 키를 서버에 은닉할 수 있습니다.</div>
       <div>
         <div class="lbl" style="margin-bottom:4px">① 로컬 테스트용 Gemini API Key (권장 · localStorage 저장)</div>
         <input class="in" type="password" id="ai-cfg-key" placeholder="AIzaSy... (Google AI Studio 발급 키)">
@@ -3653,7 +3792,9 @@ function syncWebzineIframe() {
 const GUIDE_DEFAULT = '정확한 맞춤 자료 발송을 위해 아래 항목을 선택해 주세요.';
 
 let S = null;
-let viewZoom = 0.75;
+let viewZoom = 0.375;
+let activeCockpitSlot = 1;
+let cockpitMiniDragState = null;
 const AI_LOG = { tab1: [], tab2: [], tab3: [], tab4: [], tab5: [] };
 let currentTab = 'tab1';
 let PAID_INTAKE_LIST = [];
@@ -3675,7 +3816,7 @@ const SCOPE_TO_TAB_MAP = {
   tab5_date_alimtalk: 'tab5'
 };
 const TAB_BRIEF_BTN_LABEL = {
-  tab1: '📋 현재 탭(1.신청페이지) 브리핑 복사',
+  tab1: '📋 현재 탭(1.썸네일·신청페이지) 브리핑 복사',
   tab2: '📋 현재 탭(2.신청질문) 브리핑 복사',
   tab3: '📋 현재 탭(3.첫 알림톡) 브리핑 복사',
   tab4: '📋 현재 탭(4.며칠뒤 시리즈) 브리핑 복사',
@@ -3889,7 +4030,7 @@ function blankState() {
     },
     meta: { use_webzine: false, webzine_base_url: 'https://gomawartalk.com/webzine/sample.html', industry_code: '', landing_style: 'empathy_story', landing_style_source: 'inferred' },
     partner: { owner_name: '', channel_name: '장희지 수학학원', channel_id_num: '15', current_plan: 'STARTER', pro_upgrade_requested: false },
-    brand: { primary: '#4F46E5', secondary: '#EEF2FF', logo: null, logo_raw: null, logo_auto_clean: true, logo_meta: { shape: 'square', aspectRatio: 1, hasOpaqueColorBg: false, bgCleaned: false, padColor: '#FFFFFF' }, design_theme: 'soft_card' },
+    brand: { primary: '#4F46E5', secondary: '#EEF2FF', logo: null, logo_raw: null, _original_partner_logo: null, logo_auto_clean: true, logo_meta: { shape: 'square', aspectRatio: 1, hasOpaqueColorBg: false, bgCleaned: false, padColor: '#FFFFFF' }, design_theme: 'soft_card' },
     t1: {
       badge: '', headline: '', subtext: '', title: '', desc: '', apply: '', cancel: '', bg_image: null, form_only_mode: false,
       show_visual: true, hidden: false, imagePrompt: '', prompt_ko: '', prompt_en: '', dirty_ko: false,
@@ -4310,6 +4451,7 @@ function stateFromData(rawInput, keep) {
     s.brand.color_locked = !!keep.brand.color_locked;
     s.brand.logo = keep.brand.logo;
     s.brand.logo_raw = keep.brand.logo_raw || keep.brand.logo || null;
+    s.brand._original_partner_logo = keep.brand._original_partner_logo || keep.brand.logo_raw || keep.brand.logo || null;
     s.brand.logo_auto_clean = keep.brand.logo_auto_clean !== false;
     s.brand.logo_meta = keep.brand.logo_meta ? clone(keep.brand.logo_meta) : { shape: 'square', aspectRatio: 1, hasOpaqueColorBg: false, bgCleaned: false, padColor: '#FFFFFF' };
     s.brand.design_theme = normalizeDesignTheme((keep.brand && keep.brand.design_theme) || keep.designTheme);
@@ -4336,13 +4478,30 @@ function stateFromData(rawInput, keep) {
   } else if (normSecondary && !(keep && keep.brand && keep.brand.color_locked)) {
     s.brand.secondary = normSecondary;
   }
-  if (ba.logo_base64) {
-    s.brand.logo = ba.logo_base64;
-    s.brand.logo_raw = ba.logo_base64;
+  const explicitOrigLogo = (d.brand && typeof d.brand._original_partner_logo === 'string' && d.brand._original_partner_logo.trim())
+    ? d.brand._original_partner_logo.trim()
+    : ((ba && typeof ba._original_partner_logo === 'string' && ba._original_partner_logo.trim())
+      ? ba._original_partner_logo.trim()
+      : null);
+  const incomingLogo = (ba && typeof ba.logo_base64 === 'string' && ba.logo_base64.trim())
+    ? ba.logo_base64.trim()
+    : ((d.brand && typeof d.brand.logo === 'string' && d.brand.logo.trim() && d.brand.logo !== '[IMAGE_SET]')
+      ? d.brand.logo.trim()
+      : null);
+  if (incomingLogo) {
+    s.brand.logo = incomingLogo;
+    s.brand.logo_raw = incomingLogo;
     s.brand.logo_auto_clean = ba.logo_auto_clean !== false;
     if (ba.logo_meta && typeof ba.logo_meta === 'object') {
       s.brand.logo_meta = Object.assign({ shape: 'square', aspectRatio: 1, hasOpaqueColorBg: false, bgCleaned: false, padColor: '#FFFFFF' }, ba.logo_meta);
     }
+  }
+  if (explicitOrigLogo) {
+    s.brand._original_partner_logo = explicitOrigLogo;
+  } else if (incomingLogo) {
+    s.brand._original_partner_logo = incomingLogo;
+  } else if (!s.brand._original_partner_logo) {
+    s.brand._original_partner_logo = null;
   }
   const rawDesignTheme = ba.design_theme || ba.designTheme || d.design_theme || d.designTheme || (m && (m.design_theme || m.designTheme));
   if (rawDesignTheme) {
@@ -4625,17 +4784,26 @@ function stateFromData(rawInput, keep) {
 
 /* ═══════════════ DOM → 상태 동기화 ═══════════════ */
 function syncFromDom() {
-  S.partner.channel_name = $('#p-channel').value.trim(); S.partner.owner_name = $('#p-owner').value.trim();
-  S.partner.channel_id_num = $('#p-chid').value.trim(); S.partner.current_plan = $('#p-plan').value;
-  S.partner.pro_upgrade_requested = $('#p-pro').checked;
+  if ($('#p-channel')) S.partner.channel_name = $('#p-channel').value.trim();
+  if ($('#p-owner')) S.partner.owner_name = $('#p-owner').value.trim();
+  if ($('#p-chid')) S.partner.channel_id_num = $('#p-chid').value.trim();
+  if ($('#p-plan')) S.partner.current_plan = $('#p-plan').value;
+  if ($('#p-pro')) S.partner.pro_upgrade_requested = $('#p-pro').checked;
   if ($('#t-badge')) S.t1.badge = readText($('#t-badge'));
   if ($('#t-head')) S.t1.headline = readText($('#t-head'));
   if ($('#t-sub')) S.t1.subtext = readText($('#t-sub'));
-  S.t1.title = readText($('#f-title')); S.t1.desc = readText($('#f-desc')); S.t1.apply = readText($('#f-apply')); S.t1.cancel = readText($('#f-cancel'));
-  S.t1.form_only_mode = $('input[name=formmode]:checked').value === 'formonly';
+  if ($('#f-title')) S.t1.title = readText($('#f-title'));
+  if ($('#f-desc')) S.t1.desc = readText($('#f-desc'));
+  if ($('#f-apply')) S.t1.apply = readText($('#f-apply'));
+  if ($('#f-cancel')) S.t1.cancel = readText($('#f-cancel'));
+  const fmChecked = $('input[name=formmode]:checked');
+  if (fmChecked) S.t1.form_only_mode = fmChecked.value === 'formonly';
   syncLandingFromDom();
-  S.t2.use_shorts = $('#use-shorts').checked; S.t2.shorts_url = $('#shorts-url').value.trim();
-  S.t3.is_active = $('#form-active').checked; S.t3.form_title = readText($('#form-title')); S.t3.guide_text = readText($('#form-guide'));
+  if ($('#use-shorts')) S.t2.use_shorts = $('#use-shorts').checked;
+  if ($('#shorts-url')) S.t2.shorts_url = $('#shorts-url').value.trim();
+  if ($('#form-active')) S.t3.is_active = $('#form-active').checked;
+  if ($('#form-title')) S.t3.form_title = readText($('#form-title'));
+  if ($('#form-guide')) S.t3.guide_text = readText($('#form-guide'));
   if ($('#t3-title-input') && S.t3_alimtalk) {
     S.t3_alimtalk.title = $('#t3-title-input').value;
     S.t3_alimtalk.body = $('#t3-body-input').value;
@@ -4643,7 +4811,9 @@ function syncFromDom() {
     S.t3_alimtalk.button_url = $('#t3-btn-url').value;
   }
   if ($('#t5-enabled-toggle') && S.t5) S.t5.enabled = !!$('#t5-enabled-toggle').checked;
-  S.meta.webzine_base_url = ($('#wz-base-url').value || $('#wz-base-url2').value || '').trim();
+  const wz1 = $('#wz-base-url') ? $('#wz-base-url').value : '';
+  const wz2 = $('#wz-base-url2') ? $('#wz-base-url2').value : '';
+  if (wz1 || wz2) S.meta.webzine_base_url = (wz1 || wz2).trim();
 }
 function syncLandingFromDom() {
   $$('#lc .lb').forEach(el => {
@@ -4729,10 +4899,10 @@ function toCampaignMaster() {
     external_mapping: (S.platform && S.platform.external_mapping !== undefined) ? S.platform.external_mapping : null,
     meta: { schema_version: '2.0', brand_name: S.partner.channel_name || S.meta.brand_name || '', campaign_id: ymd + '_' + (S.partner.channel_name || 'draft').replace(/\s+/g, '') + '_01',
             created_at: ts.toISOString(), mode: S.meta.mode || 'FULL_SET', quick_delivery_type: S.meta.quick_delivery_type || '', landing_style: normalizeLandingStyle(S.meta && S.meta.landing_style) || 'empathy_story', landing_style_source: (S.meta && S.meta.landing_style_source) || 'manual', use_webzine: !!S.meta.use_webzine, webzine_base_url: S.meta.webzine_base_url || '' },
-    brand: { landing_style: normalizeLandingStyle(S.meta && S.meta.landing_style) || 'empathy_story', landing_style_source: (S.meta && S.meta.landing_style_source) || 'manual' },
+    brand: { landing_style: normalizeLandingStyle(S.meta && S.meta.landing_style) || 'empathy_story', landing_style_source: (S.meta && S.meta.landing_style_source) || 'manual', _original_partner_logo: (S.brand && S.brand._original_partner_logo) || null },
     partner_info: { owner_name: S.partner.owner_name, phone: '', channel_name: S.partner.channel_name, channel_id_num: S.partner.channel_id_num,
                     current_plan: S.partner.current_plan, pro_upgrade_requested: S.partner.pro_upgrade_requested, industry_code: S.meta.industry_code || '', track_id: '' },
-    brand_assets: { primary_color: S.brand.primary, secondary_color: S.brand.secondary, landing_style: normalizeLandingStyle(S.meta && S.meta.landing_style) || 'empathy_story', design_theme: normalizeDesignTheme((S.brand && S.brand.design_theme) || S.designTheme), logo_base64: S.brand.logo, logo_auto_clean: S.brand.logo_auto_clean !== false, logo_meta: S.brand.logo_meta || null, block_images_base64: images },
+    brand_assets: { primary_color: S.brand.primary, secondary_color: S.brand.secondary, landing_style: normalizeLandingStyle(S.meta && S.meta.landing_style) || 'empathy_story', design_theme: normalizeDesignTheme((S.brand && S.brand.design_theme) || S.designTheme), logo_base64: S.brand.logo, _original_partner_logo: (S.brand && S.brand._original_partner_logo) || null, logo_auto_clean: S.brand.logo_auto_clean !== false, logo_meta: S.brand.logo_meta || null, block_images_base64: images },
     tab1_landing: {
       admin_title: enforceAdminTitleLimit(S.t1.title, 30),
       landing_style: normalizeLandingStyle(S.meta && S.meta.landing_style) || 'empathy_story',
@@ -5121,7 +5291,9 @@ async function applyNormalizedPartnerLogo(rawDataUrl, autoCleanBg) {
   if (!raw) return null;
   const cleanBg = autoCleanBg !== undefined ? !!autoCleanBg : (S.brand.logo_auto_clean !== false);
   S.brand.logo_raw = raw;
+  S.brand.logo = raw;
   S.brand.logo_auto_clean = cleanBg;
+  renderBrand();
   const norm = await normalizePartnerLogoCanvas(raw, cleanBg);
   S.brand.logo = norm.dataUrl || raw;
   S.brand.logo_meta = {
@@ -5133,6 +5305,55 @@ async function applyNormalizedPartnerLogo(rawDataUrl, autoCleanBg) {
   };
   renderBrand();
   return norm;
+}
+
+async function replaceBrandLogo(dataUrl, opts) {
+  opts = opts || {};
+  if (!S || !S.brand) return { ok: false };
+  const raw = String(dataUrl || '').trim();
+  if (!raw) return { ok: false };
+  const lockedBefore = !!(S.brand && S.brand.color_locked);
+  const lockedHex = S.brand.primary;
+  const autoClean = opts.autoClean !== undefined ? !!opts.autoClean : ($('#logo-auto-clean') ? $('#logo-auto-clean').checked : (S.brand.logo_auto_clean !== false));
+  const norm = await applyNormalizedPartnerLogo(raw, autoClean);
+  if (lockedBefore && normalizeHexColor(lockedHex, true)) {
+    S.brand.primary = normalizeHexColor(lockedHex, true);
+    renderBrand();
+  }
+  if (typeof refreshCloudDirtyState === 'function') refreshCloudDirtyState();
+  return { ok: true, logo: S.brand.logo, norm };
+}
+
+function clearBrandLogo() {
+  if (!S || !S.brand) return { ok: false };
+  S.brand.logo = null;
+  S.brand.logo_raw = null;
+  S.brand.logo_meta = { shape: 'square', aspectRatio: 1, hasOpaqueColorBg: false, bgCleaned: false, padColor: '#FFFFFF' };
+  renderBrand();
+  if (typeof refreshCloudDirtyState === 'function') refreshCloudDirtyState();
+  toast('🗑️ 브랜드 로고를 제거했습니다. (파트너 원본 로고는 복구 버튼으로 언제든 되돌릴 수 있습니다)', { type: 'ok' });
+  return { ok: true, logo: null, hasOriginalPartnerLogo: !!(S.brand._original_partner_logo) };
+}
+
+async function restorePartnerOriginalLogo() {
+  if (!S || !S.brand) return { ok: false, reason: 'NO_STATE' };
+  const orig = String(S.brand._original_partner_logo || '').trim();
+  if (!orig) {
+    toast('파트너가 제출한 원본 로고가 없습니다', { type: 'warn', ms: 3800 });
+    return { ok: false, reason: 'NO_ORIGINAL_PARTNER_LOGO', message: '파트너가 제출한 원본 로고가 없습니다' };
+  }
+  S.brand.logo_raw = orig;
+  S.brand.logo = orig;
+  renderBrand();
+  try {
+    await applyNormalizedPartnerLogo(orig, S.brand.logo_auto_clean !== false);
+  } catch (e) {
+    S.brand.logo = orig;
+    renderBrand();
+  }
+  if (typeof refreshCloudDirtyState === 'function') refreshCloudDirtyState();
+  toast('↺ 파트너가 최초 제출한 원본 로고로 복구했습니다.', { type: 'ok' });
+  return { ok: true, logo: S.brand.logo, originalPartnerLogo: orig };
 }
 
 function applyBrandColorHarmony(primaryHex, opts) {
@@ -5248,6 +5469,39 @@ function renderBrand() {
     }
   }
 
+  // V6.1 우측 통합 조종 패널 로고 미리보기 및 [↺ 파트너 원본 로고 복구] 상태 갱신
+  const hasOrigLogo = !!(S.brand && S.brand._original_partner_logo && String(S.brand._original_partner_logo).trim());
+  const logoPrevImg = $('#cockpit-logo-preview-img');
+  const logoPrevEmpty = $('#cockpit-logo-preview-empty');
+  const logoStatusTxt = $('#cockpit-logo-status-text');
+  const logoOrigBadge = $('#cockpit-logo-orig-badge');
+  const restoreBtn = $('#btn-logo-restore-partner');
+  if (logoPrevImg && logoPrevEmpty) {
+    if (S.brand.logo) {
+      logoPrevImg.src = S.brand.logo;
+      logoPrevImg.hidden = false;
+      logoPrevEmpty.hidden = true;
+    } else {
+      logoPrevImg.removeAttribute('src');
+      logoPrevImg.hidden = true;
+      logoPrevEmpty.hidden = false;
+    }
+  }
+  if (logoStatusTxt) {
+    if (!S.brand.logo) logoStatusTxt.textContent = '로고 제거됨 (텍스트 배지 표시)';
+    else if (hasOrigLogo && (S.brand.logo_raw === S.brand._original_partner_logo || S.brand.logo === S.brand._original_partner_logo)) logoStatusTxt.textContent = '파트너 원본 로고 적용 중';
+    else logoStatusTxt.textContent = '운영자 교체 로고 적용 중';
+  }
+  if (logoOrigBadge) logoOrigBadge.hidden = !hasOrigLogo;
+  if (restoreBtn) {
+    restoreBtn.dataset.hasOriginal = hasOrigLogo ? '1' : '0';
+    restoreBtn.classList.toggle('is-empty', !hasOrigLogo);
+    restoreBtn.setAttribute('aria-disabled', hasOrigLogo ? 'false' : 'true');
+    restoreBtn.title = hasOrigLogo
+      ? '파트너가 최초 제출한 원본 로고로 즉시 복구합니다'
+      : '파트너가 제출한 원본 로고가 없습니다';
+  }
+
   const logoPad = $('#t-logo-pad'), logo = $('#t-logo'), textLogo = $('#t-text-logo');
   const chText = String((S.partner && S.partner.channel_name) || '').trim();
   if (S.brand.logo) {
@@ -5279,9 +5533,12 @@ function renderBrand() {
   }
 }
 function renderSidebar() {
-  $('#p-channel').value = S.partner.channel_name; $('#p-owner').value = S.partner.owner_name; $('#p-chid').value = S.partner.channel_id_num;
-  $('#p-plan').value = S.partner.current_plan; $('#p-pro').checked = !!S.partner.pro_upgrade_requested;
-  $('#industry').value = S.meta.industry_code && $('#industry option[value="' + S.meta.industry_code + '"]') ? S.meta.industry_code : '';
+  if ($('#p-channel')) $('#p-channel').value = S.partner.channel_name;
+  if ($('#p-owner')) $('#p-owner').value = S.partner.owner_name;
+  if ($('#p-chid')) $('#p-chid').value = S.partner.channel_id_num;
+  if ($('#p-plan')) $('#p-plan').value = S.partner.current_plan;
+  if ($('#p-pro')) $('#p-pro').checked = !!S.partner.pro_upgrade_requested;
+  if ($('#industry')) $('#industry').value = S.meta.industry_code && $('#industry option[value="' + S.meta.industry_code + '"]') ? S.meta.industry_code : '';
 }
 /* ═══════════════ V4.7 수술 2: 오피스 스톡 퇴출 · 무조건 한국인(Korean) 인물 AI 프롬프트 가드 · 슬롯 비주얼 엔진 ═══════════════ */
 const STOCK_DATAURL_CACHE = {};
@@ -6247,18 +6504,79 @@ function visualSlotHTML(b, extraOpts) {
     hoverPillHtml +
   '</div>';
 }
+function getDefaultPainIcons(styleKey) {
+  if (styleKey === 'authority_expert') return ['target', 'chart', 'compass'];
+  if (styleKey === 'benefit_commerce') return ['sparkles', 'gift', 'check'];
+  if (styleKey === 'event_recruit') return ['check', 'calendar', 'bell'];
+  return ['check', 'chat', 'compass'];
+}
+
+function normalizeSection2PainPatch(rawPatch, existingBlock, styleKey) {
+  const Eng = window.RagInterviewEngine;
+  if (Eng && typeof Eng.normalizeSection2PainPatch === 'function') {
+    const res = Eng.normalizeSection2PainPatch(rawPatch, existingBlock, styleKey);
+    if (res.eyebrow !== undefined) res.eyebrow = sanitizeCmdStr(res.eyebrow);
+    if (res.headline !== undefined) { res.headline = sanitizeCmdStr(res.headline); res.title = res.headline; }
+    if (Array.isArray(res.items)) {
+      res.items = res.items.map(it => ({ icon: sanitizeCmdStr(it.icon || 'check'), text: sanitizeCmdStr(it.text || '') }));
+      res.itemTexts = res.items.map(x => x.text);
+      res.itemIcons = res.items.map(x => x.icon);
+    }
+    if (res.bottom_quote !== undefined) res.bottom_quote = sanitizeCmdStr(res.bottom_quote);
+    return res;
+  }
+  const p = (rawPatch && typeof rawPatch === 'object') ? rawPatch : {};
+  const prev = (existingBlock && typeof existingBlock === 'object') ? existingBlock : {};
+  const defaults = getDefaultPainIcons(styleKey || 'empathy_story');
+  const prevIcons = Array.isArray(prev.item_icons) ? prev.item_icons : [];
+  const prevObjs = Array.isArray(prev.items_normalized) ? prev.items_normalized : [];
+  const out = {};
+  if (p.eyebrow !== undefined) out.eyebrow = sanitizeCmdStr(p.eyebrow);
+  const nextHeadline = p.headline !== undefined ? p.headline : (p.title !== undefined ? p.title : undefined);
+  if (nextHeadline !== undefined) {
+    const cleanHead = sanitizeCmdStr(nextHeadline);
+    out.headline = cleanHead;
+    out.title = cleanHead;
+  }
+  if (Array.isArray(p.items) && p.items.length) {
+    out.items = p.items.map((it, idx) => {
+      const existingIcon = (prevIcons[idx] && String(prevIcons[idx]).trim()) ||
+        (prevObjs[idx] && prevObjs[idx].icon && String(prevObjs[idx].icon).trim()) ||
+        defaults[idx % defaults.length];
+      if (it && typeof it === 'object') {
+        const objIcon = (it.icon && sanitizeCmdStr(it.icon).trim()) || existingIcon;
+        const objText = sanitizeCmdStr(it.text !== undefined ? it.text : (it.body !== undefined ? it.body : (it.label !== undefined ? it.label : '')));
+        return { icon: objIcon, text: objText };
+      }
+      return { icon: existingIcon, text: sanitizeCmdStr(it) };
+    });
+    out.itemTexts = out.items.map(x => x.text);
+    out.itemIcons = out.items.map(x => x.icon);
+  }
+  if (Array.isArray(p.item_icons) && p.item_icons.length) {
+    out.itemIcons = p.item_icons.map((ic, idx) => sanitizeCmdStr(ic).trim() || defaults[idx % defaults.length]);
+    if (Array.isArray(out.items)) {
+      out.items = out.items.map((it, idx) => ({ icon: out.itemIcons[idx] || it.icon, text: it.text }));
+    }
+  }
+  if (p.bridge !== undefined || p.bottom_quote !== undefined) {
+    out.bottom_quote = sanitizeCmdStr(p.bridge !== undefined ? p.bridge : p.bottom_quote);
+  }
+  return out;
+}
+
 function painListHTML(items, customIcons) {
   const sk = normalizeLandingStyle(S && S.meta && S.meta.landing_style) || 'empathy_story';
   const pCol = (S && S.brand && normalizeHexColor(S.brand.primary, true)) || '#1E3932';
   const verbatim = !!(S && S.verbatim_lock);
-  const prepared = verbatim ? (Array.isArray(items) ? items : []) : (sk === 'empathy_story' ? diversifyPainEndings(items) : (items || []));
-  const checkIcons = sk === 'authority_expert' ? ['target', 'chart', 'compass']
-    : sk === 'benefit_commerce' ? ['sparkles', 'gift', 'check']
-    : sk === 'event_recruit' ? ['check', 'calendar', 'bell']
-    : ['check', 'chat', 'compass'];
+  const checkIcons = getDefaultPainIcons(sk);
+  const rawArr = Array.isArray(items) ? items : [];
+  const extractedTexts = rawArr.map(t => (t && typeof t === 'object') ? String(t.text !== undefined ? t.text : (t.body || '')) : String(t || ''));
+  const preparedTexts = verbatim ? extractedTexts : (sk === 'empathy_story' ? diversifyPainEndings(extractedTexts) : extractedTexts);
 
-  return '<ul class="lb-list pain-bubble-list pain-list-' + sk + '">' + prepared.map((t, i) => {
+  return '<ul class="lb-list pain-bubble-list pain-list-' + sk + '">' + preparedTexts.map((t, i) => {
     const raw = String(t || '').trim();
+    const origObj = (rawArr[i] && typeof rawArr[i] === 'object') ? rawArr[i] : null;
     const sepIdx = raw.indexOf(' — ');
     const colonIdx = (sepIdx === -1 && raw.indexOf(': ') !== -1 && raw.indexOf(': ') <= 18) ? raw.indexOf(': ') : -1;
     let headTxt = raw;
@@ -6279,7 +6597,7 @@ function painListHTML(items, customIcons) {
       : headHtml;
 
     const delBtn = '<button class="li-del" data-act="item-del" data-html2canvas-ignore="true" title="이 항목 삭제">×</button>';
-    const overrideIco = Array.isArray(customIcons) && customIcons[i] ? customIcons[i] : '';
+    const overrideIco = (origObj && origObj.icon) || (Array.isArray(customIcons) && customIcons[i] ? customIcons[i] : '');
     const edNumStr = '0' + (i + 1);
     const icoName = overrideIco || checkIcons[i % checkIcons.length];
     const itemCls = sk === 'empathy_story' ? 'pain-bubble-empathy' : (sk === 'authority_expert' ? 'pain-card-authority' : 'pain-card-badge');
@@ -6527,17 +6845,23 @@ function renderT2() {
   $('#lc').innerHTML = S.t2.blocks.map(blockHTML).join('');
   S.t2.blocks.forEach(b => { if (b.image) $('#lc .lb[data-block-step="' + b.step + '"]').style.backgroundImage = 'url(' + b.image + ')'; });
   $('#lc').style.background = S.t2.bg_color;
-  $('input[name=outmode][value=' + S.t2.output_mode + ']').checked = true;
-  $('#use-shorts').checked = S.t2.use_shorts; $('#shorts-url').value = S.t2.shorts_url;
-  $('#bg-color').value = isHex(S.t2.bg_color) ? S.t2.bg_color : '#F8FAFC'; $('#bg-hex').value = S.t2.bg_color;
+  const outModeRadio = $('input[name=outmode][value=' + S.t2.output_mode + ']');
+  if (outModeRadio) outModeRadio.checked = true;
+  if ($('#use-shorts')) $('#use-shorts').checked = S.t2.use_shorts;
+  if ($('#shorts-url')) $('#shorts-url').value = S.t2.shorts_url;
+  if ($('#bg-color')) $('#bg-color').value = isHex(S.t2.bg_color) ? S.t2.bg_color : '#F8FAFC';
+  if ($('#bg-hex')) $('#bg-hex').value = S.t2.bg_color;
   updateVisualToggleButtons();
   applyHeroAutoFitTypography();
   syncVisualPromptInputs();
+  renderCockpitSlotPanel();
   renderBranch(); applyZoom();
 }
 function renderBranch() {
+  const bw = $('#branch-wrap');
+  if (!bw) return;
   const names = ['1단 HERO', '2단 PAIN', '3단 SOLUTION', '4단 TRUST', '5단 CUE'];
-  $('#branch-wrap').innerHTML = names.map((n, i) =>
+  bw.innerHTML = names.map((n, i) =>
     '<div class="row" style="margin-bottom:6px"><span class="hint" style="width:82px;flex-shrink:0">' + n + '</span>' +
     '<input class="in" data-branch="' + i + '" value="' + esc(S.t2.branch_links[i]) + '" placeholder="https://… (이미지 클릭 시 이동)">' +
     '<select class="in wz-only" data-branch-anchor="' + i + '" style="width:94px;padding:7px 4px"><option value="">📑 목차</option>' + WEBZINE_ANCHORS.map(a => '<option value="' + a.v + '">' + a.v + '</option>').join('') + '</select>' +
@@ -7003,12 +7327,19 @@ function renderT5() {
 
 function renderWebzine() {
   document.body.classList.toggle('wz-on', !!S.meta.use_webzine);
-  $('#nav-wz-text').textContent = S.meta.use_webzine ? '웹진 ON' : '웹진 OFF';
-  $('#wz-toggle').checked = !!S.meta.use_webzine; $('#wz-toggle-text').textContent = S.meta.use_webzine ? 'ON' : 'OFF';
-  $('#wz-toggle-text').style.color = S.meta.use_webzine ? 'var(--green)' : 'var(--g500)';
-  $('#wz-base-url').value = S.meta.webzine_base_url; $('#wz-base-url2').value = S.meta.webzine_base_url;
+  if ($('#nav-wz-text')) $('#nav-wz-text').textContent = S.meta.use_webzine ? '웹진 ON' : '웹진 OFF';
+  if ($('#wz-toggle')) $('#wz-toggle').checked = !!S.meta.use_webzine;
+  if ($('#wz-toggle-text')) {
+    $('#wz-toggle-text').textContent = S.meta.use_webzine ? 'ON' : 'OFF';
+    $('#wz-toggle-text').style.color = S.meta.use_webzine ? 'var(--green)' : 'var(--g500)';
+  }
+  if ($('#wz-base-url')) $('#wz-base-url').value = S.meta.webzine_base_url;
+  if ($('#wz-base-url2')) $('#wz-base-url2').value = S.meta.webzine_base_url;
 }
-function renderAI() { $('#ai-log').innerHTML = (AI_LOG[currentTab] || []).map(x => '<div class="ai-item">⏳ ' + esc(x) + '</div>').join(''); }
+function renderAI() {
+  const aiLog = $('#ai-log');
+  if (aiLog) aiLog.innerHTML = (AI_LOG[currentTab] || []).map(x => '<div class="ai-item">⏳ ' + esc(x) + '</div>').join('');
+}
 function renderExternalPlatformGuard(autoSwitchTab) {
   const el = $('#ext-platform-banner');
   if (!el || !S) return false;
@@ -7749,6 +8080,7 @@ function captureVisualStateSnapshot(st) {
     b4_layout: b4 ? (b4.layout === 'profile_card' ? 'profile_card' : 'wide') : 'wide',
     logo: (st && st.brand) ? (st.brand.logo || null) : null,
     logo_raw: (st && st.brand) ? (st.brand.logo_raw || null) : null,
+    _original_partner_logo: (st && st.brand) ? (st.brand._original_partner_logo || null) : null,
     logo_auto_clean: (st && st.brand) ? (st.brand.logo_auto_clean !== false) : true,
     logo_meta: (st && st.brand && st.brand.logo_meta) ? clone(st.brand.logo_meta) : null
   };
@@ -7765,6 +8097,7 @@ function restoreVisualStateSnapshot(st, snap) {
   if (st.brand) {
     st.brand.logo = snap.logo;
     st.brand.logo_raw = snap.logo_raw;
+    if (snap._original_partner_logo !== undefined) st.brand._original_partner_logo = snap._original_partner_logo;
     st.brand.logo_auto_clean = snap.logo_auto_clean;
     if (snap.logo_meta) st.brand.logo_meta = clone(snap.logo_meta);
   }
@@ -7956,22 +8289,28 @@ function applyGeminiMasterCommand(rawOrObj, opts) {
     appliedParts.push('브랜드');
   }
 
-  // 2) tab1_landing
-  if (cmd.tab1_landing && typeof cmd.tab1_landing === 'object') {
-    const l1 = cmd.tab1_landing;
+  // 2) tab1_landing (루트 직하 section2_pain / hero 등 패치 별칭도 자동 수용)
+  const effectiveTab1 = (cmd.tab1_landing && typeof cmd.tab1_landing === 'object')
+    ? cmd.tab1_landing
+    : ((cmd.thumb || cmd.hero || cmd.section2_pain || cmd.section3_solution || cmd.section4_trust || cmd.section5_cue || cmd.admin_title !== undefined || cmd.admin_desc !== undefined) ? cmd : null);
+  if (effectiveTab1 && typeof effectiveTab1 === 'object') {
+    const l1 = effectiveTab1;
+    const activeStyleKey = normalizeLandingStyle(S && S.meta && S.meta.landing_style) || 'empathy_story';
     if (l1.admin_title !== undefined) S.t1.title = sanitizeCmdStr(l1.admin_title);
     if (l1.admin_desc !== undefined) S.t1.desc = sanitizeCmdStr(l1.admin_desc);
     if (l1.apply_btn !== undefined || l1.apply_btn_text !== undefined) S.t1.apply = sanitizeCmdStr(l1.apply_btn !== undefined ? l1.apply_btn : l1.apply_btn_text);
     if (l1.cancel_btn !== undefined || l1.cancel_btn_text !== undefined) S.t1.cancel = sanitizeCmdStr(l1.cancel_btn !== undefined ? l1.cancel_btn : l1.cancel_btn_text);
     if (l1.thumb && typeof l1.thumb === 'object') {
-      if (l1.thumb.headline !== undefined) S.t1.headline = sanitizeCmdStr(l1.thumb.headline);
+      const thumbHead = l1.thumb.headline !== undefined ? l1.thumb.headline : l1.thumb.title;
+      if (thumbHead !== undefined) S.t1.headline = sanitizeCmdStr(thumbHead);
       applyVisualCmdToSlot(S.t1, l1.thumb.visual || l1.thumb, 15, visualLockOn);
     }
     const b1 = S.t2.blocks[0], b2 = S.t2.blocks[1], b3 = S.t2.blocks[2], b4 = S.t2.blocks[3], b5 = S.t2.blocks[4];
     if (l1.hero && typeof l1.hero === 'object' && b1) {
       const h = l1.hero;
       if (h.eyebrow !== undefined || h.tag !== undefined) b1.tag = sanitizeCmdStr(h.eyebrow !== undefined ? h.eyebrow : h.tag);
-      if (h.title !== undefined || h.headline !== undefined) b1.title = sanitizeCmdStr(h.title !== undefined ? h.title : h.headline);
+      const hTitle = h.headline !== undefined ? h.headline : h.title;
+      if (hTitle !== undefined) { const ch = sanitizeCmdStr(hTitle); b1.title = ch; b1.headline = ch; }
       if (h.subtitle !== undefined || h.subhead !== undefined) b1.subtitle = sanitizeCmdStr(h.subtitle !== undefined ? h.subtitle : h.subhead);
       const rawPromises = Array.isArray(h.promises) ? h.promises : (Array.isArray(h.bullets) ? h.bullets : null);
       if (rawPromises) {
@@ -7988,21 +8327,26 @@ function applyGeminiMasterCommand(rawOrObj, opts) {
       applyVisualCmdToSlot(b1, h.visual || (h.prompt_ko || h.prompt_en ? h : null), 15, visualLockOn);
     }
     if (l1.section2_pain && typeof l1.section2_pain === 'object' && b2) {
-      const p2 = l1.section2_pain;
-      if (p2.eyebrow !== undefined) b2.eyebrow = sanitizeCmdStr(p2.eyebrow);
-      if (p2.title !== undefined) b2.title = sanitizeCmdStr(p2.title);
-      if (Array.isArray(p2.items) && p2.items.length) {
-        b2.items = p2.items.map(it => sanitizeCmdStr(typeof it === 'object' ? (it.text || it.body || '') : it));
-        const iIcons = p2.items.map(it => (it && typeof it === 'object' && it.icon) ? it.icon : '');
-        if (iIcons.some(Boolean)) b2.item_icons = iIcons;
+      const p2Norm = normalizeSection2PainPatch(l1.section2_pain, b2, activeStyleKey);
+      if (p2Norm.eyebrow !== undefined) b2.eyebrow = p2Norm.eyebrow;
+      if (p2Norm.headline !== undefined) {
+        b2.headline = p2Norm.headline;
+        b2.title = p2Norm.headline;
       }
-      if (Array.isArray(p2.item_icons)) b2.item_icons = p2.item_icons.slice();
-      if (p2.bridge !== undefined || p2.bottom_quote !== undefined) b2.bottom_quote = sanitizeCmdStr(p2.bridge !== undefined ? p2.bridge : p2.bottom_quote);
+      if (Array.isArray(p2Norm.items) && p2Norm.items.length) {
+        b2.items_normalized = p2Norm.items.slice();
+        b2.items = p2Norm.itemTexts.slice();
+        b2.item_icons = p2Norm.itemIcons.slice();
+      } else if (Array.isArray(p2Norm.itemIcons) && p2Norm.itemIcons.length) {
+        b2.item_icons = p2Norm.itemIcons.slice();
+      }
+      if (p2Norm.bottom_quote !== undefined) b2.bottom_quote = p2Norm.bottom_quote;
     }
     if (l1.section3_solution && typeof l1.section3_solution === 'object' && b3) {
       const s3 = l1.section3_solution;
       if (s3.eyebrow !== undefined) b3.eyebrow = sanitizeCmdStr(s3.eyebrow);
-      if (s3.title !== undefined) b3.title = sanitizeCmdStr(s3.title);
+      const s3Title = s3.headline !== undefined ? s3.headline : s3.title;
+      if (s3Title !== undefined) { const c3 = sanitizeCmdStr(s3Title); b3.title = c3; b3.headline = c3; }
       const rawPts = Array.isArray(s3.items) ? s3.items : (Array.isArray(s3.points) ? s3.points : (Array.isArray(s3.steps) ? s3.steps : null));
       if (rawPts && rawPts.length) {
         b3.points = rawPts.map(pt => {
@@ -8017,7 +8361,8 @@ function applyGeminiMasterCommand(rawOrObj, opts) {
     if (l1.section4_trust && typeof l1.section4_trust === 'object' && b4) {
       const s4 = l1.section4_trust;
       if (s4.eyebrow !== undefined) b4.eyebrow = sanitizeCmdStr(s4.eyebrow);
-      if (s4.title !== undefined) b4.title = sanitizeCmdStr(s4.title);
+      const s4Title = s4.headline !== undefined ? s4.headline : s4.title;
+      if (s4Title !== undefined) { const c4 = sanitizeCmdStr(s4Title); b4.title = c4; b4.headline = c4; }
       if (!visualLockOn && s4.layout !== undefined) {
         b4.layout = s4.layout === 'profile_card' ? 'profile_card' : 'wide';
         if (b4.layout === 'profile_card' && b4.pos_y === undefined && (!s4.visual || s4.visual.pos_y === undefined)) b4.pos_y = 8;
@@ -8795,7 +9140,7 @@ async function doZip() {
 
 /* ═══════════════ 탭 / 대메뉴 (고마워톡 5대 탭 1:1 대칭) ═══════════════ */
 const TAB_NAME = {
-  tab1: '탭 1 — 신청페이지 · 썸네일',
+  tab1: '탭 1 — 썸네일 · 신청페이지',
   tab2: '탭 2 — 신청질문 (폼)',
   tab3: '탭 3 — 신청직후 첫 알림톡',
   tab4: '탭 4 — 며칠뒤 알림톡 (시리즈)',
@@ -9587,9 +9932,9 @@ function applyPartnerDiffHighlights() {
 
   rev.changedPaths.forEach(path => {
     const val = resolveCurrentValueForDiffPath(path);
-    if (path === 'landing.admin_title') { attachDiffBadgeToElement($('#t1-title'), path, val); return; }
-    if (path === 'landing.description') { attachDiffBadgeToElement($('#t1-desc'), path, val); return; }
-    if (path === 'landing.apply_btn_text') { attachDiffBadgeToElement($('#t1-apply'), path, val); return; }
+    if (path === 'landing.admin_title') { attachDiffBadgeToElement($('#f-title') || $('#t1-title'), path, val); return; }
+    if (path === 'landing.description') { attachDiffBadgeToElement($('#f-desc') || $('#t1-desc'), path, val); return; }
+    if (path === 'landing.apply_btn_text') { attachDiffBadgeToElement($('#f-apply') || $('#t1-apply'), path, val); return; }
     if (path === 'landing.thumb_headline') { attachDiffBadgeToElement($('#t-head'), path, val); return; }
     if (path === 'form.form_title') { attachDiffBadgeToElement($('#form-title'), path, val); return; }
     if (path === 'form.form_guide_text') { attachDiffBadgeToElement($('#form-guide'), path, val); return; }
@@ -10262,6 +10607,7 @@ function applySlotVisualImageDataUrl(slotKey, dataUrl, sourceTag, mustUseIdxOpt)
   if (slotKey === 'thumb') renderT1(); else renderT2();
   renderQaPostItBanner();
   renderVisualStudioModal();
+  renderCockpitSlotPanel();
   return true;
 }
 
@@ -10290,6 +10636,7 @@ function applyStudioWheelZoom(deltaY, slotKeyOpt) {
   obj.pos_y = Math.max(0, Math.min(100, obj.pos_y !== undefined ? Number(obj.pos_y) : getSlotDefaultPosY(slotKey, obj)));
   syncLivePreviewSlotStyle(slotKey);
   renderVisualStudioModal();
+  renderCockpitSlotPanel();
   return nextZoom;
 }
 
@@ -10310,6 +10657,7 @@ function applyStudioDragMove(dx, dy, startPosX, startPosY, frameW, frameH, imgW,
   obj.pos_y = Math.round(nextY * 10) / 10;
   syncLivePreviewSlotStyle(slotKey);
   renderVisualStudioModal();
+  renderCockpitSlotPanel();
   return { pos_x: obj.pos_x, pos_y: obj.pos_y };
 }
 
@@ -10325,6 +10673,7 @@ function applyStudioWatermarkCut(slotKeyOpt) {
   obj.watermark_cut = true;
   syncLivePreviewSlotStyle(slotKey);
   renderVisualStudioModal();
+  renderCockpitSlotPanel();
   toast('✨ 워터마크 1초 컷 적용 (' + nextZoom + '% · 좌상단 정렬) — 드래그로 얼굴 높이를 미세 조정할 수 있습니다.', { type: 'ok', ms: 2600 });
   return { zoom: obj.zoom, pos_x: obj.pos_x, pos_y: obj.pos_y, watermark_cut: true };
 }
@@ -10339,7 +10688,107 @@ function resetStudioAdjust(slotKeyOpt) {
   obj.watermark_cut = false;
   syncLivePreviewSlotStyle(slotKey);
   renderVisualStudioModal();
+  renderCockpitSlotPanel();
   toast('↺ 사진 위치와 배율(100%)을 정위치로 초기화했습니다.', { type: 'ok', ms: 2000 });
+}
+
+/* ═══════════════ V6.1 우측 통합 조종 패널: 단별(1단~5단) 비주얼·사진·구도 컨트롤러 & 헤더 높이 자동 동기화 ═══════════════ */
+function syncHeaderHeight() {
+  const navEl = $('#nav');
+  if (!navEl || !document.documentElement || !document.documentElement.style) return 0;
+  const h = navEl.offsetHeight || 94;
+  if (h >= 48) document.documentElement.style.setProperty('--nav-h', h + 'px');
+  return h;
+}
+
+function renderCockpitSlotPanel() {
+  if (!S) return;
+  const step = Math.max(1, Math.min(5, Number(activeCockpitSlot) || 1));
+  activeCockpitSlot = step;
+  const isVisualSlot = (step === 1 || step === 3 || step === 4);
+  const b = (S.t2 && S.t2.blocks && S.t2.blocks[step - 1]) || null;
+
+  $$('#cockpit-slot-tabs .cockpit-slot-tab').forEach(btn => {
+    btn.classList.toggle('on', Number(btn.dataset.step) === step);
+  });
+
+  const visBody = $('#cockpit-visual-slot-body');
+  const txtBody = $('#cockpit-text-slot-body');
+  const txtDesc = $('#cockpit-text-slot-desc');
+  const bgLbl = $('#cockpit-bg-step-lbl');
+  const bgClearBtn = $('#btn-cockpit-bg-clear');
+  const itemAddBtn = $('#btn-cockpit-item-add');
+  if (bgLbl) bgLbl.textContent = step + '단';
+  if (bgClearBtn) bgClearBtn.hidden = !(b && b.image);
+  if (itemAddBtn) itemAddBtn.hidden = !(step === 2 || step === 3);
+
+  if (!isVisualSlot) {
+    if (visBody) visBody.hidden = true;
+    if (txtBody) txtBody.hidden = false;
+    if (txtDesc) {
+      txtDesc.textContent = step === 2
+        ? '2단(고민·공감)은 체크 카드·Before→After 브릿지 중심 섹션입니다. 좌측 375px 실물 뷰에서 문구를 직접 수정하거나 [+ 항목 추가]·배경 사진을 조절하세요.'
+        : '5단(신청 안내·CTA)은 3행 요약과 엔딩 CTA 섹션입니다. 좌측 375px 실물 뷰에서 각 행의 문구와 하단 안내를 클릭해 직접 수정하세요.';
+    }
+    return;
+  }
+
+  if (visBody) visBody.hidden = false;
+  if (txtBody) txtBody.hidden = true;
+  if (!b) return;
+
+  const hasRealImg = !!(b.visual_image && String(b.visual_image).trim());
+  const ratio = normalizeFrameRatio(b.frame_ratio);
+  const defY = getSlotDefaultPosY(step, b);
+  const zm = Math.max(100, Math.min(220, Number(b.zoom) || 100));
+  const wmCutActive = !!(b.watermark_cut && zm >= 114);
+  const dim = getSlotFrameDimensions(step, b);
+
+  const miniImg = $('#cockpit-mini-img');
+  const miniEmpty = $('#cockpit-mini-empty');
+  const miniEmptyTitle = $('#cockpit-mini-empty-title');
+  const miniPill = $('#cockpit-mini-pill');
+  if (miniImg && miniEmpty) {
+    if (hasRealImg) {
+      miniImg.hidden = false;
+      miniEmpty.hidden = true;
+      if (miniImg.getAttribute('src') !== b.visual_image) miniImg.src = b.visual_image;
+      miniImg.setAttribute('style', getVisualImgInlineStyle(b, defY));
+    } else {
+      miniImg.hidden = true;
+      miniImg.removeAttribute('src');
+      miniEmpty.hidden = false;
+      if (miniEmptyTitle) miniEmptyTitle.textContent = dim.shortName + ' · 권장 비율 ' + dim.ratioLabel;
+    }
+  }
+  if (miniPill) {
+    miniPill.hidden = !hasRealImg;
+    miniPill.textContent = wmCutActive
+      ? ('현재 ' + Math.round(zm) + '% · 워터마크 컷 적용')
+      : ('현재 ' + Math.round(zm) + '% · 드래그 이동 / 휠 줌');
+  }
+  $$('#cockpit-ratio-row .cockpit-ratio-btn').forEach(btn => {
+    btn.classList.toggle('on', btn.dataset.ratio === ratio);
+  });
+
+  const mustWrap = $('#cockpit-must-wrap');
+  const mustChips = $('#cockpit-must-chips');
+  if (mustWrap && mustChips) {
+    const { mustUse } = getHitlDrafts(S);
+    mustWrap.hidden = !mustUse.length;
+    mustChips.innerHTML = mustUse.map((im, i) => {
+      const src = typeof im === 'string' ? im : (im.dataUrl || im.src || '');
+      return '<button type="button" class="cockpit-must-chip" data-act="cockpit-apply-must" data-idx="' + i + '">' +
+        (src ? '<img src="' + esc(src) + '" alt="">' : '') +
+        '<span>📌 필수 사진 #' + (i + 1) + '</span></button>';
+    }).join('');
+  }
+
+  const koEl = $('#cockpit-slot-prompt-ko');
+  if (koEl && document.activeElement !== koEl) {
+    koEl.value = getDefaultSlotPromptKo(step);
+  }
+  syncBlock4LayoutToggleUI();
 }
 
 /* ═══════════════ V5.2 수술 1: 조종석 유료 이미지 API 완전 차단 안전 가드 (네트워크 fetch 0건 절대 보장) ═══════════════ */
@@ -10707,10 +11156,108 @@ function bind() {
           renderQaPostItBanner();
           return toast(next ? '☑️ 고객 1회 수정사항 반영 확인을 완료했습니다!' : '☐ 수정사항 반영 확인을 해제했습니다.', { type: 'ok' });
         }
-        case 'logo-clear': S.brand.logo = null; S.brand.logo_raw = null; S.brand.logo_meta = { shape: 'square', aspectRatio: 1, hasOpaqueColorBg: false, bgCleaned: false, padColor: '#FFFFFF' }; return renderBrand();
+        case 'logo-clear': return clearBrandLogo();
+        case 'logo-restore-partner': return await restorePartnerOriginalLogo();
         case 'thumb-bg-clear': S.t1.bg_image = null; return renderT1();
+        case 'slot-copy-prompt': {
+          const stKey = a.dataset.step === 'thumb' ? 'thumb' : Number(a.dataset.step || 1);
+          const promptOut = buildGeminiImagePromptCopyText(stKey);
+          return copyText(promptOut, a);
+        }
+        case 'slot-clear-img': {
+          const stKey = a.dataset.step === 'thumb' ? 'thumb' : Number(a.dataset.step || 1);
+          const obj = getSlotObj(stKey);
+          if (obj) {
+            obj.visual_image = null;
+            obj.visual_source = '';
+            obj.source = '';
+            obj.must_use_index = null;
+            obj.must_use_protected = false;
+            obj.pos_x = 50;
+            obj.pos_y = getSlotDefaultPosY(stKey, obj);
+            obj.zoom = 100;
+            obj.watermark_cut = false;
+            if (stKey === 'thumb') renderT1(); else renderT2();
+            renderQaPostItBanner();
+            toast('↺ 슬롯 이미지를 초기화했습니다.', { type: 'ok' });
+          }
+          return;
+        }
+        case 'cockpit-select-slot': {
+          activeCockpitSlot = Math.max(1, Math.min(5, Number(a.dataset.step) || 1));
+          renderCockpitSlotPanel();
+          return;
+        }
+        case 'cockpit-slot-ratio': {
+          const obj = getSlotObj(activeCockpitSlot);
+          if (obj && (activeCockpitSlot === 1 || activeCockpitSlot === 3 || activeCockpitSlot === 4)) {
+            obj.frame_ratio = normalizeFrameRatio(a.dataset.ratio);
+            renderT2();
+          }
+          return;
+        }
+        case 'cockpit-slot-wm-cut': return applyStudioWatermarkCut(activeCockpitSlot);
+        case 'cockpit-slot-zoom': return applyStudioWheelZoom(a.dataset.dir === 'in' ? -100 : 100, activeCockpitSlot);
+        case 'cockpit-slot-reset': return resetStudioAdjust(activeCockpitSlot);
+        case 'cockpit-slot-clear': {
+          const obj = getSlotObj(activeCockpitSlot);
+          if (obj) {
+            obj.visual_image = null; obj.visual_source = ''; obj.source = '';
+            obj.must_use_index = null; obj.must_use_protected = false;
+            obj.pos_x = 50; obj.pos_y = getSlotDefaultPosY(activeCockpitSlot, obj); obj.zoom = 100; obj.watermark_cut = false;
+            renderT2(); renderQaPostItBanner();
+            toast('🗑️ ' + activeCockpitSlot + '단 이미지를 비웠습니다.', { type: 'ok' });
+          }
+          return;
+        }
+        case 'cockpit-open-studio': return openVisualSlotStudio(activeCockpitSlot);
+        case 'cockpit-apply-must': {
+          const { mustUse } = getHitlDrafts(S);
+          const im = mustUse[idx];
+          const src = im && (typeof im === 'string' ? im : (im.dataUrl || im.src || ''));
+          if (src) {
+            applySlotVisualImageDataUrl(activeCockpitSlot, src, 'must_use', idx);
+            toast('📌 파트너 필수 사진 #' + (idx + 1) + '을 ' + activeCockpitSlot + '단에 적용했습니다.', { type: 'ok' });
+          }
+          return;
+        }
+        case 'cockpit-copy-prompt': {
+          const koEl = $('#cockpit-slot-prompt-ko');
+          const obj = getSlotObj(activeCockpitSlot);
+          const latestKo = koEl ? koEl.value.trim() : getDefaultSlotPromptKo(activeCockpitSlot);
+          if (obj) { obj.prompt_ko = latestKo; obj.dirty_ko = true; }
+          return copyText(buildGeminiImagePromptCopyText(activeCockpitSlot, latestKo), a);
+        }
+        case 'cockpit-block-bg-clear': {
+          const blk = S.t2 && S.t2.blocks && S.t2.blocks[activeCockpitSlot - 1];
+          if (blk) { blk.image = null; syncLandingFromDom(); renderT2(); toast('🗑️ ' + activeCockpitSlot + '단 배경 사진을 제거했습니다.', { type: 'ok' }); }
+          return;
+        }
+        case 'cockpit-item-add': {
+          syncLandingFromDom();
+          const b = S.t2.blocks[activeCockpitSlot - 1];
+          if (b && (b.items || b.points)) {
+            (b.items || b.points).push('');
+            renderT2();
+            const l = $$('#lc .lb[data-block-step="' + activeCockpitSlot + '"] .li-text');
+            if (l[l.length - 1]) l[l.length - 1].focus();
+          }
+          return;
+        }
         case 'thumb-png': await doThumbPng(); return toast('📸 썸네일 PNG(500×280)를 저장했습니다.', { type: 'ok' });
-        case 'landing-png': await doLandingPng(); return toast('📸 ' + (S.t2.output_mode === 'FULL' ? '통이미지 1장(1,000px)' : '1~5단 무이음새 분할 5장') + ' JPG를 저장했습니다.', { type: 'ok' });
+        case 'landing-png': await doLandingPng(); return toast('📸 ' + (S.t2.output_mode === 'FULL' ? '통이미지 1장(1,000px)' : '1~5단 무이음새 분할 5장') + '을 저장했습니다.', { type: 'ok' });
+        case 'landing-png-full': {
+          S.t2.output_mode = 'FULL';
+          const rFull = $('input[name=outmode][value=FULL]'); if (rFull) rFull.checked = true;
+          await doLandingPng();
+          return toast('📸 신청페이지 통이미지 1장(공식 1,000px 고해상도)을 저장했습니다.', { type: 'ok' });
+        }
+        case 'landing-png-split': {
+          S.t2.output_mode = 'SPLIT';
+          const rSplit = $('input[name=outmode][value=SPLIT]'); if (rSplit) rSplit.checked = true;
+          await doLandingPng();
+          return toast('📑 1~5단 분할 이미지 5장(공식 1,000px 고해상도)을 저장했습니다.', { type: 'ok' });
+        }
         case 'zip': { toast('전체 에셋 ZIP 패키징 중…'); const n = await doZip(); return toast('📦 ' + n + ' 저장 완료', { type: 'ok' }); }
         case 'block-img-clear': S.t2.blocks[step - 1].image = null; syncLandingFromDom(); return renderT2();
         case 'item-add': { syncLandingFromDom(); const b = S.t2.blocks[step - 1]; (b.items || b.points).push(''); renderT2(); const l = $$('#lc .lb[data-block-step="' + step + '"] .li-text'); return l[l.length - 1] && l[l.length - 1].focus(); }
@@ -10725,7 +11272,6 @@ function bind() {
         case 'o-copy-tag': return copyText(S.t3.questions[qi].options[oi].tag, a);
         case 'o-copy-sheet': { const o = S.t3.questions[qi].options[oi]; return copyText([o.sheet_field, SHEET_TYPE[o.sheet_type], SHEET_OP[o.sheet_op], o.sheet_value].join(' / '), a); }
         case 'q-copy-all': { const q = S.t3.questions[qi]; return copyText('보기\t[태그]\t[시트]시트명.필드명\t데이터형\t연산\t값\n' + q.options.map(o => [o.text, o.tag, o.sheet_field, SHEET_TYPE[o.sheet_type], SHEET_OP[o.sheet_op], o.sheet_value].join('\t')).join('\n'), a); }
-        case 'ai-send': { const v = $('#ai-text').value.trim(); if (!v) return toast('지시문을 입력하세요.', { type: 'warn' }); $('#ai-text').value = ''; return await runPinpointAi(v); }
 
         // ── 탭 4 & 탭 5 액션 ──
         case 't4-add': S.t4.sequence.push(newIntervalStep(S.t4.sequence.length + 1, 'FREE_FRIENDTALK', 'AFTER_3_DAYS_0900')); return renderT4();
@@ -10939,8 +11485,18 @@ function bind() {
       const norm = normalizeHexColor(t.value, false);
       if (norm) { S.brand.secondary = norm; renderBrand(); }
     }
-    if (t.id === 'bg-color' || (t.id === 'bg-hex' && isHex(t.value))) { S.t2.bg_color = t.value; $('#lc').style.background = t.value; $('#bg-hex').value = t.value; if (isHex(t.value)) $('#bg-color').value = t.value; }
-    if (t.id === 'wz-base-url' || t.id === 'wz-base-url2') { S.meta.webzine_base_url = t.value.trim(); $('#wz-base-url').value = t.value; $('#wz-base-url2').value = t.value; }
+    if (t.id === 'cockpit-slot-prompt-ko') {
+      const obj = getSlotObj(activeCockpitSlot);
+      if (obj) {
+        obj.prompt_ko = t.value;
+        obj.dirty_ko = true;
+        const phPromptEl = $('#lc [data-slot-placeholder="' + activeCockpitSlot + '"] .vslot-ph-prompt');
+        if (phPromptEl) phPromptEl.textContent = t.value.length > 68 ? (t.value.slice(0, 68) + '…') : t.value;
+      }
+      markCustomEdited('vprompt_' + activeCockpitSlot);
+    }
+    if (t.id === 'bg-color' || (t.id === 'bg-hex' && isHex(t.value))) { S.t2.bg_color = t.value; if ($('#lc')) $('#lc').style.background = t.value; if ($('#bg-hex')) $('#bg-hex').value = t.value; if (isHex(t.value) && $('#bg-color')) $('#bg-color').value = t.value; }
+    if (t.id === 'wz-base-url' || t.id === 'wz-base-url2') { S.meta.webzine_base_url = t.value.trim(); if ($('#wz-base-url')) $('#wz-base-url').value = t.value; if ($('#wz-base-url2')) $('#wz-base-url2').value = t.value; }
     if (t.id === 'lc' || t.closest('#lc')) {
       const blkEl = t.closest && t.closest('.lb');
       const st = blkEl ? Number(blkEl.dataset.blockStep) : 0;
@@ -11058,7 +11614,6 @@ function bind() {
     }
     if (t.id === 'wz-toggle') setWebzine(t.checked);
     if (t.id === 'p-chid' || t.id === 'p-plan' || t.id === 'p-pro' || t.id === 'p-channel') { syncFromDom(); if (t.id === 'p-channel') renderBrand(); if (currentTab === 'tab4') renderT4(); if (currentTab === 'tab5') renderT5(); }
-    if (t.hasAttribute && t.hasAttribute('data-lock') && !t.checked) { t.checked = true; toast('⚠️ 도달률 보장을 위해 이 스위치는 반드시 ON이어야 합니다.', { type: 'warn' }); }
 
     // 탭 4·5 셀렉트/날짜/앵커/조건드롭다운
     const sc = t.dataset && t.dataset.sc, mi = +(t.dataset && t.dataset.mi), bi = +(t.dataset && t.dataset.bi);
@@ -11085,6 +11640,24 @@ function bind() {
     }
 
     if (t.type === 'file' && t.files && t.files[0]) {
+      if (t.id === 'cockpit-slot-file') {
+        const f = t.files[0]; t.value = '';
+        try { await applySlotVisualFile(activeCockpitSlot, f, 'user_upload'); }
+        catch (err) { toast('❌ ' + err.message, { type: 'err' }); }
+        return;
+      }
+      if (t.id === 'cockpit-block-bg-file') {
+        const f = t.files[0]; t.value = '';
+        try {
+          const url = await compressFile(f);
+          syncLandingFromDom();
+          if (S.t2.blocks[activeCockpitSlot - 1]) {
+            S.t2.blocks[activeCockpitSlot - 1].image = url;
+            renderT2();
+          }
+        } catch (err) { toast('❌ ' + err.message, { type: 'err' }); }
+        return;
+      }
       if (t.id === 'vstudio-file-input') {
         const f = t.files[0]; t.value = '';
         if (activeVisualStudioSlot !== null) {
@@ -11108,17 +11681,13 @@ function bind() {
         if (t.id === 'thumb-bg-file') { S.t1.bg_image = url; renderT1(); }
         else if (t.id === 'logo-file') {
           const lockedBefore = !!(S.brand && S.brand.color_locked);
-          const lockedHex = S.brand.primary;
           const autoClean = $('#logo-auto-clean') ? $('#logo-auto-clean').checked : (S.brand.logo_auto_clean !== false);
-          const norm = await applyNormalizedPartnerLogo(url, autoClean);
-          if (lockedBefore && normalizeHexColor(lockedHex, true)) {
-            S.brand.primary = normalizeHexColor(lockedHex, true);
-            renderBrand();
-          }
+          const rep = await replaceBrandLogo(url, { autoClean });
+          const norm = rep && rep.norm;
           const shapeLbl = getLogoShapeBadgeText(norm);
           toast(lockedBefore
-            ? ('🖼️ 로고 정규화 완료 (' + shapeLbl + ')! 고정된 브랜드 컬러(' + S.brand.primary + ') 유지')
-            : ('🖼️ 로고 스마트 정규화 완료 (' + shapeLbl + (norm && norm.bgCleaned ? ' · 배경 투명화' : '') + ')'), { type: 'ok' });
+            ? ('🖼️ 로고 교체 완료 (' + shapeLbl + ')! 고정된 브랜드 컬러(' + S.brand.primary + ') 유지')
+            : ('🖼️ 로고 교체 완료 (' + shapeLbl + (norm && norm.bgCleaned ? ' · 배경 투명화' : '') + ')'), { type: 'ok' });
         }
         else if (t.dataset.act === 'vslot-upload') {
           syncFromDom();
@@ -11293,8 +11862,68 @@ function bind() {
     if (el.hasAttribute('data-single')) txt = txt.replace(/\s*\r?\n\s*/g, ' ');
     document.execCommand('insertText', false, txt);
   });
+  // V6.1 우측 조종 패널 미니 스테이지 직접 마우스 휠 줌 / 드래그 위치 이동 / 더블클릭 초기화
+  const miniStage = $('#cockpit-mini-stage');
+  if (miniStage) {
+    miniStage.addEventListener('wheel', e => {
+      const obj = getSlotObj(activeCockpitSlot);
+      if (!obj || !obj.visual_image) return;
+      e.preventDefault();
+      e.stopPropagation();
+      applyStudioWheelZoom(e.deltaY, activeCockpitSlot);
+    }, { passive: false });
+    miniStage.addEventListener('pointerdown', e => {
+      const obj = getSlotObj(activeCockpitSlot);
+      if (!obj || !obj.visual_image) return;
+      const imgEl = $('#cockpit-mini-img');
+      const rect = miniStage.getBoundingClientRect();
+      cockpitMiniDragState = {
+        pointerId: e.pointerId,
+        startClientX: e.clientX,
+        startClientY: e.clientY,
+        startPosX: obj.pos_x !== undefined ? Number(obj.pos_x) : 50,
+        startPosY: obj.pos_y !== undefined ? Number(obj.pos_y) : getSlotDefaultPosY(activeCockpitSlot, obj),
+        frameW: rect.width || miniStage.clientWidth || 320,
+        frameH: rect.height || miniStage.clientHeight || 190,
+        imgW: (imgEl && imgEl.naturalWidth) || 1200,
+        imgH: (imgEl && imgEl.naturalHeight) || 900
+      };
+      miniStage.classList.add('dragging');
+      if (typeof miniStage.setPointerCapture === 'function') {
+        try { miniStage.setPointerCapture(e.pointerId); } catch (err) {}
+      }
+      e.preventDefault();
+    });
+    miniStage.addEventListener('pointermove', e => {
+      if (!cockpitMiniDragState) return;
+      applyStudioDragMove(
+        e.clientX - cockpitMiniDragState.startClientX,
+        e.clientY - cockpitMiniDragState.startClientY,
+        cockpitMiniDragState.startPosX, cockpitMiniDragState.startPosY,
+        cockpitMiniDragState.frameW, cockpitMiniDragState.frameH,
+        cockpitMiniDragState.imgW, cockpitMiniDragState.imgH,
+        activeCockpitSlot
+      );
+    });
+    const endMiniDrag = e => {
+      if (!cockpitMiniDragState) return;
+      miniStage.classList.remove('dragging');
+      if (e && typeof miniStage.releasePointerCapture === 'function') {
+        try { miniStage.releasePointerCapture(e.pointerId); } catch (err) {}
+      }
+      cockpitMiniDragState = null;
+    };
+    miniStage.addEventListener('pointerup', endMiniDrag);
+    miniStage.addEventListener('pointercancel', endMiniDrag);
+    miniStage.addEventListener('dblclick', () => resetStudioAdjust(activeCockpitSlot));
+  }
+
   $('#proxy-url').addEventListener('change', () => { try { localStorage.setItem('gmt_proxy_url', $('#proxy-url').value.trim()); } catch (e) {} });
-  if (window.ResizeObserver) new ResizeObserver(applyZoom).observe($('#lc'));
+  if (window.ResizeObserver) {
+    new ResizeObserver(applyZoom).observe($('#lc'));
+    if ($('#nav')) new ResizeObserver(syncHeaderHeight).observe($('#nav'));
+  }
+  window.addEventListener('resize', syncHeaderHeight);
 
   // WebzineBuilder.html iframe 양방향 postMessage 연동
   const wzFrame = $('#wz-iframe');
@@ -11372,7 +12001,7 @@ function init() {
     }
   });
 
-  bind(); renderAll(); captureCloudSavedBaseline((ACTIVE_QA_META && ACTIVE_QA_META.fileId) || '', (S && S.meta && S.meta.cloud_saved_at) || ''); probeHitlImagesDimensions(); updateAiKeyBadge();
+  bind(); syncHeaderHeight(); renderAll(); captureCloudSavedBaseline((ACTIVE_QA_META && ACTIVE_QA_META.fileId) || '', (S && S.meta && S.meta.cloud_saved_at) || ''); probeHitlImagesDimensions(); updateAiKeyBadge();
   if (S.brand && S.brand.logo) applyNormalizedPartnerLogo(S.brand.logo, S.brand.logo_auto_clean !== false);
   // 로컬 테스트 환경에서 유료 샘플 + 로컬 E2E 브릿지 목록 기본 세팅 (새로고침 클릭 시 실서버 list_paid 즉시 조회)
   if (location.protocol === 'file:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
@@ -11441,7 +12070,8 @@ function init() {
                 resetTelemetryCounts: () => { LAST_TRANSLATION_CALL_COUNT = 0; LAST_IMAGE_API_CALL_COUNT = 0; },
                 sanitizeAndDecomposeCampaignJson, stripInternalMetaLabels, smartCompleteCopy, isBrokenOrTruncatedText, detectLandingDomain,
                 hasDanglingKoreanEnding, balanceKoreanLines, composeBalancedHeroHeadline, diversifyPainEndings, highlightPainKeyPhrase,
-                processPartnerLogoPixels, normalizePartnerLogoCanvas, applyNormalizedPartnerLogo, classifyLogoShapeByRatio, getLogoShapeBadgeText,
+                processPartnerLogoPixels, normalizePartnerLogoCanvas, applyNormalizedPartnerLogo, replaceBrandLogo, clearBrandLogo, restorePartnerOriginalLogo, classifyLogoShapeByRatio, getLogoShapeBadgeText,
+                getDefaultPainIcons, normalizeSection2PainPatch, renderCockpitSlotPanel, syncHeaderHeight,
                 LANDING_STYLE_KEYS, LANDING_STYLE_META, normalizeLandingStyle, inferLandingStyleFromContext, buildShortThumbTitle, buildStylePersuasionBundle, applyLandingPersuasionStyle, rewriteCopyForCurrentStyle, renderPersuasionStyleBar,
                 enforceAdminTitleLimit, stripInternalBackEndMeta, deduplicateHeroSlots, buildSection4SpaceVisualPromptKo, setSidebarCollapsed, toggleSidebar,
                 renderEditorialSvgIcon, renderTimelineRingSvg, renderSectionDividerSvg, renderAmbientCurveSvg,

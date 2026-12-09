@@ -1,11 +1,11 @@
 # 🤝 다음 세션 인수인계서 (`HANDOFF_NEXT_SESSION.md`)
 
-- **최종 갱신일시:** 2026-12-09 (KST · **V6.0.1 마감 완료: 전화번호 미등록(실명 미인증) 카카오 계정 서버 선차단(`PHONE_NUMBER_REQUIRED`, 유령 행 0건, 토큰 미발급, 우회 차단) + `InterviewBot.html` 차단 안내 카드·세션 초기화·`prompt=login` 계정 전환 재로그인(`edit:` state 보존) · 관제탑 ➔ 캠페인접수이력 회원 정보(`채널명`·`역할`·`플랜`) 실시간 & 1클릭 일괄 동기화 메뉴(공백 식별자 격리, 단독 Magnifier 폴백) · 기존 회원 재로그인/제출/수정 시 `카톡 닉네임` 양 시트 자동 채움(Backfill)**)
-- **기준 버전:** Master PRD V6.0.1 / `Backend_Proxy.gs` V6.0.1 / `Sheet_ControlTower_Magnifier.gs` V6.0.1 / `InterviewBot.html` V6.0.1 / `LandingBuilder.html` V6.0 / `engines/RagInterviewEngine.js` V6.0 / `engines/ImageCapturer.js` V5.2.5 / `Proposal.html` V4.6 / `assets/gomawar-hand-only.png` V4.4.2 / `data/GomawartalkManual.js` V4.2
+- **최종 갱신일시:** 2026-12-09 (KST · **V6.1 마감 완료: 조종석(`LandingBuilder.html`) UI 다이어트 & '375px 좌측 실물 + 우측 통합 조종석' 레이아웃 전면 개편 — 상단 2-Row 플렉스 헤더 겹침 0% + 불필요한 4대 UI 제거(6대 업종 샘플·핀셋 AI·쇼츠/배경색/브랜치 가이드·도달 보장 스위치 가이드) + 탭 1 `① 썸네일 · 신청페이지` 1열(썸네일+어드민 텍스트)/2열(좌 375px 단일 뷰·1,000px 출고 보존 + 우 Sticky 통합 조종 패널) + 로고 3종 컨트롤(교체·제거·`파트너 원본 로고 복구` 클라우드 왕복 보존) + `section2_pain` 버그 3종 핫픽스(`01 01` 중복 해소·`title`/문자열 배열 `items` 패치 정규화·`**강조**` 조사 줄바꿈 방지)**)
+- **기준 버전:** Master PRD V6.1 / `LandingBuilder.html` V6.1 / `engines/RagInterviewEngine.js` V6.1 / `Backend_Proxy.gs` V6.0.1 / `Sheet_ControlTower_Magnifier.gs` V6.0.1 / `InterviewBot.html` V6.0.1 / `engines/ImageCapturer.js` V5.2.5 / `Proposal.html` V4.6 / `assets/gomawar-hand-only.png` V4.4.2 / `data/GomawartalkManual.js` V4.2
 - **본체 프로젝트 완공 목표일:** **2026년 11월 30일(월)** *(개발 팀장님 본체 어드민 내 구글 폼·시트 연동 마감일 **12월 7일**과 별도 구분)*
 - **핵심 워크스페이스:** `c:\gomawartalk-ai-builder`
 - **실서버 배포 URL:** `https://anoanong-bot.github.io/gomawartalk-ai-builder/`
-- **코드 검증 상태:** 전 수정 파일(`Backend_Proxy.gs`, `Sheet_ControlTower_Magnifier.gs`, `InterviewBot.html`) V8 구문 · 백틱 0건 · 보안(비밀키 0건, 금지어 0건, 구형 텍스트 모델 0건) 통과 · **`tests/test_v601_auth_guard_and_member_sync.js`(61/61 PASS)** · **`tests/test_v60_partner_self_edit_loop.js`(65/65 PASS)** · **`tests/test_v55_archive_and_sort_workflow.js`(68/68 PASS)** · **`tests/test_v54_control_tower_overhaul.js`(83/83 PASS)** · **`tests/test_v53_zero_dna_and_ux_overhaul.js`(59/59 PASS)** · **`tests/test_v45_token_guard_and_billing.js`(78/78 PASS)** · **`tests/test_v40_essence_upgrade.js`(236/236 PASS)** · **`tests/test_v491_interviewbot_overhaul.js`(56/56 PASS)** (총 706/706 PASS)
+- **코드 검증 상태:** 전 수정 파일(`LandingBuilder.html`, `engines/RagInterviewEngine.js`) V8 구문 · 보안(비밀키 0건, 금지어 0건, 구형 텍스트 모델 0건, 존칭 금지어 0건) 통과 · **`tests/test_v61_cockpit_layout_overhaul.js`(43/43 PASS)** · **`tests/test_v601_auth_guard_and_member_sync.js`(61/61 PASS)** · **`tests/test_v60_partner_self_edit_loop.js`(65/65 PASS)** · **`tests/test_v55_archive_and_sort_workflow.js`(68/68 PASS)** · **`tests/test_v54_control_tower_overhaul.js`(83/83 PASS)** · **`tests/test_v53_zero_dna_and_ux_overhaul.js`(59/59 PASS)** · **`tests/test_v45_token_guard_and_billing.js`(78/78 PASS)** · **`tests/test_v40_essence_upgrade.js`(236/236 PASS)** · **`tests/test_v491_interviewbot_overhaul.js`(56/56 PASS)** (총 749/749 PASS)
 
 ---
 
@@ -1107,4 +1107,34 @@
 ### 다음 세션 체크리스트
 - [ ] **1순위 (GAS 실서버 배포) — Apps Script에 V6.0.1 `Backend_Proxy.gs` & `Sheet_ControlTower_Magnifier.gs` 반영 및 웹앱 새 버전 배포 ➔ 관제탑 시트 상단 `🔍 관제탑 돋보기 > 🔄 회원 정보(채널·역할·플랜) 양 시트 일괄 동기화` 1회 실행으로 기존 불일치 이력 정리**
 - [ ] **2순위 (GitHub Pages 실서버 E2E) — `Push origin` 후 전화번호 미등록 계정 차단 화면 및 `[다른 카카오 계정으로 로그인]`(`prompt=login`), 기존 회원 재로그인 시 `카톡 닉네임` 양 시트 자동 채움, 조종석→파트너 수정→관제탑 `수정요청` 풀 루프 실테스트**
+- [ ] **3순위 — Wave 1 외부 스토어 공식 앱(Track B) 착수 준비**
+
+---
+
+## 40. [2026-12-09 V6.1 마감 완료] 조종석(`LandingBuilder`) UI 다이어트 & '375px 좌측 실물 + 우측 통합 조종석' 레이아웃 전면 개편 (`LandingBuilder.html` · `engines/RagInterviewEngine.js` · `tests/test_v61_cockpit_layout_overhaul.js`)
+
+### 완료된 기능
+- **상단 헤더 바 버튼 겹침 근본 해결 & 버전 배지 `V6.1` 갱신 (`LandingBuilder.html`):**
+  - 중앙 모드 탭(`.menus`) 겹침 유발 배치 제거 및 `#nav` 2-Row 반응형 플렉스 구조(`.nav-row-primary` + `.nav-row-secondary`, `flex-wrap: wrap`, `ResizeObserver` 동적 `--nav-h` 자동 보정) 적용으로 `1280px~1920px+` 전 해상도 겹침 0% 달성.
+  - 좌측 상단 버전 배지 `<small>V6.1</small>` 갱신(`gmt-hitl-v5.2`, `GOMAWARTALK_COCKPIT_SPEC` 100% 호환 유지).
+- **불필요한 4대 UI 영역 완전 제거 + 레거시 JSON 하위 호환 (`LandingBuilder.html`):**
+  - ① 좌측 사이드바 `🏢 6대 주력 업종 샘플 불러오기`(`#industry`), ② `핀셋 AI 수정 지시창`(`#ai-text`, `ai-send`), ③ 탭 1 하단 `쇼츠(9:16) 자동시작 · 에디터 배경색 · 브랜치(관문형 6-B) 링크 가이드`, ④ 탭 1 하단 `도달 보장 스위치 체크 가이드` 완전 제거.
+  - 좌측 사이드바를 `Gemini 마스터 명령어 콘솔` ➔ `파트너/채널 정보` ➔ `유료 파트너 접수 목록` 3단 핵심 구조로 다이어트하고, 구형 필드가 포함된 레거시 JSON 로드/저장 시 null-safe 무오류 호환 검증 완료.
+- **탭 1 `① 썸네일 · 신청페이지` 1열/2열 워크스페이스 개편 (`LandingBuilder.html`):**
+  - 탭 1 명칭 `① 썸네일 · 신청페이지` 변경(`scope: "tab1_landing"` 유지) 및 1열(`#tab1-row1-grid`: 좌 썸네일 미리보기·타이틀 편집·업로드/초기화/프롬프트 복사/PNG 다운로드 + 우 어드민 등록용 텍스트·30자 카운터·파트너 수정 diff 하이라이트 `#f-title`/`#f-desc`/`#f-apply` 정확 매핑) / 2열(`#tab1-row2-workspace`: 좌 `375px` 단일 실물 뷰 + 우 `position: sticky` 통합 조종 패널) 재편.
+  - 구형 배율 전환 버튼(`#zoom-seg`) 제거 및 `375px`(`scale(0.375)`) 단일화, `withCapture()` 추출 시 공식 **`1,000px`** 고해상도 렌더링 파이프라인 100% 보존.
+  - 우측 통합 조종 패널(`#tab1-cockpit-panel`)에 ① 설득 스타일·디자인 테마 3종·브랜드 컬러, ② 브랜드 로고 3종 컨트롤, ③ 단별(1단~5단) 비주얼·사진·구도·`must_use`·`frame_ratio`·미니 스테이지 드래그/휠 줌/워터마크 컷·한글 프롬프트 복사, ④ 신청페이지 통이미지(1,000px)/1~5단 분할 추출 액션 통합.
+- **로고 3종 컨트롤(교체 · 제거 · `파트너 원본 로고 복구`) (`LandingBuilder.html`, `engines/RagInterviewEngine.js`):**
+  - 캠페인 로드 및 `assembleCampaign()` 시 최초 파트너 로고를 `brand._original_partner_logo` / `brand_assets._original_partner_logo`로 자동 박제하고 클라우드 저장/재로드 왕복에도 보존.
+  - 로고 교체(`replaceBrandLogo`) ➔ 제거(`clearBrandLogo`) ➔ 클라우드 저장/재로드 후 `[↺ 파트너 원본 로고 복구]`(`restorePartnerOriginalLogo`) 클릭 시 즉시 원복 및 클라우드 dirty(`🔴`) 갱신, 원본 로고 미제출 캠페인에는 `"파트너가 제출한 원본 로고가 없습니다"` 안내 제공.
+- **`section2_pain` 렌더링 버그 3종 동시 핫픽스 (`LandingBuilder.html`, `engines/RagInterviewEngine.js`):**
+  - ① `editorial_sheet` 테마에서 `.pain-check-badge` / `.pain-check-num-pill` 숨김 처리로 회색+강조색 `01 01` 번호 중복 완전 해소.
+  - ② `normalizeSection2PainPatch` 도입으로 `gmt-hitl-v5.2` 패치의 `section2_pain.title`(및 타 섹션 `title` 별칭) ➔ `headline` 매핑 및 문자열 배열 `items` ➔ 기존 아이콘 보존 `{ icon, text }` 객체 배열 자동 정규화 구현.
+  - ③ `.lb.pain .li-text` `display: block` 전환 + `#lc .hl-em / strong / b { display: inline }` 적용으로 `**강조**` 뒤 한국어 조사(`이/가/을/를`) 줄바꿈 끊김 원천 차단.
+- **테스트 검증 완료 (전 9대 스위트 749/749 PASS, 0 FAIL):**
+  - 신규 `tests/test_v61_cockpit_layout_overhaul.js` **43/43 PASS** + `test_v601` **61/61 PASS** + `test_v60` **65/65 PASS** + `test_v55` **68/68 PASS** + `test_v54` **83/83 PASS** + `test_v53` **59/59 PASS** + `test_v45` **78/78 PASS** + `test_v40` **236/236 PASS** + `test_v491` **56/56 PASS**.
+
+### 다음 세션 체크리스트
+- [ ] **1순위 (실브라우저 육안 점검 & GitHub Pages 배포) — `Push origin` 후 `1280px~1920px+` 데스크톱 해상도에서 V6.1 2-Row 헤더 비겹침, 1열(썸네일+어드민 텍스트) / 2열(좌 375px 실물 + 우 Sticky 통합 조종 패널), 로고 교체→제거→원본 복구, `editorial_sheet` 2단 단일 번호 및 `**강조**` 조사 인라인 렌더링 육안 확인**
+- [ ] **2순위 (GAS 실서버 반영) — Apps Script에 V6.0.1 `Backend_Proxy.gs` & `Sheet_ControlTower_Magnifier.gs` 반영 및 웹앱 새 버전 배포 ➔ 관제탑 시트 상단 `🔍 관제탑 돋보기 > 🔄 회원 정보(채널·역할·플랜) 양 시트 일괄 동기화` 1회 실행**
 - [ ] **3순위 — Wave 1 외부 스토어 공식 앱(Track B) 착수 준비**

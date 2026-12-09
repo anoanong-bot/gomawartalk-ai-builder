@@ -1634,3 +1634,33 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
      - `backfillMemberKakaoNicknameAcrossSheets_` 구현: 기존 이관/사전 등록 행처럼 `카톡 닉네임`이 공백인 회원이 `verifyUserAndQuota`, `submit_campaign`, `submit_partner_revision` 수행 중 비공백 `kakaoNickname`(`kakao_account.profile.nickname` 우선 ➔ `properties.nickname` 폴백)을 제공하면 `kakaoId` 우선 ➔ 유효 `전화번호` 폴백으로 매칭되는 관제탑·`캠페인접수이력` 모든 행의 `카톡 닉네임` 셀과 `_SYS_META.kakaoNickname`을 중복 행 생성 없이 자동 채움·최신화.
   4. **자동화 테스트 검증 (전 8대 스위트 총 706/706 PASS, 0 FAIL):**
      - 신규 `tests/test_v601_auth_guard_and_member_sync.js` **61/61 PASS** + `test_v60` **65/65 PASS** + `test_v55` **68/68 PASS** + `test_v54` **83/83 PASS** + `test_v53` **59/59 PASS** + `test_v45` **78/78 PASS** + `test_v40` **236/236 PASS** + `test_v491` **56/56 PASS**.
+
+
+---
+
+## 47. 2026-12-09 V6.1 조종석(`LandingBuilder`) UI 다이어트 & '375px 좌측 실물 + 우측 통합 조종석' 레이아웃 전면 개편 As-Built 동기화 (`LandingBuilder.html` · `engines/RagInterviewEngine.js`)
+
+- **동기화 일자:** 2026-12-09 (`Backend_Proxy.gs` 백엔드 기능 · V6.0 클라우드 동기화 · 파트너 수정 diff 하이라이트 100% 보존)
+- **핵심 구현 내역 (6대 개편):**
+  1. **상단 헤더 바 버튼 겹침 근본 해결 & 버전 배지 `V6.1` 갱신 (`LandingBuilder.html`):**
+     - 중앙 모드 탭(`.menus`)의 겹침 유발 배치 제거, `#nav`를 **2-Row 반응형 플렉스 헤더(`.nav-row-primary` + `.nav-row-secondary`, `flex-wrap: wrap`, `ResizeObserver` 동적 `--nav-h` 동기화)**로 개편하여 `1280px~1920px+` 전 해상도에서 `◀ 패널 접기`, 모드 전환 탭, 대형 `[☁️ 최종본 클라우드 반영]`, `[🔗 파트너 전용 수정 링크 복사]`, Proxy/파일/ZIP 액션 간 겹침 0% 달성.
+     - 좌측 상단 버전 배지 `<small>V6.1</small>` 갱신 (`gmt-hitl-v5.2`, `GOMAWARTALK_COCKPIT_SPEC` 호환 유지).
+  2. **불필요한 4대 UI 영역 완전 제거 + 레거시 JSON 무오류 호환 (`LandingBuilder.html`):**
+     - ① 좌측 사이드바 `🏢 6대 주력 업종 샘플 불러오기`(`#industry`) 카드 완전 제거 (`Gemini 마스터 명령어 콘솔` ➔ `파트너/채널 정보` ➔ `유료 파트너 접수 목록` 직결).
+     - ② `핀셋 AI 수정 지시창`(`#ai-text`, `data-act="ai-send"`) 및 연관 UI 완전 제거(문구·테마 디렉팅을 Gemini 마스터 명령어 콘솔 JSON으로 일원화).
+     - ③ 탭 1 하단 `쇼츠(9:16) 자동시작 · 에디터 배경색 · 브랜치(관문형 6-B) 링크 가이드` 카드 완전 제거.
+     - ④ 탭 1 하단 `도달 보장 스위치 체크 가이드` 카드 완전 제거.
+     - 구형 필드(`industry_code`, `use_shorts_landing`, `shorts_youtube_url`, `branch_links`, `form_only_mode`, `font_theme`)가 포함된 기존 저장 JSON 로드·내보내기 시 null-safe 가드로 100% 무오류 호환 유지.
+  3. **탭 1 명칭 변경(`① 썸네일 · 신청페이지`) & 1열/2열 워크스페이스 · 좌측 375px 단일 실물 뷰 + 우측 통합 조종 패널 (`LandingBuilder.html`):**
+     - 첫 번째 탭 명칭 `① 썸네일 · 신청페이지` 변경(`scope: "tab1_landing"` 스키마 키 유지, 브리핑 복사 버튼 라벨 동기화).
+     - **[1열 (`#tab1-row1-grid`)]**: 좌측 카드(`#tab1-thumb-card`: 카톡 2:1 공유 안전영역, 썸네일 타이틀 편집 `#f-thumb-head`, 업로드/초기화/프롬프트 복사/PNG 다운로드 집약) + 우측 카드(`#tab1-admin-text-card`: `admin_title` 30자 카운터/복사, `admin_desc`, 신청/취소 버튼명, 파트너 수정 시 `#f-title`/`#f-desc`/`#f-apply`에 `[✏️ 파트너 수정됨]` 하이라이트 정확 부착).
+     - **[2열 (`#tab1-row2-workspace`)]**: 좌측 `375px` 모바일 실물 단일 뷰포트(기존 50%/75%/100% 배율 버튼 `#zoom-seg` 제거, `viewZoom = 0.375` 고정, 텍스트 직접 수정·블록 호버 도구 유지, `withCapture()` 추출 시 공식 **`1,000px`** 고해상도 자동 복원 후 375px 복귀) + 우측 `position: sticky` 독립 스크롤 통합 조종 패널(`#tab1-cockpit-panel`: ① 설득 스타일·디자인 테마 3종·브랜드 컬러 피커/HEX, ② 브랜드 로고 3종 컨트롤, ③ 단별 1단~5단 비주얼·사진·구도·`must_use`·`frame_ratio`·드래그/휠 줌/워터마크 컷·`[즉시 이미지 생성 요청]` 복사, ④ 통이미지 1,000px / 1~5단 분할 추출 액션).
+  4. **로고 3종 컨트롤(교체 · 제거 · `파트너 원본 로고 복구`) (`LandingBuilder.html`, `engines/RagInterviewEngine.js`):**
+     - 우측 통합 조종 패널에 `[🖼️ 로고 교체]` · `[🗑️ 로고 제거]` · `[↺ 파트너 원본 로고 복구]` 3버튼 나란히 배치.
+     - 파트너 접수 캠페인 로드 및 `assembleCampaign()` 시 최초 파트너 로고를 `brand._original_partner_logo` / `brand_assets._original_partner_logo`로 자동 스냅샷 박제하고 `toCampaignMaster()`·클라우드 저장/재로드 왕복 내내 보존. 교체·제거 및 클라우드 저장 후 재로드 뒤에도 `[↺ 파트너 원본 로고 복구]` 클릭 시 즉시 복원 및 클라우드 dirty(`🔴`) 상태 갱신. 원본 로고 미제출 캠페인은 `"파트너가 제출한 원본 로고가 없습니다"` 안내 표시.
+  5. **`section2_pain` 렌더링 버그 3종 동시 핫픽스 (`LandingBuilder.html`, `engines/RagInterviewEngine.js`):**
+     - ① **번호 중복(`01 01`, `02 02`, `03 03`) 제거:** `editorial_sheet` 테마에서 `.pain-check-badge` / `.pain-check-num-pill`을 `display: none !important` 처리하고 `soft_card` / `hairline_frame`에서 `.pain-ed-num`을 숨겨 전 테마 1회 단일 번호 출력 보장.
+     - ② **JSON 패치 키·배열 유연 호환 (`normalizeSection2PainPatch`):** `gmt-hitl-v5.2` 명령어(`patch`/`full`) 적용 시 `section2_pain.title`(및 hero/section3/4 `title` 별칭)을 `headline`으로 안전 매핑하고, `section2_pain.items` 문자열 배열을 기존 항목 `icon`(없으면 스타일별 기본 아이콘)을 유지한 `{ icon, text }` 객체 배열로 자동 정규화하여 즉시 반영.
+     - ③ **`**강조**` 조사 줄바꿈 끊김 방지:** `.lb.pain .li-text`의 `display: flex; flex-direction: column`을 `display: block`으로 수정하고 `#lc .hl-em, #lc strong, #lc b`에 `display: inline`을 명시하여 `**강조**` 직후 한국어 조사(`이`, `가`, `을`, `를` 등)가 다음 줄로 떨어지는 현상 원천 차단.
+  6. **자동화 테스트 검증 (전 9대 스위트 총 749/749 PASS, 0 FAIL):**
+     - 신규 `tests/test_v61_cockpit_layout_overhaul.js` **43/43 PASS** + `test_v601` **61/61 PASS** + `test_v60` **65/65 PASS** + `test_v55` **68/68 PASS** + `test_v54` **83/83 PASS** + `test_v53` **59/59 PASS** + `test_v45` **78/78 PASS** + `test_v40` **236/236 PASS** + `test_v491` **56/56 PASS**.

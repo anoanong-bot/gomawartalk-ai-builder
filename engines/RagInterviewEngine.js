@@ -5393,6 +5393,9 @@
     master.brand_assets.color_theme_id = brand.colorThemeId || (defColor && defColor.id) || 'charcoal';
     master.brand_assets.color_theme_label = brand.colorThemeLabel || (defColor && defColor.label) || '';
     master.brand_assets.logo_base64 = brand.logoBase64 || null;
+    master.brand_assets._original_partner_logo = brand.logoBase64 || null;
+    if (!master.brand || typeof master.brand !== 'object') master.brand = {};
+    master.brand._original_partner_logo = brand.logoBase64 || null;
     master.brand_assets.logo_mode = brand.logoBase64 ? 'image' : (brand.logoMode || 'text_auto');
     master.brand_assets.photo_mode = photoMode;
     master.brand_assets.partner_photos = photos.slice();
@@ -8952,6 +8955,65 @@
 
     return out;
   };
+
+  // V6.1: section2_pain 패치 정규화 (title -> headline 매핑 + 문자열 배열 items -> { icon, text } 객체 배열 자동 정규화)
+  function getDefaultSection2PainIcons(styleKey) {
+    if (styleKey === 'authority_expert') return ['target', 'chart', 'compass'];
+    if (styleKey === 'benefit_commerce') return ['sparkles', 'gift', 'check'];
+    if (styleKey === 'event_recruit') return ['check', 'calendar', 'bell'];
+    return ['check', 'chat', 'compass'];
+  }
+
+  function normalizeSection2PainPatch(rawPatch, existingBlock, styleKey) {
+    var p = (rawPatch && typeof rawPatch === 'object') ? rawPatch : {};
+    var prev = (existingBlock && typeof existingBlock === 'object') ? existingBlock : {};
+    var defaults = getDefaultSection2PainIcons(styleKey || 'empathy_story');
+    var prevIcons = Array.isArray(prev.item_icons) ? prev.item_icons : [];
+    var prevObjs = Array.isArray(prev.items_normalized) ? prev.items_normalized : [];
+    var out = {};
+    if (p.eyebrow !== undefined) out.eyebrow = String(p.eyebrow == null ? '' : p.eyebrow);
+    var nextHeadline = p.headline !== undefined ? p.headline : (p.title !== undefined ? p.title : undefined);
+    if (nextHeadline !== undefined) {
+      var cleanHead = String(nextHeadline == null ? '' : nextHeadline);
+      out.headline = cleanHead;
+      out.title = cleanHead;
+    }
+    if (Array.isArray(p.items) && p.items.length) {
+      out.items = p.items.map(function (it, idx) {
+        var existingIcon = (prevIcons[idx] && String(prevIcons[idx]).trim()) ||
+          (prevObjs[idx] && prevObjs[idx].icon && String(prevObjs[idx].icon).trim()) ||
+          defaults[idx % defaults.length];
+        if (it && typeof it === 'object') {
+          var objIcon = (it.icon && String(it.icon).trim()) || existingIcon;
+          var objText = String(it.text !== undefined ? it.text : (it.body !== undefined ? it.body : (it.label !== undefined ? it.label : '')));
+          return { icon: objIcon, text: objText };
+        }
+        return { icon: existingIcon, text: String(it == null ? '' : it) };
+      });
+      out.itemTexts = out.items.map(function (x) { return x.text; });
+      out.itemIcons = out.items.map(function (x) { return x.icon; });
+    }
+    if (Array.isArray(p.item_icons) && p.item_icons.length) {
+      out.itemIcons = p.item_icons.map(function (ic, idx) {
+        return (ic && String(ic).trim()) || defaults[idx % defaults.length];
+      });
+      if (Array.isArray(out.items)) {
+        out.items = out.items.map(function (it, idx) {
+          return { icon: out.itemIcons[idx] || it.icon, text: it.text };
+        });
+      }
+    }
+    if (p.bridge !== undefined || p.bottom_quote !== undefined) {
+      out.bottom_quote = String(p.bridge !== undefined ? p.bridge : p.bottom_quote);
+    }
+    return out;
+  }
+
+  PARTNER_EDIT.normalizeSection2PainPatch = normalizeSection2PainPatch;
+  if (typeof global !== 'undefined' && global.RagInterviewEngine) {
+    global.RagInterviewEngine.normalizeSection2PainPatch = normalizeSection2PainPatch;
+    global.RagInterviewEngine.getDefaultSection2PainIcons = getDefaultSection2PainIcons;
+  }
 
   PARTNER_EDIT.computeCockpitFingerprint = function (campaignMaster) {
     var d = (campaignMaster && typeof campaignMaster === 'object') ? campaignMaster : {};

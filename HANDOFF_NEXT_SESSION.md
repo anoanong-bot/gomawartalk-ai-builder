@@ -1,11 +1,11 @@
 # 🤝 다음 세션 인수인계서 (`HANDOFF_NEXT_SESSION.md`)
 
-- **최종 갱신일시:** 2026-12-09 (KST · **V6.0 마감 완료: 조종석 `[☁️ 최종본 클라우드 반영]` 대형 버튼·`🔴` 미저장 감지·이탈 가드 · 파트너 `내 캠페인 함`(10건 페이지네이션/월별 필터/PRO 팀 공유/공백 채널 격리) + `?edit=<fileId>` 직행 링크 · 파트너 셀프 수정 에디터(랜딩·설문·알림톡 `#{변수}` 전용 잠금·실사 사진·추가 메모) · 세팅 완료 후 7일(168h) 이내 1회 무료 차감 엔진 & 원클릭 복제 생성 · 수정 제출 시 관제탑 최상단 `수정요청` 자동 복귀 & 조종석 `[✏️ 파트너 수정됨]` diff 하이라이트 · 조종석 상단 배지 `V6.0` 갱신**)
-- **기준 버전:** Master PRD V6.0 / `Backend_Proxy.gs` V6.0 / `Sheet_ControlTower_Magnifier.gs` V6.0 / `InterviewBot.html` V6.0 / `LandingBuilder.html` V6.0 / `engines/RagInterviewEngine.js` V6.0 / `engines/ImageCapturer.js` V5.2.5 / `Proposal.html` V4.6 / `assets/gomawar-hand-only.png` V4.4.2 / `data/GomawartalkManual.js` V4.2
+- **최종 갱신일시:** 2026-12-09 (KST · **V6.0.1 마감 완료: 전화번호 미등록(실명 미인증) 카카오 계정 서버 선차단(`PHONE_NUMBER_REQUIRED`, 유령 행 0건, 토큰 미발급, 우회 차단) + `InterviewBot.html` 차단 안내 카드·세션 초기화·`prompt=login` 계정 전환 재로그인(`edit:` state 보존) · 관제탑 ➔ 캠페인접수이력 회원 정보(`채널명`·`역할`·`플랜`) 실시간 & 1클릭 일괄 동기화 메뉴(공백 식별자 격리, 단독 Magnifier 폴백) · 기존 회원 재로그인/제출/수정 시 `카톡 닉네임` 양 시트 자동 채움(Backfill)**)
+- **기준 버전:** Master PRD V6.0.1 / `Backend_Proxy.gs` V6.0.1 / `Sheet_ControlTower_Magnifier.gs` V6.0.1 / `InterviewBot.html` V6.0.1 / `LandingBuilder.html` V6.0 / `engines/RagInterviewEngine.js` V6.0 / `engines/ImageCapturer.js` V5.2.5 / `Proposal.html` V4.6 / `assets/gomawar-hand-only.png` V4.4.2 / `data/GomawartalkManual.js` V4.2
 - **본체 프로젝트 완공 목표일:** **2026년 11월 30일(월)** *(개발 팀장님 본체 어드민 내 구글 폼·시트 연동 마감일 **12월 7일**과 별도 구분)*
 - **핵심 워크스페이스:** `c:\gomawartalk-ai-builder`
 - **실서버 배포 URL:** `https://anoanong-bot.github.io/gomawartalk-ai-builder/`
-- **코드 검증 상태:** 전 수정 파일(`Backend_Proxy.gs`, `Sheet_ControlTower_Magnifier.gs`, `LandingBuilder.html`, `InterviewBot.html`, `engines/RagInterviewEngine.js`) V8 구문 · 백틱 0건 · 보안(비밀키 0건, 금지어 0건, 구형 텍스트 모델 0건, 존칭 금지어 0건) 통과 · **`tests/test_v60_partner_self_edit_loop.js`(65/65 PASS)** · **`tests/test_v55_archive_and_sort_workflow.js`(68/68 PASS)** · **`tests/test_v54_control_tower_overhaul.js`(83/83 PASS)** · **`tests/test_v53_zero_dna_and_ux_overhaul.js`(59/59 PASS)** · **`tests/test_v45_token_guard_and_billing.js`(78/78 PASS)** · **`tests/test_v40_essence_upgrade.js`(236/236 PASS)** · **`tests/test_v491_interviewbot_overhaul.js`(56/56 PASS)** (총 645/645 PASS)
+- **코드 검증 상태:** 전 수정 파일(`Backend_Proxy.gs`, `Sheet_ControlTower_Magnifier.gs`, `InterviewBot.html`) V8 구문 · 백틱 0건 · 보안(비밀키 0건, 금지어 0건, 구형 텍스트 모델 0건) 통과 · **`tests/test_v601_auth_guard_and_member_sync.js`(61/61 PASS)** · **`tests/test_v60_partner_self_edit_loop.js`(65/65 PASS)** · **`tests/test_v55_archive_and_sort_workflow.js`(68/68 PASS)** · **`tests/test_v54_control_tower_overhaul.js`(83/83 PASS)** · **`tests/test_v53_zero_dna_and_ux_overhaul.js`(59/59 PASS)** · **`tests/test_v45_token_guard_and_billing.js`(78/78 PASS)** · **`tests/test_v40_essence_upgrade.js`(236/236 PASS)** · **`tests/test_v491_interviewbot_overhaul.js`(56/56 PASS)** (총 706/706 PASS)
 
 ---
 
@@ -1085,4 +1085,26 @@
 ### 다음 세션 체크리스트
 - [ ] **1순위 (GAS 실서버 배포) — Apps Script에 V6.0 `Backend_Proxy.gs` & `Sheet_ControlTower_Magnifier.gs` 반영 및 웹앱 새 버전 배포 ➔ 관제탑 시트에서 세팅상태 `수정요청` 드롭다운 및 `[🔍 상세]` 모달 `[🔗 파트너 전용 수정 링크 복사]` 실동작 확인**
 - [ ] **2순위 (GitHub Pages 실서버 E2E) — `Push origin` 후 조종석 `[☁️ 최종본 클라우드 반영]`(`🔴` → `✅`) → `InterviewBot.html?edit=<fileId>` 파트너 셀프 수정 → 관제탑 최상단 `수정요청` 복귀 → 조종석 `[✏️ 파트너 수정됨]` 하이라이트 풀 루프 실테스트**
+- [ ] **3순위 — Wave 1 외부 스토어 공식 앱(Track B) 착수 준비**
+
+---
+
+## 39. [2026-12-09 V6.0.1 마감 완료] 전화번호 미등록 계정 접속 차단 + 회원 정보 양 시트 동기화 + 카톡 닉네임 자동 채움 (`Backend_Proxy.gs` · `Sheet_ControlTower_Magnifier.gs` · `InterviewBot.html` · `tests/test_v601_auth_guard_and_member_sync.js`)
+
+### 완료된 기능
+- **전화번호 없는(실명 미인증) 카카오 계정 로그인 즉시 차단 (`Backend_Proxy.gs`, `InterviewBot.html`):**
+  - `verifyUserAndQuota`에서 카카오 프로필 조회 직후 정규화 전화번호(`isValidPhoneForMatch_`, 9자리 이상 유효 번호, 더미 `01000000000` 제외) 선검증 ➔ 미등록/무효 계정은 양 시트 유령 행 0건 · `userToken` 미발급 상태로 `{ ok: false, success: false, verified: false, allowed: false, code: 'PHONE_NUMBER_REQUIRED', message: '...' }` 즉시 반환.
+  - `handleSubmitCampaign_`, `resolvePartnerCallerAuth_` (`submit_partner_revision`, `clone_partner_campaign`, `list_partner_campaigns`, `get_partner_campaign`)에서도 전화번호 누락 토큰/계정의 우회 호출을 동일 차단(바디 전화번호 스푸핑 차단 포함).
+  - `InterviewBot.html`: `code === 'PHONE_NUMBER_REQUIRED'` 응답 시 `clearCachedKakaoAndLocalAuthSessions()`로 Kakao SDK 토큰·로컬/탭 세션을 즉시 비워 무한 재시도 방지, `#phone-required-gate` 차단 카드(`"전화번호가 없는 계정입니다"` + `[다른 카카오 계정으로 로그인]`) 노출, 클릭 시 `prompt=login` 강제 계정 전환 인가 URL 호출(`?edit=<fileId>` 진입 시 OAuth `state=edit:<fileId>` 보존).
+- **관제탑 ➔ 캠페인접수이력 회원 정보(`채널명`·`역할`·`플랜`) 실시간 & 1클릭 일괄 동기화 (`Backend_Proxy.gs`, `Sheet_ControlTower_Magnifier.gs`):**
+  - `onMagnifierSheetEdit`에서 관제탑 데이터 행 `채널명`/`역할`/`플랜` 수정 시 `syncMemberProfileAcrossSheets_` 실행: `kakaoId` 일치 최우선 ➔ 사전 등록 행은 정규화 유효 `전화번호` 폴백(`kakaoId`·`전화번호` 모두 공백인 행은 단독 행만 갱신 격리). 관제탑 타 행 + `캠페인접수이력` 과거 행 전체에 `채널명`·`역할`(`Starter`/`가망고객`은 `👑 마스터` 고정, `PRO`는 `👑 마스터`/`↳ 관리자`)·`플랜` 및 `_SYS_META`(`channelKey`, `role`, `plan`, `tier`) 동기화 후 양 시트 합산 사용횟수 갱신 및 자동 정렬(`sortAndGroupControlTowerRows`, `sortCampaignHistorySheet_`).
+  - 상단 `🔍 관제탑 돋보기` 메뉴에 **`🔄 회원 정보(채널·역할·플랜) 양 시트 일괄 동기화`**(`syncAllMemberProfilesToHistoryMenu`, 단독 `Sheet_ControlTower_Magnifier.gs` 폴백 포함) 추가 및 보정 건수 알림창 표시.
+- **기존 회원 재로그인/제출/수정 시 `카톡 닉네임` 양 시트 자동 채움(Backfill) (`Backend_Proxy.gs`):**
+  - `backfillMemberKakaoNicknameAcrossSheets_` 구현: `verifyUserAndQuota`, `submit_campaign`, `submit_partner_revision`에서 비공백 `kakaoNickname`(`kakao_account.profile.nickname` 우선, `properties.nickname` 폴백) 수집 시 `kakaoId` 우선 ➔ 유효 `전화번호` 폴백으로 관제탑·`캠페인접수이력` 모든 행의 `카톡 닉네임` 셀 및 `_SYS_META.kakaoNickname` 자동 채움(중복 행 0건).
+- **테스트 검증 완료 (전 8대 스위트 706/706 PASS, 0 FAIL):**
+  - 신규 `tests/test_v601_auth_guard_and_member_sync.js` **61/61 PASS** + `test_v60` **65/65 PASS** + `test_v55` **68/68 PASS** + `test_v54` **83/83 PASS** + `test_v53` **59/59 PASS** + `test_v45` **78/78 PASS** + `test_v40` **236/236 PASS** + `test_v491` **56/56 PASS** (기존 테스트 픽스처 수정 없이 645/645 전원 정합성 통과).
+
+### 다음 세션 체크리스트
+- [ ] **1순위 (GAS 실서버 배포) — Apps Script에 V6.0.1 `Backend_Proxy.gs` & `Sheet_ControlTower_Magnifier.gs` 반영 및 웹앱 새 버전 배포 ➔ 관제탑 시트 상단 `🔍 관제탑 돋보기 > 🔄 회원 정보(채널·역할·플랜) 양 시트 일괄 동기화` 1회 실행으로 기존 불일치 이력 정리**
+- [ ] **2순위 (GitHub Pages 실서버 E2E) — `Push origin` 후 전화번호 미등록 계정 차단 화면 및 `[다른 카카오 계정으로 로그인]`(`prompt=login`), 기존 회원 재로그인 시 `카톡 닉네임` 양 시트 자동 채움, 조종석→파트너 수정→관제탑 `수정요청` 풀 루프 실테스트**
 - [ ] **3순위 — Wave 1 외부 스토어 공식 앱(Track B) 착수 준비**

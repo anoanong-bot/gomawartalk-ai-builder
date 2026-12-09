@@ -751,6 +751,7 @@ function getControlSchema_(sheet, headerRowOpt) {
 
   return {
     headerRow: hRow,
+    dataStartRow: hRow + 1,
     headers: headers,
     map: map,
     isSimpleV5: isSimpleV5,
@@ -1017,6 +1018,7 @@ function buildSysMetaJson_(rec) {
     channelId: String(rec.channelId || ""),
     role: normalizeRole_(rec.role, rec.plan),
     plan: normalizeTier_(rec.plan),
+    tier: normalizeTier_(rec.plan),
     personalTotalUsed: pTot,
     personalMonthlyUsed: pMon,
     totalUsage: pTot,
@@ -2530,6 +2532,451 @@ function restoreHistoryRowToControlTower(historySheetOpt, rowNum) {
     restoredSettingStatus: rec.settingStatus,
     controlRows: cSort.sortedRows || 0,
     historyRows: hSort.sortedRows || 0
+  };
+}
+
+/* =========================================================================
+ * 0-D3. [V6.0.1] 회원 정보(채널명·역할·플랜) 양 시트 실시간/일괄 동기화 & 카톡 닉네임 자동 채움(Backfill)
+ * ========================================================================= */
+function buildPhoneRequiredBlockedResponse_() {
+  var msg = "전화번호가 없는 계정입니다. 본인인증(전화번호)이 등록된 카카오 계정으로 로그인해 주세요.";
+  return {
+    ok: false,
+    success: false,
+    verified: false,
+    allowed: false,
+    code: "PHONE_NUMBER_REQUIRED",
+    message: msg,
+    error: msg
+  };
+}
+
+function isSameMemberIdentity_(uidA, phoneA, uidB, phoneB) {
+  var aUid = cellToCleanString_(uidA);
+  var bUid = cellToCleanString_(uidB);
+  var aPh = normalizePhone_(phoneA || "");
+  var bPh = normalizePhone_(phoneB || "");
+  var aPhOk = isValidPhoneForMatch_(aPh);
+  var bPhOk = isValidPhoneForMatch_(bPh);
+
+  if (!aUid && !aPhOk) return false;
+  if (!bUid && !bPhOk) return false;
+
+  if (aUid && bUid) {
+    return aUid === bUid;
+  }
+  return (aPhOk && bPhOk && aPh === bPh);
+}
+
+function extractRowMemberIdentity_(rowArr, schema) {
+  var m = schema.map;
+  var meta = (m.sysMeta !== -1) ? parseSysMeta_(readCellByMap_(rowArr, m.sysMeta)) : {};
+  var kakaoId = cellToCleanString_(m.kakaoId !== -1 ? readCellByMap_(rowArr, m.kakaoId) : "") || cellToCleanString_(meta.kakaoId);
+  var phone = normalizePhone_((m.phone !== -1 ? readCellByMap_(rowArr, m.phone) : "") || meta.phone || "");
+  return {
+    meta: meta,
+    kakaoId: kakaoId,
+    phone: phone,
+    hasValidIdentity: !!(kakaoId || isValidPhoneForMatch_(phone))
+  };
+}
+
+function applyMemberProfileToRawRow_(rowArr, schema, profile) {
+  var m = schema.map;
+  var meta = (m.sysMeta !== -1) ? parseSysMeta_(readCellByMap_(rowArr, m.sysMeta)) : {};
+  var targetPlan = normalizeTier_(profile.plan);
+  var targetRole = normalizeRole_(profile.role, targetPlan);
+  var targetChannelName = cellToCleanString_(profile.channelName);
+  var targetChannelId = cellToCleanString_(profile.channelId);
+  var normCk = normalizeChannelKey_(targetChannelName, targetChannelId);
+  var targetChannelKey = isUnassignedChannelKey_(normCk) ? "" : normCk;
+  var roleDisplay = formatRoleDisplay_(targetRole, targetPlan);
+  var planDisplay = formatPlanDisplay_(targetPlan);
+
+  var changed = false;
+  if (m.channelName !== -1 && cellToCleanString_(rowArr[m.channelName]) !== targetChannelName) {
+    rowArr[m.channelName] = targetChannelName;
+    changed = true;
+  }
+  if (m.role !== -1 && cellToCleanString_(rowArr[m.role]) !== roleDisplay) {
+    rowArr[m.role] = roleDisplay;
+    changed = true;
+  }
+  if (m.plan !== -1 && cellToCleanString_(rowArr[m.plan]) !== planDisplay) {
+    rowArr[m.plan] = planDisplay;
+    changed = true;
+  }
+  if (m.sysMeta !== -1) {
+    var prevMetaChannelName = cellToCleanString_(meta.channelName);
+    var prevMetaChannelKey = cellToCleanString_(meta.channelKey);
+    var prevMetaRole = cellToCleanString_(meta.role);
+    var prevMetaPlan = cellToCleanString_(meta.plan);
+    var prevMetaTier = cellToCleanString_(meta.tier);
+    if (prevMetaChannelName !== targetChannelName ||
+        prevMetaChannelKey !== targetChannelKey ||
+        prevMetaRole !== targetRole ||
+        prevMetaPlan !== targetPlan ||
+        prevMetaTier !== targetPlan) {
+      changed = true;
+    }
+    meta.channelName = targetChannelName;
+    meta.channelId = targetChannelId;
+    meta.channelKey = targetChannelKey;
+    meta.role = targetRole;
+    meta.plan = targetPlan;
+    meta.tier = targetPlan;
+    rowArr[m.sysMeta] = JSON.stringify(meta);
+  }
+  return changed;
+}
+
+/**
+ * [V6.0.1] 관제탑에서 회원(채널명/역할/플랜) 수정 시 동일 회원의 관제탑 타 행 + 캠페인접수이력 전체 행 실시간 동기화
+ */
+function syncMemberProfileAcrossSheets_(controlSheetOpt, editedRowNum) {
+  var cSheet = controlSheetOpt || getOrInitControlSheet_();
+  if (!cSheet) {
+    return { ok: false, error: "통합 관제탑 시트를 찾을 수 없습니다." };
+  }
+  var cSchema = getControlSchema_(cSheet);
+  var lastRow = cSheet.getLastRow();
+  if (!editedRowNum || editedRowNum < cSchema.dataStartRow || editedRowNum > lastRow) {
+    return { ok: false, skipped: true, error: "유효한 관제탑 데이터 행 번호가 아닙니다: " + editedRowNum };
+  }
+
+  var cNumRows = lastRow - cSchema.headerRow;
+  var cVals = cSheet.getRange(cSchema.dataStartRow, 1, cNumRows, cSchema.colCount).getValues();
+  var editedIdx = editedRowNum - cSchema.dataStartRow;
+  var editedRow = cVals[editedIdx];
+  if (!editedRow || !isValidRawControlRow_(editedRow, cSchema)) {
+    return { ok: true, skipped: true, syncedControlRows: 0, syncedHistoryRows: 0, totalSyncedRows: 0 };
+  }
+
+  var m = cSchema.map;
+  var srcId = extractRowMemberIdentity_(editedRow, cSchema);
+  var srcMeta = srcId.meta;
+  var newChannelName = (m.channelName !== -1)
+    ? cellToCleanString_(readCellByMap_(editedRow, m.channelName))
+    : cellToCleanString_(srcMeta.channelName);
+  var rawPlan = (m.plan !== -1)
+    ? cellToCleanString_(readCellByMap_(editedRow, m.plan))
+    : cellToCleanString_(srcMeta.plan || srcMeta.tier || TIER_LEAD);
+  var newPlan = normalizeTier_(rawPlan);
+  var rawRole = (m.role !== -1)
+    ? cellToCleanString_(readCellByMap_(editedRow, m.role))
+    : cellToCleanString_(srcMeta.role || ROLE_MASTER);
+  var newRole = normalizeRole_(rawRole, newPlan);
+  var prevChannelName = cellToCleanString_(srcMeta.channelName);
+  var newChannelId = (newChannelName && newChannelName === prevChannelName)
+    ? cellToCleanString_(srcMeta.channelId)
+    : "";
+  var normCk = normalizeChannelKey_(newChannelName, newChannelId);
+  var newChannelKey = isUnassignedChannelKey_(normCk) ? "" : normCk;
+
+  var targetProfile = {
+    channelName: newChannelName,
+    channelId: newChannelId,
+    channelKey: newChannelKey,
+    role: newRole,
+    plan: newPlan
+  };
+
+  var canPropagate = srcId.hasValidIdentity;
+  var syncedControlRows = 0;
+  var controlDirty = false;
+
+  // 1) 관제탑: 수정 행 정규화 + 동일 회원의 다른 행 동기화 (kakaoId·전화번호 둘 다 없으면 단독 행만 갱신)
+  for (var i = 0; i < cVals.length; i++) {
+    if (!isValidRawControlRow_(cVals[i], cSchema)) continue;
+    if (i === editedIdx) {
+      applyMemberProfileToRawRow_(cVals[i], cSchema, targetProfile);
+      controlDirty = true;
+      continue;
+    }
+    if (!canPropagate) continue;
+    var candC = extractRowMemberIdentity_(cVals[i], cSchema);
+    if (!candC.hasValidIdentity) continue;
+    if (isSameMemberIdentity_(srcId.kakaoId, srcId.phone, candC.kakaoId, candC.phone)) {
+      if (applyMemberProfileToRawRow_(cVals[i], cSchema, targetProfile)) {
+        syncedControlRows++;
+        controlDirty = true;
+      }
+    }
+  }
+  if (controlDirty) {
+    cSheet.getRange(cSchema.dataStartRow, 1, cVals.length, cSchema.colCount).setValues(cVals);
+  }
+
+  // 2) 캠페인접수이력: 동일 회원의 모든 과거 행 동기화
+  var ss = (typeof cSheet.getParent === "function") ? (cSheet.getParent() || getControlSpreadsheet_()) : getControlSpreadsheet_();
+  var hSheet = ss ? ss.getSheetByName(SHEET_NAME_HISTORY) : null;
+  var syncedHistoryRows = 0;
+  if (canPropagate && hSheet) {
+    var hSchema = getControlSchema_(hSheet);
+    var hLastRow = hSheet.getLastRow();
+    if (hLastRow >= hSchema.dataStartRow) {
+      var hNumRows = hLastRow - hSchema.headerRow;
+      var hVals = hSheet.getRange(hSchema.dataStartRow, 1, hNumRows, hSchema.colCount).getValues();
+      var historyDirty = false;
+      for (var j = 0; j < hVals.length; j++) {
+        if (!isValidRawControlRow_(hVals[j], hSchema)) continue;
+        var candH = extractRowMemberIdentity_(hVals[j], hSchema);
+        if (!candH.hasValidIdentity) continue;
+        if (isSameMemberIdentity_(srcId.kakaoId, srcId.phone, candH.kakaoId, candH.phone)) {
+          if (applyMemberProfileToRawRow_(hVals[j], hSchema, targetProfile)) {
+            syncedHistoryRows++;
+            historyDirty = true;
+          }
+        }
+      }
+      if (historyDirty) {
+        hSheet.getRange(hSchema.dataStartRow, 1, hVals.length, hSchema.colCount).setValues(hVals);
+      }
+    }
+  }
+
+  // 3) 동기화 직후 양 시트 합산 사용횟수 최신화 및 자동 정렬
+  sortAndGroupControlTowerRows(cSheet);
+  if (hSheet) {
+    sortCampaignHistorySheet_(hSheet);
+  }
+
+  return {
+    ok: true,
+    isolated: !canPropagate,
+    kakaoId: srcId.kakaoId,
+    phone: srcId.phone,
+    channelName: newChannelName,
+    channelKey: newChannelKey,
+    role: newRole,
+    plan: newPlan,
+    syncedControlRows: syncedControlRows,
+    syncedHistoryRows: syncedHistoryRows,
+    totalSyncedRows: syncedControlRows + syncedHistoryRows
+  };
+}
+
+/**
+ * [V6.0.1] 관제탑 회원별 최신(채널명·역할·플랜) 기준으로 관제탑 타 행 및 캠페인접수이력 과거 행 전체 일괄 동기화
+ */
+function syncAllMemberProfilesToHistory_(ssOpt, controlSheetOpt) {
+  var ss = ssOpt || getControlSpreadsheet_();
+  var cSheet = controlSheetOpt || (ss ? findControlSheet_(ss) : null) || getOrInitControlSheet_();
+  if (!cSheet) {
+    return { ok: false, error: "통합 관제탑 시트를 찾을 수 없습니다." };
+  }
+  if (!ss && typeof cSheet.getParent === "function") {
+    ss = cSheet.getParent() || getControlSpreadsheet_();
+  }
+
+  var cSchema = getControlSchema_(cSheet);
+  var cLastRow = cSheet.getLastRow();
+  if (cLastRow < cSchema.dataStartRow) {
+    return { ok: true, memberCount: 0, syncedControlRows: 0, syncedHistoryRows: 0, totalSyncedRows: 0, skippedIsolatedRows: 0 };
+  }
+
+  var cNumRows = cLastRow - cSchema.headerRow;
+  var cVals = cSheet.getRange(cSchema.dataStartRow, 1, cNumRows, cSchema.colCount).getValues();
+  var cm = cSchema.map;
+
+  // 1) 관제탑 행을 최신순으로 스캔하여 회원별 최신 프로필 맵 구축 (kakaoId 우선, 없으면 유효 전화번호; 둘 다 없으면 격리 제외)
+  var candidates = [];
+  var skippedIsolatedRows = 0;
+  for (var i = 0; i < cVals.length; i++) {
+    var row = cVals[i];
+    if (!isValidRawControlRow_(row, cSchema)) continue;
+    var idInfo = extractRowMemberIdentity_(row, cSchema);
+    if (!idInfo.hasValidIdentity) {
+      skippedIsolatedRows++;
+      continue;
+    }
+    var rec = parseControlRow_(row, cSchema, cSchema.dataStartRow + i);
+    var chName = (cm.channelName !== -1) ? cellToCleanString_(readCellByMap_(row, cm.channelName)) : rec.channelName;
+    var rawPl = (cm.plan !== -1) ? cellToCleanString_(readCellByMap_(row, cm.plan)) : rec.plan;
+    var normPl = normalizeTier_(rawPl);
+    var rawRl = (cm.role !== -1) ? cellToCleanString_(readCellByMap_(row, cm.role)) : rec.role;
+    var normRl = normalizeRole_(rawRl, normPl);
+    var chId = (chName && chName === cellToCleanString_(idInfo.meta.channelName)) ? cellToCleanString_(idInfo.meta.channelId) : "";
+    var normCk = normalizeChannelKey_(chName, chId);
+    candidates.push({
+      idx: i,
+      ts: getEffectiveSortTimestampMs_(rec),
+      kakaoId: idInfo.kakaoId,
+      phone: idInfo.phone,
+      channelName: chName,
+      channelId: chId,
+      channelKey: isUnassignedChannelKey_(normCk) ? "" : normCk,
+      role: normRl,
+      plan: normPl
+    });
+  }
+
+  candidates.sort(function (a, b) {
+    if (b.ts !== a.ts) return b.ts - a.ts;
+    return a.idx - b.idx;
+  });
+
+  var memberProfiles = [];
+  for (var c = 0; c < candidates.length; c++) {
+    var cand = candidates[c];
+    var exists = false;
+    for (var mp = 0; mp < memberProfiles.length; mp++) {
+      if (isSameMemberIdentity_(memberProfiles[mp].kakaoId, memberProfiles[mp].phone, cand.kakaoId, cand.phone)) {
+        exists = true;
+        break;
+      }
+    }
+    if (!exists) {
+      memberProfiles.push(cand);
+    }
+  }
+
+  function findProfileForRow_(candUid, candPhone) {
+    // 비공백 kakaoId 일치 최우선
+    if (candUid) {
+      for (var p1 = 0; p1 < memberProfiles.length; p1++) {
+        if (memberProfiles[p1].kakaoId && memberProfiles[p1].kakaoId === candUid) {
+          return memberProfiles[p1];
+        }
+      }
+    }
+    // kakaoId가 없거나 상대방이 사전등록 행(kakaoId 공백)인 경우 유효 전화번호 일치 폴백
+    for (var p2 = 0; p2 < memberProfiles.length; p2++) {
+      if (isSameMemberIdentity_(memberProfiles[p2].kakaoId, memberProfiles[p2].phone, candUid, candPhone)) {
+        return memberProfiles[p2];
+      }
+    }
+    return null;
+  }
+
+  // 2) 관제탑 내 동일 회원의 구형/불일치 행 일괄 보정
+  var syncedControlRows = 0;
+  var controlDirty = false;
+  for (var ci = 0; ci < cVals.length; ci++) {
+    if (!isValidRawControlRow_(cVals[ci], cSchema)) continue;
+    var cId = extractRowMemberIdentity_(cVals[ci], cSchema);
+    if (!cId.hasValidIdentity) continue;
+    var profC = findProfileForRow_(cId.kakaoId, cId.phone);
+    if (!profC) continue;
+    if (applyMemberProfileToRawRow_(cVals[ci], cSchema, profC)) {
+      syncedControlRows++;
+      controlDirty = true;
+    }
+  }
+  if (controlDirty) {
+    cSheet.getRange(cSchema.dataStartRow, 1, cVals.length, cSchema.colCount).setValues(cVals);
+  }
+
+  // 3) 캠페인접수이력 과거 행 전체 일괄 보정
+  var hSheet = ss ? ss.getSheetByName(SHEET_NAME_HISTORY) : null;
+  var syncedHistoryRows = 0;
+  if (hSheet) {
+    var hSchema = getControlSchema_(hSheet);
+    var hLastRow = hSheet.getLastRow();
+    if (hLastRow >= hSchema.dataStartRow) {
+      var hNumRows = hLastRow - hSchema.headerRow;
+      var hVals = hSheet.getRange(hSchema.dataStartRow, 1, hNumRows, hSchema.colCount).getValues();
+      var historyDirty = false;
+      for (var hi = 0; hi < hVals.length; hi++) {
+        if (!isValidRawControlRow_(hVals[hi], hSchema)) continue;
+        var hId = extractRowMemberIdentity_(hVals[hi], hSchema);
+        if (!hId.hasValidIdentity) continue;
+        var profH = findProfileForRow_(hId.kakaoId, hId.phone);
+        if (!profH) continue;
+        if (applyMemberProfileToRawRow_(hVals[hi], hSchema, profH)) {
+          syncedHistoryRows++;
+          historyDirty = true;
+        }
+      }
+      if (historyDirty) {
+        hSheet.getRange(hSchema.dataStartRow, 1, hVals.length, hSchema.colCount).setValues(hVals);
+      }
+    }
+  }
+
+  // 4) 양 시트 합산 사용횟수 최신화 + 자동 정렬
+  sortAndGroupControlTowerRows(cSheet);
+  if (hSheet) {
+    sortCampaignHistorySheet_(hSheet);
+  }
+
+  return {
+    ok: true,
+    memberCount: memberProfiles.length,
+    syncedControlRows: syncedControlRows,
+    syncedHistoryRows: syncedHistoryRows,
+    totalSyncedRows: syncedControlRows + syncedHistoryRows,
+    skippedIsolatedRows: skippedIsolatedRows
+  };
+}
+
+/**
+ * [V6.0.1] 기존 회원 재로그인 / 캠페인 제출·수정 시 카톡 닉네임 양 시트(관제탑 + 캠페인접수이력) 자동 채움(Backfill)
+ */
+function backfillMemberKakaoNicknameAcrossSheets_(ssOpt, controlSheetOpt, kakaoUserId, normPhone, kakaoNickname) {
+  var nick = cellToCleanString_(kakaoNickname);
+  if (!nick) {
+    return { ok: true, updatedControlRows: 0, updatedHistoryRows: 0, totalUpdatedRows: 0 };
+  }
+  var uid = cellToCleanString_(kakaoUserId);
+  var phone = normalizePhone_(normPhone || "");
+  if (!uid && !isValidPhoneForMatch_(phone)) {
+    return { ok: true, updatedControlRows: 0, updatedHistoryRows: 0, totalUpdatedRows: 0 };
+  }
+
+  var ss = ssOpt || getControlSpreadsheet_();
+  var cSheet = controlSheetOpt || (ss ? findControlSheet_(ss) : null);
+  var hSheet = ss ? ss.getSheetByName(SHEET_NAME_HISTORY) : null;
+
+  function applyNickToSheet_(sheet) {
+    if (!sheet) return 0;
+    var schema = getControlSchema_(sheet);
+    var lastRow = sheet.getLastRow();
+    if (lastRow < schema.dataStartRow) return 0;
+    var numRows = lastRow - schema.headerRow;
+    var vals = sheet.getRange(schema.dataStartRow, 1, numRows, schema.colCount).getValues();
+    var m = schema.map;
+    var updated = 0;
+    var dirty = false;
+
+    for (var i = 0; i < vals.length; i++) {
+      if (!isValidRawControlRow_(vals[i], schema)) continue;
+      var rowId = extractRowMemberIdentity_(vals[i], schema);
+      if (!rowId.hasValidIdentity) continue;
+      if (!isSameMemberIdentity_(uid, phone, rowId.kakaoId, rowId.phone)) continue;
+
+      var rowChanged = false;
+      if (m.kakaoNickname !== -1 && cellToCleanString_(vals[i][m.kakaoNickname]) !== nick) {
+        vals[i][m.kakaoNickname] = nick;
+        rowChanged = true;
+      }
+      if (m.sysMeta !== -1) {
+        var meta = parseSysMeta_(readCellByMap_(vals[i], m.sysMeta));
+        if (cellToCleanString_(meta.kakaoNickname) !== nick) {
+          meta.kakaoNickname = nick;
+          vals[i][m.sysMeta] = JSON.stringify(meta);
+          rowChanged = true;
+        }
+      }
+      if (rowChanged) {
+        updated++;
+        dirty = true;
+      }
+    }
+    if (dirty) {
+      sheet.getRange(schema.dataStartRow, 1, vals.length, schema.colCount).setValues(vals);
+    }
+    return updated;
+  }
+
+  var updatedControlRows = applyNickToSheet_(cSheet);
+  var updatedHistoryRows = applyNickToSheet_(hSheet);
+  return {
+    ok: true,
+    nickname: nick,
+    updatedControlRows: updatedControlRows,
+    updatedHistoryRows: updatedHistoryRows,
+    totalUpdatedRows: updatedControlRows + updatedHistoryRows
   };
 }
 
@@ -4047,6 +4494,13 @@ function verifyUserAndQuota(body) {
     profile.kakao_nickname = reqNick;
   }
 
+  // [V6.0.1] 전화번호 미등록(실명 미인증) 카카오 계정 로그인 즉시 선차단 (유령 행 0건 · 세션 토큰 미발급)
+  var verifiedNormPhone = normalizePhone_(profile && profile.phone ? profile.phone : "");
+  if (!isValidPhoneForMatch_(verifiedNormPhone)) {
+    return buildPhoneRequiredBlockedResponse_();
+  }
+  profile.phone = verifiedNormPhone;
+
   // 3) 관제탑 + 캠페인접수이력 양 시트 통합 조회, 플랜/역할/채널명 승계, 합산 쿼터 검증 및 최신순 정렬
   var lock = LockService.getScriptLock();
   var locked = lock.tryLock(10000);
@@ -4245,6 +4699,11 @@ function verifyUserAndQuota(body) {
       sheet.getRange(targetRowNum, 1, 1, schema.colCount).setValues([updatedRowArr]);
       ensureRowDropdowns_(sheet, targetRowNum);
       enforceCompactControlTowerRow_(sheet, targetRowNum);
+    }
+
+    // [V6.0.1] 비공백 카톡 닉네임 수집 시 관제탑 + 캠페인접수이력 동일 회원 전체 행 자동 채움(Backfill)
+    if (profile.kakaoNickname) {
+      backfillMemberKakaoNicknameAcrossSheets_(ss, sheet, profile.kakao_user_id, profile.phone, profile.kakaoNickname);
     }
 
     // 동일 채널 최신순 배치 & 마스터(위) -> 관리자(아래) 자동 정렬 + 양 시트 통합 PRO 합산 사용횟수 갱신
@@ -4751,16 +5210,26 @@ function handleSubmitCampaign_(body) {
     if (decoded) {
       if (decoded.uid) kakaoUserId = String(decoded.uid);
       if (decoded.name && (!ownerName || ownerName === "대표님" || ownerName === "파트너님")) ownerName = String(decoded.name);
-      if (decoded.phone && !normPhone) normPhone = normalizePhone_(decoded.phone);
       if (decoded.nick && !kakaoNickname) kakaoNickname = String(decoded.nick);
       if (kakaoUserId === "ADMIN_LOCAL_TEST") {
         isAdminBypass = true;
+      } else {
+        var tokenPhone = normalizePhone_(decoded.phone || "");
+        if (!isValidPhoneForMatch_(tokenPhone)) {
+          return buildPhoneRequiredBlockedResponse_();
+        }
+        normPhone = tokenPhone;
       }
     }
   }
 
   if (!kakaoUserId && isAdminBypass) {
     kakaoUserId = "ADMIN_LOCAL_TEST";
+  }
+
+  // [V6.0.1] 전화번호 미등록 계정 우회 캠페인 접수 차단 (로컬 관리자 프리패스 제외)
+  if (!isAdminBypass && !isValidPhoneForMatch_(normPhone)) {
+    return buildPhoneRequiredBlockedResponse_();
   }
 
   var now = new Date();
@@ -4992,6 +5461,11 @@ function handleSubmitCampaign_(body) {
         }
         ensureRowDropdowns_(sheet, writeRowNum);
         enforceCompactControlTowerRow_(sheet, writeRowNum);
+
+        // [V6.0.1] 카톡 닉네임 수집 시 동일 회원의 관제탑·캠페인접수이력 전체 행 자동 채움(Backfill)
+        if (resolvedNick) {
+          backfillMemberKakaoNicknameAcrossSheets_(ss, sheet, resolvedUid, resolvedPhone, resolvedNick);
+        }
 
         // 관제탑 최신순·마스터->관리자 자동 정렬 + 양 시트 사용횟수 표기 동기화
         if (schema.isSimpleV5) {
@@ -6859,23 +7333,32 @@ function resolvePartnerCallerAuth_(req) {
     if (!dec || !dec.uid) {
       return { ok: false, code: "INVALID_TOKEN", error: "세션 토큰이 유효하지 않습니다. 카카오로 다시 로그인해 주세요." };
     }
+    var tokenIsAdmin = (String(dec.uid) === "ADMIN_LOCAL_TEST");
+    var tokenNormPhone = normalizePhone_(dec.phone || "");
+    if (!tokenIsAdmin && !isValidPhoneForMatch_(tokenNormPhone)) {
+      return buildPhoneRequiredBlockedResponse_();
+    }
     return {
       ok: true,
-      isAdminBypass: (String(dec.uid) === "ADMIN_LOCAL_TEST"),
+      isAdminBypass: tokenIsAdmin,
       kakaoId: String(dec.uid),
       name: String(dec.name || "파트너님"),
-      phone: normalizePhone_(dec.phone || ""),
+      phone: tokenNormPhone,
       kakaoNickname: String(dec.nick || "")
     };
   }
   if (body.accessToken) {
     var p = fetchKakaoProfileByAccessToken_(body.accessToken);
+    var accNormPhone = normalizePhone_(p.phone || "");
+    if (!isValidPhoneForMatch_(accNormPhone)) {
+      return buildPhoneRequiredBlockedResponse_();
+    }
     return {
       ok: true,
       isAdminBypass: false,
       kakaoId: String(p.kakao_user_id || ""),
       name: String(p.name || "파트너님"),
-      phone: normalizePhone_(p.phone || ""),
+      phone: accNormPhone,
       kakaoNickname: String(p.kakaoNickname || "")
     };
   }
@@ -7920,6 +8403,12 @@ function handleSubmitPartnerRevision_(body) {
       cSheet.getRange(rec.rowNum, 1, 1, cSchema.colCount).setValues([serializeControlRow_(rec, cSchema)]);
       ensureRowDropdowns_(cSheet, rec.rowNum);
       enforceCompactControlTowerRow_(cSheet, rec.rowNum);
+    }
+
+    // [V6.0.1] 파트너 셀프 수정 시 비공백 카톡 닉네임이 수집되면 양 시트 동일 회원 전체 행 자동 채움(Backfill)
+    var revNick = cellToCleanString_(callerAuth.kakaoNickname || req.kakaoNickname || req.kakao_nickname || caller.kakaoNickname || "");
+    if (revNick) {
+      backfillMemberKakaoNicknameAcrossSheets_(ss, cSheet, caller.kakaoId, caller.phone, revNick);
     }
 
     // 양 시트 최신 날짜 최상단 자동 정렬 + 사용횟수 동기화

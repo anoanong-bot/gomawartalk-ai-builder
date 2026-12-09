@@ -76,6 +76,7 @@ function onOpen() {
       .addItem("🔍 선택한 행 상세보기 모달 열기", "openSelectedRowMagnifierModal")
       .addItem("🔄 채널별 마스터→관리자 정렬", "sortControlTowerByChannelMenu")
       .addItem("🔄 전체 시트 최신 날짜순 정렬", "sortAllOperationalSheetsMenu")
+      .addItem("🔄 회원 정보(채널·역할·플랜) 양 시트 일괄 동기화", "syncAllMemberProfilesToHistoryMenu")
       .addSeparator()
       .addItem("✨ 관제탑 심플 컬럼 마이그레이션 (데이터 보존)", "migrateControlTowerToSimpleV5Menu")
       .addItem("📏 행 높이 36px 통일 + 전화번호 틀 고정", "normalizeControlTowerRowsMenu")
@@ -669,11 +670,19 @@ function onMagnifierSheetEdit(e) {
       return;
     }
 
-    // 4) 운영자가 [채널명 / 역할 / 플랜 / 접수일시] 수동 변경 시 즉시 최신순 자동 정렬 + 36px 고정
+    // 4) [V6.0.1] 운영자가 관제탑 [채널명 / 역할 / 플랜] 수동 변경 시 양 시트 동일 회원 실시간 동기화 + 자동 정렬
     if (isControl && ((channelCol !== -1 && col === channelCol) ||
         (roleCol !== -1 && col === roleCol) ||
-        (planCol !== -1 && col === planCol) ||
-        (createdAtCol !== -1 && col === createdAtCol))) {
+        (planCol !== -1 && col === planCol))) {
+      if (typeof syncMemberProfileAcrossSheets_ === "function") {
+        syncMemberProfileAcrossSheets_(sheet, row);
+      } else {
+        magSyncMemberProfileAcrossSheetsStandalone_(sheet, row);
+      }
+      return;
+    }
+
+    if (isControl && (createdAtCol !== -1 && col === createdAtCol)) {
       if (typeof sortAndGroupControlTowerRows === "function") {
         sortAndGroupControlTowerRows(sheet);
       } else {
@@ -769,6 +778,35 @@ function sortAllOperationalSheetsMenu() {
       5
     );
   } catch (tErr) {}
+  return res;
+}
+
+function syncAllMemberProfilesToHistoryMenu() {
+  var ss = magGetSpreadsheet_();
+  if (!ss) {
+    throw new Error("활성 스프레드시트를 찾을 수 없습니다.");
+  }
+  var cSheet = magGetControlSheet_();
+  if (!cSheet) {
+    throw new Error("통합 관제탑 시트를 찾을 수 없습니다.");
+  }
+  var res = (typeof syncAllMemberProfilesToHistory_ === "function")
+    ? syncAllMemberProfilesToHistory_(ss, cSheet)
+    : magSyncAllMemberProfilesToHistoryStandalone_(ss, cSheet);
+
+  var summaryMsg =
+    "관제탑 최신 회원 정보(채널명·역할·플랜) 기준으로 양 시트 일괄 동기화를 완료했습니다.\n\n" +
+    "- 기준 회원 수: " + (res.memberCount || 0) + "명\n" +
+    "- 관제탑 보정 행: " + (res.syncedControlRows || 0) + "건\n" +
+    "- 캠페인접수이력 보정 행: " + (res.syncedHistoryRows || 0) + "건\n" +
+    "- 총 보정 건수: " + (res.totalSyncedRows || 0) + "건" +
+    ((res.skippedIsolatedRows || 0) > 0 ? ("\n- 식별정보 공백 격리 행(미동기화): " + res.skippedIsolatedRows + "건") : "");
+
+  try {
+    SpreadsheetApp.getUi().alert("🔄 회원 정보 양 시트 일괄 동기화 완료", summaryMsg, SpreadsheetApp.getUi().ButtonSet.OK);
+  } catch (uiErr) {
+    Logger.log("[syncAllMemberProfilesToHistoryMenu] " + summaryMsg);
+  }
   return res;
 }
 
@@ -1000,8 +1038,10 @@ function magSortAndGroupStandalone_(sheet) {
         }
       }
       if (m.sysMeta !== -1) {
+        cur.meta.channelName = cur.chName;
         cur.meta.role = cur.role;
         cur.meta.plan = cur.plan;
+        cur.meta.tier = cur.plan;
         cur.meta.channelKey = cur.ck;
         if (bucket) {
           cur.meta.channelMonthlyUsed = bucket.total;
@@ -1080,6 +1120,339 @@ function magSortHistoryStandalone_(sheet) {
   sheet.getRange(schema.dataStartRow, 1, out.length, schema.colCount).setValues(out);
   magNormalizeStandalone_(sheet);
   return { ok: true, sheetName: sheet.getName(), sortedRows: items.length };
+}
+
+function magNormalizePhone_(raw) {
+  if (raw === null || raw === undefined || typeof raw === "boolean" || magIsValidDate_(raw)) return "";
+  var s = String(raw).trim();
+  var digits = s.replace(/[^0-9]/g, "");
+  if (!digits) return "";
+  if (/^\+?\s*82/.test(s) || digits.indexOf("8210") === 0) {
+    digits = digits.replace(/^82/, "");
+  }
+  if (digits.charAt(0) !== "0") {
+    digits = "0" + digits;
+  }
+  return digits;
+}
+
+function magIsValidPhoneForMatch_(normPhone) {
+  var p = magNormalizePhone_(normPhone || "");
+  if (!p || p.length < 9) return false;
+  if (p === "01000000000" || p === "00000000000" || /^0+$/.test(p)) return false;
+  return true;
+}
+
+function magIsSameMemberIdentity_(uidA, phoneA, uidB, phoneB) {
+  var aUid = magCellStr_(uidA);
+  var bUid = magCellStr_(uidB);
+  var aPh = magNormalizePhone_(phoneA || "");
+  var bPh = magNormalizePhone_(phoneB || "");
+  var aPhOk = magIsValidPhoneForMatch_(aPh);
+  var bPhOk = magIsValidPhoneForMatch_(bPh);
+
+  if (!aUid && !aPhOk) return false;
+  if (!bUid && !bPhOk) return false;
+
+  if (aUid && bUid) {
+    return aUid === bUid;
+  }
+  return (aPhOk && bPhOk && aPh === bPh);
+}
+
+function magExtractRowIdentity_(rowArr, schema) {
+  var m = schema.map;
+  var meta = (m.sysMeta !== -1) ? magParseSysMeta_(magReadCell_(rowArr, m.sysMeta)) : {};
+  var kakaoId = magCellStr_(m.kakaoId !== -1 ? magReadCell_(rowArr, m.kakaoId) : "") || magCellStr_(meta.kakaoId);
+  var phone = magNormalizePhone_((m.phone !== -1 ? magReadCell_(rowArr, m.phone) : "") || meta.phone || "");
+  return {
+    meta: meta,
+    kakaoId: kakaoId,
+    phone: phone,
+    hasValidIdentity: !!(kakaoId || magIsValidPhoneForMatch_(phone))
+  };
+}
+
+function magApplyMemberProfileToRow_(rowArr, schema, profile) {
+  var m = schema.map;
+  var meta = (m.sysMeta !== -1) ? magParseSysMeta_(magReadCell_(rowArr, m.sysMeta)) : {};
+  var targetPlan = magNormalizeTier_(profile.plan);
+  var targetRole = magNormalizeRole_(profile.role, targetPlan);
+  var targetChannelName = magCellStr_(profile.channelName);
+  var targetChannelId = magCellStr_(profile.channelId);
+  var rawCk = magNormalizeChannelKey_(targetChannelName, targetChannelId);
+  var targetChannelKey = magIsUnassignedChannelKey_(rawCk) ? "" : rawCk;
+  var roleDisplay = magFormatRole_(targetRole, targetPlan);
+  var planDisplay = magFormatPlan_(targetPlan);
+
+  var changed = false;
+  if (m.channelName !== -1 && magCellStr_(rowArr[m.channelName]) !== targetChannelName) {
+    rowArr[m.channelName] = targetChannelName;
+    changed = true;
+  }
+  if (m.role !== -1 && magCellStr_(rowArr[m.role]) !== roleDisplay) {
+    rowArr[m.role] = roleDisplay;
+    changed = true;
+  }
+  if (m.plan !== -1 && magCellStr_(rowArr[m.plan]) !== planDisplay) {
+    rowArr[m.plan] = planDisplay;
+    changed = true;
+  }
+  if (m.sysMeta !== -1) {
+    if (magCellStr_(meta.channelName) !== targetChannelName ||
+        magCellStr_(meta.channelKey) !== targetChannelKey ||
+        magCellStr_(meta.role) !== targetRole ||
+        magCellStr_(meta.plan) !== targetPlan ||
+        magCellStr_(meta.tier) !== targetPlan) {
+      changed = true;
+    }
+    meta.channelName = targetChannelName;
+    meta.channelId = targetChannelId;
+    meta.channelKey = targetChannelKey;
+    meta.role = targetRole;
+    meta.plan = targetPlan;
+    meta.tier = targetPlan;
+    rowArr[m.sysMeta] = JSON.stringify(meta);
+  }
+  return changed;
+}
+
+function magSyncMemberProfileAcrossSheetsStandalone_(controlSheet, editedRowNum) {
+  var cSheet = controlSheet || magGetControlSheet_();
+  if (!cSheet) return { ok: false, error: "통합 관제탑 시트를 찾을 수 없습니다." };
+  var cSchema = magGetSchema_(cSheet);
+  var lastRow = cSheet.getLastRow();
+  if (!editedRowNum || editedRowNum < cSchema.dataStartRow || editedRowNum > lastRow) {
+    return { ok: false, skipped: true };
+  }
+
+  var cNumRows = lastRow - cSchema.headerRow;
+  var cVals = cSheet.getRange(cSchema.dataStartRow, 1, cNumRows, cSchema.colCount).getValues();
+  var editedIdx = editedRowNum - cSchema.dataStartRow;
+  var editedRow = cVals[editedIdx];
+  if (!editedRow || !magIsValidRawRow_(editedRow, cSchema)) {
+    return { ok: true, skipped: true, syncedControlRows: 0, syncedHistoryRows: 0, totalSyncedRows: 0 };
+  }
+
+  var cm = cSchema.map;
+  var srcId = magExtractRowIdentity_(editedRow, cSchema);
+  var newChannelName = (cm.channelName !== -1) ? magCellStr_(magReadCell_(editedRow, cm.channelName)) : magCellStr_(srcId.meta.channelName);
+  var newPlan = magNormalizeTier_((cm.plan !== -1) ? magCellStr_(magReadCell_(editedRow, cm.plan)) : (srcId.meta.plan || srcId.meta.tier || "가망고객"));
+  var newRole = magNormalizeRole_((cm.role !== -1) ? magCellStr_(magReadCell_(editedRow, cm.role)) : (srcId.meta.role || "마스터"), newPlan);
+  var newChannelId = (newChannelName && newChannelName === magCellStr_(srcId.meta.channelName)) ? magCellStr_(srcId.meta.channelId) : "";
+  var rawCk = magNormalizeChannelKey_(newChannelName, newChannelId);
+  var newChannelKey = magIsUnassignedChannelKey_(rawCk) ? "" : rawCk;
+  var targetProfile = {
+    channelName: newChannelName,
+    channelId: newChannelId,
+    channelKey: newChannelKey,
+    role: newRole,
+    plan: newPlan
+  };
+
+  var canPropagate = srcId.hasValidIdentity;
+  var syncedControlRows = 0;
+  var cDirty = false;
+  for (var i = 0; i < cVals.length; i++) {
+    if (!magIsValidRawRow_(cVals[i], cSchema)) continue;
+    if (i === editedIdx) {
+      magApplyMemberProfileToRow_(cVals[i], cSchema, targetProfile);
+      cDirty = true;
+      continue;
+    }
+    if (!canPropagate) continue;
+    var candC = magExtractRowIdentity_(cVals[i], cSchema);
+    if (!candC.hasValidIdentity) continue;
+    if (magIsSameMemberIdentity_(srcId.kakaoId, srcId.phone, candC.kakaoId, candC.phone)) {
+      if (magApplyMemberProfileToRow_(cVals[i], cSchema, targetProfile)) {
+        syncedControlRows++;
+        cDirty = true;
+      }
+    }
+  }
+  if (cDirty) {
+    cSheet.getRange(cSchema.dataStartRow, 1, cVals.length, cSchema.colCount).setValues(cVals);
+  }
+
+  var ss = (typeof cSheet.getParent === "function") ? (cSheet.getParent() || magGetSpreadsheet_()) : magGetSpreadsheet_();
+  var hSheet = ss ? ss.getSheetByName(MAG_SHEET_NAME_HISTORY) : null;
+  var syncedHistoryRows = 0;
+  if (canPropagate && hSheet) {
+    var hSchema = magGetSchema_(hSheet);
+    var hLastRow = hSheet.getLastRow();
+    if (hLastRow >= hSchema.dataStartRow) {
+      var hNumRows = hLastRow - hSchema.headerRow;
+      var hVals = hSheet.getRange(hSchema.dataStartRow, 1, hNumRows, hSchema.colCount).getValues();
+      var hDirty = false;
+      for (var j = 0; j < hVals.length; j++) {
+        if (!magIsValidRawRow_(hVals[j], hSchema)) continue;
+        var candH = magExtractRowIdentity_(hVals[j], hSchema);
+        if (!candH.hasValidIdentity) continue;
+        if (magIsSameMemberIdentity_(srcId.kakaoId, srcId.phone, candH.kakaoId, candH.phone)) {
+          if (magApplyMemberProfileToRow_(hVals[j], hSchema, targetProfile)) {
+            syncedHistoryRows++;
+            hDirty = true;
+          }
+        }
+      }
+      if (hDirty) {
+        hSheet.getRange(hSchema.dataStartRow, 1, hVals.length, hSchema.colCount).setValues(hVals);
+      }
+    }
+  }
+
+  magSortAndGroupStandalone_(cSheet);
+  if (hSheet) {
+    magSortHistoryStandalone_(hSheet);
+  }
+
+  return {
+    ok: true,
+    isolated: !canPropagate,
+    channelName: newChannelName,
+    channelKey: newChannelKey,
+    role: newRole,
+    plan: newPlan,
+    syncedControlRows: syncedControlRows,
+    syncedHistoryRows: syncedHistoryRows,
+    totalSyncedRows: syncedControlRows + syncedHistoryRows
+  };
+}
+
+function magSyncAllMemberProfilesToHistoryStandalone_(ssOpt, controlSheetOpt) {
+  var ss = ssOpt || magGetSpreadsheet_();
+  var cSheet = controlSheetOpt || (ss ? (ss.getSheetByName(MAG_SHEET_NAME_CONTROL) || ss.getSheetByName(MAG_SHEET_NAME_CONTROL_ALT)) : null) || magGetControlSheet_();
+  if (!cSheet) return { ok: false, error: "통합 관제탑 시트를 찾을 수 없습니다." };
+  if (!ss && typeof cSheet.getParent === "function") ss = cSheet.getParent() || magGetSpreadsheet_();
+
+  var cSchema = magGetSchema_(cSheet);
+  var cLastRow = cSheet.getLastRow();
+  if (cLastRow < cSchema.dataStartRow) {
+    return { ok: true, memberCount: 0, syncedControlRows: 0, syncedHistoryRows: 0, totalSyncedRows: 0, skippedIsolatedRows: 0 };
+  }
+
+  var cNumRows = cLastRow - cSchema.headerRow;
+  var cVals = cSheet.getRange(cSchema.dataStartRow, 1, cNumRows, cSchema.colCount).getValues();
+  var cm = cSchema.map;
+  var candidates = [];
+  var skippedIsolatedRows = 0;
+
+  for (var i = 0; i < cVals.length; i++) {
+    if (!magIsValidRawRow_(cVals[i], cSchema)) continue;
+    var idInfo = magExtractRowIdentity_(cVals[i], cSchema);
+    if (!idInfo.hasValidIdentity) {
+      skippedIsolatedRows++;
+      continue;
+    }
+    var chName = (cm.channelName !== -1) ? magCellStr_(magReadCell_(cVals[i], cm.channelName)) : magCellStr_(idInfo.meta.channelName);
+    var pl = magNormalizeTier_((cm.plan !== -1) ? magCellStr_(magReadCell_(cVals[i], cm.plan)) : (idInfo.meta.plan || idInfo.meta.tier || "가망고객"));
+    var rl = magNormalizeRole_((cm.role !== -1) ? magCellStr_(magReadCell_(cVals[i], cm.role)) : (idInfo.meta.role || "마스터"), pl);
+    var chId = (chName && chName === magCellStr_(idInfo.meta.channelName)) ? magCellStr_(idInfo.meta.channelId) : "";
+    var rawCk = magNormalizeChannelKey_(chName, chId);
+    var ts = magSafeTimestampMs_(cm.createdAt !== -1 ? magReadCell_(cVals[i], cm.createdAt) : "");
+    candidates.push({
+      idx: i,
+      ts: ts,
+      kakaoId: idInfo.kakaoId,
+      phone: idInfo.phone,
+      channelName: chName,
+      channelId: chId,
+      channelKey: magIsUnassignedChannelKey_(rawCk) ? "" : rawCk,
+      role: rl,
+      plan: pl
+    });
+  }
+
+  candidates.sort(function (a, b) {
+    if (b.ts !== a.ts) return b.ts - a.ts;
+    return a.idx - b.idx;
+  });
+
+  var memberProfiles = [];
+  for (var c = 0; c < candidates.length; c++) {
+    var cand = candidates[c];
+    var exists = false;
+    for (var mp = 0; mp < memberProfiles.length; mp++) {
+      if (magIsSameMemberIdentity_(memberProfiles[mp].kakaoId, memberProfiles[mp].phone, cand.kakaoId, cand.phone)) {
+        exists = true;
+        break;
+      }
+    }
+    if (!exists) memberProfiles.push(cand);
+  }
+
+  function findProfile_(candUid, candPhone) {
+    if (candUid) {
+      for (var p1 = 0; p1 < memberProfiles.length; p1++) {
+        if (memberProfiles[p1].kakaoId && memberProfiles[p1].kakaoId === candUid) {
+          return memberProfiles[p1];
+        }
+      }
+    }
+    for (var p2 = 0; p2 < memberProfiles.length; p2++) {
+      if (magIsSameMemberIdentity_(memberProfiles[p2].kakaoId, memberProfiles[p2].phone, candUid, candPhone)) {
+        return memberProfiles[p2];
+      }
+    }
+    return null;
+  }
+
+  var syncedControlRows = 0;
+  var cDirty = false;
+  for (var ci = 0; ci < cVals.length; ci++) {
+    if (!magIsValidRawRow_(cVals[ci], cSchema)) continue;
+    var cId = magExtractRowIdentity_(cVals[ci], cSchema);
+    if (!cId.hasValidIdentity) continue;
+    var profC = findProfile_(cId.kakaoId, cId.phone);
+    if (!profC) continue;
+    if (magApplyMemberProfileToRow_(cVals[ci], cSchema, profC)) {
+      syncedControlRows++;
+      cDirty = true;
+    }
+  }
+  if (cDirty) {
+    cSheet.getRange(cSchema.dataStartRow, 1, cVals.length, cSchema.colCount).setValues(cVals);
+  }
+
+  var hSheet = ss ? ss.getSheetByName(MAG_SHEET_NAME_HISTORY) : null;
+  var syncedHistoryRows = 0;
+  if (hSheet) {
+    var hSchema = magGetSchema_(hSheet);
+    var hLastRow = hSheet.getLastRow();
+    if (hLastRow >= hSchema.dataStartRow) {
+      var hNumRows = hLastRow - hSchema.headerRow;
+      var hVals = hSheet.getRange(hSchema.dataStartRow, 1, hNumRows, hSchema.colCount).getValues();
+      var hDirty = false;
+      for (var hi = 0; hi < hVals.length; hi++) {
+        if (!magIsValidRawRow_(hVals[hi], hSchema)) continue;
+        var hId = magExtractRowIdentity_(hVals[hi], hSchema);
+        if (!hId.hasValidIdentity) continue;
+        var profH = findProfile_(hId.kakaoId, hId.phone);
+        if (!profH) continue;
+        if (magApplyMemberProfileToRow_(hVals[hi], hSchema, profH)) {
+          syncedHistoryRows++;
+          hDirty = true;
+        }
+      }
+      if (hDirty) {
+        hSheet.getRange(hSchema.dataStartRow, 1, hVals.length, hSchema.colCount).setValues(hVals);
+      }
+    }
+  }
+
+  magSortAndGroupStandalone_(cSheet);
+  if (hSheet) {
+    magSortHistoryStandalone_(hSheet);
+  }
+
+  return {
+    ok: true,
+    memberCount: memberProfiles.length,
+    syncedControlRows: syncedControlRows,
+    syncedHistoryRows: syncedHistoryRows,
+    totalSyncedRows: syncedControlRows + syncedHistoryRows,
+    skippedIsolatedRows: skippedIsolatedRows
+  };
 }
 
 function magArchiveRowToHistoryStandalone_(controlSheet, rowNum) {

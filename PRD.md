@@ -1615,3 +1615,22 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
      - 조종석 `list_paid` 최우선 주황색 `[✏️ 수정요청]` 배지 + 로드 시 상단 파트너 요청 메모·변경 건수 배너(`#partner-diff-banner`) + 변경된 입력칸·설문·알림톡 변수·실사 사진 옆 `[✏️ 파트너 수정됨]` + `[📋 복사]` 버튼 제공(클라우드 반영 시 하이라이트 확인 완료 옵션 포함).
   6. **자동화 테스트 검증 (전 7대 스위트 총 645/645 PASS, 0 FAIL):**
      - 신규 `tests/test_v60_partner_self_edit_loop.js` **65/65 PASS** + `test_v55` **68/68 PASS** + `test_v54` **83/83 PASS** + `test_v53` **59/59 PASS** + `test_v45` **78/78 PASS** + `test_v40` **236/236 PASS** + `test_v491` **56/56 PASS**.
+
+
+---
+
+## 46. 2026-12-09 V6.0.1 전화번호 미등록 계정 선차단 · 회원 정보 양 시트 동기화 · 카톡 닉네임 자동 채움 As-Built 동기화 (`Backend_Proxy.gs` · `Sheet_ControlTower_Magnifier.gs` · `InterviewBot.html`)
+
+- **동기화 일자:** 2026-12-09 (V6.0 비파괴 보안·운영 무결성 강화)
+- **핵심 구현 내역 (3대 기능):**
+  1. **전화번호 미등록(실명 미인증) 카카오 계정 로그인 즉시 차단 & 계정 전환 재로그인 UX (`Backend_Proxy.gs`, `InterviewBot.html`):**
+     - **서버단 선(先)차단:** `verifyUserAndQuota`에서 카카오 프로필(`fetchKakaoProfileByAccessToken_`) 조회 직후 정규화 전화번호(`normalizePhone_` + `isValidPhoneForMatch_`, 최소 9자리 유효 번호, 더미 `01000000000` 제외)를 검증. 미등록/무효 계정은 `고마워톡_통합관제탑`·`캠페인접수이력`에 어떠한 유령 행도 기록하지 않고 `userToken`도 발급하지 않은 채 `{ ok: false, success: false, verified: false, allowed: false, code: 'PHONE_NUMBER_REQUIRED', message: '전화번호가 없는 계정입니다. 본인인증(전화번호)이 등록된 카카오 계정으로 로그인해 주세요.' }` 즉시 반환.
+     - **토큰 기반 우회 차단 일치화:** `handleSubmitCampaign_`, `resolvePartnerCallerAuth_` (`list_partner_campaigns`, `get_partner_campaign`, `submit_partner_revision`, `clone_partner_campaign`)에서도 로컬 관리자 프리패스 외 전화번호 누락 토큰/계정 호출을 `PHONE_NUMBER_REQUIRED`로 동일 차단(바디 전화번호 스푸핑 차단 포함).
+     - **프론트엔드 차단 UI & `prompt=login` 전환 재로그인 (`InterviewBot.html`):** `code === 'PHONE_NUMBER_REQUIRED'` 응답 시 `clearCachedKakaoAndLocalAuthSessions()`로 Kakao SDK 액세스 토큰(`Kakao.Auth.setAccessToken(null)`)과 탭/로컬 인증 세션을 즉시 초기화해 새로고침 무한 루프 방지. 차단 카드(`#phone-required-gate`, 제목 `"전화번호가 없는 계정입니다"`, 액션 버튼 `[다른 카카오 계정으로 로그인]`)를 노출하고, 클릭 시 `buildKakaoAuthorizeUrl({ prompt: 'login' })`으로 `prompt=login` 강제 계정 전환 인가 URL 호출(`?edit=<fileId>` 진입 시 OAuth `state=edit:<fileId>` 100% 보존).
+  2. **관제탑 ➔ 캠페인접수이력 회원 정보(`채널명`·`역할`·`플랜`) 실시간 & 1클릭 일괄 동기화 (`Backend_Proxy.gs`, `Sheet_ControlTower_Magnifier.gs`):**
+     - **실시간 동기화 (`syncMemberProfileAcrossSheets_`):** `onMagnifierSheetEdit`에서 관제탑 데이터 행의 `채널명`, `역할`, `플랜` 수정 시 비공백 `kakaoId` 최우선 ➔ 사전 등록 행은 숫자 정규화 비공백 유효 `전화번호` 폴백(`kakaoId`·`전화번호` 모두 공백인 행은 타인 행 오동기화 방지를 위해 단독 행만 갱신)으로 동일 회원을 식별. 매칭되는 관제탑 타 행과 `캠페인접수이력` 모든 과거 행에 `채널명`, `역할`(`Starter`/`가망고객`은 `👑 마스터` 고정, `PRO`는 `👑 마스터`/`↳ 관리자`), `플랜` 및 `_SYS_META`(`channelName`, `channelKey`, `role`, `plan`, `tier`)를 즉시 일괄 동기화하고 양 시트 합산 사용횟수 갱신 및 자동 정렬(`sortAndGroupControlTowerRows`, `sortCampaignHistorySheet_`) 수행.
+     - **1클릭 일괄 동기화 메뉴:** 상단 `🔍 관제탑 돋보기` 메뉴에 **`🔄 회원 정보(채널·역할·플랜) 양 시트 일괄 동기화`**(`syncAllMemberProfilesToHistoryMenu` ➔ `syncAllMemberProfilesToHistory_` / 단독 `magSyncAllMemberProfilesToHistoryStandalone_` 폴백) 추가 및 보정 건수 알림창 표시.
+  3. **기존 회원 재로그인/제출/수정 시 `카톡 닉네임` 양 시트 자동 채움(Backfill) (`Backend_Proxy.gs`):**
+     - `backfillMemberKakaoNicknameAcrossSheets_` 구현: 기존 이관/사전 등록 행처럼 `카톡 닉네임`이 공백인 회원이 `verifyUserAndQuota`, `submit_campaign`, `submit_partner_revision` 수행 중 비공백 `kakaoNickname`(`kakao_account.profile.nickname` 우선 ➔ `properties.nickname` 폴백)을 제공하면 `kakaoId` 우선 ➔ 유효 `전화번호` 폴백으로 매칭되는 관제탑·`캠페인접수이력` 모든 행의 `카톡 닉네임` 셀과 `_SYS_META.kakaoNickname`을 중복 행 생성 없이 자동 채움·최신화.
+  4. **자동화 테스트 검증 (전 8대 스위트 총 706/706 PASS, 0 FAIL):**
+     - 신규 `tests/test_v601_auth_guard_and_member_sync.js` **61/61 PASS** + `test_v60` **65/65 PASS** + `test_v55` **68/68 PASS** + `test_v54` **83/83 PASS** + `test_v53` **59/59 PASS** + `test_v45` **78/78 PASS** + `test_v40` **236/236 PASS** + `test_v491` **56/56 PASS**.

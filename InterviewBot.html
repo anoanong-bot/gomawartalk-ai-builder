@@ -5602,6 +5602,32 @@ button { cursor: pointer; border: none; background: none; }
   text-align: center;
 }
 #daily-free-exhausted-gate[hidden] { display: none !important; }
+/* V6.0.1 전화번호 미등록(실명 미인증) 카카오 계정 접속 차단 화면 */
+#phone-required-gate {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 36px 22px calc(28px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(180deg, #FFF7F7 0%, #FFFFFF 45%, #F8FAFC 100%);
+  overflow-y: auto;
+  gap: 24px;
+}
+#phone-required-gate[hidden] { display: none !important; }
+.phone-required-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 7px 14px;
+  border-radius: 99px;
+  background: linear-gradient(135deg, #FEF2F2 0%, #FEE2E2 100%);
+  border: 1px solid #FECACA;
+  color: #B91C1C;
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
 .daily-closed-badge {
   display: inline-flex;
   align-items: center;
@@ -7176,6 +7202,21 @@ html.flag-hide-final-photo #stage4-photo-card,
     </div>
   </section>
 
+  <!-- ═════════ 1-E. V6.0.1 전화번호 미등록(실명 미인증) 카카오 계정 차단 안내 화면 ═════════ -->
+  <section id="phone-required-gate" role="alertdialog" aria-labelledby="phone-required-title" hidden>
+    <div class="circuit-closed-card">
+      <div class="phone-required-badge" id="phone-required-badge">🔒 본인인증 필요</div>
+      <h1 class="circuit-closed-title" id="phone-required-title">전화번호가 없는 계정입니다</h1>
+      <p class="circuit-closed-desc" id="phone-required-desc">실명·본인인증 전화번호가 등록되지 않은 카카오 계정은 접속할 수 없습니다. 카카오톡에 전화번호(본인인증)를 등록하시거나, 인증된 다른 카카오 계정으로 로그인해 주세요.</p>
+    </div>
+    <div class="circuit-closed-actions">
+      <button type="button" class="btn-kakao-auth" id="btn-kakao-switch-account">
+        <span class="btn-kakao-auth-main"><span>💬</span><span>다른 카카오 계정으로 로그인</span></span>
+      </button>
+      <button type="button" class="btn-secondary" id="btn-phone-required-back">처음 화면으로 돌아가기</button>
+    </div>
+  </section>
+
   <!-- ═════════ 2. V4.6 프로세스 중심 슬림 헤더 (< | 중앙 2단 프로세스 바 | ✕) + 상단 채팅창(#chat-stream) + 하단 바텀 시트(#bottom-action-sheet) ═════════ -->
   <section id="consult-app" hidden>
     <header class="app-header v46-process-header" id="kgm-chat-header">
@@ -8519,13 +8560,15 @@ function syncFloatingWidgetVisibility() {
   const blockedGate = $('#quota-blocked-gate');
   const circuitGate = $('#circuit-closed-gate');
   const dailyGate = $('#daily-free-exhausted-gate');
+  const phoneReqGate = $('#phone-required-gate');
   const inConsultView = !!(
     ST.verified &&
     consultApp && !consultApp.hidden &&
     (!authGate || authGate.hidden) &&
     (!blockedGate || blockedGate.hidden) &&
     (!circuitGate || circuitGate.hidden) &&
-    (!dailyGate || dailyGate.hidden)
+    (!dailyGate || dailyGate.hidden) &&
+    (!phoneReqGate || phoneReqGate.hidden)
   );
   const canShow = inConsultView && !LOADING_CTRL.active && !ST.isPhaseBridgeActive;
   launcher.hidden = !canShow;
@@ -9325,6 +9368,7 @@ function returnToAuthGate() {
   $('#quota-blocked-gate').hidden = true;
   if ($('#circuit-closed-gate')) $('#circuit-closed-gate').hidden = true;
   if ($('#daily-free-exhausted-gate')) $('#daily-free-exhausted-gate').hidden = true;
+  if ($('#phone-required-gate')) $('#phone-required-gate').hidden = true;
   hideVipFastLaneBanner();
   const gate = $('#auth-gate');
   if (gate) {
@@ -9362,6 +9406,7 @@ function showQuotaBlockedGate(quota) {
   if ($('#phase-bridge-logo')) $('#phase-bridge-logo').classList.remove('is-greeting');
   if ($('#mobile-shell')) $('#mobile-shell').classList.remove('is-kgm-active', 'is-phase-b');
   if ($('#circuit-closed-gate')) $('#circuit-closed-gate').hidden = true;
+  if ($('#phone-required-gate')) $('#phone-required-gate').hidden = true;
   hideVipFastLaneBanner();
   $('#quota-blocked-gate').hidden = false;
   syncFloatingWidgetVisibility();
@@ -9600,8 +9645,54 @@ function showDailyFreeExhaustedGate() {
   if ($('#consult-app')) $('#consult-app').hidden = true;
   if ($('#quota-blocked-gate')) $('#quota-blocked-gate').hidden = true;
   if ($('#circuit-closed-gate')) $('#circuit-closed-gate').hidden = true;
+  if ($('#phone-required-gate')) $('#phone-required-gate').hidden = true;
   if ($('#daily-free-exhausted-gate')) $('#daily-free-exhausted-gate').hidden = false;
   syncFloatingWidgetVisibility();
+}
+
+function clearCachedKakaoAndLocalAuthSessions() {
+  // V6.0.1: 전화번호 미등록 계정 차단 시 브라우저 캐시 카카오 액세스 토큰 및 로컬 인증 세션 즉시 초기화 (단, ?edit=<fileId>는 보존!)
+  try {
+    if (typeof window !== 'undefined' && window.Kakao && window.Kakao.Auth && typeof window.Kakao.Auth.setAccessToken === 'function') {
+      window.Kakao.Auth.setAccessToken(null);
+    }
+  } catch (e) {}
+  try {
+    ['kakao_access_token', 'gmt_kakao_access_token', 'gmt_user_token'].forEach(k => {
+      try { localStorage.removeItem(k); } catch (e1) {}
+      try { if (typeof sessionStorage !== 'undefined' && sessionStorage) sessionStorage.removeItem(k); } catch (e2) {}
+    });
+  } catch (e) {}
+  clearKakaoOAuthPending();
+  if (typeof clearTabAuthSession === 'function') clearTabAuthSession();
+  purgeStaleDraftAndSessionStorage();
+  resetInMemorySessionAndDraftState();
+  stripOAuthParamsFromUrl();
+}
+
+function showPhoneRequiredBlockedGate(res) {
+  cancelActiveChatSequence();
+  clearCachedKakaoAndLocalAuthSessions();
+  hideLoadingOverlay(false);
+  hideKakaoAuthOverlay();
+  hideVipFastLaneBanner();
+  setKakaoLoginBtnState(false);
+  ST.verified = false;
+  ST.isPhaseBridgeActive = false;
+  if ($('#phase-bridge-overlay')) {
+    $('#phase-bridge-overlay').hidden = true;
+    $('#phase-bridge-overlay').classList.remove('is-visible', 'is-running');
+  }
+  if ($('#phase-bridge-logo')) $('#phase-bridge-logo').classList.remove('is-greeting');
+  if ($('#mobile-shell')) $('#mobile-shell').classList.remove('is-kgm-active', 'is-phase-b');
+  if ($('#auth-gate')) $('#auth-gate').hidden = true;
+  if ($('#consult-app')) $('#consult-app').hidden = true;
+  if ($('#quota-blocked-gate')) $('#quota-blocked-gate').hidden = true;
+  if ($('#circuit-closed-gate')) $('#circuit-closed-gate').hidden = true;
+  if ($('#daily-free-exhausted-gate')) $('#daily-free-exhausted-gate').hidden = true;
+  if ($('#phone-required-gate')) $('#phone-required-gate').hidden = false;
+  syncFloatingWidgetVisibility();
+  return true;
 }
 
 async function checkDailyFreeRefreshGuardOnLoad() {
@@ -9621,6 +9712,7 @@ async function checkDailyFreeRefreshGuardOnLoad() {
     if ($('#quota-blocked-gate')) $('#quota-blocked-gate').hidden = true;
     if ($('#circuit-closed-gate')) $('#circuit-closed-gate').hidden = true;
     if ($('#daily-free-exhausted-gate')) $('#daily-free-exhausted-gate').hidden = true;
+    if ($('#phone-required-gate')) $('#phone-required-gate').hidden = true;
     if ($('#auth-gate')) $('#auth-gate').hidden = false;
     refreshAuthGateDraftUi();
     syncFloatingWidgetVisibility();
@@ -9766,6 +9858,7 @@ function showCircuitClosedGate(cbInfo, opts) {
   if ($('#auth-gate')) $('#auth-gate').hidden = true;
   if ($('#consult-app')) $('#consult-app').hidden = true;
   if ($('#quota-blocked-gate')) $('#quota-blocked-gate').hidden = true;
+  if ($('#phone-required-gate')) $('#phone-required-gate').hidden = true;
   if ($('#circuit-closed-gate')) $('#circuit-closed-gate').hidden = false;
   syncFloatingWidgetVisibility();
 
@@ -9792,6 +9885,10 @@ async function verifyUserAndQuotaWithBackend(authPayload) {
   showKakaoAuthOverlay('카카오 계정을 연결하고 있어요');
   try {
     const res = await Toss.verifyUserAndQuota(proxyUrl, Object.assign({ deviceId: getDeviceId() }, authPayload || {}));
+    if (res && res.code === 'PHONE_NUMBER_REQUIRED') {
+      showPhoneRequiredBlockedGate(res);
+      return false;
+    }
     if (!res || !res.ok || !res.verified) {
       hideKakaoAuthOverlay();
       setKakaoLoginBtnState(false);
@@ -9947,32 +10044,65 @@ function getKakaoRedirectUri() {
   return location.origin + location.pathname;
 }
 
-function handleKakaoLoginClick() {
-  const loginBtn = $('#btn-kakao-login');
-  if (loginBtn && loginBtn.disabled) return;
+function buildKakaoAuthorizeUrl(opts) {
+  const o = opts || {};
   const restApiKey = (PARTNER_BOT_CONFIG.KAKAO_REST_API_KEY || '').trim();
-  if (!restApiKey) {
-    showAuthMessage('카카오싱크 앱 키(KAKAO_REST_API_KEY)가 아직 등록되지 않았습니다. 관리자에게 설정을 요청해 주세요.', true);
-    return;
-  }
-
-  // ★ V3.4 클릭 시 2단계 진행률/연필 팝업을 띄우지 않고 버튼 자체만 '카카오 연결 중...'으로 즉시 전환!
-  setKakaoLoginBtnState(true);
-
   // 표준 REST OAuth 2.0 인가 리다이렉트 (Backend_Proxy.gs 토큰 교환용 전용 REST API 키와 100% 통일)
   const KAKAO_ACTIVE_SCOPES = 'profile_nickname,profile_image,name,phone_number,plusfriends';
-  const redirectUri = getKakaoRedirectUri();
-  // V4.6.1: 사용자가 직접 버튼을 눌렀을 때만 120초 유효 1회성 OAuth 핸드셰이크 플래그 발급
-  markKakaoOAuthPending();
-  const pendingEditFid = capturePendingEditParamOnLoad();
-  const authorizeUrl =
+  const redirectUri = o.redirectUri || getKakaoRedirectUri();
+  const pendingEditFid = (o.pendingEditFileId !== undefined)
+    ? String(o.pendingEditFileId || '').trim()
+    : capturePendingEditParamOnLoad();
+  let authorizeUrl =
     'https://kauth.kakao.com/oauth/authorize' +
     '?client_id=' + encodeURIComponent(restApiKey) +
     '&redirect_uri=' + encodeURIComponent(redirectUri) +
     '&response_type=code' +
-    '&scope=' + encodeURIComponent(KAKAO_ACTIVE_SCOPES) +
-    (pendingEditFid ? ('&state=' + encodeURIComponent('edit:' + pendingEditFid)) : '');
-  location.href = authorizeUrl;
+    '&scope=' + encodeURIComponent(KAKAO_ACTIVE_SCOPES);
+  if (o.forceAccountSwitch || o.prompt === 'login') {
+    authorizeUrl += '&prompt=login';
+  }
+  if (pendingEditFid) {
+    authorizeUrl += '&state=' + encodeURIComponent('edit:' + pendingEditFid);
+  }
+  return authorizeUrl;
+}
+
+function startKakaoOAuthRedirect(opts) {
+  const o = opts || {};
+  const restApiKey = (PARTNER_BOT_CONFIG.KAKAO_REST_API_KEY || '').trim();
+  if (!restApiKey) {
+    showAuthMessage('카카오싱크 앱 키(KAKAO_REST_API_KEY)가 아직 등록되지 않았습니다. 관리자에게 설정을 요청해 주세요.', true);
+    return '';
+  }
+  setKakaoLoginBtnState(true);
+  // V4.6.1: 사용자가 직접 버튼을 눌렀을 때만 120초 유효 1회성 OAuth 핸드셰이크 플래그 발급
+  markKakaoOAuthPending();
+  const authorizeUrl = buildKakaoAuthorizeUrl(o);
+  if (!o.dryRun) {
+    location.href = authorizeUrl;
+  }
+  return authorizeUrl;
+}
+
+function handleKakaoLoginClick() {
+  const loginBtn = $('#btn-kakao-login');
+  if (loginBtn && loginBtn.disabled) return;
+  startKakaoOAuthRedirect({ forceAccountSwitch: false });
+}
+
+function handleKakaoAccountSwitchClick(opts) {
+  // V6.0.1: 전화번호 미등록 계정 차단 화면에서 [다른 카카오 계정으로 로그인] 클릭 시 prompt=login 강제 전환 + edit:<fileId> state 보존
+  const preservedEditFid = readPendingEditFileId();
+  clearCachedKakaoAndLocalAuthSessions();
+  if (preservedEditFid) {
+    savePendingEditFileId(preservedEditFid);
+  }
+  return startKakaoOAuthRedirect(Object.assign({
+    prompt: 'login',
+    forceAccountSwitch: true,
+    pendingEditFileId: preservedEditFid
+  }, opts || {}));
 }
 
 function checkKakaoAuthCallbackOnLoad() {
@@ -10067,6 +10197,7 @@ function unlockPartnerApp(partnerInfo, token, isAdminBypass, quotaInfo) {
   $('#auth-gate').hidden = true;
   $('#quota-blocked-gate').hidden = true;
   if ($('#circuit-closed-gate')) $('#circuit-closed-gate').hidden = true;
+  if ($('#phone-required-gate')) $('#phone-required-gate').hidden = true;
   $('#consult-app').hidden = false;
   if (IS_ADMIN_ENV) $('#btn-top-ai-cfg').hidden = false;
   initNavHistoryGuard();
@@ -17780,6 +17911,9 @@ if ($('#btn-brain-to-sectors')) $('#btn-brain-to-sectors').onclick = () => {
 
 // V4.6 무료 6회 소진 차단 화면 [확인] 버튼 바인딩
 if ($('#btn-daily-free-closed-ok')) $('#btn-daily-free-closed-ok').onclick = () => returnToAuthGate();
+// V6.0.1 전화번호 미등록 계정 차단 화면 [다른 카카오 계정으로 로그인] / [처음 화면으로] 바인딩
+if ($('#btn-kakao-switch-account')) $('#btn-kakao-switch-account').onclick = () => handleKakaoAccountSwitchClick();
+if ($('#btn-phone-required-back')) $('#btn-phone-required-back').onclick = () => returnToAuthGate();
 
 /* ═══════════════ V6.0 파트너 내 캠페인 함 & 셀프 수정 에디터 ═══════════════ */
 const PartnerEditHelper = (Engine && Engine.PartnerEdit) || window.GomawarPartnerEdit || null;
@@ -18698,6 +18832,10 @@ window.BOT = {
   saveTabAuthSession,
   loadTabAuthSession,
   clearTabAuthSession,
+  clearCachedKakaoAndLocalAuthSessions,
+  showPhoneRequiredBlockedGate,
+  buildKakaoAuthorizeUrl,
+  handleKakaoAccountSwitchClick,
   ACTIVE_AI_ABORT,
   cancelActiveAiRequest,
   INTERVIEW_FEATURE_FLAGS,

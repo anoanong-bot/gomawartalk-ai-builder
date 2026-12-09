@@ -7961,9 +7961,13 @@ const ST = {
   isAdminBypass: false,
   partnerToken: '',
   userToken: '',
-  user: { kakao_user_id: '', name: '', phone: '', email: '' },
+  user: { kakao_user_id: '', name: '', kakaoNickname: '', role: '마스터', channelName: '', phone: '', email: '' },
   quota: {
     tier: '가망고객',
+    role: '마스터',
+    channelName: '',
+    channelKey: '',
+    isChannelShared: false,
     quotaType: 'TOTAL',
     limit: 2,
     used: 0,
@@ -7971,12 +7975,16 @@ const ST = {
     allowed: true,
     totalUsed: 0,
     monthlyUsed: 0,
+    personalUsed: 0,
+    channelUsed: 0,
+    masterUsed: 0,
+    adminUsed: 0,
     lastUsedMonth: '',
     currentMonth: '',
     message: '',
     ctaType: ''
   },
-  partnerInfo: { businessName: '', ownerName: '', phone: '', email: '', kakao_user_id: '', tier: '가망고객' },
+  partnerInfo: { businessName: '', ownerName: '', kakaoNickname: '', role: '마스터', phone: '', email: '', kakao_user_id: '', tier: '가망고객' },
 
   stage: INTERVIEW_FEATURE_FLAGS.SHOW_INTRO_SECTION ? 'intro' : 'brain', // 'intro' | 'mode' | 'brain' | 'quick' | 1..5
   introSlide: 0, // 0..3
@@ -8231,6 +8239,10 @@ function formatQuotaBadgeText(quota) {
   const limit = Number(q.limit) || (tier === 'Pro' ? 10 : 2);
   const remaining = Math.max(0, Number.isFinite(Number(q.remaining)) ? Number(q.remaining) : Math.max(0, limit - (Number(q.used) || 0)));
   if (tier === 'Pro') {
+    if (q.isChannelShared || q.role === '관리자') {
+      const roleLabel = q.role ? (' · ' + q.role) : '';
+      return '👑 Pro' + roleLabel + ' 채널 잔여: ' + remaining + '/' + limit + '회 (월간 합산)';
+    }
     return '👑 Pro 잔여: ' + remaining + '/' + limit + '회 (월간)';
   }
   if (tier === 'Starter') {
@@ -8954,8 +8966,8 @@ function resetInMemorySessionAndDraftState() {
   ST.isAdminBypass = false;
   ST.partnerToken = '';
   ST.userToken = '';
-  ST.user = { kakao_user_id: '', name: '', phone: '', email: '' };
-  ST.partnerInfo = { businessName: '', ownerName: '', phone: '', email: '', kakao_user_id: '', tier: '가망고객' };
+  ST.user = { kakao_user_id: '', name: '', kakaoNickname: '', role: '마스터', channelName: '', phone: '', email: '' };
+  ST.partnerInfo = { businessName: '', ownerName: '', kakaoNickname: '', role: '마스터', phone: '', email: '', kakao_user_id: '', tier: '가망고객' };
   ST.stage = INTERVIEW_FEATURE_FLAGS.SHOW_INTRO_SECTION ? 'intro' : 'brain';
   ST.introSlide = 0;
   ST.introCompleted = !INTERVIEW_FEATURE_FLAGS.SHOW_INTRO_SECTION;
@@ -9133,7 +9145,11 @@ function showQuotaBlockedGate(quota) {
 
   if (tier === 'Pro') {
     if (iconEl) iconEl.textContent = '👑';
-    if (titleEl) titleEl.textContent = '이번 달 Pro 제작 한도(' + (q.limit || 10) + '회)를 모두 사용하셨습니다';
+    if (titleEl) {
+      titleEl.textContent = q.isChannelShared
+        ? ('이번 달 PRO 채널 합산 제작 한도(' + (q.limit || 10) + '회)를 모두 사용하셨습니다')
+        : ('이번 달 Pro 제작 한도(' + (q.limit || 10) + '회)를 모두 사용하셨습니다');
+    }
     if (descEl) descEl.textContent = q.message || '다음 달 1일에 월 10회 제작 한도가 자동으로 초기화됩니다. 추가 제작이 급하신 경우 담당자에게 문의해 주세요.';
     if (ctaEl) ctaEl.textContent = '💬 담당자에게 추가 제작 문의하기';
   } else if (tier === 'Starter') {
@@ -9560,14 +9576,22 @@ async function verifyUserAndQuotaWithBackend(authPayload) {
     };
 
     ST.userToken = res.userToken || '';
+    const resolvedRole = String(userObj.role || quotaObj.role || '마스터').trim() || '마스터';
+    const resolvedChannel = String(userObj.channelName || quotaObj.channelName || userObj.businessName || '').trim();
+    const resolvedNickname = String(userObj.kakaoNickname || userObj.kakao_nickname || '').trim();
     ST.user = {
       kakao_user_id: String(userObj.kakao_user_id || ''),
       name: String(userObj.name || '파트너님'),
+      kakaoNickname: resolvedNickname,
+      role: resolvedRole,
+      channelName: resolvedChannel,
       phone: normalizeKakaoPhone(userObj.phone || ''),
       email: String(userObj.email || '')
     };
     ST.quota = Object.assign({}, ST.quota, quotaObj, {
-      tier: normalizeTier(quotaObj.tier)
+      tier: normalizeTier(quotaObj.tier),
+      role: resolvedRole,
+      channelName: resolvedChannel
     });
     saveLastAuthSession(ST.user, ST.quota, ST.userToken);
 
@@ -9621,10 +9645,12 @@ async function verifyUserAndQuotaWithBackend(authPayload) {
       return false;
     }
 
-    const rawBizName = String(userObj.businessName || '').trim();
+    const rawBizName = String(userObj.channelName || userObj.businessName || '').trim();
     const partnerInfo = {
       businessName: (rawBizName && !/(?:\uB300\uD45C\uB2D8|\uC0AC\uC7A5\uB2D8|\uD30C\uD2B8\uB108\uB2D8)\s*$/.test(rawBizName)) ? rawBizName : '',
       ownerName: ST.user.name || '',
+      kakaoNickname: ST.user.kakaoNickname || '',
+      role: ST.user.role || '마스터',
       phone: ST.user.phone,
       email: ST.user.email,
       kakao_user_id: ST.user.kakao_user_id,
@@ -9786,6 +9812,8 @@ function unlockPartnerApp(partnerInfo, token, isAdminBypass, quotaInfo) {
   ST.partnerInfo = {
     businessName: (cleanBiz && !/(?:\uB300\uD45C\uB2D8|\uC0AC\uC7A5\uB2D8|\uD30C\uD2B8\uB108\uB2D8)\s*$/.test(cleanBiz)) ? cleanBiz : '',
     ownerName: partnerInfo.ownerName || '',
+    kakaoNickname: partnerInfo.kakaoNickname || ST.user.kakaoNickname || '',
+    role: partnerInfo.role || ST.user.role || (ST.quota && ST.quota.role) || '마스터',
     phone: normalizeKakaoPhone(partnerInfo.phone || '01000000000'),
     email: partnerInfo.email || '',
     kakao_user_id: partnerInfo.kakao_user_id || ST.user.kakao_user_id || '',
@@ -13097,6 +13125,8 @@ async function generateAndSubmitCampaign() {
         businessName: ST.brandName || ST.partnerInfo.businessName || '',
         channel_name: ST.brandName || ST.partnerInfo.businessName || '',
         kakao_user_id: ST.user.kakao_user_id || ST.partnerInfo.kakao_user_id || '',
+        kakao_nickname: ST.user.kakaoNickname || ST.partnerInfo.kakaoNickname || '',
+        role: ST.user.role || ST.partnerInfo.role || (ST.quota && ST.quota.role) || '마스터',
         tier: normalizeTier((ST.quota && ST.quota.tier) || ST.partnerInfo.tier)
       }),
       brandAssets: {
@@ -16823,6 +16853,8 @@ async function submitQuickMessageCampaign() {
         businessName: ST.brandName || ST.partnerInfo.businessName || '',
         channel_name: ST.brandName || ST.partnerInfo.businessName || '',
         kakao_user_id: ST.user.kakao_user_id || ST.partnerInfo.kakao_user_id || '',
+        kakao_nickname: ST.user.kakaoNickname || ST.partnerInfo.kakaoNickname || '',
+        role: ST.user.role || ST.partnerInfo.role || (ST.quota && ST.quota.role) || '마스터',
         tier: normalizeTier((ST.quota && ST.quota.tier) || ST.partnerInfo.tier || 'Starter')
       })
     });

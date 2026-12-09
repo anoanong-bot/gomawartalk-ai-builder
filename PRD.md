@@ -1526,3 +1526,29 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
   5. **조종석 세로형 모니터 대응 좌측 패널 접기/펼치기 (`LandingBuilder.html`):**
      - 페이지 진입 시 기본 열림(Default Open) 유지 + 상단 헤더 `[◀ 패널 접기]`/`[▶ 패널 열기]`(`#btn-toggle-sidebar`), 좌측 경계 핸들(`#side-edge-toggle`), 단축키 `Ctrl + \` 지원 (`body.side-collapsed` 전환 시 우측 탭바·메인 작업 영역 가로 폭 100% 확장).
 - **검증 결과:** 신규 회귀 스위트 `tests/test_v53_zero_dna_and_ux_overhaul.js` **59/59 PASS (0 FAIL)** + 핵심 불변식 스위트(`test_v40` 236/236, `test_v45` 78/78, `test_v491` 56/56) 전원 PASS.
+
+---
+
+## 43. 2026-12-09 V5.4 통합 관제탑 시트 & 백엔드 5대 구조 개편 As-Built 동기화 (`Backend_Proxy.gs` · `Sheet_ControlTower_Magnifier.gs` · `InterviewBot.html` · `LandingBuilder.html`)
+
+- **동기화 일자:** 2026-12-09 (비파괴 원칙 · 구형 18열 시트 하위 호환 + 무손실 V5 마이그레이션)
+- **핵심 구현 내역 (5대 개편):**
+  1. **PRO 플랜 마스터·관리자 역할 분리 및 채널 단위 10회 합산 쿼터 (`Backend_Proxy.gs`, `InterviewBot.html`):**
+     - `Starter`(및 무료/가망고객) 플랜은 역할 `마스터` 고정, `PRO` 플랜은 정규화된 `채널식별키`(`channelKey`: 공백·대소문자 무시 `채널명` 또는 `channelId`) 기준으로 `마스터`와 `관리자`를 분리 지원. 이미 마스터가 존재하는 PRO 채널에 타 카카오 계정으로 합류 시 `관리자` 자동 매핑.
+     - `verifyUserAndQuota` 및 `submit_campaign` 서버단 검증 시 동일 PRO 채널의 `마스터 + 관리자` 당월 사용횟수를 합산하여 10회 초과(11회째) 즉시 차단. 별도 `최근사용월` 열 없이 `접수일시`의 `YYYY-MM`에서 월 리셋 자동 판별.
+     - 시트 `사용횟수` 열에 `10/10회 (본인 6)` / `10/10회 (본인 4)` 형태로 합산·개인 현황 직관 표기.
+  2. **동일 채널 연속 배치 & `마스터(위) ➔ 관리자(아래)` 자동 정렬 (`Backend_Proxy.gs`, `Sheet_ControlTower_Magnifier.gs`):**
+     - `sortAndGroupControlTowerRows(sheet)`: 채널 그룹 간 최신 `접수일시` 내림차순 1차 정렬 ➔ 동일 채널 그룹 내부 `마스터`(1) ➔ `관리자`(2) ➔ 등록/접수 순 2차 정렬.
+     - 역할 셀에 `👑 마스터` / `↳ 관리자` 표시 및 관리자 행 은은한 배경 음영 적용, 정렬 후 전 데이터 행 높이 `36px` 고정.
+     - `verifyUserAndQuota`, `submit_campaign`, `confirm_proposal`, `onMagnifierSheetEdit`(`채널명`/`역할`/`플랜` 수동 수정 시), 상단 메뉴 `[🔄 채널별 마스터→관리자 정렬]`에서 자동 실행.
+  3. **카톡 닉네임 전면 표시 & 심플 11열(+단일 숨김 `_SYS_META`) 컬럼 다이어트:**
+     - `fetchKakaoProfileByAccessToken_`에서 `kakaoNickname` 추출·저장, 서명 토큰(`signUserToken_`) 및 `InterviewBot.html` 상태·제출 페이로드에 연동.
+     - 4행 표준 헤더(`CONTROL_HEADERS_V5`): `1) 채널명 | 2) 역할 | 3) 성함 | 4) 카톡 닉네임 | 5) 전화번호(5열 틀고정) | 6) 플랜 | 7) 사용횟수 | 8) 세팅상태 | 9) 접수일시 | 10) 상세보기 | 11) 비고 | 12) _SYS_META(sheet.hideColumns 자동 숨김)`.
+     - 불필요 컬럼(`최근사용월`, `연동플랫폼`, `외부매핑상태`, `잔여크레딧`, 중복 진행상태) 제거, 내부 메타(`fileId`, `kakaoId`, `channelKey`, `personalTotalUsed`, `personalMonthlyUsed`, `revisionMemo`, `campaignSummary`, `appliedQuestions`, `appliedTags`, `statusLog`, `circuitBreaker`, `billingMeta`)는 `_SYS_META` JSON 1열로 압축.
+  4. **헤더 이름 기반 동적 컬럼 매핑 & 업그레이드된 `[🔍 상세]` 모달 (`Sheet_ControlTower_Magnifier.gs`, `Backend_Proxy.gs`, `LandingBuilder.html`):**
+     - 고정 `S열(19열)` 및 고정 `COL_*` 인덱스 완전 제거 ➔ 헤더 이름 기반 동적 탐색(`getControlSchema_`, `magGetSchema_`) 전면 전환.
+     - `buildRowMagnifierHtml_(sheet, row)` (`740×660`): 상단 핵심 요약(채널명, 플랜·역할, 성함(카톡 닉네임), 전화번호, 접수일시, 채널 합산 사용량 `마스터 N회 + 관리자 M회 / 총 10회`), 중단 비즈니스 내용(캠페인 요약, 신청 질문/태그, 파트너 요청사항·수정 메모, 비고), 하단 접이식 `<details>` `[⚙️ 시스템·연동 상세]`(파일 ID + 드라이브 원본 JSON 링크, 카카오 ID, 회로차단/과금 상태, 로그 뷰어+복사).
+     - `doGet(action=list_paid)`가 `_SYS_META`에서 `fileId`, `revisionMemo` 등을 복원해 조종석(`LandingBuilder.html`) 유료 접수 목록 100% 하위 호환 유지.
+  5. **기존 시트 무손실 마이그레이션 & 회귀 테스트:**
+     - `migrateControlTowerToSimpleV5()` 구현 및 상단 메뉴 `[✨ 관제탑 심플 컬럼 마이그레이션 (데이터 보존)]` 등록(`setupV23ControlTowerSheet()`도 V5 스키마 생성).
+     - 신규 자동화 테스트 `tests/test_v54_control_tower_overhaul.js` **62/62 PASS (0 FAIL)** + 기존 핵심 스위트(`test_v45` 78/78, `test_v53` 59/59, `test_v40` 236/236, `test_v491` 56/56) 전원 PASS.

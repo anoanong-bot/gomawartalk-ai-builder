@@ -9184,6 +9184,9 @@ function renderPaidIntakeList(items) {
     const tierBadge = tier === 'Pro'
       ? '<span class="ibadge pro">👑 Pro</span>'
       : '<span class="ibadge starter">⭐ Starter</span>';
+    const roleBadge = (tier === 'Pro' && f.role === '관리자')
+      ? '<span class="ibadge wait">↳ 관리자</span>'
+      : '';
     const statusBadge = status === '결제·세팅요청'
       ? '<span class="ibadge req">🔥 결제·세팅요청</span>'
       : (status === '세팅완료'
@@ -9194,9 +9197,10 @@ function renderPaidIntakeList(items) {
     const extraAttr = f._demoCode
       ? (' data-code="' + esc(f._demoCode) + '" data-idx="' + idx + '"')
       : (' data-id="' + esc(id) + '" data-idx="' + idx + '"');
+    const displayLabel = f.channelName ? (f.channelName + (f.ownerName ? (' · ' + f.ownerName) : '')) : (f.name || f.ownerName || '(이름 없음)');
     return '<div class="intake-item' + (activeId && activeId === id ? ' active' : '') + '" data-act="' + actName + '"' + extraAttr + '>' +
-      '<div class="intake-badges">' + tierBadge + statusBadge + memoBadge + '</div>' +
-      '<b>' + esc(f.name || f.ownerName || '(이름 없음)') + '</b>' +
+      '<div class="intake-badges">' + tierBadge + roleBadge + statusBadge + memoBadge + '</div>' +
+      '<b>' + esc(displayLabel) + '</b>' +
       '<span>' + esc(f.createdTime || '') + (f.industry ? (' · ' + esc(f.industry)) : '') + '</span>' +
       (isEditMemo ? ('<div class="intake-memo-snip">📌 ' + esc(displayMemo) + '</div>') : '') +
     '</div>';
@@ -9422,6 +9426,9 @@ async function loadIntake(id) {
     ACTIVE_QA_META = {
       fileId: String(id || ''),
       tier: resolvedTier,
+      role: (rowMeta && rowMeta.role) || '마스터',
+      channelName: (rowMeta && rowMeta.channelName) || (S.partner && S.partner.channel_name) || '',
+      kakaoNickname: (rowMeta && rowMeta.kakaoNickname) || '',
       confirmStatus: (rowMeta && rowMeta.confirmStatus) || '결제·세팅요청',
       settingMode: (rowMeta && rowMeta.settingMode) || '',
       revisionMemo: (rowMeta && rowMeta.revisionMemo) || '',

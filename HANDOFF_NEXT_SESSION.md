@@ -1,11 +1,11 @@
 # 🤝 다음 세션 인수인계서 (`HANDOFF_NEXT_SESSION.md`)
 
-- **최종 갱신일시:** 2026-12-09 (KST · **V5.3 구조 및 UX 5대 핵심 개편 완료: Zero-Industry-DNA & 스타일/카피 분리 · `admin_title` 30자 자동 보장 · 히어로 중복 로고 제거 & Before➔After / STEP 01~03 시각화 · 인터뷰봇 4대 스타일 직결 & 대표 프로필/공간 분기 · 조종석 좌측 패널 접기/펼치기 토글**)
-- **기준 버전:** Master PRD V5.3 / `LandingBuilder.html` V5.3 / `engines/RagInterviewEngine.js` V5.3 / `InterviewBot.html` V5.3 / `engines/ImageCapturer.js` V5.2.5 / `Backend_Proxy.gs` V5.0-visual-guards (무변경) / `Proposal.html` V4.6 (무변경) / `assets/gomawar-hand-only.png` V4.4.2 / `data/GomawartalkManual.js` V4.2
+- **최종 갱신일시:** 2026-12-09 (KST · **V5.4 관제탑 시트 & 백엔드 5대 구조 개편 완료: PRO 마스터·관리자 역할 분리 & 채널 단위 10회 합산 쿼터 · 동일 채널 연속 배치 및 마스터(위)➔관리자(아래) 자동 정렬 · 카톡 닉네임 전면 표시 & 심플 11열(+숨김 `_SYS_META`) 다이어트 · 동적 헤더 탐색 & 업그레이드된 `[🔍 상세]` 모달 · 무손실 V5 마이그레이션(`migrateControlTowerToSimpleV5`)**)
+- **기준 버전:** Master PRD V5.4 / `Backend_Proxy.gs` V5.4 / `Sheet_ControlTower_Magnifier.gs` V5.4 / `InterviewBot.html` V5.4 / `LandingBuilder.html` V5.4 / `engines/RagInterviewEngine.js` V5.3 / `engines/ImageCapturer.js` V5.2.5 / `Proposal.html` V4.6 / `assets/gomawar-hand-only.png` V4.4.2 / `data/GomawartalkManual.js` V4.2
 - **본체 프로젝트 완공 목표일:** **2026년 11월 30일(월)** *(개발 팀장님 본체 어드민 내 구글 폼·시트 연동 마감일 **12월 7일**과 별도 구분)*
 - **핵심 워크스페이스:** `c:\gomawartalk-ai-builder`
 - **실서버 배포 URL:** `https://anoanong-bot.github.io/gomawartalk-ai-builder/`
-- **코드 검증 상태:** 전 수정 파일(`engines/RagInterviewEngine.js`, `LandingBuilder.html`, `InterviewBot.html`) V8 구문 · 보안(비밀키 0건, 금지어 0건, 구형 텍스트 모델 0건) 통과 · **`tests/test_v53_zero_dna_and_ux_overhaul.js`(59/59 PASS)** · **`tests/test_v40_essence_upgrade.js`(236/236 PASS)** · **`tests/test_v45_token_guard_and_billing.js`(78/78 PASS)** · **`tests/test_v491_interviewbot_overhaul.js`(56/56 PASS)** · `test_v524`(40/41 — 구 V5.2.4 파일 잠금 체크 1건만 의도적 해제) · `test_v525`(31/32 — 동일)
+- **코드 검증 상태:** 전 수정 파일(`Backend_Proxy.gs`, `Sheet_ControlTower_Magnifier.gs`, `InterviewBot.html`, `LandingBuilder.html`) V8 구문 · 백틱 0건 · 보안(비밀키 0건, 금지어 0건, 구형 텍스트 모델 0건) 통과 · **`tests/test_v54_control_tower_overhaul.js`(62/62 PASS)** · **`tests/test_v45_token_guard_and_billing.js`(78/78 PASS)** · **`tests/test_v53_zero_dna_and_ux_overhaul.js`(59/59 PASS)** · **`tests/test_v40_essence_upgrade.js`(236/236 PASS)** · **`tests/test_v491_interviewbot_overhaul.js`(56/56 PASS)**
 
 ---
 
@@ -987,3 +987,29 @@
 - [ ] **1순위 — GitHub Desktop `Push origin` 실행 후 모바일/PC 실서버에서 `1/5 신청페이지` 사진(0~3장+태그+AI 토글)·참고 이미지 → Stage 4(1~3번 카드만 표시) → Stage 5 요약 → 제출 JSON E2E 실테스트**
 - [ ] **2순위 — `고마워톡_통합관제탑` Apps Script에 `Sheet_ControlTower_Magnifier.gs` 반영 및 카카오 `KAKAO_REST_API_KEY` 스크립트 속성 적용 후 LTE/5G 로그인 실테스트**
 - [ ] **3순위 — 기존 `test_v46` / `test_v51_step1` 테스트 하네스의 `INTERVIEW_FEATURE_FLAGS` 주입 정합화(선택) 및 Wave 1 외부 스토어 공식 앱(Track B) 착수 준비**
+
+---
+
+## 35. [2026-12-09 완료] V5.4 통합 관제탑 시트 & 백엔드 5대 구조 개편 (`Backend_Proxy.gs` · `Sheet_ControlTower_Magnifier.gs` · `InterviewBot.html` · `LandingBuilder.html`)
+
+### 완료된 기능
+- **PRO 마스터·관리자 역할 분리 및 채널 단위 10회 합산 쿼터 (`Backend_Proxy.gs`, `InterviewBot.html`):**
+  - `Starter`/무료 체험은 `마스터` 고정, `PRO`는 정규화 `채널식별키`(`channelKey`) 기준 `마스터`+`관리자` 분리(기존 마스터가 있는 PRO 채널에 타 카카오 계정 합류 시 `관리자` 자동 매핑) 및 월 10회 합산 서버단 강제 검증(11회째 차단).
+  - 별도 `최근사용월` 열 없이 `접수일시`(`YYYY-MM-DD HH:mm`)의 `YYYY-MM`에서 월초 리셋 자동 판별. `사용횟수` 열에 `10/10회 (본인 6)` / `10/10회 (본인 4)` 통합 표기.
+- **동일 채널 연속 배치 & `마스터(위) ➔ 관리자(아래)` 자동 정렬 (`Backend_Proxy.gs`, `Sheet_ControlTower_Magnifier.gs`):**
+  - `sortAndGroupControlTowerRows(sheet)` 구현: 그룹 간 최신 `접수일시` 내림차순 ➔ 동일 채널 내 `👑 마스터`(1) ➔ `↳ 관리자`(2) ➔ 등록 순, 정렬 후 `36px` 행 높이 고정.
+  - `verifyUserAndQuota`, `submit_campaign`, `confirm_proposal`, 수동 `onEdit`(`채널명`/`역할`/`플랜`), 메뉴 `[🔄 채널별 마스터→관리자 정렬]` 자동 실행.
+- **카톡 닉네임 전면 표시 & 심플 11열(+숨김 `_SYS_META`) 다이어트:**
+  - `fetchKakaoProfileByAccessToken_` 및 서명 토큰에 `kakaoNickname` 저장·반환, 메인 시트 `채널명 | 역할 | 성함 | 카톡 닉네임 | 전화번호(5열 틀고정) | 플랜 | 사용횟수 | 세팅상태 | 접수일시 | 상세보기 | 비고` + 숨김 `_SYS_META`(`hideColumns(12)`).
+  - 불필요 컬럼(`최근사용월`, `연동플랫폼`, `외부매핑상태`, `잔여크레딧`, 중복 진행상태) 제거.
+- **헤더 이름 기반 동적 컬럼 매핑 & 업그레이드된 `[🔍 상세]` 모달 (`Sheet_ControlTower_Magnifier.gs`, `Backend_Proxy.gs`, `LandingBuilder.html`):**
+  - 고정 `S열(19열)` 및 `COL_*` 인덱스 완전 제거, `buildRowMagnifierHtml_` 상단 핵심 요약(채널 합산 `마스터 N회 + 관리자 M회 / 총 10회`) · 중단 비즈니스 내용 · 하단 접이식 `<details>` `[⚙️ 시스템·연동 상세]`(`파일 ID` 드라이브 링크, `카카오 ID`, 회로차단/과금, 로그) 통합.
+  - 조종석(`LandingBuilder.html`) `list_paid` 응답 100% 하위 호환 확인 및 `↳ 관리자` 배지/메타 연계 보강.
+- **무손실 마이그레이션 & 회귀 테스트:**
+  - `migrateControlTowerToSimpleV5()` 구현 및 상단 메뉴 `[✨ 관제탑 심플 컬럼 마이그레이션 (데이터 보존)]` 등록(`setupV23ControlTowerSheet`도 V5 스키마 생성).
+  - `tests/test_v54_control_tower_overhaul.js` **62/62 PASS**, `test_v45` **78/78 PASS**, `test_v53` **59/59 PASS**, `test_v40` **236/236 PASS**, `test_v491` **56/56 PASS**.
+
+### 다음 세션 체크리스트
+- [ ] **1순위 (GAS 실서버 반영) — Apps Script에 최신 `Backend_Proxy.gs` & `Sheet_ControlTower_Magnifier.gs` 반영 및 웹앱 새 버전 배포 ➔ 구글 시트 상단 `🔍 관제탑 돋보기` 메뉴에서 `[✨ 관제탑 심플 컬럼 마이그레이션 (데이터 보존)]` 및 `[⚙️ 돋보기·자동정렬 트리거 설치]` 1회 실행**
+- [ ] **2순위 — GitHub Desktop `Push origin` 후 실서버 카카오 로그인(`카톡 닉네임` 표시) 및 조종석 `유료 파트너 접수 목록 새로고침` 실동작 점검**
+- [ ] **3순위 — Wave 1 외부 스토어 공식 앱(Track B) 착수 준비**

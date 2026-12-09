@@ -1,31 +1,50 @@
 /**
  * Sheet_ControlTower_Magnifier.gs
- * [구글 시트 관제탑 돋보기 UI 모듈] 고마워톡_통합관제탑 (파트너캠페인관제탑)
+ * [구글 시트 관제탑 돋보기·자동정렬·마이그레이션 UI 모듈] 고마워톡 통합 관제탑 (V5 심플 11열 + 숨김 _SYS_META)
  *
  * 주요 기능:
- *   1) onOpen()                        : 상단 커스텀 메뉴 [🔍 관제탑 돋보기] 생성
- *   2) installMagnifierEditTrigger()   : 설치형 onEdit 트리거(onMagnifierSheetEdit) 1클릭 자동 등록
- *   3) onMagnifierSheetEdit(e)         : 파트너캠페인관제탑 S열(19열) 체크박스 클릭 감지 -> 체크 해제 후 상세 모달 즉시 오픈
- *   4) openSelectedRowMagnifierModal() : 메뉴에서 현재 선택된 행의 상세 모달 즉시 오픈
- *   5) openRowMagnifierModal_(s, row)  : 720x620 HTML 상세 모달 (요약 바 / 바로가기 / L열 수정메모 / O열 로그 뷰어 + 원클릭 복사)
- *   6) normalizeAllControlTowerRows()  : 1~4행 가로 고정 + 전화번호|업종 세로 틀 고정 + 5행~끝 36px·CLIP 통일 + S열 체크박스 일괄 세팅
+ *   1) onOpen()                              : 상단 커스텀 메뉴 [🔍 관제탑 돋보기] 생성
+ *      - 🔍 선택한 행 상세보기 모달 열기
+ *      - 🔄 채널별 마스터→관리자 정렬
+ *      - ✨ 관제탑 심플 컬럼 마이그레이션 (데이터 보존)
+ *      - 📏 행 높이 36px 통일 + 전화번호 틀 고정
+ *      - ⚙️ 돋보기·자동정렬 트리거 설치 (최초 1회)
+ *   2) installMagnifierEditTrigger()         : 설치형 onEdit 트리거(onMagnifierSheetEdit) 1클릭 자동 등록
+ *   3) onMagnifierSheetEdit(e)               : 헤더 이름 기반 동적 컬럼 탐색
+ *      - [상세보기] 체크박스 클릭 감지 -> 체크 해제 후 업그레이드된 상세 모달 즉시 오픈
+ *      - [채널명 / 역할 / 플랜] 수동 수정 감지 -> 마스터(위)->관리자(아래) 자동 정렬 + 36px 행 높이 유지
+ *   4) buildRowMagnifierHtml_(sheet, row)    : 740x660 HTML 상세 모달 생성
+ *      - 상단 요약: 채널명, 플랜·역할(마스터/관리자), 성함(카톡 닉네임), 전화번호, 접수일시, 채널 합산 사용량(마스터 N회 + 관리자 M회 / 총 10회)
+ *      - 중단 비즈니스 내용: 캠페인 요약, 신청 질문/태그, 파트너 요청사항·수정메모, 운영자 비고
+ *      - 하단 접이식 [⚙️ 시스템·연동 상세]: 파일 ID(드라이브 원본 JSON 바로가기 링크), 카카오 ID, 회로차단/과금 상태, 시스템 로그
  *
  * 호환성:
- *   - Backend_Proxy.gs와 같은 GAS 프로젝트에 함께 두어도 변수/내부 헬퍼 충돌이 없도록 MAG_ 접두사를 사용합니다.
- *   - 시트 바인딩 단독 프로젝트(확장 프로그램 > Apps Script)에 이 파일만 붙여넣어도 100% 독립 동작합니다.
+ *   - Backend_Proxy.gs와 같은 GAS 프로젝트에 함께 두어도 변수/함수 충돌이 없도록 MAG_ / mag 접두사를 사용합니다.
+ *   - 시트 바인딩 단독 프로젝트에 이 파일만 붙여넣어도 100% 독립 동작합니다.
  *   - Apps Script 구문 안전성을 위해 백틱 문자를 절대 사용하지 않으며 표준 큰따옴표(")와 + 문자열 결합만 사용합니다.
  */
 
 var MAG_SHEET_NAME_CONTROL = "파트너캠페인관제탑";
+var MAG_SHEET_NAME_CONTROL_ALT = "고마워톡_통합관제탑";
 var MAG_SHEET_NAME_HISTORY = "캠페인접수이력";
-var MAG_HEADER_ROW = 4;
-var MAG_DATA_START_ROW = 5;
-var MAG_BASE_COL_COUNT = 18; // A~R열 (1~18열 인덱스 절대 유지)
-var MAG_COL_INDEX = 19;      // S열 (19열 돋보기 체크박스 전용)
 var MAG_ROW_HEIGHT_PX = 36;
-var MAG_COL_WIDTH_PX = 64;
-var MAG_HEADER_LABEL = "🔍상세";
+var MAG_COL_WIDTH_PX = 74;
 var MAG_EDIT_HANDLER_NAME = "onMagnifierSheetEdit";
+
+var MAG_HEADERS_V5 = [
+  "채널명",
+  "역할",
+  "성함",
+  "카톡 닉네임",
+  "전화번호",
+  "플랜",
+  "사용횟수",
+  "세팅상태",
+  "접수일시",
+  "상세보기",
+  "비고",
+  "_SYS_META"
+];
 
 /* =========================================================================
  * 1. 상단 커스텀 메뉴 생성 (시트 열릴 때 자동 실행)
@@ -34,10 +53,12 @@ function onOpen() {
   try {
     SpreadsheetApp.getUi()
       .createMenu("🔍 관제탑 돋보기")
-      .addItem("🔍 선택한 행 로그·메모 크게 보기", "openSelectedRowMagnifierModal")
+      .addItem("🔍 선택한 행 상세보기 모달 열기", "openSelectedRowMagnifierModal")
+      .addItem("🔄 채널별 마스터→관리자 정렬", "sortControlTowerByChannelMenu")
       .addSeparator()
-      .addItem("📏 행 높이 36px 통일 + 전화번호 틀 고정", "normalizeAllControlTowerRows")
-      .addItem("⚙️ S열 돋보기 클릭 자동열기 설치 (최초 1회)", "installMagnifierEditTrigger")
+      .addItem("✨ 관제탑 심플 컬럼 마이그레이션 (데이터 보존)", "migrateControlTowerToSimpleV5Menu")
+      .addItem("📏 행 높이 36px 통일 + 전화번호 틀 고정", "normalizeControlTowerRowsMenu")
+      .addItem("⚙️ 돋보기·자동정렬 트리거 설치 (최초 1회)", "installMagnifierEditTrigger")
       .addToUi();
   } catch (err) {
     Logger.log("[onOpen Warning] " + err);
@@ -45,126 +66,14 @@ function onOpen() {
 }
 
 /* =========================================================================
- * 2. 설치형 onEdit 트리거 1클릭 자동 등록 (최초 1회)
- *    - 단순 onEdit 트리거는 HtmlService 모달 권한이 없어 설치형 트리거가 필수
+ * 2. 동적 시트·헤더·메타 탐색 유틸리티 (고정 S열 하드코딩 100% 제거)
  * ========================================================================= */
-function installMagnifierEditTrigger() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  if (!ss) {
-    throw new Error("활성화된 구글 스프레드시트를 찾을 수 없습니다. 구글 시트의 [확장 프로그램 > Apps Script]에서 실행해 주세요.");
-  }
-
-  var existingTriggers = ScriptApp.getProjectTriggers();
-  var removedCount = 0;
-  for (var i = 0; i < existingTriggers.length; i++) {
-    if (existingTriggers[i].getHandlerFunction() === MAG_EDIT_HANDLER_NAME) {
-      ScriptApp.deleteTrigger(existingTriggers[i]);
-      removedCount++;
-    }
-  }
-
-  ScriptApp.newTrigger(MAG_EDIT_HANDLER_NAME)
-    .forSpreadsheet(ss)
-    .onEdit()
-    .create();
-
-  var msg =
-    "S열(🔍상세) 돋보기 클릭 자동열기 트리거가 정상 설치되었습니다.\n\n" +
-    "- 대상 시트: " + MAG_SHEET_NAME_CONTROL + "\n" +
-    "- 작동 방식: 5행 이후 S열 체크박스 클릭 시 체크 자동 해제 + 상세 모달 즉시 표시" +
-    (removedCount > 0 ? ("\n- 기존 중복 트리거 정리: " + removedCount + "건") : "");
-
-  try {
-    SpreadsheetApp.getUi().alert("⚙️ 관제탑 돋보기 설치 완료", msg, SpreadsheetApp.getUi().ButtonSet.OK);
-  } catch (uiErr) {
-    Logger.log("[installMagnifierEditTrigger] " + msg);
-  }
-  return { ok: true, handler: MAG_EDIT_HANDLER_NAME, removedDuplicates: removedCount };
+function magIsControlSheetName_(name) {
+  var s = String(name || "").trim();
+  return (s === MAG_SHEET_NAME_CONTROL || s === MAG_SHEET_NAME_CONTROL_ALT);
 }
 
-/* =========================================================================
- * 3. S열(19열) 돋보기 체크박스 클릭 감지 핸들러 (설치형 onEdit 트리거)
- * ========================================================================= */
-function onMagnifierSheetEdit(e) {
-  try {
-    if (!e || !e.range) return;
-    var sheet = e.range.getSheet();
-    if (!sheet || sheet.getName() !== MAG_SHEET_NAME_CONTROL) return;
-
-    var row = e.range.getRow();
-    var col = e.range.getColumn();
-    if (row < MAG_DATA_START_ROW || col !== MAG_COL_INDEX) return;
-
-    var rawVal = (typeof e.value !== "undefined") ? e.value : e.range.getValue();
-    var isChecked = (rawVal === true || String(rawVal || "").toUpperCase() === "TRUE" || e.range.getValue() === true);
-    if (!isChecked) return;
-
-    // 체크박스를 버튼처럼 즉시 해제한 뒤 상세 모달 오픈
-    e.range.setValue(false);
-    SpreadsheetApp.flush();
-
-    openRowMagnifierModal_(sheet, row);
-  } catch (err) {
-    Logger.log("[onMagnifierSheetEdit ERROR] " + err);
-  }
-}
-
-/* =========================================================================
- * 4. 상단 메뉴에서 현재 선택된 행 상세보기 실행
- * ========================================================================= */
-function openSelectedRowMagnifierModal() {
-  var ui = SpreadsheetApp.getUi();
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  if (!ss) {
-    ui.alert("활성 스프레드시트를 찾을 수 없습니다.");
-    return;
-  }
-
-  var sheet = ss.getActiveSheet();
-  if (!sheet || sheet.getName() !== MAG_SHEET_NAME_CONTROL) {
-    ui.alert(
-      "시트 안내",
-      "[" + MAG_SHEET_NAME_CONTROL + "] 시트에서 고객 데이터 행(5행 이후)을 선택한 뒤 실행해 주세요.",
-      ui.ButtonSet.OK
-    );
-    return;
-  }
-
-  var activeRange = sheet.getActiveRange();
-  var row = activeRange ? activeRange.getRow() : 0;
-  if (row < MAG_DATA_START_ROW) {
-    ui.alert(
-      "행 선택 안내",
-      "5행 이후의 고객 데이터 행을 선택한 뒤 다시 실행해 주세요. (현재 선택: " + row + "행)",
-      ui.ButtonSet.OK
-    );
-    return;
-  }
-
-  openRowMagnifierModal_(sheet, row);
-}
-
-/* =========================================================================
- * 5. 기존 시트 일괄 정리 (행 높이 36px · CLIP · 전화번호|업종 틀 고정 · S열 체크박스)
- * ========================================================================= */
-function magApplyControlTowerFreeze_(sheet) {
-  var result = { frozenRows: MAG_HEADER_ROW, frozenColumns: 4 };
-  if (!sheet) return result;
-  var phoneColIdx = 4; // D열 기본 폴백
-  var headers = sheet.getRange(MAG_HEADER_ROW, 1, 1, MAG_BASE_COL_COUNT).getValues()[0];
-  for (var i = 0; i < headers.length; i++) {
-    if (String(headers[i] || "").trim() === "전화번호") {
-      phoneColIdx = i + 1;
-      break;
-    }
-  }
-  sheet.setFrozenRows(MAG_HEADER_ROW);
-  sheet.setFrozenColumns(phoneColIdx);
-  result.frozenColumns = phoneColIdx;
-  return result;
-}
-
-function normalizeAllControlTowerRows() {
+function magGetSpreadsheet_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   if (!ss) {
     var propId = PropertiesService.getScriptProperties().getProperty("SPREADSHEET_ID");
@@ -172,114 +81,208 @@ function normalizeAllControlTowerRows() {
       ss = SpreadsheetApp.openById(String(propId).trim());
     }
   }
-  if (!ss) {
-    throw new Error("연결된 스프레드시트를 찾을 수 없습니다.");
-  }
+  return ss;
+}
 
-  var sheet = ss.getSheetByName(MAG_SHEET_NAME_CONTROL);
-  if (!sheet) {
-    throw new Error("시트 [" + MAG_SHEET_NAME_CONTROL + "]를 찾을 수 없습니다.");
-  }
+function magGetControlSheet_() {
+  var ss = magGetSpreadsheet_();
+  if (!ss) return null;
+  return ss.getSheetByName(MAG_SHEET_NAME_CONTROL) || ss.getSheetByName(MAG_SHEET_NAME_CONTROL_ALT) || null;
+}
 
-  // 1) 1~4행 가로 고정 + 전화번호|업종 세로 틀 고정
-  var freezeInfo = magApplyControlTowerFreeze_(sheet);
-
-  // 2) S열(19열) 확보 및 4행 헤더 설정 (기존 A~R 헤더 스타일 그대로 복사)
-  if (sheet.getMaxColumns() < MAG_COL_INDEX) {
-    sheet.insertColumnsAfter(sheet.getMaxColumns(), MAG_COL_INDEX - sheet.getMaxColumns());
-  }
-  var sHeaderCell = sheet.getRange(MAG_HEADER_ROW, MAG_COL_INDEX);
-  if (!String(sHeaderCell.getValue() || "").trim()) {
-    try {
-      sheet.getRange(MAG_HEADER_ROW, MAG_BASE_COL_COUNT)
-        .copyTo(sHeaderCell, SpreadsheetApp.CopyPasteType.PASTE_FORMAT, false);
-    } catch (copyErr) {
-      sHeaderCell
-        .setBackground("#182232")
-        .setFontColor("#FFFFFF")
-        .setFontWeight("bold")
-        .setHorizontalAlignment("center")
-        .setVerticalAlignment("middle");
-    }
-    sHeaderCell.setValue(MAG_HEADER_LABEL);
-  }
-  sheet.setColumnWidth(MAG_COL_INDEX, MAG_COL_WIDTH_PX);
-
-  // 3) 5행 ~ lastRow 전체 CLIP · middle · 높이 36px · S열 체크박스 일괄 적용
+function magDetectHeaderRow_(sheet) {
+  if (!sheet) return 4;
   var lastRow = sheet.getLastRow();
-  var normalizedRows = 0;
-  if (lastRow >= MAG_DATA_START_ROW) {
-    normalizedRows = lastRow - (MAG_DATA_START_ROW - 1);
-    var dataRange = sheet.getRange(MAG_DATA_START_ROW, 1, normalizedRows, MAG_BASE_COL_COUNT);
-    if (SpreadsheetApp.WrapStrategy && typeof dataRange.setWrapStrategy === "function") {
-      dataRange.setWrapStrategy(SpreadsheetApp.WrapStrategy.CLIP);
-    } else {
-      dataRange.setWrap(false);
-    }
-    dataRange.setVerticalAlignment("middle");
-
-    if (typeof sheet.setRowHeights === "function") {
-      sheet.setRowHeights(MAG_DATA_START_ROW, normalizedRows, MAG_ROW_HEIGHT_PX);
-    } else {
-      for (var r = MAG_DATA_START_ROW; r <= lastRow; r++) {
-        sheet.setRowHeight(r, MAG_ROW_HEIGHT_PX);
-      }
-    }
-
-    var magRange = sheet.getRange(MAG_DATA_START_ROW, MAG_COL_INDEX, normalizedRows, 1);
-    magRange.insertCheckboxes();
-    var falseMatrix = [];
-    for (var i = 0; i < normalizedRows; i++) {
-      falseMatrix.push([false]);
-    }
-    magRange.setValues(falseMatrix);
-    magRange.setHorizontalAlignment("center");
-    magRange.setVerticalAlignment("middle");
+  var scanLimit = Math.min(lastRow, 10);
+  if (scanLimit < 1) return 4;
+  var scanCols = Math.min(Math.max(typeof sheet.getLastColumn === "function" ? sheet.getLastColumn() : 12, 12), 24);
+  if (typeof sheet.getMaxColumns === "function") {
+    scanCols = Math.min(scanCols, sheet.getMaxColumns());
   }
-
-  // 보조 탭 [캠페인접수이력]도 함께 정리
-  var historyNormalized = 0;
-  var hSheet = ss.getSheetByName(MAG_SHEET_NAME_HISTORY);
-  if (hSheet && hSheet.getLastRow() >= 2) {
-    historyNormalized = hSheet.getLastRow() - 1;
-    var hCols = Math.min(hSheet.getLastColumn() || 12, 12);
-    var hRange = hSheet.getRange(2, 1, historyNormalized, hCols);
-    if (SpreadsheetApp.WrapStrategy && typeof hRange.setWrapStrategy === "function") {
-      hRange.setWrapStrategy(SpreadsheetApp.WrapStrategy.CLIP);
-    } else {
-      hRange.setWrap(false);
+  if (scanCols < 2) return 4;
+  var vals = sheet.getRange(1, 1, scanLimit, scanCols).getValues();
+  for (var i = 0; i < vals.length; i++) {
+    var row = vals[i];
+    var hasChannel = false;
+    var hasPhone = false;
+    var hasRole = false;
+    var hasSysMeta = false;
+    var hasLegacyUid = false;
+    for (var c = 0; c < row.length; c++) {
+      var cell = String(row[c] || "").trim();
+      if (cell === "채널명") hasChannel = true;
+      if (cell === "전화번호") hasPhone = true;
+      if (cell === "역할") hasRole = true;
+      if (cell === "_SYS_META") hasSysMeta = true;
+      if (cell === "kakao_user_id") hasLegacyUid = true;
     }
-    hRange.setVerticalAlignment("middle");
-    if (typeof hSheet.setRowHeights === "function") {
-      hSheet.setRowHeights(2, historyNormalized, MAG_ROW_HEIGHT_PX);
-    } else {
-      for (var hr = 2; hr <= hSheet.getLastRow(); hr++) {
-        hSheet.setRowHeight(hr, MAG_ROW_HEIGHT_PX);
-      }
+    if ((hasChannel && (hasPhone || hasRole || hasSysMeta)) || hasLegacyUid) {
+      return i + 1;
     }
   }
+  return 4;
+}
 
-  try {
-    ss.toast(
-      "관제탑 " + normalizedRows + "행 정리 완료 (높이 36px · CLIP · " + freezeInfo.frozenRows + "행/" + freezeInfo.frozenColumns + "열 틀고정)",
-      "📏 관제탑 정리 완료",
-      5
-    );
-  } catch (toastErr) {}
+function magFindHeaderIdx_(headers, aliases) {
+  for (var a = 0; a < aliases.length; a++) {
+    var target = String(aliases[a] || "").trim().toLowerCase().replace(/\s+/g, "");
+    for (var i = 0; i < headers.length; i++) {
+      var h = String(headers[i] || "").trim().toLowerCase().replace(/\s+/g, "");
+      if (h && h === target) return i;
+    }
+  }
+  return -1;
+}
+
+function magGetSchema_(sheet, headerRowOpt) {
+  var hRow = headerRowOpt || magDetectHeaderRow_(sheet);
+  var rawCols = MAG_HEADERS_V5.length;
+  if (sheet) {
+    var lastCol = (typeof sheet.getLastColumn === "function") ? sheet.getLastColumn() : 0;
+    var maxCol = (typeof sheet.getMaxColumns === "function") ? sheet.getMaxColumns() : 0;
+    rawCols = Math.max(lastCol, MAG_HEADERS_V5.length);
+    if (maxCol > 0 && rawCols > maxCol) rawCols = maxCol;
+  }
+  var headers = (sheet && sheet.getLastRow() >= hRow)
+    ? sheet.getRange(hRow, 1, 1, rawCols).getValues()[0]
+    : MAG_HEADERS_V5.slice();
+
+  var map = {
+    channelName: magFindHeaderIdx_(headers, ["채널명", "채널", "상호명", "브랜드명"]),
+    role: magFindHeaderIdx_(headers, ["역할"]),
+    realName: magFindHeaderIdx_(headers, ["성함", "실명"]),
+    kakaoNickname: magFindHeaderIdx_(headers, ["카톡 닉네임", "카톡닉네임", "카카오닉네임", "닉네임"]),
+    phone: magFindHeaderIdx_(headers, ["전화번호", "연락처"]),
+    plan: magFindHeaderIdx_(headers, ["플랜", "등급"]),
+    usage: magFindHeaderIdx_(headers, ["사용횟수"]),
+    settingStatus: magFindHeaderIdx_(headers, ["세팅상태", "세팅확정상태"]),
+    createdAt: magFindHeaderIdx_(headers, ["접수일시"]),
+    detail: magFindHeaderIdx_(headers, ["상세보기", "🔍 상세", "🔍상세"]),
+    note: magFindHeaderIdx_(headers, ["비고", "운영자비고", "운영자메모"]),
+    sysMeta: magFindHeaderIdx_(headers, ["_SYS_META"]),
+    // 레거시 V2.3 하위 호환
+    kakaoId: magFindHeaderIdx_(headers, ["kakao_user_id", "카카오ID"]),
+    industry: magFindHeaderIdx_(headers, ["업종"]),
+    totalUsed: magFindHeaderIdx_(headers, ["누적사용횟수"]),
+    monthlyUsed: magFindHeaderIdx_(headers, ["당월사용횟수"]),
+    lastMonth: magFindHeaderIdx_(headers, ["최근사용월(YYYY-MM)", "최근사용월"]),
+    proposalUrl: magFindHeaderIdx_(headers, ["제안서고유URL"]),
+    revisionMemo: magFindHeaderIdx_(headers, ["고객1회수정메모"]),
+    driveLink: magFindHeaderIdx_(headers, ["드라이브JSON링크"]),
+    fileId: magFindHeaderIdx_(headers, ["파일ID", "파일 ID"]),
+    statusLog: magFindHeaderIdx_(headers, ["진행상태·회로차단로그", "진행상태"])
+  };
+
+  var lastNonEmpty = 0;
+  for (var i = headers.length - 1; i >= 0; i--) {
+    if (String(headers[i] || "").trim() !== "") {
+      lastNonEmpty = i + 1;
+      break;
+    }
+  }
+  var isSimpleV5 = (map.sysMeta !== -1) || (map.channelName !== -1 && map.role !== -1 && map.kakaoNickname !== -1);
+  var colCount = isSimpleV5 ? Math.max(MAG_HEADERS_V5.length, lastNonEmpty) : Math.max(lastNonEmpty, 18);
 
   return {
-    ok: true,
-    sheetName: sheet.getName(),
-    normalizedRows: normalizedRows,
-    historyNormalizedRows: historyNormalized,
-    frozenRows: freezeInfo.frozenRows,
-    frozenColumns: freezeInfo.frozenColumns
+    headerRow: hRow,
+    dataStartRow: hRow + 1,
+    headers: headers,
+    map: map,
+    isSimpleV5: isSimpleV5,
+    colCount: colCount
   };
 }
 
-/* =========================================================================
- * 6. 상세 모달 HTML 렌더링 (width: 720, height: 620)
- * ========================================================================= */
+function magNormalizeTier_(raw) {
+  var s = String(raw === null || raw === undefined ? "" : raw).trim().toLowerCase();
+  if (s === "pro") return "Pro";
+  if (s === "starter") return "Starter";
+  return "가망고객";
+}
+
+function magFormatPlan_(tier) {
+  var t = magNormalizeTier_(tier);
+  if (t === "Pro") return "PRO";
+  return t;
+}
+
+function magNormalizeRole_(raw, tierOpt) {
+  if (tierOpt !== undefined && tierOpt !== null && magNormalizeTier_(tierOpt) !== "Pro") {
+    return "마스터";
+  }
+  var s = String(raw === null || raw === undefined ? "" : raw)
+    .replace(/[👑↳└→\->]/g, "")
+    .trim()
+    .toLowerCase();
+  if (s === "관리자" || s.indexOf("관리자") !== -1 || s === "admin" || s === "manager" || s === "staff") {
+    return "관리자";
+  }
+  return "마스터";
+}
+
+function magFormatRole_(role, tierOpt) {
+  return magNormalizeRole_(role, tierOpt) === "관리자" ? "↳ 관리자" : "👑 마스터";
+}
+
+function magNormalizeChannelKey_(channelName, channelId) {
+  var cn = String(channelName || "").trim().toLowerCase().replace(/\s+/g, "");
+  if (cn) return cn;
+  var cid = String(channelId || "").trim().toLowerCase().replace(/\s+/g, "");
+  return cid ? ("id:" + cid) : "";
+}
+
+function magNormalizeYearMonth_(val) {
+  if (!val) return "";
+  if (Object.prototype.toString.call(val) === "[object Date]" && !isNaN(val.getTime())) {
+    return Utilities.formatDate(val, "Asia/Seoul", "yyyy-MM");
+  }
+  var s = String(val).trim();
+  var m = s.match(/^(\d{4})[-\/\.](\d{1,2})/);
+  if (m) {
+    var mm = m[2].length === 1 ? ("0" + m[2]) : m[2];
+    return m[1] + "-" + mm;
+  }
+  return "";
+}
+
+function magParseSysMeta_(raw) {
+  if (!raw) return {};
+  if (typeof raw === "object") return raw;
+  var s = String(raw || "").trim();
+  if (!s) return {};
+  try {
+    var parsed = JSON.parse(s);
+    return (parsed && typeof parsed === "object") ? parsed : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function magParseUsageCell_(raw) {
+  var s = String(raw === null || raw === undefined ? "" : raw).trim();
+  if (!s) return { hasValue: false, personal: 0, total: 0 };
+  var pm = s.match(/본인\s*(\d+)/);
+  var sm = s.match(/(\d+)\s*\/\s*(\d+)/);
+  var im = s.match(/^(\d+)/);
+  if (pm) {
+    return { hasValue: true, personal: parseInt(pm[1], 10) || 0, total: sm ? (parseInt(sm[1], 10) || 0) : (parseInt(pm[1], 10) || 0) };
+  }
+  if (sm) {
+    var u = parseInt(sm[1], 10) || 0;
+    return { hasValue: true, personal: u, total: u };
+  }
+  if (im) {
+    var n = parseInt(im[1], 10) || 0;
+    return { hasValue: true, personal: n, total: n };
+  }
+  return { hasValue: false, personal: 0, total: 0 };
+}
+
+function magReadCell_(rowArr, idx) {
+  if (idx < 0 || idx >= rowArr.length) return "";
+  return rowArr[idx];
+}
+
 function magEscapeHtml_(raw) {
   return String(raw === null || raw === undefined ? "" : raw)
     .replace(/&/g, "&amp;")
@@ -305,61 +308,646 @@ function magSafeHttpUrl_(raw) {
   return "";
 }
 
-function magPickByHeader_(headerMap, rowVals, headerName, fallbackIdx) {
-  var idx = headerMap.hasOwnProperty(headerName) ? headerMap[headerName] : fallbackIdx;
-  if (idx < 0 || idx >= rowVals.length) return "";
-  return magFormatCellVal_(rowVals[idx]);
-}
-
-function openRowMagnifierModal_(sheet, row) {
-  var headers = sheet.getRange(MAG_HEADER_ROW, 1, 1, MAG_BASE_COL_COUNT).getValues()[0];
-  var rowVals = sheet.getRange(row, 1, 1, MAG_BASE_COL_COUNT).getValues()[0];
-
-  var headerMap = {};
-  for (var i = 0; i < headers.length; i++) {
-    var key = String(headers[i] || "").trim();
-    if (key) headerMap[key] = i;
+/* =========================================================================
+ * 3. 설치형 onEdit 트리거 1클릭 자동 등록 (최초 1회)
+ * ========================================================================= */
+function installMagnifierEditTrigger() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (!ss) {
+    throw new Error("활성화된 구글 스프레드시트를 찾을 수 없습니다. 구글 시트의 [확장 프로그램 > Apps Script]에서 실행해 주세요.");
   }
 
-  var createdAt = magPickByHeader_(headerMap, rowVals, "접수일시", 0);
-  var realName = magPickByHeader_(headerMap, rowVals, "실명", 2) || "이름 미등록";
-  var phone = magPickByHeader_(headerMap, rowVals, "전화번호", 3) || "-";
-  var industry = magPickByHeader_(headerMap, rowVals, "업종", 4) || "-";
-  var tier = magPickByHeader_(headerMap, rowVals, "등급", 5) || "가망고객";
-  var totalUsed = magPickByHeader_(headerMap, rowVals, "누적사용횟수", 6) || "0";
-  var monthlyUsed = magPickByHeader_(headerMap, rowVals, "당월사용횟수", 7) || "0";
-  var lastMonth = magPickByHeader_(headerMap, rowVals, "최근사용월(YYYY-MM)", 8);
-  var proposalUrl = magSafeHttpUrl_(magPickByHeader_(headerMap, rowVals, "제안서고유URL", 9));
-  var confirmStatus = magPickByHeader_(headerMap, rowVals, "세팅확정상태", 10) || "미확인";
-  var revisionMemo = magPickByHeader_(headerMap, rowVals, "고객1회수정메모", 11);
-  var driveJsonUrl = magSafeHttpUrl_(magPickByHeader_(headerMap, rowVals, "드라이브JSON링크", 12));
-  var fileId = magPickByHeader_(headerMap, rowVals, "파일ID", 13);
-  var statusLog = magPickByHeader_(headerMap, rowVals, "진행상태·회로차단로그", 14);
-  var platform = magPickByHeader_(headerMap, rowVals, "연동플랫폼", 15);
+  var existingTriggers = ScriptApp.getProjectTriggers();
+  var removedCount = 0;
+  for (var i = 0; i < existingTriggers.length; i++) {
+    if (existingTriggers[i].getHandlerFunction() === MAG_EDIT_HANDLER_NAME) {
+      ScriptApp.deleteTrigger(existingTriggers[i]);
+      removedCount++;
+    }
+  }
+
+  ScriptApp.newTrigger(MAG_EDIT_HANDLER_NAME)
+    .forSpreadsheet(ss)
+    .onEdit()
+    .create();
+
+  var msg =
+    "관제탑 [상세보기] 클릭 모달 + [채널명/역할/플랜] 수정 시 자동 정렬 트리거가 정상 설치되었습니다.\n\n" +
+    "- 대상 시트: " + MAG_SHEET_NAME_CONTROL + " / " + MAG_SHEET_NAME_CONTROL_ALT + "\n" +
+    "- 작동 방식: [상세보기] 체크박스 클릭 시 상세 모달 즉시 표시, [채널명/역할/플랜] 변경 시 마스터->관리자 자동 정렬" +
+    (removedCount > 0 ? ("\n- 기존 중복 트리거 정리: " + removedCount + "건") : "");
+
+  try {
+    SpreadsheetApp.getUi().alert("⚙️ 관제탑 자동 트리거 설치 완료", msg, SpreadsheetApp.getUi().ButtonSet.OK);
+  } catch (uiErr) {
+    Logger.log("[installMagnifierEditTrigger] " + msg);
+  }
+  return { ok: true, handler: MAG_EDIT_HANDLER_NAME, removedDuplicates: removedCount };
+}
+
+/* =========================================================================
+ * 4. 설치형 onEdit 핸들러: 동적 [상세보기] 클릭 감지 + [채널명/역할/플랜] 수정 시 자동 정렬
+ * ========================================================================= */
+function onMagnifierSheetEdit(e) {
+  try {
+    if (!e || !e.range) return;
+    var sheet = e.range.getSheet();
+    if (!sheet || !magIsControlSheetName_(sheet.getName())) return;
+
+    var schema = magGetSchema_(sheet);
+    var row = e.range.getRow();
+    var col = e.range.getColumn();
+    if (row < schema.dataStartRow) return;
+
+    var detailCol = (schema.map.detail !== -1) ? (schema.map.detail + 1) : -1;
+    var channelCol = (schema.map.channelName !== -1) ? (schema.map.channelName + 1) : -1;
+    var roleCol = (schema.map.role !== -1) ? (schema.map.role + 1) : -1;
+    var planCol = (schema.map.plan !== -1) ? (schema.map.plan + 1) : -1;
+
+    // 1) 동적 [상세보기] 체크박스 클릭 감지 -> 체크 해제 후 모달 즉시 오픈
+    if (detailCol !== -1 && col === detailCol) {
+      var rawVal = (typeof e.value !== "undefined") ? e.value : e.range.getValue();
+      var rawStr = String(rawVal === null || rawVal === undefined ? "" : rawVal).trim().toUpperCase();
+      var isTriggered = (rawVal === true || rawStr === "TRUE" || rawStr === "🔍 상세" || e.range.getValue() === true);
+      if (!isTriggered) return;
+
+      e.range.setValue(false);
+      if (typeof SpreadsheetApp.flush === "function") SpreadsheetApp.flush();
+      openRowMagnifierModal_(sheet, row);
+      return;
+    }
+
+    // 2) 운영자가 [채널명 / 역할 / 플랜] 수동 변경 시 즉시 마스터->관리자 자동 정렬 + 36px 고정
+    if ((channelCol !== -1 && col === channelCol) ||
+        (roleCol !== -1 && col === roleCol) ||
+        (planCol !== -1 && col === planCol)) {
+      if (typeof sortAndGroupControlTowerRows === "function") {
+        sortAndGroupControlTowerRows(sheet);
+      } else {
+        magSortAndGroupStandalone_(sheet);
+      }
+    }
+  } catch (err) {
+    Logger.log("[onMagnifierSheetEdit ERROR] " + err);
+  }
+}
+
+/* =========================================================================
+ * 5. 메뉴 액션 래퍼 (Backend_Proxy.gs 공존 및 단독 실행 모두 100% 호환)
+ * ========================================================================= */
+function openSelectedRowMagnifierModal() {
+  var ui = SpreadsheetApp.getUi();
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (!ss) {
+    ui.alert("활성 스프레드시트를 찾을 수 없습니다.");
+    return;
+  }
+
+  var sheet = ss.getActiveSheet();
+  if (!sheet || !magIsControlSheetName_(sheet.getName())) {
+    ui.alert(
+      "시트 안내",
+      "[" + MAG_SHEET_NAME_CONTROL + "] 시트에서 고객 데이터 행(5행 이후)을 선택한 뒤 실행해 주세요.",
+      ui.ButtonSet.OK
+    );
+    return;
+  }
+
+  var schema = magGetSchema_(sheet);
+  var activeRange = sheet.getActiveRange();
+  var row = activeRange ? activeRange.getRow() : 0;
+  if (row < schema.dataStartRow) {
+    ui.alert(
+      "행 선택 안내",
+      schema.dataStartRow + "행 이후의 고객 데이터 행을 선택한 뒤 다시 실행해 주세요. (현재 선택: " + row + "행)",
+      ui.ButtonSet.OK
+    );
+    return;
+  }
+
+  openRowMagnifierModal_(sheet, row);
+}
+
+function sortControlTowerByChannelMenu() {
+  var sheet = magGetControlSheet_();
+  if (!sheet) {
+    throw new Error("통합 관제탑 시트를 찾을 수 없습니다.");
+  }
+  var res = (typeof sortAndGroupControlTowerRows === "function")
+    ? sortAndGroupControlTowerRows(sheet)
+    : magSortAndGroupStandalone_(sheet);
+  try {
+    var ss = magGetSpreadsheet_();
+    if (ss) {
+      ss.toast(
+        "채널별 마스터->관리자 정렬 완료 (" + (res.sortedRows || 0) + "행 / " + (res.groupCount || 0) + "개 그룹 · 높이 36px)",
+        "🔄 정렬 완료",
+        5
+      );
+    }
+  } catch (tErr) {}
+  return res;
+}
+
+function migrateControlTowerToSimpleV5Menu() {
+  var sheet = magGetControlSheet_();
+  if (!sheet) {
+    throw new Error("통합 관제탑 시트를 찾을 수 없습니다.");
+  }
+  var res = (typeof migrateControlTowerToSimpleV5 === "function")
+    ? migrateControlTowerToSimpleV5(sheet)
+    : magMigrateStandalone_(sheet);
+  try {
+    var ss = magGetSpreadsheet_();
+    if (ss) {
+      ss.toast(
+        "심플 V5 마이그레이션 완료 (" + (res.migratedRows || 0) + "행 보존 · 5열 틀고정 · _SYS_META 숨김)",
+        "✨ 마이그레이션 완료",
+        6
+      );
+    }
+  } catch (tErr) {}
+  return res;
+}
+
+function normalizeControlTowerRowsMenu() {
+  if (typeof normalizeAllControlTowerRows === "function") {
+    var res = normalizeAllControlTowerRows();
+    try {
+      var ss = magGetSpreadsheet_();
+      if (ss) {
+        ss.toast(
+          "관제탑 " + (res.normalizedRows || 0) + "행 정리 완료 (높이 36px · 틀고정 " + res.frozenRows + "행/" + res.frozenColumns + "열)",
+          "📏 관제탑 정리 완료",
+          5
+        );
+      }
+    } catch (e) {}
+    return res;
+  }
+  return magNormalizeStandalone_();
+}
+
+/* =========================================================================
+ * 6. 단독 실행(Standalone) 대비 정렬·정리·마이그레이션 폴백 구현
+ * ========================================================================= */
+function magApplyFreeze_(sheet) {
+  var schema = magGetSchema_(sheet);
+  var phoneColIdx = (schema.map.phone !== -1) ? (schema.map.phone + 1) : (schema.isSimpleV5 ? 5 : 4);
+  if (typeof sheet.setFrozenRows === "function") sheet.setFrozenRows(schema.headerRow);
+  if (typeof sheet.setFrozenColumns === "function") sheet.setFrozenColumns(phoneColIdx);
+  return { frozenRows: schema.headerRow, frozenColumns: phoneColIdx };
+}
+
+function magNormalizeStandalone_() {
+  var sheet = magGetControlSheet_();
+  if (!sheet) throw new Error("통합 관제탑 시트를 찾을 수 없습니다.");
+  var schema = magGetSchema_(sheet);
+  var freezeInfo = magApplyFreeze_(sheet);
+  var lastRow = sheet.getLastRow();
+  var normalizedRows = 0;
+  if (lastRow >= schema.dataStartRow) {
+    normalizedRows = lastRow - schema.headerRow;
+    var range = sheet.getRange(schema.dataStartRow, 1, normalizedRows, schema.colCount);
+    if (SpreadsheetApp.WrapStrategy && typeof range.setWrapStrategy === "function") {
+      range.setWrapStrategy(SpreadsheetApp.WrapStrategy.CLIP);
+    } else if (typeof range.setWrap === "function") {
+      range.setWrap(false);
+    }
+    range.setVerticalAlignment("middle");
+    if (typeof sheet.setRowHeights === "function") {
+      sheet.setRowHeights(schema.dataStartRow, normalizedRows, MAG_ROW_HEIGHT_PX);
+    } else {
+      for (var r = schema.dataStartRow; r <= lastRow; r++) sheet.setRowHeight(r, MAG_ROW_HEIGHT_PX);
+    }
+    if (schema.map.detail !== -1) {
+      var dRange = sheet.getRange(schema.dataStartRow, schema.map.detail + 1, normalizedRows, 1);
+      if (typeof dRange.insertCheckboxes === "function") dRange.insertCheckboxes();
+      var falses = [];
+      for (var i = 0; i < normalizedRows; i++) falses.push([false]);
+      dRange.setValues(falses);
+      dRange.setHorizontalAlignment("center");
+      dRange.setVerticalAlignment("middle");
+    }
+    if (schema.map.sysMeta !== -1 && typeof sheet.hideColumns === "function") {
+      try { sheet.hideColumns(schema.map.sysMeta + 1); } catch (e) {}
+    }
+  }
+  return {
+    ok: true,
+    sheetName: sheet.getName(),
+    normalizedRows: normalizedRows,
+    frozenRows: freezeInfo.frozenRows,
+    frozenColumns: freezeInfo.frozenColumns
+  };
+}
+
+function magSortAndGroupStandalone_(sheet) {
+  var schema = magGetSchema_(sheet);
+  var lastRow = sheet.getLastRow();
+  if (lastRow < schema.dataStartRow || !schema.isSimpleV5) {
+    return { ok: true, sortedRows: 0, groupCount: 0, rowHeight: MAG_ROW_HEIGHT_PX };
+  }
+  var numRows = lastRow - schema.headerRow;
+  var vals = sheet.getRange(schema.dataStartRow, 1, numRows, schema.colCount).getValues();
+  var m = schema.map;
+  var curYm = Utilities.formatDate(new Date(), "Asia/Seoul", "yyyy-MM");
+  var items = [];
+  for (var i = 0; i < vals.length; i++) {
+    var row = vals[i].slice();
+    var meta = (m.sysMeta !== -1) ? magParseSysMeta_(magReadCell_(row, m.sysMeta)) : {};
+    var chName = String(magReadCell_(row, m.channelName) || meta.channelName || "").trim();
+    var plan = magNormalizeTier_(magReadCell_(row, m.plan) || meta.plan || "가망고객");
+    var role = magNormalizeRole_(magReadCell_(row, m.role) || meta.role || "마스터", plan);
+    var realName = String(magReadCell_(row, m.realName) || "").trim();
+    var phone = String(magReadCell_(row, m.phone) || "").trim();
+    var createdStr = magFormatCellVal_(magReadCell_(row, m.createdAt));
+    if (!chName && !realName && !phone && !createdStr && !meta.kakaoId) continue;
+
+    var ck = magNormalizeChannelKey_(chName, meta.channelId || "");
+    var ts = createdStr ? (new Date(createdStr.replace(" ", "T")).getTime() || 0) : 0;
+    var ym = magNormalizeYearMonth_(createdStr) || magNormalizeYearMonth_(meta.lastUsedMonth || "");
+    var usageParsed = (m.usage !== -1) ? magParseUsageCell_(magReadCell_(row, m.usage)) : { hasValue: false, personal: 0 };
+    var pMon = (typeof meta.personalMonthlyUsed === "number") ? meta.personalMonthlyUsed : (usageParsed.hasValue ? usageParsed.personal : 0);
+    var effMon = (ym === curYm) ? pMon : 0;
+
+    items.push({
+      row: row,
+      meta: meta,
+      chName: chName,
+      ck: ck,
+      plan: plan,
+      role: role,
+      effMon: effMon,
+      pTot: (typeof meta.personalTotalUsed === "number") ? meta.personalTotalUsed : pMon,
+      rolePri: role === "관리자" ? 2 : 1,
+      ts: ts,
+      origIdx: i
+    });
+  }
+
+  var chTotals = {};
+  for (var c = 0; c < items.length; c++) {
+    var it0 = items[c];
+    if (it0.plan !== "Pro" || !it0.ck) continue;
+    if (!chTotals[it0.ck]) chTotals[it0.ck] = { total: 0, master: 0, admin: 0, count: 0 };
+    chTotals[it0.ck].total += it0.effMon;
+    chTotals[it0.ck].count += 1;
+    if (it0.role === "마스터") chTotals[it0.ck].master += it0.effMon;
+    else chTotals[it0.ck].admin += it0.effMon;
+  }
+
+  var groupMap = {};
+  var groups = [];
+  for (var j = 0; j < items.length; j++) {
+    var it = items[j];
+    var gk = it.ck ? ("CH::" + it.ck) : ("SOLO::" + it.origIdx);
+    if (!groupMap[gk]) {
+      groupMap[gk] = { latestTs: it.ts, minOrig: it.origIdx, items: [] };
+      groups.push(groupMap[gk]);
+    }
+    groupMap[gk].items.push(it);
+    if (it.ts > groupMap[gk].latestTs) groupMap[gk].latestTs = it.ts;
+  }
+
+  groups.sort(function (a, b) {
+    if (b.latestTs !== a.latestTs) return b.latestTs - a.latestTs;
+    return a.minOrig - b.minOrig;
+  });
+
+  var outRows = [];
+  for (var g = 0; g < groups.length; g++) {
+    var gItems = groups[g].items;
+    gItems.sort(function (a, b) {
+      if (a.rolePri !== b.rolePri) return a.rolePri - b.rolePri;
+      return a.origIdx - b.origIdx;
+    });
+    for (var k = 0; k < gItems.length; k++) {
+      var cur = gItems[k];
+      if (m.role !== -1) cur.row[m.role] = magFormatRole_(cur.role, cur.plan);
+      if (m.plan !== -1) cur.row[m.plan] = magFormatPlan_(cur.plan);
+      if (m.detail !== -1) cur.row[m.detail] = false;
+      var bucket = (cur.plan === "Pro" && cur.ck && chTotals[cur.ck]) ? chTotals[cur.ck] : null;
+      if (m.usage !== -1) {
+        if (cur.plan === "Pro") {
+          var chTot = bucket ? bucket.total : cur.effMon;
+          cur.row[m.usage] = (bucket && (bucket.count > 1 || chTot !== cur.effMon))
+            ? (chTot + "/10회 (본인 " + cur.effMon + ")")
+            : (chTot + "/10회");
+        } else if (cur.plan === "Starter") {
+          cur.row[m.usage] = cur.effMon + "/2회";
+        } else {
+          cur.row[m.usage] = cur.pTot + "/2회";
+        }
+      }
+      if (m.sysMeta !== -1) {
+        cur.meta.role = cur.role;
+        cur.meta.plan = cur.plan;
+        cur.meta.channelKey = cur.ck;
+        if (bucket) {
+          cur.meta.channelMonthlyUsed = bucket.total;
+          cur.meta.masterMonthlyUsed = bucket.master;
+          cur.meta.adminMonthlyUsed = bucket.admin;
+          cur.meta.channelMemberCount = bucket.count;
+        }
+        cur.row[m.sysMeta] = JSON.stringify(cur.meta);
+      }
+      outRows.push(cur.row);
+    }
+  }
+
+  while (outRows.length < numRows) {
+    var blank = [];
+    for (var bc = 0; bc < schema.colCount; bc++) blank.push("");
+    outRows.push(blank);
+  }
+  sheet.getRange(schema.dataStartRow, 1, outRows.length, schema.colCount).setValues(outRows);
+  magNormalizeStandalone_();
+  return { ok: true, sortedRows: items.length, groupCount: groups.length, rowHeight: MAG_ROW_HEIGHT_PX };
+}
+
+function magMigrateStandalone_(sheet) {
+  // Backend_Proxy.gs가 없는 단독 시트 프로젝트에서도 무손실 이관 지원
+  var oldSchema = magGetSchema_(sheet);
+  var lastRow = sheet.getLastRow();
+  var oldRows = (lastRow >= oldSchema.dataStartRow)
+    ? sheet.getRange(oldSchema.dataStartRow, 1, lastRow - oldSchema.headerRow, oldSchema.colCount).getValues()
+    : [];
+  var m = oldSchema.map;
+  var migrated = [];
+
+  for (var i = 0; i < oldRows.length; i++) {
+    var r = oldRows[i];
+    var prevMeta = (m.sysMeta !== -1) ? magParseSysMeta_(magReadCell_(r, m.sysMeta)) : {};
+    var chName = String((m.channelName !== -1 ? magReadCell_(r, m.channelName) : "") || prevMeta.channelName || "").trim();
+    var realName = String((m.realName !== -1 ? magReadCell_(r, m.realName) : "") || prevMeta.realName || "").trim();
+    var nick = String((m.kakaoNickname !== -1 ? magReadCell_(r, m.kakaoNickname) : "") || prevMeta.kakaoNickname || "").trim();
+    var phone = String((m.phone !== -1 ? magReadCell_(r, m.phone) : "") || prevMeta.phone || "").trim();
+    var plan = magNormalizeTier_((m.plan !== -1 ? magReadCell_(r, m.plan) : "") || prevMeta.plan || "가망고객");
+    var role = magNormalizeRole_((m.role !== -1 ? magReadCell_(r, m.role) : "") || prevMeta.role || "마스터", plan);
+    var status = String((m.settingStatus !== -1 ? magReadCell_(r, m.settingStatus) : "") || "미확인").trim() || "미확인";
+    var createdAt = magFormatCellVal_((m.createdAt !== -1 ? magReadCell_(r, m.createdAt) : "") || prevMeta.createdAt || "");
+    var note = String((m.note !== -1 ? magReadCell_(r, m.note) : "") || prevMeta.note || "").trim();
+    var kakaoId = String((m.kakaoId !== -1 ? magReadCell_(r, m.kakaoId) : "") || prevMeta.kakaoId || "").trim();
+    var fileId = String((m.fileId !== -1 ? magReadCell_(r, m.fileId) : "") || prevMeta.fileId || "").trim();
+    if (!chName && !realName && !phone && !kakaoId && !fileId && !createdAt) continue;
+
+    var pTot = (typeof prevMeta.personalTotalUsed === "number")
+      ? prevMeta.personalTotalUsed
+      : (m.totalUsed !== -1 ? (parseInt(magReadCell_(r, m.totalUsed), 10) || 0) : 0);
+    var pMon = (typeof prevMeta.personalMonthlyUsed === "number")
+      ? prevMeta.personalMonthlyUsed
+      : (m.monthlyUsed !== -1 ? (parseInt(magReadCell_(r, m.monthlyUsed), 10) || 0) : 0);
+
+    var metaOut = {
+      schemaVersion: 5,
+      kakaoId: kakaoId,
+      kakaoNickname: nick,
+      channelName: chName,
+      channelKey: magNormalizeChannelKey_(chName, prevMeta.channelId || ""),
+      role: role,
+      plan: plan,
+      personalTotalUsed: pTot,
+      personalMonthlyUsed: pMon,
+      lastUsedMonth: magNormalizeYearMonth_(createdAt) || (m.lastMonth !== -1 ? magNormalizeYearMonth_(magReadCell_(r, m.lastMonth)) : "") || prevMeta.lastUsedMonth || "",
+      industry: String((m.industry !== -1 ? magReadCell_(r, m.industry) : "") || prevMeta.industry || "").trim(),
+      fileId: fileId,
+      driveLink: String((m.driveLink !== -1 ? magReadCell_(r, m.driveLink) : "") || prevMeta.driveLink || "").trim(),
+      proposalUrl: String((m.proposalUrl !== -1 ? magReadCell_(r, m.proposalUrl) : "") || prevMeta.proposalUrl || "").trim(),
+      revisionMemo: String((m.revisionMemo !== -1 ? magReadCell_(r, m.revisionMemo) : "") || prevMeta.revisionMemo || "").trim(),
+      statusLog: String((m.statusLog !== -1 ? magReadCell_(r, m.statusLog) : "") || prevMeta.statusLog || "").trim()
+    };
+
+    migrated.push([
+      chName,
+      magFormatRole_(role, plan),
+      realName,
+      nick,
+      phone,
+      magFormatPlan_(plan),
+      (plan === "Pro" ? (pMon + "/10회") : (plan === "Starter" ? (pMon + "/2회") : (pTot + "/2회"))),
+      status,
+      createdAt,
+      false,
+      note,
+      JSON.stringify(metaOut)
+    ]);
+  }
+
+  var totalCols = MAG_HEADERS_V5.length;
+  if (typeof sheet.getMaxColumns === "function" && sheet.getMaxColumns() > totalCols && typeof sheet.deleteColumns === "function") {
+    try { sheet.deleteColumns(totalCols + 1, sheet.getMaxColumns() - totalCols); } catch (e) {}
+  }
+  sheet.getRange(4, 1, 1, totalCols).setValues([MAG_HEADERS_V5]);
+  if (migrated.length > 0) {
+    sheet.getRange(5, 1, migrated.length, totalCols).setValues(migrated);
+  }
+  var freezeInfo = magApplyFreeze_(sheet);
+  if (typeof sheet.hideColumns === "function") {
+    try { sheet.hideColumns(totalCols); } catch (eH) {}
+  }
+  var sortRes = magSortAndGroupStandalone_(sheet);
+  return {
+    ok: true,
+    sheetName: sheet.getName(),
+    migratedRows: migrated.length,
+    visibleColumns: 11,
+    totalColumns: totalCols,
+    frozenRows: freezeInfo.frozenRows,
+    frozenColumns: freezeInfo.frozenColumns,
+    groupCount: sortRes.groupCount || 0,
+    rowHeight: MAG_ROW_HEIGHT_PX
+  };
+}
+
+/* =========================================================================
+ * 7. 업그레이드된 상세 모달 HTML 빌드 & 렌더링 (width: 740, height: 660)
+ *    - 상단 핵심 요약: 채널명, 플랜·역할, 성함(카톡 닉네임), 전화번호, 접수일시, 채널 합산 사용량
+ *    - 중단 비즈니스 내용: 캠페인 요약, 신청 질문/태그, 파트너 요청사항·수정메모, 비고
+ *    - 하단 접이식 [⚙️ 시스템·연동 상세]: 파일 ID(드라이브 바로가기), 카카오 ID, 회로차단/과금 상태, 로그
+ * ========================================================================= */
+function magComputeChannelSummaryForRow_(sheet, schema, targetChannelKey, targetPlan) {
+  var summary = {
+    isProChannel: false,
+    totalMonthly: 0,
+    masterMonthly: 0,
+    adminMonthly: 0,
+    limit: 10,
+    memberCount: 0,
+    members: []
+  };
+  if (magNormalizeTier_(targetPlan) !== "Pro" || !targetChannelKey || !sheet) return summary;
+
+  var lastRow = sheet.getLastRow();
+  if (lastRow < schema.dataStartRow) return summary;
+
+  var m = schema.map;
+  var curYm = Utilities.formatDate(new Date(), "Asia/Seoul", "yyyy-MM");
+  var vals = sheet.getRange(schema.dataStartRow, 1, lastRow - schema.headerRow, schema.colCount).getValues();
+
+  for (var i = 0; i < vals.length; i++) {
+    var r = vals[i];
+    var meta = (m.sysMeta !== -1) ? magParseSysMeta_(magReadCell_(r, m.sysMeta)) : {};
+    var chName = String((m.channelName !== -1 ? magReadCell_(r, m.channelName) : "") || meta.channelName || "").trim();
+    var ck = magNormalizeChannelKey_(chName, meta.channelId || "") || String(meta.channelKey || "").trim();
+    if (!ck || ck !== targetChannelKey) continue;
+
+    var plan = magNormalizeTier_((m.plan !== -1 ? magReadCell_(r, m.plan) : "") || meta.plan || "가망고객");
+    if (plan !== "Pro") continue;
+
+    var role = magNormalizeRole_((m.role !== -1 ? magReadCell_(r, m.role) : "") || meta.role || "마스터", plan);
+    var createdAt = magFormatCellVal_((m.createdAt !== -1 ? magReadCell_(r, m.createdAt) : "") || meta.createdAt || "");
+    var ym = magNormalizeYearMonth_(createdAt) || magNormalizeYearMonth_(meta.lastUsedMonth || "");
+    var usageParsed = (m.usage !== -1) ? magParseUsageCell_(magReadCell_(r, m.usage)) : { hasValue: false, personal: 0 };
+    var pMon = (typeof meta.personalMonthlyUsed === "number")
+      ? meta.personalMonthlyUsed
+      : (m.monthlyUsed !== -1 ? (parseInt(magReadCell_(r, m.monthlyUsed), 10) || 0) : (usageParsed.hasValue ? usageParsed.personal : 0));
+    var effMon = (!ym || ym === curYm) ? pMon : 0;
+
+    summary.isProChannel = true;
+    summary.totalMonthly += effMon;
+    summary.memberCount += 1;
+    if (role === "마스터") summary.masterMonthly += effMon;
+    else summary.adminMonthly += effMon;
+
+    summary.members.push({
+      name: String((m.realName !== -1 ? magReadCell_(r, m.realName) : "") || meta.realName || "파트너").trim(),
+      kakaoNickname: String((m.kakaoNickname !== -1 ? magReadCell_(r, m.kakaoNickname) : "") || meta.kakaoNickname || "").trim(),
+      role: role,
+      monthlyUsed: effMon
+    });
+  }
+  return summary;
+}
+
+function buildRowMagnifierHtml_(sheet, row) {
+  var schema = magGetSchema_(sheet);
+  var m = schema.map;
+  var rowVals = sheet.getRange(row, 1, 1, schema.colCount).getValues()[0];
+  var meta = (m.sysMeta !== -1) ? magParseSysMeta_(magReadCell_(rowVals, m.sysMeta)) : {};
+
+  var channelName = String((m.channelName !== -1 ? magReadCell_(rowVals, m.channelName) : "") || meta.channelName || "").trim();
+  var plan = magNormalizeTier_((m.plan !== -1 ? magReadCell_(rowVals, m.plan) : "") || meta.plan || "가망고객");
+  var planLabel = magFormatPlan_(plan);
+  var role = magNormalizeRole_((m.role !== -1 ? magReadCell_(rowVals, m.role) : "") || meta.role || "마스터", plan);
+  var roleLabel = magFormatRole_(role, plan);
+  var realName = String((m.realName !== -1 ? magReadCell_(rowVals, m.realName) : "") || meta.realName || "이름 미등록").trim();
+  var kakaoNickname = String((m.kakaoNickname !== -1 ? magReadCell_(rowVals, m.kakaoNickname) : "") || meta.kakaoNickname || "").trim();
+  var phone = String((m.phone !== -1 ? magReadCell_(rowVals, m.phone) : "") || meta.phone || "-").trim() || "-";
+  var createdAt = magFormatCellVal_((m.createdAt !== -1 ? magReadCell_(rowVals, m.createdAt) : "") || meta.createdAt || "") || "-";
+  var settingStatus = String((m.settingStatus !== -1 ? magReadCell_(rowVals, m.settingStatus) : "") || "미확인").trim() || "미확인";
+  var note = String((m.note !== -1 ? magReadCell_(rowVals, m.note) : "") || meta.note || "").trim();
+  var usageRaw = (m.usage !== -1) ? magFormatCellVal_(magReadCell_(rowVals, m.usage)) : "";
+
+  var kakaoId = String((m.kakaoId !== -1 ? magReadCell_(rowVals, m.kakaoId) : "") || meta.kakaoId || "").trim();
+  var channelKey = magNormalizeChannelKey_(channelName, meta.channelId || "") || String(meta.channelKey || "").trim();
+  var industry = String((m.industry !== -1 ? magReadCell_(rowVals, m.industry) : "") || meta.industry || "").trim();
+  var fileId = String((m.fileId !== -1 ? magReadCell_(rowVals, m.fileId) : "") || meta.fileId || "").trim();
+  var driveJsonUrl = magSafeHttpUrl_((m.driveLink !== -1 ? magReadCell_(rowVals, m.driveLink) : "") || meta.driveLink || (fileId ? ("https://drive.google.com/file/d/" + fileId + "/view") : ""));
+  var proposalUrl = magSafeHttpUrl_((m.proposalUrl !== -1 ? magReadCell_(rowVals, m.proposalUrl) : "") || meta.proposalUrl || "");
+  var revisionMemo = String((m.revisionMemo !== -1 ? magReadCell_(rowVals, m.revisionMemo) : "") || meta.revisionMemo || "").trim();
+  var campaignSummary = String(meta.campaignSummary || "").trim();
+  var appliedQuestions = String(meta.appliedQuestions || "").trim();
+  var appliedTags = String(meta.appliedTags || "").trim();
+  var partnerRequest = String(meta.partnerRequest || revisionMemo || "").trim();
+  var statusLog = String((m.statusLog !== -1 ? magReadCell_(rowVals, m.statusLog) : "") || meta.statusLog || "").trim();
+  var circuitBreaker = String(meta.circuitBreaker || "").trim();
+  if (!circuitBreaker && statusLog.indexOf("CIRCUIT_BREAKER") !== -1) {
+    circuitBreaker = "경고 감지 (로그 확인 필요)";
+  }
+  var billingMetaStr = (meta.billingMeta && typeof meta.billingMeta === "object" && Object.keys(meta.billingMeta).length > 0)
+    ? JSON.stringify(meta.billingMeta)
+    : "";
+
+  var usageParsed = magParseUsageCell_(usageRaw);
+  var personalTotal = (typeof meta.personalTotalUsed === "number")
+    ? meta.personalTotalUsed
+    : (m.totalUsed !== -1 ? (parseInt(magReadCell_(rowVals, m.totalUsed), 10) || 0) : usageParsed.personal);
+  var personalMonthly = (typeof meta.personalMonthlyUsed === "number")
+    ? meta.personalMonthlyUsed
+    : (m.monthlyUsed !== -1 ? (parseInt(magReadCell_(rowVals, m.monthlyUsed), 10) || 0) : usageParsed.personal);
+
+  // PRO 채널 합산 사용량 실시간 집계
+  var chSummary = magComputeChannelSummaryForRow_(sheet, schema, channelKey, plan);
+  var usageHeadline = "";
+  var memberChipsHtml = "";
+  if (plan === "Pro") {
+    var mUsed = chSummary.isProChannel ? chSummary.masterMonthly : (role === "마스터" ? personalMonthly : 0);
+    var aUsed = chSummary.isProChannel ? chSummary.adminMonthly : (role === "관리자" ? personalMonthly : 0);
+    var tUsed = chSummary.isProChannel ? chSummary.totalMonthly : personalMonthly;
+    usageHeadline = "마스터 " + mUsed + "회 + 관리자 " + aUsed + "회 / 총 10회 (합산 " + tUsed + "/10회)";
+    if (chSummary.members.length > 0) {
+      var chipList = [];
+      for (var mi = 0; mi < chSummary.members.length; mi++) {
+        var mb = chSummary.members[mi];
+        var mbNick = mb.kakaoNickname ? ("(" + mb.kakaoNickname + ")") : "";
+        chipList.push(
+          "<span class=\"member-chip\">" +
+          magEscapeHtml_((mb.role === "마스터" ? "👑 " : "↳ ") + mb.name + mbNick + " · " + mb.monthlyUsed + "회") +
+          "</span>"
+        );
+      }
+      memberChipsHtml = "<div class=\"member-chips\">" + chipList.join("") + "</div>";
+    }
+  } else if (plan === "Starter") {
+    usageHeadline = "당월 " + personalMonthly + "회 / 월 2회 (누적 " + personalTotal + "회)";
+  } else {
+    usageHeadline = "무료 체험 " + personalTotal + "회 / 총 2회";
+  }
+
+  var displayTitle = channelName || realName;
+  var nameWithNick = kakaoNickname ? (realName + " (" + kakaoNickname + ")") : realName;
 
   var tierClass = "badge-lead";
-  if (tier.toLowerCase() === "pro") tierClass = "badge-pro";
-  else if (tier.toLowerCase() === "starter") tierClass = "badge-starter";
+  if (plan === "Pro") tierClass = "badge-pro";
+  else if (plan === "Starter") tierClass = "badge-starter";
+
+  var roleClass = (role === "관리자") ? "badge-admin" : "badge-master";
 
   var confirmClass = "badge-neutral";
-  if (confirmStatus.indexOf("요청") !== -1) confirmClass = "badge-warn";
-  else if (confirmStatus.indexOf("완료") !== -1) confirmClass = "badge-done";
-
-  var usageText = "누적 " + totalUsed + "회 / 당월 " + monthlyUsed + "회" + (lastMonth ? (" (" + lastMonth + ")") : "");
+  if (settingStatus.indexOf("요청") !== -1) confirmClass = "badge-warn";
+  else if (settingStatus.indexOf("완료") !== -1) confirmClass = "badge-done";
 
   var proposalBtnHtml = proposalUrl
     ? ("<a class=\"link-btn link-primary\" href=\"" + magEscapeHtml_(proposalUrl) + "\" target=\"_blank\" rel=\"noopener noreferrer\">📄 제안서 새 탭 열기 ↗</a>")
     : "<span class=\"link-btn link-disabled\">📄 제안서 URL 없음</span>";
 
   var driveBtnHtml = driveJsonUrl
-    ? ("<a class=\"link-btn link-secondary\" href=\"" + magEscapeHtml_(driveJsonUrl) + "\" target=\"_blank\" rel=\"noopener noreferrer\">🗂️ 드라이브 JSON 열기 ↗</a>")
+    ? ("<a class=\"link-btn link-secondary\" href=\"" + magEscapeHtml_(driveJsonUrl) + "\" target=\"_blank\" rel=\"noopener noreferrer\">🗂️ 드라이브 원본 JSON 열기 ↗</a>")
     : "<span class=\"link-btn link-disabled\">🗂️ 드라이브 JSON 없음</span>";
 
-  var memoBodyHtml = revisionMemo
-    ? ("<div class=\"memo-text\">" + magEscapeHtml_(revisionMemo) + "</div>")
-    : "<div class=\"memo-empty\">등록된 메모 없음</div>";
+  var bizRowsHtml = "";
+  if (campaignSummary) {
+    bizRowsHtml += "<div class=\"biz-row\"><span class=\"biz-label\">캠페인 요약</span><div class=\"biz-val\">" + magEscapeHtml_(campaignSummary) + "</div></div>";
+  }
+  if (industry) {
+    bizRowsHtml += "<div class=\"biz-row\"><span class=\"biz-label\">업종·분야</span><div class=\"biz-val\">" + magEscapeHtml_(industry) + "</div></div>";
+  }
+  if (appliedQuestions) {
+    bizRowsHtml += "<div class=\"biz-row\"><span class=\"biz-label\">신청 질문</span><div class=\"biz-val\">" + magEscapeHtml_(appliedQuestions) + "</div></div>";
+  }
+  if (appliedTags) {
+    bizRowsHtml += "<div class=\"biz-row\"><span class=\"biz-label\">신청 태그</span><div class=\"biz-val\">" + magEscapeHtml_(appliedTags) + "</div></div>";
+  }
+  if (!bizRowsHtml) {
+    bizRowsHtml = "<div class=\"biz-empty\">아직 접수된 캠페인 요약·신청 질문 데이터가 없습니다. (인터뷰 접수 완료 시 자동 기록됩니다)</div>";
+  }
 
-  var logDisplayText = statusLog || "기록된 진행상태·회로차단 로그가 없습니다.";
+  var memoBodyHtml = partnerRequest
+    ? ("<div class=\"memo-text\">" + magEscapeHtml_(partnerRequest) + "</div>")
+    : "<div class=\"memo-empty\">등록된 파트너 요청사항 / 수정 메모 없음</div>";
+
+  var noteBlockHtml = note
+    ? ("<div class=\"note-strip\"><strong>📌 운영자 비고:</strong> " + magEscapeHtml_(note) + "</div>")
+    : "";
+
+  var fileIdHtml = fileId
+    ? (driveJsonUrl
+      ? ("<a class=\"sys-link\" href=\"" + magEscapeHtml_(driveJsonUrl) + "\" target=\"_blank\" rel=\"noopener noreferrer\">" + magEscapeHtml_(fileId) + " ↗</a>")
+      : ("<code>" + magEscapeHtml_(fileId) + "</code>"))
+    : "<span class=\"muted\">미생성</span>";
+
+  var logDisplayText = statusLog || "기록된 진행상태·시스템 로그가 없습니다.";
 
   var html = ""
     + "<!DOCTYPE html>"
@@ -370,87 +958,116 @@ function openRowMagnifierModal_(sheet, row) {
     + "* { box-sizing: border-box; }"
     + "body { margin: 0; padding: 16px 18px 18px; font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', -apple-system, BlinkMacSystemFont, sans-serif; background: #F8FAFC; color: #0F172A; font-size: 13.5px; line-height: 1.5; }"
     + ".summary-bar { background: #0F172A; color: #FFFFFF; border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; }"
-    + ".summary-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }"
-    + ".name-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }"
-    + ".customer-name { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }"
+    + ".summary-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }"
+    + ".title-group { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }"
+    + ".channel-title { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }"
     + ".row-chip { font-size: 11.5px; color: #94A3B8; background: rgba(255,255,255,0.09); padding: 2px 8px; border-radius: 999px; }"
-    + ".badge { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; }"
+    + ".badge { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }"
     + ".badge-pro { background: #4F46E5; color: #FFFFFF; }"
     + ".badge-starter { background: #0284C7; color: #FFFFFF; }"
     + ".badge-lead { background: #334155; color: #E2E8F0; }"
-    + ".badge-warn { background: #F59E0B; color: #111827; }"
+    + ".badge-master { background: #F59E0B; color: #111827; }"
+    + ".badge-admin { background: #38BDF8; color: #0F172A; }"
+    + ".badge-warn { background: #F97316; color: #FFFFFF; }"
     + ".badge-done { background: #10B981; color: #FFFFFF; }"
     + ".badge-neutral { background: #475569; color: #E2E8F0; }"
-    + ".meta-grid { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; color: #CBD5E1; }"
+    + ".meta-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; font-size: 12.5px; color: #CBD5E1; }"
     + ".meta-item strong { color: #FFFFFF; font-weight: 600; }"
+    + ".usage-banner { margin-top: 10px; padding: 8px 11px; border-radius: 9px; background: rgba(255,255,255,0.08); font-size: 12.5px; color: #E2E8F0; }"
+    + ".usage-banner strong { color: #FDE047; }"
+    + ".member-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }"
+    + ".member-chip { font-size: 11.5px; background: rgba(255,255,255,0.12); color: #F8FAFC; padding: 2px 8px; border-radius: 999px; }"
     + ".links-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }"
     + ".link-btn { display: inline-flex; align-items: center; gap: 5px; padding: 8px 13px; border-radius: 9px; font-size: 12.5px; font-weight: 700; text-decoration: none; border: 1px solid transparent; }"
     + ".link-primary { background: #2563EB; color: #FFFFFF; }"
-    + ".link-primary:hover { background: #1D4ED8; }"
     + ".link-secondary { background: #FFFFFF; color: #0F172A; border-color: #CBD5E1; }"
-    + ".link-secondary:hover { background: #F1F5F9; }"
     + ".link-disabled { background: #E2E8F0; color: #64748B; cursor: default; }"
-    + ".file-id-note { margin-left: auto; font-size: 11px; color: #64748B; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }"
-    + ".card { background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; }"
+    + ".card { background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 12px 14px; margin-bottom: 11px; }"
     + ".card-memo { border-color: #FCD34D; background: #FFFBEB; }"
     + ".card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }"
     + ".card-title { font-size: 13px; font-weight: 800; color: #1E293B; }"
     + ".card-memo .card-title { color: #92400E; }"
-    + ".memo-text { white-space: pre-wrap; word-break: break-word; font-size: 13.5px; color: #451A03; line-height: 1.55; max-height: 112px; overflow-y: auto; }"
-    + ".memo-empty { font-size: 13px; color: #92400E; opacity: 0.72; }"
-    + ".copy-btn { appearance: none; border: 1px solid #CBD5E1; background: #F8FAFC; color: #0F172A; border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }"
-    + ".copy-btn:hover { background: #E2E8F0; }"
+    + ".biz-row { display: flex; gap: 10px; padding: 4px 0; border-bottom: 1px dashed #E2E8F0; font-size: 13px; }"
+    + ".biz-row:last-child { border-bottom: none; }"
+    + ".biz-label { flex: 0 0 84px; color: #64748B; font-weight: 700; }"
+    + ".biz-val { flex: 1; color: #0F172A; word-break: break-word; }"
+    + ".biz-empty { font-size: 12.5px; color: #64748B; }"
+    + ".memo-text { white-space: pre-wrap; word-break: break-word; font-size: 13px; color: #451A03; line-height: 1.55; max-height: 100px; overflow-y: auto; }"
+    + ".memo-empty { font-size: 12.5px; color: #92400E; opacity: 0.72; }"
+    + ".note-strip { margin-top: 8px; padding-top: 8px; border-top: 1px dashed #F59E0B; font-size: 12.5px; color: #78350F; }"
+    + "details.sys-details { background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 12px; padding: 10px 14px; margin-bottom: 12px; }"
+    + "details.sys-details summary { cursor: pointer; font-size: 13px; font-weight: 800; color: #334155; list-style: none; display: flex; align-items: center; justify-content: space-between; }"
+    + "details.sys-details summary::-webkit-details-marker { display: none; }"
+    + ".sys-body { margin-top: 10px; padding-top: 10px; border-top: 1px solid #E2E8F0; }"
+    + ".sys-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; font-size: 12px; margin-bottom: 10px; }"
+    + ".sys-kv { background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 6px 9px; }"
+    + ".sys-k { display: block; font-size: 11px; color: #64748B; font-weight: 700; margin-bottom: 2px; }"
+    + ".sys-v { color: #0F172A; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; word-break: break-all; }"
+    + ".sys-link { color: #2563EB; text-decoration: underline; font-weight: 700; }"
+    + ".muted { color: #94A3B8; }"
+    + ".copy-btn { appearance: none; border: 1px solid #CBD5E1; background: #F8FAFC; color: #0F172A; border-radius: 8px; padding: 4px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer; }"
     + ".copy-btn.copied { background: #10B981; border-color: #10B981; color: #FFFFFF; }"
-    + ".log-viewer { background: #0F172A; color: #E2E8F0; border-radius: 9px; padding: 12px 13px; height: 245px; overflow-y: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; }"
+    + ".log-viewer { background: #0F172A; color: #E2E8F0; border-radius: 9px; padding: 10px 12px; height: 155px; overflow-y: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; margin: 0; }"
     + ".footer-row { display: flex; align-items: center; justify-content: space-between; font-size: 11.5px; color: #64748B; }"
     + ".close-btn { appearance: none; border: 1px solid #CBD5E1; background: #FFFFFF; color: #334155; border-radius: 8px; padding: 6px 14px; font-size: 12.5px; font-weight: 700; cursor: pointer; }"
-    + ".close-btn:hover { background: #F1F5F9; }"
     + "</style>"
     + "</head>"
     + "<body>"
     + "  <div class=\"summary-bar\">"
     + "    <div class=\"summary-top\">"
-    + "      <div class=\"name-group\">"
-    + "        <span class=\"customer-name\">" + magEscapeHtml_(realName) + "</span>"
-    + "        <span class=\"badge " + tierClass + "\">" + magEscapeHtml_(tier) + "</span>"
-    + "        <span class=\"badge " + confirmClass + "\">" + magEscapeHtml_(confirmStatus) + "</span>"
+    + "      <div class=\"title-group\">"
+    + "        <span class=\"channel-title\">" + magEscapeHtml_(displayTitle) + "</span>"
+    + "        <span class=\"badge " + tierClass + "\">" + magEscapeHtml_(planLabel) + "</span>"
+    + "        <span class=\"badge " + roleClass + "\">" + magEscapeHtml_(roleLabel) + "</span>"
+    + "        <span class=\"badge " + confirmClass + "\">" + magEscapeHtml_(settingStatus) + "</span>"
     + "      </div>"
-    + "      <span class=\"row-chip\">" + row + "행" + (platform ? (" · " + magEscapeHtml_(platform)) : "") + "</span>"
+    + "      <span class=\"row-chip\">" + row + "행</span>"
     + "    </div>"
     + "    <div class=\"meta-grid\">"
+    + "      <span class=\"meta-item\">👤 <strong>" + magEscapeHtml_(nameWithNick) + "</strong></span>"
     + "      <span class=\"meta-item\">📞 <strong>" + magEscapeHtml_(phone) + "</strong></span>"
-    + "      <span class=\"meta-item\">🏢 <strong>" + magEscapeHtml_(industry) + "</strong></span>"
-    + "      <span class=\"meta-item\">📊 <strong>" + magEscapeHtml_(usageText) + "</strong></span>"
-    + (createdAt ? ("      <span class=\"meta-item\">🕒 " + magEscapeHtml_(createdAt) + "</span>") : "")
+    + "      <span class=\"meta-item\">🕒 <strong>" + magEscapeHtml_(createdAt) + "</strong></span>"
+    + "      <span class=\"meta-item\">🏷️ 채널명: <strong>" + magEscapeHtml_(channelName || "미입력") + "</strong></span>"
+    + "    </div>"
+    + "    <div class=\"usage-banner\">"
+    + "      📊 채널 합산 사용량: <strong>" + magEscapeHtml_(usageHeadline) + "</strong>"
+    + memberChipsHtml
     + "    </div>"
     + "  </div>"
     + "  <div class=\"links-row\">"
     + "    " + proposalBtnHtml
     + "    " + driveBtnHtml
-    + (fileId ? ("    <span class=\"file-id-note\">fileId: " + magEscapeHtml_(fileId) + "</span>") : "")
-    + "  </div>"
-    + "  <div class=\"card card-memo\">"
-    + "    <div class=\"card-head\">"
-    + "      <div class=\"card-title\">📝 고객 1회 수정 메모 (L열)</div>"
-    + "    </div>"
-    + "    " + memoBodyHtml
     + "  </div>"
     + "  <div class=\"card\">"
-    + "    <div class=\"card-head\">"
-    + "      <div class=\"card-title\">📜 진행상태·회로차단로그 (O열)</div>"
-    + "      <button type=\"button\" id=\"btn-copy-log\" class=\"copy-btn\" onclick=\"copyFullLog()\">📋 전체 로그 복사</button>"
-    + "    </div>"
-    + "    <pre id=\"log-viewer\" class=\"log-viewer\">" + magEscapeHtml_(logDisplayText) + "</pre>"
+    + "    <div class=\"card-head\"><div class=\"card-title\">📋 캠페인 요약 · 신청 질문 / 태그</div></div>"
+    + "    " + bizRowsHtml
     + "  </div>"
+    + "  <div class=\"card card-memo\">"
+    + "    <div class=\"card-head\"><div class=\"card-title\">📝 파트너 요청사항 · 1회 수정 메모</div></div>"
+    + "    " + memoBodyHtml
+    + "    " + noteBlockHtml
+    + "  </div>"
+    + "  <details class=\"sys-details\">"
+    + "    <summary><span>⚙️ 시스템·연동 상세 (파일 ID · 카카오 ID · 회로차단/과금 · 로그)</span><span style=\"font-size:11px;color:#64748B\">클릭하여 펼치기 ▾</span></summary>"
+    + "    <div class=\"sys-body\">"
+    + "      <div class=\"sys-grid\">"
+    + "        <div class=\"sys-kv\"><span class=\"sys-k\">파일 ID (드라이브 원본 JSON)</span><span class=\"sys-v\">" + fileIdHtml + "</span></div>"
+    + "        <div class=\"sys-kv\"><span class=\"sys-k\">카카오 ID (kakao_user_id)</span><span class=\"sys-v\">" + magEscapeHtml_(kakaoId || "-") + "</span></div>"
+    + "        <div class=\"sys-kv\"><span class=\"sys-k\">채널 식별키 / 개인 사용량</span><span class=\"sys-v\">" + magEscapeHtml_((channelKey || "-") + " · 개인 누적 " + personalTotal + " / 당월 " + personalMonthly) + "</span></div>"
+    + "        <div class=\"sys-kv\"><span class=\"sys-k\">회로차단 / 과금 상태</span><span class=\"sys-v\">" + magEscapeHtml_((circuitBreaker || "정상") + (billingMetaStr ? (" · " + billingMetaStr) : "")) + "</span></div>"
+    + "      </div>"
+    + "      <div class=\"card-head\">"
+    + "        <div class=\"card-title\">📜 진행상태·시스템 로그</div>"
+    + "        <button type=\"button\" id=\"btn-copy-log\" class=\"copy-btn\" onclick=\"copyFullLog()\">📋 전체 로그 복사</button>"
+    + "      </div>"
+    + "      <pre id=\"log-viewer\" class=\"log-viewer\">" + magEscapeHtml_(logDisplayText) + "</pre>"
+    + "    </div>"
+    + "  </details>"
     + "  <div class=\"footer-row\">"
-    + "    <span>최신 로그가 하단에 자동 스크롤됩니다.</span>"
+    + "    <span>숨김 _SYS_META와 시트 데이터를 실시간 통합 표시합니다.</span>"
     + "    <button type=\"button\" class=\"close-btn\" onclick=\"google.script.host.close()\">닫기</button>"
     + "  </div>"
     + "  <script>"
-    + "    (function () {"
-    + "      var viewer = document.getElementById('log-viewer');"
-    + "      if (viewer) { viewer.scrollTop = viewer.scrollHeight; }"
-    + "    })();"
     + "    function copyFullLog() {"
     + "      var viewer = document.getElementById('log-viewer');"
     + "      var btn = document.getElementById('btn-copy-log');"
@@ -459,38 +1076,46 @@ function openRowMagnifierModal_(sheet, row) {
     + "        if (!btn) return;"
     + "        btn.textContent = '✅ 복사 완료';"
     + "        btn.classList.add('copied');"
-    + "        setTimeout(function () {"
-    + "          btn.textContent = '📋 전체 로그 복사';"
-    + "          btn.classList.remove('copied');"
-    + "        }, 1800);"
+    + "        setTimeout(function () { btn.textContent = '📋 전체 로그 복사'; btn.classList.remove('copied'); }, 1800);"
     + "      }"
     + "      if (navigator.clipboard && navigator.clipboard.writeText) {"
     + "        navigator.clipboard.writeText(text).then(markCopied).catch(function () { fallbackCopy(text, markCopied); });"
-    + "      } else {"
-    + "        fallbackCopy(text, markCopied);"
-    + "      }"
+    + "      } else { fallbackCopy(text, markCopied); }"
     + "    }"
     + "    function fallbackCopy(text, onDone) {"
     + "      var ta = document.createElement('textarea');"
-    + "      ta.value = text;"
-    + "      ta.style.position = 'fixed';"
-    + "      ta.style.opacity = '0';"
-    + "      document.body.appendChild(ta);"
-    + "      ta.select();"
+    + "      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';"
+    + "      document.body.appendChild(ta); ta.select();"
     + "      try { document.execCommand('copy'); } catch (e) {}"
-    +      "document.body.removeChild(ta);"
+    + "      document.body.removeChild(ta);"
     + "      if (onDone) onDone();"
     + "    }"
     + "  </script>"
     + "</body>"
     + "</html>";
 
-  var htmlOutput = HtmlService.createHtmlOutput(html)
-    .setWidth(720)
-    .setHeight(620);
+  return {
+    html: html,
+    title: "🔍 관제탑 상세보기 — " + displayTitle + " (" + row + "행)",
+    meta: {
+      channelName: channelName,
+      plan: plan,
+      role: role,
+      realName: realName,
+      kakaoNickname: kakaoNickname,
+      fileId: fileId,
+      kakaoId: kakaoId,
+      channelSummary: chSummary
+    }
+  };
+}
 
-  SpreadsheetApp.getUi().showModalDialog(
-    htmlOutput,
-    "🔍 관제탑 상세보기 — " + realName + " (" + row + "행)"
-  );
+function openRowMagnifierModal_(sheet, row) {
+  var built = buildRowMagnifierHtml_(sheet, row);
+  var htmlOutput = HtmlService.createHtmlOutput(built.html)
+    .setWidth(740)
+    .setHeight(660);
+
+  SpreadsheetApp.getUi().showModalDialog(htmlOutput, built.title);
+  return built;
 }

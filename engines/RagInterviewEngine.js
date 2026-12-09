@@ -744,40 +744,194 @@
     return { key: 'charcoal', label: '에디토리얼 차콜 네이비 & 퓨어 쿨 그레이', primary: '#182232', secondary: '#F6F7F9' };
   }
 
-  // 캠페인 초기 로드시 기본 영문 프롬프트 생성기 (초기 기본값 세팅 전용)
+  // ── V5.3: Zero-Industry-DNA 핵심 유틸 (30자 어절 축약 · 2층 오퍼 분리 · 히어로 슬롯 중복 제거 · 인물 없는 공간 비주얼) ──
+  function enforceAdminTitleLimit(rawTitle, maxLen) {
+    var limit = Number(maxLen) > 0 ? Number(maxLen) : 30;
+    var s = String(rawTitle == null ? '' : rawTitle)
+      .replace(/[\r\n]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!s) return '';
+    var cp = function (str) { return Array.from(String(str || '')).length; };
+    var cleanDangling = function (str) {
+      var out = String(str || '').replace(/[\s·|—:\-,/(\[]+$/, '').trim();
+      var words = out.split(/\s+/).filter(Boolean);
+      while (words.length > 1 && /^(?:을|를|은|는|이|가|의|에|에서|으로|로|과|와|및|또는|위한|대한|통한|하는|되는|있는|없는|속|같은|따른|위해|통해)$/.test(words[words.length - 1])) {
+        words.pop();
+      }
+      out = words.join(' ').replace(/[\s·|—:\-,/(\[]+$/, '').trim();
+      // 열린 괄호/대괄호 짝 정리
+      if ((out.match(/\(/g) || []).length > (out.match(/\)/g) || []).length) {
+        out = out.replace(/\([^)]*$/, '').trim();
+      }
+      if ((out.match(/\[/g) || []).length > (out.match(/\]/g) || []).length) {
+        out = out.replace(/\[[^\]]*$/, '').trim();
+      }
+      return out.replace(/\s+/g, ' ').trim();
+    };
+    if (cp(s) <= limit) return cleanDangling(s);
+
+    // 1단계: 대괄호 내 부가어 / 괄호 부연 설명 제거
+    var cur = s;
+    cur = cur.replace(/^\s*\[(?:사전\s*신청|신청|안내|모집|무료\s*신청|선착순\s*모집|전용\s*혜택|전문\s*진단|특별\s*모집|이벤트|무료)\]\s*/g, '').trim();
+    if (cp(cur) <= limit) return cleanDangling(cur);
+
+    cur = cur.replace(/\s*\[[^\]]{1,16}\]\s*/g, ' ').replace(/\s+/g, ' ').trim();
+    if (cp(cur) <= limit) return cleanDangling(cur);
+
+    cur = cur.replace(/\s*\([^)]{1,18}\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
+    if (cp(cur) <= limit) return cleanDangling(cur);
+
+    // 2단계: 부수 수식어(사전 신청, 안내, 참여, 전략, 작성법 등)부터 어절 단위로 순차 정리
+    var auxPhrases = [
+      '사전 신청 안내', '사전신청 안내', '무료 사전 신청', '사전 신청', '사전신청',
+      '사전 접수', '신청 안내', '참여 안내', '모집 안내', '무료 신청', '무료 참여',
+      '안내', '참여', '접수', '모집', '전략', '작성법', '공략법', '완전정복',
+      '총정리', '필독', '특별', '전용', '핵심', '실전', '맞춤', '로드맵', '가이드', '비법', '꿀팁'
+    ];
+    for (var i = 0; i < auxPhrases.length && cp(cur) > limit; i++) {
+      var ph = auxPhrases[i];
+      var escaped = ph.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      var reEnd = new RegExp('(?:\\s+|·|\\||—|-)' + escaped + '$');
+      var next = cur.replace(reEnd, '').replace(/\s+/g, ' ').trim();
+      if (next !== cur && cp(next) >= 8) {
+        cur = cleanDangling(next);
+        if (cp(cur) <= limit) return cur;
+      }
+      var reMid = new RegExp('(?:^|\\s+)' + escaped + '(?=\\s+|$)');
+      var nextMid = cur.replace(reMid, ' ').replace(/\s+/g, ' ').trim();
+      if (nextMid !== cur && cp(nextMid) >= 8) {
+        cur = cleanDangling(nextMid);
+        if (cp(cur) <= limit) return cur;
+      }
+    }
+
+    // 3단계: 의미 절 구분자(— / | / · / : / ,) 기준 완결 절 축약
+    var clauses = cur.split(/\s*(?:—|\||·|:|,)\s*/).filter(Boolean);
+    if (clauses.length > 1) {
+      var acc = '';
+      for (var c = 0; c < clauses.length; c++) {
+        var cand = acc ? (acc + ' · ' + clauses[c]) : clauses[c];
+        if (cp(cand) <= limit) acc = cand;
+        else break;
+      }
+      if (acc && cp(acc) >= 8) return cleanDangling(acc);
+    }
+
+    // 4단계: 최종 어절 단위 드롭 (절대 글자/음절 중간 절단 금지!)
+    var tokens = cur.split(/\s+/).filter(Boolean);
+    var picked = [];
+    for (var t = 0; t < tokens.length; t++) {
+      var candTok = picked.concat(tokens[t]).join(' ');
+      if (cp(candTok) <= limit) picked.push(tokens[t]);
+      else break;
+    }
+    var outTok = cleanDangling(picked.join(' '));
+    if (outTok && cp(outTok) <= limit) return outTok;
+
+    // 단일 초장문 무공백 토큰인 경우에만 최후의 수단으로 limit 자 이내 유지
+    return Array.from(cur).slice(0, limit).join('').trim();
+  }
+
+  function stripInternalBackEndMeta(rawText) {
+    var s = String(rawText == null ? '' : rawText);
+    if (!s) return '';
+    return s
+      .replace(/[^.\n!?]*(?:유료\s*(?:코칭|강의|컨설팅|프로그램|상품|전환)|후속\s*(?:마케팅\s*)?(?:수주|매출|전환|계약|세일즈)|수익화(?:로|를|에)|내부\s*기획\s*의도|자연스럽게\s*(?:연결|전환|유도)(?:합니다|해요|됩니다|시켜|하도록))[^.\n!?]*[.!?]?/g, '')
+      .replace(/자연스럽게\s*(?:연결|전환|유도)(?:합니다|해요|됩니다|합니다\.)/g, '')
+      .replace(/\s{2,}/g, ' ')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+  }
+
+  function deduplicateHeroSlots(eyebrow, title) {
+    var eb = String(eyebrow || '').replace(/\s+/g, ' ').trim();
+    var tt = String(title || '').trim();
+    if (!eb || !tt) return { eyebrow: eb, title: tt };
+    // eyebrow의 핵심 명사구 추출 (구분자 · / | 앞 또는 전체)
+    var ebParts = eb.split(/\s*[·|\/]\s*/).map(function (x) { return x.trim(); }).filter(function (x) { return x.length >= 4; });
+    var flatTitle = tt.replace(/\r\n/g, '\n');
+    for (var i = 0; i < ebParts.length; i++) {
+      var phrase = ebParts[i];
+      var escPhrase = phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      var leadRe = new RegExp('^' + escPhrase + '(?:\\s*[,·:\\-]?\\s*|\\n+)');
+      if (leadRe.test(flatTitle)) {
+        var stripped = flatTitle.replace(leadRe, '').replace(/^(?:을|를|은|는|이|가|의|에|에서|으로|로|을\s*위한|를\s*위한)\s+/, '').trim();
+        if (Array.from(stripped.replace(/\n/g, '')).length >= 8) {
+          return { eyebrow: eb, title: stripped };
+        }
+      }
+      // 2어절 이상 공통 접두 구문 검사 (예: "2027 희망리턴패키지")
+      var ebWords = phrase.split(/\s+/).filter(Boolean);
+      if (ebWords.length >= 2) {
+        var twoWord = ebWords.slice(0, 2).join(' ');
+        if (twoWord.length >= 5) {
+          var escTwo = twoWord.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          var twoRe = new RegExp('^' + escTwo + '(?:\\s*[,·:\\-]?\\s*|\\n+)');
+          if (twoRe.test(flatTitle)) {
+            var stripped2 = flatTitle.replace(twoRe, '').replace(/^(?:을|를|은|는|이|가|의|에|에서|으로|로)\s+/, '').trim();
+            if (Array.from(stripped2.replace(/\n/g, '')).length >= 8) {
+              return { eyebrow: eb, title: stripped2 };
+            }
+          }
+        }
+      }
+    }
+    return { eyebrow: eb, title: tt };
+  }
+
+  function buildSection4SpaceVisualPromptKo(ctx) {
+    ctx = ctx || {};
+    var hay = [
+      ctx.brandName, ctx.subIndustry, ctx.topic, ctx.coreOffer, ctx.landingStyle, ctx.contextText
+    ].filter(Boolean).join(' ').toLowerCase();
+    var NO_PEOPLE_TAG = '(인물·얼굴 노출 없음 / NO people, NO human faces)';
+
+    if (/카페|커피|베이커리|디저트|식당|음식|요리|반찬|농산물|과일|식품/.test(hay)) {
+      return '따뜻한 자연광이 드는 정돈된 원목 테이블 위 깔끔한 세라믹 식기와 계절 오브제가 놓인 감성적인 공간 전경 실사 사진 ' + NO_PEOPLE_TAG;
+    }
+    if (/뷰티|에스테틱|공방|플라워|향수|캔들|도예|인테리어|스튜디오|필라테스|요가|웰니스/.test(hay)) {
+      return '부드러운 자연광이 스며드는 미니멀하고 정돈된 원목 스튜디오 공간과 린넨·세라믹 오브제 실사 사진 ' + NO_PEOPLE_TAG;
+    }
+    if (/특강|세미나|웨비나|워크숍|포럼|강연|모임|커뮤니티/.test(hay)) {
+      return '자연광이 드는 깔끔한 모던 세미나실 전경, 정돈된 원목 테이블 위 노트북과 깔끔한 무지 다이어리·만년필 실사 사진 ' + NO_PEOPLE_TAG;
+    }
+    if (/쇼핑몰|패션|브랜드|커머스|상품|패키지|선물/.test(hay)) {
+      return '따스한 자연광 아래 정갈하게 진열된 미니멀 쇼룸 공간과 감각적인 패키지 오브제 실사 사진 ' + NO_PEOPLE_TAG;
+    }
+    return '자연광이 드는 깔끔하고 신뢰감 있는 모던 비즈니스 상담 공간, 원목 테이블 위 노트북과 정돈된 무지 다이어리·따뜻한 조명 실사 사진 ' + NO_PEOPLE_TAG;
+  }
+
+  // 캠페인 초기 로드시 기본 영문 프롬프트 생성기 (초기 기본값 세팅 전용 · Zero-Industry-DNA)
   function buildEnglishImagePrompt(ctx) {
     ctx = ctx || {};
     var raw = String(ctx.customInstruction || ctx.copyText || '').trim();
     var slotRole = String(ctx.slotRole || 'hero');
     var hay = (raw + ' ' + (ctx.channelName || '') + ' ' + (ctx.title || '')).toLowerCase();
 
-    var subject = 'Modern editorial Korean lifestyle photography, warm natural sunlight, clean composition';
-    if (/상추|무농약|유기농|샐러드|채소|야채|농산물|농장|산지|직송/i.test(hay)) {
-      if (slotRole === 'slot2' || slotRole === 'solution') {
-        subject = 'Fresh gourmet green lettuce salad bowl and crisp organic farm vegetables arranged on a warm sunlit linen dining table, editorial food photography';
-      } else if (slotRole === 'slot3' || slotRole === 'trust') {
-        subject = 'Warm authentic scene of freshly harvested dewy organic green lettuce in a clean wooden harvest basket at a bright Korean eco-friendly farm at sunrise';
-      } else {
-        subject = 'Freshly harvested dewy organic green lettuce leaves with natural morning water droplets on a warm wooden kitchen table in soft morning sunlight, Market Kurly editorial food photography';
+    if (slotRole === 'slot3' || slotRole === 'trust') {
+      var spaceSubject = 'Warm sunlit modern South Korean consultation studio interior, tidy natural oak table with a sleek laptop, clean blank notebook, and warm architectural lighting, editorial architectural photography, NO people, NO human faces, NO portraits';
+      if (/카페|커피|베이커리|식당|음식|식품|농산물|과일/i.test(hay)) {
+        spaceSubject = 'Warm sunlit modern South Korean artisan table with handcrafted ceramic vessels, warm linen texture, and natural morning light, editorial still life photography, NO people, NO human faces';
+      } else if (/뷰티|공방|플라워|필라테스|요가|스튜디오|인테리어/i.test(hay)) {
+        spaceSubject = 'Calm sunlit modern South Korean wood-toned studio space with natural linen, stone textures, and soft botanical shadows, editorial interior photography, NO people, NO human faces';
       }
+      return ensureImagePromptSuffix(spaceSubject);
+    }
+
+    var subject = 'Modern editorial South Korean workspace and lifestyle scene, warm natural window sunlight, clean balanced composition';
+    if (/상추|무농약|유기농|샐러드|채소|야채|농산물|농장|산지|직송/i.test(hay)) {
+      subject = 'Freshly harvested dewy organic green vegetables on a warm wooden table in soft morning sunlight, editorial food photography';
     } else if (/식품|과일|반찬|도시락|베이커리|건강식|빵|디저트/i.test(hay)) {
       subject = 'Artisan fresh Korean gourmet food plated beautifully on ceramic dishware over a warm linen table in soft natural daylight, editorial food photography';
-    } else if (/k-pop|kpop|한국어|외국인|가사|korean/i.test(hay)) {
-      subject = 'Diverse young international students smiling together in a bright modern studio while listening to K-pop music with headphones and holding a sleek study workbook';
-    } else if (/수학|학원|오답노트|공부|성적|내신|입시|교육|학생/i.test(hay)) {
-      subject = 'Bright modern private academy classroom desk with a neatly organized study planner and textbook in warm natural daylight';
-    } else if (/유튜브|지식창업|웨비나|강의|크리에이터|코칭/i.test(hay)) {
-      subject = 'Confident content creator and online instructor in a sleek home studio with laptop, condenser microphone, and soft editorial lighting';
-    } else if (/세무|절세|법인|세법|회계|노무|법무|컨설팅/i.test(hay)) {
-      subject = 'Professional financial consultant in a minimalist executive office with warm sunlight and clean architectural lines';
-    } else if (/병원|건강검진|클리닉|의원|치과|한의원|진료/i.test(hay)) {
-      subject = 'Friendly doctor in a bright minimalist medical clinic consulting room with warm reassuring natural lighting';
+    } else if (/유튜브|지식창업|웨비나|특강|세미나|브랜딩|마케팅|컨설팅|사업계획서|창업|법인|세무|법무|노무/i.test(hay)) {
+      subject = 'Bright modern South Korean business seminar and advisory space with warm oak desk, sleek laptop, blank notebook, and natural morning sunlight, refined editorial photography';
     } else if (/뷰티|화장품|스킨케어|향수|캔들|도예|공방|요가|필라테스/i.test(hay)) {
       subject = 'Minimalist luxury beauty and wellness editorial still life with natural stone textures, warm linen, and soft golden hour shadows';
     } else if (/카페|매장|식당|음료|쿠폰|멤버십|원두/i.test(hay)) {
       subject = 'Cozy specialty coffee shop counter with artisan latte art, warm ambient pendant lights, and natural wooden textures';
     } else if (/쇼핑몰|패션|신상|코디|옷장|라이프스타일|화보|커머스/i.test(hay)) {
-      subject = 'Minimalist luxury fashion showroom with curated seasonal outfits on a sleek rack, soft studio lighting, editorial lookbook aesthetic';
+      subject = 'Minimalist luxury showroom with curated seasonal items on a sleek display, soft studio lighting, editorial lookbook aesthetic';
     }
 
     var roleDesc = '';
@@ -786,9 +940,7 @@
     } else if (slotRole === 'slot1' || slotRole === 'hero') {
       roleDesc = 'wide hero banner photography, inspiring main subject';
     } else if (slotRole === 'slot2' || slotRole === 'solution') {
-      roleDesc = 'tangible product and service editorial presentation, refined styling';
-    } else if (slotRole === 'slot3' || slotRole === 'trust') {
-      roleDesc = 'authentic positive lifestyle and trustworthy atmosphere';
+      roleDesc = 'tangible checklist and practical preparation editorial scene, refined styling';
     }
 
     if (raw && !/[\uAC00-\uD7A3]/.test(raw) && raw.length >= 15) {
@@ -1617,14 +1769,17 @@
       ] }
     };
     var sys = [
-      '당신은 고마워톡 수석 카피라이터입니다. 파트너님의 8가지 답변만을 재료로 캠페인 전체 문구를 100% 새로 작문하세요.',
-      '규칙: 1) 어떤 업종 샘플 문구도 복사하지 말고 오직 이번 답변에서 출발하세요. 2) 금지어(' + TOSS_BANNED_LIT + ')는 쓰지 마세요.',
-      '3) 알림톡(ALIMTALK · 1회차)에는 쿠폰/할인권/할인/특가/이벤트/무료증정 같은 광고성 단어 및 "채널 추가를 눌러주세요", "채널 추가 부탁드려요" 같은 채널 추가 유도 문구를 본문에 절대 쓰지 마세요(카카오 심사 반려 사유). 만약 파트너가 쿠폰·할인 혜택을 언급했다면 알림톡은 순수 정보성 접수 확인으로 작성하고, 쿠폰·할인 내용은 반드시 2회차(④ 첫 번째 광고 메시지) 본문과 버튼에 100% 정확히 반영하세요. 4) 시트 변수는 #{@시트명.필드명} 형식.',
-      '5) 말투(Step 3)와 언어(예: 한국어+영어 병기)를 모든 문구에 일관되게 반영하세요. 6) 신청 질문(Step 7)의 question_text는 반드시 "~할게요/~파악합니다/~질문해" 같은 파트너 시점 서술문이 아닌 실제 고객에게 묻는 정중한 1줄 질문(예: "선호하시는 사과 크기를 선택해 주세요.")으로 변환하고, 파트너가 따옴표(\'...\')·괄호·슬래시·"A와 B" 등으로 언급한 구체 선택지를 최우선 추출해 options에 그대로 넣으세요(최대 2문항).',
-      '7) [원포인트 맞춤 분기 절대 원칙 — 단 1개 핵심 회차 × 2종 대비 원고] 캠페인 전체에서 딱 1개 핵심 메시지 회차(기본: tab4_sequence 2회차)에만 has_spotlight_branch=true와 극명하게 대비되는 2종의 맞춤 원고 branch_pair(1순위 핵심 태그 선택지A vs 2순위 나머지 모두 선택지B)를 작성하고, 나머지 모든 회차(1회차·3회차 등)는 has_spotlight_branch=false 공통 단일 원고 1개로 작성하세요.',
-      '8) [기계식 단어 대입 100% 금지] "[예] 신청자 전용 가이드", "[모름] 집중 완성 로드맵", "선택하신 「예」 기준에 맞춰..."처럼 설문 보기 글자만 끼워 넣는 치환 문구를 절대 쓰지 마세요! 한국어 익숙도 "상"("한국어를 완벽히 마스터해 봅시다! 실전 고급 표현 3가지...") vs "하"("처음이어도 괜찮아요! 오늘 바로 써먹는 쉬운 기초 인사말부터...")처럼 대상 눈높이에 맞춰 카드 헤드라인·첫 문장 공감 화법·핵심 제공 가치·버튼명까지 완전히 다른 고품질 원고 2개를 작성하세요.',
-      '9) [알림톡 1 : 광고 3 황금 비율] 카톡 채널 친구 수가 늘어나는 원리에 맞춰 신청 즉시 알림톡(1회) + 후속 광고 메시지(이미지형/캐러셀 3회) 1:3 비율로 구성하고, 연재·챌린지·콘텐츠형이면 use_webzine=true, 쿠폰·행사 안내 위주면 false.',
-      '10) imagePrompt는 반드시 영어, "no text, no letters" 포함, 해당 구간 장면을 구체적으로.',
+      '당신은 고마워톡 수석 카피라이터입니다. 파트너님의 인터뷰 원문만을 유일한 재료(Source of Truth)로 캠페인 전체 문구를 100% 새로 작문하세요.',
+      '규칙: 1) [Zero-Industry-DNA 절대 원칙] 학원·아이 성적·문제집·오답·풀이 습관·병원·임상·원장님 등 특정 업종 샘플 문구를 절대 복사·혼입하지 말고 오직 이번 인터뷰 원문에서 출발하세요. 2) 금지어(' + TOSS_BANNED_LIT + ')는 쓰지 마세요.',
+      '3) [2층 정보 분리 원칙 — Front-end vs Back-end] 인터뷰 원문에서 고객에게 당장 제안하는 1차 핵심 오퍼(Front-end: 무료 특강, 사전 진단, 체크리스트 등)와 파트너의 내부 수익화/연계 목적(Back-end: 유료 코칭 전환, 후속 마케팅 수주 등)을 철저히 분리하세요. 히어로와 CTA에는 오직 고객 관점의 1차 오퍼 혜택만 담고, "자연스럽게 연결합니다" 같은 내부 기획 의도(메타 설명투)를 고객 카피에 절대 노출하지 마세요.',
+      '4) [슬롯 간 키워드 중복 방지] hero.tag(eyebrow 배지)에 사용한 핵심 명사구(예: 2027 희망리턴패키지)를 바로 아래 hero.title(대제목) 첫머리에 반복하지 마세요.',
+      '5) [admin_title(title_30chars) 30자 이하 필수] 신청페이지 타이틀(title_30chars)은 어드민에서 30자 초과 시 잘리므로 공백 포함 반드시 22~27자 이내(최대 30자 이하)의 완결된 제목으로 작성하세요.',
+      '6) [모바일 가독성 텍스트 다이어트] 히어로 대제목(hero.title) 최대 2줄·총 22자 이내, 히어로 부제(hero.subtitle) 최대 2줄·총 32자 이내, 섹션2(PAIN_POINT) 항목은 간결한 "핵심 포인트 — 짧은 보조문" 구조, 섹션2 하단 브릿지(bottom_quote) 최대 2줄·총 28자 이내(3~4줄 장문 금지), 섹션3(SOLUTION) 3단계는 "굵은 단계명 — 1줄 핵심 요약"으로 간결하게 작성하세요.',
+      '7) [대표 프로필 미첨부 시 인물 생성 금지] 파트너가 본인 프로필 사진을 첨부하지 않은 경우, 섹션4(TRUST_PROOF) 이미지 프롬프트에 가짜 AI 인물/얼굴을 절대 생성하지 말고, 해당 브랜드 톤에 맞는 인물 없는 정돈된 공간·오브제·분위기 실사 사진("NO people, NO human faces")으로 작성하세요.',
+      '8) 알림톡(ALIMTALK · 1회차)에는 쿠폰/할인권/할인/특가/이벤트/무료증정 같은 광고성 단어 및 "채널 추가를 눌러주세요", "채널 추가 부탁드려요" 같은 채널 추가 유도 문구를 본문에 절대 쓰지 마세요(카카오 심사 반려 사유). 만약 파트너가 쿠폰·할인 혜택을 언급했다면 알림톡은 순수 정보성 접수 확인으로 작성하고, 쿠폰·할인 내용은 반드시 2회차(④ 첫 번째 광고 메시지) 본문과 버튼에 100% 정확히 반영하세요. 시트 변수는 #{@시트명.필드명} 형식.',
+      '9) 말투(Step 3)와 파트너가 선택한 설득 스타일(landing_style) 및 언어(예: 한국어+영어 병기)를 모든 문구에 일관되게 반영하세요. 신청 질문(Step 7)의 question_text는 반드시 고객에게 묻는 정중한 1줄 질문으로 변환하고, 파트너가 명시한 선택지를 최우선 추출해 options에 넣으세요(최대 2문항).',
+      '10) [원포인트 맞춤 분기 절대 원칙 — 단 1개 핵심 회차 × 2종 대비 원고] 캠페인 전체에서 딱 1개 핵심 메시지 회차(기본: tab4_sequence 2회차)에만 has_spotlight_branch=true와 극명하게 대비되는 2종의 맞춤 원고 branch_pair를 작성하고, 나머지 모든 회차는 has_spotlight_branch=false 공통 단일 원고 1개로 작성하세요. 기계식 단어 대입("[예] 신청자 전용 가이드" 등) 100% 금지.',
+      '11) [알림톡 1 : 광고 3 황금 비율] 신청 즉시 알림톡(1회) + 후속 광고 메시지(이미지형/캐러셀 3회) 1:3 비율로 구성. imagePrompt는 반드시 영어, "no text, no letters" 포함.',
       '출력은 아래 스키마와 동일한 키 구조의 JSON 객체 하나만.'
     ].join('\n');
     var user = '[파트너님 답변]\n' + TOSS.formatAnswers(ctx.answers) +
@@ -1645,8 +1800,8 @@
     var themeEn = Engine_buildPrompt(topic + ' ' + target);
     return {
       tab1_basic_settings: {
-        thumbnail_500x280: { badge: tFirst(target || '신청 안내', 16), headline: tFirst(topic, 34), subtext: tFirst('카카오로 1초 신청 · ' + gift, 36), imagePrompt: themeEn },
-        title_30chars: tFirst('[신청] ' + topic, 30), description: tFirst(topic + ' — 카카오로 신청하고 ' + gift + '을(를) 받아보세요.', 120),
+        thumbnail_500x280: { badge: tFirst(target || '신청 안내', 16), headline: tFirst(topic, 26), subtext: tFirst('카카오로 1초 신청 · ' + gift, 32), imagePrompt: themeEn },
+        title_30chars: enforceAdminTitleLimit(topic, 30), description: tFirst(stripInternalBackEndMeta(topic + ' — 카카오로 신청하고 ' + gift + '을(를) 받아보세요.'), 120),
         apply_btn_text: '1초 만에 신청하기', cancel_btn_text: '소식 그만 받기 (신청취소)'
       },
       tab2_landing_content: { blocks_1000px: [
@@ -1884,22 +2039,10 @@
         { answer_text: '처음이라 기초부터 배우고 싶어요 (하)', tag: '기초입문', sheet_field: '고객진단.수준', sheet_value: '기초 입문' }
       ];
     }
-    if (/학원|수학|입시|내신|수능|성적|과외|공부|학생|초등|중등|고등/i.test(hay)) {
-      return [
-        { answer_text: '내신·상위권 심화 대비', tag: '심화내신', sheet_field: '고객진단.목표', sheet_value: '심화 내신' },
-        { answer_text: '기초 개념부터 차근차근 완성', tag: '기초개념', sheet_field: '고객진단.목표', sheet_value: '기초 개념' }
-      ];
-    }
     if (/정치|선거|후보|시장|의원|공약|유권자|개소식|캠프/i.test(hay)) {
       return [
         { answer_text: '광역교통·출퇴근 환경 개선', tag: '광역교통', sheet_field: '시민관심.현안', sheet_value: '광역교통' },
         { answer_text: '돌봄·교육·생활 복지 확충', tag: '생활복지', sheet_field: '시민관심.현안', sheet_value: '생활복지' }
-      ];
-    }
-    if (/병원|치과|임플란트|한의원|검진|진료|클리닉|의원|통증|피부/i.test(hay)) {
-      return [
-        { answer_text: '빠른 정밀 진단·치료 상담 희망', tag: '정밀진단', sheet_field: '진료상담.유형', sheet_value: '정밀 진단' },
-        { answer_text: '먼저 예방·관리 정보부터 알고 싶어요', tag: '예방관리', sheet_field: '진료상담.유형', sheet_value: '예방 관리' }
       ];
     }
     if (/교회|기독교|집회|부흥회|수련회|협회|동호회|커뮤니티|독서|러닝|모임/i.test(hay)) {
@@ -2094,23 +2237,6 @@
           btn: promoBtnOverride || (videoInfo.isVideo ? '▶ 기초 5문장 영상 보기' : '기초 5문장 따라하기')
         }
       };
-    } else if (/학원|수학|입시|내신|수능|성적|과외|공부|학생|초등|중등|고등/i.test(hay)) {
-      pair = {
-        adv: {
-          badge: '1등급 킬러 돌파 전략',
-          headline: '시험 시간 15분 줄이는 실전 오답 공식',
-          subtext: '상위권·수능 고난도 집중 대비',
-          body: '#{이름}님! 상위권 도약은 아는 문제를 빨리 넘기고 4점·킬러 문항의 함정을 끊어내는 데서 갈립니다. 실전 기출 오답 패턴 정리본과 집중반 로드맵을 확인해 보세요.' + promoSuffix,
-          btn: promoBtnOverride || (videoInfo.isVideo ? '▶ 킬러 문항 해설 보기' : '킬러 오답 공식 보기')
-        },
-        beg: {
-          badge: '개념 탄탄 기초 루틴',
-          headline: '아는 문제 실수부터 잡는 4주 개념 습관',
-          subtext: '기초 개념·연산 안정화 처방',
-          body: '#{이름}님! 기초 개념이 조금만 흔들려도 시험장에서 실수가 반복돼요. 무리한 선행 대신 연산 실수를 80% 줄이는 핵심 단원 체크표와 4주 기초 습관표부터 시작해 보세요.' + promoSuffix,
-          btn: promoBtnOverride || (videoInfo.isVideo ? '▶ 기초 개념 특강 보기' : '기초 개념 체크표 받기')
-        }
-      };
     } else if (/정치|선거|후보|시장|의원|공약|유권자|개소식|캠프/i.test(hay)) {
       pair = {
         adv: {
@@ -2126,23 +2252,6 @@
           subtext: '돌봄·교육·생활 SOC 밀착 개선',
           body: '#{이름}님! 거창한 구호보다 당장 가족과 이웃이 피부로 느끼는 돌봄·주차·생활 안전부터 바꾸겠습니다. 우리 동네 생활 밀착 공약 카드를 편하게 살펴보세요.',
           btn: videoInfo.isVideo ? '▶ 생활 공약 영상 보기' : '생활·복지 계획 보기'
-        }
-      };
-    } else if (/병원|치과|임플란트|한의원|검진|진료|클리닉|의원|통증|피부/i.test(hay)) {
-      pair = {
-        adv: {
-          badge: '정밀 진단·안심 치료 안내',
-          headline: '통증 부담 낮추는 단계별 정밀 진료 과정',
-          subtext: '전문의 책임 진료·투명한 치료 순서',
-          body: '#{이름}님! 막연한 걱정 때문에 진료 시기를 미루면 회복 기간과 부담이 커져요. 실제 정밀 검사부터 통증 완화 시술 과정까지 알기 쉽게 정리한 안내서를 보내드립니다.' + promoSuffix,
-          btn: promoBtnOverride || (videoInfo.isVideo ? '▶ 진료 과정 영상 보기' : '진료 과정 자세히 보기')
-        },
-        beg: {
-          badge: '방문 전 3분 자가 점검',
-          headline: '당장 내원하지 않아도 먼저 확인해 보세요',
-          subtext: '집에서 체크하는 사전 예방 관리법',
-          body: '#{이름}님, 아직 당장 치료를 결정하기 부담스러우시죠? 먼저 집에서 3분 만에 현재 상태를 가늠해 볼 수 있는 자가 점검표와 일상 관리 팁부터 편하게 받아보세요.' + promoSuffix,
-          btn: promoBtnOverride || (videoInfo.isVideo ? '▶ 예방 관리 영상 보기' : '3분 자가 점검표 보기')
         }
       };
     } else if (/카페|매장|식당|음료|빵|베이커리|쇼핑몰|패션|뷰티|식품|상추|반찬|원두|커머스|마켓|스토어/i.test(hay)) {
@@ -2510,11 +2619,18 @@
       var f = fb.tab2_landing_content.blocks_1000px[i];
       var o = Object.assign({}, f, b);
       o.step = i + 1;
+      if (o.step === 1) {
+        o.title = stripInternalBackEndMeta(o.title || '');
+        o.subtitle = stripInternalBackEndMeta(o.subtitle || '');
+        var deduped = deduplicateHeroSlots(o.tag || '', o.title || '');
+        o.tag = deduped.eyebrow;
+        o.title = deduped.title;
+      }
       if (o.step === 1 || o.step === 3 || o.step === 4) {
         o.show_visual = true;
         o.imagePrompt = ensureImagePromptSuffix(o.imagePrompt || f.imagePrompt);
       }
-      if (o.step === 5) o.arrow_text = String(o.arrow_text || f.arrow_text).replace(/\uBCF4\uB77C\uC0C9\s*/g, '');
+      if (o.step === 5) o.arrow_text = stripInternalBackEndMeta(String(o.arrow_text || f.arrow_text).replace(/\uBCF4\uB77C\uC0C9\s*/g, ''));
       return o;
     });
     th.imagePrompt = ensureImagePromptSuffix(th.imagePrompt || fT1.thumbnail_500x280.imagePrompt);
@@ -2685,8 +2801,8 @@
       brand_assets: { primary_color: gBa.primary_color || smartTheme.primary, secondary_color: gBa.secondary_color || smartTheme.secondary, font_theme: gBa.font_theme || 'modern', logo_base64: null, block_images_base64: { block_1: null, block_2: null, block_3: null, block_4: null, block_5: null } },
       tab1_basic_settings: {
         channel_name: channel,
-        thumbnail_500x280: th, title_30chars: tFirst(gT1.title_30chars || fT1.title_30chars, 30), description: gT1.description || fT1.description,
-        apply_btn_text: gT1.apply_btn_text || fT1.apply_btn_text, cancel_btn_text: gT1.cancel_btn_text || fT1.cancel_btn_text,
+        thumbnail_500x280: th, title_30chars: enforceAdminTitleLimit(gT1.title_30chars || fT1.title_30chars, 30), description: stripInternalBackEndMeta(gT1.description || fT1.description),
+        apply_btn_text: stripInternalBackEndMeta(gT1.apply_btn_text || fT1.apply_btn_text), cancel_btn_text: gT1.cancel_btn_text || fT1.cancel_btn_text,
         video_preview: videoInfo.isVideo ? { enabled: true, badge: videoInfo.badge, title: tFirst(th.headline + ' 소개 영상', 34), duration: '03:20', url: videoInfo.defaultUrl } : null,
         show_apply_btn: true, show_top_bar: true, form_only_mode: false, failure_notice_alimtalk: true, friendtalk_rescue_2times: true, marketing_consent_popup: true
       },
@@ -3908,7 +4024,7 @@
       if (essStyleKey === 'authority_expert') {
         q1List = [
           pShortPain
-            ? (pShortPain + '을(를) 임상 근거·체계로 정밀 점검하는 ' + pShortOffer + ' 진단·상담 신청페이지')
+            ? (pShortPain + '을(를) 객관적 근거·체계로 정밀 점검하는 ' + pShortOffer + ' 진단·상담 신청페이지')
             : (sub + ' 전문 시스템으로 정밀 진단하는 ' + pShortOffer + ' 1:1 상담 신청페이지'),
           pEarly + ' 핵심 기준과 ' + pLater + ' 전문 시스템을 비교 점검하고 1:1 정밀 상담을 예약하는 페이지',
           sub + ' 전문가가 검증된 원칙으로 정리한 ' + pShortOffer + ' 사전 진단·상담 신청페이지'
@@ -3947,7 +4063,7 @@
       q4List = [
         '1일 뒤 ' + pEarly + ' 일상 관찰·실천 핵심 가이드를 보내고, 3일 뒤 ' + pLater + ' 심화 안내와 1:1 상담 연결 메시지를 자동 발송합니다.',
         '1일 뒤 ' + tFirst(p1 || shortTopic, 16) + '·' + tFirst(p2 || '핵심 단서', 16) + ' 체크포인트, 4일 뒤 ' + tFirst(p4 || p3 || '실천 코칭', 20) + ', 7일 뒤 ' + tFirst(p5 || p6 || '개별 상담 안내', 20) + ' 시리즈를 발송합니다.',
-        '2일 뒤 실제 변화 사례와 ' + tFirst(p5 || p4 || '임상·전문 근거', 20) + '를 전하고, 5일 뒤 부담 없는 ' + sub + ' 맞춤 상담 안내를 자동 발송합니다.'
+        '2일 뒤 실제 변화 사례와 ' + tFirst(p5 || p4 || '검증된 전문 근거', 20) + '를 전하고, 5일 뒤 부담 없는 ' + sub + ' 맞춤 상담 안내를 자동 발송합니다.'
       ];
       q5List = [
         '이번 주 금요일 오전 10시에 ' + sub + ' ' + tFirst(pShortOffer, 22) + ' Q&A·상담 일정 안내를 신청자 전원에게 동시 발송합니다.',
@@ -3959,7 +4075,7 @@
       if (essStyleKey === 'authority_expert') {
         q1List = [
           "'" + stOffer + "' 핵심 원인을 전문 기준으로 정밀 진단하고 1:1 상담을 예약하는 신청페이지",
-          sub + " 검증된 3단계 전문 시스템과 임상 근거를 확인하고 맞춤 진단을 신청하는 페이지",
+          sub + " 검증된 3단계 전문 시스템과 핵심 근거를 확인하고 맞춤 진단을 신청하는 페이지",
           "'" + stOffer + "' 선택 기준 체크리스트를 확인하고 1:1 전문가 상담을 접수하는 신청페이지"
         ];
       } else if (essStyleKey === 'benefit_commerce') {
@@ -5248,8 +5364,17 @@
     var essTargetAudience = toCleanDisplayText(ctx.targetAudience || pConcept.targetAudience || csdEss.targetAudience || essPainPoint, '');
     var essConceptSummary = toCleanDisplayText(ctx.conceptSummary || pConcept.conceptSummary || csdEss.conceptSummary || essCoreOffer || A[1], '');
     var explicitStyleKey = normalizeLandingStyle(
-      ctx.landingStyle || pConcept.landingStyle || csdEss.landingStyle ||
+      ctx.landingStyle || (ctx.brand && ctx.brand.landing_style) || (brand && brand.landingStyle) ||
+      (ctx.tabs5Drafts && ctx.tabs5Drafts.tab1_landing && ctx.tabs5Drafts.tab1_landing.landing_style) ||
+      pConcept.landingStyle || csdEss.landingStyle ||
       (ctx.brainBriefing && (ctx.brainBriefing.selectedLandingStyle || ctx.brainBriefing.recommendedLandingStyle)) || ''
+    );
+    var partnerSelectedStyle = !!(
+      ctx.landingStyleSelectedByPartner ||
+      (ctx.brand && ctx.brand.landing_style) ||
+      (brand && brand.landingStyle) ||
+      (ctx.tabs5Drafts && ctx.tabs5Drafts.tab1_landing && ctx.tabs5Drafts.tab1_landing.landing_style) ||
+      ctx.landingStyle
     );
     var resolvedLandingStyle = explicitStyleKey || recommendLandingStyle({
       rawText: [A[1], essTargetAudience, essPainPoint, essCoreOffer, essKeyPillars.join(' ')].filter(Boolean).join(' '),
@@ -5263,6 +5388,12 @@
     }).key;
 
     master.meta.landing_style = resolvedLandingStyle;
+    master.meta.landing_style_source = partnerSelectedStyle ? 'partner' : (explicitStyleKey ? 'json' : 'inferred');
+    master.brand = Object.assign({}, master.brand || {}, {
+      landing_style: resolvedLandingStyle,
+      landing_style_source: master.meta.landing_style_source
+    });
+    master.brand_assets.landing_style = resolvedLandingStyle;
     if (master.tab2_landing_content) {
       master.tab2_landing_content.landing_style = resolvedLandingStyle;
     }
@@ -5495,9 +5626,20 @@
       }
     };
 
-    // Tab 1 '꼭 넣을 사진(must_use_images)'이 있고 Stage 4 사진이 비어 있으면 실제 삽입 슬롯에 자동 연결 (reference_images는 절대 삽입 금지!)
-    if (!photos.length && t1MustUse.length > 0) {
-      var mustUrls = t1MustUse.slice(0, 3).map(function (im) { return im.dataUrl; }).filter(Boolean);
+    // Tab 1 '꼭 넣을 사진(must_use_images)' + 대표 프로필 사진(role: "profile") 전용 바인딩 & 인물 없는 공간·분위기 AI 폴백
+    var profilePhotoMode = String(
+      t1In.profile_photo_mode ||
+      (brand && brand.profilePhotoMode) ||
+      ctx.profilePhotoMode ||
+      ''
+    ).trim();
+    var profileMustImg = t1MustUse.find(function (im) {
+      return im && im.dataUrl && (im.role === 'profile' || /본인\s*프로필|대표\s*프로필|강사\s*프로필|프로필/.test(String(im.roleTag || '')));
+    }) || null;
+    var nonProfileMustImgs = t1MustUse.filter(function (im) { return im !== profileMustImg; });
+
+    if (!photos.length && nonProfileMustImgs.length > 0) {
+      var mustUrls = nonProfileMustImgs.slice(0, 3).map(function (im) { return im.dataUrl; }).filter(Boolean);
       if (mustUrls.length) {
         master.brand_assets.photo_mode = 'uploaded';
         master.brand_assets.partner_photos = mustUrls.slice();
@@ -5507,8 +5649,86 @@
           if (blocks[0]) { blocks[0].visual_image = mustUrls[0]; blocks[0].visual_source = 'partner_upload'; }
         }
         if (mustUrls[1] && blocks[2]) { blocks[2].visual_image = mustUrls[1]; blocks[2].visual_source = 'partner_upload'; }
-        if (mustUrls[2] && blocks[3]) { blocks[3].visual_image = mustUrls[2]; blocks[3].visual_source = 'partner_upload'; }
       }
+    }
+
+    // 4단 신뢰(section4_trust) 프로필 사진 vs 인물 없는 공간·분위기 사진 자동 분기
+    var spacePromptKo = buildSection4SpaceVisualPromptKo({
+      brandName: finalBrand,
+      subIndustry: ctx.subIndustry || essRefinedCat || '',
+      topic: A[1] || '',
+      coreOffer: essCoreOffer || '',
+      landingStyle: resolvedLandingStyle,
+      contextText: [A[1], essTargetAudience, essCoreOffer].filter(Boolean).join(' ')
+    });
+    var section4Visual = null;
+    if (profileMustImg && profileMustImg.dataUrl && profilePhotoMode !== 'space_ai') {
+      section4Visual = {
+        show: true,
+        source: 'partner_upload',
+        role: 'profile',
+        image: profileMustImg.dataUrl,
+        no_people: false,
+        prompt_ko: ''
+      };
+      if (blocks[3]) {
+        blocks[3].show_visual = true;
+        blocks[3].visual_image = profileMustImg.dataUrl;
+        blocks[3].visual_source = 'partner_upload';
+        blocks[3].role = 'profile';
+        blocks[3].layout = 'profile_card';
+      }
+      master.brand_assets.profile_photo_mode = 'upload';
+    } else {
+      section4Visual = {
+        show: true,
+        source: 'ai',
+        role: 'space_atmosphere',
+        image: null,
+        no_people: true,
+        prompt_ko: spacePromptKo
+      };
+      if (blocks[3]) {
+        blocks[3].show_visual = true;
+        if (blocks[3].visual_source !== 'partner_upload' || profilePhotoMode === 'space_ai') {
+          blocks[3].visual_image = null;
+          blocks[3].visual_source = 'ai';
+        }
+        blocks[3].no_people = true;
+        blocks[3].prompt_ko = spacePromptKo;
+        blocks[3].imagePrompt = buildEnglishImagePrompt({ customInstruction: [finalBrand, ctx.subIndustry, A[1]].join(' '), slotRole: 'slot3' });
+      }
+      master.brand_assets.profile_photo_mode = 'space_ai';
+    }
+
+    // admin_title 30자 이하 자동 보장 + tab1_landing 정규화 미러링
+    if (master.tab1_basic_settings) {
+      master.tab1_basic_settings.title_30chars = enforceAdminTitleLimit(master.tab1_basic_settings.title_30chars || finalBrand, 30);
+    }
+    if (blocks[0]) {
+      blocks[0].title = stripInternalBackEndMeta(blocks[0].title || '');
+      blocks[0].subtitle = stripInternalBackEndMeta(blocks[0].subtitle || '');
+      var dedupHero = deduplicateHeroSlots(blocks[0].tag || '', blocks[0].title || '');
+      blocks[0].tag = dedupHero.eyebrow;
+      blocks[0].title = dedupHero.title;
+    }
+    master.tab1_landing = {
+      admin_title: (master.tab1_basic_settings && master.tab1_basic_settings.title_30chars) || enforceAdminTitleLimit(finalBrand, 30),
+      landing_style: resolvedLandingStyle,
+      hero: {
+        eyebrow: (blocks[0] && blocks[0].tag) || '',
+        title: (blocks[0] && blocks[0].title) || '',
+        subtitle: (blocks[0] && blocks[0].subtitle) || ''
+      },
+      section4_trust: {
+        title: (blocks[3] && blocks[3].title) || '',
+        stat_highlight: (blocks[3] && blocks[3].stat_highlight) || '',
+        visual: section4Visual
+      }
+    };
+    if (tabs5Drafts && tabs5Drafts.tab1_landing) {
+      tabs5Drafts.tab1_landing.landing_style = resolvedLandingStyle;
+      tabs5Drafts.tab1_landing.profile_photo_mode = master.brand_assets.profile_photo_mode;
     }
 
     // Tab 3/4/5 실제 연결 링크(actual_links)가 입력되었으면 해당 알림톡/후속/날짜지정 버튼에 반영
@@ -5581,10 +5801,25 @@
         }).filter(Boolean)
       : [];
 
+    var selectedStyle = normalizeLandingStyle(
+      ctx.landingStyle || (ctx.brand && ctx.brand.landing_style) || (ctx.brandAssets && ctx.brandAssets.landingStyle) ||
+      (ctx.tabs5Drafts && ctx.tabs5Drafts.tab1_landing && ctx.tabs5Drafts.tab1_landing.landing_style) || ''
+    );
+    var selectedStyleMeta = selectedStyle ? LANDING_PERSUASION_STYLES[selectedStyle] : null;
+    var profMode = String(
+      (ctx.tabs5Drafts && ctx.tabs5Drafts.tab1_landing && ctx.tabs5Drafts.tab1_landing.profile_photo_mode) ||
+      ctx.profilePhotoMode || 'space_ai'
+    );
     var genNotes = (ctx.notes || []).concat([
       '선택 분야: ' + (sec ? sec.title : '') + ' / 세부 업종: ' + (ctx.subIndustry || ''),
       '선택 운영 흐름: ' + (flow ? flow.title : '')
     ]);
+    if (selectedStyleMeta) {
+      genNotes.push('🎯 파트너 선택 랜딩 설득 스타일(brand.landing_style): ' + selectedStyleMeta.key + ' (' + selectedStyleMeta.label + ' — ' + selectedStyleMeta.ctaTone + ')');
+    }
+    genNotes.push(profMode === 'upload'
+      ? '📸 대표/전문가 본인 프로필 사진 첨부됨 (section4_trust에 파트너 업로드 이미지 사용)'
+      : '🌿 대표 프로필 사진 미첨부 — section4_trust 이미지는 인물·얼굴 없는 공간·오브제·분위기 실사 사진(NO people, NO human faces)으로 프롬프트 작성 필수');
     if (customGoal) {
       genNotes.push('★ 파트너가 STEP 2에서 직접 입력한 최우선 주관식 목표: ' + customGoal);
     }
@@ -5866,9 +6101,9 @@
       label: '권위·전문가형',
       shortLabel: '권위·전문가',
       icon: '🏛️',
-      badge: '임상·체계 검증',
-      bestFor: '실력·임상 근거·체계 검증이 중요한 타깃 (예: 타 기관 전원 고민, 전문 기관)',
-      flow: ['정밀 문제 진단', '차별화된 3단계 전문 시스템', '임상 근거·원장 원칙', '정밀 상담 대상', '1:1 진단·상담 예약'],
+      badge: '전문·체계 검증',
+      bestFor: '실력·객관적 근거·체계 검증이 중요한 타깃 (예: 전문 컨설팅, 진단, 전문 기관)',
+      flow: ['정밀 문제 진단', '차별화된 3단계 전문 시스템', '검증된 근거·현장 원칙', '정밀 상담 대상', '1:1 진단·상담 예약'],
       ctaTone: '전문 기준 점검 및 1:1 진단·상담 예약'
     },
     benefit_commerce: {
@@ -5974,7 +6209,7 @@
 
     var reasons = {
       empathy_story: '불안·망설임이 큰 고객의 마음을 먼저 안심시키고 부담 없이 가이드를 신청하게 이끄는 구조가 가장 잘 맞아요.',
-      authority_expert: '실력·임상 근거와 체계적인 전문 시스템을 신뢰감 있게 검증받아야 하는 고객에게 가장 설득력이 높아요.',
+      authority_expert: '실력·객관적 근거와 체계적인 전문 시스템을 신뢰감 있게 검증받아야 하는 고객에게 가장 설득력이 높아요.',
       benefit_commerce: '핵심 혜택과 차별화 특장점을 직관적으로 보여줘 빠른 체험·신청 전환을 이끄는 데 가장 효과적이에요.',
       event_recruit: '참여 대상과 핵심 커리큘럼·특전을 한눈에 정리해 선착순 신청을 유도하는 모집 구조가 가장 잘 어울려요.'
     };
@@ -6589,7 +6824,7 @@
     }
 
     if (tone && tone.key === 'pro') {
-      var proReply = '전문성과 신뢰감이 돋보이는 구성으로 다듬어 볼게요! **고객이 겪는 문제의 구조적 원인을 정밀하게 진단**하고, **차별화된 3단계 전문 시스템과 임상 근거·원칙**을 선명하게 보여줘 1:1 정밀 상담으로 이끄는 권위·전문가 컨셉은 어떠세요?';
+      var proReply = '전문성과 신뢰감이 돋보이는 구성으로 다듬어 볼게요! **고객이 겪는 문제의 구조적 원인을 정밀하게 진단**하고, **차별화된 3단계 전문 시스템과 검증된 근거·원칙**을 선명하게 보여줘 1:1 정밀 상담으로 이끄는 권위·전문가 컨셉은 어떠세요?';
       var proTopic = shortBiz + ' 전문가 진단 & 맞춤형 1:1 컨설팅 신청';
       return {
         toneStyle: tone.label,
@@ -8020,11 +8255,19 @@
   RagInterviewEngine.LANDING_PERSUASION_STYLES = LANDING_PERSUASION_STYLES;
   RagInterviewEngine.normalizeLandingStyle = normalizeLandingStyle;
   RagInterviewEngine.recommendLandingStyle = recommendLandingStyle;
+  RagInterviewEngine.enforceAdminTitleLimit = enforceAdminTitleLimit;
+  RagInterviewEngine.stripInternalBackEndMeta = stripInternalBackEndMeta;
+  RagInterviewEngine.deduplicateHeroSlots = deduplicateHeroSlots;
+  RagInterviewEngine.buildSection4SpaceVisualPromptKo = buildSection4SpaceVisualPromptKo;
   RagInterviewEngine.stripPhaseAFlowMentions = stripPhaseAFlowMentions;
   CONSULT.LANDING_STYLE_KEYS = LANDING_STYLE_KEYS;
   CONSULT.LANDING_PERSUASION_STYLES = LANDING_PERSUASION_STYLES;
   CONSULT.normalizeLandingStyle = normalizeLandingStyle;
   CONSULT.recommendLandingStyle = recommendLandingStyle;
+  CONSULT.enforceAdminTitleLimit = enforceAdminTitleLimit;
+  CONSULT.stripInternalBackEndMeta = stripInternalBackEndMeta;
+  CONSULT.deduplicateHeroSlots = deduplicateHeroSlots;
+  CONSULT.buildSection4SpaceVisualPromptKo = buildSection4SpaceVisualPromptKo;
   CONSULT.stripPhaseAFlowMentions = stripPhaseAFlowMentions;
   CONSULT.ensureFutureDateYmd = ensureFutureDateYmd;
   CONSULT.defaultFutureDateStr = defaultFutureDateStr;

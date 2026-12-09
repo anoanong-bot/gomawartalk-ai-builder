@@ -6549,6 +6549,100 @@ html.flag-hide-final-photo #stage4-photo-card,
   flex-direction: column;
   gap: 8px;
 }
+/* V5.3: 인터뷰봇 4대 설득 스타일 1클릭 선택 카드 + 대표 프로필 사진 여부 질문 */
+.hitl-style-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+@media (max-width: 420px) {
+  .hitl-style-grid { grid-template-columns: 1fr; }
+}
+.hitl-style-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 12px 12px;
+  border-radius: 12px;
+  background: #FFFFFF;
+  border: 1.5px solid #E2E8F0;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+}
+.hitl-style-card:hover { border-color: #94A3B8; background: #F8FAFC; }
+.hitl-style-card.is-selected {
+  border-color: #4F46E5;
+  background: #EEF2FF;
+  box-shadow: 0 4px 14px -6px rgba(79, 70, 229, 0.35);
+}
+.hitl-style-card-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: #0F172A;
+  line-height: 1.35;
+  word-break: keep-all;
+}
+.hitl-style-card.is-selected .hitl-style-card-title { color: #3730A3; }
+.hitl-style-card-desc {
+  font-size: 12px;
+  font-weight: 500;
+  color: #475569;
+  line-height: 1.4;
+  word-break: keep-all;
+}
+.hitl-memo-one-line {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid #CBD5E1;
+  background: #FFFFFF;
+  font-size: 13px;
+  color: #0F172A;
+  line-height: 1.45;
+}
+.hitl-memo-one-line:focus { outline: none; border-color: #4F46E5; box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14); }
+.hitl-profile-choice-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+@media (max-width: 420px) {
+  .hitl-profile-choice-grid { grid-template-columns: 1fr; }
+}
+.hitl-profile-choice-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  background: #FFFFFF;
+  border: 1.5px solid #CBD5E1;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+.hitl-profile-choice-btn.is-selected {
+  border-color: #059669;
+  background: #ECFDF5;
+  box-shadow: 0 4px 12px -6px rgba(5, 150, 105, 0.3);
+}
+.hitl-profile-choice-btn b { font-size: 13px; font-weight: 800; color: #0F172A; line-height: 1.35; word-break: keep-all; }
+.hitl-profile-choice-btn.is-selected b { color: #065F46; }
+.hitl-profile-choice-btn span { font-size: 11.5px; color: #475569; line-height: 1.35; word-break: keep-all; }
+.hitl-profile-space-note {
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: #F0FDF4;
+  border: 1px solid #BBF7D0;
+  color: #166534;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.45;
+  word-break: keep-all;
+}
 .hitl-photo-subcard.is-ref-block {
   background: #F8FAFF;
   border-color: #DBEAFE;
@@ -7847,6 +7941,8 @@ function createEmptyTabs5Drafts() {
       draft_copy: '',
       partner_edited: false,
       partner_memo: '',
+      landing_style: '',
+      profile_photo_mode: 'space_ai', // 'upload' | 'space_ai' (기본: 인물 없는 공간·분위기 사진 폴백)
       must_use_images: [],
       reference_images: [],
       photo_mode: 'ai_auto', // 'uploaded' | 'ai_auto'
@@ -7899,6 +7995,7 @@ const ST = {
   phaseAHistory: [],
   phaseAConcept: { refinedCategory: '', category6: '', category6Label: '', toneStyle: '', campaignConcept: '', consultingReply: '', flowPreview: '', targetAudience: '', targetPainPoint: '', coreOffer: '', conceptSummary: '', conversionGoal: '', landingStyle: '', keyPillars: [] },
   landingStyle: '',
+  landingStyleSelectedByPartner: false,
   isSending: false,
   lastSentText: '',
   lastSentAt: 0,
@@ -12969,7 +13066,9 @@ async function generateAndSubmitCampaign() {
       customScenarioData: ST.customScenarioData,
       phaseAConcept: ST.phaseAConcept,
       brainBriefing: ST.brainBriefing,
-      landingStyle: ST.landingStyle || (ST.phaseAConcept && ST.phaseAConcept.landingStyle) || (ST.brainBriefing && (ST.brainBriefing.selectedLandingStyle || ST.brainBriefing.recommendedLandingStyle)) || '',
+      landingStyle: (ST.tabs5Drafts && ST.tabs5Drafts.tab1_landing && ST.tabs5Drafts.tab1_landing.landing_style) || ST.landingStyle || (ST.phaseAConcept && ST.phaseAConcept.landingStyle) || (ST.brainBriefing && (ST.brainBriefing.selectedLandingStyle || ST.brainBriefing.recommendedLandingStyle)) || '',
+      landingStyleSelectedByPartner: !!(ST.landingStyleSelectedByPartner || (ST.tabs5Drafts && ST.tabs5Drafts.tab1_landing && ST.tabs5Drafts.tab1_landing.landing_style)),
+      profilePhotoMode: (ST.tabs5Drafts && ST.tabs5Drafts.tab1_landing && ST.tabs5Drafts.tab1_landing.profile_photo_mode) || 'space_ai',
       category6: toCleanDisplayText((ST.phaseAConcept && ST.phaseAConcept.category6) || (ST.brainBriefing && ST.brainBriefing.category6), ''),
       conversionGoal: toCleanDisplayText((ST.phaseAConcept && ST.phaseAConcept.conversionGoal) || (ST.brainBriefing && ST.brainBriefing.conversionGoal), ''),
       rawInterviewLog: Array.isArray(ST.rawInterviewLog) ? ST.rawInterviewLog.slice() : [],
@@ -14662,6 +14761,13 @@ const PHASE_B_CHAT_PROMPTS = {
 const HITL_ROLE_CHIPS_MUST = ['메인/배경', '본인 프로필', '로고', '매장/현장', '상품/서비스', '혜택/자료', '후기/인증'];
 const HITL_ROLE_CHIPS_REF = ['전체 구성', '분위기·색감', '문구 톤'];
 const MAX_LANDING_MUST_USE_PHOTOS = 3;
+// V5.3: 4대 설득 스타일 1클릭 선택 카드 (마케팅 전문용어 없이 파트너 일상어 1:1 매핑)
+const PARTNER_STYLE_CHOICES_4 = [
+  { key: 'authority_expert', icon: '🏛️', title: '신뢰감 있는 전문가 느낌', desc: '체계적인 기준과 전문성을 차분하게 보여줘요' },
+  { key: 'empathy_story', icon: '💛', title: '따뜻하게 고민을 들어주는 느낌', desc: '고객의 막막함에 공감하고 부담 없이 안내해요' },
+  { key: 'benefit_commerce', icon: '🎁', title: '혜택과 강점이 한눈에 보이는 느낌', desc: '받게 될 장점과 특별 구성을 직관적으로 강조해요' },
+  { key: 'event_recruit', icon: '📣', title: '함께 참여하고 싶어지는 모임·특강 느낌', desc: '일정·순서·참여 이유를 알차게 정리해 신청을 이끌어요' }
+];
 
 function syncLandingPhotosToBrandAssets(opts) {
   opts = opts || {};
@@ -14726,19 +14832,93 @@ function enrichMasterPhotoPayload(master) {
   master.brand_assets.partner_photo_meta = mustImgs.map((im, idx) => ({
     slot: idx + 1,
     id: String(im.id || ('must_' + (idx + 1))),
+    role: String(im.role || (im.roleTag === '본인 프로필' ? 'profile' : '')),
     roleTag: String(im.roleTag || ''),
     caption: String(im.caption || ''),
     fileName: String(im.fileName || ''),
     kb: Number(im.kb) || 0
   }));
   master.brand_assets.reference_image_count = refImgs.length;
+
+  // V5.3: 4대 설득 스타일(brand.landing_style) + 대표 프로필 vs 인물 없는 공간·분위기 사진 직결 보장
+  const t1Draft = (ST.tabs5Drafts && ST.tabs5Drafts.tab1_landing) || {};
+  const chosenStyle = (t1Draft.landing_style || ST.landingStyle || (master.meta && master.meta.landing_style) || 'empathy_story');
+  const stylePickedByPartner = !!(ST.landingStyleSelectedByPartner || t1Draft.landing_style);
+  master.brand = Object.assign({}, master.brand || {}, {
+    landing_style: chosenStyle,
+    landing_style_source: stylePickedByPartner ? 'partner' : ((master.meta && master.meta.landing_style_source) || 'inferred')
+  });
+  master.brand_assets.landing_style = chosenStyle;
+  if (master.meta) {
+    master.meta.landing_style = chosenStyle;
+    if (stylePickedByPartner) master.meta.landing_style_source = 'partner';
+  }
+  if (master.tab2_landing_content) {
+    master.tab2_landing_content.landing_style = chosenStyle;
+  }
+
+  const profileImg = mustImgs.find(im => im && im.dataUrl && (im.role === 'profile' || im.roleTag === '본인 프로필'));
+  const profMode = (t1Draft.profile_photo_mode === 'upload' && profileImg) ? 'upload' : (t1Draft.profile_photo_mode || (profileImg ? 'upload' : 'space_ai'));
+  master.brand_assets.profile_photo_mode = profMode;
+  if (!master.tab1_landing) master.tab1_landing = {};
+  if (!master.tab1_landing.section4_trust) master.tab1_landing.section4_trust = {};
+  const blocks = (master.tab2_landing_content && Array.isArray(master.tab2_landing_content.blocks_1000px)) ? master.tab2_landing_content.blocks_1000px : [];
+  if (profMode === 'upload' && profileImg) {
+    master.tab1_landing.section4_trust.visual = {
+      show: true,
+      source: 'partner_upload',
+      role: 'profile',
+      image: profileImg.dataUrl,
+      no_people: false,
+      prompt_ko: ''
+    };
+    if (blocks[3]) {
+      blocks[3].show_visual = true;
+      blocks[3].visual_image = profileImg.dataUrl;
+      blocks[3].visual_source = 'partner_upload';
+      blocks[3].role = 'profile';
+      blocks[3].no_people = false;
+      blocks[3].layout = 'profile_card';
+    }
+  } else {
+    const spacePrompt = (Consult && typeof Consult.buildSection4SpaceVisualPromptKo === 'function')
+      ? Consult.buildSection4SpaceVisualPromptKo({
+          brandName: ST.brandName || (master.meta && master.meta.brand_name) || '',
+          subIndustry: ST.subIndustry || '',
+          topic: (ST.answers && ST.answers[1]) || '',
+          landingStyle: chosenStyle
+        })
+      : '자연광이 드는 깔끔하고 신뢰감 있는 모던 비즈니스 상담 공간, 원목 테이블 위 노트북과 정돈된 무지 다이어리 실사 사진 (인물·얼굴 노출 없음 / NO people, NO human faces)';
+    master.tab1_landing.section4_trust.visual = {
+      show: true,
+      source: 'ai',
+      role: 'space_atmosphere',
+      image: null,
+      no_people: true,
+      prompt_ko: spacePrompt
+    };
+    if (blocks[3]) {
+      blocks[3].show_visual = true;
+      blocks[3].visual_image = null;
+      blocks[3].visual_source = 'ai';
+      blocks[3].no_people = true;
+      blocks[3].prompt_ko = spacePrompt;
+    }
+  }
+  master.tab1_landing.landing_style = chosenStyle;
+  master.tab1_landing.admin_title = (master.tab1_basic_settings && master.tab1_basic_settings.title_30chars) || '';
+
   if (master.tabs_5_drafts && master.tabs_5_drafts.tab1_landing) {
     master.tabs_5_drafts.tab1_landing.photo_mode = resolvedPhotoMode;
     master.tabs_5_drafts.tab1_landing.ai_photo_auto = resolvedAiAuto;
+    master.tabs_5_drafts.tab1_landing.landing_style = chosenStyle;
+    master.tabs_5_drafts.tab1_landing.profile_photo_mode = profMode;
   }
   if (master.meta && master.meta.hitl_draft_pack && master.meta.hitl_draft_pack.tabs_5_drafts && master.meta.hitl_draft_pack.tabs_5_drafts.tab1_landing) {
     master.meta.hitl_draft_pack.tabs_5_drafts.tab1_landing.photo_mode = resolvedPhotoMode;
     master.meta.hitl_draft_pack.tabs_5_drafts.tab1_landing.ai_photo_auto = resolvedAiAuto;
+    master.meta.hitl_draft_pack.tabs_5_drafts.tab1_landing.landing_style = chosenStyle;
+    master.meta.hitl_draft_pack.tabs_5_drafts.tab1_landing.profile_photo_mode = profMode;
   }
   return master;
 }
@@ -14780,11 +14960,13 @@ function addHitlImageItem(tabKey, imgObj) {
       return null;
     }
   }
+  const isProfileRole = imgObj.role === 'profile' || imgObj.roleTag === '본인 프로필';
   const item = {
     id: imgObj.id || ('himg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
     dataUrl: String(imgObj.dataUrl || ''),
     usage: usage,
-    roleTag: String(imgObj.roleTag || (usage === 'must_use' ? HITL_ROLE_CHIPS_MUST[0] : HITL_ROLE_CHIPS_REF[0])),
+    role: isProfileRole ? 'profile' : String(imgObj.role || ''),
+    roleTag: isProfileRole ? '본인 프로필' : String(imgObj.roleTag || (usage === 'must_use' ? HITL_ROLE_CHIPS_MUST[0] : HITL_ROLE_CHIPS_REF[0])),
     caption: String(imgObj.caption || ''),
     fileName: String(imgObj.fileName || '이미지'),
     kb: Number(imgObj.kb) || 0
@@ -14794,6 +14976,9 @@ function addHitlImageItem(tabKey, imgObj) {
       if (!Array.isArray(td.reference_images)) td.reference_images = [];
       td.reference_images.push(item);
     } else {
+      if (isProfileRole) {
+        td.profile_photo_mode = 'upload';
+      }
       td.must_use_images.push(item);
     }
     if (typeof syncLandingPhotosToBrandAssets === 'function') syncLandingPhotosToBrandAssets({ fromLanding: true });
@@ -14871,7 +15056,7 @@ function renderHitlSingleImageCardHtml(img, idxLabel, isTab1) {
   const customTagHtml = (isTab1 && isMust)
     ? '<div class="hitl-custom-tag-row">' +
         '<span class="hitl-custom-tag-lbl">🏷️ 꼬리(태그)</span>' +
-        '<input type="text" class="hitl-custom-tag-in" data-img-custom-tag="' + esc(img.id) + '" value="' + esc(img.roleTag || '') + '" placeholder="직접 입력 가능 (예: 원장님, 시술 전후)">' +
+        '<input type="text" class="hitl-custom-tag-in" data-img-custom-tag="' + esc(img.id) + '" value="' + esc(img.roleTag || '') + '" placeholder="직접 입력 가능 (예: 본인 프로필, 매장 전경, 제품 사진)">' +
       '</div>'
     : '';
   return '' +
@@ -14935,12 +15120,39 @@ function renderHitlImagesBlockHtml(tabKey) {
         '</span>' +
       '</button>';
 
+    const profilePhotoMode = td.profile_photo_mode === 'upload' ? 'upload' : 'space_ai';
+    const profileImgItem = mustList.find(im => im && (im.role === 'profile' || im.roleTag === '본인 프로필')) || null;
+
+    const profileQuestionHtml =
+      '<div class="hitl-photo-subcard" data-profile-photo-question="1">' +
+        '<div class="hitl-photo-subhead">' +
+          '<span>👤 전문가 소개 영역에 파트너님(대표·강사) 본인 프로필 사진을 넣으실까요?</span>' +
+        '</div>' +
+        '<div class="hitl-profile-choice-grid">' +
+          '<button type="button" class="hitl-profile-choice-btn' + (profilePhotoMode === 'upload' ? ' is-selected' : '') + '" data-profile-photo-choice="upload">' +
+            '<b>📸 네, 프로필 사진 첨부할게요</b>' +
+            '<span>올려주신 본인 프로필 사진을 소개 영역에 배치해요</span>' +
+          '</button>' +
+          '<button type="button" class="hitl-profile-choice-btn' + (profilePhotoMode === 'space_ai' ? ' is-selected' : '') + '" data-profile-photo-choice="space_ai">' +
+            '<b>🌿 아니요, 인물 없이 공간·분위기 사진으로 할게요</b>' +
+            '<span>가짜 AI 인물 없이 깔끔한 공간·오브제 실사로 채워요</span>' +
+          '</button>' +
+        '</div>' +
+        (profilePhotoMode === 'upload'
+          ? ('<button type="button" class="hitl-upload-btn must-use" data-upload-usage="profile" data-upload-tab="tab1_landing"' + (mustFull && !profileImgItem ? ' disabled' : '') + '>' +
+              (profileImgItem ? '✅ 본인 프로필 사진 첨부 완료 (교체·추가 가능)' : '📸 대표/강사 본인 프로필 사진 올리기') +
+            '</button>')
+          : '<div class="hitl-profile-space-note">✨ 인물·얼굴 없는 정돈된 공간·오브제·분위기 실사 사진으로 자동 준비해 드려요. (가짜 AI 인물 얼굴 미생성)</div>') +
+      '</div>';
+
     return '' +
       '<div class="hitl-section-box" data-hitl-images-box="tab1_landing">' +
         '<div class="hitl-section-head">' +
           '<span>🖼️ 신청페이지 사진 · 참고 이미지 (선택)</span>' +
           '<span style="font-size:11px;color:#64748B;font-weight:700">실사 ' + mustCount + '/3 · 참고 ' + refList.length + '장</span>' +
         '</div>' +
+
+        profileQuestionHtml +
 
         '<!-- 1) 꼭 넣을 실제 사진 (최대 3장 · 꼬리/태그 + AI 실사 자동 생성 통합) -->' +
         '<div class="hitl-photo-subcard" data-landing-must-photo-box="1">' +
@@ -15021,6 +15233,21 @@ function renderHitlActualLinksBlockHtml(tabKey) {
 function renderHitlPartnerMemoHtml(tabKey) {
   if (!ST.tabs5Drafts) ST.tabs5Drafts = createEmptyTabs5Drafts();
   const td = ST.tabs5Drafts[tabKey] || {};
+  if (tabKey === 'tab1_landing') {
+    const selectedStyle = td.landing_style || ST.landingStyle || (ST.phaseAConcept && ST.phaseAConcept.landingStyle) || '';
+    const cardsHtml = PARTNER_STYLE_CHOICES_4.map(st =>
+      '<button type="button" class="hitl-style-card' + (selectedStyle === st.key ? ' is-selected' : '') + '" data-partner-style-pick="' + esc(st.key) + '">' +
+        '<span class="hitl-style-card-title">' + st.icon + ' ' + esc(st.title) + '</span>' +
+        '<span class="hitl-style-card-desc">' + esc(st.desc) + '</span>' +
+      '</button>'
+    ).join('');
+    return '' +
+      '<div class="hitl-section-box" data-partner-memo-box="tab1_landing" data-partner-style-box="1">' +
+        '<div class="hitl-section-head"><span>🎨 우리 고객에게 어떤 분위기로 다가가고 싶으신가요?</span></div>' +
+        '<div class="hitl-style-grid">' + cardsHtml + '</div>' +
+        '<input type="text" class="hitl-memo-one-line" id="tab-partner-memo" data-partner-memo="tab1_landing" value="' + esc(td.partner_memo || '') + '" placeholder="꼭 강조하거나 피하고 싶은 표현이 있다면 한 줄만 적어주세요 · 비워두셔도 바로 완성됩니다">' +
+      '</div>';
+  }
   return '' +
     '<div class="hitl-section-box" data-partner-memo-box="' + esc(tabKey) + '">' +
       '<div class="hitl-section-head"><span>📝 전문가에게 전달할 요청 메모 (선택)</span></div>' +
@@ -15032,10 +15259,34 @@ function bindHitlTabControls(sh, tabKey, rerenderFn) {
   if (!sh || !ST.tabs5Drafts || !ST.tabs5Drafts[tabKey]) return;
   const td = ST.tabs5Drafts[tabKey];
 
+  $$('[data-partner-style-pick]', sh).forEach(btn => {
+    btn.onclick = () => {
+      const styleKey = btn.dataset.partnerStylePick || '';
+      if (!styleKey) return;
+      td.landing_style = styleKey;
+      ST.landingStyle = styleKey;
+      ST.landingStyleSelectedByPartner = true;
+      if (ST.brandAssets) ST.brandAssets.landingStyle = styleKey;
+      if (ST.phaseAConcept) ST.phaseAConcept.landingStyle = styleKey;
+      if (typeof rerenderFn === 'function') rerenderFn();
+    };
+  });
+
+  $$('[data-profile-photo-choice]', sh).forEach(btn => {
+    btn.onclick = () => {
+      const mode = btn.dataset.profilePhotoChoice === 'upload' ? 'upload' : 'space_ai';
+      td.profile_photo_mode = mode;
+      if (ST.brandAssets) ST.brandAssets.profilePhotoMode = mode;
+      if (typeof rerenderFn === 'function') rerenderFn();
+    };
+  });
+
   $$('[data-upload-usage]', sh).forEach(btn => {
     btn.onclick = () => {
       const targetTab = btn.dataset.uploadTab || tabKey;
-      const targetUsage = btn.dataset.uploadUsage === 'reference' ? 'reference' : 'must_use';
+      const rawUsage = btn.dataset.uploadUsage || 'must_use';
+      const isProfileUpload = rawUsage === 'profile';
+      const targetUsage = rawUsage === 'reference' ? 'reference' : 'must_use';
       if (targetTab === 'tab1_landing' && targetUsage === 'must_use') {
         const curMust = Array.isArray(td.must_use_images) ? td.must_use_images.filter(x => x && x.dataUrl) : [];
         if (curMust.length >= MAX_LANDING_MUST_USE_PHOTOS) {
@@ -15045,7 +15296,9 @@ function bindHitlTabControls(sh, tabKey, rerenderFn) {
       }
       ST.pendingHitlUpload = {
         tabKey: targetTab,
-        usage: targetUsage
+        usage: targetUsage,
+        role: isProfileUpload ? 'profile' : '',
+        roleTag: isProfileUpload ? '본인 프로필' : ''
       };
       const fileInp = $('#hitl-tab-image-input');
       if (fileInp) fileInp.click();
@@ -16889,6 +17142,8 @@ if ($('#hitl-tab-image-input')) {
       addHitlImageItem(pending.tabKey, {
         dataUrl: res.dataUrl,
         usage: pending.usage,
+        role: pending.role || '',
+        roleTag: pending.roleTag || '',
         fileName: f.name,
         kb: res.kb
       });
@@ -17397,8 +17652,10 @@ window.BOT = {
   HITL_ROLE_CHIPS_MUST,
   HITL_ROLE_CHIPS_REF,
   MAX_LANDING_MUST_USE_PHOTOS,
+  PARTNER_STYLE_CHOICES_4,
   syncLandingPhotosToBrandAssets,
   enrichMasterPhotoPayload,
+  renderHitlPartnerMemoHtml,
   INTRO_SLIDES,
   openIntroStage,
   renderIntroStage,
@@ -17439,7 +17696,9 @@ window.BOT = {
       customScenarioInput: toCleanDisplayText(ST.customScenarioInput, ''), customScenarioData: ST.customScenarioData, flowId: ST.flowId,
       phaseAConcept: ST.phaseAConcept,
       brainBriefing: ST.brainBriefing,
-      landingStyle: ST.landingStyle || (ST.phaseAConcept && ST.phaseAConcept.landingStyle) || (ST.brainBriefing && (ST.brainBriefing.selectedLandingStyle || ST.brainBriefing.recommendedLandingStyle)) || '',
+      landingStyle: (ST.tabs5Drafts && ST.tabs5Drafts.tab1_landing && ST.tabs5Drafts.tab1_landing.landing_style) || ST.landingStyle || (ST.phaseAConcept && ST.phaseAConcept.landingStyle) || (ST.brainBriefing && (ST.brainBriefing.selectedLandingStyle || ST.brainBriefing.recommendedLandingStyle)) || '',
+      landingStyleSelectedByPartner: !!(ST.landingStyleSelectedByPartner || (ST.tabs5Drafts && ST.tabs5Drafts.tab1_landing && ST.tabs5Drafts.tab1_landing.landing_style)),
+      profilePhotoMode: (ST.tabs5Drafts && ST.tabs5Drafts.tab1_landing && ST.tabs5Drafts.tab1_landing.profile_photo_mode) || 'space_ai',
       category6: toCleanDisplayText((ST.phaseAConcept && ST.phaseAConcept.category6) || (ST.brainBriefing && ST.brainBriefing.category6), ''),
       conversionGoal: toCleanDisplayText((ST.phaseAConcept && ST.phaseAConcept.conversionGoal) || (ST.brainBriefing && ST.brainBriefing.conversionGoal), ''),
       rawInterviewLog: Array.isArray(ST.rawInterviewLog) ? ST.rawInterviewLog.slice() : [],

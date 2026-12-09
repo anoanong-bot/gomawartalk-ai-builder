@@ -1499,3 +1499,30 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
   3. **최종 요약(Stage 5) & 제출 JSON 페이로드 하위 호환 동기화:**
      - `syncLandingPhotosToBrandAssets()` · `enrichMasterPhotoPayload(master)`로 `tab1_landing`의 `must_use_images`(최대 3장 + 각 `roleTag`/`caption`), `reference_images`, `ai_photo_auto`, `photo_mode`를 `ST.brandAssets`(`photos[0..2]`, `photoSizesKB`, `photoTags`, `photoMeta`, `photoMode`, `aiPhotoAuto`, `referenceImages`) 및 최종 `master` JSON(`brand_assets.partner_photos`, `photo_mode`, `partner_photo_tags`, `partner_photo_meta`, `ai_photo_auto`, `reference_image_count`, `tabs_5_drafts.tab1_landing`, `meta.hitl_draft_pack`)에 자동 동기화해 `Backend_Proxy.gs` · `Proposal.html` · `LandingBuilder.html` 100% 하위 호환 보장.
      - Stage 5 최종 요약 화면(`#summary-brand-bar` 및 `① 신청페이지` 아코디언)에 업로드 사진 썸네일+`#태그` 칩, AI 보완/자동 생성 배지, 참고 이미지 썸네일·장수 배지 표시.
+
+
+---
+
+## 42. 2026-12-09 V5.3 구조 및 UX 5대 핵심 개편 As-Built 동기화 (`RagInterviewEngine.js` · `LandingBuilder.html` · `InterviewBot.html`)
+
+- **동기화 일자:** 2026-12-09 (실전 캠페인 `브랜딩포유` 검수 이슈 5대 구조 개편 일괄 반영, `Backend_Proxy.gs` 클라우드 시안 검수 연동은 제외)
+- **핵심 구현 내역 (5대 개편):**
+  1. **Zero-Industry-DNA & 스타일/카피 완전 분리 (`RagInterviewEngine.js`, `LandingBuilder.html`):**
+     - `detectLandingDomain`, `buildDomainCopyPack`, `composeBalancedHeroHeadline`, `buildShortThumbTitle`, `buildStylePersuasionBundle`, `LANDING_STYLE_META`, `buildKoreanSlotPrompt`, `buildDomainSlotPrompt`, `buildSpotlightBranchPair`, `inferSmartSurveyOptions`에서 특정 업종(학원·아이 성적·문제집·오답·풀이 습관·병원·임상·원장님 등) 하드코딩 프리셋·키워드 매핑 전면 제거.
+     - 조종석 4대 설득 스타일(`landing_style`) 클릭 전환 시 기존 캠페인 문구를 정적 샘플로 덮어쓰지 않고 시각적 레이아웃·톤 프레임·배지 디자인만 전환(`copyPreserved: true`). 어조까지 재작성할 때만 명시적 `[✨ 현재 스타일로 AI 문구 다시 쓰기]`(`#btn-psb-ai-rewrite`) 버튼으로 파트너 인터뷰 원문 기반 재작성.
+     - **2층 정보 분리(`stripInternalBackEndMeta`):** 고객 관점 1차 오퍼(Front-end)만 히어로·CTA에 노출하고 내부 수익화/연계 메타 설명투(`자연스럽게 연결합니다`, `유료 코칭` 등) 제거.
+     - **슬롯 간 키워드 중복 방지(`deduplicateHeroSlots`):** `hero.eyebrow(tag)` 핵심 명사구가 바로 아래 `hero.title` 첫머리에 반복되는 현상 자동 제거.
+  2. **`admin_title` 30자 이하 자동 보장 (`RagInterviewEngine.js`, `LandingBuilder.html`):**
+     - AI 프롬프트 목표 길이 `22~27자(최대 30자 이하)` 지정 + `enforceAdminTitleLimit(title, 30)` 후처리 함수로 대괄호 부가어 및 부수 수식어(`사전 신청`, `안내`, `참여`, `전략`, `작성법` 등)부터 어절 단위 정리(글자 중간 절단 0건).
+     - 조종석 `admin_title` 입력란 하단에 30자 초과 시 즉시 노출되는 `[✂️ 30자 맞춤 축약]`(`#btn-trim-admin-title`) 보조 버튼 추가.
+  3. **모바일 신청페이지 UX·가독성·시각화 개편 (`LandingBuilder.html`, `RagInterviewEngine.js`):**
+     - 본문 히어로 영역 좌측 상단 흰 알약 로고 박스 전 테마/스타일 제거(`eyebrow` 배지만 깔끔히 배치) & 카카오톡 공유용 2:1 대표 썸네일(`#thumb`) 내 로고 표시는 유지.
+     - 텍스트 다이어트(히어로 대제목 2줄/22자, 부제 2줄/32자, 섹션 2 브릿지 2줄/28자) + 모바일 타이포그래피·여백 확장(`word-break: keep-all`, `text-wrap: balance`, 제목 `line-height: 1.45`, 본문·카드 `line-height: 1.62`, `.lb-body` 패딩 `120px 56px 132px`, 카드 간격 `1.35배+` 확장).
+     - 섹션 2: 아이콘+번호 체크 카드(`.pain-check-card`) + `BEFORE ➔ AFTER` 시각 대비 브릿지 도식(`.pain-ba-visual`, 인라인 SVG 화살표).
+     - 섹션 3: `STEP 01 ➔ STEP 02 ➔ STEP 03` 배지, 아이콘(`.sol-step-ico`), 하향 방향 연결 화살표(`.sol-flow-arrow`) 비주얼 플로우 다이어그램.
+  4. **인터뷰봇 2대 개편 (`InterviewBot.html`, `RagInterviewEngine.js`, `LandingBuilder.html`):**
+     - `1/5 신청페이지` 단계에 `"우리 고객에게 어떤 분위기로 다가가고 싶으신가요?"` 4대 설득 스타일 일상어 1클릭 카드 4종 + 1줄 선택 입력창 배치 ➔ `brand.landing_style` 자동 직결 및 조종석 로드 시 `[🎯 파트너 선택 스타일]` 배지 표시.
+     - 대표/강사 본인 프로필 사진 첨부 여부 별도 질문 추가: 첨부 시 `role: "profile"` 태그 및 `tab1_landing.section4_trust.visual` 자동 바인딩, 미첨부/`space_ai` 선택 시 가짜 AI 인물 생성 전면 금지 + 인물 없는 정돈된 공간·오브제·분위기 실사 프롬프트(`인물·얼굴 노출 없음 / NO people, NO human faces`) 자동 생성(`buildSection4SpaceVisualPromptKo`).
+  5. **조종석 세로형 모니터 대응 좌측 패널 접기/펼치기 (`LandingBuilder.html`):**
+     - 페이지 진입 시 기본 열림(Default Open) 유지 + 상단 헤더 `[◀ 패널 접기]`/`[▶ 패널 열기]`(`#btn-toggle-sidebar`), 좌측 경계 핸들(`#side-edge-toggle`), 단축키 `Ctrl + \` 지원 (`body.side-collapsed` 전환 시 우측 탭바·메인 작업 영역 가로 폭 100% 확장).
+- **검증 결과:** 신규 회귀 스위트 `tests/test_v53_zero_dna_and_ux_overhaul.js` **59/59 PASS (0 FAIL)** + 핵심 불변식 스위트(`test_v40` 236/236, `test_v45` 78/78, `test_v491` 56/56) 전원 PASS.

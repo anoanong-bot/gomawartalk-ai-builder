@@ -1682,3 +1682,9 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
      - **클라이언트 타임아웃 상향 · In-Flight 중복 방지 · 1회 자동 재시도 (`InterviewBot.html`, `engines/RagInterviewEngine.js`):** `verifyUserAndQuota` 및 `list_partner_campaigns` 호출의 `AbortController` 타임아웃을 `25000ms`(25초)로 상향하고 만료 시 `controller.abort(new Error('AUTH_TIMEOUT'))`로 사유 명시. 동일 인증 요청의 동시 중복 실행을 막는 `inFlightVerifyAuthPromise` 공유(in-flight deduplication) 구현. 1차 요청에서 `AbortError`(`signal is aborted`/`AUTH_TIMEOUT`) 또는 일시적 네트워크 오류(`Failed to fetch`/`NetworkError`) 발생 시 `"인증 확인을 마무리하고 있습니다. 잠시만 기다려 주세요..."` 안내를 유지한 채 `700ms` 후 자동 1회 재시도, 재시도까지 실패한 경우에만 영문 원시 에러 대신 `"서버 응답이 지연되고 있습니다. 아래 카카오 시작하기 버튼을 한 번 더 눌러 주세요."` 한글 안내 표시.
   3. **엄격 GAS 모킹 회귀 테스트 검증 (전 10대 활성 스위트 총 818/818 PASS, 0 FAIL):**
      - 신규 `tests/test_v611_login_fastpath_and_utf8_nickname.js` **69/69 PASS** (charset 생략 시 비-ASCII를 `'?'`로 치환하는 엄격 GAS 모킹, 한글/이모지 닉네임 `"최성민"`/`"모모샘수학✨"` 무손실 왕복, `'???'` 양 시트 자동 복구, Fast-Path 스파이 0회 호출, 클라이언트 25초 타임아웃·in-flight dedup·1회 자동 재시도·한글 안내·`'???'` 캐시 무효화 검증) + 기존 9대 스위트 **749/749 PASS**.
+
+
+## 49. 2026-12-10 V6.1.2 조종석 탭 1 우측 통합 조종 패널(#tab1-cockpit-panel) 하단 잘림 핫픽스 As-Built
+- 원인: 패널의 sticky + max-height:calc(100vh-…) + overflow 및 카드 overflow:hidden/flex-shrink:1 로 4개 카드가 압축되어 하단 컨트롤이 잘림.
+- 수정(LandingBuilder.html 한정): 패널 position:static; height:auto; max-height:none; overflow:visible; padding-bottom:64px. 직계 카드(.cockpit-card)와 .cockpit-card-b 에 flex:0 0 auto; flex-shrink:0; height:auto; max-height:none; overflow:visible. #tab1 padding-bottom:64px. 그리드는 기존 align-items:start / min-width:0 유지. 페이지 기본 스크롤로 ①~④ 카드 전체 노출.
+- 회귀: tests/test_v61_cockpit_layout_overhaul.js 에 클램프 미적용·flex-shrink:0·overflow:visible·카드 ①~④ 및 하단 버튼 존재 검증 추가.

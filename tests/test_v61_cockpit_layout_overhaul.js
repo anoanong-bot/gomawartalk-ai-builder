@@ -395,8 +395,8 @@ function loadCockpitSandbox() {
     lbHtml.includes('id="tab1-row2-workspace"') &&
     lbHtml.includes('id="tab1-landing-preview-col"') &&
     lbHtml.includes('id="tab1-cockpit-panel"') &&
-    lbHtml.includes('.tab1-cockpit-panel{position:sticky;'),
-    'Row 2 splits Left 375px preview column and Right sticky scrollable integrated cockpit panel'
+    lbHtml.includes('.tab1-cockpit-panel{position:static;'),
+    'Row 2 splits Left 375px preview column and Right static (V6.1.2 no-clip) integrated cockpit panel'
   );
   assert(!lbHtml.includes('id="zoom-seg"') && !lbHtml.includes('name="zoom"'),
     'Legacy zoom switcher buttons (50%, 75%, 100%) completely removed');
@@ -651,6 +651,30 @@ function loadCockpitSandbox() {
     renderedLc.includes('<span class="hl-em">관리</span>가 손이 너무'),
     'Bug 3-B Fixed: **강조** renders inline directly before Korean particles (이/을/가) with zero line-splitting tags'
   );
+
+  // V6.1.2 hotfix: cockpit panel clipping regression
+  {
+    const m = lbHtml.match(/\.tab1-cockpit-panel\{([^}]*)\}/);
+    const panelCss = m ? m[1] : '';
+    assert(m && !/max-height:\s*calc/.test(panelCss) && !/position:\s*sticky/.test(panelCss) &&
+      /position:static/.test(panelCss) && /max-height:none/.test(panelCss) && /overflow:visible/.test(panelCss) && /height:auto/.test(panelCss),
+      'V6.1.2: #tab1-cockpit-panel has no viewport max-height clamp / sticky; static, height auto, overflow visible');
+    assert(/\.tab1-cockpit-panel>\.cockpit-card\{[^}]*flex:0 0 auto;flex-shrink:0;height:auto;max-height:none;overflow:visible/.test(lbHtml) &&
+      /\.cockpit-card\{[^}]*overflow:visible/.test(lbHtml) && !/\.cockpit-card\{[^}]*overflow:hidden/.test(lbHtml),
+      'V6.1.2: cockpit cards use flex-shrink:0 and overflow:visible');
+    assert(/\.tab1-cockpit-panel>\.cockpit-card>\.cockpit-card-b\{[^}]*flex-shrink:0[^}]*overflow:visible/.test(lbHtml) &&
+      /\.tab1-cockpit-panel\{[^}]*padding-bottom:64px/.test(lbHtml),
+      'V6.1.2: card body wrappers do not shrink; bottom padding >= 64px');
+    ['cockpit-sec-style-theme', 'cockpit-sec-logo', 'cockpit-sec-slots', 'cockpit-sec-export'].forEach(id => {
+      assert(lbHtml.includes('id="' + id + '"'), 'V6.1.2: card #' + id + ' present as cockpit panel child');
+    });
+    const iPanel = lbHtml.indexOf('id="tab1-cockpit-panel"');
+    const iExp = lbHtml.indexOf('id="cockpit-sec-export"');
+    const exportBlock = lbHtml.slice(iExp, iExp + 6000);
+    assert(iPanel > 0 && iExp > iPanel && /<button/.test(exportBlock), 'V6.1.2: export card action button rendered inside panel');
+    const logoBlock = lbHtml.slice(lbHtml.indexOf('id="cockpit-sec-logo"'), iExp);
+    assert((logoBlock.match(/<button/g) || []).length >= 3, 'V6.1.2: logo card exposes 3+ control buttons');
+  }
 
   logs.push('\n=== V6.1 SUMMARY: ' + pass + ' PASS / ' + fail + ' FAIL ===');
   process.stdout.write(logs.join('\n') + '\n');

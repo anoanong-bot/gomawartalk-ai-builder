@@ -1159,3 +1159,9 @@
 - [ ] **1순위 (GAS 실서버 배포) — Apps Script에 V6.1.1 `Backend_Proxy.gs`(및 V6.0.1 `Sheet_ControlTower_Magnifier.gs`) 반영 후 웹앱 새 버전 배포 ➔ 모바일 카카오톡 인앱/브라우저 재로그인 시 체감 속도(Fast-Path) 및 기존 `'???'` 닉네임 행의 한글 자동 복구 실동작 확인**
 - [ ] **2순위 (GitHub Pages 배포 & 육안 점검) — `Push origin` 후 `InterviewBot.html` 로그인 재시도/한글 지연 안내 및 V6.1 `LandingBuilder.html` 375px+우측 통합 조종석 실브라우저 확인**
 - [ ] **3순위 — Wave 1 외부 스토어 공식 앱(Track B) 착수 준비**
+
+
+## 42. [2026-12-10 V6.1.2 마감 완료] 조종석 탭 1 우측 통합 조종 패널 카드 하단 잘림 핫픽스
+- [완료] #tab1-cockpit-panel 뷰포트 max-height/sticky/overflow 해제, 카드 4종 flex-shrink:0 + overflow:visible, 하단 패딩 64px (LandingBuilder.html만 수정).
+- [완료] test_v61 회귀 테스트 보강 (52 PASS), 10개 스위트 전체 통과.
+- [ ] 다음 세션: 실서버에서 1280~1920px 해상도 육안 확인, V6.1.1 GAS 배포 상태 점검.

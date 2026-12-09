@@ -1,11 +1,11 @@
 # 🤝 다음 세션 인수인계서 (`HANDOFF_NEXT_SESSION.md`)
 
-- **최종 갱신일시:** 2026-12-09 (KST · **V5.5 마감 완료: 관제탑 12열(+숨김 `_SYS_META`) `완료` 체크박스 ➔ `캠페인접수이력` 양방향 이동(`관제탑 이동` 복귀) & 조종석 `list_paid` 연동 · 다중 캠페인 개별 `fileId` 보존 & 양 시트 통합 PRO 10회 합산 쿼터 · 전 운영 시트 최신 날짜 최상단 내림차순 정렬 통일 · 조종석 상단 배지 `V5.5` 갱신**)
-- **기준 버전:** Master PRD V5.5 / `Backend_Proxy.gs` V5.5 / `Sheet_ControlTower_Magnifier.gs` V5.5 / `InterviewBot.html` V5.4 / `LandingBuilder.html` V5.5 / `engines/RagInterviewEngine.js` V5.3 / `engines/ImageCapturer.js` V5.2.5 / `Proposal.html` V4.6 / `assets/gomawar-hand-only.png` V4.4.2 / `data/GomawartalkManual.js` V4.2
+- **최종 갱신일시:** 2026-12-09 (KST · **V6.0 마감 완료: 조종석 `[☁️ 최종본 클라우드 반영]` 대형 버튼·`🔴` 미저장 감지·이탈 가드 · 파트너 `내 캠페인 함`(10건 페이지네이션/월별 필터/PRO 팀 공유/공백 채널 격리) + `?edit=<fileId>` 직행 링크 · 파트너 셀프 수정 에디터(랜딩·설문·알림톡 `#{변수}` 전용 잠금·실사 사진·추가 메모) · 세팅 완료 후 7일(168h) 이내 1회 무료 차감 엔진 & 원클릭 복제 생성 · 수정 제출 시 관제탑 최상단 `수정요청` 자동 복귀 & 조종석 `[✏️ 파트너 수정됨]` diff 하이라이트 · 조종석 상단 배지 `V6.0` 갱신**)
+- **기준 버전:** Master PRD V6.0 / `Backend_Proxy.gs` V6.0 / `Sheet_ControlTower_Magnifier.gs` V6.0 / `InterviewBot.html` V6.0 / `LandingBuilder.html` V6.0 / `engines/RagInterviewEngine.js` V6.0 / `engines/ImageCapturer.js` V5.2.5 / `Proposal.html` V4.6 / `assets/gomawar-hand-only.png` V4.4.2 / `data/GomawartalkManual.js` V4.2
 - **본체 프로젝트 완공 목표일:** **2026년 11월 30일(월)** *(개발 팀장님 본체 어드민 내 구글 폼·시트 연동 마감일 **12월 7일**과 별도 구분)*
 - **핵심 워크스페이스:** `c:\gomawartalk-ai-builder`
 - **실서버 배포 URL:** `https://anoanong-bot.github.io/gomawartalk-ai-builder/`
-- **코드 검증 상태:** 전 수정 파일(`Backend_Proxy.gs`, `Sheet_ControlTower_Magnifier.gs`, `LandingBuilder.html`, `InterviewBot.html`) V8 구문 · 백틱 0건 · 보안(비밀키 0건, 금지어 0건, 구형 텍스트 모델 0건) 통과 · **`tests/test_v55_archive_and_sort_workflow.js`(68/68 PASS)** · **`tests/test_v54_control_tower_overhaul.js`(83/83 PASS)** · **`tests/test_v53_zero_dna_and_ux_overhaul.js`(59/59 PASS)** · **`tests/test_v45_token_guard_and_billing.js`(78/78 PASS)** · **`tests/test_v40_essence_upgrade.js`(236/236 PASS)** · **`tests/test_v491_interviewbot_overhaul.js`(56/56 PASS)** (총 580/580 PASS)
+- **코드 검증 상태:** 전 수정 파일(`Backend_Proxy.gs`, `Sheet_ControlTower_Magnifier.gs`, `LandingBuilder.html`, `InterviewBot.html`, `engines/RagInterviewEngine.js`) V8 구문 · 백틱 0건 · 보안(비밀키 0건, 금지어 0건, 구형 텍스트 모델 0건, 존칭 금지어 0건) 통과 · **`tests/test_v60_partner_self_edit_loop.js`(65/65 PASS)** · **`tests/test_v55_archive_and_sort_workflow.js`(68/68 PASS)** · **`tests/test_v54_control_tower_overhaul.js`(83/83 PASS)** · **`tests/test_v53_zero_dna_and_ux_overhaul.js`(59/59 PASS)** · **`tests/test_v45_token_guard_and_billing.js`(78/78 PASS)** · **`tests/test_v40_essence_upgrade.js`(236/236 PASS)** · **`tests/test_v491_interviewbot_overhaul.js`(56/56 PASS)** (총 645/645 PASS)
 
 ---
 
@@ -1058,4 +1058,31 @@
 ### 다음 세션 체크리스트
 - [ ] **1순위 (GAS 실서버 반영) — Apps Script에 최신 `Backend_Proxy.gs` & `Sheet_ControlTower_Magnifier.gs` 반영 및 웹앱 새 버전 배포 ➔ `고마워톡_통합관제탑`에서 `[✨ 관제탑 심플 컬럼 마이그레이션 (데이터 보존)]` 실행(자동 백업 탭 + 12열 `완료` 체크박스 + 구 `캠페인접수이력` 변환 확인) ➔ `[🔄 전체 시트 최신 날짜순 정렬]` 및 `완료` ↔ `관제탑 이동` 양방향 실동작 점검**
 - [ ] **2순위 — GitHub Desktop `Push origin` 후 실서버 조종석 `V5.5` 배지 및 `유료 파트너 접수 목록 새로고침`(완료 시 정리 / 관제탑 이동 시 재노출) 실동작 확인**
+- [ ] **3순위 — Wave 1 외부 스토어 공식 앱(Track B) 착수 준비**
+
+---
+
+## 38. [2026-12-09 V6.0 마감 완료] 파트너 셀프 수정 루프 & 조종석 클라우드 동기화 (`Backend_Proxy.gs` · `Sheet_ControlTower_Magnifier.gs` · `LandingBuilder.html` · `InterviewBot.html` · `engines/RagInterviewEngine.js` · `tests/test_v60_partner_self_edit_loop.js`)
+
+### 완료된 기능
+- **조종석 `[☁️ 최종본 클라우드 반영]` 대형 버튼 · `🔴` 미저장 감지 · 이탈 가드 (`LandingBuilder.html`, `Backend_Proxy.gs`, `RagInterviewEngine.js`):**
+  - 최상단 헤더에 대형 `[☁️ 최종본 클라우드 반영]`(`#btn-cloud-save-final`) + `🔴` 미저장 배지 + `[🔗 파트너 전용 수정 링크 복사]` 배치 및 좌측 상단 배지 `V6.0` 갱신(`gmt-hitl-v5.2`, `GOMAWARTALK_COCKPIT_SPEC` 유지).
+  - 텍스트·신청폼·알림톡 JSON/변수·설득 스타일·이미지 슬롯 변경 시 즉시 `🔴` 강조 전환, `save_cockpit_final`(관리자 인증 검증) 호출로 드라이브 JSON 덮어쓰기(전송용 사본 이미지만 `1600px` 고화질 WebP/JPEG 경량화, 로컬 PNG/JPG 품질 100% 보존) 및 `_SYS_META.cloudSavedAt` 기록 ➔ `✅ 클라우드 최신 반영됨 (HH:mm)` 전환. 미저장 시 타 건 로드/초기화/`beforeunload` 차단 가드 적용.
+- **파트너 진입 경로 2종 (`내 캠페인 함` + `?edit=<fileId>` 직행 링크) & 월별 조회 (`InterviewBot.html`, `Backend_Proxy.gs`, `Sheet_ControlTower_Magnifier.gs`):**
+  - `list_partner_campaigns`: 드라이브 파일 열람 0건(양 시트 메타 고속 조회), 최신순 10건 페이지네이션 + `YYYY-MM` 월별 필터 + `[이전 캠페인 더보기]`, PRO 비공백 `channelKey` 팀 공유(`👑 마스터`·`↳ 관리자`) 및 공백 `채널명` 타인 격리 구현.
+  - `?edit=<fileId>`(OAuth `state=edit:<fileId>` + 스토리지 복원) 로그인 직후 소유권/동일 PRO 채널 검증(`get_partner_campaign`) ➔ 타인 계정 즉시 `FORBIDDEN` 차단, 조종석 및 관제탑 `[🔍 상세]` 모달에 `[🔗 파트너 전용 수정 링크 복사]` 버튼 탑재.
+- **파트너 셀프 수정 에디터 (`InterviewBot.html`, `engines/RagInterviewEngine.js`):**
+  - 4탭(`① 신청페이지` `admin_title` 30자 카운터/제한 · `② 신청폼(설문)` 태그/시트 보존 · `③ 알림톡 #{변수}` 고정 템플릿 영역 읽기 전용 잠금 + 카톡 말풍선 실시간 치환 미리보기 · `④ 실사 사진` 자동 압축 교체, AI 재생성·줌/크롭 미노출) + 하단 `[📝 전담 매니저에게 추가 요청 메모]` 구현.
+- **세팅 완료 후 '7일(168h) 이내 1회 무료' 차감 엔진 & 원클릭 복제 생성 (`Backend_Proxy.gs`, `InterviewBot.html`, `RagInterviewEngine.js`):**
+  - 완료 전(`0회`) / 완료 후 7일 이내 1회차(`0회`, `postCompleteEditCount=1`, `D-N`) / 2회차 이상 또는 7일 초과(`1회` 차감, 잔여 `0` 차단) 4대 분기 및 `_SYS_META.originalCreatedAt` 보존 + `paidRevisionHistory` 월별 합산 쿼터 무결성 완결.
+  - `clone_partner_campaign`(`📋 이 내용 복사해서 새 캠페인으로 만들기 (1회 차감)`) 원클릭 복제 접수 지원.
+- **수정 제출 시 관제탑 최상단 자동 복귀(`수정요청`) & 조종석 `[✏️ 파트너 수정됨]` 하이라이트 (`Backend_Proxy.gs`, `Sheet_ControlTower_Magnifier.gs`, `LandingBuilder.html`):**
+  - `세팅상태` 드롭다운 4종(`미확인`, `결제·세팅요청`, `수정요청`, `세팅완료`) 확장. `submit_partner_revision` 시 이력 행 자동 관제탑 복귀(`세팅상태='수정요청'`, `완료=FALSE`) + 양 시트 최신순 정렬 + `_partner_revision` diff 저장.
+  - 조종석 `list_paid` 최우선 주황색 `[✏️ 수정요청]` 배지, 상단 파트너 수정 메모·변경 건수 요약 배너(`#partner-diff-banner`), 변경 필드·사진 옆 `[✏️ 파트너 수정됨]` + `[📋 복사]` 하이라이트 제공.
+- **테스트 검증 완료 (전 7대 스위트 645/645 PASS, 0 FAIL):**
+  - `tests/test_v60_partner_self_edit_loop.js` **65/65 PASS**, `test_v55` **68/68 PASS**, `test_v54` **83/83 PASS**, `test_v53` **59/59 PASS**, `test_v45` **78/78 PASS**, `test_v40` **236/236 PASS**, `test_v491` **56/56 PASS**.
+
+### 다음 세션 체크리스트
+- [ ] **1순위 (GAS 실서버 배포) — Apps Script에 V6.0 `Backend_Proxy.gs` & `Sheet_ControlTower_Magnifier.gs` 반영 및 웹앱 새 버전 배포 ➔ 관제탑 시트에서 세팅상태 `수정요청` 드롭다운 및 `[🔍 상세]` 모달 `[🔗 파트너 전용 수정 링크 복사]` 실동작 확인**
+- [ ] **2순위 (GitHub Pages 실서버 E2E) — `Push origin` 후 조종석 `[☁️ 최종본 클라우드 반영]`(`🔴` → `✅`) → `InterviewBot.html?edit=<fileId>` 파트너 셀프 수정 → 관제탑 최상단 `수정요청` 복귀 → 조종석 `[✏️ 파트너 수정됨]` 하이라이트 풀 루프 실테스트**
 - [ ] **3순위 — Wave 1 외부 스토어 공식 앱(Track B) 착수 준비**

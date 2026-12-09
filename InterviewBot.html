@@ -6878,6 +6878,87 @@ html.flag-hide-final-photo #stage4-photo-card,
   color: #1E293B;
   resize: vertical;
 }
+/* ═════════ V6.0 파트너 내 캠페인 함(#stage-hub) & 셀프 수정 에디터(#stage-self-edit) ═════════ */
+#stage-hub, #stage-self-edit { padding: 14px 16px 88px; max-width: 760px; margin: 0 auto; }
+.hub-hero-bar { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; }
+.hub-title-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.hub-title { font-size: 22px; font-weight: 800; color: #0F172A; letter-spacing: -0.025em; margin: 0; }
+.hub-team-pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; background: #EEF2FF; border: 1px solid #C7D2FE; color: #3730A3; font-size: 13px; font-weight: 700; }
+.hub-new-btn { width: 100%; min-height: 56px; border: none; border-radius: 16px; background: linear-gradient(135deg, #2563EB, #4F46E5); color: #FFFFFF; font-size: 18px; font-weight: 800; cursor: pointer; box-shadow: 0 8px 20px rgba(37, 99, 235, 0.25); display: flex; align-items: center; justify-content: center; gap: 8px; }
+.hub-new-btn:hover { filter: brightness(1.05); }
+.hub-filter-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 12px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 13px; margin-bottom: 14px; }
+.hub-filter-select { height: 40px; padding: 0 12px; border-radius: 10px; border: 1.5px solid #CBD5E1; background: #FFFFFF; color: #0F172A; font-size: 15px; font-weight: 700; cursor: pointer; }
+.hub-count-label { font-size: 14px; font-weight: 700; color: #475569; }
+.hub-card-list { display: flex; flex-direction: column; gap: 12px; }
+.hub-card { background: #FFFFFF; border: 1.5px solid #E2E8F0; border-radius: 16px; padding: 15px 16px; box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04); display: flex; flex-direction: column; gap: 10px; }
+.hub-card.is-rev { border-color: #FB923C; background: #FFFBF7; }
+.hub-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.hub-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.hub-badge { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 12.5px; font-weight: 800; }
+.hub-badge.author { background: #F1F5F9; color: #334155; }
+.hub-badge.status-work { background: #DBEAFE; color: #1D4ED8; }
+.hub-badge.status-rev { background: #EA580C; color: #FFFFFF; }
+.hub-badge.status-done { background: #D1FAE5; color: #047857; }
+.hub-badge.free-ok { background: #ECFDF5; color: #059669; border: 1px solid #A7F3D0; }
+.hub-badge.free-paid { background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; }
+.hub-card-title { font-size: 17.5px; font-weight: 800; color: #0F172A; line-height: 1.38; word-break: keep-all; }
+.hub-card-meta { font-size: 13.5px; color: #64748B; display: flex; flex-wrap: wrap; gap: 6px 12px; }
+.hub-card-actions { display: flex; gap: 8px; flex-wrap: wrap; padding-top: 4px; }
+.hub-btn-edit { flex: 1; min-width: 150px; min-height: 44px; border: none; border-radius: 11px; background: #0F172A; color: #FFFFFF; font-size: 15px; font-weight: 800; cursor: pointer; }
+.hub-btn-clone { min-height: 44px; padding: 0 14px; border: 1.5px solid #CBD5E1; border-radius: 11px; background: #FFFFFF; color: #334155; font-size: 14px; font-weight: 700; cursor: pointer; }
+.hub-load-more { width: 100%; margin-top: 14px; min-height: 48px; border-radius: 13px; border: 1.5px solid #CBD5E1; background: #FFFFFF; color: #0F172A; font-size: 15.5px; font-weight: 800; cursor: pointer; }
+.hub-empty { text-align: center; padding: 36px 18px; background: #F8FAFC; border: 1.5px dashed #CBD5E1; border-radius: 16px; color: #475569; font-size: 15.5px; line-height: 1.6; }
+
+.pe-top-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.pe-back-btn { padding: 8px 13px; border-radius: 10px; border: 1.5px solid #CBD5E1; background: #FFFFFF; color: #0F172A; font-size: 14px; font-weight: 800; cursor: pointer; }
+.pe-clone-btn { padding: 8px 13px; border-radius: 10px; border: 1.5px solid #6366F1; background: #EEF2FF; color: #3730A3; font-size: 13.5px; font-weight: 800; cursor: pointer; }
+.pe-policy-banner { border-radius: 14px; padding: 13px 15px; margin-bottom: 14px; font-size: 14.5px; font-weight: 800; line-height: 1.5; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.pe-policy-banner.free { background: #ECFDF5; border: 1.5px solid #6EE7B7; color: #065F46; }
+.pe-policy-banner.paid { background: #FFF7ED; border: 1.5px solid #FB923C; color: #9A3412; }
+.pe-policy-banner.blocked { background: #FEF2F2; border: 1.5px solid #F87171; color: #991B1B; }
+.pe-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 14px; }
+.pe-tab-btn { padding: 10px 6px; border-radius: 11px; border: 1.5px solid #E2E8F0; background: #F8FAFC; color: #475569; font-size: 13.5px; font-weight: 800; cursor: pointer; text-align: center; }
+.pe-tab-btn.active { background: #0F172A; border-color: #0F172A; color: #FFFFFF; }
+.pe-section { display: flex; flex-direction: column; gap: 12px; }
+.pe-section[hidden] { display: none !important; }
+.pe-card { background: #FFFFFF; border: 1.5px solid #E2E8F0; border-radius: 15px; padding: 15px; display: flex; flex-direction: column; gap: 10px; }
+.pe-card-title { font-size: 16px; font-weight: 800; color: #0F172A; margin: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pe-field { display: flex; flex-direction: column; gap: 5px; }
+.pe-label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; font-weight: 700; color: #334155; }
+.pe-guide { font-size: 12.5px; font-weight: 600; color: #64748B; }
+.pe-guide.over { color: #DC2626; font-weight: 800; }
+.pe-input, .pe-textarea { width: 100%; border: 1.5px solid #CBD5E1; border-radius: 11px; padding: 11px 13px; font-size: 16px; color: #0F172A; background: #FFFFFF; font-family: inherit; line-height: 1.5; }
+.pe-input:focus, .pe-textarea:focus { outline: none; border-color: #2563EB; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14); }
+.pe-textarea { min-height: 82px; resize: vertical; }
+.pe-alim-lock-banner { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 9px; background: #F1F5F9; border: 1px solid #CBD5E1; color: #475569; font-size: 13px; font-weight: 800; }
+.pe-alim-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+@media (max-width: 680px) { .pe-alim-grid { grid-template-columns: 1fr; } .pe-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.pe-alim-locked-box { background: #F8FAFC; border: 1.5px dashed #CBD5E1; border-radius: 12px; padding: 11px 12px; font-size: 13.5px; color: #64748B; white-space: pre-wrap; line-height: 1.55; user-select: none; }
+.pe-kk-preview { background: #BACEE0; border-radius: 14px; padding: 12px; }
+.pe-kk-card { background: #FFFFFF; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.1); }
+.pe-kk-bar { background: #FEE500; color: #191919; font-size: 12px; font-weight: 800; padding: 7px 11px; display: flex; justify-content: space-between; align-items: center; }
+.pe-kk-body { padding: 12px; font-size: 13.5px; color: #0F172A; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
+.pe-kk-btns { padding: 0 12px 12px; display: flex; flex-direction: column; gap: 6px; }
+.pe-kk-btn-locked { padding: 8px 10px; border-radius: 8px; background: #F1F5F9; color: #475569; font-size: 13px; font-weight: 700; text-align: center; border: 1px solid #E2E8F0; }
+.pe-photo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 560px) { .pe-photo-grid { grid-template-columns: 1fr; } }
+.pe-photo-card { background: #F8FAFC; border: 1.5px solid #E2E8F0; border-radius: 13px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.pe-photo-preview { width: 100%; height: 150px; border-radius: 10px; background: #E2E8F0; object-fit: cover; display: flex; align-items: center; justify-content: center; color: #64748B; font-size: 13.5px; font-weight: 700; overflow: hidden; }
+.pe-photo-preview img { width: 100%; height: 100%; object-fit: cover; }
+.pe-photo-upload-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px; border-radius: 10px; background: #FFFFFF; border: 1.5px solid #2563EB; color: #1D4ED8; font-size: 14px; font-weight: 800; cursor: pointer; }
+.pe-memo-card { margin-top: 16px; background: #FFFBEB; border: 1.5px solid #FCD34D; border-radius: 15px; padding: 15px; display: flex; flex-direction: column; gap: 8px; }
+.pe-submit-bar { margin-top: 16px; display: flex; flex-direction: column; gap: 10px; }
+.pe-submit-btn { width: 100%; min-height: 56px; border: none; border-radius: 15px; background: linear-gradient(135deg, #059669, #10B981); color: #FFFFFF; font-size: 18px; font-weight: 800; cursor: pointer; box-shadow: 0 8px 20px rgba(5, 150, 105, 0.25); }
+.pe-submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.pe-forbidden-box { background: #FEF2F2; border: 1.5px solid #FCA5A5; border-radius: 16px; padding: 28px 20px; text-align: center; color: #991B1B; }
+.pe-modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.62); z-index: 2500; display: flex; align-items: center; justify-content: center; padding: 18px; }
+.pe-modal-backdrop[hidden] { display: none !important; }
+.pe-modal-card { width: 100%; max-width: 420px; background: #FFFFFF; border-radius: 18px; padding: 22px 20px; box-shadow: 0 20px 44px rgba(15, 23, 42, 0.28); }
+.pe-modal-title { font-size: 19px; font-weight: 800; color: #0F172A; margin: 0 0 10px; }
+.pe-modal-desc { font-size: 15px; color: #334155; line-height: 1.6; margin: 0 0 18px; word-break: keep-all; }
+.pe-modal-actions { display: flex; gap: 8px; }
+.pe-modal-actions button { flex: 1; min-height: 48px; border-radius: 12px; font-size: 15.5px; font-weight: 800; cursor: pointer; }
+.hbtn-hub { background: #EEF2FF !important; color: #3730A3 !important; border: 1px solid #C7D2FE !important; font-weight: 800 !important; padding: 4px 10px !important; border-radius: 999px !important; font-size: 12.5px !important; }
 </style>
 </head>
 <body>
@@ -7063,6 +7144,7 @@ html.flag-hide-final-photo #stage4-photo-card,
 
     <div class="blocked-actions">
       <a class="btn-proposal-open" id="btn-quota-upgrade-cta" href="https://gomawartalk.com" target="_blank" rel="noopener noreferrer">🚀 고마워톡 도입 / 업그레이드 문의하기</a>
+      <button type="button" class="btn-secondary" id="btn-blocked-open-hub">📂 내 캠페인 함 · 무료 수정 확인하기</button>
       <button type="button" class="btn-secondary" id="btn-quota-recheck">🔄 등급 변경 후 잔여 횟수 다시 확인하기</button>
       <button type="button" class="btn-secondary" id="btn-blocked-back-auth" hidden>🛠️ 관리자 테스트 화면으로 돌아가기</button>
     </div>
@@ -7107,6 +7189,7 @@ html.flag-hide-final-photo #stage4-photo-card,
           <span class="hdr-proc-pill is-step2" id="hdr-proc-step2">③ 채우기 1~5</span>
         </div>
         <div class="header-btns">
+          <button type="button" class="hbtn hbtn-hub" id="btn-top-campaign-hub" title="내 캠페인 함 열기">📂 내 캠페인 함</button>
           <button type="button" class="hbtn" id="btn-top-ai-cfg" hidden>🔑 AI</button>
           <button type="button" class="hbtn hdr-reset-icon" id="btn-reset" aria-label="처음 화면으로 돌아가기" title="처음 화면으로">✕</button>
         </div>
@@ -7138,6 +7221,68 @@ html.flag-hide-final-photo #stage4-photo-card,
     </div>
 
     <main class="stage-viewport" id="stage-viewport">
+
+      <!-- V6.0: 내 캠페인 함 허브 (#stage-hub) & 파트너 셀프 수정 에디터 (#stage-self-edit) -->
+      <section class="stage-pane" id="stage-hub" hidden>
+        <div class="hub-hero-bar">
+          <div class="hub-title-row">
+            <h2 class="hub-title">📂 내 캠페인 함</h2>
+            <span class="hub-team-pill" id="hub-team-pill" hidden>👑 PRO 팀 공유 활성</span>
+          </div>
+          <button type="button" class="hub-new-btn" id="btn-hub-new-campaign">✨ + 새 캠페인 만들기</button>
+        </div>
+        <div class="hub-filter-bar">
+          <select class="hub-filter-select" id="hub-month-filter" aria-label="월별 캠페인 조회">
+            <option value="">전체 기간</option>
+          </select>
+          <span class="hub-count-label" id="hub-count-label">불러오는 중…</span>
+        </div>
+        <div class="hub-card-list" id="hub-card-list"></div>
+        <button type="button" class="hub-load-more" id="btn-hub-load-more" hidden>이전 캠페인 더보기 ▾</button>
+      </section>
+
+      <section class="stage-pane" id="stage-self-edit" hidden>
+        <div class="pe-top-bar">
+          <button type="button" class="pe-back-btn" id="btn-pe-back-hub">← 내 캠페인 함</button>
+          <button type="button" class="pe-clone-btn" id="btn-pe-clone-new">📋 이 내용 복사해서 새 캠페인으로 만들기 (1회 차감)</button>
+        </div>
+        <div id="pe-forbidden-wrap" hidden></div>
+        <div id="pe-editor-body">
+          <div class="pe-policy-banner free" id="pe-policy-banner">세팅 완료 전 수정 · 횟수 차감 없음</div>
+          <div class="pe-tabs" id="pe-tabs" role="tablist">
+            <button type="button" class="pe-tab-btn active" data-pe-tab="landing">① 신청페이지</button>
+            <button type="button" class="pe-tab-btn" data-pe-tab="form">② 신청폼(설문)</button>
+            <button type="button" class="pe-tab-btn" data-pe-tab="alimtalk">③ 알림톡 변수</button>
+            <button type="button" class="pe-tab-btn" data-pe-tab="photos">④ 실사 사진</button>
+          </div>
+          <div class="pe-section" id="pe-sec-landing"></div>
+          <div class="pe-section" id="pe-sec-form" hidden></div>
+          <div class="pe-section" id="pe-sec-alimtalk" hidden></div>
+          <div class="pe-section" id="pe-sec-photos" hidden></div>
+          <input type="file" id="pe-photo-file-input" accept="image/*" hidden>
+
+          <div class="pe-memo-card">
+            <label for="pe-additional-memo" style="font-size:15.5px;font-weight:800;color:#92400E">📝 전담 매니저에게 추가 요청 메모</label>
+            <span style="font-size:13px;color:#78350F">AI 이미지 분위기 교체, 구도 조정, 알림톡 고정 영역 변경 문의 등 직접 수정하기 어려운 사항을 적어주세요.</span>
+            <textarea class="pe-textarea" id="pe-additional-memo" rows="3" placeholder="예) 1단 배경 사진을 좀 더 따뜻한 카페 분위기로 바꿔주시고, 알림톡 하단 버튼 링크를 새 블로그 주소로 변경 부탁드려요."></textarea>
+          </div>
+
+          <div class="pe-submit-bar">
+            <button type="button" class="pe-submit-btn" id="btn-pe-submit">✅ 수정 내용 제출하기</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="pe-modal-backdrop" id="pe-paid-confirm-modal" role="dialog" aria-modal="true" hidden>
+        <div class="pe-modal-card">
+          <h3 class="pe-modal-title" id="pe-modal-title">이번 달 사용 한도 1회 차감 안내</h3>
+          <p class="pe-modal-desc" id="pe-modal-desc">무료 수정(완료 후 7일 이내 1회)이 종료되어 제출 시 이번 달 사용 한도 1회가 차감됩니다. 계속 제출하시겠습니까?</p>
+          <div class="pe-modal-actions">
+            <button type="button" id="btn-pe-modal-cancel" style="background:#F1F5F9;border:1px solid #CBD5E1;color:#334155">취소</button>
+            <button type="button" id="btn-pe-modal-confirm" style="background:#EA580C;border:none;color:#FFFFFF">1회 차감하고 제출하기</button>
+          </div>
+        </div>
+      </div>
 
       <!-- V5.1-Step1: ① 고마워톡 소개 (4컷 게임 인트로 · AI 호출 0회 · 즉시 건너뛰기) -->
       <section class="stage-pane" id="stage-intro" hidden></section>
@@ -8018,6 +8163,32 @@ const ST = {
   tabs5Drafts: createEmptyTabs5Drafts(),
   pendingHitlUpload: { tabKey: 'tab1_landing', usage: 'must_use' },
   followUpEnabled: true,
+  pendingEditFileId: '',
+  hub: {
+    campaigns: [],
+    total: 0,
+    filteredTotal: 0,
+    offset: 0,
+    limit: 10,
+    hasMore: false,
+    month: '',
+    availableMonths: [],
+    loading: false,
+    loadedOnce: false
+  },
+  selfEdit: {
+    fileId: '',
+    campaign: null,
+    rowMeta: null,
+    policy: null,
+    activeTab: 'landing',
+    alimtalkSlots: [],
+    replacedPhotos: {},
+    pendingPhotoKey: '',
+    submitting: false,
+    forbidden: false,
+    forbiddenMessage: ''
+  },
   followUpSeries: [],
   q4OpenEditIdx: -1,
   scheduledEnabled: true,
@@ -8841,6 +9012,69 @@ function consumeValidKakaoOAuthPending() {
   return valid;
 }
 
+const PENDING_EDIT_STORAGE_KEY = 'gmt_v60_pending_edit_file_id';
+
+function savePendingEditFileId(fileId) {
+  const fid = String(fileId || '').trim();
+  ST.pendingEditFileId = fid;
+  try {
+    if (typeof sessionStorage !== 'undefined' && sessionStorage) {
+      if (fid) sessionStorage.setItem(PENDING_EDIT_STORAGE_KEY, fid);
+      else sessionStorage.removeItem(PENDING_EDIT_STORAGE_KEY);
+    }
+  } catch (e) {}
+  try {
+    if (typeof localStorage !== 'undefined' && localStorage) {
+      if (fid) localStorage.setItem(PENDING_EDIT_STORAGE_KEY, fid);
+      else localStorage.removeItem(PENDING_EDIT_STORAGE_KEY);
+    }
+  } catch (e) {}
+  return fid;
+}
+
+function readPendingEditFileId() {
+  if (ST.pendingEditFileId) return String(ST.pendingEditFileId).trim();
+  try {
+    const qs = new URLSearchParams(location.search || '');
+    const fromUrl = (qs.get('edit') || '').trim();
+    if (fromUrl) return fromUrl;
+    const stParam = (qs.get('state') || '').trim();
+    if (stParam.indexOf('edit:') === 0) return stParam.slice(5).trim();
+  } catch (e) {}
+  try {
+    if (typeof sessionStorage !== 'undefined' && sessionStorage) {
+      const sVal = (sessionStorage.getItem(PENDING_EDIT_STORAGE_KEY) || '').trim();
+      if (sVal) return sVal;
+    }
+  } catch (e) {}
+  try {
+    if (typeof localStorage !== 'undefined' && localStorage) {
+      const lVal = (localStorage.getItem(PENDING_EDIT_STORAGE_KEY) || '').trim();
+      if (lVal) return lVal;
+    }
+  } catch (e) {}
+  return '';
+}
+
+function capturePendingEditParamOnLoad() {
+  try {
+    const qs = new URLSearchParams(location.search || '');
+    const fromUrl = (qs.get('edit') || '').trim();
+    const stParam = (qs.get('state') || '').trim();
+    const fromState = stParam.indexOf('edit:') === 0 ? stParam.slice(5).trim() : '';
+    const resolved = fromUrl || fromState;
+    if (resolved) {
+      savePendingEditFileId(resolved);
+      return resolved;
+    }
+  } catch (e) {}
+  return readPendingEditFileId();
+}
+
+function clearPendingEditFileId() {
+  savePendingEditFileId('');
+}
+
 function stripOAuthParamsFromUrl() {
   try {
     const cleanParams = new URLSearchParams(location.search || '');
@@ -9638,7 +9872,9 @@ async function verifyUserAndQuotaWithBackend(authPayload) {
     }
 
     // 서버 응답 기준 잔여 횟수 0회(한도 초과) 시 Step 1 진입 즉시 차단!
-    if (res.allowed === false || quotaObj.allowed === false || Number(quotaObj.remaining) <= 0) {
+    // 단, ?edit=<fileId> 직행 수정 진입은 세팅 완료 전 / 7일 이내 무료 수정 가능성이 있으므로 에디터 진입을 허용하고 제출 시점에 판정
+    const pendingEditForAuth = readPendingEditFileId();
+    if (!pendingEditForAuth && (res.allowed === false || quotaObj.allowed === false || Number(quotaObj.remaining) <= 0)) {
       showQuotaBlockedGate(ST.quota);
       hideKakaoAuthOverlay();
       setKakaoLoginBtnState(false);
@@ -9728,17 +9964,20 @@ function handleKakaoLoginClick() {
   const redirectUri = getKakaoRedirectUri();
   // V4.6.1: 사용자가 직접 버튼을 눌렀을 때만 120초 유효 1회성 OAuth 핸드셰이크 플래그 발급
   markKakaoOAuthPending();
+  const pendingEditFid = capturePendingEditParamOnLoad();
   const authorizeUrl =
     'https://kauth.kakao.com/oauth/authorize' +
     '?client_id=' + encodeURIComponent(restApiKey) +
     '&redirect_uri=' + encodeURIComponent(redirectUri) +
     '&response_type=code' +
-    '&scope=' + encodeURIComponent(KAKAO_ACTIVE_SCOPES);
+    '&scope=' + encodeURIComponent(KAKAO_ACTIVE_SCOPES) +
+    (pendingEditFid ? ('&state=' + encodeURIComponent('edit:' + pendingEditFid)) : '');
   location.href = authorizeUrl;
 }
 
 function checkKakaoAuthCallbackOnLoad() {
   try {
+    capturePendingEditParamOnLoad();
     const qs = new URLSearchParams(location.search || '');
     const code = (qs.get('code') || '').trim();
     const errParam = (qs.get('error') || '').trim();
@@ -9831,9 +10070,19 @@ function unlockPartnerApp(partnerInfo, token, isAdminBypass, quotaInfo) {
   $('#consult-app').hidden = false;
   if (IS_ADMIN_ENV) $('#btn-top-ai-cfg').hidden = false;
   initNavHistoryGuard();
+  const pendingEditNow = readPendingEditFileId();
+  if (pendingEditNow) {
+    clearPendingEditFileId();
+    syncHeaderBadge();
+    syncFloatingWidgetVisibility();
+    openPartnerSelfEditorByFileId(pendingEditNow);
+    return;
+  }
   resetConsultFlow();
   syncHeaderBadge();
   syncFloatingWidgetVisibility();
+  // V6.0: 기존 캠페인 이력이 있는 파트너는 로그인 직후 내 캠페인 함을 자동 노출 (신규 0건 파트너는 바로 인터뷰 유지)
+  maybeAutoOpenCampaignHubAfterLogin();
 }
 
 function buildMockQuotaForAdminTier(tierMode) {
@@ -10315,7 +10564,7 @@ function goStage(n) {
     shellEl.classList.toggle('is-phase-b', n === 3);
   }
 
-  ['intro', 'mode', 'brain', 'quick', 1, 2, 3, 4, 5].forEach(k => {
+  ['hub', 'self-edit', 'intro', 'mode', 'brain', 'quick', 1, 2, 3, 4, 5].forEach(k => {
     const pane = $('#stage-' + k);
     if (pane) pane.hidden = (k !== n);
   });
@@ -17532,6 +17781,764 @@ if ($('#btn-brain-to-sectors')) $('#btn-brain-to-sectors').onclick = () => {
 // V4.6 무료 6회 소진 차단 화면 [확인] 버튼 바인딩
 if ($('#btn-daily-free-closed-ok')) $('#btn-daily-free-closed-ok').onclick = () => returnToAuthGate();
 
+/* ═══════════════ V6.0 파트너 내 캠페인 함 & 셀프 수정 에디터 ═══════════════ */
+const PartnerEditHelper = (Engine && Engine.PartnerEdit) || window.GomawarPartnerEdit || null;
+
+function buildPartnerAuthBody(extra) {
+  return Object.assign({
+    userToken: ST.userToken || ST.partnerToken || '',
+    kakao_user_id: (ST.user && ST.user.kakao_user_id) || (ST.partnerInfo && ST.partnerInfo.kakao_user_id) || '',
+    name: (ST.user && ST.user.name) || (ST.partnerInfo && ST.partnerInfo.ownerName) || '',
+    phone: (ST.user && ST.user.phone) || (ST.partnerInfo && ST.partnerInfo.phone) || '',
+    adminBypass: !!ST.isAdminBypass
+  }, extra || {});
+}
+
+async function maybeAutoOpenCampaignHubAfterLogin() {
+  const proxyUrl = getProxyUrl();
+  if (!proxyUrl || !Toss || typeof Toss.listPartnerCampaigns !== 'function') return false;
+  if (ST.isAdminBypass && !ST.userToken) return false;
+  try {
+    const res = await Toss.listPartnerCampaigns(proxyUrl, buildPartnerAuthBody({ offset: 0, limit: 10, month: '' }));
+    if (res && res.ok && Array.isArray(res.campaigns)) {
+      ST.hub.campaigns = res.campaigns;
+      ST.hub.total = Number(res.total) || res.campaigns.length;
+      ST.hub.filteredTotal = Number(res.filteredTotal) || res.campaigns.length;
+      ST.hub.offset = res.campaigns.length;
+      ST.hub.hasMore = !!res.hasMore;
+      ST.hub.month = '';
+      ST.hub.availableMonths = Array.isArray(res.availableMonths) ? res.availableMonths : [];
+      ST.hub.loadedOnce = true;
+      if (res.quota) {
+        ST.quota = Object.assign({}, ST.quota, res.quota, { tier: normalizeTier(res.quota.tier) });
+        renderQuotaBadge();
+      }
+      if (res.campaigns.length > 0 && ST.stage !== 'self-edit') {
+        renderCampaignHub();
+        goStage('hub');
+        return true;
+      }
+    }
+  } catch (e) {}
+  return false;
+}
+
+async function fetchPartnerCampaignHub(opts) {
+  const o = opts || {};
+  const proxyUrl = getProxyUrl();
+  const append = !!o.append;
+  const monthVal = o.month !== undefined ? String(o.month || '') : String(ST.hub.month || '');
+  const nextOffset = append ? Number(ST.hub.offset || 0) : 0;
+  ST.hub.loading = true;
+  if (!append) {
+    ST.hub.month = monthVal;
+    if ($('#hub-count-label')) $('#hub-count-label').textContent = '캠페인 목록 불러오는 중…';
+  }
+  try {
+    if (!proxyUrl || !Toss || typeof Toss.listPartnerCampaigns !== 'function') {
+      ST.hub.loading = false;
+      renderCampaignHub();
+      return { ok: false, error: 'NO_PROXY' };
+    }
+    const res = await Toss.listPartnerCampaigns(proxyUrl, buildPartnerAuthBody({
+      offset: nextOffset,
+      limit: ST.hub.limit || 10,
+      month: monthVal
+    }));
+    ST.hub.loading = false;
+    if (!res || !res.ok) {
+      if ($('#hub-card-list')) {
+        $('#hub-card-list').innerHTML = '<div class="hub-empty">캠페인 목록을 불러오지 못했어요.<br>' + esc((res && res.error) || '잠시 후 다시 시도해 주세요.') + '</div>';
+      }
+      return res || { ok: false };
+    }
+    const items = Array.isArray(res.campaigns) ? res.campaigns : [];
+    ST.hub.campaigns = append ? ST.hub.campaigns.concat(items) : items;
+    ST.hub.total = Number(res.total) || ST.hub.campaigns.length;
+    ST.hub.filteredTotal = Number(res.filteredTotal) || ST.hub.campaigns.length;
+    ST.hub.offset = ST.hub.campaigns.length;
+    ST.hub.hasMore = !!res.hasMore;
+    ST.hub.availableMonths = Array.isArray(res.availableMonths) ? res.availableMonths : [];
+    ST.hub.loadedOnce = true;
+    if (res.quota) {
+      ST.quota = Object.assign({}, ST.quota, res.quota, { tier: normalizeTier(res.quota.tier) });
+      renderQuotaBadge();
+    }
+    renderCampaignHub();
+    return res;
+  } catch (err) {
+    ST.hub.loading = false;
+    if ($('#hub-card-list')) {
+      $('#hub-card-list').innerHTML = '<div class="hub-empty">통신 오류로 캠페인 목록을 불러오지 못했어요.<br>(' + esc(err && err.message ? err.message : err) + ')</div>';
+    }
+    return { ok: false, error: String(err && err.message ? err.message : err) };
+  }
+}
+
+function renderCampaignHub() {
+  const listEl = $('#hub-card-list');
+  const selEl = $('#hub-month-filter');
+  const cntEl = $('#hub-count-label');
+  const moreBtn = $('#btn-hub-load-more');
+  const teamPill = $('#hub-team-pill');
+  if (!listEl) return;
+
+  if (teamPill) {
+    const isProTeam = normalizeTier(ST.quota && ST.quota.tier) === 'Pro' && !!(ST.user && ST.user.channelName);
+    teamPill.hidden = !isProTeam;
+    if (isProTeam) {
+      teamPill.textContent = '👑 PRO 팀 공유 · ' + ST.user.channelName;
+    }
+  }
+
+  if (selEl) {
+    const curVal = ST.hub.month || '';
+    const months = Array.isArray(ST.hub.availableMonths) ? ST.hub.availableMonths : [];
+    selEl.innerHTML = '<option value="">전체 기간 (' + (ST.hub.total || 0) + '건)</option>' +
+      months.map(m => '<option value="' + esc(m) + '"' + (curVal === m ? ' selected' : '') + '>' + esc(m) + '</option>').join('');
+    selEl.value = curVal;
+  }
+
+  if (cntEl) {
+    cntEl.textContent = ST.hub.month
+      ? (ST.hub.month + ' · ' + ST.hub.campaigns.length + ' / ' + ST.hub.filteredTotal + '건')
+      : ('최근 ' + ST.hub.campaigns.length + ' / 전체 ' + ST.hub.total + '건');
+  }
+
+  if (!ST.hub.campaigns.length) {
+    listEl.innerHTML = '<div class="hub-empty">아직 등록된 캠페인이 없어요.<br>상단의 <b>[+ 새 캠페인 만들기]</b>를 눌러 첫 캠페인을 시작해 보세요!</div>';
+  } else {
+    listEl.innerHTML = ST.hub.campaigns.map(c => {
+      const dispSt = c.displayStatus || '작업중';
+      const stCls = dispSt === '수정요청' ? 'status-rev' : (dispSt === '세팅완료' ? 'status-done' : 'status-work');
+      const policy = c.revisionPolicy || (PartnerEditHelper ? PartnerEditHelper.evaluateRevisionPolicy(c) : { freeEditEligible: true, badgeText: '무료 수정 가능' });
+      const freeCls = policy.freeEditEligible ? 'free-ok' : 'free-paid';
+      return '<article class="hub-card' + (dispSt === '수정요청' ? ' is-rev' : '') + '" data-hub-file="' + esc(c.fileId) + '">' +
+        '<div class="hub-card-top">' +
+          '<div class="hub-badges">' +
+            '<span class="hub-badge author">' + esc(c.authorRoleBadge || ('👑 마스터 ' + (c.authorName || '파트너'))) + '</span>' +
+            '<span class="hub-badge ' + stCls + '">' + esc(dispSt) + '</span>' +
+            '<span class="hub-badge ' + freeCls + '">' + esc(policy.badgeText || (policy.freeEditEligible ? '무료 수정 가능' : '유료 수정(1회 차감)')) + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="hub-card-title">' + esc(c.title || c.channelName || '캠페인') + '</div>' +
+        '<div class="hub-card-meta">' +
+          '<span>🕒 접수: ' + esc(c.originalCreatedAt || c.createdAt || '-') + '</span>' +
+          (c.completedAt ? ('<span>✅ 완료: ' + esc(c.completedAt) + '</span>') : '') +
+          (c.cloudSavedAt ? ('<span>☁️ 최신반영: ' + esc(c.cloudSavedAt) + '</span>') : '') +
+        '</div>' +
+        '<div class="hub-card-actions">' +
+          '<button type="button" class="hub-btn-edit" data-hub-edit="' + esc(c.fileId) + '">✏️ 문구·사진 수정하기</button>' +
+          '<button type="button" class="hub-btn-clone" data-hub-clone="' + esc(c.fileId) + '">📋 복사해서 새 캠페인</button>' +
+        '</div>' +
+      '</article>';
+    }).join('');
+  }
+
+  if (moreBtn) {
+    moreBtn.hidden = !ST.hub.hasMore;
+  }
+}
+
+async function openCampaignHub(forceRefresh) {
+  if ($('#quota-blocked-gate')) $('#quota-blocked-gate').hidden = true;
+  if ($('#consult-app')) $('#consult-app').hidden = false;
+  goStage('hub');
+  if (forceRefresh || !ST.hub.loadedOnce) {
+    await fetchPartnerCampaignHub({ append: false, month: ST.hub.month || '' });
+  } else {
+    renderCampaignHub();
+  }
+}
+
+function startNewCampaignFromHub() {
+  if (ST.quota && !ST.isAdminBypass && (ST.quota.allowed === false || Number(ST.quota.remaining) <= 0)) {
+    showQuotaBlockedGate(ST.quota);
+    return;
+  }
+  resetConsultFlow();
+}
+
+function switchPartnerEditTab(tabKey) {
+  ST.selfEdit.activeTab = tabKey || 'landing';
+  $$('[data-pe-tab]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.peTab === ST.selfEdit.activeTab);
+  });
+  ['landing', 'form', 'alimtalk', 'photos'].forEach(k => {
+    const sec = $('#pe-sec-' + k);
+    if (sec) sec.hidden = (k !== ST.selfEdit.activeTab);
+  });
+}
+
+async function openPartnerSelfEditorByFileId(fileId) {
+  const fid = String(fileId || '').trim();
+  if (!fid) return { ok: false, error: 'NO_FILE_ID' };
+  if ($('#quota-blocked-gate')) $('#quota-blocked-gate').hidden = true;
+  if ($('#consult-app')) $('#consult-app').hidden = false;
+  goStage('self-edit');
+
+  ST.selfEdit.fileId = fid;
+  ST.selfEdit.forbidden = false;
+  ST.selfEdit.forbiddenMessage = '';
+  ST.selfEdit.replacedPhotos = {};
+  ST.selfEdit.activeTab = 'landing';
+  if ($('#pe-forbidden-wrap')) $('#pe-forbidden-wrap').hidden = true;
+  if ($('#pe-editor-body')) $('#pe-editor-body').hidden = false;
+  if ($('#pe-sec-landing')) $('#pe-sec-landing').innerHTML = '<div class="hub-empty">캠페인 최신본을 불러오고 있어요…</div>';
+
+  const proxyUrl = getProxyUrl();
+  try {
+    const res = await Toss.getPartnerCampaign(proxyUrl, buildPartnerAuthBody({ fileId: fid }));
+    if (!res || !res.ok) {
+      if (res && (res.forbidden || res.code === 'FORBIDDEN')) {
+        ST.selfEdit.forbidden = true;
+        ST.selfEdit.forbiddenMessage = res.error || '접근 권한이 없습니다. 본인 계정 또는 동일 PRO 채널 계정으로 로그인해 주세요.';
+        renderPartnerSelfEditForbidden();
+        return res;
+      }
+      throw new Error((res && res.error) || '캠페인을 불러오지 못했어요.');
+    }
+    ST.selfEdit.campaign = res.campaign || {};
+    ST.selfEdit.rowMeta = res.rowMeta || {};
+    ST.selfEdit.policy = res.revisionPolicy || (PartnerEditHelper ? PartnerEditHelper.evaluateRevisionPolicy(res.rowMeta) : null);
+    if (res.quota) {
+      ST.quota = Object.assign({}, ST.quota, res.quota, { tier: normalizeTier(res.quota.tier) });
+      renderQuotaBadge();
+    }
+    renderPartnerSelfEditor();
+    return res;
+  } catch (err) {
+    if ($('#pe-sec-landing')) {
+      $('#pe-sec-landing').innerHTML = '<div class="hub-empty">캠페인을 불러오지 못했어요.<br>(' + esc(err && err.message ? err.message : err) + ')</div>';
+    }
+    return { ok: false, error: String(err && err.message ? err.message : err) };
+  }
+}
+
+function renderPartnerSelfEditForbidden() {
+  if ($('#pe-editor-body')) $('#pe-editor-body').hidden = true;
+  const wrap = $('#pe-forbidden-wrap');
+  if (!wrap) return;
+  wrap.hidden = false;
+  wrap.innerHTML =
+    '<div class="pe-forbidden-box" id="edit-forbidden-box">' +
+      '<div style="font-size:32px;margin-bottom:8px">🚫</div>' +
+      '<h3 style="margin:0 0 8px;font-size:19px;font-weight:800">이 캠페인에 접근할 권한이 없어요</h3>' +
+      '<p style="margin:0 0 18px;font-size:15px;line-height:1.6">' + esc(ST.selfEdit.forbiddenMessage || '본인 계정 또는 동일 PRO 채널 계정으로 로그인해 주세요.') + '</p>' +
+      '<button type="button" class="hub-btn-edit" id="btn-pe-forbidden-hub" style="max-width:240px">📂 내 캠페인 함으로 이동</button>' +
+    '</div>';
+  if ($('#btn-pe-forbidden-hub')) $('#btn-pe-forbidden-hub').onclick = () => openCampaignHub(true);
+}
+
+function renderPartnerSelfEditor() {
+  const c = ST.selfEdit.campaign || {};
+  const policy = ST.selfEdit.policy || (PartnerEditHelper ? PartnerEditHelper.evaluateRevisionPolicy(ST.selfEdit.rowMeta || {}) : { creditCost: 0, bannerText: '세팅 완료 전 수정 · 횟수 차감 없음' });
+  const quotaRem = ST.isAdminBypass ? 999 : Number((ST.quota && ST.quota.remaining) || 0);
+  const blockedByQuota = (policy.creditCost > 0 && quotaRem <= 0);
+
+  // 정책 배너 & 제출 버튼 상태
+  const banner = $('#pe-policy-banner');
+  if (banner) {
+    banner.className = 'pe-policy-banner ' + (blockedByQuota ? 'blocked' : (policy.creditCost > 0 ? 'paid' : 'free'));
+    banner.innerHTML = '<span>' + (policy.creditCost > 0 ? '⚠️ ' : '✅ ') + esc(policy.bannerText) +
+      (blockedByQuota ? ' (이번 달 잔여 한도 0회 — 제출 불가)' : '') + '</span>' +
+      '<span style="font-size:13px;opacity:.9">당월 잔여: ' + (ST.isAdminBypass ? '무제한' : (quotaRem + '회')) + '</span>';
+  }
+  const subBtn = $('#btn-pe-submit');
+  if (subBtn) {
+    subBtn.disabled = blockedByQuota || !!ST.selfEdit.submitting;
+    subBtn.textContent = blockedByQuota
+      ? '🚫 이번 달 사용 한도 소진 (제출 불가)'
+      : (policy.creditCost > 0 ? '✅ 수정 제출하기 (이번 달 한도 1회 차감)' : '✅ 수정 내용 무료로 제출하기');
+  }
+
+  // 1) 신청페이지(랜딩) 전체 텍스트
+  const t1 = c.tab1_basic_settings || {};
+  const t1L = c.tab1_landing || {};
+  const thumb = t1.thumbnail_500x280 || {};
+  const blocks = (c.tab2_landing_content && Array.isArray(c.tab2_landing_content.blocks_1000px)) ? c.tab2_landing_content.blocks_1000px : [];
+  const blk = n => blocks.find(b => b && Number(b.step) === n) || blocks[n - 1] || {};
+  const b1 = blk(1), b2 = blk(2), b3 = blk(3), b4 = blk(4), b5 = blk(5);
+  const prof = (b4.profile && typeof b4.profile === 'object') ? b4.profile : {};
+  const adminTitle = String(t1L.admin_title || t1.title_30chars || '').slice(0, 30);
+  const b2Items = Array.isArray(b2.items) ? b2.items : ['', '', ''];
+  const b3Points = Array.isArray(b3.points) ? b3.points : ['', '', ''];
+  const pBadges = Array.isArray(prof.badges) ? prof.badges : [];
+
+  if ($('#pe-sec-landing')) {
+    $('#pe-sec-landing').innerHTML =
+      '<div class="pe-card">' +
+        '<h4 class="pe-card-title"><span>📌 캠페인 제목 · 기본 안내</span></h4>' +
+        '<div class="pe-field">' +
+          '<div class="pe-label-row"><label for="pe-admin-title">신청페이지 타이틀 (30자 제한)</label><span class="pe-guide" id="pe-admin-title-cnt">' + adminTitle.length + ' / 30자</span></div>' +
+          '<input type="text" class="pe-input" id="pe-admin-title" maxlength="30" value="' + esc(adminTitle) + '" placeholder="최대 30자 이내로 입력">' +
+        '</div>' +
+        '<div class="pe-field"><div class="pe-label-row"><label for="pe-t1-desc">신청페이지 요약 설명</label><span class="pe-guide">모바일 권장 40자 이내</span></div>' +
+          '<input type="text" class="pe-input" id="pe-t1-desc" value="' + esc(t1.description || '') + '"></div>' +
+        '<div class="pe-field"><div class="pe-label-row"><label for="pe-t1-apply">신청 버튼 문구</label><span class="pe-guide">권장 14자 이내</span></div>' +
+          '<input type="text" class="pe-input" id="pe-t1-apply" value="' + esc(t1.apply_btn_text || '무료 신청하기') + '"></div>' +
+      '</div>' +
+      '<div class="pe-card">' +
+        '<h4 class="pe-card-title"><span>1단 · 히어로 배지 · 대제목 · 부제</span></h4>' +
+        '<div class="pe-field"><div class="pe-label-row"><label for="pe-b1-tag">히어로 상단 배지</label><span class="pe-guide">권장 18자 이내</span></div>' +
+          '<input type="text" class="pe-input" id="pe-b1-tag" value="' + esc(b1.tag || thumb.badge || '') + '"></div>' +
+        '<div class="pe-field"><div class="pe-label-row"><label for="pe-b1-title">히어로 대제목</label><span class="pe-guide">모바일 2줄 권장 (26자 이내)</span></div>' +
+          '<textarea class="pe-textarea" id="pe-b1-title" rows="2">' + esc(b1.title || thumb.headline || '') + '</textarea></div>' +
+        '<div class="pe-field"><div class="pe-label-row"><label for="pe-b1-sub">히어로 부제</label><span class="pe-guide">권장 45자 이내</span></div>' +
+          '<textarea class="pe-textarea" id="pe-b1-sub" rows="2">' + esc(b1.subtitle || thumb.subtext || '') + '</textarea></div>' +
+      '</div>' +
+      '<div class="pe-card">' +
+        '<h4 class="pe-card-title"><span>2단 · 고민 체크 항목 · 브릿지</span></h4>' +
+        '<div class="pe-field"><div class="pe-label-row"><label for="pe-b2-title">2단 제목</label><span class="pe-guide">권장 24자 이내</span></div>' +
+          '<input type="text" class="pe-input" id="pe-b2-title" value="' + esc(b2.title || '') + '"></div>' +
+        b2Items.map((it, idx) =>
+          '<div class="pe-field"><div class="pe-label-row"><label>고민 체크 ' + (idx + 1) + '</label></div>' +
+          '<input type="text" class="pe-input" data-pe-b2-item="' + idx + '" value="' + esc(it || '') + '"></div>'
+        ).join('') +
+        '<div class="pe-field"><div class="pe-label-row"><label for="pe-b2-lead">고민 브릿지 문구</label></div>' +
+          '<textarea class="pe-textarea" id="pe-b2-lead" rows="2">' + esc(b2.lead || '') + '</textarea></div>' +
+        '<div class="pe-field"><div class="pe-label-row"><label for="pe-b2-quote">하단 강조 문구</label></div>' +
+          '<input type="text" class="pe-input" id="pe-b2-quote" value="' + esc(b2.bottom_quote || '') + '"></div>' +
+      '</div>' +
+      '<div class="pe-card">' +
+        '<h4 class="pe-card-title"><span>3단 · 3단계 솔루션</span></h4>' +
+        '<div class="pe-field"><div class="pe-label-row"><label for="pe-b3-title">3단 제목</label></div>' +
+          '<input type="text" class="pe-input" id="pe-b3-title" value="' + esc(b3.title || '') + '"></div>' +
+        b3Points.map((pt, idx) =>
+          '<div class="pe-field"><div class="pe-label-row"><label>솔루션 ' + (idx + 1) + '</label></div>' +
+          '<textarea class="pe-textarea" rows="2" data-pe-b3-point="' + idx + '">' + esc(pt || '') + '</textarea></div>'
+        ).join('') +
+      '</div>' +
+      '<div class="pe-card">' +
+        '<h4 class="pe-card-title"><span>4단 · 전문가 소개 · 이력</span></h4>' +
+        '<div class="pe-field"><div class="pe-label-row"><label for="pe-b4-title">4단 제목</label></div>' +
+          '<input type="text" class="pe-input" id="pe-b4-title" value="' + esc(b4.title || '') + '"></div>' +
+        '<div class="pe-field"><div class="pe-label-row"><label for="pe-b4-name">전문가 성함</label></div>' +
+          '<input type="text" class="pe-input" id="pe-b4-name" value="' + esc(prof.name || '') + '"></div>' +
+        '<div class="pe-field"><div class="pe-label-row"><label for="pe-b4-role">직함 · 역할</label></div>' +
+          '<input type="text" class="pe-input" id="pe-b4-role" value="' + esc(prof.role || '') + '"></div>' +
+        '<div class="pe-field"><div class="pe-label-row"><label for="pe-b4-bio">전문가 소개 · 약력</label></div>' +
+          '<textarea class="pe-textarea" id="pe-b4-bio" rows="3">' + esc(prof.bio || '') + '</textarea></div>' +
+        '<div class="pe-field"><div class="pe-label-row"><label for="pe-b4-badges">주요 이력 배지 (줄바꿈 구분)</label></div>' +
+          '<textarea class="pe-textarea" id="pe-b4-badges" rows="2">' + esc(pBadges.join('\n')) + '</textarea></div>' +
+        '<div class="pe-field"><div class="pe-label-row"><label for="pe-b4-quote">전문가 한마디</label></div>' +
+          '<input type="text" class="pe-input" id="pe-b4-quote" value="' + esc(prof.quote || '') + '"></div>' +
+      '</div>' +
+      '<div class="pe-card">' +
+        '<h4 class="pe-card-title"><span>5단 · 하단 안내 · CTA 문구</span></h4>' +
+        '<div class="pe-field"><div class="pe-label-row"><label for="pe-b5-notice">안내 문구</label></div>' +
+          '<textarea class="pe-textarea" id="pe-b5-notice" rows="2">' + esc(b5.notice || '') + '</textarea></div>' +
+        '<div class="pe-field"><div class="pe-label-row"><label for="pe-b5-arrow">하단 행동 유도 문구</label></div>' +
+          '<input type="text" class="pe-input" id="pe-b5-arrow" value="' + esc(b5.arrow_text || '') + '"></div>' +
+      '</div>';
+
+    const titleInp = $('#pe-admin-title');
+    if (titleInp) {
+      titleInp.addEventListener('input', () => {
+        if (titleInp.value.length > 30) titleInp.value = titleInp.value.slice(0, 30);
+        const cnt = $('#pe-admin-title-cnt');
+        if (cnt) {
+          cnt.textContent = titleInp.value.length + ' / 30자';
+          cnt.classList.toggle('over', titleInp.value.length >= 30);
+        }
+      });
+    }
+  }
+
+  // 2) 신청폼(사전 설문) 텍스트 전체
+  const formObj = c.tab3_application_form || c.tab2_application_form || {};
+  const qs = Array.isArray(formObj.questions) ? formObj.questions : [];
+  if ($('#pe-sec-form')) {
+    $('#pe-sec-form').innerHTML =
+      '<div class="pe-card">' +
+        '<h4 class="pe-card-title"><span>📋 신청폼 제목 · 안내문</span></h4>' +
+        '<div class="pe-field"><div class="pe-label-row"><label for="pe-form-title">신청폼 제목</label></div>' +
+          '<input type="text" class="pe-input" id="pe-form-title" value="' + esc(formObj.form_title || '') + '"></div>' +
+        '<div class="pe-field"><div class="pe-label-row"><label for="pe-form-guide">설문 안내문</label></div>' +
+          '<textarea class="pe-textarea" id="pe-form-guide" rows="3">' + esc(formObj.form_guide_text || '') + '</textarea></div>' +
+      '</div>' +
+      (qs.length ? qs.map((q, qi) => {
+        const opts = Array.isArray(q.options) ? q.options : [];
+        return '<div class="pe-card">' +
+          '<h4 class="pe-card-title"><span>질문 Q' + (qi + 1) + '</span><span class="pe-guide">' + esc(q.type || 'MULTIPLE_CHOICE') + '</span></h4>' +
+          '<div class="pe-field"><div class="pe-label-row"><label>질문 제목</label></div>' +
+            '<input type="text" class="pe-input" data-pe-q="' + qi + '" value="' + esc(q.question_text || q.question || '') + '"></div>' +
+          (opts.length ? opts.map((op, oi) => {
+            const ansTxt = (typeof op === 'object' && op) ? (op.answer_text || op.text || '') : String(op || '');
+            return '<div class="pe-field"><div class="pe-label-row"><label>선택지 ' + (oi + 1) + '</label></div>' +
+              '<input type="text" class="pe-input" data-pe-q-opt="' + qi + ':' + oi + '" value="' + esc(ansTxt) + '"></div>';
+          }).join('') : '') +
+        '</div>';
+      }).join('') : '<div class="hub-empty">등록된 사전 설문 질문이 없습니다.</div>');
+  }
+
+  // 3) 알림톡 #{변수} 전용 편집 + 고정 영역 잠금 + 카톡 말풍선 실시간 미리보기
+  const alimSlots = PartnerEditHelper ? PartnerEditHelper.extractAlimtalkSlots(c) : [];
+  ST.selfEdit.alimtalkSlots = alimSlots;
+  if ($('#pe-sec-alimtalk')) {
+    if (!alimSlots.length) {
+      $('#pe-sec-alimtalk').innerHTML = '<div class="hub-empty">세팅된 카카오 알림톡 템플릿이 아직 없어요.<br>변경이 필요한 알림톡 내용은 하단 [📝 전담 매니저에게 추가 요청 메모]에 남겨주세요.</div>';
+    } else {
+      $('#pe-sec-alimtalk').innerHTML = alimSlots.map((sl, si) => {
+        const previewTxt = PartnerEditHelper
+          ? PartnerEditHelper.renderAlimtalkPreviewText(sl.fixedBody, sl.variables, sl.sheetFallbacks)
+          : sl.fixedBody;
+        const varFieldsHtml = (sl.variableNames && sl.variableNames.length)
+          ? sl.variableNames.map(vn =>
+              '<div class="pe-field">' +
+                '<div class="pe-label-row"><label><code>#{' + esc(vn) + '}</code> 변수 값</label><span class="pe-guide">실시간 미리보기 반영</span></div>' +
+                '<input type="text" class="pe-input" data-pe-alim-slot="' + si + '" data-pe-alim-var="' + esc(vn) + '" value="' + esc((sl.variables && sl.variables[vn]) || '') + '" placeholder="' + esc(vn) + ' 내용을 입력하세요">' +
+              '</div>'
+            ).join('')
+          : '<div class="pe-guide">이 템플릿에는 수정 가능한 #{변수} 슬롯이 없습니다.</div>';
+
+        return '<div class="pe-card" data-pe-alim-card="' + si + '">' +
+          '<h4 class="pe-card-title"><span>💬 ' + esc(sl.label) + '</span></h4>' +
+          '<div class="pe-alim-lock-banner">🔒 카카오 승인 템플릿 고정 영역 (수정 불가) — 이미지 · 헤더 · 고정 본문 · 고정 버튼 잠금</div>' +
+          '<div class="pe-alim-grid">' +
+            '<div style="display:flex;flex-direction:column;gap:10px">' +
+              '<div class="pe-field">' +
+                '<div class="pe-label-row"><span>🔒 고정 템플릿 원문 (읽기 전용)</span></div>' +
+                '<div class="pe-alim-locked-box" data-pe-alim-locked="' + si + '" aria-readonly="true">' + esc(sl.fixedBody || '(고정 본문)') + '</div>' +
+              '</div>' +
+              varFieldsHtml +
+            '</div>' +
+            '<div class="pe-kk-preview">' +
+              '<div class="pe-kk-card">' +
+                '<div class="pe-kk-bar"><span>알림톡 도착</span><span>🔒 ' + esc(sl.headerText || '승인 템플릿') + '</span></div>' +
+                (sl.fixedImage ? ('<div style="position:relative"><img src="' + esc(sl.fixedImage) + '" style="width:100%;max-height:130px;object-fit:cover;display:block" alt="고정 템플릿 이미지"><span style="position:absolute;top:6px;right:6px;background:rgba(15,23,42,.72);color:#fff;font-size:11px;padding:2px 7px;border-radius:999px">🔒 고정 이미지</span></div>') : '') +
+                '<div class="pe-kk-body" id="pe-alim-preview-' + si + '">' + esc(previewTxt) + '</div>' +
+                (sl.fixedButtons && sl.fixedButtons.length
+                  ? ('<div class="pe-kk-btns">' + sl.fixedButtons.map(bt => '<div class="pe-kk-btn-locked">🔒 ' + esc(bt.name || '상세 안내') + '</div>').join('') + '</div>')
+                  : '') +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+
+      $$('[data-pe-alim-var]', $('#pe-sec-alimtalk')).forEach(inp => {
+        inp.addEventListener('input', () => {
+          const si = Number(inp.dataset.peAlimSlot);
+          const vn = inp.dataset.peAlimVar;
+          const sl = ST.selfEdit.alimtalkSlots[si];
+          if (!sl) return;
+          if (!sl.variables) sl.variables = {};
+          sl.variables[vn] = inp.value;
+          const prevEl = $('#pe-alim-preview-' + si);
+          if (prevEl && PartnerEditHelper) {
+            prevEl.textContent = PartnerEditHelper.renderAlimtalkPreviewText(sl.fixedBody, sl.variables, sl.sheetFallbacks);
+          }
+        });
+      });
+    }
+  }
+
+  // 4) 본인 실사 사진 직접 교체 (AI 이미지 재생성 · 줌/크롭 조작기 완전 미노출)
+  renderPartnerSelfEditPhotos();
+
+  // 하단 추가 요청 메모 초기화
+  if ($('#pe-additional-memo')) {
+    $('#pe-additional-memo').value = '';
+  }
+  switchPartnerEditTab(ST.selfEdit.activeTab || 'landing');
+}
+
+function renderPartnerSelfEditPhotos() {
+  const box = $('#pe-sec-photos');
+  if (!box) return;
+  const c = ST.selfEdit.campaign || {};
+  const thumb = (c.tab1_basic_settings && c.tab1_basic_settings.thumbnail_500x280) || {};
+  const blocks = (c.tab2_landing_content && Array.isArray(c.tab2_landing_content.blocks_1000px)) ? c.tab2_landing_content.blocks_1000px : [];
+  const blk = n => blocks.find(b => b && Number(b.step) === n) || blocks[n - 1] || {};
+  const photoDefs = [
+    { key: 'block4', label: '대표 프로필 사진 (4단)', current: ST.selfEdit.replacedPhotos.block4 || blk(4).visual_image || '' },
+    { key: 'block1', label: '메인 대표 실사 사진 (1단)', current: ST.selfEdit.replacedPhotos.block1 || blk(1).visual_image || '' },
+    { key: 'thumb', label: '공유 썸네일 사진', current: ST.selfEdit.replacedPhotos.thumb || thumb.visual_image || '' },
+    { key: 'block3', label: '서비스·현장 실사 사진 (3단)', current: ST.selfEdit.replacedPhotos.block3 || blk(3).visual_image || '' }
+  ];
+  box.innerHTML =
+    '<div class="pe-card">' +
+      '<h4 class="pe-card-title"><span>📷 본인 실사 사진 직접 교체</span><span class="pe-guide">업로드 시 자동 리사이징·압축</span></h4>' +
+      '<div class="pe-photo-grid">' +
+        photoDefs.map(pd =>
+          '<div class="pe-photo-card">' +
+            '<div style="font-size:14.5px;font-weight:800;color:#0F172A">' + esc(pd.label) + '</div>' +
+            '<div class="pe-photo-preview">' +
+              (pd.current ? ('<img src="' + esc(pd.current) + '" alt="' + esc(pd.label) + '">') : '<span>등록된 사진 없음</span>') +
+            '</div>' +
+            '<button type="button" class="pe-photo-upload-btn" data-pe-photo-pick="' + esc(pd.key) + '">📷 새 사진으로 교체</button>' +
+          '</div>'
+        ).join('') +
+      '</div>' +
+    '</div>';
+}
+
+function collectPartnerSelfEditPatch() {
+  const b2Items = [];
+  $$('[data-pe-b2-item]').forEach(el => b2Items.push(el.value || ''));
+  const b3Points = [];
+  $$('[data-pe-b3-point]').forEach(el => b3Points.push(el.value || ''));
+  const badgesRaw = ($('#pe-b4-badges') && $('#pe-b4-badges').value) || '';
+  const badgesArr = badgesRaw.split(/\n+/).map(x => x.trim()).filter(Boolean);
+
+  const questions = [];
+  $$('[data-pe-q]').forEach(qEl => {
+    const qi = Number(qEl.dataset.peQ);
+    const opts = [];
+    $$('[data-pe-q-opt^="' + qi + ':"]').forEach(oEl => {
+      opts.push({ answer_text: oEl.value || '' });
+    });
+    questions[qi] = { question_text: qEl.value || '', options: opts };
+  });
+
+  const alimtalkVariables = { tab3: {}, tab4: {}, tab5: {} };
+  (ST.selfEdit.alimtalkSlots || []).forEach(sl => {
+    if (!sl || !sl.variables) return;
+    if (sl.slotId === 'tab3') {
+      Object.assign(alimtalkVariables.tab3, sl.variables);
+    } else if (sl.scope === 'tab4') {
+      alimtalkVariables.tab4[sl.msgIndex + '_' + sl.branchIndex] = Object.assign({}, sl.variables);
+    } else if (sl.scope === 'tab5') {
+      alimtalkVariables.tab5[sl.msgIndex + '_' + sl.branchIndex] = Object.assign({}, sl.variables);
+    }
+  });
+
+  return {
+    landing: {
+      admin_title: ($('#pe-admin-title') ? $('#pe-admin-title').value : '').slice(0, 30),
+      description: $('#pe-t1-desc') ? $('#pe-t1-desc').value : '',
+      apply_btn_text: $('#pe-t1-apply') ? $('#pe-t1-apply').value : '',
+      thumb_badge: $('#pe-b1-tag') ? $('#pe-b1-tag').value : '',
+      thumb_headline: $('#pe-b1-title') ? $('#pe-b1-title').value : '',
+      thumb_subtext: $('#pe-b1-sub') ? $('#pe-b1-sub').value : '',
+      block1: {
+        tag: $('#pe-b1-tag') ? $('#pe-b1-tag').value : '',
+        title: $('#pe-b1-title') ? $('#pe-b1-title').value : '',
+        subtitle: $('#pe-b1-sub') ? $('#pe-b1-sub').value : ''
+      },
+      block2: {
+        title: $('#pe-b2-title') ? $('#pe-b2-title').value : '',
+        items: b2Items,
+        lead: $('#pe-b2-lead') ? $('#pe-b2-lead').value : '',
+        bottom_quote: $('#pe-b2-quote') ? $('#pe-b2-quote').value : ''
+      },
+      block3: {
+        title: $('#pe-b3-title') ? $('#pe-b3-title').value : '',
+        points: b3Points
+      },
+      block4: {
+        title: $('#pe-b4-title') ? $('#pe-b4-title').value : '',
+        profile_name: $('#pe-b4-name') ? $('#pe-b4-name').value : '',
+        profile_role: $('#pe-b4-role') ? $('#pe-b4-role').value : '',
+        profile_bio: $('#pe-b4-bio') ? $('#pe-b4-bio').value : '',
+        profile_badges: badgesArr,
+        profile_quote: $('#pe-b4-quote') ? $('#pe-b4-quote').value : ''
+      },
+      block5: {
+        notice: $('#pe-b5-notice') ? $('#pe-b5-notice').value : '',
+        arrow_text: $('#pe-b5-arrow') ? $('#pe-b5-arrow').value : ''
+      }
+    },
+    form: {
+      form_title: $('#pe-form-title') ? $('#pe-form-title').value : '',
+      form_guide_text: $('#pe-form-guide') ? $('#pe-form-guide').value : '',
+      questions: questions
+    },
+    alimtalkVariables: alimtalkVariables,
+    photos: Object.assign({}, ST.selfEdit.replacedPhotos)
+  };
+}
+
+async function executePartnerRevisionSubmit() {
+  if (ST.selfEdit.submitting) return { ok: false, error: 'ALREADY_SUBMITTING' };
+  const proxyUrl = getProxyUrl();
+  const patch = collectPartnerSelfEditPatch();
+  const memo = ($('#pe-additional-memo') && $('#pe-additional-memo').value || '').trim();
+  ST.selfEdit.submitting = true;
+  if ($('#btn-pe-submit')) {
+    $('#btn-pe-submit').disabled = true;
+    $('#btn-pe-submit').textContent = '⏳ 수정 요청을 전달하고 있어요…';
+  }
+  try {
+    const res = await Toss.submitPartnerRevision(proxyUrl, buildPartnerAuthBody({
+      fileId: ST.selfEdit.fileId,
+      patch: patch,
+      partnerRevisionMemo: memo
+    }));
+    ST.selfEdit.submitting = false;
+    if (!res || !res.ok) {
+      renderPartnerSelfEditor();
+      showBotToast((res && res.error) || '수정 제출에 실패했어요.');
+      return res || { ok: false };
+    }
+    if (res.quota) {
+      ST.quota = Object.assign({}, ST.quota, res.quota, { tier: normalizeTier(res.quota.tier) });
+      renderQuotaBadge();
+    }
+    showBotToast('✅ 수정 요청이 접수되었어요! 담당자가 확인 후 반영해 드립니다.');
+    await openCampaignHub(true);
+    return res;
+  } catch (err) {
+    ST.selfEdit.submitting = false;
+    renderPartnerSelfEditor();
+    showBotToast('수정 제출 중 오류가 발생했어요: ' + (err && err.message ? err.message : err));
+    return { ok: false, error: String(err && err.message ? err.message : err) };
+  }
+}
+
+function handlePartnerRevisionSubmitClick() {
+  const policy = ST.selfEdit.policy || { creditCost: 0 };
+  const quotaRem = ST.isAdminBypass ? 999 : Number((ST.quota && ST.quota.remaining) || 0);
+  if (policy.creditCost > 0 && quotaRem <= 0) {
+    showBotToast('이번 달 사용 한도가 모두 소진되어 제출할 수 없어요.');
+    return;
+  }
+  if (policy.creditCost > 0) {
+    const modal = $('#pe-paid-confirm-modal');
+    if (modal) {
+      $('#pe-modal-title').textContent = '이번 달 사용 한도 1회 차감 안내';
+      $('#pe-modal-desc').textContent = '무료 수정(완료 후 7일 이내 1회)이 종료되어 제출 시 이번 달 사용 한도 1회가 차감됩니다. (현재 잔여: ' + quotaRem + '회) 계속 제출하시겠습니까?';
+      $('#btn-pe-modal-confirm').textContent = '1회 차감하고 제출하기';
+      $('#btn-pe-modal-confirm').dataset.mode = 'submit_revision';
+      modal.hidden = false;
+      return;
+    }
+  }
+  executePartnerRevisionSubmit();
+}
+
+async function cloneCampaignAsNew(sourceFileId, includeCurrentEdits) {
+  const fid = String(sourceFileId || ST.selfEdit.fileId || '').trim();
+  if (!fid) return { ok: false, error: 'NO_SOURCE_FILE_ID' };
+  const quotaRem = ST.isAdminBypass ? 999 : Number((ST.quota && ST.quota.remaining) || 0);
+  if (quotaRem <= 0) {
+    showBotToast('이번 달 사용 한도가 소진되어 새 캠페인으로 복제할 수 없어요.');
+    return { ok: false, quotaExceeded: true };
+  }
+  const proxyUrl = getProxyUrl();
+  try {
+    const reqPayload = buildPartnerAuthBody({ sourceFileId: fid });
+    if (includeCurrentEdits && ST.stage === 'self-edit') {
+      reqPayload.patch = collectPartnerSelfEditPatch();
+    }
+    const res = await Toss.clonePartnerCampaign(proxyUrl, reqPayload);
+    if (!res || !res.ok) {
+      showBotToast((res && res.error) || '새 캠페인 복제 생성에 실패했어요.');
+      return res || { ok: false };
+    }
+    if (res.quota) {
+      ST.quota = Object.assign({}, ST.quota, res.quota, { tier: normalizeTier(res.quota.tier) });
+      renderQuotaBadge();
+    }
+    showBotToast('📋 기존 캠페인을 복제해 새 캠페인으로 접수했어요! (1회 차감)');
+    await openCampaignHub(true);
+    return res;
+  } catch (err) {
+    showBotToast('복제 생성 중 오류가 발생했어요: ' + (err && err.message ? err.message : err));
+    return { ok: false, error: String(err && err.message ? err.message : err) };
+  }
+}
+
+// V6.0 이벤트 바인딩
+if ($('#btn-top-campaign-hub')) $('#btn-top-campaign-hub').onclick = () => openCampaignHub(true);
+if ($('#btn-blocked-open-hub')) $('#btn-blocked-open-hub').onclick = () => openCampaignHub(true);
+if ($('#btn-hub-new-campaign')) $('#btn-hub-new-campaign').onclick = () => startNewCampaignFromHub();
+if ($('#hub-month-filter')) {
+  $('#hub-month-filter').addEventListener('change', e => {
+    fetchPartnerCampaignHub({ append: false, month: e.target.value || '' });
+  });
+}
+if ($('#btn-hub-load-more')) {
+  $('#btn-hub-load-more').onclick = () => fetchPartnerCampaignHub({ append: true, month: ST.hub.month || '' });
+}
+if ($('#hub-card-list')) {
+  $('#hub-card-list').addEventListener('click', e => {
+    const editBtn = e.target && e.target.closest && e.target.closest('[data-hub-edit]');
+    if (editBtn) {
+      openPartnerSelfEditorByFileId(editBtn.dataset.hubEdit);
+      return;
+    }
+    const cloneBtn = e.target && e.target.closest && e.target.closest('[data-hub-clone]');
+    if (cloneBtn) {
+      const targetId = cloneBtn.dataset.hubClone;
+      const modal = $('#pe-paid-confirm-modal');
+      if (modal) {
+        $('#pe-modal-title').textContent = '기존 내용 복사해서 새 캠페인 만들기';
+        $('#pe-modal-desc').textContent = '선택한 캠페인의 문구·설문·사진 구성을 그대로 복제하여 새 회차 캠페인으로 접수합니다. 이번 달 사용 한도 1회가 차감됩니다. 계속할까요?';
+        $('#btn-pe-modal-confirm').textContent = '1회 차감하고 복제 만들기';
+        $('#btn-pe-modal-confirm').dataset.mode = 'clone_campaign';
+        $('#btn-pe-modal-confirm').dataset.cloneId = targetId;
+        modal.hidden = false;
+      } else {
+        cloneCampaignAsNew(targetId, false);
+      }
+    }
+  });
+}
+if ($('#btn-pe-back-hub')) $('#btn-pe-back-hub').onclick = () => openCampaignHub(true);
+if ($('#btn-pe-clone-new')) {
+  $('#btn-pe-clone-new').onclick = () => {
+    const modal = $('#pe-paid-confirm-modal');
+    if (modal) {
+      $('#pe-modal-title').textContent = '이 내용 복사해서 새 캠페인으로 만들기';
+      $('#pe-modal-desc').textContent = '현재 문구·설문·사진 구성을 그대로 복제해 신규 캠페인(새 파일)으로 접수합니다. 이번 달 사용 한도 1회가 차감됩니다. 계속할까요?';
+      $('#btn-pe-modal-confirm').textContent = '1회 차감하고 새 캠페인 만들기';
+      $('#btn-pe-modal-confirm').dataset.mode = 'clone_from_editor';
+      $('#btn-pe-modal-confirm').dataset.cloneId = ST.selfEdit.fileId || '';
+      modal.hidden = false;
+    } else {
+      cloneCampaignAsNew(ST.selfEdit.fileId, true);
+    }
+  };
+}
+if ($('#pe-tabs')) {
+  $('#pe-tabs').addEventListener('click', e => {
+    const tabBtn = e.target && e.target.closest && e.target.closest('[data-pe-tab]');
+    if (tabBtn) switchPartnerEditTab(tabBtn.dataset.peTab);
+  });
+}
+if ($('#pe-sec-photos')) {
+  $('#pe-sec-photos').addEventListener('click', e => {
+    const pBtn = e.target && e.target.closest && e.target.closest('[data-pe-photo-pick]');
+    if (pBtn) {
+      ST.selfEdit.pendingPhotoKey = pBtn.dataset.pePhotoPick;
+      if ($('#pe-photo-file-input')) $('#pe-photo-file-input').click();
+    }
+  });
+}
+if ($('#pe-photo-file-input')) {
+  $('#pe-photo-file-input').addEventListener('change', async e => {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!f || !ST.selfEdit.pendingPhotoKey) return;
+    try {
+      const res = await compressImageOnCanvas(f, 1200, 0.84, false);
+      ST.selfEdit.replacedPhotos[ST.selfEdit.pendingPhotoKey] = res.dataUrl;
+      renderPartnerSelfEditPhotos();
+      showBotToast('📷 실사 사진을 교체했어요 (' + res.kb + 'KB 자동 최적화)');
+    } catch (err) {
+      showBotToast('사진 처리 중 오류가 발생했어요: ' + (err && err.message ? err.message : err));
+    }
+  });
+}
+if ($('#btn-pe-submit')) $('#btn-pe-submit').onclick = () => handlePartnerRevisionSubmitClick();
+if ($('#btn-pe-modal-cancel')) $('#btn-pe-modal-cancel').onclick = () => { if ($('#pe-paid-confirm-modal')) $('#pe-paid-confirm-modal').hidden = true; };
+if ($('#btn-pe-modal-confirm')) {
+  $('#btn-pe-modal-confirm').onclick = () => {
+    const btn = $('#btn-pe-modal-confirm');
+    const mode = btn ? btn.dataset.mode : '';
+    const cloneId = btn ? btn.dataset.cloneId : '';
+    if ($('#pe-paid-confirm-modal')) $('#pe-paid-confirm-modal').hidden = true;
+    if (mode === 'clone_campaign') { cloneCampaignAsNew(cloneId, false); return; }
+    if (mode === 'clone_from_editor') { cloneCampaignAsNew(cloneId || ST.selfEdit.fileId, true); return; }
+    executePartnerRevisionSubmit();
+  };
+}
+
+// V6.0: 초기 진입 시 ?edit=<fileId> 또는 OAuth state=edit:<fileId> 선제 포착 (로그인 리다이렉트 후 복원)
+capturePendingEditParamOnLoad();
+
 // V4.6.1: 초기 진입·새로고침 시 남아 있던 진행 초안·이전 로그인 세션 즉시 비움 (일일 6회 카운터·기기ID·서킷 브레이커는 100% 보존)
 purgeStaleDraftAndSessionStorage();
 refreshAuthGateDraftUi();
@@ -17563,6 +18570,21 @@ window.BOT = {
   getTodayKstCompactKey,
   getDailyFreePhaseACount,
   syncDailyFreePhaseACount,
+  // V6.0 파트너 내 캠페인 함 & 셀프 수정 에디터 테스트 인터페이스
+  capturePendingEditParamOnLoad,
+  readPendingEditFileId,
+  savePendingEditFileId,
+  clearPendingEditFileId,
+  openCampaignHub,
+  fetchPartnerCampaignHub,
+  renderCampaignHub,
+  openPartnerSelfEditorByFileId,
+  renderPartnerSelfEditor,
+  collectPartnerSelfEditPatch,
+  executePartnerRevisionSubmit,
+  handlePartnerRevisionSubmitClick,
+  cloneCampaignAsNew,
+  switchPartnerEditTab,
   incrementDailyFreePhaseACount,
   showDailyFreeExhaustedGate,
   checkDailyFreeRefreshGuardOnLoad,

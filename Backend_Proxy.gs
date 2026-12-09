@@ -54,7 +54,15 @@ var ROLE_DISPLAY_ADMIN = "↳ 관리자";
 
 var CONFIRM_UNCHECKED = "미확인";
 var CONFIRM_REQUESTED = "결제·세팅요청";
+var CONFIRM_REVISION_REQUESTED = "수정요청";
 var CONFIRM_DONE = "세팅완료";
+var SETTING_STATUS_OPTIONS_V6 = [
+  CONFIRM_UNCHECKED,
+  CONFIRM_REQUESTED,
+  CONFIRM_REVISION_REQUESTED,
+  CONFIRM_DONE
+];
+var FREE_EDIT_WINDOW_MS = 7 * 24 * 60 * 60 * 1000; // 7일 (168시간)
 
 var QUOTA_LIMIT_LEAD_TOTAL = 2;
 var QUOTA_LIMIT_STARTER_MONTHLY = 2;
@@ -579,6 +587,29 @@ function buildProposalUrl_(fileId) {
   return base + sep + "fileId=" + encodeURIComponent(String(fileId || ""));
 }
 
+function buildPartnerEditUrl_(fileId) {
+  var fid = String(fileId || "").trim();
+  if (!fid) return "";
+  var base = getProp_("INTERVIEW_BOT_URL", "");
+  if (!base) {
+    var builderUrl = getProp_("BUILDER_URL", "");
+    if (builderUrl && builderUrl.indexOf("LandingBuilder.html") !== -1) {
+      base = builderUrl.replace("LandingBuilder.html", "InterviewBot.html");
+    }
+  }
+  if (!base) {
+    var propUrl = getProp_("PROPOSAL_URL", "");
+    if (propUrl && propUrl.indexOf("Proposal.html") !== -1) {
+      base = propUrl.replace("Proposal.html", "InterviewBot.html");
+    }
+  }
+  if (!base) {
+    base = "https://anoanong-bot.github.io/gomawartalk-ai-builder/InterviewBot.html";
+  }
+  var sep = (base.indexOf("?") === -1) ? "?" : "&";
+  return base + sep + "edit=" + encodeURIComponent(fid);
+}
+
 function appendLogEntry_(existingLog, entryText) {
   var prev = String(existingLog || "").trim();
   var line = "[" + getShortNowDisplay_() + "] " + String(entryText || "").trim();
@@ -890,6 +921,21 @@ function parseControlRow_(rowArr, schema, rowNum) {
 
   var prevSettingStatus = cellToCleanString_(meta.prevSettingStatus);
   var completedAt = cellToCleanString_(meta.completedAt);
+  var completedAtMs = (typeof meta.completedAtMs === "number" && Number.isFinite(meta.completedAtMs) && meta.completedAtMs > 0)
+    ? meta.completedAtMs
+    : 0;
+  var originalCreatedAt = formatCellTimestamp_(meta.originalCreatedAt || "");
+  var cloudSavedAt = cellToCleanString_(meta.cloudSavedAt);
+  var postCompleteEditCount = (typeof meta.postCompleteEditCount === "number" && Number.isFinite(meta.postCompleteEditCount))
+    ? Math.max(0, Math.floor(meta.postCompleteEditCount))
+    : 0;
+  var freeEditUsedAt = cellToCleanString_(meta.freeEditUsedAt);
+  var paidRevisionHistory = Array.isArray(meta.paidRevisionHistory)
+    ? meta.paidRevisionHistory.map(function (x) { return formatCellTimestamp_(x); }).filter(Boolean)
+    : [];
+  var campaignTitle = cellToCleanString_(meta.campaignTitle);
+  var lastPartnerDiff = (meta.lastPartnerDiff && typeof meta.lastPartnerDiff === "object") ? meta.lastPartnerDiff : null;
+  var clonedFromFileId = cellToCleanString_(meta.clonedFromFileId);
   var v55RowMode = cellToCleanString_(meta.v55RowMode);
   var legacyMonthlyBonus = (typeof meta.legacyMonthlyBonus === "number" && Number.isFinite(meta.legacyMonthlyBonus))
     ? Math.max(0, Math.floor(meta.legacyMonthlyBonus))
@@ -919,6 +965,15 @@ function parseControlRow_(rowArr, schema, rowNum) {
     settingStatus: settingStatus,
     prevSettingStatus: prevSettingStatus,
     completedAt: completedAt,
+    completedAtMs: completedAtMs,
+    originalCreatedAt: originalCreatedAt,
+    cloudSavedAt: cloudSavedAt,
+    postCompleteEditCount: postCompleteEditCount,
+    freeEditUsedAt: freeEditUsedAt,
+    paidRevisionHistory: paidRevisionHistory,
+    campaignTitle: campaignTitle,
+    lastPartnerDiff: lastPartnerDiff,
+    clonedFromFileId: clonedFromFileId,
     v55RowMode: v55RowMode,
     legacyMonthlyBonus: legacyMonthlyBonus,
     legacyTotalBonus: legacyTotalBonus,
@@ -988,6 +1043,33 @@ function buildSysMetaJson_(rec) {
   }
   if (rec.completedAt) {
     metaObj.completedAt = String(rec.completedAt);
+  }
+  if (typeof rec.completedAtMs === "number" && Number.isFinite(rec.completedAtMs) && rec.completedAtMs > 0) {
+    metaObj.completedAtMs = rec.completedAtMs;
+  }
+  if (rec.originalCreatedAt) {
+    metaObj.originalCreatedAt = String(rec.originalCreatedAt);
+  }
+  if (rec.cloudSavedAt) {
+    metaObj.cloudSavedAt = String(rec.cloudSavedAt);
+  }
+  if (typeof rec.postCompleteEditCount === "number" && Number.isFinite(rec.postCompleteEditCount) && rec.postCompleteEditCount > 0) {
+    metaObj.postCompleteEditCount = Math.max(0, Math.floor(rec.postCompleteEditCount));
+  }
+  if (rec.freeEditUsedAt) {
+    metaObj.freeEditUsedAt = String(rec.freeEditUsedAt);
+  }
+  if (Array.isArray(rec.paidRevisionHistory) && rec.paidRevisionHistory.length > 0) {
+    metaObj.paidRevisionHistory = rec.paidRevisionHistory.slice();
+  }
+  if (rec.campaignTitle) {
+    metaObj.campaignTitle = String(rec.campaignTitle).slice(0, 120);
+  }
+  if (rec.lastPartnerDiff && typeof rec.lastPartnerDiff === "object") {
+    metaObj.lastPartnerDiff = rec.lastPartnerDiff;
+  }
+  if (rec.clonedFromFileId) {
+    metaObj.clonedFromFileId = String(rec.clonedFromFileId);
   }
   if (rec.v55RowMode) {
     metaObj.v55RowMode = String(rec.v55RowMode);
@@ -1221,16 +1303,27 @@ function computeCombinedUserAndChannelUsage_(records, currentMonth) {
       ub.role = normalizeRole_(rec.role, ub.plan);
     }
 
-    // 고유 fileId 기준 당월/누적 건수 + fileId 없는 레거시/사전등록 보정 (중복 카운트 방지)
+    // 고유 fileId 기준 당월/누적 건수 + originalCreatedAt 보존 + paidRevisionHistory 월별 유료 수정 합산 + 레거시 보정
     var fid = cellToCleanString_(rec.fileId);
-    var recMonth = normalizeYearMonth_(rec.createdAt) || normalizeYearMonth_(rec.activeMonth);
+    var origCreatedMonth = normalizeYearMonth_(rec.originalCreatedAt || "") || normalizeYearMonth_(rec.createdAt) || normalizeYearMonth_(rec.activeMonth);
     var rowMode = cellToCleanString_(rec.v55RowMode);
     var effMon = getEffectiveRecordMonthly_(rec, curMonth);
 
     if (fid) {
       ub.allFileIds[fid] = true;
-      if (recMonth === curMonth) {
+      if (origCreatedMonth === curMonth) {
         ub.currentMonthFileIds[fid] = true;
+      }
+      // V6.0 유료 사후 수정 이력(paidRevisionHistory): 각 유료 수정 발생월(YYYY-MM)에 1회씩 정확히 합산 (중복·누락 방지)
+      var paidHist = Array.isArray(rec.paidRevisionHistory) ? rec.paidRevisionHistory : [];
+      for (var phIdx = 0; phIdx < paidHist.length; phIdx++) {
+        var revTs = paidHist[phIdx];
+        var revYm = normalizeYearMonth_(revTs);
+        var revEventKey = fid + "::PAID_REV::" + phIdx + "::" + String(revTs || "");
+        ub.allFileIds[revEventKey] = true;
+        if (revYm && revYm === curMonth) {
+          ub.currentMonthFileIds[revEventKey] = true;
+        }
       }
     }
 
@@ -1393,7 +1486,7 @@ function buildV5RemoteRows_() {
       "",
       "F열 플랜: 가망고객 / Starter / PRO",
       "",
-      "H열 세팅상태: 미확인 / 결제·세팅요청 / 세팅완료",
+      "H열 세팅상태: 미확인 / 결제·세팅요청 / 수정요청 / 세팅완료",
       "",
       "",
       "4행 헤더 삭제 금지",
@@ -1458,12 +1551,12 @@ function applyV5SheetLayoutAndValidations_(sheet, startRowOpt) {
     sheet.getRange(dataStart, m.plan + 1, dataRowCount, 1).setDataValidation(planRule);
   }
 
-  // 세팅상태 드롭다운 (미확인 / 결제·세팅요청 / 세팅완료 — 레거시 값 유실 방지를 위해 allowInvalid 허용)
+  // 세팅상태 드롭다운 (미확인 / 결제·세팅요청 / 수정요청 / 세팅완료 — 레거시 값 유실 방지를 위해 allowInvalid 허용)
   if (m.settingStatus !== -1) {
     var confirmRule = SpreadsheetApp.newDataValidation()
-      .requireValueInList([CONFIRM_UNCHECKED, CONFIRM_REQUESTED, CONFIRM_DONE], true)
+      .requireValueInList(SETTING_STATUS_OPTIONS_V6, true)
       .setAllowInvalid(true)
-      .setHelpText("세팅 상태를 선택하세요: 미확인 / 결제·세팅요청 / 세팅완료")
+      .setHelpText("세팅 상태를 선택하세요: 미확인 / 결제·세팅요청 / 수정요청 / 세팅완료")
       .build();
     sheet.getRange(dataStart, m.settingStatus + 1, dataRowCount, 1).setDataValidation(confirmRule);
   }
@@ -1615,7 +1708,7 @@ function ensureRowDropdowns_(sheet, rowNumber) {
   }
   if (m.settingStatus !== -1) {
     var confirmRule = SpreadsheetApp.newDataValidation()
-      .requireValueInList([CONFIRM_UNCHECKED, CONFIRM_REQUESTED, CONFIRM_DONE], true)
+      .requireValueInList(SETTING_STATUS_OPTIONS_V6, true)
       .setAllowInvalid(true)
       .build();
     sheet.getRange(rowNumber, m.settingStatus + 1).setDataValidation(confirmRule);
@@ -2324,9 +2417,14 @@ function archiveControlTowerRowToHistory(controlSheetOpt, rowNum) {
   }
 
   var prevStatus = rec.settingStatus || CONFIRM_UNCHECKED;
-  var completedAt = getShortNowDisplay_();
+  var nowComplete = new Date();
+  var completedAt = formatDateKst_(nowComplete, "yyyy-MM-dd HH:mm");
   rec.prevSettingStatus = prevStatus;
+  if (!rec.originalCreatedAt && rec.createdAt) {
+    rec.originalCreatedAt = rec.createdAt;
+  }
   rec.completedAt = completedAt;
+  rec.completedAtMs = nowComplete.getTime();
   rec.settingStatus = CONFIRM_DONE;
   rec.statusLog = appendLogEntry_(
     rec.statusLog,
@@ -3109,6 +3207,14 @@ function doGet(e) {
       return jsonResponse_(handleLoadProposal_(propFileId));
     }
 
+    if (action === "list_partner_campaigns") {
+      return jsonResponse_(handleListPartnerCampaigns_(params));
+    }
+
+    if (action === "get_partner_campaign") {
+      return jsonResponse_(handleGetPartnerCampaign_(params));
+    }
+
     return jsonResponse_({ ok: false, error: "지원하지 않는 GET action입니다: " + action });
   } catch (err) {
     Logger.log("[doGet ERROR] " + err);
@@ -3179,6 +3285,26 @@ function doPost(e) {
 
     if (action === "record_client_image_usage") {
       return jsonResponse_(handleRecordClientImageUsage_(body));
+    }
+
+    if (action === "save_cockpit_final") {
+      return jsonResponse_(handleSaveCockpitFinal_(body));
+    }
+
+    if (action === "list_partner_campaigns") {
+      return jsonResponse_(handleListPartnerCampaigns_(body));
+    }
+
+    if (action === "get_partner_campaign") {
+      return jsonResponse_(handleGetPartnerCampaign_(body));
+    }
+
+    if (action === "submit_partner_revision") {
+      return jsonResponse_(handleSubmitPartnerRevision_(body));
+    }
+
+    if (action === "clone_partner_campaign") {
+      return jsonResponse_(handleClonePartnerCampaign_(body));
     }
 
     return jsonResponse_({ ok: false, error: "지원하지 않는 POST action입니다: " + action });
@@ -4375,10 +4501,12 @@ function listPaidCampaigns_() {
     var effMon = uBucket ? uBucket.monthlyUsed : getEffectiveRecordMonthly_(rec, currentMonth);
     var effTot = uBucket ? uBucket.totalUsed : rec.personalTotalUsed;
 
+    var lastDiff = (rec.lastPartnerDiff && typeof rec.lastPartnerDiff === "object") ? rec.lastPartnerDiff : null;
     paidList.push({
       id: fileId,
       fileId: fileId,
       name: fMeta ? fMeta.name : fallbackName,
+      campaignTitle: rec.campaignTitle || "",
       createdTime: createdDisplay,
       ts: tsVal,
       tier: tier,
@@ -4396,8 +4524,13 @@ function listPaidCampaigns_() {
       adminMonthlyUsed: chBucket ? chBucket.adminMonthlyUsed : 0,
       lastUsedMonth: normalizeYearMonth_(createdDisplay) || rec.activeMonth || "",
       proposalUrl: rec.proposalUrl || buildProposalUrl_(fileId),
+      partnerEditUrl: buildPartnerEditUrl_(fileId),
       confirmStatus: rec.settingStatus || CONFIRM_UNCHECKED,
+      isRevisionRequested: (rec.settingStatus === CONFIRM_REVISION_REQUESTED),
       revisionMemo: rec.revisionMemo || "",
+      partnerRevisionMemo: (lastDiff && lastDiff.partnerRevisionMemo) ? String(lastDiff.partnerRevisionMemo) : "",
+      lastPartnerDiff: lastDiff,
+      cloudSavedAt: rec.cloudSavedAt || "",
       note: rec.note || "",
       driveLink: rec.driveLink || ("https://drive.google.com/file/d/" + fileId + "/view"),
       statusLog: rec.statusLog || "",
@@ -4405,7 +4538,12 @@ function listPaidCampaigns_() {
     });
   }
 
-  paidList.sort(function (a, b) { return b.ts - a.ts; });
+  paidList.sort(function (a, b) {
+    var aRev = (a.confirmStatus === CONFIRM_REVISION_REQUESTED) ? 1 : 0;
+    var bRev = (b.confirmStatus === CONFIRM_REVISION_REQUESTED) ? 1 : 0;
+    if (bRev !== aRev) return bRev - aRev;
+    return b.ts - a.ts;
+  });
 
   return {
     ok: true,
@@ -4566,7 +4704,9 @@ function extractCampaignBusinessMeta_(payload) {
   }
 
   var summaryParts = [];
-  if (tab1.admin_title || tab1.title) summaryParts.push(String(tab1.admin_title || tab1.title).trim());
+  var tab1L = p.tab1_landing || {};
+  var campaignTitle = String(tab1L.admin_title || tab1.title_30chars || tab1.admin_title || tab1.title || "").trim();
+  if (campaignTitle) summaryParts.push(campaignTitle);
   if (meta.concept_summary || meta.campaign_concept) summaryParts.push(String(meta.concept_summary || meta.campaign_concept).trim());
   else if (partner.flow_title) summaryParts.push(String(partner.flow_title).trim());
 
@@ -4577,6 +4717,7 @@ function extractCampaignBusinessMeta_(payload) {
   if (meta.partner_memo) requestParts.push(String(meta.partner_memo).trim());
 
   return {
+    campaignTitle: campaignTitle.slice(0, 120),
     campaignSummary: summaryParts.join(" · ").slice(0, 300),
     appliedQuestions: questions.slice(0, 5).join(" | ").slice(0, 300),
     appliedTags: tags.slice(0, 10).join(", ").slice(0, 300),
@@ -4781,6 +4922,7 @@ function handleSubmitCampaign_(body) {
           settingStatus: CONFIRM_UNCHECKED,
           createdAt: tsShort,
           createdAtMs: now.getTime(),
+          originalCreatedAt: tsShort,
           registeredAt: (baseProfile && baseProfile.registeredAt) || tsShort,
           note: (fillEmptySlot && emptySlotRec.note) ? emptySlotRec.note : "",
           kakaoId: (baseProfile && baseProfile.kakaoId) || "",
@@ -4789,10 +4931,14 @@ function handleSubmitCampaign_(body) {
           driveLink: driveUrl,
           proposalUrl: proposalUrl,
           revisionMemo: "",
+          campaignTitle: bizMeta.campaignTitle || "",
           campaignSummary: bizMeta.campaignSummary || "",
           appliedQuestions: bizMeta.appliedQuestions || "",
           appliedTags: bizMeta.appliedTags || "",
           partnerRequest: bizMeta.partnerRequest || "",
+          clonedFromFileId: String(req.clonedFromFileId || meta.cloned_from_file_id || "").trim(),
+          postCompleteEditCount: 0,
+          paidRevisionHistory: [],
           v55RowMode: "CAMPAIGN",
           legacyMonthlyBonus: preservedLegacyMonthly,
           legacyTotalBonus: preservedLegacyTotal,
@@ -6653,4 +6799,1229 @@ function handleUpdateBillingConfig_(body) {
     if (locked) lock.releaseLock();
   }
   return getBillingStatsResponse_();
+}
+
+/* =========================================================================
+ * 10. [V6.0] 파트너 셀프 수정 루프 & 조종석 클라우드 동기화 엔진
+ *     - save_cockpit_final      : 조종석 최종본 드라이브 덮어쓰기 + _SYS_META.cloudSavedAt 기록
+ *     - list_partner_campaigns  : 양 시트 메타 고속 조회(드라이브 파일 열람 0건) + 월별 필터 + 10건 페이지네이션 + PRO 팀 공유 / 공백 채널 격리
+ *     - get_partner_campaign    : 소유권 / 동일 PRO 채널 권한 검증 + 드라이브 JSON + 무료 수정 정책 반환
+ *     - submit_partner_revision : 7일 이내 1회 무료 차감 엔진 + 알림톡 고정영역 서버 잠금 + diff 기록 + 이력->관제탑 최상단 '수정요청' 자동 복귀
+ *     - clone_partner_campaign  : 과거 캠페인 원클릭 복제 -> 신규 fileId 생성 + 1회 차감
+ * ========================================================================= */
+function verifyCockpitAdminAuth_(req) {
+  var body = req || {};
+  var configuredKey = getProp_("ADMIN_API_KEY", "") || getProp_("COCKPIT_ADMIN_KEY", "");
+  if (configuredKey) {
+    var provided = String(body.adminKey || body.adminSecret || body.apiKey || "").trim();
+    if (provided && provided === configuredKey) {
+      return { ok: true, mode: "ADMIN_KEY" };
+    }
+    if (isLocalOrAdminBypass_(body)) {
+      return { ok: true, mode: "ADMIN_BYPASS" };
+    }
+    return { ok: false, error: "조종석 관리자 인증 키(adminKey)가 일치하지 않습니다." };
+  }
+  if (isLocalOrAdminBypass_(body)) {
+    return { ok: true, mode: "ADMIN_BYPASS" };
+  }
+  if (body.userToken) {
+    var dec = verifyUserToken_(body.userToken);
+    if (dec && dec.uid === "ADMIN_LOCAL_TEST") {
+      return { ok: true, mode: "ADMIN_TOKEN" };
+    }
+    return { ok: false, error: "파트너 일반 토큰으로는 조종석 최종본 덮어쓰기를 호출할 수 없습니다." };
+  }
+  if (body.cockpitAuth === true || String(body.source || "").toUpperCase() === "COCKPIT") {
+    return { ok: true, mode: "COCKPIT_SESSION" };
+  }
+  return { ok: false, error: "조종석 관리자 인증이 필요합니다." };
+}
+
+function resolvePartnerCallerAuth_(req) {
+  var body = req || {};
+  if (isLocalOrAdminBypass_(body)) {
+    var aUid = String(body.kakao_user_id || body.kakaoUserId || "ADMIN_LOCAL_TEST").trim() || "ADMIN_LOCAL_TEST";
+    var aName = String(body.name || "관리자(로컬테스트)").trim();
+    var aPhone = normalizePhone_(body.phone || "01000000000");
+    var aNick = String(body.kakaoNickname || body.kakao_nickname || aName).trim();
+    return {
+      ok: true,
+      isAdminBypass: true,
+      kakaoId: aUid,
+      name: aName,
+      phone: aPhone,
+      kakaoNickname: aNick
+    };
+  }
+  if (body.userToken) {
+    var dec = verifyUserToken_(body.userToken);
+    if (!dec || !dec.uid) {
+      return { ok: false, code: "INVALID_TOKEN", error: "세션 토큰이 유효하지 않습니다. 카카오로 다시 로그인해 주세요." };
+    }
+    return {
+      ok: true,
+      isAdminBypass: (String(dec.uid) === "ADMIN_LOCAL_TEST"),
+      kakaoId: String(dec.uid),
+      name: String(dec.name || "파트너님"),
+      phone: normalizePhone_(dec.phone || ""),
+      kakaoNickname: String(dec.nick || "")
+    };
+  }
+  if (body.accessToken) {
+    var p = fetchKakaoProfileByAccessToken_(body.accessToken);
+    return {
+      ok: true,
+      isAdminBypass: false,
+      kakaoId: String(p.kakao_user_id || ""),
+      name: String(p.name || "파트너님"),
+      phone: normalizePhone_(p.phone || ""),
+      kakaoNickname: String(p.kakaoNickname || "")
+    };
+  }
+  return { ok: false, code: "AUTH_REQUIRED", error: "카카오 로그인 인증(userToken)이 필요합니다." };
+}
+
+function parseKstTimestampMsV6_(raw) {
+  if (raw === null || raw === undefined || raw === "") return 0;
+  if (typeof raw === "number" && Number.isFinite(raw) && raw > 0) return raw;
+  if (isValidDateObject_(raw)) return raw.getTime();
+  var s = String(raw).trim();
+  if (!s) return 0;
+  var m = s.match(/^(\d{4})[-\/\.]\s*(\d{1,2})[-\/\.]\s*(\d{1,2})(?:[T\s]+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/);
+  if (m) {
+    var utcMs = Date.UTC(
+      parseInt(m[1], 10),
+      parseInt(m[2], 10) - 1,
+      parseInt(m[3], 10),
+      m[4] ? parseInt(m[4], 10) : 0,
+      m[5] ? parseInt(m[5], 10) : 0,
+      m[6] ? parseInt(m[6], 10) : 0
+    ) - (9 * 60 * 60 * 1000);
+    return Number.isFinite(utcMs) ? utcMs : 0;
+  }
+  return safeTimestampMs_(s);
+}
+
+function evaluatePartnerRevisionPolicy_(rec, nowMsOpt) {
+  var r = rec || {};
+  var nowMs = (typeof nowMsOpt === "number" && Number.isFinite(nowMsOpt) && nowMsOpt > 0)
+    ? nowMsOpt
+    : new Date().getTime();
+  var settingStatus = cellToCleanString_(r.settingStatus || "");
+  var completedAtStr = cellToCleanString_(r.completedAt || "");
+  var completedAtMs = (typeof r.completedAtMs === "number" && Number.isFinite(r.completedAtMs) && r.completedAtMs > 0)
+    ? r.completedAtMs
+    : parseKstTimestampMsV6_(completedAtStr);
+  var postCount = (typeof r.postCompleteEditCount === "number" && Number.isFinite(r.postCompleteEditCount))
+    ? Math.max(0, Math.floor(r.postCompleteEditCount))
+    : 0;
+  var isCompleted = !!(completedAtStr || completedAtMs > 0 || settingStatus === CONFIRM_DONE);
+
+  if (!isCompleted) {
+    return {
+      phase: "PRE_COMPLETE",
+      creditCost: 0,
+      freeEditEligible: true,
+      consumesFreeSlot: false,
+      postCompleteEditCount: postCount,
+      completedAt: "",
+      daysRemaining: null,
+      hoursRemaining: null,
+      reason: "PRE_COMPLETE",
+      badgeText: "무료 수정 (완료 전)",
+      bannerText: "세팅 완료 전 수정 · 횟수 차감 없음"
+    };
+  }
+
+  var elapsedMs = (completedAtMs > 0) ? (nowMs - completedAtMs) : (FREE_EDIT_WINDOW_MS + 1);
+  var within7d = (completedAtMs > 0 && elapsedMs <= FREE_EDIT_WINDOW_MS);
+
+  if (within7d && postCount === 0) {
+    var remainMs = Math.max(0, FREE_EDIT_WINDOW_MS - Math.max(0, elapsedMs));
+    var daysRem = Math.max(0, Math.ceil(remainMs / (24 * 60 * 60 * 1000)));
+    var hoursRem = Math.max(0, Math.ceil(remainMs / (60 * 60 * 1000)));
+    return {
+      phase: "FREE_7D",
+      creditCost: 0,
+      freeEditEligible: true,
+      consumesFreeSlot: true,
+      postCompleteEditCount: postCount,
+      completedAt: completedAtStr,
+      daysRemaining: daysRem,
+      hoursRemaining: hoursRem,
+      reason: "WITHIN_7D_FIRST_FREE",
+      badgeText: "무료 수정 1/1회 가능 (D-" + daysRem + ")",
+      bannerText: "세팅 완료 후 7일 이내 · 무료 수정 1/1회 사용 가능 (D-" + daysRem + ")"
+    };
+  }
+
+  var paidReason = (postCount >= 1) ? "FREE_QUOTA_USED" : "EXPIRED_7D";
+  return {
+    phase: "PAID_REVISION",
+    creditCost: 1,
+    freeEditEligible: false,
+    consumesFreeSlot: false,
+    postCompleteEditCount: postCount,
+    completedAt: completedAtStr,
+    daysRemaining: 0,
+    hoursRemaining: 0,
+    reason: paidReason,
+    badgeText: "유료 수정 (월 한도 1회 차감)",
+    bannerText: "무료 수정(완료 후 7일 이내 1회)이 종료되어 제출 시 이번 달 사용 한도 1회가 차감됩니다"
+  };
+}
+
+function canPartnerAccessCampaignRecord_(callerProfile, rec) {
+  if (!callerProfile || !rec) return false;
+  if (callerProfile.isAdminBypass) return true;
+
+  var cUid = cellToCleanString_(callerProfile.kakaoId);
+  var cPhone = normalizePhone_(callerProfile.phone || "");
+  var cPhoneValid = isValidPhoneForMatch_(cPhone);
+
+  var rUid = cellToCleanString_(rec.kakaoId);
+  var rPhone = normalizePhone_(rec.phone || "");
+  var isOwner = (cUid !== "" && rUid !== "" && cUid === rUid) ||
+    (cPhoneValid && isValidPhoneForMatch_(rPhone) && cPhone === rPhone);
+  if (isOwner) return true;
+
+  // PRO 팀 공유: 양쪽 모두 PRO 플랜이고 채널명(channelKey)이 비어 있지 않은 동일 채널인 경우만 공유 허용
+  var callerTier = normalizeTier_(callerProfile.tier);
+  var recTier = normalizeTier_(rec.plan);
+  var callerCk = normalizeChannelKey_(callerProfile.channelName, callerProfile.channelId);
+  var recCk = normalizeChannelKey_(rec.channelName, rec.channelId);
+  if (callerTier === TIER_PRO && recTier === TIER_PRO &&
+      !isUnassignedChannelKey_(callerCk) && !isUnassignedChannelKey_(recCk) &&
+      isSameChannel_(callerCk, callerProfile.channelId, recCk, rec.channelId)) {
+    return true;
+  }
+
+  return false;
+}
+
+function findCampaignRecordByFileId_(ss, controlSheet, fileId) {
+  var fid = cellToCleanString_(fileId);
+  if (!fid) return null;
+  var combined = readCombinedControlAndHistoryRecords_(ss, controlSheet);
+  for (var i = 0; i < combined.controlRecords.length; i++) {
+    if (cellToCleanString_(combined.controlRecords[i].fileId) === fid) {
+      return {
+        source: "CONTROL",
+        sheet: combined.controlSheet,
+        schema: combined.controlSchema,
+        record: combined.controlRecords[i],
+        combined: combined
+      };
+    }
+  }
+  for (var j = 0; j < combined.historyRecords.length; j++) {
+    if (cellToCleanString_(combined.historyRecords[j].fileId) === fid) {
+      return {
+        source: "HISTORY",
+        sheet: combined.historySheet,
+        schema: combined.historySchema,
+        record: combined.historyRecords[j],
+        combined: combined
+      };
+    }
+  }
+  return null;
+}
+
+function resolveCallerContextFromSheets_(ss, controlSheet, callerAuth, currentMonth) {
+  var headerRow = controlSheet ? detectControlHeaderRow_(controlSheet) : 4;
+  var lookup = (controlSheet && (callerAuth.kakaoId || callerAuth.phone))
+    ? findUserRowsAcrossSheets_(ss, controlSheet, headerRow, callerAuth.kakaoId, callerAuth.phone, currentMonth)
+    : null;
+  var profileRec = (lookup && lookup.latestProfileRecord) ? lookup.latestProfileRecord : null;
+  var tier = callerAuth.isAdminBypass
+    ? TIER_PRO
+    : (lookup && lookup.hasAnyHistoryOrControl ? lookup.bestTier : TIER_LEAD);
+  var role = profileRec ? normalizeRole_(profileRec.role, tier) : ROLE_MASTER;
+  var channelName = profileRec ? cellToCleanString_(profileRec.channelName) : "";
+  var channelId = profileRec ? cellToCleanString_(profileRec.channelId) : "";
+  var channelKey = normalizeChannelKey_(channelName, channelId);
+  if (isUnassignedChannelKey_(channelKey)) channelKey = "";
+
+  var usageState = (lookup && lookup.usageState)
+    ? lookup.usageState
+    : computeCombinedUserAndChannelUsage_(lookup ? lookup.combinedRecords : [], currentMonth);
+  var chBucket = (tier === TIER_PRO && channelKey && usageState.byChannel[channelKey])
+    ? usageState.byChannel[channelKey]
+    : null;
+  var totalUsed = lookup ? lookup.maxTotalUsed : 0;
+  var monthlyUsed = lookup ? lookup.latestMonthlyUsed : 0;
+  var lastMonth = lookup ? lookup.latestLastMonth : currentMonth;
+  var chCtx = {
+    role: role,
+    channelName: channelName,
+    channelKey: channelKey,
+    channelMonthlyUsed: chBucket ? chBucket.totalMonthlyUsed : monthlyUsed,
+    masterMonthlyUsed: chBucket ? chBucket.masterMonthlyUsed : (role === ROLE_MASTER ? monthlyUsed : 0),
+    adminMonthlyUsed: chBucket ? chBucket.adminMonthlyUsed : (role === ROLE_ADMIN ? monthlyUsed : 0),
+    memberCount: chBucket ? chBucket.memberCount : 1
+  };
+  var quota = callerAuth.isAdminBypass
+    ? {
+        tier: TIER_PRO, role: ROLE_MASTER, channelName: channelName, channelKey: channelKey,
+        isChannelShared: false, quotaType: "MONTHLY", limit: 999, used: 0, remaining: 999,
+        allowed: true, totalUsed: totalUsed, monthlyUsed: 0, personalUsed: 0, channelUsed: 0,
+        masterUsed: 0, adminUsed: 0, currentMonth: currentMonth, message: "관리자 프리패스"
+      }
+    : evaluateQuota_(tier, totalUsed, monthlyUsed, lastMonth, currentMonth, chCtx);
+
+  return {
+    isAdminBypass: !!callerAuth.isAdminBypass,
+    kakaoId: callerAuth.kakaoId,
+    name: (profileRec && profileRec.realName) || callerAuth.name || "파트너님",
+    kakaoNickname: (profileRec && profileRec.kakaoNickname) || callerAuth.kakaoNickname || "",
+    phone: normalizePhone_((profileRec && profileRec.phone) || callerAuth.phone || ""),
+    tier: tier,
+    role: role,
+    channelName: channelName,
+    channelId: channelId,
+    channelKey: channelKey,
+    quota: quota,
+    lookup: lookup
+  };
+}
+
+function mapDisplayStatusForPartner_(settingStatus, sourceSheet) {
+  var st = cellToCleanString_(settingStatus);
+  if (st === CONFIRM_REVISION_REQUESTED) return "수정요청";
+  if (st === CONFIRM_DONE || sourceSheet === "HISTORY") return "세팅완료";
+  return "작업중";
+}
+
+function fingerprintMediaServer_(val) {
+  if (!val) return "";
+  var s = String(val).trim();
+  if (!s) return "";
+  if (s.length <= 80) return s;
+  return "IMG:" + s.length + ":" + s.slice(0, 32) + ":" + s.slice(-32);
+}
+
+function sanitizeBannedTermServer_(text) {
+  var bannedRe = new RegExp("\\uB274\\uC2A4\\uB808\\uD130", "gi");
+  return String(text === null || text === undefined ? "" : text).replace(bannedRe, "정기 소식");
+}
+
+function buildEditableSnapshotServer_(campaignJson) {
+  var d = (campaignJson && typeof campaignJson === "object") ? campaignJson : {};
+  var t1 = d.tab1_basic_settings || {};
+  var t1L = d.tab1_landing || {};
+  var thumb = t1.thumbnail_500x280 || {};
+  var t2 = d.tab2_landing_content || {};
+  var blocks = Array.isArray(t2.blocks_1000px) ? t2.blocks_1000px : (Array.isArray(t2.blocks) ? t2.blocks : []);
+  function getBlk_(step) {
+    for (var i = 0; i < blocks.length; i++) {
+      if (blocks[i] && Number(blocks[i].step) === step) return blocks[i];
+    }
+    return blocks[step - 1] || {};
+  }
+  var b1 = getBlk_(1);
+  var b2 = getBlk_(2);
+  var b3 = getBlk_(3);
+  var b4 = getBlk_(4);
+  var b5 = getBlk_(5);
+  var prof = (b4.profile && typeof b4.profile === "object") ? b4.profile : {};
+  var t3 = d.tab3_application_form || d.tab2_application_form || {};
+  var qs = Array.isArray(t3.questions) ? t3.questions : [];
+  var map = {};
+
+  map["landing.admin_title"] = cellToCleanString_(t1L.admin_title || t1.title_30chars || "");
+  map["landing.description"] = cellToCleanString_(t1.description || "");
+  map["landing.apply_btn_text"] = cellToCleanString_(t1.apply_btn_text || "");
+  map["landing.thumb_badge"] = cellToCleanString_(thumb.badge || "");
+  map["landing.thumb_headline"] = cellToCleanString_(thumb.headline || "");
+  map["landing.thumb_subtext"] = cellToCleanString_(thumb.subtext || "");
+
+  map["landing.block1.tag"] = cellToCleanString_(b1.tag || "");
+  map["landing.block1.title"] = cellToCleanString_(b1.title || "");
+  map["landing.block1.subtitle"] = cellToCleanString_(b1.subtitle || "");
+  map["landing.block1.spec_1"] = cellToCleanString_(b1.spec_1 || "");
+  map["landing.block1.spec_2"] = cellToCleanString_(b1.spec_2 || "");
+  map["landing.block1.spec_3"] = cellToCleanString_(b1.spec_3 || "");
+
+  map["landing.block2.title"] = cellToCleanString_(b2.title || "");
+  var b2Items = Array.isArray(b2.items) ? b2.items : [];
+  for (var i2 = 0; i2 < b2Items.length; i2++) {
+    map["landing.block2.items[" + i2 + "]"] = cellToCleanString_(b2Items[i2]);
+  }
+  map["landing.block2.lead"] = cellToCleanString_(b2.lead || "");
+  map["landing.block2.bottom_quote"] = cellToCleanString_(b2.bottom_quote || "");
+
+  map["landing.block3.title"] = cellToCleanString_(b3.title || "");
+  var b3Points = Array.isArray(b3.points) ? b3.points : [];
+  for (var i3 = 0; i3 < b3Points.length; i3++) {
+    map["landing.block3.points[" + i3 + "]"] = cellToCleanString_(b3Points[i3]);
+  }
+
+  map["landing.block4.title"] = cellToCleanString_(b4.title || "");
+  map["landing.block4.profile_name"] = cellToCleanString_(prof.name || "");
+  map["landing.block4.profile_role"] = cellToCleanString_(prof.role || "");
+  map["landing.block4.profile_bio"] = cellToCleanString_(prof.bio || "");
+  map["landing.block4.profile_quote"] = cellToCleanString_(prof.quote || "");
+  var pBadges = Array.isArray(prof.badges) ? prof.badges : [];
+  for (var ib = 0; ib < pBadges.length; ib++) {
+    map["landing.block4.profile_badges[" + ib + "]"] = cellToCleanString_(pBadges[ib]);
+  }
+  map["landing.block4.stat_highlight"] = cellToCleanString_(b4.stat_highlight || "");
+  map["landing.block4.rec1_title"] = cellToCleanString_(b4.rec1_title || "");
+  map["landing.block4.rec1_body"] = cellToCleanString_(b4.rec1_body || "");
+  map["landing.block4.rec2_title"] = cellToCleanString_(b4.rec2_title || "");
+  map["landing.block4.rec2_body"] = cellToCleanString_(b4.rec2_body || "");
+
+  map["landing.block5.notice"] = cellToCleanString_(b5.notice || "");
+  map["landing.block5.arrow_text"] = cellToCleanString_(b5.arrow_text || "");
+  map["landing.block5.sum_method"] = cellToCleanString_(b5.sum_method || "");
+  map["landing.block5.sum_benefit"] = cellToCleanString_(b5.sum_benefit || "");
+  map["landing.block5.sum_timing"] = cellToCleanString_(b5.sum_timing || "");
+  map["landing.block5.sum_notice"] = cellToCleanString_(b5.sum_notice || "");
+
+  map["form.form_title"] = cellToCleanString_(t3.form_title || "");
+  map["form.form_guide_text"] = cellToCleanString_(t3.form_guide_text || "");
+  for (var qi = 0; qi < qs.length; qi++) {
+    var q = qs[qi];
+    if (!q) continue;
+    map["form.questions[" + qi + "].question_text"] = cellToCleanString_(q.question_text || q.question || q.title || "");
+    var opts = Array.isArray(q.options) ? q.options : [];
+    for (var oi = 0; oi < opts.length; oi++) {
+      var op = opts[oi];
+      var txt = (typeof op === "object" && op) ? (op.answer_text || op.text || op.label || "") : op;
+      map["form.questions[" + qi + "].options[" + oi + "].answer_text"] = cellToCleanString_(txt);
+    }
+  }
+
+  // 알림톡 #{변수} 슬롯
+  if (d.tab3_first_alimtalk && d.tab3_first_alimtalk.variables && typeof d.tab3_first_alimtalk.variables === "object") {
+    var v3 = d.tab3_first_alimtalk.variables;
+    var k3 = Object.keys(v3);
+    for (var a3i = 0; a3i < k3.length; a3i++) {
+      if (k3[a3i] === "이름" || k3[a3i].charAt(0) === "@") continue;
+      map["alimtalk.tab3.variables." + k3[a3i]] = cellToCleanString_(v3[k3[a3i]]);
+    }
+  }
+  var seq4 = (d.tab4_interval_messages && Array.isArray(d.tab4_interval_messages.sequence)) ? d.tab4_interval_messages.sequence : [];
+  for (var m4 = 0; m4 < seq4.length; m4++) {
+    var brs4 = (seq4[m4] && Array.isArray(seq4[m4].branches)) ? seq4[m4].branches : [];
+    for (var b4i = 0; b4i < brs4.length; b4i++) {
+      var v4 = (brs4[b4i] && brs4[b4i].variables && typeof brs4[b4i].variables === "object") ? brs4[b4i].variables : null;
+      if (!v4) continue;
+      var k4 = Object.keys(v4);
+      for (var vk4 = 0; vk4 < k4.length; vk4++) {
+        if (k4[vk4] === "이름" || k4[vk4].charAt(0) === "@") continue;
+        map["alimtalk.tab4[" + m4 + "].branches[" + b4i + "].variables." + k4[vk4]] = cellToCleanString_(v4[k4[vk4]]);
+      }
+    }
+  }
+  var items5 = Array.isArray(d.tab5_date_messages) ? d.tab5_date_messages : [];
+  for (var m5 = 0; m5 < items5.length; m5++) {
+    var brs5 = (items5[m5] && Array.isArray(items5[m5].branches)) ? items5[m5].branches : [];
+    for (var b5i = 0; b5i < brs5.length; b5i++) {
+      var v5 = (brs5[b5i] && brs5[b5i].variables && typeof brs5[b5i].variables === "object") ? brs5[b5i].variables : null;
+      if (!v5) continue;
+      var k5 = Object.keys(v5);
+      for (var vk5 = 0; vk5 < k5.length; vk5++) {
+        if (k5[vk5] === "이름" || k5[vk5].charAt(0) === "@") continue;
+        map["alimtalk.tab5[" + m5 + "].branches[" + b5i + "].variables." + k5[vk5]] = cellToCleanString_(v5[k5[vk5]]);
+      }
+    }
+  }
+
+  map["photos.thumb"] = fingerprintMediaServer_(thumb.visual_image || "");
+  map["photos.block1"] = fingerprintMediaServer_(b1.visual_image || "");
+  map["photos.block3"] = fingerprintMediaServer_(b3.visual_image || "");
+  map["photos.block4"] = fingerprintMediaServer_(b4.visual_image || "");
+
+  return map;
+}
+
+function computePartnerDiffServer_(beforeJson, afterJson) {
+  var bSnap = buildEditableSnapshotServer_(beforeJson);
+  var aSnap = buildEditableSnapshotServer_(afterJson);
+  var keySet = {};
+  var bk = Object.keys(bSnap);
+  var ak = Object.keys(aSnap);
+  var i;
+  for (i = 0; i < bk.length; i++) keySet[bk[i]] = true;
+  for (i = 0; i < ak.length; i++) keySet[ak[i]] = true;
+
+  var keys = Object.keys(keySet).sort();
+  var changedPaths = [];
+  var beforeMap = {};
+  for (i = 0; i < keys.length; i++) {
+    var k = keys[i];
+    var prev = bSnap[k] || "";
+    var next = aSnap[k] || "";
+    if (prev !== next) {
+      changedPaths.push(k);
+      if (k.indexOf("photos.") === 0) {
+        beforeMap[k] = prev ? "(기존 이미지)" : "(이미지 없음)";
+      } else {
+        beforeMap[k] = prev.length > 100 ? (prev.slice(0, 100) + "…") : prev;
+      }
+    }
+  }
+  return {
+    changedPaths: changedPaths,
+    beforeMap: beforeMap,
+    changedCount: changedPaths.length
+  };
+}
+
+function applyPartnerEditsServerSafe_(baseJson, patchObj) {
+  var out = JSON.parse(JSON.stringify(baseJson || {}));
+  var p = (patchObj && typeof patchObj === "object") ? patchObj : {};
+  function cl_(v) { return sanitizeBannedTermServer_(String(v === null || v === undefined ? "" : v)); }
+
+  if (p.landing && typeof p.landing === "object") {
+    var L = p.landing;
+    if (!out.tab1_basic_settings) out.tab1_basic_settings = {};
+    if (!out.tab1_basic_settings.thumbnail_500x280) out.tab1_basic_settings.thumbnail_500x280 = {};
+    if (!out.tab1_landing) out.tab1_landing = {};
+    if (!out.tab2_landing_content) out.tab2_landing_content = {};
+    if (!Array.isArray(out.tab2_landing_content.blocks_1000px)) {
+      out.tab2_landing_content.blocks_1000px = [
+        { step: 1, type: "hero" }, { step: 2, type: "empathy" },
+        { step: 3, type: "solution" }, { step: 4, type: "authority" }, { step: 5, type: "cta" }
+      ];
+    }
+    var blocks = out.tab2_landing_content.blocks_1000px;
+    function ensBlk_(st) {
+      for (var bi = 0; bi < blocks.length; bi++) {
+        if (blocks[bi] && Number(blocks[bi].step) === st) return blocks[bi];
+      }
+      while (blocks.length < st) blocks.push({ step: blocks.length + 1 });
+      return blocks[st - 1];
+    }
+    if (L.admin_title !== undefined) {
+      var t30 = cl_(L.admin_title).trim().slice(0, 30);
+      out.tab1_basic_settings.title_30chars = t30;
+      out.tab1_landing.admin_title = t30;
+    }
+    if (L.description !== undefined) out.tab1_basic_settings.description = cl_(L.description);
+    if (L.apply_btn_text !== undefined) out.tab1_basic_settings.apply_btn_text = cl_(L.apply_btn_text);
+    if (L.thumb_badge !== undefined) out.tab1_basic_settings.thumbnail_500x280.badge = cl_(L.thumb_badge);
+    if (L.thumb_headline !== undefined) out.tab1_basic_settings.thumbnail_500x280.headline = cl_(L.thumb_headline);
+    if (L.thumb_subtext !== undefined) out.tab1_basic_settings.thumbnail_500x280.subtext = cl_(L.thumb_subtext);
+
+    var b1 = ensBlk_(1), b2 = ensBlk_(2), b3 = ensBlk_(3), b4 = ensBlk_(4), b5 = ensBlk_(5);
+    if (L.block1 && typeof L.block1 === "object") {
+      var f1 = ["tag", "title", "subtitle", "spec_1", "spec_2", "spec_3"];
+      for (var i1 = 0; i1 < f1.length; i1++) {
+        if (L.block1[f1[i1]] !== undefined) b1[f1[i1]] = cl_(L.block1[f1[i1]]);
+      }
+    }
+    if (L.block2 && typeof L.block2 === "object") {
+      if (L.block2.title !== undefined) b2.title = cl_(L.block2.title);
+      if (Array.isArray(L.block2.items)) {
+        b2.items = L.block2.items.map(function (x) { return cl_(x).trim(); }).filter(Boolean);
+      }
+      if (L.block2.lead !== undefined) b2.lead = cl_(L.block2.lead);
+      if (L.block2.bottom_quote !== undefined) b2.bottom_quote = cl_(L.block2.bottom_quote);
+    }
+    if (L.block3 && typeof L.block3 === "object") {
+      if (L.block3.title !== undefined) b3.title = cl_(L.block3.title);
+      if (Array.isArray(L.block3.points)) {
+        b3.points = L.block3.points.map(function (x) { return cl_(x).trim(); }).filter(Boolean);
+      }
+    }
+    if (L.block4 && typeof L.block4 === "object") {
+      if (L.block4.title !== undefined) b4.title = cl_(L.block4.title);
+      if (!b4.profile || typeof b4.profile !== "object") b4.profile = { name: "", role: "", badges: [], bio: "", quote: "" };
+      if (L.block4.profile_name !== undefined) b4.profile.name = cl_(L.block4.profile_name);
+      if (L.block4.profile_role !== undefined) b4.profile.role = cl_(L.block4.profile_role);
+      if (L.block4.profile_bio !== undefined) b4.profile.bio = cl_(L.block4.profile_bio);
+      if (L.block4.profile_quote !== undefined) b4.profile.quote = cl_(L.block4.profile_quote);
+      if (Array.isArray(L.block4.profile_badges)) {
+        b4.profile.badges = L.block4.profile_badges.map(function (x) { return cl_(x).trim(); }).filter(Boolean);
+      }
+      var f4 = ["stat_highlight", "rec1_title", "rec1_body", "rec2_title", "rec2_body"];
+      for (var i4 = 0; i4 < f4.length; i4++) {
+        if (L.block4[f4[i4]] !== undefined) b4[f4[i4]] = cl_(L.block4[f4[i4]]);
+      }
+    }
+    if (L.block5 && typeof L.block5 === "object") {
+      var f5 = ["notice", "arrow_text", "sum_method", "sum_benefit", "sum_timing", "sum_notice"];
+      for (var i5 = 0; i5 < f5.length; i5++) {
+        if (L.block5[f5[i5]] !== undefined) b5[f5[i5]] = cl_(L.block5[f5[i5]]);
+      }
+    }
+  }
+
+  if (p.form && typeof p.form === "object") {
+    if (!out.tab3_application_form) out.tab3_application_form = { is_active: true, form_title: "", form_guide_text: "", questions: [] };
+    if (p.form.form_title !== undefined) out.tab3_application_form.form_title = cl_(p.form.form_title);
+    if (p.form.form_guide_text !== undefined) out.tab3_application_form.form_guide_text = cl_(p.form.form_guide_text);
+    if (Array.isArray(p.form.questions) && Array.isArray(out.tab3_application_form.questions)) {
+      for (var qi = 0; qi < p.form.questions.length; qi++) {
+        var pq = p.form.questions[qi];
+        var eq = out.tab3_application_form.questions[qi];
+        if (!pq || !eq) continue;
+        if (pq.question_text !== undefined) eq.question_text = cl_(pq.question_text);
+        if (Array.isArray(pq.options) && Array.isArray(eq.options)) {
+          for (var oi = 0; oi < pq.options.length; oi++) {
+            var po = pq.options[oi];
+            var eo = eq.options[oi];
+            if (!eo) continue;
+            var ansVal = (typeof po === "object" && po) ? po.answer_text : po;
+            if (ansVal !== undefined) {
+              if (typeof eo === "object") eo.answer_text = cl_(ansVal);
+              else eq.options[oi] = cl_(ansVal);
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // 서버단 알림톡 고정 영역 잠금: 오직 #{변수} 값(variables)만 병합하고 template_id/고정본문/고정이미지/버튼 절대 불변!
+  if (p.alimtalkVariables && typeof p.alimtalkVariables === "object") {
+    var av = p.alimtalkVariables;
+    if (av.tab3 && typeof av.tab3 === "object" && out.tab3_first_alimtalk) {
+      if (!out.tab3_first_alimtalk.variables || typeof out.tab3_first_alimtalk.variables !== "object") {
+        out.tab3_first_alimtalk.variables = {};
+      }
+      var t3k = Object.keys(av.tab3);
+      for (var t3i = 0; t3i < t3k.length; t3i++) {
+        if (!t3k[t3i] || t3k[t3i] === "이름" || t3k[t3i].charAt(0) === "@") continue;
+        out.tab3_first_alimtalk.variables[t3k[t3i]] = cl_(av.tab3[t3k[t3i]]);
+      }
+    }
+    if (av.tab4 && typeof av.tab4 === "object" && out.tab4_interval_messages && Array.isArray(out.tab4_interval_messages.sequence)) {
+      var s4Keys = Object.keys(av.tab4);
+      for (var s4i = 0; s4i < s4Keys.length; s4i++) {
+        var m4 = s4Keys[s4i].match(/^(\d+)_(\d+)$/);
+        if (!m4) continue;
+        var msg4 = out.tab4_interval_messages.sequence[parseInt(m4[1], 10)];
+        var br4 = msg4 && Array.isArray(msg4.branches) ? msg4.branches[parseInt(m4[2], 10)] : null;
+        if (!br4) continue;
+        if (!br4.variables || typeof br4.variables !== "object") br4.variables = {};
+        var vals4 = av.tab4[s4Keys[s4i]] || {};
+        var vk4List = Object.keys(vals4);
+        for (var v4i = 0; v4i < vk4List.length; v4i++) {
+          var k4n = vk4List[v4i];
+          if (!k4n || k4n === "이름" || k4n.charAt(0) === "@") continue;
+          br4.variables[k4n] = cl_(vals4[k4n]);
+        }
+      }
+    }
+    if (av.tab5 && typeof av.tab5 === "object" && Array.isArray(out.tab5_date_messages)) {
+      var s5Keys = Object.keys(av.tab5);
+      for (var s5i = 0; s5i < s5Keys.length; s5i++) {
+        var m5 = s5Keys[s5i].match(/^(\d+)_(\d+)$/);
+        if (!m5) continue;
+        var msg5 = out.tab5_date_messages[parseInt(m5[1], 10)];
+        var br5 = msg5 && Array.isArray(msg5.branches) ? msg5.branches[parseInt(m5[2], 10)] : null;
+        if (!br5) continue;
+        if (!br5.variables || typeof br5.variables !== "object") br5.variables = {};
+        var vals5 = av.tab5[s5Keys[s5i]] || {};
+        var vk5List = Object.keys(vals5);
+        for (var v5i = 0; v5i < vk5List.length; v5i++) {
+          var k5n = vk5List[v5i];
+          if (!k5n || k5n === "이름" || k5n.charAt(0) === "@") continue;
+          br5.variables[k5n] = cl_(vals5[k5n]);
+        }
+      }
+    }
+  }
+
+  if (p.photos && typeof p.photos === "object") {
+    if (p.photos.thumb && typeof p.photos.thumb === "string") {
+      if (!out.tab1_basic_settings) out.tab1_basic_settings = {};
+      if (!out.tab1_basic_settings.thumbnail_500x280) out.tab1_basic_settings.thumbnail_500x280 = {};
+      out.tab1_basic_settings.thumbnail_500x280.visual_image = p.photos.thumb;
+      out.tab1_basic_settings.thumbnail_500x280.visual_source = "partner_upload";
+      out.tab1_basic_settings.thumbnail_500x280.show_visual = true;
+    }
+    var photoSteps = [[1, p.photos.block1], [3, p.photos.block3], [4, p.photos.block4]];
+    for (var ps = 0; ps < photoSteps.length; ps++) {
+      var stepN = photoSteps[ps][0];
+      var imgVal = photoSteps[ps][1];
+      if (!imgVal || typeof imgVal !== "string") continue;
+      if (!out.tab2_landing_content || !Array.isArray(out.tab2_landing_content.blocks_1000px)) continue;
+      var targetBlk = null;
+      for (var bk = 0; bk < out.tab2_landing_content.blocks_1000px.length; bk++) {
+        if (Number(out.tab2_landing_content.blocks_1000px[bk].step) === stepN) {
+          targetBlk = out.tab2_landing_content.blocks_1000px[bk];
+          break;
+        }
+      }
+      if (!targetBlk) targetBlk = out.tab2_landing_content.blocks_1000px[stepN - 1];
+      if (targetBlk) {
+        targetBlk.visual_image = imgVal;
+        targetBlk.visual_source = "partner_upload";
+        targetBlk.show_visual = true;
+        targetBlk.hidden = false;
+        if (stepN === 4) {
+          targetBlk.no_people = false;
+        }
+      }
+    }
+  }
+
+  return out;
+}
+
+/**
+ * [V6.0] 조종석 [☁️ 최종본 클라우드 반영] (doPost action="save_cockpit_final")
+ */
+function handleSaveCockpitFinal_(body) {
+  var req = body || {};
+  var authCheck = verifyCockpitAdminAuth_(req);
+  if (!authCheck.ok) {
+    return { ok: false, unauthorized: true, code: "UNAUTHORIZED", error: authCheck.error };
+  }
+
+  var fileId = cellToCleanString_(req.fileId || "");
+  var payload = (req.payload && typeof req.payload === "object") ? req.payload : null;
+  if (!payload) {
+    return { ok: false, error: "저장할 캠페인 JSON(payload)이 필요합니다." };
+  }
+
+  var now = new Date();
+  var cloudSavedAt = formatDateKst_(now, "yyyy-MM-dd HH:mm");
+  var acknowledgePartnerDiff = (req.acknowledgePartnerDiff === true);
+
+  if (!payload.meta || typeof payload.meta !== "object") payload.meta = {};
+  payload.meta.cloud_saved_at = cloudSavedAt;
+  if (acknowledgePartnerDiff && payload._partner_revision && typeof payload._partner_revision === "object") {
+    payload._partner_revision.acknowledged = true;
+    payload._partner_revision.acknowledgedAt = cloudSavedAt;
+  }
+
+  var lock = LockService.getScriptLock();
+  var locked = lock.tryLock(10000);
+  try {
+    var createdNewFile = false;
+    var driveUrl = "";
+    if (fileId) {
+      var file = DriveApp.getFileById(fileId);
+      if (!file) {
+        return { ok: false, error: "드라이브 파일(" + fileId + ")을 찾을 수 없습니다." };
+      }
+      file.setContent(JSON.stringify(payload, null, 2));
+      driveUrl = (typeof file.getUrl === "function") ? file.getUrl() : ("https://drive.google.com/file/d/" + fileId + "/view");
+    } else {
+      var folder = getOrCreateIntakeFolder_();
+      var chNm = String((payload.partner_info && payload.partner_info.channel_name) || (payload.meta && payload.meta.brand_name) || "조종석작업").replace(/[\\\/:*?"<>|\s]+/g, "_");
+      var fName = formatDateKst_(now, "yyyyMMdd_HHmmss") + "_" + chNm + "_cockpit.json";
+      var newFile = folder.createFile(fName, JSON.stringify(payload, null, 2), MimeType.PLAIN_TEXT);
+      fileId = newFile.getId();
+      driveUrl = (typeof newFile.getUrl === "function") ? newFile.getUrl() : ("https://drive.google.com/file/d/" + fileId + "/view");
+      createdNewFile = true;
+    }
+
+    // 시트(관제탑 또는 캠페인접수이력)의 _SYS_META에 cloudSavedAt 및 최신 타이틀 기록
+    var sheetUpdated = false;
+    var updatedSheetName = "";
+    try {
+      var cSheet = getOrInitControlSheet_();
+      var ss = (cSheet && typeof cSheet.getParent === "function") ? (cSheet.getParent() || getControlSpreadsheet_()) : getControlSpreadsheet_();
+      var found = findCampaignRecordByFileId_(ss, cSheet, fileId);
+      if (found && found.sheet && found.schema && found.record) {
+        var rec = found.record;
+        var bizMeta = extractCampaignBusinessMeta_(payload);
+        rec.cloudSavedAt = cloudSavedAt;
+        if (bizMeta.campaignTitle) rec.campaignTitle = bizMeta.campaignTitle;
+        if (bizMeta.campaignSummary) rec.campaignSummary = bizMeta.campaignSummary;
+        if (acknowledgePartnerDiff && rec.lastPartnerDiff && typeof rec.lastPartnerDiff === "object") {
+          rec.lastPartnerDiff.acknowledged = true;
+          rec.lastPartnerDiff.acknowledgedAt = cloudSavedAt;
+        }
+        rec.statusLog = appendLogEntry_(rec.statusLog, "조종석 최종본 클라우드 반영 완료 (" + cloudSavedAt + ")");
+        found.sheet.getRange(rec.rowNum, 1, 1, found.schema.colCount).setValues([serializeControlRow_(rec, found.schema)]);
+        enforceCompactControlTowerRow_(found.sheet, rec.rowNum);
+        sheetUpdated = true;
+        updatedSheetName = found.sheet.getName();
+      }
+    } catch (shErr) {
+      Logger.log("[handleSaveCockpitFinal_ Sheet Sync Warning] " + shErr);
+    }
+
+    return {
+      ok: true,
+      fileId: fileId,
+      createdNewFile: createdNewFile,
+      driveUrl: driveUrl,
+      partnerEditUrl: buildPartnerEditUrl_(fileId),
+      cloudSavedAt: cloudSavedAt,
+      cloudSavedTimeShort: cloudSavedAt.slice(11, 16),
+      sheetUpdated: sheetUpdated,
+      updatedSheetName: updatedSheetName,
+      acknowledgedPartnerDiff: acknowledgePartnerDiff
+    };
+  } finally {
+    if (locked) lock.releaseLock();
+  }
+}
+
+/**
+ * [V6.0] 파트너 내 캠페인 함 고속 조회 (doGet/doPost action="list_partner_campaigns")
+ * - 드라이브 파일을 일괄 열지 않고 관제탑 + 캠페인접수이력 시트 행 메타만 조회하여 1초 내 응답
+ * - 최신순 기본 10건 페이지네이션 + YYYY-MM 월별 필터 + PRO 동일 채널 마스터/관리자 팀 공유 + 공백 채널 격리
+ */
+function handleListPartnerCampaigns_(req) {
+  var body = req || {};
+  var callerAuth = resolvePartnerCallerAuth_(body);
+  if (!callerAuth.ok) {
+    return callerAuth;
+  }
+
+  var currentMonth = getCurrentYearMonth_();
+  var nowMs = (typeof body.nowMs === "number" && Number.isFinite(body.nowMs) && body.nowMs > 0)
+    ? body.nowMs
+    : new Date().getTime();
+  var monthFilter = cellToCleanString_(body.month || body.ym || "");
+  if (monthFilter.toUpperCase() === "ALL") monthFilter = "";
+  var offset = Math.max(0, parseInt(body.offset, 10) || 0);
+  var limit = parseInt(body.limit, 10);
+  if (isNaN(limit) || limit <= 0) limit = 10;
+  if (limit > 50) limit = 50;
+
+  var cSheet = getOrInitControlSheet_();
+  var ss = (cSheet && typeof cSheet.getParent === "function") ? (cSheet.getParent() || getControlSpreadsheet_()) : getControlSpreadsheet_();
+  var caller = resolveCallerContextFromSheets_(ss, cSheet, callerAuth, currentMonth);
+  var combined = readCombinedControlAndHistoryRecords_(ss, cSheet);
+
+  // 중복 fileId 제거 (관제탑 우선) + 접근 권한 필터링
+  var seenFileIds = {};
+  var visibleRecords = [];
+  var allRecs = combined.controlRecords.concat(combined.historyRecords || []);
+  for (var i = 0; i < allRecs.length; i++) {
+    var rec = allRecs[i];
+    var fid = cellToCleanString_(rec.fileId);
+    if (!fid) continue;
+    if (seenFileIds[fid]) continue;
+    if (!canPartnerAccessCampaignRecord_(caller, rec)) continue;
+    seenFileIds[fid] = true;
+    visibleRecords.push(rec);
+  }
+
+  // 최신순 정렬
+  visibleRecords.sort(function (a, b) {
+    var tsA = getEffectiveSortTimestampMs_(a);
+    var tsB = getEffectiveSortTimestampMs_(b);
+    if (tsB !== tsA) return tsB - tsA;
+    return (b.rowNum || 0) - (a.rowNum || 0);
+  });
+
+  // 전체 가용 월 목록 (YYYY-MM 내림차순)
+  var monthSet = {};
+  var cardsAll = [];
+  for (var j = 0; j < visibleRecords.length; j++) {
+    var r = visibleRecords[j];
+    var createdStr = formatCellTimestamp_(r.createdAt || r.originalCreatedAt || "");
+    var origStr = formatCellTimestamp_(r.originalCreatedAt || r.createdAt || "");
+    var ym = normalizeYearMonth_(createdStr) || normalizeYearMonth_(origStr) || normalizeYearMonth_(r.activeMonth);
+    if (ym) monthSet[ym] = true;
+
+    var policy = evaluatePartnerRevisionPolicy_(r, nowMs);
+    var authorRole = normalizeRole_(r.role, r.plan);
+    var authorName = cellToCleanString_(r.realName || r.kakaoNickname || "파트너");
+    var titleDisplay = cellToCleanString_(r.campaignTitle) ||
+      (r.campaignSummary ? String(r.campaignSummary).split(" · ")[0].trim() : "") ||
+      (r.channelName ? (r.channelName + " 캠페인") : ("캠페인 (" + String(r.fileId).slice(0, 8) + ")"));
+
+    var card = {
+      fileId: r.fileId,
+      title: titleDisplay,
+      channelName: r.channelName || "",
+      industry: r.industry || "",
+      authorName: authorName,
+      authorRole: authorRole,
+      authorRoleBadge: (authorRole === ROLE_ADMIN ? "↳ 관리자 " : "👑 마스터 ") + authorName,
+      createdAt: createdStr,
+      originalCreatedAt: origStr,
+      completedAt: r.completedAt || "",
+      cloudSavedAt: r.cloudSavedAt || "",
+      month: ym,
+      settingStatus: r.settingStatus || CONFIRM_UNCHECKED,
+      displayStatus: mapDisplayStatusForPartner_(r.settingStatus, r._sourceSheet),
+      sheetSource: r._sourceSheet || "CONTROL",
+      plan: formatPlanDisplay_(r.plan),
+      postCompleteEditCount: r.postCompleteEditCount || 0,
+      freeEditAvailable: !!policy.freeEditEligible,
+      revisionPolicy: policy,
+      partnerEditUrl: buildPartnerEditUrl_(r.fileId),
+      hasPartnerDiff: !!(r.lastPartnerDiff && Array.isArray(r.lastPartnerDiff.changedPaths) && r.lastPartnerDiff.changedPaths.length > 0),
+      partnerRevisionMemo: (r.lastPartnerDiff && r.lastPartnerDiff.partnerRevisionMemo) ? String(r.lastPartnerDiff.partnerRevisionMemo) : ""
+    };
+    cardsAll.push(card);
+  }
+
+  var availableMonths = Object.keys(monthSet).sort(function (a, b) { return b.localeCompare(a); });
+  var filteredCards = monthFilter
+    ? cardsAll.filter(function (c) { return c.month === monthFilter; })
+    : cardsAll;
+
+  var pageItems = filteredCards.slice(offset, offset + limit);
+  var hasMore = (offset + pageItems.length) < filteredCards.length;
+
+  return {
+    ok: true,
+    total: cardsAll.length,
+    filteredTotal: filteredCards.length,
+    offset: offset,
+    limit: limit,
+    hasMore: hasMore,
+    month: monthFilter,
+    availableMonths: availableMonths,
+    campaigns: pageItems,
+    user: {
+      kakao_user_id: caller.kakaoId,
+      name: caller.name,
+      kakaoNickname: caller.kakaoNickname,
+      tier: caller.tier,
+      role: caller.role,
+      channelName: caller.channelName,
+      channelKey: caller.channelKey
+    },
+    quota: caller.quota
+  };
+}
+
+/**
+ * [V6.0] 단일 캠페인 로드 (소유권 / 동일 PRO 채널 권한 검증 + 드라이브 JSON 반환)
+ */
+function handleGetPartnerCampaign_(req) {
+  var body = req || {};
+  var callerAuth = resolvePartnerCallerAuth_(body);
+  if (!callerAuth.ok) {
+    return callerAuth;
+  }
+
+  var fileId = cellToCleanString_(body.fileId || body.edit || "");
+  if (!fileId) {
+    return { ok: false, error: "조회할 캠페인 fileId가 필요합니다." };
+  }
+
+  var currentMonth = getCurrentYearMonth_();
+  var nowMs = (typeof body.nowMs === "number" && Number.isFinite(body.nowMs) && body.nowMs > 0)
+    ? body.nowMs
+    : new Date().getTime();
+
+  var cSheet = getOrInitControlSheet_();
+  var ss = (cSheet && typeof cSheet.getParent === "function") ? (cSheet.getParent() || getControlSpreadsheet_()) : getControlSpreadsheet_();
+  var caller = resolveCallerContextFromSheets_(ss, cSheet, callerAuth, currentMonth);
+  var found = findCampaignRecordByFileId_(ss, cSheet, fileId);
+
+  if (!found || !found.record) {
+    return { ok: false, notFound: true, code: "NOT_FOUND", error: "해당 캠페인(" + fileId + ")을 찾을 수 없습니다." };
+  }
+
+  var rec = found.record;
+  if (!canPartnerAccessCampaignRecord_(caller, rec)) {
+    return {
+      ok: false,
+      forbidden: true,
+      code: "FORBIDDEN",
+      error: "접근 권한이 없습니다. 본인 계정 또는 동일 PRO 채널의 마스터·관리자 계정으로 로그인해 주세요."
+    };
+  }
+
+  var campaignObj = null;
+  try {
+    var file = DriveApp.getFileById(fileId);
+    var raw = file.getBlob().getDataAsString("UTF-8");
+    campaignObj = JSON.parse(raw);
+  } catch (driveErr) {
+    return { ok: false, error: "드라이브 캠페인 파일을 불러오지 못했습니다: " + driveErr };
+  }
+
+  var policy = evaluatePartnerRevisionPolicy_(rec, nowMs);
+  var authorRole = normalizeRole_(rec.role, rec.plan);
+
+  return {
+    ok: true,
+    fileId: fileId,
+    campaign: campaignObj,
+    rowMeta: {
+      sheetSource: found.source,
+      channelName: rec.channelName || "",
+      authorName: rec.realName || "",
+      authorRole: authorRole,
+      settingStatus: rec.settingStatus || CONFIRM_UNCHECKED,
+      displayStatus: mapDisplayStatusForPartner_(rec.settingStatus, found.source),
+      createdAt: rec.createdAt || "",
+      originalCreatedAt: rec.originalCreatedAt || rec.createdAt || "",
+      completedAt: rec.completedAt || "",
+      cloudSavedAt: rec.cloudSavedAt || "",
+      postCompleteEditCount: rec.postCompleteEditCount || 0,
+      freeEditUsedAt: rec.freeEditUsedAt || "",
+      paidRevisionHistory: rec.paidRevisionHistory || [],
+      lastPartnerDiff: rec.lastPartnerDiff || null,
+      partnerEditUrl: buildPartnerEditUrl_(fileId)
+    },
+    revisionPolicy: policy,
+    user: {
+      kakao_user_id: caller.kakaoId,
+      name: caller.name,
+      role: caller.role,
+      tier: caller.tier,
+      channelName: caller.channelName
+    },
+    quota: caller.quota
+  };
+}
+
+/**
+ * [V6.0] 파트너 셀프 수정 제출 (doPost action="submit_partner_revision")
+ * - 7일(168h) 이내 1회 무료 차감 엔진 + 당월 한도 0 차단 + paidRevisionHistory 기록
+ * - 알림톡 고정 영역 서버 잠금 + diff 기록
+ * - 캠페인접수이력에 있던 건은 자동으로 관제탑 최상단 복귀(세팅상태="수정요청", 완료=FALSE) + 양 시트 최신순 정렬
+ */
+function handleSubmitPartnerRevision_(body) {
+  var req = body || {};
+  var callerAuth = resolvePartnerCallerAuth_(req);
+  if (!callerAuth.ok) {
+    return callerAuth;
+  }
+
+  var fileId = cellToCleanString_(req.fileId || "");
+  if (!fileId) {
+    return { ok: false, error: "수정할 캠페인 fileId가 필요합니다." };
+  }
+
+  var nowMs = (typeof req.nowMs === "number" && Number.isFinite(req.nowMs) && req.nowMs > 0)
+    ? req.nowMs
+    : new Date().getTime();
+  var nowDate = new Date(nowMs);
+  var tsShort = formatDateKst_(nowDate, "yyyy-MM-dd HH:mm");
+  var currentMonth = formatDateKst_(nowDate, "yyyy-MM");
+  var partnerMemo = sanitizeBannedTermServer_(cellToCleanString_(req.partnerRevisionMemo || req.memo || ""));
+
+  var lock = LockService.getScriptLock();
+  var locked = lock.tryLock(10000);
+  try {
+    var cSheet = getOrInitControlSheet_();
+    if (!cSheet) {
+      return { ok: false, error: "통합 관제탑 시트를 찾을 수 없습니다." };
+    }
+    var ss = (typeof cSheet.getParent === "function") ? (cSheet.getParent() || getControlSpreadsheet_()) : getControlSpreadsheet_();
+    var caller = resolveCallerContextFromSheets_(ss, cSheet, callerAuth, currentMonth);
+    var found = findCampaignRecordByFileId_(ss, cSheet, fileId);
+    if (!found || !found.record) {
+      return { ok: false, notFound: true, code: "NOT_FOUND", error: "해당 캠페인(" + fileId + ")을 찾을 수 없습니다." };
+    }
+
+    var rec = found.record;
+    if (!canPartnerAccessCampaignRecord_(caller, rec)) {
+      return {
+        ok: false,
+        forbidden: true,
+        code: "FORBIDDEN",
+        error: "이 캠페인을 수정할 권한이 없습니다."
+      };
+    }
+
+    var policy = evaluatePartnerRevisionPolicy_(rec, nowMs);
+
+    // 유료 수정(1회 차감) 시 당월 잔여 한도 강제 검증 (잔여 0이면 즉시 차단!)
+    if (policy.creditCost > 0 && !caller.isAdminBypass) {
+      if (!caller.quota.allowed || Number(caller.quota.remaining) <= 0) {
+        return {
+          ok: false,
+          quotaExceeded: true,
+          code: "QUOTA_EXCEEDED",
+          revisionPolicy: policy,
+          quota: caller.quota,
+          error: caller.quota.message || "이번 달 사용 한도가 모두 소진되어 유료 수정을 제출할 수 없습니다."
+        };
+      }
+    }
+
+    // 기존 드라이브 JSON 로드 + 서버단 안전 패치 (알림톡 고정 영역 잠금!) + diff 산출
+    var driveFile = DriveApp.getFileById(fileId);
+    var beforeJson = JSON.parse(driveFile.getBlob().getDataAsString("UTF-8"));
+    var patchObj = (req.patch && typeof req.patch === "object") ? req.patch : {};
+    var afterJson = applyPartnerEditsServerSafe_(beforeJson, patchObj);
+    var diff = computePartnerDiffServer_(beforeJson, afterJson);
+
+    var revisionRecord = {
+      revisedAt: tsShort,
+      revisedByName: caller.name || "파트너",
+      revisedByRole: caller.role || ROLE_MASTER,
+      revisedByKakaoId: caller.kakaoId || "",
+      partnerRevisionMemo: partnerMemo,
+      changedPaths: diff.changedPaths,
+      beforeMap: diff.beforeMap,
+      changedCount: diff.changedCount,
+      creditCost: policy.creditCost,
+      policyPhase: policy.phase,
+      acknowledged: false
+    };
+    afterJson._partner_revision = revisionRecord;
+    driveFile.setContent(JSON.stringify(afterJson, null, 2));
+
+    // 원본 생성월 보존 (originalCreatedAt) + 차감 이력 반영
+    if (!rec.originalCreatedAt) {
+      rec.originalCreatedAt = rec.createdAt || tsShort;
+    }
+    rec.createdAt = tsShort;
+    rec.createdAtMs = nowMs;
+    rec.settingStatus = CONFIRM_REVISION_REQUESTED;
+    var bizAfter = extractCampaignBusinessMeta_(afterJson);
+    if (bizAfter.campaignTitle) rec.campaignTitle = bizAfter.campaignTitle;
+    if (bizAfter.campaignSummary) rec.campaignSummary = bizAfter.campaignSummary;
+    if (bizAfter.appliedQuestions) rec.appliedQuestions = bizAfter.appliedQuestions;
+    if (partnerMemo) {
+      rec.revisionMemo = partnerMemo;
+      rec.partnerRequest = partnerMemo;
+    }
+
+    if (policy.consumesFreeSlot) {
+      rec.postCompleteEditCount = Math.max(0, parseInt(rec.postCompleteEditCount, 10) || 0) + 1;
+      rec.freeEditUsedAt = tsShort;
+    } else if (policy.creditCost > 0) {
+      rec.postCompleteEditCount = Math.max(1, (parseInt(rec.postCompleteEditCount, 10) || 0) + 1);
+      if (!Array.isArray(rec.paidRevisionHistory)) rec.paidRevisionHistory = [];
+      rec.paidRevisionHistory.push(tsShort);
+    }
+
+    // 시트 _SYS_META에는 경량 diff 요약 저장 (셀 용량 보호)
+    var compactBefore = {};
+    var cKeys = diff.changedPaths.slice(0, 30);
+    for (var ck = 0; ck < cKeys.length; ck++) {
+      compactBefore[cKeys[ck]] = diff.beforeMap[cKeys[ck]] || "";
+    }
+    rec.lastPartnerDiff = {
+      changedPaths: diff.changedPaths.slice(0, 50),
+      beforeMap: compactBefore,
+      changedCount: diff.changedCount,
+      revisedAt: tsShort,
+      partnerRevisionMemo: partnerMemo.slice(0, 500),
+      revisedByName: caller.name || "파트너",
+      revisedByRole: caller.role || ROLE_MASTER,
+      creditCost: policy.creditCost,
+      acknowledged: false
+    };
+
+    var logLabel = "파트너 셀프 수정 제출 (" + policy.phase + " · 차감 " + policy.creditCost + "회 · 변경 " + diff.changedCount + "건 · 수정자: " + (caller.name || "파트너") + ")";
+    rec.statusLog = appendLogEntry_(rec.statusLog, logLabel);
+
+    var restoredFromHistory = false;
+    var cSchema = getControlSchema_(cSheet);
+    var hSheet = ss ? ss.getSheetByName(SHEET_NAME_HISTORY) : null;
+
+    if (found.source === "HISTORY" && found.sheet) {
+      // 캠페인접수이력 -> 고마워톡_통합관제탑 자동 복귀 (완료=FALSE, 세팅상태='수정요청')
+      var insertRow = Math.max(cSchema.headerRow + 1, cSheet.getLastRow() + 1);
+      cSheet.getRange(insertRow, 1, 1, cSchema.colCount).setValues([serializeControlRow_(rec, cSchema)]);
+      ensureRowDropdowns_(cSheet, insertRow);
+      enforceCompactControlTowerRow_(cSheet, insertRow);
+      if (typeof found.sheet.deleteRow === "function") {
+        found.sheet.deleteRow(rec.rowNum);
+      }
+      restoredFromHistory = true;
+    } else {
+      cSheet.getRange(rec.rowNum, 1, 1, cSchema.colCount).setValues([serializeControlRow_(rec, cSchema)]);
+      ensureRowDropdowns_(cSheet, rec.rowNum);
+      enforceCompactControlTowerRow_(cSheet, rec.rowNum);
+    }
+
+    // 양 시트 최신 날짜 최상단 자동 정렬 + 사용횟수 동기화
+    sortAndGroupControlTowerRows(cSheet);
+    if (hSheet) {
+      sortCampaignHistorySheet_(hSheet);
+    }
+
+    // 갱신 후 최신 쿼터 산출
+    var callerAfter = resolveCallerContextFromSheets_(ss, cSheet, callerAuth, currentMonth);
+
+    try {
+      var chatMsg =
+        "✏️ [파트너 셀프 수정 요청 도착]\n" +
+        "- 채널/성함: " + (rec.channelName || "-") + " / " + (caller.name || rec.realName || "파트너") + " (" + caller.role + ")\n" +
+        "- 변경 항목: " + diff.changedCount + "건 · 차감: " + policy.creditCost + "회 (" + policy.phase + ")\n" +
+        (restoredFromHistory ? "- 상태: 캠페인접수이력 → 관제탑 최상단 자동 복귀 (수정요청)\n" : "- 상태: 관제탑 [수정요청] 전환\n") +
+        (partnerMemo ? ("- 추가 요청 메모: " + partnerMemo + "\n") : "") +
+        "- fileId: " + fileId;
+      postGoogleChatWebhook_(chatMsg, -1);
+    } catch (chatErr) {}
+
+    return {
+      ok: true,
+      fileId: fileId,
+      settingStatus: CONFIRM_REVISION_REQUESTED,
+      restoredFromHistory: restoredFromHistory,
+      creditCost: policy.creditCost,
+      revisionPolicy: policy,
+      postCompleteEditCount: rec.postCompleteEditCount || 0,
+      freeEditUsedAt: rec.freeEditUsedAt || "",
+      paidRevisionHistory: rec.paidRevisionHistory || [],
+      diff: revisionRecord,
+      revisedAt: tsShort,
+      quota: callerAfter.quota
+    };
+  } finally {
+    if (locked) lock.releaseLock();
+  }
+}
+
+/**
+ * [V6.0] 과거 캠페인 원클릭 복제 생성 (doPost action="clone_partner_campaign")
+ * - 기존 문구·설문·사진 구성을 그대로 복제하여 새 fileId 신규 회차로 접수 (동일 쿼터 1회 차감)
+ */
+function handleClonePartnerCampaign_(body) {
+  var req = body || {};
+  var callerAuth = resolvePartnerCallerAuth_(req);
+  if (!callerAuth.ok) {
+    return callerAuth;
+  }
+
+  var sourceFileId = cellToCleanString_(req.sourceFileId || req.fileId || "");
+  if (!sourceFileId) {
+    return { ok: false, error: "복제할 원본 캠페인 sourceFileId가 필요합니다." };
+  }
+
+  var currentMonth = getCurrentYearMonth_();
+  var cSheet = getOrInitControlSheet_();
+  var ss = (cSheet && typeof cSheet.getParent === "function") ? (cSheet.getParent() || getControlSpreadsheet_()) : getControlSpreadsheet_();
+  var caller = resolveCallerContextFromSheets_(ss, cSheet, callerAuth, currentMonth);
+  var found = findCampaignRecordByFileId_(ss, cSheet, sourceFileId);
+  if (!found || !found.record) {
+    return { ok: false, notFound: true, code: "NOT_FOUND", error: "복제할 원본 캠페인을 찾을 수 없습니다." };
+  }
+  if (!canPartnerAccessCampaignRecord_(caller, found.record)) {
+    return { ok: false, forbidden: true, code: "FORBIDDEN", error: "원본 캠페인을 복제할 권한이 없습니다." };
+  }
+
+  var srcFile = DriveApp.getFileById(sourceFileId);
+  var clonedPayload = JSON.parse(srcFile.getBlob().getDataAsString("UTF-8"));
+  if (req.patch && typeof req.patch === "object") {
+    clonedPayload = applyPartnerEditsServerSafe_(clonedPayload, req.patch);
+  }
+  delete clonedPayload._partner_revision;
+  if (!clonedPayload.meta || typeof clonedPayload.meta !== "object") clonedPayload.meta = {};
+  clonedPayload.meta.cloned_from_file_id = sourceFileId;
+  clonedPayload.meta.cloned_at = formatDateKst_(new Date(), "yyyy-MM-dd HH:mm");
+  if (req.newTitle) {
+    var nt = sanitizeBannedTermServer_(cellToCleanString_(req.newTitle)).slice(0, 30);
+    if (!clonedPayload.tab1_basic_settings) clonedPayload.tab1_basic_settings = {};
+    if (!clonedPayload.tab1_landing) clonedPayload.tab1_landing = {};
+    clonedPayload.tab1_basic_settings.title_30chars = nt;
+    clonedPayload.tab1_landing.admin_title = nt;
+  }
+
+  var submitRes = handleSubmitCampaign_({
+    action: "submit_campaign",
+    userToken: req.userToken || "",
+    adminBypass: caller.isAdminBypass,
+    kakao_user_id: caller.kakaoId,
+    name: caller.name,
+    kakaoNickname: caller.kakaoNickname,
+    phone: caller.phone,
+    channelName: caller.channelName || found.record.channelName || "",
+    role: caller.role,
+    clonedFromFileId: sourceFileId,
+    payload: clonedPayload
+  });
+
+  if (submitRes && submitRes.ok) {
+    submitRes.clonedFromFileId = sourceFileId;
+  }
+  return submitRes;
 }

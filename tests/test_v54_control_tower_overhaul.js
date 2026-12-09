@@ -771,8 +771,8 @@ async function run() {
   assert(mergedMig.ok === true && mergedMig.beforeCount === 7 && mergedMig.afterCount === 7 && mergedRows.length === 7,
     'Migration survives deleteColumns error (merged cells) by clearing cols 13+ and keeping all 7/7 rows intact');
 
-  // Verify LandingBuilder.html top cockpit badge V5.5 & preserved gmt-hitl-v5.2 / GOMAWARTALK_COCKPIT_SPEC protocol
-  assert(lbHtml.includes('고마워톡 조종석 <small>V5.5</small>'), 'LandingBuilder.html top cockpit badge updated to V5.5');
+  // Verify LandingBuilder.html top cockpit badge V6.0 & preserved gmt-hitl-v5.2 / GOMAWARTALK_COCKPIT_SPEC protocol
+  assert(lbHtml.includes('고마워톡 조종석 <small>V6.0</small>'), 'LandingBuilder.html top cockpit badge updated to V6.0');
   assert(lbHtml.includes('gmt-hitl-v5.2') && lbHtml.includes('GOMAWARTALK_COCKPIT_SPEC'), 'LandingBuilder.html preserves gmt-hitl-v5.2 & GOMAWARTALK_COCKPIT_SPEC schema identifiers');
 
   logs.push('\n=== V5.4 SUMMARY: ' + pass + ' PASS / ' + fail + ' FAIL ===');

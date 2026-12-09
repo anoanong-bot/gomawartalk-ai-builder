@@ -519,6 +519,36 @@ function magSafeHttpUrl_(raw) {
   return "";
 }
 
+function magBuildPartnerEditUrl_(fileId) {
+  var fid = String(fileId || "").trim();
+  if (!fid) return "";
+  if (typeof buildPartnerEditUrl_ === "function") {
+    return buildPartnerEditUrl_(fid);
+  }
+  var base = "";
+  try {
+    var props = PropertiesService.getScriptProperties();
+    base = String(props.getProperty("INTERVIEW_BOT_URL") || "").trim();
+    if (!base) {
+      var bUrl = String(props.getProperty("BUILDER_URL") || "").trim();
+      if (bUrl && bUrl.indexOf("LandingBuilder.html") !== -1) {
+        base = bUrl.replace("LandingBuilder.html", "InterviewBot.html");
+      }
+    }
+    if (!base) {
+      var pUrl = String(props.getProperty("PROPOSAL_URL") || "").trim();
+      if (pUrl && pUrl.indexOf("Proposal.html") !== -1) {
+        base = pUrl.replace("Proposal.html", "InterviewBot.html");
+      }
+    }
+  } catch (e) {}
+  if (!base) {
+    base = "https://anoanong-bot.github.io/gomawartalk-ai-builder/InterviewBot.html";
+  }
+  var sep = (base.indexOf("?") === -1) ? "?" : "&";
+  return base + sep + "edit=" + encodeURIComponent(fid);
+}
+
 /* =========================================================================
  * 3. 설치형 onEdit 트리거 1클릭 자동 등록 (최초 1회)
  * ========================================================================= */
@@ -1474,6 +1504,10 @@ function buildRowMagnifierHtml_(sheet, row) {
   var fileId = String((m.fileId !== -1 ? magReadCell_(rowVals, m.fileId) : "") || meta.fileId || "").trim();
   var driveJsonUrl = magSafeHttpUrl_((m.driveLink !== -1 ? magReadCell_(rowVals, m.driveLink) : "") || meta.driveLink || (fileId ? ("https://drive.google.com/file/d/" + fileId + "/view") : ""));
   var proposalUrl = magSafeHttpUrl_((m.proposalUrl !== -1 ? magReadCell_(rowVals, m.proposalUrl) : "") || meta.proposalUrl || "");
+  var partnerEditUrl = magSafeHttpUrl_(magBuildPartnerEditUrl_(fileId));
+  var cloudSavedAt = String(meta.cloudSavedAt || "").trim();
+  var lastPartnerDiff = (meta.lastPartnerDiff && typeof meta.lastPartnerDiff === "object") ? meta.lastPartnerDiff : null;
+  var diffChangedCount = (lastPartnerDiff && Array.isArray(lastPartnerDiff.changedPaths)) ? lastPartnerDiff.changedPaths.length : 0;
   var revisionMemo = String((m.revisionMemo !== -1 ? magReadCell_(rowVals, m.revisionMemo) : "") || meta.revisionMemo || "").trim();
   var campaignSummary = String(meta.campaignSummary || "").trim();
   var appliedQuestions = String(meta.appliedQuestions || "").trim();
@@ -1545,6 +1579,19 @@ function buildRowMagnifierHtml_(sheet, row) {
     ? ("<a class=\"link-btn link-secondary\" href=\"" + magEscapeHtml_(driveJsonUrl) + "\" target=\"_blank\" rel=\"noopener noreferrer\">🗂️ 드라이브 원본 JSON 열기 ↗</a>")
     : "<span class=\"link-btn link-disabled\">🗂️ 드라이브 JSON 없음</span>";
 
+  var partnerEditBtnHtml = partnerEditUrl
+    ? ("<button type=\"button\" id=\"btn-copy-partner-edit\" class=\"link-btn link-edit\" data-edit-url=\"" + magEscapeHtml_(partnerEditUrl) + "\" onclick=\"copyPartnerEditLink()\">🔗 파트너 전용 수정 링크 복사</button>")
+    : "<span class=\"link-btn link-disabled\">🔗 파트너 수정 링크 없음</span>";
+
+  var cloudDiffMetaHtml = "";
+  if (cloudSavedAt || diffChangedCount > 0) {
+    cloudDiffMetaHtml = "<div class=\"biz-row\"><span class=\"biz-label\">클라우드·수정</span><div class=\"biz-val\">" +
+      magEscapeHtml_(
+        (cloudSavedAt ? ("☁️ 최종 클라우드 반영: " + cloudSavedAt) : "☁️ 클라우드 반영 이력 없음") +
+        (diffChangedCount > 0 ? (" · ✏️ 파트너 수정 항목 " + diffChangedCount + "건 (" + (lastPartnerDiff.revisedAt || "") + ")") : "")
+      ) + "</div></div>";
+  }
+
   var bizRowsHtml = "";
   if (campaignSummary) {
     bizRowsHtml += "<div class=\"biz-row\"><span class=\"biz-label\">캠페인 요약</span><div class=\"biz-val\">" + magEscapeHtml_(campaignSummary) + "</div></div>";
@@ -1610,6 +1657,8 @@ function buildRowMagnifierHtml_(sheet, row) {
     + ".link-btn { display: inline-flex; align-items: center; gap: 5px; padding: 8px 13px; border-radius: 9px; font-size: 12.5px; font-weight: 700; text-decoration: none; border: 1px solid transparent; }"
     + ".link-primary { background: #2563EB; color: #FFFFFF; }"
     + ".link-secondary { background: #FFFFFF; color: #0F172A; border-color: #CBD5E1; }"
+    + ".link-edit { background: #FFF7ED; color: #C2410C; border-color: #FDBA74; cursor: pointer; }"
+    + ".link-edit.copied { background: #10B981; color: #FFFFFF; border-color: #10B981; }"
     + ".link-disabled { background: #E2E8F0; color: #64748B; cursor: default; }"
     + ".card { background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 12px 14px; margin-bottom: 11px; }"
     + ".card-memo { border-color: #FCD34D; background: #FFFBEB; }"
@@ -1666,10 +1715,12 @@ function buildRowMagnifierHtml_(sheet, row) {
     + "  <div class=\"links-row\">"
     + "    " + proposalBtnHtml
     + "    " + driveBtnHtml
+    + "    " + partnerEditBtnHtml
     + "  </div>"
     + "  <div class=\"card\">"
     + "    <div class=\"card-head\"><div class=\"card-title\">📋 캠페인 요약 · 신청 질문 / 태그</div></div>"
     + "    " + bizRowsHtml
+    + "    " + cloudDiffMetaHtml
     + "  </div>"
     + "  <div class=\"card card-memo\">"
     + "    <div class=\"card-head\"><div class=\"card-title\">📝 파트너 요청사항 · 1회 수정 메모</div></div>"
@@ -1697,6 +1748,20 @@ function buildRowMagnifierHtml_(sheet, row) {
     + "    <button type=\"button\" class=\"close-btn\" onclick=\"google.script.host.close()\">닫기</button>"
     + "  </div>"
     + "  <script>"
+    + "    function copyPartnerEditLink() {"
+    + "      var btn = document.getElementById('btn-copy-partner-edit');"
+    + "      var url = btn ? (btn.getAttribute('data-edit-url') || '') : '';"
+    + "      if (!url) return;"
+    + "      function markCopied() {"
+    + "        if (!btn) return;"
+    + "        btn.textContent = '✅ 파트너 수정 링크 복사됨';"
+    + "        btn.classList.add('copied');"
+    + "        setTimeout(function () { btn.textContent = '🔗 파트너 전용 수정 링크 복사'; btn.classList.remove('copied'); }, 2000);"
+    + "      }"
+    + "      if (navigator.clipboard && navigator.clipboard.writeText) {"
+    + "        navigator.clipboard.writeText(url).then(markCopied).catch(function () { fallbackCopy(url, markCopied); });"
+    + "      } else { fallbackCopy(url, markCopied); }"
+    + "    }"
     + "    function copyFullLog() {"
     + "      var viewer = document.getElementById('log-viewer');"
     + "      var btn = document.getElementById('btn-copy-log');"
@@ -1733,6 +1798,8 @@ function buildRowMagnifierHtml_(sheet, row) {
       realName: realName,
       kakaoNickname: kakaoNickname,
       fileId: fileId,
+      partnerEditUrl: partnerEditUrl,
+      cloudSavedAt: cloudSavedAt,
       kakaoId: kakaoId,
       channelSummary: chSummary
     }

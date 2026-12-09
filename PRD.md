@@ -1584,3 +1584,34 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
      - `LandingBuilder.html` 좌측 상단 버전 배지 `<small>V5.4</small>` ➔ `<small>V5.5</small>` 갱신(`gmt-hitl-v5.2`, `GOMAWARTALK_COCKPIT_SPEC` 100% 보존).
   5. **자동화 테스트 검증:**
      - 신규 `tests/test_v55_archive_and_sort_workflow.js` **68/68 PASS** + 현행화된 `tests/test_v54_control_tower_overhaul.js` **83/83 PASS** + `test_v53` **59/59 PASS** + `test_v45` **78/78 PASS** + `test_v40` **236/236 PASS** + `test_v491` **56/56 PASS** (전 6개 스위트 총 580/580 PASS, 0 FAIL).
+
+
+---
+
+## 45. 2026-12-09 V6.0 파트너 셀프 수정 루프 & 조종석 클라우드 동기화 As-Built 동기화 (`Backend_Proxy.gs` · `Sheet_ControlTower_Magnifier.gs` · `LandingBuilder.html` · `InterviewBot.html` · `engines/RagInterviewEngine.js`)
+
+- **동기화 일자:** 2026-12-09 (V5.3~V5.5 아키텍처 100% 보존 비파괴 확장)
+- **핵심 구현 내역 (6대 기능):**
+  1. **조종석 `[☁️ 최종본 클라우드 반영]` 대형 버튼 & `🔴` 미저장 감지 (`LandingBuilder.html`, `Backend_Proxy.gs`, `RagInterviewEngine.js`):**
+     - 조종석 최상단 고정 헤더 바에 대형 `[☁️ 최종본 클라우드 반영]`(`#btn-cloud-save-final`) 및 우측 상단 `🔴` 배지(`#cloud-dirty-dot`), `[🔗 파트너 전용 수정 링크 복사]`(`#btn-copy-partner-edit-link`) 배치 및 좌측 상단 버전 배지 `<small>V6.0</small>` 갱신(`gmt-hitl-v5.2`, `GOMAWARTALK_COCKPIT_SPEC` 보존).
+     - `PartnerEdit.computeCockpitFingerprint` 기준 텍스트·설문·알림톡 JSON/변수·설득 스타일·디자인 테마·컬러/로고·이미지 슬롯 변경 시 즉시 `🔴 ☁️ 최종본 클라우드 반영 · 저장 필요` 강조 전환, 저장 성공 시 `✅ 클라우드 최신 반영됨 (HH:mm)` 복귀.
+     - 클라우드 전송 시 `optimizeCampaignImagesForCloud()`가 전송 사본의 대형 Base64 이미지만 고화질 WebP/JPEG(`maxWidth=1600px`, `q=0.86`)으로 경량화하여 로컬 PNG/JPG 통이미지 추출 품질은 100% 보존.
+     - `doPost(action="save_cockpit_final")`(관리자 인증 검증 적용)이 드라이브 원본 `fileId` JSON 덮어쓰기 및 시트 `_SYS_META.cloudSavedAt`(KST) 기록. 미저장(`🔴`) 상태에서 타 캠페인 로드·초기화·탭 닫기(`beforeunload`) 시 확인 경고로 실수 차단.
+  2. **파트너 진입 경로 2종 (`내 캠페인 함` + `?edit=<fileId>` 직행 링크) & 고속 월별 조회 (`InterviewBot.html`, `Backend_Proxy.gs`, `Sheet_ControlTower_Magnifier.gs`):**
+     - **경로 1 (`내 캠페인 함`, `#stage-hub`):** 기존 캠페인 이력이 있는 파트너 로그인 직후 상단 `[✨ + 새 캠페인 만들기]` + 하단 `내 캠페인 함` 노출(신규 0건 파트너는 바로 인터뷰 시작, 상단 `[📂 내 캠페인 함]` 버튼으로 상시 접근). `list_partner_campaigns`는 드라이브 파일을 1건도 열지 않고 관제탑+캠페인접수이력 시트 행 메타만 조회해 1초 내 응답(최신순 10건 페이지네이션 + `YYYY-MM` 월별 필터 + `[이전 캠페인 더보기]`). PRO 플랜 + 비공백 `channelKey` 채널은 `👑 마스터`·`↳ 관리자` 팀 공유 열람/수정 지원, 공백 `채널명` 행은 본인 계정만 엄격 격리.
+     - **경로 2 (`?edit=<fileId>` 직행 링크):** `capturePendingEditParamOnLoad()` + OAuth `state=edit:<fileId>`로 카카오 로그인 전후 `edit` 파라미터 보존·복원 후 `get_partner_campaign`으로 소유권/PRO 동일 채널 권한 검증(권한 없는 계정은 즉시 `FORBIDDEN` 차단 화면). 관제탑 `[🔍 상세]` 모달과 조종석 헤더에 `[🔗 파트너 전용 수정 링크 복사]` 배치.
+  3. **파트너 셀프 수정 에디터 (`InterviewBot.html`, `engines/RagInterviewEngine.js`):**
+     - 4개 탭(`① 신청페이지` · `② 신청폼(설문)` · `③ 알림톡 변수` · `④ 실사 사진`) + 하단 상시 `[📝 전담 매니저에게 추가 요청 메모]`(`#pe-additional-memo`) 제공.
+     - 랜딩 텍스트(`admin_title` 30자 실시간 카운터·제한, 히어로·고민·솔루션·전문가·CTA) 및 설문 제목·안내·질문·선택지(TAG/SHEET 매핑 보존) 직접 편집.
+     - 알림톡 영역은 `🔒 카카오 승인 템플릿 고정 영역 (수정 불가)`로 이미지·헤더·고정 본문·고정 버튼을 읽기 전용 잠금(서버단 `applyPartnerEditsServerSafe_` 이중 잠금)하고 오직 `#{변수명}` 슬롯만 개방 + 카톡 알림톡 말풍선 실시간 치환 미리보기 제공.
+     - 본인 실사 사진 슬롯은 캔버스 자동 리사이징·압축 교체만 지원(AI 이미지 재생성·줌/크롭 조작기 미노출).
+  4. **세팅 완료 후 '7일(168시간) 이내 1회 무료' 차감 엔진 & 원클릭 복제 생성 (`Backend_Proxy.gs`, `InterviewBot.html`, `RagInterviewEngine.js`):**
+     - `evaluatePartnerRevisionPolicy_` 4대 분기: ① 세팅 완료 전 수정(`0회`) ② 완료 후 `<= 168h` & `postCompleteEditCount === 0`(`0회` + `postCompleteEditCount=1`, `freeEditUsedAt` 기록, `D-N` 배너) ③ 완료 후 2회차 이상 또는 ④ 완료 후 7일 초과 시 당월 한도 `1회` 차감(잔여 `0`이면 즉시 `QUOTA_EXCEEDED` 차단).
+     - 유료 수정 발생 시 `_SYS_META.originalCreatedAt`(최초 생성월)을 보존한 채 `_SYS_META.paidRevisionHistory`에 현재 KST 시각(`YYYY-MM-DD HH:mm`)을 추가해 `computeCombinedUserAndChannelUsage_`·`computeChannelUsageMap_`·`evaluateQuota_`가 최초 생성월과 유료 수정 발생월 각각의 당월 사용량을 누락·중복 없이 정확히 합산.
+     - `clone_partner_campaign`(`📋 이 내용 복사해서 새 캠페인으로 만들기 (1회 차감)`)으로 과거 캠페인 문구·설문·사진을 복제해 신규 `fileId` 회차 접수 지원.
+  5. **수정 제출 시 관제탑 최상단 자동 복귀(`수정요청`) & 조종석 `[✏️ 파트너 수정됨]` 하이라이트 (`Backend_Proxy.gs`, `Sheet_ControlTower_Magnifier.gs`, `LandingBuilder.html`):**
+     - 관제탑·캠페인접수이력 `세팅상태` 드롭다운을 `['미확인', '결제·세팅요청', '수정요청', '세팅완료']` 4종으로 확장.
+     - `submit_partner_revision` 시 변경 필드 diff(`changedPaths`, `beforeMap`, `partnerRevisionMemo`, 수정자 정보)를 드라이브 JSON `_partner_revision` 및 `_SYS_META.lastPartnerDiff`에 기록하고, `캠페인접수이력`에 있던 캠페인은 자동으로 삭제 후 `고마워톡_통합관제탑` 최상단(`세팅상태='수정요청'`, `완료=FALSE`)으로 복귀 및 양 시트 최신순 정렬.
+     - 조종석 `list_paid` 최우선 주황색 `[✏️ 수정요청]` 배지 + 로드 시 상단 파트너 요청 메모·변경 건수 배너(`#partner-diff-banner`) + 변경된 입력칸·설문·알림톡 변수·실사 사진 옆 `[✏️ 파트너 수정됨]` + `[📋 복사]` 버튼 제공(클라우드 반영 시 하이라이트 확인 완료 옵션 포함).
+  6. **자동화 테스트 검증 (전 7대 스위트 총 645/645 PASS, 0 FAIL):**
+     - 신규 `tests/test_v60_partner_self_edit_loop.js` **65/65 PASS** + `test_v55` **68/68 PASS** + `test_v54` **83/83 PASS** + `test_v53` **59/59 PASS** + `test_v45` **78/78 PASS** + `test_v40` **236/236 PASS** + `test_v491` **56/56 PASS**.

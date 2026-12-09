@@ -2876,6 +2876,44 @@
     return TOSS.postProxy(proxyUrl, Object.assign({ action: 'verifyPartner' }, payload || {}));
   };
 
+  /* ─────────────────────────────────────────────────────────────
+   * V6.0 파트너 셀프 수정 루프 & 조종석 클라우드 동기화 Proxy 래퍼
+   * ───────────────────────────────────────────────────────────── */
+  TOSS.listPartnerCampaigns = function (proxyUrl, payload) {
+    return TOSS.postProxy(proxyUrl, Object.assign({ action: 'list_partner_campaigns' }, payload || {}), {
+      allowErrorPayload: true,
+      timeoutMs: 15000
+    });
+  };
+
+  TOSS.getPartnerCampaign = function (proxyUrl, payload) {
+    return TOSS.postProxy(proxyUrl, Object.assign({ action: 'get_partner_campaign' }, payload || {}), {
+      allowErrorPayload: true,
+      timeoutMs: 20000
+    });
+  };
+
+  TOSS.submitPartnerRevision = function (proxyUrl, payload) {
+    return TOSS.postProxy(proxyUrl, Object.assign({ action: 'submit_partner_revision' }, payload || {}), {
+      allowErrorPayload: true,
+      timeoutMs: 28000
+    });
+  };
+
+  TOSS.clonePartnerCampaign = function (proxyUrl, payload) {
+    return TOSS.postProxy(proxyUrl, Object.assign({ action: 'clone_partner_campaign' }, payload || {}), {
+      allowErrorPayload: true,
+      timeoutMs: 28000
+    });
+  };
+
+  TOSS.saveCockpitFinal = function (proxyUrl, payload) {
+    return TOSS.postProxy(proxyUrl, Object.assign({ action: 'save_cockpit_final' }, payload || {}), {
+      allowErrorPayload: true,
+      timeoutMs: 30000
+    });
+  };
+
   // ─────────────────────────────────────────────────────────────
   // 7. 5단계 컨설턴트 인터뷰 엔진 (RagInterviewEngine.Consult)
   //    - Step 1: 6대 마스터 분야 + 1줄 세부 업종
@@ -8307,6 +8345,669 @@
   RagInterviewEngine.detectQuestionIntent = detectQuestionIntent;
   RagInterviewEngine.searchKnowledge = searchKnowledge;
   RagInterviewEngine.normalizePhone = TOSS.normalizePhone;
+  /* ─────────────────────────────────────────────────────────────
+   * V6.0 파트너 셀프 수정 루프 & 조종석 클라우드 동기화 공용 스키마/디프/알림톡 변수 헬퍼
+   * ───────────────────────────────────────────────────────────── */
+  var PARTNER_EDIT = {};
+  PARTNER_EDIT.FREE_EDIT_WINDOW_HOURS = 168; // 7일 (168시간)
+  PARTNER_EDIT.FREE_EDIT_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
+
+  function peCleanStr(v) {
+    return String(v === null || v === undefined ? '' : v).trim();
+  }
+
+  function peFingerprintMedia(val) {
+    if (!val) return '';
+    var s = String(val).trim();
+    if (!s) return '';
+    if (s.length <= 80) return s;
+    return 'IMG:' + s.length + ':' + s.slice(0, 32) + ':' + s.slice(-32);
+  }
+
+  function peParseKstTimestampMs(raw) {
+    if (raw === null || raw === undefined || raw === '') return 0;
+    if (typeof raw === 'number' && isFinite(raw) && raw > 0) return raw;
+    if (Object.prototype.toString.call(raw) === '[object Date]' && !isNaN(raw.getTime())) return raw.getTime();
+    var s = String(raw).trim();
+    if (!s) return 0;
+    var m = s.match(/^(\d{4})[-\/\.]\s*(\d{1,2})[-\/\.]\s*(\d{1,2})(?:[T\s]+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/);
+    if (m) {
+      // KST (UTC+9) 기준 고정 해석
+      var utcMs = Date.UTC(
+        parseInt(m[1], 10),
+        parseInt(m[2], 10) - 1,
+        parseInt(m[3], 10),
+        m[4] ? parseInt(m[4], 10) : 0,
+        m[5] ? parseInt(m[5], 10) : 0,
+        m[6] ? parseInt(m[6], 10) : 0
+      ) - (9 * 60 * 60 * 1000);
+      return isFinite(utcMs) ? utcMs : 0;
+    }
+    var fb = new Date(s).getTime();
+    return isFinite(fb) ? fb : 0;
+  }
+
+  PARTNER_EDIT.parseKstTimestampMs = peParseKstTimestampMs;
+
+  PARTNER_EDIT.evaluateRevisionPolicy = function (meta, nowMsOpt) {
+    var m = (meta && typeof meta === 'object') ? meta : {};
+    var nowMs = (typeof nowMsOpt === 'number' && isFinite(nowMsOpt) && nowMsOpt > 0) ? nowMsOpt : Date.now();
+    var settingStatus = peCleanStr(m.settingStatus || m.confirmStatus || '');
+    var completedAtStr = peCleanStr(m.completedAt || '');
+    var completedAtMs = (typeof m.completedAtMs === 'number' && isFinite(m.completedAtMs) && m.completedAtMs > 0)
+      ? m.completedAtMs
+      : peParseKstTimestampMs(completedAtStr);
+    var postCount = Math.max(0, parseInt(m.postCompleteEditCount, 10) || 0);
+    var isCompleted = !!(completedAtStr || completedAtMs > 0 || settingStatus === '세팅완료');
+
+    if (!isCompleted) {
+      return {
+        phase: 'PRE_COMPLETE',
+        creditCost: 0,
+        freeEditEligible: true,
+        consumesFreeSlot: false,
+        postCompleteEditCount: postCount,
+        completedAt: '',
+        daysRemaining: null,
+        hoursRemaining: null,
+        reason: 'PRE_COMPLETE',
+        badgeText: '무료 수정 (완료 전)',
+        bannerText: '세팅 완료 전 수정 · 횟수 차감 없음'
+      };
+    }
+
+    var elapsedMs = (completedAtMs > 0) ? (nowMs - completedAtMs) : (PARTNER_EDIT.FREE_EDIT_WINDOW_MS + 1);
+    var within7d = (completedAtMs > 0 && elapsedMs <= PARTNER_EDIT.FREE_EDIT_WINDOW_MS);
+
+    if (within7d && postCount === 0) {
+      var remainMs = Math.max(0, PARTNER_EDIT.FREE_EDIT_WINDOW_MS - Math.max(0, elapsedMs));
+      var daysRem = Math.max(0, Math.ceil(remainMs / (24 * 60 * 60 * 1000)));
+      var hoursRem = Math.max(0, Math.ceil(remainMs / (60 * 60 * 1000)));
+      return {
+        phase: 'FREE_7D',
+        creditCost: 0,
+        freeEditEligible: true,
+        consumesFreeSlot: true,
+        postCompleteEditCount: postCount,
+        completedAt: completedAtStr,
+        daysRemaining: daysRem,
+        hoursRemaining: hoursRem,
+        reason: 'WITHIN_7D_FIRST_FREE',
+        badgeText: '무료 수정 1/1회 가능 (D-' + daysRem + ')',
+        bannerText: '세팅 완료 후 7일 이내 · 무료 수정 1/1회 사용 가능 (D-' + daysRem + ')'
+      };
+    }
+
+    var paidReason = (postCount >= 1) ? 'FREE_QUOTA_USED' : 'EXPIRED_7D';
+    return {
+      phase: 'PAID_REVISION',
+      creditCost: 1,
+      freeEditEligible: false,
+      consumesFreeSlot: false,
+      postCompleteEditCount: postCount,
+      completedAt: completedAtStr,
+      daysRemaining: 0,
+      hoursRemaining: 0,
+      reason: paidReason,
+      badgeText: '유료 수정 (월 한도 1회 차감)',
+      bannerText: '무료 수정(완료 후 7일 이내 1회)이 종료되어 제출 시 이번 달 사용 한도 1회가 차감됩니다'
+    };
+  };
+
+  PARTNER_EDIT.extractAlimtalkVariableNames = function (text, existingVarsOpt) {
+    var names = [];
+    var seen = {};
+    var addName = function (raw) {
+      var k = String(raw || '').trim();
+      if (!k || k === '이름' || k.charAt(0) === '@') return;
+      if (!seen[k]) {
+        seen[k] = true;
+        names.push(k);
+      }
+    };
+    var src = String(text || '');
+    var re = /#\{([^}]+)\}/g;
+    var m;
+    while ((m = re.exec(src)) !== null) {
+      addName(m[1]);
+    }
+    if (existingVarsOpt && typeof existingVarsOpt === 'object') {
+      Object.keys(existingVarsOpt).forEach(function (k) { addName(k); });
+    }
+    return names;
+  };
+
+  PARTNER_EDIT.renderAlimtalkPreviewText = function (templateBody, varValues, sheetFallbacks) {
+    var txt = String(templateBody || '');
+    var vars = (varValues && typeof varValues === 'object') ? varValues : {};
+    var fb = (sheetFallbacks && typeof sheetFallbacks === 'object') ? sheetFallbacks : {};
+    txt = txt.replace(/#\{이름\}/g, '홍길동');
+    txt = txt.replace(/#\{@([^}]+)\}/g, function (_, key) {
+      var k = String(key || '').trim();
+      return (fb[k] !== undefined && String(fb[k]).trim() !== '') ? String(fb[k]) : ('[' + k + ']');
+    });
+    txt = txt.replace(/#\{([^}]+)\}/g, function (_, key) {
+      var k = String(key || '').trim();
+      if (k === '이름') return '홍길동';
+      if (k.charAt(0) === '@') return '[' + k.slice(1) + ']';
+      return (vars[k] !== undefined && String(vars[k]).trim() !== '') ? String(vars[k]) : ('[' + k + ']');
+    });
+    return txt;
+  };
+
+  PARTNER_EDIT.lookupAlimtalkTemplate = function (templateId, templatesOpt) {
+    var tid = peCleanStr(templateId);
+    if (!tid) return null;
+    var list = Array.isArray(templatesOpt)
+      ? templatesOpt
+      : (typeof global !== 'undefined' && Array.isArray(global.AlimtalkTemplates)
+        ? global.AlimtalkTemplates
+        : (typeof global !== 'undefined' && Array.isArray(global.GOMAWARTALK_ALIMTALK_TEMPLATES) ? global.GOMAWARTALK_ALIMTALK_TEMPLATES : []));
+    for (var i = 0; i < list.length; i++) {
+      if (list[i] && list[i].template_id === tid) return list[i];
+    }
+    return null;
+  };
+
+  PARTNER_EDIT.extractAlimtalkSlots = function (campaignJson, templatesOpt) {
+    var d = (campaignJson && typeof campaignJson === 'object') ? campaignJson : {};
+    var slots = [];
+
+    // 1) 탭 3 신청직후 첫 알림톡
+    if (d.tab3_first_alimtalk && typeof d.tab3_first_alimtalk === 'object') {
+      var a3 = d.tab3_first_alimtalk;
+      var tpl3 = PARTNER_EDIT.lookupAlimtalkTemplate(a3.template_id, templatesOpt);
+      var lockedBody3 = peCleanStr(a3.template_body || (tpl3 && tpl3.body_text) || a3.body || '');
+      var vars3 = (a3.variables && typeof a3.variables === 'object') ? Object.assign({}, a3.variables) : {};
+      var varNames3 = PARTNER_EDIT.extractAlimtalkVariableNames(lockedBody3, vars3);
+      if (varNames3.length === 0 && (a3.title || a3.body)) {
+        // 일반 기본 알림톡에 #{변수}가 아직 없고 title/body가 분리된 경우, 고정 틀 내부 변수 슬롯으로 안전 래핑
+        if (a3.template_id && tpl3 && tpl3.body_text) {
+          lockedBody3 = tpl3.body_text;
+          varNames3 = PARTNER_EDIT.extractAlimtalkVariableNames(lockedBody3, vars3);
+        }
+      }
+      if (lockedBody3 || varNames3.length > 0) {
+        var btns3 = Array.isArray(a3.buttons) && a3.buttons.length
+          ? a3.buttons.map(function (bt) { return { name: peCleanStr(bt.name || bt.title || '상세 안내'), url: peCleanStr(bt.url || '') }; })
+          : (a3.button_name ? [{ name: peCleanStr(a3.button_name), url: peCleanStr(a3.button_url || '') }] : []);
+        slots.push({
+          slotId: 'tab3',
+          pathPrefix: 'alimtalk.tab3.variables',
+          label: '③ 신청직후 첫 알림톡',
+          templateId: peCleanStr(a3.template_id),
+          templateName: peCleanStr(a3.template_name || (tpl3 && tpl3.name) || '신청 확인 알림톡'),
+          headerText: peCleanStr(a3.header_text || (tpl3 && tpl3.header) || a3.title || '알림톡 도착'),
+          fixedImage: peCleanStr(a3.template_image || (tpl3 && tpl3.image_url) || ''),
+          fixedBody: lockedBody3,
+          fixedButtons: btns3,
+          variableNames: varNames3,
+          variables: vars3,
+          sheetFallbacks: (a3.sheet_fallback_strings && typeof a3.sheet_fallback_strings === 'object') ? a3.sheet_fallback_strings : {}
+        });
+      }
+    }
+
+    // 2) 탭 4 며칠뒤 알림톡
+    var seq4 = (d.tab4_interval_messages && Array.isArray(d.tab4_interval_messages.sequence))
+      ? d.tab4_interval_messages.sequence
+      : [];
+    seq4.forEach(function (msg, mi) {
+      if (!msg || !Array.isArray(msg.branches)) return;
+      msg.branches.forEach(function (br, bi) {
+        if (!br) return;
+        var tpl = PARTNER_EDIT.lookupAlimtalkTemplate(br.template_id || msg.template_id, templatesOpt);
+        var isAlim = (msg.template_type === 'ALIMTALK') || !!tpl || (br.variables && Object.keys(br.variables).length > 0) || /#\{[^}]+\}/.test(String(br.body_text_400chars || ''));
+        if (!isAlim) return;
+        var lockedBody = peCleanStr(br.template_body || (tpl && tpl.body_text) || br.body_text_400chars || '');
+        var vars = (br.variables && typeof br.variables === 'object') ? Object.assign({}, br.variables) : {};
+        var varNames = PARTNER_EDIT.extractAlimtalkVariableNames(lockedBody, vars);
+        if (!varNames.length && !lockedBody) return;
+        slots.push({
+          slotId: 'tab4_' + mi + '_' + bi,
+          scope: 'tab4',
+          msgIndex: mi,
+          branchIndex: bi,
+          pathPrefix: 'alimtalk.tab4[' + mi + '].branches[' + bi + '].variables',
+          label: '④ 며칠뒤 ' + (mi + 1) + '회차' + (msg.branches.length > 1 ? (' (' + (br.condition_desc || ('분기 ' + (bi + 1))) + ')') : ''),
+          timing: peCleanStr(msg.timing || ''),
+          templateId: peCleanStr(br.template_id || msg.template_id),
+          templateName: peCleanStr((tpl && tpl.name) || '카카오 승인 알림톡 템플릿'),
+          headerText: peCleanStr((tpl && tpl.header) || br.header_text || '알림톡 도착'),
+          fixedImage: peCleanStr(br.template_image || br.image_base64 || (tpl && tpl.image_url) || ''),
+          fixedBody: lockedBody,
+          fixedButtons: (Array.isArray(br.buttons) ? br.buttons : []).map(function (bt) {
+            return { name: peCleanStr(bt.name || ''), url: peCleanStr(bt.url || '') };
+          }),
+          variableNames: varNames,
+          variables: vars,
+          sheetFallbacks: (br.sheet_fallback_strings && typeof br.sheet_fallback_strings === 'object') ? br.sheet_fallback_strings : {}
+        });
+      });
+    });
+
+    // 3) 탭 5 날짜지정 알림톡
+    var items5 = Array.isArray(d.tab5_date_messages) ? d.tab5_date_messages : [];
+    items5.forEach(function (msg, mi) {
+      if (!msg || !Array.isArray(msg.branches)) return;
+      msg.branches.forEach(function (br, bi) {
+        if (!br) return;
+        var tpl = PARTNER_EDIT.lookupAlimtalkTemplate(br.template_id || msg.template_id, templatesOpt);
+        var isAlim = (msg.template_type === 'ALIMTALK') || !!tpl || (br.variables && Object.keys(br.variables).length > 0) || /#\{[^}]+\}/.test(String(br.body_text_400chars || ''));
+        if (!isAlim) return;
+        var lockedBody = peCleanStr(br.template_body || (tpl && tpl.body_text) || br.body_text_400chars || '');
+        var vars = (br.variables && typeof br.variables === 'object') ? Object.assign({}, br.variables) : {};
+        var varNames = PARTNER_EDIT.extractAlimtalkVariableNames(lockedBody, vars);
+        if (!varNames.length && !lockedBody) return;
+        slots.push({
+          slotId: 'tab5_' + mi + '_' + bi,
+          scope: 'tab5',
+          msgIndex: mi,
+          branchIndex: bi,
+          pathPrefix: 'alimtalk.tab5[' + mi + '].branches[' + bi + '].variables',
+          label: '⑤ 날짜지정 ' + (mi + 1) + '회차' + (msg.send_datetime ? (' · ' + msg.send_datetime) : ''),
+          timing: peCleanStr(msg.send_datetime || ''),
+          templateId: peCleanStr(br.template_id || msg.template_id),
+          templateName: peCleanStr((tpl && tpl.name) || '카카오 승인 알림톡 템플릿'),
+          headerText: peCleanStr((tpl && tpl.header) || br.header_text || '알림톡 도착'),
+          fixedImage: peCleanStr(br.template_image || br.image_base64 || (tpl && tpl.image_url) || ''),
+          fixedBody: lockedBody,
+          fixedButtons: (Array.isArray(br.buttons) ? br.buttons : []).map(function (bt) {
+            return { name: peCleanStr(bt.name || ''), url: peCleanStr(bt.url || '') };
+          }),
+          variableNames: varNames,
+          variables: vars,
+          sheetFallbacks: (br.sheet_fallback_strings && typeof br.sheet_fallback_strings === 'object') ? br.sheet_fallback_strings : {}
+        });
+      });
+    });
+
+    return slots;
+  };
+
+  PARTNER_EDIT.buildEditableSnapshot = function (campaignJson) {
+    var d = (campaignJson && typeof campaignJson === 'object') ? campaignJson : {};
+    var t1 = d.tab1_basic_settings || {};
+    var t1L = d.tab1_landing || {};
+    var thumb = t1.thumbnail_500x280 || {};
+    var t2 = d.tab2_landing_content || {};
+    var blocks = Array.isArray(t2.blocks_1000px) ? t2.blocks_1000px : (Array.isArray(t2.blocks) ? t2.blocks : []);
+    var getBlock = function (step) {
+      for (var i = 0; i < blocks.length; i++) {
+        if (blocks[i] && Number(blocks[i].step) === step) return blocks[i];
+      }
+      return blocks[step - 1] || {};
+    };
+    var b1 = getBlock(1), b2 = getBlock(2), b3 = getBlock(3), b4 = getBlock(4), b5 = getBlock(5);
+    var prof = (b4.profile && typeof b4.profile === 'object') ? b4.profile : {};
+    var t3 = d.tab3_application_form || d.tab2_application_form || {};
+    var qs = Array.isArray(t3.questions) ? t3.questions : [];
+
+    var map = {};
+    map['landing.admin_title'] = peCleanStr(t1L.admin_title || t1.title_30chars || '');
+    map['landing.description'] = peCleanStr(t1.description || '');
+    map['landing.apply_btn_text'] = peCleanStr(t1.apply_btn_text || '');
+    map['landing.thumb_badge'] = peCleanStr(thumb.badge || '');
+    map['landing.thumb_headline'] = peCleanStr(thumb.headline || '');
+    map['landing.thumb_subtext'] = peCleanStr(thumb.subtext || '');
+
+    map['landing.block1.tag'] = peCleanStr(b1.tag || '');
+    map['landing.block1.title'] = peCleanStr(b1.title || '');
+    map['landing.block1.subtitle'] = peCleanStr(b1.subtitle || '');
+    map['landing.block1.spec_1'] = peCleanStr(b1.spec_1 || '');
+    map['landing.block1.spec_2'] = peCleanStr(b1.spec_2 || '');
+    map['landing.block1.spec_3'] = peCleanStr(b1.spec_3 || '');
+
+    map['landing.block2.title'] = peCleanStr(b2.title || '');
+    var b2Items = Array.isArray(b2.items) ? b2.items : [];
+    for (var i2 = 0; i2 < b2Items.length; i2++) {
+      map['landing.block2.items[' + i2 + ']'] = peCleanStr(b2Items[i2]);
+    }
+    map['landing.block2.lead'] = peCleanStr(b2.lead || '');
+    map['landing.block2.bottom_quote'] = peCleanStr(b2.bottom_quote || '');
+
+    map['landing.block3.title'] = peCleanStr(b3.title || '');
+    var b3Points = Array.isArray(b3.points) ? b3.points : [];
+    for (var i3 = 0; i3 < b3Points.length; i3++) {
+      map['landing.block3.points[' + i3 + ']'] = peCleanStr(b3Points[i3]);
+    }
+
+    map['landing.block4.title'] = peCleanStr(b4.title || '');
+    map['landing.block4.profile_name'] = peCleanStr(prof.name || '');
+    map['landing.block4.profile_role'] = peCleanStr(prof.role || '');
+    map['landing.block4.profile_bio'] = peCleanStr(prof.bio || '');
+    map['landing.block4.profile_quote'] = peCleanStr(prof.quote || '');
+    var pBadges = Array.isArray(prof.badges) ? prof.badges : [];
+    for (var ib = 0; ib < pBadges.length; ib++) {
+      map['landing.block4.profile_badges[' + ib + ']'] = peCleanStr(pBadges[ib]);
+    }
+    map['landing.block4.stat_highlight'] = peCleanStr(b4.stat_highlight || '');
+    map['landing.block4.rec1_title'] = peCleanStr(b4.rec1_title || '');
+    map['landing.block4.rec1_body'] = peCleanStr(b4.rec1_body || '');
+    map['landing.block4.rec2_title'] = peCleanStr(b4.rec2_title || '');
+    map['landing.block4.rec2_body'] = peCleanStr(b4.rec2_body || '');
+
+    map['landing.block5.notice'] = peCleanStr(b5.notice || '');
+    map['landing.block5.arrow_text'] = peCleanStr(b5.arrow_text || '');
+    map['landing.block5.sum_method'] = peCleanStr(b5.sum_method || '');
+    map['landing.block5.sum_benefit'] = peCleanStr(b5.sum_benefit || '');
+    map['landing.block5.sum_timing'] = peCleanStr(b5.sum_timing || '');
+    map['landing.block5.sum_notice'] = peCleanStr(b5.sum_notice || '');
+
+    // 신청폼(사전 설문)
+    map['form.form_title'] = peCleanStr(t3.form_title || '');
+    map['form.form_guide_text'] = peCleanStr(t3.form_guide_text || '');
+    qs.forEach(function (q, qi) {
+      if (!q) return;
+      map['form.questions[' + qi + '].question_text'] = peCleanStr(q.question_text || q.question || q.title || '');
+      var opts = Array.isArray(q.options) ? q.options : [];
+      opts.forEach(function (op, oi) {
+        var txt = (typeof op === 'object' && op) ? (op.answer_text || op.text || op.label || '') : op;
+        map['form.questions[' + qi + '].options[' + oi + '].answer_text'] = peCleanStr(txt);
+      });
+    });
+
+    // 알림톡 #{변수} 슬롯만
+    var alimSlots = PARTNER_EDIT.extractAlimtalkSlots(d);
+    alimSlots.forEach(function (sl) {
+      (sl.variableNames || []).forEach(function (vn) {
+        map[sl.pathPrefix + '.' + vn] = peCleanStr((sl.variables && sl.variables[vn]) || '');
+      });
+    });
+
+    // 실사 사진 슬롯 지문
+    map['photos.thumb'] = peFingerprintMedia(thumb.visual_image || '');
+    map['photos.block1'] = peFingerprintMedia(b1.visual_image || '');
+    map['photos.block3'] = peFingerprintMedia(b3.visual_image || '');
+    map['photos.block4'] = peFingerprintMedia(b4.visual_image || '');
+
+    return map;
+  };
+
+  PARTNER_EDIT.computePartnerCampaignDiff = function (beforeJson, afterJson) {
+    var beforeSnap = PARTNER_EDIT.buildEditableSnapshot(beforeJson);
+    var afterSnap = PARTNER_EDIT.buildEditableSnapshot(afterJson);
+    var keysMap = {};
+    Object.keys(beforeSnap).forEach(function (k) { keysMap[k] = true; });
+    Object.keys(afterSnap).forEach(function (k) { keysMap[k] = true; });
+
+    var changedPaths = [];
+    var beforeMap = {};
+    Object.keys(keysMap).sort().forEach(function (k) {
+      var prev = beforeSnap[k] || '';
+      var next = afterSnap[k] || '';
+      if (prev !== next) {
+        changedPaths.push(k);
+        if (k.indexOf('photos.') === 0) {
+          beforeMap[k] = prev ? '(기존 이미지)' : '(이미지 없음)';
+        } else {
+          beforeMap[k] = prev.length > 120 ? (prev.slice(0, 120) + '…') : prev;
+        }
+      }
+    });
+
+    return {
+      changedPaths: changedPaths,
+      beforeMap: beforeMap,
+      changedCount: changedPaths.length
+    };
+  };
+
+  PARTNER_EDIT.applyPartnerEditsToCampaignJson = function (baseJson, patch) {
+    var out = JSON.parse(JSON.stringify(baseJson || {}));
+    var p = (patch && typeof patch === 'object') ? patch : {};
+
+    var cleanVal = function (v) {
+      return sanitizeText(String(v === null || v === undefined ? '' : v));
+    };
+
+    // 1) 신청페이지(랜딩) 텍스트
+    if (p.landing && typeof p.landing === 'object') {
+      var L = p.landing;
+      if (!out.tab1_basic_settings) out.tab1_basic_settings = {};
+      if (!out.tab1_basic_settings.thumbnail_500x280) out.tab1_basic_settings.thumbnail_500x280 = {};
+      if (!out.tab1_landing) out.tab1_landing = {};
+      if (!out.tab2_landing_content) out.tab2_landing_content = {};
+      if (!Array.isArray(out.tab2_landing_content.blocks_1000px)) {
+        out.tab2_landing_content.blocks_1000px = [
+          { step: 1, type: 'hero' },
+          { step: 2, type: 'empathy' },
+          { step: 3, type: 'solution' },
+          { step: 4, type: 'authority' },
+          { step: 5, type: 'cta' }
+        ];
+      }
+      var blocks = out.tab2_landing_content.blocks_1000px;
+      var ensureBlock = function (step) {
+        for (var i = 0; i < blocks.length; i++) {
+          if (blocks[i] && Number(blocks[i].step) === step) return blocks[i];
+        }
+        while (blocks.length < step) blocks.push({ step: blocks.length + 1 });
+        return blocks[step - 1];
+      };
+
+      if (L.admin_title !== undefined) {
+        var title30 = enforceAdminTitleLimit(cleanVal(L.admin_title), 30);
+        out.tab1_basic_settings.title_30chars = title30;
+        out.tab1_landing.admin_title = title30;
+      }
+      if (L.description !== undefined) out.tab1_basic_settings.description = cleanVal(L.description);
+      if (L.apply_btn_text !== undefined) out.tab1_basic_settings.apply_btn_text = cleanVal(L.apply_btn_text);
+      if (L.thumb_badge !== undefined) out.tab1_basic_settings.thumbnail_500x280.badge = cleanVal(L.thumb_badge);
+      if (L.thumb_headline !== undefined) out.tab1_basic_settings.thumbnail_500x280.headline = cleanVal(L.thumb_headline);
+      if (L.thumb_subtext !== undefined) out.tab1_basic_settings.thumbnail_500x280.subtext = cleanVal(L.thumb_subtext);
+
+      var b1 = ensureBlock(1), b2 = ensureBlock(2), b3 = ensureBlock(3), b4 = ensureBlock(4), b5 = ensureBlock(5);
+      if (L.block1 && typeof L.block1 === 'object') {
+        ['tag', 'title', 'subtitle', 'spec_1', 'spec_2', 'spec_3'].forEach(function (f) {
+          if (L.block1[f] !== undefined) b1[f] = cleanVal(L.block1[f]);
+        });
+      }
+      if (L.block2 && typeof L.block2 === 'object') {
+        if (L.block2.title !== undefined) b2.title = cleanVal(L.block2.title);
+        if (Array.isArray(L.block2.items)) b2.items = L.block2.items.map(function (x) { return cleanVal(x); }).filter(Boolean);
+        if (L.block2.lead !== undefined) b2.lead = cleanVal(L.block2.lead);
+        if (L.block2.bottom_quote !== undefined) b2.bottom_quote = cleanVal(L.block2.bottom_quote);
+      }
+      if (L.block3 && typeof L.block3 === 'object') {
+        if (L.block3.title !== undefined) b3.title = cleanVal(L.block3.title);
+        if (Array.isArray(L.block3.points)) b3.points = L.block3.points.map(function (x) { return cleanVal(x); }).filter(Boolean);
+      }
+      if (L.block4 && typeof L.block4 === 'object') {
+        if (L.block4.title !== undefined) b4.title = cleanVal(L.block4.title);
+        if (!b4.profile || typeof b4.profile !== 'object') b4.profile = { name: '', role: '', badges: [], bio: '', quote: '' };
+        if (L.block4.profile_name !== undefined) b4.profile.name = cleanVal(L.block4.profile_name);
+        if (L.block4.profile_role !== undefined) b4.profile.role = cleanVal(L.block4.profile_role);
+        if (L.block4.profile_bio !== undefined) b4.profile.bio = cleanVal(L.block4.profile_bio);
+        if (L.block4.profile_quote !== undefined) b4.profile.quote = cleanVal(L.block4.profile_quote);
+        if (Array.isArray(L.block4.profile_badges)) b4.profile.badges = L.block4.profile_badges.map(function (x) { return cleanVal(x); }).filter(Boolean);
+        ['stat_highlight', 'rec1_title', 'rec1_body', 'rec2_title', 'rec2_body'].forEach(function (f) {
+          if (L.block4[f] !== undefined) b4[f] = cleanVal(L.block4[f]);
+        });
+      }
+      if (L.block5 && typeof L.block5 === 'object') {
+        ['notice', 'arrow_text', 'sum_method', 'sum_benefit', 'sum_timing', 'sum_notice'].forEach(function (f) {
+          if (L.block5[f] !== undefined) b5[f] = cleanVal(L.block5[f]);
+        });
+      }
+    }
+
+    // 2) 신청폼(사전 설문) 텍스트 (태그·시트 매핑 100% 보존)
+    if (p.form && typeof p.form === 'object') {
+      if (!out.tab3_application_form) out.tab3_application_form = { is_active: true, form_title: '', form_guide_text: '', questions: [] };
+      var F = p.form;
+      if (F.form_title !== undefined) out.tab3_application_form.form_title = cleanVal(F.form_title);
+      if (F.form_guide_text !== undefined) out.tab3_application_form.form_guide_text = cleanVal(F.form_guide_text);
+      if (Array.isArray(F.questions)) {
+        var existingQs = Array.isArray(out.tab3_application_form.questions) ? out.tab3_application_form.questions : [];
+        F.questions.forEach(function (pq, qi) {
+          if (!pq || !existingQs[qi]) return;
+          if (pq.question_text !== undefined) existingQs[qi].question_text = cleanVal(pq.question_text);
+          if (Array.isArray(pq.options) && Array.isArray(existingQs[qi].options)) {
+            pq.options.forEach(function (po, oi) {
+              if (!existingQs[qi].options[oi]) return;
+              var newAns = (typeof po === 'object' && po) ? po.answer_text : po;
+              if (newAns !== undefined) {
+                if (typeof existingQs[qi].options[oi] === 'object') {
+                  existingQs[qi].options[oi].answer_text = cleanVal(newAns);
+                } else {
+                  existingQs[qi].options[oi] = cleanVal(newAns);
+                }
+              }
+            });
+          }
+        });
+      }
+    }
+
+    // 3) 알림톡 #{변수} 전용 패치 (템플릿 상수/이미지/버튼/template_id 절대 불변 잠금!)
+    if (p.alimtalkVariables && typeof p.alimtalkVariables === 'object') {
+      var av = p.alimtalkVariables;
+      if (av.tab3 && typeof av.tab3 === 'object' && out.tab3_first_alimtalk) {
+        if (!out.tab3_first_alimtalk.variables || typeof out.tab3_first_alimtalk.variables !== 'object') {
+          out.tab3_first_alimtalk.variables = {};
+        }
+        Object.keys(av.tab3).forEach(function (vk) {
+          if (!vk || vk === '이름' || vk.charAt(0) === '@') return;
+          out.tab3_first_alimtalk.variables[vk] = cleanVal(av.tab3[vk]);
+        });
+      }
+      if (av.tab4 && typeof av.tab4 === 'object' && out.tab4_interval_messages && Array.isArray(out.tab4_interval_messages.sequence)) {
+        Object.keys(av.tab4).forEach(function (slotKey) {
+          var m = slotKey.match(/^(\d+)_(\d+)$/);
+          if (!m) return;
+          var mi = parseInt(m[1], 10), bi = parseInt(m[2], 10);
+          var msg = out.tab4_interval_messages.sequence[mi];
+          var br = msg && Array.isArray(msg.branches) ? msg.branches[bi] : null;
+          if (!br) return;
+          if (!br.variables || typeof br.variables !== 'object') br.variables = {};
+          var vals = av.tab4[slotKey] || {};
+          Object.keys(vals).forEach(function (vk) {
+            if (!vk || vk === '이름' || vk.charAt(0) === '@') return;
+            br.variables[vk] = cleanVal(vals[vk]);
+          });
+        });
+      }
+      if (av.tab5 && typeof av.tab5 === 'object' && Array.isArray(out.tab5_date_messages)) {
+        Object.keys(av.tab5).forEach(function (slotKey) {
+          var m = slotKey.match(/^(\d+)_(\d+)$/);
+          if (!m) return;
+          var mi = parseInt(m[1], 10), bi = parseInt(m[2], 10);
+          var msg = out.tab5_date_messages[mi];
+          var br = msg && Array.isArray(msg.branches) ? msg.branches[bi] : null;
+          if (!br) return;
+          if (!br.variables || typeof br.variables !== 'object') br.variables = {};
+          var vals = av.tab5[slotKey] || {};
+          Object.keys(vals).forEach(function (vk) {
+            if (!vk || vk === '이름' || vk.charAt(0) === '@') return;
+            br.variables[vk] = cleanVal(vals[vk]);
+          });
+        });
+      }
+    }
+
+    // 4) 파트너 본인 실사 사진 교체 (thumb, block1, block3, block4)
+    if (p.photos && typeof p.photos === 'object') {
+      var ph = p.photos;
+      if (ph.thumb && typeof ph.thumb === 'string') {
+        if (!out.tab1_basic_settings) out.tab1_basic_settings = {};
+        if (!out.tab1_basic_settings.thumbnail_500x280) out.tab1_basic_settings.thumbnail_500x280 = {};
+        out.tab1_basic_settings.thumbnail_500x280.visual_image = ph.thumb;
+        out.tab1_basic_settings.thumbnail_500x280.visual_source = 'partner_upload';
+        out.tab1_basic_settings.thumbnail_500x280.show_visual = true;
+      }
+      var applyBlockPhoto = function (stepNum, imgData) {
+        if (!imgData || typeof imgData !== 'string') return;
+        if (!out.tab2_landing_content) out.tab2_landing_content = {};
+        if (!Array.isArray(out.tab2_landing_content.blocks_1000px)) return;
+        var target = null;
+        for (var bi = 0; bi < out.tab2_landing_content.blocks_1000px.length; bi++) {
+          if (Number(out.tab2_landing_content.blocks_1000px[bi].step) === stepNum) {
+            target = out.tab2_landing_content.blocks_1000px[bi];
+            break;
+          }
+        }
+        if (!target) target = out.tab2_landing_content.blocks_1000px[stepNum - 1];
+        if (target) {
+          target.visual_image = imgData;
+          target.visual_source = 'partner_upload';
+          target.show_visual = true;
+          target.hidden = false;
+          if (stepNum === 4) {
+            target.no_people = false;
+            if (!out.tab1_landing) out.tab1_landing = {};
+            if (!out.tab1_landing.section4_trust) out.tab1_landing.section4_trust = { visual: {} };
+            out.tab1_landing.section4_trust.visual = Object.assign({}, out.tab1_landing.section4_trust.visual, {
+              show: true,
+              source: 'partner_upload',
+              no_people: false
+            });
+          }
+        }
+      };
+      applyBlockPhoto(1, ph.block1);
+      applyBlockPhoto(3, ph.block3);
+      applyBlockPhoto(4, ph.block4);
+    }
+
+    return out;
+  };
+
+  PARTNER_EDIT.computeCockpitFingerprint = function (campaignMaster) {
+    var d = (campaignMaster && typeof campaignMaster === 'object') ? campaignMaster : {};
+    var editSnap = PARTNER_EDIT.buildEditableSnapshot(d);
+    var extra = {
+      landing_style: (d.meta && d.meta.landing_style) || (d.brand && d.brand.landing_style) || '',
+      design_theme: (d.brand_assets && d.brand_assets.design_theme) || '',
+      primary_color: (d.brand_assets && d.brand_assets.primary_color) || '',
+      secondary_color: (d.brand_assets && d.brand_assets.secondary_color) || '',
+      logo: peFingerprintMedia(d.brand_assets && d.brand_assets.logo_base64),
+      channel_name: (d.partner_info && d.partner_info.channel_name) || '',
+      owner_name: (d.partner_info && d.partner_info.owner_name) || '',
+      t3_body: (d.tab3_first_alimtalk && d.tab3_first_alimtalk.body) || '',
+      t3_title: (d.tab3_first_alimtalk && d.tab3_first_alimtalk.title) || '',
+      t3_btn: (d.tab3_first_alimtalk && d.tab3_first_alimtalk.button_name) || '',
+      t3_url: (d.tab3_first_alimtalk && d.tab3_first_alimtalk.button_url) || '',
+      t4_sig: ((d.tab4_interval_messages && d.tab4_interval_messages.sequence) || []).map(function (m) {
+        return {
+          t: m.timing || '',
+          tp: m.template_type || '',
+          br: (m.branches || []).map(function (b) {
+            return {
+              c: b.condition_desc || '',
+              tid: b.template_id || '',
+              v: b.variables || {},
+              body: b.body_text_400chars || '',
+              img: peFingerprintMedia(b.image_base64),
+              btns: b.buttons || []
+            };
+          })
+        };
+      }),
+      t5_sig: (Array.isArray(d.tab5_date_messages) ? d.tab5_date_messages : []).map(function (m) {
+        return {
+          dt: m.send_datetime || '',
+          ti: m.title || '',
+          tp: m.template_type || '',
+          br: (m.branches || []).map(function (b) {
+            return {
+              c: b.condition_desc || '',
+              tid: b.template_id || '',
+              v: b.variables || {},
+              body: b.body_text_400chars || '',
+              img: peFingerprintMedia(b.image_base64),
+              btns: b.buttons || []
+            };
+          })
+        };
+      })
+    };
+    return JSON.stringify({ s: editSnap, x: extra });
+  };
+
+  RagInterviewEngine.PartnerEdit = PARTNER_EDIT;
+  global.GomawarPartnerEdit = PARTNER_EDIT;
+
   RagInterviewEngine.Toss = TOSS;
   RagInterviewEngine.Consult = CONSULT;
 

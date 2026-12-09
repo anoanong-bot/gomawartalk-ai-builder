@@ -258,6 +258,25 @@ function cellToCleanString_(val) {
   return String(val).trim();
 }
 
+/**
+ * [V6.1.1] 인코딩 깨짐 오염 문자열("??", "???", "\uFFFD" 포함 등) 방어 헬퍼
+ *  - 공백 제외 전체가 물음표(/^\?+$/)이거나 유니코드 대체문자(\uFFFD) 포함 시 빈 문자열("")로 정제
+ */
+function sanitizeCorruptedText_(val) {
+  var s = cellToCleanString_(val);
+  if (!s) return "";
+  if (s.indexOf("\uFFFD") !== -1) return "";
+  var compact = s.replace(/\s+/g, "");
+  if (!compact || /^\?+$/.test(compact)) return "";
+  return s;
+}
+
+function getUtf8Charset_() {
+  return (typeof Utilities !== "undefined" && Utilities && Utilities.Charset && Utilities.Charset.UTF_8)
+    ? Utilities.Charset.UTF_8
+    : "UTF-8";
+}
+
 function cellToInt_(val, fallback) {
   var fb = (typeof fallback === "number" && isFinite(fallback)) ? fallback : 0;
   if (val === null || val === undefined || val === "" || typeof val === "boolean") return fb;
@@ -541,32 +560,39 @@ function getTokenSigningSecret_() {
 }
 
 function signUserToken_(kakaoUserId, name, phone, kakaoNickname) {
+  var utf8 = getUtf8Charset_();
   var payloadObj = {
     uid: String(kakaoUserId || ""),
-    name: String(name || ""),
+    name: sanitizeCorruptedText_(name || ""),
     phone: normalizePhone_(phone || ""),
-    nick: String(kakaoNickname || ""),
+    nick: sanitizeCorruptedText_(kakaoNickname || ""),
     ym: getCurrentYearMonth_()
   };
-  var payloadB64 = Utilities.base64EncodeWebSafe(JSON.stringify(payloadObj));
-  var sigBytes = Utilities.computeHmacSha256Signature(payloadB64, getTokenSigningSecret_());
+  var payloadB64 = Utilities.base64EncodeWebSafe(JSON.stringify(payloadObj), utf8);
+  var sigBytes = Utilities.computeHmacSha256Signature(payloadB64, getTokenSigningSecret_(), utf8);
   var sigB64 = Utilities.base64EncodeWebSafe(sigBytes);
   return payloadB64 + "." + sigB64;
 }
 
 function verifyUserToken_(tokenStr) {
   try {
+    var utf8 = getUtf8Charset_();
     var s = String(tokenStr || "").trim();
     var dotIdx = s.indexOf(".");
     if (dotIdx <= 0) return null;
     var payloadB64 = s.slice(0, dotIdx);
     var sigB64 = s.slice(dotIdx + 1);
-    var expectedBytes = Utilities.computeHmacSha256Signature(payloadB64, getTokenSigningSecret_());
+    var expectedBytes = Utilities.computeHmacSha256Signature(payloadB64, getTokenSigningSecret_(), utf8);
     var expectedSig = Utilities.base64EncodeWebSafe(expectedBytes);
     if (sigB64 !== expectedSig) return null;
     var decodedBytes = Utilities.base64DecodeWebSafe(payloadB64);
     var jsonText = Utilities.newBlob(decodedBytes).getDataAsString("UTF-8");
-    return JSON.parse(jsonText);
+    var parsed = JSON.parse(jsonText);
+    if (parsed && typeof parsed === "object") {
+      if (parsed.nick !== undefined) parsed.nick = sanitizeCorruptedText_(parsed.nick);
+      if (parsed.name !== undefined) parsed.name = sanitizeCorruptedText_(parsed.name);
+    }
+    return parsed;
   } catch (e) {
     Logger.log("[verifyUserToken_ ERROR] " + e);
     return null;
@@ -773,7 +799,7 @@ function isValidRawControlRow_(rowArr, schema) {
   var meta = (m.sysMeta !== -1) ? parseSysMeta_(readCellByMap_(rowArr, m.sysMeta)) : {};
   var channelName = cellToCleanString_(m.channelName !== -1 ? readCellByMap_(rowArr, m.channelName) : "") || cellToCleanString_(meta.channelName);
   var realName = cellToCleanString_(m.realName !== -1 ? readCellByMap_(rowArr, m.realName) : "") || cellToCleanString_(meta.realName);
-  var kakaoNickname = cellToCleanString_(m.kakaoNickname !== -1 ? readCellByMap_(rowArr, m.kakaoNickname) : "") || cellToCleanString_(meta.kakaoNickname);
+  var kakaoNickname = sanitizeCorruptedText_(m.kakaoNickname !== -1 ? readCellByMap_(rowArr, m.kakaoNickname) : "") || sanitizeCorruptedText_(meta.kakaoNickname);
   var phone = normalizePhone_(readCellByMap_(rowArr, m.phone) || meta.phone || "");
   var kakaoId = cellToCleanString_(m.kakaoId !== -1 ? readCellByMap_(rowArr, m.kakaoId) : "") || cellToCleanString_(meta.kakaoId);
   var createdAt = formatCellTimestamp_(readCellByMap_(rowArr, m.createdAt) || meta.createdAt || "");
@@ -821,7 +847,7 @@ function tryRestoreChannelMetaFromDrive_(fileId) {
       parsed.channel_name ||
       ""
     );
-    result.kakaoNickname = cellToCleanString_(
+    result.kakaoNickname = sanitizeCorruptedText_(
       partner.kakao_nickname ||
       partner.kakaoNickname ||
       auth.kakao_nickname ||
@@ -853,7 +879,7 @@ function parseControlRow_(rowArr, schema, rowNum) {
   var role = normalizeRole_(rawRole, plan);
 
   var realName = cellToCleanString_(m.realName !== -1 ? readCellByMap_(rowArr, m.realName) : "") || cellToCleanString_(meta.realName);
-  var kakaoNickname = cellToCleanString_(m.kakaoNickname !== -1 ? readCellByMap_(rowArr, m.kakaoNickname) : "") || cellToCleanString_(meta.kakaoNickname);
+  var kakaoNickname = sanitizeCorruptedText_(m.kakaoNickname !== -1 ? readCellByMap_(rowArr, m.kakaoNickname) : "") || sanitizeCorruptedText_(meta.kakaoNickname);
   var phone = normalizePhone_(readCellByMap_(rowArr, m.phone) || meta.phone || "");
   var createdAt = formatCellTimestamp_(readCellByMap_(rowArr, m.createdAt) || meta.createdAt || "");
 
@@ -1000,7 +1026,8 @@ function parseControlRow_(rowArr, schema, rowNum) {
     masterMonthlyUsed: (typeof meta.masterMonthlyUsed === "number" && Number.isFinite(meta.masterMonthlyUsed)) ? meta.masterMonthlyUsed : 0,
     adminMonthlyUsed: (typeof meta.adminMonthlyUsed === "number" && Number.isFinite(meta.adminMonthlyUsed)) ? meta.adminMonthlyUsed : 0,
     channelMemberCount: (typeof meta.channelMemberCount === "number" && Number.isFinite(meta.channelMemberCount)) ? meta.channelMemberCount : 1,
-    rawMeta: meta
+    rawMeta: meta,
+    _rawKakaoNicknameCell: cellToCleanString_(m.kakaoNickname !== -1 ? readCellByMap_(rowArr, m.kakaoNickname) : "")
   };
 }
 
@@ -1012,7 +1039,7 @@ function buildSysMetaJson_(rec) {
   var metaObj = {
     schemaVersion: 5,
     kakaoId: String(rec.kakaoId || ""),
-    kakaoNickname: String(rec.kakaoNickname || ""),
+    kakaoNickname: sanitizeCorruptedText_(rec.kakaoNickname || ""),
     channelName: String(rec.channelName || ""),
     channelKey: isUnassignedChannelKey_(normChannelKey) ? "" : normChannelKey,
     channelId: String(rec.channelId || ""),
@@ -1111,7 +1138,7 @@ function serializeControlRow_(rec, schema, usageDisplayOpt) {
     if (m.channelName !== -1) row[m.channelName] = String(rec.channelName || "");
     if (m.role !== -1) row[m.role] = formatRoleDisplay_(rec.role, rec.plan);
     if (m.realName !== -1) row[m.realName] = String(rec.realName || "");
-    if (m.kakaoNickname !== -1) row[m.kakaoNickname] = String(rec.kakaoNickname || "");
+    if (m.kakaoNickname !== -1) row[m.kakaoNickname] = sanitizeCorruptedText_(rec.kakaoNickname || "");
     if (m.phone !== -1) row[m.phone] = String(rec.phone || "");
     if (m.plan !== -1) row[m.plan] = formatPlanDisplay_(rec.plan);
     if (m.usage !== -1) row[m.usage] = usageDisplay;
@@ -1162,9 +1189,9 @@ function getEffectiveSortTimestampMs_(rec) {
 function readAllControlRecords_(sheet, schemaOpt, sourceTagOpt) {
   var schema = schemaOpt || getControlSchema_(sheet);
   var out = [];
-  if (!sheet) return { schema: schema, records: out };
+  if (!sheet) return { schema: schema, records: out, rawValues: [] };
   var lastRow = sheet.getLastRow();
-  if (lastRow <= schema.headerRow) return { schema: schema, records: out };
+  if (lastRow <= schema.headerRow) return { schema: schema, records: out, rawValues: [] };
   var numRows = lastRow - schema.headerRow;
   var values = sheet.getRange(schema.headerRow + 1, 1, numRows, schema.colCount).getValues();
   var srcTag = sourceTagOpt || "CONTROL";
@@ -1175,17 +1202,19 @@ function readAllControlRecords_(sheet, schemaOpt, sourceTagOpt) {
       out.push(rec);
     }
   }
-  return { schema: schema, records: out };
+  return { schema: schema, records: out, rawValues: values };
 }
 
 function readAllHistoryRecords_(ssOpt) {
   var ss = ssOpt || getControlSpreadsheet_();
-  if (!ss) return { sheet: null, schema: null, records: [] };
+  if (!ss) return { sheet: null, schema: null, records: [], rawValues: [] };
   var hSheet = ss.getSheetByName(SHEET_NAME_HISTORY);
-  if (!hSheet) return { sheet: null, schema: null, records: [] };
-  var hSchema = getControlSchema_(hSheet);
+  if (!hSheet) return { sheet: null, schema: null, records: [], rawValues: [] };
+  var hSchema = isV5SheetHeaderReady_(hSheet, HISTORY_HEADERS_V5, 1)
+    ? buildFixedV5Schema_(1, true)
+    : getControlSchema_(hSheet);
   var loaded = readAllControlRecords_(hSheet, hSchema, "HISTORY");
-  return { sheet: hSheet, schema: loaded.schema, records: loaded.records };
+  return { sheet: hSheet, schema: loaded.schema, records: loaded.records, rawValues: loaded.rawValues };
 }
 
 function readCombinedControlAndHistoryRecords_(ssOpt, controlSheetOpt) {
@@ -1670,6 +1699,46 @@ function setupV23ControlTowerSheet() {
   };
 }
 
+/**
+ * [V6.1.1] 시트 헤더가 이미 V5.5/V6.0 13열 표준 규격과 100% 일치하는지 초경량 체크
+ *  - 일치 시 무거운 서식 API(clearDataValidations / setDataValidation / setRowHeights / hideColumns / setFrozenColumns) 재적용 즉시 생략
+ */
+function isV5SheetHeaderReady_(sheet, expectedHeadersOpt, expectedHeaderRowOpt) {
+  if (!sheet) return false;
+  var expectedHeaders = expectedHeadersOpt || CONTROL_HEADERS_V5;
+  var hRow = expectedHeaderRowOpt || (expectedHeaders === HISTORY_HEADERS_V5 ? 1 : 4);
+  var expectedCols = expectedHeaders.length;
+  try {
+    if (sheet.getLastRow() < hRow) return false;
+    var maxCols = (typeof sheet.getMaxColumns === "function") ? sheet.getMaxColumns() : expectedCols;
+    if (maxCols < expectedCols) return false;
+    var headerRowVals = sheet.getRange(hRow, 1, 1, expectedCols).getValues()[0];
+    if (!headerRowVals || headerRowVals.length < expectedCols) return false;
+    for (var i = 0; i < expectedCols; i++) {
+      if (String(headerRowVals[i] || "").trim() !== String(expectedHeaders[i] || "").trim()) {
+        return false;
+      }
+    }
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+/**
+ * [V6.1.1] 관제탑 V5.5/V6.0 스키마 확보 (4행 13열 헤더가 이미 준비되어 있으면 서식 재적용 없이 즉시 반환)
+ */
+function ensureControlTowerV5Schema_(sheetOpt) {
+  var sheet = sheetOpt || getOrInitControlSheet_();
+  if (!sheet) return null;
+  if (isV5SheetHeaderReady_(sheet, CONTROL_HEADERS_V5, 4)) {
+    return sheet;
+  }
+  setupV23ControlTowerSheet();
+  var ss = (typeof sheet.getParent === "function") ? (sheet.getParent() || getControlSpreadsheet_()) : getControlSpreadsheet_();
+  return ss ? (findControlSheet_(ss) || sheet) : sheet;
+}
+
 function getOrInitControlSheet_() {
   var ss = getControlSpreadsheet_();
   if (!ss) return null;
@@ -1835,7 +1904,9 @@ function enforceCompactControlTowerRow_(sheet, rowIdx) {
  * 0-D. 동일 채널 최신순 그룹핑 & 마스터(위) -> 관리자(아래) -> 동일 역할 내 최신순 자동 정렬
  *      + 양 시트(관제탑 + 캠페인접수이력) 통합 PRO 합산 사용횟수 동기화
  * ========================================================================= */
-function sortAndGroupControlTowerRows(sheetOpt) {
+function sortAndGroupControlTowerRows(sheetOpt, optsOpt) {
+  var opts = optsOpt || {};
+  var lightweight = !!opts.lightweight;
   var sheet = sheetOpt || getOrInitControlSheet_();
   if (!sheet) {
     return { ok: false, error: "통합 관제탑 시트를 찾을 수 없습니다." };
@@ -1991,8 +2062,9 @@ function sortAndGroupControlTowerRows(sheetOpt) {
   sheet.getRange(hRow + 1, 1, sortedRows.length, schema.colCount).setValues(sortedRows);
 
   // 정렬 후 행 높이 36px 고정 + CLIP + middle + 체크박스(상세보기/완료) + 관리자 시각적 배경 구분
+  // [V6.1.1] 로그인 Fast-Path(lightweight: true)에서는 느린 전체 행 높이/드롭다운 루프 생략
   var writtenCount = sortedItems.length;
-  if (writtenCount > 0) {
+  if (writtenCount > 0 && !lightweight) {
     var dataRange = sheet.getRange(hRow + 1, 1, writtenCount, schema.colCount);
     if (SpreadsheetApp.WrapStrategy && typeof dataRange.setWrapStrategy === "function") {
       dataRange.setWrapStrategy(SpreadsheetApp.WrapStrategy.CLIP);
@@ -2036,7 +2108,7 @@ function sortAndGroupControlTowerRows(sheetOpt) {
     }
   }
 
-  if (schema.map.sysMeta !== -1 && typeof sheet.hideColumns === "function") {
+  if (!lightweight && schema.map.sysMeta !== -1 && typeof sheet.hideColumns === "function") {
     try { sheet.hideColumns(schema.map.sysMeta + 1); } catch (eH) {}
   }
 
@@ -2077,6 +2149,11 @@ function ensureCampaignHistorySheet_(ssOpt) {
       sheet.setRowHeight(1, 30);
     }
     applyV5SheetLayoutAndValidations_(sheet, 2);
+    return sheet;
+  }
+
+  // [V6.1.1] 1행 헤더가 이미 13열 V5.5/V6.0 규격과 일치하면 서식/마이그레이션 재적용 즉시 건너뜀
+  if (isV5SheetHeaderReady_(sheet, HISTORY_HEADERS_V5, 1)) {
     return sheet;
   }
 
@@ -2911,10 +2988,12 @@ function syncAllMemberProfilesToHistory_(ssOpt, controlSheetOpt) {
 }
 
 /**
- * [V6.0.1] 기존 회원 재로그인 / 캠페인 제출·수정 시 카톡 닉네임 양 시트(관제탑 + 캠페인접수이력) 자동 채움(Backfill)
+ * [V6.0.1 / V6.1.1] 기존 회원 재로그인 / 캠페인 제출·수정 시 카톡 닉네임 양 시트(관제탑 + 캠페인접수이력) 자동 채움(Backfill) & 오염값("???") 복구
+ *  - 오염값("???", "\uFFFD" 등)은 절대 기록하거나 정상 값을 덮어쓰지 않음
+ *  - 변경된 행의 닉네임/_SYS_META 셀만 최소 비용으로 업데이트
  */
 function backfillMemberKakaoNicknameAcrossSheets_(ssOpt, controlSheetOpt, kakaoUserId, normPhone, kakaoNickname) {
-  var nick = cellToCleanString_(kakaoNickname);
+  var nick = sanitizeCorruptedText_(kakaoNickname);
   if (!nick) {
     return { ok: true, updatedControlRows: 0, updatedHistoryRows: 0, totalUpdatedRows: 0 };
   }
@@ -2937,7 +3016,6 @@ function backfillMemberKakaoNicknameAcrossSheets_(ssOpt, controlSheetOpt, kakaoU
     var vals = sheet.getRange(schema.dataStartRow, 1, numRows, schema.colCount).getValues();
     var m = schema.map;
     var updated = 0;
-    var dirty = false;
 
     for (var i = 0; i < vals.length; i++) {
       if (!isValidRawControlRow_(vals[i], schema)) continue;
@@ -2945,26 +3023,36 @@ function backfillMemberKakaoNicknameAcrossSheets_(ssOpt, controlSheetOpt, kakaoU
       if (!rowId.hasValidIdentity) continue;
       if (!isSameMemberIdentity_(uid, phone, rowId.kakaoId, rowId.phone)) continue;
 
-      var rowChanged = false;
-      if (m.kakaoNickname !== -1 && cellToCleanString_(vals[i][m.kakaoNickname]) !== nick) {
-        vals[i][m.kakaoNickname] = nick;
-        rowChanged = true;
-      }
-      if (m.sysMeta !== -1) {
-        var meta = parseSysMeta_(readCellByMap_(vals[i], m.sysMeta));
-        if (cellToCleanString_(meta.kakaoNickname) !== nick) {
-          meta.kakaoNickname = nick;
-          vals[i][m.sysMeta] = JSON.stringify(meta);
-          rowChanged = true;
+      var rowNum = schema.dataStartRow + i;
+      var cellChanged = false;
+      var metaChanged = false;
+      if (m.kakaoNickname !== -1) {
+        var rawCellNick = cellToCleanString_(vals[i][m.kakaoNickname]);
+        if (rawCellNick !== nick) {
+          vals[i][m.kakaoNickname] = nick;
+          cellChanged = true;
         }
       }
-      if (rowChanged) {
-        updated++;
-        dirty = true;
+      var nextMetaJson = "";
+      if (m.sysMeta !== -1) {
+        var meta = parseSysMeta_(readCellByMap_(vals[i], m.sysMeta));
+        var rawMetaNick = cellToCleanString_(meta.kakaoNickname);
+        if (rawMetaNick !== nick) {
+          meta.kakaoNickname = nick;
+          nextMetaJson = JSON.stringify(meta);
+          vals[i][m.sysMeta] = nextMetaJson;
+          metaChanged = true;
+        }
       }
-    }
-    if (dirty) {
-      sheet.getRange(schema.dataStartRow, 1, vals.length, schema.colCount).setValues(vals);
+      if (cellChanged || metaChanged) {
+        if (cellChanged && m.kakaoNickname !== -1) {
+          sheet.getRange(rowNum, m.kakaoNickname + 1).setValue(nick);
+        }
+        if (metaChanged && m.sysMeta !== -1) {
+          sheet.getRange(rowNum, m.sysMeta + 1).setValue(nextMetaJson);
+        }
+        updated++;
+      }
     }
     return updated;
   }
@@ -3171,6 +3259,7 @@ function buildFixedV5Schema_(headerRowOpt, isHistoryOpt) {
   var isHist = !!isHistoryOpt;
   return {
     headerRow: hRow,
+    dataStartRow: hRow + 1,
     headers: isHist ? HISTORY_HEADERS_V5.slice() : CONTROL_HEADERS_V5.slice(),
     map: {
       channelName: 0,
@@ -3793,7 +3882,7 @@ function exchangeKakaoCodeForToken_(authCode, redirectUri) {
   });
 
   var code = res.getResponseCode();
-  var text = res.getContentText();
+  var text = res.getContentText("UTF-8");
   if (code !== 200) {
     throw new Error("카카오 토큰 교환 실패 (HTTP " + code + "): " + text.slice(0, 200));
   }
@@ -3818,7 +3907,7 @@ function fetchKakaoProfileByAccessToken_(accessToken) {
   });
 
   var code = res.getResponseCode();
-  var text = res.getContentText();
+  var text = res.getContentText("UTF-8");
   if (code !== 200) {
     throw new Error("카카오 사용자 정보 조회 실패 (HTTP " + code + "): " + text.slice(0, 200));
   }
@@ -3833,8 +3922,8 @@ function fetchKakaoProfileByAccessToken_(accessToken) {
     throw new Error("카카오 사용자 고유 ID(kakao_user_id)를 확인할 수 없습니다.");
   }
 
-  var kakaoNickname = String(profile.nickname || props.nickname || "").trim();
-  var realName = String(account.name || kakaoNickname || "").trim() || "고객님";
+  var kakaoNickname = sanitizeCorruptedText_(profile.nickname || props.nickname || "");
+  var realName = sanitizeCorruptedText_(account.name || "") || kakaoNickname || "고객님";
   var phone = normalizePhone_(account.phone_number || "");
   var email = String(account.email || "").trim().toLowerCase();
 
@@ -4223,11 +4312,41 @@ function findUserRowsInControlSheet_(sheet, headerRow, kakaoUserId, normPhone) {
  *  - 관제탑 행을 모두 완료로 이관해 0건이더라도 캠페인접수이력에서 플랜/역할/채널명 승계
  *  - 양 시트 고유 fileId + 레거시 보정 합산 사용량 산출
  */
-function findUserRowsAcrossSheets_(ss, controlSheet, headerRow, kakaoUserId, normPhone, currentMonthOpt) {
+function hasDuplicateControlRecords_(records) {
+  if (!records || records.length <= 1) return false;
+  var seen = {};
+  for (var i = 0; i < records.length; i++) {
+    var rec = records[i];
+    var fid = cellToCleanString_(rec.fileId);
+    var key = "";
+    if (fid) {
+      key = "FILE::" + fid;
+    } else {
+      var rUid = cellToCleanString_(rec.kakaoId);
+      var rPhone = normalizePhone_(rec.phone || "");
+      if (rUid) {
+        key = "EMPTY_UID::" + rUid;
+      } else if (isValidPhoneForMatch_(rPhone)) {
+        key = "EMPTY_PH::" + rPhone;
+      }
+    }
+    if (key) {
+      if (seen[key]) return true;
+      seen[key] = true;
+    }
+  }
+  return false;
+}
+
+function findUserRowsAcrossSheets_(ss, controlSheet, headerRow, kakaoUserId, normPhone, currentMonthOpt, preloadedOpt) {
   var currentMonth = currentMonthOpt || getCurrentYearMonth_();
-  var cSchema = controlSheet ? getControlSchema_(controlSheet, headerRow) : null;
-  var cLoaded = controlSheet ? readAllControlRecords_(controlSheet, cSchema, "CONTROL") : { schema: null, records: [] };
-  var hLoaded = readAllHistoryRecords_(ss);
+  var pre = preloadedOpt || {};
+  var cLoaded = pre.cLoaded || null;
+  if (!cLoaded) {
+    var cSchema = controlSheet ? getControlSchema_(controlSheet, headerRow) : null;
+    cLoaded = controlSheet ? readAllControlRecords_(controlSheet, cSchema, "CONTROL") : { schema: null, records: [], rawValues: [] };
+  }
+  var hLoaded = pre.hLoaded || readAllHistoryRecords_(ss);
   var combinedRecords = cLoaded.records.concat(hLoaded.records || []);
 
   var targetUid = String(kakaoUserId || "").trim();
@@ -4405,8 +4524,8 @@ function verifyUserAndQuota(body) {
 
   // 1) 기존 로컬 테스트용 localhost / file:// / ?admin=1 프리패스 우회 유지
   if (isLocalOrAdminBypass_(req)) {
-    var adminName = String(req.name || req.owner_name || "관리자(로컬테스트)").trim();
-    var adminNick = String(req.kakaoNickname || req.kakao_nickname || req.nickname || adminName).trim();
+    var adminName = sanitizeCorruptedText_(req.name || req.owner_name || "") || "관리자(로컬테스트)";
+    var adminNick = sanitizeCorruptedText_(req.kakaoNickname || req.kakao_nickname || req.nickname || adminName);
     var adminPhone = normalizePhone_(req.phone || "01000000000");
     var adminUid = "ADMIN_LOCAL_TEST";
     var adminCb = getCircuitBreakerStatus_();
@@ -4470,10 +4589,10 @@ function verifyUserAndQuota(body) {
         error: "세션 토큰이 유효하지 않습니다. 카카오싱크로 다시 로그인해 주세요."
       };
     }
-    var tokenNick = String(decoded.nick || req.kakaoNickname || req.kakao_nickname || req.nickname || "").trim();
+    var tokenNick = sanitizeCorruptedText_(decoded.nick || "") || sanitizeCorruptedText_(req.kakaoNickname || req.kakao_nickname || req.nickname || "");
     profile = {
       kakao_user_id: String(decoded.uid),
-      name: String(decoded.name || "고객님"),
+      name: sanitizeCorruptedText_(decoded.name || "") || "고객님",
       kakaoNickname: tokenNick,
       kakao_nickname: tokenNick,
       phone: normalizePhone_(decoded.phone || ""),
@@ -4488,7 +4607,9 @@ function verifyUserAndQuota(body) {
     };
   }
 
-  var reqNick = String(req.kakaoNickname || req.kakao_nickname || req.nickname || "").trim();
+  profile.kakaoNickname = sanitizeCorruptedText_(profile.kakaoNickname || profile.kakao_nickname || "");
+  profile.kakao_nickname = profile.kakaoNickname;
+  var reqNick = sanitizeCorruptedText_(req.kakaoNickname || req.kakao_nickname || req.nickname || "");
   if (!profile.kakaoNickname && reqNick) {
     profile.kakaoNickname = reqNick;
     profile.kakao_nickname = reqNick;
@@ -4501,7 +4622,7 @@ function verifyUserAndQuota(body) {
   }
   profile.phone = verifiedNormPhone;
 
-  // 3) 관제탑 + 캠페인접수이력 양 시트 통합 조회, 플랜/역할/채널명 승계, 합산 쿼터 검증 및 최신순 정렬
+  // 3) [V6.1.1 Fast-Path] 관제탑 + 캠페인접수이력 1회 읽기, 변경 없음 시 시트 쓰기/서식/정렬 완전 생략
   var lock = LockService.getScriptLock();
   var locked = lock.tryLock(10000);
   try {
@@ -4516,10 +4637,21 @@ function verifyUserAndQuota(body) {
     }
 
     var ss = (typeof sheet.getParent === "function") ? (sheet.getParent() || getControlSpreadsheet_()) : getControlSpreadsheet_();
-    var headerRow = detectControlHeaderRow_(sheet);
-    deduplicateControlTowerRows_(sheet, headerRow);
-    var lookup = findUserRowsAcrossSheets_(ss, sheet, headerRow, profile.kakao_user_id, profile.phone, currentMonth);
-    var schema = lookup.schema || getControlSchema_(sheet, headerRow);
+    var isV5HeaderReady = isV5SheetHeaderReady_(sheet, CONTROL_HEADERS_V5, 4);
+    var headerRow = isV5HeaderReady ? 4 : detectControlHeaderRow_(sheet);
+    var schema = isV5HeaderReady ? buildFixedV5Schema_(4, false) : getControlSchema_(sheet, headerRow);
+
+    var cLoaded = readAllControlRecords_(sheet, schema, "CONTROL");
+    if (hasDuplicateControlRecords_(cLoaded.records)) {
+      deduplicateControlTowerRows_(sheet, headerRow);
+      cLoaded = readAllControlRecords_(sheet, schema, "CONTROL");
+    }
+    var hLoaded = readAllHistoryRecords_(ss);
+    var lookup = findUserRowsAcrossSheets_(ss, sheet, headerRow, profile.kakao_user_id, profile.phone, currentMonth, {
+      cLoaded: cLoaded,
+      hLoaded: hLoaded
+    });
+    schema = lookup.schema || schema;
     var nowMs = new Date().getTime();
     var nowShort = getShortNowDisplay_();
     var reqChannelName = String(req.channelName || req.channel_name || req.businessName || "").trim();
@@ -4534,6 +4666,12 @@ function verifyUserAndQuota(body) {
     var totalUsed = lookup.maxTotalUsed || 0;
     var monthlyUsed = lookup.latestMonthlyUsed || 0;
     var lastMonth = lookup.latestLastMonth || currentMonth;
+
+    var rowInserted = false;
+    var rowValueChanged = false;
+    var createdAtChanged = false;
+    var channelOrRoleChanged = false;
+    var updatedControlRowNum = -1;
 
     if (!lookup.hasAnyHistoryOrControl) {
       // 최초 신규 사용자: 관제탑에 1행 생성 (fileId 공백, v55RowMode="LOGIN")
@@ -4589,6 +4727,8 @@ function verifyUserAndQuota(body) {
       sheet.getRange(newRowNum, 1, 1, schema.colCount).setValues([initRowArr]);
       ensureRowDropdowns_(sheet, newRowNum);
       enforceCompactControlTowerRow_(sheet, newRowNum);
+      rowInserted = true;
+      updatedControlRowNum = newRowNum;
     } else if (lookup.controlMatchedRecords.length === 0) {
       // 모든 이전 캠페인이 [완료] 처리되어 캠페인접수이력에만 존재하는 재방문 파트너 -> 이력에서 플랜/역할/채널명 승계!
       var histProfile = lookup.latestHistoryRecord || lookup.latestProfileRecord;
@@ -4601,7 +4741,8 @@ function verifyUserAndQuota(body) {
       channelId = resolvedReturning.channelId;
       channelKey = resolvedReturning.channelKey;
       if (!profile.kakaoNickname && histProfile && histProfile.kakaoNickname) {
-        profile.kakaoNickname = histProfile.kakaoNickname;
+        profile.kakaoNickname = sanitizeCorruptedText_(histProfile.kakaoNickname);
+        profile.kakao_nickname = profile.kakaoNickname;
       }
 
       // 사전 쿼터가 남아 있을 때만 깔끔한 단일 활성 대기 행(v55RowMode="LOGIN") 생성 (유령 중복 행 방지)
@@ -4658,9 +4799,11 @@ function verifyUserAndQuota(body) {
         sheet.getRange(retRowNum, 1, 1, schema.colCount).setValues([serializeControlRow_(retRec, schema)]);
         ensureRowDropdowns_(sheet, retRowNum);
         enforceCompactControlTowerRow_(sheet, retRowNum);
+        rowInserted = true;
+        updatedControlRowNum = retRowNum;
       }
     } else {
-      // 관제탑에 기존 행 존재: 빈 fileId 행이 있으면 그 행, 없으면 최신 활성 행의 프로필만 안전 보강 (기존 fileId 덮어쓰지 않음)
+      // [V6.1.1 Fast-Path] 관제탑에 기존 행 존재: 실제 변경 값이 있을 때만 해당 행만 최소 갱신
       var targetRec = lookup.openEmptyFileRecord || lookup.latestRecord;
       var targetRowNum = targetRec.rowNum;
       var resolvedExist = resolveChannelAndRoleForUser_(
@@ -4672,6 +4815,12 @@ function verifyUserAndQuota(body) {
       channelId = resolvedExist.channelId;
       channelKey = resolvedExist.channelKey;
 
+      var preMapExist = lookup.usageState ? lookup.usageState.byChannel : computeChannelUsageMap_(lookup.combinedRecords, currentMonth);
+      var preBucketExist = (tier === TIER_PRO && channelKey && !isUnassignedChannelKey_(channelKey) && preMapExist[channelKey]) ? preMapExist[channelKey] : null;
+      var existChMonthly = preBucketExist ? preBucketExist.totalMonthlyUsed : monthlyUsed;
+      var existChMembers = preBucketExist ? preBucketExist.memberCount : 1;
+      var expectedUsageText = formatUsageDisplay_(tier, totalUsed, monthlyUsed, existChMonthly, existChMembers);
+
       var updatedRec = JSON.parse(JSON.stringify(targetRec));
       if (!updatedRec.kakaoId && profile.kakao_user_id) updatedRec.kakaoId = profile.kakao_user_id;
       if (profile.name && (!updatedRec.realName || updatedRec.realName === "고객님" || updatedRec.realName === "대표님")) {
@@ -4680,7 +4829,8 @@ function verifyUserAndQuota(body) {
       if (profile.kakaoNickname) {
         updatedRec.kakaoNickname = profile.kakaoNickname;
       } else if (updatedRec.kakaoNickname) {
-        profile.kakaoNickname = updatedRec.kakaoNickname;
+        profile.kakaoNickname = sanitizeCorruptedText_(updatedRec.kakaoNickname);
+        profile.kakao_nickname = profile.kakaoNickname;
       }
       if (profile.phone && !isValidPhoneForMatch_(updatedRec.phone)) {
         updatedRec.phone = profile.phone;
@@ -4690,36 +4840,114 @@ function verifyUserAndQuota(body) {
       updatedRec.channelKey = channelKey;
       updatedRec.plan = tier;
       updatedRec.role = role;
+      updatedRec.personalTotalUsed = totalUsed;
+      updatedRec.personalMonthlyUsed = monthlyUsed;
+      updatedRec.channelMonthlyUsed = existChMonthly;
+      updatedRec.masterMonthlyUsed = preBucketExist ? preBucketExist.masterMonthlyUsed : (role === ROLE_MASTER ? monthlyUsed : 0);
+      updatedRec.adminMonthlyUsed = preBucketExist ? preBucketExist.adminMonthlyUsed : (role === ROLE_ADMIN ? monthlyUsed : 0);
+      updatedRec.channelMemberCount = existChMembers;
       if (lastMonth !== currentMonth && isPaidTier_(tier) && monthlyUsed === 0) {
         updatedRec.personalMonthlyUsed = 0;
         updatedRec.activeMonth = currentMonth;
       }
 
-      var updatedRowArr = serializeControlRow_(updatedRec, schema);
-      sheet.getRange(targetRowNum, 1, 1, schema.colCount).setValues([updatedRowArr]);
-      ensureRowDropdowns_(sheet, targetRowNum);
-      enforceCompactControlTowerRow_(sheet, targetRowNum);
+      var updatedRowArr = serializeControlRow_(updatedRec, schema, expectedUsageText);
+      var rawRowIdx = targetRowNum - schema.dataStartRow;
+      var rawRow = (cLoaded.rawValues && rawRowIdx >= 0 && rawRowIdx < cLoaded.rawValues.length)
+        ? cLoaded.rawValues[rawRowIdx]
+        : null;
+      var mCols = schema.map;
+
+      if (!rawRow) {
+        rowValueChanged = true;
+      } else if (schema.isSimpleV5) {
+        var checkColKeys = ["channelName", "role", "realName", "kakaoNickname", "phone", "plan", "usage", "settingStatus", "createdAt"];
+        for (var cki = 0; cki < checkColKeys.length; cki++) {
+          var ckName = checkColKeys[cki];
+          var cIdx = mCols[ckName];
+          if (cIdx === -1) continue;
+          var oldCellStr = (ckName === "phone")
+            ? normalizePhone_(rawRow[cIdx] || "")
+            : cellToCleanString_(rawRow[cIdx]);
+          var newCellStr = (ckName === "phone")
+            ? normalizePhone_(updatedRowArr[cIdx] || "")
+            : cellToCleanString_(updatedRowArr[cIdx]);
+          if (oldCellStr !== newCellStr) {
+            rowValueChanged = true;
+            if (ckName === "createdAt") createdAtChanged = true;
+            if (ckName === "channelName" || ckName === "role" || ckName === "plan") channelOrRoleChanged = true;
+          }
+        }
+        var tRawMeta = targetRec.rawMeta || {};
+        if (
+          cellToCleanString_(tRawMeta.kakaoId) !== cellToCleanString_(updatedRec.kakaoId) ||
+          cellToCleanString_(tRawMeta.kakaoNickname) !== cellToCleanString_(updatedRec.kakaoNickname) ||
+          cellToCleanString_(tRawMeta.channelName) !== cellToCleanString_(updatedRec.channelName) ||
+          cellToCleanString_(tRawMeta.channelKey) !== cellToCleanString_(isUnassignedChannelKey_(updatedRec.channelKey) ? "" : updatedRec.channelKey) ||
+          normalizeRole_(tRawMeta.role || ROLE_MASTER, tRawMeta.plan || tier) !== updatedRec.role ||
+          normalizeTier_(tRawMeta.plan || tier) !== updatedRec.plan
+        ) {
+          rowValueChanged = true;
+        }
+      } else {
+        var legacyKeys = ["kakaoId", "realName", "phone", "plan", "totalUsed", "monthlyUsed", "lastMonth"];
+        for (var lki = 0; lki < legacyKeys.length; lki++) {
+          var lIdx = mCols[legacyKeys[lki]];
+          if (lIdx === -1) continue;
+          if (cellToCleanString_(rawRow[lIdx]) !== cellToCleanString_(updatedRowArr[lIdx])) {
+            rowValueChanged = true;
+          }
+        }
+      }
+
+      if (rowValueChanged) {
+        sheet.getRange(targetRowNum, 1, 1, schema.colCount).setValues([updatedRowArr]);
+        if (!isV5HeaderReady) {
+          ensureRowDropdowns_(sheet, targetRowNum);
+          enforceCompactControlTowerRow_(sheet, targetRowNum);
+        }
+        updatedControlRowNum = targetRowNum;
+      }
     }
 
-    // [V6.0.1] 비공백 카톡 닉네임 수집 시 관제탑 + 캠페인접수이력 동일 회원 전체 행 자동 채움(Backfill)
+    // [V6.0.1 / V6.1.1] 정상 UTF-8 카톡 닉네임 수집 시 빈칸 또는 오염값("???") 행이 존재할 때만 양 시트 최소 비용 복구·채움
     if (profile.kakaoNickname) {
-      backfillMemberKakaoNicknameAcrossSheets_(ss, sheet, profile.kakao_user_id, profile.phone, profile.kakaoNickname);
+      var cleanNickTarget = sanitizeCorruptedText_(profile.kakaoNickname);
+      var needsNicknameBackfill = false;
+      if (cleanNickTarget) {
+        var allMatchedForNick = lookup.controlMatchedRecords.concat(lookup.historyMatchedRecords);
+        for (var ni = 0; ni < allMatchedForNick.length; ni++) {
+          var nRec = allMatchedForNick[ni];
+          if (nRec._sourceSheet === "CONTROL" && nRec.rowNum === updatedControlRowNum) continue;
+          var nRawCell = cellToCleanString_(nRec._rawKakaoNicknameCell);
+          var nRawMetaNick = cellToCleanString_(nRec.rawMeta && nRec.rawMeta.kakaoNickname);
+          if (nRawCell !== cleanNickTarget || nRawMetaNick !== cleanNickTarget) {
+            needsNicknameBackfill = true;
+            break;
+          }
+        }
+      }
+      if (needsNicknameBackfill) {
+        backfillMemberKakaoNicknameAcrossSheets_(ss, sheet, profile.kakao_user_id, profile.phone, cleanNickTarget);
+      }
     }
 
-    // 동일 채널 최신순 배치 & 마스터(위) -> 관리자(아래) 자동 정렬 + 양 시트 통합 PRO 합산 사용횟수 갱신
-    if (schema.isSimpleV5) {
-      sortAndGroupControlTowerRows(sheet);
+    // [V6.1.1] 행 추가 / 접수일시 변경 / 채널·역할 변경 시에만 경량 정렬 수행 (로그인 경로에서는 느린 행별 setRowHeights 루프 생략)
+    var needsSort = schema.isSimpleV5 && (rowInserted || createdAtChanged || channelOrRoleChanged);
+    if (needsSort) {
+      sortAndGroupControlTowerRows(sheet, { lightweight: true });
     }
 
-    // 최신 양 시트(관제탑 + 캠페인접수이력) 기준 PRO 채널 합산 사용량 재산출
-    var refreshedCombined = readCombinedControlAndHistoryRecords_(ss, sheet);
-    var usageAfter = computeCombinedUserAndChannelUsage_(refreshedCombined.combinedRecords, currentMonth);
-    var chUsageMap = usageAfter.byChannel;
-    var chBucket = (tier === TIER_PRO && channelKey && chUsageMap[channelKey]) ? chUsageMap[channelKey] : null;
-    var postLookupUser = findUserRowsAcrossSheets_(ss, sheet, headerRow, profile.kakao_user_id, profile.phone, currentMonth);
-    totalUsed = postLookupUser.maxTotalUsed;
-    monthlyUsed = postLookupUser.latestMonthlyUsed;
-    lastMonth = postLookupUser.latestLastMonth;
+    // [V6.1.1] 행 삽입·구조 변경이 없는 Fast-Path는 초기 1회 조회 결과를 재사용하여 시트 재읽기 완전 생략
+    var chUsageMap = lookup.usageState ? lookup.usageState.byChannel : computeChannelUsageMap_(lookup.combinedRecords, currentMonth);
+    if (rowInserted || needsSort) {
+      var postLookupUser = findUserRowsAcrossSheets_(ss, sheet, headerRow, profile.kakao_user_id, profile.phone, currentMonth);
+      chUsageMap = postLookupUser.usageState ? postLookupUser.usageState.byChannel : chUsageMap;
+      totalUsed = postLookupUser.maxTotalUsed;
+      monthlyUsed = postLookupUser.latestMonthlyUsed;
+      lastMonth = postLookupUser.latestLastMonth;
+    }
+    var chBucket = (tier === TIER_PRO && channelKey && !isUnassignedChannelKey_(channelKey) && chUsageMap[channelKey]) ? chUsageMap[channelKey] : null;
 
     var channelQuotaCtx = {
       role: role,
@@ -4818,7 +5046,7 @@ function handleVerifyPartner_(body) {
 
     if (phoneMatch || emailMatch) {
       var tokenRaw = (rPhone || rEmail) + "|" + rBizName + "|" + Utilities.formatDate(new Date(), "Asia/Seoul", "yyyyMMdd");
-      var token = Utilities.base64EncodeWebSafe(tokenRaw);
+      var token = Utilities.base64EncodeWebSafe(tokenRaw, getUtf8Charset_());
       return {
         verified: true,
         partnerToken: token,
@@ -5199,7 +5427,7 @@ function handleSubmitCampaign_(body) {
   // 서명 토큰 또는 전달 필드에서 사용자 식별자 해석
   var kakaoUserId = String(req.kakao_user_id || authInfo.kakao_user_id || partner.kakao_user_id || "").trim();
   var ownerName = String(req.name || authInfo.name || partner.owner_name || "파트너님").trim();
-  var kakaoNickname = String(req.kakaoNickname || req.kakao_nickname || authInfo.kakaoNickname || authInfo.kakao_nickname || partner.kakao_nickname || partner.kakaoNickname || "").trim();
+  var kakaoNickname = sanitizeCorruptedText_(req.kakaoNickname || req.kakao_nickname || authInfo.kakaoNickname || authInfo.kakao_nickname || partner.kakao_nickname || partner.kakaoNickname || "");
   var normPhone = normalizePhone_(req.phone || authInfo.phone || partner.phone || "");
   var reqChannelName = String(req.channelName || req.channel_name || partner.channel_name || meta.brand_name || "").trim();
   var reqChannelId = String(req.channelId || req.channel_id || partner.channel_id || partner.channel_id_num || "").trim();
@@ -5210,7 +5438,8 @@ function handleSubmitCampaign_(body) {
     if (decoded) {
       if (decoded.uid) kakaoUserId = String(decoded.uid);
       if (decoded.name && (!ownerName || ownerName === "대표님" || ownerName === "파트너님")) ownerName = String(decoded.name);
-      if (decoded.nick && !kakaoNickname) kakaoNickname = String(decoded.nick);
+      var decodedNick = sanitizeCorruptedText_(decoded.nick || "");
+      if (decodedNick && !kakaoNickname) kakaoNickname = decodedNick;
       if (kakaoUserId === "ADMIN_LOCAL_TEST") {
         isAdminBypass = true;
       } else {
@@ -5742,7 +5971,7 @@ function postGoogleChatWebhook_(textMessage, sheetRowForLog) {
       return { ok: true, code: code };
     }
 
-    return recordCircuitBreakerError_("WEBHOOK", "HTTP " + code + " " + res.getContentText().slice(0, 120), sheetRowForLog);
+    return recordCircuitBreakerError_("WEBHOOK", "HTTP " + code + " " + res.getContentText("UTF-8").slice(0, 120), sheetRowForLog);
   } catch (chatErr) {
     Logger.log("[GoogleChat Circuit Breaker] 웹훅 발송 실패(무시됨): " + chatErr);
     return recordCircuitBreakerError_("WEBHOOK", String(chatErr.message || chatErr), sheetRowForLog);
@@ -6094,7 +6323,7 @@ function fetchAvailableGeminiModels_(apiKey) {
   if (res.getResponseCode() !== 200) {
     return [DEFAULT_GEMINI_MODEL];
   }
-  var data = JSON.parse(res.getContentText());
+  var data = JSON.parse(res.getContentText("UTF-8"));
   var models = data.models || [];
   var candidates = [];
 
@@ -6221,14 +6450,14 @@ function callGeminiWithUsage_(promptText, systemPrompt, temperature, maxTokens, 
     var curThinking = resolvedThinking;
     var res = invokeGeminiEndpoint_(apiKey, modelName, promptText, systemPrompt, temperature, resolvedMaxTokens, curMime, curThinking);
     var code = res.getResponseCode();
-    var text = res.getContentText();
+    var text = res.getContentText("UTF-8");
     // 일부 모델에서 thinkingConfig 또는 responseMimeType 미지원(400) 시 옵션 제거 후 1회 재시도
     if (code === 400 && (curMime || curThinking !== null)) {
       if (/thinking|budget/i.test(text)) curThinking = null;
       if (/responseMimeType|mime/i.test(text)) curMime = "";
       res = invokeGeminiEndpoint_(apiKey, modelName, promptText, systemPrompt, temperature, resolvedMaxTokens, curMime, curThinking);
       code = res.getResponseCode();
-      text = res.getContentText();
+      text = res.getContentText("UTF-8");
     }
     lastCode = code;
     lastText = text;
@@ -6340,7 +6569,7 @@ function handleGenerateImageProxy_(body) {
     var listUrl = "https://generativelanguage.googleapis.com/v1beta/models?key=" + encodeURIComponent(apiKey);
     var listRes = UrlFetchApp.fetch(listUrl, { method: "get", muteHttpExceptions: true });
     if (listRes.getResponseCode() === 200) {
-      var listJson = JSON.parse(listRes.getContentText() || "{}");
+      var listJson = JSON.parse(listRes.getContentText("UTF-8") || "{}");
       var allModels = Array.isArray(listJson.models) ? listJson.models : [];
       var discoveredGemini = [];
       var discoveredImagen = [];
@@ -6407,7 +6636,7 @@ function handleGenerateImageProxy_(body) {
   function parseApiError_(resObj) {
     var code = resObj.getResponseCode();
     var rawTxt = "";
-    try { rawTxt = resObj.getContentText() || ""; } catch (e0) {}
+    try { rawTxt = resObj.getContentText("UTF-8") || ""; } catch (e0) {}
     var msg = "HTTP " + code;
     try {
       var parsed = JSON.parse(rawTxt);
@@ -6454,7 +6683,7 @@ function handleGenerateImageProxy_(body) {
           });
           var codeG = resG.getResponseCode();
           if (codeG === 200) {
-            var dG = JSON.parse(resG.getContentText() || "{}");
+            var dG = JSON.parse(resG.getContentText("UTF-8") || "{}");
             dataUrl = extractGeminiImageDataUrl_(dG);
             if (dataUrl) break;
             lastStatus = 200;
@@ -6482,7 +6711,7 @@ function handleGenerateImageProxy_(body) {
         });
         var codeI = resI.getResponseCode();
         if (codeI === 200) {
-          var dI = JSON.parse(resI.getContentText() || "{}");
+          var dI = JSON.parse(resI.getContentText("UTF-8") || "{}");
           var pred = (dI.predictions && dI.predictions[0]) || (dI.generatedImages && dI.generatedImages[0]);
           var b64 = pred && (pred.bytesBase64Encoded || (pred.image && (pred.image.bytesBase64Encoded || pred.image.imageBytes)));
           var mimeI = (pred && (pred.mimeType || (pred.image && pred.image.mimeType))) || "image/png";
@@ -7318,7 +7547,7 @@ function resolvePartnerCallerAuth_(req) {
     var aUid = String(body.kakao_user_id || body.kakaoUserId || "ADMIN_LOCAL_TEST").trim() || "ADMIN_LOCAL_TEST";
     var aName = String(body.name || "관리자(로컬테스트)").trim();
     var aPhone = normalizePhone_(body.phone || "01000000000");
-    var aNick = String(body.kakaoNickname || body.kakao_nickname || aName).trim();
+    var aNick = sanitizeCorruptedText_(body.kakaoNickname || body.kakao_nickname || aName);
     return {
       ok: true,
       isAdminBypass: true,
@@ -7342,9 +7571,9 @@ function resolvePartnerCallerAuth_(req) {
       ok: true,
       isAdminBypass: tokenIsAdmin,
       kakaoId: String(dec.uid),
-      name: String(dec.name || "파트너님"),
+      name: sanitizeCorruptedText_(dec.name || "") || "파트너님",
       phone: tokenNormPhone,
-      kakaoNickname: String(dec.nick || "")
+      kakaoNickname: sanitizeCorruptedText_(dec.nick || "")
     };
   }
   if (body.accessToken) {
@@ -7357,9 +7586,9 @@ function resolvePartnerCallerAuth_(req) {
       ok: true,
       isAdminBypass: false,
       kakaoId: String(p.kakao_user_id || ""),
-      name: String(p.name || "파트너님"),
+      name: sanitizeCorruptedText_(p.name || "") || "파트너님",
       phone: accNormPhone,
-      kakaoNickname: String(p.kakaoNickname || "")
+      kakaoNickname: sanitizeCorruptedText_(p.kakaoNickname || "")
     };
   }
   return { ok: false, code: "AUTH_REQUIRED", error: "카카오 로그인 인증(userToken)이 필요합니다." };
@@ -8388,6 +8617,10 @@ function handleSubmitPartnerRevision_(body) {
     var restoredFromHistory = false;
     var cSchema = getControlSchema_(cSheet);
     var hSheet = ss ? ss.getSheetByName(SHEET_NAME_HISTORY) : null;
+    var revNick = sanitizeCorruptedText_(callerAuth.kakaoNickname || req.kakaoNickname || req.kakao_nickname || caller.kakaoNickname || "");
+    if (revNick) {
+      rec.kakaoNickname = revNick;
+    }
 
     if (found.source === "HISTORY" && found.sheet) {
       // 캠페인접수이력 -> 고마워톡_통합관제탑 자동 복귀 (완료=FALSE, 세팅상태='수정요청')
@@ -8405,8 +8638,7 @@ function handleSubmitPartnerRevision_(body) {
       enforceCompactControlTowerRow_(cSheet, rec.rowNum);
     }
 
-    // [V6.0.1] 파트너 셀프 수정 시 비공백 카톡 닉네임이 수집되면 양 시트 동일 회원 전체 행 자동 채움(Backfill)
-    var revNick = cellToCleanString_(callerAuth.kakaoNickname || req.kakaoNickname || req.kakao_nickname || caller.kakaoNickname || "");
+    // [V6.0.1 / V6.1.1] 파트너 셀프 수정 시 정상 UTF-8 카톡 닉네임이 수집되면 양 시트 동일 회원 전체 행 자동 채움·복구(Backfill)
     if (revNick) {
       backfillMemberKakaoNicknameAcrossSheets_(ss, cSheet, caller.kakaoId, caller.phone, revNick);
     }

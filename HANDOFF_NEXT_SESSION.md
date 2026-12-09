@@ -1,11 +1,11 @@
 # 🤝 다음 세션 인수인계서 (`HANDOFF_NEXT_SESSION.md`)
 
-- **최종 갱신일시:** 2026-12-09 (KST · **V6.1 마감 완료: 조종석(`LandingBuilder.html`) UI 다이어트 & '375px 좌측 실물 + 우측 통합 조종석' 레이아웃 전면 개편 — 상단 2-Row 플렉스 헤더 겹침 0% + 불필요한 4대 UI 제거(6대 업종 샘플·핀셋 AI·쇼츠/배경색/브랜치 가이드·도달 보장 스위치 가이드) + 탭 1 `① 썸네일 · 신청페이지` 1열(썸네일+어드민 텍스트)/2열(좌 375px 단일 뷰·1,000px 출고 보존 + 우 Sticky 통합 조종 패널) + 로고 3종 컨트롤(교체·제거·`파트너 원본 로고 복구` 클라우드 왕복 보존) + `section2_pain` 버그 3종 핫픽스(`01 01` 중복 해소·`title`/문자열 배열 `items` 패치 정규화·`**강조**` 조사 줄바꿈 방지)**)
-- **기준 버전:** Master PRD V6.1 / `LandingBuilder.html` V6.1 / `engines/RagInterviewEngine.js` V6.1 / `Backend_Proxy.gs` V6.0.1 / `Sheet_ControlTower_Magnifier.gs` V6.0.1 / `InterviewBot.html` V6.0.1 / `engines/ImageCapturer.js` V5.2.5 / `Proposal.html` V4.6 / `assets/gomawar-hand-only.png` V4.4.2 / `data/GomawartalkManual.js` V4.2
+- **최종 갱신일시:** 2026-12-10 (KST · **V6.1.1 핫픽스 마감 완료: 카카오 로그인 `signal is aborted without reason` 속도 최적화(서버 `verifyUserAndQuota` Fast-Path 무변경 0-Write/0-Sort + `isV5SheetHeaderReady_` 서식 스킵 + 클라이언트 25초 `AUTH_TIMEOUT`·in-flight 중복 방지·700ms 자동 1회 재시도·한글 지연 안내) & 한글 카톡 닉네임 `'???'` 인코딩 버그 근본 수정(`Utilities.Charset.UTF_8` / `getContentText("UTF-8")` 전수 강제 + `sanitizeCorruptedText_` 오염 방어 + 기존 `'???'` 관제탑/이력 양 시트 자동 복구 + 클라이언트 `'???'` 캐시 무효화)**)
+- **기준 버전:** Master PRD V6.1.1 / `Backend_Proxy.gs` V6.1.1 / `InterviewBot.html` V6.1.1 / `engines/RagInterviewEngine.js` V6.1.1 / `LandingBuilder.html` V6.1 / `Sheet_ControlTower_Magnifier.gs` V6.0.1 / `engines/ImageCapturer.js` V5.2.5 / `Proposal.html` V4.6 / `assets/gomawar-hand-only.png` V4.4.2 / `data/GomawartalkManual.js` V4.2
 - **본체 프로젝트 완공 목표일:** **2026년 11월 30일(월)** *(개발 팀장님 본체 어드민 내 구글 폼·시트 연동 마감일 **12월 7일**과 별도 구분)*
 - **핵심 워크스페이스:** `c:\gomawartalk-ai-builder`
 - **실서버 배포 URL:** `https://anoanong-bot.github.io/gomawartalk-ai-builder/`
-- **코드 검증 상태:** 전 수정 파일(`LandingBuilder.html`, `engines/RagInterviewEngine.js`) V8 구문 · 보안(비밀키 0건, 금지어 0건, 구형 텍스트 모델 0건, 존칭 금지어 0건) 통과 · **`tests/test_v61_cockpit_layout_overhaul.js`(43/43 PASS)** · **`tests/test_v601_auth_guard_and_member_sync.js`(61/61 PASS)** · **`tests/test_v60_partner_self_edit_loop.js`(65/65 PASS)** · **`tests/test_v55_archive_and_sort_workflow.js`(68/68 PASS)** · **`tests/test_v54_control_tower_overhaul.js`(83/83 PASS)** · **`tests/test_v53_zero_dna_and_ux_overhaul.js`(59/59 PASS)** · **`tests/test_v45_token_guard_and_billing.js`(78/78 PASS)** · **`tests/test_v40_essence_upgrade.js`(236/236 PASS)** · **`tests/test_v491_interviewbot_overhaul.js`(56/56 PASS)** (총 749/749 PASS)
+- **코드 검증 상태:** 전 수정 파일(`Backend_Proxy.gs`, `InterviewBot.html`, `engines/RagInterviewEngine.js`, `tests/test_v611_login_fastpath_and_utf8_nickname.js`) V8 구문 · 보안(GAS 백틱 0건, 비밀키 0건, 금지어 0건, 구형 텍스트 모델 0건) 통과 · **`tests/test_v611_login_fastpath_and_utf8_nickname.js`(69/69 PASS)** · **`tests/test_v61_cockpit_layout_overhaul.js`(43/43 PASS)** · **`tests/test_v601_auth_guard_and_member_sync.js`(61/61 PASS)** · **`tests/test_v60_partner_self_edit_loop.js`(65/65 PASS)** · **`tests/test_v55_archive_and_sort_workflow.js`(68/68 PASS)** · **`tests/test_v54_control_tower_overhaul.js`(83/83 PASS)** · **`tests/test_v53_zero_dna_and_ux_overhaul.js`(59/59 PASS)** · **`tests/test_v45_token_guard_and_billing.js`(78/78 PASS)** · **`tests/test_v40_essence_upgrade.js`(236/236 PASS)** · **`tests/test_v491_interviewbot_overhaul.js`(56/56 PASS)** (총 818/818 PASS)
 
 ---
 
@@ -1137,4 +1137,25 @@
 ### 다음 세션 체크리스트
 - [ ] **1순위 (실브라우저 육안 점검 & GitHub Pages 배포) — `Push origin` 후 `1280px~1920px+` 데스크톱 해상도에서 V6.1 2-Row 헤더 비겹침, 1열(썸네일+어드민 텍스트) / 2열(좌 375px 실물 + 우 Sticky 통합 조종 패널), 로고 교체→제거→원본 복구, `editorial_sheet` 2단 단일 번호 및 `**강조**` 조사 인라인 렌더링 육안 확인**
 - [ ] **2순위 (GAS 실서버 반영) — Apps Script에 V6.0.1 `Backend_Proxy.gs` & `Sheet_ControlTower_Magnifier.gs` 반영 및 웹앱 새 버전 배포 ➔ 관제탑 시트 상단 `🔍 관제탑 돋보기 > 🔄 회원 정보(채널·역할·플랜) 양 시트 일괄 동기화` 1회 실행**
+- [ ] **3순위 — Wave 1 외부 스토어 공식 앱(Track B) 착수 준비**
+
+---
+
+## 41. [2026-12-10 V6.1.1 마감 완료] 카카오 로그인 타임아웃(`signal is aborted`) 속도 최적화 & 한글 닉네임 `'???'` 인코딩 버그 핫픽스 (`Backend_Proxy.gs` · `InterviewBot.html` · `engines/RagInterviewEngine.js` · `tests/test_v611_login_fastpath_and_utf8_nickname.js`)
+
+### 완료된 기능
+- **한글 카톡 닉네임 `'???'` 깨짐 근본 수정 & 기존 `'???'` 양 시트 자동 복구 (`Backend_Proxy.gs`, `InterviewBot.html`):**
+  - `getUtf8Charset_()`(`Utilities.Charset.UTF_8`) 도입 및 `signUserToken_`, `verifyUserToken_`, `verifyPartner` 내 문자열 인코딩·HMAC 서명 전수 UTF-8 강제(기존 ASCII 토큰 호환 유지), `fetchKakaoProfileByAccessToken_` 포함 모든 `UrlFetchApp.fetch` 응답 읽기에 `getContentText("UTF-8")` 전수 명시.
+  - `sanitizeCorruptedText_(val)` 신설(`/^\?+$/` 및 `\uFFFD` 오염값 차단) ➔ `serializeControlRow_`, `buildSysMetaJson_`, `backfillMemberKakaoNicknameAcrossSheets_`에서 `'???'` 기록·덮어쓰기 원천 차단, 기존 관제탑·`캠페인접수이력`에 저장된 `'???'`는 재로그인(`verifyUserAndQuota`)·제출·수정 시 정상 UTF-8 한글/이모지 닉네임으로 양 시트 즉시 자동 복구(변경 셀만 최소 비용 업데이트).
+  - `InterviewBot.html`: `isCorruptedNicknameText`, `decodeUserTokenPayloadClient`, `hasCorruptedAuthNickname` 적용으로 로컬/세션 스토리지 캐시 또는 `userToken` 페이로드 닉네임이 `/^\?+$/`이면 즉시 캐시 무효화 후 서버 재검증 유도.
+- **카카오 로그인 `signal is aborted without reason` 해결 — 서버 Fast-Path 다이어트 + 클라이언트 타임아웃·재시도 (`Backend_Proxy.gs`, `InterviewBot.html`, `engines/RagInterviewEngine.js`):**
+  - `isV5SheetHeaderReady_` / `ensureControlTowerV5Schema_` 신설 및 `ensureCampaignHistorySheet_` 경량 헤더 체크 적용으로 이미 13열 V5.5/V6.0 헤더가 준비된 시트에서는 `clearDataValidations`/`setDataValidation`/`setRowHeights`/`hideColumns`/`setFrozenColumns` 반복 호출 즉시 생략.
+  - `verifyUserAndQuota` 기존 회원 Fast-Path 구현: 관제탑·이력 1회 읽기, 중복 존재 시에만 `deduplicateControlTowerRows_` 실행, 실제 변경 값이 없으면 시트 쓰기·드롭다운·행 높이·양 시트 전체 정렬·`SpreadsheetApp.flush()`·재읽기 전면 생략. 신규 행 삽입 등 정렬 필요 시에도 로그인 경로 `{ lightweight: true }`로 행별 `setRowHeights`/드롭다운 루프 배제.
+  - `InterviewBot.html` & `engines/RagInterviewEngine.js`: `verifyUserAndQuota` 및 `list_partner_campaigns` 타임아웃 `25000ms`(25초) 상향 및 `controller.abort(new Error('AUTH_TIMEOUT'))` 사유 명시, `inFlightVerifyAuthPromise` 중복 요청 방지, 1차 `AbortError`/네트워크 오류 시 `"인증 확인을 마무리하고 있습니다. 잠시만 기다려 주세요..."` 표시 후 `700ms` 뒤 자동 1회 재시도, 최종 실패 시 영문 원시 에러 대신 `"서버 응답이 지연되고 있습니다. 아래 카카오 시작하기 버튼을 한 번 더 눌러 주세요."` 한글 안내 표시.
+- **테스트 검증 완료 (전 10대 활성 스위트 818/818 PASS, 0 FAIL):**
+  - 신규 `tests/test_v611_login_fastpath_and_utf8_nickname.js` **69/69 PASS** (엄격 GAS UTF-8 미지정 시 `'?'` 치환 모킹 + 스파이 카운트 0회 검증 + 클라이언트 VM 검증) + `test_v61` **43/43** + `test_v601` **61/61** + `test_v60` **65/65** + `test_v55` **68/68** + `test_v54` **83/83** + `test_v53` **59/59** + `test_v45` **78/78** + `test_v40` **236/236** + `test_v491` **56/56**.
+
+### 다음 세션 체크리스트
+- [ ] **1순위 (GAS 실서버 배포) — Apps Script에 V6.1.1 `Backend_Proxy.gs`(및 V6.0.1 `Sheet_ControlTower_Magnifier.gs`) 반영 후 웹앱 새 버전 배포 ➔ 모바일 카카오톡 인앱/브라우저 재로그인 시 체감 속도(Fast-Path) 및 기존 `'???'` 닉네임 행의 한글 자동 복구 실동작 확인**
+- [ ] **2순위 (GitHub Pages 배포 & 육안 점검) — `Push origin` 후 `InterviewBot.html` 로그인 재시도/한글 지연 안내 및 V6.1 `LandingBuilder.html` 375px+우측 통합 조종석 실브라우저 확인**
 - [ ] **3순위 — Wave 1 외부 스토어 공식 앱(Track B) 착수 준비**

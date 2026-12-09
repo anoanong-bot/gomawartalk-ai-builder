@@ -1492,19 +1492,35 @@
       guardErr.code = 'LOCAL_TEST_GUARD';
       return Promise.reject(guardErr);
     }
-    var timeoutMs = Number(opts.timeoutMs) || 24000;
+    var timeoutMs = Number(opts.timeoutMs) || 25000;
+    var timeoutReason = opts.timeoutReason || ((act === 'verifyUserAndQuota' || act === 'list_partner_campaigns') ? 'AUTH_TIMEOUT' : 'REQUEST_TIMEOUT');
     var extSignal = opts.signal || null;
     if (extSignal && extSignal.aborted) {
-      var preAb = new Error('USER_ABORTED');
+      var preReason = extSignal.reason;
+      var preIsAuthTimeout = !!(preReason && (preReason.code === 'AUTH_TIMEOUT' || preReason.message === 'AUTH_TIMEOUT'));
+      var preAb = new Error(preIsAuthTimeout ? 'AUTH_TIMEOUT' : 'USER_ABORTED');
       preAb.name = 'AbortError';
-      preAb.code = 'USER_ABORTED';
+      preAb.code = preIsAuthTimeout ? 'AUTH_TIMEOUT' : 'USER_ABORTED';
       return Promise.reject(preAb);
     }
     var controller = (typeof AbortController === 'function') ? new AbortController() : null;
-    var timer = controller ? setTimeout(function () { try { controller.abort(); } catch (e) {} }, timeoutMs) : null;
+    var timedOutByProxy = false;
+    var timer = controller ? setTimeout(function () {
+      timedOutByProxy = true;
+      try {
+        var abReason = new Error(timeoutReason);
+        abReason.name = 'AbortError';
+        abReason.code = timeoutReason;
+        controller.abort(abReason);
+      } catch (e) {
+        try { controller.abort(); } catch (e2) {}
+      }
+    }, timeoutMs) : null;
     var onExtAbort = null;
     if (extSignal && controller && typeof extSignal.addEventListener === 'function') {
-      onExtAbort = function () { try { controller.abort(); } catch (e) {} };
+      onExtAbort = function () {
+        try { controller.abort(extSignal.reason); } catch (e) { try { controller.abort(); } catch (e2) {} }
+      };
       extSignal.addEventListener('abort', onExtAbort, { once: true });
     }
     var cleanupAbort = function () {
@@ -1536,10 +1552,18 @@
       return data;
     }).catch(function (err) {
       cleanupAbort();
+      if (timedOutByProxy) {
+        var toErr = new Error(timeoutReason);
+        toErr.name = 'AbortError';
+        toErr.code = timeoutReason;
+        throw toErr;
+      }
       if (extSignal && extSignal.aborted) {
-        var userAb = new Error('USER_ABORTED');
+        var extReason = extSignal.reason;
+        var isExtAuthTimeout = !!(extReason && (extReason.code === 'AUTH_TIMEOUT' || extReason.message === 'AUTH_TIMEOUT'));
+        var userAb = new Error(isExtAuthTimeout ? 'AUTH_TIMEOUT' : 'USER_ABORTED');
         userAb.name = 'AbortError';
-        userAb.code = 'USER_ABORTED';
+        userAb.code = isExtAuthTimeout ? 'AUTH_TIMEOUT' : 'USER_ABORTED';
         throw userAb;
       }
       throw err;
@@ -2868,8 +2892,12 @@
     return TOSS.postProxy(proxyUrl, payloadBody, { allowErrorPayload: true });
   };
 
-  TOSS.verifyUserAndQuota = function (proxyUrl, payload) {
-    return TOSS.postProxy(proxyUrl, Object.assign({ action: 'verifyUserAndQuota' }, payload || {}), { allowErrorPayload: true });
+  TOSS.verifyUserAndQuota = function (proxyUrl, payload, opts) {
+    return TOSS.postProxy(proxyUrl, Object.assign({ action: 'verifyUserAndQuota' }, payload || {}), Object.assign({
+      allowErrorPayload: true,
+      timeoutMs: 25000,
+      timeoutReason: 'AUTH_TIMEOUT'
+    }, opts || {}));
   };
 
   TOSS.verifyPartner = function (proxyUrl, payload) {
@@ -2879,11 +2907,12 @@
   /* ─────────────────────────────────────────────────────────────
    * V6.0 파트너 셀프 수정 루프 & 조종석 클라우드 동기화 Proxy 래퍼
    * ───────────────────────────────────────────────────────────── */
-  TOSS.listPartnerCampaigns = function (proxyUrl, payload) {
-    return TOSS.postProxy(proxyUrl, Object.assign({ action: 'list_partner_campaigns' }, payload || {}), {
+  TOSS.listPartnerCampaigns = function (proxyUrl, payload, opts) {
+    return TOSS.postProxy(proxyUrl, Object.assign({ action: 'list_partner_campaigns' }, payload || {}), Object.assign({
       allowErrorPayload: true,
-      timeoutMs: 15000
-    });
+      timeoutMs: 25000,
+      timeoutReason: 'AUTH_TIMEOUT'
+    }, opts || {}));
   };
 
   TOSS.getPartnerCampaign = function (proxyUrl, payload) {

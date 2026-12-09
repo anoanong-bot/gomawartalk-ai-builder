@@ -1664,3 +1664,21 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
      - ③ **`**강조**` 조사 줄바꿈 끊김 방지:** `.lb.pain .li-text`의 `display: flex; flex-direction: column`을 `display: block`으로 수정하고 `#lc .hl-em, #lc strong, #lc b`에 `display: inline`을 명시하여 `**강조**` 직후 한국어 조사(`이`, `가`, `을`, `를` 등)가 다음 줄로 떨어지는 현상 원천 차단.
   6. **자동화 테스트 검증 (전 9대 스위트 총 749/749 PASS, 0 FAIL):**
      - 신규 `tests/test_v61_cockpit_layout_overhaul.js` **43/43 PASS** + `test_v601` **61/61 PASS** + `test_v60` **65/65 PASS** + `test_v55` **68/68 PASS** + `test_v54` **83/83 PASS** + `test_v53` **59/59 PASS** + `test_v45` **78/78 PASS** + `test_v40` **236/236 PASS** + `test_v491` **56/56 PASS**.
+
+
+---
+
+## 48. 2026-12-10 V6.1.1 카카오 로그인 타임아웃(`signal is aborted`) 속도 최적화 & 한글 닉네임 `'???'` 인코딩 버그 핫픽스 As-Built 동기화 (`Backend_Proxy.gs` · `InterviewBot.html` · `engines/RagInterviewEngine.js`)
+
+- **동기화 일자:** 2026-12-10 (V6.1 조종석 레이아웃 및 V6.0.1 보안·동기화 기능 100% 보존 비파괴 핫픽스)
+- **핵심 구현 내역 (3대 핫픽스):**
+  1. **한글 카톡 닉네임 `'???'` 깨짐 근본 수정 & 기존 `'???'` 양 시트 자동 복구 (`Backend_Proxy.gs`, `InterviewBot.html`):**
+     - **전수 UTF-8 강제 (`Backend_Proxy.gs`):** GAS 런타임에서 charset 생략 시 ISO-8859-1로 변환되어 비-ASCII 1음절당 `?`(0x3F)로 손실되는 버그를 근본 차단하기 위해 `getUtf8Charset_()`(`Utilities.Charset.UTF_8`)을 도입. `signUserToken_`, `verifyUserToken_`, `verifyPartner`의 모든 문자열 기반 `Utilities.base64EncodeWebSafe` / `Utilities.computeHmacSha256Signature` 호출에 UTF-8을 명시(기존 ASCII 토큰 호환 유지)하고, 디코딩 시 `Utilities.newBlob(bytes).getDataAsString("UTF-8")` 사용. `fetchKakaoProfileByAccessToken_`을 포함한 모든 `UrlFetchApp.fetch` 응답 읽기에 `getContentText("UTF-8")` 전수 적용.
+     - **오염 문자열 방어 & 양 시트 자동 복구:** `sanitizeCorruptedText_(val)` 헬퍼를 신설해 공백 제외 전체가 물음표(`/^\?+$/`)이거나 `\uFFFD`가 포함된 문자열을 오염값(`""`)으로 판정. `serializeControlRow_`, `buildSysMetaJson_`, `backfillMemberKakaoNicknameAcrossSheets_`에서 오염값 기록·덮어쓰기를 원천 차단하고, 관제탑 또는 `캠페인접수이력`의 기존 `카톡 닉네임`/`_SYS_META.kakaoNickname`에 `'???'`가 들어 있는 행은 빈칸과 동일 취급해 재로그인(`verifyUserAndQuota`)·캠페인 제출·수정 시 정상 UTF-8 한글/이모지 닉네임으로 양 시트 즉시 자동 복구.
+     - **클라이언트 캐시 무효화 가드 (`InterviewBot.html`):** `isCorruptedNicknameText` / `decodeUserTokenPayloadClient` / `hasCorruptedAuthNickname` 도입으로 `sessionStorage`/`localStorage`에 캐시된 닉네임 또는 `userToken` 페이로드 `nick`/`name`이 `/^\?+$/`이면 `loadTabAuthSession()` 및 초기 로드 가드(`checkDailyFreeRefreshGuardOnLoad`)에서 캐시를 즉시 무효화하고 서버 재검증을 유도.
+  2. **카카오 로그인 `signal is aborted without reason` 근본 해결 — 서버 Fast-Path 경량화 + 클라이언트 25초 타임아웃·자동 재시도 (`Backend_Proxy.gs`, `InterviewBot.html`, `engines/RagInterviewEngine.js`):**
+     - **서버 Fast-Path 다이어트 (`Backend_Proxy.gs`):** 13열 V5.5/V6.0 헤더 경량 검증 헬퍼 `isV5SheetHeaderReady_` 및 `ensureControlTowerV5Schema_` 신설, `ensureCampaignHistorySheet_`에도 동일 경량 가드 적용하여 헤더 일치 시 무거운 서식 API(`clearDataValidations`, `setDataValidation`, `setRowHeights`, `hideColumns`, `setFrozenColumns`) 재호출을 0회로 단축.
+     - 기존 회원의 `verifyUserAndQuota` 실행 시 관제탑·이력을 단 1회 읽고 실제 변경된 셀/메타(신규 행 삽입, 빈칸/`???` 닉네임 복구, 전화번호 보완, 사용횟수 문자열 변경 등)가 없으면 시트 쓰기(`setValues`/`setValue`), 드롭다운, 행 높이 루프, 양 시트 전체 정렬(`sortAndGroupControlTowerRows`, `sortCampaignHistorySheet_`), `SpreadsheetApp.flush()`, 중복 재읽기를 전면 생략. 변경이 필요한 경우에도 변경 행/셀만 최소 비용으로 갱신하고, 로그인 경로 정렬(`{ lightweight: true }`)에서는 행별 `setRowHeights`/드롭다운 루프를 배제.
+     - **클라이언트 타임아웃 상향 · In-Flight 중복 방지 · 1회 자동 재시도 (`InterviewBot.html`, `engines/RagInterviewEngine.js`):** `verifyUserAndQuota` 및 `list_partner_campaigns` 호출의 `AbortController` 타임아웃을 `25000ms`(25초)로 상향하고 만료 시 `controller.abort(new Error('AUTH_TIMEOUT'))`로 사유 명시. 동일 인증 요청의 동시 중복 실행을 막는 `inFlightVerifyAuthPromise` 공유(in-flight deduplication) 구현. 1차 요청에서 `AbortError`(`signal is aborted`/`AUTH_TIMEOUT`) 또는 일시적 네트워크 오류(`Failed to fetch`/`NetworkError`) 발생 시 `"인증 확인을 마무리하고 있습니다. 잠시만 기다려 주세요..."` 안내를 유지한 채 `700ms` 후 자동 1회 재시도, 재시도까지 실패한 경우에만 영문 원시 에러 대신 `"서버 응답이 지연되고 있습니다. 아래 카카오 시작하기 버튼을 한 번 더 눌러 주세요."` 한글 안내 표시.
+  3. **엄격 GAS 모킹 회귀 테스트 검증 (전 10대 활성 스위트 총 818/818 PASS, 0 FAIL):**
+     - 신규 `tests/test_v611_login_fastpath_and_utf8_nickname.js` **69/69 PASS** (charset 생략 시 비-ASCII를 `'?'`로 치환하는 엄격 GAS 모킹, 한글/이모지 닉네임 `"최성민"`/`"모모샘수학✨"` 무손실 왕복, `'???'` 양 시트 자동 복구, Fast-Path 스파이 0회 호출, 클라이언트 25초 타임아웃·in-flight dedup·1회 자동 재시도·한글 안내·`'???'` 캐시 무효화 검증) + 기존 9대 스위트 **749/749 PASS**.

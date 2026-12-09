@@ -9456,13 +9456,100 @@ const DAILY_FREE_PHASE_A_LIMIT = 14;
 let vipBannerTimer = null;
 let vipBannerHideTimer = null;
 
+const AUTH_REQUEST_TIMEOUT_MS = 25000;
+const AUTH_RETRY_DELAY_MS = 700;
+let inFlightVerifyAuthKey = '';
+let inFlightVerifyAuthPromise = null;
+
+function isCorruptedNicknameText(val) {
+  const s = String(val === undefined || val === null ? '' : val).trim();
+  if (!s) return false;
+  if (s.indexOf('\uFFFD') !== -1) return true;
+  const compact = s.replace(/\s+/g, '');
+  return /^\?+$/.test(compact);
+}
+
+function sanitizeCorruptedNicknameText(val) {
+  const s = String(val === undefined || val === null ? '' : val).trim();
+  if (!s || isCorruptedNicknameText(s)) return '';
+  return s;
+}
+
+function decodeUserTokenPayloadClient(tokenStr) {
+  try {
+    const s = String(tokenStr || '').trim();
+    const dotIdx = s.indexOf('.');
+    if (dotIdx <= 0) return null;
+    let b64 = s.slice(0, dotIdx).replace(/-/g, '+').replace(/_/g, '/');
+    while (b64.length % 4) b64 += '=';
+    if (typeof atob !== 'function') return null;
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const jsonText = (typeof TextDecoder === 'function')
+      ? new TextDecoder('utf-8').decode(bytes)
+      : decodeURIComponent(escape(bin));
+    return JSON.parse(jsonText);
+  } catch (e) {
+    return null;
+  }
+}
+
+function hasCorruptedAuthNickname(authObj) {
+  if (!authObj || typeof authObj !== 'object') return false;
+  const cands = [
+    authObj.user && authObj.user.kakaoNickname,
+    authObj.user && authObj.user.kakao_nickname,
+    authObj.partnerInfo && authObj.partnerInfo.kakaoNickname,
+    authObj.partnerInfo && authObj.partnerInfo.kakao_nickname,
+    authObj.kakaoNickname,
+    authObj.kakao_nickname
+  ];
+  for (let i = 0; i < cands.length; i++) {
+    if (isCorruptedNicknameText(cands[i])) return true;
+  }
+  const tok = authObj.userToken || authObj.token || '';
+  if (tok) {
+    const dec = decodeUserTokenPayloadClient(tok);
+    if (dec && (isCorruptedNicknameText(dec.nick) || isCorruptedNicknameText(dec.name))) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function purgeCorruptedLocalTokenCaches() {
+  try {
+    ['gmt_user_token', 'kakao_access_token', 'gmt_kakao_access_token'].forEach(k => {
+      try {
+        const lv = localStorage.getItem(k);
+        if (lv && hasCorruptedAuthNickname({ userToken: lv })) localStorage.removeItem(k);
+      } catch (e1) {}
+      try {
+        if (typeof sessionStorage !== 'undefined' && sessionStorage) {
+          const sv = sessionStorage.getItem(k);
+          if (sv && hasCorruptedAuthNickname({ userToken: sv })) sessionStorage.removeItem(k);
+        }
+      } catch (e2) {}
+    });
+  } catch (e) {}
+}
+
 function saveTabAuthSession(partnerInfo, token, isAdminBypass, quotaObj) {
   try {
     if (typeof sessionStorage === 'undefined' || !sessionStorage) return false;
+    const cleanPartnerInfo = Object.assign({}, partnerInfo || ST.partnerInfo || {});
+    if (cleanPartnerInfo.kakaoNickname !== undefined) {
+      cleanPartnerInfo.kakaoNickname = sanitizeCorruptedNicknameText(cleanPartnerInfo.kakaoNickname);
+    }
+    const cleanUser = Object.assign({}, ST.user || {});
+    if (cleanUser.kakaoNickname !== undefined) {
+      cleanUser.kakaoNickname = sanitizeCorruptedNicknameText(cleanUser.kakaoNickname);
+    }
     const payload = {
       verified: true,
-      partnerInfo: partnerInfo || ST.partnerInfo,
-      user: ST.user,
+      partnerInfo: cleanPartnerInfo,
+      user: cleanUser,
       token: token || ST.partnerToken || ST.userToken || '',
       userToken: ST.userToken || token || '',
       isAdminBypass: !!isAdminBypass,
@@ -9478,11 +9565,17 @@ function saveTabAuthSession(partnerInfo, token, isAdminBypass, quotaObj) {
 
 function loadTabAuthSession() {
   try {
+    purgeCorruptedLocalTokenCaches();
     if (typeof sessionStorage === 'undefined' || !sessionStorage) return null;
     const raw = sessionStorage.getItem(TAB_AUTH_SESSION_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     if (!parsed || parsed.verified !== true) return null;
+    // [V6.1.1] 캐시된 닉네임이나 토큰 페이로드가 "???" 오염값이면 캐시 즉시 무효화 -> 서버 재검증 유도
+    if (hasCorruptedAuthNickname(parsed)) {
+      clearTabAuthSession();
+      return null;
+    }
     return parsed;
   } catch (e) {
     return null;
@@ -9700,6 +9793,27 @@ async function checkDailyFreeRefreshGuardOnLoad() {
   // V5.1-Step1: 현재 브라우저 탭 세션(sessionStorage)에 인증 상태가 살아 있으면 뒤로가기/새로고침 시 #auth-gate로 추방하지 않고 로그인 유지!
   // (새 탭 첫 진입이나 명시적 로그아웃 returnToAuthGate 시에만 #auth-gate 노출)
   purgeStaleDraftAndSessionStorage();
+  // [V6.1.1] 캐시된 인증 정보/토큰 페이로드에 "???" 오염 닉네임이 감지되면 캐시 무효화 후 서버 재검증 시도
+  let corruptedTabToken = '';
+  try {
+    if (typeof sessionStorage !== 'undefined' && sessionStorage) {
+      const rawTab = sessionStorage.getItem(TAB_AUTH_SESSION_KEY);
+      if (rawTab) {
+        const peekParsed = JSON.parse(rawTab);
+        if (peekParsed && peekParsed.verified === true && hasCorruptedAuthNickname(peekParsed)) {
+          corruptedTabToken = String(peekParsed.userToken || peekParsed.token || '').trim();
+          clearTabAuthSession();
+          purgeCorruptedLocalTokenCaches();
+        }
+      }
+    }
+  } catch (ePeek) {}
+  if (corruptedTabToken && corruptedTabToken !== 'TAB_SESSION_RESTORED' && corruptedTabToken !== 'VERIFIED_KAKAO_SYNC' && getProxyUrl()) {
+    const reverified = await verifyUserAndQuotaWithBackend({ userToken: corruptedTabToken });
+    if (reverified) {
+      return { action: 'corrupted_cache_reverified', dailyFreeUsed: getDailyFreePhaseACount() };
+    }
+  }
   const tabAuth = loadTabAuthSession();
   if (!ST.verified && tabAuth && tabAuth.verified) {
     if (tabAuth.user) ST.user = Object.assign({}, ST.user, tabAuth.user);
@@ -9872,6 +9986,52 @@ function showCircuitClosedGate(cbInfo, opts) {
   }
 }
 
+function createAuthTimeoutController(timeoutMs) {
+  const ms = Number(timeoutMs) || AUTH_REQUEST_TIMEOUT_MS;
+  const controller = (typeof AbortController === 'function') ? new AbortController() : null;
+  let timedOut = false;
+  let timer = null;
+  if (controller) {
+    timer = setTimeout(function () {
+      timedOut = true;
+      try {
+        controller.abort(new Error('AUTH_TIMEOUT'));
+      } catch (e) {
+        try { controller.abort(); } catch (e2) {}
+      }
+    }, ms);
+  }
+  return {
+    controller: controller,
+    signal: controller ? controller.signal : undefined,
+    isTimedOut: function () { return timedOut; },
+    cleanup: function () {
+      if (timer) { clearTimeout(timer); timer = null; }
+    }
+  };
+}
+
+function isRetryableAuthNetworkError(err) {
+  if (!err) return false;
+  const name = String(err.name || '');
+  const code = String(err.code || '');
+  const msg = String(err.message || err || '');
+  if (name === 'AbortError') return true;
+  if (code === 'AUTH_TIMEOUT') return true;
+  if (/signal is aborted|aborted|AUTH_TIMEOUT|timeout|timed out|Failed to fetch|NetworkError|Load failed/i.test(msg)) {
+    return true;
+  }
+  return false;
+}
+
+function buildVerifyAuthInFlightKey(authPayload) {
+  const p = authPayload || {};
+  if (p.code) return 'code:' + String(p.code).trim();
+  if (p.accessToken) return 'access:' + String(p.accessToken).trim().slice(0, 32);
+  if (p.userToken) return 'utok:' + String(p.userToken).trim().slice(0, 48);
+  return 'default:' + getDeviceId();
+}
+
 async function verifyUserAndQuotaWithBackend(authPayload) {
   const proxyUrl = getProxyUrl();
   if (!proxyUrl) {
@@ -9879,129 +10039,181 @@ async function verifyUserAndQuotaWithBackend(authPayload) {
     return false;
   }
 
-  setKakaoLoginBtnState(true);
-  if ($('#auth-status-box')) $('#auth-status-box').hidden = true;
-  // ★ V3.4 카카오 로그인 복귀 시 2단 퍼센트/연필 팝업 폐지 ➔ 차분한 단일 심플 연결 화면만 표시!
-  showKakaoAuthOverlay('카카오 계정을 연결하고 있어요');
-  try {
-    const res = await Toss.verifyUserAndQuota(proxyUrl, Object.assign({ deviceId: getDeviceId() }, authPayload || {}));
-    if (res && res.code === 'PHONE_NUMBER_REQUIRED') {
-      showPhoneRequiredBlockedGate(res);
-      return false;
-    }
-    if (!res || !res.ok || !res.verified) {
-      hideKakaoAuthOverlay();
-      setKakaoLoginBtnState(false);
-      showAuthMessage((res && (res.error || res.message)) || '카카오싱크 인증에 실패했습니다. 다시 시도해 주세요.', true);
-      return false;
-    }
+  // [V6.1.1] 모바일 OAuth 복귀 시 동일 인증 요청 중복 실행 방지 (in-flight Promise 공유)
+  const reqKey = buildVerifyAuthInFlightKey(authPayload);
+  if (inFlightVerifyAuthPromise && (!inFlightVerifyAuthKey || inFlightVerifyAuthKey === reqKey)) {
+    return inFlightVerifyAuthPromise;
+  }
 
-    const userObj = res.user || {};
-    const quotaObj = res.quota || {
-      tier: '가망고객',
-      quotaType: 'TOTAL',
-      limit: 2,
-      used: 0,
-      remaining: 2,
-      allowed: true
-    };
+  const runAuthFlow = (async function () {
+    setKakaoLoginBtnState(true);
+    if ($('#auth-status-box')) $('#auth-status-box').hidden = true;
+    // ★ V3.4 카카오 로그인 복귀 시 2단 퍼센트/연필 팝업 폐지 ➔ 차분한 단일 심플 연결 화면만 표시!
+    showKakaoAuthOverlay('카카오 계정을 연결하고 있어요');
 
-    ST.userToken = res.userToken || '';
-    const resolvedRole = String(userObj.role || quotaObj.role || '마스터').trim() || '마스터';
-    const resolvedChannel = String(userObj.channelName || quotaObj.channelName || userObj.businessName || '').trim();
-    const resolvedNickname = String(userObj.kakaoNickname || userObj.kakao_nickname || '').trim();
-    ST.user = {
-      kakao_user_id: String(userObj.kakao_user_id || ''),
-      name: String(userObj.name || '파트너님'),
-      kakaoNickname: resolvedNickname,
-      role: resolvedRole,
-      channelName: resolvedChannel,
-      phone: normalizeKakaoPhone(userObj.phone || ''),
-      email: String(userObj.email || '')
-    };
-    ST.quota = Object.assign({}, ST.quota, quotaObj, {
-      tier: normalizeTier(quotaObj.tier),
-      role: resolvedRole,
-      channelName: resolvedChannel
-    });
-    saveLastAuthSession(ST.user, ST.quota, ST.userToken);
+    const reqBody = Object.assign({ deviceId: getDeviceId() }, authPayload || {});
+    const retryDelayMs = (typeof window !== 'undefined' && typeof window.__GMT_AUTH_RETRY_DELAY_MS__ === 'number' && window.__GMT_AUTH_RETRY_DELAY_MS__ >= 0)
+      ? window.__GMT_AUTH_RETRY_DELAY_MS__
+      : AUTH_RETRY_DELAY_MS;
 
-    // V4.5 일 3,000원 무료 서킷 브레이커 분기 (카카오 로그인 직후 등급 기준 자동 판별)
-    const cbState = readEffectiveCircuitBreaker(res.circuitBreaker);
-    const isPaidUser = isPaidTier(ST.quota.tier);
-    if ((res.circuitBlocked === true || (cbState && cbState.tripped && !isPaidUser)) && !res.isAdminBypass) {
-      showCircuitClosedGate(cbState, { alreadyCountedOnServer: !!res.circuitBlocked });
-      setKakaoLoginBtnState(false);
-      return false;
-    }
-
-    // V4.6.1 무료 회원 일일 6회 소진 이중 잠금 (서버 verifyUserAndQuota + checkQuota 폴백 + 로컬 KST 카운터 동기화)
-    if (!isPaidUser && !res.isAdminBypass) {
-      const uKey = getNormalizedUserDailyKey(ST.user, null);
-      let effectiveDailyUsed = getDailyFreePhaseACount(uKey);
-      let serverLimitReached = res.dailyFreeLimitReached === true;
-      if (res.dailyFreeChat && typeof res.dailyFreeChat.used === 'number') {
-        effectiveDailyUsed = syncDailyFreePhaseACount(res.dailyFreeChat.used, uKey);
-      } else {
-        const isBlockedTest = Engine && typeof Engine.isLiveAiBlockedForTest === 'function' && Engine.isLiveAiBlockedForTest();
-        if (proxyUrl && !isBlockedTest && Toss && typeof Toss.checkQuota === 'function') {
-          try {
-            const qRes = await Toss.checkQuota(proxyUrl, {
-              kakao_user_id: ST.user.kakao_user_id || '',
-              userToken: ST.userToken || '',
-              deviceId: getDeviceId()
-            });
-            if (qRes && qRes.ok) {
-              if (qRes.dailyFreeChat && typeof qRes.dailyFreeChat.used === 'number') {
-                effectiveDailyUsed = syncDailyFreePhaseACount(qRes.dailyFreeChat.used, uKey);
-              }
-              if (qRes.dailyFreeLimitReached === true) serverLimitReached = true;
-            }
-          } catch (e) {}
+    let res = null;
+    try {
+      for (let attempt = 0; attempt <= 1; attempt++) {
+        const authCtrl = createAuthTimeoutController(AUTH_REQUEST_TIMEOUT_MS);
+        try {
+          res = await Toss.verifyUserAndQuota(proxyUrl, reqBody, {
+            timeoutMs: AUTH_REQUEST_TIMEOUT_MS,
+            signal: authCtrl.signal
+          });
+          authCtrl.cleanup();
+          break;
+        } catch (attemptErr) {
+          authCtrl.cleanup();
+          const effectiveErr = authCtrl.isTimedOut()
+            ? Object.assign(new Error('AUTH_TIMEOUT'), { name: 'AbortError', code: 'AUTH_TIMEOUT' })
+            : attemptErr;
+          if (attempt === 0 && isRetryableAuthNetworkError(effectiveErr)) {
+            showKakaoAuthOverlay('인증 확인을 마무리하고 있습니다. 잠시만 기다려 주세요...');
+            await new Promise(function (resolve) { setTimeout(resolve, retryDelayMs); });
+            continue;
+          }
+          throw effectiveErr;
         }
       }
-      if (serverLimitReached || effectiveDailyUsed >= DAILY_FREE_PHASE_A_LIMIT) {
-        syncDailyFreePhaseACount(Math.max(DAILY_FREE_PHASE_A_LIMIT, effectiveDailyUsed), uKey);
-        showDailyFreeExhaustedGate();
+
+      if (res && res.code === 'PHONE_NUMBER_REQUIRED') {
+        showPhoneRequiredBlockedGate(res);
+        return false;
+      }
+      if (!res || !res.ok || !res.verified) {
+        hideKakaoAuthOverlay();
+        setKakaoLoginBtnState(false);
+        showAuthMessage((res && (res.error || res.message)) || '카카오싱크 인증에 실패했습니다. 다시 시도해 주세요.', true);
+        return false;
+      }
+
+      const userObj = res.user || {};
+      const quotaObj = res.quota || {
+        tier: '가망고객',
+        quotaType: 'TOTAL',
+        limit: 2,
+        used: 0,
+        remaining: 2,
+        allowed: true
+      };
+
+      ST.userToken = res.userToken || '';
+      const resolvedRole = String(userObj.role || quotaObj.role || '마스터').trim() || '마스터';
+      const resolvedChannel = String(userObj.channelName || quotaObj.channelName || userObj.businessName || '').trim();
+      const resolvedNickname = sanitizeCorruptedNicknameText(userObj.kakaoNickname || userObj.kakao_nickname || '');
+      ST.user = {
+        kakao_user_id: String(userObj.kakao_user_id || ''),
+        name: sanitizeCorruptedNicknameText(userObj.name || '') || '파트너님',
+        kakaoNickname: resolvedNickname,
+        role: resolvedRole,
+        channelName: resolvedChannel,
+        phone: normalizeKakaoPhone(userObj.phone || ''),
+        email: String(userObj.email || '')
+      };
+      ST.quota = Object.assign({}, ST.quota, quotaObj, {
+        tier: normalizeTier(quotaObj.tier),
+        role: resolvedRole,
+        channelName: resolvedChannel
+      });
+      saveLastAuthSession(ST.user, ST.quota, ST.userToken);
+
+      // V4.5 일 3,000원 무료 서킷 브레이커 분기 (카카오 로그인 직후 등급 기준 자동 판별)
+      const cbState = readEffectiveCircuitBreaker(res.circuitBreaker);
+      const isPaidUser = isPaidTier(ST.quota.tier);
+      if ((res.circuitBlocked === true || (cbState && cbState.tripped && !isPaidUser)) && !res.isAdminBypass) {
+        showCircuitClosedGate(cbState, { alreadyCountedOnServer: !!res.circuitBlocked });
         setKakaoLoginBtnState(false);
         return false;
       }
-    }
 
-    // 서버 응답 기준 잔여 횟수 0회(한도 초과) 시 Step 1 진입 즉시 차단!
-    // 단, ?edit=<fileId> 직행 수정 진입은 세팅 완료 전 / 7일 이내 무료 수정 가능성이 있으므로 에디터 진입을 허용하고 제출 시점에 판정
-    const pendingEditForAuth = readPendingEditFileId();
-    if (!pendingEditForAuth && (res.allowed === false || quotaObj.allowed === false || Number(quotaObj.remaining) <= 0)) {
-      showQuotaBlockedGate(ST.quota);
+      // V4.6.1 무료 회원 일일 6회 소진 이중 잠금 (서버 verifyUserAndQuota + checkQuota 폴백 + 로컬 KST 카운터 동기화)
+      if (!isPaidUser && !res.isAdminBypass) {
+        const uKey = getNormalizedUserDailyKey(ST.user, null);
+        let effectiveDailyUsed = getDailyFreePhaseACount(uKey);
+        let serverLimitReached = res.dailyFreeLimitReached === true;
+        if (res.dailyFreeChat && typeof res.dailyFreeChat.used === 'number') {
+          effectiveDailyUsed = syncDailyFreePhaseACount(res.dailyFreeChat.used, uKey);
+        } else {
+          const isBlockedTest = Engine && typeof Engine.isLiveAiBlockedForTest === 'function' && Engine.isLiveAiBlockedForTest();
+          if (proxyUrl && !isBlockedTest && Toss && typeof Toss.checkQuota === 'function') {
+            try {
+              const qRes = await Toss.checkQuota(proxyUrl, {
+                kakao_user_id: ST.user.kakao_user_id || '',
+                userToken: ST.userToken || '',
+                deviceId: getDeviceId()
+              });
+              if (qRes && qRes.ok) {
+                if (qRes.dailyFreeChat && typeof qRes.dailyFreeChat.used === 'number') {
+                  effectiveDailyUsed = syncDailyFreePhaseACount(qRes.dailyFreeChat.used, uKey);
+                }
+                if (qRes.dailyFreeLimitReached === true) serverLimitReached = true;
+              }
+            } catch (e) {}
+          }
+        }
+        if (serverLimitReached || effectiveDailyUsed >= DAILY_FREE_PHASE_A_LIMIT) {
+          syncDailyFreePhaseACount(Math.max(DAILY_FREE_PHASE_A_LIMIT, effectiveDailyUsed), uKey);
+          showDailyFreeExhaustedGate();
+          setKakaoLoginBtnState(false);
+          return false;
+        }
+      }
+
+      // 서버 응답 기준 잔여 횟수 0회(한도 초과) 시 Step 1 진입 즉시 차단!
+      // 단, ?edit=<fileId> 직행 수정 진입은 세팅 완료 전 / 7일 이내 무료 수정 가능성이 있으므로 에디터 진입을 허용하고 제출 시점에 판정
+      const pendingEditForAuth = readPendingEditFileId();
+      if (!pendingEditForAuth && (res.allowed === false || quotaObj.allowed === false || Number(quotaObj.remaining) <= 0)) {
+        showQuotaBlockedGate(ST.quota);
+        hideKakaoAuthOverlay();
+        setKakaoLoginBtnState(false);
+        return false;
+      }
+
+      const rawBizName = String(userObj.channelName || userObj.businessName || '').trim();
+      const partnerInfo = {
+        businessName: (rawBizName && !/(?:\uB300\uD45C\uB2D8|\uC0AC\uC7A5\uB2D8|\uD30C\uD2B8\uB108\uB2D8)\s*$/.test(rawBizName)) ? rawBizName : '',
+        ownerName: ST.user.name || '',
+        kakaoNickname: ST.user.kakaoNickname || '',
+        role: ST.user.role || '마스터',
+        phone: ST.user.phone,
+        email: ST.user.email,
+        kakao_user_id: ST.user.kakao_user_id,
+        tier: ST.quota.tier
+      };
+
+      unlockPartnerApp(partnerInfo, ST.userToken || 'VERIFIED_KAKAO_SYNC', !!res.isAdminBypass, ST.quota);
+      if ((res.vipFastLane === true || (cbState && cbState.tripped)) && isPaidUser) {
+        showVipFastLaneBanner(2500);
+      }
       hideKakaoAuthOverlay();
       setKakaoLoginBtnState(false);
+      return true;
+    } catch (err) {
+      hideKakaoAuthOverlay();
+      setKakaoLoginBtnState(false);
+      if (isRetryableAuthNetworkError(err)) {
+        showAuthMessage('서버 응답이 지연되고 있습니다. 아래 카카오 시작하기 버튼을 한 번 더 눌러 주세요.', true);
+      } else {
+        showAuthMessage('카카오싱크 인증 확인 중 오류가 발생했습니다. (' + (err && err.message ? err.message : '알 수 없는 오류') + ')', true);
+      }
       return false;
     }
+  })();
 
-    const rawBizName = String(userObj.channelName || userObj.businessName || '').trim();
-    const partnerInfo = {
-      businessName: (rawBizName && !/(?:\uB300\uD45C\uB2D8|\uC0AC\uC7A5\uB2D8|\uD30C\uD2B8\uB108\uB2D8)\s*$/.test(rawBizName)) ? rawBizName : '',
-      ownerName: ST.user.name || '',
-      kakaoNickname: ST.user.kakaoNickname || '',
-      role: ST.user.role || '마스터',
-      phone: ST.user.phone,
-      email: ST.user.email,
-      kakao_user_id: ST.user.kakao_user_id,
-      tier: ST.quota.tier
-    };
-
-    unlockPartnerApp(partnerInfo, ST.userToken || 'VERIFIED_KAKAO_SYNC', !!res.isAdminBypass, ST.quota);
-    if ((res.vipFastLane === true || (cbState && cbState.tripped)) && isPaidUser) {
-      showVipFastLaneBanner(2500);
+  inFlightVerifyAuthKey = reqKey;
+  inFlightVerifyAuthPromise = runAuthFlow;
+  try {
+    return await runAuthFlow;
+  } finally {
+    if (inFlightVerifyAuthPromise === runAuthFlow) {
+      inFlightVerifyAuthPromise = null;
+      inFlightVerifyAuthKey = '';
     }
-    hideKakaoAuthOverlay();
-    setKakaoLoginBtnState(false);
-    return true;
-  } catch (err) {
-    hideKakaoAuthOverlay();
-    setKakaoLoginBtnState(false);
-    showAuthMessage('카카오싱크 인증 확인 중 오류가 발생했습니다. (' + err.message + ')', true);
-    return false;
   }
 }
 
@@ -17932,8 +18144,13 @@ async function maybeAutoOpenCampaignHubAfterLogin() {
   const proxyUrl = getProxyUrl();
   if (!proxyUrl || !Toss || typeof Toss.listPartnerCampaigns !== 'function') return false;
   if (ST.isAdminBypass && !ST.userToken) return false;
+  const listCtrl = createAuthTimeoutController(AUTH_REQUEST_TIMEOUT_MS);
   try {
-    const res = await Toss.listPartnerCampaigns(proxyUrl, buildPartnerAuthBody({ offset: 0, limit: 10, month: '' }));
+    const res = await Toss.listPartnerCampaigns(proxyUrl, buildPartnerAuthBody({ offset: 0, limit: 10, month: '' }), {
+      timeoutMs: AUTH_REQUEST_TIMEOUT_MS,
+      signal: listCtrl.signal
+    });
+    listCtrl.cleanup();
     if (res && res.ok && Array.isArray(res.campaigns)) {
       ST.hub.campaigns = res.campaigns;
       ST.hub.total = Number(res.total) || res.campaigns.length;
@@ -17953,7 +18170,9 @@ async function maybeAutoOpenCampaignHubAfterLogin() {
         return true;
       }
     }
-  } catch (e) {}
+  } catch (e) {
+    listCtrl.cleanup();
+  }
   return false;
 }
 
@@ -17968,8 +18187,10 @@ async function fetchPartnerCampaignHub(opts) {
     ST.hub.month = monthVal;
     if ($('#hub-count-label')) $('#hub-count-label').textContent = '캠페인 목록 불러오는 중…';
   }
+  const hubCtrl = createAuthTimeoutController(AUTH_REQUEST_TIMEOUT_MS);
   try {
     if (!proxyUrl || !Toss || typeof Toss.listPartnerCampaigns !== 'function') {
+      hubCtrl.cleanup();
       ST.hub.loading = false;
       renderCampaignHub();
       return { ok: false, error: 'NO_PROXY' };
@@ -17978,7 +18199,11 @@ async function fetchPartnerCampaignHub(opts) {
       offset: nextOffset,
       limit: ST.hub.limit || 10,
       month: monthVal
-    }));
+    }), {
+      timeoutMs: AUTH_REQUEST_TIMEOUT_MS,
+      signal: hubCtrl.signal
+    });
+    hubCtrl.cleanup();
     ST.hub.loading = false;
     if (!res || !res.ok) {
       if ($('#hub-card-list')) {
@@ -18001,9 +18226,13 @@ async function fetchPartnerCampaignHub(opts) {
     renderCampaignHub();
     return res;
   } catch (err) {
+    hubCtrl.cleanup();
     ST.hub.loading = false;
+    const hubErrMsg = isRetryableAuthNetworkError(err)
+      ? '서버 응답이 지연되고 있습니다. 잠시 후 다시 시도해 주세요.'
+      : ('통신 오류로 캠페인 목록을 불러오지 못했어요.<br>(' + esc(err && err.message ? err.message : err) + ')');
     if ($('#hub-card-list')) {
-      $('#hub-card-list').innerHTML = '<div class="hub-empty">통신 오류로 캠페인 목록을 불러오지 못했어요.<br>(' + esc(err && err.message ? err.message : err) + ')</div>';
+      $('#hub-card-list').innerHTML = '<div class="hub-empty">' + hubErrMsg + '</div>';
     }
     return { ok: false, error: String(err && err.message ? err.message : err) };
   }
@@ -18829,6 +19058,14 @@ window.BOT = {
   pushNavHistoryState,
   initNavHistoryGuard,
   TAB_AUTH_SESSION_KEY,
+  AUTH_REQUEST_TIMEOUT_MS,
+  AUTH_RETRY_DELAY_MS,
+  isCorruptedNicknameText,
+  sanitizeCorruptedNicknameText,
+  decodeUserTokenPayloadClient,
+  hasCorruptedAuthNickname,
+  createAuthTimeoutController,
+  isRetryableAuthNetworkError,
   saveTabAuthSession,
   loadTabAuthSession,
   clearTabAuthSession,

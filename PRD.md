@@ -1549,6 +1549,13 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
      - 고정 `S열(19열)` 및 고정 `COL_*` 인덱스 완전 제거 ➔ 헤더 이름 기반 동적 탐색(`getControlSchema_`, `magGetSchema_`) 전면 전환.
      - `buildRowMagnifierHtml_(sheet, row)` (`740×660`): 상단 핵심 요약(채널명, 플랜·역할, 성함(카톡 닉네임), 전화번호, 접수일시, 채널 합산 사용량 `마스터 N회 + 관리자 M회 / 총 10회`), 중단 비즈니스 내용(캠페인 요약, 신청 질문/태그, 파트너 요청사항·수정 메모, 비고), 하단 접이식 `<details>` `[⚙️ 시스템·연동 상세]`(파일 ID + 드라이브 원본 JSON 링크, 카카오 ID, 회로차단/과금 상태, 로그 뷰어+복사).
      - `doGet(action=list_paid)`가 `_SYS_META`에서 `fileId`, `revisionMemo` 등을 복원해 조종석(`LandingBuilder.html`) 유료 접수 목록 100% 하위 호환 유지.
-  5. **기존 시트 무손실 마이그레이션 & 회귀 테스트:**
-     - `migrateControlTowerToSimpleV5()` 구현 및 상단 메뉴 `[✨ 관제탑 심플 컬럼 마이그레이션 (데이터 보존)]` 등록(`setupV23ControlTowerSheet()`도 V5 스키마 생성).
-     - 신규 자동화 테스트 `tests/test_v54_control_tower_overhaul.js` **62/62 PASS (0 FAIL)** + 기존 핵심 스위트(`test_v45` 78/78, `test_v53` 59/59, `test_v40` 236/236, `test_v491` 56/56) 전원 PASS.
+  5. **기존 시트 무손실 마이그레이션 2중 안전장치 · 공백 채널 분리 가드 · 조종석 `V5.4` 배지 동기화 (V5.4 최종 핫픽스):**
+     - `migrateControlTowerToSimpleV5()`(및 `Sheet_ControlTower_Magnifier.gs` `magMigrateStandalone_()`)에 **2중 안전장치** 탑재:
+       1) 원본 시트 수정 전 동일 스프레드시트에 `백업_V23_YYYYMMDD_HHmm` 백업 탭 자동 복제(`sheet.copyTo(ss)`, V5 시트 재실행 시에도 충돌 없이 안전 동작)
+       2) 변환 전 유효 파트너 행 수(`beforeCount`)와 변환 후 기록 예정 행 수(`afterCount`) 무결성 검증 가드(`afterCount !== beforeCount` 시 메인 시트 덮어쓰기 즉시 중단 및 경고 알림)
+     - **실제 Google Sheets 런타임 타입 전수 대응:** JS `Date` 객체(`접수일시`, `최근사용월`)를 `Asia/Seoul` `Utilities.formatDate`(Node 폴백 지원)로 안전 변환하고, 숫자형 `kakao_user_id`·사용횟수와 체크박스 `Boolean(false/true)`을 분리 처리. 유효 행 판별에 `실명`, `전화번호`, `kakao_user_id`, `접수일시`, `파일ID`, `드라이브JSON링크`, `고객1회수정메모`, `진행상태·회로차단로그` 등 식별·비즈니스 값을 모두 포함해 사전 등록 유료 고객·`ADMIN_LOCAL_TEST`·동명이인 다중 계정(`최성민` 등) 무손실 이관(하단 빈 드롭다운/`false` 체크박스 템플릿 행은 정확히 제외).
+     - **구 데이터 유효성 검사 선제 초기화 및 `deleteColumns` 실패 복원력:** 마이그레이션 쓰기 전 구 V2.3 엄격 드롭다운(구 `F열 Pro` · 구 `K열 세팅확정상태` ➔ 현 `K열 비고`)을 `clearDataValidations()`로 선제 해제하고, 병합 셀 등으로 `deleteColumns` 실패 시 13열+ 헤더/내용을 안전 정리 + 고정 12열 스키마(`buildFixedV5Schema_`)로 직렬화.
+     - **등급 정규화·채널명 자동 복원·`_SYS_META` 보존:** `'Pro'` ➔ `'PRO'` 정규화, `파일ID` 존재 행은 `try/catch` 내 드라이브 JSON(`brand.name` 등)에서 `채널명`·`카톡 닉네임` 복원 시도(실패/부재 시 `""` 유지), `채널명` 공백+`업종` 존재+`비고` 공백 행에 `[업종: ...]` 보조 표기, `_SYS_META`에 `industry`, `proposalUrl`, `revisionMemo`, `driveLink`, `fileId`, `statusLog`, `totalUsage`, `monthlyUsage`, `lastUsedMonth` 유실 없이 보관.
+     - **`채널명` 공백 행 독립 분리 가드 & `접수일시` 공백 행 안전 정렬:** `resolveChannelAndRoleForUser_`, `computeChannelUsageMap_`, `sortAndGroupControlTowerRows`(및 단독 돋보기 동등 함수)에서 공백 `채널명`을 공용 그룹 대상에서 제외하고 행별 고유 폴백 키(`__unassigned_<kakaoId || phone || rowIndex>`)로 독립 취급(사전 등록 PRO 고객 간 쿼터 합산·`↳ 관리자` 강제 전환 차단). `접수일시` 공백 행은 `Number.isFinite` 기반 `0` 폴백으로 날짜가 있는 행 하단에 원래 등록 순 배치(빈 `접수일시` 유지).
+     - **조종석 상단 UI 버전 배지 갱신 (`LandingBuilder.html`):** 좌측 상단 `고마워톡 조종석 <small>V5.4</small>`로 업데이트(`gmt-hitl-v5.2`, `GOMAWARTALK_COCKPIT_SPEC` 스키마 식별자 100% 보존).
+     - 신규 자동화 테스트 `tests/test_v54_control_tower_overhaul.js` **83/83 PASS (0 FAIL)** + 기존 핵심 스위트(`test_v45` 78/78, `test_v53` 59/59, `test_v40` 236/236, `test_v491` 56/56) 전원 PASS.

@@ -224,20 +224,78 @@ function magFormatRole_(role, tierOpt) {
   return magNormalizeRole_(role, tierOpt) === "관리자" ? "↳ 관리자" : "👑 마스터";
 }
 
+function magIsValidDate_(val) {
+  return Object.prototype.toString.call(val) === "[object Date]" && !isNaN(val.getTime());
+}
+
+function magFormatDateKst_(dateObj, pattern) {
+  var d = magIsValidDate_(dateObj) ? dateObj : new Date();
+  var fmt = pattern || "yyyy-MM-dd HH:mm";
+  if (typeof Utilities !== "undefined" && Utilities && typeof Utilities.formatDate === "function") {
+    try {
+      return Utilities.formatDate(d, "Asia/Seoul", fmt);
+    } catch (e) {}
+  }
+  var kst = new Date(d.getTime() + (9 * 60 * 60 * 1000));
+  var y = String(kst.getUTCFullYear());
+  var mo = String(kst.getUTCMonth() + 1);
+  if (mo.length < 2) mo = "0" + mo;
+  var da = String(kst.getUTCDate());
+  if (da.length < 2) da = "0" + da;
+  var hh = String(kst.getUTCHours());
+  if (hh.length < 2) hh = "0" + hh;
+  var mi = String(kst.getUTCMinutes());
+  if (mi.length < 2) mi = "0" + mi;
+  var ss = String(kst.getUTCSeconds());
+  if (ss.length < 2) ss = "0" + ss;
+  if (fmt === "yyyy-MM") return y + "-" + mo;
+  if (fmt === "yyyy-MM-dd") return y + "-" + mo + "-" + da;
+  if (fmt === "yyyyMMdd_HHmm") return y + mo + da + "_" + hh + mi;
+  if (fmt === "yyyyMMdd_HHmmss") return y + mo + da + "_" + hh + mi + ss;
+  return y + "-" + mo + "-" + da + " " + hh + ":" + mi;
+}
+
+function magCellStr_(val) {
+  if (val === null || val === undefined || typeof val === "boolean") return "";
+  if (magIsValidDate_(val)) return magFormatDateKst_(val, "yyyy-MM-dd HH:mm");
+  return String(val).trim();
+}
+
+function magCellInt_(val, fallback) {
+  var fb = (typeof fallback === "number" && isFinite(fallback)) ? fallback : 0;
+  if (val === null || val === undefined || val === "" || typeof val === "boolean") return fb;
+  if (typeof val === "number") return isFinite(val) ? Math.max(0, Math.floor(val)) : fb;
+  var n = parseInt(String(val).trim(), 10);
+  return isNaN(n) ? fb : Math.max(0, n);
+}
+
 function magNormalizeChannelKey_(channelName, channelId) {
-  var cn = String(channelName || "").trim().toLowerCase().replace(/\s+/g, "");
-  if (cn) return cn;
-  var cid = String(channelId || "").trim().toLowerCase().replace(/\s+/g, "");
-  return cid ? ("id:" + cid) : "";
+  var cn = magCellStr_(channelName).toLowerCase().replace(/\s+/g, "");
+  if (cn && cn.indexOf("__unassigned_") !== 0) return cn;
+  var cid = magCellStr_(channelId).toLowerCase().replace(/\s+/g, "");
+  return (cid && cid.indexOf("__unassigned_") !== 0) ? ("id:" + cid) : "";
+}
+
+function magIsUnassignedChannelKey_(ck) {
+  var s = String(ck === null || ck === undefined ? "" : ck).trim();
+  return !s || s.indexOf("__unassigned_") === 0;
+}
+
+function magBuildUnassignedChannelKey_(kakaoId, phone, origIdx) {
+  var uid = magCellStr_(kakaoId);
+  var ph = magCellStr_(phone).replace(/[^0-9]/g, "");
+  var idx = (typeof origIdx === "number" && Number.isFinite(origIdx)) ? origIdx : 0;
+  var token = uid || ph || ("row" + idx);
+  return "__unassigned_" + token + "_" + idx;
 }
 
 function magNormalizeYearMonth_(val) {
-  if (!val) return "";
-  if (Object.prototype.toString.call(val) === "[object Date]" && !isNaN(val.getTime())) {
-    return Utilities.formatDate(val, "Asia/Seoul", "yyyy-MM");
+  if (val === null || val === undefined || val === "" || typeof val === "boolean") return "";
+  if (magIsValidDate_(val)) {
+    return magFormatDateKst_(val, "yyyy-MM");
   }
   var s = String(val).trim();
-  var m = s.match(/^(\d{4})[-\/\.](\d{1,2})/);
+  var m = s.match(/^(\d{4})[-\/\.\s]+(\d{1,2})/);
   if (m) {
     var mm = m[2].length === 1 ? ("0" + m[2]) : m[2];
     return m[1] + "-" + mm;
@@ -293,11 +351,126 @@ function magEscapeHtml_(raw) {
 }
 
 function magFormatCellVal_(val) {
-  if (val === null || val === undefined) return "";
-  if (Object.prototype.toString.call(val) === "[object Date]" && !isNaN(val.getTime())) {
-    return Utilities.formatDate(val, "Asia/Seoul", "yyyy-MM-dd HH:mm");
+  if (val === null || val === undefined || val === "" || typeof val === "boolean") return "";
+  if (magIsValidDate_(val)) {
+    return magFormatDateKst_(val, "yyyy-MM-dd HH:mm");
   }
-  return String(val).trim();
+  var s = String(val).trim();
+  if (!s) return "";
+  var m = s.match(/^(\d{4})[-\/\.]\s*(\d{1,2})[-\/\.]\s*(\d{1,2})\.?(?:[T\s]+(오전|오후)?\s*(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/);
+  if (m) {
+    var mo = m[2].length === 1 ? ("0" + m[2]) : m[2];
+    var da = m[3].length === 1 ? ("0" + m[3]) : m[3];
+    if (m[5] !== undefined && m[6] !== undefined) {
+      var hrNum = parseInt(m[5], 10) || 0;
+      if (m[4] === "오후" && hrNum < 12) hrNum += 12;
+      if (m[4] === "오전" && hrNum === 12) hrNum = 0;
+      var hh = hrNum < 10 ? ("0" + hrNum) : String(hrNum);
+      var mi = m[6].length === 1 ? ("0" + m[6]) : m[6];
+      return m[1] + "-" + mo + "-" + da + " " + hh + ":" + mi;
+    }
+    return m[1] + "-" + mo + "-" + da + " 00:00";
+  }
+  return s;
+}
+
+function magSafeTimestampMs_(val) {
+  if (val === null || val === undefined || val === "" || typeof val === "boolean") return 0;
+  if (magIsValidDate_(val)) {
+    var t = val.getTime();
+    return (Number.isFinite(t) && t > 0) ? t : 0;
+  }
+  var s = String(val).trim();
+  if (!s) return 0;
+  var m = s.match(/^(\d{4})[-\/\.]\s*(\d{1,2})[-\/\.]\s*(\d{1,2})\.?(?:[T\s]+(오전|오후)?\s*(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/);
+  if (m) {
+    var hrNum = m[5] ? (parseInt(m[5], 10) || 0) : 0;
+    if (m[4] === "오후" && hrNum < 12) hrNum += 12;
+    if (m[4] === "오전" && hrNum === 12) hrNum = 0;
+    var dt = new Date(
+      parseInt(m[1], 10),
+      parseInt(m[2], 10) - 1,
+      parseInt(m[3], 10),
+      hrNum,
+      m[6] ? parseInt(m[6], 10) : 0,
+      m[7] ? parseInt(m[7], 10) : 0
+    );
+    var ms = dt.getTime();
+    return (Number.isFinite(ms) && ms > 0) ? ms : 0;
+  }
+  var fb = new Date(s).getTime();
+  return (Number.isFinite(fb) && fb > 0) ? fb : 0;
+}
+
+function magTryRestoreChannelMetaFromDrive_(fileId) {
+  var result = { channelName: "", kakaoNickname: "" };
+  var fid = magCellStr_(fileId);
+  if (!fid) return result;
+  if (typeof DriveApp === "undefined" || !DriveApp || typeof DriveApp.getFileById !== "function") {
+    return result;
+  }
+  try {
+    var f = DriveApp.getFileById(fid);
+    if (!f || typeof f.getBlob !== "function") return result;
+    var raw = f.getBlob().getDataAsString("UTF-8");
+    if (!raw) return result;
+    var parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") return result;
+    var brand = (parsed.brand && typeof parsed.brand === "object") ? parsed.brand : {};
+    var meta = (parsed.meta && typeof parsed.meta === "object") ? parsed.meta : {};
+    var partner = (parsed.partner_info && typeof parsed.partner_info === "object") ? parsed.partner_info : {};
+    var tab1 = (parsed.tab1_basic_settings && typeof parsed.tab1_basic_settings === "object") ? parsed.tab1_basic_settings : {};
+    var auth = (parsed.auth && typeof parsed.auth === "object") ? parsed.auth : {};
+    result.channelName = magCellStr_(
+      brand.name || meta.brand_name || partner.channel_name || partner.brand_name ||
+      partner.business_name || tab1.channel_name || parsed.channelName || parsed.channel_name || ""
+    );
+    result.kakaoNickname = magCellStr_(
+      partner.kakao_nickname || partner.kakaoNickname || auth.kakao_nickname ||
+      auth.kakaoNickname || auth.nickname || parsed.kakao_nickname || parsed.kakaoNickname || ""
+    );
+  } catch (e) {
+    Logger.log("[magTryRestoreChannelMetaFromDrive_ Skip] " + fid + " / " + e);
+  }
+  return result;
+}
+
+function magIsValidRawRow_(rowArr, schema) {
+  if (!rowArr || !schema || !schema.map) return false;
+  var m = schema.map;
+  var meta = (m.sysMeta !== -1) ? magParseSysMeta_(magReadCell_(rowArr, m.sysMeta)) : {};
+  var chName = magCellStr_(m.channelName !== -1 ? magReadCell_(rowArr, m.channelName) : "") || magCellStr_(meta.channelName);
+  var realName = magCellStr_(m.realName !== -1 ? magReadCell_(rowArr, m.realName) : "") || magCellStr_(meta.realName);
+  var nick = magCellStr_(m.kakaoNickname !== -1 ? magReadCell_(rowArr, m.kakaoNickname) : "") || magCellStr_(meta.kakaoNickname);
+  var phone = magCellStr_(m.phone !== -1 ? magReadCell_(rowArr, m.phone) : "") || magCellStr_(meta.phone);
+  var kakaoId = magCellStr_(m.kakaoId !== -1 ? magReadCell_(rowArr, m.kakaoId) : "") || magCellStr_(meta.kakaoId);
+  var createdAt = magFormatCellVal_(m.createdAt !== -1 ? magReadCell_(rowArr, m.createdAt) : "") || magFormatCellVal_(meta.createdAt);
+  var fileId = magCellStr_(m.fileId !== -1 ? magReadCell_(rowArr, m.fileId) : "") || magCellStr_(meta.fileId);
+  var driveLink = magCellStr_(m.driveLink !== -1 ? magReadCell_(rowArr, m.driveLink) : "") || magCellStr_(meta.driveLink);
+  var revisionMemo = magCellStr_(m.revisionMemo !== -1 ? magReadCell_(rowArr, m.revisionMemo) : "") || magCellStr_(meta.revisionMemo);
+  var statusLog = magCellStr_(m.statusLog !== -1 ? magReadCell_(rowArr, m.statusLog) : "") || magCellStr_(meta.statusLog);
+  var proposalUrl = magCellStr_(m.proposalUrl !== -1 ? magReadCell_(rowArr, m.proposalUrl) : "") || magCellStr_(meta.proposalUrl);
+  var note = magCellStr_(m.note !== -1 ? magReadCell_(rowArr, m.note) : "") || magCellStr_(meta.note);
+  return !!(chName || realName || nick || phone || kakaoId || createdAt || fileId || driveLink || revisionMemo || statusLog || proposalUrl || note);
+}
+
+function magCreateBackupTab_(ss, sheet) {
+  var base = "백업_V23_" + magFormatDateKst_(new Date(), "yyyyMMdd_HHmm");
+  if (!ss || !sheet || typeof sheet.copyTo !== "function") return "";
+  try {
+    var name = base;
+    var seq = 1;
+    while (typeof ss.getSheetByName === "function" && ss.getSheetByName(name)) {
+      name = base + "_" + seq;
+      seq++;
+    }
+    var copy = sheet.copyTo(ss);
+    if (copy && typeof copy.setName === "function") copy.setName(name);
+    return name;
+  } catch (e) {
+    Logger.log("[magCreateBackupTab_ Warning] " + e);
+    return "";
+  }
 }
 
 function magSafeHttpUrl_(raw) {
@@ -460,11 +633,20 @@ function migrateControlTowerToSimpleV5Menu() {
   try {
     var ss = magGetSpreadsheet_();
     if (ss) {
-      ss.toast(
-        "심플 V5 마이그레이션 완료 (" + (res.migratedRows || 0) + "행 보존 · 5열 틀고정 · _SYS_META 숨김)",
-        "✨ 마이그레이션 완료",
-        6
-      );
+      if (res && res.aborted) {
+        ss.toast(
+          res.error || "행 수 검증 실패로 마이그레이션을 중단했습니다.",
+          "⚠️ 마이그레이션 중단",
+          8
+        );
+      } else {
+        ss.toast(
+          "심플 V5 마이그레이션 완료 (" + (res.migratedRows || 0) + "행 보존 · 5열 틀고정 · _SYS_META 숨김" +
+          (res.backupSheetName ? (" · 백업: " + res.backupSheetName) : "") + ")",
+          "✨ 마이그레이션 완료",
+          6
+        );
+      }
     }
   } catch (tErr) {}
   return res;
@@ -551,24 +733,30 @@ function magSortAndGroupStandalone_(sheet) {
   var numRows = lastRow - schema.headerRow;
   var vals = sheet.getRange(schema.dataStartRow, 1, numRows, schema.colCount).getValues();
   var m = schema.map;
-  var curYm = Utilities.formatDate(new Date(), "Asia/Seoul", "yyyy-MM");
+  var curYm = magFormatDateKst_(new Date(), "yyyy-MM");
   var items = [];
   for (var i = 0; i < vals.length; i++) {
     var row = vals[i].slice();
+    if (!magIsValidRawRow_(row, schema)) continue;
     var meta = (m.sysMeta !== -1) ? magParseSysMeta_(magReadCell_(row, m.sysMeta)) : {};
-    var chName = String(magReadCell_(row, m.channelName) || meta.channelName || "").trim();
-    var plan = magNormalizeTier_(magReadCell_(row, m.plan) || meta.plan || "가망고객");
-    var role = magNormalizeRole_(magReadCell_(row, m.role) || meta.role || "마스터", plan);
-    var realName = String(magReadCell_(row, m.realName) || "").trim();
-    var phone = String(magReadCell_(row, m.phone) || "").trim();
+    var chName = magCellStr_(magReadCell_(row, m.channelName)) || magCellStr_(meta.channelName);
+    var plan = magNormalizeTier_(magCellStr_(magReadCell_(row, m.plan)) || meta.plan || "가망고객");
+    var role = magNormalizeRole_(magCellStr_(magReadCell_(row, m.role)) || meta.role || "마스터", plan);
+    var phone = magCellStr_(magReadCell_(row, m.phone)) || magCellStr_(meta.phone);
+    var kakaoId = magCellStr_(meta.kakaoId);
     var createdStr = magFormatCellVal_(magReadCell_(row, m.createdAt));
-    if (!chName && !realName && !phone && !createdStr && !meta.kakaoId) continue;
 
-    var ck = magNormalizeChannelKey_(chName, meta.channelId || "");
-    var ts = createdStr ? (new Date(createdStr.replace(" ", "T")).getTime() || 0) : 0;
+    var rawCk = magNormalizeChannelKey_(chName, meta.channelId || "");
+    var ck = magIsUnassignedChannelKey_(rawCk) ? "" : rawCk;
+    var ts = magSafeTimestampMs_(createdStr);
     var ym = magNormalizeYearMonth_(createdStr) || magNormalizeYearMonth_(meta.lastUsedMonth || "");
     var usageParsed = (m.usage !== -1) ? magParseUsageCell_(magReadCell_(row, m.usage)) : { hasValue: false, personal: 0 };
-    var pMon = (typeof meta.personalMonthlyUsed === "number") ? meta.personalMonthlyUsed : (usageParsed.hasValue ? usageParsed.personal : 0);
+    var pMon = (typeof meta.personalMonthlyUsed === "number" && Number.isFinite(meta.personalMonthlyUsed))
+      ? meta.personalMonthlyUsed
+      : ((typeof meta.monthlyUsage === "number" && Number.isFinite(meta.monthlyUsage)) ? meta.monthlyUsage : (usageParsed.hasValue ? usageParsed.personal : 0));
+    var pTot = (typeof meta.personalTotalUsed === "number" && Number.isFinite(meta.personalTotalUsed))
+      ? meta.personalTotalUsed
+      : ((typeof meta.totalUsage === "number" && Number.isFinite(meta.totalUsage)) ? meta.totalUsage : pMon);
     var effMon = (ym === curYm) ? pMon : 0;
 
     items.push({
@@ -576,10 +764,12 @@ function magSortAndGroupStandalone_(sheet) {
       meta: meta,
       chName: chName,
       ck: ck,
+      kakaoId: kakaoId,
+      phone: phone,
       plan: plan,
       role: role,
       effMon: effMon,
-      pTot: (typeof meta.personalTotalUsed === "number") ? meta.personalTotalUsed : pMon,
+      pTot: pTot,
       rolePri: role === "관리자" ? 2 : 1,
       ts: ts,
       origIdx: i
@@ -589,7 +779,7 @@ function magSortAndGroupStandalone_(sheet) {
   var chTotals = {};
   for (var c = 0; c < items.length; c++) {
     var it0 = items[c];
-    if (it0.plan !== "Pro" || !it0.ck) continue;
+    if (it0.plan !== "Pro" || magIsUnassignedChannelKey_(it0.ck)) continue;
     if (!chTotals[it0.ck]) chTotals[it0.ck] = { total: 0, master: 0, admin: 0, count: 0 };
     chTotals[it0.ck].total += it0.effMon;
     chTotals[it0.ck].count += 1;
@@ -601,17 +791,27 @@ function magSortAndGroupStandalone_(sheet) {
   var groups = [];
   for (var j = 0; j < items.length; j++) {
     var it = items[j];
-    var gk = it.ck ? ("CH::" + it.ck) : ("SOLO::" + it.origIdx);
+    var gk = !magIsUnassignedChannelKey_(it.ck)
+      ? ("CH::" + it.ck)
+      : magBuildUnassignedChannelKey_(it.kakaoId, it.phone, it.origIdx);
     if (!groupMap[gk]) {
-      groupMap[gk] = { latestTs: it.ts, minOrig: it.origIdx, items: [] };
+      groupMap[gk] = {
+        latestTs: (typeof it.ts === "number" && Number.isFinite(it.ts)) ? it.ts : 0,
+        minOrig: it.origIdx,
+        items: []
+      };
       groups.push(groupMap[gk]);
     }
     groupMap[gk].items.push(it);
-    if (it.ts > groupMap[gk].latestTs) groupMap[gk].latestTs = it.ts;
+    if (typeof it.ts === "number" && Number.isFinite(it.ts) && it.ts > groupMap[gk].latestTs) {
+      groupMap[gk].latestTs = it.ts;
+    }
   }
 
   groups.sort(function (a, b) {
-    if (b.latestTs !== a.latestTs) return b.latestTs - a.latestTs;
+    var tsA = (typeof a.latestTs === "number" && Number.isFinite(a.latestTs)) ? a.latestTs : 0;
+    var tsB = (typeof b.latestTs === "number" && Number.isFinite(b.latestTs)) ? b.latestTs : 0;
+    if (tsB !== tsA) return tsB - tsA;
     return a.minOrig - b.minOrig;
   });
 
@@ -627,7 +827,7 @@ function magSortAndGroupStandalone_(sheet) {
       if (m.role !== -1) cur.row[m.role] = magFormatRole_(cur.role, cur.plan);
       if (m.plan !== -1) cur.row[m.plan] = magFormatPlan_(cur.plan);
       if (m.detail !== -1) cur.row[m.detail] = false;
-      var bucket = (cur.plan === "Pro" && cur.ck && chTotals[cur.ck]) ? chTotals[cur.ck] : null;
+      var bucket = (cur.plan === "Pro" && !magIsUnassignedChannelKey_(cur.ck) && chTotals[cur.ck]) ? chTotals[cur.ck] : null;
       if (m.usage !== -1) {
         if (cur.plan === "Pro") {
           var chTot = bucket ? bucket.total : cur.effMon;
@@ -649,6 +849,11 @@ function magSortAndGroupStandalone_(sheet) {
           cur.meta.masterMonthlyUsed = bucket.master;
           cur.meta.adminMonthlyUsed = bucket.admin;
           cur.meta.channelMemberCount = bucket.count;
+        } else {
+          cur.meta.channelMonthlyUsed = cur.effMon;
+          cur.meta.masterMonthlyUsed = (cur.role === "마스터") ? cur.effMon : 0;
+          cur.meta.adminMonthlyUsed = (cur.role === "관리자") ? cur.effMon : 0;
+          cur.meta.channelMemberCount = 1;
         }
         cur.row[m.sysMeta] = JSON.stringify(cur.meta);
       }
@@ -667,55 +872,85 @@ function magSortAndGroupStandalone_(sheet) {
 }
 
 function magMigrateStandalone_(sheet) {
-  // Backend_Proxy.gs가 없는 단독 시트 프로젝트에서도 무손실 이관 지원
+  // Backend_Proxy.gs가 없는 단독 시트 프로젝트에서도 2중 안전장치(백업 탭 + 행 수 검증)로 무손실 이관 지원
+  var ss = (sheet && typeof sheet.getParent === "function") ? (sheet.getParent() || magGetSpreadsheet_()) : magGetSpreadsheet_();
+  var backupSheetName = magCreateBackupTab_(ss, sheet);
+
   var oldSchema = magGetSchema_(sheet);
   var lastRow = sheet.getLastRow();
   var oldRows = (lastRow >= oldSchema.dataStartRow)
     ? sheet.getRange(oldSchema.dataStartRow, 1, lastRow - oldSchema.headerRow, oldSchema.colCount).getValues()
     : [];
   var m = oldSchema.map;
+  var curYm = magFormatDateKst_(new Date(), "yyyy-MM");
+  var beforeCount = 0;
   var migrated = [];
 
   for (var i = 0; i < oldRows.length; i++) {
     var r = oldRows[i];
-    var prevMeta = (m.sysMeta !== -1) ? magParseSysMeta_(magReadCell_(r, m.sysMeta)) : {};
-    var chName = String((m.channelName !== -1 ? magReadCell_(r, m.channelName) : "") || prevMeta.channelName || "").trim();
-    var realName = String((m.realName !== -1 ? magReadCell_(r, m.realName) : "") || prevMeta.realName || "").trim();
-    var nick = String((m.kakaoNickname !== -1 ? magReadCell_(r, m.kakaoNickname) : "") || prevMeta.kakaoNickname || "").trim();
-    var phone = String((m.phone !== -1 ? magReadCell_(r, m.phone) : "") || prevMeta.phone || "").trim();
-    var plan = magNormalizeTier_((m.plan !== -1 ? magReadCell_(r, m.plan) : "") || prevMeta.plan || "가망고객");
-    var role = magNormalizeRole_((m.role !== -1 ? magReadCell_(r, m.role) : "") || prevMeta.role || "마스터", plan);
-    var status = String((m.settingStatus !== -1 ? magReadCell_(r, m.settingStatus) : "") || "미확인").trim() || "미확인";
-    var createdAt = magFormatCellVal_((m.createdAt !== -1 ? magReadCell_(r, m.createdAt) : "") || prevMeta.createdAt || "");
-    var note = String((m.note !== -1 ? magReadCell_(r, m.note) : "") || prevMeta.note || "").trim();
-    var kakaoId = String((m.kakaoId !== -1 ? magReadCell_(r, m.kakaoId) : "") || prevMeta.kakaoId || "").trim();
-    var fileId = String((m.fileId !== -1 ? magReadCell_(r, m.fileId) : "") || prevMeta.fileId || "").trim();
-    if (!chName && !realName && !phone && !kakaoId && !fileId && !createdAt) continue;
+    if (!magIsValidRawRow_(r, oldSchema)) continue;
+    beforeCount++;
 
-    var pTot = (typeof prevMeta.personalTotalUsed === "number")
+    var prevMeta = (m.sysMeta !== -1) ? magParseSysMeta_(magReadCell_(r, m.sysMeta)) : {};
+    var chName = magCellStr_(m.channelName !== -1 ? magReadCell_(r, m.channelName) : "") || magCellStr_(prevMeta.channelName);
+    var realName = magCellStr_(m.realName !== -1 ? magReadCell_(r, m.realName) : "") || magCellStr_(prevMeta.realName);
+    var nick = magCellStr_(m.kakaoNickname !== -1 ? magReadCell_(r, m.kakaoNickname) : "") || magCellStr_(prevMeta.kakaoNickname);
+    var phone = magCellStr_(m.phone !== -1 ? magReadCell_(r, m.phone) : "") || magCellStr_(prevMeta.phone);
+    var plan = magNormalizeTier_(magCellStr_(m.plan !== -1 ? magReadCell_(r, m.plan) : "") || prevMeta.plan || "가망고객");
+    var role = magNormalizeRole_(magCellStr_(m.role !== -1 ? magReadCell_(r, m.role) : "") || prevMeta.role || "마스터", plan);
+    var status = magCellStr_(m.settingStatus !== -1 ? magReadCell_(r, m.settingStatus) : "") || "미확인";
+    var createdAt = magFormatCellVal_(m.createdAt !== -1 ? magReadCell_(r, m.createdAt) : "") || magFormatCellVal_(prevMeta.createdAt);
+    var note = magCellStr_(m.note !== -1 ? magReadCell_(r, m.note) : "") || magCellStr_(prevMeta.note);
+    var kakaoId = magCellStr_(m.kakaoId !== -1 ? magReadCell_(r, m.kakaoId) : "") || magCellStr_(prevMeta.kakaoId);
+    var fileId = magCellStr_(m.fileId !== -1 ? magReadCell_(r, m.fileId) : "") || magCellStr_(prevMeta.fileId);
+    var industry = magCellStr_(m.industry !== -1 ? magReadCell_(r, m.industry) : "") || magCellStr_(prevMeta.industry);
+
+    if ((!chName || !nick) && fileId) {
+      var restored = magTryRestoreChannelMetaFromDrive_(fileId);
+      if (!chName && restored.channelName) chName = restored.channelName;
+      if (!nick && restored.kakaoNickname) nick = restored.kakaoNickname;
+    }
+    if (!chName && industry && !note) {
+      note = "[업종: " + industry + "]";
+    }
+
+    var pTot = (typeof prevMeta.personalTotalUsed === "number" && Number.isFinite(prevMeta.personalTotalUsed))
       ? prevMeta.personalTotalUsed
-      : (m.totalUsed !== -1 ? (parseInt(magReadCell_(r, m.totalUsed), 10) || 0) : 0);
-    var pMon = (typeof prevMeta.personalMonthlyUsed === "number")
+      : ((typeof prevMeta.totalUsage === "number" && Number.isFinite(prevMeta.totalUsage))
+        ? prevMeta.totalUsage
+        : (m.totalUsed !== -1 ? magCellInt_(magReadCell_(r, m.totalUsed), 0) : 0));
+    var pMon = (typeof prevMeta.personalMonthlyUsed === "number" && Number.isFinite(prevMeta.personalMonthlyUsed))
       ? prevMeta.personalMonthlyUsed
-      : (m.monthlyUsed !== -1 ? (parseInt(magReadCell_(r, m.monthlyUsed), 10) || 0) : 0);
+      : ((typeof prevMeta.monthlyUsage === "number" && Number.isFinite(prevMeta.monthlyUsage))
+        ? prevMeta.monthlyUsage
+        : (m.monthlyUsed !== -1 ? magCellInt_(magReadCell_(r, m.monthlyUsed), 0) : 0));
+
+    var lastUsedMonth = magNormalizeYearMonth_(createdAt) ||
+      (m.lastMonth !== -1 ? magNormalizeYearMonth_(magReadCell_(r, m.lastMonth)) : "") ||
+      magNormalizeYearMonth_(prevMeta.lastUsedMonth || "");
+    var effMon = (lastUsedMonth === curYm) ? pMon : 0;
+    var normCk = magNormalizeChannelKey_(chName, prevMeta.channelId || "");
 
     var metaOut = {
       schemaVersion: 5,
       kakaoId: kakaoId,
       kakaoNickname: nick,
       channelName: chName,
-      channelKey: magNormalizeChannelKey_(chName, prevMeta.channelId || ""),
+      channelKey: magIsUnassignedChannelKey_(normCk) ? "" : normCk,
       role: role,
       plan: plan,
       personalTotalUsed: pTot,
       personalMonthlyUsed: pMon,
-      lastUsedMonth: magNormalizeYearMonth_(createdAt) || (m.lastMonth !== -1 ? magNormalizeYearMonth_(magReadCell_(r, m.lastMonth)) : "") || prevMeta.lastUsedMonth || "",
-      industry: String((m.industry !== -1 ? magReadCell_(r, m.industry) : "") || prevMeta.industry || "").trim(),
+      totalUsage: pTot,
+      monthlyUsage: pMon,
+      lastUsedMonth: lastUsedMonth,
+      registeredAt: magCellStr_(prevMeta.registeredAt) || createdAt || "",
+      industry: industry,
       fileId: fileId,
-      driveLink: String((m.driveLink !== -1 ? magReadCell_(r, m.driveLink) : "") || prevMeta.driveLink || "").trim(),
-      proposalUrl: String((m.proposalUrl !== -1 ? magReadCell_(r, m.proposalUrl) : "") || prevMeta.proposalUrl || "").trim(),
-      revisionMemo: String((m.revisionMemo !== -1 ? magReadCell_(r, m.revisionMemo) : "") || prevMeta.revisionMemo || "").trim(),
-      statusLog: String((m.statusLog !== -1 ? magReadCell_(r, m.statusLog) : "") || prevMeta.statusLog || "").trim()
+      driveLink: magCellStr_(m.driveLink !== -1 ? magReadCell_(r, m.driveLink) : "") || magCellStr_(prevMeta.driveLink),
+      proposalUrl: magCellStr_(m.proposalUrl !== -1 ? magReadCell_(r, m.proposalUrl) : "") || magCellStr_(prevMeta.proposalUrl),
+      revisionMemo: magCellStr_(m.revisionMemo !== -1 ? magReadCell_(r, m.revisionMemo) : "") || magCellStr_(prevMeta.revisionMemo),
+      statusLog: magCellStr_(m.statusLog !== -1 ? magReadCell_(r, m.statusLog) : "") || magCellStr_(prevMeta.statusLog)
     };
 
     migrated.push([
@@ -725,7 +960,7 @@ function magMigrateStandalone_(sheet) {
       nick,
       phone,
       magFormatPlan_(plan),
-      (plan === "Pro" ? (pMon + "/10회") : (plan === "Starter" ? (pMon + "/2회") : (pTot + "/2회"))),
+      (plan === "Pro" ? (effMon + "/10회") : (plan === "Starter" ? (effMon + "/2회") : (pTot + "/2회"))),
       status,
       createdAt,
       false,
@@ -734,13 +969,50 @@ function magMigrateStandalone_(sheet) {
     ]);
   }
 
+  var afterCount = migrated.length;
+  if (afterCount !== beforeCount) {
+    var errMsg = "단독 마이그레이션 행 수 검증 실패로 덮어쓰기를 중단했습니다. (변환 전: " + beforeCount + "행 / 변환 후: " + afterCount + "행)";
+    try { SpreadsheetApp.getUi().alert("⚠️ 마이그레이션 중단 (행 수 불일치)", errMsg, SpreadsheetApp.getUi().ButtonSet.OK); } catch (uiE) {}
+    return { ok: false, aborted: true, reason: "ROW_COUNT_MISMATCH", backupSheetName: backupSheetName, beforeCount: beforeCount, afterCount: afterCount, migratedRows: 0, error: errMsg };
+  }
+
   var totalCols = MAG_HEADERS_V5.length;
-  if (typeof sheet.getMaxColumns === "function" && sheet.getMaxColumns() > totalCols && typeof sheet.deleteColumns === "function") {
-    try { sheet.deleteColumns(totalCols + 1, sheet.getMaxColumns() - totalCols); } catch (e) {}
+  try {
+    var clearCols = (typeof sheet.getMaxColumns === "function") ? sheet.getMaxColumns() : Math.max(oldSchema.colCount, totalCols);
+    var clearRows = (typeof sheet.getMaxRows === "function") ? Math.max(sheet.getMaxRows(), lastRow, 10) : Math.max(lastRow, 10);
+    var dvRange = sheet.getRange(5, 1, Math.max(1, clearRows - 4), Math.max(1, clearCols));
+    if (typeof dvRange.clearDataValidations === "function") dvRange.clearDataValidations();
+  } catch (dvClrErr) {}
+
+  if (typeof sheet.getMaxColumns === "function" && sheet.getMaxColumns() > totalCols) {
+    var deletedExtra = false;
+    try {
+      if (typeof sheet.deleteColumns === "function") {
+        sheet.deleteColumns(totalCols + 1, sheet.getMaxColumns() - totalCols);
+        deletedExtra = true;
+      }
+    } catch (e) {}
+    if (!deletedExtra) {
+      try { sheet.getRange(1, totalCols + 1, Math.max(lastRow, 10), sheet.getMaxColumns() - totalCols).clearContent(); } catch (e2) {}
+    }
   }
   sheet.getRange(4, 1, 1, totalCols).setValues([MAG_HEADERS_V5]);
+
+  var clearEnd = Math.max(lastRow, 4 + migrated.length);
+  if (clearEnd >= 5) {
+    var blankGrid = [];
+    for (var br = 0; br < (clearEnd - 4); br++) {
+      var bRow = [];
+      for (var bc = 0; bc < totalCols; bc++) bRow.push("");
+      blankGrid.push(bRow);
+    }
+    sheet.getRange(5, 1, clearEnd - 4, totalCols).setValues(blankGrid);
+  }
   if (migrated.length > 0) {
     sheet.getRange(5, 1, migrated.length, totalCols).setValues(migrated);
+  }
+  if (typeof SpreadsheetApp !== "undefined" && SpreadsheetApp && typeof SpreadsheetApp.flush === "function") {
+    try { SpreadsheetApp.flush(); } catch (fErr) {}
   }
   var freezeInfo = magApplyFreeze_(sheet);
   if (typeof sheet.hideColumns === "function") {
@@ -750,6 +1022,9 @@ function magMigrateStandalone_(sheet) {
   return {
     ok: true,
     sheetName: sheet.getName(),
+    backupSheetName: backupSheetName,
+    beforeCount: beforeCount,
+    afterCount: afterCount,
     migratedRows: migrated.length,
     visibleColumns: 11,
     totalColumns: totalCols,
@@ -776,21 +1051,21 @@ function magComputeChannelSummaryForRow_(sheet, schema, targetChannelKey, target
     memberCount: 0,
     members: []
   };
-  if (magNormalizeTier_(targetPlan) !== "Pro" || !targetChannelKey || !sheet) return summary;
+  if (magNormalizeTier_(targetPlan) !== "Pro" || magIsUnassignedChannelKey_(targetChannelKey) || !sheet) return summary;
 
   var lastRow = sheet.getLastRow();
   if (lastRow < schema.dataStartRow) return summary;
 
   var m = schema.map;
-  var curYm = Utilities.formatDate(new Date(), "Asia/Seoul", "yyyy-MM");
+  var curYm = magFormatDateKst_(new Date(), "yyyy-MM");
   var vals = sheet.getRange(schema.dataStartRow, 1, lastRow - schema.headerRow, schema.colCount).getValues();
 
   for (var i = 0; i < vals.length; i++) {
     var r = vals[i];
     var meta = (m.sysMeta !== -1) ? magParseSysMeta_(magReadCell_(r, m.sysMeta)) : {};
-    var chName = String((m.channelName !== -1 ? magReadCell_(r, m.channelName) : "") || meta.channelName || "").trim();
-    var ck = magNormalizeChannelKey_(chName, meta.channelId || "") || String(meta.channelKey || "").trim();
-    if (!ck || ck !== targetChannelKey) continue;
+    var chName = magCellStr_(m.channelName !== -1 ? magReadCell_(r, m.channelName) : "") || magCellStr_(meta.channelName);
+    var ck = magNormalizeChannelKey_(chName, meta.channelId || "");
+    if (magIsUnassignedChannelKey_(ck) || ck !== targetChannelKey) continue;
 
     var plan = magNormalizeTier_((m.plan !== -1 ? magReadCell_(r, m.plan) : "") || meta.plan || "가망고객");
     if (plan !== "Pro") continue;

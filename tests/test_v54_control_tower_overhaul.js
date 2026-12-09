@@ -33,7 +33,8 @@ function readUtf8(rel) {
   return fs.readFileSync(path.join(ROOT, rel), 'utf8');
 }
 
-function createCombinedGasSandbox(backendSrc, magnifierSrc, initialSheets) {
+function createCombinedGasSandbox(backendSrc, magnifierSrc, initialSheets, sandboxOpts) {
+  const opts = sandboxOpts || {};
   const props = {
     GEMINI_API_KEY: 'MOCK_KEY_ONLY',
     USER_TOKEN_SECRET: 'MOCK_V54_SECRET'
@@ -42,8 +43,11 @@ function createCombinedGasSandbox(backendSrc, magnifierSrc, initialSheets) {
   const sheetData = {};
   const sheetMeta = {};
   const driveFiles = [];
+  const customDriveMap = opts.customDriveMap || {};
   const modalCalls = [];
   const toastCalls = [];
+  const alertCalls = [];
+  const copyToCalls = [];
   const menuItems = [];
   let fileSeq = 1;
 
@@ -69,10 +73,31 @@ function createCombinedGasSandbox(backendSrc, magnifierSrc, initialSheets) {
 
   function makeSheet(name) {
     ensureSheetState(name);
+    let currentName = name;
     const s = {
-      getName: () => name,
+      getName: () => currentName,
+      setName: (newName) => {
+        const nextName = String(newName || '').trim();
+        if (nextName && nextName !== currentName) {
+          sheetData[nextName] = sheetData[currentName];
+          sheetMeta[nextName] = sheetMeta[currentName];
+          delete sheetData[currentName];
+          delete sheetMeta[currentName];
+          currentName = nextName;
+        }
+        return s;
+      },
+      getParent: () => fakeSs,
+      copyTo: (targetSs) => {
+        const tempName = 'Copy of ' + currentName + '_' + (copyToCalls.length + 1);
+        sheetData[tempName] = sheetData[currentName].map(r => r.slice());
+        sheetMeta[tempName] = JSON.parse(JSON.stringify(sheetMeta[currentName]));
+        const copied = makeSheet(tempName);
+        copyToCalls.push({ source: currentName, tempName, sheetRef: copied });
+        return copied;
+      },
       getLastRow: () => {
-        const rows = sheetData[name];
+        const rows = sheetData[currentName];
         for (let i = rows.length - 1; i >= 0; i--) {
           if (rows[i] && rows[i].some(v => v !== '' && v !== null && v !== undefined)) {
             return i + 1;
@@ -81,33 +106,33 @@ function createCombinedGasSandbox(backendSrc, magnifierSrc, initialSheets) {
         return 0;
       },
       getLastColumn: () => {
-        const rows = sheetData[name];
+        const rows = sheetData[currentName];
         let maxC = 0;
         for (let i = 0; i < rows.length; i++) {
           if (rows[i] && rows[i].length > maxC) maxC = rows[i].length;
         }
         return maxC;
       },
-      getMaxColumns: () => sheetMeta[name].maxCols,
-      getMaxRows: () => Math.max(1000, sheetData[name].length),
-      insertColumnsAfter: (after, count) => { sheetMeta[name].maxCols += count; },
+      getMaxColumns: () => sheetMeta[currentName].maxCols,
+      getMaxRows: () => Math.max(1000, sheetData[currentName].length),
+      insertColumnsAfter: (after, count) => { sheetMeta[currentName].maxCols += count; },
       deleteColumns: (startCol, howMany) => {
-        sheetMeta[name].maxCols = Math.max(1, sheetMeta[name].maxCols - howMany);
-        sheetData[name].forEach(r => {
+        sheetMeta[currentName].maxCols = Math.max(1, sheetMeta[currentName].maxCols - howMany);
+        sheetData[currentName].forEach(r => {
           if (r.length >= startCol) r.splice(startCol - 1, howMany);
         });
       },
       insertRowsAfter: () => {},
-      setFrozenRows: (n) => { sheetMeta[name].frozenRows = n; },
-      setFrozenColumns: (n) => { sheetMeta[name].frozenCols = n; },
-      hideColumns: (colIdx) => { sheetMeta[name].hiddenCols[colIdx] = true; },
-      setColumnWidth: (c, w) => { sheetMeta[name].colWidths[c] = w; },
-      setRowHeight: (r, h) => { sheetMeta[name].rowHeights[r] = h; },
+      setFrozenRows: (n) => { sheetMeta[currentName].frozenRows = n; },
+      setFrozenColumns: (n) => { sheetMeta[currentName].frozenCols = n; },
+      hideColumns: (colIdx) => { sheetMeta[currentName].hiddenCols[colIdx] = true; },
+      setColumnWidth: (c, w) => { sheetMeta[currentName].colWidths[c] = w; },
+      setRowHeight: (r, h) => { sheetMeta[currentName].rowHeights[r] = h; },
       setRowHeights: (startR, numR, h) => {
-        for (let i = 0; i < numR; i++) sheetMeta[name].rowHeights[startR + i] = h;
+        for (let i = 0; i < numR; i++) sheetMeta[currentName].rowHeights[startR + i] = h;
       },
-      deleteRow: (r) => { sheetData[name].splice(r - 1, 1); },
-      getDataRange: () => ({ getValues: () => sheetData[name].map(r => r.slice()) }),
+      deleteRow: (r) => { sheetData[currentName].splice(r - 1, 1); },
+      getDataRange: () => ({ getValues: () => sheetData[currentName].map(r => r.slice()) }),
       getRange: (r, c, nr, nc) => {
         const rows = nr || 1;
         const cols = nc || 1;
@@ -115,11 +140,11 @@ function createCombinedGasSandbox(backendSrc, magnifierSrc, initialSheets) {
           getSheet: () => s,
           getRow: () => r,
           getColumn: () => c,
-          getValue: () => (sheetData[name][r - 1] && sheetData[name][r - 1][c - 1] !== undefined) ? sheetData[name][r - 1][c - 1] : '',
+          getValue: () => (sheetData[currentName][r - 1] && sheetData[currentName][r - 1][c - 1] !== undefined) ? sheetData[currentName][r - 1][c - 1] : '',
           getValues: () => {
             const out = [];
             for (let i = 0; i < rows; i++) {
-              const row = sheetData[name][r - 1 + i] || [];
+              const row = sheetData[currentName][r - 1 + i] || [];
               const slice = [];
               for (let j = 0; j < cols; j++) {
                 slice.push(row[c - 1 + j] !== undefined ? row[c - 1 + j] : '');
@@ -129,41 +154,49 @@ function createCombinedGasSandbox(backendSrc, magnifierSrc, initialSheets) {
             return out;
           },
           setValue: (v) => {
-            while (sheetData[name].length < r) sheetData[name].push([]);
-            while (sheetData[name][r - 1].length < c) sheetData[name][r - 1].push('');
-            sheetData[name][r - 1][c - 1] = v;
+            while (sheetData[currentName].length < r) sheetData[currentName].push([]);
+            while (sheetData[currentName][r - 1].length < c) sheetData[currentName][r - 1].push('');
+            sheetData[currentName][r - 1][c - 1] = v;
             return rangeObj;
           },
           setValues: (vals) => {
             for (let i = 0; i < vals.length; i++) {
-              while (sheetData[name].length < r + i) sheetData[name].push([]);
+              while (sheetData[currentName].length < r + i) sheetData[currentName].push([]);
               for (let j = 0; j < vals[i].length; j++) {
-                while (sheetData[name][r - 1 + i].length < c + j) sheetData[name][r - 1 + i].push('');
-                sheetData[name][r - 1 + i][c - 1 + j] = vals[i][j];
+                while (sheetData[currentName][r - 1 + i].length < c + j) sheetData[currentName][r - 1 + i].push('');
+                sheetData[currentName][r - 1 + i][c - 1 + j] = vals[i][j];
               }
             }
             return rangeObj;
           },
           clearContent: () => {
             for (let i = 0; i < rows; i++) {
-              if (!sheetData[name][r - 1 + i]) continue;
+              if (!sheetData[currentName][r - 1 + i]) continue;
               for (let j = 0; j < cols; j++) {
-                if (c - 1 + j < sheetData[name][r - 1 + i].length) {
-                  sheetData[name][r - 1 + i][c - 1 + j] = '';
+                if (c - 1 + j < sheetData[currentName][r - 1 + i].length) {
+                  sheetData[currentName][r - 1 + i][c - 1 + j] = '';
                 }
+              }
+            }
+            return rangeObj;
+          },
+          clearDataValidations: () => {
+            for (let i = 0; i < rows; i++) {
+              for (let j = 0; j < cols; j++) {
+                delete sheetMeta[currentName].validations[(r + i) + ':' + (c + j)];
               }
             }
             return rangeObj;
           },
           insertCheckboxes: () => {
             for (let i = 0; i < rows; i++) {
-              sheetMeta[name].checkboxes[(r + i) + ':' + c] = true;
+              sheetMeta[currentName].checkboxes[(r + i) + ':' + c] = true;
             }
             return rangeObj;
           },
           getDataValidation: () => null,
           setDataValidation: (rule) => {
-            sheetMeta[name].validations[r + ':' + c] = rule;
+            sheetMeta[currentName].validations[r + ':' + c] = rule;
             return rangeObj;
           },
           setBackground: () => rangeObj,
@@ -193,7 +226,7 @@ function createCombinedGasSandbox(backendSrc, magnifierSrc, initialSheets) {
 
   const fakeUi = {
     ButtonSet: { OK: 'OK' },
-    alert: () => {},
+    alert: (title, msg) => { alertCalls.push({ title, msg }); },
     showModalDialog: (htmlOut, title) => { modalCalls.push({ html: htmlOut.html, width: htmlOut.width, height: htmlOut.height, title }); },
     createMenu: (title) => {
       const m = {
@@ -259,6 +292,18 @@ function createCombinedGasSandbox(backendSrc, magnifierSrc, initialSheets) {
       getFoldersByName: () => ({ hasNext: () => true, next: () => fakeFolder }),
       createFolder: () => fakeFolder,
       getFileById: (id) => {
+        if (Object.prototype.hasOwnProperty.call(customDriveMap, id)) {
+          const entry = customDriveMap[id];
+          if (entry && entry.__throw) {
+            throw new Error(entry.__throw);
+          }
+          return {
+            getId: () => id,
+            getName: () => id + '.json',
+            getDateCreated: () => new Date(),
+            getBlob: () => ({ getDataAsString: () => JSON.stringify(entry) })
+          };
+        }
         const found = driveFiles.find(x => x.id === id);
         if (found) return found;
         return {
@@ -311,6 +356,7 @@ function createCombinedGasSandbox(backendSrc, magnifierSrc, initialSheets) {
         if (fmt === 'yyyy-MM') return y + '-' + mo;
         if (fmt === 'yyyy-MM-dd') return y + '-' + mo + '-' + da;
         if (fmt === 'yyyy-MM-dd HH:mm') return y + '-' + mo + '-' + da + ' ' + h + ':' + mi;
+        if (fmt === 'yyyyMMdd_HHmm') return y + mo + da + '_' + h + mi;
         if (fmt === 'yyyyMMdd_HHmmss') return y + mo + da + '_' + h + mi + s;
         return y + '-' + mo + '-' + da + ' ' + h + ':' + mi + ':' + s;
       },
@@ -336,12 +382,14 @@ function createCombinedGasSandbox(backendSrc, magnifierSrc, initialSheets) {
   };
 
   vm.createContext(box);
-  vm.runInContext(backendSrc, box);
+  if (backendSrc) {
+    vm.runInContext(backendSrc, box);
+  }
   if (magnifierSrc) {
     vm.runInContext(magnifierSrc, box);
   }
 
-  return { box, props, sheetData, sheetMeta, driveFiles, modalCalls, toastCalls, menuItems, kakaoProfileMap, fakeSs };
+  return { box, props, sheetData, sheetMeta, driveFiles, modalCalls, toastCalls, alertCalls, copyToCalls, menuItems, kakaoProfileMap, fakeSs };
 }
 
 async function run() {
@@ -588,6 +636,144 @@ async function run() {
   const botBadgeApi = new Function(badgeFnMatch[0] + '\nreturn { formatQuotaBadgeText };')();
   const proSharedBadge = botBadgeApi.formatQuotaBadgeText({ tier: 'Pro', role: '관리자', isChannelShared: true, limit: 10, used: 6, remaining: 4 });
   assert(proSharedBadge.includes('관리자') && proSharedBadge.includes('4/10회') && proSharedBadge.includes('합산'), 'InterviewBot.html quota badge reflects PRO channel-shared role & remaining: ' + proSharedBadge);
+
+  // [6] Production V2.3 19-Column Mirroring (고마워톡_통합관제탑): 7 Real Edge-Case Rows + Blank Checkbox Template Rows
+  logs.push('\n[6] Production Mirroring (고마워톡_통합관제탑 V2.3 19-Col): 7->7 Lossless Migration, Auto-Backup, Empty-Channel Guard & Cockpit V5.4 Badge');
+  const prodHeaders19 = [
+    '접수일시', 'kakao_user_id', '실명', '전화번호', '업종', '등급', '누적사용횟수', '당월사용횟수',
+    '최근사용월(YYYY-MM)', '제안서고유URL', '세팅확정상태', '고객1회수정메모', '드라이브JSON링크',
+    '파일ID', '진행상태·회로차단로그', '연동플랫폼', '잔여크레딧', '외부매핑상태', '🔍상세'
+  ];
+  const ymParts = curMonthNow.split('-');
+  const curYr = parseInt(ymParts[0], 10);
+  const curMoIdx = parseInt(ymParts[1], 10) - 1;
+  const prodSheetInit = {
+    고마워톡_통합관제탑: [
+      ['고마워톡 통합 관제탑 (V2.3)', '총 건수', '=COUNTA(C5:C)', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', ''],
+      ['안내', '레거시 19열 실서버 시트 미러링 픽스처', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', ''],
+      ['메모', '5~11행 7개 실전 행 + 12~16행 빈 체크박스 템플릿 행', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', ''],
+      prodHeaders19,
+      // Row 5: 오은진 (Date timestamp + Number kakao_user_id + mixed-case 'Pro' + Date 최근사용월 + Drive JSON channel recovery)
+      [new Date(curYr, curMoIdx, 5, 14, 30, 0), 4123456001, '오은진', '010-5555-1001', '수학공부방', 'Pro', 3, 2, new Date(curYr, curMoIdx, 1), 'https://example.com/Proposal.html?fileId=FID_OEJ', '세팅완료', '오은진 메모 보존', 'https://drive.google.com/file/d/FID_OEJ/view', 'FID_OEJ', '[2026-12-05] 정상 접수 로그', 'NATIVE', '-', '-', false],
+      // Row 6: 민건홍 (사전 등록 유료 PRO — 접수일시/kakao_user_id/파일ID 모두 공백, 실명·전화번호·등급만 존재)
+      ['', '', '민건홍', '010-1111-0001', '병의원·클리닉', 'Pro', 0, 0, '', '', '미확인', '', '', '', '', 'NATIVE', '-', '-', false],
+      // Row 7: 김정은 (사전 등록 유료 PRO — 접수일시/kakao_user_id/파일ID 모두 공백, 당월 2회 사용)
+      ['', '', '김정은', '010-2222-0002', '필라테스', 'Pro', 2, 2, curMonthNow, '', '미확인', '', '', '', '', 'NATIVE', '-', '-', false],
+      // Row 8: 로컬/관리자 테스트 행 (ADMIN_LOCAL_TEST + Drive 조회 실패 시에도 에러 없이 채널명="" & 비고=[업종: ...])
+      [new Date(curYr, curMoIdx, 4, 11, 15, 0), 'ADMIN_LOCAL_TEST_01', '관리자(로컬테스트)', '01000000000', '수학공부방', 'Pro', 1, 1, curMonthNow, '', '미확인', '', '', 'FID_DRIVE_DENIED', '[2026-12-04] 관리자 테스트', 'NATIVE', '-', '-', false],
+      // Row 9: 동명이인 '최성민' #1 (전화번호 공백 최초 인증 행)
+      [new Date(curYr, curMoIdx, 3, 9, 20, 0), 4123456009, '최성민', '', '카페', '가망고객', 1, 1, curMonthNow, '', '미확인', '', '', '', '[2026-12-03] 최성민 계정1', 'NATIVE', '-', '-', false],
+      // Row 10: 동명이인 '최성민' #2 (다른 kakao_user_id + Starter)
+      [new Date(curYr, curMoIdx, 2, 16, 45, 0), 4123456010, '최성민', '010-3333-0003', '영어학원', 'Starter', 1, 1, curMonthNow, '', '결제·세팅요청', '최성민 2번 수정메모', '', '', '[2026-12-02] 최성민 계정2', 'NATIVE', '-', '-', false],
+      // Row 11: 동명이인 '최성민' #3 (접수일시·kakao_user_id 공백 사전등록 Starter)
+      ['', '', '최성민', '010-4444-0004', '부동산', 'Starter', 0, 0, '', '', '미확인', '', '', '', '', 'NATIVE', '-', '-', false],
+      // Rows 12~16: 빈 템플릿 행 (드롭다운 기본값 및 false 체크박스만 있고 식별/비즈니스 값 0건)
+      ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', false],
+      ['', '', '', '', '', '가망고객', '', '', '', '', '미확인', '', '', '', '', '', '', '', false],
+      ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 'NATIVE', '-', '-', false],
+      ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', false],
+      ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', false]
+    ]
+  };
+  const prodDriveMap = {
+    FID_OEJ: { brand: { name: '오은진 수학공부방' }, partner_info: { kakao_nickname: '은진쌤' } },
+    FID_DRIVE_DENIED: { __throw: 'Access denied: DriveApp.getFileById' }
+  };
+
+  const sbProd = createCombinedGasSandbox(backendSrc, magnifierSrc, prodSheetInit, { customDriveMap: prodDriveMap });
+  const prodMig = sbProd.box.migrateControlTowerToSimpleV5();
+
+  assert(prodMig.ok === true && prodMig.beforeCount === 7 && prodMig.afterCount === 7 && prodMig.migratedRows === 7,
+    'Production V2.3 19-col migration preserves all 7/7 data rows and excludes 5 empty template rows (before=' + prodMig.beforeCount + ', after=' + prodMig.afterCount + ')');
+  assert(sbProd.copyToCalls.length === 1 && /^백업_V23_\d{8}_\d{4}$/.test(prodMig.backupSheetName) && !!sbProd.sheetData[prodMig.backupSheetName],
+    'Auto-backup tab created via copyTo before modifying main sheet: ' + prodMig.backupSheetName);
+  assert(sbProd.sheetData[prodMig.backupSheetName][3].length === 19 && sbProd.sheetData[prodMig.backupSheetName][4][2] === '오은진',
+    'Backup tab preserves untouched original 19-col V2.3 sheet data');
+
+  const prodRows = sbProd.sheetData['고마워톡_통합관제탑'].slice(4).filter(r => r && r.some(v => v !== '' && v !== false));
+  assert(prodRows.length === 7, 'Migrated main sheet contains exactly 7 non-empty partner rows (actual: ' + prodRows.length + ')');
+
+  // Verify 오은진 (Drive JSON channel + nickname recovery, Date formatted, Pro -> PRO, _SYS_META lossless)
+  const oejRow = prodRows.find(r => r[2] === '오은진');
+  const oejMeta = oejRow ? JSON.parse(oejRow[11]) : {};
+  assert(!!oejRow && oejRow[0] === '오은진 수학공부방' && oejRow[3] === '은진쌤' && oejRow[5] === 'PRO' && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(oejRow[8]),
+    '오은진 row recovers 채널명/카톡닉네임 from Drive JSON, normalizes Pro->PRO, and safely formats Date object');
+  assert(oejMeta.industry === '수학공부방' && oejMeta.proposalUrl.includes('FID_OEJ') && oejMeta.revisionMemo === '오은진 메모 보존' &&
+    oejMeta.driveLink.includes('FID_OEJ') && oejMeta.fileId === 'FID_OEJ' && oejMeta.statusLog.includes('정상 접수 로그') &&
+    oejMeta.totalUsage === 3 && oejMeta.monthlyUsage === 2 && oejMeta.lastUsedMonth === curMonthNow && oejMeta.kakaoId === '4123456001',
+    '_SYS_META preserves industry, proposalUrl, revisionMemo, driveLink, fileId, statusLog, totalUsage, monthlyUsage, lastUsedMonth & numeric kakaoId');
+
+  // Verify Drive error resilience + [업종: ...] note fallback
+  const adminRow = prodRows.find(r => r[2] === '관리자(로컬테스트)');
+  const adminMeta = adminRow ? JSON.parse(adminRow[11]) : {};
+  assert(!!adminRow && adminRow[0] === '' && adminRow[10] === '[업종: 수학공부방]' && adminMeta.kakaoId === 'ADMIN_LOCAL_TEST_01',
+    'ADMIN_LOCAL_TEST row survives Drive permission error with empty 채널명 & [업종: 수학공부방] auxiliary note');
+
+  // Verify all 3 same-name 최성민 rows preserved (including blank-phone row)
+  const choiRows = prodRows.filter(r => r[2] === '최성민');
+  assert(choiRows.length === 3 && choiRows.some(r => r[4] === '') && choiRows.some(r => r[5] === 'Starter'),
+    'All 3 same-name 최성민 rows (including blank phone & pre-registered Starter) preserved without merging');
+
+  // Verify blank-channel pre-registered PRO rows (민건홍 & 김정은): NO shared quota, NO 관리자 downgrade, blank 접수일시 kept & sorted below dated rows in original order
+  const minIdx = prodRows.findIndex(r => r[2] === '민건홍');
+  const kimIdx = prodRows.findIndex(r => r[2] === '김정은');
+  const minRow = prodRows[minIdx];
+  const kimRow = prodRows[kimIdx];
+  assert(!!minRow && !!kimRow && minRow[0] === '' && kimRow[0] === '',
+    'Pre-registered 민건홍 & 김정은 preserved with empty 채널명');
+  assert(minRow[1] === '👑 마스터' && kimRow[1] === '👑 마스터' && minRow[5] === 'PRO' && kimRow[5] === 'PRO',
+    'Two blank-channel PRO partners stay independent 👑 마스터 (never converted to ↳ 관리자)');
+  assert(minRow[6] === '0/10회' && kimRow[6] === '2/10회',
+    'Two blank-channel PRO partners do NOT share/sum PRO 10-use quota (민건홍=' + (minRow && minRow[6]) + ', 김정은=' + (kimRow && kimRow[6]) + ')');
+  assert(minRow[10] === '[업종: 병의원·클리닉]' && kimRow[10] === '[업종: 필라테스]',
+    'Blank-channel rows with 업종 receive [업종: ...] note fallback when 비고 is empty');
+  assert(minRow[8] === '' && kimRow[8] === '' && minIdx >= 4 && kimIdx > minIdx,
+    'Blank 접수일시 pre-registered rows stay blank and sort cleanly below dated rows in original registration order (minIdx=' + minIdx + ', kimIdx=' + kimIdx + ')');
+
+  // Verify resolveChannelAndRoleForUser_ also isolates blank-channel PRO partner
+  const allProdRecs = sbProd.box.readAllControlRecords_(sbProd.fakeSs.getSheetByName('고마워톡_통합관제탑')).records;
+  const blankResolve = sbProd.box.resolveChannelAndRoleForUser_(allProdRecs, null, '', '', '', 'Pro', 'NEW_BLANK_PRO_UID', '01098765432');
+  assert(blankResolve.role === '마스터' && blankResolve.channelKey === '',
+    'resolveChannelAndRoleForUser_ keeps blank-channel PRO partner as 마스터 with isolated empty channelKey');
+
+  // Verify idempotent re-run on already-V5 sheet
+  const prodMigRerun = sbProd.box.migrateControlTowerToSimpleV5();
+  assert(prodMigRerun.ok === true && prodMigRerun.beforeCount === 7 && prodMigRerun.afterCount === 7 && prodMigRerun.migratedRows === 7 && sbProd.copyToCalls.length === 2,
+    'Re-running migrateControlTowerToSimpleV5 on V5 sheet safely creates distinct backup tab and keeps 7->7 rows');
+
+  // Verify standalone Sheet_ControlTower_Magnifier.gs migration parity (without Backend_Proxy.gs)
+  const sbStandalone = createCombinedGasSandbox(null, magnifierSrc, prodSheetInit, { customDriveMap: prodDriveMap });
+  const magSheet = sbStandalone.fakeSs.getSheetByName('고마워톡_통합관제탑');
+  const magMigRes = sbStandalone.box.magMigrateStandalone_(magSheet);
+  const magRows = sbStandalone.sheetData['고마워톡_통합관제탑'].slice(4).filter(r => r && r.some(v => v !== '' && v !== false));
+  const magMin = magRows.find(r => r[2] === '민건홍');
+  const magKim = magRows.find(r => r[2] === '김정은');
+  assert(magMigRes.ok === true && magMigRes.beforeCount === 7 && magMigRes.afterCount === 7 && magRows.length === 7 && /^백업_V23_\d{8}_\d{4}$/.test(magMigRes.backupSheetName),
+    'Standalone Sheet_ControlTower_Magnifier.gs migration creates backup tab and preserves 7->7 rows');
+  assert(!!magMin && !!magKim && magMin[1] === '👑 마스터' && magKim[1] === '👑 마스터' && magMin[6] === '0/10회' && magKim[6] === '2/10회',
+    'Standalone magnifier sorting isolates blank-channel PRO partners (마스터 유지 · 쿼터 비합산)');
+
+  // Verify Node fallback date formatting when Utilities is undefined
+  const nodeDateBox = { Date, Math, JSON, Number, String, Boolean, Array, Object, RegExp, Error, parseInt, parseFloat, isNaN, isFinite };
+  vm.createContext(nodeDateBox);
+  vm.runInContext(backendSrc, nodeDateBox);
+  const kstDateStr = nodeDateBox.formatCellTimestamp_(new Date('2026-12-09T05:30:00Z'));
+  const kstYmStr = nodeDateBox.normalizeYearMonth_(new Date('2026-12-09T05:30:00Z'));
+  assert(kstDateStr === '2026-12-09 14:30' && kstYmStr === '2026-12',
+    'Node fallback KST Date formatting works without GAS Utilities (date=' + kstDateStr + ', ym=' + kstYmStr + ')');
+
+  // Verify deleteColumns failure resilience (e.g. merged banner cells in rows 1~3) still preserves 7->7 rows cleanly
+  const sbMerged = createCombinedGasSandbox(backendSrc, magnifierSrc, prodSheetInit, { customDriveMap: prodDriveMap });
+  const mergedSheet = sbMerged.fakeSs.getSheetByName('고마워톡_통합관제탑');
+  mergedSheet.deleteColumns = () => { throw new Error('Cannot delete columns across merged cells'); };
+  const mergedMig = sbMerged.box.migrateControlTowerToSimpleV5(mergedSheet);
+  const mergedRows = sbMerged.sheetData['고마워톡_통합관제탑'].slice(4).filter(r => r && r.some(v => v !== '' && v !== false));
+  assert(mergedMig.ok === true && mergedMig.beforeCount === 7 && mergedMig.afterCount === 7 && mergedRows.length === 7,
+    'Migration survives deleteColumns error (merged cells) by clearing cols 13+ and keeping all 7/7 rows intact');
+
+  // Verify LandingBuilder.html top cockpit badge V5.4 & preserved gmt-hitl-v5.2 / GOMAWARTALK_COCKPIT_SPEC protocol
+  assert(lbHtml.includes('고마워톡 조종석 <small>V5.4</small>'), 'LandingBuilder.html top cockpit badge updated to V5.4');
+  assert(lbHtml.includes('gmt-hitl-v5.2') && lbHtml.includes('GOMAWARTALK_COCKPIT_SPEC'), 'LandingBuilder.html preserves gmt-hitl-v5.2 & GOMAWARTALK_COCKPIT_SPEC schema identifiers');
 
   logs.push('\n=== V5.4 SUMMARY: ' + pass + ' PASS / ' + fail + ' FAIL ===');
   process.stdout.write(logs.join('\n') + '\n');

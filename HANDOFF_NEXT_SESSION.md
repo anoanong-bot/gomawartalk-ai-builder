@@ -1,11 +1,11 @@
 # 🤝 다음 세션 인수인계서 (`HANDOFF_NEXT_SESSION.md`)
 
-- **최종 갱신일시:** 2026-12-09 (KST · **V5.4 관제탑 시트 & 백엔드 5대 구조 개편 완료: PRO 마스터·관리자 역할 분리 & 채널 단위 10회 합산 쿼터 · 동일 채널 연속 배치 및 마스터(위)➔관리자(아래) 자동 정렬 · 카톡 닉네임 전면 표시 & 심플 11열(+숨김 `_SYS_META`) 다이어트 · 동적 헤더 탐색 & 업그레이드된 `[🔍 상세]` 모달 · 무손실 V5 마이그레이션(`migrateControlTowerToSimpleV5`)**)
+- **최종 갱신일시:** 2026-12-09 (KST · **V5.4 최종 핫픽스 & 마감 완료: 실서버 V2.3 19열 시트 무손실 마이그레이션 2중 안전장치(자동 백업 탭 `백업_V23_YYYYMMDD_HHmm` + `beforeCount !== afterCount` 무결성 가드) · `Date`/`Number`/`Boolean` 런타임 타입 및 구 유효성 검사 충돌 근본 수정 · 공백 `채널명` 행 독립 분리(`__unassigned_*`) & 공백 `접수일시` 안전 정렬 · 조종석 상단 배지 `V5.4` 갱신**)
 - **기준 버전:** Master PRD V5.4 / `Backend_Proxy.gs` V5.4 / `Sheet_ControlTower_Magnifier.gs` V5.4 / `InterviewBot.html` V5.4 / `LandingBuilder.html` V5.4 / `engines/RagInterviewEngine.js` V5.3 / `engines/ImageCapturer.js` V5.2.5 / `Proposal.html` V4.6 / `assets/gomawar-hand-only.png` V4.4.2 / `data/GomawartalkManual.js` V4.2
 - **본체 프로젝트 완공 목표일:** **2026년 11월 30일(월)** *(개발 팀장님 본체 어드민 내 구글 폼·시트 연동 마감일 **12월 7일**과 별도 구분)*
 - **핵심 워크스페이스:** `c:\gomawartalk-ai-builder`
 - **실서버 배포 URL:** `https://anoanong-bot.github.io/gomawartalk-ai-builder/`
-- **코드 검증 상태:** 전 수정 파일(`Backend_Proxy.gs`, `Sheet_ControlTower_Magnifier.gs`, `InterviewBot.html`, `LandingBuilder.html`) V8 구문 · 백틱 0건 · 보안(비밀키 0건, 금지어 0건, 구형 텍스트 모델 0건) 통과 · **`tests/test_v54_control_tower_overhaul.js`(62/62 PASS)** · **`tests/test_v45_token_guard_and_billing.js`(78/78 PASS)** · **`tests/test_v53_zero_dna_and_ux_overhaul.js`(59/59 PASS)** · **`tests/test_v40_essence_upgrade.js`(236/236 PASS)** · **`tests/test_v491_interviewbot_overhaul.js`(56/56 PASS)**
+- **코드 검증 상태:** 전 수정 파일(`Backend_Proxy.gs`, `Sheet_ControlTower_Magnifier.gs`, `InterviewBot.html`, `LandingBuilder.html`) V8 구문 · 백틱 0건 · 보안(비밀키 0건, 금지어 0건, 구형 텍스트 모델 0건) 통과 · **`tests/test_v54_control_tower_overhaul.js`(83/83 PASS)** · **`tests/test_v45_token_guard_and_billing.js`(78/78 PASS)** · **`tests/test_v53_zero_dna_and_ux_overhaul.js`(59/59 PASS)** · **`tests/test_v40_essence_upgrade.js`(236/236 PASS)** · **`tests/test_v491_interviewbot_overhaul.js`(56/56 PASS)**
 
 ---
 
@@ -1009,7 +1009,25 @@
   - `migrateControlTowerToSimpleV5()` 구현 및 상단 메뉴 `[✨ 관제탑 심플 컬럼 마이그레이션 (데이터 보존)]` 등록(`setupV23ControlTowerSheet`도 V5 스키마 생성).
   - `tests/test_v54_control_tower_overhaul.js` **62/62 PASS**, `test_v45` **78/78 PASS**, `test_v53` **59/59 PASS**, `test_v40` **236/236 PASS**, `test_v491` **56/56 PASS**.
 
+---
+
+## 36. [2026-12-09 V5.4 최종 핫픽스 & 마감 완료] 실서버 V2.3 19열 마이그레이션 누락 근본 수정 · 공백 채널 분리 가드 · 조종석 `V5.4` 배지 갱신 (`Backend_Proxy.gs` · `Sheet_ControlTower_Magnifier.gs` · `LandingBuilder.html` · `tests/test_v54_control_tower_overhaul.js`)
+
+### 완료된 기능
+- **[핫픽스 1] 실서버 V2.3 19열 마이그레이션 누락 근본 수정 & 2중 안전장치 (`Backend_Proxy.gs` · `Sheet_ControlTower_Magnifier.gs`):**
+  - **2중 안전장치 구축:** 원본 수정 전 `백업_V23_YYYYMMDD_HHmm` 백업 탭 자동 복제(`sheet.copyTo(ss)`) + 변환 전/후 유효 행 수 일치 검증(`afterCount !== beforeCount` 시 덮어쓰기 즉시 중단·경고) 적용(V5 시트 재실행 시에도 안전 동작).
+  - **런타임 타입 & 유효 행 판별 보강:** JS `Date` 객체(`Asia/Seoul` `Utilities.formatDate` 우선 + Node UTC+9 폴백), 숫자형 `kakao_user_id`/사용횟수, 체크박스 `Boolean(false/true)` 분리 처리. `실명`, `전화번호`, `kakao_user_id`, `접수일시`, `파일ID`, `드라이브JSON링크`, `고객1회수정메모`, `진행상태·회로차단로그` 등 식별·비즈니스 값 기반 유효 행 판별로 사전 등록 유료 고객·`ADMIN_LOCAL_TEST`·동명이인(`최성민` 다중 행) 100% 보존 및 빈 템플릿 행 정확히 제외.
+  - **구 유효성 검사·컬럼 삭제 충돌 해결:** 쓰기 전 `clearDataValidations()`로 구 V2.3 엄격 드롭다운(구 `F열 Pro` · 구 `K열 세팅확정상태` ➔ 현 `K열 비고`) 선제 해제, 병합 셀 등으로 `deleteColumns` 실패 시 13열+ 강제 정리 및 고정 12열 스키마(`buildFixedV5Schema_`) 직렬화로 행 유실 원천 차단.
+  - **채널명 자동 복원 & 기존 정보 100% 보존:** `'Pro'` ➔ `'PRO'` 정규화, `파일ID` 존재 행은 `try/catch` 내 드라이브 JSON(`brand.name` 등)에서 `채널명`·`카톡 닉네임` 복원, `채널명` 공백+`업종` 존재+`비고` 공백 시 `[업종: ...]` 표기, `_SYS_META`에 `industry`, `proposalUrl`, `revisionMemo`, `driveLink`, `fileId`, `statusLog`, `totalUsage`, `monthlyUsage`, `lastUsedMonth` 보관.
+- **[핫픽스 2] `채널명` 공백 행 독립 분리 가드 & `접수일시` 공백 행 안전 정렬 (`Backend_Proxy.gs` · `Sheet_ControlTower_Magnifier.gs`):**
+  - `resolveChannelAndRoleForUser_`, `computeChannelUsageMap_`, `sortAndGroupControlTowerRows`(및 단독 돋보기 동등 함수)에서 공백 `채널명`을 공용 채널 그룹에서 완전 제외하고 행별 고유 폴백 키(`__unassigned_<kakaoId || phone || rowIndex>`)로 독립 처리(사전 등록 PRO 고객 간 쿼터 합산·`↳ 관리자` 강제 전환 차단).
+  - `serializeControlRow_`의 빈 `접수일시` 자동 덮어쓰기 제거 및 `Number.isFinite` 기반 `0` 폴백 정렬로 `접수일시` 공백 사전 등록 행이 날짜 행 하단에 원래 등록순으로 안정 배치.
+- **[핫픽스 3] 조종석 상단 UI 버전 배지 `V5.4` 갱신 (`LandingBuilder.html`):**
+  - 좌측 상단 `고마워톡 조종석 <small>V5.4</small>`로 업데이트 (`gmt-hitl-v5.2`, `GOMAWARTALK_COCKPIT_SPEC` 프로토콜 100% 보존).
+- **실서버 미러링 회귀 테스트 & 전체 5대 스위트 통과:**
+  - `tests/test_v54_control_tower_overhaul.js` **83/83 PASS** (실서버 V2.3 19열 7행→7행 보존, 자동 백업 탭, 공백 채널 PRO 마스터 독립, `deleteColumns` 오류 복원, 단독 돋보기 패리티, Node 날짜 폴백, 조종석 `V5.4` 배지 포함), `test_v53` **59/59 PASS**, `test_v45` **78/78 PASS**, `test_v40` **236/236 PASS**, `test_v491` **56/56 PASS** (**총 512/512 PASS · 0 FAIL**).
+
 ### 다음 세션 체크리스트
-- [ ] **1순위 (GAS 실서버 반영) — Apps Script에 최신 `Backend_Proxy.gs` & `Sheet_ControlTower_Magnifier.gs` 반영 및 웹앱 새 버전 배포 ➔ 구글 시트 상단 `🔍 관제탑 돋보기` 메뉴에서 `[✨ 관제탑 심플 컬럼 마이그레이션 (데이터 보존)]` 및 `[⚙️ 돋보기·자동정렬 트리거 설치]` 1회 실행**
-- [ ] **2순위 — GitHub Desktop `Push origin` 후 실서버 카카오 로그인(`카톡 닉네임` 표시) 및 조종석 `유료 파트너 접수 목록 새로고침` 실동작 점검**
+- [ ] **1순위 (GAS 실서버 반영) — Apps Script에 최신 `Backend_Proxy.gs` & `Sheet_ControlTower_Magnifier.gs` 반영 및 웹앱 새 버전 배포 ➔ 복원된 `고마워톡_통합관제탑`(V2.3 19열) 시트에서 `[✨ 관제탑 심플 컬럼 마이그레이션 (데이터 보존)]` 실행 ➔ 자동 생성된 `백업_V23_*` 탭과 7행 전원 보존 여부 최종 육안 확인**
+- [ ] **2순위 — GitHub Desktop `Push origin` 후 실서버 조종석 `V5.4` 배지 및 `유료 파트너 접수 목록 새로고침`, 카카오 로그인 `카톡 닉네임` 표시 실동작 점검**
 - [ ] **3순위 — Wave 1 외부 스토어 공식 앱(Track B) 착수 준비**

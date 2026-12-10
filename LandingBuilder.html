@@ -1136,7 +1136,7 @@ body:not(.wz-on) .wz-only{display:none}
 .pe-common-section-title{display:none}
 html.embed-partner-preview{width:100%!important;max-width:100%!important;overflow-x:hidden!important;box-sizing:border-box!important}
 body.embed-partner-preview{background:transparent!important;overflow-x:hidden!important;overflow-y:hidden!important;width:100%!important;max-width:100%!important;min-height:0!important;height:auto!important;margin:0!important;padding:0!important;box-sizing:border-box!important}
-body.embed-partner-preview.is-awaiting-render #tab1{opacity:0!important;pointer-events:none!important}
+body.embed-partner-preview.is-awaiting-render #tab1{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
 body.embed-partner-preview #nav,
 body.embed-partner-preview #side,
 body.embed-partner-preview #side-edge-toggle,
@@ -12104,6 +12104,12 @@ function notifyPartnerPreviewHeight(force) {
   const bodyH = (document.body && document.body.scrollHeight) ? Math.ceil(document.body.scrollHeight) : 0;
   const nextH = Math.max(320, rectH, mainH, bodyH) + 16;
   const anchors = collectPartnerPreviewSectionAnchors();
+  const sectionOffsets = {};
+  if (anchors.thumb && typeof anchors.thumb.top === 'number') sectionOffsets.thumb = anchors.thumb.top;
+  for (let step = 1; step <= 5; step++) {
+    const a = anchors['block' + step];
+    if (a && typeof a.top === 'number') sectionOffsets['sec' + step] = a.top;
+  }
   if (force || Math.abs(nextH - lastPartnerPreviewHeight) >= 2) {
     lastPartnerPreviewHeight = nextH;
     try {
@@ -12112,6 +12118,7 @@ function notifyPartnerPreviewHeight(force) {
           type: 'GMT_PARTNER_PREVIEW_HEIGHT',
           height: nextH,
           anchors: anchors,
+          sectionOffsets: sectionOffsets,
           rendered: partnerPreviewRenderedOnce
         }, getPartnerPreviewTargetOrigin());
       }

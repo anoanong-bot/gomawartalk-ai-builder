@@ -7062,9 +7062,9 @@ html.flag-hide-final-photo #stage4-photo-card,
   .pe-mode-seg { min-width: 46px; padding: 0 9px; font-size: 12px; }
 }
 .pe-mirror-wrap { position: relative; background: transparent; border: none; border-radius: 0; padding: 0; overflow: hidden; }
-.pe-mirror-loading { padding: 28px 6px 32px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.pe-mirror-loading { min-height: 320px; padding: 28px 6px 32px; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; }
 .pe-mirror-loading[hidden] { display: none !important; }
-.pe-loading-card { width: 100%; max-width: 340px; padding: 18px 16px; border-radius: 14px; background: #F9FAFB; border: 1px solid #E5E7EB; display: flex; flex-direction: column; gap: 10px; box-sizing: border-box; }
+.pe-loading-card { width: 100%; max-width: 340px; padding: 18px 16px; border-radius: 14px; background: #F8FAFC; border: 1px solid #E5E7EB; display: flex; flex-direction: column; gap: 10px; box-sizing: border-box; }
 .pe-loading-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .pe-loading-label { font-size: 13.5px; font-weight: 700; color: #111827; letter-spacing: -0.02em; line-height: 1.4; text-align: left; }
 .pe-loading-pct { font-size: 12.5px; font-weight: 800; color: #182232; font-variant-numeric: tabular-nums; flex-shrink: 0; }
@@ -7479,7 +7479,7 @@ html.flag-hide-final-photo #stage4-photo-card,
               <div class="pe-mirror-loading" id="pe-mirror-loading" role="status" aria-live="polite" aria-busy="true">
                 <div class="pe-loading-card">
                   <div class="pe-loading-head">
-                    <span class="pe-loading-label" id="pe-mirror-loading-label">캠페인 시안을 불러오는 중입니다...</span>
+                    <span class="pe-loading-label" id="pe-mirror-loading-label">시안을 불러오고 있습니다...</span>
                     <span class="pe-loading-pct" id="pe-mirror-loading-pct">18%</span>
                   </div>
                   <div class="pe-loading-bar-track" id="pe-mirror-loading-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="18">
@@ -8452,8 +8452,10 @@ const ST = {
     mirrorReady: false,
     mirrorRendered: false,
     loadingTimer: null,
+    loadingFallbackTimer: null,
     loadingPct: 0,
     previewAnchors: {},
+    previewSectionOffsets: {},
     lastActiveEditAnchor: '',
     lastReplacedPhotoAnchor: '',
     pendingPreviewScrollAnchor: null,
@@ -18901,6 +18903,10 @@ function clearPartnerMirrorLoadingTimer() {
     try { clearInterval(ST.selfEdit.loadingTimer); } catch (e) {}
     ST.selfEdit.loadingTimer = null;
   }
+  if (ST.selfEdit.loadingFallbackTimer) {
+    try { clearTimeout(ST.selfEdit.loadingFallbackTimer); } catch (e) {}
+    ST.selfEdit.loadingFallbackTimer = null;
+  }
 }
 
 function updatePartnerMirrorLoadingBar(pct, label, opts) {
@@ -18919,9 +18925,9 @@ function updatePartnerMirrorLoadingBar(pct, label, opts) {
     if (ld.dataset) ld.dataset.loadingPct = String(nextPct);
   }
   if (lblEl) {
-    lblEl.textContent = label || '캠페인 시안을 불러오는 중입니다...';
+    lblEl.textContent = label || '시안을 불러오고 있습니다...';
   } else if (ld && !barEl) {
-    ld.textContent = label || '캠페인 시안을 불러오는 중입니다...';
+    ld.textContent = label || '시안을 불러오고 있습니다...';
   }
   if (pctEl) {
     pctEl.textContent = options.isError ? '오류' : (nextPct + '%');
@@ -18941,7 +18947,7 @@ function startPartnerMirrorLoadingBar(initialLabel) {
   if (iframe && iframe.classList) {
     iframe.classList.add('is-loading');
   }
-  updatePartnerMirrorLoadingBar(18, initialLabel || '캠페인 시안을 불러오는 중입니다...', { isError: false });
+  updatePartnerMirrorLoadingBar(18, initialLabel || '시안을 불러오고 있습니다...', { isError: false });
   if (typeof setInterval === 'function') {
     ST.selfEdit.loadingTimer = setInterval(() => {
       if (ST.selfEdit.mirrorRendered || ST.selfEdit.forbidden || ST.stage !== 'self-edit') {
@@ -18952,7 +18958,7 @@ function startPartnerMirrorLoadingBar(initialLabel) {
       if (cur < 88) {
         const step = cur < 52 ? 12 : (cur < 76 ? 7 : 3);
         const next = Math.min(88, cur + step);
-        const msg = next >= 60 ? '실물 썸네일과 신청페이지를 렌더링하는 중입니다...' : '캠페인 시안을 불러오는 중입니다...';
+        const msg = next >= 60 ? '실물 썸네일과 신청페이지를 렌더링하는 중입니다...' : '시안을 불러오고 있습니다...';
         updatePartnerMirrorLoadingBar(next, msg, { isError: false });
       } else {
         clearPartnerMirrorLoadingTimer();
@@ -18960,6 +18966,17 @@ function startPartnerMirrorLoadingBar(initialLabel) {
     }, 320);
     if (ST.selfEdit.loadingTimer && typeof ST.selfEdit.loadingTimer.unref === 'function') {
       ST.selfEdit.loadingTimer.unref();
+    }
+  }
+  if (typeof setTimeout === 'function') {
+    ST.selfEdit.loadingFallbackTimer = setTimeout(() => {
+      ST.selfEdit.loadingFallbackTimer = null;
+      if (!ST.selfEdit.mirrorRendered && !ST.selfEdit.forbidden && ST.stage === 'self-edit') {
+        finishPartnerMirrorLoadingBar();
+      }
+    }, 4000);
+    if (ST.selfEdit.loadingFallbackTimer && typeof ST.selfEdit.loadingFallbackTimer.unref === 'function') {
+      ST.selfEdit.loadingFallbackTimer.unref();
     }
   }
 }
@@ -19229,8 +19246,19 @@ function handlePartnerPreviewIframeMessage(e) {
     const h = Math.max(320, Math.ceil(Number(d.height) || 600));
     const iframe = $('#pe-landing-mirror-iframe');
     if (iframe) iframe.style.height = h + 'px';
+    if (d.sectionOffsets && typeof d.sectionOffsets === 'object') {
+      ST.selfEdit.previewSectionOffsets = d.sectionOffsets;
+    }
     if (d.anchors && typeof d.anchors === 'object') {
       ST.selfEdit.previewAnchors = d.anchors;
+    } else if (d.sectionOffsets && typeof d.sectionOffsets === 'object') {
+      const synth = {};
+      if (typeof d.sectionOffsets.thumb === 'number') synth.thumb = { top: d.sectionOffsets.thumb, height: 220 };
+      for (let step = 1; step <= 5; step++) {
+        const off = d.sectionOffsets['sec' + step];
+        if (typeof off === 'number') synth['block' + step] = { top: off, height: 240 };
+      }
+      ST.selfEdit.previewAnchors = synth;
     }
     if (ST.selfEdit.campaign || d.rendered !== false) {
       finishPartnerMirrorLoadingBar();
@@ -19593,7 +19621,7 @@ async function openPartnerSelfEditorByFileId(fileId) {
   if ($('#pe-forbidden-wrap')) $('#pe-forbidden-wrap').hidden = true;
   if ($('#pe-editor-body')) $('#pe-editor-body').hidden = false;
   setPartnerScrollTopInstant(getPartnerScrollContainer(), 0);
-  startPartnerMirrorLoadingBar('캠페인 시안을 불러오는 중입니다...');
+  startPartnerMirrorLoadingBar('시안을 불러오고 있습니다...');
   switchPartnerEditTab('tab1');
 
   const proxyUrl = getProxyUrl();
@@ -19662,9 +19690,9 @@ function renderPartnerSelfEditor() {
 
   if ($('#pe-sec-landing')) {
     $('#pe-sec-landing').innerHTML =
-      '<div class="pe-common-section-title is-thumb" id="pe-edit-title-thumb" data-pe-edit-anchor="thumb">썸네일</div>' +
-      '<details class="pe-acc-card" data-pe-edit-anchor="thumb" open>' +
-        '<summary class="pe-acc-summary">썸네일 · 어드민 제목 (30자 카운터)</summary>' +
+      '<div class="pe-common-section-title is-thumb" id="pe-edit-title-thumb" data-pe-edit-anchor="thumb" data-pe-section="thumb">썸네일</div>' +
+      '<details class="pe-acc-card" data-pe-edit-anchor="thumb" data-pe-section="thumb" open>' +
+        '<summary class="pe-acc-summary">썸네일 · 기본 제목</summary>' +
         '<div class="pe-acc-body">' +
           '<div class="pe-field">' +
             '<div class="pe-label-row"><label for="pe-admin-title">신청페이지 타이틀 (30자 제한)</label><span class="pe-guide" id="pe-admin-title-cnt">' + adminTitle.length + ' / 30자</span></div>' +
@@ -19677,7 +19705,7 @@ function renderPartnerSelfEditor() {
         '</div>' +
       '</details>' +
       '<div class="pe-common-section-title is-landing" id="pe-edit-title-landing" data-pe-edit-anchor="landing">신청페이지</div>' +
-      '<details class="pe-acc-card" data-pe-edit-anchor="block1">' +
+      '<details class="pe-acc-card" data-pe-edit-anchor="block1" data-pe-section="sec1">' +
         '<summary class="pe-acc-summary">1단 · 히어로</summary>' +
         '<div class="pe-acc-body">' +
           '<div class="pe-field"><div class="pe-label-row"><label for="pe-b1-tag">히어로 상단 배지</label><span class="pe-guide">권장 18자 이내</span></div>' +
@@ -19688,7 +19716,7 @@ function renderPartnerSelfEditor() {
             '<textarea class="pe-textarea" id="pe-b1-sub" rows="2">' + esc(b1.subtitle || thumb.subtext || '') + '</textarea></div>' +
         '</div>' +
       '</details>' +
-      '<details class="pe-acc-card" data-pe-edit-anchor="block2">' +
+      '<details class="pe-acc-card" data-pe-edit-anchor="block2" data-pe-section="sec2">' +
         '<summary class="pe-acc-summary">2단 · 공감·고민</summary>' +
         '<div class="pe-acc-body">' +
           '<div class="pe-field"><div class="pe-label-row"><label for="pe-b2-title">2단 제목</label><span class="pe-guide">권장 24자 이내</span></div>' +
@@ -19703,7 +19731,7 @@ function renderPartnerSelfEditor() {
             '<input type="text" class="pe-input" id="pe-b2-quote" value="' + esc(b2.bottom_quote || '') + '"></div>' +
         '</div>' +
       '</details>' +
-      '<details class="pe-acc-card" data-pe-edit-anchor="block3">' +
+      '<details class="pe-acc-card" data-pe-edit-anchor="block3" data-pe-section="sec3">' +
         '<summary class="pe-acc-summary">3단 · 핵심 가이드</summary>' +
         '<div class="pe-acc-body">' +
           '<div class="pe-field"><div class="pe-label-row"><label for="pe-b3-title">3단 제목</label></div>' +
@@ -19714,7 +19742,7 @@ function renderPartnerSelfEditor() {
           ).join('') +
         '</div>' +
       '</details>' +
-      '<details class="pe-acc-card" data-pe-edit-anchor="block4">' +
+      '<details class="pe-acc-card" data-pe-edit-anchor="block4" data-pe-section="sec4">' +
         '<summary class="pe-acc-summary">4단 · 전문가 소개</summary>' +
         '<div class="pe-acc-body">' +
           '<div class="pe-field"><div class="pe-label-row"><label for="pe-b4-title">4단 제목</label></div>' +
@@ -19731,7 +19759,7 @@ function renderPartnerSelfEditor() {
             '<input type="text" class="pe-input" id="pe-b4-quote" value="' + esc(prof.quote || '') + '"></div>' +
         '</div>' +
       '</details>' +
-      '<details class="pe-acc-card" data-pe-edit-anchor="block5">' +
+      '<details class="pe-acc-card" data-pe-edit-anchor="block5" data-pe-section="sec5">' +
         '<summary class="pe-acc-summary">5단 · 신청 안내</summary>' +
         '<div class="pe-acc-body">' +
           '<div class="pe-field"><div class="pe-label-row"><label for="pe-b5-notice">안내 문구</label></div>' +
@@ -20394,12 +20422,14 @@ if ($('#pe-editor-body')) {
   };
   $('#pe-editor-body').addEventListener('input', onPartnerEditorFieldEvent);
   $('#pe-editor-body').addEventListener('change', onPartnerEditorFieldEvent);
-  $('#pe-editor-body').addEventListener('focusin', e => {
+  const trackActiveEditAnchor = e => {
     const anchorHost = e && e.target && e.target.closest && e.target.closest('[data-pe-edit-anchor]');
     if (anchorHost) {
       ST.selfEdit.lastActiveEditAnchor = anchorHost.getAttribute('data-pe-edit-anchor') || '';
     }
-  });
+  };
+  $('#pe-editor-body').addEventListener('focusin', trackActiveEditAnchor);
+  $('#pe-editor-body').addEventListener('click', trackActiveEditAnchor);
 }
 if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
   window.addEventListener('message', handlePartnerPreviewIframeMessage);

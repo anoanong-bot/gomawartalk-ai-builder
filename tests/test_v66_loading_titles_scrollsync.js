@@ -548,8 +548,13 @@ async function run() {
     botHtml.includes('role="progressbar"') &&
     botHtml.includes('id="pe-mirror-loading-fill"') &&
     botHtml.includes('id="pe-mirror-loading-pct"') &&
+    botHtml.includes('시안을 불러오고 있습니다...') &&
+    botHtml.includes('min-height: 320px') &&
+    botHtml.includes('background: #F8FAFC') &&
+    botHtml.includes('loadingFallbackTimer') &&
+    lbHtml.includes('opacity:0!important;visibility:hidden!important;pointer-events:none!important') &&
     botHtml.includes('class="pe-mirror-iframe is-loading"'),
-    'InterviewBot.html upgrades #pe-mirror-loading to monochrome progress loading bar & starts iframe with .is-loading'
+    'InterviewBot.html upgrades #pe-mirror-loading to #F8FAFC min-320px progress loading bar with 4s fallback & LandingBuilder hides awaiting render with opacity:0 + visibility:hidden'
   );
   assert(
     lbSb.bodyEl.classList.contains('is-awaiting-render'),
@@ -565,22 +570,27 @@ async function run() {
 
   lbSb.sandbox.LB.renderPartnerPreviewCampaign(createSampleCampaignJson());
   const heightMsgs = lbSb.posted.filter(p => p.msg && p.msg.type === 'GMT_PARTNER_PREVIEW_HEIGHT');
+  const lastHeightMsg = heightMsgs[heightMsgs.length - 1] && heightMsgs[heightMsgs.length - 1].msg;
   assert(
     !lbSb.bodyEl.classList.contains('is-awaiting-render') &&
     heightMsgs.length >= 1 &&
-    heightMsgs[heightMsgs.length - 1].msg.rendered === true &&
-    heightMsgs[heightMsgs.length - 1].msg.anchors &&
-    heightMsgs[heightMsgs.length - 1].msg.anchors.thumb &&
-    heightMsgs[heightMsgs.length - 1].msg.anchors.landing &&
-    heightMsgs[heightMsgs.length - 1].msg.anchors.block1 &&
-    heightMsgs[heightMsgs.length - 1].msg.anchors.block5,
-    'LandingBuilder real render removes .is-awaiting-render and posts GMT_PARTNER_PREVIEW_HEIGHT with rendered=true & full section anchors'
+    lastHeightMsg.rendered === true &&
+    lastHeightMsg.anchors &&
+    lastHeightMsg.anchors.thumb &&
+    lastHeightMsg.anchors.landing &&
+    lastHeightMsg.anchors.block1 &&
+    lastHeightMsg.anchors.block5 &&
+    lastHeightMsg.sectionOffsets &&
+    typeof lastHeightMsg.sectionOffsets.thumb === 'number' &&
+    typeof lastHeightMsg.sectionOffsets.sec1 === 'number' &&
+    typeof lastHeightMsg.sectionOffsets.sec5 === 'number',
+    'LandingBuilder real render removes .is-awaiting-render and posts GMT_PARTNER_PREVIEW_HEIGHT with rendered=true, anchors & sectionOffsets (thumb, sec1~sec5)'
   );
 
   const botSb = bootInterviewBotSandbox();
   // Simulate premature rendered:false message before campaign is loaded
   botSb.st().selfEdit.campaign = null;
-  botSb.api.startPartnerMirrorLoadingBar('캠페인 시안을 불러오는 중입니다...');
+  botSb.api.startPartnerMirrorLoadingBar('시안을 불러오고 있습니다...');
   assert(
     botSb.elMap['pe-mirror-loading'].hidden === false &&
     botSb.elMap['pe-mirror-loading-fill'].style.width === '18%' &&
@@ -653,12 +663,15 @@ async function run() {
   );
   const editLandingHtml = botSb.elMap['pe-sec-landing'].innerHTML;
   assert(
-    editLandingHtml.includes('id="pe-edit-title-thumb" data-pe-edit-anchor="thumb">썸네일</div>') &&
+    editLandingHtml.includes('id="pe-edit-title-thumb" data-pe-edit-anchor="thumb" data-pe-section="thumb">썸네일</div>') &&
     editLandingHtml.includes('id="pe-edit-title-landing" data-pe-edit-anchor="landing">신청페이지</div>') &&
-    editLandingHtml.includes('data-pe-edit-anchor="block1"') &&
-    editLandingHtml.includes('data-pe-edit-anchor="block5"') &&
+    editLandingHtml.includes('<summary class="pe-acc-summary">썸네일 · 기본 제목</summary>') &&
+    !editLandingHtml.includes('어드민 제목 (30자 카운터)') &&
+    editLandingHtml.includes('id="pe-admin-title-cnt"') &&
+    editLandingHtml.includes('data-pe-edit-anchor="block1" data-pe-section="sec1"') &&
+    editLandingHtml.includes('data-pe-edit-anchor="block5" data-pe-section="sec5"') &&
     botSb.elMap['pe-sec-photos'].innerHTML.includes('data-pe-edit-anchor="photos"'),
-    'InterviewBot.html Tab 1 Edit mode renders matching [썸네일] / [신청페이지] common titles & section anchors (block1~5, photos)'
+    'InterviewBot.html Tab 1 Edit mode renders matching [썸네일] / [신청페이지] common titles, partner-friendly [썸네일 · 기본 제목], 30-char counter & data-pe-section anchors (thumb, sec1~sec5, photos)'
   );
 
   // [4] Bidirectional Scroll Sync (보기 <-> 수정 동일 영역 스크롤 동기화)

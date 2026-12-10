@@ -8565,6 +8565,7 @@
           : (a3.button_name ? [{ name: peCleanStr(a3.button_name), url: peCleanStr(a3.button_url || '') }] : []);
         slots.push({
           slotId: 'tab3',
+          scope: 'tab3',
           pathPrefix: 'alimtalk.tab3.variables',
           label: '③ 신청직후 첫 알림톡',
           templateId: peCleanStr(a3.template_id),
@@ -8837,7 +8838,18 @@
       }
       if (L.block2 && typeof L.block2 === 'object') {
         if (L.block2.title !== undefined) b2.title = cleanVal(L.block2.title);
-        if (Array.isArray(L.block2.items)) b2.items = L.block2.items.map(function (x) { return cleanVal(x); }).filter(Boolean);
+        if (Array.isArray(L.block2.items)) {
+          var prevB2Items = Array.isArray(b2.items) ? b2.items : [];
+          b2.items = L.block2.items.map(function (x, idx) {
+            var cleaned = cleanVal((x && typeof x === 'object') ? (x.text || x.title || '') : x);
+            if (!cleaned) return null;
+            var prev = prevB2Items[idx];
+            if (prev && typeof prev === 'object' && prev.icon) {
+              return Object.assign({}, prev, { text: cleaned });
+            }
+            return cleaned;
+          }).filter(Boolean);
+        }
         if (L.block2.lead !== undefined) b2.lead = cleanVal(L.block2.lead);
         if (L.block2.bottom_quote !== undefined) b2.bottom_quote = cleanVal(L.block2.bottom_quote);
       }

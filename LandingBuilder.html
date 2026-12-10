@@ -1125,6 +1125,68 @@ body:not(.wz-on) .wz-only{display:none}
 .cockpit-prompt-box:focus{outline:none;background:#fff;border-color:var(--purple)}
 .cockpit-export-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 @media(max-width:720px){.cockpit-export-btns{grid-template-columns:1fr}}
+
+/* ═════════ V6.2 파트너 전용 실물 미러 임베드 모드 (?embed=partner_preview) ═════════ */
+.embed-preview-section-lbl{display:none}
+body.embed-partner-preview{background:transparent!important;overflow:hidden!important;min-height:0!important;height:auto!important;margin:0!important;padding:0!important}
+body.embed-partner-preview #nav,
+body.embed-partner-preview #side,
+body.embed-partner-preview #side-edge-toggle,
+body.embed-partner-preview #tabbar,
+body.embed-partner-preview #ext-platform-banner,
+body.embed-partner-preview #quick-mode-banner,
+body.embed-partner-preview #qa-postit-banner,
+body.embed-partner-preview #partner-diff-banner,
+body.embed-partner-preview #tab1-partner-draft-card,
+body.embed-partner-preview #tab1-admin-text-card,
+body.embed-partner-preview #tab1-cockpit-panel,
+body.embed-partner-preview #tab2,
+body.embed-partner-preview #tab3,
+body.embed-partner-preview #tab4,
+body.embed-partner-preview #tab5,
+body.embed-partner-preview #ws-webzine,
+body.embed-partner-preview #ws-billing,
+body.embed-partner-preview #toasts,
+body.embed-partner-preview #visual-slot-studio-modal,
+body.embed-partner-preview #ai-cfg-modal,
+body.embed-partner-preview #ai-img-modal,
+body.embed-partner-preview .thumb-edit-pill,
+body.embed-partner-preview .thumb-kakao-safe-guide,
+body.embed-partner-preview .thumb-must-badge,
+body.embed-partner-preview .thumb-placeholder-overlay,
+body.embed-partner-preview #tab1-thumb-card .card-h,
+body.embed-partner-preview #tab1-thumb-card .field,
+body.embed-partner-preview #tab1-thumb-card .row,
+body.embed-partner-preview .tab1-preview-card>.card-h,
+body.embed-partner-preview .tab1-preview-stage>.hint,
+body.embed-partner-preview .tab1-preview-foot-hint,
+body.embed-partner-preview .lb-tools,
+body.embed-partner-preview .vslot-edit-pill,
+body.embed-partner-preview .vslot-must-overlay-badge,
+body.embed-partner-preview .vslot-placeholder-overlay,
+body.embed-partner-preview .partner-diff-inline-bar{display:none!important}
+body.embed-partner-preview #main{margin:0!important;padding:4px 0 8px!important;min-height:0!important;height:auto!important;overflow:visible!important;background:transparent!important;width:100%!important;max-width:100%!important}
+body.embed-partner-preview #ws-admin,
+body.embed-partner-preview #tab1{margin:0 auto!important;padding:0!important;max-width:100%!important;width:100%!important}
+body.embed-partner-preview #tab1-row1-grid,
+body.embed-partner-preview #tab1-row2-workspace{display:flex!important;flex-direction:column!important;align-items:center!important;gap:0!important;margin:0 auto 14px!important;width:100%!important;max-width:420px!important}
+body.embed-partner-preview #tab1-row2-workspace{margin-bottom:0!important}
+body.embed-partner-preview #tab1-thumb-card,
+body.embed-partner-preview #tab1-landing-preview-col,
+body.embed-partner-preview .tab1-preview-card{width:100%!important;max-width:420px!important;margin:0 auto!important;border:none!important;box-shadow:none!important;background:transparent!important;padding:0!important;overflow:visible!important}
+body.embed-partner-preview #tab1-thumb-card .card-b,
+body.embed-partner-preview .tab1-preview-stage{padding:0!important;background:transparent!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:8px!important;overflow:visible!important}
+body.embed-partner-preview .embed-preview-section-lbl{display:flex!important;align-items:center;justify-content:space-between;width:100%;max-width:375px;font-size:12.5px;font-weight:800;color:#475569;padding:2px 4px;box-sizing:border-box}
+body.embed-partner-preview .thumb-frame{max-width:375px!important;border-radius:14px!important;overflow:hidden!important;box-shadow:0 8px 22px rgba(15,23,42,.12)!important;border:1px solid #E2E8F0!important;cursor:default!important;pointer-events:none!important;margin:0 auto!important}
+body.embed-partner-preview #thumb{transform-origin:top left!important;pointer-events:none!important}
+body.embed-partner-preview #lz{border-radius:16px!important;overflow:hidden!important;box-shadow:0 8px 26px rgba(15,23,42,.10)!important;border:1px solid #E2E8F0!important;margin:0 auto!important}
+body.embed-partner-preview #lc,
+body.embed-partner-preview #lc *,
+body.embed-partner-preview #thumb,
+body.embed-partner-preview #thumb *{pointer-events:none!important;user-select:none!important;cursor:default!important}
+body.embed-partner-preview .ed:hover,
+body.embed-partner-preview .ed:focus,
+body.embed-partner-preview .lb:hover{outline:none!important;box-shadow:none!important;background-color:inherit}
 </style>
 </head>
 <body>
@@ -1279,6 +1341,7 @@ body:not(.wz-on) .wz-only{display:none}
           <span class="badge g" style="margin-left:auto">Pretendard 단일 서체</span>
         </div>
         <div class="card-b">
+          <div class="embed-preview-section-lbl"><span>🖼️ 공유 썸네일 미리보기</span><span>500×280 · 16:9</span></div>
           <div class="thumb-frame" id="thumb-frame-wrap" data-open-vstudio="thumb">
             <div class="thumb-kakao-safe-guide" id="thumb-kakao-safe-guide" data-html2canvas-ignore="true" aria-hidden="true">
               <span class="thumb-kakao-safe-line top" data-html2canvas-ignore="true"></span>
@@ -1363,6 +1426,7 @@ body:not(.wz-on) .wz-only{display:none}
             <span class="badge g" style="margin-left:auto">출고 1,000px</span>
           </div>
           <div class="tab1-preview-stage">
+            <div class="embed-preview-section-lbl"><span>📱 신청페이지 실물 미리보기</span><span>1단~5단 완성본</span></div>
             <div class="hint" style="margin-bottom:10px;text-align:center">글자 클릭 ➔ 직접 수정 · 사진 클릭 ➔ 스튜디오 · 블록 호버 ➔ 배경/항목 조작</div>
             <div id="lz"><div id="lc" class="landing-canvas-1000"></div></div>
             <div class="tab1-preview-foot-hint">↓ 이 아래에 고마워톡 자체 [신청하기] 버튼이 붙습니다 (가짜 상단 헤더 · 하단 신청 버튼 없음)</div>
@@ -11955,8 +12019,179 @@ function bind() {
   });
 }
 
+/* ═══════════════ V6.2 파트너 전용 실물 미러 임베드 모드 (?embed=partner_preview) ═══════════════ */
+const IS_PARTNER_PREVIEW_EMBED = (typeof location !== 'undefined') && /[?&]embed=partner_preview(?:&|$)/.test(location.search || '');
+let lastPartnerPreviewHeight = 0;
+let partnerPreviewHeightTimer = null;
+
+function isAllowedPartnerPreviewOrigin(origin) {
+  try {
+    const myOrigin = (typeof location !== 'undefined' && location.origin) ? String(location.origin) : '';
+    const evtOrigin = String(origin || '');
+    if (typeof location !== 'undefined' && location.protocol === 'file:') {
+      return evtOrigin === 'null' || evtOrigin === '' || evtOrigin === myOrigin;
+    }
+    if (!myOrigin || myOrigin === 'null') return false;
+    return evtOrigin === myOrigin;
+  } catch (err) {
+    return false;
+  }
+}
+
+function getPartnerPreviewTargetOrigin() {
+  try {
+    if (typeof location !== 'undefined' && location.protocol !== 'file:' && location.origin && location.origin !== 'null') {
+      return location.origin;
+    }
+  } catch (err) {}
+  return '*';
+}
+
+function stripPartnerPreviewInteractivity() {
+  if (!IS_PARTNER_PREVIEW_EMBED) return;
+  try {
+    document.querySelectorAll('[contenteditable]').forEach(el => {
+      el.removeAttribute('contenteditable');
+      el.setAttribute('aria-readonly', 'true');
+    });
+    const thumbPh = $('#thumb-placeholder-overlay');
+    if (thumbPh) thumbPh.hidden = true;
+    document.querySelectorAll('#lc .lb-tools, #lc .vslot-edit-pill, #lc .vslot-placeholder-overlay, #lc .vslot-must-overlay-badge').forEach(el => {
+      el.hidden = true;
+    });
+  } catch (err) {}
+}
+
+function applyPartnerPreviewResponsiveScale() {
+  if (!IS_PARTNER_PREVIEW_EMBED) return;
+  const docEl = document.documentElement;
+  const availW = (docEl && docEl.clientWidth) || (typeof window !== 'undefined' && window.innerWidth) || 375;
+  const targetW = Math.max(260, Math.min(375, availW - 8));
+
+  const thumbFrame = $('#thumb-frame-wrap');
+  const thumbEl = $('#thumb');
+  if (thumbFrame && thumbEl) {
+    const thumbScale = targetW / 500;
+    thumbEl.style.width = '500px';
+    thumbEl.style.height = '280px';
+    thumbEl.style.transformOrigin = 'top left';
+    thumbEl.style.transform = 'scale(' + thumbScale.toFixed(4) + ')';
+    thumbFrame.style.width = targetW + 'px';
+    thumbFrame.style.height = Math.round(280 * thumbScale) + 'px';
+  }
+
+  viewZoom = targetW / 1000;
+  applyZoom();
+}
+
+function notifyPartnerPreviewHeight(force) {
+  if (!IS_PARTNER_PREVIEW_EMBED) return 0;
+  applyPartnerPreviewResponsiveScale();
+  const tab1El = $('#tab1');
+  const mainEl = $('#main');
+  const rectH = (tab1El && typeof tab1El.getBoundingClientRect === 'function') ? Math.ceil(tab1El.getBoundingClientRect().height || 0) : 0;
+  const mainH = mainEl ? Math.ceil(mainEl.scrollHeight || 0) : 0;
+  const bodyH = (document.body && document.body.scrollHeight) ? Math.ceil(document.body.scrollHeight) : 0;
+  const nextH = Math.max(320, rectH, mainH, bodyH) + 16;
+  if (force || Math.abs(nextH - lastPartnerPreviewHeight) >= 2) {
+    lastPartnerPreviewHeight = nextH;
+    try {
+      if (typeof window !== 'undefined' && window.parent && window.parent !== window && typeof window.parent.postMessage === 'function') {
+        window.parent.postMessage({ type: 'GMT_PARTNER_PREVIEW_HEIGHT', height: nextH }, getPartnerPreviewTargetOrigin());
+      }
+    } catch (err) {}
+  }
+  return nextH;
+}
+
+function schedulePartnerPreviewHeightSync(force) {
+  if (!IS_PARTNER_PREVIEW_EMBED) return;
+  if (partnerPreviewHeightTimer) clearTimeout(partnerPreviewHeightTimer);
+  partnerPreviewHeightTimer = setTimeout(() => {
+    partnerPreviewHeightTimer = null;
+    notifyPartnerPreviewHeight(!!force);
+  }, 60);
+}
+
+function renderPartnerPreviewCampaign(campaignJson) {
+  if (!campaignJson || typeof campaignJson !== 'object') return false;
+  S = stateFromData(campaignJson, null);
+  renderBrand();
+  renderT1();
+  renderT2();
+  if (S.brand && S.brand.logo) {
+    applyNormalizedPartnerLogo(S.brand.logo, S.brand.logo_auto_clean !== false);
+  }
+  stripPartnerPreviewInteractivity();
+  applyPartnerPreviewResponsiveScale();
+
+  // 모든 이미지 로드 완료 시 높이 재계산
+  try {
+    const imgs = document.querySelectorAll('#thumb img, #lc img');
+    imgs.forEach(im => {
+      if (!im || im.dataset.peMirrorBound) return;
+      im.dataset.peMirrorBound = '1';
+      im.addEventListener('load', () => schedulePartnerPreviewHeightSync(true));
+      im.addEventListener('error', () => schedulePartnerPreviewHeightSync(true));
+    });
+  } catch (err) {}
+
+  notifyPartnerPreviewHeight(true);
+  if (typeof requestAnimationFrame === 'function') {
+    requestAnimationFrame(() => notifyPartnerPreviewHeight(true));
+  }
+  setTimeout(() => notifyPartnerPreviewHeight(true), 180);
+  return true;
+}
+
+function handlePartnerPreviewMessage(e) {
+  if (!IS_PARTNER_PREVIEW_EMBED || !e) return false;
+  if (!isAllowedPartnerPreviewOrigin(e.origin)) return false;
+  const d = e.data || {};
+  if (d.type === 'GMT_PARTNER_PREVIEW_RENDER' && d.campaign && typeof d.campaign === 'object') {
+    return renderPartnerPreviewCampaign(d.campaign);
+  }
+  if (d.type === 'GMT_PARTNER_PREVIEW_PING_HEIGHT') {
+    notifyPartnerPreviewHeight(true);
+    return true;
+  }
+  return false;
+}
+
 /* ═══════════════ 초기화 ═══════════════ */
 function init() {
+  if (IS_PARTNER_PREVIEW_EMBED) {
+    if (document.documentElement) document.documentElement.classList.add('embed-partner-preview');
+    if (document.body) document.body.classList.add('embed-partner-preview');
+    S = blankState();
+    stripPartnerPreviewInteractivity();
+    window.addEventListener('message', handlePartnerPreviewMessage);
+    window.addEventListener('resize', () => schedulePartnerPreviewHeightSync(true));
+    if (window.ResizeObserver) {
+      const ro = new ResizeObserver(() => schedulePartnerPreviewHeightSync(false));
+      if ($('#lc')) ro.observe($('#lc'));
+      if (document.body) ro.observe(document.body);
+    }
+    window.LB = {
+      IS_PARTNER_PREVIEW_EMBED,
+      isAllowedPartnerPreviewOrigin,
+      getPartnerPreviewTargetOrigin,
+      renderPartnerPreviewCampaign,
+      handlePartnerPreviewMessage,
+      applyPartnerPreviewResponsiveScale,
+      notifyPartnerPreviewHeight,
+      stripPartnerPreviewInteractivity,
+      state: () => S,
+      openState: d => renderPartnerPreviewCampaign(d)
+    };
+    try {
+      if (window.parent && window.parent !== window && typeof window.parent.postMessage === 'function') {
+        window.parent.postMessage({ type: 'GMT_PARTNER_PREVIEW_READY' }, getPartnerPreviewTargetOrigin());
+      }
+    } catch (err) {}
+    return;
+  }
+
   const presets = window.IndustryPresets || window.GOMAWARTALK_INDUSTRY_PRESETS;
   const Eng = window.RagInterviewEngine;
   const fromBot = /[?&]from=bot\b/.test(location.search);
@@ -12083,6 +12318,7 @@ function init() {
                 normalizeHexColor, applyBrandColorHarmony, deriveHarmoniousTint, computeBrandHarmonyTokens, computeRelativeLuminance, renderBrand,
                 refreshIntake, loadIntake, loadDemoIntakeList, loadLocalBridgeToCockpit, renderQaPostItBanner, renderExternalPlatformGuard, renderQuickModeBanner, fillDeferredAiVisuals, classifyQaMemo,
                 CLOUD_SYNC_STATE, captureCloudSavedBaseline, refreshCloudDirtyState, renderCloudSaveButton, confirmDiscardDirtyChanges, optimizeCampaignImagesForCloud, saveCockpitFinalToCloud, buildCockpitPartnerEditUrl, copyCockpitPartnerEditLink, renderPartnerDiffBanner, applyPartnerDiffHighlights, getActivePartnerRevision, formatDiffPathKoreanLabel,
+                IS_PARTNER_PREVIEW_EMBED, isAllowedPartnerPreviewOrigin, getPartnerPreviewTargetOrigin, renderPartnerPreviewCampaign, handlePartnerPreviewMessage, applyPartnerPreviewResponsiveScale, notifyPartnerPreviewHeight, stripPartnerPreviewInteractivity,
                 refreshBillingStats, renderBillingDashboard, saveBillingDailyLimit, applyBillingSimulatorOverride, restoreBillingRealValues, saveBillingPrepaidCredit, recordControlTowerImageLocal, getBillingState: () => computeBillingViewModel(loadLocalBillingState()),
                 doThumbPng, doLandingPng, doFriendtalkJpg, doCarouselPng, doZip, switchTab, switchMenu, setWebzine, setZoom, runPinpointAi, toggleSlotVisual, cycleSlotStock, openAiImgModal, translateAiImgPrompt, generateSlotAiImage, runBatchVisualAi, autoGenerateCampaignVisuals, withCapture, compressFile, updateAiKeyBadge };
   console.log('✅ 고마워톡 조종석 초기화 완료');

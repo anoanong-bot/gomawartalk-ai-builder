@@ -1688,3 +1688,29 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
 - 원인: 패널의 sticky + max-height:calc(100vh-…) + overflow 및 카드 overflow:hidden/flex-shrink:1 로 4개 카드가 압축되어 하단 컨트롤이 잘림.
 - 수정(LandingBuilder.html 한정): 패널 position:static; height:auto; max-height:none; overflow:visible; padding-bottom:64px. 직계 카드(.cockpit-card)와 .cockpit-card-b 에 flex:0 0 auto; flex-shrink:0; height:auto; max-height:none; overflow:visible. #tab1 padding-bottom:64px. 그리드는 기존 align-items:start / min-width:0 유지. 페이지 기본 스크롤로 ①~④ 카드 전체 노출.
 - 회귀: tests/test_v61_cockpit_layout_overhaul.js 에 클램프 미적용·flex-shrink:0·overflow:visible·카드 ①~④ 및 하단 버튼 존재 검증 추가.
+
+---
+
+## 50. 2026-12-10 V6.2 파트너 5대 탭 실물 완성본 미리보기(Embed Mirror) ➔ 수정 전환 UX & 로그인 3갈래 무깜빡임 라우팅 As-Built 동기화 (`LandingBuilder.html` · `InterviewBot.html` · `engines/RagInterviewEngine.js`)
+
+- **동기화 일자:** 2026-12-10 (`Backend_Proxy.gs` · `Sheet_ControlTower_Magnifier.gs` 무변경, 기존 V6.0/V6.1.1 백엔드 액션 100% 재사용)
+- **핵심 구현 내역 (3대 개편):**
+  1. **로그인 직후 3갈래 무깜빡임 직행 라우팅 & 상단 인터뷰 진행 스텝 바 숨김 (`InterviewBot.html`):**
+     - `unlockPartnerApp()` → `resolvePostLoginCampaignRoute()` 비동기 분기 판정 완료 전까지 `#consult-app`/`#kgm-workspace`(채널명 입력 프롬프트)를 선렌더링하지 않고 `ST.stage = 'routing'` + `"캠페인 정보를 불러오는 중입니다..."` 로딩 상태를 유지한 뒤 3갈래 중 해당 화면으로 1회 직행:
+       1) `?edit=<fileId>`(또는 OAuth `state=edit:<fileId>`) 수정 링크 ➔ `#stage-self-edit` 5대 탭 실물 보기 모드 직행
+       2) 일반 로그인 + 보유 캠페인 1건 이상(PRO 팀 공유 포함) ➔ `#stage-hub` (`내 캠페인 함`) 직행, `[✨ + 새 캠페인 만들기]`(`startNewCampaignFromHub`) 클릭 시 `resolveKnownPartnerChannelName()`으로 기존 채널명을 채널명 입력란(`ST.phaseADraftText`)에 자동 프리필(수정 가능)
+       3) 일반 로그인 + 보유 캠페인 0건 신규 파트너 ➔ 빈 함을 거치지 않고 첫 인터뷰 시작 직행(상단 `[📂 내 캠페인 함]` 보조 버튼 유지)
+     - `renderHeaderProcessBar()`에서 `ST.stage === 'hub' || ST.stage === 'self-edit'`일 때 `#hdr-process-nav`·`#hdr-bottom-gauge`를 숨기고(`is-partner-hub-mode` 클래스 적용), 실제 인터뷰 진행 스테이지에서만 노출.
+  2. **`LandingBuilder.html` 파트너 전용 실물 미러 임베드 모드 (`?embed=partner_preview`):**
+     - `IS_PARTNER_PREVIEW_EMBED` 감지 시 `html`/`body`에 `embed-partner-preview` 클래스 부착, `#nav`·`#side`·`#tabbar`·`#tab1-cockpit-panel`·`#tab1-admin-text-card`·캔버스 호버 도구·`contenteditable` 직접 편집 바인딩·초기 샘플 및 프록시 자동 로드를 전면 비활성화·숨김 처리.
+     - 모바일 폭 `375px` 기준 반응형 스케일(`applyPartnerPreviewResponsiveScale`)로 **① 공유 썸네일(`#thumb`)**과 **② 신청페이지 실물 캔버스(`#lc`, 1단~5단)**만 읽기 전용 렌더링(설득 스타일 4종, 디자인 테마 3종, 브랜드 컬러, 로고, 크롭/줌/워터마크 컷, 줄바꿈 100% 동일 재현).
+     - 엄격한 동일 origin 검증(`isAllowedPartnerPreviewOrigin`, `file://` 로컬 실행 호환) 하에 부모 창과 `postMessage` 연동: `GMT_PARTNER_PREVIEW_READY` 송신 ➔ `GMT_PARTNER_PREVIEW_RENDER` 수신 렌더링 ➔ `ResizeObserver`·이미지 `load` 연동 `GMT_PARTNER_PREVIEW_HEIGHT` 송신으로 iframe 높이 자동 확장(내부 이중 스크롤 0건).
+  3. **파트너 5대 탭 '👀 완성본 보기 우선 ➔ `[✏️ 수정하기]` 전환' UX (`InterviewBot.html`, `engines/RagInterviewEngine.js`):**
+     - `내 캠페인 함` 카드 버튼 라벨을 **`[👀 완성본 보기 · 수정하기]`**로 직관화.
+     - `#stage-self-edit`를 조종석과 동일한 **5대 탭**(`① 썸네일·신청페이지` · `② 신청질문(폼)` · `③ 신청직후 첫 알림톡` · `④ 며칠뒤 알림톡` · `⑤ 날짜지정 알림톡`) 및 **`👀 완성본 보기 모드(기본값)` ↔ `✏️ 문구·사진 수정 모드`** 토글(`#pe-mode-bar`, `#btn-pe-toggle-mode`)로 개편.
+     - **탭 ①:** 보기 모드에서 어드민 제목/요약 배지 + `LandingBuilder.html?embed=partner_preview` 실물 미러 렌더링; 수정 모드에서 접기/펼치기 섹션(어드민 제목 30자 카운터, 1~5단 문구) + `📷 본인 실사 사진 교체`(자동 압축, AI 재생성/줌/크롭 미노출) 통합, 보기 모드 복귀 시 `GMT_PARTNER_PREVIEW_RENDER`로 수정 초안 즉시 반영(미수정 시 조종석 원본 JSON 100% 무손실 유지).
+     - **탭 ②:** 보기 모드에서 모바일 고객 신청폼 실물 카드(안내문, 기본 이름·연락처 예시, 객관식/주관식 문항) 미리보기, 수정 모드에서 TAG/SHEET 매핑 보존 편집.
+     - **탭 ③·④·⑤:** 보기 모드에서 `#{변수}`가 치환된 실제 카카오톡 알림톡 말풍선 UI(탭 5 미사용 시 `"설정된 날짜지정 알림톡이 없습니다"` 안내), 수정 모드에서 `🔒 카카오 승인 템플릿 고정 영역 (수정 불가)` 잠금 및 탭별 `#{변수}` 전용 입력칸·실시간 미리보기 제공(무변수 고정 템플릿은 하단 메모 이용 안내).
+     - 공통 하단 차감 정책 배너(`#pe-policy-banner`), `[📋 이 내용 복사해서 새 캠페인으로 만들기 (1회 차감)]`, `[📝 전담 매니저에게 추가 요청 메모]`(`#pe-additional-memo`), **`[✅ 수정사항 반영 요청하기]`**(`submit_partner_revision`) 및 V6.0 테스트 호환성 100% 보존.
+  4. **자동화 테스트 검증 (전 11대 스위트 총 880/880 PASS, 0 FAIL):**
+     - 신규 `tests/test_v62_partner_real_preview_5tabs.js` **53/53 PASS** + 기존 10대 회귀 스위트 **827/827 PASS** (`test_v611` 69, `test_v61` 52, `test_v601` 61, `test_v60` 65, `test_v55` 68, `test_v54` 83, `test_v53` 59, `test_v45` 78, `test_v40` 236, `test_v491` 56).

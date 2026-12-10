@@ -1,11 +1,11 @@
 # 🤝 다음 세션 인수인계서 (`HANDOFF_NEXT_SESSION.md`)
 
-- **최종 갱신일시:** 2026-12-10 (KST · **V6.1.1 핫픽스 마감 완료: 카카오 로그인 `signal is aborted without reason` 속도 최적화(서버 `verifyUserAndQuota` Fast-Path 무변경 0-Write/0-Sort + `isV5SheetHeaderReady_` 서식 스킵 + 클라이언트 25초 `AUTH_TIMEOUT`·in-flight 중복 방지·700ms 자동 1회 재시도·한글 지연 안내) & 한글 카톡 닉네임 `'???'` 인코딩 버그 근본 수정(`Utilities.Charset.UTF_8` / `getContentText("UTF-8")` 전수 강제 + `sanitizeCorruptedText_` 오염 방어 + 기존 `'???'` 관제탑/이력 양 시트 자동 복구 + 클라이언트 `'???'` 캐시 무효화)**)
-- **기준 버전:** Master PRD V6.1.1 / `Backend_Proxy.gs` V6.1.1 / `InterviewBot.html` V6.1.1 / `engines/RagInterviewEngine.js` V6.1.1 / `LandingBuilder.html` V6.1 / `Sheet_ControlTower_Magnifier.gs` V6.0.1 / `engines/ImageCapturer.js` V5.2.5 / `Proposal.html` V4.6 / `assets/gomawar-hand-only.png` V4.4.2 / `data/GomawartalkManual.js` V4.2
+- **최종 갱신일시:** 2026-12-10 (KST · **V6.2 마감 완료: 파트너 5대 탭 실물 완성본 미리보기(`LandingBuilder.html?embed=partner_preview` Embed Mirror) ➔ `[✏️ 이 탭 문구·사진 수정하기]` 전환 UX & 로그인 직후 3갈래 무깜빡임 직행 라우팅 + `#stage-hub`/`#stage-self-edit` 상단 인터뷰 스텝 바 숨김, 백엔드 `.gs` 무변경**)
+- **기준 버전:** Master PRD V6.2 / `InterviewBot.html` V6.2 / `LandingBuilder.html` V6.2(배지 `V6.1` 호환 유지) / `engines/RagInterviewEngine.js` V6.2 / `Backend_Proxy.gs` V6.1.1 / `Sheet_ControlTower_Magnifier.gs` V6.0.1 / `engines/ImageCapturer.js` V5.2.5 / `Proposal.html` V4.6 / `assets/gomawar-hand-only.png` V4.4.2 / `data/GomawartalkManual.js` V4.2
 - **본체 프로젝트 완공 목표일:** **2026년 11월 30일(월)** *(개발 팀장님 본체 어드민 내 구글 폼·시트 연동 마감일 **12월 7일**과 별도 구분)*
 - **핵심 워크스페이스:** `c:\gomawartalk-ai-builder`
 - **실서버 배포 URL:** `https://anoanong-bot.github.io/gomawartalk-ai-builder/`
-- **코드 검증 상태:** 전 수정 파일(`Backend_Proxy.gs`, `InterviewBot.html`, `engines/RagInterviewEngine.js`, `tests/test_v611_login_fastpath_and_utf8_nickname.js`) V8 구문 · 보안(GAS 백틱 0건, 비밀키 0건, 금지어 0건, 구형 텍스트 모델 0건) 통과 · **`tests/test_v611_login_fastpath_and_utf8_nickname.js`(69/69 PASS)** · **`tests/test_v61_cockpit_layout_overhaul.js`(43/43 PASS)** · **`tests/test_v601_auth_guard_and_member_sync.js`(61/61 PASS)** · **`tests/test_v60_partner_self_edit_loop.js`(65/65 PASS)** · **`tests/test_v55_archive_and_sort_workflow.js`(68/68 PASS)** · **`tests/test_v54_control_tower_overhaul.js`(83/83 PASS)** · **`tests/test_v53_zero_dna_and_ux_overhaul.js`(59/59 PASS)** · **`tests/test_v45_token_guard_and_billing.js`(78/78 PASS)** · **`tests/test_v40_essence_upgrade.js`(236/236 PASS)** · **`tests/test_v491_interviewbot_overhaul.js`(56/56 PASS)** (총 818/818 PASS)
+- **코드 검증 상태:** 전 수정 파일(`LandingBuilder.html`, `InterviewBot.html`, `engines/RagInterviewEngine.js`, `tests/test_v62_partner_real_preview_5tabs.js`) V8 구문 · 보안(비밀키 0건, 금지어 0건, 구형 텍스트 모델 0건, 금지 호칭 0건) 통과 · **`tests/test_v62_partner_real_preview_5tabs.js`(53/53 PASS)** · **`tests/test_v611_login_fastpath_and_utf8_nickname.js`(69/69 PASS)** · **`tests/test_v61_cockpit_layout_overhaul.js`(52/52 PASS)** · **`tests/test_v601_auth_guard_and_member_sync.js`(61/61 PASS)** · **`tests/test_v60_partner_self_edit_loop.js`(65/65 PASS)** · **`tests/test_v55_archive_and_sort_workflow.js`(68/68 PASS)** · **`tests/test_v54_control_tower_overhaul.js`(83/83 PASS)** · **`tests/test_v53_zero_dna_and_ux_overhaul.js`(59/59 PASS)** · **`tests/test_v45_token_guard_and_billing.js`(78/78 PASS)** · **`tests/test_v40_essence_upgrade.js`(236/236 PASS)** · **`tests/test_v491_interviewbot_overhaul.js`(56/56 PASS)** (**전 11대 스위트 총 880/880 PASS · 0 FAIL**)
 
 ---
 
@@ -1165,3 +1165,24 @@
 - [완료] #tab1-cockpit-panel 뷰포트 max-height/sticky/overflow 해제, 카드 4종 flex-shrink:0 + overflow:visible, 하단 패딩 64px (LandingBuilder.html만 수정).
 - [완료] test_v61 회귀 테스트 보강 (52 PASS), 10개 스위트 전체 통과.
 - [ ] 다음 세션: 실서버에서 1280~1920px 해상도 육안 확인, V6.1.1 GAS 배포 상태 점검.
+
+---
+
+## 43. [2026-12-10 V6.2 마감 완료] 파트너 5대 탭 실물 완성본 미리보기(Embed Mirror) ➔ 수정 전환 UX & 로그인 3갈래 무깜빡임 라우팅 (`LandingBuilder.html` · `InterviewBot.html` · `engines/RagInterviewEngine.js` · `tests/test_v62_partner_real_preview_5tabs.js`)
+
+### 완료된 기능
+- **로그인 직후 3갈래 무깜빡임 직행 라우팅 & 상단 인터뷰 스텝 바 숨김 (`InterviewBot.html`):**
+  - `unlockPartnerApp()` ➔ `resolvePostLoginCampaignRoute()` 판정 완료 전까지 채널명 입력 화면을 렌더링하지 않고 `"캠페인 정보를 불러오는 중입니다..."` 로딩 상태 유지 후 ① `?edit=<fileId>` ➔ `#stage-self-edit` 직행, ② 기존 캠페인 1건 이상(PRO 팀 공유 포함) ➔ `#stage-hub` 직행(및 `[✨ + 새 캠페인 만들기]` 클릭 시 기존 채널명 자동 프리필), ③ 신규 0건 ➔ 첫 인터뷰 직행(상단 `[📂 내 캠페인 함]` 버튼 유지).
+  - `#stage-hub` 및 `#stage-self-edit` 활성 시 상단 인터뷰용 스텝 배지(`#hdr-process-nav`, `#hdr-bottom-gauge`) 숨김, 실제 인터뷰 스테이지에서만 노출.
+- **`LandingBuilder.html?embed=partner_preview` 읽기 전용 실물 미러 모드 (`LandingBuilder.html`):**
+  - `#nav`, `#side`, `#tabbar`, `#tab1-cockpit-panel`, `#tab1-admin-text-card`, 호버 툴바, `contenteditable` 직접 편집 바인딩, 초기 샘플/프록시 자동 로드 전면 비활성화·숨김.
+  - 모바일 `375px` 기준 반응형 스케일로 공유 썸네일(`#thumb`)과 신청페이지 1~5단 캔버스(`#lc`)만 읽기 전용 렌더링하고, 동일 origin 검증 하에 `GMT_PARTNER_PREVIEW_READY` / `GMT_PARTNER_PREVIEW_RENDER` / `GMT_PARTNER_PREVIEW_HEIGHT`(`ResizeObserver` + 이미지 `load` 연동, 이중 스크롤 0건) `postMessage` 브릿지 구현.
+- **파트너 5대 탭 '👀 완성본 보기 우선 ➔ `[✏️ 수정하기]` 전환' UX (`InterviewBot.html`, `engines/RagInterviewEngine.js`):**
+  - `내 캠페인 함` 카드 버튼 `[👀 완성본 보기 · 수정하기]` 적용 및 `#stage-self-edit` 5대 탭(`① 썸네일·신청페이지` ~ `⑤ 날짜지정 알림톡`) + 보기/수정 모드 토글(`#btn-pe-toggle-mode`) 구현.
+  - 탭 ① 실물 미러 + 접이식 섹션·본인 실사 사진 교체 통합(수정 후 보기 복귀 시 즉시 미러 반영), 탭 ② 모바일 신청폼 실물 미리보기 + TAG/SHEET 보존 편집, 탭 ③~⑤ `#{변수}` 치환 카톡 말풍선 미리보기(탭 5 미사용 시 `"설정된 날짜지정 알림톡이 없습니다"` 안내) + `🔒 카카오 승인 템플릿 고정 영역 (수정 불가)` 잠금 및 `#{변수}` 전용 편집 구현.
+  - `Backend_Proxy.gs` · `Sheet_ControlTower_Magnifier.gs` 무변경 엄수, 기존 10대 스위트 + 신규 `test_v62` **전 11대 스위트 880/880 PASS (0 FAIL)**.
+
+### 다음 세션 체크리스트
+- [ ] **1순위 (GitHub Pages 배포 & 모바일 실물 점검) — `Push origin` 후 모바일(375px) 및 데스크톱에서 로그인 3갈래 직행 라우팅(무깜빡임), 5대 탭 실물 미러 미리보기(이중 스크롤 0건) ➔ `[✏️ 이 탭 문구·사진 수정하기]` ➔ `[👀 완성본 화면으로 다시 보기]` 실시간 반영 육안 확인**
+- [ ] **2순위 (GAS 실서버 배포 확인) — Apps Script에 V6.1.1 `Backend_Proxy.gs` 최신 배포 상태 및 모바일 로그인 Fast-Path / 한글 닉네임 자동 복구 확인**
+- [ ] **3순위 — Wave 1 외부 스토어 공식 앱(Track B) 착수 준비**

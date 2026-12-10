@@ -1792,7 +1792,7 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
 
 ---
 
-## 54. 2026-12-10 V6.6 파트너 시안 화면 Pro 업그레이드 카드 비노출 + 초기 로딩바 전환 + '썸네일/신청페이지' 공통 타이틀 + 보기↔수정 동일 영역 스크롤 동기화 As-Built 동기화 (`LandingBuilder.html` · `InterviewBot.html` · `tests/test_v66_draft_polish_and_scroll_sync.js`)
+## 54. 2026-12-10 V6.6 파트너 시안 화면 Pro 업그레이드 카드 비노출 + 초기 로딩바 전환 + '썸네일/신청페이지' 공통 타이틀 + 보기↔수정 동일 영역 스크롤 동기화 As-Built 동기화 (`LandingBuilder.html` · `InterviewBot.html` · `tests/test_v66_loading_titles_scrollsync.js`)
 
 - **동기화 일자:** 2026-12-10
 - **백엔드 수정 여부:** **`Backend_Proxy.gs` / `Sheet_ControlTower_Magnifier.gs` 무변경**
@@ -1814,4 +1814,4 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
        - **탭 ① `수정 ➔ 보기`:** 편집 중인 단(또는 교체한 실사 사진 대상 단 `thumb`/`block1`/`block3`/`block4`)으로 즉시 스크롤 이동 후, 라이브 초안 재렌더링 완료(`GMT_PARTNER_PREVIEW_HEIGHT`) 시 최신 앵커 좌표로 1회 정밀 보정.
        - **탭 ②~⑤ 및 탭 전환:** 신청폼 문항(`form_head`, `form_q_N`)과 알림톡 회차(`alim_N`) 양방향 앵커 동기화 및 비례 스크롤 폴백 지원; 타 탭으로 이동 시 상단(`0px`) 깔끔 초기화.
   5. **자동화 테스트 검증 (전 15대 스위트 총 1,027/1,027 PASS, 0 FAIL):**
-     - 신규 `tests/test_v66_draft_polish_and_scroll_sync.js` **34/34 PASS** + 현행화 기존 14대 회귀 스위트 **993/993 PASS** (`.gs` 백틱 0건, 금지어 0건, API 키 노출 0건, V8 문법 통과).
+     - 신규 `tests/test_v66_loading_titles_scrollsync.js` **34/34 PASS** + 현행화 기존 14대 회귀 스위트 **993/993 PASS** (`.gs` 백틱 0건, 금지어 0건, API 키 노출 0건, V8 문법 통과).

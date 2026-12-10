@@ -5,7 +5,7 @@
 - **본체 프로젝트 완공 목표일:** **2026년 11월 30일(월)** *(개발 팀장님 본체 어드민 내 구글 폼·시트 연동 마감일 **12월 7일**과 별도 구분)*
 - **핵심 워크스페이스:** `c:\gomawartalk-ai-builder`
 - **실서버 배포 URL:** `https://anoanong-bot.github.io/gomawartalk-ai-builder/`
-- **코드 검증 상태:** 전 수정 파일(`LandingBuilder.html`, `InterviewBot.html`, `tests/test_v66_draft_polish_and_scroll_sync.js` 및 현행화 스위트 7종) V8 구문 · 보안(`.gs` 백틱 0건, 비밀키 0건, 금지어 0건, 구형 텍스트 모델 0건) 통과 · **`tests/test_v66_draft_polish_and_scroll_sync.js`(34/34 PASS)** · **`tests/test_v65_onebar_and_smart_cta.js`(36/36 PASS)** · **`tests/test_v64_minimal_hub_and_draft_confirm.js`(45/45 PASS)** · **`tests/test_v63_mobile_fit_and_sticky_cockpit.js`(33/33 PASS)** · **`tests/test_v62_partner_real_preview_5tabs.js`(53/53 PASS)** · **`tests/test_v611_login_fastpath_and_utf8_nickname.js`(69/69 PASS)** · **`tests/test_v61_cockpit_layout_overhaul.js`(52/52 PASS)** · **`tests/test_v601_auth_guard_and_member_sync.js`(61/61 PASS)** · **`tests/test_v60_partner_self_edit_loop.js`(64/64 PASS)** · **`tests/test_v55_archive_and_sort_workflow.js`(68/68 PASS)** · **`tests/test_v54_control_tower_overhaul.js`(83/83 PASS)** · **`tests/test_v53_zero_dna_and_ux_overhaul.js`(59/59 PASS)** · **`tests/test_v45_token_guard_and_billing.js`(78/78 PASS)** · **`tests/test_v40_essence_upgrade.js`(236/236 PASS)** · **`tests/test_v491_interviewbot_overhaul.js`(56/56 PASS)** (**전 15대 스위트 총 1,027/1,027 PASS · 0 FAIL**)
+- **코드 검증 상태:** 전 수정 파일(`LandingBuilder.html`, `InterviewBot.html`, `tests/test_v66_loading_titles_scrollsync.js` 및 현행화 스위트 7종) V8 구문 · 보안(`.gs` 백틱 0건, 비밀키 0건, 금지어 0건, 구형 텍스트 모델 0건) 통과 · **`tests/test_v66_loading_titles_scrollsync.js`(34/34 PASS)** · **`tests/test_v65_onebar_and_smart_cta.js`(36/36 PASS)** · **`tests/test_v64_minimal_hub_and_draft_confirm.js`(45/45 PASS)** · **`tests/test_v63_mobile_fit_and_sticky_cockpit.js`(33/33 PASS)** · **`tests/test_v62_partner_real_preview_5tabs.js`(53/53 PASS)** · **`tests/test_v611_login_fastpath_and_utf8_nickname.js`(69/69 PASS)** · **`tests/test_v61_cockpit_layout_overhaul.js`(52/52 PASS)** · **`tests/test_v601_auth_guard_and_member_sync.js`(61/61 PASS)** · **`tests/test_v60_partner_self_edit_loop.js`(64/64 PASS)** · **`tests/test_v55_archive_and_sort_workflow.js`(68/68 PASS)** · **`tests/test_v54_control_tower_overhaul.js`(83/83 PASS)** · **`tests/test_v53_zero_dna_and_ux_overhaul.js`(59/59 PASS)** · **`tests/test_v45_token_guard_and_billing.js`(78/78 PASS)** · **`tests/test_v40_essence_upgrade.js`(236/236 PASS)** · **`tests/test_v491_interviewbot_overhaul.js`(56/56 PASS)** (**전 15대 스위트 총 1,027/1,027 PASS · 0 FAIL**)
 
 ---
 
@@ -1262,7 +1262,7 @@
 
 ---
 
-## 47. [2026-12-10 V6.6 마감 완료] 파트너 시안 화면 Pro 업그레이드 카드 비노출 + 초기 로딩바 전환 + `'썸네일/신청페이지'` 공통 타이틀 + 보기↔수정 동일 영역 스크롤 동기화 (`LandingBuilder.html` · `InterviewBot.html` · `tests/test_v66_draft_polish_and_scroll_sync.js`)
+## 47. [2026-12-10 V6.6 마감 완료] 파트너 시안 화면 Pro 업그레이드 카드 비노출 + 초기 로딩바 전환 + `'썸네일/신청페이지'` 공통 타이틀 + 보기↔수정 동일 영역 스크롤 동기화 (`LandingBuilder.html` · `InterviewBot.html` · `tests/test_v66_loading_titles_scrollsync.js`)
 
 ### 완료된 기능
 - **파트너 시안 화면(`?embed=partner_preview`) Pro 업그레이드 카드 완전 비노출 (`LandingBuilder.html`):**
@@ -1276,7 +1276,7 @@
   - `collectPartnerPreviewSectionAnchors()`로 `thumb`, `landing`, `block1`~`block5` 실좌표를 `GMT_PARTNER_PREVIEW_HEIGHT.anchors`에 동봉 송신.
   - `capturePartnerModeScrollAnchor()` / `applyPartnerModeScrollAnchor()`로 `#stage-viewport` 스크롤 위치를 고정 컨트롤 바 하단 기준으로 양방향 동기화: 탭 ① `보기 → 수정` 시 해당 `<details>` 아코디언 자동 펼침 + 상단 정렬, `수정 → 보기` 시 즉시 이동 + 라이브 재렌더 완료 후 1회 정밀 보정(사진 교체 영역은 교체 대상 단으로 매핑), 탭 ②~⑤ 문항(`form_head`/`form_q_N`)·알림톡(`alim_N`) 앵커 매핑 및 비례 스크롤 폴백, 타 탭 전환 시 상단(`0px`) 초기화.
 - **테스트 & 무결성 검증 (전 15대 스위트 총 1,027/1,027 PASS, 0 FAIL):**
-  - 신규 `tests/test_v66_draft_polish_and_scroll_sync.js` **34/34 PASS** + 현행화 기존 14대 회귀 스위트 **993/993 PASS** (`Backend_Proxy.gs`·`Sheet_ControlTower_Magnifier.gs` 무변경, `.gs` 백틱 0건, 금지어 0건, API 키 노출 0건).
+  - 신규 `tests/test_v66_loading_titles_scrollsync.js` **34/34 PASS** + 현행화 기존 14대 회귀 스위트 **993/993 PASS** (`Backend_Proxy.gs`·`Sheet_ControlTower_Magnifier.gs` 무변경, `.gs` 백틱 0건, 금지어 0건, API 키 노출 0건).
 
 ### 다음 세션 체크리스트
 - [ ] **1순위 (GitHub Pages 배포 & 모바일 실기기 육안 점검) — `Push origin` 후 모바일(360~390px)에서 `#stage-self-edit` Pro 카드 미노출, 초기 로딩바(`18%→100%`) 부드러운 전환, `'썸네일'`/`'신청페이지'` 공통 타이틀 정렬, 3단·4단 스크롤 후 `[보기 ↔ 수정]` 전환 시 동일 영역 즉시 정렬 육안 확인**

@@ -1,5 +1,5 @@
 /**
- * tests/test_v66_draft_polish_and_scroll_sync.js
+ * tests/test_v66_loading_titles_scrollsync.js
  * 고마워톡 V6.6 파트너 시안 화면 Pro 업그레이드 카드 비노출 + 초기 로딩바 전환 +
  * '썸네일/신청페이지' 공통 타이틀 + 보기↔수정 동일 영역 스크롤 동기화 전수 검증 스위트
  */

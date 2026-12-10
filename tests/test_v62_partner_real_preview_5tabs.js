@@ -655,10 +655,10 @@ async function run() {
   logs.push('\n[4] InterviewBot.html 5-Tab Real Preview-First -> [✏️ 수정하기] Toggle UX');
   assert(botHtml.includes('data-pe-tab="tab1">① 썸네일·신청페이지</button>') &&
          botHtml.includes('data-pe-tab="tab2">② 신청질문(폼)</button>') &&
-         botHtml.includes('data-pe-tab="tab3">③ 신청직후 첫 알림톡</button>') &&
+         botHtml.includes('data-pe-tab="tab3">③ 첫 알림톡</button>') &&
          botHtml.includes('data-pe-tab="tab4">④ 며칠뒤 알림톡</button>') &&
-         botHtml.includes('data-pe-tab="tab5">⑤ 날짜지정 알림톡</button>'),
-    'InterviewBot.html mounts all 5 Cockpit-matching partner tabs (① ~ ⑤)');
+         botHtml.includes('data-pe-tab="tab5">⑤ 지정일 알림톡</button>'),
+    'InterviewBot.html mounts all 5 Cockpit-matching partner tabs (① ~ ⑤, V6.3 mobile 2-row compact labels)');
 
   // Check Tab 1 default preview mode + mirror bridge on sbEdit
   assert(sbEdit.elMap['pe-preview-tab1'].hidden === false && sbEdit.elMap['pe-edit-tab1'].hidden === true,
@@ -690,8 +690,8 @@ async function run() {
   sbEdit.BOT.setPartnerEditViewMode('edit');
   assert(sbEdit.elMap['pe-preview-tab1'].hidden === true && sbEdit.elMap['pe-edit-tab1'].hidden === false,
     'Clicking [✏️ 수정하기] switches Tab 1 into Edit Mode');
-  assert(sbEdit.elMap['btn-pe-toggle-mode'].textContent.includes('👀 완성본 화면으로 다시 보기'),
-    'Edit Mode switches button label to [👀 완성본 화면으로 다시 보기]');
+  assert(sbEdit.elMap['btn-pe-toggle-mode'].textContent.includes('👀 완성본 화면으로 보기'),
+    'Edit Mode switches button label to [👀 완성본 화면으로 보기]');
   assert(sbEdit.elMap['pe-sec-landing'].innerHTML.includes('1단 · 히어로') &&
          sbEdit.elMap['pe-sec-landing'].innerHTML.includes('5단 · 신청 안내') &&
          sbEdit.elMap['pe-sec-photos'].innerHTML.includes('새 사진으로 교체'),

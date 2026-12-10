@@ -300,10 +300,10 @@ function loadCockpitSandbox() {
   assert(typeof LB === 'object' && typeof LB.applyGeminiMasterCommand === 'function', 'LandingBuilder.html inline JS compiles & initializes window.LB cleanly');
 
   // =========================================================================
-  // [1] Header Bar Collision Fix & V6.1 Badge
+  // [1] Header Bar Collision Fix & V6.3 Badge
   // =========================================================================
-  logs.push('\n[1] Header Responsive 2-Row Flex Layout & V6.1 Badge');
-  assert(lbHtml.includes('고마워톡 조종석 <small>V6.1</small>'), 'Top-left version badge updated to <small>V6.1</small>');
+  logs.push('\n[1] Header Responsive 2-Row Flex Layout & V6.3 Badge');
+  assert(lbHtml.includes('고마워톡 조종석 <small>V6.3</small>'), 'Top-left version badge updated to <small>V6.3</small>');
   assert(!/\.menus\s*\{[^}]*position\s*:\s*absolute/i.test(lbHtml), 'Center mode tabs (.menus) do NOT use colliding position:absolute');
   assert(!/\.menus\s*\{[^}]*left\s*:\s*50%/i.test(lbHtml), 'Center mode tabs (.menus) do NOT use left:50% overlap positioning');
   assert(
@@ -395,13 +395,13 @@ function loadCockpitSandbox() {
     lbHtml.includes('id="tab1-row2-workspace"') &&
     lbHtml.includes('id="tab1-landing-preview-col"') &&
     lbHtml.includes('id="tab1-cockpit-panel"') &&
-    lbHtml.includes('.tab1-cockpit-panel{position:static;'),
-    'Row 2 splits Left 375px preview column and Right static (V6.1.2 no-clip) integrated cockpit panel'
+    lbHtml.includes('.tab1-cockpit-panel{display:block;position:sticky;'),
+    'Row 2 splits Left 375px preview column and Right sticky (V6.3 display:block no-clip) integrated cockpit panel'
   );
   assert(!lbHtml.includes('id="zoom-seg"') && !lbHtml.includes('name="zoom"'),
     'Legacy zoom switcher buttons (50%, 75%, 100%) completely removed');
 
-  // Verify right cockpit panel integrates all 4 required control groups
+  // Verify right cockpit panel integrates V6.3 3 core control cards (visual slot card moved to left 375px direct canvas tools)
   const panelStart = lbHtml.indexOf('id="tab1-cockpit-panel"');
   const panelHtml = lbHtml.slice(panelStart, lbHtml.indexOf('Pro 플랜 업그레이드 제안', panelStart));
   assert(
@@ -420,20 +420,19 @@ function loadCockpitSandbox() {
     'Right cockpit panel Section ② integrates Brand Logo 3-way controls (Replace / Clear / Restore Partner Original)'
   );
   assert(
-    panelHtml.includes('id="cockpit-sec-slots"') &&
-    panelHtml.includes('id="cockpit-slot-tabs"') &&
-    panelHtml.includes('id="cockpit-mini-stage"') &&
-    panelHtml.includes('id="cockpit-ratio-row"') &&
-    panelHtml.includes('id="cockpit-must-chips"') &&
-    panelHtml.includes('id="btn-cockpit-wm-cut"') &&
-    panelHtml.includes('id="btn-cockpit-copy-prompt"'),
-    'Right cockpit panel Section ③ integrates 1~5 step visual controls (upload, must_use, frame_ratio, drag/zoom/watermark cut, prompt copy)'
+    !panelHtml.includes('id="cockpit-sec-slots"') &&
+    lbHtml.includes('id="visual-slot-studio-modal"') &&
+    lbHtml.includes('data-act="open-vstudio"') &&
+    lbHtml.includes('data-act="vslot-toggle"') &&
+    lbHtml.includes('data-act="b4-layout"') &&
+    lbHtml.includes('data-act="slot-copy-prompt"'),
+    'V6.3 removes right-panel visual slot card (#cockpit-sec-slots) and preserves full direct visual/studio/layout/prompt manipulation on left 375px canvas'
   );
   assert(
     panelHtml.includes('id="cockpit-sec-export"') &&
     panelHtml.includes('data-act="landing-png-full"') &&
     panelHtml.includes('data-act="landing-png-split"'),
-    'Right cockpit panel Section ④ integrates Full 1,000px & 1~5 Split export actions'
+    'Right cockpit panel Section ③ integrates Full 1,000px & 1~5 Split export actions'
   );
 
   // Verify 375px single viewport runtime & 1,000px capture resolution preservation
@@ -561,14 +560,16 @@ function loadCockpitSandbox() {
   // =========================================================================
   logs.push('\n[5] section2_pain 3-Bug Hotfix (01 01 Dedup, Patch Normalization, **Emphasis** Inline Integrity)');
 
-  // 5-1: Duplicate number (01 01, 02 02, 03 03) CSS & theme visibility mutual exclusion
+  // 5-1: Duplicate icon & number (01 01, 02 02, 03 03) removal across all 3 themes & 4 styles (V6.3)
   assert(
-    lbHtml.includes('#lc[data-design-theme="editorial_sheet"] .pain-ed-num{display:inline-flex}') &&
-    lbHtml.includes('#lc[data-design-theme="editorial_sheet"] .pain-check-badge,') &&
-    lbHtml.includes('#lc[data-design-theme="editorial_sheet"] .pain-check-num-pill,') &&
-    lbHtml.includes('#lc[data-design-theme="soft_card"] .pain-ed-num{display:none}') &&
-    lbHtml.includes('#lc[data-design-theme="hairline_frame"] .pain-ed-num{display:none}'),
-    'Bug 1 Fixed: editorial_sheet hides .pain-check-badge/.pain-check-num-pill and soft_card/hairline_frame hide .pain-ed-num (strictly 1 number badge per card, 0 "01 01" duplicates)'
+    lbHtml.includes('.lb.pain .li-ico,') &&
+    lbHtml.includes('.lb.pain .pain-check-badge,') &&
+    lbHtml.includes('.lb.pain .pain-svg-badge,') &&
+    lbHtml.includes('.lb.pain .pain-ed-num{display:none!important}') &&
+    lbHtml.includes('#lc[data-design-theme="soft_card"] .lb.pain .pain-check-num-pill{') &&
+    lbHtml.includes('#lc[data-design-theme="editorial_sheet"] .lb.pain .pain-check-num-pill{') &&
+    lbHtml.includes('#lc[data-design-theme="hairline_frame"] .lb.pain .pain-check-num-pill{'),
+    'Bug 1 Fixed (V6.3): all 3 themes hide duplicate pain icons/badges and render a single .pain-check-num-pill (01/02/03) per card'
   );
 
   // 5-2: JSON Patch key alias (title -> headline) & string-array items -> { icon, text } normalization preserving existing icons
@@ -652,28 +653,31 @@ function loadCockpitSandbox() {
     'Bug 3-B Fixed: **강조** renders inline directly before Korean particles (이/을/가) with zero line-splitting tags'
   );
 
-  // V6.1.2 hotfix: cockpit panel clipping regression
+  // V6.3: cockpit panel sticky scroll separation with display:block no-clip + 3 core cards
   {
     const m = lbHtml.match(/\.tab1-cockpit-panel\{([^}]*)\}/);
     const panelCss = m ? m[1] : '';
-    assert(m && !/max-height:\s*calc/.test(panelCss) && !/position:\s*sticky/.test(panelCss) &&
-      /position:static/.test(panelCss) && /max-height:none/.test(panelCss) && /overflow:visible/.test(panelCss) && /height:auto/.test(panelCss),
-      'V6.1.2: #tab1-cockpit-panel has no viewport max-height clamp / sticky; static, height auto, overflow visible');
-    assert(/\.tab1-cockpit-panel>\.cockpit-card\{[^}]*flex:0 0 auto;flex-shrink:0;height:auto;max-height:none;overflow:visible/.test(lbHtml) &&
+    assert(m && /display:block/.test(panelCss) && !/display:flex/.test(panelCss) &&
+      /position:sticky/.test(panelCss) && /max-height:\s*calc\(/.test(panelCss) &&
+      /overflow-y:auto/.test(panelCss) && /overflow-x:hidden/.test(panelCss),
+      'V6.3: #tab1-cockpit-panel uses display:block + position:sticky + independent viewport scroll (zero flex-shrink clipping)');
+    assert(/\.tab1-cockpit-panel>\.cockpit-card\{[^}]*display:block;height:auto;max-height:none;overflow:visible;margin-bottom:14px/.test(lbHtml) &&
       /\.cockpit-card\{[^}]*overflow:visible/.test(lbHtml) && !/\.cockpit-card\{[^}]*overflow:hidden/.test(lbHtml),
-      'V6.1.2: cockpit cards use flex-shrink:0 and overflow:visible');
-    assert(/\.tab1-cockpit-panel>\.cockpit-card>\.cockpit-card-b\{[^}]*flex-shrink:0[^}]*overflow:visible/.test(lbHtml) &&
-      /\.tab1-cockpit-panel\{[^}]*padding-bottom:64px/.test(lbHtml),
-      'V6.1.2: card body wrappers do not shrink; bottom padding >= 64px');
-    ['cockpit-sec-style-theme', 'cockpit-sec-logo', 'cockpit-sec-slots', 'cockpit-sec-export'].forEach(id => {
-      assert(lbHtml.includes('id="' + id + '"'), 'V6.1.2: card #' + id + ' present as cockpit panel child');
+      'V6.3: cockpit cards use display:block, height:auto, max-height:none, overflow:visible, margin-bottom:14px');
+    assert(/#tab1,\.panel\.on,#tab1-row2-workspace\{overflow:visible\}/.test(lbHtml) &&
+      /#main\{[^}]*overflow:visible/.test(lbHtml) && /#ws-admin\{overflow:visible\}/.test(lbHtml),
+      'V6.3: all ancestor wrappers between window scroll and #tab1-cockpit-panel enforce overflow:visible');
+    ['cockpit-sec-style-theme', 'cockpit-sec-logo', 'cockpit-sec-export'].forEach(id => {
+      assert(lbHtml.includes('id="' + id + '"'), 'V6.3: core card #' + id + ' present as cockpit panel child');
     });
+    assert(!lbHtml.includes('id="cockpit-sec-slots"'), 'V6.3: bulky visual slot card (#cockpit-sec-slots) removed from right cockpit panel');
     const iPanel = lbHtml.indexOf('id="tab1-cockpit-panel"');
     const iExp = lbHtml.indexOf('id="cockpit-sec-export"');
     const exportBlock = lbHtml.slice(iExp, iExp + 6000);
-    assert(iPanel > 0 && iExp > iPanel && /<button/.test(exportBlock), 'V6.1.2: export card action button rendered inside panel');
+    assert(iPanel > 0 && iExp > iPanel && /<button/.test(exportBlock), 'V6.3: export card action button rendered inside panel');
     const logoBlock = lbHtml.slice(lbHtml.indexOf('id="cockpit-sec-logo"'), iExp);
-    assert((logoBlock.match(/<button/g) || []).length >= 3, 'V6.1.2: logo card exposes 3+ control buttons');
+    assert(logoBlock.includes('id="btn-logo-replace"') && logoBlock.includes('id="btn-logo-clear"') && logoBlock.includes('id="btn-logo-restore-partner"'),
+      'V6.3: logo card exposes all 3 controls (replace / clear / restore partner original)');
   }
 
   logs.push('\n=== V6.1 SUMMARY: ' + pass + ' PASS / ' + fail + ' FAIL ===');

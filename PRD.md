@@ -1714,3 +1714,28 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
      - 공통 하단 차감 정책 배너(`#pe-policy-banner`), `[📋 이 내용 복사해서 새 캠페인으로 만들기 (1회 차감)]`, `[📝 전담 매니저에게 추가 요청 메모]`(`#pe-additional-memo`), **`[✅ 수정사항 반영 요청하기]`**(`submit_partner_revision`) 및 V6.0 테스트 호환성 100% 보존.
   4. **자동화 테스트 검증 (전 11대 스위트 총 880/880 PASS, 0 FAIL):**
      - 신규 `tests/test_v62_partner_real_preview_5tabs.js` **53/53 PASS** + 기존 10대 회귀 스위트 **827/827 PASS** (`test_v611` 69, `test_v61` 52, `test_v601` 61, `test_v60` 65, `test_v55` 68, `test_v54` 83, `test_v53` 59, `test_v45` 78, `test_v40` 236, `test_v491` 56).
+
+---
+
+## 51. 2026-12-10 V6.3 모바일 파트너 뷰 좌우 잘림 완전 제거 + 조종석 우측 패널 Sticky 분리(사진 카드 제거) + 2단 아이콘·번호 중복 제거 As-Built 동기화 (`LandingBuilder.html` · `InterviewBot.html`)
+
+- **동기화 일자:** 2026-12-10 (`Backend_Proxy.gs` · `Sheet_ControlTower_Magnifier.gs` 변경 0바이트 엄수)
+- **핵심 구현 내역 (4대 개편):**
+  1. **모바일 파트너 검수·수정 화면(`#stage-self-edit`) 좌우 잘림 완전 제거 & 컴팩트 개편 (`InterviewBot.html`, `LandingBuilder.html`):**
+     - `.stage-viewport`, `.stage-pane`, `#stage-hub`, `#stage-self-edit`, `#pe-editor-body`, `.pe-mirror-wrap`, `.pe-mirror-iframe` 등 모든 래퍼에 `width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; overflow-x: hidden;` (`#stage-hub`/`#stage-self-edit`은 sticky 호환 `overflow-x: clip;` 병행) 적용으로 소형 모바일(320px~430px) 중앙 정렬 좌우 오버플로우 원천 차단.
+     - `.pe-tabs`를 가로 스크롤 대신 **2줄 6트랙 CSS 그리드**(`grid-template-columns: repeat(6, minmax(0, 1fr))`, 1줄: `① 썸네일·신청페이지` | `② 신청질문(폼)` 2등분 `span 3`, 2줄: `③ 첫 알림톡` | `④ 며칠뒤 알림톡` | `⑤ 지정일 알림톡` 3등분 `span 2`)로 개편해 모바일 첫 화면에서 5개 탭 전체가 말줄임·잘림 없이 한눈에 표시되도록 구현.
+     - 상단 `.pe-top-bar`·`.pe-policy-banner`·`.pe-t1-meta-card`를 슬림화하고 `.pe-mode-bar`를 **`position: sticky; top: 0; z-index: 30;`** 슬림 액션 바(`✏️ 이 탭 문구·사진 수정하기` ↔ `👀 완성본 화면으로 보기`)로 배치.
+     - `#stage-hub` 및 `#stage-self-edit` 진입 시 CSS(`.is-partner-hub-stage`, `:has(#stage-hub:not([hidden]))`)와 JS(`syncFloatingWidgetVisibility()`, `goStage()`) 양쪽에서 우측 하단 파란색 `?` 플로팅 버튼(`#flt-launcher`)을 완전 숨김 처리(일반 인터뷰 스테이지 복귀 시 자동 복원).
+     - `LandingBuilder.html?embed=partner_preview`의 `applyPartnerPreviewResponsiveScale()`이 `availW = Math.max(240, Math.min(375, document.documentElement.clientWidth - 16))` 기준으로 **`#thumb`(`500px`)과 `#lc`(`1,000px`) 모두** 비율 축소(`transform: scale(...)`) 및 외곽 래퍼(`.thumb-frame`, `#lz`) 실폭/실높이 동시 보정(`html`/`body` `overflow-x: hidden`, `init()` 즉시 적용, 320px~430px 0px 오버플로우).
+  2. **조종석 버전 `V6.3` 갱신 & 2단(`section2_pain`) 아이콘+번호 중복 제거 (`LandingBuilder.html`):**
+     - 상단 로고 배지 `<small>V6.3</small>` 및 보조 안내 바 `V6.3 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링` 통일 (`GOMAWARTALK_COCKPIT_SPEC`, `gmt-hitl-v5.2` 스키마 키 보존).
+     - 전 **4대 설득 스타일(`empathy_story`, `authority_expert`, `benefit_commerce`, `event_recruit`) × 3대 디자인 테마(`soft_card`, `editorial_sheet`, `hairline_frame`)**의 2단(`.lb.pain`) 항목 카드에서 체크/달력/전구 SVG 아이콘(`.li-ico`, `.pain-check-badge`, `.pain-svg-badge`, `.pain-empathy-quote-svg`, `.pain-ed-num`)을 마크업·CSS 양쪽에서 제거/숨김 처리하고 깔끔한 **`01`, `02`, `03` 단일 번호(`.pain-check-num-pill`, 38px~44px)**만 렌더링(`375px` 미리보기 및 `1,000px` PNG 추출 100% 동일).
+  3. **우측 `단별 비주얼·사진·구도 컨트롤` 카드 제거 & 좌측 375px 캔버스 직접 조작 보강 (`LandingBuilder.html`):**
+     - `#tab1-cockpit-panel`에서 세로 공간을 크게 차지하던 `#cockpit-sec-slots` 카드를 완전 제거하고 **3개 핵심 카드**(`🎨 ① 설득 스타일 · 디자인 테마 · 브랜드 컬러`, `🏷️ ② 브랜드 로고 관리`, `📸 ③ 신청페이지 추출 액션`)만 남김(`renderCockpitSlotPanel()` null-safe 유지).
+     - 좌측 `375px` 캔버스 각 단 호버 툴바(`.block-tools`) 및 `#visual-slot-studio-modal`에 **사진 업로드(`📁 사진 넣기`), 붙여넣기/드래그·휠 줌/워터마크 컷/프레임 비율(`🖼️ 사진·구도`), `[📋 즉시 이미지 생성 요청]` 프롬프트 복사, 슬롯 숨기기(`🙈 슬롯 숨기기`) 및 숨겨진 슬롯 다시 켜기(`[+ 사진 표시]`), 4단 와이드/프로필 전환(`🖼️ 4단 와이드` / `🪪 4단 프로필`)** 직접 조작 도구를 완비.
+  4. **좌측 랜딩페이지 스크롤 ↔ 우측 3카드 패널 `sticky` 완전 분리 (`LandingBuilder.html`):**
+     - `window` 스크롤과 `#tab1-cockpit-panel` 사이의 모든 중간 조상(`#main`, `#ws-admin`, `#tab1`, `.panel.on`, `#tab1-row2-workspace`)을 `overflow: visible`(`#tab1-row2-workspace` `align-items: start`)로 정리.
+     - `#tab1-cockpit-panel`에 **`display: block`**(flex 축소 잘림 원천 차단), `position: sticky; top: calc(var(--nav-h,94px) + var(--tab-h,48px) + 12px); max-height: calc(100vh - var(--nav-h,94px) - var(--tab-h,48px) - 24px); overflow-y: auto; overflow-x: hidden;` 적용(1080px 이하 1열 전환 시 `position: static` 복귀).
+     - 내부 3개 `.cockpit-card`에 `display: block; height: auto; max-height: none; overflow: visible; margin-bottom: 14px;` 적용으로 모든 해상도에서 카드 하단 잘림 0% + 독립 스크롤 달성.
+  5. **자동화 테스트 검증 (전 12대 스위트 총 913/913 PASS, 0 FAIL):**
+     - 신규 `tests/test_v63_mobile_fit_and_sticky_cockpit.js` **33/33 PASS** + 현행화 기존 11대 회귀 스위트 **880/880 PASS** (`test_v62` 53, `test_v611` 69, `test_v61` 52, `test_v601` 61, `test_v60` 65, `test_v55` 68, `test_v54` 83, `test_v53` 59, `test_v45` 78, `test_v40` 236, `test_v491` 56).

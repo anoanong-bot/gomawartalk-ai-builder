@@ -1,11 +1,11 @@
 # 🤝 다음 세션 인수인계서 (`HANDOFF_NEXT_SESSION.md`)
 
-- **최종 갱신일시:** 2026-12-10 (KST · **V6.2 마감 완료: 파트너 5대 탭 실물 완성본 미리보기(`LandingBuilder.html?embed=partner_preview` Embed Mirror) ➔ `[✏️ 이 탭 문구·사진 수정하기]` 전환 UX & 로그인 직후 3갈래 무깜빡임 직행 라우팅 + `#stage-hub`/`#stage-self-edit` 상단 인터뷰 스텝 바 숨김, 백엔드 `.gs` 무변경**)
-- **기준 버전:** Master PRD V6.2 / `InterviewBot.html` V6.2 / `LandingBuilder.html` V6.2(배지 `V6.1` 호환 유지) / `engines/RagInterviewEngine.js` V6.2 / `Backend_Proxy.gs` V6.1.1 / `Sheet_ControlTower_Magnifier.gs` V6.0.1 / `engines/ImageCapturer.js` V5.2.5 / `Proposal.html` V4.6 / `assets/gomawar-hand-only.png` V4.4.2 / `data/GomawartalkManual.js` V4.2
+- **최종 갱신일시:** 2026-12-10 (KST · **V6.3 마감 완료: 모바일 파트너 뷰(`#stage-self-edit`) 좌우 잘림 완전 제거·2줄 5탭 그리드·슬림 sticky 액션 바·플로팅 `?` 숨김·`embed=partner_preview` `#thumb(500px)`+`#lc(1000px)` 실폭 축소 + 조종석 `V6.3` 갱신·2단 아이콘+번호 중복 제거·우측 3카드 `display:block` `sticky` 스크롤 분리·좌측 375px 직접 조작 보강, 백엔드 `.gs` 변경 0바이트**)
+- **기준 버전:** Master PRD V6.3 / `InterviewBot.html` V6.3 / `LandingBuilder.html` V6.3 / `engines/RagInterviewEngine.js` V6.2 / `Backend_Proxy.gs` V6.1.1 / `Sheet_ControlTower_Magnifier.gs` V6.0.1 / `engines/ImageCapturer.js` V5.2.5 / `Proposal.html` V4.6 / `assets/gomawar-hand-only.png` V4.4.2 / `data/GomawartalkManual.js` V4.2
 - **본체 프로젝트 완공 목표일:** **2026년 11월 30일(월)** *(개발 팀장님 본체 어드민 내 구글 폼·시트 연동 마감일 **12월 7일**과 별도 구분)*
 - **핵심 워크스페이스:** `c:\gomawartalk-ai-builder`
 - **실서버 배포 URL:** `https://anoanong-bot.github.io/gomawartalk-ai-builder/`
-- **코드 검증 상태:** 전 수정 파일(`LandingBuilder.html`, `InterviewBot.html`, `engines/RagInterviewEngine.js`, `tests/test_v62_partner_real_preview_5tabs.js`) V8 구문 · 보안(비밀키 0건, 금지어 0건, 구형 텍스트 모델 0건, 금지 호칭 0건) 통과 · **`tests/test_v62_partner_real_preview_5tabs.js`(53/53 PASS)** · **`tests/test_v611_login_fastpath_and_utf8_nickname.js`(69/69 PASS)** · **`tests/test_v61_cockpit_layout_overhaul.js`(52/52 PASS)** · **`tests/test_v601_auth_guard_and_member_sync.js`(61/61 PASS)** · **`tests/test_v60_partner_self_edit_loop.js`(65/65 PASS)** · **`tests/test_v55_archive_and_sort_workflow.js`(68/68 PASS)** · **`tests/test_v54_control_tower_overhaul.js`(83/83 PASS)** · **`tests/test_v53_zero_dna_and_ux_overhaul.js`(59/59 PASS)** · **`tests/test_v45_token_guard_and_billing.js`(78/78 PASS)** · **`tests/test_v40_essence_upgrade.js`(236/236 PASS)** · **`tests/test_v491_interviewbot_overhaul.js`(56/56 PASS)** (**전 11대 스위트 총 880/880 PASS · 0 FAIL**)
+- **코드 검증 상태:** 전 수정 파일(`LandingBuilder.html`, `InterviewBot.html`, `tests/test_v63_mobile_fit_and_sticky_cockpit.js` 및 현행화 스위트) V8 구문 · 보안(비밀키 0건, 금지어 0건, 구형 텍스트 모델 0건, 금지 호칭 0건) 통과 · **`tests/test_v63_mobile_fit_and_sticky_cockpit.js`(33/33 PASS)** · **`tests/test_v62_partner_real_preview_5tabs.js`(53/53 PASS)** · **`tests/test_v611_login_fastpath_and_utf8_nickname.js`(69/69 PASS)** · **`tests/test_v61_cockpit_layout_overhaul.js`(52/52 PASS)** · **`tests/test_v601_auth_guard_and_member_sync.js`(61/61 PASS)** · **`tests/test_v60_partner_self_edit_loop.js`(65/65 PASS)** · **`tests/test_v55_archive_and_sort_workflow.js`(68/68 PASS)** · **`tests/test_v54_control_tower_overhaul.js`(83/83 PASS)** · **`tests/test_v53_zero_dna_and_ux_overhaul.js`(59/59 PASS)** · **`tests/test_v45_token_guard_and_billing.js`(78/78 PASS)** · **`tests/test_v40_essence_upgrade.js`(236/236 PASS)** · **`tests/test_v491_interviewbot_overhaul.js`(56/56 PASS)** (**전 12대 스위트 총 913/913 PASS · 0 FAIL**)
 
 ---
 
@@ -1183,6 +1183,31 @@
   - `Backend_Proxy.gs` · `Sheet_ControlTower_Magnifier.gs` 무변경 엄수, 기존 10대 스위트 + 신규 `test_v62` **전 11대 스위트 880/880 PASS (0 FAIL)**.
 
 ### 다음 세션 체크리스트
-- [ ] **1순위 (GitHub Pages 배포 & 모바일 실물 점검) — `Push origin` 후 모바일(375px) 및 데스크톱에서 로그인 3갈래 직행 라우팅(무깜빡임), 5대 탭 실물 미러 미리보기(이중 스크롤 0건) ➔ `[✏️ 이 탭 문구·사진 수정하기]` ➔ `[👀 완성본 화면으로 다시 보기]` 실시간 반영 육안 확인**
+- [ ] **1순위 (GitHub Pages 배포 & 모바일 실물 점검) — `Push origin` 후 모바일(375px) 및 데스크톱에서 로그인 3갈래 직행 라우팅(무깜빡임), 5대 탭 실물 미러 미리보기(이중 스크롤 0건) ➔ `[✏️ 이 탭 문구·사진 수정하기]` ➔ `[👀 완성본 화면으로 보기]` 실시간 반영 육안 확인**
+- [ ] **2순위 (GAS 실서버 배포 확인) — Apps Script에 V6.1.1 `Backend_Proxy.gs` 최신 배포 상태 및 모바일 로그인 Fast-Path / 한글 닉네임 자동 복구 확인**
+- [ ] **3순위 — Wave 1 외부 스토어 공식 앱(Track B) 착수 준비**
+
+---
+
+## 44. [2026-12-10 V6.3 마감 완료] 모바일 파트너 뷰 좌우 잘림 완전 제거 + 조종석 우측 패널 Sticky 분리(사진 카드 제거) + 2단 아이콘·번호 중복 제거 (`LandingBuilder.html` · `InterviewBot.html` · `tests/test_v63_mobile_fit_and_sticky_cockpit.js`)
+
+### 완료된 기능
+- **모바일 파트너 검수·수정 화면(`#stage-self-edit`) 좌우 잘림 완전 제거 & 컴팩트 개편 (`InterviewBot.html`, `LandingBuilder.html`):**
+  - `.stage-viewport`, `.stage-pane`, `#stage-hub`, `#stage-self-edit`, `#pe-editor-body`, `.pe-mirror-wrap`, `.pe-mirror-iframe`에 `width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; overflow-x: hidden;`(`#stage-hub`/`#stage-self-edit`은 `overflow-x: clip;` 병행) 적용으로 소형 모바일(320px~430px) 좌우 잘림 원천 봉쇄.
+  - 5대 탭(`.pe-tabs`)을 2줄 6트랙 그리드(1줄: `① 썸네일·신청페이지` | `② 신청질문(폼)` 2등분, 2줄: `③ 첫 알림톡` | `④ 며칠뒤 알림톡` | `⑤ 지정일 알림톡` 3등분)로 전환해 접속 즉시 5탭 전체 노출.
+  - 상단 안내·메타 카드 슬림화 + `.pe-mode-bar` 상단 `position: sticky` 슬림 액션 바(`✏️ 이 탭 문구·사진 수정하기` ↔ `👀 완성본 화면으로 보기`) 배치 + `#stage-hub`/`#stage-self-edit`에서 우측 하단 파란 `?` 플로팅 버튼(`#flt-launcher`) 완전 숨김.
+  - `LandingBuilder.html?embed=partner_preview`에서 `availW = Math.max(240, Math.min(375, clientWidth - 16))` 기준으로 `#thumb`(`500px`)과 `#lc`(`1,000px`) 모두 동시 비율 축소 및 외곽 래퍼 실폭·실높이 보정(320px~430px 가로 스크롤·잘림 0px).
+- **조종석 버전 `V6.3` 갱신 & 2단(`section2_pain`) 아이콘+번호 중복 제거 (`LandingBuilder.html`):**
+  - 좌측 상단 `<small>V6.3</small>` 배지 및 상단 안내 바 `V6.3` 통일(`GOMAWARTALK_COCKPIT_SPEC`, `gmt-hitl-v5.2` 보존).
+  - 전 4대 설득 스타일 × 3대 디자인 테마에서 2단 카드 중복 아이콘(`.li-ico`, `.pain-check-badge`, `.pain-svg-badge`, `.pain-empathy-quote-svg`, `.pain-ed-num`)을 숨김·제거하고 깔끔한 `01/02/03` 단일 번호(`.pain-check-num-pill`)만 렌더링(`375px` 미리보기 + `1,000px` PNG 추출 동일).
+- **우측 `단별 비주얼·사진·구도 컨트롤` 카드 제거 & 좌측 375px 캔버스 직접 조작 보강 + `sticky` 스크롤 분리 (`LandingBuilder.html`):**
+  - `#tab1-cockpit-panel`에서 `#cockpit-sec-slots` 제거 ➔ 3개 핵심 카드(`🎨 ① 설득 스타일·디자인 테마·브랜드 컬러`, `🏷️ ② 브랜드 로고 관리`, `📸 ③ 신청페이지 추출 액션`)만 유지.
+  - 좌측 `375px` 캔버스 각 단 호버 툴바(`.block-tools`) & `#visual-slot-studio-modal`에서 사진 업로드/붙여넣기, 드래그·휠 줌, 워터마크 컷, 프레임 비율, 슬롯 숨기기 및 숨겨진 슬롯 다시 켜기(`[+ 사진 표시]`), 4단 와이드/프로필 전환, `[즉시 이미지 생성 요청]` 프롬프트 복사 100% 작동 보강.
+  - `#main`/`#ws-admin`/`#tab1`/`.panel.on`/`#tab1-row2-workspace` `overflow: visible` + `#tab1-cockpit-panel` `display: block; position: sticky; top: calc(var(--nav-h,94px) + var(--tab-h,48px) + 12px); max-height: calc(100vh - var(--nav-h,94px) - var(--tab-h,48px) - 24px); overflow-y: auto; overflow-x: hidden;` + `.cockpit-card` `display: block; height: auto; max-height: none; overflow: visible; margin-bottom: 14px;` 적용으로 좌측 1~5단 스크롤 중 우측 3카드 패널 무잘림 고정·독립 스크롤 구현.
+- **테스트 & 무결성 검증 (전 12대 스위트 총 913/913 PASS, 0 FAIL):**
+  - `Backend_Proxy.gs`, `Sheet_ControlTower_Magnifier.gs` 변경 0바이트 확인, 신규 `tests/test_v63_mobile_fit_and_sticky_cockpit.js` **33/33 PASS** 포함 전 12대 스위트 전원 통과.
+
+### 다음 세션 체크리스트
+- [ ] **1순위 (GitHub Pages 배포 & 실기기 육안 점검) — `Push origin` 후 모바일(360~390px)에서 `#stage-self-edit` 2줄 5탭·슬림 `sticky` 바·썸네일/랜딩 0px 잘림·`?` 미노출 확인, 데스크톱(1280~1920px)에서 조종석 좌측 375px 스크롤 ↔ 우측 3카드 `sticky` 고정 및 2단 `01/02/03` 단일 표기 육안 점검**
 - [ ] **2순위 (GAS 실서버 배포 확인) — Apps Script에 V6.1.1 `Backend_Proxy.gs` 최신 배포 상태 및 모바일 로그인 Fast-Path / 한글 닉네임 자동 복구 확인**
 - [ ] **3순위 — Wave 1 외부 스토어 공식 앱(Track B) 착수 준비**

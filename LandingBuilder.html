@@ -173,7 +173,8 @@ body.capturing #side-edge-toggle{display:none!important}
 .hex-contrast-pill{padding:2px 7px;border-radius:99px;font-weight:800;font-size:10px;background:var(--brand);color:var(--brand-on);border:1px solid rgba(15,23,42,.12)}
 
 /* ── 메인 ── */
-#main{margin-left:var(--side-w);padding:calc(var(--nav-h) + var(--tab-h) + 22px) 28px 72px;min-width:0;transition:margin-left .22s ease}
+#main{margin-left:var(--side-w);padding:calc(var(--nav-h) + var(--tab-h) + 22px) 28px 72px;min-width:0;overflow:visible;transition:margin-left .22s ease}
+#ws-admin{overflow:visible}
 .title-counter-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px;flex-wrap:wrap}
 .title-counter-row .counter{margin-left:auto}
 #btn-trim-admin-title{padding:4px 10px;border-radius:7px;font-size:11.5px;font-weight:800}
@@ -324,17 +325,22 @@ body.capturing .thumb-edit-pill,body.capturing .thumb-must-badge,body.capturing 
 .lb.hero .hero-overlap-card .hl-em,.lb.hero .hero-overlap-card strong,.lb.hero .hero-overlap-card b,
 .hero-overlap-card .hl-em,.hero-overlap-card strong,.hero-overlap-card b{color:var(--brand-card-em,#132621);font-weight:800;background:transparent!important;background-image:none!important;border:none!important;border-bottom:none!important;padding:0!important;border-radius:0!important;box-shadow:none!important;word-break:keep-all}
 
-/* 섹션 2: 아이콘+번호 결합 초간결 체크 카드 + Before ➔ After 시각 대비 브릿지 도식 */
+/* 섹션 2: V6.3 깔끔한 단일 번호(01/02/03) 체크 카드 + Before ➔ After 시각 대비 브릿지 도식 */
 .lb.pain{background-color:var(--brand-pain-bg);background-image:linear-gradient(180deg,var(--brand-grad-end) 0px,var(--brand-grad-end) 12px,var(--brand-pain-bg) 12px,var(--brand-pain-bg) 100%);color:#191F28}
 .lb.pain .lb-title{font-size:66px;color:#191F28;line-height:1.45}
 .lb.pain .lb-list{width:888px;max-width:100%;list-style:none;margin-top:60px;display:flex;flex-direction:column;gap:36px;box-sizing:border-box}
 .lb.pain .lb-list li{width:100%;box-sizing:border-box;position:relative;display:flex;flex-direction:row;align-items:flex-start;gap:28px;padding:42px 46px;background:#FFFFFF;border:1px solid var(--brand-bd-11);border-radius:28px;box-shadow:0 12px 30px rgba(15,23,42,.04)}
 .lb.pain .lb-list li.pain-bubble-empathy{width:100%;margin-left:0;margin-right:0;position:relative;overflow:hidden;align-items:flex-start;padding:42px 46px;border-radius:28px;border:1px solid var(--brand-bd-11);box-shadow:0 12px 30px rgba(15,23,42,.04)}
 .lb.pain .lb-list li.pain-bubble-empathy.align-left,.lb.pain .lb-list li.pain-bubble-empathy.align-right{margin-left:0;margin-right:0;position:relative;overflow:hidden;border-radius:28px;border:1px solid var(--brand-bd-11)}
-.pain-ed-num{display:none;font-family:var(--font-head);font-size:44px;font-weight:800;line-height:1;color:var(--brand-num-45);letter-spacing:-0.03em;min-width:68px;flex-shrink:0;align-items:center}
-.pain-check-badge{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;flex-shrink:0;min-width:86px}
-.pain-check-num-pill{font-family:var(--font-head);font-size:36px;font-weight:900;line-height:1.1;color:var(--brand);letter-spacing:-0.03em}
-.pain-empathy-quote-svg{width:72px;height:72px;border-radius:22px;background:var(--brand-tint-08);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+/* V6.3 전 스타일·전 테마 2단 카드 중복 아이콘 완전 숨김 및 01/02/03 단일 번호 표기 */
+.lb.pain .li-ico,
+.lb.pain .pain-check-badge,
+.lb.pain .pain-svg-badge,
+.lb.pain .pain-empathy-quote-svg,
+.lb.pain .pain-num-typo,
+.lb.pain .pain-num-divider,
+.lb.pain .pain-ed-num{display:none!important}
+.pain-check-num-pill{display:inline-flex;align-items:center;justify-content:center;font-family:var(--font-head);font-size:38px;font-weight:900;line-height:1;color:var(--brand);letter-spacing:-0.03em;width:72px;height:72px;border-radius:22px;background:var(--brand-tint-08);flex-shrink:0}
 .lb.pain .lb-list li.pain-card-authority{position:relative;overflow:hidden;padding:42px 46px;border-radius:28px;border:1px solid var(--brand-bd-11);box-shadow:0 12px 30px rgba(15,23,42,.04);gap:28px}
 .pain-num-typo{font-family:var(--font-head);font-size:56px;font-weight:800;line-height:1;color:var(--brand);letter-spacing:-0.04em;flex-shrink:0;min-width:82px;text-align:center}
 .pain-num-divider{width:2px;height:72px;background:rgba(15,23,42,.12);flex-shrink:0;margin-top:6px}
@@ -440,10 +446,13 @@ body.capturing .thumb-edit-pill,body.capturing .thumb-must-badge,body.capturing 
 body.capturing .li-text:hover,body.capturing .li-text:focus,body.capturing .sol-item-head:hover,body.capturing .sol-item-sub:hover{background:none;box-shadow:none}
 .li-del{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;background:rgba(15,23,42,.65);color:#fff;font-size:28px;font-weight:800;line-height:1;opacity:0;z-index:5}
 .lb-list li:hover .li-del{opacity:1}
-.block-tools{position:absolute;top:16px;right:16px;display:flex;gap:10px;z-index:6;opacity:0;transition:.15s}
-.lb:hover .block-tools{opacity:1}
-.bt{padding:10px 18px;border-radius:12px;background:rgba(15,23,42,.88);color:#fff;font-size:20px;font-weight:700;cursor:pointer;line-height:1.2}
+.block-tools{position:absolute;top:16px;right:16px;display:flex;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 32px);gap:8px;z-index:6;opacity:0;transition:.15s}
+.lb:hover .block-tools,.lb:focus-within .block-tools{opacity:1}
+.bt{padding:11px 16px;border-radius:12px;background:rgba(15,23,42,.90);border:1px solid rgba(255,255,255,.18);color:#fff;font-size:21px;font-weight:800;cursor:pointer;line-height:1.2;white-space:nowrap}
 .bt:hover{background:var(--purple)}
+.bt.bt-restore{background:#059669;border-color:#6EE7B7}
+.bt.bt-restore:hover{background:#047857}
+body.capturing .block-tools,body.capturing .vslot-hidden-bar{display:none!important}
 
 /* ── 탭2 3대 핵심 비주얼 이미지 슬롯 (V5.2 프리뷰 직접 클릭 -> 단일 스튜디오 팝업 + 에디토리얼 플레이스홀더 분리) ── */
 .lb-visual-slot{position:relative;width:900px;max-width:100%;height:675px;margin-top:42px;border-radius:36px;overflow:hidden;box-sizing:border-box;background:#EEF0F3;border:1.5px solid rgba(15,23,42,.08);z-index:2;cursor:pointer}
@@ -823,9 +832,7 @@ body:not(.wz-on) .wz-only{display:none}
 /* 테마 ① soft_card — 톤온톤 소프트 카드 (토스·애플·프리미엄 클리닉 감성, 기본값) */
 #lc[data-design-theme="soft_card"] .lb.pain .lb-list{background:transparent;border:none;border-radius:0;box-shadow:none;padding:0;gap:24px}
 #lc[data-design-theme="soft_card"] .lb.pain .lb-list li{background:#FFFFFF;border-radius:24px;border:1px solid var(--brand-bd-11);box-shadow:0 10px 28px rgba(15,23,42,.04);padding:38px 44px}
-#lc[data-design-theme="soft_card"] .pain-ed-num{display:none}
-#lc[data-design-theme="soft_card"] .pain-empathy-quote-svg,
-#lc[data-design-theme="soft_card"] .pain-svg-badge{width:68px;height:68px;border-radius:50%;background:var(--brand-tint-08);border:none}
+#lc[data-design-theme="soft_card"] .lb.pain .pain-check-num-pill{display:inline-flex;width:72px;height:72px;border-radius:22px;background:var(--brand-tint-08);border:none;color:var(--brand);font-size:38px}
 #lc[data-design-theme="soft_card"] .stat-card-wrap,
 #lc[data-design-theme="soft_card"] .trust-profile-card{background:#FFFFFF;border-radius:28px;border:1px solid var(--brand-bd-12);box-shadow:0 12px 32px rgba(15,23,42,.05)}
 #lc[data-design-theme="soft_card"] .trust-top-rule{display:none}
@@ -841,13 +848,7 @@ body:not(.wz-on) .wz-only{display:none}
 #lc[data-design-theme="editorial_sheet"] .lb.pain .lb-list{background:#FFFFFF;border-radius:28px;border:1px solid var(--brand-bd-13);box-shadow:0 8px 24px rgba(15,23,42,.035);padding:12px 44px;gap:0}
 #lc[data-design-theme="editorial_sheet"] .lb.pain .lb-list li{background:transparent;border:none;border-radius:0;box-shadow:none;padding:34px 4px;border-bottom:1px solid var(--brand-bd-09);gap:24px}
 #lc[data-design-theme="editorial_sheet"] .lb.pain .lb-list li:last-child{border-bottom:none}
-#lc[data-design-theme="editorial_sheet"] .pain-ed-num{display:inline-flex}
-#lc[data-design-theme="editorial_sheet"] .pain-check-badge,
-#lc[data-design-theme="editorial_sheet"] .pain-check-num-pill,
-#lc[data-design-theme="editorial_sheet"] .pain-empathy-quote-svg,
-#lc[data-design-theme="editorial_sheet"] .pain-svg-badge,
-#lc[data-design-theme="editorial_sheet"] .pain-num-typo,
-#lc[data-design-theme="editorial_sheet"] .pain-num-divider{display:none!important}
+#lc[data-design-theme="editorial_sheet"] .lb.pain .pain-check-num-pill{display:inline-flex;width:auto;height:auto;min-width:68px;border-radius:0;background:transparent;border:none;font-size:44px;font-weight:800;color:var(--brand-num-45);padding-top:6px;justify-content:flex-start}
 #lc[data-design-theme="editorial_sheet"] .stat-card-wrap,
 #lc[data-design-theme="editorial_sheet"] .trust-profile-card{background:#FFFFFF;border-radius:28px;border:1px solid var(--brand-bd-13);box-shadow:0 8px 24px rgba(15,23,42,.035)}
 #lc[data-design-theme="editorial_sheet"] .trust-top-rule{display:none}
@@ -863,9 +864,7 @@ body:not(.wz-on) .wz-only{display:none}
 /* 테마 ③ hairline_frame — 헤어라인 스펙 프레임 (무그림자 1.5px 크리스프 프레임 + 3px 상단 탑 라인 + 아웃라인 배지 + 상하 헤어라인 인용) */
 #lc[data-design-theme="hairline_frame"] .lb.pain .lb-list{background:transparent;border:none;border-radius:0;box-shadow:none;padding:0;gap:20px}
 #lc[data-design-theme="hairline_frame"] .lb.pain .lb-list li{background:#FFFFFF;border-radius:16px;border:1.5px solid var(--brand-bd-20);box-shadow:none;padding:36px 42px}
-#lc[data-design-theme="hairline_frame"] .pain-ed-num{display:none}
-#lc[data-design-theme="hairline_frame"] .pain-empathy-quote-svg,
-#lc[data-design-theme="hairline_frame"] .pain-svg-badge{width:68px;height:68px;border-radius:14px;background:#FFFFFF;border:1.5px solid var(--brand-bd-24)}
+#lc[data-design-theme="hairline_frame"] .lb.pain .pain-check-num-pill{display:inline-flex;width:70px;height:70px;border-radius:16px;background:#FFFFFF;border:1.5px solid var(--brand-bd-24);color:var(--brand);font-size:38px}
 #lc[data-design-theme="hairline_frame"] .stat-card-wrap,
 #lc[data-design-theme="hairline_frame"] .trust-profile-card{background:#FFFFFF;border-radius:20px;border:1.5px solid var(--brand-bd-20);box-shadow:none}
 #lc[data-design-theme="hairline_frame"] .trust-top-rule{display:block}
@@ -1068,8 +1067,7 @@ body:not(.wz-on) .wz-only{display:none}
 .tab1-row1-grid>.card>.card-b{flex:1;display:flex;flex-direction:column;gap:12px}
 @media(max-width:1240px){.tab1-row1-grid{grid-template-columns:1fr}}
 
-.tab1-cockpit-grid{display:grid;grid-template-columns:409px minmax(0,1fr);gap:20px;align-items:start;margin-bottom:18px}
-@media(max-width:1080px){.tab1-cockpit-grid{grid-template-columns:1fr}}
+.tab1-cockpit-grid{display:grid;grid-template-columns:409px minmax(0,1fr);gap:20px;align-items:start;margin-bottom:18px;overflow:visible}
 
 .tab1-preview-col{min-width:0}
 .tab1-preview-card{background:#fff;border:1px solid var(--g200);border-radius:16px;box-shadow:var(--shadow-card);overflow:hidden}
@@ -1077,13 +1075,18 @@ body:not(.wz-on) .wz-only{display:none}
 .tab1-preview-stage #lz{margin:0 auto;border-radius:14px;box-shadow:0 18px 42px -12px rgba(15,23,42,.28)}
 .tab1-preview-foot-hint{margin-top:10px;text-align:center;font-size:11px;color:var(--g500);line-height:1.45}
 
-/* V6.1.2 hotfix: no viewport clamp / sticky; cards expand fully with page scroll */
-.tab1-cockpit-panel{position:static;height:auto;max-height:none;overflow:visible;display:flex;flex-direction:column;gap:14px;padding-right:4px;padding-bottom:64px;min-width:0}
-.tab1-cockpit-panel>.cockpit-card{flex:0 0 auto;flex-shrink:0;height:auto;max-height:none;overflow:visible}
-.tab1-cockpit-panel>.cockpit-card>.cockpit-card-b{flex:0 0 auto;flex-shrink:0;height:auto;max-height:none;overflow:visible}
+/* V6.3: 좌측 375px 랜딩 스크롤 ↔ 우측 3개 핵심 카드 패널 Sticky 완전 분리 (display:block — flex 자식 축소 잘림 원천 차단) */
+#tab1,.panel.on,#tab1-row2-workspace{overflow:visible}
 #tab1{padding-bottom:64px}
-.cockpit-card{background:#fff;border:1px solid var(--g200);border-radius:14px;box-shadow:var(--shadow-card);overflow:visible;flex-shrink:0}
-.cockpit-card-h{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--g100);background:linear-gradient(180deg,#FFFFFF,#FAFCFF)}
+.tab1-cockpit-panel{display:block;position:sticky;top:calc(var(--nav-h,94px) + var(--tab-h,48px) + 12px);max-height:calc(100vh - var(--nav-h,94px) - var(--tab-h,48px) - 24px);overflow-y:auto;overflow-x:hidden;padding-right:4px;padding-bottom:24px;min-width:0;align-self:start}
+.tab1-cockpit-panel::-webkit-scrollbar{width:6px}
+.tab1-cockpit-panel::-webkit-scrollbar-thumb{background:var(--g300);border-radius:99px}
+@media(max-width:1080px){.tab1-cockpit-grid{grid-template-columns:1fr}.tab1-cockpit-panel{position:static;max-height:none;overflow:visible}}
+.tab1-cockpit-panel>.cockpit-card{display:block;height:auto;max-height:none;overflow:visible;margin-bottom:14px}
+.tab1-cockpit-panel>.cockpit-card:last-child{margin-bottom:0}
+.tab1-cockpit-panel>.cockpit-card>.cockpit-card-b{display:flex;flex-direction:column;gap:12px;height:auto;max-height:none;overflow:visible}
+.cockpit-card{display:block;background:#fff;border:1px solid var(--g200);border-radius:14px;box-shadow:var(--shadow-card);height:auto;max-height:none;overflow:visible;margin-bottom:14px}
+.cockpit-card-h{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--g100);background:linear-gradient(180deg,#FFFFFF,#FAFCFF);border-radius:14px 14px 0 0}
 .cockpit-card-h h3{font-size:13.5px;font-weight:900;color:var(--g900);letter-spacing:-.02em;display:inline-flex;align-items:center;gap:6px}
 .cockpit-card-b{padding:14px 16px;display:flex;flex-direction:column;gap:12px}
 
@@ -1126,9 +1129,10 @@ body:not(.wz-on) .wz-only{display:none}
 .cockpit-export-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 @media(max-width:720px){.cockpit-export-btns{grid-template-columns:1fr}}
 
-/* ═════════ V6.2 파트너 전용 실물 미러 임베드 모드 (?embed=partner_preview) ═════════ */
+/* ═════════ V6.2/V6.3 파트너 전용 실물 미러 임베드 모드 (?embed=partner_preview) ═════════ */
 .embed-preview-section-lbl{display:none}
-body.embed-partner-preview{background:transparent!important;overflow:hidden!important;min-height:0!important;height:auto!important;margin:0!important;padding:0!important}
+html.embed-partner-preview{width:100%!important;max-width:100%!important;overflow-x:hidden!important;box-sizing:border-box!important}
+body.embed-partner-preview{background:transparent!important;overflow-x:hidden!important;overflow-y:hidden!important;width:100%!important;max-width:100%!important;min-height:0!important;height:auto!important;margin:0!important;padding:0!important;box-sizing:border-box!important}
 body.embed-partner-preview #nav,
 body.embed-partner-preview #side,
 body.embed-partner-preview #side-edge-toggle,
@@ -1160,26 +1164,28 @@ body.embed-partner-preview #tab1-thumb-card .row,
 body.embed-partner-preview .tab1-preview-card>.card-h,
 body.embed-partner-preview .tab1-preview-stage>.hint,
 body.embed-partner-preview .tab1-preview-foot-hint,
+body.embed-partner-preview .block-tools,
+body.embed-partner-preview .vslot-hidden-bar,
 body.embed-partner-preview .lb-tools,
 body.embed-partner-preview .vslot-edit-pill,
 body.embed-partner-preview .vslot-must-overlay-badge,
 body.embed-partner-preview .vslot-placeholder-overlay,
 body.embed-partner-preview .partner-diff-inline-bar{display:none!important}
-body.embed-partner-preview #main{margin:0!important;padding:4px 0 8px!important;min-height:0!important;height:auto!important;overflow:visible!important;background:transparent!important;width:100%!important;max-width:100%!important}
+body.embed-partner-preview #main{margin:0!important;padding:4px 0 8px!important;min-height:0!important;height:auto!important;overflow-x:hidden!important;background:transparent!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important}
 body.embed-partner-preview #ws-admin,
-body.embed-partner-preview #tab1{margin:0 auto!important;padding:0!important;max-width:100%!important;width:100%!important}
+body.embed-partner-preview #tab1{margin:0 auto!important;padding:0!important;max-width:100%!important;width:100%!important;min-width:0!important;overflow-x:hidden!important;box-sizing:border-box!important}
 body.embed-partner-preview #tab1-row1-grid,
-body.embed-partner-preview #tab1-row2-workspace{display:flex!important;flex-direction:column!important;align-items:center!important;gap:0!important;margin:0 auto 14px!important;width:100%!important;max-width:420px!important}
+body.embed-partner-preview #tab1-row2-workspace{display:flex!important;flex-direction:column!important;align-items:center!important;gap:0!important;margin:0 auto 12px!important;width:100%!important;max-width:100%!important;min-width:0!important;overflow-x:hidden!important;box-sizing:border-box!important}
 body.embed-partner-preview #tab1-row2-workspace{margin-bottom:0!important}
 body.embed-partner-preview #tab1-thumb-card,
 body.embed-partner-preview #tab1-landing-preview-col,
-body.embed-partner-preview .tab1-preview-card{width:100%!important;max-width:420px!important;margin:0 auto!important;border:none!important;box-shadow:none!important;background:transparent!important;padding:0!important;overflow:visible!important}
+body.embed-partner-preview .tab1-preview-card{width:100%!important;max-width:100%!important;min-width:0!important;margin:0 auto!important;border:none!important;box-shadow:none!important;background:transparent!important;padding:0!important;overflow-x:hidden!important;box-sizing:border-box!important}
 body.embed-partner-preview #tab1-thumb-card .card-b,
-body.embed-partner-preview .tab1-preview-stage{padding:0!important;background:transparent!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:8px!important;overflow:visible!important}
-body.embed-partner-preview .embed-preview-section-lbl{display:flex!important;align-items:center;justify-content:space-between;width:100%;max-width:375px;font-size:12.5px;font-weight:800;color:#475569;padding:2px 4px;box-sizing:border-box}
-body.embed-partner-preview .thumb-frame{max-width:375px!important;border-radius:14px!important;overflow:hidden!important;box-shadow:0 8px 22px rgba(15,23,42,.12)!important;border:1px solid #E2E8F0!important;cursor:default!important;pointer-events:none!important;margin:0 auto!important}
-body.embed-partner-preview #thumb{transform-origin:top left!important;pointer-events:none!important}
-body.embed-partner-preview #lz{border-radius:16px!important;overflow:hidden!important;box-shadow:0 8px 26px rgba(15,23,42,.10)!important;border:1px solid #E2E8F0!important;margin:0 auto!important}
+body.embed-partner-preview .tab1-preview-stage{padding:0!important;background:transparent!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:6px!important;width:100%!important;max-width:100%!important;min-width:0!important;overflow-x:hidden!important;box-sizing:border-box!important}
+body.embed-partner-preview .embed-preview-section-lbl{display:flex!important;align-items:center;justify-content:space-between;width:100%;max-width:375px;font-size:12px;font-weight:800;color:#475569;padding:2px 4px;box-sizing:border-box}
+body.embed-partner-preview .thumb-frame{position:relative!important;max-width:100%!important;border-radius:14px!important;overflow:hidden!important;box-shadow:0 8px 22px rgba(15,23,42,.12)!important;border:1px solid #E2E8F0!important;cursor:default!important;pointer-events:none!important;margin:0 auto!important;box-sizing:border-box!important;flex-shrink:0!important}
+body.embed-partner-preview #thumb{position:absolute!important;top:0!important;left:0!important;transform-origin:top left!important;pointer-events:none!important}
+body.embed-partner-preview #lz{max-width:100%!important;border-radius:16px!important;overflow:hidden!important;box-shadow:0 8px 26px rgba(15,23,42,.10)!important;border:1px solid #E2E8F0!important;margin:0 auto!important;box-sizing:border-box!important}
 body.embed-partner-preview #lc,
 body.embed-partner-preview #lc *,
 body.embed-partner-preview #thumb,
@@ -1196,7 +1202,7 @@ body.embed-partner-preview .lb:hover{outline:none!important;box-shadow:none!impo
   <div class="nav-row-primary">
     <div class="nav-left">
       <div class="brand">
-        <span class="brand-mark">🎯</span>고마워톡 조종석 <small>V6.1</small>
+        <span class="brand-mark">🎯</span>고마워톡 조종석 <small>V6.3</small>
       </div>
       <button type="button" class="side-toggle-btn" id="btn-toggle-sidebar" data-act="toggle-sidebar" aria-expanded="true" title="좌측 패널 접기/펼치기 (Ctrl + \)">◀ 패널 접기</button>
       <div class="menus">
@@ -1214,7 +1220,7 @@ body.embed-partner-preview .lb:hover{outline:none!important;box-shadow:none!impo
     </div>
   </div>
   <div class="nav-row-secondary">
-    <span class="nav-secondary-hint">🚀 V6.1 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링</span>
+    <span class="nav-secondary-hint">🚀 V6.3 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링</span>
     <div class="nav-right">
       <button class="nbtn" id="btn-ai-cfg" data-act="ai-cfg-open" title="로컬 Gemini API Key 또는 Backend Proxy 설정 (인터뷰 봇과 자동 공유)">🔑 AI 엔진</button>
       <button class="wz-pill" id="nav-wz" title="모바일 웹진 사용 ON/OFF"><i></i><span id="nav-wz-text">웹진 OFF</span></button>
@@ -1550,96 +1556,10 @@ body.embed-partner-preview .lb:hover{outline:none!important;box-shadow:none!impo
           </div>
         </div>
 
-        <!-- ③ 단별(1단~5단) 비주얼 · 사진 · 구도 컨트롤 -->
-        <div class="cockpit-card" id="cockpit-sec-slots">
-          <div class="cockpit-card-h">
-            <h3>🖼️ ③ 단별(1단~5단) 비주얼 · 사진 · 구도 컨트롤</h3>
-            <div class="b4-layout-seg" id="b4-layout-seg" title="4단 신뢰 섹션 레이아웃 전환">
-              <button type="button" class="b4-layout-btn on" data-act="b4-layout" data-b4-layout-btn="wide" data-layout="wide" aria-pressed="true">🖼️ 4단 와이드</button>
-              <button type="button" class="b4-layout-btn" data-act="b4-layout" data-b4-layout-btn="profile_card" data-layout="profile_card" aria-pressed="false">🪪 4단 프로필</button>
-            </div>
-          </div>
-          <div class="cockpit-card-b">
-            <div class="vslot-toolbar" style="margin-top:0">
-              <b style="font-size:11.5px;color:var(--purple-dk)">슬롯 표시:</b>
-              <button type="button" class="vtog on" id="vtog-1" data-act="vslot-toggle" data-step="1">👁️ 1단 Hero</button>
-              <button type="button" class="vtog on" id="vtog-3" data-act="vslot-toggle" data-step="3">👁️ 3단 핵심제공</button>
-              <button type="button" class="vtog on" id="vtog-4" data-act="vslot-toggle" data-step="4">👁️ 4단 신뢰·프로필</button>
-            </div>
-
-            <!-- 1단~5단 선택 탭 -->
-            <div class="cockpit-slot-tabs" id="cockpit-slot-tabs">
-              <button type="button" class="cockpit-slot-tab on" data-act="cockpit-select-slot" data-step="1">1단 Hero</button>
-              <button type="button" class="cockpit-slot-tab" data-act="cockpit-select-slot" data-step="2">2단 고민</button>
-              <button type="button" class="cockpit-slot-tab" data-act="cockpit-select-slot" data-step="3">3단 핵심</button>
-              <button type="button" class="cockpit-slot-tab" data-act="cockpit-select-slot" data-step="4">4단 신뢰</button>
-              <button type="button" class="cockpit-slot-tab" data-act="cockpit-select-slot" data-step="5">5단 신청</button>
-            </div>
-
-            <!-- 비주얼 슬롯(1/3/4단) 통합 크롭·비율·필수사진·프롬프트 컨트롤 -->
-            <div id="cockpit-visual-slot-body">
-              <div class="cockpit-mini-stage" id="cockpit-mini-stage" title="드래그로 위치 이동 · 마우스 휠로 확대/축소 · 더블클릭 초기화">
-                <img id="cockpit-mini-img" alt="" hidden>
-                <div class="cockpit-mini-empty" id="cockpit-mini-empty">
-                  <span id="cockpit-mini-empty-title">사진 미적용 슬롯</span>
-                  <span>아래 [📁 사진 업로드] 또는 프롬프트 복사 후 375px 프리뷰를 클릭해 붙여넣으세요</span>
-                </div>
-                <span class="cockpit-mini-pill" id="cockpit-mini-pill" hidden>100% · 드래그 이동 / 휠 줌</span>
-              </div>
-
-              <div class="row" style="flex-wrap:wrap;gap:6px;margin-top:8px">
-                <label class="act sm pri" style="cursor:pointer">📁 사진 업로드<input type="file" accept="image/*" id="cockpit-slot-file" hidden></label>
-                <button type="button" class="act sm" id="btn-cockpit-wm-cut" data-act="cockpit-slot-wm-cut">✨ 워터마크 컷</button>
-                <button type="button" class="act sm" id="btn-cockpit-zoom-in" data-act="cockpit-slot-zoom" data-dir="in">🔍+</button>
-                <button type="button" class="act sm" id="btn-cockpit-zoom-out" data-act="cockpit-slot-zoom" data-dir="out">🔍-</button>
-                <button type="button" class="act sm" id="btn-cockpit-reset" data-act="cockpit-slot-reset">↺ 초기화</button>
-                <button type="button" class="act sm" id="btn-cockpit-clear" data-act="cockpit-slot-clear">🗑️ 비우기</button>
-                <button type="button" class="act sm" id="btn-cockpit-open-studio" data-act="cockpit-open-studio">🎛️ 크게 편집</button>
-              </div>
-
-              <div class="cockpit-ratio-row" id="cockpit-ratio-row" style="margin-top:8px">
-                <span class="hint" style="font-weight:800;color:var(--g700)">프레임 비율:</span>
-                <button type="button" class="cockpit-ratio-btn" data-act="cockpit-slot-ratio" data-ratio="16:9">16:9</button>
-                <button type="button" class="cockpit-ratio-btn on" data-act="cockpit-slot-ratio" data-ratio="4:3">4:3</button>
-                <button type="button" class="cockpit-ratio-btn" data-act="cockpit-slot-ratio" data-ratio="3:4">3:4</button>
-                <button type="button" class="cockpit-ratio-btn" data-act="cockpit-slot-ratio" data-ratio="1:1">1:1</button>
-                <button type="button" class="cockpit-ratio-btn" data-act="cockpit-slot-ratio" data-ratio="auto">원본 비율</button>
-              </div>
-
-              <div id="cockpit-must-wrap" style="margin-top:8px" hidden>
-                <div class="hint" style="font-weight:800;color:#166534;margin-bottom:4px">📌 파트너 필수 사진(must_use) 원클릭 배치:</div>
-                <div class="cockpit-must-chips" id="cockpit-must-chips"></div>
-              </div>
-
-              <div style="margin-top:8px;display:flex;flex-direction:column;gap:6px">
-                <div class="row" style="justify-content:space-between">
-                  <span class="hint" style="font-weight:800;color:var(--g900)">🇰🇷 장면 설명 한글 프롬프트</span>
-                  <button type="button" class="act sm pri" id="btn-cockpit-copy-prompt" data-act="cockpit-copy-prompt">📋 즉시 이미지 생성 요청 복사</button>
-                </div>
-                <textarea class="cockpit-prompt-box" id="cockpit-slot-prompt-ko" rows="2" placeholder="원하는 사진 장면을 한글로 입력하고 복사하세요."></textarea>
-              </div>
-            </div>
-
-            <!-- 2단/5단(텍스트 중심 섹션) 전용 빠른 조작 -->
-            <div id="cockpit-text-slot-body" hidden>
-              <div class="hint" id="cockpit-text-slot-desc" style="padding:10px 12px;border-radius:10px;background:var(--g50);border:1px solid var(--g200);line-height:1.55">
-                이 섹션은 텍스트·카드 중심 블록입니다. 좌측 375px 실물 뷰에서 글자를 클릭해 직접 수정하거나, 아래 버튼으로 섹션 배경 사진 및 항목을 조절할 수 있습니다.
-              </div>
-            </div>
-
-            <!-- 1~5단 공통: 섹션 배경 사진 & 항목 추가 -->
-            <div class="row" style="flex-wrap:wrap;gap:6px;padding-top:8px;border-top:1px solid var(--g100)">
-              <label class="act sm" style="cursor:pointer">🖼️ <span id="cockpit-bg-step-lbl">1단</span> 배경 사진<input type="file" accept="image/*" id="cockpit-block-bg-file" hidden></label>
-              <button type="button" class="act sm" id="btn-cockpit-bg-clear" data-act="cockpit-block-bg-clear">배경 제거</button>
-              <button type="button" class="act sm pri" id="btn-cockpit-item-add" data-act="cockpit-item-add" hidden>＋ 항목 추가</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- ④ 신청페이지 추출 액션 (공식 1,000px 고해상도 렌더링 파이프라인 유지) -->
+        <!-- ③ 신청페이지 추출 액션 (공식 1,000px 고해상도 렌더링 파이프라인 유지 · V6.3 우측 3핵심 카드) -->
         <div class="cockpit-card" id="cockpit-sec-export">
           <div class="cockpit-card-h">
-            <h3>📸 ④ 신청페이지 추출 액션</h3>
+            <h3>📸 ③ 신청페이지 추출 액션</h3>
             <span class="badge g">공식 1,000px 고해상도 출력</span>
           </div>
           <div class="cockpit-card-b">
@@ -2133,7 +2053,7 @@ body.embed-partner-preview .lb:hover{outline:none!important;box-shadow:none!impo
         <div class="vstudio-ratio-sync-hint" id="studio-ratio-sync-hint">✨ 4:3 클래식 가로 · 단일컷 영문 구도 자동 결합</div>
         <div class="vstudio-prompt-foot">
           <span class="hint">워터마크 제거 팁: 사진 위에서 <b>마우스 휠로 110~115% 확대</b> 후 우측 하단을 프레임 밖으로 살짝 끌어내리세요.</span>
-          <button type="button" class="vstudio-copy-prompt-btn" id="btn-vstudio-copy-prompt" data-act="vstudio-copy-prompt">📋 제미나이 그림 생성용 복사</button>
+          <button type="button" class="vstudio-copy-prompt-btn" id="btn-vstudio-copy-prompt" data-act="vstudio-copy-prompt">📋 즉시 이미지 생성 요청 복사</button>
         </div>
       </div>
     </div>
@@ -6527,15 +6447,31 @@ function updateTitleCounter() {
   }
 }
 function blockTools(b, extra) {
+  const hasVisualSlot = (b.step === 1 || b.step === 3 || b.step === 4);
+  const visToggleHtml = hasVisualSlot
+    ? (b.show_visual === false
+        ? '<button type="button" class="bt bt-restore" data-act="vslot-toggle" data-step="' + b.step + '" title="숨겨진 사진 슬롯을 다시 표시합니다">+ 사진 표시</button>'
+        : '<button type="button" class="bt" data-act="vslot-toggle" data-step="' + b.step + '" title="이 단의 사진 슬롯을 숨깁니다">🙈 슬롯 숨기기</button>')
+    : '';
+  const visualDirectTools = hasVisualSlot
+    ? ('<button type="button" class="bt" data-act="open-vstudio" data-step="' + b.step + '" title="사진 붙여넣기·드래그·휠 줌·워터마크 컷·비율 조정">🖼️ 사진·구도</button>' +
+       '<label class="bt" title="이 단에 사진 파일 즉시 넣기">📁 사진 넣기<input type="file" accept="image/*" hidden data-act="vslot-upload" data-step="' + b.step + '"></label>' +
+       '<button type="button" class="bt" data-act="slot-copy-prompt" data-step="' + b.step + '" title="웹 Gemini용 한글 장면 설명 프롬프트 복사">📋 즉시 이미지 생성 요청</button>' +
+       visToggleHtml +
+       (b.step === 4
+         ? '<button type="button" class="bt" data-act="b4-layout" data-layout="' + (b.layout === 'profile_card' ? 'wide' : 'profile_card') + '" title="4단 와이드 / 세로 프로필 카드 전환">' + (b.layout === 'profile_card' ? '🖼️ 4단 와이드' : '🪪 4단 프로필') + '</button>'
+         : ''))
+    : '';
   return '<div class="block-tools" data-html2canvas-ignore="true">' +
+    visualDirectTools +
     '<label class="bt" title="배경 사진 교체 (장당 150KB 이하로 자동 압축)">📷 배경 사진<input type="file" accept="image/*" hidden data-act="block-img" data-step="' + b.step + '"></label>' +
-    (b.image ? '<button class="bt" data-act="block-img-clear" data-step="' + b.step + '">🗑 배경 제거</button>' : '') + (extra || '') + '</div>';
+    (b.image ? '<button type="button" class="bt" data-act="block-img-clear" data-step="' + b.step + '">🗑 배경 제거</button>' : '') + (extra || '') + '</div>';
 }
 function visualSlotHTML(b, extraOpts) {
   extraOpts = extraOpts || {};
   if (b.show_visual === false) {
     return '<div class="vslot-hidden-bar" data-html2canvas-ignore="true">' +
-      '<button type="button" class="vbtn" data-act="vslot-toggle" data-step="' + b.step + '">👁️ 비주얼 이미지 슬롯 다시 보이기</button>' +
+      '<button type="button" class="vbtn" data-act="vslot-toggle" data-step="' + b.step + '">👁️ + 사진 표시 (비주얼 슬롯 다시 켜기)</button>' +
     '</div>';
   }
   const dim = getSlotFrameDimensions(b.step, b);
@@ -6663,17 +6599,12 @@ function painListHTML(items, customIcons) {
       : headHtml;
 
     const delBtn = '<button class="li-del" data-act="item-del" data-html2canvas-ignore="true" title="이 항목 삭제">×</button>';
-    const overrideIco = (origObj && origObj.icon) || (Array.isArray(customIcons) && customIcons[i] ? customIcons[i] : '');
     const edNumStr = '0' + (i + 1);
-    const icoName = overrideIco || checkIcons[i % checkIcons.length];
     const itemCls = sk === 'empathy_story' ? 'pain-bubble-empathy' : (sk === 'authority_expert' ? 'pain-card-authority' : 'pain-card-badge');
 
+    // V6.3: 전 4대 스타일·3대 디자인 테마 2단 카드 중복 아이콘 제거 -> 깔끔한 01/02/03 단일 번호만 렌더링
     return '<li class="' + itemCls + ' pain-check-card">' +
-      '<span class="pain-ed-num" aria-hidden="true">' + edNumStr + '</span>' +
-      '<div class="pain-check-badge">' +
-        '<span class="pain-svg-badge">' + renderEditorialSvgIcon(icoName, pCol, 36, 2.6) + '</span>' +
-        '<span class="pain-check-num-pill">' + edNumStr + '</span>' +
-      '</div>' +
+      '<span class="pain-check-num-pill" aria-hidden="true">' + edNumStr + '</span>' +
       '<span class="li-text"' + (subHtml ? '' : ' contenteditable="true"') + '>' + innerTextHtml + '</span>' +
       delBtn +
     '</li>';
@@ -12065,22 +11996,27 @@ function stripPartnerPreviewInteractivity() {
 function applyPartnerPreviewResponsiveScale() {
   if (!IS_PARTNER_PREVIEW_EMBED) return;
   const docEl = document.documentElement;
-  const availW = (docEl && docEl.clientWidth) || (typeof window !== 'undefined' && window.innerWidth) || 375;
-  const targetW = Math.max(260, Math.min(375, availW - 8));
+  const rawClientW = (docEl && docEl.clientWidth) || (typeof window !== 'undefined' && window.innerWidth) || 375;
+  const availW = Math.max(240, Math.min(375, rawClientW - 16));
 
   const thumbFrame = $('#thumb-frame-wrap');
   const thumbEl = $('#thumb');
   if (thumbFrame && thumbEl) {
-    const thumbScale = targetW / 500;
+    const thumbScale = availW / 500;
+    const scaledThumbH = Math.round(280 * thumbScale);
     thumbEl.style.width = '500px';
     thumbEl.style.height = '280px';
     thumbEl.style.transformOrigin = 'top left';
     thumbEl.style.transform = 'scale(' + thumbScale.toFixed(4) + ')';
-    thumbFrame.style.width = targetW + 'px';
-    thumbFrame.style.height = Math.round(280 * thumbScale) + 'px';
+    thumbFrame.style.width = availW + 'px';
+    thumbFrame.style.height = scaledThumbH + 'px';
   }
 
-  viewZoom = targetW / 1000;
+  document.querySelectorAll('.embed-preview-section-lbl').forEach(lbl => {
+    if (lbl && lbl.style) lbl.style.maxWidth = availW + 'px';
+  });
+
+  viewZoom = availW / 1000;
   applyZoom();
 }
 
@@ -12165,6 +12101,7 @@ function init() {
     if (document.body) document.body.classList.add('embed-partner-preview');
     S = blankState();
     stripPartnerPreviewInteractivity();
+    applyPartnerPreviewResponsiveScale();
     window.addEventListener('message', handlePartnerPreviewMessage);
     window.addEventListener('resize', () => schedulePartnerPreviewHeightSync(true));
     if (window.ResizeObserver) {

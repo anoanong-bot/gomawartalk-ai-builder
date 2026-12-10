@@ -1131,10 +1131,12 @@ body:not(.wz-on) .wz-only{display:none}
 .cockpit-export-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 @media(max-width:720px){.cockpit-export-btns{grid-template-columns:1fr}}
 
-/* ═════════ V6.2/V6.3 파트너 전용 실물 미러 임베드 모드 (?embed=partner_preview) ═════════ */
+/* ═════════ V6.2/V6.3/V6.6 파트너 전용 실물 미러 임베드 모드 (?embed=partner_preview) ═════════ */
 .embed-preview-section-lbl{display:none}
+.pe-common-section-title{display:none}
 html.embed-partner-preview{width:100%!important;max-width:100%!important;overflow-x:hidden!important;box-sizing:border-box!important}
 body.embed-partner-preview{background:transparent!important;overflow-x:hidden!important;overflow-y:hidden!important;width:100%!important;max-width:100%!important;min-height:0!important;height:auto!important;margin:0!important;padding:0!important;box-sizing:border-box!important}
+body.embed-partner-preview.is-awaiting-render #tab1{opacity:0!important;pointer-events:none!important}
 body.embed-partner-preview #nav,
 body.embed-partner-preview #side,
 body.embed-partner-preview #side-edge-toggle,
@@ -1146,6 +1148,9 @@ body.embed-partner-preview #partner-diff-banner,
 body.embed-partner-preview #tab1-partner-draft-card,
 body.embed-partner-preview #tab1-admin-text-card,
 body.embed-partner-preview #tab1-cockpit-panel,
+body.embed-partner-preview #tab1-pro-upgrade-card,
+body.embed-partner-preview .tab1-pro-upgrade-card,
+body.embed-partner-preview #tab1>.card,
 body.embed-partner-preview #tab2,
 body.embed-partner-preview #tab3,
 body.embed-partner-preview #tab4,
@@ -1174,6 +1179,8 @@ body.embed-partner-preview .vslot-must-overlay-badge,
 body.embed-partner-preview .vslot-placeholder-overlay,
 body.embed-partner-preview .embed-preview-section-lbl,
 body.embed-partner-preview .partner-diff-inline-bar{display:none!important}
+body.embed-partner-preview .pe-common-section-title{display:flex!important;align-items:center;justify-content:flex-start;width:100%;max-width:375px;margin:2px auto 8px;padding:2px 2px 6px;border-bottom:1px solid #E5E7EB;font-family:'Pretendard Variable','Pretendard',-apple-system,BlinkMacSystemFont,'Malgun Gothic',sans-serif;font-size:13.5px;font-weight:800;line-height:1.35;letter-spacing:-0.02em;color:#111827;box-sizing:border-box}
+body.embed-partner-preview .pe-common-section-title.is-landing{margin-top:14px}
 body.embed-partner-preview #main{margin:0!important;padding:0!important;min-height:0!important;height:auto!important;overflow-x:hidden!important;background:transparent!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important}
 body.embed-partner-preview #ws-admin,
 body.embed-partner-preview #tab1{margin:0 auto!important;padding:0!important;max-width:100%!important;width:100%!important;min-width:0!important;overflow-x:hidden!important;box-sizing:border-box!important}
@@ -1204,7 +1211,7 @@ body.embed-partner-preview .lb:hover{outline:none!important;box-shadow:none!impo
   <div class="nav-row-primary">
     <div class="nav-left">
       <div class="brand">
-        <span class="brand-mark">🎯</span>고마워톡 조종석 <small>V6.5</small>
+        <span class="brand-mark">🎯</span>고마워톡 조종석 <small>V6.6</small>
       </div>
       <button type="button" class="side-toggle-btn" id="btn-toggle-sidebar" data-act="toggle-sidebar" aria-expanded="true" title="좌측 패널 접기/펼치기 (Ctrl + \)">◀ 패널 접기</button>
       <div class="menus">
@@ -1222,7 +1229,7 @@ body.embed-partner-preview .lb:hover{outline:none!important;box-shadow:none!impo
     </div>
   </div>
   <div class="nav-row-secondary">
-    <span class="nav-secondary-hint">🚀 V6.5 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링</span>
+    <span class="nav-secondary-hint">🚀 V6.6 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링</span>
     <div class="nav-right">
       <button class="nbtn" id="btn-ai-cfg" data-act="ai-cfg-open" title="로컬 Gemini API Key 또는 Backend Proxy 설정 (인터뷰 봇과 자동 공유)">🔑 AI 엔진</button>
       <button class="wz-pill" id="nav-wz" title="모바일 웹진 사용 ON/OFF"><i></i><span id="nav-wz-text">웹진 OFF</span></button>
@@ -1350,6 +1357,7 @@ body.embed-partner-preview .lb:hover{outline:none!important;box-shadow:none!impo
         </div>
         <div class="card-b">
           <div class="embed-preview-section-lbl"><span>🖼️ 공유 썸네일 미리보기</span><span>500×280 · 16:9</span></div>
+          <div class="pe-common-section-title is-thumb" id="pe-preview-title-thumb" data-pe-anchor="thumb">썸네일</div>
           <div class="thumb-frame" id="thumb-frame-wrap" data-open-vstudio="thumb">
             <div class="thumb-kakao-safe-guide" id="thumb-kakao-safe-guide" data-html2canvas-ignore="true" aria-hidden="true">
               <span class="thumb-kakao-safe-line top" data-html2canvas-ignore="true"></span>
@@ -1435,6 +1443,7 @@ body.embed-partner-preview .lb:hover{outline:none!important;box-shadow:none!impo
           </div>
           <div class="tab1-preview-stage">
             <div class="embed-preview-section-lbl"><span>📱 신청페이지 실물 미리보기</span><span>1단~5단 완성본</span></div>
+            <div class="pe-common-section-title is-landing" id="pe-preview-title-landing" data-pe-anchor="landing">신청페이지</div>
             <div class="hint" style="margin-bottom:10px;text-align:center">글자 클릭 ➔ 직접 수정 · 사진 클릭 ➔ 스튜디오 · 블록 호버 ➔ 배경/항목 조작</div>
             <div id="lz"><div id="lc" class="landing-canvas-1000"></div></div>
             <div class="tab1-preview-foot-hint">↓ 이 아래에 고마워톡 자체 [신청하기] 버튼이 붙습니다 (가짜 상단 헤더 · 하단 신청 버튼 없음)</div>
@@ -1583,7 +1592,7 @@ body.embed-partner-preview .lb:hover{outline:none!important;box-shadow:none!impo
       </div>
     </div>
 
-    <div class="card" style="background:linear-gradient(90deg,#FFFBEB,#FEF3C7);border-color:#FDE68A">
+    <div class="card tab1-pro-upgrade-card" id="tab1-pro-upgrade-card" style="background:linear-gradient(90deg,#FFFBEB,#FEF3C7);border-color:#FDE68A">
       <div class="card-b" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
         <div style="font-size:30px">👑</div>
         <div style="flex:1;min-width:240px;font-size:12.5px;line-height:1.6;color:#92400E"><b style="font-size:14px">Pro 플랜 업그레이드 제안 (연 40만 원)</b><br>알림톡 13원/건(Starter 15원) · 영업일 1일 패스트트랙 세팅 · 내 로고가 박힌 맞춤 알림톡 시안 제공</div>
@@ -11971,10 +11980,11 @@ function bind() {
   });
 }
 
-/* ═══════════════ V6.2 파트너 전용 실물 미러 임베드 모드 (?embed=partner_preview) ═══════════════ */
+/* ═══════════════ V6.2/V6.6 파트너 전용 실물 미러 임베드 모드 (?embed=partner_preview) ═══════════════ */
 const IS_PARTNER_PREVIEW_EMBED = (typeof location !== 'undefined') && /[?&]embed=partner_preview(?:&|$)/.test(location.search || '');
 let lastPartnerPreviewHeight = 0;
 let partnerPreviewHeightTimer = null;
+let partnerPreviewRenderedOnce = false;
 
 function isAllowedPartnerPreviewOrigin(origin) {
   try {
@@ -12008,8 +12018,9 @@ function stripPartnerPreviewInteractivity() {
     });
     const thumbPh = $('#thumb-placeholder-overlay');
     if (thumbPh) thumbPh.hidden = true;
-    document.querySelectorAll('#lc .lb-tools, #lc .vslot-edit-pill, #lc .vslot-placeholder-overlay, #lc .vslot-must-overlay-badge, .embed-preview-section-lbl').forEach(el => {
+    document.querySelectorAll('#lc .lb-tools, #lc .vslot-edit-pill, #lc .vslot-placeholder-overlay, #lc .vslot-must-overlay-badge, .embed-preview-section-lbl, #tab1-pro-upgrade-card, .tab1-pro-upgrade-card, #tab1 > .card').forEach(el => {
       el.hidden = true;
+      if (el.style) el.style.display = 'none';
     });
   } catch (err) {}
 }
@@ -12036,13 +12047,55 @@ function applyPartnerPreviewResponsiveScale() {
   document.querySelectorAll('.embed-preview-section-lbl').forEach(lbl => {
     if (lbl && lbl.style) lbl.style.maxWidth = availW + 'px';
   });
+  document.querySelectorAll('.pe-common-section-title').forEach(titleEl => {
+    if (titleEl && titleEl.style) titleEl.style.maxWidth = availW + 'px';
+  });
 
   viewZoom = availW / 1000;
   applyZoom();
 }
 
+function collectPartnerPreviewSectionAnchors() {
+  const anchors = {};
+  const scrollY = (typeof window !== 'undefined' && Number(window.scrollY)) || 0;
+  const measureEl = el => {
+    if (!el || typeof el.getBoundingClientRect !== 'function') return null;
+    const r = el.getBoundingClientRect();
+    if (!r) return null;
+    const top = Math.max(0, Math.round((Number(r.top) || 0) + scrollY));
+    const height = Math.max(0, Math.round(Number(r.height) || 0));
+    return { top, height, bottom: top + height };
+  };
+
+  const thumbTitle = $('#pe-preview-title-thumb') || document.querySelector('.pe-common-section-title[data-pe-anchor="thumb"]');
+  const thumbFrame = $('#thumb-frame-wrap');
+  const mThumbTitle = measureEl(thumbTitle);
+  const mThumbFrame = measureEl(thumbFrame);
+  if (mThumbTitle || mThumbFrame) {
+    const top = mThumbTitle ? mThumbTitle.top : mThumbFrame.top;
+    const bottom = Math.max(mThumbTitle ? mThumbTitle.bottom : 0, mThumbFrame ? mThumbFrame.bottom : top + 40);
+    anchors.thumb = { top, height: Math.max(40, bottom - top) };
+  }
+
+  const landingTitle = $('#pe-preview-title-landing') || document.querySelector('.pe-common-section-title[data-pe-anchor="landing"]');
+  const mLandingTitle = measureEl(landingTitle);
+  if (mLandingTitle) {
+    anchors.landing = { top: mLandingTitle.top, height: Math.max(24, mLandingTitle.height) };
+  }
+
+  for (let step = 1; step <= 5; step++) {
+    const secEl = document.querySelector('#lc [data-block-step="' + step + '"]');
+    const mSec = measureEl(secEl);
+    if (mSec && (mSec.height > 0 || mSec.top > 0)) {
+      anchors['block' + step] = { top: mSec.top, height: Math.max(40, mSec.height) };
+    }
+  }
+  return anchors;
+}
+
 function notifyPartnerPreviewHeight(force) {
   if (!IS_PARTNER_PREVIEW_EMBED) return 0;
+  if (!force && !partnerPreviewRenderedOnce) return 0;
   applyPartnerPreviewResponsiveScale();
   const tab1El = $('#tab1');
   const mainEl = $('#main');
@@ -12050,11 +12103,17 @@ function notifyPartnerPreviewHeight(force) {
   const mainH = mainEl ? Math.ceil(mainEl.scrollHeight || 0) : 0;
   const bodyH = (document.body && document.body.scrollHeight) ? Math.ceil(document.body.scrollHeight) : 0;
   const nextH = Math.max(320, rectH, mainH, bodyH) + 16;
+  const anchors = collectPartnerPreviewSectionAnchors();
   if (force || Math.abs(nextH - lastPartnerPreviewHeight) >= 2) {
     lastPartnerPreviewHeight = nextH;
     try {
       if (typeof window !== 'undefined' && window.parent && window.parent !== window && typeof window.parent.postMessage === 'function') {
-        window.parent.postMessage({ type: 'GMT_PARTNER_PREVIEW_HEIGHT', height: nextH }, getPartnerPreviewTargetOrigin());
+        window.parent.postMessage({
+          type: 'GMT_PARTNER_PREVIEW_HEIGHT',
+          height: nextH,
+          anchors: anchors,
+          rendered: partnerPreviewRenderedOnce
+        }, getPartnerPreviewTargetOrigin());
       }
     } catch (err) {}
   }
@@ -12063,6 +12122,7 @@ function notifyPartnerPreviewHeight(force) {
 
 function schedulePartnerPreviewHeightSync(force) {
   if (!IS_PARTNER_PREVIEW_EMBED) return;
+  if (!force && !partnerPreviewRenderedOnce) return;
   if (partnerPreviewHeightTimer) clearTimeout(partnerPreviewHeightTimer);
   partnerPreviewHeightTimer = setTimeout(() => {
     partnerPreviewHeightTimer = null;
@@ -12079,10 +12139,14 @@ function renderPartnerPreviewCampaign(campaignJson) {
   if (S.brand && S.brand.logo) {
     applyNormalizedPartnerLogo(S.brand.logo, S.brand.logo_auto_clean !== false);
   }
+  partnerPreviewRenderedOnce = true;
+  if (document.body && document.body.classList) {
+    document.body.classList.remove('is-awaiting-render');
+  }
   stripPartnerPreviewInteractivity();
   applyPartnerPreviewResponsiveScale();
 
-  // 모든 이미지 로드 완료 시 높이 재계산
+  // 모든 이미지 로드 완료 시 높이·앵커 재계산
   try {
     const imgs = document.querySelectorAll('#thumb img, #lc img');
     imgs.forEach(im => {
@@ -12119,7 +12183,10 @@ function handlePartnerPreviewMessage(e) {
 function init() {
   if (IS_PARTNER_PREVIEW_EMBED) {
     if (document.documentElement) document.documentElement.classList.add('embed-partner-preview');
-    if (document.body) document.body.classList.add('embed-partner-preview');
+    if (document.body) {
+      document.body.classList.add('embed-partner-preview');
+      document.body.classList.add('is-awaiting-render');
+    }
     S = blankState();
     stripPartnerPreviewInteractivity();
     applyPartnerPreviewResponsiveScale();
@@ -12137,6 +12204,7 @@ function init() {
       renderPartnerPreviewCampaign,
       handlePartnerPreviewMessage,
       applyPartnerPreviewResponsiveScale,
+      collectPartnerPreviewSectionAnchors,
       notifyPartnerPreviewHeight,
       stripPartnerPreviewInteractivity,
       state: () => S,

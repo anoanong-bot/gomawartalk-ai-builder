@@ -1,11 +1,11 @@
 # 🤝 다음 세션 인수인계서 (`HANDOFF_NEXT_SESSION.md`)
 
-- **최종 갱신일시:** 2026-12-10 (KST · **V6.5 마감 완료: 파트너 검수·수정 화면(`#stage-self-edit`) 상단 5층 박스 제거 + 1줄 고정 컨트롤 바(`#pe-top-control-bar`: 5대 탭 드롭다운 `#pe-tab-select` + `[보기 | 수정]` 세그먼트 스위치 `#pe-mode-switch`) + 임베드 썸네일 `500×280` 헤더 숨김 + 접이식 요청 메모 아코디언(`#pe-memo-accordion`) + 실시간 스냅샷 변경 감지(`isPartnerSelfEditDirty`) 기반 하단 단일 스마트 버튼(`#btn-pe-smart-cta`) 전면 개편 & 조종석 `V6.5` 갱신**)
-- **기준 버전:** Master PRD V6.5 / `InterviewBot.html` V6.5 / `LandingBuilder.html` V6.5 / `engines/RagInterviewEngine.js` V6.4 / `Backend_Proxy.gs` V6.4 (무변경) / `Sheet_ControlTower_Magnifier.gs` V6.4 (무변경) / `engines/ImageCapturer.js` V5.2.5 / `Proposal.html` V4.6 / `assets/gomawar-hand-only.png` V4.4.2 / `data/GomawartalkManual.js` V4.2
+- **최종 갱신일시:** 2026-12-10 (KST · **V6.6 마감 완료: 파트너 시안 화면(`?embed=partner_preview`) 내부 Pro 업그레이드 카드(`#tab1-pro-upgrade-card`) 완전 비노출 + 초기 로딩바(`#pe-mirror-loading-bar` · `.is-loading` · 조기 높이 보고 차단) 전환 + 보기·수정 `'썸네일'`/`'신청페이지'` 공통 타이틀(`.pe-common-section-title`) 통일 + 보기↔수정 동일 영역 양방향 스크롤 동기화(`collectPartnerPreviewSectionAnchors` · `capturePartnerModeScrollAnchor` · `applyPartnerModeScrollAnchor`, 탭 1 아코디언 자동 펼침·재렌더 후 정밀 보정·탭 2~5 문항/회차 매핑) & 조종석 `V6.6` 갱신**)
+- **기준 버전:** Master PRD V6.6 / `InterviewBot.html` V6.6 / `LandingBuilder.html` V6.6 / `engines/RagInterviewEngine.js` V6.4 / `Backend_Proxy.gs` V6.4 (무변경) / `Sheet_ControlTower_Magnifier.gs` V6.4 (무변경) / `engines/ImageCapturer.js` V5.2.5 / `Proposal.html` V4.6 / `assets/gomawar-hand-only.png` V4.4.2 / `data/GomawartalkManual.js` V4.2
 - **본체 프로젝트 완공 목표일:** **2026년 11월 30일(월)** *(개발 팀장님 본체 어드민 내 구글 폼·시트 연동 마감일 **12월 7일**과 별도 구분)*
 - **핵심 워크스페이스:** `c:\gomawartalk-ai-builder`
 - **실서버 배포 URL:** `https://anoanong-bot.github.io/gomawartalk-ai-builder/`
-- **코드 검증 상태:** 전 수정 파일(`InterviewBot.html`, `LandingBuilder.html`, `tests/test_v65_onebar_and_smart_cta.js` 및 현행화 스위트 7종) V8 구문 · 보안(`.gs` 백틱 0건, 비밀키 0건, 금지어 0건, 구형 텍스트 모델 0건) 통과 · **`tests/test_v65_onebar_and_smart_cta.js`(36/36 PASS)** · **`tests/test_v64_minimal_hub_and_draft_confirm.js`(45/45 PASS)** · **`tests/test_v63_mobile_fit_and_sticky_cockpit.js`(33/33 PASS)** · **`tests/test_v62_partner_real_preview_5tabs.js`(53/53 PASS)** · **`tests/test_v611_login_fastpath_and_utf8_nickname.js`(69/69 PASS)** · **`tests/test_v61_cockpit_layout_overhaul.js`(52/52 PASS)** · **`tests/test_v601_auth_guard_and_member_sync.js`(61/61 PASS)** · **`tests/test_v60_partner_self_edit_loop.js`(64/64 PASS)** · **`tests/test_v55_archive_and_sort_workflow.js`(68/68 PASS)** · **`tests/test_v54_control_tower_overhaul.js`(83/83 PASS)** · **`tests/test_v53_zero_dna_and_ux_overhaul.js`(59/59 PASS)** · **`tests/test_v45_token_guard_and_billing.js`(78/78 PASS)** · **`tests/test_v40_essence_upgrade.js`(236/236 PASS)** · **`tests/test_v491_interviewbot_overhaul.js`(56/56 PASS)** (**전 14대 스위트 총 993/993 PASS · 0 FAIL**)
+- **코드 검증 상태:** 전 수정 파일(`LandingBuilder.html`, `InterviewBot.html`, `tests/test_v66_draft_polish_and_scroll_sync.js` 및 현행화 스위트 7종) V8 구문 · 보안(`.gs` 백틱 0건, 비밀키 0건, 금지어 0건, 구형 텍스트 모델 0건) 통과 · **`tests/test_v66_draft_polish_and_scroll_sync.js`(34/34 PASS)** · **`tests/test_v65_onebar_and_smart_cta.js`(36/36 PASS)** · **`tests/test_v64_minimal_hub_and_draft_confirm.js`(45/45 PASS)** · **`tests/test_v63_mobile_fit_and_sticky_cockpit.js`(33/33 PASS)** · **`tests/test_v62_partner_real_preview_5tabs.js`(53/53 PASS)** · **`tests/test_v611_login_fastpath_and_utf8_nickname.js`(69/69 PASS)** · **`tests/test_v61_cockpit_layout_overhaul.js`(52/52 PASS)** · **`tests/test_v601_auth_guard_and_member_sync.js`(61/61 PASS)** · **`tests/test_v60_partner_self_edit_loop.js`(64/64 PASS)** · **`tests/test_v55_archive_and_sort_workflow.js`(68/68 PASS)** · **`tests/test_v54_control_tower_overhaul.js`(83/83 PASS)** · **`tests/test_v53_zero_dna_and_ux_overhaul.js`(59/59 PASS)** · **`tests/test_v45_token_guard_and_billing.js`(78/78 PASS)** · **`tests/test_v40_essence_upgrade.js`(236/236 PASS)** · **`tests/test_v491_interviewbot_overhaul.js`(56/56 PASS)** (**전 15대 스위트 총 1,027/1,027 PASS · 0 FAIL**)
 
 ---
 
@@ -1257,5 +1257,28 @@
 
 ### 다음 세션 체크리스트
 - [ ] **1순위 (GitHub Pages 배포 & 모바일 실기기 육안 점검) — `Push origin` 후 모바일(360~390px)에서 `#stage-self-edit` 1줄 고정 원바(드롭다운 + `[보기 | 수정]` 스위치)·임베드 썸네일/랜딩 직결·접이식 메모·하단 단일 스마트 버튼 6가지 상태 전환 육안 확인**
+- [ ] **2순위 (GAS 실서버 배포 상태 확인) — Apps Script에 V6.4 `Backend_Proxy.gs` 및 `Sheet_ControlTower_Magnifier.gs` 최신 배포 반영 및 메모 단독 제출·`request_admin_setting` 실서버 검증**
+- [ ] **3순위 — Wave 1 외부 스토어 공식 앱(Track B) 착수 준비**
+
+---
+
+## 47. [2026-12-10 V6.6 마감 완료] 파트너 시안 화면 Pro 업그레이드 카드 비노출 + 초기 로딩바 전환 + `'썸네일/신청페이지'` 공통 타이틀 + 보기↔수정 동일 영역 스크롤 동기화 (`LandingBuilder.html` · `InterviewBot.html` · `tests/test_v66_draft_polish_and_scroll_sync.js`)
+
+### 완료된 기능
+- **파트너 시안 화면(`?embed=partner_preview`) Pro 업그레이드 카드 완전 비노출 (`LandingBuilder.html`):**
+  - `#tab1` 하단 내부 어드민 Pro 제안 카드에 `id="tab1-pro-upgrade-card"`·`.tab1-pro-upgrade-card`를 부여(조종석 일반 모드 `#p-pro` 100% 보존)하고 `body.embed-partner-preview` CSS(`display:none!important`) 및 `stripPartnerPreviewInteractivity()`(`hidden=true`, `style.display='none'`) 양단 차단으로 파트너 화면 노출 0건 달성.
+- **초기 로딩바 전환 & 조기 해제 방지 가드 (`InterviewBot.html`, `LandingBuilder.html`):**
+  - `#pe-mirror-loading`을 단순 텍스트에서 2톤 진행률 로딩바 카드(`#pe-mirror-loading-label`, `#pe-mirror-loading-pct`, `role="progressbar"` `#pe-mirror-loading-bar`, `#pe-mirror-loading-fill`, 쉬머 애니메이션, `.is-error` 오류 복원 상태)로 전환하고 초기 로드 중 `.pe-mirror-iframe.is-loading`(`opacity:0; height:1px; width:100%`) 적용으로 빈 460px 여백 및 깜빡임 제거.
+  - `LandingBuilder.html` `partnerPreviewRenderedOnce`·`body.is-awaiting-render` 가드로 최초 실제 렌더 전 `ResizeObserver` 조기 `GMT_PARTNER_PREVIEW_HEIGHT` 송신 차단 및 `18% → 68% → 76% → 100%` 단계별 진행 완결.
+- **보기·수정 `'썸네일'` / `'신청페이지'` 공통 섹션 타이틀 & 조종석 `V6.6` 갱신 (`LandingBuilder.html`, `InterviewBot.html`):**
+  - 제작자용 `.embed-preview-section-lbl`(`500×280 · 16:9`)은 비노출 유지하면서 보기(`#pe-preview-title-thumb`, `#pe-preview-title-landing`)와 수정(`#pe-edit-title-thumb`, `#pe-edit-title-landing`) 양쪽에 동일한 `.pe-common-section-title`(`썸네일` / `신청페이지`) 배치 및 임베드 반응형 폭(`availW`) 자동 정렬, 조종석 버전 배지 **`V6.6`** 갱신.
+- **보기↔수정 동일 영역 양방향 스크롤 동기화 (`LandingBuilder.html`, `InterviewBot.html`):**
+  - `collectPartnerPreviewSectionAnchors()`로 `thumb`, `landing`, `block1`~`block5` 실좌표를 `GMT_PARTNER_PREVIEW_HEIGHT.anchors`에 동봉 송신.
+  - `capturePartnerModeScrollAnchor()` / `applyPartnerModeScrollAnchor()`로 `#stage-viewport` 스크롤 위치를 고정 컨트롤 바 하단 기준으로 양방향 동기화: 탭 ① `보기 → 수정` 시 해당 `<details>` 아코디언 자동 펼침 + 상단 정렬, `수정 → 보기` 시 즉시 이동 + 라이브 재렌더 완료 후 1회 정밀 보정(사진 교체 영역은 교체 대상 단으로 매핑), 탭 ②~⑤ 문항(`form_head`/`form_q_N`)·알림톡(`alim_N`) 앵커 매핑 및 비례 스크롤 폴백, 타 탭 전환 시 상단(`0px`) 초기화.
+- **테스트 & 무결성 검증 (전 15대 스위트 총 1,027/1,027 PASS, 0 FAIL):**
+  - 신규 `tests/test_v66_draft_polish_and_scroll_sync.js` **34/34 PASS** + 현행화 기존 14대 회귀 스위트 **993/993 PASS** (`Backend_Proxy.gs`·`Sheet_ControlTower_Magnifier.gs` 무변경, `.gs` 백틱 0건, 금지어 0건, API 키 노출 0건).
+
+### 다음 세션 체크리스트
+- [ ] **1순위 (GitHub Pages 배포 & 모바일 실기기 육안 점검) — `Push origin` 후 모바일(360~390px)에서 `#stage-self-edit` Pro 카드 미노출, 초기 로딩바(`18%→100%`) 부드러운 전환, `'썸네일'`/`'신청페이지'` 공통 타이틀 정렬, 3단·4단 스크롤 후 `[보기 ↔ 수정]` 전환 시 동일 영역 즉시 정렬 육안 확인**
 - [ ] **2순위 (GAS 실서버 배포 상태 확인) — Apps Script에 V6.4 `Backend_Proxy.gs` 및 `Sheet_ControlTower_Magnifier.gs` 최신 배포 반영 및 메모 단독 제출·`request_admin_setting` 실서버 검증**
 - [ ] **3순위 — Wave 1 외부 스토어 공식 앱(Track B) 착수 준비**

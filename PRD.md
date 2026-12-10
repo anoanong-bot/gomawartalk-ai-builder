@@ -1789,3 +1789,29 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
        - **세팅 요청 확정 이후 (`isPostSettingRequest`):** `!isDirty` & `보기` ➔ 아웃라인 **`내용 수정하기 (제출 시 1회 차감)`**(서버 제출 없이 즉시 `수정` 전환) / `!isDirty` & `수정` ➔ 비활성 **`수정할 내용이나 메모를 입력해 주세요`**(빈 제출 차감 원천 방지) / `isDirty` ➔ 솔리드 다크 **`수정 내용 반영 요청 (1회 차감)`**(차감 확인 모달).
   4. **자동화 테스트 검증 (전 14대 스위트 총 993/993 PASS, 0 FAIL):**
      - 신규 `tests/test_v65_onebar_and_smart_cta.js` **36/36 PASS** + 현행화 기존 13대 회귀 스위트 **957/957 PASS** (`.gs` 백틱 0건, 금지어 0건, API 키 노출 0건, V8 문법 통과).
+
+---
+
+## 54. 2026-12-10 V6.6 파트너 시안 화면 Pro 업그레이드 카드 비노출 + 초기 로딩바 전환 + '썸네일/신청페이지' 공통 타이틀 + 보기↔수정 동일 영역 스크롤 동기화 As-Built 동기화 (`LandingBuilder.html` · `InterviewBot.html` · `tests/test_v66_draft_polish_and_scroll_sync.js`)
+
+- **동기화 일자:** 2026-12-10
+- **백엔드 수정 여부:** **`Backend_Proxy.gs` / `Sheet_ControlTower_Magnifier.gs` 무변경**
+- **핵심 구현 내역 (4대 개편):**
+  1. **파트너 시안 화면(`?embed=partner_preview`) Pro 업그레이드 카드 완전 비노출 (`LandingBuilder.html`):**
+     - `#tab1` 하단 내부 어드민용 Pro 제안 카드에 `id="tab1-pro-upgrade-card"`·`.tab1-pro-upgrade-card` 식별자를 부여(조종석 일반 모드 `#p-pro` 100% 보존).
+     - `body.embed-partner-preview` CSS(`#tab1-pro-upgrade-card`, `.tab1-pro-upgrade-card`, `#tab1>.card` `display:none!important`) 및 런타임 `stripPartnerPreviewInteractivity()`(`hidden = true; style.display = 'none'`) 양단 차단으로 파트너 시안 화면 노출 0건 달성.
+  2. **파트너 시안 초기 로딩바 전환 & 조기 해제 방지 가드 (`InterviewBot.html`, `LandingBuilder.html`):**
+     - `#pe-mirror-loading`을 단순 회색 텍스트에서 V6.5 2톤 톤앤매너의 **진행률 로딩바 카드**(`#pe-mirror-loading-label`, `#pe-mirror-loading-pct`, `role="progressbar"` `#pe-mirror-loading-bar`, `#pe-mirror-loading-fill`, 쉬머 애니메이션, `.is-error` 오류 상태)로 전면 전환.
+     - 초기 로딩 중 `#pe-landing-mirror-iframe`에 `.is-loading`(`opacity: 0; height: 1px; min-height: 0; width: 100%; overflow: hidden`)을 적용해 빈 `460px` 여백·빈 상태 깜빡임을 차단하면서 실폭 측정을 유지.
+     - `LandingBuilder.html`에 `partnerPreviewRenderedOnce`·`body.is-awaiting-render` 가드를 도입해 최초 실제 캠페인 렌더링 전 `ResizeObserver`의 조기 `GMT_PARTNER_PREVIEW_HEIGHT` 송신을 차단하고, `18%`(불러오기) ➔ `68%`(캠페인 수신) ➔ `76%`(미러 준비) ➔ `100%`(렌더 완료 및 로딩바 해제) 단계별 전환 완결.
+  3. **보기·수정 모드 `'썸네일'` / `'신청페이지'` 공통 섹션 타이틀 통일 (`LandingBuilder.html`, `InterviewBot.html`):**
+     - 제작자 스펙 라벨(`.embed-preview-section-lbl`, `500×280 · 16:9`)은 비노출 유지하면서, 보기(`#pe-preview-title-thumb`, `#pe-preview-title-landing`)와 수정(`#pe-edit-title-thumb`, `#pe-edit-title-landing`) 양쪽에 동일한 미니멀 무채색 공통 타이틀(`.pe-common-section-title`: **`썸네일`** / **`신청페이지`**, 조종석 일반 모드에서는 숨김) 배치 및 임베드 반응형 폭(`availW`) 자동 정렬.
+     - 조종석 상단 버전 배지 및 보조 안내 바 표기를 **`V6.6`**으로 갱신.
+  4. **보기↔수정 동일 영역 양방향 스크롤 동기화 (`LandingBuilder.html`, `InterviewBot.html`):**
+     - `LandingBuilder.html`의 `collectPartnerPreviewSectionAnchors()`가 스케일링된 실좌표 기준 `thumb`, `landing`, `block1`~`block5` 앵커(`{ top, height }`)를 계산해 `GMT_PARTNER_PREVIEW_HEIGHT`에 동봉 송신.
+     - `InterviewBot.html`의 `capturePartnerModeScrollAnchor()` / `applyPartnerModeScrollAnchor()`가 `#stage-viewport` 내 고정 컨트롤 바(`#pe-top-control-bar`) 하단 포커스 라인 기준으로 현재 보고/편집 중인 영역을 양방향 매핑:
+       - **탭 ① `보기 ➔ 수정`:** 3단 등 특정 단 조회 중 전환 시 해당 `<details data-pe-edit-anchor="blockN">` 아코디언을 자동 펼침(`open = true`)하고 즉시 해당 단 상단으로 스크롤 정렬(`landing` 타이틀 ➔ `1단` 자동 펼침 + `신청페이지` 공통 타이틀 정렬).
+       - **탭 ① `수정 ➔ 보기`:** 편집 중인 단(또는 교체한 실사 사진 대상 단 `thumb`/`block1`/`block3`/`block4`)으로 즉시 스크롤 이동 후, 라이브 초안 재렌더링 완료(`GMT_PARTNER_PREVIEW_HEIGHT`) 시 최신 앵커 좌표로 1회 정밀 보정.
+       - **탭 ②~⑤ 및 탭 전환:** 신청폼 문항(`form_head`, `form_q_N`)과 알림톡 회차(`alim_N`) 양방향 앵커 동기화 및 비례 스크롤 폴백 지원; 타 탭으로 이동 시 상단(`0px`) 깔끔 초기화.
+  5. **자동화 테스트 검증 (전 15대 스위트 총 1,027/1,027 PASS, 0 FAIL):**
+     - 신규 `tests/test_v66_draft_polish_and_scroll_sync.js` **34/34 PASS** + 현행화 기존 14대 회귀 스위트 **993/993 PASS** (`.gs` 백틱 0건, 금지어 0건, API 키 노출 0건, V8 문법 통과).

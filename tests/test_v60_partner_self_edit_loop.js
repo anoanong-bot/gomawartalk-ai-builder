@@ -549,7 +549,7 @@ async function run() {
   assert(!/AIzaSy[A-Za-z0-9_-]{20,}/.test(botHtml), 'InterviewBot.html has 0 hardcoded GEMINI_API_KEY');
   const botWithoutIntro = botHtml.replace('바쁜 사장님 대신 고객 챙기는 일을 도와드리는', '');
   assert(!/\uB300\uD45C\uB2D8|\uC0AC\uC7A5\uB2D8/.test(botWithoutIntro + lbHtml), '0 forbidden honoree terms in InterviewBot.html & LandingBuilder.html');
-  assert(lbHtml.includes('고마워톡 조종석 <small>V6.3</small>'), 'LandingBuilder.html top-left version badge updated to V6.3');
+  assert(lbHtml.includes('고마워톡 조종석 <small>V6.4</small>'), 'LandingBuilder.html top-left version badge updated to V6.4');
   assert(lbHtml.includes('gmt-hitl-v5.2') && lbHtml.includes('GOMAWARTALK_COCKPIT_SPEC'), 'LandingBuilder.html preserves gmt-hitl-v5.2 & GOMAWARTALK_COCKPIT_SPEC');
   assert(lbHtml.includes('id="btn-cloud-save-final"') && lbHtml.includes('id="cloud-dirty-dot"'), 'LandingBuilder.html renders prominent [☁️ 최종본 클라우드 반영] button & 🔴 dirty dot');
   assert(lbHtml.includes('beforeunload') && lbHtml.includes('confirmDiscardDirtyChanges'), 'LandingBuilder.html includes dirty-state navigation & beforeunload exit guards');
@@ -794,8 +794,8 @@ async function run() {
       photos: { block4: fakePhotoDataUrl }
     }
   });
-  assert(revRes4.ok === true && revRes4.creditCost === 0 && revRes4.revisionPolicy.phase === 'PRE_COMPLETE',
-    'Pre-complete partner revision succeeds with 0 credit cost');
+  assert(revRes4.ok === true && revRes4.creditCost === 0 && revRes4.revisionPolicy.phase === 'DRAFT_FREE',
+    'Draft stage partner revision (1st/3) succeeds with 0 credit cost');
   const afterDrive4 = JSON.parse(sb1.driveFiles[sub1.fileId].content);
   assert(afterDrive4.tab1_basic_settings.title_30chars.length === 30 && afterDrive4.tab1_landing.admin_title.length === 30,
     'admin_title strictly enforces 30-char limit on server');
@@ -816,9 +816,9 @@ async function run() {
     '_partner_revision records memo and exact changedPaths (landing, form, Alimtalk variable, photo)');
 
   // ──────────────────────────────────────────────────────────────────────────
-  // [5] Scenario 5: 4 Revision Billing Cases + Cross-Month Paid Revision + Quota 0 Block
+  // [5] Scenario 5: V6.4 Revision Billing Engine (3 Free Draft Edits -> Confirm -> 1 Credit) + Cross-Month Quota + Exhausted Block
   // ──────────────────────────────────────────────────────────────────────────
-  logs.push('\n[5] Scenario 5: 7-Day(168h) 1-Free-Edit Engine (4 Cases) + Cross-Month Quota + Exhausted Block');
+  logs.push('\n[5] Scenario 5: V6.4 Draft 3-Free -> Setting Confirm -> Post-Confirm Paid Engine + Cross-Month Quota + Exhausted Block');
   const sb5 = createGasSandbox(backendSrc, magnifierSrc);
   sb5.box.setupV23ControlTowerSheet();
   const stToken = sb5.box.signUserToken_('STARTER_U1', '한스타터', '01055556666', '스타터닉');
@@ -829,15 +829,15 @@ async function run() {
   assert(stSub1.ok === true && stSub1.quota.used === 1 && stSub1.quota.remaining === 1,
     'Starter 1st campaign created (1/2 used, 1 remaining)');
 
-  // Case 1: Pre-complete edit -> 0 credit, postCompleteEditCount stays 0
+  // Case 1: Draft edit #1 -> 0 credit, draftEditCount=1, quota stays 1/2
   const case1 = sb5.post({
     action: 'submit_partner_revision',
     userToken: stToken,
     fileId: stSub1.fileId,
-    patch: { landing: { block1: { title: '완료 전 수정 1' } } }
+    patch: { landing: { block1: { title: '시안 무료 수정 1' } } }
   });
-  assert(case1.ok === true && case1.creditCost === 0 && case1.postCompleteEditCount === 0 && case1.quota.used === 1,
-    'Case 1 (Pre-complete): 0 credit deducted, postCompleteEditCount=0, quota stays 1/2');
+  assert(case1.ok === true && case1.creditCost === 0 && case1.draftEditCount === 1 && case1.settingStatus === '시안수정요청' && case1.quota.used === 1,
+    'Case 1 (Draft edit #1/3): 0 credit deducted, draftEditCount=1, settingStatus=시안수정요청, quota stays 1/2');
 
   // Complete & archive stSub1 -> completedAt recorded
   const cSheet5 = sb5.box.SpreadsheetApp.getActiveSpreadsheet().getSheetByName('파트너캠페인관제탑');
@@ -845,46 +845,33 @@ async function run() {
   assert(arch5.ok === true && !!arch5.completedAt, 'Starter 1st campaign archived with completedAt=' + arch5.completedAt);
   const completedMs = sb5.box.parseKstTimestampMsV6_(arch5.completedAt);
 
-  // Case 2: Within 7 days (+3 days = 72h <= 168h), 1st post-complete edit -> 0 credit, postCompleteEditCount=1, freeEditUsedAt recorded
-  const within7dMs = completedMs + (3 * 24 * 60 * 60 * 1000);
+  // Case 2 (V6.4): Post-complete edit immediately deducts 1 credit (Starter quota becomes 2/2, remaining=0)
+  const afterCompleteMs = completedMs + (3 * 24 * 60 * 60 * 1000);
   const case2 = sb5.post({
     action: 'submit_partner_revision',
     userToken: stToken,
     fileId: stSub1.fileId,
-    nowMs: within7dMs,
-    patch: { landing: { block1: { title: '완료 후 3일째 1회 무료 수정' } } }
+    nowMs: afterCompleteMs,
+    patch: { landing: { block1: { title: '세팅완료 후 유료 수정 1회차' } } }
   });
-  assert(case2.ok === true && case2.creditCost === 0 && case2.revisionPolicy.phase === 'FREE_7D' &&
-         case2.postCompleteEditCount === 1 && !!case2.freeEditUsedAt && case2.quota.used === 1,
-    'Case 2 (Within 7d, 1st edit): 0 credit deducted, postCompleteEditCount=1, freeEditUsedAt set, quota stays 1/2');
+  assert(case2.ok === true && case2.creditCost === 1 && case2.revisionPolicy.phase === 'POST_COMPLETE_PAID' &&
+         case2.paidRevisionHistory.length === 1 && case2.quota.used === 2 && case2.quota.remaining === 0,
+    'Case 2 (V6.4 Post-complete edit): 1 credit deducted immediately, paidRevisionHistory recorded, Starter quota becomes 2/2 (remaining=0)');
 
-  // Case 3: Still within 7 days (+4 days), 2nd post-complete edit -> 1 credit deducted! (Starter quota becomes 2/2)
-  const stillWithin7dMs = completedMs + (4 * 24 * 60 * 60 * 1000);
-  const case3 = sb5.post({
-    action: 'submit_partner_revision',
-    userToken: stToken,
-    fileId: stSub1.fileId,
-    nowMs: stillWithin7dMs,
-    patch: { landing: { block1: { title: '완료 후 4일째 2회차 유료 수정' } } }
-  });
-  assert(case3.ok === true && case3.creditCost === 1 && case3.revisionPolicy.reason === 'FREE_QUOTA_USED' &&
-         case3.paidRevisionHistory.length === 1 && case3.quota.used === 2 && case3.quota.remaining === 0,
-    'Case 3 (Within 7d, 2nd edit): 1 credit deducted, paidRevisionHistory recorded, Starter quota becomes 2/2 (remaining=0)');
-
-  // Case 4-B: Quota exhausted (remaining=0) -> next paid revision BLOCKED!
+  // Case 3: Quota exhausted (remaining=0) -> next paid revision BLOCKED!
   const beforeBlockedJson = sb5.driveFiles[stSub1.fileId].content;
   const caseBlocked = sb5.post({
     action: 'submit_partner_revision',
     userToken: stToken,
     fileId: stSub1.fileId,
-    nowMs: stillWithin7dMs + 3600000,
+    nowMs: afterCompleteMs + 3600000,
     patch: { landing: { block1: { title: '한도 소진 차단 테스트' } } }
   });
   assert(caseBlocked.ok === false && caseBlocked.quotaExceeded === true && caseBlocked.code === 'QUOTA_EXCEEDED' &&
          sb5.driveFiles[stSub1.fileId].content === beforeBlockedJson,
     'Quota exhausted (remaining=0) immediately blocks paid revision without mutating Drive JSON');
 
-  // Case 4-A & Cross-Month Quota: Campaign created & completed in PREVIOUS month (2026-11), 1st edit on Day 8 (>168h) in CURRENT month (2026-12)
+  // Case 4 & Cross-Month Quota: Campaign created & completed in PREVIOUS month (2026-11), paid revision in CURRENT month (2026-12)
   const sbCross = createGasSandbox(backendSrc, magnifierSrc);
   sbCross.box.setupV23ControlTowerSheet();
   const cSheetC = sbCross.box.SpreadsheetApp.getActiveSpreadsheet().getSheetByName('파트너캠페인관제탑');
@@ -916,17 +903,16 @@ async function run() {
   };
   hSheetC.getRange(2, 1, 1, 13).setValues([sbCross.box.serializeControlRow_(novRec, sbCross.box.buildFixedV5Schema_(1, true))]);
 
-  // Day 8 after 2026-11-30 10:00 -> 2026-12-08 11:00 (193 hours > 168h!)
-  const day8Ms = sbCross.box.parseKstTimestampMsV6_('2026-12-08 11:00');
+  const decRevMs = sbCross.box.parseKstTimestampMsV6_('2026-12-08 11:00');
   const case4Cross = sbCross.post({
     action: 'submit_partner_revision',
     userToken: crossToken,
     fileId: 'FILE_NOV_OLD',
-    nowMs: day8Ms,
-    patch: { landing: { block1: { title: '8일 경과 유료 수정 (12월 차감)' } } }
+    nowMs: decRevMs,
+    patch: { landing: { block1: { title: '세팅완료 후 유료 수정 (12월 차감)' } } }
   });
-  assert(case4Cross.ok === true && case4Cross.creditCost === 1 && case4Cross.revisionPolicy.reason === 'EXPIRED_7D',
-    'Case 4 (Day 8 > 168h, even 1st edit): charges 1 credit (EXPIRED_7D)');
+  assert(case4Cross.ok === true && case4Cross.creditCost === 1 && case4Cross.revisionPolicy.reason === 'POST_COMPLETE_PAID',
+    'Case 4 (Cross-month post-complete edit): charges 1 credit (POST_COMPLETE_PAID)');
   assert(case4Cross.quota.used === 1 && case4Cross.quota.remaining === 1 && case4Cross.quota.totalUsed === 2,
     'Cross-month quota exact: Nov creation (1) + Dec paid revision (1) => Dec monthly used=1/2, total=2 (0 double-count, 0 omission)');
 

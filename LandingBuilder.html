@@ -1044,6 +1044,8 @@ body:not(.wz-on) .wz-only{display:none}
 .partner-link-btn{background:#FFF7ED!important;color:#C2410C!important;border-color:#FDBA74!important;font-weight:800!important}
 .partner-link-btn:hover{background:#FFEDD5!important}
 .ibadge.rev{background:linear-gradient(135deg,#F97316,#EA580C);color:#FFFFFF;font-weight:900;box-shadow:0 2px 6px rgba(234,88,12,.28)}
+.ibadge.draft{background:#F1F5F9;color:#334155;border:1px solid #CBD5E1;font-weight:800}
+.ibadge.confirmed{background:#ECFDF5;color:#047857;border:1.5px solid #34D399;font-weight:900}
 #partner-diff-banner{margin-bottom:16px;border-radius:16px;border:2px solid #FB923C;background:linear-gradient(135deg,#FFF7ED 0%,#FFEDD5 100%);box-shadow:0 6px 20px rgba(234,88,12,.14);overflow:hidden}
 .pdb-head{padding:12px 18px;background:linear-gradient(90deg,#C2410C,#EA580C);color:#FFFFFF;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .pdb-head-left{display:flex;align-items:center;gap:9px;flex-wrap:wrap;font-size:14px;font-weight:900}
@@ -1202,7 +1204,7 @@ body.embed-partner-preview .lb:hover{outline:none!important;box-shadow:none!impo
   <div class="nav-row-primary">
     <div class="nav-left">
       <div class="brand">
-        <span class="brand-mark">🎯</span>고마워톡 조종석 <small>V6.3</small>
+        <span class="brand-mark">🎯</span>고마워톡 조종석 <small>V6.4</small>
       </div>
       <button type="button" class="side-toggle-btn" id="btn-toggle-sidebar" data-act="toggle-sidebar" aria-expanded="true" title="좌측 패널 접기/펼치기 (Ctrl + \)">◀ 패널 접기</button>
       <div class="menus">
@@ -1220,7 +1222,7 @@ body.embed-partner-preview .lb:hover{outline:none!important;box-shadow:none!impo
     </div>
   </div>
   <div class="nav-row-secondary">
-    <span class="nav-secondary-hint">🚀 V6.3 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링</span>
+    <span class="nav-secondary-hint">🚀 V6.4 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링</span>
     <div class="nav-right">
       <button class="nbtn" id="btn-ai-cfg" data-act="ai-cfg-open" title="로컬 Gemini API Key 또는 Backend Proxy 설정 (인터뷰 봇과 자동 공유)">🔑 AI 엔진</button>
       <button class="wz-pill" id="nav-wz" title="모바일 웹진 사용 ON/OFF"><i></i><span id="nav-wz-text">웹진 OFF</span></button>
@@ -8864,6 +8866,33 @@ function computeRedFlags() {
   return { bannedCount, missingAtCount, emptyVisualCount };
 }
 
+function buildCockpitStatusBadgeHtml(statusRaw, settingConfirmed) {
+  const status = String(statusRaw || '미확인').trim();
+  const isConfirmed = (settingConfirmed === true);
+  if (status === '시안검토중') {
+    return '<span class="ibadge draft">시안작업·검토중</span>';
+  }
+  if (status === '시안수정요청') {
+    return '<span class="ibadge rev">시안수정요청</span>';
+  }
+  if (status === '결제·세팅요청' && isConfirmed) {
+    return '<span class="ibadge confirmed">✅ 시안확정 · 세팅요청</span>';
+  }
+  if (status === '수정요청' && isConfirmed) {
+    return '<span class="ibadge rev">세팅후 수정요청</span>';
+  }
+  if (status === '수정요청') {
+    return '<span class="ibadge rev">✏️ 수정요청</span>';
+  }
+  if (status === '결제·세팅요청') {
+    return '<span class="ibadge req">🔥 결제·세팅요청</span>';
+  }
+  if (status === '세팅완료') {
+    return '<span class="ibadge done">✅ 세팅완료</span>';
+  }
+  return '<span class="ibadge wait">' + esc(status) + '</span>';
+}
+
 function renderQaPostItBanner() {
   const el = $('#qa-postit-banner');
   if (!el || !S) return;
@@ -8885,13 +8914,7 @@ function renderQaPostItBanner() {
   const tierBadgeHtml = tier === 'Pro'
     ? '<span class="ibadge pro">👑 Pro · 영업일 1일 패스트트랙</span>'
     : '<span class="ibadge starter">⭐ Starter · 영업일 3일 이내</span>';
-  const statusBadgeHtml = confirmStatus === '수정요청'
-    ? '<span class="ibadge rev">✏️ 수정요청</span>'
-    : (confirmStatus === '결제·세팅요청'
-      ? '<span class="ibadge req">🔥 결제·세팅요청</span>'
-      : (confirmStatus === '세팅완료'
-        ? '<span class="ibadge done">✅ 세팅완료</span>'
-        : '<span class="ibadge wait">' + esc(confirmStatus) + '</span>'));
+  const statusBadgeHtml = buildCockpitStatusBadgeHtml(confirmStatus, !!(meta && meta.settingConfirmed === true));
 
   const flagPillsHtml =
     '<span class="qa-flag ' + (flags.bannedCount ? 'red' : 'ok') + '">' + (flags.bannedCount ? ('⚠️ 알림톡 금지어 ' + flags.bannedCount + '건') : '✓ 알림톡 규정 안전') + '</span>' +
@@ -10056,13 +10079,9 @@ function renderPaidIntakeList(items) {
     const roleBadge = (tier === 'Pro' && f.role === '관리자')
       ? '<span class="ibadge wait">↳ 관리자</span>'
       : '';
-    const statusBadge = status === '수정요청'
-      ? '<span class="ibadge rev">✏️ 수정요청</span>'
-      : (status === '결제·세팅요청'
-        ? '<span class="ibadge req">🔥 결제·세팅요청</span>'
-        : (status === '세팅완료'
-          ? '<span class="ibadge done">✅ 세팅완료</span>'
-          : '<span class="ibadge wait">' + esc(status) + '</span>'));
+    const isConfirmed = !!(f.settingConfirmed === true);
+    const statusBadge = buildCockpitStatusBadgeHtml(status, isConfirmed);
+    const isPriorityStatus = (status === '수정요청' || status === '시안수정요청' || (status === '결제·세팅요청' && isConfirmed));
     const memoBadge = isEditMemo ? '<span class="ibadge memo">📝 수정메모</span>' : '';
     const actName = f._demoCode ? 'intake-demo-load' : (f._localBridge ? 'intake-bridge-load' : 'intake-load');
     const extraAttr = f._demoCode
@@ -10070,7 +10089,7 @@ function renderPaidIntakeList(items) {
       : (' data-id="' + esc(id) + '" data-idx="' + idx + '"');
     const displayLabel = f.channelName ? (f.channelName + (f.ownerName ? (' · ' + f.ownerName) : '')) : (f.name || f.ownerName || '(이름 없음)');
     return '<div class="intake-item' + (activeId && activeId === id ? ' active' : '') + '" data-act="' + actName + '"' + extraAttr + '>' +
-      '<div class="intake-badges">' + (status === '수정요청' ? (statusBadge + tierBadge + roleBadge + memoBadge) : (tierBadge + roleBadge + statusBadge + memoBadge)) + '</div>' +
+      '<div class="intake-badges">' + (isPriorityStatus ? (statusBadge + tierBadge + roleBadge + memoBadge) : (tierBadge + roleBadge + statusBadge + memoBadge)) + '</div>' +
       '<b>' + esc(displayLabel) + '</b>' +
       '<span>' + esc(f.createdTime || '') + (f.industry ? (' · ' + esc(f.industry)) : '') + '</span>' +
       (isEditMemo ? ('<div class="intake-memo-snip">📌 ' + esc(displayMemo) + '</div>') : '') +
@@ -10302,6 +10321,8 @@ async function loadIntake(id) {
       channelName: (rowMeta && rowMeta.channelName) || (S.partner && S.partner.channel_name) || '',
       kakaoNickname: (rowMeta && rowMeta.kakaoNickname) || '',
       confirmStatus: (rowMeta && rowMeta.confirmStatus) || '결제·세팅요청',
+      settingConfirmed: !!(rowMeta && rowMeta.settingConfirmed === true) || !!(data && data.meta && data.meta.setting_confirmed === true),
+      draftEditCount: (rowMeta && typeof rowMeta.draftEditCount === 'number') ? rowMeta.draftEditCount : 0,
       settingMode: (rowMeta && rowMeta.settingMode) || '',
       revisionMemo: (rowMeta && rowMeta.revisionMemo) || '',
       partnerRevisionMemo: (rowMeta && rowMeta.partnerRevisionMemo) || '',
@@ -12253,7 +12274,7 @@ function init() {
                 enforceKoreanVisualPrompt, buildDomainSlotPrompt, generateWarmEditorialVisualDataUrl, getDefaultSlotPrompt, getSlotVisualSrc, runDirectSlotAiImage,
                 buildImageModelWaterfall, discoverImageModelsDirect, callGeminiNativeImageDirect, callImagenPredictDirect, callGasImageProxy, generateLandingAiImage,
                 normalizeHexColor, applyBrandColorHarmony, deriveHarmoniousTint, computeBrandHarmonyTokens, computeRelativeLuminance, renderBrand,
-                refreshIntake, loadIntake, loadDemoIntakeList, loadLocalBridgeToCockpit, renderQaPostItBanner, renderExternalPlatformGuard, renderQuickModeBanner, fillDeferredAiVisuals, classifyQaMemo,
+                refreshIntake, loadIntake, loadDemoIntakeList, loadLocalBridgeToCockpit, buildCockpitStatusBadgeHtml, renderPaidIntakeList, renderQaPostItBanner, renderExternalPlatformGuard, renderQuickModeBanner, fillDeferredAiVisuals, classifyQaMemo,
                 CLOUD_SYNC_STATE, captureCloudSavedBaseline, refreshCloudDirtyState, renderCloudSaveButton, confirmDiscardDirtyChanges, optimizeCampaignImagesForCloud, saveCockpitFinalToCloud, buildCockpitPartnerEditUrl, copyCockpitPartnerEditLink, renderPartnerDiffBanner, applyPartnerDiffHighlights, getActivePartnerRevision, formatDiffPathKoreanLabel,
                 IS_PARTNER_PREVIEW_EMBED, isAllowedPartnerPreviewOrigin, getPartnerPreviewTargetOrigin, renderPartnerPreviewCampaign, handlePartnerPreviewMessage, applyPartnerPreviewResponsiveScale, notifyPartnerPreviewHeight, stripPartnerPreviewInteractivity,
                 refreshBillingStats, renderBillingDashboard, saveBillingDailyLimit, applyBillingSimulatorOverride, restoreBillingRealValues, saveBillingPrepaidCredit, recordControlTowerImageLocal, getBillingState: () => computeBillingViewModel(loadLocalBillingState()),

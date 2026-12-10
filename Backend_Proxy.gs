@@ -53,16 +53,22 @@ var ROLE_DISPLAY_MASTER = "👑 마스터";
 var ROLE_DISPLAY_ADMIN = "↳ 관리자";
 
 var CONFIRM_UNCHECKED = "미확인";
+var CONFIRM_DRAFT_REVIEW = "시안검토중";
+var CONFIRM_DRAFT_REVISION = "시안수정요청";
 var CONFIRM_REQUESTED = "결제·세팅요청";
 var CONFIRM_REVISION_REQUESTED = "수정요청";
 var CONFIRM_DONE = "세팅완료";
-var SETTING_STATUS_OPTIONS_V6 = [
+var SETTING_STATUS_OPTIONS_V64 = [
   CONFIRM_UNCHECKED,
+  CONFIRM_DRAFT_REVIEW,
+  CONFIRM_DRAFT_REVISION,
   CONFIRM_REQUESTED,
   CONFIRM_REVISION_REQUESTED,
   CONFIRM_DONE
 ];
-var FREE_EDIT_WINDOW_MS = 7 * 24 * 60 * 60 * 1000; // 7일 (168시간)
+var SETTING_STATUS_OPTIONS_V6 = SETTING_STATUS_OPTIONS_V64;
+var DRAFT_FREE_EDIT_LIMIT = 3;
+var FREE_EDIT_WINDOW_MS = 7 * 24 * 60 * 60 * 1000; // 레거시 호환 상수 (V6.4는 시안 3회 무료 -> 세팅 요청 확정 -> 이후 1회 차감)
 
 var QUOTA_LIMIT_LEAD_TOTAL = 2;
 var QUOTA_LIMIT_STARTER_MONTHLY = 2;
@@ -956,6 +962,12 @@ function parseControlRow_(rowArr, schema, rowNum) {
   var postCompleteEditCount = (typeof meta.postCompleteEditCount === "number" && Number.isFinite(meta.postCompleteEditCount))
     ? Math.max(0, Math.floor(meta.postCompleteEditCount))
     : 0;
+  var draftEditCount = (typeof meta.draftEditCount === "number" && Number.isFinite(meta.draftEditCount))
+    ? Math.max(0, Math.floor(meta.draftEditCount))
+    : 0;
+  var settingConfirmed = (meta.settingConfirmed === true);
+  var settingRequestedAt = cellToCleanString_(meta.settingRequestedAt);
+  var settingRequestedBy = cellToCleanString_(meta.settingRequestedBy);
   var freeEditUsedAt = cellToCleanString_(meta.freeEditUsedAt);
   var paidRevisionHistory = Array.isArray(meta.paidRevisionHistory)
     ? meta.paidRevisionHistory.map(function (x) { return formatCellTimestamp_(x); }).filter(Boolean)
@@ -996,6 +1008,10 @@ function parseControlRow_(rowArr, schema, rowNum) {
     originalCreatedAt: originalCreatedAt,
     cloudSavedAt: cloudSavedAt,
     postCompleteEditCount: postCompleteEditCount,
+    draftEditCount: draftEditCount,
+    settingConfirmed: settingConfirmed,
+    settingRequestedAt: settingRequestedAt,
+    settingRequestedBy: settingRequestedBy,
     freeEditUsedAt: freeEditUsedAt,
     paidRevisionHistory: paidRevisionHistory,
     campaignTitle: campaignTitle,
@@ -1084,6 +1100,18 @@ function buildSysMetaJson_(rec) {
   }
   if (typeof rec.postCompleteEditCount === "number" && Number.isFinite(rec.postCompleteEditCount) && rec.postCompleteEditCount > 0) {
     metaObj.postCompleteEditCount = Math.max(0, Math.floor(rec.postCompleteEditCount));
+  }
+  if (typeof rec.draftEditCount === "number" && Number.isFinite(rec.draftEditCount) && rec.draftEditCount > 0) {
+    metaObj.draftEditCount = Math.max(0, Math.floor(rec.draftEditCount));
+  }
+  if (rec.settingConfirmed === true) {
+    metaObj.settingConfirmed = true;
+  }
+  if (rec.settingRequestedAt) {
+    metaObj.settingRequestedAt = String(rec.settingRequestedAt);
+  }
+  if (rec.settingRequestedBy) {
+    metaObj.settingRequestedBy = String(rec.settingRequestedBy);
   }
   if (rec.freeEditUsedAt) {
     metaObj.freeEditUsedAt = String(rec.freeEditUsedAt);
@@ -1517,7 +1545,7 @@ function buildV5RemoteRows_() {
       "",
       "F열 플랜: 가망고객 / Starter / PRO",
       "",
-      "H열 세팅상태: 미확인 / 결제·세팅요청 / 수정요청 / 세팅완료",
+      "H열 세팅상태: 미확인 / 시안검토중 / 시안수정요청 / 결제·세팅요청 / 수정요청 / 세팅완료",
       "",
       "",
       "4행 헤더 삭제 금지",
@@ -1582,12 +1610,12 @@ function applyV5SheetLayoutAndValidations_(sheet, startRowOpt) {
     sheet.getRange(dataStart, m.plan + 1, dataRowCount, 1).setDataValidation(planRule);
   }
 
-  // 세팅상태 드롭다운 (미확인 / 결제·세팅요청 / 수정요청 / 세팅완료 — 레거시 값 유실 방지를 위해 allowInvalid 허용)
+  // 세팅상태 드롭다운 (V6.4 6종: 미확인 / 시안검토중 / 시안수정요청 / 결제·세팅요청 / 수정요청 / 세팅완료 — 레거시 값 유실 방지를 위해 allowInvalid 허용)
   if (m.settingStatus !== -1) {
     var confirmRule = SpreadsheetApp.newDataValidation()
-      .requireValueInList(SETTING_STATUS_OPTIONS_V6, true)
+      .requireValueInList(SETTING_STATUS_OPTIONS_V64, true)
       .setAllowInvalid(true)
-      .setHelpText("세팅 상태를 선택하세요: 미확인 / 결제·세팅요청 / 수정요청 / 세팅완료")
+      .setHelpText("세팅 상태를 선택하세요: 미확인 / 시안검토중 / 시안수정요청 / 결제·세팅요청 / 수정요청 / 세팅완료")
       .build();
     sheet.getRange(dataStart, m.settingStatus + 1, dataRowCount, 1).setDataValidation(confirmRule);
   }
@@ -1779,10 +1807,71 @@ function ensureRowDropdowns_(sheet, rowNumber) {
   }
   if (m.settingStatus !== -1) {
     var confirmRule = SpreadsheetApp.newDataValidation()
-      .requireValueInList(SETTING_STATUS_OPTIONS_V6, true)
+      .requireValueInList(SETTING_STATUS_OPTIONS_V64, true)
       .setAllowInvalid(true)
       .build();
     sheet.getRange(rowNumber, m.settingStatus + 1).setDataValidation(confirmRule);
+  }
+}
+
+/**
+ * [V6.4] 관리자가 수동 마이그레이션을 실행하기 전에도 '시안검토중'/'시안수정요청' 기록 시
+ * 기존 4종 드롭다운 유효성 에러가 발생하지 않도록 세팅상태 열 DataValidation을 6종으로 자동 보강
+ */
+function ensureSettingStatusValidationV64_(sheet, targetRowOpt) {
+  if (!sheet) return false;
+  try {
+    var schema = getControlSchema_(sheet);
+    var m = schema.map;
+    if (m.settingStatus === -1) return false;
+    var colIdx = m.settingStatus + 1;
+    var dataStart = schema.headerRow + 1;
+    var lastRow = (typeof sheet.getLastRow === "function") ? sheet.getLastRow() : dataStart;
+    var maxRows = Math.max(
+      typeof sheet.getMaxRows === "function" ? sheet.getMaxRows() : 1000,
+      lastRow,
+      targetRowOpt || dataStart
+    );
+    var checkRow = (targetRowOpt && targetRowOpt >= dataStart) ? targetRowOpt : dataStart;
+    var needsUpgrade = true;
+    try {
+      var existingDv = sheet.getRange(checkRow, colIdx).getDataValidation();
+      if (existingDv) {
+        var existingVals = null;
+        if (typeof existingDv.getCriteriaValues === "function") {
+          var cv = existingDv.getCriteriaValues();
+          if (Array.isArray(cv) && Array.isArray(cv[0])) existingVals = cv[0];
+        } else if (Array.isArray(existingDv.values)) {
+          existingVals = existingDv.values;
+        }
+        if (Array.isArray(existingVals) &&
+            existingVals.indexOf(CONFIRM_DRAFT_REVIEW) !== -1 &&
+            existingVals.indexOf(CONFIRM_DRAFT_REVISION) !== -1 &&
+            existingVals.indexOf(CONFIRM_REQUESTED) !== -1 &&
+            existingVals.indexOf(CONFIRM_REVISION_REQUESTED) !== -1 &&
+            existingVals.indexOf(CONFIRM_DONE) !== -1) {
+          needsUpgrade = false;
+        }
+      }
+    } catch (chkErr) {
+      needsUpgrade = true;
+    }
+    if (!needsUpgrade) return false;
+
+    var confirmRule = SpreadsheetApp.newDataValidation()
+      .requireValueInList(SETTING_STATUS_OPTIONS_V64, true)
+      .setAllowInvalid(true)
+      .setHelpText("세팅 상태를 선택하세요: 미확인 / 시안검토중 / 시안수정요청 / 결제·세팅요청 / 수정요청 / 세팅완료")
+      .build();
+    var dataRowCount = Math.max(1, maxRows - (dataStart - 1));
+    sheet.getRange(dataStart, colIdx, dataRowCount, 1).setDataValidation(confirmRule);
+    if (targetRowOpt && targetRowOpt >= dataStart) {
+      sheet.getRange(targetRowOpt, colIdx).setDataValidation(confirmRule);
+    }
+    return true;
+  } catch (err) {
+    Logger.log("[ensureSettingStatusValidationV64_ Warning] " + err);
+    return false;
   }
 }
 
@@ -3839,6 +3928,10 @@ function doPost(e) {
       return jsonResponse_(handleSubmitPartnerRevision_(body));
     }
 
+    if (action === "request_admin_setting") {
+      return jsonResponse_(handleRequestAdminSetting_(body));
+    }
+
     if (action === "clone_partner_campaign") {
       return jsonResponse_(handleClonePartnerCampaign_(body));
     }
@@ -5213,7 +5306,11 @@ function listPaidCampaigns_() {
       proposalUrl: rec.proposalUrl || buildProposalUrl_(fileId),
       partnerEditUrl: buildPartnerEditUrl_(fileId),
       confirmStatus: rec.settingStatus || CONFIRM_UNCHECKED,
-      isRevisionRequested: (rec.settingStatus === CONFIRM_REVISION_REQUESTED),
+      settingConfirmed: !!(rec.settingConfirmed === true),
+      settingRequestedAt: rec.settingRequestedAt || "",
+      draftEditCount: rec.draftEditCount || 0,
+      isDraftRevisionRequested: (rec.settingStatus === CONFIRM_DRAFT_REVISION),
+      isRevisionRequested: (rec.settingStatus === CONFIRM_REVISION_REQUESTED || rec.settingStatus === CONFIRM_DRAFT_REVISION),
       revisionMemo: rec.revisionMemo || "",
       partnerRevisionMemo: (lastDiff && lastDiff.partnerRevisionMemo) ? String(lastDiff.partnerRevisionMemo) : "",
       lastPartnerDiff: lastDiff,
@@ -5226,8 +5323,8 @@ function listPaidCampaigns_() {
   }
 
   paidList.sort(function (a, b) {
-    var aRev = (a.confirmStatus === CONFIRM_REVISION_REQUESTED) ? 1 : 0;
-    var bRev = (b.confirmStatus === CONFIRM_REVISION_REQUESTED) ? 1 : 0;
+    var aRev = (a.confirmStatus === CONFIRM_REVISION_REQUESTED || a.confirmStatus === CONFIRM_DRAFT_REVISION) ? 1 : 0;
+    var bRev = (b.confirmStatus === CONFIRM_REVISION_REQUESTED || b.confirmStatus === CONFIRM_DRAFT_REVISION) ? 1 : 0;
     if (bRev !== aRev) return bRev - aRev;
     return b.ts - a.ts;
   });
@@ -5636,6 +5733,10 @@ function handleSubmitCampaign_(body) {
           partnerRequest: bizMeta.partnerRequest || "",
           clonedFromFileId: String(req.clonedFromFileId || meta.cloned_from_file_id || "").trim(),
           postCompleteEditCount: 0,
+          draftEditCount: 0,
+          settingConfirmed: false,
+          settingRequestedAt: "",
+          settingRequestedBy: "",
           paidRevisionHistory: [],
           v55RowMode: "CAMPAIGN",
           legacyMonthlyBonus: preservedLegacyMonthly,
@@ -5673,6 +5774,7 @@ function handleSubmitCampaign_(body) {
         }
         targetRec.plan = userTier;
         targetRec.role = normalizeRole_(userRole, userTier);
+        targetRec.settingStatus = isPaidTier_(userTier) ? CONFIRM_DRAFT_REVIEW : CONFIRM_UNCHECKED;
         targetRec.channelName = resolvedChannelName || targetRec.channelName;
         targetRec.channelId = resolvedCh.channelId || targetRec.channelId;
         targetRec.channelKey = normalizeChannelKey_(targetRec.channelName, targetRec.channelId);
@@ -5683,11 +5785,11 @@ function handleSubmitCampaign_(body) {
         var rowValuesOut = serializeControlRow_(targetRec, schema);
         if (fillEmptySlot) {
           writeRowNum = emptySlotRowNum;
-          sheet.getRange(writeRowNum, 1, 1, schema.colCount).setValues([rowValuesOut]);
         } else {
           writeRowNum = Math.max(headerRow + 1, sheet.getLastRow() + 1);
-          sheet.getRange(writeRowNum, 1, 1, schema.colCount).setValues([rowValuesOut]);
         }
+        ensureSettingStatusValidationV64_(sheet, writeRowNum);
+        sheet.getRange(writeRowNum, 1, 1, schema.colCount).setValues([rowValuesOut]);
         ensureRowDropdowns_(sheet, writeRowNum);
         enforceCompactControlTowerRow_(sheet, writeRowNum);
 
@@ -5817,12 +5919,15 @@ function handleConfirmProposal_(body) {
         driveLink = String(rec.driveLink || "").trim();
 
         rec.settingStatus = CONFIRM_REQUESTED;
+        rec.settingConfirmed = true;
+        if (!rec.settingRequestedAt) rec.settingRequestedAt = formatDateKst_(new Date(), "yyyy-MM-dd HH:mm");
         rec.revisionMemo = storedMemo;
         rec.partnerRequest = storedMemo;
         rec.statusLog = appendLogEntry_(
           rec.statusLog,
           "HUMAN_QA_READY 확정 접수 (" + selectedPlan + " / " + modeLabel + ")"
         );
+        ensureSettingStatusValidationV64_(sheet, matchedRowNum);
         sheet.getRange(matchedRowNum, 1, 1, schema.colCount).setValues([serializeControlRow_(rec, schema)]);
         enforceCompactControlTowerRow_(sheet, matchedRowNum);
         break;
@@ -7617,70 +7722,89 @@ function parseKstTimestampMsV6_(raw) {
 
 function evaluatePartnerRevisionPolicy_(rec, nowMsOpt) {
   var r = rec || {};
-  var nowMs = (typeof nowMsOpt === "number" && Number.isFinite(nowMsOpt) && nowMsOpt > 0)
-    ? nowMsOpt
-    : new Date().getTime();
-  var settingStatus = cellToCleanString_(r.settingStatus || "");
-  var completedAtStr = cellToCleanString_(r.completedAt || "");
+  var rawMeta = (r.rawMeta && typeof r.rawMeta === "object") ? r.rawMeta : {};
+  var settingStatus = cellToCleanString_(r.settingStatus || r.confirmStatus || "");
+  var completedAtStr = cellToCleanString_(r.completedAt || rawMeta.completedAt || "");
   var completedAtMs = (typeof r.completedAtMs === "number" && Number.isFinite(r.completedAtMs) && r.completedAtMs > 0)
     ? r.completedAtMs
     : parseKstTimestampMsV6_(completedAtStr);
+  var isCompleted = !!(settingStatus === CONFIRM_DONE || completedAtStr || completedAtMs > 0);
+  var settingConfirmed = !!(r.settingConfirmed === true || rawMeta.settingConfirmed === true);
+  var settingRequestedAt = cellToCleanString_(r.settingRequestedAt || rawMeta.settingRequestedAt || "");
+  var isPostSettingRequest = !!(isCompleted || settingConfirmed);
+
+  var draftEditCount = (typeof r.draftEditCount === "number" && Number.isFinite(r.draftEditCount))
+    ? Math.max(0, Math.floor(r.draftEditCount))
+    : ((typeof rawMeta.draftEditCount === "number" && Number.isFinite(rawMeta.draftEditCount)) ? Math.max(0, Math.floor(rawMeta.draftEditCount)) : 0);
   var postCount = (typeof r.postCompleteEditCount === "number" && Number.isFinite(r.postCompleteEditCount))
     ? Math.max(0, Math.floor(r.postCompleteEditCount))
     : 0;
-  var isCompleted = !!(completedAtStr || completedAtMs > 0 || settingStatus === CONFIRM_DONE);
 
-  if (!isCompleted) {
+  var freeLimit = DRAFT_FREE_EDIT_LIMIT;
+  var freeRemaining = isPostSettingRequest ? 0 : Math.max(0, freeLimit - draftEditCount);
+
+  if (!isPostSettingRequest && draftEditCount < freeLimit) {
     return {
-      phase: "PRE_COMPLETE",
-      creditCost: 0,
-      freeEditEligible: true,
-      consumesFreeSlot: false,
-      postCompleteEditCount: postCount,
-      completedAt: "",
-      daysRemaining: null,
-      hoursRemaining: null,
-      reason: "PRE_COMPLETE",
-      badgeText: "무료 수정 (완료 전)",
-      bannerText: "세팅 완료 전 수정 · 횟수 차감 없음"
-    };
-  }
-
-  var elapsedMs = (completedAtMs > 0) ? (nowMs - completedAtMs) : (FREE_EDIT_WINDOW_MS + 1);
-  var within7d = (completedAtMs > 0 && elapsedMs <= FREE_EDIT_WINDOW_MS);
-
-  if (within7d && postCount === 0) {
-    var remainMs = Math.max(0, FREE_EDIT_WINDOW_MS - Math.max(0, elapsedMs));
-    var daysRem = Math.max(0, Math.ceil(remainMs / (24 * 60 * 60 * 1000)));
-    var hoursRem = Math.max(0, Math.ceil(remainMs / (60 * 60 * 1000)));
-    return {
-      phase: "FREE_7D",
+      phase: "DRAFT_FREE",
+      isPostSettingRequest: false,
+      isCompleted: false,
+      settingConfirmed: false,
+      settingRequestedAt: "",
       creditCost: 0,
       freeEditEligible: true,
       consumesFreeSlot: true,
+      consumesDraftFreeSlot: true,
+      draftEditCount: draftEditCount,
+      freeDraftEditsLimit: freeLimit,
+      freeDraftEditsRemaining: freeRemaining,
       postCompleteEditCount: postCount,
-      completedAt: completedAtStr,
-      daysRemaining: daysRem,
-      hoursRemaining: hoursRem,
-      reason: "WITHIN_7D_FIRST_FREE",
-      badgeText: "무료 수정 1/1회 가능 (D-" + daysRem + ")",
-      bannerText: "세팅 완료 후 7일 이내 · 무료 수정 1/1회 사용 가능 (D-" + daysRem + ")"
+      completedAt: "",
+      reason: "DRAFT_FREE_EDIT",
+      badgeText: "무료 수정 " + freeRemaining + "회 남음",
+      bannerText: "시안 검토 단계 · 무료 수정 " + freeLimit + "회 중 " + freeRemaining + "회 남음"
     };
   }
 
-  var paidReason = (postCount >= 1) ? "FREE_QUOTA_USED" : "EXPIRED_7D";
+  if (!isPostSettingRequest) {
+    return {
+      phase: "DRAFT_PAID",
+      isPostSettingRequest: false,
+      isCompleted: false,
+      settingConfirmed: false,
+      settingRequestedAt: "",
+      creditCost: 1,
+      freeEditEligible: false,
+      consumesFreeSlot: false,
+      consumesDraftFreeSlot: false,
+      draftEditCount: draftEditCount,
+      freeDraftEditsLimit: freeLimit,
+      freeDraftEditsRemaining: 0,
+      postCompleteEditCount: postCount,
+      completedAt: "",
+      reason: "DRAFT_FREE_EXHAUSTED",
+      badgeText: "무료 " + freeLimit + "회 소진 · 수정 시 1회 차감",
+      bannerText: "시안 무료 수정(" + freeLimit + "회) 소진 · 추가 수정 시 월 이용횟수 1회 차감"
+    };
+  }
+
   return {
-    phase: "PAID_REVISION",
+    phase: isCompleted ? "POST_COMPLETE_PAID" : "POST_SETTING_PAID",
+    isPostSettingRequest: true,
+    isCompleted: isCompleted,
+    settingConfirmed: settingConfirmed,
+    settingRequestedAt: settingRequestedAt,
     creditCost: 1,
     freeEditEligible: false,
     consumesFreeSlot: false,
+    consumesDraftFreeSlot: false,
+    draftEditCount: draftEditCount,
+    freeDraftEditsLimit: freeLimit,
+    freeDraftEditsRemaining: 0,
     postCompleteEditCount: postCount,
     completedAt: completedAtStr,
-    daysRemaining: 0,
-    hoursRemaining: 0,
-    reason: paidReason,
-    badgeText: "유료 수정 (월 한도 1회 차감)",
-    bannerText: "무료 수정(완료 후 7일 이내 1회)이 종료되어 제출 시 이번 달 사용 한도 1회가 차감됩니다"
+    reason: isCompleted ? "POST_COMPLETE_PAID" : "POST_SETTING_REQUEST_PAID",
+    badgeText: "수정 시 1회 차감",
+    bannerText: "세팅 요청 확정됨 · 내용 수정 시 월 이용횟수 1회 차감"
   };
 }
 
@@ -7799,11 +7923,14 @@ function resolveCallerContextFromSheets_(ss, controlSheet, callerAuth, currentMo
   };
 }
 
-function mapDisplayStatusForPartner_(settingStatus, sourceSheet) {
+function mapDisplayStatusForPartner_(settingStatus, sourceSheet, settingConfirmedOpt) {
   var st = cellToCleanString_(settingStatus);
-  if (st === CONFIRM_REVISION_REQUESTED) return "수정요청";
   if (st === CONFIRM_DONE || sourceSheet === "HISTORY") return "세팅완료";
-  return "작업중";
+  if (st === CONFIRM_REVISION_REQUESTED) return "수정요청";
+  if (st === CONFIRM_DRAFT_REVISION) return "시안수정요청";
+  if (st === CONFIRM_REQUESTED && settingConfirmedOpt === true) return "세팅요청";
+  if (st === CONFIRM_DRAFT_REVIEW) return "시안검토중";
+  return "시안검토중";
 }
 
 function fingerprintMediaServer_(val) {
@@ -8288,10 +8415,21 @@ function handleListPartnerCampaigns_(req) {
     : new Date().getTime();
   var monthFilter = cellToCleanString_(body.month || body.ym || "");
   if (monthFilter.toUpperCase() === "ALL") monthFilter = "";
-  var offset = Math.max(0, parseInt(body.offset, 10) || 0);
+  var wantAll = (
+    body.all === true ||
+    String(body.all || "").toLowerCase() === "true" ||
+    String(body.all || "") === "1" ||
+    String(body.limit || "").toLowerCase() === "all" ||
+    (body.limit === undefined && body.offset === undefined)
+  );
+  var offset = wantAll ? 0 : Math.max(0, parseInt(body.offset, 10) || 0);
   var limit = parseInt(body.limit, 10);
-  if (isNaN(limit) || limit <= 0) limit = 10;
-  if (limit > 50) limit = 50;
+  if (wantAll) {
+    limit = 1000;
+  } else {
+    if (isNaN(limit) || limit <= 0) limit = 500;
+    if (limit > 1000) limit = 1000;
+  }
 
   var cSheet = getOrInitControlSheet_();
   var ss = (cSheet && typeof cSheet.getParent === "function") ? (cSheet.getParent() || getControlSpreadsheet_()) : getControlSpreadsheet_();
@@ -8344,14 +8482,22 @@ function handleListPartnerCampaigns_(req) {
       industry: r.industry || "",
       authorName: authorName,
       authorRole: authorRole,
+      authorRoleText: authorRole + " " + authorName,
       authorRoleBadge: (authorRole === ROLE_ADMIN ? "↳ 관리자 " : "👑 마스터 ") + authorName,
       createdAt: createdStr,
+      updatedAt: createdStr,
       originalCreatedAt: origStr,
       completedAt: r.completedAt || "",
+      completedAtMs: r.completedAtMs || 0,
       cloudSavedAt: r.cloudSavedAt || "",
       month: ym,
       settingStatus: r.settingStatus || CONFIRM_UNCHECKED,
-      displayStatus: mapDisplayStatusForPartner_(r.settingStatus, r._sourceSheet),
+      settingConfirmed: !!(r.settingConfirmed === true),
+      settingRequestedAt: r.settingRequestedAt || "",
+      draftEditCount: r.draftEditCount || 0,
+      freeDraftEditsRemaining: policy.freeDraftEditsRemaining,
+      isPostSettingRequest: !!policy.isPostSettingRequest,
+      displayStatus: mapDisplayStatusForPartner_(r.settingStatus, r._sourceSheet, r.settingConfirmed === true),
       sheetSource: r._sourceSheet || "CONTROL",
       plan: formatPlanDisplay_(r.plan),
       postCompleteEditCount: r.postCompleteEditCount || 0,
@@ -8456,10 +8602,17 @@ function handleGetPartnerCampaign_(req) {
       authorName: rec.realName || "",
       authorRole: authorRole,
       settingStatus: rec.settingStatus || CONFIRM_UNCHECKED,
-      displayStatus: mapDisplayStatusForPartner_(rec.settingStatus, found.source),
+      settingConfirmed: !!(rec.settingConfirmed === true),
+      settingRequestedAt: rec.settingRequestedAt || "",
+      settingRequestedBy: rec.settingRequestedBy || "",
+      draftEditCount: rec.draftEditCount || 0,
+      freeDraftEditsRemaining: policy.freeDraftEditsRemaining,
+      isPostSettingRequest: !!policy.isPostSettingRequest,
+      displayStatus: mapDisplayStatusForPartner_(rec.settingStatus, found.source, rec.settingConfirmed === true),
       createdAt: rec.createdAt || "",
       originalCreatedAt: rec.originalCreatedAt || rec.createdAt || "",
       completedAt: rec.completedAt || "",
+      completedAtMs: rec.completedAtMs || 0,
       cloudSavedAt: rec.cloudSavedAt || "",
       postCompleteEditCount: rec.postCompleteEditCount || 0,
       freeEditUsedAt: rec.freeEditUsedAt || "",
@@ -8568,13 +8721,14 @@ function handleSubmitPartnerRevision_(body) {
     afterJson._partner_revision = revisionRecord;
     driveFile.setContent(JSON.stringify(afterJson, null, 2));
 
-    // 원본 생성월 보존 (originalCreatedAt) + 차감 이력 반영
+    // 원본 생성월 보존 (originalCreatedAt) + V6.4 차감/시안 카운터 반영
     if (!rec.originalCreatedAt) {
       rec.originalCreatedAt = rec.createdAt || tsShort;
     }
     rec.createdAt = tsShort;
     rec.createdAtMs = nowMs;
-    rec.settingStatus = CONFIRM_REVISION_REQUESTED;
+    var nextSettingStatus = policy.isPostSettingRequest ? CONFIRM_REVISION_REQUESTED : CONFIRM_DRAFT_REVISION;
+    rec.settingStatus = nextSettingStatus;
     var bizAfter = extractCampaignBusinessMeta_(afterJson);
     if (bizAfter.campaignTitle) rec.campaignTitle = bizAfter.campaignTitle;
     if (bizAfter.campaignSummary) rec.campaignSummary = bizAfter.campaignSummary;
@@ -8584,11 +8738,15 @@ function handleSubmitPartnerRevision_(body) {
       rec.partnerRequest = partnerMemo;
     }
 
-    if (policy.consumesFreeSlot) {
+    if (!policy.isPostSettingRequest) {
+      rec.draftEditCount = Math.max(0, parseInt(rec.draftEditCount, 10) || 0) + 1;
+      if (policy.creditCost > 0) {
+        if (!Array.isArray(rec.paidRevisionHistory)) rec.paidRevisionHistory = [];
+        rec.paidRevisionHistory.push(tsShort);
+      }
+    } else {
+      rec.settingConfirmed = true;
       rec.postCompleteEditCount = Math.max(0, parseInt(rec.postCompleteEditCount, 10) || 0) + 1;
-      rec.freeEditUsedAt = tsShort;
-    } else if (policy.creditCost > 0) {
-      rec.postCompleteEditCount = Math.max(1, (parseInt(rec.postCompleteEditCount, 10) || 0) + 1);
       if (!Array.isArray(rec.paidRevisionHistory)) rec.paidRevisionHistory = [];
       rec.paidRevisionHistory.push(tsShort);
     }
@@ -8611,7 +8769,7 @@ function handleSubmitPartnerRevision_(body) {
       acknowledged: false
     };
 
-    var logLabel = "파트너 셀프 수정 제출 (" + policy.phase + " · 차감 " + policy.creditCost + "회 · 변경 " + diff.changedCount + "건 · 수정자: " + (caller.name || "파트너") + ")";
+    var logLabel = "파트너 셀프 수정 제출 (" + policy.phase + " · 차감 " + policy.creditCost + "회 · 시안수정 " + (rec.draftEditCount || 0) + "회 · 변경 " + diff.changedCount + "건 · 수정자: " + (caller.name || "파트너") + ")";
     rec.statusLog = appendLogEntry_(rec.statusLog, logLabel);
 
     var restoredFromHistory = false;
@@ -8623,8 +8781,9 @@ function handleSubmitPartnerRevision_(body) {
     }
 
     if (found.source === "HISTORY" && found.sheet) {
-      // 캠페인접수이력 -> 고마워톡_통합관제탑 자동 복귀 (완료=FALSE, 세팅상태='수정요청')
+      // 캠페인접수이력 -> 고마워톡_통합관제탑 자동 복귀 (완료=FALSE, 세팅상태=nextSettingStatus)
       var insertRow = Math.max(cSchema.headerRow + 1, cSheet.getLastRow() + 1);
+      ensureSettingStatusValidationV64_(cSheet, insertRow);
       cSheet.getRange(insertRow, 1, 1, cSchema.colCount).setValues([serializeControlRow_(rec, cSchema)]);
       ensureRowDropdowns_(cSheet, insertRow);
       enforceCompactControlTowerRow_(cSheet, insertRow);
@@ -8633,6 +8792,7 @@ function handleSubmitPartnerRevision_(body) {
       }
       restoredFromHistory = true;
     } else {
+      ensureSettingStatusValidationV64_(cSheet, rec.rowNum);
       cSheet.getRange(rec.rowNum, 1, 1, cSchema.colCount).setValues([serializeControlRow_(rec, cSchema)]);
       ensureRowDropdowns_(cSheet, rec.rowNum);
       enforceCompactControlTowerRow_(cSheet, rec.rowNum);
@@ -8649,15 +8809,16 @@ function handleSubmitPartnerRevision_(body) {
       sortCampaignHistorySheet_(hSheet);
     }
 
-    // 갱신 후 최신 쿼터 산출
+    // 갱신 후 최신 쿼터 및 정책 산출
     var callerAfter = resolveCallerContextFromSheets_(ss, cSheet, callerAuth, currentMonth);
+    var nextPolicy = evaluatePartnerRevisionPolicy_(rec, nowMs);
 
     try {
       var chatMsg =
         "✏️ [파트너 셀프 수정 요청 도착]\n" +
         "- 채널/성함: " + (rec.channelName || "-") + " / " + (caller.name || rec.realName || "파트너") + " (" + caller.role + ")\n" +
         "- 변경 항목: " + diff.changedCount + "건 · 차감: " + policy.creditCost + "회 (" + policy.phase + ")\n" +
-        (restoredFromHistory ? "- 상태: 캠페인접수이력 → 관제탑 최상단 자동 복귀 (수정요청)\n" : "- 상태: 관제탑 [수정요청] 전환\n") +
+        (restoredFromHistory ? ("- 상태: 캠페인접수이력 → 관제탑 최상단 자동 복귀 (" + nextSettingStatus + ")\n") : ("- 상태: 관제탑 [" + nextSettingStatus + "] 전환\n")) +
         (partnerMemo ? ("- 추가 요청 메모: " + partnerMemo + "\n") : "") +
         "- fileId: " + fileId;
       postGoogleChatWebhook_(chatMsg, -1);
@@ -8666,15 +8827,175 @@ function handleSubmitPartnerRevision_(body) {
     return {
       ok: true,
       fileId: fileId,
-      settingStatus: CONFIRM_REVISION_REQUESTED,
+      settingStatus: nextSettingStatus,
+      settingConfirmed: !!(rec.settingConfirmed === true),
+      draftEditCount: rec.draftEditCount || 0,
+      freeDraftEditsRemaining: nextPolicy.freeDraftEditsRemaining,
       restoredFromHistory: restoredFromHistory,
       creditCost: policy.creditCost,
       revisionPolicy: policy,
+      nextRevisionPolicy: nextPolicy,
       postCompleteEditCount: rec.postCompleteEditCount || 0,
       freeEditUsedAt: rec.freeEditUsedAt || "",
       paidRevisionHistory: rec.paidRevisionHistory || [],
       diff: revisionRecord,
       revisedAt: tsShort,
+      quota: callerAfter.quota
+    };
+  } finally {
+    if (locked) lock.releaseLock();
+  }
+}
+
+/**
+ * [V6.4] 파트너 최종 시안 확정 · 세팅 요청 (doPost action="request_admin_setting")
+ * - 추가 이용횟수 차감 0회 (최초 캠페인 생성 시 1회 이미 반영됨)
+ * - _SYS_META.settingConfirmed = true, settingRequestedAt, settingRequestedBy 기록 (+ 드라이브 JSON 메타 동기화)
+ * - 캠페인접수이력에 있던 행이면 관제탑으로 자동 복귀, 세팅상태='결제·세팅요청', 완료=FALSE, 접수일시 최신화 후 최상단 정렬
+ */
+function handleRequestAdminSetting_(body) {
+  var req = body || {};
+  var callerAuth = resolvePartnerCallerAuth_(req);
+  if (!callerAuth.ok) {
+    return callerAuth;
+  }
+
+  var fileId = cellToCleanString_(req.fileId || "");
+  if (!fileId) {
+    return { ok: false, error: "세팅 요청할 캠페인 fileId가 필요합니다." };
+  }
+
+  var nowMs = (typeof req.nowMs === "number" && Number.isFinite(req.nowMs) && req.nowMs > 0)
+    ? req.nowMs
+    : new Date().getTime();
+  var nowDate = new Date(nowMs);
+  var tsShort = formatDateKst_(nowDate, "yyyy-MM-dd HH:mm");
+  var currentMonth = formatDateKst_(nowDate, "yyyy-MM");
+  var partnerMemo = sanitizeBannedTermServer_(cellToCleanString_(req.partnerMemo || req.memo || ""));
+
+  var lock = LockService.getScriptLock();
+  var locked = lock.tryLock(10000);
+  try {
+    var cSheet = getOrInitControlSheet_();
+    if (!cSheet) {
+      return { ok: false, error: "통합 관제탑 시트를 찾을 수 없습니다." };
+    }
+    var ss = (typeof cSheet.getParent === "function") ? (cSheet.getParent() || getControlSpreadsheet_()) : getControlSpreadsheet_();
+    var caller = resolveCallerContextFromSheets_(ss, cSheet, callerAuth, currentMonth);
+    var found = findCampaignRecordByFileId_(ss, cSheet, fileId);
+    if (!found || !found.record) {
+      return { ok: false, notFound: true, code: "NOT_FOUND", error: "해당 캠페인(" + fileId + ")을 찾을 수 없습니다." };
+    }
+
+    var rec = found.record;
+    if (!canPartnerAccessCampaignRecord_(caller, rec)) {
+      return {
+        ok: false,
+        forbidden: true,
+        code: "FORBIDDEN",
+        error: "이 캠페인의 세팅을 요청할 권한이 없습니다."
+      };
+    }
+
+    var requesterLabel = cellToCleanString_(caller.name || caller.kakaoNickname || rec.realName || "파트너");
+
+    // 드라이브 JSON 메타 동기화 (실패 시 시트 기록은 정상 진행)
+    try {
+      var driveFile = DriveApp.getFileById(fileId);
+      if (driveFile) {
+        var jsonObj = JSON.parse(driveFile.getBlob().getDataAsString("UTF-8"));
+        if (!jsonObj.meta || typeof jsonObj.meta !== "object") jsonObj.meta = {};
+        jsonObj.meta.setting_confirmed = true;
+        jsonObj.meta.setting_requested_at = tsShort;
+        jsonObj.meta.setting_requested_by = requesterLabel;
+        jsonObj._setting_confirmation = {
+          settingConfirmed: true,
+          settingRequestedAt: tsShort,
+          settingRequestedBy: requesterLabel,
+          partnerMemo: partnerMemo
+        };
+        driveFile.setContent(JSON.stringify(jsonObj, null, 2));
+      }
+    } catch (driveSyncErr) {
+      Logger.log("[handleRequestAdminSetting_ Drive Sync Warning] " + driveSyncErr);
+    }
+
+    if (!rec.originalCreatedAt) {
+      rec.originalCreatedAt = rec.createdAt || tsShort;
+    }
+    rec.settingConfirmed = true;
+    rec.settingRequestedAt = tsShort;
+    rec.settingRequestedBy = requesterLabel;
+    rec.settingStatus = CONFIRM_REQUESTED;
+    rec.createdAt = tsShort;
+    rec.createdAtMs = nowMs;
+    if (partnerMemo) {
+      rec.revisionMemo = partnerMemo;
+      rec.partnerRequest = partnerMemo;
+    }
+    rec.statusLog = appendLogEntry_(
+      rec.statusLog,
+      "파트너 최종 시안 확정 · 세팅 요청 (" + requesterLabel + " / 추가 차감 0회)"
+    );
+
+    var reqNick = sanitizeCorruptedText_(callerAuth.kakaoNickname || req.kakaoNickname || req.kakao_nickname || caller.kakaoNickname || "");
+    if (reqNick) {
+      rec.kakaoNickname = reqNick;
+    }
+
+    var restoredFromHistory = false;
+    var cSchema = getControlSchema_(cSheet);
+    var hSheet = ss ? ss.getSheetByName(SHEET_NAME_HISTORY) : null;
+
+    if (found.source === "HISTORY" && found.sheet) {
+      var insertRow = Math.max(cSchema.headerRow + 1, cSheet.getLastRow() + 1);
+      ensureSettingStatusValidationV64_(cSheet, insertRow);
+      cSheet.getRange(insertRow, 1, 1, cSchema.colCount).setValues([serializeControlRow_(rec, cSchema)]);
+      ensureRowDropdowns_(cSheet, insertRow);
+      enforceCompactControlTowerRow_(cSheet, insertRow);
+      if (typeof found.sheet.deleteRow === "function") {
+        found.sheet.deleteRow(rec.rowNum);
+      }
+      restoredFromHistory = true;
+    } else {
+      ensureSettingStatusValidationV64_(cSheet, rec.rowNum);
+      cSheet.getRange(rec.rowNum, 1, 1, cSchema.colCount).setValues([serializeControlRow_(rec, cSchema)]);
+      ensureRowDropdowns_(cSheet, rec.rowNum);
+      enforceCompactControlTowerRow_(cSheet, rec.rowNum);
+    }
+
+    if (reqNick) {
+      backfillMemberKakaoNicknameAcrossSheets_(ss, cSheet, caller.kakaoId, caller.phone, reqNick);
+    }
+
+    sortAndGroupControlTowerRows(cSheet);
+    if (hSheet) {
+      sortCampaignHistorySheet_(hSheet);
+    }
+
+    var callerAfter = resolveCallerContextFromSheets_(ss, cSheet, callerAuth, currentMonth);
+    var nextPolicy = evaluatePartnerRevisionPolicy_(rec, nowMs);
+
+    try {
+      var chatMsg =
+        "✅ [파트너 최종 시안 확정 · 어드민 세팅 요청]\n" +
+        "- 채널/성함: " + (rec.channelName || "-") + " / " + requesterLabel + " (" + caller.role + ")\n" +
+        "- 세팅상태: 결제·세팅요청 (추가 차감 0회" + (restoredFromHistory ? " · 이력->관제탑 복귀" : "") + ")\n" +
+        (partnerMemo ? ("- 요청 메모: " + partnerMemo + "\n") : "") +
+        "- fileId: " + fileId;
+      postGoogleChatWebhook_(chatMsg, -1);
+    } catch (chatErr) {}
+
+    return {
+      ok: true,
+      fileId: fileId,
+      settingStatus: CONFIRM_REQUESTED,
+      settingConfirmed: true,
+      settingRequestedAt: tsShort,
+      settingRequestedBy: requesterLabel,
+      creditCost: 0,
+      restoredFromHistory: restoredFromHistory,
+      revisionPolicy: nextPolicy,
       quota: callerAfter.quota
     };
   } finally {

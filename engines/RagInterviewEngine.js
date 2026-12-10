@@ -2929,6 +2929,13 @@
     });
   };
 
+  TOSS.requestAdminSetting = function (proxyUrl, payload) {
+    return TOSS.postProxy(proxyUrl, Object.assign({ action: 'request_admin_setting' }, payload || {}), {
+      allowErrorPayload: true,
+      timeoutMs: 28000
+    });
+  };
+
   TOSS.clonePartnerCampaign = function (proxyUrl, payload) {
     return TOSS.postProxy(proxyUrl, Object.assign({ action: 'clone_partner_campaign' }, payload || {}), {
       allowErrorPayload: true,
@@ -8381,7 +8388,10 @@
    * V6.0 파트너 셀프 수정 루프 & 조종석 클라우드 동기화 공용 스키마/디프/알림톡 변수 헬퍼
    * ───────────────────────────────────────────────────────────── */
   var PARTNER_EDIT = {};
-  PARTNER_EDIT.FREE_EDIT_WINDOW_HOURS = 168; // 7일 (168시간)
+  PARTNER_EDIT.DRAFT_FREE_EDIT_LIMIT = 3;
+  PARTNER_EDIT.HUB_RECENT_WINDOW_DAYS = 30;
+  PARTNER_EDIT.HUB_RECENT_WINDOW_MS = 30 * 24 * 60 * 60 * 1000; // 30일 (720시간)
+  PARTNER_EDIT.FREE_EDIT_WINDOW_HOURS = 168; // 레거시 호환 상수
   PARTNER_EDIT.FREE_EDIT_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
 
   function peCleanStr(v) {
@@ -8423,66 +8433,122 @@
 
   PARTNER_EDIT.evaluateRevisionPolicy = function (meta, nowMsOpt) {
     var m = (meta && typeof meta === 'object') ? meta : {};
-    var nowMs = (typeof nowMsOpt === 'number' && isFinite(nowMsOpt) && nowMsOpt > 0) ? nowMsOpt : Date.now();
+    var rawMeta = (m.rawMeta && typeof m.rawMeta === 'object') ? m.rawMeta : {};
     var settingStatus = peCleanStr(m.settingStatus || m.confirmStatus || '');
-    var completedAtStr = peCleanStr(m.completedAt || '');
+    var completedAtStr = peCleanStr(m.completedAt || rawMeta.completedAt || '');
     var completedAtMs = (typeof m.completedAtMs === 'number' && isFinite(m.completedAtMs) && m.completedAtMs > 0)
       ? m.completedAtMs
       : peParseKstTimestampMs(completedAtStr);
+    var isCompleted = !!(settingStatus === '세팅완료' || completedAtStr || completedAtMs > 0);
+    var settingConfirmed = !!(m.settingConfirmed === true || rawMeta.settingConfirmed === true);
+    var settingRequestedAt = peCleanStr(m.settingRequestedAt || rawMeta.settingRequestedAt || '');
+    var isPostSettingRequest = !!(isCompleted || settingConfirmed);
+
+    var draftEditCount = (typeof m.draftEditCount === 'number' && isFinite(m.draftEditCount))
+      ? Math.max(0, Math.floor(m.draftEditCount))
+      : ((typeof rawMeta.draftEditCount === 'number' && isFinite(rawMeta.draftEditCount)) ? Math.max(0, Math.floor(rawMeta.draftEditCount)) : 0);
     var postCount = Math.max(0, parseInt(m.postCompleteEditCount, 10) || 0);
-    var isCompleted = !!(completedAtStr || completedAtMs > 0 || settingStatus === '세팅완료');
+    var freeLimit = PARTNER_EDIT.DRAFT_FREE_EDIT_LIMIT;
+    var freeRemaining = isPostSettingRequest ? 0 : Math.max(0, freeLimit - draftEditCount);
 
-    if (!isCompleted) {
+    if (!isPostSettingRequest && draftEditCount < freeLimit) {
       return {
-        phase: 'PRE_COMPLETE',
-        creditCost: 0,
-        freeEditEligible: true,
-        consumesFreeSlot: false,
-        postCompleteEditCount: postCount,
-        completedAt: '',
-        daysRemaining: null,
-        hoursRemaining: null,
-        reason: 'PRE_COMPLETE',
-        badgeText: '무료 수정 (완료 전)',
-        bannerText: '세팅 완료 전 수정 · 횟수 차감 없음'
-      };
-    }
-
-    var elapsedMs = (completedAtMs > 0) ? (nowMs - completedAtMs) : (PARTNER_EDIT.FREE_EDIT_WINDOW_MS + 1);
-    var within7d = (completedAtMs > 0 && elapsedMs <= PARTNER_EDIT.FREE_EDIT_WINDOW_MS);
-
-    if (within7d && postCount === 0) {
-      var remainMs = Math.max(0, PARTNER_EDIT.FREE_EDIT_WINDOW_MS - Math.max(0, elapsedMs));
-      var daysRem = Math.max(0, Math.ceil(remainMs / (24 * 60 * 60 * 1000)));
-      var hoursRem = Math.max(0, Math.ceil(remainMs / (60 * 60 * 1000)));
-      return {
-        phase: 'FREE_7D',
+        phase: 'DRAFT_FREE',
+        isPostSettingRequest: false,
+        isCompleted: false,
+        settingConfirmed: false,
+        settingRequestedAt: '',
         creditCost: 0,
         freeEditEligible: true,
         consumesFreeSlot: true,
+        consumesDraftFreeSlot: true,
+        draftEditCount: draftEditCount,
+        freeDraftEditsLimit: freeLimit,
+        freeDraftEditsRemaining: freeRemaining,
         postCompleteEditCount: postCount,
-        completedAt: completedAtStr,
-        daysRemaining: daysRem,
-        hoursRemaining: hoursRem,
-        reason: 'WITHIN_7D_FIRST_FREE',
-        badgeText: '무료 수정 1/1회 가능 (D-' + daysRem + ')',
-        bannerText: '세팅 완료 후 7일 이내 · 무료 수정 1/1회 사용 가능 (D-' + daysRem + ')'
+        completedAt: '',
+        reason: 'DRAFT_FREE_EDIT',
+        badgeText: '무료 수정 ' + freeRemaining + '회 남음',
+        bannerText: '시안 검토 단계 · 무료 수정 ' + freeLimit + '회 중 ' + freeRemaining + '회 남음'
       };
     }
 
-    var paidReason = (postCount >= 1) ? 'FREE_QUOTA_USED' : 'EXPIRED_7D';
+    if (!isPostSettingRequest) {
+      return {
+        phase: 'DRAFT_PAID',
+        isPostSettingRequest: false,
+        isCompleted: false,
+        settingConfirmed: false,
+        settingRequestedAt: '',
+        creditCost: 1,
+        freeEditEligible: false,
+        consumesFreeSlot: false,
+        consumesDraftFreeSlot: false,
+        draftEditCount: draftEditCount,
+        freeDraftEditsLimit: freeLimit,
+        freeDraftEditsRemaining: 0,
+        postCompleteEditCount: postCount,
+        completedAt: '',
+        reason: 'DRAFT_FREE_EXHAUSTED',
+        badgeText: '무료 ' + freeLimit + '회 소진 · 수정 시 1회 차감',
+        bannerText: '시안 무료 수정(' + freeLimit + '회) 소진 · 추가 수정 시 월 이용횟수 1회 차감'
+      };
+    }
+
     return {
-      phase: 'PAID_REVISION',
+      phase: isCompleted ? 'POST_COMPLETE_PAID' : 'POST_SETTING_PAID',
+      isPostSettingRequest: true,
+      isCompleted: isCompleted,
+      settingConfirmed: settingConfirmed,
+      settingRequestedAt: settingRequestedAt,
       creditCost: 1,
       freeEditEligible: false,
       consumesFreeSlot: false,
+      consumesDraftFreeSlot: false,
+      draftEditCount: draftEditCount,
+      freeDraftEditsLimit: freeLimit,
+      freeDraftEditsRemaining: 0,
       postCompleteEditCount: postCount,
       completedAt: completedAtStr,
-      daysRemaining: 0,
-      hoursRemaining: 0,
-      reason: paidReason,
-      badgeText: '유료 수정 (월 한도 1회 차감)',
-      bannerText: '무료 수정(완료 후 7일 이내 1회)이 종료되어 제출 시 이번 달 사용 한도 1회가 차감됩니다'
+      reason: isCompleted ? 'POST_COMPLETE_PAID' : 'POST_SETTING_REQUEST_PAID',
+      badgeText: '수정 시 1회 차감',
+      bannerText: '세팅 요청 확정됨 · 내용 수정 시 월 이용횟수 1회 차감'
+    };
+  };
+
+  PARTNER_EDIT.partitionHubCampaigns = function (campaigns, nowMsOpt) {
+    var list = Array.isArray(campaigns) ? campaigns : [];
+    var nowMs = (typeof nowMsOpt === 'number' && isFinite(nowMsOpt) && nowMsOpt > 0) ? nowMsOpt : Date.now();
+    var recent = [];
+    var past = [];
+    for (var i = 0; i < list.length; i++) {
+      var c = list[i];
+      if (!c) continue;
+      var st = peCleanStr(c.settingStatus || '');
+      var disp = peCleanStr(c.displayStatus || '');
+      var isDone = (st === '세팅완료' || disp === '세팅완료');
+      if (!isDone) {
+        recent.push(c);
+        continue;
+      }
+      var refMs = (typeof c.completedAtMs === 'number' && isFinite(c.completedAtMs) && c.completedAtMs > 0)
+        ? c.completedAtMs
+        : (
+          peParseKstTimestampMs(c.completedAt) ||
+          peParseKstTimestampMs(c.cloudSavedAt) ||
+          peParseKstTimestampMs(c.updatedAt) ||
+          peParseKstTimestampMs(c.createdAt) ||
+          peParseKstTimestampMs(c.originalCreatedAt)
+        );
+      if (refMs > 0 && (nowMs - refMs) > PARTNER_EDIT.HUB_RECENT_WINDOW_MS) {
+        past.push(c);
+      } else {
+        recent.push(c);
+      }
+    }
+    return {
+      recent: recent,
+      past: past
     };
   };
 

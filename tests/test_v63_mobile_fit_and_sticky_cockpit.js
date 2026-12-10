@@ -406,9 +406,9 @@ async function run() {
   );
   assert(
     /\.pe-mode-bar\s*\{[^}]*position:\s*sticky;[^}]*top:\s*0;/.test(botHtml) &&
-    botHtml.includes('✏️ 이 탭 문구·사진 수정하기') &&
-    botHtml.includes('👀 완성본 화면으로 보기'),
-    'Slim top sticky action bar switches cleanly between [✏️ 이 탭 문구·사진 수정하기] and [👀 완성본 화면으로 보기]'
+    botHtml.includes('이 탭 수정하기') &&
+    botHtml.includes('완성본 미리보기'),
+    'Slim top sticky action bar switches cleanly between [이 탭 수정하기] and [완성본 미리보기]'
   );
   assert(
     botHtml.includes('#mobile-shell.is-partner-hub-stage .flt-launcher') &&
@@ -487,9 +487,9 @@ async function run() {
   // ──────────────────────────────────────────────────────────────────────────
   // [2] Cockpit Version Badge & Secondary Hint Updated to V6.3
   // ──────────────────────────────────────────────────────────────────────────
-  logs.push('\n[2] Cockpit Version Badge & Secondary Hint V6.3 Synchronization');
-  assert(lbHtml.includes('고마워톡 조종석 <small>V6.3</small>'), 'Top-left brand badge updated to <small>V6.3</small>');
-  assert(lbHtml.includes('V6.3 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'), 'Secondary navigation hint updated to V6.3');
+  logs.push('\n[2] Cockpit Version Badge & Secondary Hint V6.4 Synchronization');
+  assert(lbHtml.includes('고마워톡 조종석 <small>V6.4</small>'), 'Top-left brand badge updated to <small>V6.4</small>');
+  assert(lbHtml.includes('V6.4 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'), 'Secondary navigation hint updated to V6.4');
   assert(!lbHtml.includes('<small>V6.1</small>') && !lbHtml.includes('V6.1 375px 실물 미리보기'), 'No stale visible V6.1 cockpit version badges remain');
   assert(lbHtml.includes('GOMAWARTALK_COCKPIT_SPEC') && lbHtml.includes('gmt-hitl-v5.2'), 'Preserves backward-compatible GOMAWARTALK_COCKPIT_SPEC & gmt-hitl-v5.2 schema identifiers');
 

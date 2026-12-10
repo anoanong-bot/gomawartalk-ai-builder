@@ -1739,3 +1739,28 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
      - 내부 3개 `.cockpit-card`에 `display: block; height: auto; max-height: none; overflow: visible; margin-bottom: 14px;` 적용으로 모든 해상도에서 카드 하단 잘림 0% + 독립 스크롤 달성.
   5. **자동화 테스트 검증 (전 12대 스위트 총 913/913 PASS, 0 FAIL):**
      - 신규 `tests/test_v63_mobile_fit_and_sticky_cockpit.js` **33/33 PASS** + 현행화 기존 11대 회귀 스위트 **880/880 PASS** (`test_v62` 53, `test_v611` 69, `test_v61` 52, `test_v601` 61, `test_v60` 65, `test_v55` 68, `test_v54` 83, `test_v53` 59, `test_v45` 78, `test_v40` 236, `test_v491` 56).
+
+---
+
+## 52. 2026-12-10 V6.4 '내 캠페인 함' 무채색 미니멀 아코디언 개편(30일 노출 + 지난 캠페인 접기) & '시안 3회 무료 ➔ 세팅 요청 확정 ➔ 이후 1회 차감' 표준 프로세스 As-Built 동기화 (`Backend_Proxy.gs` · `Sheet_ControlTower_Magnifier.gs` · `InterviewBot.html` · `LandingBuilder.html` · `engines/RagInterviewEngine.js`)
+
+- **동기화 일자:** 2026-12-10
+- **핵심 구현 내역 (5대 개편):**
+  1. **`내 캠페인 함` (`#stage-hub`) 초미니멀 2톤 & 아코디언 리스트 전면 개편 (`InterviewBot.html`, `Backend_Proxy.gs`, `engines/RagInterviewEngine.js`):**
+     - **중복 헤더·이모티콘·과잉 컬러 완전 제거:** `#stage-hub` 활성 시 상단 헤더 `#btn-top-campaign-hub` 숨김(`.is-hub-only-stage` + `hidden=true` + `display:none`, `#stage-self-edit`·인터뷰 화면에서만 복원), `#stage-hub` 내 이모티콘 0건 및 우측 하단 `?` 플로팅 버튼 숨김, 제목 `내 캠페인 함` + 단색 다크 버튼 `+ 새 캠페인 만들기` (`#182232`), 2톤 무채색 팔레트(`#FFFFFF`, `#E5E7EB`, `#111827`/`#6B7280`, `#182232`) 적용.
+     - **30일 기본 노출 + 하단 `지난 캠페인 보기` 접기:** 기존 월별 필터 드롭다운·카운트 바·더보기 버튼 제거. `list_partner_campaigns`(`all: true`)로 파트너/PRO 동일 비공백 채널 전체 메타를 수신해 프론트(`partitionPartnerHubCampaigns`)에서 ① 진행 중 전체(`세팅상태 !== '세팅완료'`) + `세팅완료` 30일(720시간) 이내(`completedAt` ➔ `cloudSavedAt` ➔ `updatedAt` ➔ `createdAt` 폴백)는 기본 노출, ② `세팅완료` 30일 경과 건은 하단 **`지난 캠페인 보기 (N건)`**(`#btn-hub-toggle-past`) 접힘 토글로 분리(`N === 0` 시 링크 미노출).
+     - **접힘 기본 아코디언 행 & 단일 버튼:** 카드 박스 대신 `1px solid #E5E7EB` 슬림 아코디언 행(기본 접힘)으로 렌더링. 접힌 상태에서 제목 + 정확한 상태 1줄(`시안 검토중 · 무료 수정 N회 남음`, `세팅 요청됨 · 수정 시 1회 차감`, `세팅 완료 · 수정 시 1회 차감` — 기존 `세팅완료`가 `완료 전`으로 잘못 표기되던 버그 교정) + SVG chevron만 노출, 펼침 시 깔끔한 날짜/PRO 작성자 메타와 **`수정하기`** / **`복사해 새로 만들기`** 버튼 노출.
+  2. **표준 프로세스 백엔드·클라이언트 정책 엔진 (`Backend_Proxy.gs`, `Sheet_ControlTower_Magnifier.gs`, `engines/RagInterviewEngine.js`):**
+     - `evaluatePartnerRevisionPolicy_` 전면 개편(기존 '완료 후 7일 1회 무료' 폐기):
+       - **세팅 요청 완료 이후 단계 (`isPostSettingRequest === true`):** `세팅상태 === '세팅완료'` OR `Boolean(_SYS_META.completedAt)` OR `Boolean(_SYS_META.settingConfirmed === true)` ➔ 수정 제출 시마다 예외 없이 **1회 차감**(`paidRevisionHistory` 기록 + 월 쿼터 합산, 잔여 0회 시 `QUOTA_EXCEEDED` 차단).
+       - **시안 검토 단계 (`isPostSettingRequest === false`):** 위 조건 미해당 모든 미완료 캠페인(V6.4 이전 생성된 `'결제·세팅요청'`/`'수정요청'`/`'미확인'` 행도 `settingConfirmed === true` 미설정 시 시안 단계로 안전 호환) ➔ `_SYS_META.draftEditCount` `0, 1, 2`(1~3회차) **0회 차감(무료)**, `>= 3`(4회차~) **1회 차감**.
+     - **신규 액션 `request_admin_setting` (`handleRequestAdminSetting_`, `TOSS.requestAdminSetting`):** 소유권/동일 PRO 비공백 채널 검증 후 **추가 차감 0회**로 `_SYS_META.settingConfirmed = true`, `settingRequestedAt`, `settingRequestedBy` 기록(+ 드라이브 JSON 메타 동기화), `캠페인접수이력` 소재 시 관제탑 최상단 자동 복귀(`세팅상태='결제·세팅요청'`, `완료=FALSE`, 접수일시 최신화).
+     - **시트 6종 상태값 & 유효성 자동 보강 (`ensureSettingStatusValidationV64_`, `magEnsureSettingStatusValidationV64_`):** 허용 목록을 `['미확인', '시안검토중', '시안수정요청', '결제·세팅요청', '수정요청', '세팅완료']`로 확장. 신규 제출 시 유료는 `'시안검토중'`/무료는 `'미확인'`, 시안 수정은 `'시안수정요청'`, 확정 시 `'결제·세팅요청'`, 확정 후 수정은 `'수정요청'` 기록. 수동 마이그레이션 전 레거시 4종 시트에서도 셀 기록 직전 DataValidation을 6종으로 자동 보강해 에러 원천 차단.
+  3. **파트너 5대 탭 화면(`#stage-self-edit`) 시안 검토·확정 UX (`InterviewBot.html`):**
+     - 상단 정책 배너(`#pe-policy-banner`)를 시안 검토 단계(잔여 무료 N회 / 3회 소진) 및 세팅 요청 확정 단계별 비즈니스 문구로 정비, 보기/수정 바를 `완성본 미리보기` ↔ `이 탭 수정하기` 2톤으로 정돈.
+     - 하단 확정 액션 분리: 시안 단계에서 **`최종 확정 · 세팅 요청하기`**(`#btn-pe-request-setting`) 노출(미저장 변경분 존재 시 유실 방지 경고 차단 ➔ 정상 시 확인 모달 ➔ `request_admin_setting` 호출), 수정 제출 버튼 **`#btn-pe-submit-revision`** (`시안 수정 요청하기 (무료 N회 남음)` / `수정 요청하기 (1회 차감)` + 차감 전 잔여 횟수 변동 확인 모달).
+  4. **조종석(`LandingBuilder.html`) 6종 상태 배지 동기화 & `V6.4` 갱신:**
+     - `doGet(action=list_paid)`가 `settingConfirmed`, `draftEditCount`, `isDraftRevisionRequested`를 반환하고 `시안검토중`·`시안수정요청` 누락 없이 조회(파트너 diff 하이라이트 동일 작동).
+     - 조종석 좌측 유료 목록 및 상단 QA 배너에 `[시안작업·검토중]`, `[시안수정요청]`, `[✅ 시안확정 · 세팅요청]`, `[세팅후 수정요청]` 배지 적용 및 조종석 버전 `V6.4` 갱신.
+  5. **자동화 테스트 검증 (전 13대 스위트 총 957/957 PASS, 0 FAIL):**
+     - 신규 `tests/test_v64_minimal_hub_and_draft_confirm.js` **45/45 PASS** + 현행화 기존 12대 회귀 스위트 **912/912 PASS** (`.gs` 백틱 0건, 금지어 0건, API 키 노출 0건, V8 문법 통과).

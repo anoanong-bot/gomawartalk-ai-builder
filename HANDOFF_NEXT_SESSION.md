@@ -1,11 +1,11 @@
 # 🤝 다음 세션 인수인계서 (`HANDOFF_NEXT_SESSION.md`)
 
-- **최종 갱신일시:** 2026-12-10 (KST · **V6.3 마감 완료: 모바일 파트너 뷰(`#stage-self-edit`) 좌우 잘림 완전 제거·2줄 5탭 그리드·슬림 sticky 액션 바·플로팅 `?` 숨김·`embed=partner_preview` `#thumb(500px)`+`#lc(1000px)` 실폭 축소 + 조종석 `V6.3` 갱신·2단 아이콘+번호 중복 제거·우측 3카드 `display:block` `sticky` 스크롤 분리·좌측 375px 직접 조작 보강, 백엔드 `.gs` 변경 0바이트**)
-- **기준 버전:** Master PRD V6.3 / `InterviewBot.html` V6.3 / `LandingBuilder.html` V6.3 / `engines/RagInterviewEngine.js` V6.2 / `Backend_Proxy.gs` V6.1.1 / `Sheet_ControlTower_Magnifier.gs` V6.0.1 / `engines/ImageCapturer.js` V5.2.5 / `Proposal.html` V4.6 / `assets/gomawar-hand-only.png` V4.4.2 / `data/GomawartalkManual.js` V4.2
+- **최종 갱신일시:** 2026-12-10 (KST · **V6.4 마감 완료: '내 캠페인 함'(`#stage-hub`) 초미니멀 2톤 아코디언 개편(중복 헤더 숨김·이모티콘 0건·30일 노출 + 하단 `지난 캠페인 보기` 접기·`수정하기` 단일 버튼) & 표준 프로세스(`시안 3회 무료 ➔ 세팅 요청 확정(request_admin_setting) ➔ 이후 1회 차감`) + 시트 6종 상태값/유효성 자동 확장 + 조종석 `V6.4` 4대 상태 배지 동기화**)
+- **기준 버전:** Master PRD V6.4 / `InterviewBot.html` V6.4 / `LandingBuilder.html` V6.4 / `engines/RagInterviewEngine.js` V6.4 / `Backend_Proxy.gs` V6.4 / `Sheet_ControlTower_Magnifier.gs` V6.4 / `engines/ImageCapturer.js` V5.2.5 / `Proposal.html` V4.6 / `assets/gomawar-hand-only.png` V4.4.2 / `data/GomawartalkManual.js` V4.2
 - **본체 프로젝트 완공 목표일:** **2026년 11월 30일(월)** *(개발 팀장님 본체 어드민 내 구글 폼·시트 연동 마감일 **12월 7일**과 별도 구분)*
 - **핵심 워크스페이스:** `c:\gomawartalk-ai-builder`
 - **실서버 배포 URL:** `https://anoanong-bot.github.io/gomawartalk-ai-builder/`
-- **코드 검증 상태:** 전 수정 파일(`LandingBuilder.html`, `InterviewBot.html`, `tests/test_v63_mobile_fit_and_sticky_cockpit.js` 및 현행화 스위트) V8 구문 · 보안(비밀키 0건, 금지어 0건, 구형 텍스트 모델 0건, 금지 호칭 0건) 통과 · **`tests/test_v63_mobile_fit_and_sticky_cockpit.js`(33/33 PASS)** · **`tests/test_v62_partner_real_preview_5tabs.js`(53/53 PASS)** · **`tests/test_v611_login_fastpath_and_utf8_nickname.js`(69/69 PASS)** · **`tests/test_v61_cockpit_layout_overhaul.js`(52/52 PASS)** · **`tests/test_v601_auth_guard_and_member_sync.js`(61/61 PASS)** · **`tests/test_v60_partner_self_edit_loop.js`(65/65 PASS)** · **`tests/test_v55_archive_and_sort_workflow.js`(68/68 PASS)** · **`tests/test_v54_control_tower_overhaul.js`(83/83 PASS)** · **`tests/test_v53_zero_dna_and_ux_overhaul.js`(59/59 PASS)** · **`tests/test_v45_token_guard_and_billing.js`(78/78 PASS)** · **`tests/test_v40_essence_upgrade.js`(236/236 PASS)** · **`tests/test_v491_interviewbot_overhaul.js`(56/56 PASS)** (**전 12대 스위트 총 913/913 PASS · 0 FAIL**)
+- **코드 검증 상태:** 전 수정 파일(`Backend_Proxy.gs`, `Sheet_ControlTower_Magnifier.gs`, `InterviewBot.html`, `LandingBuilder.html`, `engines/RagInterviewEngine.js`, `tests/test_v64_minimal_hub_and_draft_confirm.js` 및 현행화 스위트) V8 구문 · 보안(`.gs` 백틱 0건, 비밀키 0건, 금지어 0건, 구형 텍스트 모델 0건) 통과 · **`tests/test_v64_minimal_hub_and_draft_confirm.js`(45/45 PASS)** · **`tests/test_v63_mobile_fit_and_sticky_cockpit.js`(33/33 PASS)** · **`tests/test_v62_partner_real_preview_5tabs.js`(53/53 PASS)** · **`tests/test_v611_login_fastpath_and_utf8_nickname.js`(69/69 PASS)** · **`tests/test_v61_cockpit_layout_overhaul.js`(52/52 PASS)** · **`tests/test_v601_auth_guard_and_member_sync.js`(61/61 PASS)** · **`tests/test_v60_partner_self_edit_loop.js`(64/64 PASS)** · **`tests/test_v55_archive_and_sort_workflow.js`(68/68 PASS)** · **`tests/test_v54_control_tower_overhaul.js`(83/83 PASS)** · **`tests/test_v53_zero_dna_and_ux_overhaul.js`(59/59 PASS)** · **`tests/test_v45_token_guard_and_billing.js`(78/78 PASS)** · **`tests/test_v40_essence_upgrade.js`(236/236 PASS)** · **`tests/test_v491_interviewbot_overhaul.js`(56/56 PASS)** (**전 13대 스위트 총 957/957 PASS · 0 FAIL**)
 
 ---
 
@@ -1210,4 +1210,28 @@
 ### 다음 세션 체크리스트
 - [ ] **1순위 (GitHub Pages 배포 & 실기기 육안 점검) — `Push origin` 후 모바일(360~390px)에서 `#stage-self-edit` 2줄 5탭·슬림 `sticky` 바·썸네일/랜딩 0px 잘림·`?` 미노출 확인, 데스크톱(1280~1920px)에서 조종석 좌측 375px 스크롤 ↔ 우측 3카드 `sticky` 고정 및 2단 `01/02/03` 단일 표기 육안 점검**
 - [ ] **2순위 (GAS 실서버 배포 확인) — Apps Script에 V6.1.1 `Backend_Proxy.gs` 최신 배포 상태 및 모바일 로그인 Fast-Path / 한글 닉네임 자동 복구 확인**
+- [ ] **3순위 — Wave 1 외부 스토어 공식 앱(Track B) 착수 준비**
+
+---
+
+## 45. [2026-12-10 V6.4 마감 완료] '내 캠페인 함' 무채색 미니멀 아코디언 개편(30일 노출 + 지난 캠페인 접기) & '시안 3회 무료 ➔ 세팅 요청 확정 ➔ 이후 1회 차감' 표준 프로세스 도입 (`Backend_Proxy.gs` · `Sheet_ControlTower_Magnifier.gs` · `InterviewBot.html` · `LandingBuilder.html` · `engines/RagInterviewEngine.js` · `tests/test_v64_minimal_hub_and_draft_confirm.js`)
+
+### 완료된 기능
+- **`내 캠페인 함` (`#stage-hub`) 초미니멀 2톤 & 아코디언 리스트 전면 개편 (`InterviewBot.html`, `Backend_Proxy.gs`, `engines/RagInterviewEngine.js`):**
+  - `#stage-hub` 활성 시 상단 헤더 `#btn-top-campaign-hub` 자동 숨김(`.is-hub-only-stage` + `hidden=true` + `display:none`, `#stage-self-edit`/인터뷰 화면 복원), `#stage-hub` 내 이모티콘 0건·플로팅 `?` 숨김, `+ 새 캠페인 만들기` 단색 `#182232` 버튼 및 `#FFFFFF`/`#E5E7EB`/`#111827`/`#6B7280`/`#182232` 2톤 팔레트 적용.
+  - 기존 월별 필터 드롭다운·카운트 바·더보기 버튼 제거, `list_partner_campaigns` 전체 조회(`all: true`) 후 프론트 `partitionPartnerHubCampaigns()`로 진행 중 전체 + `세팅완료` 30일(720h) 이내 기본 노출 vs 30일 경과 하단 **`지난 캠페인 보기 (N건)`** 접힘 토글 분리(`N === 0` 시 미노출).
+  - 슬림 아코디언 행(기본 접힘)으로 개편: 제목 + 정확한 상태 1줄(`시안 검토중 · 무료 수정 N회 남음`, `세팅 요청됨 · 수정 시 1회 차감`, `세팅 완료 · 수정 시 1회 차감` — 기존 `세팅완료` 오표기 버그 교정) + SVG chevron, 펼침 시 깔끔한 날짜/PRO 작성자 메타 + **`수정하기`** / **`복사해 새로 만들기`** 버튼 노출.
+- **표준 프로세스 백엔드/클라이언트 엔진 (`Backend_Proxy.gs`, `Sheet_ControlTower_Magnifier.gs`, `engines/RagInterviewEngine.js`):**
+  - `evaluatePartnerRevisionPolicy_` 전면 개편: 시안 검토 단계(`!isPostSettingRequest`, 기존 pre-V6.4 행 안전 호환) `draftEditCount` 1~3회차 **0회 차감(무료)** ➔ 4회차~ **1회 차감**, 세팅 요청 확정(`settingConfirmed === true`) 또는 `세팅완료` 이후에는 예외 없이 **1회 차감**(`paidRevisionHistory` 기록 + 월 쿼터 합산, 잔여 0회 시 `QUOTA_EXCEEDED` 차단).
+  - 신규 `doPost(action="request_admin_setting")` (`handleRequestAdminSetting_`, `TOSS.requestAdminSetting`) 구현: **0회 차감**, `_SYS_META.settingConfirmed = true`·`settingRequestedAt`·`settingRequestedBy` 기록(+ 드라이브 JSON 메타 동기화), `캠페인접수이력`에서 관제탑 최상단 `'결제·세팅요청'` 자동 복귀.
+  - 시트 6종 상태값(`미확인`, `시안검토중`, `시안수정요청`, `결제·세팅요청`, `수정요청`, `세팅완료`) 확장 및 셀 기록 직전 레거시 4종 드롭다운 자동 보강(`ensureSettingStatusValidationV64_`, `magEnsureSettingStatusValidationV64_`).
+- **파트너 5대 탭 화면(`#stage-self-edit`) & 조종석(`LandingBuilder.html`) 동기화:**
+  - `#stage-self-edit` 상단 정책 배너(`#pe-policy-banner`)·2톤 모드 바(`완성본 미리보기` ↔ `이 탭 수정하기`) 정돈, 시안 단계 **`최종 확정 · 세팅 요청하기`**(`#btn-pe-request-setting`, 미저장 변경분 유실 방지 가드 + 확인 모달) 및 **`#btn-pe-submit-revision`** (`시안 수정 요청하기 (무료 N회 남음)` / `수정 요청하기 (1회 차감)` + 차감 확인 모달) 분리.
+  - 조종석 `list_paid`에 `시안검토중`·`시안수정요청`·`settingConfirmed` 포함 조회 및 `[시안작업·검토중]`, `[시안수정요청]`, `[✅ 시안확정 · 세팅요청]`, `[세팅후 수정요청]` 배지 적용, 조종석 버전 **`V6.4`** 갱신.
+- **테스트 & 무결성 검증 (전 13대 스위트 총 957/957 PASS, 0 FAIL):**
+  - 신규 `tests/test_v64_minimal_hub_and_draft_confirm.js` **45/45 PASS** + 현행화 기존 12대 회귀 스위트 **912/912 PASS** (`.gs` 백틱 0건, 금지어 0건, API 키 노출 0건).
+
+### 다음 세션 체크리스트
+- [ ] **1순위 (GAS 실서버 배포 필수) — Apps Script에 V6.4 `Backend_Proxy.gs` 및 `Sheet_ControlTower_Magnifier.gs` 반영 후 웹앱 새 버전 배포 ➔ 신규 유료 접수 시 `'시안검토중'` 자동 기록·드롭다운 6종 자동 확장·`request_admin_setting` 실서버 동작 검증**
+- [ ] **2순위 (GitHub Pages 배포 & 실기기 육안 점검) — `Push origin` 후 모바일에서 `#stage-hub` 무채색 아코디언·중복 헤더 숨김·30일/지난 캠페인 토글 및 `#stage-self-edit` `[최종 확정 · 세팅 요청하기]` ➔ 조종석 `[✅ 시안확정 · 세팅요청]` 배지 연동 확인**
 - [ ] **3순위 — Wave 1 외부 스토어 공식 앱(Track B) 착수 준비**

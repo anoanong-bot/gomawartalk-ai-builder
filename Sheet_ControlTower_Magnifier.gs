@@ -66,6 +66,45 @@ var MAG_HISTORY_HEADERS_V5 = [
   "_SYS_META"
 ];
 
+var MAG_SETTING_STATUS_OPTIONS_V64 = [
+  "미확인",
+  "시안검토중",
+  "시안수정요청",
+  "결제·세팅요청",
+  "수정요청",
+  "세팅완료"
+];
+
+function magEnsureSettingStatusValidationV64_(sheet, targetRowOpt) {
+  if (!sheet) return false;
+  try {
+    var schema = magGetSchema_(sheet);
+    var m = schema.map;
+    if (m.settingStatus === -1) return false;
+    var colIdx = m.settingStatus + 1;
+    var dataStart = schema.dataStartRow;
+    var lastRow = (typeof sheet.getLastRow === "function") ? sheet.getLastRow() : dataStart;
+    var maxRows = Math.max(
+      typeof sheet.getMaxRows === "function" ? sheet.getMaxRows() : 1000,
+      lastRow,
+      targetRowOpt || dataStart
+    );
+    var rule = SpreadsheetApp.newDataValidation()
+      .requireValueInList(MAG_SETTING_STATUS_OPTIONS_V64, true)
+      .setAllowInvalid(true)
+      .setHelpText("세팅 상태를 선택하세요: 미확인 / 시안검토중 / 시안수정요청 / 결제·세팅요청 / 수정요청 / 세팅완료")
+      .build();
+    sheet.getRange(dataStart, colIdx, Math.max(1, maxRows - (dataStart - 1)), 1).setDataValidation(rule);
+    if (targetRowOpt && targetRowOpt >= dataStart) {
+      sheet.getRange(targetRowOpt, colIdx).setDataValidation(rule);
+    }
+    return true;
+  } catch (err) {
+    Logger.log("[magEnsureSettingStatusValidationV64_ Warning] " + err);
+    return false;
+  }
+}
+
 /* =========================================================================
  * 1. 상단 커스텀 메뉴 생성 (시트 열릴 때 자동 실행)
  * ========================================================================= */
@@ -1472,6 +1511,7 @@ function magArchiveRowToHistoryStandalone_(controlSheet, rowNum) {
   var hSheet = magEnsureHistorySheetStandalone_(ss);
   var hSchema = magGetSchema_(hSheet);
   var targetRow = Math.max(hSchema.dataStartRow, hSheet.getLastRow() + 1);
+  magEnsureSettingStatusValidationV64_(hSheet, targetRow);
   hSheet.getRange(targetRow, 1, 1, Math.min(rowVals.length, hSchema.colCount)).setValues([rowVals.slice(0, hSchema.colCount)]);
   if (typeof controlSheet.deleteRow === "function") controlSheet.deleteRow(rowNum);
   magSortAndGroupStandalone_(controlSheet);
@@ -1504,6 +1544,7 @@ function magRestoreRowToControlStandalone_(historySheet, rowNum) {
   var cSheet = magGetControlSheet_();
   var cSchema = magGetSchema_(cSheet);
   var targetRow = Math.max(cSchema.dataStartRow, cSheet.getLastRow() + 1);
+  magEnsureSettingStatusValidationV64_(cSheet, targetRow);
   cSheet.getRange(targetRow, 1, 1, Math.min(rowVals.length, cSchema.colCount)).setValues([rowVals.slice(0, cSchema.colCount)]);
   if (typeof historySheet.deleteRow === "function") historySheet.deleteRow(rowNum);
   magSortAndGroupStandalone_(cSheet);
@@ -1710,6 +1751,7 @@ function magMigrateStandalone_(sheet) {
     try { SpreadsheetApp.flush(); } catch (fErr) {}
   }
   var freezeInfo = magApplyFreeze_(sheet);
+  magEnsureSettingStatusValidationV64_(sheet);
   if (typeof sheet.hideColumns === "function") {
     try { sheet.hideColumns(totalCols); } catch (eH) {}
   }

@@ -362,12 +362,12 @@ function loadInterviewBotSandbox(opts) {
    'kgm-workspace', 'chat-stream', 'bottom-action-sheet', 'stage-viewport', 'mobile-shell',
    'stage-hub', 'stage-self-edit', 'stage-intro', 'stage-mode', 'stage-brain', 'stage-quick',
    'stage-1', 'stage-2', 'stage-3', 'stage-4', 'stage-5',
-   'hub-card-list', 'hub-month-filter', 'hub-count-label', 'btn-hub-load-more', 'hub-team-pill', 'btn-hub-new-campaign',
+   'hub-card-list', 'hub-past-wrap', 'btn-hub-toggle-past', 'hub-past-list', 'hub-team-pill', 'btn-hub-new-campaign',
    'pe-forbidden-wrap', 'pe-editor-body', 'pe-policy-banner', 'pe-tabs', 'pe-mode-bar', 'pe-mode-pill', 'pe-mode-hint', 'btn-pe-toggle-mode',
    'pe-preview-tab1', 'pe-edit-tab1', 'pe-tab1-meta-summary', 'pe-mirror-wrap', 'pe-mirror-loading',
    'pe-preview-tab2', 'pe-edit-tab2', 'pe-preview-tab3', 'pe-edit-tab3', 'pe-preview-tab4', 'pe-edit-tab4', 'pe-preview-tab5', 'pe-edit-tab5',
    'pe-sec-landing', 'pe-sec-photos', 'pe-sec-form', 'pe-sec-alim-tab3', 'pe-sec-alim-tab4', 'pe-sec-alim-tab5',
-   'pe-photo-file-input', 'pe-additional-memo', 'btn-pe-submit', 'btn-pe-back-hub', 'btn-pe-clone-new', 'pe-paid-confirm-modal',
+   'pe-photo-file-input', 'pe-additional-memo', 'btn-pe-request-setting', 'btn-pe-submit-revision', 'btn-pe-back-hub', 'btn-pe-clone-new', 'pe-paid-confirm-modal',
    's1-heading', 'sub-industry-input', 'sub-industry-box', 'flow-ai-panel', 'flow-ai-result', 'flow-ai-toggle-icon',
    'submit-done-card', 'summary-confirm-card', 'sector-grid', 'kakao-auth-overlay', 'kakao-auth-title', 'auth-status-box', 'btn-kakao-login',
    'pe-admin-title', 'pe-admin-title-cnt', 'pe-t1-desc', 'pe-t1-apply', 'pe-b1-tag', 'pe-b1-title', 'pe-b1-sub',
@@ -562,8 +562,8 @@ async function run() {
   await loginPromiseHub;
   assert(sbHub.ST.stage === 'hub' && sbHub.elMap['consult-app'].hidden === false,
     'Branch 2 (1+ campaigns): lands straight on #stage-hub (내 캠페인 함)');
-  assert(sbHub.elMap['hub-card-list'].innerHTML.includes('👀 완성본 보기 · 수정하기'),
-    'Hub card CTA button renders intuitive label [👀 완성본 보기 · 수정하기]');
+  assert(sbHub.elMap['hub-card-list'].innerHTML.includes('>수정하기</button>'),
+    'Hub accordion CTA button renders clean V6.4 label [수정하기]');
 
   // Clicking [+ 새 캠페인 만들기] from Hub prefills existing channelName!
   sbHub.BOT.startNewCampaignFromHub();
@@ -663,8 +663,8 @@ async function run() {
   // Check Tab 1 default preview mode + mirror bridge on sbEdit
   assert(sbEdit.elMap['pe-preview-tab1'].hidden === false && sbEdit.elMap['pe-edit-tab1'].hidden === true,
     'Tab 1 opens in Preview Mode by default (#pe-preview-tab1 visible, #pe-edit-tab1 hidden)');
-  assert(sbEdit.elMap['btn-pe-toggle-mode'].textContent.includes('✏️ 이 탭 문구·사진 수정하기'),
-    'Preview Mode displays prominent [✏️ 이 탭 문구·사진 수정하기] CTA button');
+  assert(sbEdit.elMap['btn-pe-toggle-mode'].textContent.includes('이 탭 수정하기'),
+    'Preview Mode displays clean [이 탭 수정하기] CTA button');
   assert(sbEdit.elMap['pe-tab1-meta-summary'].innerHTML.includes('겨울 임플란트 정밀 상담'),
     'Tab 1 Preview displays top admin title / summary metadata badge');
   assert(sbEdit.iframeEl.getAttribute('src') === 'LandingBuilder.html?embed=partner_preview',
@@ -690,8 +690,8 @@ async function run() {
   sbEdit.BOT.setPartnerEditViewMode('edit');
   assert(sbEdit.elMap['pe-preview-tab1'].hidden === true && sbEdit.elMap['pe-edit-tab1'].hidden === false,
     'Clicking [✏️ 수정하기] switches Tab 1 into Edit Mode');
-  assert(sbEdit.elMap['btn-pe-toggle-mode'].textContent.includes('👀 완성본 화면으로 보기'),
-    'Edit Mode switches button label to [👀 완성본 화면으로 보기]');
+  assert(sbEdit.elMap['btn-pe-toggle-mode'].textContent.includes('완성본 미리보기'),
+    'Edit Mode switches button label to [완성본 미리보기]');
   assert(sbEdit.elMap['pe-sec-landing'].innerHTML.includes('1단 · 히어로') &&
          sbEdit.elMap['pe-sec-landing'].innerHTML.includes('5단 · 신청 안내') &&
          sbEdit.elMap['pe-sec-photos'].innerHTML.includes('새 사진으로 교체'),
@@ -754,10 +754,11 @@ async function run() {
          sbEdit.elMap['pe-sec-alim-tab4'].innerHTML.includes('data-pe-alim-var="콘텐츠 제목"'),
     'Tab 4 Edit Mode locks Kakao approved template region and opens only Tab 4 #{변수} inputs');
 
-  // Bottom common controls preserved
-  assert(sbEdit.elMap['btn-pe-submit'].textContent.includes('수정사항 반영 요청하기') &&
+  // Bottom common controls preserved (V6.4 request-setting + submit-revision)
+  assert(sbEdit.elMap['btn-pe-submit-revision'].textContent.includes('수정 요청하기') &&
+         !!sbEdit.elMap['btn-pe-request-setting'] &&
          !!sbEdit.elMap['pe-additional-memo'] && !!sbEdit.elMap['btn-pe-clone-new'] && !!sbEdit.elMap['pe-policy-banner'],
-    'Common bottom policy banner, clone button, manager memo (#pe-additional-memo) & [✅ 수정사항 반영 요청하기] preserved');
+    'Common bottom policy banner, clone button, manager memo (#pe-additional-memo), [#btn-pe-request-setting] & [#btn-pe-submit-revision] preserved');
 
   logs.push('\n=== V6.2 SUMMARY: ' + pass + ' PASS / ' + fail + ' FAIL ===');
   process.stdout.write(logs.join('\n') + '\n');

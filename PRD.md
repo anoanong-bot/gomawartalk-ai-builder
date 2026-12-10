@@ -1764,3 +1764,28 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
      - 조종석 좌측 유료 목록 및 상단 QA 배너에 `[시안작업·검토중]`, `[시안수정요청]`, `[✅ 시안확정 · 세팅요청]`, `[세팅후 수정요청]` 배지 적용 및 조종석 버전 `V6.4` 갱신.
   5. **자동화 테스트 검증 (전 13대 스위트 총 957/957 PASS, 0 FAIL):**
      - 신규 `tests/test_v64_minimal_hub_and_draft_confirm.js` **45/45 PASS** + 현행화 기존 12대 회귀 스위트 **912/912 PASS** (`.gs` 백틱 0건, 금지어 0건, API 키 노출 0건, V8 문법 통과).
+
+---
+
+## 53. 2026-12-10 V6.5 파트너 검수·수정 화면(`#stage-self-edit`) 초심플 원바(드롭다운 + 보기/수정 스위치) & 하단 단일 스마트 버튼(Smart CTA) As-Built 동기화 (`InterviewBot.html` · `LandingBuilder.html` · `tests/test_v65_onebar_and_smart_cta.js`)
+
+- **동기화 일자:** 2026-12-10
+- **백엔드 수정 여부:** **`Backend_Proxy.gs` / `Sheet_ControlTower_Magnifier.gs` 무변경** (기존 V6.4 `handleSubmitPartnerRevision_`이 빈 `patch: {}` 및 메모 단독 제출을 거부 가드 없이 정상 처리함을 GAS 샌드박스 실전 검증 완료)
+- **핵심 구현 내역 (4대 개편):**
+  1. **상단 5층 과잉 요소 전면 제거 & 1줄 고정 컨트롤 바(`#pe-top-control-bar`) 도입 (`InterviewBot.html`):**
+     - `#stage-self-edit` 내부 중복 `← 내 캠페인 함` / `복사해 새로 만들기` 줄(`.pe-top-bar`), 4줄 정책 배너(`#pe-policy-banner`), 탭 1 상단 중복 캠페인 요약 메타 카드(`#pe-tab1-meta-summary`), 구형 2줄 5탭 버튼 그리드 및 모드 바를 전면 제거.
+     - 목록 복귀는 최상단 앱 헤더 단일 버튼(`#btn-top-campaign-hub`, `#stage-self-edit` 진입 시 `← 내 캠페인 함`, 미저장 변경분 `isDirty` 있을 때만 이탈 확인 모달 표시)으로 통일하고 `복사해 새로 만들기`는 `#stage-hub` 캠페인 목록 안에서만 제공.
+     - 높이 50px 1줄 `position: sticky; top: 0; z-index: 40` 가로 플렉스 바(`#pe-top-control-bar`) 신설:
+       - 좌측(`flex: 1; min-width: 0`): 커스텀 화살표 단일 `<select id="pe-tab-select">` (`tab1_landing` `① 썸네일 · 신청페이지` ~ `tab5_date_alimtalk` `⑤ 날짜지정 알림톡`).
+       - 우측(`flex-shrink: 0`): 연회색 트랙(`#F1F5F9`) + 2단 세그먼트 토글 스위치(`#pe-mode-switch`: `보기` `data-mode="preview"` / `수정` `data-mode="edit"`, 활성 `#182232` 다크 네이비·흰색 굵은 글씨).
+  2. **임베드 미리보기 불필요 라벨 제거 & 조종석 `V6.5` 배지 갱신 (`LandingBuilder.html`):**
+     - `body.embed-partner-preview`에서 `.embed-preview-section-lbl`(`🖼️ 공유 썸네일 미리보기`, `500×280 · 16:9` 등 제작자용 헤더)을 CSS(`display:none!important`) 및 런타임(`hidden=true`) 양단에서 숨기고 외곽 여백을 최소화하여 실제 썸네일과 랜딩 1~5단만 깔끔하게 연결.
+     - 조종석 상단 버전 배지 및 보조 안내 바 표기를 **`V6.5`**로 갱신.
+  3. **접이식 요청 메모(`#pe-memo-accordion`) + 실시간 스냅샷 변경 감지(`isPartnerSelfEditDirty`) + 하단 고정 단일 스마트 버튼(`#pe-bottom-action-bar` / `#btn-pe-smart-cta`) (`InterviewBot.html`):**
+     - `#pe-memo-accordion` 기본 1줄 접힘(`+ 매니저에게 추가 요청 메모 (선택)` + `▾`), 클릭 시 `#pe-additional-memo` 펼침, 공백 제외 1글자 이상 입력 시 `작성됨` 배지 표시 및 펼침 상태 유지.
+     - 로드 시점 스냅샷(`initialPatchSnapshot`) 대비 탭 1~5 문구·선택지·변수 수정, 실사 사진 교체, 또는 추가 요청 메모 입력 시 즉시 `isDirty = true`(원복·삭제 시 즉시 `isDirty = false`). 메모 단독 제출 시 `patch: {}` 전송으로 원본 필드 무손실 보존.
+     - 하단 고정 단일 스마트 버튼(`#btn-pe-smart-cta`, `position: sticky; bottom: 0`) 상태 매트릭스:
+       - **시안 검토 단계 (`!isPostSettingRequest`):** `!isDirty` ➔ **`이대로 세팅 요청하기`**(확인 모달 ➔ `request_admin_setting`) / `isDirty` & `freeRemaining > 0` ➔ **`수정 내용 반영 요청 (무료 N회 남음)`**(`0회` 차감) / `isDirty` & `freeRemaining === 0` ➔ **`수정 내용 반영 요청 (1회 차감)`**(차감 확인 모달 `잔여 M회 -> M-1회`).
+       - **세팅 요청 확정 이후 (`isPostSettingRequest`):** `!isDirty` & `보기` ➔ 아웃라인 **`내용 수정하기 (제출 시 1회 차감)`**(서버 제출 없이 즉시 `수정` 전환) / `!isDirty` & `수정` ➔ 비활성 **`수정할 내용이나 메모를 입력해 주세요`**(빈 제출 차감 원천 방지) / `isDirty` ➔ 솔리드 다크 **`수정 내용 반영 요청 (1회 차감)`**(차감 확인 모달).
+  4. **자동화 테스트 검증 (전 14대 스위트 총 993/993 PASS, 0 FAIL):**
+     - 신규 `tests/test_v65_onebar_and_smart_cta.js` **36/36 PASS** + 현행화 기존 13대 회귀 스위트 **957/957 PASS** (`.gs` 백틱 0건, 금지어 0건, API 키 노출 0건, V8 문법 통과).

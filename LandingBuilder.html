@@ -1172,19 +1172,19 @@ body.embed-partner-preview .lb-tools,
 body.embed-partner-preview .vslot-edit-pill,
 body.embed-partner-preview .vslot-must-overlay-badge,
 body.embed-partner-preview .vslot-placeholder-overlay,
+body.embed-partner-preview .embed-preview-section-lbl,
 body.embed-partner-preview .partner-diff-inline-bar{display:none!important}
-body.embed-partner-preview #main{margin:0!important;padding:4px 0 8px!important;min-height:0!important;height:auto!important;overflow-x:hidden!important;background:transparent!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+body.embed-partner-preview #main{margin:0!important;padding:0!important;min-height:0!important;height:auto!important;overflow-x:hidden!important;background:transparent!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important}
 body.embed-partner-preview #ws-admin,
 body.embed-partner-preview #tab1{margin:0 auto!important;padding:0!important;max-width:100%!important;width:100%!important;min-width:0!important;overflow-x:hidden!important;box-sizing:border-box!important}
 body.embed-partner-preview #tab1-row1-grid,
-body.embed-partner-preview #tab1-row2-workspace{display:flex!important;flex-direction:column!important;align-items:center!important;gap:0!important;margin:0 auto 12px!important;width:100%!important;max-width:100%!important;min-width:0!important;overflow-x:hidden!important;box-sizing:border-box!important}
+body.embed-partner-preview #tab1-row2-workspace{display:flex!important;flex-direction:column!important;align-items:center!important;gap:0!important;margin:0 auto 10px!important;width:100%!important;max-width:100%!important;min-width:0!important;overflow-x:hidden!important;box-sizing:border-box!important}
 body.embed-partner-preview #tab1-row2-workspace{margin-bottom:0!important}
 body.embed-partner-preview #tab1-thumb-card,
 body.embed-partner-preview #tab1-landing-preview-col,
 body.embed-partner-preview .tab1-preview-card{width:100%!important;max-width:100%!important;min-width:0!important;margin:0 auto!important;border:none!important;box-shadow:none!important;background:transparent!important;padding:0!important;overflow-x:hidden!important;box-sizing:border-box!important}
 body.embed-partner-preview #tab1-thumb-card .card-b,
-body.embed-partner-preview .tab1-preview-stage{padding:0!important;background:transparent!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:6px!important;width:100%!important;max-width:100%!important;min-width:0!important;overflow-x:hidden!important;box-sizing:border-box!important}
-body.embed-partner-preview .embed-preview-section-lbl{display:flex!important;align-items:center;justify-content:space-between;width:100%;max-width:375px;font-size:12px;font-weight:800;color:#475569;padding:2px 4px;box-sizing:border-box}
+body.embed-partner-preview .tab1-preview-stage{padding:0!important;background:transparent!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:0!important;width:100%!important;max-width:100%!important;min-width:0!important;overflow-x:hidden!important;box-sizing:border-box!important}
 body.embed-partner-preview .thumb-frame{position:relative!important;max-width:100%!important;border-radius:14px!important;overflow:hidden!important;box-shadow:0 8px 22px rgba(15,23,42,.12)!important;border:1px solid #E2E8F0!important;cursor:default!important;pointer-events:none!important;margin:0 auto!important;box-sizing:border-box!important;flex-shrink:0!important}
 body.embed-partner-preview #thumb{position:absolute!important;top:0!important;left:0!important;transform-origin:top left!important;pointer-events:none!important}
 body.embed-partner-preview #lz{max-width:100%!important;border-radius:16px!important;overflow:hidden!important;box-shadow:0 8px 26px rgba(15,23,42,.10)!important;border:1px solid #E2E8F0!important;margin:0 auto!important;box-sizing:border-box!important}
@@ -1204,7 +1204,7 @@ body.embed-partner-preview .lb:hover{outline:none!important;box-shadow:none!impo
   <div class="nav-row-primary">
     <div class="nav-left">
       <div class="brand">
-        <span class="brand-mark">🎯</span>고마워톡 조종석 <small>V6.4</small>
+        <span class="brand-mark">🎯</span>고마워톡 조종석 <small>V6.5</small>
       </div>
       <button type="button" class="side-toggle-btn" id="btn-toggle-sidebar" data-act="toggle-sidebar" aria-expanded="true" title="좌측 패널 접기/펼치기 (Ctrl + \)">◀ 패널 접기</button>
       <div class="menus">
@@ -1222,7 +1222,7 @@ body.embed-partner-preview .lb:hover{outline:none!important;box-shadow:none!impo
     </div>
   </div>
   <div class="nav-row-secondary">
-    <span class="nav-secondary-hint">🚀 V6.4 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링</span>
+    <span class="nav-secondary-hint">🚀 V6.5 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링</span>
     <div class="nav-right">
       <button class="nbtn" id="btn-ai-cfg" data-act="ai-cfg-open" title="로컬 Gemini API Key 또는 Backend Proxy 설정 (인터뷰 봇과 자동 공유)">🔑 AI 엔진</button>
       <button class="wz-pill" id="nav-wz" title="모바일 웹진 사용 ON/OFF"><i></i><span id="nav-wz-text">웹진 OFF</span></button>
@@ -12008,7 +12008,7 @@ function stripPartnerPreviewInteractivity() {
     });
     const thumbPh = $('#thumb-placeholder-overlay');
     if (thumbPh) thumbPh.hidden = true;
-    document.querySelectorAll('#lc .lb-tools, #lc .vslot-edit-pill, #lc .vslot-placeholder-overlay, #lc .vslot-must-overlay-badge').forEach(el => {
+    document.querySelectorAll('#lc .lb-tools, #lc .vslot-edit-pill, #lc .vslot-placeholder-overlay, #lc .vslot-must-overlay-badge, .embed-preview-section-lbl').forEach(el => {
       el.hidden = true;
     });
   } catch (err) {}

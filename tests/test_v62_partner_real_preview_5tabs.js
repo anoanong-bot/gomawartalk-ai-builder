@@ -363,11 +363,12 @@ function loadInterviewBotSandbox(opts) {
    'stage-hub', 'stage-self-edit', 'stage-intro', 'stage-mode', 'stage-brain', 'stage-quick',
    'stage-1', 'stage-2', 'stage-3', 'stage-4', 'stage-5',
    'hub-card-list', 'hub-past-wrap', 'btn-hub-toggle-past', 'hub-past-list', 'hub-team-pill', 'btn-hub-new-campaign',
-   'pe-forbidden-wrap', 'pe-editor-body', 'pe-policy-banner', 'pe-tabs', 'pe-mode-bar', 'pe-mode-pill', 'pe-mode-hint', 'btn-pe-toggle-mode',
-   'pe-preview-tab1', 'pe-edit-tab1', 'pe-tab1-meta-summary', 'pe-mirror-wrap', 'pe-mirror-loading',
+   'pe-forbidden-wrap', 'pe-editor-body', 'pe-top-control-bar', 'pe-tab-select', 'pe-mode-switch', 'btn-pe-mode-preview', 'btn-pe-mode-edit',
+   'pe-preview-tab1', 'pe-edit-tab1', 'pe-mirror-wrap', 'pe-mirror-loading',
    'pe-preview-tab2', 'pe-edit-tab2', 'pe-preview-tab3', 'pe-edit-tab3', 'pe-preview-tab4', 'pe-edit-tab4', 'pe-preview-tab5', 'pe-edit-tab5',
    'pe-sec-landing', 'pe-sec-photos', 'pe-sec-form', 'pe-sec-alim-tab3', 'pe-sec-alim-tab4', 'pe-sec-alim-tab5',
-   'pe-photo-file-input', 'pe-additional-memo', 'btn-pe-request-setting', 'btn-pe-submit-revision', 'btn-pe-back-hub', 'btn-pe-clone-new', 'pe-paid-confirm-modal',
+   'pe-photo-file-input', 'pe-memo-accordion', 'btn-pe-memo-toggle', 'pe-memo-written-badge', 'pe-memo-acc-body', 'pe-additional-memo',
+   'pe-bottom-action-bar', 'btn-pe-smart-cta', 'pe-paid-confirm-modal',
    's1-heading', 'sub-industry-input', 'sub-industry-box', 'flow-ai-panel', 'flow-ai-result', 'flow-ai-toggle-icon',
    'submit-done-card', 'summary-confirm-card', 'sector-grid', 'kakao-auth-overlay', 'kakao-auth-title', 'auth-status-box', 'btn-kakao-login',
    'pe-admin-title', 'pe-admin-title-cnt', 'pe-t1-desc', 'pe-t1-apply', 'pe-b1-tag', 'pe-b1-title', 'pe-b1-sub',
@@ -652,21 +653,21 @@ async function run() {
   // ──────────────────────────────────────────────────────────────────────────
   // [4] InterviewBot.html 5-Tab Preview-First -> Edit Toggle UX
   // ──────────────────────────────────────────────────────────────────────────
-  logs.push('\n[4] InterviewBot.html 5-Tab Real Preview-First -> [✏️ 수정하기] Toggle UX');
-  assert(botHtml.includes('data-pe-tab="tab1">① 썸네일·신청페이지</button>') &&
-         botHtml.includes('data-pe-tab="tab2">② 신청질문(폼)</button>') &&
-         botHtml.includes('data-pe-tab="tab3">③ 첫 알림톡</button>') &&
-         botHtml.includes('data-pe-tab="tab4">④ 며칠뒤 알림톡</button>') &&
-         botHtml.includes('data-pe-tab="tab5">⑤ 지정일 알림톡</button>'),
-    'InterviewBot.html mounts all 5 Cockpit-matching partner tabs (① ~ ⑤, V6.3 mobile 2-row compact labels)');
+  logs.push('\n[4] InterviewBot.html 5-Tab Real Preview-First -> [보기 | 수정] Switch UX (V6.5 One-Bar)');
+  assert(botHtml.includes('value="tab1_landing">① 썸네일 · 신청페이지</option>') &&
+         botHtml.includes('value="tab2_questions">② 신청질문 (폼)</option>') &&
+         botHtml.includes('value="tab3_first_alimtalk">③ 신청직후 첫 알림톡</option>') &&
+         botHtml.includes('value="tab4_delay_alimtalk">④ 며칠뒤 알림톡</option>') &&
+         botHtml.includes('value="tab5_date_alimtalk">⑤ 날짜지정 알림톡</option>'),
+    'InterviewBot.html mounts all 5 Cockpit-matching partner tabs inside #pe-tab-select (① ~ ⑤)');
 
   // Check Tab 1 default preview mode + mirror bridge on sbEdit
   assert(sbEdit.elMap['pe-preview-tab1'].hidden === false && sbEdit.elMap['pe-edit-tab1'].hidden === true,
     'Tab 1 opens in Preview Mode by default (#pe-preview-tab1 visible, #pe-edit-tab1 hidden)');
-  assert(sbEdit.elMap['btn-pe-toggle-mode'].textContent.includes('이 탭 수정하기'),
-    'Preview Mode displays clean [이 탭 수정하기] CTA button');
-  assert(sbEdit.elMap['pe-tab1-meta-summary'].innerHTML.includes('겨울 임플란트 정밀 상담'),
-    'Tab 1 Preview displays top admin title / summary metadata badge');
+  assert(sbEdit.elMap['btn-pe-mode-preview'].classList.contains('is-active') && !sbEdit.elMap['btn-pe-mode-edit'].classList.contains('is-active'),
+    'Preview Mode activates [보기] segment in #pe-mode-switch');
+  assert(!botHtml.includes('id="pe-tab1-meta-summary"') && !botHtml.includes('class="pe-t1-meta-card"'),
+    'V6.5 removes duplicate Tab 1 top summary metadata card for direct real preview');
   assert(sbEdit.iframeEl.getAttribute('src') === 'LandingBuilder.html?embed=partner_preview',
     'Tab 1 Preview mounts LandingBuilder.html?embed=partner_preview mirror iframe');
 
@@ -689,9 +690,9 @@ async function run() {
   // Toggle to Edit Mode on Tab 1 -> edit title -> toggle back to Preview Mode -> live draft sent to mirror!
   sbEdit.BOT.setPartnerEditViewMode('edit');
   assert(sbEdit.elMap['pe-preview-tab1'].hidden === true && sbEdit.elMap['pe-edit-tab1'].hidden === false,
-    'Clicking [✏️ 수정하기] switches Tab 1 into Edit Mode');
-  assert(sbEdit.elMap['btn-pe-toggle-mode'].textContent.includes('완성본 미리보기'),
-    'Edit Mode switches button label to [완성본 미리보기]');
+    'Clicking [수정] segment switches Tab 1 into Edit Mode');
+  assert(sbEdit.elMap['btn-pe-mode-edit'].classList.contains('is-active') && !sbEdit.elMap['btn-pe-mode-preview'].classList.contains('is-active'),
+    'Edit Mode activates [수정] segment in #pe-mode-switch');
   assert(sbEdit.elMap['pe-sec-landing'].innerHTML.includes('1단 · 히어로') &&
          sbEdit.elMap['pe-sec-landing'].innerHTML.includes('5단 · 신청 안내') &&
          sbEdit.elMap['pe-sec-photos'].innerHTML.includes('새 사진으로 교체'),
@@ -754,11 +755,12 @@ async function run() {
          sbEdit.elMap['pe-sec-alim-tab4'].innerHTML.includes('data-pe-alim-var="콘텐츠 제목"'),
     'Tab 4 Edit Mode locks Kakao approved template region and opens only Tab 4 #{변수} inputs');
 
-  // Bottom common controls preserved (V6.4 request-setting + submit-revision)
-  assert(sbEdit.elMap['btn-pe-submit-revision'].textContent.includes('수정 요청하기') &&
-         !!sbEdit.elMap['btn-pe-request-setting'] &&
-         !!sbEdit.elMap['pe-additional-memo'] && !!sbEdit.elMap['btn-pe-clone-new'] && !!sbEdit.elMap['pe-policy-banner'],
-    'Common bottom policy banner, clone button, manager memo (#pe-additional-memo), [#btn-pe-request-setting] & [#btn-pe-submit-revision] preserved');
+  // Bottom common controls preserved (V6.5 collapsible memo accordion + single Smart CTA)
+  assert(sbEdit.elMap['btn-pe-smart-cta'].textContent.includes('수정 내용 반영 요청') &&
+         !!sbEdit.elMap['pe-memo-accordion'] &&
+         !!sbEdit.elMap['pe-additional-memo'] &&
+         !!sbEdit.elMap['pe-bottom-action-bar'],
+    'V6.5 collapsible memo accordion (#pe-memo-accordion/#pe-additional-memo) & single Smart CTA (#btn-pe-smart-cta) preserved');
 
   logs.push('\n=== V6.2 SUMMARY: ' + pass + ' PASS / ' + fail + ' FAIL ===');
   process.stdout.write(logs.join('\n') + '\n');

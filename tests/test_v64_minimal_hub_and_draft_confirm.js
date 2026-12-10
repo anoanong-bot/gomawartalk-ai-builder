@@ -469,11 +469,12 @@ function loadInterviewBotSandbox(opts) {
     'stage-hub', 'stage-self-edit', 'stage-intro', 'stage-mode', 'stage-brain', 'stage-quick',
     'stage-1', 'stage-2', 'stage-3', 'stage-4', 'stage-5',
     'hub-card-list', 'hub-past-wrap', 'btn-hub-toggle-past', 'hub-past-list', 'hub-team-pill', 'btn-hub-new-campaign',
-    'pe-forbidden-wrap', 'pe-editor-body', 'pe-policy-banner', 'pe-tabs', 'pe-mode-bar', 'pe-mode-pill', 'pe-mode-hint', 'btn-pe-toggle-mode',
-    'pe-preview-tab1', 'pe-edit-tab1', 'pe-tab1-meta-summary', 'pe-mirror-wrap', 'pe-mirror-loading', 'pe-landing-mirror-iframe',
+    'pe-forbidden-wrap', 'pe-editor-body', 'pe-top-control-bar', 'pe-tab-select', 'pe-mode-switch', 'btn-pe-mode-preview', 'btn-pe-mode-edit',
+    'pe-preview-tab1', 'pe-edit-tab1', 'pe-mirror-wrap', 'pe-mirror-loading', 'pe-landing-mirror-iframe',
     'pe-preview-tab2', 'pe-edit-tab2', 'pe-preview-tab3', 'pe-edit-tab3', 'pe-preview-tab4', 'pe-edit-tab4', 'pe-preview-tab5', 'pe-edit-tab5',
     'pe-sec-landing', 'pe-sec-photos', 'pe-sec-form', 'pe-sec-alim-tab3', 'pe-sec-alim-tab4', 'pe-sec-alim-tab5',
-    'pe-photo-file-input', 'pe-additional-memo', 'btn-pe-request-setting', 'btn-pe-submit-revision', 'btn-pe-back-hub', 'btn-pe-clone-new',
+    'pe-photo-file-input', 'pe-memo-accordion', 'btn-pe-memo-toggle', 'pe-memo-written-badge', 'pe-memo-acc-body', 'pe-additional-memo',
+    'pe-bottom-action-bar', 'btn-pe-smart-cta',
     'pe-paid-confirm-modal', 'pe-modal-title', 'pe-modal-desc', 'btn-pe-modal-cancel', 'btn-pe-modal-confirm',
     'quota-bar-row', 'quota-badge', 'quota-sub-hint', 'kakao-auth-overlay', 'kakao-auth-title', 'auth-status-box', 'btn-kakao-login',
     'pe-admin-title', 'pe-admin-title-cnt', 'pe-t1-desc', 'pe-t1-apply', 'pe-b1-tag', 'pe-b1-title', 'pe-b1-sub',
@@ -851,7 +852,7 @@ async function run() {
     'Remaining quota 0 immediately blocks post-confirm revision with QUOTA_EXCEEDED without mutating Drive JSON'
   );
 
-  // UI check: #stage-self-edit banner, [최종 확정 · 세팅 요청하기], unsaved edit guard, paid confirm copy
+  // UI check (V6.5 Smart CTA): clean draft -> [이대로 세팅 요청하기], dirty draft -> [수정 내용 반영 요청 (무료 2회 남음)]
   botSb.ST.selfEdit.fileId = 'F_DRAFT';
   botSb.ST.selfEdit.campaign = createSampleCampaignJson('겨울 임플란트 캠페인', '청라미소치과');
   botSb.ST.selfEdit.rowMeta = { settingStatus: '시안검토중', draftEditCount: 1, settingConfirmed: false };
@@ -860,24 +861,27 @@ async function run() {
   botSb.ST.selfEdit.replacedPhotos = {};
   botSb.elMap['pe-additional-memo'].value = '';
   botSb.BOT.renderPartnerSelfEditor();
+  const cleanDraftLabel = botSb.elMap['btn-pe-smart-cta'].textContent;
+  botSb.ST.selfEdit.hasUserEdits = true;
+  botSb.BOT.updatePartnerSmartCta();
+  const dirtyDraftLabel = botSb.elMap['btn-pe-smart-cta'].textContent;
   assert(
-    botSb.elMap['pe-policy-banner'].innerHTML.includes('시안 검토 단계 · 무료 수정 3회 중 2회 남음') &&
-    botSb.elMap['btn-pe-request-setting'].hidden === false &&
-    botSb.elMap['btn-pe-submit-revision'].textContent === '시안 수정 요청하기 (무료 2회 남음)',
-    '#stage-self-edit renders V6.4 draft banner (2/3 left), [최종 확정 · 세팅 요청하기], and [시안 수정 요청하기 (무료 2회 남음)]'
+    cleanDraftLabel === '이대로 세팅 요청하기' &&
+    dirtyDraftLabel === '수정 내용 반영 요청 (무료 2회 남음)',
+    '#stage-self-edit Smart CTA switches between [이대로 세팅 요청하기] (clean) and [수정 내용 반영 요청 (무료 2회 남음)] (dirty)'
   );
 
-  // Unsaved edits guard prevents losing edits on [최종 확정 · 세팅 요청하기]
-  botSb.ST.selfEdit.hasUserEdits = true;
+  // Unsaved edits guard prevents losing edits on [이대로 세팅 요청하기]
   const guardRes = botSb.BOT.handlePartnerRequestSettingClick();
   assert(
     guardRes.ok === false && guardRes.blocked === 'UNSAVED_EDITS' &&
     guardRes.message.includes('수정한 내용이 아직 저장되지 않았습니다'),
-    'Unsaved edits guard blocks [최종 확정 · 세팅 요청하기] and prompts user to submit edits first'
+    'Unsaved edits guard blocks setting request when edits are unsaved and prompts user to submit edits first'
   );
 
   // Clean state opens confirmation modal with exact guidance
   botSb.ST.selfEdit.hasUserEdits = false;
+  botSb.BOT.updatePartnerSmartCta();
   const modalRes = botSb.BOT.handlePartnerRequestSettingClick();
   assert(
     modalRes.ok === true && modalRes.modalOpened === true &&
@@ -887,16 +891,20 @@ async function run() {
     'Clean state opens final confirmation modal with exact setting confirmation guidance'
   );
 
-  // Post-setting confirmed state hides [최종 확정 · 세팅 요청하기] and shows [수정 요청하기 (1회 차감)]
+  // Post-setting confirmed state: preview clean -> [내용 수정하기 (제출 시 1회 차감)], dirty -> [수정 내용 반영 요청 (1회 차감)]
   botSb.ST.selfEdit.rowMeta = { settingStatus: '결제·세팅요청', settingConfirmed: true };
   botSb.ST.selfEdit.policy = botSb.PartnerEditHelper.evaluateRevisionPolicy(botSb.ST.selfEdit.rowMeta);
   botSb.ST.quota = { tier: 'Pro', limit: 10, used: 3, remaining: 7, allowed: true };
+  botSb.ST.selfEdit.viewMode = 'preview';
   botSb.BOT.renderPartnerSelfEditor();
+  const postCleanPreviewLabel = botSb.elMap['btn-pe-smart-cta'].textContent;
+  botSb.ST.selfEdit.hasUserEdits = true;
+  botSb.BOT.updatePartnerSmartCta();
+  const postDirtyLabel = botSb.elMap['btn-pe-smart-cta'].textContent;
   assert(
-    botSb.elMap['pe-policy-banner'].innerHTML.includes('세팅 요청 확정됨 · 내용 수정 시 월 이용횟수 1회 차감 (당월 잔여: 7회)') &&
-    botSb.elMap['btn-pe-request-setting'].hidden === true &&
-    botSb.elMap['btn-pe-submit-revision'].textContent === '수정 요청하기 (1회 차감)',
-    'Post-setting state hides confirm button, updates policy banner, and labels submit button [수정 요청하기 (1회 차감)]'
+    postCleanPreviewLabel === '내용 수정하기 (제출 시 1회 차감)' &&
+    postDirtyLabel === '수정 내용 반영 요청 (1회 차감)',
+    'Post-setting state renders Smart CTA [내용 수정하기 (제출 시 1회 차감)] (clean) -> [수정 내용 반영 요청 (1회 차감)] (dirty)'
   );
   botSb.elMap['pe-paid-confirm-modal'].hidden = true;
   const paidModalRes = botSb.BOT.handlePartnerRevisionSubmitClick();
@@ -962,8 +970,8 @@ async function run() {
     lbHelper.buildCockpitStatusBadgeHtml('시안수정요청', false).includes('시안수정요청') &&
     lbHelper.buildCockpitStatusBadgeHtml('결제·세팅요청', true).includes('✅ 시안확정 · 세팅요청') &&
     lbHelper.buildCockpitStatusBadgeHtml('수정요청', true).includes('세팅후 수정요청') &&
-    lbHtml.includes('고마워톡 조종석 <small>V6.4</small>'),
-    'LandingBuilder.html renders all 4 V6.4 status badges ([시안작업·검토중], [시안수정요청], [✅ 시안확정 · 세팅요청], [세팅후 수정요청]) & V6.4 version'
+    lbHtml.includes('고마워톡 조종석 <small>V6.5</small>'),
+    'LandingBuilder.html renders all 4 V6.4 status badges ([시안작업·검토중], [시안수정요청], [✅ 시안확정 · 세팅요청], [세팅후 수정요청]) & V6.5 version'
   );
 
   logs.push('\n=== V6.4 SUMMARY: ' + pass + ' PASS / ' + fail + ' FAIL ===');

@@ -266,11 +266,13 @@ function loadInterviewBotSandbox() {
     'hdr-proc-step0', 'hdr-proc-conn0', 'hdr-proc-step1', 'hdr-proc-conn', 'hdr-proc-step2',
     'hdr-bottom-gauge', 'partner-badge', 'btn-header-back', 'sticky-cta-bar',
     'quota-bar-row', 'quota-badge', 'quota-sub-hint', 'stage5-quota-row', 'stage5-quota-badge',
-    'pe-mode-bar', 'pe-mode-pill', 'pe-mode-hint', 'btn-pe-toggle-mode',
+    'pe-top-control-bar', 'pe-tab-select', 'pe-mode-switch', 'btn-pe-mode-preview', 'btn-pe-mode-edit',
     'pe-preview-tab1', 'pe-edit-tab1', 'pe-preview-tab2', 'pe-edit-tab2',
     'pe-preview-tab3', 'pe-edit-tab3', 'pe-preview-tab4', 'pe-edit-tab4',
-    'pe-preview-tab5', 'pe-edit-tab5', 'pe-tab1-meta-summary', 'pe-mirror-wrap',
-    'pe-mirror-loading', 'pe-landing-mirror-iframe', 'pe-editor-body', 'pe-forbidden-wrap'
+    'pe-preview-tab5', 'pe-edit-tab5', 'pe-mirror-wrap',
+    'pe-mirror-loading', 'pe-landing-mirror-iframe', 'pe-editor-body', 'pe-forbidden-wrap',
+    'pe-memo-accordion', 'btn-pe-memo-toggle', 'pe-memo-written-badge', 'pe-memo-acc-body', 'pe-additional-memo',
+    'pe-bottom-action-bar', 'btn-pe-smart-cta'
   ];
   ids.forEach(id => { elMap[id] = makeFakeElement('DIV', id); });
   elMap['auth-gate'].hidden = true;
@@ -390,25 +392,24 @@ async function run() {
     'Parent .stage-viewport and .stage-pane lock horizontal width & prevent centered overflow clipping'
   );
   assert(
-    /\.pe-tabs\s*\{[^}]*display:\s*grid[^}]*grid-template-columns:\s*repeat\(6,\s*minmax\(0,\s*1fr\)\)/.test(botHtml) &&
-    /\.pe-tab-btn:nth-child\(1\),\s*\.pe-tab-btn:nth-child\(2\)\s*\{\s*grid-column:\s*span 3;\s*\}/.test(botHtml) &&
-    /\.pe-tab-btn:nth-child\(3\),\s*\.pe-tab-btn:nth-child\(4\),\s*\.pe-tab-btn:nth-child\(5\)\s*\{\s*grid-column:\s*span 2;\s*\}/.test(botHtml) &&
-    /@media\s*\(max-width:\s*640px\)/.test(botHtml),
-    'Mobile 5-tab bar uses clean 2-row 6-track CSS grid (Row 1: 2 equal tabs span 3; Row 2: 3 equal tabs span 2) at <=640px'
+    /\.pe-top-control-bar\s*\{[^}]*position:\s*sticky;[^}]*top:\s*0;[^}]*z-index:\s*40;/s.test(botHtml) &&
+    botHtml.includes('id="pe-tab-select"') &&
+    botHtml.includes('id="pe-mode-switch"'),
+    'V6.5 sticky 1-row control bar (#pe-top-control-bar) combines 5-tab dropdown (#pe-tab-select) and [보기 | 수정] switch (#pe-mode-switch)'
   );
   assert(
-    botHtml.includes('data-pe-tab="tab1">① 썸네일·신청페이지</button>') &&
-    botHtml.includes('data-pe-tab="tab2">② 신청질문(폼)</button>') &&
-    botHtml.includes('data-pe-tab="tab3">③ 첫 알림톡</button>') &&
-    botHtml.includes('data-pe-tab="tab4">④ 며칠뒤 알림톡</button>') &&
-    botHtml.includes('data-pe-tab="tab5">⑤ 지정일 알림톡</button>'),
-    'All 5 partner tabs render compact non-truncating mobile labels (① 썸네일·신청페이지 ~ ⑤ 지정일 알림톡)'
+    botHtml.includes('value="tab1_landing">① 썸네일 · 신청페이지</option>') &&
+    botHtml.includes('value="tab2_questions">② 신청질문 (폼)</option>') &&
+    botHtml.includes('value="tab3_first_alimtalk">③ 신청직후 첫 알림톡</option>') &&
+    botHtml.includes('value="tab4_delay_alimtalk">④ 며칠뒤 알림톡</option>') &&
+    botHtml.includes('value="tab5_date_alimtalk">⑤ 날짜지정 알림톡</option>'),
+    'All 5 partner tabs render inside #pe-tab-select dropdown (① 썸네일 · 신청페이지 ~ ⑤ 날짜지정 알림톡)'
   );
   assert(
-    /\.pe-mode-bar\s*\{[^}]*position:\s*sticky;[^}]*top:\s*0;/.test(botHtml) &&
-    botHtml.includes('이 탭 수정하기') &&
-    botHtml.includes('완성본 미리보기'),
-    'Slim top sticky action bar switches cleanly between [이 탭 수정하기] and [완성본 미리보기]'
+    botHtml.includes('data-mode="preview"') &&
+    botHtml.includes('data-mode="edit"') &&
+    /\.pe-mode-seg\.is-active\s*\{[^}]*background:\s*#182232/s.test(botHtml),
+    'Segmented toggle switch cleanly switches between [보기] and [수정] with #182232 active state'
   );
   assert(
     botHtml.includes('#mobile-shell.is-partner-hub-stage .flt-launcher') &&
@@ -487,9 +488,9 @@ async function run() {
   // ──────────────────────────────────────────────────────────────────────────
   // [2] Cockpit Version Badge & Secondary Hint Updated to V6.3
   // ──────────────────────────────────────────────────────────────────────────
-  logs.push('\n[2] Cockpit Version Badge & Secondary Hint V6.4 Synchronization');
-  assert(lbHtml.includes('고마워톡 조종석 <small>V6.4</small>'), 'Top-left brand badge updated to <small>V6.4</small>');
-  assert(lbHtml.includes('V6.4 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'), 'Secondary navigation hint updated to V6.4');
+  logs.push('\n[2] Cockpit Version Badge & Secondary Hint V6.5 Synchronization');
+  assert(lbHtml.includes('고마워톡 조종석 <small>V6.5</small>'), 'Top-left brand badge updated to <small>V6.5</small>');
+  assert(lbHtml.includes('V6.5 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'), 'Secondary navigation hint updated to V6.5');
   assert(!lbHtml.includes('<small>V6.1</small>') && !lbHtml.includes('V6.1 375px 실물 미리보기'), 'No stale visible V6.1 cockpit version badges remain');
   assert(lbHtml.includes('GOMAWARTALK_COCKPIT_SPEC') && lbHtml.includes('gmt-hitl-v5.2'), 'Preserves backward-compatible GOMAWARTALK_COCKPIT_SPEC & gmt-hitl-v5.2 schema identifiers');
 

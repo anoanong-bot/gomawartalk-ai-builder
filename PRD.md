@@ -1816,3 +1816,20 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
        - **탭 ②~⑤ 및 탭 전환:** 신청폼 문항(`form_head`, `form_q_N`)과 알림톡 회차(`alim_N`) 양방향 앵커 동기화 및 비례 스크롤 폴백 지원; 타 탭으로 이동 시 상단(`0px`) 깔끔 초기화.
   5. **자동화 테스트 검증 (전 15대 스위트 총 1,027/1,027 PASS, 0 FAIL):**
      - 신규 `tests/test_v66_loading_titles_scrollsync.js` **34/34 PASS** + 현행화 기존 14대 회귀 스위트 **993/993 PASS** (`.gs` 백틱 0건, 금지어 0건, API 키 노출 0건, V8 문법 통과).
+
+## 55. 2026-12-12 V6.7 파트너 초기 진입 '환영 채팅 컨시어지' 개편 + 자동 로그인 14일 TTL · 백그라운드 권한 동기화 · 원탭 계정 전환 As-Built 동기화 (`InterviewBot.html` · `LandingBuilder.html` · `tests/test_v67_welcome_concierge_and_auth_switch.js`)
+
+- **동기화 일자:** 2026-12-12
+- **백엔드 수정 여부:** **`Backend_Proxy.gs` / `Sheet_ControlTower_Magnifier.gs` 무변경 (0바이트)**
+- **핵심 구현 내역 (3대 개편):**
+  1. **초기 진입 '환영 채팅 컨시어지(`#stage-welcome`)' 도입 (`InterviewBot.html`):**
+     - 일반 접속·로그인 직후·자동 로그인 복원 시 레거시 채널명 입력 폼이나 인터뷰 스텝 바(`#hdr-process-nav`), 중복 `#btn-top-campaign-hub`, 플로팅 `#flt-launcher`를 숨기고 0ms 무지연으로 `#stage-welcome` 환영 말풍선 + 2톤 선택 카드 3종(`새 캠페인 만들기`, `내 캠페인 관리 · 수정하기`, 미확정 시안 존재 시 조건부 노출되는 `방금 작업하던 시안 바로 보기`)을 즉시 렌더링.
+     - `?edit=<id>` 직행 링크 진입 시 환영 화면을 생략하고 기존대로 즉시 `#stage-self-edit`으로 직행. `#stage-hub` 상단에 `← 처음으로`(`#btn-hub-back-welcome`) 보조 버튼을 제공해 양방향 이동 보장.
+     - 백그라운드 `list_partner_campaigns` 응답 수신 시 깜빡임 없이 미확정 시안 건수·Starter 잔여 횟수 보조 한 줄과 `방금 작업하던 시안 바로 보기` 카드를 자연스럽게 하이드레이션.
+  2. **자동 로그인 캐시 3대 안전장치 (`InterviewBot.html`):**
+     - **14일 유효기간(TTL = `14 * 24 * 60 * 60 * 1000` ms) & 레거시 보호:** `sessionStorage`(`gmt_tab_auth_session_v51`)와 `localStorage`(`gmt_partner_auth_cache_v67`)에 `savedAt`/`lastVerifiedAt` 기록. 타임스탬프가 없는 레거시 캐시는 첫 접속 시 로그아웃시키지 않고 현재 시각으로 마이그레이션하며, 14일 경과 시 캐시 자동 파기 후 `#auth-gate`에 `"로그인 유효기간(14일)이 만료되었습니다. 카카오로 다시 로그인해 주세요."` 안내 표시.
+     - **백그라운드 최신 등급·쿼터·소속 동기화:** `applyServerAuthAndQuotaSync()`로 `list_partner_campaigns` 응답의 최신 `tier`/`quota`/`channelName`을 메모리(`ST`)와 로컬 캐시에 즉시 반영(재로그인 불필요). 명시적 인증 무효(`AUTH_INVALID`/`UNAUTHORIZED`/`401`) 응답 시 캐시 파기 후 `#auth-gate` 안전 복귀.
+     - **원탭 계정 전환 (`다른 계정으로 전환`):** `#stage-welcome`과 `#stage-hub` 최하단에 `{파트너명}({채널명}) 계정으로 로그인됨 · [다른 계정으로 전환]` 푸터 배치. 클릭 시 로컬/세션 캐시·메모리 상태(`ST.hub`/`ST.selfEdit`) 초기화, `Kakao.Auth.logout` 안전 실행(1.2초 타임아웃 폴백), `FORCE_KAKAO_RESELECT_KEY` 설정으로 다음 카카오 로그인 시 `prompt=login` 강제 적용.
+  3. **조종석 `V6.7` 배지 동기화 & 자동화 회귀 검증:**
+     - `LandingBuilder.html` 상단 조종석 배지 및 보조 안내를 `V6.7`로 갱신.
+     - 신규 `tests/test_v67_welcome_concierge_and_auth_switch.js` **26/26 PASS** 포함 전 15대 현행 회귀 스위트(`test_v40`~`test_v67`) 전원 PASS (`.gs` 0바이트 변경, 금지어 0건, API 키 노출 0건).

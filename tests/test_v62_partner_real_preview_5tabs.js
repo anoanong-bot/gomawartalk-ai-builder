@@ -555,16 +555,17 @@ async function run() {
   const loginPromiseHub = sbHub.BOT.verifyUserAndQuotaWithBackend({ code: 'AUTH_CODE_HUB' });
   // Wait a microtask so verifyUserAndQuota resolves and listPartnerCampaigns is in-flight
   await new Promise(r => setTimeout(r, 20));
-  assert(sbHub.ST.stage === 'routing' && sbHub.ST.stage !== 'brain' && sbHub.elMap['consult-app'].hidden === true,
-    'Branch 2 (in-flight): channel-name input screen ("brain") does NOT flash while list_partner_campaigns is loading');
-  assert(sbHub.elMap['kakao-auth-title'].textContent.includes('캠페인 정보를 불러오는 중입니다'),
-    'Branch 2 (in-flight): displays calm loading copy "캠페인 정보를 불러오는 중입니다..."');
+  assert(sbHub.ST.stage === 'welcome' && sbHub.ST.stage !== 'brain' && sbHub.elMap['consult-app'].hidden === false,
+    'Branch 2 (in-flight): renders 0ms welcome concierge (#stage-welcome) without flashing channel-name input ("brain")');
+  assert(sbHub.elMap['hdr-process-nav'].hidden === true,
+    'Branch 2 (in-flight): hides top interview step indicator on #stage-welcome');
   resolveListDeferred();
   await loginPromiseHub;
-  assert(sbHub.ST.stage === 'hub' && sbHub.elMap['consult-app'].hidden === false,
-    'Branch 2 (1+ campaigns): lands straight on #stage-hub (내 캠페인 함)');
-  assert(sbHub.elMap['hub-card-list'].innerHTML.includes('>수정하기</button>'),
-    'Hub accordion CTA button renders clean V6.4 label [수정하기]');
+  assert(sbHub.ST.stage === 'welcome' && sbHub.elMap['btn-wc-resume-draft'] && sbHub.elMap['btn-wc-resume-draft'].hidden === false,
+    'Branch 2 (1+ campaigns): hydrates #stage-welcome and reveals conditional resume-draft card');
+  await sbHub.BOT.openCampaignHub(false);
+  assert(sbHub.ST.stage === 'hub' && sbHub.elMap['hub-card-list'].innerHTML.includes('>수정하기</button>'),
+    'Hub accordion CTA button renders clean V6.4 label [수정하기] when entering #stage-hub');
 
   // Clicking [+ 새 캠페인 만들기] from Hub prefills existing channelName!
   sbHub.BOT.startNewCampaignFromHub();
@@ -572,7 +573,7 @@ async function run() {
   assert(sbHub.ST.phaseADraftText === '청라미소치과' && sbHub.ST.phaseABrandPending === true,
     'Clicking [+ 새 캠페인 만들기] prefills existing channelName ("청라미소치과") into editable channel-name input draft');
 
-  // 1-C: New partner (0 campaigns) -> skips empty hub, lands straight on first interview
+  // 1-C: New partner (0 campaigns) -> lands on #stage-welcome, then clicking New Campaign enters first interview ("brain")
   const sbNew = loadInterviewBotSandbox({
     onConfigureToss: (Toss) => {
       Toss.verifyUserAndQuota = async () => ({
@@ -586,10 +587,11 @@ async function run() {
     }
   });
   await sbNew.BOT.verifyUserAndQuotaWithBackend({ code: 'AUTH_CODE_NEW' });
-  assert(sbNew.ST.stage === 'brain' && sbNew.elMap['consult-app'].hidden === false,
-    'Branch 3 (0 campaigns new partner): skips empty hub and lands straight on first interview ("brain")');
-  assert(sbNew.elMap['btn-top-campaign-hub'].hidden === false,
-    'Branch 3 (new partner): preserves top [📂 내 캠페인 함] auxiliary button');
+  assert(sbNew.ST.stage === 'welcome' && sbNew.elMap['consult-app'].hidden === false,
+    'Branch 3 (0 campaigns new partner): lands on #stage-welcome concierge without flashing legacy input');
+  sbNew.BOT.startNewCampaignFromHub();
+  assert(sbNew.ST.stage === 'brain' && sbNew.elMap['btn-top-campaign-hub'].hidden === false,
+    'Branch 3 (new partner): entering new campaign transitions to "brain" and preserves top [내 캠페인 함] button');
 
   // ──────────────────────────────────────────────────────────────────────────
   // [2] Top Header Interview Step Bar Hiding on #stage-hub & #stage-self-edit

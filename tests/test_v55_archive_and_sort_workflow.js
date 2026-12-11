@@ -399,7 +399,7 @@ async function run() {
   assert(magnifierSrc.indexOf('`') === -1, 'Sheet_ControlTower_Magnifier.gs has 0 backticks');
   assert(!/\uB274\uC2A4\uB808\uD130/.test(backendSrc + magnifierSrc + lbHtml), '0 banned Kakao Alimtalk terms');
   assert(!/gemini-(1\.5|2\.0|2\.5)(?!-[a-z0-9-]*image)/i.test(backendSrc + magnifierSrc + lbHtml), '0 legacy gemini-1.5/2.0/2.5 text model references');
-  assert(lbHtml.includes('고마워톡 조종석 <small>V6.6</small>'), 'LandingBuilder.html top badge updated to V6.6');
+  assert(lbHtml.includes('고마워톡 조종석 <small>V6.7</small>'), 'LandingBuilder.html top badge updated to V6.7');
   assert(lbHtml.includes('gmt-hitl-v5.2') && lbHtml.includes('GOMAWARTALK_COCKPIT_SPEC'), 'LandingBuilder.html preserves gmt-hitl-v5.2 & GOMAWARTALK_COCKPIT_SPEC');
 
   // [1] V2.3 (19-col, 7 real edge rows) + Legacy History (V2.5 12-col) -> V5.5 (12 visible + _SYS_META) Lossless Direct Migration

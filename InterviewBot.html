@@ -6913,17 +6913,19 @@ html.flag-hide-final-photo #stage4-photo-card,
   color: #1E293B;
   resize: vertical;
 }
-/* ═════════ V6.5 파트너 내 캠페인 함(#stage-hub) 초미니멀 2톤 아코디언 & 셀프 수정 에디터(#stage-self-edit) 원바·스마트 CTA ═════════ */
+/* ═════════ V6.7 파트너 환영 채팅 컨시어지(#stage-welcome) · 내 캠페인 함(#stage-hub) · 셀프 수정 에디터(#stage-self-edit) ═════════ */
 #mobile-shell.is-partner-hub-stage .flt-launcher,
+#mobile-shell:has(#stage-welcome:not([hidden])) .flt-launcher,
 #mobile-shell:has(#stage-hub:not([hidden])) .flt-launcher,
 #mobile-shell:has(#stage-self-edit:not([hidden])) .flt-launcher {
   display: none !important;
 }
 #mobile-shell.is-hub-only-stage #btn-top-campaign-hub,
+#mobile-shell:has(#stage-welcome:not([hidden])) #btn-top-campaign-hub,
 #mobile-shell:has(#stage-hub:not([hidden])) #btn-top-campaign-hub {
   display: none !important;
 }
-#stage-hub, #stage-self-edit {
+#stage-welcome, #stage-hub, #stage-self-edit {
   width: 100%;
   max-width: 100%;
   min-width: 0;
@@ -6933,6 +6935,173 @@ html.flag-hide-final-photo #stage4-photo-card,
   background: #FFFFFF;
   overflow-x: hidden;
   overflow-x: clip;
+}
+#stage-welcome {
+  padding: 20px 16px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+#stage-welcome[hidden] {
+  display: none !important;
+}
+.wc-chat-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.wc-bot-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.wc-bot-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: #182232;
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.wc-bot-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: #111827;
+}
+.wc-bubble {
+  background: #F8FAFC;
+  border: 1px solid #E5E7EB;
+  border-radius: 4px 16px 16px 16px;
+  padding: 16px 16px;
+  color: #111827;
+  font-size: 15px;
+  line-height: 1.58;
+  word-break: keep-all;
+}
+.wc-greeting-text {
+  margin: 0;
+  white-space: pre-line;
+  font-weight: 500;
+}
+.wc-status-sub {
+  margin: 10px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid #E5E7EB;
+  font-size: 13px;
+  color: #4B5563;
+  line-height: 1.45;
+}
+.wc-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.wc-choice-card {
+  width: 100%;
+  text-align: left;
+  background: #FFFFFF;
+  border: 1px solid #E5E7EB;
+  border-radius: 14px;
+  padding: 15px 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  transition: background-color .15s ease, border-color .15s ease;
+  box-sizing: border-box;
+}
+.wc-choice-card:hover {
+  background: #F8FAFC;
+  border-color: #CBD5E1;
+}
+.wc-choice-card.is-primary {
+  background: #182232;
+  border-color: #182232;
+  color: #FFFFFF;
+}
+.wc-choice-card.is-primary:hover {
+  background: #111827;
+  border-color: #111827;
+}
+.wc-choice-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.wc-choice-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #111827;
+  line-height: 1.35;
+}
+.wc-choice-card.is-primary .wc-choice-title {
+  color: #FFFFFF;
+}
+.wc-choice-sub {
+  font-size: 13px;
+  color: #6B7280;
+  line-height: 1.4;
+  word-break: keep-all;
+}
+.wc-choice-card.is-primary .wc-choice-sub {
+  color: #CBD5E1;
+}
+.wc-choice-arrow {
+  font-size: 16px;
+  color: #9CA3AF;
+  flex-shrink: 0;
+}
+.wc-choice-card.is-primary .wc-choice-arrow {
+  color: #E5E7EB;
+}
+.hub-back-welcome-btn {
+  background: transparent;
+  border: none;
+  padding: 4px 2px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #6B7280;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.hub-back-welcome-btn:hover {
+  color: #111827;
+}
+.auth-switch-footer {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #F1F5F9;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #6B7280;
+  text-align: center;
+}
+.auth-switch-btn {
+  background: transparent;
+  border: none;
+  padding: 2px 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #4B5563;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.auth-switch-btn:hover {
+  color: #111827;
 }
 #stage-self-edit {
   padding: 0 12px 24px;
@@ -7439,10 +7608,53 @@ html.flag-hide-final-photo #stage4-photo-card,
 
     <main class="stage-viewport" id="stage-viewport">
 
+      <!-- V6.7: 파트너 초기 진입 환영 채팅 컨시어지 (#stage-welcome) -->
+      <section class="stage-pane" id="stage-welcome" hidden>
+        <div class="wc-chat-wrap">
+          <div class="wc-bot-head">
+            <span class="wc-bot-avatar" aria-hidden="true">고</span>
+            <span class="wc-bot-name">고마워톡 캠페인 매니저</span>
+          </div>
+          <div class="wc-bubble">
+            <p class="wc-greeting-text" id="wc-greeting-text">안녕하세요, 파트너님! 고마워톡 캠페인 매니저입니다.&#10;오늘 어떤 작업부터 도와드릴까요?</p>
+            <p class="wc-status-sub" id="wc-status-sub" hidden></p>
+          </div>
+        </div>
+        <div class="wc-choices" id="wc-choices">
+          <button type="button" class="wc-choice-card is-primary" id="btn-wc-new-campaign">
+            <span class="wc-choice-main">
+              <span class="wc-choice-title">새 캠페인 만들기</span>
+              <span class="wc-choice-sub">질문에 답하며 새 캠페인 초안 만들기</span>
+            </span>
+            <span class="wc-choice-arrow" aria-hidden="true">›</span>
+          </button>
+          <button type="button" class="wc-choice-card" id="btn-wc-manage-hub">
+            <span class="wc-choice-main">
+              <span class="wc-choice-title">내 캠페인 관리 · 수정하기</span>
+              <span class="wc-choice-sub" id="wc-hub-sub">최근 제작한 시안 확인 및 수정</span>
+            </span>
+            <span class="wc-choice-arrow" aria-hidden="true">›</span>
+          </button>
+          <button type="button" class="wc-choice-card" id="btn-wc-resume-draft" hidden>
+            <span class="wc-choice-main">
+              <span class="wc-choice-title">방금 작업하던 시안 바로 보기</span>
+              <span class="wc-choice-sub" id="wc-resume-sub">최근 미확정 시안 이어서 검토하기</span>
+            </span>
+            <span class="wc-choice-arrow" aria-hidden="true">›</span>
+          </button>
+        </div>
+        <footer class="auth-switch-footer" id="wc-account-footer">
+          <span id="wc-account-label">파트너 계정으로 로그인됨</span>
+          <span aria-hidden="true">·</span>
+          <button type="button" class="auth-switch-btn" id="btn-wc-switch-account">다른 계정으로 전환</button>
+        </footer>
+      </section>
+
       <!-- V6.5: 내 캠페인 함 초미니멀 2톤 아코디언 (#stage-hub) & 파트너 5대 탭 원바·스마트 CTA (#stage-self-edit) -->
       <section class="stage-pane" id="stage-hub" hidden>
         <div class="hub-hero-bar">
           <div class="hub-title-row">
+            <button type="button" class="hub-back-welcome-btn" id="btn-hub-back-welcome" title="환영 화면으로 돌아가기">← 처음으로</button>
             <h2 class="hub-title">내 캠페인 함</h2>
             <span class="hub-team-pill" id="hub-team-pill" hidden>PRO 팀 공유</span>
           </div>
@@ -7453,6 +7665,11 @@ html.flag-hide-final-photo #stage4-photo-card,
           <button type="button" class="hub-past-toggle" id="btn-hub-toggle-past" aria-expanded="false">지난 캠페인 보기 (0건)</button>
           <div class="hub-card-list hub-past-list" id="hub-past-list" hidden></div>
         </div>
+        <footer class="auth-switch-footer" id="hub-account-footer">
+          <span id="hub-account-label">파트너 계정으로 로그인됨</span>
+          <span aria-hidden="true">·</span>
+          <button type="button" class="auth-switch-btn" id="btn-hub-switch-account">다른 계정으로 전환</button>
+        </footer>
       </section>
 
       <section class="stage-pane" id="stage-self-edit" hidden>
@@ -8577,8 +8794,8 @@ function renderHeaderProcessBar() {
   const fill = $('#stage-progress-fill');
 
   const st = ST.stage;
-  // [V6.2] 내 캠페인 함(#stage-hub) 및 캠페인 보기·수정(#stage-self-edit) 화면에서는 새 인터뷰용 스텝 인디케이터 숨김
-  const isNonInterviewStage = (st === 'hub' || st === 'self-edit');
+  // [V6.7] 환영 컨시어지(#stage-welcome), 내 캠페인 함(#stage-hub), 캠페인 보기·수정(#stage-self-edit) 화면에서는 새 인터뷰용 스텝 인디케이터 숨김
+  const isNonInterviewStage = (st === 'welcome' || st === 'hub' || st === 'self-edit');
   if (hdrEl) hdrEl.classList.toggle('is-partner-hub-mode', isNonInterviewStage);
   if (navWrap) {
     navWrap.hidden = isNonInterviewStage;
@@ -8665,13 +8882,17 @@ function syncHeaderBadge() {
   renderHeaderProcessBar();
   const topHubBtn = $('#btn-top-campaign-hub');
   if (topHubBtn) {
-    const hideTopHub = (ST.stage === 'hub');
+    const hideTopHub = (ST.stage === 'welcome' || ST.stage === 'hub');
     topHubBtn.hidden = hideTopHub;
     topHubBtn.style.display = hideTopHub ? 'none' : '';
     topHubBtn.textContent = (ST.stage === 'self-edit') ? '← 내 캠페인 함' : '내 캠페인 함';
   }
   const badge = $('#partner-badge');
   if (!badge) return;
+  if (ST.stage === 'welcome') {
+    badge.textContent = '캠페인 매니저';
+    return;
+  }
   if (ST.stage === 'hub') {
     badge.textContent = '내 캠페인 함';
     return;
@@ -8841,7 +9062,7 @@ function syncFloatingWidgetVisibility() {
     (!dailyGate || dailyGate.hidden) &&
     (!phoneReqGate || phoneReqGate.hidden)
   );
-  const isPartnerHubOrEdit = (ST.stage === 'hub' || ST.stage === 'self-edit');
+  const isPartnerHubOrEdit = (ST.stage === 'welcome' || ST.stage === 'hub' || ST.stage === 'self-edit');
   const canShow = inConsultView && !isPartnerHubOrEdit && !LOADING_CTRL.active && !ST.isPhaseBridgeActive;
   launcher.hidden = !canShow;
   launcher.classList.toggle('is-gated', !canShow);
@@ -9722,6 +9943,10 @@ const DEVICE_ID_STORAGE_KEY = 'gmt_device_uid';
 const LEGACY_DEVICE_ID_STORAGE_KEY = 'gmt_v45_device_id';
 const LAST_AUTH_SESSION_KEY = 'gmt_last_auth_session_v46';
 const TAB_AUTH_SESSION_KEY = 'gmt_tab_auth_session_v51';
+const PERSISTENT_AUTH_CACHE_KEY = 'gmt_partner_auth_cache_v67';
+const FORCE_KAKAO_RESELECT_KEY = 'gmt_force_kakao_reselect_v67';
+const AUTH_CACHE_TTL_MS = 14 * 24 * 60 * 60 * 1000;
+const AUTH_EXPIRED_NOTICE_TEXT = '로그인 유효기간(14일)이 만료되었습니다. 카카오로 다시 로그인해 주세요.';
 const PHASE_A_LIMIT_FREE = 7;
 const PHASE_A_LIMIT_PAID = 7;
 const DAILY_FREE_PHASE_A_LIMIT = 14;
@@ -9807,9 +10032,8 @@ function purgeCorruptedLocalTokenCaches() {
   } catch (e) {}
 }
 
-function saveTabAuthSession(partnerInfo, token, isAdminBypass, quotaObj) {
+function saveTabAuthSession(partnerInfo, token, isAdminBypass, quotaObj, nowMsOpt) {
   try {
-    if (typeof sessionStorage === 'undefined' || !sessionStorage) return false;
     const cleanPartnerInfo = Object.assign({}, partnerInfo || ST.partnerInfo || {});
     if (cleanPartnerInfo.kakaoNickname !== undefined) {
       cleanPartnerInfo.kakaoNickname = sanitizeCorruptedNicknameText(cleanPartnerInfo.kakaoNickname);
@@ -9818,6 +10042,7 @@ function saveTabAuthSession(partnerInfo, token, isAdminBypass, quotaObj) {
     if (cleanUser.kakaoNickname !== undefined) {
       cleanUser.kakaoNickname = sanitizeCorruptedNicknameText(cleanUser.kakaoNickname);
     }
+    const ts = (typeof nowMsOpt === 'number' && Number.isFinite(nowMsOpt) && nowMsOpt > 0) ? nowMsOpt : Date.now();
     const payload = {
       verified: true,
       partnerInfo: cleanPartnerInfo,
@@ -9826,20 +10051,49 @@ function saveTabAuthSession(partnerInfo, token, isAdminBypass, quotaObj) {
       userToken: ST.userToken || token || '',
       isAdminBypass: !!isAdminBypass,
       quota: quotaObj || ST.quota,
-      savedAt: Date.now()
+      savedAt: ts,
+      lastVerifiedAt: ts
     };
-    sessionStorage.setItem(TAB_AUTH_SESSION_KEY, JSON.stringify(payload));
-    return true;
+    const serialized = JSON.stringify(payload);
+    let wrote = false;
+    try {
+      if (typeof sessionStorage !== 'undefined' && sessionStorage) {
+        sessionStorage.setItem(TAB_AUTH_SESSION_KEY, serialized);
+        wrote = true;
+      }
+    } catch (e1) {}
+    try {
+      if (typeof localStorage !== 'undefined' && localStorage) {
+        localStorage.setItem(PERSISTENT_AUTH_CACHE_KEY, serialized);
+        wrote = true;
+      }
+    } catch (e2) {}
+    return wrote;
   } catch (e) {
     return false;
   }
 }
 
-function loadTabAuthSession() {
+function loadTabAuthSession(nowMsOpt) {
   try {
     purgeCorruptedLocalTokenCaches();
-    if (typeof sessionStorage === 'undefined' || !sessionStorage) return null;
-    const raw = sessionStorage.getItem(TAB_AUTH_SESSION_KEY);
+    const nowMs = (typeof nowMsOpt === 'number' && Number.isFinite(nowMsOpt) && nowMsOpt > 0) ? nowMsOpt : Date.now();
+    let raw = '';
+    let source = '';
+    try {
+      if (typeof sessionStorage !== 'undefined' && sessionStorage) {
+        raw = sessionStorage.getItem(TAB_AUTH_SESSION_KEY) || '';
+        if (raw) source = 'session';
+      }
+    } catch (e1) {}
+    if (!raw) {
+      try {
+        if (typeof localStorage !== 'undefined' && localStorage) {
+          raw = localStorage.getItem(PERSISTENT_AUTH_CACHE_KEY) || localStorage.getItem(TAB_AUTH_SESSION_KEY) || '';
+          if (raw) source = 'local';
+        }
+      } catch (e2) {}
+    }
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     if (!parsed || parsed.verified !== true) return null;
@@ -9847,6 +10101,24 @@ function loadTabAuthSession() {
     if (hasCorruptedAuthNickname(parsed)) {
       clearTabAuthSession();
       return null;
+    }
+    // [V6.7] 14일 유효기간(TTL) 검사 및 레거시 캐시(타임스탬프 누락) 안전 마이그레이션
+    const refTs = Number(parsed.lastVerifiedAt || parsed.savedAt || 0);
+    if (!refTs || !Number.isFinite(refTs) || refTs <= 0) {
+      parsed.savedAt = nowMs;
+      parsed.lastVerifiedAt = nowMs;
+      const migrated = JSON.stringify(parsed);
+      try { if (typeof sessionStorage !== 'undefined' && sessionStorage) sessionStorage.setItem(TAB_AUTH_SESSION_KEY, migrated); } catch (e3) {}
+      try { if (typeof localStorage !== 'undefined' && localStorage) localStorage.setItem(PERSISTENT_AUTH_CACHE_KEY, migrated); } catch (e4) {}
+      return parsed;
+    }
+    if ((nowMs - refTs) > AUTH_CACHE_TTL_MS) {
+      clearTabAuthSession();
+      ST.lastAuthExpiredNotice = AUTH_EXPIRED_NOTICE_TEXT;
+      return null;
+    }
+    if (source === 'local') {
+      try { if (typeof sessionStorage !== 'undefined' && sessionStorage) sessionStorage.setItem(TAB_AUTH_SESSION_KEY, JSON.stringify(parsed)); } catch (e5) {}
     }
     return parsed;
   } catch (e) {
@@ -9860,6 +10132,12 @@ function clearTabAuthSession() {
       sessionStorage.removeItem(TAB_AUTH_SESSION_KEY);
     }
   } catch (e) {}
+  try {
+    if (typeof localStorage !== 'undefined' && localStorage) {
+      localStorage.removeItem(PERSISTENT_AUTH_CACHE_KEY);
+      localStorage.removeItem(TAB_AUTH_SESSION_KEY);
+    }
+  } catch (e2) {}
 }
 
 function getTodayKstParts() {
@@ -10102,6 +10380,12 @@ async function checkDailyFreeRefreshGuardOnLoad() {
     if ($('#auth-gate')) $('#auth-gate').hidden = false;
     refreshAuthGateDraftUi();
     syncFloatingWidgetVisibility();
+    if (ST.lastAuthExpiredNotice) {
+      const notice = ST.lastAuthExpiredNotice;
+      ST.lastAuthExpiredNotice = '';
+      showAuthMessage(notice, false);
+      return { action: 'auth_expired_relogin', dailyFreeUsed: getDailyFreePhaseACount(), notice: notice };
+    }
   }
   return { action: 'auth_gate_fresh', dailyFreeUsed: getDailyFreePhaseACount() };
 }
@@ -10572,7 +10856,19 @@ function startKakaoOAuthRedirect(opts) {
 function handleKakaoLoginClick() {
   const loginBtn = $('#btn-kakao-login');
   if (loginBtn && loginBtn.disabled) return;
-  startKakaoOAuthRedirect({ forceAccountSwitch: false });
+  let forceSwitch = !!ST.forceNextKakaoAccountSwitch;
+  try {
+    if (!forceSwitch && typeof sessionStorage !== 'undefined' && sessionStorage) {
+      forceSwitch = sessionStorage.getItem(FORCE_KAKAO_RESELECT_KEY) === '1';
+    }
+  } catch (e) {}
+  ST.forceNextKakaoAccountSwitch = false;
+  try {
+    if (typeof sessionStorage !== 'undefined' && sessionStorage) {
+      sessionStorage.removeItem(FORCE_KAKAO_RESELECT_KEY);
+    }
+  } catch (e2) {}
+  startKakaoOAuthRedirect({ forceAccountSwitch: forceSwitch });
 }
 
 function handleKakaoAccountSwitchClick(opts) {
@@ -10688,10 +10984,9 @@ function unlockPartnerApp(partnerInfo, token, isAdminBypass, quotaInfo) {
   if (IS_ADMIN_ENV && $('#btn-top-ai-cfg')) $('#btn-top-ai-cfg').hidden = false;
   initNavHistoryGuard();
 
-  // [V6.2] 로그인 직후 3갈래 무깜빡임 직행 라우팅
-  // 1) ?edit=<fileId> 수정 링크 -> #stage-self-edit 직행
-  // 2) 일반 로그인 + 보유 캠페인 1건 이상 -> 채널명 화면 깜빡임 없이 #stage-hub 직행
-  // 3) 일반 로그인 + 보유 캠페인 0건 -> 첫 인터뷰(채널명 입력) 직행
+  // [V6.7] 로그인·자동복원 직후 라우팅 분기:
+  // 1) ?edit=<fileId> 수정 링크 -> 환영 화면 생략, #stage-self-edit 직행
+  // 2) 일반 접속·로그인·자동복원 -> 0ms 무지연 환영 채팅 컨시어지(#stage-welcome) 즉시 렌더링 + 백그라운드 상태 하이드레이션
   const pendingEditNow = readPendingEditFileId();
   if (pendingEditNow) {
     clearPendingEditFileId();
@@ -10707,23 +11002,17 @@ function unlockPartnerApp(partnerInfo, token, isAdminBypass, quotaInfo) {
       });
   }
 
+  // 0ms 즉시 환영 채팅 컨시어지 노출 (레거시 채널명 입력 폼/스텝 바 깜빡임 원천 차단)
+  hideKakaoAuthOverlay();
+  if ($('#consult-app')) $('#consult-app').hidden = false;
+  openWelcomeConciergeStage();
+
   const proxyUrl = getProxyUrl();
   const canQueryHub = !!(proxyUrl && Toss && typeof Toss.listPartnerCampaigns === 'function' && (!ST.isAdminBypass || !!ST.userToken));
   if (!canQueryHub) {
-    if ($('#consult-app')) $('#consult-app').hidden = false;
-    resetConsultFlow();
-    syncHeaderBadge();
-    syncFloatingWidgetVisibility();
-    hideKakaoAuthOverlay();
-    return Promise.resolve({ route: 'interview', campaignsCount: 0 });
+    return Promise.resolve({ route: 'welcome', campaignsCount: Array.isArray(ST.hub.campaigns) ? ST.hub.campaigns.length : 0 });
   }
-
-  // 분기 판정 완료 전까지 채널명 입력 화면을 렌더링하지 않고 로딩 오버레이 유지
-  ST.stage = 'routing';
-  if ($('#consult-app')) $('#consult-app').hidden = true;
-  if ($('#kgm-workspace')) $('#kgm-workspace').hidden = true;
-  showKakaoAuthOverlay('캠페인 정보를 불러오는 중입니다...');
-  return resolvePostLoginCampaignRoute();
+  return hydrateWelcomeConciergeFromBackend();
 }
 
 function buildMockQuotaForAdminTier(tierMode) {
@@ -11200,15 +11489,15 @@ function goStage(n) {
   const shellEl = $('#mobile-shell');
   if (kgmWs) kgmWs.hidden = !isKgmStage;
   if (stageVp) stageVp.hidden = isKgmStage;
-  const isPartnerHubOrEdit = (n === 'hub' || n === 'self-edit');
+  const isPartnerHubOrEdit = (n === 'welcome' || n === 'hub' || n === 'self-edit');
   if (shellEl) {
     shellEl.classList.toggle('is-kgm-active', isKgmStage);
     shellEl.classList.toggle('is-phase-b', n === 3);
     shellEl.classList.toggle('is-partner-hub-stage', isPartnerHubOrEdit);
-    shellEl.classList.toggle('is-hub-only-stage', n === 'hub');
+    shellEl.classList.toggle('is-hub-only-stage', n === 'welcome' || n === 'hub');
   }
 
-  ['hub', 'self-edit', 'intro', 'mode', 'brain', 'quick', 1, 2, 3, 4, 5].forEach(k => {
+  ['welcome', 'hub', 'self-edit', 'intro', 'mode', 'brain', 'quick', 1, 2, 3, 4, 5].forEach(k => {
     const pane = $('#stage-' + k);
     if (pane) pane.hidden = (k !== n);
   });
@@ -18560,6 +18849,10 @@ async function fetchPartnerCampaignHub(opts) {
     hubCtrl.cleanup();
     ST.hub.loading = false;
     if (!res || !res.ok) {
+      if (isExplicitAuthInvalidResponse(res)) {
+        handleAuthInvalidRevocation();
+        return res || { ok: false, authInvalid: true };
+      }
       if ($('#hub-card-list')) {
         $('#hub-card-list').innerHTML = '<div class="hub-empty">캠페인 목록을 불러오지 못했습니다.<br>' + esc((res && res.error) || '잠시 후 다시 시도해 주세요.') + '</div>';
       }
@@ -18575,11 +18868,9 @@ async function fetchPartnerCampaignHub(opts) {
     ST.hub.pastExpanded = false;
     ST.hub.availableMonths = Array.isArray(res.availableMonths) ? res.availableMonths : [];
     ST.hub.loadedOnce = true;
-    if (res.quota) {
-      ST.quota = Object.assign({}, ST.quota, res.quota, { tier: normalizeTier(res.quota.tier) });
-      renderQuotaBadge();
-    }
+    applyServerAuthAndQuotaSync(res, items);
     renderCampaignHub();
+    if (ST.stage === 'welcome') renderWelcomeConcierge();
     return res;
   } catch (err) {
     hubCtrl.cleanup();
@@ -18721,6 +19012,284 @@ function toggleHubPastCampaigns() {
   return ST.hub.pastExpanded;
 }
 
+/* ═══════════════ V6.7 환영 채팅 컨시어지 · 백그라운드 권한 동기화 · 원탭 계정 전환 ═══════════════ */
+function resolvePartnerDisplayNameForWelcome() {
+  const p = ST.partnerInfo || {};
+  const u = ST.user || {};
+  const name = sanitizeCorruptedNicknameText(p.ownerName || p.kakaoNickname || u.kakaoNickname || u.name || '');
+  return name || '파트너';
+}
+
+function formatLoggedInAccountLabel() {
+  const partnerName = resolvePartnerDisplayNameForWelcome();
+  const channelName = String((ST.user && ST.user.channelName) || (ST.partnerInfo && ST.partnerInfo.businessName) || '').trim();
+  if (channelName && channelName !== partnerName) {
+    return partnerName + '(' + channelName + ') 계정으로 로그인됨';
+  }
+  return partnerName + ' 계정으로 로그인됨';
+}
+
+function syncAccountSwitchFooters() {
+  const label = formatLoggedInAccountLabel();
+  const wcLabel = $('#wc-account-label');
+  if (wcLabel) wcLabel.textContent = label;
+  const hubLabel = $('#hub-account-label');
+  if (hubLabel) hubLabel.textContent = label;
+}
+
+function isUnconfirmedDraftCampaign(c) {
+  if (!c || typeof c !== 'object') return false;
+  if (c.settingConfirmed === true) return false;
+  const st = String(c.settingStatus || '').trim();
+  const ds = String(c.displayStatus || '').trim();
+  if (st === '세팅완료' || ds === '세팅완료') return false;
+  if (c.isPostSettingRequest === true) return false;
+  return true;
+}
+
+function getWelcomeConciergeSummary() {
+  const list = Array.isArray(ST.hub.campaigns) ? ST.hub.campaigns : [];
+  const pendingDrafts = list.filter(isUnconfirmedDraftCampaign);
+  const latestDraft = pendingDrafts.length > 0 ? pendingDrafts[0] : null;
+  const tier = normalizeTier((ST.quota && ST.quota.tier) || (ST.partnerInfo && ST.partnerInfo.tier) || '');
+  const remaining = (ST.quota && typeof ST.quota.remaining === 'number') ? Math.max(0, ST.quota.remaining) : null;
+  return {
+    loaded: !!ST.hub.loadedOnce,
+    totalCount: list.length,
+    pendingCount: pendingDrafts.length,
+    latestDraft: latestDraft,
+    tier: tier,
+    remaining: remaining
+  };
+}
+
+function renderWelcomeConcierge() {
+  const greetEl = $('#wc-greeting-text');
+  const subEl = $('#wc-status-sub');
+  const hubSubEl = $('#wc-hub-sub');
+  const resumeBtn = $('#btn-wc-resume-draft');
+  const resumeSubEl = $('#wc-resume-sub');
+
+  const partnerName = resolvePartnerDisplayNameForWelcome();
+  if (greetEl) {
+    greetEl.textContent = '안녕하세요, ' + partnerName + '님! 고마워톡 캠페인 매니저입니다.\n오늘 어떤 작업부터 도와드릴까요?';
+  }
+
+  const summary = getWelcomeConciergeSummary();
+  if (subEl) {
+    const parts = [];
+    if (summary.loaded && summary.pendingCount > 0) {
+      parts.push('현재 검토 중인 시안이 ' + summary.pendingCount + '건 있어요.');
+    }
+    if (summary.loaded && summary.tier === 'Starter' && summary.remaining !== null) {
+      parts.push('이번 달 잔여 이용횟수 ' + summary.remaining + '회');
+    }
+    if (parts.length > 0) {
+      subEl.textContent = parts.join(' · ');
+      subEl.hidden = false;
+    } else {
+      subEl.textContent = '';
+      subEl.hidden = true;
+    }
+  }
+
+  if (hubSubEl) {
+    if (!summary.loaded) {
+      hubSubEl.textContent = '최근 제작한 시안 확인 및 수정';
+    } else if (summary.totalCount === 0) {
+      hubSubEl.textContent = '아직 제작된 캠페인이 없습니다 · 캠페인 함 보기';
+    } else {
+      hubSubEl.textContent = '진행 중 ' + summary.pendingCount + '건 · 시안 확인 및 수정';
+    }
+  }
+
+  if (resumeBtn) {
+    if (summary.loaded && summary.latestDraft && summary.latestDraft.fileId) {
+      const draftTitle = String(summary.latestDraft.title || summary.latestDraft.channelName || '최근 캠페인').trim();
+      resumeBtn.dataset.fileId = String(summary.latestDraft.fileId);
+      if (resumeSubEl) {
+        resumeSubEl.textContent = draftTitle + ' 이어서 검토하기';
+      }
+      resumeBtn.hidden = false;
+    } else {
+      resumeBtn.dataset.fileId = '';
+      resumeBtn.hidden = true;
+    }
+  }
+
+  syncAccountSwitchFooters();
+  return summary;
+}
+
+function openWelcomeConciergeStage() {
+  if ($('#quota-blocked-gate')) $('#quota-blocked-gate').hidden = true;
+  if ($('#consult-app')) $('#consult-app').hidden = false;
+  renderWelcomeConcierge();
+  goStage('welcome');
+  syncHeaderBadge();
+  syncFloatingWidgetVisibility();
+  return { route: 'welcome' };
+}
+
+function isExplicitAuthInvalidResponse(res) {
+  if (!res || typeof res !== 'object') return false;
+  if (res.authInvalid === true || res.unauthorized === true || res.tokenExpired === true || res.status === 401) return true;
+  const code = String(res.errorCode || res.code || '').trim().toUpperCase();
+  return (code === 'AUTH_INVALID' || code === 'UNAUTHORIZED' || code === 'TOKEN_EXPIRED' || code === 'INVALID_TOKEN' || code === 'FORBIDDEN_AUTH');
+}
+
+function handleAuthInvalidRevocation() {
+  clearCachedKakaoAndLocalAuthSessions();
+  returnToAuthGate();
+  showAuthMessage('로그인 정보가 만료되었거나 권한이 변경되었습니다. 카카오로 다시 로그인해 주세요.', true);
+}
+
+function applyServerAuthAndQuotaSync(res, campaignsOpt) {
+  if (!res || typeof res !== 'object') return false;
+  let changed = false;
+  const incomingQuota = res.quota || (res.plan || res.tier ? { tier: res.tier || res.plan } : null);
+  if (incomingQuota) {
+    ST.quota = Object.assign({}, ST.quota || {}, incomingQuota, {
+      tier: normalizeTier(incomingQuota.tier || incomingQuota.plan || (ST.quota && ST.quota.tier))
+    });
+    if (ST.partnerInfo) ST.partnerInfo.tier = ST.quota.tier;
+    renderQuotaBadge();
+    changed = true;
+  }
+  const incomingPartner = res.partnerInfo || res.partner || null;
+  if (incomingPartner && typeof incomingPartner === 'object') {
+    ST.partnerInfo = Object.assign({}, ST.partnerInfo || {}, incomingPartner);
+    if (incomingPartner.tier) ST.partnerInfo.tier = normalizeTier(incomingPartner.tier);
+    changed = true;
+  }
+  const incomingChannel = String(
+    res.channelName ||
+    (incomingPartner && (incomingPartner.channelName || incomingPartner.businessName)) ||
+    (res.user && res.user.channelName) ||
+    ''
+  ).trim();
+  if (incomingChannel) {
+    ST.user.channelName = incomingChannel;
+    if (ST.partnerInfo && !ST.partnerInfo.businessName) ST.partnerInfo.businessName = incomingChannel;
+    changed = true;
+  } else if (!ST.user.channelName && Array.isArray(campaignsOpt)) {
+    const firstCh = campaignsOpt.find(c => c && String(c.channelName || '').trim());
+    if (firstCh) {
+      ST.user.channelName = String(firstCh.channelName).trim();
+      changed = true;
+    }
+  }
+  if (ST.verified) {
+    saveTabAuthSession(ST.partnerInfo, ST.partnerToken, ST.isAdminBypass, ST.quota);
+  }
+  syncAccountSwitchFooters();
+  return changed;
+}
+
+async function hydrateWelcomeConciergeFromBackend() {
+  const proxyUrl = getProxyUrl();
+  if (!proxyUrl || !Toss || typeof Toss.listPartnerCampaigns !== 'function') {
+    return { route: 'welcome', campaignsCount: Array.isArray(ST.hub.campaigns) ? ST.hub.campaigns.length : 0 };
+  }
+  const listCtrl = createAuthTimeoutController(AUTH_REQUEST_TIMEOUT_MS);
+  try {
+    const res = await Toss.listPartnerCampaigns(proxyUrl, buildPartnerAuthBody({ all: true, offset: 0, limit: 500, month: '' }), {
+      timeoutMs: AUTH_REQUEST_TIMEOUT_MS,
+      signal: listCtrl.signal
+    });
+    listCtrl.cleanup();
+    if (res && !res.ok && isExplicitAuthInvalidResponse(res)) {
+      handleAuthInvalidRevocation();
+      return { route: 'auth_gate', authInvalid: true };
+    }
+    if (res && res.ok && Array.isArray(res.campaigns)) {
+      ST.hub.campaigns = res.campaigns;
+      ST.hub.total = Number(res.total) || res.campaigns.length;
+      ST.hub.filteredTotal = Number(res.filteredTotal) || res.campaigns.length;
+      ST.hub.offset = res.campaigns.length;
+      ST.hub.hasMore = false;
+      ST.hub.month = '';
+      ST.hub.expandedIds = {};
+      ST.hub.pastExpanded = false;
+      ST.hub.availableMonths = Array.isArray(res.availableMonths) ? res.availableMonths : [];
+      ST.hub.loadedOnce = true;
+      applyServerAuthAndQuotaSync(res, res.campaigns);
+      if (ST.stage === 'welcome') {
+        renderWelcomeConcierge();
+      } else if (ST.stage === 'hub') {
+        renderCampaignHub();
+      }
+      return { route: ST.stage || 'welcome', campaignsCount: res.campaigns.length };
+    }
+  } catch (e) {
+    listCtrl.cleanup();
+  }
+  return { route: ST.stage || 'welcome', campaignsCount: Array.isArray(ST.hub.campaigns) ? ST.hub.campaigns.length : 0 };
+}
+
+async function switchPartnerAccount() {
+  // [V6.7] 원탭 계정 전환: 로컬/세션 캐시 + 메모리 상태(ST.hub, ST.selfEdit) 초기화 + Kakao.Auth 안전 로그아웃(타임아웃 폴백) -> 로그인 화면
+  ST.forceNextKakaoAccountSwitch = true;
+  try {
+    if (typeof sessionStorage !== 'undefined' && sessionStorage) {
+      sessionStorage.setItem(FORCE_KAKAO_RESELECT_KEY, '1');
+    }
+  } catch (e) {}
+
+  try {
+    if (typeof window !== 'undefined' && window.Kakao && window.Kakao.Auth) {
+      const hasToken = (typeof window.Kakao.Auth.getAccessToken === 'function') ? !!window.Kakao.Auth.getAccessToken() : false;
+      if (hasToken && typeof window.Kakao.Auth.logout === 'function') {
+        await new Promise(resolve => {
+          let settled = false;
+          const timer = setTimeout(() => { if (!settled) { settled = true; resolve(); } }, 1200);
+          try {
+            window.Kakao.Auth.logout(() => {
+              if (!settled) { settled = true; clearTimeout(timer); resolve(); }
+            });
+          } catch (eLogout) {
+            if (!settled) { settled = true; clearTimeout(timer); resolve(); }
+          }
+        });
+      }
+      if (typeof window.Kakao.Auth.setAccessToken === 'function') {
+        window.Kakao.Auth.setAccessToken(null);
+      }
+    }
+  } catch (eKakao) {}
+
+  clearCachedKakaoAndLocalAuthSessions();
+  ST.hub = {
+    campaigns: [],
+    total: 0,
+    filteredTotal: 0,
+    offset: 0,
+    hasMore: false,
+    month: '',
+    expandedIds: {},
+    pastExpanded: false,
+    availableMonths: [],
+    loading: false,
+    loadedOnce: false
+  };
+  if (ST.selfEdit && typeof ST.selfEdit === 'object') {
+    ST.selfEdit.fileId = '';
+    ST.selfEdit.campaign = null;
+    ST.selfEdit.originalSnapshot = null;
+    ST.selfEdit.dirty = false;
+  }
+  returnToAuthGate();
+  // returnToAuthGate 내부 초기화 이후에도 다음 카카오 로그인 시 계정 재선택(prompt=login) 유지
+  ST.forceNextKakaoAccountSwitch = true;
+  try {
+    if (typeof sessionStorage !== 'undefined' && sessionStorage) {
+      sessionStorage.setItem(FORCE_KAKAO_RESELECT_KEY, '1');
+    }
+  } catch (e3) {}
+  showAuthMessage('다른 카카오 계정으로 로그인해 주세요.', false);
+  return { switched: true, forceAccountSwitch: true };
+}
+
 function renderCampaignHub(nowMsOpt) {
   const listEl = $('#hub-card-list');
   const pastWrap = $('#hub-past-wrap');
@@ -18765,6 +19334,7 @@ function renderCampaignHub(nowMsOpt) {
       pastListEl.innerHTML = '';
     }
   }
+  syncAccountSwitchFooters();
 }
 
 async function openCampaignHub(forceRefresh) {
@@ -20349,6 +20919,17 @@ async function cloneCampaignAsNew(sourceFileId, includeCurrentEdits) {
   }
 }
 
+// V6.7 환영 컨시어지 & 계정 전환 이벤트 바인딩
+if ($('#btn-wc-new-campaign')) $('#btn-wc-new-campaign').onclick = () => startNewCampaignFromHub();
+if ($('#btn-wc-manage-hub')) $('#btn-wc-manage-hub').onclick = () => openCampaignHub(false);
+if ($('#btn-wc-resume-draft')) $('#btn-wc-resume-draft').onclick = () => {
+  const fid = ($('#btn-wc-resume-draft').dataset && $('#btn-wc-resume-draft').dataset.fileId) || '';
+  if (fid) openPartnerSelfEditorByFileId(fid);
+};
+if ($('#btn-wc-switch-account')) $('#btn-wc-switch-account').onclick = () => switchPartnerAccount();
+if ($('#btn-hub-back-welcome')) $('#btn-hub-back-welcome').onclick = () => openWelcomeConciergeStage();
+if ($('#btn-hub-switch-account')) $('#btn-hub-switch-account').onclick = () => switchPartnerAccount();
+
 // V6.5 이벤트 바인딩 (아코디언 허브 + 1줄 원바 드롭다운/토글 스위치 + 접이식 메모 + 하단 단일 스마트 CTA)
 if ($('#btn-top-campaign-hub')) $('#btn-top-campaign-hub').onclick = () => handleTopCampaignHubClick();
 if ($('#btn-blocked-open-hub')) $('#btn-blocked-open-hub').onclick = () => openCampaignHub(true);
@@ -20680,8 +21261,22 @@ window.BOT = {
   pushNavHistoryState,
   initNavHistoryGuard,
   TAB_AUTH_SESSION_KEY,
+  PERSISTENT_AUTH_CACHE_KEY,
+  FORCE_KAKAO_RESELECT_KEY,
+  AUTH_CACHE_TTL_MS,
+  AUTH_EXPIRED_NOTICE_TEXT,
   AUTH_REQUEST_TIMEOUT_MS,
   AUTH_RETRY_DELAY_MS,
+  formatLoggedInAccountLabel,
+  syncAccountSwitchFooters,
+  isUnconfirmedDraftCampaign,
+  getWelcomeConciergeSummary,
+  renderWelcomeConcierge,
+  openWelcomeConciergeStage,
+  hydrateWelcomeConciergeFromBackend,
+  applyServerAuthAndQuotaSync,
+  switchPartnerAccount,
+  unlockPartnerApp,
   isCorruptedNicknameText,
   sanitizeCorruptedNicknameText,
   decodeUserTokenPayloadClient,

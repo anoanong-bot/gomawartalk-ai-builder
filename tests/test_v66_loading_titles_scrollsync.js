@@ -496,8 +496,8 @@ function bootInterviewBotSandbox(mockCampaign) {
 async function run() {
   logs.push('=== V6.6 Partner Draft Pro Card Removal, Loading Bar, Common Titles & Scroll Sync Verification Suite ===');
 
-  // [0] Static Integrity, Security & V6.7 version Badge
-  logs.push('\n[0] Static Integrity, Security & V6.7 version Badge');
+  // [0] Static Integrity, Security & V6.8 version Badge
+  logs.push('\n[0] Static Integrity, Security & V6.8 version Badge');
   assert(!backendSrc.includes('`') && !magnifierSrc.includes('`'), 'Backend_Proxy.gs and Sheet_ControlTower_Magnifier.gs contain 0 backticks');
   const bannedWord = '\uB274\uC2A4\uB808\uD130';
   assert(!botHtml.includes(bannedWord) && !lbHtml.includes(bannedWord) && !ragSrc.includes(bannedWord), '0 banned Kakao Alimtalk newsletter terms across modified files');
@@ -514,9 +514,9 @@ async function run() {
   }
   assert(syntaxOk, 'InterviewBot.html, LandingBuilder.html & RagInterviewEngine.js compile cleanly in V8');
   assert(
-    lbHtml.includes('고마워톡 조종석 <small>V6.7</small>') &&
-    lbHtml.includes('V6.7 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'),
-    'LandingBuilder.html updates cockpit version badge and secondary hint to V6.7'
+    lbHtml.includes('고마워톡 조종석 <small>V6.8</small>') &&
+    lbHtml.includes('V6.8 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'),
+    'LandingBuilder.html updates cockpit version badge and secondary hint to V6.8'
   );
 
   // [1] Partner Draft Preview Pro Upgrade Card Hidden

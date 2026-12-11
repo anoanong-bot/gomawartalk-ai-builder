@@ -303,7 +303,7 @@ function loadCockpitSandbox() {
   // [1] Header Bar Collision Fix & V6.3 Badge
   // =========================================================================
   logs.push('\n[1] Header Responsive 2-Row Flex Layout & V6.3 Badge');
-  assert(lbHtml.includes('고마워톡 조종석 <small>V6.7</small>'), 'Top-left version badge updated to <small>V6.7</small>');
+  assert(lbHtml.includes('고마워톡 조종석 <small>V6.8</small>'), 'Top-left version badge updated to <small>V6.8</small>');
   assert(!/\.menus\s*\{[^}]*position\s*:\s*absolute/i.test(lbHtml), 'Center mode tabs (.menus) do NOT use colliding position:absolute');
   assert(!/\.menus\s*\{[^}]*left\s*:\s*50%/i.test(lbHtml), 'Center mode tabs (.menus) do NOT use left:50% overlap positioning');
   assert(

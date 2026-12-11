@@ -1,6 +1,6 @@
 'use strict';
 /**
- * V6.7 Automated Verification Suite:
+ * V6.8 Automated Verification Suite:
  *  [1] 0ms Welcome Concierge (#stage-welcome) on normal login & cached auto-login restore (zero step-bar/launcher flash)
  *  [2] 3 choice cards: New Campaign -> interview("brain"), Manage Hub -> #stage-hub (with ← 처음으로), Conditional Resume Draft -> #stage-self-edit
  *  [3] ?edit=<campaignId> direct entry skips welcome concierge and lands straight on #stage-self-edit
@@ -275,7 +275,7 @@ function loadInterviewBotSandbox(opts) {
 }
 
 async function run() {
-  logs.push('=== V6.7 Welcome Concierge & Auth Safeguards Test Suite ===');
+  logs.push('=== V6.8 Welcome Concierge & Auth Safeguards Test Suite ===');
 
   // -------------------------------------------------------------------------
   // [1] 0ms Welcome Concierge on Normal Login & Cached Auto-Login Restore
@@ -311,7 +311,7 @@ async function run() {
     'Normal login renders #stage-welcome immediately (0ms) without waiting for list_partner_campaigns');
   assert(sb1.elMap['hdr-process-nav'].hidden === true && sb1.elMap['btn-top-campaign-hub'].hidden === true && sb1.elMap['flt-launcher'].hidden === true,
     '#stage-welcome hides top step bar, duplicate #btn-top-campaign-hub, and floating #flt-launcher');
-  assert(sb1.elMap['wc-greeting-text'].textContent.includes('안녕하세요, 김원장님! 고마워톡 캠페인 매니저입니다.'),
+  assert(sb1.elMap['wc-greeting-text'].textContent.includes('안녕하세요, 김원장님!'),
     'Welcome greeting bubble renders partner name immediately without typing delay');
   assert(sb1.elMap['btn-wc-resume-draft'].hidden === true,
     'Conditional resume-draft card stays hidden until background campaign hydration completes');
@@ -461,17 +461,17 @@ async function run() {
   assert(syncSS.getItem(sbSync.BOT.FORCE_KAKAO_RESELECT_KEY) === '1',
     'switchPartnerAccount sets FORCE_KAKAO_RESELECT_KEY so next Kakao login forces account re-selection (prompt=login)');
 
-  // Verify LandingBuilder.html V6.7 version badge
+  // Verify LandingBuilder.html V6.8 version badge
   const builderHtml = fs.readFileSync(BUILDER_PATH, 'utf8');
-  assert(builderHtml.includes('<small>V6.7</small>') && builderHtml.includes('V6.7 375px 실물 미리보기'),
-    'LandingBuilder.html updates cockpit version badge and secondary hint to V6.7');
+  assert(builderHtml.includes('<small>V6.8</small>') && builderHtml.includes('V6.8 375px 실물 미리보기'),
+    'LandingBuilder.html updates cockpit version badge and secondary hint to V6.8');
 
-  logs.push(`\n=== V6.7 SUMMARY: ${passCount} PASS / ${failCount} FAIL ===`);
+  logs.push(`\n=== V6.8 SUMMARY: ${passCount} PASS / ${failCount} FAIL ===`);
   console.log(logs.join('\n'));
   process.exit(failCount > 0 ? 1 : 0);
 }
 
 run().catch(err => {
-  console.error('V6.7 TEST CRASH:', err);
+  console.error('V6.8 TEST CRASH:', err);
   process.exit(1);
 });

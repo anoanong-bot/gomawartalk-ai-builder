@@ -1833,3 +1833,23 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
   3. **조종석 `V6.7` 배지 동기화 & 자동화 회귀 검증:**
      - `LandingBuilder.html` 상단 조종석 배지 및 보조 안내를 `V6.7`로 갱신.
      - 신규 `tests/test_v67_welcome_concierge_and_auth_switch.js` **26/26 PASS** 포함 전 15대 현행 회귀 스위트(`test_v40`~`test_v67`) 전원 PASS (`.gs` 0바이트 변경, 금지어 0건, API 키 노출 0건).
+
+## 56. 2026-12-12 V6.8 보기·수정 전 업종 공용 섹션명 1:1 매칭 + 수정 단독 아코디언 집중 모드 + 3단 우측 아이콘 제거 + 초기 환영 화면 '고마워' 채팅 UI 통일 As-Built 동기화 (`InterviewBot.html` · `LandingBuilder.html` · `tests/test_v68_section_sync_exclusive_accordion_and_chat_welcome.js`)
+
+- **동기화 일자:** 2026-12-12
+- **백엔드 수정 여부:** **`Backend_Proxy.gs` / `Sheet_ControlTower_Magnifier.gs` 무변경 (0바이트)**
+- **핵심 구현 내역 (4대 개편):**
+  1. **보기 ↔ 수정 전 업종 공용 섹션명 1:1 매칭 (`LandingBuilder.html`, `InterviewBot.html`):**
+     - 전 업종 공용 표준 명칭 통일: `썸네일 · 기본 제목` / `1단 · 첫 화면` / `2단 · 공감 포인트` / `3단 · 핵심 포인트` / `4단 · 브랜드 소개` / `5단 · 신청 안내`.
+     - `LandingBuilder.html` `?embed=partner_preview` 전용 `.embed-sec-marker`(`data-embed-sec="sec1..sec5"`, `data-html2canvas-ignore="true"`)를 각 단 상단에 슬림 무채색 구분선 라벨로 표시하며 일반 조종석·이미지 캡처·고객 배포용 HTML에서는 완전 격리. `collectPartnerPreviewSectionAnchors()`가 `.embed-sec-marker` 상단 좌표를 기준으로 `sectionOffsets`를 산출.
+     - `InterviewBot.html` 수정 아코디언 헤더 및 내부 라벨(`히어로` → `첫 화면`, `전문가` → `브랜드`)을 공용 표현으로 순화(DOM ID 및 JSON 키 100% 보존).
+  2. **수정 모드 단독 아코디언(Exclusive Accordion) 집중 뷰 (`InterviewBot.html`):**
+     - `openExclusivePartnerAccordion()`, `bindPartnerExclusiveAccordions()`, `scrollPartnerAccordionIntoView()` 도입: 수정 모드 진입·전환 시 타깃 섹션 1개만 펼침(기본 `thumb`), 다른 섹션 클릭 시 기존 열린 섹션 자동 닫힘 및 `#pe-top-control-bar` 바로 아래(`topBarHeight + 8px`)로 스크롤 위치 즉시 보정(이미 열린 섹션 재클릭 시 닫힘 허용).
+  3. **3단(`STEP 01~03`) 카드 우측 상단 작은 아이콘 배지 완전 제거 (`LandingBuilder.html`):**
+     - `solListHTML()`에서 `.sol-step-ico` 원형 아이콘 배지 제거, 2단과 동일한 미니멀 텍스트·타임라인 구조로 정돈.
+  4. **초기 환영 화면(`#stage-welcome`)을 인터뷰봇 `'고마워'` 채팅창 UI와 완전 통일 (`InterviewBot.html`):**
+     - `#stage-welcome` 활성 시 상단 좌측 `<` 뒤로가기 버튼(`#btn-header-back`) 숨김.
+     - `#stage-chat`과 동일한 배경·상단 중앙 오늘 날짜 캡슐 칩(`#wc-date-pill`)·보라색 손바닥 로고 아바타(`getManagerAvatarSvg(36)`)·발신자명 **`고마워`**·흰색 말풍선·현재 시각(`#wc-chat-time`) 적용(`고마워톡 캠페인 매니저` 명칭 제거), 기존 3개 액션 버튼 ID 및 계정 전환 푸터·14일 TTL 로직 100% 보존.
+  5. **조종석 `V6.8` 배지 동기화 & 자동화 회귀 검증:**
+     - `LandingBuilder.html` 조종석 버전 배지 및 보조 안내 문구를 `V6.8`로 갱신.
+     - 신규 `tests/test_v68_section_sync_exclusive_accordion_and_chat_welcome.js` **17/17 PASS** 및 현행화 스위트(`test_v54`~`test_v67`) 전원 PASS (`.gs` 0바이트 변경, 금지어 0건, 공개 파일 API 키 0건).

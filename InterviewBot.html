@@ -6925,6 +6925,11 @@ html.flag-hide-final-photo #stage4-photo-card,
 #mobile-shell:has(#stage-hub:not([hidden])) #btn-top-campaign-hub {
   display: none !important;
 }
+#mobile-shell.is-welcome-stage #btn-header-back,
+#mobile-shell:has(#stage-welcome:not([hidden])) #btn-header-back {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
 #stage-welcome, #stage-hub, #stage-self-edit {
   width: 100%;
   max-width: 100%;
@@ -6937,10 +6942,12 @@ html.flag-hide-final-photo #stage4-photo-card,
   overflow-x: clip;
 }
 #stage-welcome {
-  padding: 20px 16px 40px;
+  padding: 16px 16px 40px;
   display: flex;
   flex-direction: column;
   gap: 18px;
+  background: #F4F6FA;
+  min-height: calc(100vh - 64px);
 }
 #stage-welcome[hidden] {
   display: none !important;
@@ -6948,40 +6955,28 @@ html.flag-hide-final-photo #stage4-photo-card,
 .wc-chat-wrap {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 12px;
 }
-.wc-bot-head {
+.wc-bot-group {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  align-items: flex-start;
+  gap: 10px;
 }
-.wc-bot-avatar {
-  width: 28px;
-  height: 28px;
-  border-radius: 999px;
-  background: #182232;
-  color: #FFFFFF;
-  font-size: 12px;
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-.wc-bot-name {
-  font-size: 13px;
-  font-weight: 700;
-  color: #111827;
+.wc-bubble-line {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
 }
 .wc-bubble {
-  background: #F8FAFC;
+  background: #FFFFFF;
   border: 1px solid #E5E7EB;
   border-radius: 4px 16px 16px 16px;
-  padding: 16px 16px;
+  padding: 14px 16px;
   color: #111827;
-  font-size: 15px;
+  font-size: 14.5px;
   line-height: 1.58;
   word-break: keep-all;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
 }
 .wc-greeting-text {
   margin: 0;
@@ -6991,7 +6986,7 @@ html.flag-hide-final-photo #stage4-photo-card,
 .wc-status-sub {
   margin: 10px 0 0;
   padding-top: 10px;
-  border-top: 1px solid #E5E7EB;
+  border-top: 1px solid #EEF2F7;
   font-size: 13px;
   color: #4B5563;
   line-height: 1.45;
@@ -7000,34 +6995,37 @@ html.flag-hide-final-photo #stage4-photo-card,
   display: flex;
   flex-direction: column;
   gap: 10px;
+  padding-left: 46px;
 }
 .wc-choice-card {
   width: 100%;
   text-align: left;
   background: #FFFFFF;
-  border: 1px solid #E5E7EB;
+  border: 1px solid #E2E8F0;
   border-radius: 14px;
-  padding: 15px 16px;
+  padding: 14px 16px;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  transition: background-color .15s ease, border-color .15s ease;
+  transition: background-color .15s ease, border-color .15s ease, transform .12s ease;
   box-sizing: border-box;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
 }
 .wc-choice-card:hover {
   background: #F8FAFC;
   border-color: #CBD5E1;
 }
 .wc-choice-card.is-primary {
-  background: #182232;
-  border-color: #182232;
+  background: linear-gradient(135deg, #6366F1 0%, #4F46E5 100%);
+  border-color: #4F46E5;
   color: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.22);
 }
 .wc-choice-card.is-primary:hover {
-  background: #111827;
-  border-color: #111827;
+  background: linear-gradient(135deg, #4F46E5 0%, #4338CA 100%);
+  border-color: #4338CA;
 }
 .wc-choice-main {
   display: flex;
@@ -7608,16 +7606,22 @@ html.flag-hide-final-photo #stage4-photo-card,
 
     <main class="stage-viewport" id="stage-viewport">
 
-      <!-- V6.7: 파트너 초기 진입 환영 채팅 컨시어지 (#stage-welcome) -->
+      <!-- V6.8: 파트너 초기 진입 환영 채팅 컨시어지 (#stage-welcome · #stage-chat '고마워' UI 완전 통일) -->
       <section class="stage-pane" id="stage-welcome" hidden>
         <div class="wc-chat-wrap">
-          <div class="wc-bot-head">
-            <span class="wc-bot-avatar" aria-hidden="true">고</span>
-            <span class="wc-bot-name">고마워톡 캠페인 매니저</span>
-          </div>
-          <div class="wc-bubble">
-            <p class="wc-greeting-text" id="wc-greeting-text">안녕하세요, 파트너님! 고마워톡 캠페인 매니저입니다.&#10;오늘 어떤 작업부터 도와드릴까요?</p>
-            <p class="wc-status-sub" id="wc-status-sub" hidden></p>
+          <div class="chat-date-pill" id="wc-date-pill"></div>
+          <div class="chat-bot-group wc-bot-group">
+            <div class="chat-bot-avatar wc-bot-avatar" id="wc-bot-avatar" aria-hidden="true"></div>
+            <div class="chat-bot-col">
+              <div class="chat-bot-name wc-bot-name">고마워</div>
+              <div class="chat-bubble-line wc-bubble-line">
+                <div class="chat-bot-bubble wc-bubble">
+                  <p class="wc-greeting-text" id="wc-greeting-text">안녕하세요, 파트너님!&#10;오늘 어떤 작업부터 도와드릴까요?</p>
+                  <p class="wc-status-sub" id="wc-status-sub" hidden></p>
+                </div>
+                <span class="chat-time wc-chat-time" id="wc-chat-time"></span>
+              </div>
+            </div>
           </div>
         </div>
         <div class="wc-choices" id="wc-choices">
@@ -11495,6 +11499,10 @@ function goStage(n) {
     shellEl.classList.toggle('is-phase-b', n === 3);
     shellEl.classList.toggle('is-partner-hub-stage', isPartnerHubOrEdit);
     shellEl.classList.toggle('is-hub-only-stage', n === 'welcome' || n === 'hub');
+    shellEl.classList.toggle('is-welcome-stage', n === 'welcome');
+  }
+  if ($('#btn-header-back')) {
+    $('#btn-header-back').hidden = (n === 'welcome');
   }
 
   ['welcome', 'hub', 'self-edit', 'intro', 'mode', 'brain', 'quick', 1, 2, 3, 4, 5].forEach(k => {
@@ -19064,15 +19072,28 @@ function getWelcomeConciergeSummary() {
 }
 
 function renderWelcomeConcierge() {
+  const datePillEl = $('#wc-date-pill');
+  const avatarEl = $('#wc-bot-avatar');
+  const timeEl = $('#wc-chat-time');
   const greetEl = $('#wc-greeting-text');
   const subEl = $('#wc-status-sub');
   const hubSubEl = $('#wc-hub-sub');
   const resumeBtn = $('#btn-wc-resume-draft');
   const resumeSubEl = $('#wc-resume-sub');
 
+  if (datePillEl && typeof formatKoreanDateCapsule === 'function') {
+    datePillEl.textContent = formatKoreanDateCapsule();
+  }
+  if (avatarEl && typeof getManagerAvatarSvg === 'function') {
+    avatarEl.innerHTML = getManagerAvatarSvg(36);
+  }
+  if (timeEl && typeof formatKoreanTimeNow === 'function') {
+    timeEl.textContent = formatKoreanTimeNow();
+  }
+
   const partnerName = resolvePartnerDisplayNameForWelcome();
   if (greetEl) {
-    greetEl.textContent = '안녕하세요, ' + partnerName + '님! 고마워톡 캠페인 매니저입니다.\n오늘 어떤 작업부터 도와드릴까요?';
+    greetEl.textContent = '안녕하세요, ' + partnerName + '님!\n오늘 어떤 작업부터 도와드릴까요?';
   }
 
   const summary = getWelcomeConciergeSummary();
@@ -19126,6 +19147,11 @@ function openWelcomeConciergeStage() {
   if ($('#consult-app')) $('#consult-app').hidden = false;
   renderWelcomeConcierge();
   goStage('welcome');
+  if ($('#mobile-shell')) $('#mobile-shell').classList.add('is-welcome-stage');
+  if ($('#btn-header-back')) {
+    $('#btn-header-back').hidden = true;
+    $('#btn-header-back').classList.add('is-placeholder');
+  }
   syncHeaderBadge();
   syncFloatingWidgetVisibility();
   return { route: 'welcome' };
@@ -19704,6 +19730,101 @@ function capturePartnerModeScrollAnchor(tabKey, fromMode) {
   return { tab, fromMode: mode, anchorKey: fallbackAnchor, withinRatio: 0, scrollRatio };
 }
 
+function normalizePartnerAccordionKey(key) {
+  const raw = String(key || '').trim().toLowerCase();
+  if (raw === 'landing' || raw === 'block1' || raw === 'sec1') return 'sec1';
+  if (raw === 'block2' || raw === 'sec2') return 'sec2';
+  if (raw === 'block3' || raw === 'sec3') return 'sec3';
+  if (raw === 'block4' || raw === 'sec4') return 'sec4';
+  if (raw === 'block5' || raw === 'sec5') return 'sec5';
+  return 'thumb';
+}
+
+function scrollPartnerAccordionIntoView(accEl) {
+  if (!accEl || typeof accEl.getBoundingClientRect !== 'function') return 0;
+  const vp = getPartnerScrollContainer();
+  if (!vp) return 0;
+  const vpRect = (typeof vp.getBoundingClientRect === 'function') ? (vp.getBoundingClientRect() || { top: 0 }) : { top: 0 };
+  const vpTop = Number(vpRect.top) || 0;
+  const barOffset = getPartnerControlBarOffset();
+  const tRect = accEl.getBoundingClientRect() || { top: 0 };
+  const nextTop = (Number(vp.scrollTop) || 0) + ((Number(tRect.top) || 0) - vpTop) - barOffset;
+  return setPartnerScrollTopInstant(vp, nextTop);
+}
+
+function openExclusivePartnerAccordion(targetKey, opts) {
+  const options = opts || {};
+  const secKey = normalizePartnerAccordionKey(targetKey);
+  const anchorKey = secKey === 'thumb' ? 'thumb' : ('block' + secKey.slice(3));
+  const container = $('#pe-sec-landing');
+  let cards = (container && typeof container.querySelectorAll === 'function')
+    ? Array.from(container.querySelectorAll('details.pe-acc-card'))
+    : [];
+  if (!cards.length) {
+    const pane = $('#pe-edit-tab1');
+    if (pane && typeof pane.querySelectorAll === 'function') {
+      cards = Array.from(pane.querySelectorAll('details.pe-acc-card'));
+    }
+    if (!cards.length && pane && typeof pane.querySelector === 'function') {
+      const anchorKeys = ['thumb', 'block1', 'block2', 'block3', 'block4', 'block5'];
+      const byKey = {};
+      anchorKeys.forEach(k => {
+        const el = pane.querySelector('details[data-pe-edit-anchor="' + k + '"]');
+        if (el) {
+          byKey[k] = el;
+          cards.push(el);
+        }
+      });
+      const directTarget = byKey[anchorKey] || cards[0] || null;
+      cards.forEach(el => {
+        el.open = (el === directTarget);
+      });
+      if (options.scrollIntoView && directTarget) {
+        scrollPartnerAccordionIntoView(directTarget);
+      }
+      return directTarget;
+    }
+  }
+  if (!cards.length) return null;
+  const target = cards.find(el =>
+    String((el.dataset && el.dataset.peSection) || '') === secKey ||
+    String((el.dataset && el.dataset.peEditAnchor) || '') === anchorKey
+  ) || cards[0];
+  cards.forEach(el => {
+    el.open = (el === target);
+  });
+  if (options.scrollIntoView && target) {
+    scrollPartnerAccordionIntoView(target);
+  }
+  return target;
+}
+
+function bindPartnerExclusiveAccordions() {
+  const container = $('#pe-sec-landing');
+  if (!container || container.dataset.exclusiveBound === '1') return;
+  container.dataset.exclusiveBound = '1';
+  container.addEventListener('click', ev => {
+    const summary = ev.target && ev.target.closest ? ev.target.closest('summary.pe-acc-summary') : null;
+    if (!summary) return;
+    const card = summary.parentElement;
+    if (!card || !card.matches || !card.matches('details.pe-acc-card')) return;
+    ev.preventDefault();
+    const wasOpen = !!card.open;
+    const cards = Array.from(container.querySelectorAll('details.pe-acc-card'));
+    if (wasOpen) {
+      card.open = false;
+      return;
+    }
+    cards.forEach(el => {
+      el.open = (el === card);
+    });
+    scrollPartnerAccordionIntoView(card);
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(() => scrollPartnerAccordionIntoView(card));
+    }
+  });
+}
+
 function applyPartnerModeScrollAnchor(tabKey, toMode, anchorInfo) {
   const tab = normalizePartnerEditTabKey(tabKey);
   const mode = (toMode === 'edit') ? 'edit' : 'preview';
@@ -19722,15 +19843,11 @@ function applyPartnerModeScrollAnchor(tabKey, toMode, anchorInfo) {
     const pane = $('#pe-edit-' + tab);
     if (tab === 'tab1') {
       if (anchorKey === 'thumb' && withinRatio < 0.25) {
-        const thumbCard = pane && pane.querySelector ? pane.querySelector('details[data-pe-edit-anchor="thumb"]') : null;
-        if (thumbCard) thumbCard.open = true;
+        openExclusivePartnerAccordion('thumb');
         return { ok: true, anchorKey: 'thumb', scrollTop: setPartnerScrollTopInstant(vp, 0) };
       }
-      const openKey = (anchorKey === 'landing') ? 'block1' : anchorKey;
-      if (pane && pane.querySelector && /^block[1-5]$|^thumb$/.test(openKey)) {
-        const detailsEl = pane.querySelector('details[data-pe-edit-anchor="' + openKey + '"]');
-        if (detailsEl) detailsEl.open = true;
-      }
+      const openKey = (anchorKey === 'landing') ? 'block1' : (anchorKey || 'thumb');
+      openExclusivePartnerAccordion(openKey);
       let targetEl = null;
       if (pane && pane.querySelector && anchorKey) {
         if (anchorKey === 'landing') {
@@ -20123,6 +20240,8 @@ function setPartnerEditViewMode(mode, opts) {
 
   if (nextMode === 'preview') {
     refreshActivePartnerPreviewTab();
+  } else if (nextMode === 'edit' && activeTab === 'tab1' && !(shouldSyncScroll && capturedAnchor)) {
+    openExclusivePartnerAccordion('thumb');
   }
   if (shouldSyncScroll && capturedAnchor) {
     if (nextMode === 'preview' && activeTab === 'tab1') {
@@ -20276,18 +20395,18 @@ function renderPartnerSelfEditor() {
       '</details>' +
       '<div class="pe-common-section-title is-landing" id="pe-edit-title-landing" data-pe-edit-anchor="landing">신청페이지</div>' +
       '<details class="pe-acc-card" data-pe-edit-anchor="block1" data-pe-section="sec1">' +
-        '<summary class="pe-acc-summary">1단 · 히어로</summary>' +
+        '<summary class="pe-acc-summary">1단 · 첫 화면</summary>' +
         '<div class="pe-acc-body">' +
-          '<div class="pe-field"><div class="pe-label-row"><label for="pe-b1-tag">히어로 상단 배지</label><span class="pe-guide">권장 18자 이내</span></div>' +
+          '<div class="pe-field"><div class="pe-label-row"><label for="pe-b1-tag">첫 화면 상단 배지</label><span class="pe-guide">권장 18자 이내</span></div>' +
             '<input type="text" class="pe-input" id="pe-b1-tag" value="' + esc(b1.tag || thumb.badge || '') + '"></div>' +
-          '<div class="pe-field"><div class="pe-label-row"><label for="pe-b1-title">히어로 대제목</label><span class="pe-guide">모바일 2줄 권장 (26자 이내)</span></div>' +
+          '<div class="pe-field"><div class="pe-label-row"><label for="pe-b1-title">첫 화면 대제목</label><span class="pe-guide">모바일 2줄 권장 (26자 이내)</span></div>' +
             '<textarea class="pe-textarea" id="pe-b1-title" rows="2">' + esc(b1.title || thumb.headline || '') + '</textarea></div>' +
-          '<div class="pe-field"><div class="pe-label-row"><label for="pe-b1-sub">히어로 부제</label><span class="pe-guide">권장 45자 이내</span></div>' +
+          '<div class="pe-field"><div class="pe-label-row"><label for="pe-b1-sub">첫 화면 부제</label><span class="pe-guide">권장 45자 이내</span></div>' +
             '<textarea class="pe-textarea" id="pe-b1-sub" rows="2">' + esc(b1.subtitle || thumb.subtext || '') + '</textarea></div>' +
         '</div>' +
       '</details>' +
       '<details class="pe-acc-card" data-pe-edit-anchor="block2" data-pe-section="sec2">' +
-        '<summary class="pe-acc-summary">2단 · 공감·고민</summary>' +
+        '<summary class="pe-acc-summary">2단 · 공감 포인트</summary>' +
         '<div class="pe-acc-body">' +
           '<div class="pe-field"><div class="pe-label-row"><label for="pe-b2-title">2단 제목</label><span class="pe-guide">권장 24자 이내</span></div>' +
             '<input type="text" class="pe-input" id="pe-b2-title" value="' + esc(b2.title || '') + '"></div>' +
@@ -20302,30 +20421,30 @@ function renderPartnerSelfEditor() {
         '</div>' +
       '</details>' +
       '<details class="pe-acc-card" data-pe-edit-anchor="block3" data-pe-section="sec3">' +
-        '<summary class="pe-acc-summary">3단 · 핵심 가이드</summary>' +
+        '<summary class="pe-acc-summary">3단 · 핵심 포인트</summary>' +
         '<div class="pe-acc-body">' +
           '<div class="pe-field"><div class="pe-label-row"><label for="pe-b3-title">3단 제목</label></div>' +
             '<input type="text" class="pe-input" id="pe-b3-title" value="' + esc(b3.title || '') + '"></div>' +
           b3Points.map((pt, idx) =>
-            '<div class="pe-field"><div class="pe-label-row"><label>핵심 가이드 ' + (idx + 1) + '</label></div>' +
+            '<div class="pe-field"><div class="pe-label-row"><label>핵심 포인트 ' + (idx + 1) + '</label></div>' +
             '<textarea class="pe-textarea" rows="2" data-pe-b3-point="' + idx + '">' + esc(pt || '') + '</textarea></div>'
           ).join('') +
         '</div>' +
       '</details>' +
       '<details class="pe-acc-card" data-pe-edit-anchor="block4" data-pe-section="sec4">' +
-        '<summary class="pe-acc-summary">4단 · 전문가 소개</summary>' +
+        '<summary class="pe-acc-summary">4단 · 브랜드 소개</summary>' +
         '<div class="pe-acc-body">' +
           '<div class="pe-field"><div class="pe-label-row"><label for="pe-b4-title">4단 제목</label></div>' +
             '<input type="text" class="pe-input" id="pe-b4-title" value="' + esc(b4.title || '') + '"></div>' +
-          '<div class="pe-field"><div class="pe-label-row"><label for="pe-b4-name">전문가 성함</label></div>' +
+          '<div class="pe-field"><div class="pe-label-row"><label for="pe-b4-name">브랜드 · 대표자명</label></div>' +
             '<input type="text" class="pe-input" id="pe-b4-name" value="' + esc(prof.name || '') + '"></div>' +
           '<div class="pe-field"><div class="pe-label-row"><label for="pe-b4-role">직함 · 역할</label></div>' +
             '<input type="text" class="pe-input" id="pe-b4-role" value="' + esc(prof.role || '') + '"></div>' +
-          '<div class="pe-field"><div class="pe-label-row"><label for="pe-b4-bio">전문가 소개 · 약력</label></div>' +
+          '<div class="pe-field"><div class="pe-label-row"><label for="pe-b4-bio">브랜드 · 소개 내용</label></div>' +
             '<textarea class="pe-textarea" id="pe-b4-bio" rows="3">' + esc(prof.bio || '') + '</textarea></div>' +
           '<div class="pe-field"><div class="pe-label-row"><label for="pe-b4-badges">주요 이력 배지 (줄바꿈 구분)</label></div>' +
             '<textarea class="pe-textarea" id="pe-b4-badges" rows="2">' + esc(pBadges.join('\n')) + '</textarea></div>' +
-          '<div class="pe-field"><div class="pe-label-row"><label for="pe-b4-quote">전문가 한마디</label></div>' +
+          '<div class="pe-field"><div class="pe-label-row"><label for="pe-b4-quote">브랜드 한마디</label></div>' +
             '<input type="text" class="pe-input" id="pe-b4-quote" value="' + esc(prof.quote || '') + '"></div>' +
         '</div>' +
       '</details>' +
@@ -20338,6 +20457,8 @@ function renderPartnerSelfEditor() {
             '<input type="text" class="pe-input" id="pe-b5-arrow" value="' + esc(b5.arrow_text || '') + '"></div>' +
         '</div>' +
       '</details>';
+
+    bindPartnerExclusiveAccordions();
 
     const titleInp = $('#pe-admin-title');
     if (titleInp) {

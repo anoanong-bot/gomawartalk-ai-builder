@@ -668,9 +668,9 @@ async function run() {
   }
   assert(compiled, 'InterviewBot.html, LandingBuilder.html & RagInterviewEngine.js compile cleanly in V8');
   assert(
-    lbHtml.includes('고마워톡 조종석 <small>V6.7</small>') &&
-    lbHtml.includes('V6.7 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'),
-    'LandingBuilder.html updates cockpit version badge and secondary hint to V6.7'
+    lbHtml.includes('고마워톡 조종석 <small>V6.8</small>') &&
+    lbHtml.includes('V6.8 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'),
+    'LandingBuilder.html updates cockpit version badge and secondary hint to V6.8'
   );
 
   // ──────────────────────────────────────────────────────────────────────────

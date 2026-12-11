@@ -15,17 +15,17 @@
 
 <style>
 :root {
-  --gmt-purple: #6342E8;
-  --gmt-purple-dk: #5336D6;
-  --gmt-purple-btn: #583CF0;
-  --gmt-navy: #2C3553;
-  --gmt-navy-dk: #1F2740;
-  --gmt-lilac: #F2EEFF;
-  --gmt-lilac-bd: #D9CEFF;
-  --gmt-bg: #F5F4F9;
-  --blue: #583CF0;
-  --blue-dk: #5336D6;
-  --blue-lt: #F2EEFF;
+  --gmt-purple: #182232;
+  --gmt-purple-dk: #0F172A;
+  --gmt-purple-btn: #182232;
+  --gmt-navy: #182232;
+  --gmt-navy-dk: #0F172A;
+  --gmt-lilac: #F1F5F9;
+  --gmt-lilac-bd: #CBD5E1;
+  --gmt-bg: #F8FAFC;
+  --blue: #182232;
+  --blue-dk: #0F172A;
+  --blue-lt: #F1F5F9;
   --kakao-yellow: #FEE500;
   --kakao-text: #191919;
   --green: #059669;
@@ -6913,22 +6913,131 @@ html.flag-hide-final-photo #stage4-photo-card,
   color: #1E293B;
   resize: vertical;
 }
-/* ═════════ V6.7 파트너 환영 채팅 컨시어지(#stage-welcome) · 내 캠페인 함(#stage-hub) · 셀프 수정 에디터(#stage-self-edit) ═════════ */
-#mobile-shell.is-partner-hub-stage .flt-launcher,
-#mobile-shell:has(#stage-welcome:not([hidden])) .flt-launcher,
-#mobile-shell:has(#stage-hub:not([hidden])) .flt-launcher,
-#mobile-shell:has(#stage-self-edit:not([hidden])) .flt-launcher {
+/* ═════════ V6.9 전 화면 52px 1줄 공통 헤더 · #182232 다크 네이비 원톤 · #flt-launcher 완전 제거 ═════════ */
+#flt-launcher,
+.flt-launcher,
+#mobile-shell .flt-launcher,
+#mobile-shell.is-kgm-active .flt-launcher,
+#mobile-shell.is-kgm-active.is-phase-b .flt-launcher,
+#mobile-shell.is-partner-hub-stage .flt-launcher {
   display: none !important;
-}
-#mobile-shell.is-hub-only-stage #btn-top-campaign-hub,
-#mobile-shell:has(#stage-welcome:not([hidden])) #btn-top-campaign-hub,
-#mobile-shell:has(#stage-hub:not([hidden])) #btn-top-campaign-hub {
-  display: none !important;
-}
-#mobile-shell.is-welcome-stage #btn-header-back,
-#mobile-shell:has(#stage-welcome:not([hidden])) #btn-header-back {
   visibility: hidden !important;
   pointer-events: none !important;
+}
+#kgm-chat-header.v46-process-header .app-header-top {
+  display: grid;
+  grid-template-columns: minmax(96px, 1fr) auto minmax(96px, 1fr);
+  align-items: center;
+  height: 52px;
+  padding: 0 12px;
+  gap: 6px;
+  box-sizing: border-box;
+}
+#kgm-chat-header.v46-process-header #btn-header-back {
+  grid-column: 1;
+  justify-self: start;
+  width: auto;
+  min-width: 0;
+  height: 34px;
+  padding: 0 4px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #334155;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+}
+#kgm-chat-header.v46-process-header #btn-header-back:hover,
+#kgm-chat-header.v46-process-header #btn-header-back:active {
+  background: #F1F5F9;
+  color: #111827;
+}
+#kgm-chat-header.v46-process-header #btn-header-back.is-placeholder,
+#mobile-shell.is-welcome-stage #btn-header-back,
+#mobile-shell:has(#stage-welcome:not([hidden])) #btn-header-back {
+  display: inline-flex !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+.hdr-unified-title {
+  grid-column: 2;
+  justify-self: center;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #111827;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  text-align: center;
+}
+#kgm-chat-header.v46-process-header .header-btns {
+  grid-column: 3;
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+#kgm-chat-header.v46-process-header #hdr-process-nav {
+  display: none !important;
+}
+#kgm-chat-header.v46-process-header .hdr-bottom-gauge {
+  width: 100%;
+  margin: 0;
+  height: 2px;
+  background: #E2E8F0;
+  overflow: hidden;
+}
+#kgm-chat-header.v46-process-header .hdr-bottom-gauge .stage-bar-fill {
+  height: 100%;
+  background: #182232;
+  transition: width 0.28s ease;
+}
+.hub-meta-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 24px;
+}
+.hub-meta-bar[hidden] { display: none !important; }
+.chat-bot-bubble strong,
+.kgm-bubble strong,
+.kw-accent,
+.hl {
+  color: #182232;
+  font-weight: 700;
+}
+.gemini-send-btn {
+  background: #182232;
+}
+.gemini-send-btn:hover:not(:disabled) {
+  background: #0F172A;
+}
+.gemini-send-btn.is-loading {
+  color: #182232;
+}
+.sheet-ta:focus {
+  border-color: #182232;
+  box-shadow: 0 0 0 3px rgba(24, 34, 50, 0.12);
+}
+.sheet-example-toggle:hover,
+.sheet-example-btn:hover {
+  border-color: #182232;
+  color: #182232;
+  background: #F1F5F9;
+}
+#stage-self-edit .pe-mirror-wrap {
+  padding-bottom: 180px;
 }
 #stage-welcome, #stage-hub, #stage-self-edit {
   width: 100%;
@@ -6942,12 +7051,14 @@ html.flag-hide-final-photo #stage4-photo-card,
   overflow-x: clip;
 }
 #stage-welcome {
-  padding: 16px 16px 40px;
+  padding: 14px 16px calc(36px + env(safe-area-inset-bottom, 0px));
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  background: #F4F6FA;
-  min-height: calc(100vh - 64px);
+  gap: 14px;
+  background: #F8FAFC;
+  min-height: calc(100vh - 52px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 #stage-welcome[hidden] {
   display: none !important;
@@ -7018,14 +7129,14 @@ html.flag-hide-final-photo #stage4-photo-card,
   border-color: #CBD5E1;
 }
 .wc-choice-card.is-primary {
-  background: linear-gradient(135deg, #6366F1 0%, #4F46E5 100%);
-  border-color: #4F46E5;
+  background: #182232;
+  border-color: #182232;
   color: #FFFFFF;
-  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.22);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
 }
 .wc-choice-card.is-primary:hover {
-  background: linear-gradient(135deg, #4F46E5 0%, #4338CA 100%);
-  border-color: #4338CA;
+  background: #0F172A;
+  border-color: #0F172A;
 }
 .wc-choice-main {
   display: flex;
@@ -7057,7 +7168,7 @@ html.flag-hide-final-photo #stage4-photo-card,
   flex-shrink: 0;
 }
 .wc-choice-card.is-primary .wc-choice-arrow {
-  color: #E5E7EB;
+  color: #94A3B8;
 }
 .hub-back-welcome-btn {
   background: transparent;
@@ -7564,8 +7675,9 @@ html.flag-hide-final-photo #stage4-photo-card,
   <section id="consult-app" hidden>
     <header class="app-header v46-process-header" id="kgm-chat-header">
       <div class="app-header-top">
-        <button type="button" class="btn-header-back is-placeholder" id="btn-header-back" aria-label="이전 단계">‹</button>
-        <div class="hdr-process-nav" id="hdr-process-nav" aria-label="캠페인 진행 단계">
+        <button type="button" class="btn-header-back is-placeholder" id="btn-header-back" aria-label="처음으로 돌아가기">← 처음으로</button>
+        <div class="hdr-unified-title" id="hdr-unified-title">고마워톡</div>
+        <div class="hdr-process-nav" id="hdr-process-nav" aria-label="캠페인 진행 단계" hidden>
           <span class="hdr-proc-pill is-active" id="hdr-proc-step0">① 소개</span>
           <span class="hdr-proc-conn" id="hdr-proc-conn0" aria-hidden="true"></span>
           <span class="hdr-proc-pill" id="hdr-proc-step1">② 방향 잡기</span>
@@ -7573,7 +7685,6 @@ html.flag-hide-final-photo #stage4-photo-card,
           <span class="hdr-proc-pill is-step2" id="hdr-proc-step2">③ 채우기 1~5</span>
         </div>
         <div class="header-btns">
-          <button type="button" class="hbtn hbtn-hub" id="btn-top-campaign-hub" title="내 캠페인 함 열기">내 캠페인 함</button>
           <button type="button" class="hbtn" id="btn-top-ai-cfg" hidden>🔑 AI</button>
           <button type="button" class="hbtn hdr-reset-icon" id="btn-reset" aria-label="처음 화면으로 돌아가기" title="처음 화면으로">✕</button>
         </div>
@@ -7654,12 +7765,10 @@ html.flag-hide-final-photo #stage4-photo-card,
         </footer>
       </section>
 
-      <!-- V6.5: 내 캠페인 함 초미니멀 2톤 아코디언 (#stage-hub) & 파트너 5대 탭 원바·스마트 CTA (#stage-self-edit) -->
+      <!-- V6.9: 내 캠페인 함 초미니멀 2톤 아코디언 (#stage-hub) & 파트너 5대 탭 원바·스마트 CTA (#stage-self-edit) -->
       <section class="stage-pane" id="stage-hub" hidden>
         <div class="hub-hero-bar">
-          <div class="hub-title-row">
-            <button type="button" class="hub-back-welcome-btn" id="btn-hub-back-welcome" title="환영 화면으로 돌아가기">← 처음으로</button>
-            <h2 class="hub-title">내 캠페인 함</h2>
+          <div class="hub-meta-bar" id="hub-meta-bar">
             <span class="hub-team-pill" id="hub-team-pill" hidden>PRO 팀 공유</span>
           </div>
           <button type="button" class="hub-new-btn" id="btn-hub-new-campaign">+ 새 캠페인 만들기</button>
@@ -8798,98 +8907,71 @@ function renderHeaderProcessBar() {
   const fill = $('#stage-progress-fill');
 
   const st = ST.stage;
-  // [V6.7] 환영 컨시어지(#stage-welcome), 내 캠페인 함(#stage-hub), 캠페인 보기·수정(#stage-self-edit) 화면에서는 새 인터뷰용 스텝 인디케이터 숨김
   const isNonInterviewStage = (st === 'welcome' || st === 'hub' || st === 'self-edit');
   if (hdrEl) hdrEl.classList.toggle('is-partner-hub-mode', isNonInterviewStage);
+  // [V6.9] 전 화면 1줄 공통 헤더 통일: 보라색 단계 알약(#hdr-process-nav)은 항상 숨기고 하단 2px 다크 네이비 진행률 바로 대체
   if (navWrap) {
-    navWrap.hidden = isNonInterviewStage;
-    navWrap.style.display = isNonInterviewStage ? 'none' : '';
+    navWrap.hidden = true;
+    navWrap.style.display = 'none';
   }
   if (isNonInterviewStage) {
     if (gauge) gauge.hidden = true;
     return;
   }
 
-  if (!s1 || !s2) return;
-
-  const showIntro = !!INTERVIEW_FEATURE_FLAGS.SHOW_INTRO_SECTION;
-  if (s0) s0.hidden = !showIntro;
-  if (conn0) conn0.hidden = !showIntro;
-  const s1Num = showIntro ? '② ' : '① ';
-  const s2Num = showIntro ? '③ ' : '② ';
-
+  if (gauge) gauge.hidden = false;
   if (st === 'intro' || st === 'mode') {
-    if (s0) { s0.className = 'hdr-proc-pill is-active'; s0.textContent = '① 소개'; }
-    if (conn0) conn0.className = 'hdr-proc-conn';
-    s1.className = 'hdr-proc-pill';
-    s1.textContent = s1Num + '방향 잡기';
-    if (conn) conn.className = 'hdr-proc-conn';
-    s2.className = 'hdr-proc-pill is-step2';
-    s2.textContent = s2Num + '채우기 1~5';
-    if (gauge) gauge.hidden = true;
+    if (fill) fill.style.width = '8%';
     return;
   }
-
   if (st === 'brain' || st === 1 || st === 2) {
-    if (s0) { s0.className = 'hdr-proc-pill is-done'; s0.textContent = '✓ 소개'; }
-    if (conn0) conn0.className = 'hdr-proc-conn is-done';
-    s1.className = 'hdr-proc-pill is-active';
-    s1.textContent = s1Num + '방향 잡기';
-    if (conn) conn.className = 'hdr-proc-conn';
-    s2.className = 'hdr-proc-pill is-step2';
-    s2.textContent = s2Num + '채우기 1~5';
-    if (gauge) gauge.hidden = true;
+    if (fill) fill.style.width = (ST.phaseAMode === 'confirm' ? '22%' : '14%');
     return;
   }
-
   if (st === 3) {
     const qn = Math.max(1, Math.min(5, Number(ST.qNum) || 1));
-    if (s0) { s0.className = 'hdr-proc-pill is-done'; s0.textContent = '✓ 소개'; }
-    if (conn0) conn0.className = 'hdr-proc-conn is-done';
-    s1.className = 'hdr-proc-pill is-done';
-    s1.textContent = '✓ 방향 잡기';
-    if (conn) conn.className = 'hdr-proc-conn is-done';
-    s2.className = 'hdr-proc-pill is-step2 is-active';
-    s2.textContent = s2Num + '채우기 ' + qn + '/5';
-    if (gauge) gauge.hidden = false;
     if (fill) fill.style.width = Math.round((qn / 5) * 100) + '%';
     return;
   }
-
   if (st === 'quick') {
     const qk = Math.max(1, Math.min(3, Number(ST.quickStep) || 1));
-    if (s0) { s0.className = 'hdr-proc-pill is-done'; s0.textContent = '✓ 소개'; }
-    if (conn0) conn0.className = 'hdr-proc-conn is-done';
-    s1.className = 'hdr-proc-pill is-done';
-    s1.textContent = '✓ 방향 잡기';
-    if (conn) conn.className = 'hdr-proc-conn is-done';
-    s2.className = 'hdr-proc-pill is-step2 is-active';
-    s2.textContent = '● 퀵 ' + qk + '/3';
-    if (gauge) gauge.hidden = false;
     if (fill) fill.style.width = Math.round((qk / 3) * 100) + '%';
     return;
   }
-
-  // Stage 4(브랜드 확인) & Stage 5(최종 요약/완료)
-  if (s0) { s0.className = 'hdr-proc-pill is-done'; s0.textContent = '✓ 소개'; }
-  if (conn0) conn0.className = 'hdr-proc-conn is-done';
-  s1.className = 'hdr-proc-pill is-done';
-  s1.textContent = '✓ 방향 잡기';
-  if (conn) conn.className = 'hdr-proc-conn is-done';
-  s2.className = 'hdr-proc-pill is-step2 is-done';
-  s2.textContent = '✓ 채우기 완료';
-  if (gauge) gauge.hidden = false;
   if (fill) fill.style.width = '100%';
 }
 
 function syncHeaderBadge() {
   renderHeaderProcessBar();
+  const st = ST.stage;
+  const titleEl = $('#hdr-unified-title');
+  if (titleEl) {
+    if (st === 'welcome') titleEl.textContent = '고마워톡';
+    else if (st === 'hub') titleEl.textContent = '내 캠페인 함';
+    else if (st === 'self-edit') titleEl.textContent = '시안 확인 · 수정';
+    else titleEl.textContent = '새 캠페인 만들기';
+  }
+  const hdrBack = $('#btn-header-back');
+  if (hdrBack) {
+    hdrBack.hidden = false;
+    if (st === 'welcome') {
+      hdrBack.classList.add('is-placeholder');
+      hdrBack.textContent = '← 처음으로';
+      hdrBack.setAttribute('aria-label', '처음으로 돌아가기');
+    } else if (st === 'self-edit' && ST.selfEdit && ST.selfEdit.entrySource === 'hub') {
+      hdrBack.classList.remove('is-placeholder');
+      hdrBack.textContent = '← 내 캠페인 함';
+      hdrBack.setAttribute('aria-label', '내 캠페인 함으로 돌아가기');
+    } else {
+      hdrBack.classList.remove('is-placeholder');
+      hdrBack.textContent = '← 처음으로';
+      hdrBack.setAttribute('aria-label', '처음으로 돌아가기');
+    }
+  }
   const topHubBtn = $('#btn-top-campaign-hub');
   if (topHubBtn) {
-    const hideTopHub = (ST.stage === 'welcome' || ST.stage === 'hub');
-    topHubBtn.hidden = hideTopHub;
-    topHubBtn.style.display = hideTopHub ? 'none' : '';
-    topHubBtn.textContent = (ST.stage === 'self-edit') ? '← 내 캠페인 함' : '내 캠페인 함';
+    topHubBtn.hidden = true;
+    topHubBtn.style.display = 'none';
   }
   const badge = $('#partner-badge');
   if (!badge) return;
@@ -11321,6 +11403,15 @@ function handlePopstateBack() {
   }
 }
 
+function hasInterviewUserProgress() {
+  if (ST.submitted) return false;
+  if (Array.isArray(ST.phaseAHistory) && ST.phaseAHistory.some(m => m && m.role === 'user' && String(m.text || m.content || '').trim().length > 0)) return true;
+  if (ST.answers && Object.values(ST.answers).some(v => String(v || '').trim().length > 0)) return true;
+  if (ST.stage === 3 && Number(ST.qNum) > 1) return true;
+  if (ST.stage === 4 || ST.stage === 5) return true;
+  return false;
+}
+
 function handleHeaderBackClick(fromPopstate) {
   // 1) 열려 있는 팝업/모달이 있으면 최우선으로 해당 팝업만 닫기 (뒤로가기 단계 이탈 금지!)
   const exitModal = $('#exit-confirm-modal');
@@ -11344,6 +11435,50 @@ function handleHeaderBackClick(fromPopstate) {
   }
 
   cancelActiveChatSequence();
+
+  // [V6.9] 전 화면 통합 좌측 복귀 동선
+  if (ST.stage === 'hub') {
+    openWelcomeConciergeStage();
+    return;
+  }
+  if (ST.stage === 'self-edit') {
+    const leaveTarget = (ST.selfEdit && ST.selfEdit.entrySource === 'hub') ? 'hub' : 'welcome';
+    if (isPartnerSelfEditDirty()) {
+      const modal = $('#pe-paid-confirm-modal');
+      if (modal) {
+        $('#pe-modal-title').textContent = '수정 중인 내용이 있습니다';
+        $('#pe-modal-desc').textContent = leaveTarget === 'hub'
+          ? '저장하지 않고 내 캠페인 함으로 돌아가시겠습니까?\n입력한 수정 내용과 요청 메모는 저장되지 않습니다.'
+          : '저장하지 않고 처음 화면으로 돌아가시겠습니까?\n입력한 수정 내용과 요청 메모는 저장되지 않습니다.';
+        $('#btn-pe-modal-confirm').textContent = '저장 안 하고 나가기';
+        $('#btn-pe-modal-confirm').dataset.mode = 'leave_self_edit';
+        $('#btn-pe-modal-confirm').dataset.leaveTarget = leaveTarget;
+        modal.hidden = false;
+        return;
+      }
+    }
+    if (leaveTarget === 'hub') {
+      openCampaignHub(true);
+    } else {
+      openWelcomeConciergeStage();
+    }
+    return;
+  }
+  if (!fromPopstate && ST.stage !== 'welcome') {
+    if (hasInterviewUserProgress()) {
+      const modal = $('#pe-paid-confirm-modal');
+      if (modal) {
+        $('#pe-modal-title').textContent = '작성 중인 내용이 있습니다';
+        $('#pe-modal-desc').textContent = '처음 화면으로 돌아가시겠습니까?\n진행 중인 인터뷰 내용은 저장되지 않습니다.';
+        $('#btn-pe-modal-confirm').textContent = '처음으로 돌아가기';
+        $('#btn-pe-modal-confirm').dataset.mode = 'leave_chat_to_welcome';
+        modal.hidden = false;
+        return;
+      }
+    }
+    openWelcomeConciergeStage();
+    return;
+  }
 
   // 2) 단계별 안전 역순 복귀 (채우기 5/5 -> 4/5 -> 3/5 -> 2/5 -> 1/5 -> ② 방향 잡기(대화·텍스트 100% 보존) -> ① 소개 -> 방식 선택 -> 최상위 종료 확인 모달)
   if (ST.stage === 5) {
@@ -11502,7 +11637,7 @@ function goStage(n) {
     shellEl.classList.toggle('is-welcome-stage', n === 'welcome');
   }
   if ($('#btn-header-back')) {
-    $('#btn-header-back').hidden = (n === 'welcome');
+    $('#btn-header-back').hidden = false;
   }
 
   ['welcome', 'hub', 'self-edit', 'intro', 'mode', 'brain', 'quick', 1, 2, 3, 4, 5].forEach(k => {
@@ -11576,15 +11711,7 @@ function goStage(n) {
 
   const hdrBack = $('#btn-header-back');
   if (hdrBack) {
-    const canShowMode = !!INTERVIEW_FEATURE_FLAGS.SHOW_CAMPAIGN_MODE_SELECTOR && isPaidTier(ST.quota && ST.quota.tier);
-    const canShowIntro = !!INTERVIEW_FEATURE_FLAGS.SHOW_INTRO_SECTION;
-    const isRoot =
-      (n === 'hub') ||
-      (n === 'self-edit') ||
-      (n === 'mode') ||
-      (n === 'intro' && !canShowMode) ||
-      (n === 'brain' && !canShowIntro && !canShowMode);
-    hdrBack.classList.toggle('is-placeholder', isRoot);
+    hdrBack.classList.toggle('is-placeholder', n === 'welcome');
   }
 
   pushNavHistoryState(n, n === 3 ? ST.qNum : 0);
@@ -19149,7 +19276,7 @@ function openWelcomeConciergeStage() {
   goStage('welcome');
   if ($('#mobile-shell')) $('#mobile-shell').classList.add('is-welcome-stage');
   if ($('#btn-header-back')) {
-    $('#btn-header-back').hidden = true;
+    $('#btn-header-back').hidden = false;
     $('#btn-header-back').classList.add('is-placeholder');
   }
   syncHeaderBadge();
@@ -19660,27 +19787,42 @@ function capturePartnerModeScrollAnchor(tabKey, fromMode) {
 
   if (tab === 'tab1' && mode === 'preview') {
     const anchors = ST.selfEdit.previewAnchors || {};
+    const sectionOffsets = ST.selfEdit.previewSectionOffsets || {};
     const iframe = $('#pe-landing-mirror-iframe');
     const iframeRect = (iframe && typeof iframe.getBoundingClientRect === 'function') ? (iframe.getBoundingClientRect() || { top: vpTop }) : { top: vpTop };
-    const localY = Math.max(0, focusY - (Number(iframeRect.top) || 0));
+    const peTopBar = $('#pe-top-control-bar');
+    const topBarBottom = (peTopBar && typeof peTopBar.getBoundingClientRect === 'function')
+      ? (Number((peTopBar.getBoundingClientRect() || {}).bottom) || (vpTop + barOffset))
+      : (vpTop + barOffset);
+    const localY = Math.max(0, (topBarBottom + 28) - (Number(iframeRect.top) || 0));
     const orderedKeys = ['thumb', 'landing', 'block1', 'block2', 'block3', 'block4', 'block5'];
-    const available = orderedKeys.filter(k => anchors[k] && typeof anchors[k].top === 'number');
+    const getAnchorTop = k => {
+      if (k === 'thumb' && typeof sectionOffsets.thumb === 'number') return sectionOffsets.thumb;
+      if (k.indexOf('block') === 0) {
+        const sk = 'sec' + k.slice(5);
+        if (typeof sectionOffsets[sk] === 'number') return sectionOffsets[sk];
+      }
+      return (anchors[k] && typeof anchors[k].top === 'number') ? anchors[k].top : null;
+    };
+    const available = orderedKeys.filter(k => typeof getAnchorTop(k) === 'number');
     if (scrollTop <= 16 && available.indexOf('thumb') !== -1) {
       return { tab, fromMode: mode, anchorKey: 'thumb', withinRatio: 0, scrollRatio, localY };
     }
     if (available.length) {
       let bestKey = available[0];
-      let bestAnchor = anchors[bestKey];
+      let bestTop = getAnchorTop(bestKey);
+      let bestAnchor = anchors[bestKey] || { top: bestTop, height: 220 };
       for (let i = 0; i < available.length; i++) {
         const k = available[i];
-        const a = anchors[k];
-        if (localY >= a.top - 10) {
+        const topVal = getAnchorTop(k);
+        if (localY >= topVal - 10) {
           bestKey = k;
-          bestAnchor = a;
+          bestTop = topVal;
+          bestAnchor = anchors[k] || { top: topVal, height: 220 };
         }
       }
       const withinRatio = bestAnchor && bestAnchor.height > 0
-        ? Math.max(0, Math.min(1, (localY - bestAnchor.top) / bestAnchor.height))
+        ? Math.max(0, Math.min(1, (localY - bestTop) / bestAnchor.height))
         : 0;
       return { tab, fromMode: mode, anchorKey: bestKey, withinRatio, scrollRatio, localY };
     }
@@ -19874,23 +20016,34 @@ function applyPartnerModeScrollAnchor(tabKey, toMode, anchorInfo) {
   } else {
     if (tab === 'tab1') {
       const anchors = ST.selfEdit.previewAnchors || {};
+      const sectionOffsets = ST.selfEdit.previewSectionOffsets || {};
       let mappedKey = anchorKey;
       if (mappedKey === 'photos') {
         mappedKey = normalizePartnerPhotoAnchorKey(ST.selfEdit.lastReplacedPhotoAnchor || 'block4');
-        if (!anchors[mappedKey]) mappedKey = anchors.block4 ? 'block4' : (anchors.block1 ? 'block1' : 'thumb');
-      } else if (mappedKey === 'block1' && withinRatio < 0.15 && anchors.landing) {
-        mappedKey = 'landing';
+        if (!anchors[mappedKey] && typeof sectionOffsets['sec' + mappedKey.slice(5)] !== 'number') {
+          mappedKey = (anchors.block4 || typeof sectionOffsets.sec4 === 'number') ? 'block4' : ((anchors.block1 || typeof sectionOffsets.sec1 === 'number') ? 'block1' : 'thumb');
+        }
+      } else if (mappedKey === 'landing') {
+        mappedKey = 'block1';
       }
       if (mappedKey === 'thumb' && withinRatio < 0.25) {
         return { ok: true, anchorKey: 'thumb', scrollTop: setPartnerScrollTopInstant(vp, 0) };
       }
-      const targetAnchor = (mappedKey && anchors[mappedKey]) ? anchors[mappedKey] : (mappedKey === 'landing' && anchors.block1 ? anchors.block1 : null);
-      if (targetAnchor) {
+      const secKey = mappedKey === 'thumb' ? 'thumb' : (mappedKey.indexOf('block') === 0 ? ('sec' + mappedKey.slice(5)) : mappedKey);
+      const targetAnchor = (mappedKey && anchors[mappedKey]) ? anchors[mappedKey] : null;
+      const targetOffset = (typeof sectionOffsets[secKey] === 'number')
+        ? sectionOffsets[secKey]
+        : (targetAnchor && typeof targetAnchor.top === 'number' ? targetAnchor.top : null);
+      if (typeof targetOffset === 'number') {
         const iframe = $('#pe-landing-mirror-iframe');
         const iframeRect = (iframe && typeof iframe.getBoundingClientRect === 'function') ? (iframe.getBoundingClientRect() || { top: vpTop }) : { top: vpTop };
-        const iframeOffsetInVp = (Number(vp.scrollTop) || 0) + ((Number(iframeRect.top) || 0) - vpTop);
-        const extraWithin = (mappedKey === 'landing') ? 0 : Math.round((Number(targetAnchor.height) || 0) * Math.min(0.55, withinRatio));
-        const nextTop = iframeOffsetInVp + (Number(targetAnchor.top) || 0) + extraWithin - barOffset;
+        const peTopBar = $('#pe-top-control-bar');
+        const topBarBottom = (peTopBar && typeof peTopBar.getBoundingClientRect === 'function')
+          ? (Number((peTopBar.getBoundingClientRect() || {}).bottom) || (vpTop + barOffset))
+          : (vpTop + barOffset);
+        const targetViewportY = (Number(iframeRect.top) || 0) + targetOffset;
+        const desiredViewportY = topBarBottom + 10;
+        const nextTop = (Number(vp.scrollTop) || 0) + (targetViewportY - desiredViewportY);
         return { ok: true, anchorKey: mappedKey, scrollTop: setPartnerScrollTopInstant(vp, nextTop) };
       }
     } else {
@@ -20284,9 +20437,13 @@ function switchPartnerEditTab(tabKey) {
   }
 }
 
-async function openPartnerSelfEditorByFileId(fileId) {
+async function openPartnerSelfEditorByFileId(fileId, opts) {
   const fid = String(fileId || '').trim();
   if (!fid) return { ok: false, error: 'NO_FILE_ID' };
+  const prevStage = ST.stage;
+  ST.selfEdit.entrySource = (opts && opts.entrySource)
+    ? String(opts.entrySource)
+    : (prevStage === 'hub' ? 'hub' : (prevStage === 'welcome' ? 'welcome' : 'direct'));
   if ($('#quota-blocked-gate')) $('#quota-blocked-gate').hidden = true;
   if ($('#consult-app')) $('#consult-app').hidden = false;
   goStage('self-edit');
@@ -21045,7 +21202,7 @@ if ($('#btn-wc-new-campaign')) $('#btn-wc-new-campaign').onclick = () => startNe
 if ($('#btn-wc-manage-hub')) $('#btn-wc-manage-hub').onclick = () => openCampaignHub(false);
 if ($('#btn-wc-resume-draft')) $('#btn-wc-resume-draft').onclick = () => {
   const fid = ($('#btn-wc-resume-draft').dataset && $('#btn-wc-resume-draft').dataset.fileId) || '';
-  if (fid) openPartnerSelfEditorByFileId(fid);
+  if (fid) openPartnerSelfEditorByFileId(fid, { entrySource: 'welcome' });
 };
 if ($('#btn-wc-switch-account')) $('#btn-wc-switch-account').onclick = () => switchPartnerAccount();
 if ($('#btn-hub-back-welcome')) $('#btn-hub-back-welcome').onclick = () => openWelcomeConciergeStage();
@@ -21060,7 +21217,7 @@ if ($('#btn-hub-toggle-past')) $('#btn-hub-toggle-past').onclick = () => toggleH
 function handleHubListContainerClick(e) {
   const editBtn = e.target && e.target.closest && e.target.closest('[data-hub-edit]');
   if (editBtn) {
-    openPartnerSelfEditorByFileId(editBtn.dataset.hubEdit);
+    openPartnerSelfEditorByFileId(editBtn.dataset.hubEdit, { entrySource: 'hub' });
     return;
   }
   const cloneBtn = e.target && e.target.closest && e.target.closest('[data-hub-clone]');
@@ -21171,12 +21328,21 @@ if ($('#btn-pe-modal-confirm')) {
     const cloneId = btn ? btn.dataset.cloneId : '';
     if ($('#pe-paid-confirm-modal')) $('#pe-paid-confirm-modal').hidden = true;
     if (mode === 'leave_self_edit') {
+      const leaveTarget = btn ? (btn.dataset.leaveTarget || 'hub') : 'hub';
       ST.selfEdit.hasUserEdits = false;
       ST.selfEdit.replacedPhotos = {};
       if ($('#pe-additional-memo')) $('#pe-additional-memo').value = '';
       ST.selfEdit.memoAccordionOpen = false;
       syncPartnerMemoAccordionUi();
-      openCampaignHub(true);
+      if (leaveTarget === 'welcome') {
+        openWelcomeConciergeStage();
+      } else {
+        openCampaignHub(true);
+      }
+      return;
+    }
+    if (mode === 'leave_chat_to_welcome') {
+      openWelcomeConciergeStage();
       return;
     }
     if (mode === 'request_setting') { executePartnerRequestSetting(); return; }

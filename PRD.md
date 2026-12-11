@@ -1853,3 +1853,25 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
   5. **조종석 `V6.8` 배지 동기화 & 자동화 회귀 검증:**
      - `LandingBuilder.html` 조종석 버전 배지 및 보조 안내 문구를 `V6.8`로 갱신.
      - 신규 `tests/test_v68_section_sync_exclusive_accordion_and_chat_welcome.js` **17/17 PASS** 및 현행화 스위트(`test_v54`~`test_v67`) 전원 PASS (`.gs` 0바이트 변경, 금지어 0건, 공개 파일 API 키 0건).
+
+## 57. 2026-12-12 V6.9 전 화면 52px 1줄 공통 헤더·색감(#182232)·'← 처음으로' 복귀 동선 통일 + 보기 모드 섹션명 정위치 스크롤 노출 수리 As-Built 동기화 (`InterviewBot.html` · `LandingBuilder.html` · `tests/test_v69_unified_header_theme_and_view_marker_scroll.js`)
+
+- **동기화 일자:** 2026-12-12
+- **백엔드 수정 여부:** **`Backend_Proxy.gs` / `Sheet_ControlTower_Magnifier.gs` 무변경 (0바이트)**
+- **핵심 구현 내역 (3대 개편):**
+  1. **전 화면 52px 1줄 3열 그리드 공통 헤더(`좌측 복귀 | 중앙 타이틀 | 우측 ✕`) 통일 & 2층 헤더 폐지 (`InterviewBot.html`):**
+     - `#kgm-chat-header .app-header-top`을 `grid-template-columns: minmax(96px, 1fr) auto minmax(96px, 1fr)` 52px 1줄 고정 그리드로 통일하여 우측 `✕` 좌표가 모든 화면에서 흔들리지 않도록 고정.
+     - 우측 알약형 `[내 캠페인 함]`(`#btn-top-campaign-hub`) 제거, `#stage-hub` 2층 중복 서브헤더(`#btn-hub-back-welcome` / `<h2>내 캠페인 함</h2>`) 폐지 및 1줄 무채색 메타 바(`#hub-meta-bar`)로 정리.
+     - 중앙 타이틀(`#hdr-unified-title`): `#stage-welcome`(**`고마워톡`**), `#stage-chat`(**`새 캠페인 만들기`**), `#stage-hub`(**`내 캠페인 함`**), `#stage-self-edit`(**`시안 확인 · 수정`**).
+     - 좌측 복귀 동선(`#btn-header-back`): `#stage-welcome` 숨김(`visibility: hidden`), `#stage-chat`·`#stage-hub` **`← 처음으로`**(채팅 진행 중 이탈 확인 모달 `leave_chat_to_welcome` 경유), `#stage-self-edit` 진입 출처(`ST.selfEdit.entrySource`)에 따라 `hub` 진입 시 **`← 내 캠페인 함`**, `welcome`/`direct` 진입 시 **`← 처음으로`** 분기 및 미저장 수정분 보호 모달 연동.
+     - `#hdr-process-nav` 보라색 단계 알약 숨김 및 헤더 하단 2px `#182232` 슬림 진행률 바 대체.
+  2. **전 화면 `#182232` 다크 네이비 원톤 통일 & `#stage-welcome` 하단 잘림 해결 & `#flt-launcher` 전 화면 비노출 (`InterviewBot.html`):**
+     - 환영 홈 메인 액션 카드(`.wc-choice-card.is-primary`), 채팅 전송 버튼(`.gemini-send-btn`), 포커스 테두리, 강조 텍스트를 `#182232` 다크 네이비 원톤으로 통일(`고마워` 발신자명·손바닥 아바타 유지).
+     - `#stage-welcome`에 `overflow-y: auto; -webkit-overflow-scrolling: touch;` 및 하단 안전 여백(`calc(36px + env(safe-area-inset-bottom, 0px))`) 적용.
+     - `#flt-launcher` 전 화면 `display: none !important` 처리.
+  3. **보기 모드 섹션명(`.embed-sec-marker`) 정위치 스크롤 노출 수리 (`LandingBuilder.html`, `InterviewBot.html`):**
+     - `LandingBuilder.html`: `applyPartnerPreviewResponsiveScale()` 직후 `document.documentElement.getBoundingClientRect().top` 기준으로 post-scale 실측 `sectionOffsets` 산출 및 전송, `.embed-sec-marker` 무채색 바 스타일 정리.
+     - `InterviewBot.html`: `수정 ➔ 보기` 전환 시 `peTopControlBar.bottom + 10px` 뷰포트 좌표 차분 정렬, `보기 ➔ 수정` 전환 시 `(topBarBottom + 28) - iframeRect.top` 기준선 비교, `#stage-self-edit .pe-mirror-wrap` 하단 `padding-bottom: 180px` 여유 여백 확보.
+  4. **조종석 `V6.9` 배지 갱신 & 회귀 검증:**
+     - `LandingBuilder.html` 조종석 배지 및 보조 안내 `V6.9` 갱신.
+     - 신규 `tests/test_v69_unified_header_theme_and_view_marker_scroll.js` **5/5 PASS** 및 `test_v60`~`test_v69` 12대 스위트 전원 PASS (`.gs` 0바이트 변경, 금지어 0건, 공개 파일 API 키 0건).

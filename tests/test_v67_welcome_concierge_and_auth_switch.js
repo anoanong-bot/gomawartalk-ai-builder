@@ -1,6 +1,6 @@
 'use strict';
 /**
- * V6.8 Automated Verification Suite:
+ * V6.9 Automated Verification Suite:
  *  [1] 0ms Welcome Concierge (#stage-welcome) on normal login & cached auto-login restore (zero step-bar/launcher flash)
  *  [2] 3 choice cards: New Campaign -> interview("brain"), Manage Hub -> #stage-hub (with ← 처음으로), Conditional Resume Draft -> #stage-self-edit
  *  [3] ?edit=<campaignId> direct entry skips welcome concierge and lands straight on #stage-self-edit
@@ -275,7 +275,7 @@ function loadInterviewBotSandbox(opts) {
 }
 
 async function run() {
-  logs.push('=== V6.8 Welcome Concierge & Auth Safeguards Test Suite ===');
+  logs.push('=== V6.9 Welcome Concierge & Auth Safeguards Test Suite ===');
 
   // -------------------------------------------------------------------------
   // [1] 0ms Welcome Concierge on Normal Login & Cached Auto-Login Restore
@@ -461,17 +461,17 @@ async function run() {
   assert(syncSS.getItem(sbSync.BOT.FORCE_KAKAO_RESELECT_KEY) === '1',
     'switchPartnerAccount sets FORCE_KAKAO_RESELECT_KEY so next Kakao login forces account re-selection (prompt=login)');
 
-  // Verify LandingBuilder.html V6.8 version badge
+  // Verify LandingBuilder.html V6.9 version badge
   const builderHtml = fs.readFileSync(BUILDER_PATH, 'utf8');
-  assert(builderHtml.includes('<small>V6.8</small>') && builderHtml.includes('V6.8 375px 실물 미리보기'),
-    'LandingBuilder.html updates cockpit version badge and secondary hint to V6.8');
+  assert(builderHtml.includes('<small>V6.9</small>') && builderHtml.includes('V6.9 375px 실물 미리보기'),
+    'LandingBuilder.html updates cockpit version badge and secondary hint to V6.9');
 
-  logs.push(`\n=== V6.8 SUMMARY: ${passCount} PASS / ${failCount} FAIL ===`);
+  logs.push(`\n=== V6.9 SUMMARY: ${passCount} PASS / ${failCount} FAIL ===`);
   console.log(logs.join('\n'));
   process.exit(failCount > 0 ? 1 : 0);
 }
 
 run().catch(err => {
-  console.error('V6.8 TEST CRASH:', err);
+  console.error('V6.9 TEST CRASH:', err);
   process.exit(1);
 });

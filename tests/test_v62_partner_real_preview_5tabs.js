@@ -590,8 +590,8 @@ async function run() {
   assert(sbNew.ST.stage === 'welcome' && sbNew.elMap['consult-app'].hidden === false,
     'Branch 3 (0 campaigns new partner): lands on #stage-welcome concierge without flashing legacy input');
   sbNew.BOT.startNewCampaignFromHub();
-  assert(sbNew.ST.stage === 'brain' && sbNew.elMap['btn-top-campaign-hub'].hidden === false,
-    'Branch 3 (new partner): entering new campaign transitions to "brain" and preserves top [내 캠페인 함] button');
+  assert(sbNew.ST.stage === 'brain' && sbNew.elMap['hdr-bottom-gauge'].hidden === false,
+    'Branch 3 (new partner): entering new campaign transitions to "brain" and shows slim bottom progress gauge');
 
   // ──────────────────────────────────────────────────────────────────────────
   // [2] Top Header Interview Step Bar Hiding on #stage-hub & #stage-self-edit
@@ -610,8 +610,8 @@ async function run() {
     '#stage-self-edit hides bottom interview gauge');
 
   sbHub.BOT.goStage('brain');
-  assert(sbHub.elMap['hdr-process-nav'].hidden === false && sbHub.elMap['hdr-process-nav'].style.display === '',
-    'Actual interview stage ("brain") restores top interview step indicator (#hdr-process-nav)');
+  assert(sbHub.elMap['hdr-process-nav'].hidden === true && sbHub.elMap['hdr-bottom-gauge'].hidden === false,
+    'Actual interview stage ("brain") keeps legacy step pills hidden and activates slim bottom progress gauge (V6.9)');
 
   // ──────────────────────────────────────────────────────────────────────────
   // [3] LandingBuilder.html?embed=partner_preview Mirror Mode & postMessage

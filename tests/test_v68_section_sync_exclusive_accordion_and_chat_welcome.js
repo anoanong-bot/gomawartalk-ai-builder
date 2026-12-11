@@ -1,10 +1,10 @@
 /**
- * V6.8 Automated Verification Suite:
+ * V6.9 Automated Verification Suite:
  * 1) Tab 1 보기(?embed=partner_preview) <-> 수정 전 업종 공용 섹션명 1:1 매칭 및 일반 렌더링 .embed-sec-marker 격리
  * 2) Tab 1 수정 단독 아코디언(Exclusive Accordion) 진입·전환·클릭 토글 및 스크롤 보정
  * 3) 3단(STEP 01~03) 카드 우측 상단 작은 원형 아이콘 배지(.sol-step-ico) 완전 제거 및 null-safe 렌더링
  * 4) 초기 환영 화면(#stage-welcome) '고마워' 채팅창 UI 통일(날짜 칩·보라 손바닥 아바타·말풍선·시각·좌측 < 버튼 숨김)
- * 5) LandingBuilder.html V6.8 버전 배지 동기화 · 금지어 0건 · 공개 파일 API 키 노출 0건
+ * 5) LandingBuilder.html V6.9 버전 배지 동기화 · 금지어 0건 · 공개 파일 API 키 노출 0건
  */
 const fs = require('fs');
 const path = require('path');
@@ -26,7 +26,7 @@ function assert(cond, msg) {
   }
 }
 
-console.log('=== V6.8 Section Sync, Exclusive Accordion, Step3 Minimal & Chat Welcome Verification ===\n');
+console.log('=== V6.9 Section Sync, Exclusive Accordion, Step3 Minimal & Chat Welcome Verification ===\n');
 
 // ─── [1] 보기 <-> 수정 전 업종 공용 섹션명 1:1 매칭 & .embed-sec-marker 격리 ───
 console.log('[1] Universal Section Names (보기 <-> 수정 1:1) & Embed Marker Isolation');
@@ -165,8 +165,8 @@ assert(
 assert(
   IB_HTML.includes('#mobile-shell.is-welcome-stage #btn-header-back') &&
   IB_HTML.includes("shellEl.classList.toggle('is-welcome-stage', n === 'welcome')") &&
-  IB_HTML.includes("$('#btn-header-back').hidden = (n === 'welcome')"),
-  'Top-left "<" back button (#btn-header-back) is hidden whenever #stage-welcome is active'
+  IB_HTML.includes("hdrBack.classList.toggle('is-placeholder', n === 'welcome')"),
+  'Top-left back button (#btn-header-back) is visibility-hidden via is-placeholder whenever #stage-welcome is active (V6.9)'
 );
 
 assert(
@@ -177,13 +177,13 @@ assert(
   '#stage-welcome preserves all 3 action button IDs and account-switch footer'
 );
 
-// ─── [5] V6.8 버전 배지 · 금지어 0건 · API 키 보안 ───
-console.log('\n[5] V6.8 Version Badge, Forbidden Word & Security Checks');
+// ─── [5] V6.9 버전 배지 · 금지어 0건 · API 키 보안 ───
+console.log('\n[5] V6.9 Version Badge, Forbidden Word & Security Checks');
 
 assert(
-  LB_HTML.includes('<small>V6.8</small>') &&
-  LB_HTML.includes('🚀 V6.8 375px 실물 미리보기'),
-  'LandingBuilder.html updates cockpit version badge and secondary hint to V6.8'
+  LB_HTML.includes('<small>V6.9</small>') &&
+  LB_HTML.includes('🚀 V6.9 375px 실물 미리보기'),
+  'LandingBuilder.html updates cockpit version badge and secondary hint to V6.9'
 );
 
 const FORBIDDEN = '\uB274\uC2A4\uB808\uD130';
@@ -197,5 +197,5 @@ assert(
   'Zero hardcoded Gemini API keys in public InterviewBot.html'
 );
 
-console.log('\n=== V6.8 SUMMARY: ' + passCount + ' PASS / ' + failCount + ' FAIL ===');
+console.log('\n=== V6.9 SUMMARY: ' + passCount + ' PASS / ' + failCount + ' FAIL ===');
 if (failCount > 0) process.exit(1);

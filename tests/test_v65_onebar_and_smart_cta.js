@@ -668,9 +668,9 @@ async function run() {
   }
   assert(compiled, 'InterviewBot.html, LandingBuilder.html & RagInterviewEngine.js compile cleanly in V8');
   assert(
-    lbHtml.includes('고마워톡 조종석 <small>V6.8</small>') &&
-    lbHtml.includes('V6.8 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'),
-    'LandingBuilder.html updates cockpit version badge and secondary hint to V6.8'
+    lbHtml.includes('고마워톡 조종석 <small>V6.9</small>') &&
+    lbHtml.includes('V6.9 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'),
+    'LandingBuilder.html updates cockpit version badge and secondary hint to V6.9'
   );
 
   // ──────────────────────────────────────────────────────────────────────────
@@ -721,13 +721,14 @@ async function run() {
   botSb.ST.selfEdit.campaign = createSampleCampaignJson('겨울 임플란트 정밀 상담', '청라미소치과');
   botSb.ST.selfEdit.rowMeta = { settingStatus: '시안검토중', draftEditCount: 0, settingConfirmed: false };
   botSb.ST.selfEdit.policy = botSb.PartnerEditHelper.evaluateRevisionPolicy(botSb.ST.selfEdit.rowMeta);
+  botSb.ST.selfEdit.entrySource = 'hub';
   botSb.BOT.goStage('self-edit');
   botSb.BOT.renderPartnerSelfEditor();
 
   assert(
-    botSb.elMap['btn-top-campaign-hub'].textContent === '← 내 캠페인 함' &&
-    botSb.elMap['btn-top-campaign-hub'].hidden === false,
-    'Top app header #btn-top-campaign-hub changes label to [← 내 캠페인 함] on #stage-self-edit'
+    botSb.elMap['btn-header-back'].textContent === '← 내 캠페인 함' &&
+    botSb.elMap['btn-header-back'].hidden === false,
+    'Unified left back button #btn-header-back changes label to [← 내 캠페인 함] on #stage-self-edit entered from hub (V6.9)'
   );
   // Dirty -> clicking #btn-top-campaign-hub opens leave confirmation modal
   botSb.elMap['pe-additional-memo'].value = '이탈 테스트 메모';

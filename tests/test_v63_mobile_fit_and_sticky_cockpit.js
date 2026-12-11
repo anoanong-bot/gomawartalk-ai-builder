@@ -412,10 +412,10 @@ async function run() {
     'Segmented toggle switch cleanly switches between [보기] and [수정] with #182232 active state'
   );
   assert(
+    botHtml.includes('#flt-launcher,') &&
     botHtml.includes('#mobile-shell.is-partner-hub-stage .flt-launcher') &&
-    botHtml.includes('#mobile-shell:has(#stage-hub:not([hidden])) .flt-launcher') &&
-    botHtml.includes('#mobile-shell:has(#stage-self-edit:not([hidden])) .flt-launcher'),
-    'CSS hides blue floating ? button (#flt-launcher) on both #stage-hub and #stage-self-edit'
+    botHtml.includes('display: none !important;'),
+    'CSS hides blue floating ? button (#flt-launcher) across all stages (V6.9)'
   );
 
   // Runtime check in InterviewBot sandbox: floating ? button hidden on hub & self-edit, restored on interview stage
@@ -489,8 +489,8 @@ async function run() {
   // [2] Cockpit Version Badge & Secondary Hint Updated to V6.3
   // ──────────────────────────────────────────────────────────────────────────
   logs.push('\n[2] Cockpit Version Badge & Secondary Hint V6.6 Synchronization');
-  assert(lbHtml.includes('고마워톡 조종석 <small>V6.8</small>'), 'Top-left brand badge updated to <small>V6.8</small>');
-  assert(lbHtml.includes('V6.8 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'), 'Secondary navigation hint updated to V6.8');
+  assert(lbHtml.includes('고마워톡 조종석 <small>V6.9</small>'), 'Top-left brand badge updated to <small>V6.9</small>');
+  assert(lbHtml.includes('V6.9 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'), 'Secondary navigation hint updated to V6.9');
   assert(!lbHtml.includes('<small>V6.1</small>') && !lbHtml.includes('V6.1 375px 실물 미리보기'), 'No stale visible V6.1 cockpit version badges remain');
   assert(lbHtml.includes('GOMAWARTALK_COCKPIT_SPEC') && lbHtml.includes('gmt-hitl-v5.2'), 'Preserves backward-compatible GOMAWARTALK_COCKPIT_SPEC & gmt-hitl-v5.2 schema identifiers');
 

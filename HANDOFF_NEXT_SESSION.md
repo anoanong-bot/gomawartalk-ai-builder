@@ -1,11 +1,11 @@
 # 🤝 다음 세션 인수인계서 (`HANDOFF_NEXT_SESSION.md`)
 
-- **최종 갱신일시:** 2026-12-12 (KST · **V6.8 마감 완료: 보기·수정 전 업종 공용 섹션명 1:1 매칭(`썸네일 · 기본 제목` / `1단 · 첫 화면` / `2단 · 공감 포인트` / `3단 · 핵심 포인트` / `4단 · 브랜드 소개` / `5단 · 신청 안내` + `?embed=partner_preview` 전용 `.embed-sec-marker` 격리 및 `sectionOffsets` 연동) + 탭 1 수정 단독 아코디언(Exclusive Accordion) 및 스크롤 점프 보정 + 3단(`STEP 01~03`) 우측 원형 아이콘 배지 제거 + 초기 환영 화면(`#stage-welcome`) `'고마워'` 채팅창 UI 완전 통일(날짜 칩·보라 손바닥 아바타·말풍선·시각·상단 `<` 버튼 숨김) + 조종석 `V6.8` 배지 동기화**)
-- **기준 버전:** Master PRD V6.8 / `InterviewBot.html` V6.8 / `LandingBuilder.html` V6.8 / `engines/RagInterviewEngine.js` V6.4 / `Backend_Proxy.gs` V6.4 (무변경) / `Sheet_ControlTower_Magnifier.gs` V6.4 (무변경) / `engines/ImageCapturer.js` V5.2.5 / `Proposal.html` V4.6 / `assets/gomawar-hand-only.png` V4.4.2 / `data/GomawartalkManual.js` V4.2
+- **최종 갱신일시:** 2026-12-12 (KST · **V6.9 마감 완료: 전 화면 52px 1줄 3열 그리드 공통 헤더(`좌측 복귀 | 중앙 타이틀 | 우측 ✕ 고정`) 통일 & `#stage-hub` 2층 헤더·우측 `[내 캠페인 함]` 알약 폐지 + 전 화면 `#182232` 다크 네이비 원톤 통일·`#flt-launcher` 전 화면 비노출·`#stage-welcome` 하단 잘림 해결 + `LandingBuilder.html` post-scale `docTop` 실측 `sectionOffsets` 및 `InterviewBot.html` `peTopControlBar.bottom + 10px` 뷰포트 차분 정렬 수리 + 조종석 `V6.9` 배지 동기화**)
+- **기준 버전:** Master PRD V6.9 / `InterviewBot.html` V6.9 / `LandingBuilder.html` V6.9 / `engines/RagInterviewEngine.js` V6.4 / `Backend_Proxy.gs` V6.4 (무변경) / `Sheet_ControlTower_Magnifier.gs` V6.4 (무변경) / `engines/ImageCapturer.js` V5.2.5 / `Proposal.html` V4.6 / `assets/gomawar-hand-only.png` V4.4.2 / `data/GomawartalkManual.js` V4.2
 - **본체 프로젝트 완공 목표일:** **2026년 11월 30일(월)** *(개발 팀장님 본체 어드민 내 구글 폼·시트 연동 마감일 **12월 7일**과 별도 구분)*
 - **핵심 워크스페이스:** `c:\gomawartalk-ai-builder`
 - **실서버 배포 URL:** `https://anoanong-bot.github.io/gomawartalk-ai-builder/`
-- **코드 검증 상태:** 전 수정 파일(`InterviewBot.html`, `LandingBuilder.html`, `tests/test_v68_section_sync_exclusive_accordion_and_chat_welcome.js` 및 현행화 스위트 10종) 보안(`.gs` 0바이트 변경, 비밀키 0건, 금지어 0건) 통과 · **`tests/test_v68_section_sync_exclusive_accordion_and_chat_welcome.js`(17/17 PASS)** 및 `test_v54`~`test_v68` 전 11대 스위트 100% PASS · 0 FAIL
+- **코드 검증 상태:** 전 수정 파일(`InterviewBot.html`, `LandingBuilder.html`, `tests/test_v69_unified_header_theme_and_view_marker_scroll.js` 및 현행화 스위트) 보안(`.gs` 0바이트 변경, 비밀키 0건, 금지어 0건) 통과 · **`tests/test_v69_unified_header_theme_and_view_marker_scroll.js`(5/5 PASS)** 및 `test_v60`~`test_v69` 전 12대 스위트 100% PASS · 0 FAIL
 
 ---
 

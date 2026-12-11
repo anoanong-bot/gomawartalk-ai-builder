@@ -593,8 +593,8 @@ async function run() {
   const hubSectionMatch = botHtml.match(/<section class="stage-pane" id="stage-hub"[\s\S]*?<\/section>/);
   const hubSectionHtml = hubSectionMatch ? hubSectionMatch[0] : '';
   assert(!!hubSectionHtml && !hasAnyEmoji(hubSectionHtml), '#stage-hub static HTML contains 0 emojis');
-  assert(hubSectionHtml.includes('>내 캠페인 함</h2>') && hubSectionHtml.includes('>+ 새 캠페인 만들기</button>'),
-    '#stage-hub displays clean title [내 캠페인 함] and [+ 새 캠페인 만들기] without emojis');
+  assert(hubSectionHtml.includes('id="hub-meta-bar"') && hubSectionHtml.includes('>+ 새 캠페인 만들기</button>'),
+    '#stage-hub displays 1-line meta bar and [+ 새 캠페인 만들기] without emojis (V6.9)');
   assert(!hubSectionHtml.includes('hub-month-filter') && !hubSectionHtml.includes('hub-count-label') && !hubSectionHtml.includes('btn-hub-load-more'),
     'Old month filter dropdown, count bar & load-more button completely removed from #stage-hub');
   assert(
@@ -623,20 +623,20 @@ async function run() {
     '#stage-hub hides bottom-right floating ? launcher (#flt-launcher)'
   );
 
-  // Enter #stage-self-edit -> top [내 캠페인 함] restored, floating ? stays hidden
+  // Enter #stage-self-edit -> unified header back button active, floating ? stays hidden
   botSb.BOT.goStage('self-edit');
   assert(
-    botSb.elMap['btn-top-campaign-hub'].hidden === false &&
-    botSb.elMap['btn-top-campaign-hub'].style.display === '' &&
+    botSb.elMap['btn-header-back'].hidden === false &&
+    !botSb.elMap['btn-header-back'].classList.contains('is-placeholder') &&
     botSb.elMap['flt-launcher'].hidden === true,
-    '#stage-self-edit restores top header [#btn-top-campaign-hub] while keeping floating ? hidden'
+    '#stage-self-edit activates unified left back button while keeping floating ? hidden (V6.9)'
   );
 
-  // Enter interview stage -> both top hub button and floating ? restored
+  // Enter interview stage -> unified header back button active & slim progress gauge shown
   botSb.BOT.goStage(4);
   assert(
-    botSb.elMap['btn-top-campaign-hub'].hidden === false && botSb.elMap['flt-launcher'].hidden === false,
-    'Interview stage restores both top header [#btn-top-campaign-hub] and floating ? button'
+    botSb.elMap['btn-header-back'].hidden === false && botSb.elMap['hdr-bottom-gauge'].hidden === false,
+    'Interview stage activates unified left back button and slim bottom progress gauge (V6.9)'
   );
 
   // ──────────────────────────────────────────────────────────────────────────
@@ -970,8 +970,8 @@ async function run() {
     lbHelper.buildCockpitStatusBadgeHtml('시안수정요청', false).includes('시안수정요청') &&
     lbHelper.buildCockpitStatusBadgeHtml('결제·세팅요청', true).includes('✅ 시안확정 · 세팅요청') &&
     lbHelper.buildCockpitStatusBadgeHtml('수정요청', true).includes('세팅후 수정요청') &&
-    lbHtml.includes('고마워톡 조종석 <small>V6.8</small>'),
-    'LandingBuilder.html renders all 4 V6.4 status badges ([시안작업·검토중], [시안수정요청], [✅ 시안확정 · 세팅요청], [세팅후 수정요청]) & V6.8 version'
+    lbHtml.includes('고마워톡 조종석 <small>V6.9</small>'),
+    'LandingBuilder.html renders all 4 V6.4 status badges ([시안작업·검토중], [시안수정요청], [✅ 시안확정 · 세팅요청], [세팅후 수정요청]) & V6.9 version'
   );
 
   logs.push('\n=== V6.4 SUMMARY: ' + pass + ' PASS / ' + fail + ' FAIL ===');

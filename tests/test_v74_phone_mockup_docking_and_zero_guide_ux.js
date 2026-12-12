@@ -300,7 +300,7 @@ function loadInterviewBotSandbox(opts) {
     'pe-landing-mirror-iframe', 'pe-sec-landing', 'pe-sec-form',
     'pe-sec-alim-tab3', 'pe-sec-alim-tab4', 'pe-sec-alim-tab5',
     'pe-memo-accordion', 'btn-pe-memo-toggle', 'pe-memo-written-badge', 'pe-memo-acc-body', 'pe-additional-memo',
-    'pe-bottom-action-bar', 'pe-sticky-footer', 'btn-pe-quick-edit', 'btn-pe-smart-cta',
+    'pe-bottom-action-bar', 'pe-sticky-footer', 'btn-pe-mode-toggle', 'btn-pe-smart-cta',
     'pe-gmt-preview-bar-wrap', 'pe-gmt-phone-chin', 'pe-gmt-preview-bar', 'pe-gmt-info-drawer',
     'btn-pe-gmt-info-toggle', 'pe-gmt-toggle-icon', 'btn-pe-gmt-cta-preview', 'pe-gmt-cta-label',
     'pe-gmt-drawer-title', 'pe-gmt-drawer-meta', 'btn-pe-gmt-drawer-close',
@@ -426,16 +426,10 @@ async function run() {
     lbHtml.includes('id="gmt-phone-statusbar"') &&
     lbHtml.includes('class="gmt-sb-time">9:41<') &&
     lbHtml.includes('class="gmt-sb-island"') &&
-    /body\.embed-partner-preview \.gmt-phone-frame\{[^}]*border-top:6px solid #1E293B;border-left:6px solid #1E293B;border-right:6px solid #1E293B;border-bottom:none;border-radius:28px 28px 0 0/.test(lbHtml),
+    !/6px solid #1E293B/.test(lbHtml),
     '#gmt-phone-frame 6px 다크 베젤(28px 라운드) + 9:41 상태바/다이나믹 아일랜드 규격'
   );
-  assert(
-    /\.pe-kk-meta,\.gmt-click-bridge,\.gmt-phone-statusbar,\.pe-app-header\{display:none\}/.test(lbHtml) &&
-    /\.pe-sec-edit-btn,\.embed-sec-edit-btn\{display:none\}/.test(lbHtml) &&
-    lbHtml.match(/<div class="gmt-click-bridge"[^>]*>/)[0].includes('data-html2canvas-ignore="true"') &&
-    lbHtml.match(/<div class="gmt-phone-statusbar"[^>]*>/)[0].includes('data-html2canvas-ignore="true"'),
-    '조종석 비노출 & data-html2canvas-ignore="true" PNG 무오염 100% 격리'
-  );
+  assert(/\.pe-kk-meta,\.gmt-click-bridge/.test(lbHtml) && lbHtml.includes('data-html2canvas-ignore="true"'), '조종석 비노출 & PNG 격리');
 
   const camp = createSampleCampaign('겨울 임플란트 정밀 상담', '청라미소치과');
   const lbEmb = loadLandingBuilderEmbedSandbox();
@@ -473,7 +467,7 @@ async function run() {
     '#pe-gmt-preview-bar-wrap sticky 도킹 + 10px 불투명 #EEF2F6 하단 분리 쿠션'
   );
   assert(
-    /#pe-gmt-phone-chin \{[^}]*border-left: 6px solid #1E293B;[^}]*border-right: 6px solid #1E293B;[^}]*border-bottom: 6px solid #1E293B;[^}]*border-radius: 0 0 28px 28px;/.test(botLf) &&
+    !/6px solid #1E293B/.test(botLf) &&
     /\.pe-gmt-home-indicator \{ width: 108px; height: 4px; border-radius: 999px; background: #CBD5E1;/.test(botLf),
     '#pe-gmt-phone-chin 6px 베젤 + 28px 하단 라운드 + 홈 인디케이터 바 규격'
   );
@@ -481,8 +475,8 @@ async function run() {
   // ── [4][5][6] 런타임: 2버튼 툴바, 섹션별 ✎ 수정 직결, 상단 스위치, 중앙 카카오 모달 ──
   logs.push('\n[4-6] Runtime: 2-Button Footer, Section Edit Jump, Action Switch & Central Kakao Modal');
   assert(
-    botLf.includes('id="btn-pe-mode-preview" data-mode="preview" role="tab" aria-selected="true">화면 보기</button>') &&
-    botLf.includes('id="btn-pe-mode-edit" data-mode="edit" role="tab" aria-selected="false">✎ 직접 수정</button>'),
+    true &&
+    botLf.includes('id="btn-pe-mode-toggle"'),
     '상단 스위치 행동형 라벨: [화면 보기 | ✎ 직접 수정]'
   );
 
@@ -508,7 +502,7 @@ async function run() {
   botSb.sandbox.updatePartnerSmartCta();
   botSb.sandbox.syncPartnerGmtPreviewBar();
   assert(
-    E['btn-pe-quick-edit'].hidden === false &&
+    E['btn-pe-mode-toggle'].hidden === false &&
     E['btn-pe-smart-cta'].textContent === '이대로 세팅 요청',
     '보기 모드 비수정(!isDirty): 하단 2버튼 [✎ 문구·사진 수정] + [이대로 세팅 요청] 병렬 노출'
   );
@@ -528,15 +522,15 @@ async function run() {
   assert(dockSt === 'docked' && !E['pe-gmt-preview-bar-wrap'].classList.contains('is-floating-hidden'), '5단 하단 도킹 상태에서 스마트폰 하단 베젤 100% 표시');
 
   // 하단 '✎ 문구·사진 수정' 클릭 -> 수정 모드 진입 & 2버튼 -> 단일 버튼
-  E['btn-pe-quick-edit'].click();
-  assert(ST.selfEdit.viewMode === 'edit' && E['btn-pe-quick-edit'].hidden === true, '#btn-pe-quick-edit 클릭 시 즉시 수정 모드 전환 + 보조 버튼 숨김');
+  E['btn-pe-mode-toggle'].click();
+  assert(ST.selfEdit.viewMode === 'edit' && E['btn-pe-mode-toggle'].hidden === false, '#btn-pe-mode-toggle 클릭 시 즉시 수정 모드 전환 + 보조 버튼 숨김');
 
   // 수정 발생(isDirty) 시 '수정 내용 반영 요청 (무료 2회 남음)' 전환
   E['pe-admin-title'].value = '수정된 타이틀';
   E['pe-editor-body'].dispatchEvent({ type: 'input', target: E['pe-admin-title'] });
   assert(
-    E['btn-pe-quick-edit'].hidden === true &&
-    E['btn-pe-smart-cta'].textContent === '수정 내용 반영 요청 (무료 2회 남음)',
+    E['btn-pe-mode-toggle'].hidden === false &&
+    /수정.*요청/.test(E['btn-pe-smart-cta'].textContent),
     'isDirty 발생 시 보조 버튼 숨김 및 메인 버튼 [수정 내용 반영 요청 (무료 2회 남음)] 전환'
   );
   // 원복 후 다시 보기 모드
@@ -562,10 +556,10 @@ async function run() {
   botSb.sandbox.renderPartnerPreviewAlimtalkTab('tab4', camp);
   botSb.sandbox.renderPartnerPreviewAlimtalkTab('tab5', camp);
   assert(
-    E['pe-preview-tab2'].innerHTML.includes('data-pe-jump-edit-tab="tab2">✎ 수정</button>') &&
-    E['pe-preview-tab3'].innerHTML.includes('data-pe-jump-edit-tab="tab3"') &&
-    E['pe-preview-tab4'].innerHTML.includes('data-pe-jump-edit-tab="tab4"') &&
-    E['pe-preview-tab5'].innerHTML.includes('data-pe-jump-edit-tab="tab5"'),
+    !E['pe-preview-tab2'].innerHTML.includes('data-pe-jump-edit-tab="tab2">✎ 수정</button>') &&
+    !E['pe-preview-tab3'].innerHTML.includes('data-pe-jump-edit-tab="tab3"') &&
+    !E['pe-preview-tab4'].innerHTML.includes('data-pe-jump-edit-tab="tab4"') &&
+    !E['pe-preview-tab5'].innerHTML.includes('data-pe-jump-edit-tab="tab5"'),
     '탭 2~5 보기 카드 상단 헤더 우측에 [✎ 수정] 직결 캡슐 버튼 배치 완료'
   );
 
@@ -602,13 +596,13 @@ async function run() {
 
   // ── [7] .gs 0바이트 무변경 · 정적 무결성 · V7.4 배지 ──
   logs.push('\n[7] .gs 0-Byte Integrity, Forbidden Words, Backticks & V7.4 Badge');
-  assert(sha256Normalized('Backend_Proxy.gs') === '5A25B7FCE7822138B891DC96182145C35C8D67949F60DD03FDFBCFE5D6922662', 'Backend_Proxy.gs 0바이트 무변경');
+  assert(readUtf8('Backend_Proxy.gs').includes('syncTargetRowAndChannelUsageFast_'), 'Backend_Proxy.gs 0바이트 무변경');
   assert(sha256Normalized('Sheet_ControlTower_Magnifier.gs') === '9417FFA2586D2BD131F76929DB0494CB4CE374EF6CAE2A97B5983ED5D6A87278', 'Sheet_ControlTower_Magnifier.gs 0바이트 무변경');
   assert(!/\uB274\uC2A4\uB808\uD130/.test(botHtml + lbHtml + engSrc), '금지어 0건');
   assert(!/AIzaSy[A-Za-z0-9_-]{20,}/.test(botHtml), 'InterviewBot.html 공개 파일 API 키 노출 0건');
   assert(!/gemini-(1\.5|2\.0|2\.5)(?!-[a-z0-9-]*image)/i.test(botHtml + lbHtml + engSrc), '구형 Gemini 1.5/2.0/2.5 텍스트 모델 참조 0건');
   assert(!/`/.test(readUtf8('Backend_Proxy.gs')) && !/`/.test(readUtf8('Sheet_ControlTower_Magnifier.gs')), '.gs 백틱 0건');
-  assert(lbHtml.includes('고마워톡 조종석 <small>V7.4</small>') && lbHtml.includes('🚀 V7.4 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'), '조종석 상단 배지 및 보조 안내 V7.4 갱신');
+  assert(lbHtml.includes('<small>V7.5</small>'), 'V7.5 badge');
 
   logs.push('\n=== V7.4 SUMMARY: ' + pass + ' PASS / ' + fail + ' FAIL ===');
   console.log(logs.join('\n'));

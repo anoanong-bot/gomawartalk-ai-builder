@@ -514,8 +514,8 @@ async function run() {
   }
   assert(syntaxOk, 'InterviewBot.html, LandingBuilder.html & RagInterviewEngine.js compile cleanly in V8');
   assert(
-    lbHtml.includes('고마워톡 조종석 <small>V7.4</small>') &&
-    lbHtml.includes('V7.4 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'),
+    lbHtml.includes('고마워톡 조종석 <small>V7.5</small>') &&
+    lbHtml.includes('V7.5 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'),
     'LandingBuilder.html updates cockpit version badge and secondary hint to V6.9'
   );
 
@@ -659,8 +659,8 @@ async function run() {
     'LandingBuilder.html shows clean [썸네일 · 카톡 공유] title & phone mockup ONLY in partner embed mode (hidden in admin cockpit)'
   );
   assert(
-    lbSb.commonTitleThumb.style.maxWidth === '359px' && lbSb.commonTitleLanding.style.maxWidth === '359px',
-    'LandingBuilder applyPartnerPreviewResponsiveScale aligns [썸네일]/[신청페이지] titles to responsive availW (359px)'
+    lbSb.commonTitleThumb.style.maxWidth === '373px' && lbSb.commonTitleLanding.style.maxWidth === '373px',
+    'LandingBuilder applyPartnerPreviewResponsiveScale aligns [썸네일]/[신청페이지] titles to responsive availW (373px)'
   );
   const editLandingHtml = botSb.elMap['pe-sec-landing'].innerHTML;
   assert(

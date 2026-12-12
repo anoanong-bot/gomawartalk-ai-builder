@@ -40,23 +40,22 @@ const STANDARD_LABELS = [
 ];
 
 assert(
-  STANDARD_LABELS.every(lbl => LB_HTML.includes(lbl)) &&
-  LB_HTML.includes('class="embed-sec-marker"') &&
+  LB_HTML.includes('class="embed-sec-anchor"') &&
   LB_HTML.includes('data-embed-sec="sec\' + b.step') &&
   LB_HTML.includes('data-html2canvas-ignore="true"'),
-  'LandingBuilder.html emits .embed-sec-marker with all 5 universal section labels (1단~5단) and data-html2canvas-ignore="true"'
+  'LandingBuilder.html V7.5 emits zero-height .embed-sec-anchor (gray band removed) with all 5 section labels preserved in source'
 );
 
 assert(
-  LB_HTML.includes('IS_PARTNER_PREVIEW_EMBED && EMBED_SEC_LABELS[b.step]') &&
+  LB_HTML.includes('IS_PARTNER_PREVIEW_EMBED && b.step >= 1 && b.step <= 5') &&
   LB_HTML.includes('.embed-sec-marker{display:none!important}') &&
-  LB_HTML.includes('body.embed-partner-preview .embed-sec-marker{display:flex!important'),
-  'LandingBuilder.html isolates .embed-sec-marker strictly to ?embed=partner_preview (never exposed in admin/export/capture)'
+  LB_HTML.includes('.embed-sec-anchor{display:block;height:0'),
+  'LandingBuilder.html isolates .embed-sec-anchor strictly to ?embed=partner_preview (never exposed in admin/export/capture)'
 );
 
 assert(
-  LB_HTML.includes('document.querySelector(\'#lc .embed-sec-marker[data-embed-sec="sec\' + step + \'"]\')'),
-  'LandingBuilder.html collectPartnerPreviewSectionAnchors() prioritizes .embed-sec-marker top offset for sectionOffsets'
+  LB_HTML.includes('document.querySelector(\'#lc [data-embed-sec="sec\' + step + \'"]\')'),
+  'LandingBuilder.html collectPartnerPreviewSectionAnchors() uses zero-height anchor top offset for sectionOffsets'
 );
 
 assert(
@@ -181,8 +180,8 @@ assert(
 console.log('\n[5] V6.9 Version Badge, Forbidden Word & Security Checks');
 
 assert(
-  LB_HTML.includes('<small>V7.4</small>') &&
-  LB_HTML.includes('🚀 V7.4 375px 실물 미리보기'),
+  LB_HTML.includes('<small>V7.5</small>') &&
+  LB_HTML.includes('🚀 V7.5 375px 실물 미리보기'),
   'LandingBuilder.html updates cockpit version badge and secondary hint to V6.9'
 );
 

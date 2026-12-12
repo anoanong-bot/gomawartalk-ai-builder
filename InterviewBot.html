@@ -7246,6 +7246,25 @@ html.flag-hide-final-photo #stage4-photo-card,
 .auth-switch-btn:hover {
   color: #111827;
 }
+#mobile-shell.is-self-edit-stage #mobile-hook-wrap {
+  display: none !important;
+}
+#mobile-shell.is-self-edit-stage #kgm-chat-header {
+  transition: transform 0.22s ease, max-height 0.22s ease, opacity 0.18s ease, padding 0.22s ease;
+  max-height: 72px;
+  overflow: hidden;
+}
+#mobile-shell.is-self-edit-stage.is-pe-chrome-collapsed #kgm-chat-header,
+#kgm-chat-header.is-pe-chrome-collapsed {
+  transform: translateY(-100%);
+  max-height: 0 !important;
+  min-height: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  border-bottom-width: 0 !important;
+  opacity: 0;
+  pointer-events: none;
+}
 #stage-self-edit {
   padding: 0 12px 24px;
   background: #EEF2F6;
@@ -7313,7 +7332,7 @@ html.flag-hide-final-photo #stage4-photo-card,
   display: none !important;
 }
 
-/* V6.5 1줄 고정 컨트롤 바 (좌: 5대 탭 드롭다운 + 우: 보기/수정 2단 세그먼트 스위치) */
+/* V7.5 1줄 풀와이드 탭 드롭다운 컨트롤 바 (상단 보기/수정 스위치 제거 · 스크롤 다운 시 자동 접힘) */
 .pe-top-control-bar {
   position: sticky;
   top: 0;
@@ -7322,17 +7341,33 @@ html.flag-hide-final-photo #stage4-photo-card,
   align-items: center;
   gap: 8px;
   flex-wrap: nowrap;
-  min-height: 50px;
+  min-height: 48px;
+  max-height: 64px;
   padding: 6px 0 8px;
-  margin: 0 0 10px;
-  background: rgba(255, 255, 255, 0.96);
+  margin: 0 0 8px;
+  background: rgba(238, 242, 246, 0.96);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  border-bottom: 1px solid #E5E7EB;
+  border-bottom: 1px solid #E2E8F0;
+  overflow: hidden;
+  transition: transform 0.22s ease, max-height 0.22s ease, opacity 0.18s ease, padding 0.22s ease, margin 0.22s ease;
+}
+#mobile-shell.is-self-edit-stage.is-pe-chrome-collapsed .pe-top-control-bar,
+.pe-top-control-bar.is-pe-chrome-collapsed {
+  transform: translateY(-100%);
+  max-height: 0 !important;
+  min-height: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  margin-bottom: 0 !important;
+  border-bottom-width: 0 !important;
+  opacity: 0;
+  pointer-events: none;
 }
 .pe-tab-select-wrap {
   position: relative;
   flex: 1;
+  width: 100%;
   min-width: 0;
 }
 .pe-tab-select {
@@ -7361,46 +7396,13 @@ html.flag-hide-final-photo #stage4-photo-card,
   box-sizing: border-box;
 }
 .pe-tab-select:focus { outline: none; border-color: #182232; }
-.pe-mode-switch {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  padding: 3px;
-  height: 38px;
-  border-radius: 999px;
-  background: #F1F5F9;
-  border: 1px solid #E2E8F0;
-  box-sizing: border-box;
-}
-.pe-mode-seg {
-  flex: 1;
-  min-width: 58px;
-  height: 30px;
-  padding: 0 9px;
-  border: none;
-  border-radius: 999px;
-  background: transparent;
-  color: #64748B;
-  font-size: 12.5px;
-  font-weight: 700;
-  font-family: inherit;
-  cursor: pointer;
-  white-space: nowrap;
-  flex-shrink: 0;
-  transition: background .15s ease, color .15s ease, box-shadow .15s ease;
-}
-.pe-mode-seg.is-active {
-  background: #182232;
-  color: #FFFFFF;
-  font-weight: 800;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.24);
-}
 @media (max-width: 640px) {
   #stage-hub { padding: 10px 12px 68px; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; overflow-x: hidden; overflow-x: clip; }
-  #stage-self-edit { padding: 0 10px 20px; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; overflow-x: hidden; overflow-x: clip; background: #EEF2F6; }
-  .pe-tab-select { font-size: 12.5px; padding: 0 24px 0 9px; }
-  .pe-mode-seg { min-width: 52px; padding: 0 7px; font-size: 12px; }
+  #stage-self-edit { padding: 0 8px 20px; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; overflow-x: hidden; overflow-x: clip; background: #EEF2F6; }
+  .pe-tab-select { font-size: 13px; padding: 0 28px 0 11px; }
+}
+@media (max-width: 520px) {
+  #stage-self-edit { padding: 0 6px 20px; }
 }
 .pe-mirror-wrap { position: relative; background: transparent; border: none; border-radius: 0; padding: 0; overflow: hidden; }
 .pe-mirror-loading { min-height: 320px; padding: 28px 6px 32px; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; }
@@ -7451,8 +7453,18 @@ html.flag-hide-final-photo #stage4-photo-card,
 .pe-kk-sender { font-size: 12.5px; font-weight: 800; color: #1E293B; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 .pe-kk-sender-left { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
 .v46-process-header.is-partner-hub-mode #hdr-process-nav { display: none !important; }
+@keyframes peInPlaceFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes peAccFocusHighlight {
+  0% { border-color: #182232; box-shadow: 0 0 0 3px rgba(24, 34, 50, 0.16); }
+  100% { border-color: #E2E8F0; box-shadow: none; }
+}
 .pe-section { display: flex; flex-direction: column; gap: 12px; }
 .pe-section[hidden] { display: none !important; }
+.pe-section.is-fade-in { animation: peInPlaceFade 160ms ease-out both; }
+.pe-acc-card.is-focus-highlight { animation: peAccFocusHighlight 600ms ease-out both; }
 .pe-card { background: #FFFFFF; border: 1.5px solid #E2E8F0; border-radius: 15px; padding: 15px; display: flex; flex-direction: column; gap: 10px; }
 .pe-card-title { font-size: 16px; font-weight: 800; color: #0F172A; margin: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .pe-field { display: flex; flex-direction: column; gap: 5px; }
@@ -7480,14 +7492,19 @@ html.flag-hide-final-photo #stage4-photo-card,
 .pe-slot-hint { font-size: 12px; color: #64748B; line-height: 1.35; }
 .pe-slot-btn { flex: 0 0 auto; min-height: 36px; padding: 0 14px; border-radius: 9px; background: #182232; border: 1px solid #CBD5E1; color: #FFFFFF; font-size: 13px; font-weight: 700; font-family: inherit; cursor: pointer; }
 .pe-slot-btn:hover { background: #111827; }
-/* V7.4 스마트폰 하단 베젤 0px 도킹 + 플로팅 분리 쿠션 + ^ 캠페인 정보 바텀시트 (탭 1 보기 모드 전용) */
+/* V7.5 실버 플로팅 카드 하단 0px 도킹 (모바일 <=520px 1px 실버·홈바 숨김 / PC >520px 2px 실버 프레임) */
 #pe-preview-tab1 { gap: 0; }
-#pe-gmt-preview-bar-wrap { position: sticky; bottom: var(--pe-footer-h, 74px); z-index: 30; width: 100%; max-width: 375px; margin: 0 auto; padding: 0 0 10px; background: #EEF2F6; box-sizing: border-box; transition: opacity .16s ease; }
+#pe-gmt-preview-bar-wrap { position: sticky; bottom: var(--pe-footer-h, 74px); z-index: 30; width: 100%; max-width: 390px; margin: 0 auto; padding: 0 0 10px; background: #EEF2F6; box-sizing: border-box; transition: opacity .16s ease; }
 #pe-gmt-preview-bar-wrap[hidden], #pe-gmt-preview-bar[hidden], #pe-gmt-info-drawer[hidden] { display: none !important; }
 #pe-gmt-preview-bar-wrap.is-floating-hidden { opacity: 0; pointer-events: none; }
-#pe-gmt-phone-chin { border-left: 6px solid #1E293B; border-right: 6px solid #1E293B; border-bottom: 6px solid #1E293B; border-top: none; border-radius: 0 0 28px 28px; background: #FFFFFF; overflow: hidden; box-sizing: border-box; }
-#pe-gmt-preview-bar { background: #FFFFFF; border-top: 1px solid #E5E7EB; padding: 12px 12px 8px; display: flex; align-items: center; gap: 10px; }
+#pe-gmt-phone-chin { border-left: 2px solid #CBD5E1; border-right: 2px solid #CBD5E1; border-bottom: 2px solid #CBD5E1; border-top: none; border-radius: 0 0 22px 22px; background: #FFFFFF; box-shadow: 0 4px 18px rgba(15,23,42,0.06); overflow: hidden; box-sizing: border-box; }
+#pe-gmt-preview-bar { background: #FFFFFF; border-top: 1px solid #E5E7EB; padding: 12px 12px 10px; display: flex; align-items: center; gap: 10px; }
 .pe-gmt-home-indicator { width: 108px; height: 4px; border-radius: 999px; background: #CBD5E1; margin: 2px auto 6px; }
+@media (max-width: 520px) {
+  #pe-gmt-preview-bar-wrap { max-width: 100%; }
+  #pe-gmt-phone-chin { border-left: 1px solid #D8E0EA; border-right: 1px solid #D8E0EA; border-bottom: 1px solid #D8E0EA; border-top: none; border-radius: 0 0 18px 18px; box-shadow: 0 4px 18px rgba(15,23,42,0.06); }
+  .pe-gmt-home-indicator { display: none !important; }
+}
 #btn-pe-gmt-info-toggle { width: 44px; height: 44px; flex: 0 0 44px; border-radius: 50%; background: #FFFFFF; border: 1px solid #E2E8F0; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; color: #334155; }
 #btn-pe-gmt-cta-preview { position: relative; flex: 1; height: 46px; border: none; border-radius: 10px; background: #7C3AED; color: #FFFFFF; font-weight: 700; font-size: 15px; font-family: inherit; cursor: pointer; }
 .pe-gmt-kakao-badge { position: absolute; top: -10px; right: 8px; display: inline-flex; align-items: center; gap: 3px; background: #FEE500; color: #191919; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 2px 8px; line-height: 1.4; }
@@ -7514,10 +7531,9 @@ html.flag-hide-final-photo #stage4-photo-card,
 .pe-memo-acc-hint { font-size: 12px; color: #6B7280; line-height: 1.45; }
 .pe-bottom-action-bar { position: sticky; bottom: 0; z-index: 35; margin-top: 14px; padding: 10px 10px calc(10px + env(safe-area-inset-bottom, 0px)); background: #FFFFFF; border-top: 1px solid #E2E8F0; border-radius: 14px 14px 0 0; box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06); }
 #pe-sticky-footer { display: flex; align-items: center; gap: 8px; width: 100%; box-sizing: border-box; }
-.pe-quick-edit-btn { flex: 0 0 42%; min-height: 50px; padding: 0 10px; border-radius: 12px; border: 1.5px solid #182232; background: #FFFFFF; color: #182232; font-size: 13.5px; font-weight: 800; font-family: inherit; cursor: pointer; white-space: nowrap; letter-spacing: -0.02em; transition: background .15s ease; }
-.pe-quick-edit-btn:hover { background: #F8FAFC; }
-.pe-quick-edit-btn[hidden] { display: none !important; }
-.pe-smart-cta { flex: 1; min-width: 0; width: 100%; min-height: 50px; padding: 0 12px; border-radius: 12px; font-size: 14.5px; font-weight: 700; font-family: inherit; cursor: pointer; white-space: nowrap; letter-spacing: -0.015em; transition: background .15s ease, color .15s ease, border-color .15s ease; }
+.pe-mode-toggle-btn { flex: 0 0 40%; width: 40%; min-width: 0; min-height: 50px; padding: 0 8px; border-radius: 12px; border: 1.5px solid #182232; background: #FFFFFF; color: #182232; font-size: 13.5px; font-weight: 800; font-family: inherit; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.025em; transition: background .15s ease, color .15s ease; }
+.pe-mode-toggle-btn:hover { background: #F8FAFC; }
+.pe-smart-cta { flex: 1; min-width: 0; width: 60%; min-height: 50px; padding: 0 10px; border-radius: 12px; font-size: 13.5px; font-weight: 700; font-family: inherit; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.02em; transition: background .15s ease, color .15s ease, border-color .15s ease; }
 .pe-smart-cta.is-primary { border: none; background: #182232; color: #FFFFFF; }
 .pe-smart-cta.is-primary:hover { background: #111827; }
 .pe-smart-cta.is-outline { border: 1.5px solid #182232; background: #FFFFFF; color: #182232; }
@@ -7903,10 +7919,6 @@ html.flag-hide-final-photo #stage4-photo-card,
                 <option value="tab5_date_alimtalk">⑤ 날짜지정 알림톡</option>
               </select>
             </div>
-            <div class="pe-mode-switch" id="pe-mode-switch" role="tablist" aria-label="보기 및 수정 전환">
-              <button type="button" class="pe-mode-seg is-active" id="btn-pe-mode-preview" data-mode="preview" role="tab" aria-selected="true">화면 보기</button>
-              <button type="button" class="pe-mode-seg" id="btn-pe-mode-edit" data-mode="edit" role="tab" aria-selected="false">✎ 직접 수정</button>
-            </div>
           </div>
 
           <div class="pe-section pe-preview-pane" id="pe-preview-tab1">
@@ -7993,7 +8005,7 @@ html.flag-hide-final-photo #stage4-photo-card,
 
           <div class="pe-bottom-action-bar" id="pe-bottom-action-bar">
             <div id="pe-sticky-footer">
-              <button type="button" class="pe-quick-edit-btn" id="btn-pe-quick-edit">✎ 문구·사진 수정</button>
+              <button type="button" class="pe-mode-toggle-btn" id="btn-pe-mode-toggle" data-pe-mode-target="edit">✎ 썸네일 수정</button>
               <button type="button" class="pe-smart-cta is-primary" id="btn-pe-smart-cta" data-cta-action="request_setting">이대로 세팅 요청</button>
             </div>
           </div>
@@ -11861,6 +11873,14 @@ function goStage(n) {
     shellEl.classList.toggle('is-partner-hub-stage', isPartnerHubOrEdit);
     shellEl.classList.toggle('is-hub-only-stage', n === 'welcome' || n === 'hub');
     shellEl.classList.toggle('is-welcome-stage', n === 'welcome');
+    shellEl.classList.toggle('is-self-edit-stage', n === 'self-edit');
+    shellEl.classList.remove('is-pe-chrome-collapsed');
+  }
+  if ($('#mobile-hook-wrap')) {
+    $('#mobile-hook-wrap').hidden = (n === 'self-edit');
+  }
+  if (typeof setPartnerChromeCollapsed === 'function') {
+    setPartnerChromeCollapsed(false);
   }
   if ($('#btn-header-back')) {
     $('#btn-header-back').hidden = false;
@@ -13972,21 +13992,25 @@ function computeSoftBgFromHex(hex) {
   return '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase();
 }
 
-// 캔버스 기반 클라이언트 이미지 압축 (최대 폭 1,000px, JPEG 0.82 — 로고는 PNG 투명 유지 가능)
+// 캔버스 기반 클라이언트 이미지 압축 (긴 변 최대 maxSide px, JPEG quality — 휴대폰 고화질 사진 150~250KB 경량화)
 function compressImageOnCanvas(file, maxWidth, quality, keepAlphaPng) {
   return new Promise((resolve, reject) => {
     if (!file || !/^image\//.test(file.type)) return reject(new Error('이미지 파일만 첨부할 수 있어요.'));
+    const maxSide = Number(maxWidth) || 1280;
+    const baseQuality = (typeof quality === 'number' && quality > 0 && quality <= 1) ? quality : 0.82;
     const reader = new FileReader();
     reader.onerror = () => reject(new Error('파일을 읽지 못했어요.'));
     reader.onload = ev => {
       const img = new Image();
       img.onerror = () => reject(new Error('이미지를 불러오지 못했어요.'));
       img.onload = () => {
-        let w = img.naturalWidth || maxWidth;
-        let h = img.naturalHeight || maxWidth;
-        if (w > maxWidth) {
-          h = Math.round(h * (maxWidth / w));
-          w = maxWidth;
+        let w = img.naturalWidth || maxSide;
+        let h = img.naturalHeight || maxSide;
+        const longEdge = Math.max(w, h);
+        if (longEdge > maxSide) {
+          const ratio = maxSide / longEdge;
+          w = Math.max(1, Math.round(w * ratio));
+          h = Math.max(1, Math.round(h * ratio));
         }
         const c = document.createElement('canvas');
         c.width = w;
@@ -13999,13 +14023,22 @@ function compressImageOnCanvas(file, maxWidth, quality, keepAlphaPng) {
           ctx.fillRect(0, 0, w, h);
         }
         ctx.drawImage(img, 0, 0, w, h);
-        let dataUrl = keepAlphaPng ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', quality);
+        let dataUrl = keepAlphaPng ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', baseQuality);
         // 로고 PNG가 너무 크면 JPEG 0.85로 경량화
         if (keepAlphaPng && dataUrl.length > 220000) {
           ctx.fillStyle = '#FFFFFF';
           ctx.fillRect(0, 0, w, h);
           ctx.drawImage(img, 0, 0, w, h);
           dataUrl = c.toDataURL('image/jpeg', 0.85);
+        } else if (!keepAlphaPng && dataUrl.length > 340000) {
+          const stepQs = [0.74, 0.66, 0.58];
+          for (let qi = 0; qi < stepQs.length; qi++) {
+            const candidate = c.toDataURL('image/jpeg', stepQs[qi]);
+            if (candidate && candidate.length < dataUrl.length) {
+              dataUrl = candidate;
+            }
+            if (dataUrl.length <= 340000) break;
+          }
         }
 
         // 로고 대표 컬러 및 AI 추천 팔레트 최대 3색 추출 (채도가 있는 어두운~중간 톤 픽셀 클러스터링)
@@ -20074,13 +20107,119 @@ function setPartnerScrollTopInstant(vp, targetTop) {
   if (!vp) return clamped;
   if (typeof vp.scrollTo === 'function') {
     try {
-      vp.scrollTo({ top: clamped, behavior: 'auto' });
+      vp.scrollTo({ top: clamped, behavior: 'instant' });
     } catch (e) {
-      try { vp.scrollTo(0, clamped); } catch (e2) {}
+      try { vp.scrollTo({ top: clamped, behavior: 'auto' }); } catch (e2) {
+        try { vp.scrollTo(0, clamped); } catch (e3) {}
+      }
     }
   }
   vp.scrollTop = clamped;
   return clamped;
+}
+
+const PARTNER_SUBMIT_TIMEOUT_MS = 48000;
+const PARTNER_PHOTO_GUIDE_TEXT = '구도는 전문가가 맞춰드려요';
+
+function triggerPartnerInPlaceFade(paneEl) {
+  if (!paneEl || !paneEl.classList) return;
+  paneEl.classList.remove('is-fade-in');
+  if (typeof paneEl.offsetWidth === 'number') { void paneEl.offsetWidth; }
+  paneEl.classList.add('is-fade-in');
+}
+
+function triggerPartnerAccordionHighlight(accEl) {
+  if (!accEl || !accEl.classList) return;
+  accEl.classList.remove('is-focus-highlight');
+  if (typeof accEl.offsetWidth === 'number') { void accEl.offsetWidth; }
+  accEl.classList.add('is-focus-highlight');
+  if (typeof setTimeout === 'function') {
+    const t = setTimeout(() => {
+      if (accEl && accEl.classList) accEl.classList.remove('is-focus-highlight');
+    }, 620);
+    if (t && typeof t.unref === 'function') t.unref();
+  }
+}
+
+function setPartnerChromeCollapsed(collapsed) {
+  const next = !!(collapsed && ST.stage === 'self-edit' && ST.selfEdit && ST.selfEdit.viewMode === 'preview');
+  if (ST.selfEdit) ST.selfEdit.chromeCollapsed = next;
+  const shellEl = $('#mobile-shell');
+  const hdrEl = $('#kgm-chat-header');
+  const topBar = $('#pe-top-control-bar');
+  if (shellEl && shellEl.classList) shellEl.classList.toggle('is-pe-chrome-collapsed', next);
+  if (hdrEl && hdrEl.classList) hdrEl.classList.toggle('is-pe-chrome-collapsed', next);
+  if (topBar && topBar.classList) topBar.classList.toggle('is-pe-chrome-collapsed', next);
+  return next;
+}
+
+function handlePartnerPreviewScrollChrome(forcedScrollTop) {
+  if (!ST.selfEdit) return false;
+  if (ST.stage !== 'self-edit' || ST.selfEdit.viewMode === 'edit') {
+    ST.selfEdit.lastScrollTop = 0;
+    return setPartnerChromeCollapsed(false);
+  }
+  const vp = getPartnerScrollContainer();
+  const curTop = (typeof forcedScrollTop === 'number' && Number.isFinite(forcedScrollTop))
+    ? Math.max(0, forcedScrollTop)
+    : Math.max(0, Number(vp && vp.scrollTop) || (typeof window !== 'undefined' ? (Number(window.scrollY) || 0) : 0));
+  const prevTop = (typeof ST.selfEdit.lastScrollTop === 'number') ? ST.selfEdit.lastScrollTop : 0;
+  const delta = curTop - prevTop;
+  ST.selfEdit.lastScrollTop = curTop;
+
+  let collapsed = !!ST.selfEdit.chromeCollapsed;
+  if (curTop <= 24) {
+    collapsed = false;
+  } else if (delta > 12 && curTop > 56) {
+    collapsed = true;
+  } else if (delta < -6) {
+    collapsed = false;
+  }
+  const result = setPartnerChromeCollapsed(collapsed);
+  syncPartnerFooterModeButton();
+  return result;
+}
+
+function resolvePartnerCurrentSectionKey() {
+  const activeTab = normalizePartnerEditTabKey(ST.selfEdit && ST.selfEdit.activeTab);
+  if (activeTab !== 'tab1') return activeTab;
+  const captured = capturePartnerModeScrollAnchor('tab1', (ST.selfEdit && ST.selfEdit.viewMode) || 'preview');
+  const key = String((captured && captured.anchorKey) || 'thumb').trim().toLowerCase();
+  if (key === 'block1' || key === 'sec1' || key === 'landing') return 'sec1';
+  if (key === 'block2' || key === 'sec2') return 'sec2';
+  if (key === 'block3' || key === 'sec3') return 'sec3';
+  if (key === 'block4' || key === 'sec4') return 'sec4';
+  if (key === 'block5' || key === 'sec5') return 'sec5';
+  return 'thumb';
+}
+
+function getPartnerFooterModeButtonLabel() {
+  const viewMode = (ST.selfEdit && ST.selfEdit.viewMode === 'edit') ? 'edit' : 'preview';
+  if (viewMode === 'edit') return '화면 보기';
+  const activeTab = normalizePartnerEditTabKey(ST.selfEdit && ST.selfEdit.activeTab);
+  if (activeTab === 'tab2') return '✎ 질문 수정';
+  if (activeTab === 'tab3' || activeTab === 'tab4' || activeTab === 'tab5') return '✎ 알림톡 수정';
+  const secKey = resolvePartnerCurrentSectionKey();
+  const map = {
+    thumb: '✎ 썸네일 수정',
+    sec1: '✎ 1단 수정',
+    sec2: '✎ 2단 수정',
+    sec3: '✎ 3단 수정',
+    sec4: '✎ 4단 수정',
+    sec5: '✎ 5단 수정'
+  };
+  return map[secKey] || '✎ 썸네일 수정';
+}
+
+function syncPartnerFooterModeButton() {
+  const btn = $('#btn-pe-mode-toggle');
+  if (!btn) return '';
+  const viewMode = (ST.selfEdit && ST.selfEdit.viewMode === 'edit') ? 'edit' : 'preview';
+  const label = getPartnerFooterModeButtonLabel();
+  btn.hidden = false;
+  btn.textContent = label;
+  btn.dataset.peModeTarget = (viewMode === 'edit') ? 'preview' : 'edit';
+  return label;
 }
 
 function normalizePartnerPhotoAnchorKey(photoKey) {
@@ -20253,6 +20392,9 @@ function openExclusivePartnerAccordion(targetKey, opts) {
   cards.forEach(el => {
     el.open = (el === target);
   });
+  if (target) {
+    triggerPartnerAccordionHighlight(target);
+  }
   if (options.scrollIntoView && target) {
     scrollPartnerAccordionIntoView(target);
   }
@@ -20422,11 +20564,7 @@ function scrollPartnerPreviewToPhoneFrame(sectionKey) {
     : (typeof offsets[sec] === 'number' ? offsets[sec] : (typeof offsets.sec1 === 'number' ? offsets.sec1 : 260));
   const barOffset = getPartnerControlBarOffset();
   const targetTop = Math.max(0, Math.round((Number(vp.scrollTop) || 0) + ((Number(iframeRect.top) || 0) + localTop - (Number(vpRect.top) || 0)) - barOffset - 4));
-  if (typeof vp.scrollTo === 'function') {
-    try { vp.scrollTo({ top: targetTop, behavior: 'smooth' }); } catch (e) { vp.scrollTop = targetTop; }
-  } else {
-    vp.scrollTop = targetTop;
-  }
+  setPartnerScrollTopInstant(vp, targetTop);
   return { ok: true, scrollTop: targetTop };
 }
 
@@ -20522,7 +20660,6 @@ function renderPartnerPreviewTab2(liveCampaign) {
       '<div class="pe-mfp-head" data-pe-preview-anchor="form_head">' +
         '<div class="pe-mfp-head-top">' +
           '<h4 class="pe-mfp-title">' + esc(formTitle) + '</h4>' +
-          '<button type="button" class="pe-preview-card-edit-btn" data-pe-jump-edit-tab="tab2">✎ 수정</button>' +
         '</div>' +
         '<p class="pe-mfp-guide">' + esc(formGuide) + '</p>' +
         '<div class="pe-mfp-req">* 표시는 필수 입력 항목입니다</div>' +
@@ -20631,7 +20768,7 @@ function renderPartnerPreviewAlimtalkTab(scope, liveCampaign) {
       msgs.map((m, mi) =>
         '<div class="pe-kk-timing-pill">' + esc(m.timingLabel) + '</div>' +
         '<div class="pe-kk-msg-wrap" data-pe-preview-anchor="alim_' + mi + '">' +
-          '<div class="pe-kk-sender"><span class="pe-kk-sender-left"><span>💬 ' + esc(channelNm) + '</span>' + (m.label ? ('<span style="font-weight:600;color:#475569">· ' + esc(m.label) + '</span>') : '') + '</span><button type="button" class="pe-preview-card-edit-btn" data-pe-jump-edit-tab="' + scope + '" data-pe-jump-alim-idx="' + mi + '">✎ 수정</button></div>' +
+          '<div class="pe-kk-sender"><span class="pe-kk-sender-left"><span>💬 ' + esc(channelNm) + '</span>' + (m.label ? ('<span style="font-weight:600;color:#475569">· ' + esc(m.label) + '</span>') : '') + '</span></div>' +
           '<div class="pe-kk-card">' +
             '<div class="pe-kk-bar"><span>' + (m.isAlimtalk ? '알림톡 도착' : '카카오톡 안내') + '</span><span>' + esc(m.headerText || '안내') + '</span></div>' +
             (m.image ? ('<img src="' + esc(m.image) + '" style="width:100%;max-height:170px;object-fit:cover;display:block" alt="알림톡 상단 이미지">') : '') +
@@ -20744,28 +20881,23 @@ function setPartnerEditViewMode(mode, opts) {
 
   ST.selfEdit.viewMode = nextMode;
 
-  // V6.5 2단 세그먼트 토글 스위치 ([ 보기 | 수정 ]) 동기화
-  const previewSeg = $('#btn-pe-mode-preview');
-  const editSeg = $('#btn-pe-mode-edit');
-  if (previewSeg) {
-    previewSeg.classList.toggle('is-active', nextMode === 'preview');
-    previewSeg.setAttribute('aria-selected', nextMode === 'preview' ? 'true' : 'false');
+  if (nextMode === 'edit') {
+    setPartnerChromeCollapsed(false);
   }
-  if (editSeg) {
-    editSeg.classList.toggle('is-active', nextMode === 'edit');
-    editSeg.setAttribute('aria-selected', nextMode === 'edit' ? 'true' : 'false');
-  }
-  $$('#pe-mode-switch [data-mode]').forEach(seg => {
-    const isAct = seg.dataset.mode === nextMode;
-    seg.classList.toggle('is-active', isAct);
-    seg.setAttribute('aria-selected', isAct ? 'true' : 'false');
-  });
 
   PE_TAB_KEYS.forEach(k => {
     const pv = $('#pe-preview-' + k);
     const ed = $('#pe-edit-' + k);
-    if (pv) pv.hidden = !(k === activeTab && nextMode === 'preview');
-    if (ed) ed.hidden = !(k === activeTab && nextMode === 'edit');
+    const showPv = (k === activeTab && nextMode === 'preview');
+    const showEd = (k === activeTab && nextMode === 'edit');
+    if (pv) {
+      pv.hidden = !showPv;
+      if (showPv && prevMode !== nextMode) triggerPartnerInPlaceFade(pv);
+    }
+    if (ed) {
+      ed.hidden = !showEd;
+      if (showEd && prevMode !== nextMode) triggerPartnerInPlaceFade(ed);
+    }
   });
 
   if (nextMode === 'preview') {
@@ -20877,12 +21009,17 @@ async function openPartnerSelfEditorByFileId(fileId, opts) {
 
   ST.selfEdit.fileId = fid;
   ST.selfEdit.campaign = null;
+  ST.selfEdit.originalDraft = null;
+  ST.selfEdit.initialState = null;
   ST.selfEdit.forbidden = false;
   ST.selfEdit.forbiddenMessage = '';
   resetPartnerAdminPreviewState();
   ST.selfEdit.replacedPhotos = {};
+  ST.selfEdit.photoUploadMeta = {};
   ST.selfEdit.activeTab = 'tab1';
   ST.selfEdit.viewMode = 'preview';
+  ST.selfEdit.chromeCollapsed = false;
+  ST.selfEdit.lastScrollTop = 0;
   ST.selfEdit.mirrorRendered = false;
   ST.selfEdit.previewAnchors = {};
   ST.selfEdit.lastActiveEditAnchor = '';
@@ -20911,7 +21048,10 @@ async function openPartnerSelfEditorByFileId(fileId, opts) {
       }
       throw new Error((res && res.error) || '캠페인을 불러오지 못했어요.');
     }
-    ST.selfEdit.campaign = res.campaign || {};
+    const loadedCampaign = JSON.parse(JSON.stringify(res.campaign || {}));
+    ST.selfEdit.campaign = loadedCampaign;
+    ST.selfEdit.originalDraft = JSON.parse(JSON.stringify(loadedCampaign));
+    ST.selfEdit.initialState = JSON.parse(JSON.stringify(loadedCampaign));
     ST.selfEdit.rowMeta = res.rowMeta || {};
     ST.selfEdit.policy = res.revisionPolicy || (PartnerEditHelper ? PartnerEditHelper.evaluateRevisionPolicy(res.rowMeta) : null);
     const isAdminPreview = !!(res.adminPreview === true);
@@ -20956,6 +21096,11 @@ function renderPartnerSelfEditForbidden() {
 
 function renderPartnerSelfEditor() {
   const c = ST.selfEdit.campaign || {};
+  ST.selfEdit.originalDraft = JSON.parse(JSON.stringify(c));
+  ST.selfEdit.initialState = JSON.parse(JSON.stringify(c));
+  if (!ST.selfEdit.photoUploadMeta || typeof ST.selfEdit.photoUploadMeta !== 'object') {
+    ST.selfEdit.photoUploadMeta = {};
+  }
 
   // 1) 탭 1 수정 폼 (썸네일·어드민 제목 + 1단~5단 + 본인 실사 사진 교체 통합)
   const t1 = c.tab1_basic_settings || {};
@@ -21140,10 +21285,10 @@ function renderPartnerSelfEditPhotos() {
   const blk = n => blocks.find(b => b && Number(b.step) === n) || blocks[n - 1] || {};
   const rp = ST.selfEdit.replacedPhotos || {};
   const photoDefs = [
-    { key: 'thumb', label: '공유 썸네일 사진', hint: '카톡 링크 공유 시 보이는 사진', current: rp.thumb || thumb.visual_image || '' },
-    { key: 'block1', label: '1단 첫 화면 사진', hint: '신청페이지 맨 위 대표 사진', current: rp.block1 || blk(1).visual_image || '' },
-    { key: 'block3', label: '3단 핵심 포인트 사진', hint: '상품·서비스·현장 소개 사진', current: rp.block3 || blk(3).visual_image || '' },
-    { key: 'block4', label: '4단 브랜드 소개 사진', hint: '매장·브랜드·운영자 소개 사진', current: rp.block4 || blk(4).visual_image || '' }
+    { key: 'thumb', label: '공유 썸네일 사진', hint: PARTNER_PHOTO_GUIDE_TEXT, current: rp.thumb || thumb.visual_image || '' },
+    { key: 'block1', label: '1단 첫 화면 사진', hint: PARTNER_PHOTO_GUIDE_TEXT, current: rp.block1 || blk(1).visual_image || '' },
+    { key: 'block3', label: '3단 핵심 포인트 사진', hint: PARTNER_PHOTO_GUIDE_TEXT, current: rp.block3 || blk(3).visual_image || '' },
+    { key: 'block4', label: '4단 브랜드 소개 사진', hint: PARTNER_PHOTO_GUIDE_TEXT, current: rp.block4 || blk(4).visual_image || '' }
   ];
   photoDefs.forEach(pd => {
     const host = document.querySelector('[data-pe-photo-slot="' + pd.key + '"]');
@@ -21427,6 +21572,101 @@ function togglePartnerMemoAccordion(forceOpen) {
   return syncPartnerMemoAccordionUi();
 }
 
+function buildSlimPartnerPhotosPatch() {
+  const rp = (ST.selfEdit && ST.selfEdit.replacedPhotos) ? ST.selfEdit.replacedPhotos : {};
+  const slim = {};
+  ['thumb', 'block1', 'block3', 'block4'].forEach(k => {
+    const v = rp[k];
+    if (typeof v === 'string' && v.trim()) {
+      slim[k] = v.trim();
+    }
+  });
+  return slim;
+}
+
+function formatPartnerClientDiffLabel(path) {
+  const p = String(path || '').trim();
+  if (!p) return '';
+  if (p === 'photos.thumb') return '썸네일 사진';
+  if (p === 'photos.block1') return '1단 사진';
+  if (p === 'photos.block3') return '3단 사진';
+  if (p === 'photos.block4') return '4단 사진';
+  if (p === 'memo.partnerRevisionMemo') return '추가 요청 메모';
+  if (p === 'landing.admin_title') return '타이틀';
+  if (p === 'landing.description') return '설명문구';
+  if (p === 'landing.apply_btn_text') return '신청 버튼명';
+  if (p.indexOf('landing.thumb_') === 0) return '썸네일 문구';
+  if (p === 'landing.block1.tag') return '1단 배지';
+  if (p === 'landing.block1.title') return '1단 제목';
+  if (p === 'landing.block1.subtitle') return '1단 부제';
+  if (p.indexOf('landing.block1.') === 0) return '1단 문구';
+  if (p === 'landing.block2.title') return '2단 제목';
+  if (p.indexOf('landing.block2.') === 0) return '2단 문구';
+  if (p === 'landing.block3.title') return '3단 제목';
+  if (p.indexOf('landing.block3.') === 0) return '3단 문구';
+  if (p === 'landing.block4.title') return '4단 제목';
+  if (p.indexOf('landing.block4.') === 0) return '4단 소개';
+  if (p.indexOf('landing.block5.') === 0) return '5단 안내';
+  if (p.indexOf('form.') === 0) return '신청질문';
+  if (p.indexOf('alimtalk.tab3') === 0) return '첫 알림톡';
+  if (p.indexOf('alimtalk.tab4') === 0) return '며칠뒤 알림톡';
+  if (p.indexOf('alimtalk.tab5') === 0) return '날짜지정 알림톡';
+  return p;
+}
+
+function computePartnerClientDiffSummary(patchOpt, memoOpt) {
+  const orig = ST.selfEdit.originalDraft || ST.selfEdit.initialState || ST.selfEdit.campaign || {};
+  const memo = (typeof memoOpt === 'string') ? memoOpt.trim() : (($('#pe-additional-memo') && $('#pe-additional-memo').value || '').trim());
+  const slimPhotos = buildSlimPartnerPhotosPatch();
+  const photoChanges = {};
+  Object.keys(slimPhotos).forEach(k => {
+    const meta = (ST.selfEdit.photoUploadMeta && ST.selfEdit.photoUploadMeta[k]) || {};
+    photoChanges[k] = {
+      changed: true,
+      partnerUploaded: true,
+      isRemoteUrl: /^https?:\/\//i.test(slimPhotos[k]),
+      kb: meta.kb || Math.round((slimPhotos[k].length * 0.75) / 1024)
+    };
+  });
+  const patch = patchOpt || ((hasPartnerFieldEdits() || Object.keys(slimPhotos).length > 0) ? collectPartnerSelfEditPatch() : {});
+  let diffRes = { changedPaths: [], beforeMap: {}, changedCount: 0 };
+  if (PartnerEditHelper && typeof PartnerEditHelper.applyPartnerEditsToCampaignJson === 'function' && typeof PartnerEditHelper.computePartnerCampaignDiff === 'function') {
+    try {
+      const afterPreview = PartnerEditHelper.applyPartnerEditsToCampaignJson(orig, patch);
+      diffRes = PartnerEditHelper.computePartnerCampaignDiff(orig, afterPreview, {
+        photoChanges: photoChanges,
+        partnerMemo: memo
+      });
+    } catch (e) {}
+  } else {
+    const paths = Object.keys(photoChanges).map(k => 'photos.' + k);
+    if (memo) paths.push('memo.partnerRevisionMemo');
+    diffRes = { changedPaths: paths, beforeMap: {}, changedCount: paths.length };
+  }
+  const labels = [];
+  const seen = {};
+  (diffRes.changedPaths || []).forEach(p => {
+    const lbl = formatPartnerClientDiffLabel(p);
+    if (lbl && !seen[lbl]) {
+      seen[lbl] = true;
+      labels.push(lbl);
+    }
+  });
+  const summaryText = labels.length <= 4 ? labels.join(', ') : (labels.slice(0, 4).join(', ') + ' 외 ' + (labels.length - 4) + '건');
+  return {
+    changedPaths: diffRes.changedPaths || [],
+    changedFields: diffRes.changedPaths || [],
+    changedLabels: labels,
+    changedSummary: summaryText,
+    photoChanges: photoChanges,
+    changedCount: (diffRes.changedPaths || []).length
+  };
+}
+
+function generatePartnerRequestId(prefix) {
+  return String(prefix || 'rev') + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10);
+}
+
 function resolvePartnerSmartCtaState() {
   const policy = ST.selfEdit.policy || (PartnerEditHelper ? PartnerEditHelper.evaluateRevisionPolicy(ST.selfEdit.rowMeta || {}) : {
     isPostSettingRequest: false,
@@ -21442,56 +21682,61 @@ function resolvePartnerSmartCtaState() {
   const viewMode = (ST.selfEdit.viewMode === 'edit') ? 'edit' : 'preview';
   const isAdminPreview = !!(ST.selfEdit.adminPreview === true);
   const effectiveQuota = (isAdminPreview && ST.selfEdit.previewQuota) ? ST.selfEdit.previewQuota : ST.quota;
+  const isOpUnlimited = !isAdminPreview && isUnlimitedOperatorQuota(effectiveQuota);
   const quotaRem = (isAdminPreview && ST.selfEdit.previewQuota)
     ? Number(effectiveQuota.remaining || 0)
-    : (ST.isAdminBypass ? 999 : Number((effectiveQuota && effectiveQuota.remaining) || 0));
-  const needsPaidCredit = isPostSetting || freeRem <= 0;
+    : ((ST.isAdminBypass || isOpUnlimited) ? 9999 : Number((effectiveQuota && effectiveQuota.remaining) || 0));
+  const needsPaidCredit = !isOpUnlimited && (isPostSetting || freeRem <= 0);
   const blockedByQuota = needsPaidCredit && quotaRem <= 0;
 
-  if (ST.selfEdit.requestingSetting) {
-    return { action: 'busy', label: '세팅 요청을 접수하는 중…', variant: 'primary', disabled: true, isDirty, isPostSetting, freeRem, viewMode };
-  }
-  if (ST.selfEdit.submitting) {
-    return { action: 'busy', label: '수정 요청을 전달하고 있습니다…', variant: 'primary', disabled: true, isDirty, isPostSetting, freeRem, viewMode };
+  if (ST.selfEdit.requestingSetting || ST.selfEdit.submitting) {
+    return { action: 'busy', label: '요청 전송 중...', variant: 'primary', disabled: true, isDirty, isPostSetting, freeRem, viewMode, isOpUnlimited };
   }
 
   // 1) 시안 검토 단계 (!isPostSettingRequest)
   if (!isPostSetting) {
     if (!isDirty) {
-      const showQuickEdit = (viewMode === 'preview');
       return {
         action: 'request_setting',
-        label: showQuickEdit ? '이대로 세팅 요청' : '이대로 세팅 요청하기',
+        label: '이대로 세팅 요청',
         variant: 'primary',
         disabled: false,
-        showQuickEdit,
-        isDirty, isPostSetting, freeRem, viewMode
+        isDirty, isPostSetting, freeRem, viewMode, isOpUnlimited
+      };
+    }
+    if (isOpUnlimited) {
+      return {
+        action: 'submit_revision_free',
+        label: '수정 반영 요청',
+        variant: 'primary',
+        disabled: false,
+        isDirty, isPostSetting, freeRem, viewMode, isOpUnlimited
       };
     }
     if (freeRem > 0) {
       return {
         action: 'submit_revision_free',
-        label: '수정 내용 반영 요청 (무료 ' + freeRem + '회 남음)',
+        label: '수정 요청 (무료 ' + freeRem + '회)',
         variant: 'primary',
         disabled: false,
-        isDirty, isPostSetting, freeRem, viewMode
+        isDirty, isPostSetting, freeRem, viewMode, isOpUnlimited
       };
     }
     if (blockedByQuota) {
       return {
         action: 'quota_blocked',
-        label: '이번 달 이용횟수 소진 (제출 불가)',
+        label: '이용횟수 소진',
         variant: 'disabled',
         disabled: true,
-        isDirty, isPostSetting, freeRem, viewMode
+        isDirty, isPostSetting, freeRem, viewMode, isOpUnlimited
       };
     }
     return {
       action: 'submit_revision_paid',
-      label: '수정 내용 반영 요청 (1회 차감)',
+      label: '수정 요청 (1회 차감)',
       variant: 'primary',
       disabled: false,
-      isDirty, isPostSetting, freeRem, viewMode
+      isDirty, isPostSetting, freeRem, viewMode, isOpUnlimited
     };
   }
 
@@ -21500,45 +21745,51 @@ function resolvePartnerSmartCtaState() {
     if (viewMode === 'preview') {
       return {
         action: 'switch_to_edit',
-        label: '내용 수정하기 (제출 시 1회 차감)',
+        label: isOpUnlimited ? '내용 수정하기' : '수정 요청 (1회 차감)',
         variant: 'outline',
         disabled: false,
-        isDirty, isPostSetting, freeRem, viewMode
+        isDirty, isPostSetting, freeRem, viewMode, isOpUnlimited
       };
     }
     return {
       action: 'noop_empty_edit',
-      label: '수정할 내용이나 메모를 입력해 주세요',
+      label: '수정 내용을 입력해 주세요',
       variant: 'disabled',
       disabled: true,
-      isDirty, isPostSetting, freeRem, viewMode
+      isDirty, isPostSetting, freeRem, viewMode, isOpUnlimited
     };
   }
 
+  if (isOpUnlimited) {
+    return {
+      action: 'submit_revision_free',
+      label: '수정 반영 요청',
+      variant: 'primary',
+      disabled: false,
+      isDirty, isPostSetting, freeRem, viewMode, isOpUnlimited
+    };
+  }
   if (blockedByQuota) {
     return {
       action: 'quota_blocked',
-      label: '이번 달 이용횟수 소진 (제출 불가)',
+      label: '이용횟수 소진',
       variant: 'disabled',
       disabled: true,
-      isDirty, isPostSetting, freeRem, viewMode
+      isDirty, isPostSetting, freeRem, viewMode, isOpUnlimited
     };
   }
   return {
     action: 'submit_revision_paid',
-    label: '수정 내용 반영 요청 (1회 차감)',
+    label: '수정 요청 (1회 차감)',
     variant: 'primary',
     disabled: false,
-    isDirty, isPostSetting, freeRem, viewMode
+    isDirty, isPostSetting, freeRem, viewMode, isOpUnlimited
   };
 }
 
 function updatePartnerSmartCta() {
   const st = resolvePartnerSmartCtaState();
-  const quickBtn = $('#btn-pe-quick-edit');
-  if (quickBtn) {
-    quickBtn.hidden = !(st.showQuickEdit === true);
-  }
+  syncPartnerFooterModeButton();
   const btn = $('#btn-pe-smart-cta');
   if (btn) {
     btn.textContent = st.label;
@@ -21601,25 +21852,48 @@ async function executePartnerRevisionSubmit() {
   }
   if (ST.selfEdit.submitting) return { ok: false, error: 'ALREADY_SUBMITTING' };
   const proxyUrl = getProxyUrl();
-  const hasPhotoReplacements = !!(ST.selfEdit.replacedPhotos && Object.keys(ST.selfEdit.replacedPhotos).length > 0);
-  const patch = (hasPartnerFieldEdits() || hasPhotoReplacements) ? collectPartnerSelfEditPatch() : {};
+  const slimPhotos = buildSlimPartnerPhotosPatch();
+  const hasPhotoReplacements = Object.keys(slimPhotos).length > 0;
+  const hasFieldEdits = hasPartnerFieldEdits();
+  const rawPatch = (hasFieldEdits || hasPhotoReplacements) ? collectPartnerSelfEditPatch() : {};
+  // 중복 Base64 페이로드 제거: 변경된 사진만 경량 1회 전송, 텍스트 미수정 시 photos만 슬림 전송
+  const patch = hasFieldEdits
+    ? Object.assign({}, rawPatch, { photos: slimPhotos })
+    : (hasPhotoReplacements ? { photos: slimPhotos } : {});
   const memo = ($('#pe-additional-memo') && $('#pe-additional-memo').value || '').trim();
+  const clientDiff = computePartnerClientDiffSummary(patch, memo);
+  const requestId = generatePartnerRequestId('rev');
+
   ST.selfEdit.submitting = true;
+  ST.selfEdit.activeRequestId = requestId;
   updatePartnerSmartCta();
   try {
     const res = await Toss.submitPartnerRevision(proxyUrl, buildPartnerAuthBody({
       fileId: ST.selfEdit.fileId,
+      requestId: requestId,
       patch: patch,
-      partnerRevisionMemo: memo
-    }));
+      partnerRevisionMemo: memo,
+      changedFields: clientDiff.changedFields,
+      changedSummary: clientDiff.changedSummary,
+      photoChanges: clientDiff.photoChanges
+    }), { timeoutMs: PARTNER_SUBMIT_TIMEOUT_MS });
     ST.selfEdit.submitting = false;
+    ST.selfEdit.activeRequestId = '';
     if (!res || !res.ok) {
       updatePartnerSmartCta();
       showBotToast((res && res.error) || '수정 제출에 실패했습니다.');
       return res || { ok: false };
     }
+    const mergedCampaign = buildLivePartnerPreviewCampaign();
+    ST.selfEdit.campaign = JSON.parse(JSON.stringify(mergedCampaign || ST.selfEdit.campaign || {}));
+    ST.selfEdit.originalDraft = JSON.parse(JSON.stringify(ST.selfEdit.campaign));
+    ST.selfEdit.initialState = JSON.parse(JSON.stringify(ST.selfEdit.campaign));
     ST.selfEdit.hasUserEdits = false;
     ST.selfEdit.replacedPhotos = {};
+    ST.selfEdit.photoUploadMeta = {};
+    if (ST.selfEdit.editorMounted) {
+      ST.selfEdit.initialPatchSnapshot = serializePartnerEditableFieldsForSnapshot(collectPartnerSelfEditPatch());
+    }
     if ($('#pe-additional-memo')) $('#pe-additional-memo').value = '';
     ST.selfEdit.memoAccordionOpen = false;
     syncPartnerMemoAccordionUi();
@@ -21630,11 +21904,12 @@ async function executePartnerRevisionSubmit() {
       applyServerAuthAndQuotaSync(res);
     }
     updatePartnerSmartCta();
-    showBotToast('수정 요청이 접수되었습니다. 담당자가 확인 후 반영해 드립니다.');
+    showBotToast('수정 요청이 접수되었어요. 확인 후 반영해 드릴게요.');
     await openCampaignHub(true);
     return res;
   } catch (err) {
     ST.selfEdit.submitting = false;
+    ST.selfEdit.activeRequestId = '';
     updatePartnerSmartCta();
     showBotToast('수정 제출 중 오류가 발생했습니다: ' + (err && err.message ? err.message : err));
     return { ok: false, error: String(err && err.message ? err.message : err) };
@@ -21648,13 +21923,15 @@ async function executePartnerRequestSetting() {
   if (ST.selfEdit.requestingSetting) return { ok: false, error: 'ALREADY_REQUESTING' };
   const proxyUrl = getProxyUrl();
   const memo = ($('#pe-additional-memo') && $('#pe-additional-memo').value || '').trim();
+  const requestId = generatePartnerRequestId('set');
   ST.selfEdit.requestingSetting = true;
   updatePartnerSmartCta();
   try {
     const res = await Toss.requestAdminSetting(proxyUrl, buildPartnerAuthBody({
       fileId: ST.selfEdit.fileId,
+      requestId: requestId,
       partnerMemo: memo
-    }));
+    }), { timeoutMs: PARTNER_SUBMIT_TIMEOUT_MS });
     ST.selfEdit.requestingSetting = false;
     if (!res || !res.ok) {
       updatePartnerSmartCta();
@@ -21663,6 +21940,9 @@ async function executePartnerRequestSetting() {
     }
     ST.selfEdit.hasUserEdits = false;
     ST.selfEdit.replacedPhotos = {};
+    ST.selfEdit.photoUploadMeta = {};
+    ST.selfEdit.originalDraft = JSON.parse(JSON.stringify(ST.selfEdit.campaign || {}));
+    ST.selfEdit.initialState = JSON.parse(JSON.stringify(ST.selfEdit.campaign || {}));
     if ($('#pe-additional-memo')) $('#pe-additional-memo').value = '';
     ST.selfEdit.memoAccordionOpen = false;
     syncPartnerMemoAccordionUi();
@@ -21724,16 +22004,17 @@ function handlePartnerRevisionSubmitClick() {
     return openAdminReadOnlyPreviewModal();
   }
   const policy = ST.selfEdit.policy || { creditCost: 0 };
+  const isOpUnlimited = isUnlimitedOperatorQuota(ST.quota);
   if (policy.isPostSettingRequest && !isPartnerSelfEditDirty()) {
     showBotToast('수정할 내용이나 추가 요청 메모를 입력해 주세요.');
     return { ok: false, blocked: 'NO_CHANGES' };
   }
-  const quotaRem = ST.isAdminBypass ? 999 : Number((ST.quota && ST.quota.remaining) || 0);
-  if (policy.creditCost > 0 && quotaRem <= 0) {
+  const quotaRem = (ST.isAdminBypass || isOpUnlimited) ? 9999 : Number((ST.quota && ST.quota.remaining) || 0);
+  if (!isOpUnlimited && policy.creditCost > 0 && quotaRem <= 0) {
     showBotToast('이번 달 이용횟수가 모두 소진되어 제출할 수 없습니다.');
     return { ok: false, quotaExceeded: true };
   }
-  if (policy.creditCost > 0) {
+  if (!isOpUnlimited && policy.creditCost > 0) {
     const modal = $('#pe-paid-confirm-modal');
     const nextRem = ST.isAdminBypass ? 999 : Math.max(0, quotaRem - 1);
     const remDesc = ST.isAdminBypass
@@ -21994,19 +22275,45 @@ if ($('#pe-photo-file-input')) {
     }
     if (!f || !ST.selfEdit.pendingPhotoKey) return;
     try {
-      const res = await compressImageOnCanvas(f, 1200, 0.84, false);
-      ST.selfEdit.replacedPhotos[ST.selfEdit.pendingPhotoKey] = res.dataUrl;
-      ST.selfEdit.lastReplacedPhotoAnchor = normalizePartnerPhotoAnchorKey(ST.selfEdit.pendingPhotoKey);
+      const slotKey = ST.selfEdit.pendingPhotoKey;
+      const res = await compressImageOnCanvas(f, 1280, 0.82, false);
+      ST.selfEdit.replacedPhotos[slotKey] = res.dataUrl;
+      if (!ST.selfEdit.photoUploadMeta || typeof ST.selfEdit.photoUploadMeta !== 'object') {
+        ST.selfEdit.photoUploadMeta = {};
+      }
+      ST.selfEdit.photoUploadMeta[slotKey] = {
+        changed: true,
+        partnerUploaded: true,
+        kb: res.kb || 0,
+        zoom: 100,
+        scale: 1,
+        pos_x: 50,
+        pos_y: 50
+      };
+      ST.selfEdit.lastReplacedPhotoAnchor = normalizePartnerPhotoAnchorKey(slotKey);
       renderPartnerSelfEditPhotos();
       syncPartnerSelfEditDirtyState();
-      showBotToast('📷 실사 사진을 교체했어요 (' + res.kb + 'KB 자동 최적화)');
+      showBotToast('📷 사진을 교체했어요 (' + res.kb + 'KB 자동 최적화)');
     } catch (err) {
       showBotToast('사진 처리 중 오류가 발생했어요: ' + (err && err.message ? err.message : err));
     }
   });
 }
-if ($('#btn-pe-quick-edit')) {
-  $('#btn-pe-quick-edit').onclick = () => setPartnerEditViewMode('edit');
+if ($('#btn-pe-mode-toggle')) {
+  $('#btn-pe-mode-toggle').onclick = () => {
+    const curMode = (ST.selfEdit && ST.selfEdit.viewMode === 'edit') ? 'edit' : 'preview';
+    if (curMode === 'preview') {
+      const activeTab = normalizePartnerEditTabKey(ST.selfEdit && ST.selfEdit.activeTab);
+      if (activeTab === 'tab1') {
+        const secKey = resolvePartnerCurrentSectionKey();
+        jumpToPartnerEditSection(secKey);
+      } else {
+        setPartnerEditViewMode('edit');
+      }
+    } else {
+      setPartnerEditViewMode('preview');
+    }
+  };
 }
 if ($('#btn-pe-smart-cta')) $('#btn-pe-smart-cta').onclick = () => handlePartnerSmartCtaClick();
 if ($('#btn-pe-gmt-info-toggle')) {
@@ -22054,11 +22361,17 @@ if ($('#pe-editor-body')) {
   });
 }
 if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
-  window.addEventListener('scroll', () => syncPartnerGmtPreviewBarPosition(), { passive: true });
+  window.addEventListener('scroll', () => {
+    syncPartnerGmtPreviewBarPosition();
+    handlePartnerPreviewScrollChrome();
+  }, { passive: true });
   window.addEventListener('resize', () => syncPartnerGmtPreviewBarPosition());
 }
 if ($('#stage-viewport') && typeof $('#stage-viewport').addEventListener === 'function') {
-  $('#stage-viewport').addEventListener('scroll', () => syncPartnerGmtPreviewBarPosition(), { passive: true });
+  $('#stage-viewport').addEventListener('scroll', () => {
+    syncPartnerGmtPreviewBarPosition();
+    handlePartnerPreviewScrollChrome();
+  }, { passive: true });
 }
 if ($('#pe-gmt-info-drawer')) {
   $('#pe-gmt-info-drawer').addEventListener('click', e => {
@@ -22181,6 +22494,15 @@ window.BOT = {
   switchPartnerEditTab,
   normalizePartnerEditTabKey,
   setPartnerEditViewMode,
+  setPartnerChromeCollapsed,
+  handlePartnerPreviewScrollChrome,
+  resolvePartnerCurrentSectionKey,
+  getPartnerFooterModeButtonLabel,
+  syncPartnerFooterModeButton,
+  computePartnerClientDiffSummary,
+  buildSlimPartnerPhotosPatch,
+  PARTNER_SUBMIT_TIMEOUT_MS,
+  PARTNER_PHOTO_GUIDE_TEXT,
   setPartnerGmtInfoDrawer,
   syncPartnerGmtPreviewBar,
   syncPartnerGmtPreviewBarPosition,

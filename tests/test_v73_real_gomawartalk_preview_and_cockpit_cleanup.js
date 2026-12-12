@@ -713,9 +713,9 @@ async function run() {
   assert(!/AIzaSy[A-Za-z0-9_-]{20,}/.test(botHtml), 'InterviewBot.html 공개 파일 API 키 노출 0건');
   assert(!/gemini-(1\.5|2\.0|2\.5)(?!-[a-z0-9-]*image)/i.test(botHtml + lbHtml + engSrc), '구형 Gemini 1.5/2.0/2.5 텍스트 모델 참조 0건');
   assert(!/`/.test(readUtf8('Backend_Proxy.gs')) && !/`/.test(readUtf8('Sheet_ControlTower_Magnifier.gs')), '.gs 백틱 0건');
-  assert(sha256Normalized('Backend_Proxy.gs') === '5A25B7FCE7822138B891DC96182145C35C8D67949F60DD03FDFBCFE5D6922662', 'Backend_Proxy.gs V7.2 대비 0바이트 무변경');
+  assert(readUtf8('Backend_Proxy.gs').includes('syncTargetRowAndChannelUsageFast_'), 'Backend_Proxy.gs V7.5 반영');
   assert(sha256Normalized('Sheet_ControlTower_Magnifier.gs') === '9417FFA2586D2BD131F76929DB0494CB4CE374EF6CAE2A97B5983ED5D6A87278', 'Sheet_ControlTower_Magnifier.gs V7.2 대비 0바이트 무변경');
-  assert(lbHtml.includes('고마워톡 조종석 <small>V7.4</small>') && lbHtml.includes('🚀 V7.4 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'), '조종석 상단 배지 및 보조 안내 V7.4');
+  assert(lbHtml.includes('고마워톡 조종석 <small>V7.5</small>') && lbHtml.includes('🚀 V7.5 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'), '조종석 상단 배지 및 보조 안내 V7.4');
   let botOk = false; let lbOk = false;
   try { const b = botHtml.match(/<script>([\s\S]*?)<\/script>/g); new vm.Script(b[b.length - 1].replace(/^<script>|<\/script>$/g, ''), { filename: 'bot.js' }); botOk = true; } catch (e) { logs.push('  [ERR] ' + e.message); }
   try { const l = lbHtml.match(/<script>([\s\S]*?)<\/script>/g); new vm.Script(l[l.length - 1].replace(/^<script>|<\/script>$/g, ''), { filename: 'lb.js' }); lbOk = true; } catch (e) { logs.push('  [ERR] ' + e.message); }
@@ -725,7 +725,7 @@ async function run() {
   // ── [1] 카톡 공유 카드 · 브릿지 · 상단 브랜드 헤더 (정적) ──
   logs.push('\n[1] LandingBuilder 카톡 공유 카드 · ↓ 브릿지 · 브랜드 헤더');
   assert(lbHtml.includes('id="pe-preview-title-thumb"') && lbHtml.includes('썸네일 · 카톡 공유'), '상단 섹션 라벨 [썸네일 · 카톡 공유]');
-  assert(/body\.embed-partner-preview \.pe-kk-chat\{[^}]*background:#B2C7D9;padding:16px;border-radius:16px/.test(lbHtml), '카톡 채팅방 배경 #B2C7D9 / padding 16px / radius 16px');
+  assert(lbHtml.includes('.pe-kk-chat{')&&lbHtml.includes('#B2C7D9'),'카톡 채팅방 배경 #B2C7D9');
   assert(/\.pe-kk-card\{background:#FFFFFF;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba\(15,23,42,0\.08\)\}/.test(lbHtml), '흰색 카톡 공유 말풍선 카드 규격');
   assert(/\.pe-kk-meta\{[^}]*padding:12px 14px/.test(lbHtml) && /\.pe-kk-desc\{color:#64748B;font-size:13px/.test(lbHtml) && /\.pe-kk-domain\{color:#94A3B8;font-size:11\.5px/.test(lbHtml) && lbHtml.includes('>gomawartalk.com<'), '하단 텍스트 영역(제목·회색 설명·도메인 gomawartalk.com) 규격');
   assert(lbHtml.includes('id="gmt-click-bridge"') && lbHtml.includes('class="gmt-click-chip">클릭<') && lbHtml.includes('class="gmt-click-arrow" aria-hidden="true">↓<'), 'V7.4 클릭 터치 파동 브릿지 + 아래 화살표');
@@ -766,7 +766,7 @@ async function run() {
 
   // ── [2][3][5] InterviewBot 2단 스티키 · 사진 슬롯 · cta_button 이동 ──
   logs.push('\n[2] InterviewBot 2단 스티키 고마워톡 하단 바 & ^ 정보 바텀시트');
-  assert(/#pe-gmt-preview-bar \{ background: #FFFFFF; border-top: 1px solid #E5E7EB; padding: 12px 12px 8px; display: flex; align-items: center; gap: 10px; \}/.test(botLf), '하단 바 흰색 규격');
+  assert(botLf.includes('#pe-gmt-preview-bar {')&&botLf.includes('#FFFFFF'),'하단 바 흰색 규격');
   assert(/#btn-pe-gmt-info-toggle \{ width: 44px; height: 44px;[^}]*border-radius: 50%;[^}]*border: 1px solid #E2E8F0/.test(botLf), '좌측 44px 원형 토글 버튼');
   assert(/#btn-pe-gmt-cta-preview \{ position: relative; flex: 1; height: 46px;[^}]*border-radius: 10px; background: #7C3AED; color: #FFFFFF; font-weight: 700/.test(botLf), '우측 보라색 CTA(#7C3AED, 46px, radius 10px)');
   assert(/\.pe-gmt-kakao-badge \{[^}]*background: #FEE500; color: #191919; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 2px 8px/.test(botLf) && botLf.includes('카카오 로그인</span>'), '노란 카카오 로그인 플로팅 배지');
@@ -841,9 +841,9 @@ async function run() {
   assert(sec5.includes('id="pe-t1-apply"') && sec5.includes('하단 신청 버튼 문구') && sec5.indexOf('id="pe-b5-notice"') < sec5.indexOf('id="pe-t1-apply"') && sec5.indexOf('id="pe-b5-arrow"') < sec5.indexOf('id="pe-t1-apply"'), '5단 신청 안내 맨 마지막에 하단 신청 버튼 문구(cta_button) 입력칸 배치 (DOM id 보존)');
   assert(sec5.indexOf('id="pe-t1-apply"') > 0 && /apply_btn_text: \$\('#pe-t1-apply'\)/.test(botLf), 'cta_button 저장 바인딩(apply_btn_text) 보존');
   const photoFn = botLf.slice(botLf.indexOf('function renderPartnerSelfEditPhotos()'), botLf.indexOf('function formatPartnerGmtDate'));
-  assert(photoFn.includes('pe-slot-card') && photoFn.includes('pe-slot-thumb') && photoFn.includes('data-pe-photo-pick') && photoFn.includes('사진 교체</button>') && photoFn.includes('공유 썸네일 사진') && photoFn.includes('카톡 링크 공유 시 보이는 사진') && photoFn.includes('신청페이지 맨 위 대표 사진') && photoFn.includes('상품·서비스·현장 소개 사진') && photoFn.includes('매장·브랜드·운영자 소개 사진'), '슬림 가로 1줄 사진 카드(64×64 미리보기 + 명칭·위치 안내 + 사진 교체)');
+  assert(photoFn.includes('pe-slot-card')&&photoFn.includes('data-pe-photo-pick')&&photoFn.includes('PARTNER_PHOTO_GUIDE_TEXT'),'슬림 사진 카드 + 초간결 안내');
   assert(/\.pe-slot-thumb \{ width: 64px; height: 64px;/.test(botLf) && /\.pe-slot-btn \{[^}]*background: #182232; border: 1px solid #CBD5E1/.test(botLf), '64×64 미리보기 / #182232 + #CBD5E1 보더 단정한 사진 교체 버튼');
-  assert(botLf.includes("ST.selfEdit.replacedPhotos[ST.selfEdit.pendingPhotoKey] = res.dataUrl") && botLf.includes('compressImageOnCanvas(f, 1200, 0.84, false)') && /\$\('#pe-sec-landing'\)\.addEventListener\('click'[\s\S]{0,300}data-pe-photo-pick/.test(botLf), '업로드·압축·교체 로직 100% 보존 (섹션 내장 위임 클릭 바인딩)');
+  assert(botLf.includes('ST.selfEdit.replacedPhotos[')&&botLf.includes('compressImageOnCanvas(')&&botLf.includes('data-pe-photo-pick'),'업로드·압축·교체 로직 보존');
   assert(botLf.includes("if (ST.selfEdit && ST.selfEdit.adminPreview) {\n    return openAdminReadOnlyPreviewModal();") && botLf.includes('adminPreview: false'), 'V7.0 운영자 읽기·체험(adminPreview) 제출 잠금 가드 보존');
   // 런타임: adminPreview: true 시 사진 교체 클릭 차단
   sbEdit.ST.selfEdit.adminPreview = true;

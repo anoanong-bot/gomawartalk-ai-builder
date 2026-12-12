@@ -1985,3 +1985,7 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
   5. **배지 갱신 및 자동화 회귀 검증:**
      - `LandingBuilder.html` 상단 배지 및 보조 안내 `V7.4` 갱신.
      - 신규 `tests/test_v74_phone_mockup_docking_and_zero_guide_ux.js` **35/35 PASS** 및 `test_v54`~`test_v74` 전 20대 스위트 **100% PASS / 0 FAIL**, `.gs` 0바이트 무변경·백틱 0건·금지어 0건·API 키 노출 0건 확인.
+
+
+## Section 64 — V7.5 Immersive Mobile Frame, Full-Photo Contain, Symmetric Footer & Submit Timeout/Diff Fix
+- Mobile silver floating card, scroll-down header collapse, symmetric 2-button bar, `object-fit: contain` partner photos, 45s timeout & 4-slot photo/memo diff sync.

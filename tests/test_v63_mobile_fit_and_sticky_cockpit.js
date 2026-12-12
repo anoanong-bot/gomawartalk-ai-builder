@@ -394,8 +394,8 @@ async function run() {
   assert(
     /\.pe-top-control-bar\s*\{[^}]*position:\s*sticky;[^}]*top:\s*0;[^}]*z-index:\s*40;/s.test(botHtml) &&
     botHtml.includes('id="pe-tab-select"') &&
-    botHtml.includes('id="pe-mode-switch"'),
-    'V6.5 sticky 1-row control bar (#pe-top-control-bar) combines 5-tab dropdown (#pe-tab-select) and [보기 | 수정] switch (#pe-mode-switch)'
+    !botHtml.includes('id="pe-mode-switch"'),
+    'V7.5 sticky 1-row control bar (#pe-top-control-bar) keeps only 5-tab dropdown (#pe-tab-select); top mode switch removed'
   );
   assert(
     botHtml.includes('value="tab1_landing">① 썸네일 · 신청페이지</option>') &&
@@ -406,10 +406,10 @@ async function run() {
     'All 5 partner tabs render inside #pe-tab-select dropdown (① 썸네일 · 신청페이지 ~ ⑤ 날짜지정 알림톡)'
   );
   assert(
-    botHtml.includes('data-mode="preview"') &&
-    botHtml.includes('data-mode="edit"') &&
-    /\.pe-mode-seg\.is-active\s*\{[^}]*background:\s*#182232/s.test(botHtml),
-    'Segmented toggle switch cleanly switches between [보기] and [수정] with #182232 active state'
+    botHtml.includes('id="btn-pe-mode-toggle"') &&
+    botHtml.includes('id="btn-pe-smart-cta"') &&
+    /\.pe-mode-toggle-btn\s*\{[^}]*flex:\s*0 0 40%/s.test(botHtml),
+    'V7.5 footer keeps symmetric 40%/60% 2-button layout (#btn-pe-mode-toggle + #btn-pe-smart-cta)'
   );
   assert(
     botHtml.includes('#flt-launcher,') &&
@@ -461,10 +461,10 @@ async function run() {
   embSb.dispatchMessage('https://anoanong-bot.github.io', { type: 'GMT_PARTNER_PREVIEW_RENDER', campaign: sampleCamp });
 
   const widthsToTest = [
-    { vw: 320, expectedW: 304 },
-    { vw: 360, expectedW: 344 },
-    { vw: 390, expectedW: 374 },
-    { vw: 430, expectedW: 375 }
+    { vw: 320, expectedW: 318 },
+    { vw: 360, expectedW: 358 },
+    { vw: 390, expectedW: 388 },
+    { vw: 430, expectedW: 428 }
   ];
   widthsToTest.forEach(({ vw, expectedW }) => {
     embSb.setClientWidth(vw);
@@ -472,8 +472,8 @@ async function run() {
     const tW = parseInt(embSb.elMap['thumb-frame-wrap'].style.width, 10);
     const tH = parseInt(embSb.elMap['thumb-frame-wrap'].style.height, 10);
     const lzW = parseInt(embSb.elMap['lz'].style.width, 10);
-    const thumbW = expectedW - 32; // V7.3: 카톡 공유 카드 좌우 패딩 16px*2 안쪽에 썸네일 배치
-    const phoneInnerW = Math.max(200, expectedW - 12); // V7.4: 스마트폰 목업 프레임 좌우 베젤 6px*2 안쪽에 랜딩 배치
+    const thumbW = expectedW - 28; // V7.5: 카톡 공유 카드 좌우 패딩 14px*2
+    const phoneInnerW = Math.max(220, expectedW - 2); // V7.5: 모바일 실버 카드 1px 테두리
     const expectedScaleThumb = (thumbW / 500).toFixed(4);
     const expectedThumbH = Math.round(280 * (thumbW / 500));
     assert(
@@ -491,8 +491,8 @@ async function run() {
   // [2] Cockpit Version Badge & Secondary Hint Updated to V6.3
   // ──────────────────────────────────────────────────────────────────────────
   logs.push('\n[2] Cockpit Version Badge & Secondary Hint V6.6 Synchronization');
-  assert(lbHtml.includes('고마워톡 조종석 <small>V7.4</small>'), 'Top-left brand badge updated to <small>V7.4</small>');
-  assert(lbHtml.includes('V7.4 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'), 'Secondary navigation hint updated to V7.4');
+  assert(lbHtml.includes('고마워톡 조종석 <small>V7.5</small>'), 'Top-left brand badge updated to <small>V7.5</small>');
+  assert(lbHtml.includes('V7.5 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'), 'Secondary navigation hint updated to V7.4');
   assert(!lbHtml.includes('<small>V6.1</small>') && !lbHtml.includes('V6.1 375px 실물 미리보기'), 'No stale visible V6.1 cockpit version badges remain');
   assert(lbHtml.includes('GOMAWARTALK_COCKPIT_SPEC') && lbHtml.includes('gmt-hitl-v5.2'), 'Preserves backward-compatible GOMAWARTALK_COCKPIT_SPEC & gmt-hitl-v5.2 schema identifiers');
 

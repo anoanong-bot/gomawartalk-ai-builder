@@ -463,7 +463,7 @@ async function run() {
 
   // Verify LandingBuilder.html V6.9 version badge
   const builderHtml = fs.readFileSync(BUILDER_PATH, 'utf8');
-  assert(builderHtml.includes('<small>V7.4</small>') && builderHtml.includes('V7.4 375px 실물 미리보기'),
+  assert(builderHtml.includes('<small>V7.5</small>') && builderHtml.includes('V7.5 375px 실물 미리보기'),
     'LandingBuilder.html updates cockpit version badge and secondary hint to V7.4');
 
   logs.push(`\n=== V6.9 SUMMARY: ${passCount} PASS / ${failCount} FAIL ===`);

@@ -2922,25 +2922,25 @@
     });
   };
 
-  TOSS.submitPartnerRevision = function (proxyUrl, payload) {
-    return TOSS.postProxy(proxyUrl, Object.assign({ action: 'submit_partner_revision' }, payload || {}), {
+  TOSS.submitPartnerRevision = function (proxyUrl, payload, opts) {
+    return TOSS.postProxy(proxyUrl, Object.assign({ action: 'submit_partner_revision' }, payload || {}), Object.assign({
       allowErrorPayload: true,
-      timeoutMs: 28000
-    });
+      timeoutMs: 48000
+    }, opts || {}));
   };
 
-  TOSS.requestAdminSetting = function (proxyUrl, payload) {
-    return TOSS.postProxy(proxyUrl, Object.assign({ action: 'request_admin_setting' }, payload || {}), {
+  TOSS.requestAdminSetting = function (proxyUrl, payload, opts) {
+    return TOSS.postProxy(proxyUrl, Object.assign({ action: 'request_admin_setting' }, payload || {}), Object.assign({
       allowErrorPayload: true,
-      timeoutMs: 28000
-    });
+      timeoutMs: 48000
+    }, opts || {}));
   };
 
-  TOSS.clonePartnerCampaign = function (proxyUrl, payload) {
-    return TOSS.postProxy(proxyUrl, Object.assign({ action: 'clone_partner_campaign' }, payload || {}), {
+  TOSS.clonePartnerCampaign = function (proxyUrl, payload, opts) {
+    return TOSS.postProxy(proxyUrl, Object.assign({ action: 'clone_partner_campaign' }, payload || {}), Object.assign({
       allowErrorPayload: true,
-      timeoutMs: 28000
-    });
+      timeoutMs: 45000
+    }, opts || {}));
   };
 
   TOSS.saveCockpitFinal = function (proxyUrl, payload) {
@@ -8814,16 +8814,25 @@
       });
     });
 
-    // 실사 사진 슬롯 지문
-    map['photos.thumb'] = peFingerprintMedia(thumb.visual_image || '');
-    map['photos.block1'] = peFingerprintMedia(b1.visual_image || '');
-    map['photos.block3'] = peFingerprintMedia(b3.visual_image || '');
-    map['photos.block4'] = peFingerprintMedia(b4.visual_image || '');
+    // 실사 사진 슬롯 지문 (dataURL · Drive URL · fileId · partnerUploaded 모두 감지)
+    var slotFp = function (slotObj) {
+      var o = (slotObj && typeof slotObj === 'object') ? slotObj : {};
+      var raw = o.visual_image || o.visual_url || o.drive_url || o.url || o.fileId || o.file_id || '';
+      var fp = peFingerprintMedia(raw);
+      var pu = (o.partnerUploaded === true || o.visual_source === 'partner_upload') ? 'PU1' : 'PU0';
+      if (!fp && pu === 'PU0') return '';
+      return fp + '|' + pu;
+    };
+    map['photos.thumb'] = slotFp(thumb);
+    map['photos.block1'] = slotFp(b1);
+    map['photos.block3'] = slotFp(b3);
+    map['photos.block4'] = slotFp(b4);
 
     return map;
   };
 
-  PARTNER_EDIT.computePartnerCampaignDiff = function (beforeJson, afterJson) {
+  PARTNER_EDIT.computePartnerCampaignDiff = function (beforeJson, afterJson, opts) {
+    var o = (opts && typeof opts === 'object') ? opts : {};
     var beforeSnap = PARTNER_EDIT.buildEditableSnapshot(beforeJson);
     var afterSnap = PARTNER_EDIT.buildEditableSnapshot(afterJson);
     var keysMap = {};
@@ -8831,12 +8840,14 @@
     Object.keys(afterSnap).forEach(function (k) { keysMap[k] = true; });
 
     var changedPaths = [];
+    var changedSet = {};
     var beforeMap = {};
     Object.keys(keysMap).sort().forEach(function (k) {
       var prev = beforeSnap[k] || '';
       var next = afterSnap[k] || '';
       if (prev !== next) {
         changedPaths.push(k);
+        changedSet[k] = true;
         if (k.indexOf('photos.') === 0) {
           beforeMap[k] = prev ? '(기존 이미지)' : '(이미지 없음)';
         } else {
@@ -8844,6 +8855,23 @@
         }
       }
     });
+
+    if (o.photoChanges && typeof o.photoChanges === 'object') {
+      ['thumb', 'block1', 'block3', 'block4'].forEach(function (sk) {
+        var pk = 'photos.' + sk;
+        if ((o.photoChanges[sk] === true || (o.photoChanges[sk] && o.photoChanges[sk].changed === true)) && !changedSet[pk]) {
+          changedPaths.push(pk);
+          changedSet[pk] = true;
+          beforeMap[pk] = beforeSnap[pk] ? '(기존 이미지)' : '(이미지 없음)';
+        }
+      });
+    }
+    var memoTxt = String(o.partnerMemo || '').trim();
+    if (memoTxt && !changedSet['memo.partnerRevisionMemo']) {
+      changedPaths.push('memo.partnerRevisionMemo');
+      changedSet['memo.partnerRevisionMemo'] = true;
+      beforeMap['memo.partnerRevisionMemo'] = '(메모 없음)';
+    }
 
     return {
       changedPaths: changedPaths,
@@ -9016,7 +9044,7 @@
       }
     }
 
-    // 4) 파트너 본인 실사 사진 교체 (thumb, block1, block3, block4)
+    // 4) 파트너 본인 실사 사진 교체 (thumb, block1, block3, block4 — 구도 기본값 초기화 + partnerUploaded: true)
     if (p.photos && typeof p.photos === 'object') {
       var ph = p.photos;
       if (ph.thumb && typeof ph.thumb === 'string') {
@@ -9024,25 +9052,52 @@
         if (!out.tab1_basic_settings.thumbnail_500x280) out.tab1_basic_settings.thumbnail_500x280 = {};
         out.tab1_basic_settings.thumbnail_500x280.visual_image = ph.thumb;
         out.tab1_basic_settings.thumbnail_500x280.visual_source = 'partner_upload';
+        out.tab1_basic_settings.thumbnail_500x280.partnerUploaded = true;
         out.tab1_basic_settings.thumbnail_500x280.show_visual = true;
+        out.tab1_basic_settings.thumbnail_500x280.zoom = 100;
+        out.tab1_basic_settings.thumbnail_500x280.scale = 1;
+        out.tab1_basic_settings.thumbnail_500x280.pos_x = 50;
+        out.tab1_basic_settings.thumbnail_500x280.pos_y = 50;
+        out.tab1_basic_settings.thumbnail_500x280.pan_x = 0;
+        out.tab1_basic_settings.thumbnail_500x280.pan_y = 0;
       }
       var applyBlockPhoto = function (stepNum, imgData) {
         if (!imgData || typeof imgData !== 'string') return;
         if (!out.tab2_landing_content) out.tab2_landing_content = {};
-        if (!Array.isArray(out.tab2_landing_content.blocks_1000px)) return;
+        if (!Array.isArray(out.tab2_landing_content.blocks_1000px)) {
+          out.tab2_landing_content.blocks_1000px = Array.isArray(out.tab2_landing_content.blocks)
+            ? JSON.parse(JSON.stringify(out.tab2_landing_content.blocks))
+            : [
+                { step: 1, type: 'hero' }, { step: 2, type: 'empathy' },
+                { step: 3, type: 'solution' }, { step: 4, type: 'authority' }, { step: 5, type: 'cta' }
+              ];
+        }
         var target = null;
         for (var bi = 0; bi < out.tab2_landing_content.blocks_1000px.length; bi++) {
-          if (Number(out.tab2_landing_content.blocks_1000px[bi].step) === stepNum) {
+          if (out.tab2_landing_content.blocks_1000px[bi] && Number(out.tab2_landing_content.blocks_1000px[bi].step) === stepNum) {
             target = out.tab2_landing_content.blocks_1000px[bi];
             break;
           }
         }
-        if (!target) target = out.tab2_landing_content.blocks_1000px[stepNum - 1];
+        if (!target) {
+          while (out.tab2_landing_content.blocks_1000px.length < stepNum) {
+            out.tab2_landing_content.blocks_1000px.push({ step: out.tab2_landing_content.blocks_1000px.length + 1 });
+          }
+          target = out.tab2_landing_content.blocks_1000px[stepNum - 1];
+        }
         if (target) {
           target.visual_image = imgData;
           target.visual_source = 'partner_upload';
+          target.partnerUploaded = true;
           target.show_visual = true;
           target.hidden = false;
+          target.zoom = 100;
+          target.scale = 1;
+          target.pos_x = 50;
+          target.pos_y = 50;
+          target.pan_x = 0;
+          target.pan_y = 0;
+          target.frame_ratio = 'auto';
           if (stepNum === 4) {
             target.no_people = false;
             if (!out.tab1_landing) out.tab1_landing = {};

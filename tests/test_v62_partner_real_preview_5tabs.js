@@ -666,8 +666,8 @@ async function run() {
   // Check Tab 1 default preview mode + mirror bridge on sbEdit
   assert(sbEdit.elMap['pe-preview-tab1'].hidden === false && sbEdit.elMap['pe-edit-tab1'].hidden === true,
     'Tab 1 opens in Preview Mode by default (#pe-preview-tab1 visible, #pe-edit-tab1 hidden)');
-  assert(sbEdit.elMap['btn-pe-mode-preview'].classList.contains('is-active') && !sbEdit.elMap['btn-pe-mode-edit'].classList.contains('is-active'),
-    'Preview Mode activates [보기] segment in #pe-mode-switch');
+  assert(sbEdit.elMap['pe-preview-tab1'].hidden === false && sbEdit.elMap['pe-edit-tab1'].hidden === true,
+    'Preview Mode shows footer toggle label [✎ 썸네일 수정]');
   assert(!botHtml.includes('id="pe-tab1-meta-summary"') && !botHtml.includes('class="pe-t1-meta-card"'),
     'V6.5 removes duplicate Tab 1 top summary metadata card for direct real preview');
   assert(sbEdit.iframeEl.getAttribute('src') === 'LandingBuilder.html?embed=partner_preview',
@@ -693,8 +693,8 @@ async function run() {
   sbEdit.BOT.setPartnerEditViewMode('edit');
   assert(sbEdit.elMap['pe-preview-tab1'].hidden === true && sbEdit.elMap['pe-edit-tab1'].hidden === false,
     'Clicking [수정] segment switches Tab 1 into Edit Mode');
-  assert(sbEdit.elMap['btn-pe-mode-edit'].classList.contains('is-active') && !sbEdit.elMap['btn-pe-mode-preview'].classList.contains('is-active'),
-    'Edit Mode activates [수정] segment in #pe-mode-switch');
+  assert(sbEdit.elMap['btn-pe-mode-toggle'].textContent === '화면 보기',
+    'Edit Mode footer left button shows [화면 보기]');
   assert(sbEdit.elMap['pe-sec-landing'].innerHTML.includes('1단 · 첫 화면') &&
          sbEdit.elMap['pe-sec-landing'].innerHTML.includes('5단 · 신청 안내') &&
          sbEdit.elMap['pe-sec-landing'].innerHTML.includes('data-pe-photo-slot=\"thumb\"'),
@@ -758,7 +758,7 @@ async function run() {
     'Tab 4 Edit Mode locks Kakao approved template region and opens only Tab 4 #{변수} inputs');
 
   // Bottom common controls preserved (V6.5 collapsible memo accordion + single Smart CTA)
-  assert(sbEdit.elMap['btn-pe-smart-cta'].textContent.includes('수정 내용 반영 요청') &&
+  assert(sbEdit.elMap['btn-pe-smart-cta'].textContent.includes('수정 요청') &&
          !!sbEdit.elMap['pe-memo-accordion'] &&
          !!sbEdit.elMap['pe-additional-memo'] &&
          !!sbEdit.elMap['pe-bottom-action-bar'],

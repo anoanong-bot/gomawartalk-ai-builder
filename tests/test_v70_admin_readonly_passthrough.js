@@ -697,7 +697,7 @@ async function run() {
   assert(h.ST.selfEdit.viewMode === 'edit', 'Admin can freely switch 보기 -> 수정 mode');
   h.elMap['pe-admin-title'].value = '운영자 체험 수정 입력';
   h.BOT.syncPartnerSelfEditDirtyState();
-  assert(h.elMap['btn-pe-smart-cta'].textContent === '수정 내용 반영 요청 (무료 2회 남음)',
+  assert(h.elMap['btn-pe-smart-cta'].textContent === '수정 요청 (무료 2회)',
     'Typing in admin preview updates Smart CTA using target partner remaining free revisions (무료 2회 남음)');
 
   // Clicking Smart CTA: 0 network calls + single-button modal
@@ -739,8 +739,8 @@ async function run() {
   assert(!bannedRe.test(backendSrc) && !bannedRe.test(magnifierSrc) && !bannedRe.test(botHtml) && !bannedRe.test(lbHtml),
     'Zero forbidden words across Backend_Proxy.gs, Sheet_ControlTower_Magnifier.gs, InterviewBot.html, LandingBuilder.html');
   assert(!/AIza[0-9A-Za-z\-_]{30,}/.test(botHtml), 'Zero hardcoded Gemini API keys in public InterviewBot.html');
-  assert(lbHtml.includes('고마워톡 조종석 <small>V7.4</small>') &&
-    lbHtml.includes('🚀 V7.4 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'),
+  assert(lbHtml.includes('고마워톡 조종석 <small>V7.5</small>') &&
+    lbHtml.includes('🚀 V7.5 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'),
     'LandingBuilder.html cockpit version badge and secondary hint updated to V7.4');
 
   // Syntax check on Backend_Proxy.gs, Sheet_ControlTower_Magnifier.gs, InterviewBot.html inline script

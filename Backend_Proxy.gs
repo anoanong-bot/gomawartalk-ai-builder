@@ -2688,7 +2688,9 @@ function migrateCampaignHistoryToSimpleV5_(ssOpt, historySheetOpt) {
   };
 }
 
-function sortCampaignHistorySheet_(sheetOpt) {
+function sortCampaignHistorySheet_(sheetOpt, optsOpt) {
+  var opts = optsOpt || {};
+  var lightweight = !!opts.lightweight;
   var ss = (sheetOpt && typeof sheetOpt.getParent === "function")
     ? (sheetOpt.getParent() || getControlSpreadsheet_())
     : getControlSpreadsheet_();
@@ -2784,37 +2786,39 @@ function sortCampaignHistorySheet_(sheetOpt) {
   sheet.getRange(hRow + 1, 1, sortedRows.length, schema.colCount).setValues(sortedRows);
 
   var writtenCount = items.length;
-  var dataRange = sheet.getRange(hRow + 1, 1, writtenCount, schema.colCount);
-  if (SpreadsheetApp.WrapStrategy && typeof dataRange.setWrapStrategy === "function") {
-    dataRange.setWrapStrategy(SpreadsheetApp.WrapStrategy.CLIP);
-  } else if (typeof dataRange.setWrap === "function") {
-    dataRange.setWrap(false);
-  }
-  if (typeof dataRange.setVerticalAlignment === "function") {
-    dataRange.setVerticalAlignment("middle");
-  }
-  if (typeof sheet.setRowHeights === "function") {
-    sheet.setRowHeights(hRow + 1, writtenCount, CONTROL_ROW_HEIGHT_PX);
-  } else if (typeof sheet.setRowHeight === "function") {
-    for (var r = 0; r < writtenCount; r++) {
-      sheet.setRowHeight(hRow + 1 + r, CONTROL_ROW_HEIGHT_PX);
+  if (writtenCount > 0 && !lightweight) {
+    var dataRange = sheet.getRange(hRow + 1, 1, writtenCount, schema.colCount);
+    if (SpreadsheetApp.WrapStrategy && typeof dataRange.setWrapStrategy === "function") {
+      dataRange.setWrapStrategy(SpreadsheetApp.WrapStrategy.CLIP);
+    } else if (typeof dataRange.setWrap === "function") {
+      dataRange.setWrap(false);
     }
+    if (typeof dataRange.setVerticalAlignment === "function") {
+      dataRange.setVerticalAlignment("middle");
+    }
+    if (typeof sheet.setRowHeights === "function") {
+      sheet.setRowHeights(hRow + 1, writtenCount, CONTROL_ROW_HEIGHT_PX);
+    } else if (typeof sheet.setRowHeight === "function") {
+      for (var r = 0; r < writtenCount; r++) {
+        sheet.setRowHeight(hRow + 1 + r, CONTROL_ROW_HEIGHT_PX);
+      }
+    }
+    if (schema.map.detail !== -1) {
+      ensureCheckboxColumnRange_(sheet, hRow + 1, writtenCount, schema.map.detail + 1);
+    }
+    if (schema.map.moveToControl !== -1) {
+      ensureCheckboxColumnRange_(sheet, hRow + 1, writtenCount, schema.map.moveToControl + 1);
+    }
+    for (var dr = 0; dr < writtenCount; dr++) {
+      ensureRowDropdowns_(sheet, hRow + 1 + dr);
+    }
+    ensurePlanValidationV71_(sheet);
+    applyPlanConditionalFormattingV71_(sheet, hRow + 1);
+    if (schema.map.sysMeta !== -1 && typeof sheet.hideColumns === "function") {
+      try { sheet.hideColumns(schema.map.sysMeta + 1); } catch (eH) {}
+    }
+    applyControlTowerFreeze_(sheet);
   }
-  if (schema.map.detail !== -1) {
-    ensureCheckboxColumnRange_(sheet, hRow + 1, writtenCount, schema.map.detail + 1);
-  }
-  if (schema.map.moveToControl !== -1) {
-    ensureCheckboxColumnRange_(sheet, hRow + 1, writtenCount, schema.map.moveToControl + 1);
-  }
-  for (var dr = 0; dr < writtenCount; dr++) {
-    ensureRowDropdowns_(sheet, hRow + 1 + dr);
-  }
-  ensurePlanValidationV71_(sheet);
-  applyPlanConditionalFormattingV71_(sheet, hRow + 1);
-  if (schema.map.sysMeta !== -1 && typeof sheet.hideColumns === "function") {
-    try { sheet.hideColumns(schema.map.sysMeta + 1); } catch (eH) {}
-  }
-  applyControlTowerFreeze_(sheet);
 
   return {
     ok: true,
@@ -8392,7 +8396,68 @@ function fingerprintMediaServer_(val) {
   var s = String(val).trim();
   if (!s) return "";
   if (s.length <= 80) return s;
-  return "IMG:" + s.length + ":" + s.slice(0, 32) + ":" + s.slice(-32);
+  var h = 5381;
+  var step = s.length > 2048 ? Math.floor(s.length / 512) : 1;
+  for (var i = 0; i < s.length; i += step) {
+    h = (((h << 5) + h) ^ s.charCodeAt(i)) >>> 0;
+  }
+  var mid = Math.floor(s.length / 2);
+  return "IMG:" + s.length + ":" + h.toString(16) + ":" + s.slice(0, 24) + ":" + s.slice(mid, mid + 16) + ":" + s.slice(-24);
+}
+
+function extractMediaSlotFingerprintServer_(slotObj) {
+  var o = (slotObj && typeof slotObj === "object") ? slotObj : {};
+  var rawImg = o.visual_image || o.visual_url || o.drive_url || o.url || o.fileId || o.file_id || "";
+  var imgFp = fingerprintMediaServer_(rawImg);
+  var pu = (o.partnerUploaded === true || o.visual_source === "partner_upload") ? "PU1" : "PU0";
+  if (!imgFp && pu === "PU0") return "";
+  return imgFp + "|" + pu;
+}
+
+function formatPartnerDiffLabelServer_(path) {
+  var p = String(path || "").trim();
+  if (!p) return "";
+  if (p === "photos.thumb") return "썸네일 사진";
+  if (p === "photos.block1") return "1단 사진";
+  if (p === "photos.block3") return "3단 사진";
+  if (p === "photos.block4") return "4단 사진";
+  if (p === "memo.partnerRevisionMemo") return "추가 요청 메모";
+  if (p === "landing.admin_title") return "타이틀";
+  if (p === "landing.description") return "설명문구";
+  if (p === "landing.apply_btn_text") return "신청 버튼명";
+  if (p.indexOf("landing.thumb_") === 0) return "썸네일 문구";
+  if (p === "landing.block1.tag") return "1단 배지";
+  if (p === "landing.block1.title") return "1단 제목";
+  if (p === "landing.block1.subtitle") return "1단 부제";
+  if (p.indexOf("landing.block1.") === 0) return "1단 문구";
+  if (p === "landing.block2.title") return "2단 제목";
+  if (p.indexOf("landing.block2.") === 0) return "2단 문구";
+  if (p === "landing.block3.title") return "3단 제목";
+  if (p.indexOf("landing.block3.") === 0) return "3단 문구";
+  if (p === "landing.block4.title") return "4단 제목";
+  if (p.indexOf("landing.block4.") === 0) return "4단 소개";
+  if (p.indexOf("landing.block5.") === 0) return "5단 안내";
+  if (p.indexOf("form.") === 0) return "신청질문";
+  if (p.indexOf("alimtalk.tab3") === 0) return "첫 알림톡";
+  if (p.indexOf("alimtalk.tab4") === 0) return "며칠뒤 알림톡";
+  if (p.indexOf("alimtalk.tab5") === 0) return "날짜지정 알림톡";
+  return p;
+}
+
+function formatPartnerDiffSummaryServer_(changedPaths) {
+  var list = Array.isArray(changedPaths) ? changedPaths : [];
+  var labels = [];
+  var seen = {};
+  for (var i = 0; i < list.length; i++) {
+    var lbl = formatPartnerDiffLabelServer_(list[i]);
+    if (lbl && !seen[lbl]) {
+      seen[lbl] = true;
+      labels.push(lbl);
+    }
+  }
+  if (!labels.length) return "";
+  if (labels.length <= 4) return labels.join(", ");
+  return labels.slice(0, 4).join(", ") + " 외 " + (labels.length - 4) + "건";
 }
 
 function sanitizeBannedTermServer_(text) {
@@ -8440,7 +8505,9 @@ function buildEditableSnapshotServer_(campaignJson) {
   map["landing.block2.title"] = cellToCleanString_(b2.title || "");
   var b2Items = Array.isArray(b2.items) ? b2.items : [];
   for (var i2 = 0; i2 < b2Items.length; i2++) {
-    map["landing.block2.items[" + i2 + "]"] = cellToCleanString_(b2Items[i2]);
+    var it2 = b2Items[i2];
+    var it2Val = (it2 && typeof it2 === "object") ? (it2.text || it2.title || it2.head || "") : it2;
+    map["landing.block2.items[" + i2 + "]"] = cellToCleanString_(it2Val);
   }
   map["landing.block2.lead"] = cellToCleanString_(b2.lead || "");
   map["landing.block2.bottom_quote"] = cellToCleanString_(b2.bottom_quote || "");
@@ -8448,7 +8515,9 @@ function buildEditableSnapshotServer_(campaignJson) {
   map["landing.block3.title"] = cellToCleanString_(b3.title || "");
   var b3Points = Array.isArray(b3.points) ? b3.points : [];
   for (var i3 = 0; i3 < b3Points.length; i3++) {
-    map["landing.block3.points[" + i3 + "]"] = cellToCleanString_(b3Points[i3]);
+    var pt3 = b3Points[i3];
+    var pt3Val = (pt3 && typeof pt3 === "object") ? (pt3.text || pt3.title || pt3.desc || "") : pt3;
+    map["landing.block3.points[" + i3 + "]"] = cellToCleanString_(pt3Val);
   }
 
   map["landing.block4.title"] = cellToCleanString_(b4.title || "");
@@ -8523,15 +8592,16 @@ function buildEditableSnapshotServer_(campaignJson) {
     }
   }
 
-  map["photos.thumb"] = fingerprintMediaServer_(thumb.visual_image || "");
-  map["photos.block1"] = fingerprintMediaServer_(b1.visual_image || "");
-  map["photos.block3"] = fingerprintMediaServer_(b3.visual_image || "");
-  map["photos.block4"] = fingerprintMediaServer_(b4.visual_image || "");
+  map["photos.thumb"] = extractMediaSlotFingerprintServer_(thumb);
+  map["photos.block1"] = extractMediaSlotFingerprintServer_(b1);
+  map["photos.block3"] = extractMediaSlotFingerprintServer_(b3);
+  map["photos.block4"] = extractMediaSlotFingerprintServer_(b4);
 
   return map;
 }
 
-function computePartnerDiffServer_(beforeJson, afterJson) {
+function computePartnerDiffServer_(beforeJson, afterJson, optsOpt) {
+  var opts = (optsOpt && typeof optsOpt === "object") ? optsOpt : {};
   var bSnap = buildEditableSnapshotServer_(beforeJson);
   var aSnap = buildEditableSnapshotServer_(afterJson);
   var keySet = {};
@@ -8543,6 +8613,7 @@ function computePartnerDiffServer_(beforeJson, afterJson) {
 
   var keys = Object.keys(keySet).sort();
   var changedPaths = [];
+  var changedSet = {};
   var beforeMap = {};
   for (i = 0; i < keys.length; i++) {
     var k = keys[i];
@@ -8550,6 +8621,7 @@ function computePartnerDiffServer_(beforeJson, afterJson) {
     var next = aSnap[k] || "";
     if (prev !== next) {
       changedPaths.push(k);
+      changedSet[k] = true;
       if (k.indexOf("photos.") === 0) {
         beforeMap[k] = prev ? "(기존 이미지)" : "(이미지 없음)";
       } else {
@@ -8557,10 +8629,62 @@ function computePartnerDiffServer_(beforeJson, afterJson) {
       }
     }
   }
+
+  // 사진 교체 슬롯 4종 명시적 보강 (photoChanges 또는 patch.photos에 전달된 슬롯은 절대 누락 금지)
+  var photoSlots = ["thumb", "block1", "block3", "block4"];
+  var patchPhotos = (opts.patchPhotos && typeof opts.patchPhotos === "object") ? opts.patchPhotos : {};
+  var photoChanges = (opts.photoChanges && typeof opts.photoChanges === "object") ? opts.photoChanges : {};
+  for (var pi = 0; pi < photoSlots.length; pi++) {
+    var slotKey = photoSlots[pi];
+    var pPath = "photos." + slotKey;
+    var hasPatchImg = !!(patchPhotos[slotKey] && (typeof patchPhotos[slotKey] === "string" || typeof patchPhotos[slotKey] === "object"));
+    var hasChangeFlag = !!(photoChanges[slotKey] === true || (photoChanges[slotKey] && photoChanges[slotKey].changed === true));
+    if ((hasPatchImg || hasChangeFlag) && !changedSet[pPath]) {
+      changedPaths.push(pPath);
+      changedSet[pPath] = true;
+      beforeMap[pPath] = bSnap[pPath] ? "(기존 이미지)" : "(이미지 없음)";
+    }
+  }
+
+  // 추가 요청 메모 입력·변경 정식 포함
+  var memoText = cellToCleanString_(opts.partnerMemo || "");
+  var prevMemoText = cellToCleanString_(opts.beforeMemo || "");
+  if (memoText && (memoText !== prevMemoText || changedPaths.length === 0)) {
+    if (!changedSet["memo.partnerRevisionMemo"]) {
+      changedPaths.push("memo.partnerRevisionMemo");
+      changedSet["memo.partnerRevisionMemo"] = true;
+      beforeMap["memo.partnerRevisionMemo"] = prevMemoText ? (prevMemoText.length > 100 ? (prevMemoText.slice(0, 100) + "…") : prevMemoText) : "(메모 없음)";
+    }
+  }
+
+  // 클라이언트 보고 변경 항목 보강 (서버 스냅샷 비교 누락 안전망)
+  if (changedPaths.length === 0 && Array.isArray(opts.clientChangedFields) && opts.clientChangedFields.length > 0) {
+    for (var ci = 0; ci < opts.clientChangedFields.length; ci++) {
+      var cf = cellToCleanString_(opts.clientChangedFields[ci]);
+      if (cf && !changedSet[cf]) {
+        changedPaths.push(cf);
+        changedSet[cf] = true;
+        beforeMap[cf] = "";
+      }
+    }
+  }
+
+  var labels = [];
+  var labelSeen = {};
+  for (var li = 0; li < changedPaths.length; li++) {
+    var lbl = formatPartnerDiffLabelServer_(changedPaths[li]);
+    if (lbl && !labelSeen[lbl]) {
+      labelSeen[lbl] = true;
+      labels.push(lbl);
+    }
+  }
+
   return {
     changedPaths: changedPaths,
     beforeMap: beforeMap,
-    changedCount: changedPaths.length
+    changedCount: changedPaths.length,
+    changedLabels: labels,
+    summaryText: formatPartnerDiffSummaryServer_(changedPaths)
   };
 }
 
@@ -8722,32 +8846,77 @@ function applyPartnerEditsServerSafe_(baseJson, patchObj) {
   }
 
   if (p.photos && typeof p.photos === "object") {
-    if (p.photos.thumb && typeof p.photos.thumb === "string") {
+    function extractPhotoVal_(raw) {
+      if (!raw) return "";
+      if (typeof raw === "string") return raw.trim();
+      if (typeof raw === "object") {
+        return String(raw.dataUrl || raw.url || raw.visual_image || raw.drive_url || "").trim();
+      }
+      return "";
+    }
+    var thumbVal = extractPhotoVal_(p.photos.thumb);
+    if (thumbVal) {
       if (!out.tab1_basic_settings) out.tab1_basic_settings = {};
       if (!out.tab1_basic_settings.thumbnail_500x280) out.tab1_basic_settings.thumbnail_500x280 = {};
-      out.tab1_basic_settings.thumbnail_500x280.visual_image = p.photos.thumb;
+      out.tab1_basic_settings.thumbnail_500x280.visual_image = thumbVal;
       out.tab1_basic_settings.thumbnail_500x280.visual_source = "partner_upload";
+      out.tab1_basic_settings.thumbnail_500x280.partnerUploaded = true;
       out.tab1_basic_settings.thumbnail_500x280.show_visual = true;
+      out.tab1_basic_settings.thumbnail_500x280.zoom = 100;
+      out.tab1_basic_settings.thumbnail_500x280.scale = 1;
+      out.tab1_basic_settings.thumbnail_500x280.pos_x = 50;
+      out.tab1_basic_settings.thumbnail_500x280.pos_y = 50;
+      out.tab1_basic_settings.thumbnail_500x280.pan_x = 0;
+      out.tab1_basic_settings.thumbnail_500x280.pan_y = 0;
     }
-    var photoSteps = [[1, p.photos.block1], [3, p.photos.block3], [4, p.photos.block4]];
+    var photoSteps = [[1, extractPhotoVal_(p.photos.block1)], [3, extractPhotoVal_(p.photos.block3)], [4, extractPhotoVal_(p.photos.block4)]];
+    var hasAnyBlockPhoto = !!(photoSteps[0][1] || photoSteps[1][1] || photoSteps[2][1]);
+    if (hasAnyBlockPhoto) {
+      if (!out.tab2_landing_content || typeof out.tab2_landing_content !== "object") {
+        out.tab2_landing_content = {};
+      }
+      if (!Array.isArray(out.tab2_landing_content.blocks_1000px)) {
+        if (Array.isArray(out.tab2_landing_content.blocks) && out.tab2_landing_content.blocks.length > 0) {
+          out.tab2_landing_content.blocks_1000px = JSON.parse(JSON.stringify(out.tab2_landing_content.blocks));
+        } else {
+          out.tab2_landing_content.blocks_1000px = [
+            { step: 1, type: "hero" }, { step: 2, type: "empathy" },
+            { step: 3, type: "solution" }, { step: 4, type: "authority" }, { step: 5, type: "cta" }
+          ];
+        }
+      }
+    }
     for (var ps = 0; ps < photoSteps.length; ps++) {
       var stepN = photoSteps[ps][0];
       var imgVal = photoSteps[ps][1];
-      if (!imgVal || typeof imgVal !== "string") continue;
+      if (!imgVal) continue;
       if (!out.tab2_landing_content || !Array.isArray(out.tab2_landing_content.blocks_1000px)) continue;
       var targetBlk = null;
       for (var bk = 0; bk < out.tab2_landing_content.blocks_1000px.length; bk++) {
-        if (Number(out.tab2_landing_content.blocks_1000px[bk].step) === stepN) {
+        if (out.tab2_landing_content.blocks_1000px[bk] && Number(out.tab2_landing_content.blocks_1000px[bk].step) === stepN) {
           targetBlk = out.tab2_landing_content.blocks_1000px[bk];
           break;
         }
       }
-      if (!targetBlk) targetBlk = out.tab2_landing_content.blocks_1000px[stepN - 1];
+      if (!targetBlk) {
+        while (out.tab2_landing_content.blocks_1000px.length < stepN) {
+          out.tab2_landing_content.blocks_1000px.push({ step: out.tab2_landing_content.blocks_1000px.length + 1 });
+        }
+        targetBlk = out.tab2_landing_content.blocks_1000px[stepN - 1];
+      }
       if (targetBlk) {
         targetBlk.visual_image = imgVal;
         targetBlk.visual_source = "partner_upload";
+        targetBlk.partnerUploaded = true;
         targetBlk.show_visual = true;
         targetBlk.hidden = false;
+        targetBlk.zoom = 100;
+        targetBlk.scale = 1;
+        targetBlk.pos_x = 50;
+        targetBlk.pos_y = 50;
+        targetBlk.pan_x = 0;
+        targetBlk.pan_y = 0;
+        targetBlk.frame_ratio = "auto";
         if (stepN === 4) {
           targetBlk.no_people = false;
         }
@@ -9109,11 +9278,111 @@ function handleGetPartnerCampaign_(req) {
   return resp;
 }
 
+var PARTNER_REVISION_REQ_CACHE_ = {};
+
+function getCachedPartnerRevisionResult_(requestId) {
+  var rid = cellToCleanString_(requestId || "");
+  if (!rid) return null;
+  var cacheKey = "GMT_REV_REQ_" + rid.slice(0, 64);
+  if (PARTNER_REVISION_REQ_CACHE_[cacheKey]) {
+    try {
+      return JSON.parse(JSON.stringify(PARTNER_REVISION_REQ_CACHE_[cacheKey]));
+    } catch (eMem) {}
+  }
+  try {
+    if (typeof CacheService !== "undefined" && CacheService && typeof CacheService.getScriptCache === "function") {
+      var raw = CacheService.getScriptCache().get(cacheKey);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && parsed.ok) return parsed;
+      }
+    }
+  } catch (eCache) {}
+  return null;
+}
+
+function cachePartnerRevisionResult_(requestId, resultObj) {
+  var rid = cellToCleanString_(requestId || "");
+  if (!rid || !resultObj || !resultObj.ok) return;
+  var cacheKey = "GMT_REV_REQ_" + rid.slice(0, 64);
+  try {
+    PARTNER_REVISION_REQ_CACHE_[cacheKey] = JSON.parse(JSON.stringify(resultObj));
+  } catch (eMem) {}
+  try {
+    if (typeof CacheService !== "undefined" && CacheService && typeof CacheService.getScriptCache === "function") {
+      CacheService.getScriptCache().put(cacheKey, JSON.stringify(resultObj), 180);
+    }
+  } catch (eCache) {}
+}
+
+function syncTargetRowAndChannelUsageFast_(ss, cSheet, cSchema, found, rec, currentMonth, creditCost) {
+  var cRecs = (found && found.combined && Array.isArray(found.combined.controlRecords)) ? found.combined.controlRecords : [];
+  var hRecs = (found && found.combined && Array.isArray(found.combined.historyRecords)) ? found.combined.historyRecords : [];
+  var combinedRecs = cRecs.concat(hRecs);
+  var usageState = computeCombinedUserAndChannelUsage_(combinedRecs, currentMonth);
+  var chUsageMap = usageState.byChannel || {};
+  var targetIdx = -1;
+  for (var i = 0; i < combinedRecs.length; i++) {
+    if (combinedRecs[i] === rec || (combinedRecs[i] && combinedRecs[i].fileId === rec.fileId)) {
+      targetIdx = i;
+      break;
+    }
+  }
+  var uKey = (targetIdx !== -1 && usageState.recToUserKey) ? usageState.recToUserKey[targetIdx] : "";
+  var uBucket = uKey ? usageState.byUserKey[uKey] : null;
+  var effMon = uBucket ? uBucket.monthlyUsed : getEffectiveRecordMonthly_(rec, currentMonth);
+  var effTot = uBucket ? uBucket.totalUsed : rec.personalTotalUsed;
+  rec.personalTotalUsed = effTot;
+  if (rec.activeMonth === currentMonth || effMon > 0) {
+    rec.personalMonthlyUsed = effMon;
+  }
+  var normCk = normalizeChannelKey_(rec.channelName, rec.channelId);
+  rec.channelKey = isUnassignedChannelKey_(normCk) ? "" : normCk;
+  var chBucket = (rec.plan === TIER_PRO && !isUnassignedChannelKey_(rec.channelKey) && chUsageMap[rec.channelKey]) ? chUsageMap[rec.channelKey] : null;
+  if (chBucket) {
+    rec.channelMonthlyUsed = chBucket.totalMonthlyUsed;
+    rec.masterMonthlyUsed = chBucket.masterMonthlyUsed;
+    rec.adminMonthlyUsed = chBucket.adminMonthlyUsed;
+    rec.channelMemberCount = chBucket.memberCount;
+  } else {
+    rec.channelMonthlyUsed = effMon;
+    rec.masterMonthlyUsed = (rec.role === ROLE_MASTER) ? effMon : 0;
+    rec.adminMonthlyUsed = (rec.role === ROLE_ADMIN) ? effMon : 0;
+    rec.channelMemberCount = 1;
+  }
+  var targetUsageText = formatUsageDisplay_(rec.plan, effTot, effMon, rec.channelMonthlyUsed, rec.channelMemberCount);
+  cSheet.getRange(rec.rowNum, 1, 1, cSchema.colCount).setValues([serializeControlRow_(rec, cSchema, targetUsageText)]);
+
+  // 동일 채널 PRO 행들의 사용횟수 셀만 타깃 업데이트 (전체 시트 서식·드롭다운 루프 실행 금지)
+  if (creditCost > 0 && cSchema.map.usage !== -1 && rec.plan === TIER_PRO && !isUnassignedChannelKey_(rec.channelKey)) {
+    var usageCol1 = cSchema.map.usage + 1;
+    for (var ci = 0; ci < cRecs.length; ci++) {
+      var peer = cRecs[ci];
+      if (!peer || peer.rowNum === rec.rowNum || !peer.rowNum) continue;
+      var peerCk = normalizeChannelKey_(peer.channelName, peer.channelId);
+      if (isSameChannel_(rec.channelKey, rec.channelId, peerCk, peer.channelId)) {
+        var peerKey = usageState.recToUserKey ? usageState.recToUserKey[ci] : "";
+        var peerBucket = peerKey ? usageState.byUserKey[peerKey] : null;
+        var peerMon = peerBucket ? peerBucket.monthlyUsed : getEffectiveRecordMonthly_(peer, currentMonth);
+        var peerTot = peerBucket ? peerBucket.totalUsed : peer.personalTotalUsed;
+        var peerUsageText = formatUsageDisplay_(
+          peer.plan,
+          peerTot,
+          peerMon,
+          chBucket ? chBucket.totalMonthlyUsed : peerMon,
+          chBucket ? chBucket.memberCount : 1
+        );
+        cSheet.getRange(peer.rowNum, usageCol1).setValue(peerUsageText);
+      }
+    }
+  }
+}
+
 /**
- * [V6.0] 파트너 셀프 수정 제출 (doPost action="submit_partner_revision")
- * - 7일(168h) 이내 1회 무료 차감 엔진 + 당월 한도 0 차단 + paidRevisionHistory 기록
- * - 알림톡 고정 영역 서버 잠금 + diff 기록
- * - 캠페인접수이력에 있던 건은 자동으로 관제탑 최상단 복귀(세팅상태="수정요청", 완료=FALSE) + 양 시트 최신순 정렬
+ * [V6.0/V7.5] 파트너 셀프 수정 제출 (doPost action="submit_partner_revision")
+ * - requestId 중복 클릭 방지 + 사진 4종/추가 요청 메모/텍스트 전체 정확 Diff (변경 항목 0건 버그 근본 해결)
+ * - 운영자 플랜(plan === '운영자') 무제한 차감 0회 정합 + 타깃 행 고속 업데이트 (타임아웃 근본 해결)
+ * - LockService 임계 구간 최소화 (구글챗 웹훅은 락 해제 후 try/catch 실행)
  */
 function handleSubmitPartnerRevision_(body) {
   var req = body || {};
@@ -9127,6 +9396,15 @@ function handleSubmitPartnerRevision_(body) {
     return { ok: false, error: "수정할 캠페인 fileId가 필요합니다." };
   }
 
+  var requestId = cellToCleanString_(req.requestId || "");
+  if (requestId) {
+    var cachedRes = getCachedPartnerRevisionResult_(requestId);
+    if (cachedRes) {
+      cachedRes.deduplicated = true;
+      return cachedRes;
+    }
+  }
+
   var nowMs = (typeof req.nowMs === "number" && Number.isFinite(req.nowMs) && req.nowMs > 0)
     ? req.nowMs
     : new Date().getTime();
@@ -9136,7 +9414,10 @@ function handleSubmitPartnerRevision_(body) {
   var partnerMemo = sanitizeBannedTermServer_(cellToCleanString_(req.partnerRevisionMemo || req.memo || ""));
 
   var lock = LockService.getScriptLock();
-  var locked = lock.tryLock(10000);
+  var locked = lock.tryLock(8000);
+  var pendingChatMsg = "";
+  var finalResponse = null;
+
   try {
     var cSheet = getOrInitControlSheet_();
     if (!cSheet) {
@@ -9170,9 +9451,11 @@ function handleSubmitPartnerRevision_(body) {
     }
 
     var policy = evaluatePartnerRevisionPolicy_(rec, nowMs);
+    var isOperatorAccount = isOperatorTier_(caller.tier) || (caller.isAdmin === true && isOperatorTier_(rec.plan));
+    var effectiveCreditCost = isOperatorAccount ? 0 : policy.creditCost;
 
-    // 유료 수정(1회 차감) 시 당월 잔여 한도 강제 검증 (잔여 0이면 즉시 차단!)
-    if (policy.creditCost > 0 && !caller.isAdminBypass) {
+    // 유료 수정(1회 차감) 시 당월 잔여 한도 강제 검증 (운영자 무제한/관리자 프리패스는 예외 없이 즉시 통과)
+    if (effectiveCreditCost > 0 && !caller.isAdminBypass && !isOperatorAccount) {
       if (!caller.quota.allowed || Number(caller.quota.remaining) <= 0) {
         return {
           ok: false,
@@ -9185,12 +9468,22 @@ function handleSubmitPartnerRevision_(body) {
       }
     }
 
-    // 기존 드라이브 JSON 로드 + 서버단 안전 패치 (알림톡 고정 영역 잠금!) + diff 산출
+    // 기존 드라이브 JSON 로드 + 서버단 안전 패치 (알림톡 고정 영역 잠금!) + 사진·메모 포함 정확 diff 산출
     var driveFile = DriveApp.getFileById(fileId);
     var beforeJson = JSON.parse(driveFile.getBlob().getDataAsString("UTF-8"));
     var patchObj = (req.patch && typeof req.patch === "object") ? req.patch : {};
+    var prevMemo = cellToCleanString_(
+      (beforeJson && beforeJson._partner_revision && beforeJson._partner_revision.partnerRevisionMemo) ||
+      rec.revisionMemo || ""
+    );
     var afterJson = applyPartnerEditsServerSafe_(beforeJson, patchObj);
-    var diff = computePartnerDiffServer_(beforeJson, afterJson);
+    var diff = computePartnerDiffServer_(beforeJson, afterJson, {
+      partnerMemo: partnerMemo,
+      beforeMemo: prevMemo,
+      patchPhotos: (patchObj && patchObj.photos) ? patchObj.photos : null,
+      photoChanges: (req.photoChanges && typeof req.photoChanges === "object") ? req.photoChanges : null,
+      clientChangedFields: Array.isArray(req.changedFields) ? req.changedFields : null
+    });
 
     var revisionRecord = {
       revisedAt: tsShort,
@@ -9199,10 +9492,13 @@ function handleSubmitPartnerRevision_(body) {
       revisedByKakaoId: caller.kakaoId || "",
       partnerRevisionMemo: partnerMemo,
       changedPaths: diff.changedPaths,
+      changedLabels: diff.changedLabels,
+      summaryText: diff.summaryText,
       beforeMap: diff.beforeMap,
       changedCount: diff.changedCount,
-      creditCost: policy.creditCost,
-      policyPhase: policy.phase,
+      creditCost: effectiveCreditCost,
+      policyPhase: isOperatorAccount ? "OPERATOR_UNLIMITED" : policy.phase,
+      requestId: requestId || "",
       acknowledged: false
     };
     afterJson._partner_revision = revisionRecord;
@@ -9227,15 +9523,17 @@ function handleSubmitPartnerRevision_(body) {
 
     if (!policy.isPostSettingRequest) {
       rec.draftEditCount = Math.max(0, parseInt(rec.draftEditCount, 10) || 0) + 1;
-      if (policy.creditCost > 0) {
+      if (effectiveCreditCost > 0) {
         if (!Array.isArray(rec.paidRevisionHistory)) rec.paidRevisionHistory = [];
         rec.paidRevisionHistory.push(tsShort);
       }
     } else {
       rec.settingConfirmed = true;
       rec.postCompleteEditCount = Math.max(0, parseInt(rec.postCompleteEditCount, 10) || 0) + 1;
-      if (!Array.isArray(rec.paidRevisionHistory)) rec.paidRevisionHistory = [];
-      rec.paidRevisionHistory.push(tsShort);
+      if (effectiveCreditCost > 0) {
+        if (!Array.isArray(rec.paidRevisionHistory)) rec.paidRevisionHistory = [];
+        rec.paidRevisionHistory.push(tsShort);
+      }
     }
 
     // 시트 _SYS_META에는 경량 diff 요약 저장 (셀 용량 보호)
@@ -9246,29 +9544,32 @@ function handleSubmitPartnerRevision_(body) {
     }
     rec.lastPartnerDiff = {
       changedPaths: diff.changedPaths.slice(0, 50),
+      changedLabels: diff.changedLabels.slice(0, 20),
+      summaryText: diff.summaryText,
       beforeMap: compactBefore,
       changedCount: diff.changedCount,
       revisedAt: tsShort,
       partnerRevisionMemo: partnerMemo.slice(0, 500),
       revisedByName: caller.name || "파트너",
       revisedByRole: caller.role || ROLE_MASTER,
-      creditCost: policy.creditCost,
+      creditCost: effectiveCreditCost,
       acknowledged: false
     };
 
-    var logLabel = "파트너 셀프 수정 제출 (" + policy.phase + " · 차감 " + policy.creditCost + "회 · 시안수정 " + (rec.draftEditCount || 0) + "회 · 변경 " + diff.changedCount + "건 · 수정자: " + (caller.name || "파트너") + ")";
+    var phaseLogText = isOperatorAccount ? "운영자 무제한" : policy.phase;
+    var logLabel = "파트너 셀프 수정 제출 (" + phaseLogText + " · 차감 " + effectiveCreditCost + "회 · 시안수정 " + (rec.draftEditCount || 0) + "회 · 변경 " + diff.changedCount + "건" + (diff.summaryText ? ("[" + diff.summaryText + "]") : "") + " · 수정자: " + (caller.name || "파트너") + ")";
     rec.statusLog = appendLogEntry_(rec.statusLog, logLabel);
 
     var restoredFromHistory = false;
     var cSchema = getControlSchema_(cSheet);
-    var hSheet = ss ? ss.getSheetByName(SHEET_NAME_HISTORY) : null;
+    var prevNick = sanitizeCorruptedText_(rec.kakaoNickname || "");
     var revNick = sanitizeCorruptedText_(callerAuth.kakaoNickname || req.kakaoNickname || req.kakao_nickname || caller.kakaoNickname || "");
     if (revNick) {
       rec.kakaoNickname = revNick;
     }
 
     if (found.source === "HISTORY" && found.sheet) {
-      // 캠페인접수이력 -> 고마워톡_통합관제탑 자동 복귀 (완료=FALSE, 세팅상태=nextSettingStatus)
+      // 캠페인접수이력 -> 통합관제탑 복귀 (경량 정렬만 수행해 전체 서식/드롭다운 병목 제거)
       var insertRow = Math.max(cSchema.headerRow + 1, cSheet.getLastRow() + 1);
       ensureSettingStatusValidationV64_(cSheet, insertRow);
       cSheet.getRange(insertRow, 1, 1, cSchema.colCount).setValues([serializeControlRow_(rec, cSchema)]);
@@ -9278,48 +9579,46 @@ function handleSubmitPartnerRevision_(body) {
         found.sheet.deleteRow(rec.rowNum);
       }
       restoredFromHistory = true;
+      sortAndGroupControlTowerRows(cSheet, { lightweight: true });
     } else {
-      ensureSettingStatusValidationV64_(cSheet, rec.rowNum);
-      cSheet.getRange(rec.rowNum, 1, 1, cSchema.colCount).setValues([serializeControlRow_(rec, cSchema)]);
-      ensureRowDropdowns_(cSheet, rec.rowNum);
-      enforceCompactControlTowerRow_(cSheet, rec.rowNum);
+      // [V7.5 고속 경로] 해당 캠페인 행(및 동일 PRO 채널 사용횟수 셀)만 타깃 업데이트
+      syncTargetRowAndChannelUsageFast_(ss, cSheet, cSchema, found, rec, currentMonth, effectiveCreditCost);
     }
 
-    // [V6.0.1 / V6.1.1] 파트너 셀프 수정 시 정상 UTF-8 카톡 닉네임이 수집되면 양 시트 동일 회원 전체 행 자동 채움·복구(Backfill)
-    if (revNick) {
+    // 닉네임이 새로 보완된 경우에만 백필 실행 (불필요한 양 시트 스캔 생략)
+    if (revNick && revNick !== prevNick) {
       backfillMemberKakaoNicknameAcrossSheets_(ss, cSheet, caller.kakaoId, caller.phone, revNick);
-    }
-
-    // 양 시트 최신 날짜 최상단 자동 정렬 + 사용횟수 동기화
-    sortAndGroupControlTowerRows(cSheet);
-    if (hSheet) {
-      sortCampaignHistorySheet_(hSheet);
     }
 
     // 갱신 후 최신 쿼터 및 정책 산출
     var callerAfter = resolveCallerContextFromSheets_(ss, cSheet, callerAuth, currentMonth);
     var nextPolicy = evaluatePartnerRevisionPolicy_(rec, nowMs);
 
-    try {
-      var chatMsg =
-        "✏️ [파트너 셀프 수정 요청 도착]\n" +
-        "- 채널/성함: " + (rec.channelName || "-") + " / " + (caller.name || rec.realName || "파트너") + " (" + caller.role + ")\n" +
-        "- 변경 항목: " + diff.changedCount + "건 · 차감: " + policy.creditCost + "회 (" + policy.phase + ")\n" +
-        (restoredFromHistory ? ("- 상태: 캠페인접수이력 → 관제탑 최상단 자동 복귀 (" + nextSettingStatus + ")\n") : ("- 상태: 관제탑 [" + nextSettingStatus + "] 전환\n")) +
-        (partnerMemo ? ("- 추가 요청 메모: " + partnerMemo + "\n") : "") +
-        "- fileId: " + fileId;
-      postGoogleChatWebhook_(chatMsg, -1);
-    } catch (chatErr) {}
+    var creditChatLabel = isOperatorAccount
+      ? "차감 0회 (운영자 무제한)"
+      : ((effectiveCreditCost === 0 && policy.phase === "DRAFT_FREE")
+          ? "차감 0회 (draft_free)"
+          : ("차감 " + effectiveCreditCost + "회 (" + String(policy.phase || "").toLowerCase() + ")"));
+    var summarySuffix = diff.summaryText ? (" (" + diff.summaryText + ")") : "";
+    pendingChatMsg =
+      "✏️ [파트너 셀프 수정 요청 도착]\n" +
+      "- 채널/성함: " + (rec.channelName || "-") + " / " + (caller.name || rec.realName || "파트너") + " (" + caller.role + ")\n" +
+      "- 변경 항목 " + diff.changedCount + "건" + summarySuffix + " · " + creditChatLabel + "\n" +
+      (restoredFromHistory ? ("- 상태: 캠페인접수이력 → 관제탑 최상단 자동 복귀 (" + nextSettingStatus + ")\n") : ("- 상태: 관제탑 [" + nextSettingStatus + "] 전환\n")) +
+      (partnerMemo ? ("- 추가 요청 메모: " + partnerMemo + "\n") : "") +
+      "- fileId: " + fileId;
 
-    return {
+    finalResponse = {
       ok: true,
       fileId: fileId,
+      requestId: requestId || "",
       settingStatus: nextSettingStatus,
       settingConfirmed: !!(rec.settingConfirmed === true),
       draftEditCount: rec.draftEditCount || 0,
       freeDraftEditsRemaining: nextPolicy.freeDraftEditsRemaining,
       restoredFromHistory: restoredFromHistory,
-      creditCost: policy.creditCost,
+      creditCost: effectiveCreditCost,
+      isOperatorUnlimited: isOperatorAccount,
       revisionPolicy: policy,
       nextRevisionPolicy: nextPolicy,
       postCompleteEditCount: rec.postCompleteEditCount || 0,
@@ -9329,16 +9628,29 @@ function handleSubmitPartnerRevision_(body) {
       revisedAt: tsShort,
       quota: callerAfter.quota
     };
+    if (requestId) {
+      cachePartnerRevisionResult_(requestId, finalResponse);
+    }
   } finally {
-    if (locked) lock.releaseLock();
+    if (locked) {
+      try { lock.releaseLock(); } catch (eRel) {}
+    }
   }
+
+  // [V7.5] 락 해제 후 구글챗 웹훅 전송 (지연·실패 시에도 사용자 응답 차단/에러 유발 절대 금지)
+  if (pendingChatMsg) {
+    try {
+      postGoogleChatWebhook_(pendingChatMsg, -1);
+    } catch (chatErr) {}
+  }
+
+  return finalResponse;
 }
 
 /**
- * [V6.4] 파트너 최종 시안 확정 · 세팅 요청 (doPost action="request_admin_setting")
+ * [V6.4/V7.5] 파트너 최종 시안 확정 · 세팅 요청 (doPost action="request_admin_setting")
  * - 추가 이용횟수 차감 0회 (최초 캠페인 생성 시 1회 이미 반영됨)
- * - _SYS_META.settingConfirmed = true, settingRequestedAt, settingRequestedBy 기록 (+ 드라이브 JSON 메타 동기화)
- * - 캠페인접수이력에 있던 행이면 관제탑으로 자동 복귀, 세팅상태='결제·세팅요청', 완료=FALSE, 접수일시 최신화 후 최상단 정렬
+ * - 타깃 행 고속 업데이트 + 락 해제 후 구글챗 알림 (지연·타임아웃 방지)
  */
 function handleRequestAdminSetting_(body) {
   var req = body || {};
@@ -9352,6 +9664,15 @@ function handleRequestAdminSetting_(body) {
     return { ok: false, error: "세팅 요청할 캠페인 fileId가 필요합니다." };
   }
 
+  var requestId = cellToCleanString_(req.requestId || "");
+  if (requestId) {
+    var cachedSetRes = getCachedPartnerRevisionResult_("SET_" + requestId);
+    if (cachedSetRes) {
+      cachedSetRes.deduplicated = true;
+      return cachedSetRes;
+    }
+  }
+
   var nowMs = (typeof req.nowMs === "number" && Number.isFinite(req.nowMs) && req.nowMs > 0)
     ? req.nowMs
     : new Date().getTime();
@@ -9361,7 +9682,10 @@ function handleRequestAdminSetting_(body) {
   var partnerMemo = sanitizeBannedTermServer_(cellToCleanString_(req.partnerMemo || req.memo || ""));
 
   var lock = LockService.getScriptLock();
-  var locked = lock.tryLock(10000);
+  var locked = lock.tryLock(8000);
+  var pendingChatMsg = "";
+  var finalResponse = null;
+
   try {
     var cSheet = getOrInitControlSheet_();
     if (!cSheet) {
@@ -9435,6 +9759,7 @@ function handleRequestAdminSetting_(body) {
       "파트너 최종 시안 확정 · 세팅 요청 (" + requesterLabel + " / 추가 차감 0회)"
     );
 
+    var prevNick = sanitizeCorruptedText_(rec.kakaoNickname || "");
     var reqNick = sanitizeCorruptedText_(callerAuth.kakaoNickname || req.kakaoNickname || req.kakao_nickname || caller.kakaoNickname || "");
     if (reqNick) {
       rec.kakaoNickname = reqNick;
@@ -9442,7 +9767,6 @@ function handleRequestAdminSetting_(body) {
 
     var restoredFromHistory = false;
     var cSchema = getControlSchema_(cSheet);
-    var hSheet = ss ? ss.getSheetByName(SHEET_NAME_HISTORY) : null;
 
     if (found.source === "HISTORY" && found.sheet) {
       var insertRow = Math.max(cSchema.headerRow + 1, cSheet.getLastRow() + 1);
@@ -9454,38 +9778,29 @@ function handleRequestAdminSetting_(body) {
         found.sheet.deleteRow(rec.rowNum);
       }
       restoredFromHistory = true;
+      sortAndGroupControlTowerRows(cSheet, { lightweight: true });
     } else {
-      ensureSettingStatusValidationV64_(cSheet, rec.rowNum);
-      cSheet.getRange(rec.rowNum, 1, 1, cSchema.colCount).setValues([serializeControlRow_(rec, cSchema)]);
-      ensureRowDropdowns_(cSheet, rec.rowNum);
-      enforceCompactControlTowerRow_(cSheet, rec.rowNum);
+      syncTargetRowAndChannelUsageFast_(ss, cSheet, cSchema, found, rec, currentMonth, 0);
     }
 
-    if (reqNick) {
+    if (reqNick && reqNick !== prevNick) {
       backfillMemberKakaoNicknameAcrossSheets_(ss, cSheet, caller.kakaoId, caller.phone, reqNick);
-    }
-
-    sortAndGroupControlTowerRows(cSheet);
-    if (hSheet) {
-      sortCampaignHistorySheet_(hSheet);
     }
 
     var callerAfter = resolveCallerContextFromSheets_(ss, cSheet, callerAuth, currentMonth);
     var nextPolicy = evaluatePartnerRevisionPolicy_(rec, nowMs);
 
-    try {
-      var chatMsg =
-        "✅ [파트너 최종 시안 확정 · 어드민 세팅 요청]\n" +
-        "- 채널/성함: " + (rec.channelName || "-") + " / " + requesterLabel + " (" + caller.role + ")\n" +
-        "- 세팅상태: 결제·세팅요청 (추가 차감 0회" + (restoredFromHistory ? " · 이력->관제탑 복귀" : "") + ")\n" +
-        (partnerMemo ? ("- 요청 메모: " + partnerMemo + "\n") : "") +
-        "- fileId: " + fileId;
-      postGoogleChatWebhook_(chatMsg, -1);
-    } catch (chatErr) {}
+    pendingChatMsg =
+      "✅ [파트너 최종 시안 확정 · 어드민 세팅 요청]\n" +
+      "- 채널/성함: " + (rec.channelName || "-") + " / " + requesterLabel + " (" + caller.role + ")\n" +
+      "- 세팅상태: 결제·세팅요청 (추가 차감 0회" + (restoredFromHistory ? " · 이력->관제탑 복귀" : "") + ")\n" +
+      (partnerMemo ? ("- 요청 메모: " + partnerMemo + "\n") : "") +
+      "- fileId: " + fileId;
 
-    return {
+    finalResponse = {
       ok: true,
       fileId: fileId,
+      requestId: requestId || "",
       settingStatus: CONFIRM_REQUESTED,
       settingConfirmed: true,
       settingRequestedAt: tsShort,
@@ -9495,9 +9810,22 @@ function handleRequestAdminSetting_(body) {
       revisionPolicy: nextPolicy,
       quota: callerAfter.quota
     };
+    if (requestId) {
+      cachePartnerRevisionResult_("SET_" + requestId, finalResponse);
+    }
   } finally {
-    if (locked) lock.releaseLock();
+    if (locked) {
+      try { lock.releaseLock(); } catch (eRel) {}
+    }
   }
+
+  if (pendingChatMsg) {
+    try {
+      postGoogleChatWebhook_(pendingChatMsg, -1);
+    } catch (chatErr) {}
+  }
+
+  return finalResponse;
 }
 
 /**

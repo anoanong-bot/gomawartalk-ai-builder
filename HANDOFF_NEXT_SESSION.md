@@ -1,11 +1,11 @@
 # 🤝 다음 세션 인수인계서 (`HANDOFF_NEXT_SESSION.md`)
 
-- **최종 갱신일시:** 2026-12-12 (KST · **V7.2 마감 완료 (`83a79e0` 직결 후속): '운영자' 독립 무제한 등급(`OPERATOR`) 완전 분리(당월 11회+ 신규 제출·복제 무제한 통과 + 타 파트너 `?edit=` `adminPreview: true`/`ADMIN_READONLY_PREVIEW` 보존) + 관제탑 F열 4종 드롭다운(`가망고객 / Starter / PRO / 운영자`)·`PRO(운영자)`→`운영자` 자동 정규화·G열 `{N}회 (무제한)`·1행 `PRO` KPI 분리·A1 `V7.2` + `InterviewBot.html` 운영자 무제한 UX & 등급별 맞춤형 한도 소진 화면(PRO 2플랜 카드 0개 담백 안내 / Starter 1카드 / 가망고객 2카드, `#182232` 2톤 통일, 장식 이모티콘 0건) + `LandingBuilder.html` `V7.2` 배지 동기화**)
-- **기준 버전:** Master PRD V7.2 / `InterviewBot.html` V7.2 / `LandingBuilder.html` V7.2 / `Backend_Proxy.gs` V7.2 / `Sheet_ControlTower_Magnifier.gs` V7.2 / `engines/RagInterviewEngine.js` V6.4 / `engines/ImageCapturer.js` V5.2.5 / `Proposal.html` V4.6 / `assets/gomawar-hand-only.png` V4.4.2 / `data/GomawartalkManual.js` V4.2
+- **최종 갱신일시:** 2026-12-12 (KST · **V7.4 최종 UX 완결판 마감 완료 (`7bf5beb` 직결 후속): ① 신청페이지 스마트폰 목업 프레임(`#gmt-phone-frame` 6px 다크 베젤·`9:41` 상태바) & 5단 하단 `0px` 무여백 도킹(`#pe-gmt-preview-bar-wrap`/`#pe-gmt-phone-chin` 28px 라운드·홈 바·10px `#EEF2F6` 분리 쿠션, 메모창 기기 외부 분리) + ② `'클릭'` 터치 파동 브릿지(`#gmt-click-bridge`) + ③ 무설명 직관 수정 UX 3종(하단 2버튼 `✎ 문구·사진 수정`/`이대로 세팅 요청`, 탭1~5 섹션별 `✎ 수정` 직결 점프, 상단 `화면 보기 | ✎ 직접 수정`) + ④ 중앙 카카오 로그인 스타일 체험 모달(`#pe-kakao-preview-modal` → `tab2` 직행) + `.gs` 0바이트 무변경 & `V7.4` 배지 동기화**)
+- **기준 버전:** Master PRD V7.4 / `InterviewBot.html` V7.4 / `LandingBuilder.html` V7.4 / `Backend_Proxy.gs` V7.2 (0바이트 무변경) / `Sheet_ControlTower_Magnifier.gs` V7.2 (0바이트 무변경) / `engines/RagInterviewEngine.js` V6.4 / `engines/ImageCapturer.js` V5.2.5 / `Proposal.html` V4.6 / `assets/gomawar-hand-only.png` V4.4.2 / `data/GomawartalkManual.js` V4.2
 - **본체 프로젝트 완공 목표일:** **2026년 11월 30일(월)** *(개발 팀장님 본체 어드민 내 구글 폼·시트 연동 마감일 **12월 7일**과 별도 구분)*
 - **핵심 워크스페이스:** `c:\gomawartalk-ai-builder`
 - **실서버 배포 URL:** `https://anoanong-bot.github.io/gomawartalk-ai-builder/`
-- **코드 검증 상태:** 전 수정 파일(`Backend_Proxy.gs`, `Sheet_ControlTower_Magnifier.gs`, `InterviewBot.html`, `LandingBuilder.html`, `tests/test_v72_operator_unlimited_and_tier_quota_ui.js`) 보안(`.gs` 백틱 0건, 비밀키 0건, 금지어 0건) 통과 · **`tests/test_v72_operator_unlimited_and_tier_quota_ui.js`(47/47 PASS)** 및 `test_v54`~`test_v72` 전 18대 현행 스위트 100% PASS · 0 FAIL
+- **코드 검증 상태:** 전 수정 파일(`LandingBuilder.html`, `InterviewBot.html`, `tests/test_v74_phone_mockup_docking_and_zero_guide_ux.js` 및 `test_v54`~`test_v73` 정합화) 보안(`.gs` 0바이트 무변경·백틱 0건, 비밀키 0건, 금지어 0건, 구형 모델 0건) 통과 · **`tests/test_v74_phone_mockup_docking_and_zero_guide_ux.js`(35/35 PASS)** 및 `test_v54`~`test_v74` 전 20대 현행 스위트 **100% PASS · 0 FAIL**
 
 ---
 

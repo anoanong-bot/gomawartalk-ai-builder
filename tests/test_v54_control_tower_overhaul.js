@@ -772,7 +772,7 @@ async function run() {
     'Migration survives deleteColumns error (merged cells) by clearing cols 13+ and keeping all 7/7 rows intact');
 
   // Verify LandingBuilder.html top cockpit badge V6.6 & preserved gmt-hitl-v5.2 / GOMAWARTALK_COCKPIT_SPEC protocol
-  assert(lbHtml.includes('고마워톡 조종석 <small>V7.3</small>'), 'LandingBuilder.html top cockpit badge updated to V7.0');
+  assert(lbHtml.includes('고마워톡 조종석 <small>V7.4</small>'), 'LandingBuilder.html top cockpit badge updated to V7.4');
   assert(lbHtml.includes('gmt-hitl-v5.2') && lbHtml.includes('GOMAWARTALK_COCKPIT_SPEC'), 'LandingBuilder.html preserves gmt-hitl-v5.2 & GOMAWARTALK_COCKPIT_SPEC schema identifiers');
 
   logs.push('\n=== V5.4 SUMMARY: ' + pass + ' PASS / ' + fail + ' FAIL ===');

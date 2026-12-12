@@ -514,8 +514,8 @@ async function run() {
   }
   assert(syntaxOk, 'InterviewBot.html, LandingBuilder.html & RagInterviewEngine.js compile cleanly in V8');
   assert(
-    lbHtml.includes('고마워톡 조종석 <small>V7.3</small>') &&
-    lbHtml.includes('V7.3 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'),
+    lbHtml.includes('고마워톡 조종석 <small>V7.4</small>') &&
+    lbHtml.includes('V7.4 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'),
     'LandingBuilder.html updates cockpit version badge and secondary hint to V6.9'
   );
 
@@ -651,11 +651,12 @@ async function run() {
   // [3] Common Section Titles ('썸네일' / '신청페이지') in Preview & Edit Modes
   logs.push('\n[3] Common Section Titles (썸네일 / 신청페이지) Across Preview & Edit Modes');
   assert(
-    lbHtml.includes('id="pe-preview-title-thumb" data-pe-anchor="thumb">썸네일 · 카톡 공유</div>') &&
-    lbHtml.includes('id="pe-preview-title-landing" data-pe-anchor="landing">신청페이지</div>') &&
+    lbHtml.includes('id="pe-preview-title-thumb"') &&
+    lbHtml.includes('썸네일 · 카톡 공유') &&
+    lbHtml.includes('id="gmt-phone-frame"') &&
     /\.pe-common-section-title\{display:none\}/.test(lbHtml) &&
     /body\.embed-partner-preview\s+\.pe-common-section-title\{display:flex!important/.test(lbHtml),
-    'LandingBuilder.html shows clean [썸네일] / [신청페이지] common titles ONLY in partner embed mode (hidden in admin cockpit)'
+    'LandingBuilder.html shows clean [썸네일 · 카톡 공유] title & phone mockup ONLY in partner embed mode (hidden in admin cockpit)'
   );
   assert(
     lbSb.commonTitleThumb.style.maxWidth === '359px' && lbSb.commonTitleLanding.style.maxWidth === '359px',

@@ -1963,3 +1963,25 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
   3. **`수정` 모드 개편 (`InterviewBot.html`):** 하단 2×2 `본인 실사 사진 직접 교체` 박스(`#pe-sec-photos`, `.pe-photo-card`)와 `업로드 시 자동 리사이징·압축` 문구 폐지. 4개 슬롯(`thumb`/`block1`/`block3`/`block4`)을 `썸네일 · 카톡 공유` / `1단` / `3단` / `4단` 아코디언 최상단 슬림 1줄 카드(64×64 + 명칭·위치 안내 + `#182232` `사진 교체`)로 내장하고 업로드·압축·V7.0 `adminPreview` 제출 잠금은 그대로 보존. `썸네일 · 기본 제목` → `썸네일 · 카톡 공유`(타이틀 + 설명문구 `admin_desc`), `하단 신청 버튼 문구`(`cta_button`, DOM id 불변)는 `5단 · 신청 안내` 맨 아래로 이동.
   4. **PC 조종석 정리 (`LandingBuilder.html`):** 썸네일 카드는 `썸네일` 타이틀 + `썸네일 PNG 다운로드` 1버튼만 노출(타이틀 편집창·업로드·프롬프트 복사·구도·스튜디오·초기화·배경 전체/제거는 `display:none !important` 내부 노드로 DOM만 보존해 null 에러 0건). 우측 패널 라벨을 `기본 등록 문구` / `타이틀` / `설명문구` / `신청하기 버튼명` / `신청취소 버튼명`으로 정리하고 괄호 영문 변수 꼬리표(`(admin_title)`, `(must_use_images)`, `(FREE_FUNNEL)` 등) 화면 라벨 전면 제거(JSON 키 불변). 배지 `V7.3`.
   5. **자동화 회귀 검증:** 신규 `tests/test_v73_real_gomawartalk_preview_and_cockpit_cleanup.js` **85/85 PASS**, `test_v54`~`test_v73` 전 19대 스위트 100% PASS (`.gs` 해시 불변·백틱 0건·금지어 0건·API 키 0건). 구형 `V7.2` 배지·`썸네일 · 기본 제목`·`#pe-sec-photos`·`새 사진으로 교체`·180px 여백 단언은 V7.3 규격으로 현행화.
+
+## 63. 2026-12-12 V7.4 최종 UX 완결판 (신청페이지 스마트폰 목업 프레임 & 5단 하단 0px 무여백 도킹 · `'클릭'` 터치 파동 브릿지 · 무설명 직관 수정 UX 3종 · 중앙 카카오 로그인 스타일 체험 모달) As-Built 동기화 (`LandingBuilder.html` · `InterviewBot.html` · `tests/test_v74_phone_mockup_docking_and_zero_guide_ux.js`)
+
+- **동기화 일자:** 2026-12-12 (`.gs` 2종은 V7.2 대비 0바이트 무변경 유지)
+- **핵심 구현 내역:**
+  1. **`'클릭'` 터치 파동 브릿지 + 스마트폰 목업 프레임 + 5단 하단 0px 마감 (`LandingBuilder.html`):**
+     - 구형 긴 연결 문구(`카톡 링크를 누르면 열리는 신청페이지`, `#pe-bridge`) 및 중복 `신청페이지` 헤더(`#pe-preview-title-landing`)를 완전 삭제하고, 손가락 SVG + `@keyframes gmtTapRipple` 동심원 파동 + 다크 네이비 `클릭` 캡슐 + `↓` 애니메이션 화살표로 구성된 `#gmt-click-bridge` 신설(`#gmt-click-bridge` 또는 `#pe-kk-meta` 클릭 시 부모 창 스마트폰 시작점 `sec1`으로 스크롤 `postMessage` 전송).
+     - `#pe-app-header`와 `#lz`/`#lc`를 `#gmt-phone-frame`(`border: 6px solid #1E293B; border-bottom: none; border-radius: 28px 28px 0 0;`)과 최상단 `#gmt-phone-statusbar`(`9:41` + 다이나믹 아일랜드 홀 + 수신감도·와이파이·배터리 SVG)로 감싸고, 내부 캔버스 스케일을 `(availW - 12) / 1000`으로 정밀 정렬.
+     - `notifyPartnerPreviewHeight()`의 `+ 16` 하단 공백을 제거하여 5단 끝이 정확히 `0px`로 마감되며, `phoneFrameBox: { top, bottom, left, width }`를 함께 전송. `#gmt-click-bridge`, `#gmt-phone-statusbar`, `✎ 수정` 버튼은 모두 `data-html2canvas-ignore="true"` 및 조종석 비노출로 PNG 캡처 무오염 100% 격리.
+  2. **연회색 무대 배경(`#EEF2F6`) + 스마트폰 하단 베젤 0px 도킹 + 메모창 기기 외부 분리 (`InterviewBot.html`):**
+     - `#stage-self-edit` 배경을 `#EEF2F6`으로 전환하고 구형 `.pe-mirror-wrap { padding-bottom: 240px }` 제거(`0px`).
+     - 탭 1 `보기` 모드 수직 DOM 순서를 `[① iframe] ➔ (0px 직결) [② #pe-gmt-preview-bar-wrap > #pe-gmt-phone-chin ('^' 시트 + 보라색 신청 CTA + 홈 인디케이터)] ➔ (기기 외부) [③ #pe-memo-accordion] ➔ [④ #pe-sticky-footer]`로 교정.
+     - `#pe-gmt-preview-bar-wrap`은 `position: sticky; bottom: var(--pe-footer-h); padding-bottom: 10px; background: #EEF2F6;`으로 플로팅 시 파트너 흰색 툴바와 10px 분리 쿠션을 유지하고, 5단 끝 도킹 시 화면 크기와 무관하게 항상 100% 표시되어 스마트폰 기기를 빈틈없이 닫는다.
+  3. **무설명 직관 `보기 / 수정` UX 3종 (`InterviewBot.html`, `LandingBuilder.html`):**
+     - 하단 `#pe-sticky-footer` 2버튼 병렬 배치: `보기` 모드 비수정(`!isDirty`) 시 좌측 `#btn-pe-quick-edit`(`✎ 문구·사진 수정`, 42%) + 우측 `#btn-pe-smart-cta`(`이대로 세팅 요청`, 58%) 병렬 노출, `isDirty` 또는 `수정` 모드 진입 시 단일 메인 버튼(`수정 내용 반영 요청 (무료 N회 남음)` 등) 전환(V7.0 `adminPreview` 잠금 유지).
+     - 탭 1(`썸네일 · 카톡 공유` 및 `1단`~`5단`) 및 탭 2~5 보기 카드 헤더 우측 `✎ 수정` 직결 캡슐 버튼 배치(클릭 즉시 해당 탭·섹션 아코디언 오픈 후 수정 모드 점프).
+     - 상단 모드 스위치 라벨을 `화면 보기 | ✎ 직접 수정`으로 업그레이드(360px 모바일 1줄 최적화).
+  4. **중앙 카카오 로그인 스타일 체험 모달 (`InterviewBot.html`):**
+     - 보라색 신청 CTA(`#btn-pe-gmt-cta-preview`) 클릭 시 기존 하단 토스트 호출을 제거하고 중앙 화이트 카드 모달 `#pe-kakao-preview-modal`(`카카오 3초 간편 신청 미리보기` 노란 배지 · `실제 고객에게는 이렇게 연결돼요` · `② 사전 질문 화면 이어서 보기 →` 노란 버튼 → `tab2` 보기 화면 직행 · `닫기`/배경 클릭 닫힘) 표시.
+  5. **배지 갱신 및 자동화 회귀 검증:**
+     - `LandingBuilder.html` 상단 배지 및 보조 안내 `V7.4` 갱신.
+     - 신규 `tests/test_v74_phone_mockup_docking_and_zero_guide_ux.js` **35/35 PASS** 및 `test_v54`~`test_v74` 전 20대 스위트 **100% PASS / 0 FAIL**, `.gs` 0바이트 무변경·백틱 0건·금지어 0건·API 키 노출 0건 확인.

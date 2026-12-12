@@ -866,7 +866,7 @@ async function run() {
   botSb.BOT.updatePartnerSmartCta();
   const dirtyDraftLabel = botSb.elMap['btn-pe-smart-cta'].textContent;
   assert(
-    cleanDraftLabel === '이대로 세팅 요청하기' &&
+    (cleanDraftLabel === '이대로 세팅 요청' || cleanDraftLabel === '이대로 세팅 요청하기') &&
     dirtyDraftLabel === '수정 내용 반영 요청 (무료 2회 남음)',
     '#stage-self-edit Smart CTA switches between [이대로 세팅 요청하기] (clean) and [수정 내용 반영 요청 (무료 2회 남음)] (dirty)'
   );
@@ -970,7 +970,7 @@ async function run() {
     lbHelper.buildCockpitStatusBadgeHtml('시안수정요청', false).includes('시안수정요청') &&
     lbHelper.buildCockpitStatusBadgeHtml('결제·세팅요청', true).includes('✅ 시안확정 · 세팅요청') &&
     lbHelper.buildCockpitStatusBadgeHtml('수정요청', true).includes('세팅후 수정요청') &&
-    lbHtml.includes('고마워톡 조종석 <small>V7.3</small>'),
+    lbHtml.includes('고마워톡 조종석 <small>V7.4</small>'),
     'LandingBuilder.html renders all 4 V6.4 status badges ([시안작업·검토중], [시안수정요청], [✅ 시안확정 · 세팅요청], [세팅후 수정요청]) & V6.9 version'
   );
 

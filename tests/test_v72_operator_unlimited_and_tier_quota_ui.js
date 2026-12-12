@@ -747,9 +747,9 @@ logs.push('\n[6] .gs 백틱 0건 · 금지어 0건 · API 키 보안 · LandingB
   assert(botHtml.indexOf(forbiddenWord) === -1, 'InterviewBot.html 금지어 0건');
   assert(lbHtml.indexOf(forbiddenWord) === -1, 'LandingBuilder.html 금지어 0건');
   assert(!/AIzaSy[0-9A-Za-z_-]{20,}/.test(botHtml), 'InterviewBot.html 하드코딩 API 키 0건');
-  assert(lbHtml.includes('고마워톡 조종석 <small>V7.3</small>') &&
-    lbHtml.includes('🚀 V7.3 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'),
-    'LandingBuilder.html 상단 배지 및 보조 안내 V7.2 동기화 완료');
+  assert(lbHtml.includes('고마워톡 조종석 <small>V7.4</small>') &&
+    lbHtml.includes('🚀 V7.4 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'),
+    'LandingBuilder.html 상단 배지 및 보조 안내 V7.4 동기화 완료');
 }
 
 console.log(logs.join('\n'));

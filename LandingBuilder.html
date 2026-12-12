@@ -1179,13 +1179,16 @@ body.embed-partner-preview .vslot-must-overlay-badge,
 body.embed-partner-preview .vslot-placeholder-overlay,
 body.embed-partner-preview .embed-preview-section-lbl,
 body.embed-partner-preview .partner-diff-inline-bar{display:none!important}
-body.embed-partner-preview .pe-common-section-title{display:flex!important;align-items:center;justify-content:flex-start;width:100%;max-width:375px;margin:2px auto 8px;padding:2px 2px 6px;border-bottom:1px solid #E5E7EB;font-family:'Pretendard Variable','Pretendard',-apple-system,BlinkMacSystemFont,'Malgun Gothic',sans-serif;font-size:13.5px;font-weight:800;line-height:1.35;letter-spacing:-0.02em;color:#111827;box-sizing:border-box}
-body.embed-partner-preview .pe-common-section-title.is-landing{margin-top:16px;margin-bottom:8px}
+body.embed-partner-preview .pe-common-section-title{display:flex!important;align-items:center;justify-content:space-between;gap:8px;width:100%;max-width:375px;margin:2px auto 8px;padding:2px 2px 6px;border-bottom:1px solid #E5E7EB;font-family:'Pretendard Variable','Pretendard',-apple-system,BlinkMacSystemFont,'Malgun Gothic',sans-serif;font-size:13.5px;font-weight:800;line-height:1.35;letter-spacing:-0.02em;color:#111827;box-sizing:border-box}
+.pe-sec-edit-btn,.embed-sec-edit-btn{display:none}
+body.embed-partner-preview .pe-sec-edit-btn{display:inline-flex!important;align-items:center;justify-content:center;gap:4px;background:#FFFFFF;border:1px solid #CBD5E1;color:#182232;font-family:'Pretendard Variable','Pretendard',-apple-system,BlinkMacSystemFont,'Malgun Gothic',sans-serif;font-size:12px;font-weight:700;line-height:1.3;border-radius:999px;padding:3px 10px;cursor:pointer!important;pointer-events:auto!important;flex-shrink:0;white-space:nowrap}
+body.embed-partner-preview .pe-sec-edit-btn:hover{background:#F8FAFC;border-color:#94A3B8}
 .embed-sec-marker{display:none!important}
-body.embed-partner-preview .embed-sec-marker{display:flex!important;align-items:center;gap:16px;width:calc(100% - 64px);margin:16px auto 12px;padding:16px 32px;background:#F1F5F9;border:none;border-radius:20px;font-family:'Pretendard Variable','Pretendard',-apple-system,BlinkMacSystemFont,'Malgun Gothic',sans-serif;font-size:34px;font-weight:700;line-height:1.25;letter-spacing:-0.02em;color:#334155;box-sizing:border-box}
+body.embed-partner-preview .embed-sec-marker{display:flex!important;align-items:center;justify-content:space-between;gap:16px;width:calc(100% - 64px);margin:16px auto 12px;padding:14px 28px;background:#F1F5F9;border:none;border-radius:20px;font-family:'Pretendard Variable','Pretendard',-apple-system,BlinkMacSystemFont,'Malgun Gothic',sans-serif;font-size:34px;font-weight:700;line-height:1.25;letter-spacing:-0.02em;color:#334155;box-sizing:border-box;pointer-events:auto!important}
 body.embed-partner-preview .embed-sec-marker[data-embed-sec="sec1"]{margin-top:8px}
 body.embed-partner-preview .embed-sec-marker::after{display:none}
 body.embed-partner-preview .embed-sec-marker-label{flex-shrink:0}
+body.embed-partner-preview #lc .embed-sec-edit-btn{display:inline-flex!important;align-items:center;justify-content:center;background:#FFFFFF;border:3px solid #CBD5E1;color:#182232;font-family:'Pretendard Variable','Pretendard',-apple-system,BlinkMacSystemFont,'Malgun Gothic',sans-serif;font-size:32px;font-weight:700;line-height:1.2;border-radius:999px;padding:8px 26px;cursor:pointer!important;pointer-events:auto!important;flex-shrink:0;white-space:nowrap}
 body.embed-partner-preview #main{margin:0!important;padding:0!important;min-height:0!important;height:auto!important;overflow-x:hidden!important;background:transparent!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important}
 body.embed-partner-preview #ws-admin,
 body.embed-partner-preview #tab1{margin:0 auto!important;padding:0!important;max-width:100%!important;width:100%!important;min-width:0!important;overflow-x:hidden!important;box-sizing:border-box!important}
@@ -1199,26 +1202,43 @@ body.embed-partner-preview #tab1-thumb-card .card-b,
 body.embed-partner-preview .tab1-preview-stage{padding:0!important;background:transparent!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:0!important;width:100%!important;max-width:100%!important;min-width:0!important;overflow-x:hidden!important;box-sizing:border-box!important}
 body.embed-partner-preview .thumb-frame{position:relative!important;max-width:100%!important;border-radius:14px!important;overflow:hidden!important;box-shadow:0 8px 22px rgba(15,23,42,.12)!important;border:1px solid #E2E8F0!important;cursor:default!important;pointer-events:none!important;margin:0 auto!important;box-sizing:border-box!important;flex-shrink:0!important}
 body.embed-partner-preview #thumb{position:absolute!important;top:0!important;left:0!important;transform-origin:top left!important;pointer-events:none!important}
-body.embed-partner-preview #lz{max-width:100%!important;border-radius:0 0 16px 16px!important;overflow:hidden!important;box-shadow:0 8px 26px rgba(15,23,42,.10)!important;border:1px solid #E2E8F0!important;border-top:none!important;margin:0 auto!important;box-sizing:border-box!important}
+body.embed-partner-preview #lz{max-width:100%!important;border-radius:0!important;overflow:hidden!important;box-shadow:none!important;border:none!important;margin:0!important;padding:0!important;box-sizing:border-box!important}
+body.embed-partner-preview #lc{margin-bottom:0!important;padding-bottom:0!important}
 body.embed-partner-preview #lc,
 body.embed-partner-preview #lc *,
 body.embed-partner-preview #thumb,
 body.embed-partner-preview #thumb *{pointer-events:none!important;user-select:none!important;cursor:default!important}
+body.embed-partner-preview #lc .embed-sec-marker,
+body.embed-partner-preview #lc .embed-sec-edit-btn{pointer-events:auto!important;cursor:pointer!important}
 body.embed-partner-preview .ed:hover,
 body.embed-partner-preview .ed:focus,
 body.embed-partner-preview .lb:hover{outline:none!important;box-shadow:none!important;background-color:inherit}
-/* ═════════ V7.3 실물 미리보기: 카톡 공유 카드 · 연결 브릿지 · 상단 브랜드 헤더 (embed 전용 · PNG 캡처 대상 바깥) ═════════ */
-.pe-kk-meta,.pe-bridge,.pe-app-header{display:none}
+/* ═════════ V7.4 실물 미리보기: 카톡 공유 카드 · '클릭' 터치 파동 브릿지 · 스마트폰 목업 프레임 (embed 전용 · PNG 캡처 대상 바깥) ═════════ */
+.pe-kk-meta,.gmt-click-bridge,.gmt-phone-statusbar,.pe-app-header{display:none}
+.gmt-phone-frame{display:contents}
 body.embed-partner-preview .pe-kk-chat{display:block!important;background:#B2C7D9;padding:16px;border-radius:16px;box-sizing:border-box;width:100%;max-width:375px;margin:0 auto}
 body.embed-partner-preview .pe-kk-card{background:#FFFFFF;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(15,23,42,0.08)}
 body.embed-partner-preview .pe-kk-card .thumb-frame{border-radius:0!important;border:none!important;box-shadow:none!important;margin:0!important}
-body.embed-partner-preview .pe-kk-meta{display:block!important;background:#FFFFFF;padding:12px 14px;font-family:'Pretendard Variable','Pretendard',-apple-system,BlinkMacSystemFont,'Malgun Gothic',sans-serif;text-align:left}
+body.embed-partner-preview .pe-kk-meta{display:block!important;background:#FFFFFF;padding:12px 14px;font-family:'Pretendard Variable','Pretendard',-apple-system,BlinkMacSystemFont,'Malgun Gothic',sans-serif;text-align:left;cursor:pointer;pointer-events:auto!important}
 body.embed-partner-preview .pe-kk-title{font-size:14.5px;font-weight:800;color:#111827;line-height:1.4;word-break:keep-all}
 body.embed-partner-preview .pe-kk-desc{color:#64748B;font-size:13px;line-height:1.45;margin-top:3px}
 body.embed-partner-preview .pe-kk-domain{color:#94A3B8;font-size:11.5px;margin-top:6px}
-body.embed-partner-preview .pe-bridge{display:flex!important;align-items:center;justify-content:center;gap:8px;width:100%;max-width:375px;margin:10px auto;padding:8px 12px;background:#F1F5F9;border-radius:12px;box-sizing:border-box;font-family:'Pretendard Variable','Pretendard',-apple-system,BlinkMacSystemFont,'Malgun Gothic',sans-serif;font-size:12.5px;font-weight:700;color:#475569}
-body.embed-partner-preview .pe-bridge-arrow{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#182232;color:#fff;font-size:14px;font-weight:800;flex-shrink:0}
-body.embed-partner-preview .pe-app-header{display:flex!important;height:48px;background:#FFFFFF;border-bottom:1px solid #F1F5F9;padding:0 16px;align-items:center;justify-content:space-between;box-sizing:border-box;width:100%;max-width:375px;margin:0 auto;border:1px solid #E2E8F0;border-bottom:1px solid #F1F5F9;border-radius:16px 16px 0 0;font-family:'Pretendard Variable','Pretendard',-apple-system,BlinkMacSystemFont,'Malgun Gothic',sans-serif}
+@keyframes gmtTapRipple{0%{transform:scale(0.65);opacity:0.78}70%{transform:scale(1.85);opacity:0}100%{transform:scale(1.85);opacity:0}}
+@keyframes gmtBridgeArrow{0%,100%{transform:translateY(0);opacity:0.75}50%{transform:translateY(3px);opacity:1}}
+body.embed-partner-preview .gmt-click-bridge{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;max-width:375px;margin:8px auto 10px;padding:4px 0;cursor:pointer;pointer-events:auto!important;user-select:none;font-family:'Pretendard Variable','Pretendard',-apple-system,BlinkMacSystemFont,'Malgun Gothic',sans-serif}
+body.embed-partner-preview .gmt-click-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px 5px 10px;border-radius:999px;background:#182232;color:#FFFFFF;box-shadow:0 4px 12px rgba(24,34,50,0.18)}
+body.embed-partner-preview .gmt-tap-icon-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;color:#FFFFFF}
+body.embed-partner-preview .gmt-tap-ripple{position:absolute;inset:1px;border-radius:50%;border:1.5px solid rgba(255,255,255,0.75);animation:gmtTapRipple 1.9s cubic-bezier(0.2,0.7,0.3,1) infinite;pointer-events:none}
+body.embed-partner-preview .gmt-tap-ripple.is-delay{animation-delay:0.85s}
+body.embed-partner-preview .gmt-tap-hand{position:relative;z-index:1;display:block}
+body.embed-partner-preview .gmt-click-chip{font-size:12px;font-weight:800;letter-spacing:-0.01em;line-height:1}
+body.embed-partner-preview .gmt-click-arrow{font-size:14px;font-weight:800;color:#475569;line-height:1;animation:gmtBridgeArrow 1.5s ease-in-out infinite}
+body.embed-partner-preview .gmt-phone-frame{display:block!important;border-top:6px solid #1E293B;border-left:6px solid #1E293B;border-right:6px solid #1E293B;border-bottom:none;border-radius:28px 28px 0 0;background:#FFFFFF;overflow:hidden;box-sizing:border-box;width:100%;max-width:375px;margin:0 auto;padding:0}
+body.embed-partner-preview .gmt-phone-statusbar{display:flex!important;align-items:center;justify-content:space-between;height:30px;padding:0 16px;background:#FFFFFF;box-sizing:border-box;font-family:'Pretendard Variable','Pretendard',-apple-system,BlinkMacSystemFont,'Malgun Gothic',sans-serif}
+body.embed-partner-preview .gmt-sb-time{font-size:12px;font-weight:700;color:#0F172A;line-height:1;letter-spacing:-0.01em}
+body.embed-partner-preview .gmt-sb-island{width:68px;height:15px;border-radius:999px;background:#0F172A;flex-shrink:0}
+body.embed-partner-preview .gmt-sb-icons{display:inline-flex;align-items:center;gap:4px;flex-shrink:0}
+body.embed-partner-preview .pe-app-header{display:flex!important;height:48px;background:#FFFFFF;border:none;border-bottom:1px solid #F1F5F9;border-radius:0;padding:0 16px;align-items:center;justify-content:space-between;box-sizing:border-box;width:100%;max-width:100%;margin:0;font-family:'Pretendard Variable','Pretendard',-apple-system,BlinkMacSystemFont,'Malgun Gothic',sans-serif}
 body.embed-partner-preview .pe-app-left{display:inline-flex;align-items:center;gap:8px;min-width:0}
 body.embed-partner-preview .pe-app-logo{width:22px;height:22px;border-radius:6px;object-fit:cover;flex-shrink:0}
 body.embed-partner-preview .pe-app-logo[hidden]{display:none!important}
@@ -1233,7 +1253,7 @@ body.embed-partner-preview .pe-app-profile{display:inline-flex;align-items:cente
   <div class="nav-row-primary">
     <div class="nav-left">
       <div class="brand">
-        <span class="brand-mark">🎯</span>고마워톡 조종석 <small>V7.3</small>
+        <span class="brand-mark">🎯</span>고마워톡 조종석 <small>V7.4</small>
       </div>
       <button type="button" class="side-toggle-btn" id="btn-toggle-sidebar" data-act="toggle-sidebar" aria-expanded="true" title="좌측 패널 접기/펼치기 (Ctrl + \)">◀ 패널 접기</button>
       <div class="menus">
@@ -1251,7 +1271,7 @@ body.embed-partner-preview .pe-app-profile{display:inline-flex;align-items:cente
     </div>
   </div>
   <div class="nav-row-secondary">
-    <span class="nav-secondary-hint">🚀 V7.3 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링</span>
+    <span class="nav-secondary-hint">🚀 V7.4 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링</span>
     <div class="nav-right">
       <button class="nbtn" id="btn-ai-cfg" data-act="ai-cfg-open" title="로컬 Gemini API Key 또는 Backend Proxy 설정 (인터뷰 봇과 자동 공유)">🔑 AI 엔진</button>
       <button class="wz-pill" id="nav-wz" title="모바일 웹진 사용 ON/OFF"><i></i><span id="nav-wz-text">웹진 OFF</span></button>
@@ -1378,7 +1398,7 @@ body.embed-partner-preview .pe-app-profile{display:inline-flex;align-items:cente
         </div>
         <div class="card-b">
           <div class="embed-preview-section-lbl"><span>🖼️ 공유 썸네일 미리보기</span><span>500×280 · 16:9</span></div>
-          <div class="pe-common-section-title is-thumb" id="pe-preview-title-thumb" data-pe-anchor="thumb">썸네일 · 카톡 공유</div>
+          <div class="pe-common-section-title is-thumb" id="pe-preview-title-thumb" data-pe-anchor="thumb" data-html2canvas-ignore="true"><span class="pe-sec-title-text">썸네일 · 카톡 공유</span><button type="button" class="pe-sec-edit-btn" data-pe-jump-edit="thumb" data-html2canvas-ignore="true">✎ 수정</button></div>
           <div class="pe-kk-chat" id="pe-kk-chat"><div class="pe-kk-card" id="pe-kk-card">
           <div class="thumb-frame" id="thumb-frame-wrap" data-open-vstudio="thumb">
             <div class="thumb-kakao-safe-guide" id="thumb-kakao-safe-guide" data-html2canvas-ignore="true" aria-hidden="true">
@@ -1466,11 +1486,31 @@ body.embed-partner-preview .pe-app-profile{display:inline-flex;align-items:cente
           </div>
           <div class="tab1-preview-stage">
             <div class="embed-preview-section-lbl"><span>📱 신청페이지 실물 미리보기</span><span>1단~5단 완성본</span></div>
-            <div class="pe-bridge" id="pe-bridge" data-html2canvas-ignore="true"><span class="pe-bridge-arrow" aria-hidden="true">↓</span><span class="pe-bridge-text">카톡 링크를 누르면 열리는 신청페이지</span></div>
-            <div class="pe-common-section-title is-landing" id="pe-preview-title-landing" data-pe-anchor="landing">신청페이지</div>
+            <div class="gmt-click-bridge" id="gmt-click-bridge" role="button" tabindex="0" aria-label="신청페이지로 이동" data-html2canvas-ignore="true">
+              <span class="gmt-click-pill">
+                <span class="gmt-tap-icon-wrap" aria-hidden="true">
+                  <span class="gmt-tap-ripple"></span>
+                  <span class="gmt-tap-ripple is-delay"></span>
+                  <svg class="gmt-tap-hand" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v6"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.8-5.9-2.4L3.3 16.5a2 2 0 0 1 3-2.6L8 15.5"/></svg>
+                </span>
+                <span class="gmt-click-chip">클릭</span>
+              </span>
+              <span class="gmt-click-arrow" aria-hidden="true">↓</span>
+            </div>
             <div class="hint" style="margin-bottom:10px;text-align:center">글자 클릭 ➔ 직접 수정 · 사진 클릭 ➔ 스튜디오 · 블록 호버 ➔ 배경/항목 조작</div>
-            <div class="pe-app-header" id="pe-app-header" data-html2canvas-ignore="true"><span class="pe-app-left"><img class="pe-app-logo" id="pe-app-logo" alt="" hidden><span class="pe-app-brand" id="pe-app-brand"></span></span><span class="pe-app-profile" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="#94A3B8"><circle cx="12" cy="9" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7z"/></svg></span></div>
-            <div id="lz"><div id="lc" class="landing-canvas-1000"></div></div>
+            <div class="gmt-phone-frame" id="gmt-phone-frame">
+              <div class="gmt-phone-statusbar" id="gmt-phone-statusbar" data-html2canvas-ignore="true" aria-hidden="true">
+                <span class="gmt-sb-time">9:41</span>
+                <span class="gmt-sb-island"></span>
+                <span class="gmt-sb-icons">
+                  <svg width="14" height="10" viewBox="0 0 14 10" fill="#0F172A"><rect x="0" y="6" width="2.4" height="4" rx="0.6"/><rect x="3.8" y="4" width="2.4" height="6" rx="0.6"/><rect x="7.6" y="2" width="2.4" height="8" rx="0.6"/><rect x="11.4" y="0" width="2.4" height="10" rx="0.6"/></svg>
+                  <svg width="13" height="10" viewBox="0 0 16 12" fill="none" stroke="#0F172A" stroke-width="1.6" stroke-linecap="round"><path d="M1.5 4.2a9.2 9.2 0 0 1 13 0"/><path d="M4.2 7a5.4 5.4 0 0 1 7.6 0"/><circle cx="8" cy="10.2" r="1.2" fill="#0F172A" stroke="none"/></svg>
+                  <svg width="19" height="10" viewBox="0 0 22 11" fill="none"><rect x="0.8" y="0.8" width="18" height="9.4" rx="2.2" stroke="#0F172A" stroke-width="1.4"/><rect x="2.6" y="2.6" width="14.4" height="5.8" rx="1" fill="#0F172A"/><rect x="19.6" y="3.5" width="1.8" height="4" rx="0.8" fill="#0F172A"/></svg>
+                </span>
+              </div>
+              <div class="pe-app-header" id="pe-app-header" data-html2canvas-ignore="true"><span class="pe-app-left"><img class="pe-app-logo" id="pe-app-logo" alt="" hidden><span class="pe-app-brand" id="pe-app-brand"></span></span><span class="pe-app-profile" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="#94A3B8"><circle cx="12" cy="9" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7z"/></svg></span></div>
+              <div id="lz"><div id="lc" class="landing-canvas-1000"></div></div>
+            </div>
             <div class="tab1-preview-foot-hint">↓ 이 아래에 고마워톡 자체 [신청하기] 버튼이 붙습니다 (가짜 상단 헤더 · 하단 신청 버튼 없음)</div>
           </div>
         </div>
@@ -6698,7 +6738,7 @@ function blockHTML(b) {
     5: '5단 · 신청 안내'
   };
   const embedMarkerHtml = (typeof IS_PARTNER_PREVIEW_EMBED !== 'undefined' && IS_PARTNER_PREVIEW_EMBED && EMBED_SEC_LABELS[b.step])
-    ? ('<div class="embed-sec-marker" data-embed-sec="sec' + b.step + '" data-html2canvas-ignore="true"><span class="embed-sec-marker-label">' + EMBED_SEC_LABELS[b.step] + '</span></div>')
+    ? ('<div class="embed-sec-marker" data-embed-sec="sec' + b.step + '" data-html2canvas-ignore="true"><span class="embed-sec-marker-label">' + EMBED_SEC_LABELS[b.step] + '</span><button type="button" class="embed-sec-edit-btn" data-pe-jump-edit="sec' + b.step + '" data-html2canvas-ignore="true">✎ 수정</button></div>')
     : '';
   const wrap = (cls, dividerHtml, ambientHtml, bodyInner, tools) =>
     embedMarkerHtml +
@@ -12102,10 +12142,51 @@ function applyPartnerPreviewResponsiveScale() {  if (!IS_PARTNER_PREVIEW_EMBED) 
     if (titleEl && titleEl.style) titleEl.style.maxWidth = availW + 'px';
   });
 
-  ['#pe-kk-chat', '#pe-bridge', '#pe-app-header'].forEach(sel => { const el = $(sel); if (el && el.style) el.style.maxWidth = availW + 'px'; });
-  const lzEl = $('#lz'); if (lzEl && lzEl.style) lzEl.style.maxWidth = availW + 'px';
-  viewZoom = availW / 1000;
+  ['#pe-kk-chat', '#gmt-click-bridge', '#gmt-phone-frame'].forEach(sel => { const el = $(sel); if (el && el.style) el.style.maxWidth = availW + 'px'; });
+  const phoneInnerW = Math.max(200, availW - 12);
+  const lzEl = $('#lz'); if (lzEl && lzEl.style) lzEl.style.maxWidth = phoneInnerW + 'px';
+  viewZoom = phoneInnerW / 1000;
   applyZoom();
+}
+
+function collectPartnerPreviewPhoneFrameBox() {
+  const docEl = document.documentElement;
+  const docRect = (docEl && typeof docEl.getBoundingClientRect === 'function') ? (docEl.getBoundingClientRect() || {}) : {};
+  const docTop = Number(docRect.top) || 0;
+  const docLeft = Number(docRect.left) || 0;
+  const phoneEl = $('#gmt-phone-frame');
+  if (!phoneEl || typeof phoneEl.getBoundingClientRect !== 'function') return null;
+  const r = phoneEl.getBoundingClientRect();
+  if (!r) return null;
+  const top = Math.max(0, Math.round((Number(r.top) || 0) - docTop));
+  const width = Math.max(0, Math.round(Number(r.width) || 0));
+  const height = Math.max(0, Math.round(Number(r.height) || 0));
+  const left = Math.max(0, Math.round((Number(r.left) || 0) - docLeft));
+  return { top, bottom: top + height, left, width };
+}
+
+function postPartnerPreviewJumpEdit(section) {
+  if (!IS_PARTNER_PREVIEW_EMBED) return false;
+  const sec = String(section || '').trim();
+  if (!sec) return false;
+  try {
+    if (typeof window !== 'undefined' && window.parent && window.parent !== window && typeof window.parent.postMessage === 'function') {
+      window.parent.postMessage({ type: 'gmt_partner_jump_edit_section', section: sec }, getPartnerPreviewTargetOrigin());
+      return true;
+    }
+  } catch (err) {}
+  return false;
+}
+
+function postPartnerPreviewScrollPhone(section) {
+  if (!IS_PARTNER_PREVIEW_EMBED) return false;
+  try {
+    if (typeof window !== 'undefined' && window.parent && window.parent !== window && typeof window.parent.postMessage === 'function') {
+      window.parent.postMessage({ type: 'GMT_PARTNER_PREVIEW_SCROLL_PHONE', section: String(section || 'sec1') }, getPartnerPreviewTargetOrigin());
+      return true;
+    }
+  } catch (err) {}
+  return false;
 }
 
 function collectPartnerPreviewSectionAnchors() {
@@ -12132,10 +12213,10 @@ function collectPartnerPreviewSectionAnchors() {
     anchors.thumb = { top, height: Math.max(40, bottom - top) };
   }
 
-  const landingTitle = $('#pe-preview-title-landing') || document.querySelector('.pe-common-section-title[data-pe-anchor="landing"]');
-  const mLandingTitle = measureEl(landingTitle);
-  if (mLandingTitle) {
-    anchors.landing = { top: mLandingTitle.top, height: Math.max(24, mLandingTitle.height) };
+  const landingAnchorEl = $('#gmt-phone-frame');
+  const mLandingAnchor = measureEl(landingAnchorEl);
+  if (mLandingAnchor) {
+    anchors.landing = { top: mLandingAnchor.top, height: Math.max(24, mLandingAnchor.height) };
   }
 
   for (let step = 1; step <= 5; step++) {
@@ -12159,10 +12240,12 @@ function notifyPartnerPreviewHeight(force) {
   applyPartnerPreviewResponsiveScale();
   const tab1El = $('#tab1');
   const mainEl = $('#main');
+  const phoneFrameBox = collectPartnerPreviewPhoneFrameBox();
   const rectH = (tab1El && typeof tab1El.getBoundingClientRect === 'function') ? Math.ceil(tab1El.getBoundingClientRect().height || 0) : 0;
   const mainH = mainEl ? Math.ceil(mainEl.scrollHeight || 0) : 0;
   const bodyH = (document.body && document.body.scrollHeight) ? Math.ceil(document.body.scrollHeight) : 0;
-  const nextH = Math.max(320, rectH, mainH, bodyH) + 16;
+  const phoneBottom = (phoneFrameBox && typeof phoneFrameBox.bottom === 'number' && phoneFrameBox.bottom > 0) ? Math.ceil(phoneFrameBox.bottom) : 0;
+  const nextH = phoneBottom > 0 ? Math.max(320, phoneBottom) : Math.max(320, rectH, mainH, bodyH);
   const anchors = collectPartnerPreviewSectionAnchors();
   const sectionOffsets = {};
   if (anchors.thumb && typeof anchors.thumb.top === 'number') sectionOffsets.thumb = anchors.thumb.top;
@@ -12179,6 +12262,7 @@ function notifyPartnerPreviewHeight(force) {
           height: nextH,
           anchors: anchors,
           sectionOffsets: sectionOffsets,
+          phoneFrameBox: phoneFrameBox,
           rendered: partnerPreviewRenderedOnce
         }, getPartnerPreviewTargetOrigin());
       }
@@ -12260,6 +12344,32 @@ function init() {
     applyPartnerPreviewResponsiveScale();
     window.addEventListener('message', handlePartnerPreviewMessage);
     window.addEventListener('resize', () => schedulePartnerPreviewHeightSync(true));
+    if (document && typeof document.addEventListener === 'function') {
+      document.addEventListener('click', e => {
+        const t = e && e.target;
+        if (!t || typeof t.closest !== 'function') return;
+        const jumpBtn = t.closest('[data-pe-jump-edit]');
+        if (jumpBtn) {
+          if (e.preventDefault) e.preventDefault();
+          if (e.stopPropagation) e.stopPropagation();
+          postPartnerPreviewJumpEdit(jumpBtn.getAttribute('data-pe-jump-edit') || '');
+          return;
+        }
+        const bridgeEl = t.closest('#gmt-click-bridge, #pe-kk-meta');
+        if (bridgeEl) {
+          if (e.preventDefault) e.preventDefault();
+          postPartnerPreviewScrollPhone('sec1');
+        }
+      });
+      document.addEventListener('keydown', e => {
+        if (!e || (e.key !== 'Enter' && e.key !== ' ')) return;
+        const t = e.target;
+        if (t && typeof t.closest === 'function' && t.closest('#gmt-click-bridge')) {
+          if (e.preventDefault) e.preventDefault();
+          postPartnerPreviewScrollPhone('sec1');
+        }
+      });
+    }
     if (window.ResizeObserver) {
       const ro = new ResizeObserver(() => schedulePartnerPreviewHeightSync(false));
       if ($('#lc')) ro.observe($('#lc'));
@@ -12273,6 +12383,9 @@ function init() {
       handlePartnerPreviewMessage,
       applyPartnerPreviewResponsiveScale,
       collectPartnerPreviewSectionAnchors,
+      collectPartnerPreviewPhoneFrameBox,
+      postPartnerPreviewJumpEdit,
+      postPartnerPreviewScrollPhone,
       notifyPartnerPreviewHeight,
       stripPartnerPreviewInteractivity,
       state: () => S,

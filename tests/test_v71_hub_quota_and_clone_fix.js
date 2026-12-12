@@ -989,8 +989,8 @@ async function run() {
   assert(!/AIza[0-9A-Za-z_-]{30,}/.test(botHtml),
     'InterviewBot.html exposes ZERO hardcoded Gemini API keys');
   assert(
-    lbHtml.includes('고마워톡 조종석 <small>V7.3</small>') &&
-    lbHtml.includes('🚀 V7.3 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'),
+    lbHtml.includes('고마워톡 조종석 <small>V7.4</small>') &&
+    lbHtml.includes('🚀 V7.4 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'),
     'LandingBuilder.html cockpit version badge and subtitle updated to V7.1'
   );
 

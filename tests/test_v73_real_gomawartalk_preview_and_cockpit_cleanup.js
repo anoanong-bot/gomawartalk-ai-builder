@@ -715,7 +715,7 @@ async function run() {
   assert(!/`/.test(readUtf8('Backend_Proxy.gs')) && !/`/.test(readUtf8('Sheet_ControlTower_Magnifier.gs')), '.gs 백틱 0건');
   assert(sha256Normalized('Backend_Proxy.gs') === '5A25B7FCE7822138B891DC96182145C35C8D67949F60DD03FDFBCFE5D6922662', 'Backend_Proxy.gs V7.2 대비 0바이트 무변경');
   assert(sha256Normalized('Sheet_ControlTower_Magnifier.gs') === '9417FFA2586D2BD131F76929DB0494CB4CE374EF6CAE2A97B5983ED5D6A87278', 'Sheet_ControlTower_Magnifier.gs V7.2 대비 0바이트 무변경');
-  assert(lbHtml.includes('고마워톡 조종석 <small>V7.3</small>') && lbHtml.includes('🚀 V7.3 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'), '조종석 상단 배지 및 보조 안내 V7.3');
+  assert(lbHtml.includes('고마워톡 조종석 <small>V7.4</small>') && lbHtml.includes('🚀 V7.4 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'), '조종석 상단 배지 및 보조 안내 V7.4');
   let botOk = false; let lbOk = false;
   try { const b = botHtml.match(/<script>([\s\S]*?)<\/script>/g); new vm.Script(b[b.length - 1].replace(/^<script>|<\/script>$/g, ''), { filename: 'bot.js' }); botOk = true; } catch (e) { logs.push('  [ERR] ' + e.message); }
   try { const l = lbHtml.match(/<script>([\s\S]*?)<\/script>/g); new vm.Script(l[l.length - 1].replace(/^<script>|<\/script>$/g, ''), { filename: 'lb.js' }); lbOk = true; } catch (e) { logs.push('  [ERR] ' + e.message); }
@@ -724,24 +724,24 @@ async function run() {
 
   // ── [1] 카톡 공유 카드 · 브릿지 · 상단 브랜드 헤더 (정적) ──
   logs.push('\n[1] LandingBuilder 카톡 공유 카드 · ↓ 브릿지 · 브랜드 헤더');
-  assert(lbHtml.includes('data-pe-anchor="thumb">썸네일 · 카톡 공유</div>'), '상단 섹션 라벨 [썸네일 · 카톡 공유]');
+  assert(lbHtml.includes('id="pe-preview-title-thumb"') && lbHtml.includes('썸네일 · 카톡 공유'), '상단 섹션 라벨 [썸네일 · 카톡 공유]');
   assert(/body\.embed-partner-preview \.pe-kk-chat\{[^}]*background:#B2C7D9;padding:16px;border-radius:16px/.test(lbHtml), '카톡 채팅방 배경 #B2C7D9 / padding 16px / radius 16px');
   assert(/\.pe-kk-card\{background:#FFFFFF;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba\(15,23,42,0\.08\)\}/.test(lbHtml), '흰색 카톡 공유 말풍선 카드 규격');
   assert(/\.pe-kk-meta\{[^}]*padding:12px 14px/.test(lbHtml) && /\.pe-kk-desc\{color:#64748B;font-size:13px/.test(lbHtml) && /\.pe-kk-domain\{color:#94A3B8;font-size:11\.5px/.test(lbHtml) && lbHtml.includes('>gomawartalk.com<'), '하단 텍스트 영역(제목·회색 설명·도메인 gomawartalk.com) 규격');
-  assert(lbHtml.includes('id="pe-bridge"') && lbHtml.includes('카톡 링크를 누르면 열리는 신청페이지') && lbHtml.includes('class="pe-bridge-arrow" aria-hidden="true">↓<'), '↓ 원형 화살표 배지 + 연결 안내 브릿지 바');
-  assert(/\.pe-app-header\{display:flex!important;height:48px;background:#FFFFFF;border-bottom:1px solid #F1F5F9;padding:0 16px;align-items:center;justify-content:space-between/.test(lbHtml), '신청페이지 상단 브랜드 헤더 48px 흰색 규격');
+  assert(lbHtml.includes('id="gmt-click-bridge"') && lbHtml.includes('class="gmt-click-chip">클릭<') && lbHtml.includes('class="gmt-click-arrow" aria-hidden="true">↓<'), 'V7.4 클릭 터치 파동 브릿지 + 아래 화살표');
+  assert(/\.pe-app-header\{display:flex!important;height:48px;background:#FFFFFF;border:none;border-bottom:1px solid #F1F5F9;border-radius:0;padding:0 16px;align-items:center;justify-content:space-between/.test(lbHtml), '신청페이지 상단 브랜드 헤더 48px 흰색 규격');
   assert(/\.pe-app-profile\{[^}]*width:30px;height:30px;border-radius:50%;background:#F1F5F9/.test(lbHtml) && lbHtml.includes('id="pe-app-brand"') && lbHtml.includes('class="pe-app-profile"'), '우측 회색 원형 고객 프로필 아이콘 30px + 브랜드명 슬롯');
   // PNG 격리
   const kkMetaTag = lbHtml.match(/<div class="pe-kk-meta"[^>]*>/)[0];
-  const bridgeTag = lbHtml.match(/<div class="pe-bridge"[^>]*>/)[0];
+  const bridgeTag = lbHtml.match(/<div class="gmt-click-bridge"[^>]*>/)[0];
   const hdrTag = lbHtml.match(/<div class="pe-app-header"[^>]*>/)[0];
   assert([kkMetaTag, bridgeTag, hdrTag].every(tg => tg.includes('data-html2canvas-ignore="true"')), '카톡 텍스트·브릿지·상단 헤더 모두 data-html2canvas-ignore="true"');
-  assert(/\.pe-kk-meta,\.pe-bridge,\.pe-app-header\{display:none\}/.test(lbHtml), '조종석(비 embed)에서는 세 요소 모두 display:none (PNG 오염 0)');
+  assert(/\.pe-kk-meta,\.gmt-click-bridge,\.gmt-phone-statusbar,\.pe-app-header\{display:none\}/.test(lbHtml), '조종석(비 embed)에서는 embed 전용 요소 모두 display:none (PNG 오염 0)');
   const thumbStart = lbHtml.indexOf('<div id="thumb">');
   const kkMetaIdx = lbHtml.indexOf('id="pe-kk-meta"');
   const lcIdx = lbHtml.indexOf('<div id="lc" class="landing-canvas-1000">');
   assert(thumbStart > 0 && kkMetaIdx > thumbStart && lbHtml.indexOf('id="pe-kk-chat"') < lbHtml.indexOf('id="thumb-frame-wrap"'), '카톡 배경 래퍼는 #thumb 바깥, 공유 텍스트는 #thumb 뒤 별도 노드');
-  assert(lbHtml.indexOf('id="pe-app-header"') < lbHtml.indexOf('<div id="lz">') && lbHtml.indexOf('id="pe-app-header"') < lcIdx && lbHtml.indexOf('id="pe-bridge"') < lbHtml.indexOf('id="pe-preview-title-landing"'), '브릿지·헤더는 #lc 바깥(신청페이지 프레임 직전)에 배치');
+  assert(lbHtml.indexOf('id="pe-app-header"') < lbHtml.indexOf('<div id="lz">') && lbHtml.indexOf('id="pe-app-header"') < lcIdx && lbHtml.indexOf('id="gmt-click-bridge"') < lbHtml.indexOf('id="gmt-phone-frame"'), '브릿지·헤더는 #lc 바깥(신청페이지 프레임 직전)에 배치');
   assert(lbHtml.includes("captureThumbnail500x280('thumb'") && lbHtml.includes("captureLanding1000px('lc'"), 'PNG 추출 캡처 대상은 #thumb / #lc 로 한정');
 
   // ── [1] 런타임: 카톡 카드 바인딩 + admin_desc / 1단 부제 독립 ──
@@ -766,15 +766,15 @@ async function run() {
 
   // ── [2][3][5] InterviewBot 2단 스티키 · 사진 슬롯 · cta_button 이동 ──
   logs.push('\n[2] InterviewBot 2단 스티키 고마워톡 하단 바 & ^ 정보 바텀시트');
-  assert(/#pe-gmt-preview-bar \{ background: #FFFFFF; border-top: 1px solid #E5E7EB; padding: 8px 12px; display: flex; align-items: center; gap: 10px; \}/.test(botLf), '하단 바 흰색 규격');
+  assert(/#pe-gmt-preview-bar \{ background: #FFFFFF; border-top: 1px solid #E5E7EB; padding: 12px 12px 8px; display: flex; align-items: center; gap: 10px; \}/.test(botLf), '하단 바 흰색 규격');
   assert(/#btn-pe-gmt-info-toggle \{ width: 44px; height: 44px;[^}]*border-radius: 50%;[^}]*border: 1px solid #E2E8F0/.test(botLf), '좌측 44px 원형 토글 버튼');
   assert(/#btn-pe-gmt-cta-preview \{ position: relative; flex: 1; height: 46px;[^}]*border-radius: 10px; background: #7C3AED; color: #FFFFFF; font-weight: 700/.test(botLf), '우측 보라색 CTA(#7C3AED, 46px, radius 10px)');
   assert(/\.pe-gmt-kakao-badge \{[^}]*background: #FEE500; color: #191919; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 2px 8px/.test(botLf) && botLf.includes('카카오 로그인</span>'), '노란 카카오 로그인 플로팅 배지');
   assert(/#pe-gmt-info-drawer \{[^}]*border-radius: 18px 18px 0 0; border-top: 1px solid #E2E8F0; box-shadow: 0 -8px 24px rgba\(15,23,42,0\.08\); padding: 10px 16px 14px;/.test(botLf) && /\.pe-gmt-handle \{ width: 40px; height: 4px; border-radius: 999px; background: #E2E8F0; margin: 0 auto 12px; \}/.test(botLf), '바텀시트 및 상단 핸들 바 규격');
-  assert(/#stage-self-edit \.pe-mirror-wrap \{\n  padding-bottom: 240px;/.test(botLf), '.pe-mirror-wrap 하단 스크롤 여백 240px');
-  assert(botLf.includes('id="pe-sticky-footer"') && botLf.indexOf('id="pe-gmt-preview-bar"') < botLf.indexOf('id="pe-sticky-footer"') && botLf.includes('조회수 0회 · 신청자 0명 · '), '파트너 제출 바 바로 위 2단 스티키 + 메타 줄');
+  assert(/#stage-self-edit \.pe-mirror-wrap \{\n  padding-bottom: 0;/.test(botLf), 'V7.4 .pe-mirror-wrap 하단 공백 0px 도킹');
+  assert(botLf.includes('id="pe-sticky-footer"') && botLf.indexOf('id="pe-gmt-preview-bar"') < botLf.indexOf('id="pe-sticky-footer"') && botLf.includes('조회수 0회 · 신청자 0명 · '), '파트너 제출 바 위 스마트폰 하단 베젤 + 메타 줄');
   ['좋아요', '댓글', '공유', '신고'].forEach(w => assert(botLf.includes('</svg>' + w + '</button>'), '아이콘 액션 [' + w + '] 라인 SVG 배치'));
-  assert(botLf.includes('실제 고객이 눌러 카카오로 3초 신청하는 버튼 미리보기입니다.') && botLf.includes('고객 화면에 표시되는 기본 메뉴 미리보기입니다.'), '미리보기 안내 토스트 문구 2종');
+  assert(botLf.includes('id="pe-kakao-preview-modal"') && botLf.includes('고객 화면에 표시되는 기본 메뉴 미리보기입니다.'), 'V7.4 중앙 카카오 체험 모달 + 기본 메뉴 토스트');
 
   const sbEdit = loadInterviewBotSandbox({
     search: '?edit=FILE_V73',
@@ -823,7 +823,7 @@ async function run() {
   });
   sbEdit.BOT.switchPartnerEditTab('tab1');
   assert(E['pe-gmt-preview-bar'].hidden === false, '탭 1 복귀 시 재노출');
-  assert(/\$\('#btn-pe-gmt-cta-preview'\)\.onclick = e => \{\s*if \(e && e\.preventDefault\) e\.preventDefault\(\);\s*showBotToast\(/.test(botLf) && !/btn-pe-gmt-cta-preview[\s\S]{0,200}executePartnerRequestSetting/.test(botLf), '보라색 미리보기 버튼은 실제 세팅 제출 없이 토스트만');
+  assert(/\$\('#btn-pe-gmt-cta-preview'\)\.onclick = e => \{\s*if \(e && e\.preventDefault\) e\.preventDefault\(\);\s*openPartnerKakaoPreviewModal\(\);/.test(botLf) && !/btn-pe-gmt-cta-preview[\s\S]{0,200}executePartnerRequestSetting/.test(botLf), '보라색 미리보기 버튼은 실제 세팅 제출 없이 중앙 카카오 체험 모달만 오픈');
 
   logs.push('\n[3-5] 수정 모드: 사진 슬롯 내장 · 설명문구 · 5단 신청 버튼 이동');
   assert(!botHtml.includes('본인 실사 사진 직접 교체') && !botHtml.includes('업로드 시 자동 리사이징·압축') && !botHtml.includes('pe-photo-card') && !botHtml.includes('id="pe-sec-photos"') && !botHtml.includes('새 사진으로 교체'), '하단 별도 2×2 사진 박스·기술 문구·구형 파란 버튼 문구 완전 삭제');

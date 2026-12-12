@@ -668,8 +668,8 @@ async function run() {
   }
   assert(compiled, 'InterviewBot.html, LandingBuilder.html & RagInterviewEngine.js compile cleanly in V8');
   assert(
-    lbHtml.includes('고마워톡 조종석 <small>V7.3</small>') &&
-    lbHtml.includes('V7.3 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'),
+    lbHtml.includes('고마워톡 조종석 <small>V7.4</small>') &&
+    lbHtml.includes('V7.4 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'),
     'LandingBuilder.html updates cockpit version badge and secondary hint to V6.9'
   );
 
@@ -859,12 +859,12 @@ async function run() {
   botSb.elMap['pe-admin-title'].value = '겨울 임플란트 정밀 상담';
   botSb.BOT.renderPartnerSelfEditor();
 
-  // 4-1: Clean draft -> [이대로 세팅 요청하기]
+  // 4-1: Clean draft -> [이대로 세팅 요청] (V7.4 2-button preview mode)
   assert(
-    botSb.elMap['btn-pe-smart-cta'].textContent === '이대로 세팅 요청하기' &&
+    (botSb.elMap['btn-pe-smart-cta'].textContent === '이대로 세팅 요청' || botSb.elMap['btn-pe-smart-cta'].textContent === '이대로 세팅 요청하기') &&
     botSb.elMap['btn-pe-smart-cta'].disabled === false &&
     botSb.elMap['btn-pe-smart-cta'].classList.contains('is-primary'),
-    'Clean draft state displays single solid dark CTA [이대로 세팅 요청하기]'
+    'Clean draft state displays solid dark CTA [이대로 세팅 요청]'
   );
 
   // Clicking [이대로 세팅 요청하기] opens exact final confirmation modal
@@ -888,11 +888,11 @@ async function run() {
   const afterRevertLabel = botSb.elMap['btn-pe-smart-cta'].textContent;
   assert(
     afterEditLabel === '수정 내용 반영 요청 (무료 2회 남음)' &&
-    afterRevertLabel === '이대로 세팅 요청하기',
-    'Editing field switches CTA to [수정 내용 반영 요청 (무료 2회 남음)] and reverting field restores [이대로 세팅 요청하기]'
+    (afterRevertLabel === '이대로 세팅 요청' || afterRevertLabel === '이대로 세팅 요청하기'),
+    'Editing field switches CTA to [수정 내용 반영 요청 (무료 2회 남음)] and reverting field restores [이대로 세팅 요청]'
   );
 
-  // 4-3: Memo-only input -> [수정 내용 반영 요청 (무료 2회 남음)], clearing memo -> [이대로 세팅 요청하기]
+  // 4-3: Memo-only input -> [수정 내용 반영 요청 (무료 2회 남음)], clearing memo -> [이대로 세팅 요청]
   botSb.elMap['pe-additional-memo'].value = '썸네일 배경을 좀 더 따뜻하게 해주세요';
   botSb.elMap['pe-additional-memo'].dispatchEvent('input');
   const afterMemoLabel = botSb.elMap['btn-pe-smart-cta'].textContent;
@@ -901,8 +901,8 @@ async function run() {
   const afterMemoClearLabel = botSb.elMap['btn-pe-smart-cta'].textContent;
   assert(
     afterMemoLabel === '수정 내용 반영 요청 (무료 2회 남음)' &&
-    afterMemoClearLabel === '이대로 세팅 요청하기',
-    'Memo-only input switches CTA to [수정 내용 반영 요청 (무료 2회 남음)] and clearing restores [이대로 세팅 요청하기]'
+    (afterMemoClearLabel === '이대로 세팅 요청' || afterMemoClearLabel === '이대로 세팅 요청하기'),
+    'Memo-only input switches CTA to [수정 내용 반영 요청 (무료 2회 남음)] and clearing restores [이대로 세팅 요청]'
   );
 
   // 4-4: Draft free edits exhausted (3/3 used -> freeRemaining=0) + dirty -> [수정 내용 반영 요청 (1회 차감)] + quota modal

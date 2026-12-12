@@ -473,14 +473,15 @@ async function run() {
     const tH = parseInt(embSb.elMap['thumb-frame-wrap'].style.height, 10);
     const lzW = parseInt(embSb.elMap['lz'].style.width, 10);
     const thumbW = expectedW - 32; // V7.3: 카톡 공유 카드 좌우 패딩 16px*2 안쪽에 썸네일 배치
+    const phoneInnerW = Math.max(200, expectedW - 12); // V7.4: 스마트폰 목업 프레임 좌우 베젤 6px*2 안쪽에 랜딩 배치
     const expectedScaleThumb = (thumbW / 500).toFixed(4);
     const expectedThumbH = Math.round(280 * (thumbW / 500));
     assert(
       tW === thumbW &&
       tH === expectedThumbH &&
       embSb.elMap['thumb'].style.transform === 'scale(' + expectedScaleThumb + ')' &&
-      lzW === expectedW &&
-      embSb.elMap['lc'].style.transform === 'scale(' + (expectedW / 1000) + ')' &&
+      lzW === phoneInnerW &&
+      embSb.elMap['lc'].style.transform === 'scale(' + (phoneInnerW / 1000) + ')' &&
       tW <= vw && lzW <= vw,
       'embed=partner_preview @' + vw + 'px viewport scales BOTH #thumb(500px->' + tW + 'x' + tH + ') & #lc(1000px->' + lzW + 'px) with 0px horizontal overflow'
     );
@@ -490,8 +491,8 @@ async function run() {
   // [2] Cockpit Version Badge & Secondary Hint Updated to V6.3
   // ──────────────────────────────────────────────────────────────────────────
   logs.push('\n[2] Cockpit Version Badge & Secondary Hint V6.6 Synchronization');
-  assert(lbHtml.includes('고마워톡 조종석 <small>V7.3</small>'), 'Top-left brand badge updated to <small>V7.3</small>');
-  assert(lbHtml.includes('V7.3 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'), 'Secondary navigation hint updated to V6.9');
+  assert(lbHtml.includes('고마워톡 조종석 <small>V7.4</small>'), 'Top-left brand badge updated to <small>V7.4</small>');
+  assert(lbHtml.includes('V7.4 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'), 'Secondary navigation hint updated to V7.4');
   assert(!lbHtml.includes('<small>V6.1</small>') && !lbHtml.includes('V6.1 375px 실물 미리보기'), 'No stale visible V6.1 cockpit version badges remain');
   assert(lbHtml.includes('GOMAWARTALK_COCKPIT_SPEC') && lbHtml.includes('gmt-hitl-v5.2'), 'Preserves backward-compatible GOMAWARTALK_COCKPIT_SPEC & gmt-hitl-v5.2 schema identifiers');
 

@@ -575,17 +575,17 @@ async function run() {
   const resAdminPropPreview = sb.handleGetPartnerCampaign_({ userToken: tokAdminProp, fileId: 'FILE_PARTNER_A' });
   assert(resAdminPropPreview.ok === true && resAdminPropPreview.adminPreview === true && resAdminPropPreview.adminReadOnly === true,
     'ADMIN_KAKAO_IDS ScriptProperty admin can also load another partner campaign in adminPreview mode');
-  assert(resAdminPropPreview.user && resAdminPropPreview.user.tier === 'Pro' && resAdminPropPreview.user.isAdmin === true,
-    'ADMIN_KAKAO_IDS admin inherits Pro tier benefits');
+  assert(resAdminPropPreview.user && resAdminPropPreview.user.tier === 'OPERATOR' && resAdminPropPreview.user.isAdmin === true,
+    'ADMIN_KAKAO_IDS admin gets OPERATOR tier benefits');
 
-  // Check PRO(운영자) & ADMIN & 운영자 normalize to Pro + Magnifier parity
-  assert(sb.normalizeTier_('PRO(운영자)') === 'Pro' && sb.normalizeTier_('ADMIN') === 'Pro' &&
-    sb.normalizeTier_('운영자') === 'Pro' && sb.normalizeTier_('PRO/ADMIN') === 'Pro' && sb.normalizeTier_('MASTER') === 'Pro',
-    'Backend normalizeTier_ inherits PRO tier for PRO(운영자), ADMIN, 운영자, PRO/ADMIN, MASTER');
-  assert(sb.magNormalizeTier_('PRO(운영자)') === 'Pro' && sb.magNormalizeTier_('ADMIN') === 'Pro' && sb.magNormalizeTier_('운영자') === 'Pro',
-    'Magnifier magNormalizeTier_ inherits PRO tier for admin labels');
-  assert(sb.formatPlanDisplay_('Pro', 'PRO(운영자)') === 'PRO(운영자)' && sb.magFormatPlan_('Pro', 'PRO(운영자)') === 'PRO(운영자)',
-    'formatPlanDisplay_ and magFormatPlan_ preserve PRO(운영자) label on sheet serialization');
+  // Check PRO(운영자) & ADMIN & 운영자 normalize to OPERATOR + Magnifier parity
+  assert(sb.normalizeTier_('PRO(운영자)') === 'OPERATOR' && sb.normalizeTier_('ADMIN') === 'OPERATOR' &&
+    sb.normalizeTier_('운영자') === 'OPERATOR' && sb.normalizeTier_('PRO/ADMIN') === 'OPERATOR' && sb.normalizeTier_('MASTER') === 'OPERATOR',
+    'Backend normalizeTier_ resolves OPERATOR tier for PRO(운영자), ADMIN, 운영자, PRO/ADMIN, MASTER');
+  assert(sb.magNormalizeTier_('PRO(운영자)') === 'OPERATOR' && sb.magNormalizeTier_('ADMIN') === 'OPERATOR' && sb.magNormalizeTier_('운영자') === 'OPERATOR',
+    'Magnifier magNormalizeTier_ resolves OPERATOR tier for admin labels');
+  assert(sb.formatPlanDisplay_('OPERATOR', 'PRO(운영자)') === '운영자' && sb.magFormatPlan_('OPERATOR', 'PRO(운영자)') === '운영자',
+    'formatPlanDisplay_ and magFormatPlan_ normalize PRO(운영자) to 운영자 on sheet serialization');
 
   // ──────────────────────────────────────────────────────────────────────────
   // [3] Owner First: Admin Opening Own Campaign -> adminPreview: false & Normal Write Allowed
@@ -594,8 +594,8 @@ async function run() {
   const resAdminOwn = sb.handleGetPartnerCampaign_({ userToken: tokAdminSheet, fileId: 'FILE_ADMIN_OWN' });
   assert(resAdminOwn.ok === true && resAdminOwn.adminPreview === false && resAdminOwn.adminReadOnly === false,
     'Admin opening own campaign returns adminPreview: false and adminReadOnly: false');
-  assert(resAdminOwn.tier === 'Pro' && resAdminOwn.quota && resAdminOwn.quota.limit === 10,
-    'Admin own campaign inherits full PRO monthly quota (10)');
+  assert(resAdminOwn.tier === 'OPERATOR' && resAdminOwn.quota && resAdminOwn.quota.isUnlimited === true && resAdminOwn.quota.limit === 9999,
+    'Admin own campaign gets OPERATOR unlimited quota (9999)');
 
   const resAdminOwnSubmit = sb.handleSubmitPartnerRevision_({
     userToken: tokAdminSheet,
@@ -739,9 +739,9 @@ async function run() {
   assert(!bannedRe.test(backendSrc) && !bannedRe.test(magnifierSrc) && !bannedRe.test(botHtml) && !bannedRe.test(lbHtml),
     'Zero forbidden words across Backend_Proxy.gs, Sheet_ControlTower_Magnifier.gs, InterviewBot.html, LandingBuilder.html');
   assert(!/AIza[0-9A-Za-z\-_]{30,}/.test(botHtml), 'Zero hardcoded Gemini API keys in public InterviewBot.html');
-  assert(lbHtml.includes('고마워톡 조종석 <small>V7.1</small>') &&
-    lbHtml.includes('🚀 V7.1 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'),
-    'LandingBuilder.html cockpit version badge and secondary hint updated to V7.0');
+  assert(lbHtml.includes('고마워톡 조종석 <small>V7.2</small>') &&
+    lbHtml.includes('🚀 V7.2 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'),
+    'LandingBuilder.html cockpit version badge and secondary hint updated to V7.2');
 
   // Syntax check on Backend_Proxy.gs, Sheet_ControlTower_Magnifier.gs, InterviewBot.html inline script
   try {

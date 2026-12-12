@@ -385,28 +385,34 @@ button { cursor: pointer; border: none; background: none; }
   gap: 14px;
 }
 .blocked-icon-circle {
-  width: 56px;
-  height: 56px;
-  border-radius: 16px;
-  background: var(--amber-lt);
-  border: 1px solid var(--amber-bd);
-  display: grid;
-  place-items: center;
-  font-size: 28px;
+  display: none;
+}
+.blocked-quota-status-pill {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  color: #182232;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 .blocked-title {
-  font-size: 24px;
+  font-size: 22px;
   font-weight: 800;
   line-height: 1.38;
   letter-spacing: -0.025em;
-  color: #0F172A;
+  color: #111827;
   word-break: keep-all;
 }
 .blocked-desc {
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 400;
   color: #334155;
-  line-height: 1.58;
+  line-height: 1.62;
   word-break: keep-all;
 }
 .blocked-plan-grid {
@@ -415,37 +421,39 @@ button { cursor: pointer; border: none; background: none; }
   gap: 12px;
   margin-top: 4px;
 }
+.blocked-plan-grid[hidden] { display: none !important; }
 .blocked-plan-card {
   padding: 18px 18px;
-  border-radius: 18px;
-  background: #F8FAFC;
-  border: 1.5px solid var(--g200);
+  border-radius: 16px;
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
+.blocked-plan-card[hidden] { display: none !important; }
 .blocked-plan-card.pro {
-  border-color: var(--blue);
-  background: #F4F9FF;
+  border: 1.5px solid #182232;
+  background: #F8FAFC;
 }
 .blocked-plan-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-size: 18.5px;
+  font-size: 17px;
   font-weight: 800;
-  color: var(--g900);
+  color: #111827;
 }
 .blocked-plan-price {
-  font-size: 18px;
+  font-size: 16.5px;
   font-weight: 800;
-  color: var(--blue-dk);
+  color: #182232;
 }
 .blocked-plan-sub {
-  font-size: 16.5px;
+  font-size: 15px;
   font-weight: 400;
-  color: #475569;
+  color: #334155;
   line-height: 1.52;
 }
 .blocked-actions {
@@ -453,6 +461,24 @@ button { cursor: pointer; border: none; background: none; }
   flex-direction: column;
   gap: 10px;
 }
+#quota-blocked-gate .btn-proposal-open {
+  background: #182232;
+  color: #FFFFFF;
+  border: 1px solid #182232;
+  box-shadow: none;
+  font-size: 17px;
+  min-height: 54px;
+  border-radius: 14px;
+}
+#quota-blocked-gate .btn-secondary {
+  background: #FFFFFF;
+  color: #111827;
+  border: 1px solid #E2E8F0;
+  font-size: 16px;
+  min-height: 50px;
+  border-radius: 14px;
+}
+#quota-blocked-gate .btn-secondary[hidden] { display: none !important; }
 
 /* V2.3 듀얼 트랙 완료 화면 스타일 (가망고객 제안서 vs 유료 파트너 직행) */
 .done-track-badge {
@@ -7628,27 +7654,27 @@ html.flag-hide-final-photo #stage4-photo-card,
     </footer>
   </section>
 
-  <!-- ═════════ 1-B. V2.3 잔여 횟수 0회 한도 초과 차단 화면 ═════════ -->
+  <!-- ═════════ 1-B. V7.2 등급별 맞춤형 한도 소진 화면 (#182232 2톤 미니멀) ═════════ -->
   <section id="quota-blocked-gate" hidden>
     <div class="blocked-hero">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-        <div class="blocked-icon-circle" id="blocked-icon">🎯</div>
-        <span class="quota-pill tier-empty" id="blocked-quota-pill">무료 체험 잔여: 0/2회</span>
+        <div class="blocked-icon-circle" id="blocked-icon" hidden></div>
+        <span class="blocked-quota-status-pill" id="blocked-quota-pill">무료 체험 · 2 / 2회 사용</span>
       </div>
-      <h1 class="blocked-title" id="blocked-title">무료 캠페인 설계 체험(2회)을 모두 완료하셨습니다</h1>
-      <p class="blocked-desc" id="blocked-desc">고마워톡을 도입하시면 전담 매니저가 업종 맞춤 신청페이지와 알림톡·광고 메시지 어드민 초기 세팅을 완료해 드리며, 이후 관리자 페이지에서 파트너님이 직접 수정하실 수 있습니다.</p>
+      <h1 class="blocked-title" id="blocked-title">무료 체험 제작 한도(2회)를 모두 사용하셨습니다</h1>
+      <p class="blocked-desc" id="blocked-desc">고마워톡을 도입하시면 전담 매니저가 업종 맞춤 초기 세팅 및 채널 어드민 구축을 완료해 드립니다.</p>
 
-      <div class="blocked-plan-grid">
-        <div class="blocked-plan-card">
+      <div class="blocked-plan-grid" id="blocked-plan-grid">
+        <div class="blocked-plan-card" id="blocked-plan-card-starter">
           <div class="blocked-plan-head">
-            <span>⭐ Starter 플랜</span>
+            <span>Starter 플랜</span>
             <span class="blocked-plan-price">연 24만 원</span>
           </div>
           <div class="blocked-plan-sub">매월 2회 캠페인 전담 매니저 초안 세팅 · 영업일 3일 이내 완료</div>
         </div>
-        <div class="blocked-plan-card pro">
+        <div class="blocked-plan-card pro" id="blocked-plan-card-pro">
           <div class="blocked-plan-head">
-            <span>👑 Pro 플랜 (추천)</span>
+            <span>Pro 플랜 (추천)</span>
             <span class="blocked-plan-price">연 40만 원</span>
           </div>
           <div class="blocked-plan-sub">매월 10회 캠페인 제작 · 영업일 1일 패스트트랙 + 브랜드 로고 맞춤 알림톡</div>
@@ -7657,10 +7683,10 @@ html.flag-hide-final-photo #stage4-photo-card,
     </div>
 
     <div class="blocked-actions">
-      <a class="btn-proposal-open" id="btn-quota-upgrade-cta" href="https://gomawartalk.com" target="_blank" rel="noopener noreferrer">🚀 고마워톡 도입 / 업그레이드 문의하기</a>
-      <button type="button" class="btn-secondary" id="btn-blocked-open-hub">📂 내 캠페인 함 · 무료 수정 확인하기</button>
-      <button type="button" class="btn-secondary" id="btn-quota-recheck">🔄 등급 변경 후 잔여 횟수 다시 확인하기</button>
-      <button type="button" class="btn-secondary" id="btn-blocked-back-auth" hidden>🛠️ 관리자 테스트 화면으로 돌아가기</button>
+      <a class="btn-proposal-open" id="btn-quota-upgrade-cta" href="https://gomawartalk.com" target="_blank" rel="noopener noreferrer">담당자에게 플랜 시작 문의하기</a>
+      <button type="button" class="btn-secondary" id="btn-blocked-open-hub">내 캠페인 함 · 무료 수정 확인하기</button>
+      <button type="button" class="btn-secondary" id="btn-quota-recheck">등급 변경 후 잔여 횟수 다시 확인하기</button>
+      <button type="button" class="btn-secondary" id="btn-blocked-back-auth" hidden>관리자 테스트 화면으로 돌아가기</button>
     </div>
   </section>
 
@@ -9054,33 +9080,47 @@ function getAiMode() {
 /* ═══════════════ 1. V2.3 카카오싱크 선인증 & 등급·잔여 횟수 배지 / 한도 차단 게이트 ═══════════════ */
 function normalizeTier(raw) {
   const s = String(raw == null ? '' : raw).trim().toLowerCase();
-  if (s.includes('admin') || s.includes('운영자') || s.includes('master') || s.includes('마스터')) return 'Pro';
+  if (s === 'operator' || s.includes('admin') || s.includes('운영자') || s.includes('master') || s.includes('마스터')) return 'OPERATOR';
   if (s === 'pro' || s.startsWith('pro(') || s.startsWith('pro/') || s.startsWith('pro ')) return 'Pro';
   if (s === 'starter') return 'Starter';
   return '가망고객';
 }
 
+function isUnlimitedOperatorQuota(quotaOpt) {
+  const stRef = (typeof ST !== 'undefined' && ST) ? ST : null;
+  const q = (quotaOpt && typeof quotaOpt === 'object') ? quotaOpt : ((stRef && stRef.quota) || {});
+  if (q.isUnlimited === true || q.isOperator === true) return true;
+  if (normalizeTier(q.tier || q.plan || q.planLabel || '') === 'OPERATOR') return true;
+  if (stRef && stRef.user && (stRef.user.isUnlimited === true || stRef.user.isOperator === true || normalizeTier(stRef.user.tier || stRef.user.planLabel || '') === 'OPERATOR')) return true;
+  if (stRef && stRef.partnerInfo && normalizeTier(stRef.partnerInfo.tier || '') === 'OPERATOR') return true;
+  return false;
+}
+
 function isPaidTier(tier) {
   const t = normalizeTier(tier);
-  return t === 'Starter' || t === 'Pro';
+  return t === 'Starter' || t === 'Pro' || t === 'OPERATOR';
 }
 
 function formatQuotaBadgeText(quota) {
   const q = quota || {};
+  if (isUnlimitedOperatorQuota(q)) {
+    const used = Math.max(0, Math.floor(Number(q.used != null ? q.used : (q.monthlyUsed != null ? q.monthlyUsed : (q.personalUsed || 0))) || 0));
+    return '운영자 · 제작 제한 없음 (이번 달 ' + used + '건)';
+  }
   const tier = normalizeTier(q.tier);
   const limit = Number(q.limit) || (tier === 'Pro' ? 10 : 2);
   const remaining = Math.max(0, Number.isFinite(Number(q.remaining)) ? Number(q.remaining) : Math.max(0, limit - (Number(q.used) || 0)));
   if (tier === 'Pro') {
     if (q.isChannelShared || q.role === '관리자') {
       const roleLabel = q.role ? (' · ' + q.role) : '';
-      return '👑 Pro' + roleLabel + ' 채널 잔여: ' + remaining + '/' + limit + '회 (월간 합산)';
+      return 'PRO' + roleLabel + ' 채널 잔여: ' + remaining + '/' + limit + '회 (월간 합산)';
     }
-    return '👑 Pro 잔여: ' + remaining + '/' + limit + '회 (월간)';
+    return 'PRO 잔여: ' + remaining + '/' + limit + '회 (월간)';
   }
   if (tier === 'Starter') {
-    return '⭐ Starter 잔여: ' + remaining + '/' + limit + '회 (월간)';
+    return 'Starter 잔여: ' + remaining + '/' + limit + '회 (월간)';
   }
-  return '🎯 무료 체험 잔여: ' + remaining + '/' + limit + '회';
+  return '무료 체험 잔여: ' + remaining + '/' + limit + '회';
 }
 
 function renderQuotaBadge() {
@@ -10011,6 +10051,9 @@ function showAuthMessage(text, isErr) {
 
 function showQuotaBlockedGate(quota) {
   const q = Object.assign({}, ST.quota || {}, quota || {});
+  if (isUnlimitedOperatorQuota(q)) {
+    return;
+  }
   const tier = normalizeTier(q.tier);
   ST.quota = q;
   ST.quota.tier = tier;
@@ -10036,32 +10079,75 @@ function showQuotaBlockedGate(quota) {
   const pillEl = $('#blocked-quota-pill');
   const titleEl = $('#blocked-title');
   const descEl = $('#blocked-desc');
+  const planGridEl = $('#blocked-plan-grid');
+  const starterCardEl = $('#blocked-plan-card-starter');
+  const proCardEl = $('#blocked-plan-card-pro');
   const ctaEl = $('#btn-quota-upgrade-cta');
+  const openHubBtn = $('#btn-blocked-open-hub');
+  const recheckBtn = $('#btn-quota-recheck');
   const backAuthBtn = $('#btn-blocked-back-auth');
 
-  if (pillEl) pillEl.textContent = formatQuotaBadgeText(q);
+  if (iconEl) {
+    iconEl.textContent = '';
+    iconEl.hidden = true;
+  }
   if (ctaEl) ctaEl.href = PARTNER_BOT_CONFIG.UPGRADE_INQUIRY_URL || 'https://gomawartalk.com';
+  if (openHubBtn) {
+    openHubBtn.textContent = '내 캠페인 함 · 무료 수정 확인하기';
+    openHubBtn.hidden = false;
+  }
   if (backAuthBtn) backAuthBtn.hidden = !IS_ADMIN_ENV;
 
+  const now = new Date();
+  const fallbackYm = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+  const currentMonth = String(q.currentMonth || fallbackYm).trim();
+  const channelName = String(
+    q.channelName ||
+    (ST.user && ST.user.channelName) ||
+    (ST.partnerInfo && ST.partnerInfo.businessName) ||
+    '내'
+  ).trim();
+
   if (tier === 'Pro') {
-    if (iconEl) iconEl.textContent = '👑';
-    if (titleEl) {
-      titleEl.textContent = q.isChannelShared
-        ? ('이번 달 PRO 채널 합산 제작 한도(' + (q.limit || 10) + '회)를 모두 사용하셨습니다')
-        : ('이번 달 Pro 제작 한도(' + (q.limit || 10) + '회)를 모두 사용하셨습니다');
+    const proLimit = Number(q.limit) || 10;
+    if (pillEl) pillEl.textContent = 'PRO · 이번 달 ' + proLimit + ' / ' + proLimit + '회 사용';
+    if (titleEl) titleEl.textContent = '이번 달 PRO 제작 한도(' + proLimit + '회)를 모두 사용하셨습니다';
+    if (descEl) {
+      descEl.textContent =
+        '이번 달(' + currentMonth + ') [' + channelName + '] 채널 합산 제작 한도(' + proLimit + '회)를 모두 사용하셨습니다. ' +
+        '다음 달 1일에 이용 횟수가 자동으로 초기화되며, 제작 중인 시안의 무료 수정(3회)은 내 캠페인 함에서 계속 이용하실 수 있습니다.';
     }
-    if (descEl) descEl.textContent = q.message || '다음 달 1일에 월 10회 제작 한도가 자동으로 초기화됩니다. 추가 제작이 급하신 경우 담당자에게 문의해 주세요.';
-    if (ctaEl) ctaEl.textContent = '💬 담당자에게 추가 제작 문의하기';
+    if (planGridEl) planGridEl.hidden = true;
+    if (starterCardEl) starterCardEl.hidden = true;
+    if (proCardEl) proCardEl.hidden = true;
+    if (ctaEl) ctaEl.textContent = '담당자에게 추가 제작 문의하기';
+    if (recheckBtn) recheckBtn.hidden = true;
   } else if (tier === 'Starter') {
-    if (iconEl) iconEl.textContent = '⭐';
-    if (titleEl) titleEl.textContent = '이번 달 Starter 제작 한도(' + (q.limit || 2) + '회)를 모두 사용하셨습니다';
-    if (descEl) descEl.textContent = q.message || 'Pro 플랜(월 10회 · 영업일 1일 패스트트랙)으로 업그레이드하시거나 다음 달 1일 자동 초기화 후 이용해 주세요.';
-    if (ctaEl) ctaEl.textContent = '👑 Pro 플랜(월 10회) 업그레이드 문의하기';
+    const starterLimit = Number(q.limit) || 2;
+    if (pillEl) pillEl.textContent = 'Starter · 이번 달 ' + starterLimit + ' / ' + starterLimit + '회 사용';
+    if (titleEl) titleEl.textContent = '이번 달 Starter 제작 한도(' + starterLimit + '회)를 모두 사용하셨습니다';
+    if (descEl) {
+      descEl.textContent =
+        '다음 달 1일에 이용 횟수가 자동으로 초기화됩니다. 매월 10회 캠페인 제작이 필요하시면 Pro 플랜 업그레이드를 문의해 주세요.';
+    }
+    if (planGridEl) planGridEl.hidden = false;
+    if (starterCardEl) starterCardEl.hidden = true;
+    if (proCardEl) proCardEl.hidden = false;
+    if (ctaEl) ctaEl.textContent = 'Pro 플랜 업그레이드 문의하기';
+    if (recheckBtn) recheckBtn.hidden = false;
   } else {
-    if (iconEl) iconEl.textContent = '🎯';
-    if (titleEl) titleEl.textContent = '무료 캠페인 설계 체험(2회)을 모두 완료하셨습니다';
-    if (descEl) descEl.textContent = q.message || '고마워톡을 도입하시면 전담 매니저가 업종 맞춤 초기 세팅 및 채널 어드민 구축을 완료해 드립니다.';
-    if (ctaEl) ctaEl.textContent = '🚀 고마워톡 도입 / 플랜 신청 문의하기';
+    const leadLimit = Number(q.limit) || 2;
+    if (pillEl) pillEl.textContent = '무료 체험 · ' + leadLimit + ' / ' + leadLimit + '회 사용';
+    if (titleEl) titleEl.textContent = '무료 체험 제작 한도(' + leadLimit + '회)를 모두 사용하셨습니다';
+    if (descEl) {
+      descEl.textContent =
+        '고마워톡을 도입하시면 전담 매니저가 업종 맞춤 초기 세팅 및 채널 어드민 구축을 완료해 드립니다.';
+    }
+    if (planGridEl) planGridEl.hidden = false;
+    if (starterCardEl) starterCardEl.hidden = false;
+    if (proCardEl) proCardEl.hidden = false;
+    if (ctaEl) ctaEl.textContent = '담당자에게 플랜 시작 문의하기';
+    if (recheckBtn) recheckBtn.hidden = false;
   }
 }
 
@@ -10851,7 +10937,10 @@ async function verifyUserAndQuotaWithBackend(authPayload) {
       // 서버 응답 기준 잔여 횟수 0회(한도 초과) 시 Step 1 진입 즉시 차단!
       // 단, ?edit=<fileId> 직행 수정 진입은 세팅 완료 전 / 7일 이내 무료 수정 가능성이 있으므로 에디터 진입을 허용하고 제출 시점에 판정
       const pendingEditForAuth = readPendingEditFileId();
-      if (!pendingEditForAuth && (res.allowed === false || quotaObj.allowed === false || Number(quotaObj.remaining) <= 0)) {
+      const isOpUnlimitedAuth = (typeof isUnlimitedOperatorQuota === 'function')
+        ? isUnlimitedOperatorQuota(quotaObj)
+        : !!(quotaObj && (quotaObj.isUnlimited === true || quotaObj.isOperator === true));
+      if (!pendingEditForAuth && !isOpUnlimitedAuth && (res.allowed === false || quotaObj.allowed === false || Number(quotaObj.remaining) <= 0)) {
         showQuotaBlockedGate(ST.quota);
         hideKakaoAuthOverlay();
         setKakaoLoginBtnState(false);
@@ -19239,7 +19328,15 @@ function isUnconfirmedDraftCampaign(c) {
 function resolveHubQuotaCounts(quotaOpt) {
   const q = (quotaOpt && typeof quotaOpt === 'object') ? quotaOpt : ST.quota;
   if (!q || typeof q !== 'object') return null;
-  const tier = normalizeTier(q.tier || q.plan || (ST.partnerInfo && ST.partnerInfo.tier) || '');
+  const tier = normalizeTier(q.tier || q.plan || q.planLabel || (ST.partnerInfo && ST.partnerInfo.tier) || '');
+  const isUnlimited = !!(q.isUnlimited === true || q.isOperator === true || tier === 'OPERATOR');
+  const rawUsed = (q.used !== undefined && q.used !== null)
+    ? q.used
+    : ((q.monthlyUsed !== undefined && q.monthlyUsed !== null) ? q.monthlyUsed : (q.personalUsed || 0));
+  const used = Math.max(0, Math.floor(Number(rawUsed) || 0));
+  if (isUnlimited) {
+    return { tier: 'OPERATOR', isUnlimited: true, used, limit: 9999, remaining: 9999 };
+  }
   const defaultLimit = (tier === 'Pro') ? 10 : 2;
   const rawLimit = Number(q.limit);
   const limit = (Number.isFinite(rawLimit) && rawLimit > 0) ? Math.floor(rawLimit) : defaultLimit;
@@ -19253,20 +19350,25 @@ function resolveHubQuotaCounts(quotaOpt) {
   } else {
     remaining = limit;
   }
-  return { tier, limit, remaining };
+  return { tier, isUnlimited: false, used, limit, remaining };
 }
 
 function syncHubMetaBar() {
   const metaBar = $('#hub-meta-bar');
   const teamPill = $('#hub-team-pill');
   const quotaPill = $('#hub-quota-pill');
-  const tier = normalizeTier((ST.quota && ST.quota.tier) || (ST.partnerInfo && ST.partnerInfo.tier) || '');
+  const qCounts = resolveHubQuotaCounts(ST.quota);
+  const isOperator = !!(qCounts && qCounts.isUnlimited) || isUnlimitedOperatorQuota(ST.quota);
+  const tier = isOperator ? 'OPERATOR' : normalizeTier((ST.quota && ST.quota.tier) || (ST.partnerInfo && ST.partnerInfo.tier) || '');
   const channelName = String((ST.user && ST.user.channelName) || (ST.partnerInfo && ST.partnerInfo.businessName) || '').trim();
   const isProTeam = (tier === 'Pro') && !!channelName;
   const isStarterChannel = (tier === 'Starter') && !!channelName;
 
   if (teamPill) {
-    if (isProTeam) {
+    if (isOperator) {
+      teamPill.textContent = channelName ? ('운영자 · ' + channelName) : '운영자';
+      teamPill.hidden = false;
+    } else if (isProTeam) {
       teamPill.textContent = 'PRO 팀 공유 · ' + channelName;
       teamPill.hidden = false;
     } else if (isStarterChannel) {
@@ -19277,9 +19379,13 @@ function syncHubMetaBar() {
     }
   }
 
-  const qCounts = resolveHubQuotaCounts(ST.quota);
   if (quotaPill) {
-    if (qCounts) {
+    if (isOperator) {
+      const usedCount = qCounts ? qCounts.used : 0;
+      quotaPill.textContent = '제작 제한 없음 (이번 달 ' + usedCount + '건)';
+      if (quotaPill.classList) quotaPill.classList.remove('is-exhausted');
+      quotaPill.hidden = false;
+    } else if (qCounts) {
       if (qCounts.remaining > 0) {
         quotaPill.textContent = '이번 달 남은 횟수 ' + qCounts.remaining + ' / ' + qCounts.limit + '회';
         if (quotaPill.classList) quotaPill.classList.remove('is-exhausted');
@@ -19308,7 +19414,8 @@ function getWelcomeConciergeSummary() {
   const pendingDrafts = list.filter(isUnconfirmedDraftCampaign);
   const latestDraft = pendingDrafts.length > 0 ? pendingDrafts[0] : null;
   const qCounts = resolveHubQuotaCounts(ST.quota);
-  const tier = qCounts ? qCounts.tier : normalizeTier((ST.quota && ST.quota.tier) || (ST.partnerInfo && ST.partnerInfo.tier) || '');
+  const isUnlimited = !!(qCounts && qCounts.isUnlimited) || isUnlimitedOperatorQuota(ST.quota);
+  const tier = isUnlimited ? 'OPERATOR' : (qCounts ? qCounts.tier : normalizeTier((ST.quota && ST.quota.tier) || (ST.partnerInfo && ST.partnerInfo.tier) || ''));
   const remaining = qCounts ? qCounts.remaining : null;
   const limit = qCounts ? qCounts.limit : (tier === 'Pro' ? 10 : 2);
   return {
@@ -19317,6 +19424,7 @@ function getWelcomeConciergeSummary() {
     pendingCount: pendingDrafts.length,
     latestDraft: latestDraft,
     tier: tier,
+    isUnlimited: isUnlimited,
     remaining: remaining,
     limit: limit
   };
@@ -19353,7 +19461,7 @@ function renderWelcomeConcierge() {
     if (summary.loaded && summary.pendingCount > 0) {
       parts.push('현재 검토 중인 시안이 ' + summary.pendingCount + '건 있어요.');
     }
-    if (summary.loaded && (summary.tier === 'Starter' || summary.tier === 'Pro') && summary.remaining !== null) {
+    if (summary.loaded && !summary.isUnlimited && (summary.tier === 'Starter' || summary.tier === 'Pro') && summary.remaining !== null) {
       if (summary.remaining > 0) {
         parts.push('이번 달 잔여 이용횟수 ' + summary.remaining + '회');
       } else {
@@ -19629,7 +19737,7 @@ async function openCampaignHub(forceRefresh) {
 }
 
 function startNewCampaignFromHub() {
-  if (ST.quota && !ST.isAdminBypass && (ST.quota.allowed === false || Number(ST.quota.remaining) <= 0)) {
+  if (ST.quota && !ST.isAdminBypass && !isUnlimitedOperatorQuota(ST.quota) && (ST.quota.allowed === false || Number(ST.quota.remaining) <= 0)) {
     showQuotaBlockedGate(ST.quota);
     return;
   }
@@ -21383,17 +21491,21 @@ function openHubCloneConfirmModal(sourceFileId) {
   if (!targetId) return { ok: false, error: 'NO_SOURCE_FILE_ID' };
   if (ST.hub && ST.hub.cloning) return { ok: false, error: 'ALREADY_CLONING' };
   const qCounts = resolveHubQuotaCounts(ST.quota);
-  const remaining = ST.isAdminBypass ? 999 : (qCounts ? qCounts.remaining : Number((ST.quota && ST.quota.remaining) || 0));
-  const limit = qCounts ? qCounts.limit : (normalizeTier(ST.quota && ST.quota.tier) === 'Pro' ? 10 : 2);
+  const isOpUnlimited = isUnlimitedOperatorQuota(ST.quota);
+  const curTier = isOpUnlimited ? 'OPERATOR' : (qCounts ? qCounts.tier : normalizeTier(ST.quota && ST.quota.tier));
+  const remaining = (ST.isAdminBypass || isOpUnlimited) ? 9999 : (qCounts ? qCounts.remaining : Number((ST.quota && ST.quota.remaining) || 0));
+  const limit = qCounts ? qCounts.limit : (curTier === 'Pro' ? 10 : 2);
   const modal = $('#pe-paid-confirm-modal');
 
-  if (remaining <= 0) {
+  if (!isOpUnlimited && remaining <= 0) {
+    const exhaustedDesc = (curTier === 'Pro')
+      ? ('이번 달 이용횟수(' + limit + '회)를 모두 사용했습니다.\n다음 달 1일 자동 초기화되며, 추가 제작이 필요하시면 담당자에게 문의해 주세요.')
+      : ('이번 달 이용횟수(' + limit + '회)를 모두 사용했습니다.\n다음 달 1일 초기화 후 이용하시거나 플랜 업그레이드를 문의해 주세요.');
     if (modal) {
       if ($('#btn-pe-modal-cancel')) $('#btn-pe-modal-cancel').hidden = true;
       if ($('#pe-modal-title')) $('#pe-modal-title').textContent = '이번 달 이용횟수 소진';
       if ($('#pe-modal-desc')) {
-        $('#pe-modal-desc').textContent =
-          '이번 달 이용횟수(' + limit + '회)를 모두 사용했습니다.\n다음 달 1일 초기화 후 이용하시거나 플랜 업그레이드를 문의해 주세요.';
+        $('#pe-modal-desc').textContent = exhaustedDesc;
       }
       if ($('#btn-pe-modal-confirm')) {
         $('#btn-pe-modal-confirm').textContent = '확인';
@@ -21403,7 +21515,7 @@ function openHubCloneConfirmModal(sourceFileId) {
       modal.hidden = false;
       return { ok: false, quotaExceeded: true, modalOpened: true };
     }
-    showBotToast('이번 달 이용횟수(' + limit + '회)를 모두 사용했습니다. 다음 달 1일 초기화 후 이용해 주세요.');
+    showBotToast(exhaustedDesc.replace(/\n/g, ' '));
     return { ok: false, quotaExceeded: true };
   }
 
@@ -21414,8 +21526,9 @@ function openHubCloneConfirmModal(sourceFileId) {
     }
     if ($('#pe-modal-title')) $('#pe-modal-title').textContent = '캠페인 복사해 새로 만들기';
     if ($('#pe-modal-desc')) {
-      $('#pe-modal-desc').textContent =
-        '선택한 캠페인의 5개 탭 내용을 그대로 복사해 \'(사본)\' 캠페인을 만듭니다.\n생성 시 이번 달 이용횟수 1회가 차감되며, 사본은 무료 시안 수정 3회가 새로 제공됩니다.';
+      $('#pe-modal-desc').textContent = isOpUnlimited
+        ? '선택한 캠페인의 5개 탭 내용을 그대로 복사해 \'(사본)\' 캠페인을 만듭니다.\n운영자 계정은 횟수 제한 없이 사본을 생성해 테스트할 수 있습니다.'
+        : '선택한 캠페인의 5개 탭 내용을 그대로 복사해 \'(사본)\' 캠페인을 만듭니다.\n생성 시 이번 달 이용횟수 1회가 차감되며, 사본은 무료 시안 수정 3회가 새로 제공됩니다.';
     }
     if ($('#btn-pe-modal-confirm')) {
       $('#btn-pe-modal-confirm').textContent = '복사해서 만들기';
@@ -21448,8 +21561,9 @@ async function cloneCampaignAsNew(sourceFileId, includeCurrentEdits) {
   if (!fid) return { ok: false, error: 'NO_SOURCE_FILE_ID' };
   if (ST.hub && ST.hub.cloning) return { ok: false, error: 'ALREADY_CLONING' };
   const qCounts = resolveHubQuotaCounts(ST.quota);
-  const quotaRem = ST.isAdminBypass ? 999 : (qCounts ? qCounts.remaining : Number((ST.quota && ST.quota.remaining) || 0));
-  if (quotaRem <= 0) {
+  const isOpUnlimited = isUnlimitedOperatorQuota(ST.quota);
+  const quotaRem = (ST.isAdminBypass || isOpUnlimited) ? 9999 : (qCounts ? qCounts.remaining : Number((ST.quota && ST.quota.remaining) || 0));
+  if (!isOpUnlimited && quotaRem <= 0) {
     openHubCloneConfirmModal(fid);
     return { ok: false, quotaExceeded: true, code: 'QUOTA_EXCEEDED' };
   }
@@ -21488,9 +21602,9 @@ async function cloneCampaignAsNew(sourceFileId, includeCurrentEdits) {
       await fetchPartnerCampaignHub();
     }
     const qAfter = resolveHubQuotaCounts(ST.quota);
-    const quotaSuffix = qAfter
-      ? (' (이번 달 남은 횟수 ' + qAfter.remaining + ' / ' + qAfter.limit + '회)')
-      : '';
+    const quotaSuffix = isUnlimitedOperatorQuota(ST.quota)
+      ? ' (운영자 무제한)'
+      : (qAfter ? (' (이번 달 남은 횟수 ' + qAfter.remaining + ' / ' + qAfter.limit + '회)') : '');
     showBotToast('\'' + newTitle + '\' 사본이 생성되었습니다.' + quotaSuffix);
     if (newFileId) {
       await openPartnerSelfEditorByFileId(newFileId, { entrySource: 'hub' });

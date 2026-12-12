@@ -1930,3 +1930,26 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
      - `applyPlanConditionalFormattingV71_()` / `magApplyPlanConditionalFormattingV71_()`로 기존 3종 스타일 보존 + `PRO(운영자)`(`#1E293B`/`#F8FAFC`)·`운영자`(`#0F172A`/`#E2E8F0`) 다크 네이비·슬레이트 강조 스타일 적용(상세보기 모달 `.badge-pro-admin` 동기화 포함).
   3. **자동화 회귀 검증:**
      - `tests/test_v71_control_tower_admin_dropdown.js` **48/48 PASS** 및 `test_v54`~`test_v71` 전 17대 회귀 스위트 100% PASS (프론트엔드 `InterviewBot.html`, `LandingBuilder.html` 0바이트 무변경 유지).
+
+## 61. 2026-12-12 V7.2 '운영자' 무제한 등급(`OPERATOR`) 완전 분리 · 관제탑 4종 드롭다운/G열 무제한/PRO KPI 분리 + 등급별 맞춤형 한도 소진 화면(`#182232` 2톤 통일) As-Built 동기화 (`Backend_Proxy.gs` · `Sheet_ControlTower_Magnifier.gs` · `InterviewBot.html` · `LandingBuilder.html` · `tests/test_v72_operator_unlimited_and_tier_quota_ui.js`)
+
+- **동기화 일자:** 2026-12-12
+- **핵심 구현 내역:**
+  1. **`운영자` (`OPERATOR`) 독립 무제한 등급 분리 (`Backend_Proxy.gs`, `Sheet_ControlTower_Magnifier.gs` — 백틱 0건 엄수):**
+     - `TIER_OPERATOR = "OPERATOR"` / `QUOTA_LIMIT_OPERATOR_UNLIMITED = 9999` 도입. 관제탑 F열(`운영자`, `ADMIN`, `MASTER`, `마스터`, 하위 호환 `PRO(운영자)`) 또는 `ScriptProperties.ADMIN_KAKAO_IDS` 등록 계정을 `OPERATOR`로 판별.
+     - `evaluateQuota_()`에 `OPERATOR` 무제한 분기 추가: 당월 누적 생성·복사 횟수가 11건, 100건이어도 `QUOTA_EXCEEDED` 절대 미발생, 응답 `quota`에 `tier: 'OPERATOR'`, `planLabel: '운영자'`, `isOperator: true`, `isAdmin: true`, `isUnlimited: true`, `used: <당월 실제 건수>`, `limit: 9999`, `remaining: 9999`, `displayLabel: '무제한'`, `allowed: true` 반환.
+     - 동일 채널 팀 공유 권한은 `isChannelSharedTier_()`로 `PRO`와 동일하게 유지하고, 타 파트너 `?edit=` 진입 시 V7.0의 `adminPreview: true` 및 `ADMIN_READONLY_PREVIEW` 쓰기 잠금 100% 보존.
+     - `PRO`(월 10회 채널 합산), `Starter`(월 2회), `가망고객`(체험 2회) 기존 한도 차단 규칙 엄격 유지.
+  2. **관제탑 시트 4종 드롭다운 표준화 · G열 `{N}회 (무제한)` 표기 · 상단 PRO KPI 분리:**
+     - F열 DataValidation 허용 목록을 4종(`['가망고객', 'Starter', 'PRO', '운영자']`)으로 통일(`PLAN_OPTIONS_V72`, `MAG_PLAN_OPTIONS_V72`). 기존 시트의 `PRO(운영자)` 셀은 동기화·정렬·마이그레이션·`onEdit` 실행 시 자동으로 `운영자`로 정규화되어 유효성 오류(`잘못됨`) 0건 보장.
+     - A1 타이틀 **`고마워톡 통합 관제탑 (V7.2)`**, 3행 F열 안내 `F열 플랜: 가망고객 / Starter / PRO / 운영자`, 1행 상단 `PRO` KPI 수식을 `=COUNTIF(F5:F,"PRO")`로 분리하여 운영자 테스트 행이 유료 PRO 고객 지표를 오염시키지 않도록 정리.
+     - G열(`사용횟수`): `운영자` 행은 **`{당월건수}회 (무제한)`**으로 기록(`PRO`는 `{합산}/10회`, `Starter`/`가망고객`은 `{건수}/2회` 유지).
+  3. **프론트엔드 `운영자` 무제한 UX & 등급별 맞춤형 한도 소진 화면 개편 (`InterviewBot.html`, `LandingBuilder.html`):**
+     - `운영자` 로그인 시 한도 소진 게이트/모달 절대 미노출, `#hub-team-pill`(`운영자 · {채널명}` / `운영자`), `#hub-quota-pill`(`제작 제한 없음 (이번 달 {used}건)`, `.is-exhausted` 미적용), `#stage-welcome` `"9999회"` 미노출(미확정 시안 건수만 담백 표기), 복사 확인 모달(`운영자 계정은 횟수 제한 없이 사본을 생성해 테스트할 수 있습니다.`) 및 완료 토스트(`(운영자 무제한)`) 분기.
+     - `#quota-blocked-gate`를 `#182232` 다크 네이비 + 화이트/슬레이트 2톤 미니멀 디자인으로 통일하고 장식 이모티콘(`👑`, `⭐`, `📁`, `📂`, `🔚`, `🎯`, `🚀` 등) 전면 제거:
+       · **`PRO` 소진 시:** 2플랜 가격 카드 0개 노출(완전 숨김), `PRO · 이번 달 10 / 10회 사용` 배지, 담백 안내 본문, 2버튼(`담당자에게 추가 제작 문의하기` / `내 캠페인 함 · 무료 수정 확인하기`, 재확인 버튼 숨김), `#stage-hub` 0회 복사 모달에서도 업그레이드 문구 제거.
+       · **`Starter` 소진 시:** 본인 `Starter` 카드 숨김 + 상위 `Pro 플랜` 카드 1장만 노출, `Pro 플랜 업그레이드 문의하기`.
+       · **`가망고객` 소진 시:** `Starter` · `Pro (추천)` 2플랜 카드 노출, `담당자에게 플랜 시작 문의하기`.
+     - `LandingBuilder.html` 상단 조종석 배지 및 보조 안내 `V7.2` 동기화.
+  4. **자동화 회귀 검증:**
+     - 신규 `tests/test_v72_operator_unlimited_and_tier_quota_ui.js` **47/47 PASS** 및 `test_v54`~`test_v72` 전 18대 회귀 스위트 100% PASS (`.gs` 백틱 0건, 금지어 0건, 공개 파일 API 키 0건).

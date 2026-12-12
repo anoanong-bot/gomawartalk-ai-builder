@@ -14,7 +14,7 @@ const backendSrc = fs.readFileSync(path.join(ROOT, 'Backend_Proxy.gs'), 'utf8');
 const magnifierSrc = fs.readFileSync(path.join(ROOT, 'Sheet_ControlTower_Magnifier.gs'), 'utf8');
 const botHtml = fs.readFileSync(path.join(ROOT, 'InterviewBot.html'), 'utf8');
 
-const EXPECTED_PLAN_OPTIONS = ['가망고객', 'Starter', 'PRO', 'PRO(운영자)', '운영자'];
+const EXPECTED_PLAN_OPTIONS = ['가망고객', 'Starter', 'PRO', '운영자'];
 
 let pass = 0;
 let fail = 0;
@@ -427,7 +427,7 @@ console.log('\n[2] 자동 동기화·정렬·재구성·onEdit 후 PRO(운영자
   sb.sortAndGroupControlTowerRows(cSheet);
   const afterSortVals = cSheet.getRange(5, 1, 3, 13).getValues();
   const findByName = (rows, name) => rows.find(r => r[2] === name);
-  assert(findByName(afterSortVals, '김운영')[5] === 'PRO(운영자)', 'Backend sortAndGroupControlTowerRows 후 "PRO(운영자)" 라벨 보존');
+  assert(findByName(afterSortVals, '김운영')[5] === '운영자', 'Backend sortAndGroupControlTowerRows 후 "PRO(운영자)" -> "운영자" 자동 정규화');
   assert(findByName(afterSortVals, '박운영')[5] === '운영자', 'Backend sortAndGroupControlTowerRows 후 "운영자" 라벨 보존');
   assert(findByName(afterSortVals, '이원장')[5] === 'PRO', 'Backend sortAndGroupControlTowerRows 후 일반 "PRO" 라벨 유지');
 
@@ -443,20 +443,20 @@ console.log('\n[2] 자동 동기화·정렬·재구성·onEdit 후 PRO(운영자
   sb.syncAllMemberProfilesToHistory_(envB.ssObj, cSheet);
   const afterSyncAllVals = cSheet.getRange(5, 1, 3, 13).getValues();
   const afterSyncAllHist = hSheet.getRange(2, 1, 2, 13).getValues();
-  assert(findByName(afterSyncAllVals, '김운영')[5] === 'PRO(운영자)', 'Backend syncAllMemberProfilesToHistory_ 후 관제탑 "PRO(운영자)" 보존');
+  assert(findByName(afterSyncAllVals, '김운영')[5] === '운영자', 'Backend syncAllMemberProfilesToHistory_ 후 관제탑 "PRO(운영자)" -> "운영자" 정규화');
   assert(findByName(afterSyncAllVals, '박운영')[5] === '운영자', 'Backend syncAllMemberProfilesToHistory_ 후 관제탑 "운영자" 보존');
-  assert(findByName(afterSyncAllHist, '김운영')[5] === 'PRO(운영자)', 'Backend syncAllMemberProfilesToHistory_ 후 이력 "PRO(운영자)" 보존');
+  assert(findByName(afterSyncAllHist, '김운영')[5] === '운영자', 'Backend syncAllMemberProfilesToHistory_ 후 이력 "PRO(운영자)" -> "운영자" 정규화');
   assert(findByName(afterSyncAllHist, '박운영')[5] === '운영자', 'Backend syncAllMemberProfilesToHistory_ 후 이력 "운영자" 보존');
 
-  // 4) migrateControlTowerToSimpleV5 실행 후 라벨 보존 + DataValidation 유효성 오류 0건 검증
+  // 4) migrateControlTowerToSimpleV5 실행 후 정규화 + DataValidation 유효성 오류 0건 검증
   sb.migrateControlTowerToSimpleV5(cSheet);
   const afterMigVals = cSheet.getRange(5, 1, 3, 13).getValues();
-  assert(findByName(afterMigVals, '김운영')[5] === 'PRO(운영자)', 'Backend migrateControlTowerToSimpleV5 후 "PRO(운영자)" 보존');
+  assert(findByName(afterMigVals, '김운영')[5] === '운영자', 'Backend migrateControlTowerToSimpleV5 후 "PRO(운영자)" -> "운영자" 정규화');
   assert(findByName(afterMigVals, '박운영')[5] === '운영자', 'Backend migrateControlTowerToSimpleV5 후 "운영자" 보존');
 
   const dvAllowed = cSheet.getRange(5, 6).getDataValidation().getCriteriaValues()[0];
   const allValidInDropdown = afterMigVals.every(r => dvAllowed.indexOf(r[5]) !== -1);
-  assert(allValidInDropdown, '마이그레이션 후 F열 모든 셀 값(PRO(운영자)/운영자/PRO)이 드롭다운 허용 목록에 포함되어 "잘못됨" 오류 0건');
+  assert(allValidInDropdown, '마이그레이션 후 F열 모든 셀 값(운영자/PRO)이 4종 드롭다운 허용 목록에 포함되어 "잘못됨" 오류 0건');
 
   // 2-B. Sheet_ControlTower_Magnifier.gs 단독(Standalone) 파이프라인 + onEdit 검증
   const envM = createGasSandbox({ loadBackend: false, loadMagnifier: true });
@@ -473,8 +473,8 @@ console.log('\n[2] 자동 동기화·정렬·재구성·onEdit 후 PRO(운영자
   sm.onMagnifierSheetEdit({ range: mSheet.getRange(5, 6), value: 'PRO(운영자)' });
   const mAfterEdit = mSheet.getRange(5, 1, 2, 13).getValues();
   const mHistAfterEdit = mHist.getRange(2, 1, 2, 13).getValues();
-  assert(findByName(mAfterEdit, '김운영')[5] === 'PRO(운영자)', 'Standalone onMagnifierSheetEdit 후 관제탑 "PRO(운영자)" 보존');
-  assert(findByName(mHistAfterEdit, '김운영')[5] === 'PRO(운영자)', 'Standalone onMagnifierSheetEdit 후 이력 "PRO(운영자)" 보존');
+  assert(findByName(mAfterEdit, '김운영')[5] === '운영자', 'Standalone onMagnifierSheetEdit 후 관제탑 "PRO(운영자)" -> "운영자" 정규화');
+  assert(findByName(mHistAfterEdit, '김운영')[5] === '운영자', 'Standalone onMagnifierSheetEdit 후 이력 "PRO(운영자)" -> "운영자" 정규화');
 
   // magSyncAllMemberProfilesToHistoryStandalone_ 검증
   sm.magSyncAllMemberProfilesToHistoryStandalone_(envM.ssObj, mSheet);
@@ -486,7 +486,7 @@ console.log('\n[2] 자동 동기화·정렬·재구성·onEdit 후 PRO(운영자
   // magMigrateStandalone_ 검증
   sm.magMigrateStandalone_(mSheet);
   const mAfterMig = mSheet.getRange(5, 1, 2, 13).getValues();
-  assert(findByName(mAfterMig, '김운영')[5] === 'PRO(운영자)', 'Standalone magMigrateStandalone_ 후 "PRO(운영자)" 보존');
+  assert(findByName(mAfterMig, '김운영')[5] === '운영자', 'Standalone magMigrateStandalone_ 후 "PRO(운영자)" -> "운영자" 정규화');
   assert(findByName(mAfterMig, '박운영')[5] === '운영자', 'Standalone magMigrateStandalone_ 후 "운영자" 보존');
 }
 
@@ -500,43 +500,43 @@ console.log('\n[3] A1 V7.1 · F3 안내 5종 · 상단 PRO KPI 집계 수식 · 
   const remoteRows = sb.buildV5RemoteRows_();
 
   assert(
-    String(remoteRows[0][0]).indexOf('V7.1') !== -1,
-    'buildV5RemoteRows_() A1 타이틀에 V7.1 버전 표기 반영 (' + remoteRows[0][0] + ')'
+    String(remoteRows[0][0]).indexOf('V7.2') !== -1,
+    'buildV5RemoteRows_() A1 타이틀에 V7.2 버전 표기 반영 (' + remoteRows[0][0] + ')'
   );
   assert(
-    remoteRows[2][3] === 'F열 플랜: 가망고객 / Starter / PRO / PRO(운영자) / 운영자',
-    'buildV5RemoteRows_() 3행 F열 드롭다운 안내 문구 5종 반영'
+    remoteRows[2][3] === 'F열 플랜: 가망고객 / Starter / PRO / 운영자',
+    'buildV5RemoteRows_() 3행 F열 드롭다운 안내 문구 4종 반영'
   );
 
   const proFormula = String(remoteRows[0][8] || '');
   const sampleColF = ['가망고객', 'Starter', 'PRO', 'PRO(운영자)', '운영자', 'PRO'];
   const proCount = evalCountIfFormula(proFormula, sampleColF);
   assert(
-    proFormula.indexOf('PRO(운영자)') !== -1 && proFormula.indexOf('운영자') !== -1 && proCount === 4,
-    '상단 PRO 집계 수식이 PRO(2)+PRO(운영자)(1)+운영자(1)=4건을 중복·누락 없이 정확히 집계'
+    proFormula.indexOf('운영자') === -1 && proCount === 2,
+    '상단 PRO 집계 수식이 운영자를 제외하고 유료 PRO(2건)만 정확히 집계'
   );
 
-  // 구형 V5.5 헤더 시트에서 normalizeAllControlTowerRows 실행 시 V7.1 자동 동기화 검증
+  // 구형 V5.5 헤더 시트에서 normalizeAllControlTowerRows 실행 시 V7.2 자동 동기화 검증
   const cSheet = envB.ssObj.insertSheet('파트너캠페인관제탑');
-  cSheet.getRange(1, 1, 1, 13).setValues([['고마워톡 통합 관제탑 (V5.5)', '총 활성건', '=COUNTA(C5:C)', '가망고객', '=COUNTIF(F5:F,"가망고객")', 'Starter', '=COUNTIF(F5:F,"Starter")', 'PRO', '=COUNTIF(F5:F,"PRO")', '세팅완료', '=COUNTIF(H5:H,"세팅완료")', '', '']]);
+  cSheet.getRange(1, 1, 1, 13).setValues([['고마워톡 통합 관제탑 (V5.5)', '총 활성건', '=COUNTA(C5:C)', '가망고객', '=COUNTIF(F5:F,"가망고객")', 'Starter', '=COUNTIF(F5:F,"Starter")', 'PRO', '=COUNTIF(F5:F,"PRO")+COUNTIF(F5:F,"운영자")', '세팅완료', '=COUNTIF(H5:H,"세팅완료")', '', '']]);
   cSheet.getRange(3, 1, 1, 13).setValues([['드롭다운 안내', 'B열 역할: 👑 마스터 / ↳ 관리자', '', 'F열 플랜: 가망고객 / Starter / PRO', '', '', '', '', '', '', '', '', '']]);
   cSheet.getRange(4, 1, 1, 13).setValues([sb.CONTROL_HEADERS_V5]);
   sb.normalizeAllControlTowerRows();
-  assert(String(cSheet.getRange(1, 1).getValue()).indexOf('V7.1') !== -1, 'normalizeAllControlTowerRows()가 구형 A1을 V7.1로 자동 갱신');
-  assert(String(cSheet.getRange(1, 9).getValue()).indexOf('PRO(운영자)') !== -1, 'normalizeAllControlTowerRows()가 구형 I1 PRO 집계 수식을 3종 합산으로 갱신');
-  assert(cSheet.getRange(3, 4).getValue() === 'F열 플랜: 가망고객 / Starter / PRO / PRO(운영자) / 운영자', 'normalizeAllControlTowerRows()가 구형 3행 F열 안내를 5종으로 갱신');
+  assert(String(cSheet.getRange(1, 1).getValue()).indexOf('V7.2') !== -1, 'normalizeAllControlTowerRows()가 구형 A1을 V7.2로 자동 갱신');
+  assert(String(cSheet.getRange(1, 9).getValue()) === '=COUNTIF(F5:F,"PRO")', 'normalizeAllControlTowerRows()가 구형 I1 PRO 집계 수식을 유료 PRO 전용으로 갱신');
+  assert(cSheet.getRange(3, 4).getValue() === 'F열 플랜: 가망고객 / Starter / PRO / 운영자', 'normalizeAllControlTowerRows()가 구형 3행 F열 안내를 4종으로 갱신');
 
-  // F열 조건부 서식 검증 (5종 모두 존재 + PRO(운영자)/운영자 다크 네이비·슬레이트 스타일)
+  // F열 조건부 서식 검증 (4종 모두 존재 + 운영자 다크 네이비 스타일)
   const rules = cSheet.getConditionalFormatRules();
   const byLabel = {};
   for (let i = 0; i < rules.length; i++) byLabel[rules[i].textEq] = rules[i];
   assert(
-    !!(byLabel['가망고객'] && byLabel['Starter'] && byLabel['PRO'] && byLabel['PRO(운영자)'] && byLabel['운영자']),
-    'Backend F열 조건부 서식이 5종(가망고객/Starter/PRO/PRO(운영자)/운영자) 모두 등록됨'
+    !!(byLabel['가망고객'] && byLabel['Starter'] && byLabel['PRO'] && byLabel['운영자']),
+    'Backend F열 조건부 서식이 4종(가망고객/Starter/PRO/운영자) 모두 등록됨'
   );
   assert(
-    byLabel['PRO(운영자)'].bg === '#1E293B' && byLabel['운영자'].bg === '#0F172A',
-    'PRO(운영자)·운영자 조건부 서식에 다크 네이비/슬레이트 강조 스타일 적용'
+    byLabel['운영자'].bg === '#0F172A',
+    '운영자 조건부 서식에 다크 네이비 강조 스타일 적용'
   );
 }
 
@@ -551,19 +551,19 @@ console.log('\n[4] "운영자" & "PRO(운영자)" isAdminOperator_ 참 및 PRO 1
   assert(sb.isAdminPlanLabel_('PRO(운영자)') === true, 'isAdminPlanLabel_("PRO(운영자)") === true');
   assert(sb.isAdminPlanLabel_('운영자') === true, 'isAdminPlanLabel_("운영자") === true');
   assert(sb.isAdminPlanLabel_('PRO') === false, 'isAdminPlanLabel_("PRO") === false');
-  assert(sb.normalizeTier_('PRO(운영자)') === 'Pro', 'normalizeTier_("PRO(운영자)") === "Pro"');
-  assert(sb.normalizeTier_('운영자') === 'Pro', 'normalizeTier_("운영자") === "Pro"');
+  assert(sb.normalizeTier_('PRO(운영자)') === 'OPERATOR', 'normalizeTier_("PRO(운영자)") === "OPERATOR"');
+  assert(sb.normalizeTier_('운영자') === 'OPERATOR', 'normalizeTier_("운영자") === "OPERATOR"');
 
   const opLookup1 = { isAdminOperator: false, latestProfileRecord: { rawPlan: 'PRO(운영자)', isAdminOperator: false }, controlMatchedRecords: [], historyMatchedRecords: [] };
   const opLookup2 = { isAdminOperator: false, latestProfileRecord: { rawPlan: '운영자', isAdminOperator: false }, controlMatchedRecords: [], historyMatchedRecords: [] };
   assert(sb.isAdminOperator_({ kakaoId: 'U_OP1' }, opLookup1) === true, 'isAdminOperator_가 "PRO(운영자)"에 대해 true 반환');
   assert(sb.isAdminOperator_({ kakaoId: 'U_OP2' }, opLookup2) === true, 'isAdminOperator_가 "운영자"에 대해 true 반환');
 
-  // PRO 월 10회 한도 및 팀 공유 계산 검증
-  const q1 = sb.evaluateQuota_('PRO(운영자)', 3, 3, '2026-12', '2026-12', { channelKey: 'opteam', channelName: '고마워톡운영팀', role: '마스터', channelMonthlyUsed: 5, masterMonthlyUsed: 3, adminMonthlyUsed: 2, memberCount: 2 });
-  const q2 = sb.evaluateQuota_('운영자', 4, 4, '2026-12', '2026-12', { channelKey: 'opteam', channelName: '고마워톡운영팀', role: '마스터', channelMonthlyUsed: 6, masterMonthlyUsed: 4, adminMonthlyUsed: 2, memberCount: 2 });
-  assert(q1.limit === 10 && q1.remaining === 5 && q1.isChannelShared === true && q1.allowed === true, '"PRO(운영자)"가 PRO 월 10회 합산·팀 공유 한도 100% 계승');
-  assert(q2.limit === 10 && q2.remaining === 4 && q2.isChannelShared === true && q2.allowed === true, '"운영자"가 PRO 월 10회 합산·팀 공유 한도 100% 계승');
+  // 운영자 무제한(isUnlimited: true, limit: 9999, remaining: 9999) 계산 검증
+  const q1 = sb.evaluateQuota_('PRO(운영자)', 12, 12, '2026-12', '2026-12', { channelKey: 'opteam', channelName: '고마워톡운영팀', role: '마스터', channelMonthlyUsed: 12, masterMonthlyUsed: 12, adminMonthlyUsed: 0, memberCount: 1 });
+  const q2 = sb.evaluateQuota_('운영자', 15, 15, '2026-12', '2026-12', { channelKey: 'opteam', channelName: '고마워톡운영팀', role: '마스터', channelMonthlyUsed: 15, masterMonthlyUsed: 15, adminMonthlyUsed: 0, memberCount: 1 });
+  assert(q1.tier === 'OPERATOR' && q1.isUnlimited === true && q1.limit === 9999 && q1.remaining === 9999 && q1.allowed === true, '"PRO(운영자)"가 운영자 무제한 한도 적용');
+  assert(q2.tier === 'OPERATOR' && q2.isUnlimited === true && q2.limit === 9999 && q2.remaining === 9999 && q2.allowed === true, '"운영자"가 운영자 무제한 한도 적용');
 }
 
 // -----------------------------------------------------------------------------

@@ -1,11 +1,11 @@
 # 🤝 다음 세션 인수인계서 (`HANDOFF_NEXT_SESSION.md`)
 
-- **최종 갱신일시:** 2026-12-12 (KST · **V7.1 관제탑 F열 운영자 드롭다운 패치 마감 완료 (`fa3ae4f` 직결 후속): `Backend_Proxy.gs`·`Sheet_ControlTower_Magnifier.gs` F열 드롭다운 5종(`가망고객 / Starter / PRO / PRO(운영자) / 운영자`) 영구 확장 + 동기화/정렬/마이그레이션/`onEdit` 시 `PRO(운영자)`·`운영자` 원본 라벨 보존 + A1 `V7.1` / 3행 안내 5종 / 상단 PRO 3종 합산 수식 / F열 다크 네이비·슬레이트 조건부 서식 정합화 + `InterviewBot.html`/`LandingBuilder.html` 0바이트 무변경 유지**)
-- **기준 버전:** Master PRD V7.1 / `InterviewBot.html` V7.1 / `LandingBuilder.html` V7.1 / `Backend_Proxy.gs` V7.1 / `Sheet_ControlTower_Magnifier.gs` V7.1 / `engines/RagInterviewEngine.js` V6.4 / `engines/ImageCapturer.js` V5.2.5 / `Proposal.html` V4.6 / `assets/gomawar-hand-only.png` V4.4.2 / `data/GomawartalkManual.js` V4.2
+- **최종 갱신일시:** 2026-12-12 (KST · **V7.2 마감 완료 (`83a79e0` 직결 후속): '운영자' 독립 무제한 등급(`OPERATOR`) 완전 분리(당월 11회+ 신규 제출·복제 무제한 통과 + 타 파트너 `?edit=` `adminPreview: true`/`ADMIN_READONLY_PREVIEW` 보존) + 관제탑 F열 4종 드롭다운(`가망고객 / Starter / PRO / 운영자`)·`PRO(운영자)`→`운영자` 자동 정규화·G열 `{N}회 (무제한)`·1행 `PRO` KPI 분리·A1 `V7.2` + `InterviewBot.html` 운영자 무제한 UX & 등급별 맞춤형 한도 소진 화면(PRO 2플랜 카드 0개 담백 안내 / Starter 1카드 / 가망고객 2카드, `#182232` 2톤 통일, 장식 이모티콘 0건) + `LandingBuilder.html` `V7.2` 배지 동기화**)
+- **기준 버전:** Master PRD V7.2 / `InterviewBot.html` V7.2 / `LandingBuilder.html` V7.2 / `Backend_Proxy.gs` V7.2 / `Sheet_ControlTower_Magnifier.gs` V7.2 / `engines/RagInterviewEngine.js` V6.4 / `engines/ImageCapturer.js` V5.2.5 / `Proposal.html` V4.6 / `assets/gomawar-hand-only.png` V4.4.2 / `data/GomawartalkManual.js` V4.2
 - **본체 프로젝트 완공 목표일:** **2026년 11월 30일(월)** *(개발 팀장님 본체 어드민 내 구글 폼·시트 연동 마감일 **12월 7일**과 별도 구분)*
 - **핵심 워크스페이스:** `c:\gomawartalk-ai-builder`
 - **실서버 배포 URL:** `https://anoanong-bot.github.io/gomawartalk-ai-builder/`
-- **코드 검증 상태:** 전 수정 파일(`Backend_Proxy.gs`, `Sheet_ControlTower_Magnifier.gs`, `tests/test_v71_control_tower_admin_dropdown.js`) 보안(`.gs` 백틱 0건, 비밀키 0건, 금지어 0건, V8 문법 통과) 및 프론트엔드(`InterviewBot.html`, `LandingBuilder.html`) 0바이트 무변경 통과 · **`tests/test_v71_control_tower_admin_dropdown.js`(48/48 PASS)** 및 `test_v54`~`test_v71` 전 17대 현행 스위트 100% PASS · 0 FAIL
+- **코드 검증 상태:** 전 수정 파일(`Backend_Proxy.gs`, `Sheet_ControlTower_Magnifier.gs`, `InterviewBot.html`, `LandingBuilder.html`, `tests/test_v72_operator_unlimited_and_tier_quota_ui.js`) 보안(`.gs` 백틱 0건, 비밀키 0건, 금지어 0건) 통과 · **`tests/test_v72_operator_unlimited_and_tier_quota_ui.js`(47/47 PASS)** 및 `test_v54`~`test_v72` 전 18대 현행 스위트 100% PASS · 0 FAIL
 
 ---
 
@@ -1304,4 +1304,27 @@
 ### 다음 세션 체크리스트
 - [ ] **1순위 (V7.0 + V7.1 일괄 배포) — `git push origin master`로 GitHub Pages 배포 + Apps Script에 `Backend_Proxy.gs`·`Sheet_ControlTower_Magnifier.gs` 반영 후 웹앱 새 버전 배포**
 - [ ] **2순위 (실서버 검증) — ① 관제탑 시트(`파트너캠페인관제탑`) F열(`플랜`)에 `PRO(운영자)` 입력 후 타 파트너 `?edit=` 읽기·체험 모드 확인 ② `#stage-hub` 잔여 횟수 배지·토스트 줄바꿈·`복사해 새로 만들기` 사본 생성 & 구글챗 미발송 & `#stage-self-edit` 자동 진입 확인**
+- [ ] **3순위 — Wave 1 외부 스토어 공식 앱(Track B) 착수 준비**
+
+---
+
+## 49. [2026-12-12 V7.2 마감 완료] '운영자' 무제한 등급(`OPERATOR`) 완전 분리 · 관제탑 4종 드롭다운/G열 무제한/PRO KPI 분리 + 등급별 맞춤형 한도 소진 화면(`#182232` 2톤 통일) (`Backend_Proxy.gs` · `Sheet_ControlTower_Magnifier.gs` · `InterviewBot.html` · `LandingBuilder.html` · `tests/test_v72_operator_unlimited_and_tier_quota_ui.js`)
+
+### 완료된 기능
+- **`운영자` (`OPERATOR`) 무제한 등급 완전 분리 (`Backend_Proxy.gs`, `Sheet_ControlTower_Magnifier.gs` — 백틱 0건):**
+  - F열 `운영자`/`ADMIN`/`MASTER`/`마스터`/하위 호환 `PRO(운영자)` 및 `ADMIN_KAKAO_IDS` 계정을 `TIER_OPERATOR = "OPERATOR"`로 승격하고, 당월 누적 생성·복사가 10회/11회/100회를 넘어도 `QUOTA_EXCEEDED` 없이 무제한 통과(`isUnlimited: true, limit: 9999, remaining: 9999, displayLabel: '무제한'`).
+  - `PRO`(월 10회)·`Starter`(월 2회)·`가망고객`(체험 2회) 한도 차단 및 V7.0 타 파트너 `?edit=` 읽기 전용(`adminPreview: true`, `ADMIN_READONLY_PREVIEW`) 100% 보존.
+- **관제탑 시트 4종 드롭다운 · `PRO(운영자)`→`운영자` 자동 정규화 · G열 무제한 표기 · 1행 PRO KPI 분리:**
+  - F열 DataValidation 허용 목록을 4종(`가망고객`, `Starter`, `PRO`, `운영자`)으로 통일하고 기존 `PRO(운영자)` 셀은 동기화·정렬·마이그레이션·`onEdit` 시 자동으로 `운영자`로 정규화.
+  - A1 `고마워톡 통합 관제탑 (V7.2)`, 3행 `F열 플랜: 가망고객 / Starter / PRO / 운영자`, 1행 `PRO` KPI `=COUNTIF(F5:F,"PRO")`(운영자 제외), G열 `운영자` 행 `{당월건수}회 (무제한)` 표기 적용.
+- **프론트엔드 `운영자` 무제한 UX & 등급별 맞춤형 한도 소진 화면 개편 (`InterviewBot.html`, `LandingBuilder.html`):**
+  - `운영자` 로그인 시 한도 소진 차단 게이트/모달 미노출, `#hub-team-pill`(`운영자 · {채널명}`), `#hub-quota-pill`(`제작 제한 없음 (이번 달 {used}건)`), `#stage-welcome` `"9999회"` 미노출, 복사 모달·토스트 운영자 무제한 안내 분기.
+  - `#quota-blocked-gate`를 `#182232` 다크 네이비 + 화이트/슬레이트 2톤으로 통일(장식 이모티콘 0건): `PRO` 소진 시 2플랜 카드 완전 숨김(0개) + 담백 안내 + 2버튼(재확인 숨김) 및 0회 복사 모달 담백 문구, `Starter`는 `Pro` 카드 1개, `가망고객`은 2플랜 노출.
+  - `LandingBuilder.html` 상단 배지 및 보조 안내 `V7.2` 동기화.
+- **테스트 & 무결성 검증:**
+  - `tests/test_v72_operator_unlimited_and_tier_quota_ui.js` **47/47 PASS** 및 `test_v54`~`test_v72` 전 18대 현행 스위트 100% PASS (`.gs` 백틱 0건, 금지어 0건, 공개 파일 API 키 0건).
+
+### 다음 세션 체크리스트
+- [ ] **1순위 (V7.0 ~ V7.2 일괄 배포) — `git push origin master`로 GitHub Pages 배포 + Apps Script에 `Backend_Proxy.gs`·`Sheet_ControlTower_Magnifier.gs` 반영 후 웹앱 새 버전 배포**
+- [ ] **2순위 (실서버 육안 검증) — ① 관제탑 시트에서 `normalizeAllControlTowerRows()` 실행 후 F열 4종 드롭다운·`PRO(운영자)`→`운영자` 자동 변환·G열 `{N}회 (무제한)`·A1 `V7.2`·PRO KPI 분리 확인 ② 운영자 계정 로그인 시 `#hub-meta-bar` 무제한 표시 및 11회+ 캠페인 생성/복제 무제한 통과 확인 ③ 일반 `PRO` 10/10 소진 화면(카드 0개, `#182232` 원톤) 확인**
 - [ ] **3순위 — Wave 1 외부 스토어 공식 앱(Track B) 착수 준비**

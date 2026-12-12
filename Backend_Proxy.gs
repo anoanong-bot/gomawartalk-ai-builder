@@ -5714,10 +5714,12 @@ function handleSubmitCampaign_(body) {
         return {
           ok: false,
           quotaExceeded: true,
+          code: "QUOTA_EXCEEDED",
           tier: preQuota.tier,
           role: userRole,
           channelName: resolvedChannelName,
           quota: preQuota,
+          message: preQuota.message,
           error: preQuota.message,
           ctaType: preQuota.ctaType
         };
@@ -5791,7 +5793,7 @@ function handleSubmitCampaign_(body) {
           activeMonth: currentMonth,
           settingStatus: CONFIRM_UNCHECKED,
           createdAt: tsShort,
-          createdAtMs: now.getTime(),
+          createdAtMs: (req.minCreatedAtMs && now.getTime() <= Number(req.minCreatedAtMs)) ? (Number(req.minCreatedAtMs) + 1000) : now.getTime(),
           originalCreatedAt: tsShort,
           registeredAt: (baseProfile && baseProfile.registeredAt) || tsShort,
           note: (fillEmptySlot && emptySlotRec.note) ? emptySlotRec.note : "",
@@ -5849,7 +5851,7 @@ function handleSubmitCampaign_(body) {
         }
         targetRec.plan = userTier;
         targetRec.role = normalizeRole_(userRole, userTier);
-        targetRec.settingStatus = isPaidTier_(userTier) ? CONFIRM_DRAFT_REVIEW : CONFIRM_UNCHECKED;
+        targetRec.settingStatus = (req.forceDraftReviewStatus === true || isPaidTier_(userTier)) ? CONFIRM_DRAFT_REVIEW : CONFIRM_UNCHECKED;
         targetRec.channelName = resolvedChannelName || targetRec.channelName;
         targetRec.channelId = resolvedCh.channelId || targetRec.channelId;
         targetRec.channelKey = normalizeChannelKey_(targetRec.channelName, targetRec.channelId);
@@ -5922,8 +5924,10 @@ function handleSubmitCampaign_(body) {
     }
   }
 
-  // (4) 구글 챗 즉시 알림
-  sendGoogleChatAlert_(partner, meta, fileName, savedFile.getId(), userTier, proposalUrl, writeRowNum);
+  // (4) 구글 챗 즉시 알림 (사본 복제 생성 시에는 신규 인터뷰 접수 오발송 완전 차단)
+  if (!req.skipGoogleChatAlert && !req.isCloneSubmit) {
+    sendGoogleChatAlert_(partner, meta, fileName, savedFile.getId(), userTier, proposalUrl, writeRowNum);
+  }
 
   return {
     ok: true,
@@ -9195,8 +9199,33 @@ function handleRequestAdminSetting_(body) {
 }
 
 /**
- * [V6.0] 과거 캠페인 원클릭 복제 생성 (doPost action="clone_partner_campaign")
- * - 기존 문구·설문·사진 구성을 그대로 복제하여 새 fileId 신규 회차로 접수 (동일 쿼터 1회 차감)
+ * [V7.1] 사본 복제 제목 생성기 — 중복 '(사본)' 방지 및 무제/레거시 '캠페인 (ID)' null-safe 처리
+ */
+function buildClonedCampaignTitle_(rawTitle, fallbackChannelName) {
+  var clean = sanitizeBannedTermServer_(cellToCleanString_(rawTitle || ""));
+  if (/^캠페인\s*\([A-Za-z0-9_-]{4,}\)$/.test(clean)) {
+    clean = "";
+  }
+  if (!clean) {
+    var ch = sanitizeBannedTermServer_(cellToCleanString_(fallbackChannelName || ""));
+    clean = ch ? (ch + " 캠페인") : "캠페인";
+  }
+  if (/\(사본\)\s*$/.test(clean)) {
+    clean = clean.replace(/\s*\(사본\)\s*$/, "").trim();
+    if (!clean) clean = "캠페인";
+  }
+  var suffix = " (사본)";
+  var maxBaseLen = 30 - suffix.length;
+  var base = clean.length > maxBaseLen ? clean.slice(0, maxBaseLen).trim() : clean;
+  if (!base) base = "캠페인";
+  return base + suffix;
+}
+
+/**
+ * [V7.1] 과거 캠페인 원클릭 복제 생성 (doPost action="clone_partner_campaign")
+ * - ① 소유권/비소유 운영자 차단 -> ② 월간 한도 최우선 검사(초과 시 파일/시트/알림 0건)
+ * - ③ 5대 탭 깊은 복사 + '(사본)' 명명 + 시안검토중/무료수정 3회 초기화
+ * - ④ 관제탑 구글챗 [신규 인터뷰 접수] 오발송 완전 차단
  */
 function handleClonePartnerCampaign_(body) {
   var req = body || {};
@@ -9207,7 +9236,7 @@ function handleClonePartnerCampaign_(body) {
 
   var sourceFileId = cellToCleanString_(req.sourceFileId || req.fileId || "");
   if (!sourceFileId) {
-    return { ok: false, error: "복제할 원본 캠페인 sourceFileId가 필요합니다." };
+    return { ok: false, code: "INVALID_PARAM", message: "복제할 원본 캠페인 sourceFileId가 필요합니다.", error: "복제할 원본 캠페인 sourceFileId가 필요합니다." };
   }
 
   var currentMonth = getCurrentYearMonth_();
@@ -9216,8 +9245,10 @@ function handleClonePartnerCampaign_(body) {
   var caller = resolveCallerContextFromSheets_(ss, cSheet, callerAuth, currentMonth);
   var found = findCampaignRecordByFileId_(ss, cSheet, sourceFileId);
   if (!found || !found.record) {
-    return { ok: false, notFound: true, code: "NOT_FOUND", error: "복제할 원본 캠페인을 찾을 수 없습니다." };
+    return { ok: false, notFound: true, code: "NOT_FOUND", message: "복제할 원본 캠페인을 찾을 수 없습니다.", error: "복제할 원본 캠페인을 찾을 수 없습니다." };
   }
+
+  // (1) 소유권 검증 최우선 (비소유 운영자: ADMIN_READONLY_PREVIEW / 타인: FORBIDDEN)
   if (!canPartnerAccessCampaignRecord_(caller, found.record)) {
     if (caller.isAdmin === true) {
       return {
@@ -9229,11 +9260,54 @@ function handleClonePartnerCampaign_(body) {
         error: "운영자 읽기·체험 모드에서는 제출이나 횟수 차감이 실행되지 않습니다."
       };
     }
-    return { ok: false, forbidden: true, code: "FORBIDDEN", error: "원본 캠페인을 복제할 권한이 없습니다." };
+    return {
+      ok: false,
+      forbidden: true,
+      code: "FORBIDDEN",
+      message: "원본 캠페인을 복제할 권한이 없습니다.",
+      error: "원본 캠페인을 복제할 권한이 없습니다."
+    };
   }
 
-  var srcFile = DriveApp.getFileById(sourceFileId);
-  var clonedPayload = JSON.parse(srcFile.getBlob().getDataAsString("UTF-8"));
+  // (2) 월간 이용횟수 한도 최우선 검사 (Fail-Fast: 초과 시 드라이브 0건 · 시트 0건 · 구글챗 0건)
+  if (!caller.isAdminBypass) {
+    var preCallerQuota = caller.quota || null;
+    if (!preCallerQuota || !preCallerQuota.allowed || Number(preCallerQuota.remaining) <= 0) {
+      var qMsg = (preCallerQuota && preCallerQuota.message)
+        ? preCallerQuota.message
+        : "이번 달 이용횟수를 모두 사용했습니다.";
+      return {
+        ok: false,
+        quotaExceeded: true,
+        code: "QUOTA_EXCEEDED",
+        tier: preCallerQuota ? preCallerQuota.tier : caller.tier,
+        role: caller.role,
+        channelName: caller.channelName,
+        quota: preCallerQuota,
+        message: qMsg,
+        error: qMsg,
+        ctaType: preCallerQuota ? preCallerQuota.ctaType : "UPGRADE"
+      };
+    }
+  }
+
+  // (3) 원본 5대 탭 JSON null-safe 깊은 복사
+  var srcPayload = {};
+  try {
+    var srcFile = DriveApp.getFileById(sourceFileId);
+    var rawJsonStr = srcFile.getBlob().getDataAsString("UTF-8");
+    var parsedSrc = rawJsonStr ? JSON.parse(rawJsonStr) : {};
+    srcPayload = (parsedSrc && typeof parsedSrc === "object") ? parsedSrc : {};
+  } catch (readErr) {
+    return {
+      ok: false,
+      code: "SOURCE_READ_ERROR",
+      message: "원본 캠페인 데이터를 불러오지 못했습니다.",
+      error: "원본 캠페인 데이터를 불러오지 못했습니다: " + readErr
+    };
+  }
+
+  var clonedPayload = JSON.parse(JSON.stringify(srcPayload));
   if (req.patch && typeof req.patch === "object") {
     clonedPayload = applyPartnerEditsServerSafe_(clonedPayload, req.patch);
   }
@@ -9241,14 +9315,30 @@ function handleClonePartnerCampaign_(body) {
   if (!clonedPayload.meta || typeof clonedPayload.meta !== "object") clonedPayload.meta = {};
   clonedPayload.meta.cloned_from_file_id = sourceFileId;
   clonedPayload.meta.cloned_at = formatDateKst_(new Date(), "yyyy-MM-dd HH:mm");
-  if (req.newTitle) {
-    var nt = sanitizeBannedTermServer_(cellToCleanString_(req.newTitle)).slice(0, 30);
-    if (!clonedPayload.tab1_basic_settings) clonedPayload.tab1_basic_settings = {};
-    if (!clonedPayload.tab1_landing) clonedPayload.tab1_landing = {};
-    clonedPayload.tab1_basic_settings.title_30chars = nt;
-    clonedPayload.tab1_landing.admin_title = nt;
+  clonedPayload.meta.is_clone = true;
+
+  if (!clonedPayload.tab1_basic_settings || typeof clonedPayload.tab1_basic_settings !== "object") {
+    clonedPayload.tab1_basic_settings = {};
+  }
+  if (!clonedPayload.tab1_landing || typeof clonedPayload.tab1_landing !== "object") {
+    clonedPayload.tab1_landing = {};
   }
 
+  var explicitTitle = cellToCleanString_(req.newTitle || "");
+  var origTitle = cellToCleanString_(
+    clonedPayload.tab1_landing.admin_title ||
+    clonedPayload.tab1_basic_settings.title_30chars ||
+    found.record.campaignTitle ||
+    ""
+  );
+  var finalTitle = explicitTitle
+    ? sanitizeBannedTermServer_(explicitTitle).slice(0, 30)
+    : buildClonedCampaignTitle_(origTitle, found.record.channelName || caller.channelName || "");
+
+  clonedPayload.tab1_basic_settings.title_30chars = finalTitle;
+  clonedPayload.tab1_landing.admin_title = finalTitle;
+
+  // (4) 시트/드라이브 저장 (구글챗 신규 인터뷰 접수 알림 완전 차단 + 시안검토중 상태 강제 초기화)
   var submitRes = handleSubmitCampaign_({
     action: "submit_campaign",
     userToken: req.userToken || "",
@@ -9260,11 +9350,67 @@ function handleClonePartnerCampaign_(body) {
     channelName: caller.channelName || found.record.channelName || "",
     role: caller.role,
     clonedFromFileId: sourceFileId,
+    isCloneSubmit: true,
+    skipGoogleChatAlert: true,
+    forceDraftReviewStatus: true,
+    minCreatedAtMs: found.record.createdAtMs || 0,
     payload: clonedPayload
   });
 
   if (submitRes && submitRes.ok) {
+    var newFileId = submitRes.fileId;
+    var nowMs = new Date().getTime();
+    var clonedPolicy = evaluatePartnerRevisionPolicy_({
+      settingStatus: CONFIRM_DRAFT_REVIEW,
+      settingConfirmed: false,
+      draftEditCount: 0,
+      postCompleteEditCount: 0
+    }, nowMs);
+    var authorRole = normalizeRole_(submitRes.role || caller.role, submitRes.tier || caller.tier);
+    var authorName = cellToCleanString_(caller.name || caller.kakaoNickname || "파트너");
+    var createdShort = formatDateKst_(new Date(), "yyyy-MM-dd HH:mm");
+    var clonedCard = {
+      fileId: newFileId,
+      title: finalTitle,
+      channelName: submitRes.channelName || caller.channelName || found.record.channelName || "",
+      industry: found.record.industry || "",
+      authorName: authorName,
+      authorRole: authorRole,
+      authorRoleText: authorRole + " " + authorName,
+      authorRoleBadge: (authorRole === ROLE_ADMIN ? "↳ 관리자 " : "👑 마스터 ") + authorName,
+      createdAt: createdShort,
+      updatedAt: createdShort,
+      originalCreatedAt: createdShort,
+      completedAt: "",
+      completedAtMs: 0,
+      cloudSavedAt: "",
+      month: currentMonth,
+      settingStatus: CONFIRM_DRAFT_REVIEW,
+      settingConfirmed: false,
+      settingRequestedAt: "",
+      draftEditCount: 0,
+      draftRevisionCount: 0,
+      freeDraftEditsRemaining: clonedPolicy.freeDraftEditsRemaining,
+      isPostSettingRequest: false,
+      displayStatus: mapDisplayStatusForPartner_(CONFIRM_DRAFT_REVIEW, "CONTROL", false),
+      sheetSource: "CONTROL",
+      plan: formatPlanDisplay_(submitRes.tier || caller.tier),
+      postCompleteEditCount: 0,
+      freeEditAvailable: true,
+      revisionPolicy: clonedPolicy,
+      partnerEditUrl: buildPartnerEditUrl_(newFileId),
+      hasPartnerDiff: false,
+      partnerRevisionMemo: "",
+      clonedFromFileId: sourceFileId
+    };
+    submitRes.campaignId = newFileId;
+    submitRes.campaignTitle = finalTitle;
     submitRes.clonedFromFileId = sourceFileId;
+    submitRes.settingStatus = CONFIRM_DRAFT_REVIEW;
+    submitRes.settingConfirmed = false;
+    submitRes.draftRevisionCount = 0;
+    submitRes.freeDraftEditsRemaining = clonedPolicy.freeDraftEditsRemaining;
+    submitRes.campaign = clonedCard;
   }
   return submitRes;
 }

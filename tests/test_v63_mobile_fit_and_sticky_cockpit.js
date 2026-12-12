@@ -489,8 +489,8 @@ async function run() {
   // [2] Cockpit Version Badge & Secondary Hint Updated to V6.3
   // ──────────────────────────────────────────────────────────────────────────
   logs.push('\n[2] Cockpit Version Badge & Secondary Hint V6.6 Synchronization');
-  assert(lbHtml.includes('고마워톡 조종석 <small>V7.0</small>'), 'Top-left brand badge updated to <small>V7.0</small>');
-  assert(lbHtml.includes('V7.0 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'), 'Secondary navigation hint updated to V6.9');
+  assert(lbHtml.includes('고마워톡 조종석 <small>V7.1</small>'), 'Top-left brand badge updated to <small>V7.1</small>');
+  assert(lbHtml.includes('V7.1 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'), 'Secondary navigation hint updated to V6.9');
   assert(!lbHtml.includes('<small>V6.1</small>') && !lbHtml.includes('V6.1 375px 실물 미리보기'), 'No stale visible V6.1 cockpit version badges remain');
   assert(lbHtml.includes('GOMAWARTALK_COCKPIT_SPEC') && lbHtml.includes('gmt-hitl-v5.2'), 'Preserves backward-compatible GOMAWARTALK_COCKPIT_SPEC & gmt-hitl-v5.2 schema identifiers');
 

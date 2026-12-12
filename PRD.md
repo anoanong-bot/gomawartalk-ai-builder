@@ -1898,3 +1898,22 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
   3. **조종석 `V7.0` 배지 동기화 & 자동화 회귀 검증 (`LandingBuilder.html`, `tests/`):**
      - `LandingBuilder.html` 상단 조종석 배지 및 보조 안내를 `V7.0`으로 갱신.
      - 신규 `tests/test_v70_admin_readonly_passthrough.js` **39/39 PASS** 및 `test_v54`~`test_v70` 전 15대 현행 스위트 100% PASS (`.gs` 백틱 0건, 금지어 0건, 공개 파일 API 키 0건).
+
+
+## 59. 2026-12-12 V7.1 내 캠페인 함 잔여 횟수 복구 · 토스트 줄바꿈 + '복사해 새로 만들기' 사본 복제 파이프라인 · 구글챗 오발송 차단 · 즉시 수정 진입 수리 As-Built 동기화 (`InterviewBot.html` · `Backend_Proxy.gs` · `LandingBuilder.html` · `tests/test_v71_hub_quota_and_clone_fix.js`)
+
+- **동기화 일자:** 2026-12-12
+- **핵심 구현 내역 (3대 개편):**
+  1. **`#hub-meta-bar` 이번 달 잔여 횟수 상시 노출 복구 & `.bot-toast` 자동 줄바꿈 (`InterviewBot.html`):**
+     - `#hub-meta-bar`에 `#hub-team-pill`(`PRO 팀 공유 · 채널명` 또는 `Starter · 채널명`)과 나란히 `#hub-quota-pill`을 복구(`syncHubMetaBar()`, `resolveHubQuotaCounts()`): 잔여 있음 시 `이번 달 남은 횟수 {remaining} / {limit}회`, 소진 시 `이번 달 횟수 소진 (0 / {limit}회)`(`.is-exhausted` 경고 스타일).
+     - `list_partner_campaigns` 로드 직후, 캠페인 복제 성공 직후, 시안 수정/세팅 요청 제출 직후 `applyServerAuthAndQuotaSync()`를 통해 `#hub-meta-bar`와 `#stage-welcome` 환영 말풍선 보조 안내의 잔여 횟수를 즉시 동기화.
+     - `.bot-toast`의 1줄 말줄임(`white-space: nowrap; overflow: hidden; text-overflow: ellipsis;`)을 제거하고 `white-space: normal; word-break: keep-all; overflow: visible; text-overflow: clip; line-height: 1.45; max-width: min(420px, calc(100vw - 32px)); padding: 12px 16px; border-radius: 14px;`로 교체하여 모바일 2~3줄 메시지가 잘림 없이 선명하게 표시되도록 수리.
+  2. **`복사해 새로 만들기` 에러 근본 원인 제거 & 5대 정상 파이프라인 완성 (`InterviewBot.html`, `Backend_Proxy.gs` — 백틱 0건 엄수):**
+     - **프론트 사전 확인 모달 & 0회 사전 차단 (`openHubCloneConfirmModal`, `cloneCampaignAsNew`):** `remaining > 0`이면 확인 모달(`캠페인 복사해 새로 만들기`, `[취소]`/`[복사해서 만들기]`) 노출, `remaining <= 0`이면 네트워크 호출 0건으로 소진 안내 모달 노출. 복제 요청 중 버튼 `복사 중...` 비활성화로 중복 클릭 차단.
+     - **백엔드 소유권 & 한도 최우선 검사 (Fail-Fast · 원자적 순서):** `handleClonePartnerCampaign_` 진입 직후 ① 소유권 검증(비소유 운영자 `ADMIN_READONLY_PREVIEW`, 비권한 타인 `FORBIDDEN`) ➔ ② 월간 한도 검증(`QUOTA_EXCEEDED`)을 드라이브 읽기/생성·시트 기록·웹훅보다 먼저 수행하여 초과 시 드라이브 0건 · 시트 0건 · 구글챗 0건 보장.
+     - **5대 탭 깊은 복사 · `(사본)` 명명 · 시안 상태 초기화:** `buildClonedCampaignTitle_()`로 중복 `(사본) (사본)` 방지 및 레거시 무제/`캠페인 (ID)` 항목을 null-safe하게 `{제목} (사본)`으로 명명하고 `tab1_landing`~`tab5_date_alimtalk`·`brand`·슬롯 이미지를 깊은 복사(`_partner_revision` 제거). 관제탑 시트에 `시안검토중`, `settingConfirmed: false`, `draftEditCount: 0`(무료 시안 수정 3회), `minCreatedAtMs` 최신 시각으로 기록해 `list_partner_campaigns` 최상단(인덱스 0) 즉시 조회 보장.
+     - **구글챗 `[신규 인터뷰 접수]` 오발송 완전 차단:** `handleSubmitCampaign_`에 `isCloneSubmit: true` / `skipGoogleChatAlert: true` 분기를 추가하여 사본 복제 시에는 `sendGoogleChatAlert_`를 절대 호출하지 않도록 분리(파트너가 실제 수정 요청/세팅 요청을 제출할 때만 정상 알림 발송).
+     - **복제 직후 목록 갱신 & `#stage-self-edit` 자동 진입:** 성공 응답(`{ ok: true, campaignId, campaignTitle, quota, campaign }`) 수신 즉시 `ST.hub.campaigns` 최상단 반영 + `#hub-quota-pill` 갱신 + 줄바꿈 토스트 노출 후 곧바로 `openPartnerSelfEditorByFileId(campaignId, { entrySource: 'hub' })` 자동 진입.
+  3. **조종석 `V7.1` 배지 동기화 & 자동화 회귀 검증 (`LandingBuilder.html`, `tests/`):**
+     - `LandingBuilder.html` 조종석 배지 및 보조 안내 `V7.1` 갱신, `test_v54`~`test_v70` 배지 단언 현행화.
+     - 신규 `tests/test_v71_hub_quota_and_clone_fix.js` **26/26 PASS** 및 `test_v54`~`test_v71` 전 16대 현행 스위트(V7.0 포함) 100% PASS (`.gs` 백틱 0건, 금지어 0건, 공개 파일 API 키 0건).

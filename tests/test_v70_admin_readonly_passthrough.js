@@ -739,8 +739,8 @@ async function run() {
   assert(!bannedRe.test(backendSrc) && !bannedRe.test(magnifierSrc) && !bannedRe.test(botHtml) && !bannedRe.test(lbHtml),
     'Zero forbidden words across Backend_Proxy.gs, Sheet_ControlTower_Magnifier.gs, InterviewBot.html, LandingBuilder.html');
   assert(!/AIza[0-9A-Za-z\-_]{30,}/.test(botHtml), 'Zero hardcoded Gemini API keys in public InterviewBot.html');
-  assert(lbHtml.includes('고마워톡 조종석 <small>V7.0</small>') &&
-    lbHtml.includes('🚀 V7.0 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'),
+  assert(lbHtml.includes('고마워톡 조종석 <small>V7.1</small>') &&
+    lbHtml.includes('🚀 V7.1 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'),
     'LandingBuilder.html cockpit version badge and secondary hint updated to V7.0');
 
   // Syntax check on Backend_Proxy.gs, Sheet_ControlTower_Magnifier.gs, InterviewBot.html inline script

@@ -1,11 +1,11 @@
 # 🤝 다음 세션 인수인계서 (`HANDOFF_NEXT_SESSION.md`)
 
-- **최종 갱신일시:** 2026-12-12 (KST · **V7.0 마감 완료: 운영자 전용 `?edit=` 타 파트너 시안 읽기·체험 패스스루 — 관제탑 시트 `플랜` 열(`PRO(운영자)`/`ADMIN`/`운영자`/`MASTER`/`마스터`) & GAS ScriptProperties(`ADMIN_KAKAO_IDS`) 양방향 운영자 판별 + PRO 혜택 100% 계승 + 소유권 우선(`Owner First ➔ Admin Passthrough`) + 대상 파트너 실제 쿼터·무료 수정 잔여 횟수 재현 + 백엔드 쓰기 이중 잠금(`ADMIN_READONLY_PREVIEW`) + 프론트 슬림 검수 배너(`#pe-admin-preview-banner`)·캐시 격리·단일 `[확인]` 차단 모달 + 조종석 `V7.0` 배지 동기화**)
-- **기준 버전:** Master PRD V7.0 / `InterviewBot.html` V7.0 / `LandingBuilder.html` V7.0 / `Backend_Proxy.gs` V7.0 / `Sheet_ControlTower_Magnifier.gs` V7.0 / `engines/RagInterviewEngine.js` V6.4 / `engines/ImageCapturer.js` V5.2.5 / `Proposal.html` V4.6 / `assets/gomawar-hand-only.png` V4.4.2 / `data/GomawartalkManual.js` V4.2
+- **최종 갱신일시:** 2026-12-12 (KST · **V7.1 마감 완료 (V7.0 로컬 커밋 직결 후속): `#hub-meta-bar` 이번 달 잔여 횟수 복구(`#hub-quota-pill`) · `.bot-toast` 자동 줄바꿈 수리 + `복사해 새로 만들기` 확인 모달/0회 사전 차단/백엔드 Fail-Fast 원자성(`QUOTA_EXCEEDED` 시 파일·시트·웹훅 0건)/`(사본)` 5탭 깊은 복사·`시안검토중`·무료 3회 초기화/구글챗 `[신규 인터뷰 접수]` 오발송 완전 차단/복제 직후 `#stage-self-edit` 자동 진입 완성 + 조종석 `V7.1` 배지 동기화**)
+- **기준 버전:** Master PRD V7.1 / `InterviewBot.html` V7.1 / `LandingBuilder.html` V7.1 / `Backend_Proxy.gs` V7.1 / `Sheet_ControlTower_Magnifier.gs` V7.0 / `engines/RagInterviewEngine.js` V6.4 / `engines/ImageCapturer.js` V5.2.5 / `Proposal.html` V4.6 / `assets/gomawar-hand-only.png` V4.4.2 / `data/GomawartalkManual.js` V4.2
 - **본체 프로젝트 완공 목표일:** **2026년 11월 30일(월)** *(개발 팀장님 본체 어드민 내 구글 폼·시트 연동 마감일 **12월 7일**과 별도 구분)*
 - **핵심 워크스페이스:** `c:\gomawartalk-ai-builder`
 - **실서버 배포 URL:** `https://anoanong-bot.github.io/gomawartalk-ai-builder/`
-- **코드 검증 상태:** 전 수정 파일(`Backend_Proxy.gs`, `Sheet_ControlTower_Magnifier.gs`, `InterviewBot.html`, `LandingBuilder.html`, `tests/test_v70_admin_readonly_passthrough.js` 및 현행화 스위트) 보안(`.gs` 백틱 0건, 비밀키 0건, 금지어 0건, V8 문법 통과) 통과 · **`tests/test_v70_admin_readonly_passthrough.js`(39/39 PASS)** 및 `test_v54`~`test_v70` 전 15대 현행 스위트 100% PASS · 0 FAIL
+- **코드 검증 상태:** 전 수정 파일(`Backend_Proxy.gs`, `Sheet_ControlTower_Magnifier.gs`, `InterviewBot.html`, `LandingBuilder.html`, `tests/test_v71_hub_quota_and_clone_fix.js` 및 현행화 스위트) 보안(`.gs` 백틱 0건, 비밀키 0건, 금지어 0건, V8 문법 통과) 통과 · **`tests/test_v71_hub_quota_and_clone_fix.js`(26/26 PASS)** 및 `test_v54`~`test_v71` 전 16대 현행 스위트(V7.0 39/39 포함) 100% PASS · 0 FAIL
 
 ---
 
@@ -1281,4 +1281,27 @@
 ### 다음 세션 체크리스트
 - [ ] **1순위 (GitHub Pages 배포 & 모바일 실기기 육안 점검) — `Push origin` 후 모바일(360~390px)에서 `#stage-self-edit` Pro 카드 미노출, 초기 로딩바(`18%→100%`) 부드러운 전환, `'썸네일'`/`'신청페이지'` 공통 타이틀 정렬, 3단·4단 스크롤 후 `[보기 ↔ 수정]` 전환 시 동일 영역 즉시 정렬 육안 확인**
 - [ ] **2순위 (GAS 실서버 배포 상태 확인) — Apps Script에 V6.4 `Backend_Proxy.gs` 및 `Sheet_ControlTower_Magnifier.gs` 최신 배포 반영 및 메모 단독 제출·`request_admin_setting` 실서버 검증**
+- [ ] **3순위 — Wave 1 외부 스토어 공식 앱(Track B) 착수 준비**
+
+---
+
+## 48. [2026-12-12 V7.0 + V7.1 마감 완료] 운영자 `?edit=` 읽기·체험 패스스루(V7.0) + 내 캠페인 함 잔여 횟수 복구·토스트 줄바꿈·'복사해 새로 만들기' 파이프라인 완전 수리(V7.1) (`InterviewBot.html` · `Backend_Proxy.gs` · `Sheet_ControlTower_Magnifier.gs` · `LandingBuilder.html` · `tests/test_v70_admin_readonly_passthrough.js` · `tests/test_v71_hub_quota_and_clone_fix.js`)
+
+### 완료된 기능
+- **V7.0 운영자 전용 `?edit=` 타 파트너 시안 읽기·체험 패스스루 (`4cd37e7`):**
+  - 관제탑 시트(`파트너캠페인관제탑` / `고마워톡_통합관제탑`) **F열(`플랜`)**에 `PRO(운영자)`(또는 `ADMIN`/`운영자`/`MASTER`/`마스터` 포함) 입력 또는 GAS ScriptProperties `ADMIN_KAKAO_IDS` 등록으로 운영자 판별 + PRO 혜택 100% 계승.
+  - 본인/팀 소유 우선(`Owner First ➔ Admin Passthrough`), 비소유 타 파트너 `?edit=` 시 `adminPreview: true` 읽기·체험 모드 진입 + `#pe-admin-preview-banner` 표시 + 쓰기 이중 잠금(`ADMIN_READONLY_PREVIEW`) + 캐시 격리.
+- **V7.1 `#hub-meta-bar` 잔여 횟수 복구 & `.bot-toast` 자동 줄바꿈 (`InterviewBot.html`):**
+  - `#hub-meta-bar`에 `#hub-quota-pill` 복구(`이번 달 남은 횟수 N / M회` / 소진 시 `이번 달 횟수 소진 (0 / M회)` `.is-exhausted`), `list_partner_campaigns`·복제·수정/세팅요청 제출 직후 `#hub-meta-bar` 및 `#stage-welcome` 즉시 동기화.
+  - `.bot-toast` 1줄 말줄임 제거 ➔ `white-space: normal; word-break: keep-all; overflow: visible; text-overflow: clip; line-height: 1.45; max-width: min(420px, calc(100vw - 32px)); padding: 12px 16px; border-radius: 14px;` 적용.
+- **V7.1 `복사해 새로 만들기` 근본 수리 & 구글챗 오발송 차단 (`InterviewBot.html`, `Backend_Proxy.gs`):**
+  - 프론트 확인 모달(`캠페인 복사해 새로 만들기`) 및 `remaining <= 0` 0회 네트워크 사전 차단 + 요청 중 `복사 중...` 버튼 잠금.
+  - 백엔드 `handleClonePartnerCampaign_`에서 ① 소유권/운영자 검증 ➔ ② 월간 한도 Fail-Fast(`QUOTA_EXCEEDED`, 드라이브 0건·시트 0건·구글챗 0건) ➔ ③ `buildClonedCampaignTitle_`(중복 `(사본)` 방지·무제 null-safe) + 5대 탭 깊은 복사 + `시안검토중`/`settingConfirmed: false`/무료 3회 초기화 ➔ ④ `isCloneSubmit: true` / `skipGoogleChatAlert: true`로 관제탑 구글챗 `[신규 인터뷰 접수]` 오발송 완전 차단.
+  - 복제 성공 직후 `ST.hub.campaigns` 최상단 갱신 + 줄바꿈 토스트 + 새 사본 `campaignId`의 `#stage-self-edit`(`entrySource: 'hub'`) 자동 진입.
+- **조종석 `V7.1` 배지 갱신 & 회귀 검증:**
+  - `LandingBuilder.html` `V7.1` 배지 갱신, `test_v71_hub_quota_and_clone_fix.js` **26/26 PASS**, `test_v70_admin_readonly_passthrough.js` **39/39 PASS**, `test_v54`~`test_v71` 전 16대 현행 스위트 100% PASS (`.gs` 백틱 0건, 금지어 0건, API 키 노출 0건).
+
+### 다음 세션 체크리스트
+- [ ] **1순위 (V7.0 + V7.1 일괄 배포) — `git push origin master`로 GitHub Pages 배포 + Apps Script에 `Backend_Proxy.gs`·`Sheet_ControlTower_Magnifier.gs` 반영 후 웹앱 새 버전 배포**
+- [ ] **2순위 (실서버 검증) — ① 관제탑 시트(`파트너캠페인관제탑`) F열(`플랜`)에 `PRO(운영자)` 입력 후 타 파트너 `?edit=` 읽기·체험 모드 확인 ② `#stage-hub` 잔여 횟수 배지·토스트 줄바꿈·`복사해 새로 만들기` 사본 생성 & 구글챗 미발송 & `#stage-self-edit` 자동 진입 확인**
 - [ ] **3순위 — Wave 1 외부 스토어 공식 앱(Track B) 착수 준비**

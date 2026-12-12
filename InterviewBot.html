@@ -7070,7 +7070,7 @@ html.flag-hide-final-photo #stage4-photo-card,
   background: #F1F5F9;
 }
 #stage-self-edit .pe-mirror-wrap {
-  padding-bottom: 180px;
+  padding-bottom: 240px;
 }
 #stage-welcome, #stage-hub, #stage-self-edit {
   width: 100%;
@@ -7465,12 +7465,29 @@ html.flag-hide-final-photo #stage4-photo-card,
 .pe-kk-body { padding: 12px; font-size: 13.5px; color: #0F172A; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
 .pe-kk-btns { padding: 0 12px 12px; display: flex; flex-direction: column; gap: 6px; }
 .pe-kk-btn-locked { padding: 8px 10px; border-radius: 8px; background: #F1F5F9; color: #475569; font-size: 13px; font-weight: 700; text-align: center; border: 1px solid #E2E8F0; }
-.pe-photo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-@media (max-width: 560px) { .pe-photo-grid { grid-template-columns: 1fr; } }
-.pe-photo-card { background: #F8FAFC; border: 1.5px solid #E2E8F0; border-radius: 13px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
-.pe-photo-preview { width: 100%; height: 150px; border-radius: 10px; background: #E2E8F0; object-fit: cover; display: flex; align-items: center; justify-content: center; color: #64748B; font-size: 13.5px; font-weight: 700; overflow: hidden; }
-.pe-photo-preview img { width: 100%; height: 100%; object-fit: cover; }
-.pe-photo-upload-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px; border-radius: 10px; background: #FFFFFF; border: 1.5px solid #2563EB; color: #1D4ED8; font-size: 14px; font-weight: 800; cursor: pointer; }
+.pe-slot-card { display: flex; align-items: center; gap: 10px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 8px 10px; margin-bottom: 12px; }
+.pe-slot-thumb { width: 64px; height: 64px; flex: 0 0 64px; border-radius: 10px; background: #E2E8F0; overflow: hidden; display: flex; align-items: center; justify-content: center; color: #64748B; font-size: 11px; font-weight: 700; text-align: center; }
+.pe-slot-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pe-slot-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.pe-slot-name { font-size: 14px; font-weight: 800; color: #0F172A; }
+.pe-slot-hint { font-size: 12px; color: #64748B; line-height: 1.35; }
+.pe-slot-btn { flex: 0 0 auto; min-height: 36px; padding: 0 14px; border-radius: 9px; background: #182232; border: 1px solid #CBD5E1; color: #FFFFFF; font-size: 13px; font-weight: 700; font-family: inherit; cursor: pointer; }
+.pe-slot-btn:hover { background: #111827; }
+/* V7.3 2단 스티키 고마워톡 하단 신청 바 + ^ 캠페인 정보 바텀시트 (탭 1 보기 모드 전용) */
+#pe-gmt-preview-bar { background: #FFFFFF; border-top: 1px solid #E5E7EB; padding: 8px 12px; display: flex; align-items: center; gap: 10px; }
+#pe-gmt-preview-bar[hidden], #pe-gmt-info-drawer[hidden] { display: none !important; }
+#btn-pe-gmt-info-toggle { width: 44px; height: 44px; flex: 0 0 44px; border-radius: 50%; background: #FFFFFF; border: 1px solid #E2E8F0; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; color: #334155; }
+#btn-pe-gmt-cta-preview { position: relative; flex: 1; height: 46px; border: none; border-radius: 10px; background: #7C3AED; color: #FFFFFF; font-weight: 700; font-size: 15px; font-family: inherit; cursor: pointer; }
+.pe-gmt-kakao-badge { position: absolute; top: -10px; right: 8px; display: inline-flex; align-items: center; gap: 3px; background: #FEE500; color: #191919; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 2px 8px; line-height: 1.4; }
+#pe-gmt-info-drawer { background: #FFFFFF; border-radius: 18px 18px 0 0; border-top: 1px solid #E2E8F0; box-shadow: 0 -8px 24px rgba(15,23,42,0.08); padding: 10px 16px 14px; }
+.pe-gmt-handle { width: 40px; height: 4px; border-radius: 999px; background: #E2E8F0; margin: 0 auto 12px; }
+.pe-gmt-drawer-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pe-gmt-drawer-title { font-size: 16px; font-weight: 800; color: #0F172A; word-break: keep-all; }
+.pe-gmt-drawer-close { border: none; background: transparent; font-size: 18px; color: #64748B; cursor: pointer; padding: 4px 8px; }
+.pe-gmt-drawer-meta { color: #64748B; font-size: 12.5px; margin: 6px 0 12px; }
+.pe-gmt-drawer-actions { display: flex; align-items: center; justify-content: space-around; border-top: 1px solid #F1F5F9; padding-top: 10px; }
+.pe-gmt-drawer-actions button { display: inline-flex; align-items: center; gap: 5px; border: none; background: transparent; color: #475569; font-size: 13px; font-family: inherit; cursor: pointer; }
+.pe-gmt-drawer-sep { color: #CBD5E1; }
 /* V6.5 접이식 요청 메모 아코디언 & 하단 고정 단일 스마트 버튼(Smart CTA) */
 .pe-memo-accordion { margin-top: 14px; background: #F9FAFB; border: 1px solid #E5E7EB; border-radius: 12px; overflow: hidden; }
 .pe-memo-acc-trigger { width: 100%; min-height: 46px; padding: 11px 14px; border: none; background: transparent; display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; font-family: inherit; text-align: left; }
@@ -7884,7 +7901,6 @@ html.flag-hide-final-photo #stage4-photo-card,
           </div>
           <div class="pe-section pe-edit-pane" id="pe-edit-tab1" hidden>
             <div id="pe-sec-landing"></div>
-            <div id="pe-sec-photos"></div>
           </div>
 
           <div class="pe-section pe-preview-pane" id="pe-preview-tab2" hidden></div>
@@ -7924,7 +7940,30 @@ html.flag-hide-final-photo #stage4-photo-card,
           </div>
 
           <div class="pe-bottom-action-bar" id="pe-bottom-action-bar">
-            <button type="button" class="pe-smart-cta is-primary" id="btn-pe-smart-cta" data-cta-action="request_setting">이대로 세팅 요청하기</button>
+            <div id="pe-gmt-info-drawer" role="dialog" aria-label="캠페인 기본 정보" hidden>
+              <div class="pe-gmt-handle"></div>
+              <div class="pe-gmt-drawer-head">
+                <div class="pe-gmt-drawer-title" id="pe-gmt-drawer-title"></div>
+                <button type="button" class="pe-gmt-drawer-close" id="btn-pe-gmt-drawer-close" aria-label="닫기">✕</button>
+              </div>
+              <div class="pe-gmt-drawer-meta" id="pe-gmt-drawer-meta"></div>
+              <div class="pe-gmt-drawer-actions">
+                <button type="button" data-pe-gmt-menu="like"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>좋아요</button>
+                <span class="pe-gmt-drawer-sep">|</span>
+                <button type="button" data-pe-gmt-menu="comment"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>댓글</button>
+                <span class="pe-gmt-drawer-sep">|</span>
+                <button type="button" data-pe-gmt-menu="share"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>공유</button>
+                <span class="pe-gmt-drawer-sep">|</span>
+                <button type="button" data-pe-gmt-menu="report"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22V4M4 4h13l-2 4 2 4H4"/></svg>신고</button>
+              </div>
+            </div>
+            <div id="pe-gmt-preview-bar" hidden>
+              <button type="button" id="btn-pe-gmt-info-toggle" aria-expanded="false" aria-label="캠페인 정보 열기"><svg id="pe-gmt-toggle-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button>
+              <button type="button" id="btn-pe-gmt-cta-preview"><span class="pe-gmt-kakao-badge"><svg width="11" height="11" viewBox="0 0 24 24" fill="#191919"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.8 5.3 4.6 6.7L5.6 21l4.1-2.3c.7.1 1.5.2 2.3.2 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg>카카오 로그인</span><span id="pe-gmt-cta-label">무료 신청하기</span></button>
+            </div>
+            <div id="pe-sticky-footer">
+              <button type="button" class="pe-smart-cta is-primary" id="btn-pe-smart-cta" data-cta-action="request_setting">이대로 세팅 요청하기</button>
+            </div>
           </div>
         </div>
       </section>
@@ -20643,6 +20682,7 @@ function setPartnerEditViewMode(mode, opts) {
     }
   }
   updatePartnerSmartCta();
+  syncPartnerGmtPreviewBar();
 }
 
 function switchPartnerEditTab(tabKey) {
@@ -20835,22 +20875,22 @@ function renderPartnerSelfEditor() {
     $('#pe-sec-landing').innerHTML =
       '<div class="pe-common-section-title is-thumb" id="pe-edit-title-thumb" data-pe-edit-anchor="thumb" data-pe-section="thumb">썸네일</div>' +
       '<details class="pe-acc-card" data-pe-edit-anchor="thumb" data-pe-section="thumb" open>' +
-        '<summary class="pe-acc-summary">썸네일 · 기본 제목</summary>' +
+        '<summary class="pe-acc-summary">썸네일 · 카톡 공유</summary>' +
         '<div class="pe-acc-body">' +
+          '<div class="pe-slot-host" data-pe-photo-slot="thumb"></div>' +
           '<div class="pe-field">' +
-            '<div class="pe-label-row"><label for="pe-admin-title">신청페이지 타이틀 (30자 제한)</label><span class="pe-guide" id="pe-admin-title-cnt">' + adminTitle.length + ' / 30자</span></div>' +
+            '<div class="pe-label-row"><label for="pe-admin-title">타이틀 (30자 제한)</label><span class="pe-guide" id="pe-admin-title-cnt">' + adminTitle.length + ' / 30자</span></div>' +
             '<input type="text" class="pe-input" id="pe-admin-title" maxlength="30" value="' + esc(adminTitle) + '" placeholder="최대 30자 이내로 입력">' +
           '</div>' +
-          '<div class="pe-field"><div class="pe-label-row"><label for="pe-t1-desc">신청페이지 요약 설명</label><span class="pe-guide">모바일 권장 40자 이내</span></div>' +
+          '<div class="pe-field"><div class="pe-label-row"><label for="pe-t1-desc">설명문구</label><span class="pe-guide">카톡 공유 카드 제목 아래에 보이는 설명</span></div>' +
             '<input type="text" class="pe-input" id="pe-t1-desc" value="' + esc(t1.description || '') + '"></div>' +
-          '<div class="pe-field"><div class="pe-label-row"><label for="pe-t1-apply">신청 버튼 문구</label><span class="pe-guide">권장 14자 이내</span></div>' +
-            '<input type="text" class="pe-input" id="pe-t1-apply" value="' + esc(t1.apply_btn_text || '무료 신청하기') + '"></div>' +
         '</div>' +
       '</details>' +
       '<div class="pe-common-section-title is-landing" id="pe-edit-title-landing" data-pe-edit-anchor="landing">신청페이지</div>' +
       '<details class="pe-acc-card" data-pe-edit-anchor="block1" data-pe-section="sec1">' +
         '<summary class="pe-acc-summary">1단 · 첫 화면</summary>' +
         '<div class="pe-acc-body">' +
+          '<div class="pe-slot-host" data-pe-photo-slot="block1"></div>' +
           '<div class="pe-field"><div class="pe-label-row"><label for="pe-b1-tag">첫 화면 상단 배지</label><span class="pe-guide">권장 18자 이내</span></div>' +
             '<input type="text" class="pe-input" id="pe-b1-tag" value="' + esc(b1.tag || thumb.badge || '') + '"></div>' +
           '<div class="pe-field"><div class="pe-label-row"><label for="pe-b1-title">첫 화면 대제목</label><span class="pe-guide">모바일 2줄 권장 (26자 이내)</span></div>' +
@@ -20877,6 +20917,7 @@ function renderPartnerSelfEditor() {
       '<details class="pe-acc-card" data-pe-edit-anchor="block3" data-pe-section="sec3">' +
         '<summary class="pe-acc-summary">3단 · 핵심 포인트</summary>' +
         '<div class="pe-acc-body">' +
+          '<div class="pe-slot-host" data-pe-photo-slot="block3"></div>' +
           '<div class="pe-field"><div class="pe-label-row"><label for="pe-b3-title">3단 제목</label></div>' +
             '<input type="text" class="pe-input" id="pe-b3-title" value="' + esc(b3.title || '') + '"></div>' +
           b3Points.map((pt, idx) =>
@@ -20888,6 +20929,7 @@ function renderPartnerSelfEditor() {
       '<details class="pe-acc-card" data-pe-edit-anchor="block4" data-pe-section="sec4">' +
         '<summary class="pe-acc-summary">4단 · 브랜드 소개</summary>' +
         '<div class="pe-acc-body">' +
+          '<div class="pe-slot-host" data-pe-photo-slot="block4"></div>' +
           '<div class="pe-field"><div class="pe-label-row"><label for="pe-b4-title">4단 제목</label></div>' +
             '<input type="text" class="pe-input" id="pe-b4-title" value="' + esc(b4.title || '') + '"></div>' +
           '<div class="pe-field"><div class="pe-label-row"><label for="pe-b4-name">브랜드 · 대표자명</label></div>' +
@@ -20909,6 +20951,8 @@ function renderPartnerSelfEditor() {
             '<textarea class="pe-textarea" id="pe-b5-notice" rows="2">' + esc(b5.notice || '') + '</textarea></div>' +
           '<div class="pe-field"><div class="pe-label-row"><label for="pe-b5-arrow">하단 행동 유도 문구</label></div>' +
             '<input type="text" class="pe-input" id="pe-b5-arrow" value="' + esc(b5.arrow_text || '') + '"></div>' +
+          '<div class="pe-field"><div class="pe-label-row"><label for="pe-t1-apply">하단 신청 버튼 문구</label><span class="pe-guide">권장 14자 이내</span></div>' +
+            '<input type="text" class="pe-input" id="pe-t1-apply" value="' + esc(t1.apply_btn_text || '무료 신청하기') + '"></div>' +
         '</div>' +
       '</details>';
 
@@ -20987,33 +21031,74 @@ function renderPartnerSelfEditor() {
 }
 
 function renderPartnerSelfEditPhotos() {
-  const box = $('#pe-sec-photos');
-  if (!box) return;
   const c = ST.selfEdit.campaign || {};
   const thumb = (c.tab1_basic_settings && c.tab1_basic_settings.thumbnail_500x280) || {};
   const blocks = (c.tab2_landing_content && Array.isArray(c.tab2_landing_content.blocks_1000px)) ? c.tab2_landing_content.blocks_1000px : [];
   const blk = n => blocks.find(b => b && Number(b.step) === n) || blocks[n - 1] || {};
+  const rp = ST.selfEdit.replacedPhotos || {};
   const photoDefs = [
-    { key: 'block4', label: '대표 프로필 사진 (4단)', current: ST.selfEdit.replacedPhotos.block4 || blk(4).visual_image || '' },
-    { key: 'block1', label: '메인 대표 실사 사진 (1단)', current: ST.selfEdit.replacedPhotos.block1 || blk(1).visual_image || '' },
-    { key: 'thumb', label: '공유 썸네일 사진', current: ST.selfEdit.replacedPhotos.thumb || thumb.visual_image || '' },
-    { key: 'block3', label: '서비스·현장 실사 사진 (3단)', current: ST.selfEdit.replacedPhotos.block3 || blk(3).visual_image || '' }
+    { key: 'thumb', label: '공유 썸네일 사진', hint: '카톡 링크 공유 시 보이는 사진', current: rp.thumb || thumb.visual_image || '' },
+    { key: 'block1', label: '1단 첫 화면 사진', hint: '신청페이지 맨 위 대표 사진', current: rp.block1 || blk(1).visual_image || '' },
+    { key: 'block3', label: '3단 핵심 포인트 사진', hint: '상품·서비스·현장 소개 사진', current: rp.block3 || blk(3).visual_image || '' },
+    { key: 'block4', label: '4단 브랜드 소개 사진', hint: '매장·브랜드·운영자 소개 사진', current: rp.block4 || blk(4).visual_image || '' }
   ];
-  box.innerHTML =
-    '<div class="pe-card" data-pe-edit-anchor="photos">' +
-      '<h4 class="pe-card-title"><span>본인 실사 사진 직접 교체</span><span class="pe-guide">업로드 시 자동 리사이징·압축</span></h4>' +
-      '<div class="pe-photo-grid">' +
-        photoDefs.map(pd =>
-          '<div class="pe-photo-card">' +
-            '<div style="font-size:14.5px;font-weight:800;color:#0F172A">' + esc(pd.label) + '</div>' +
-            '<div class="pe-photo-preview">' +
-              (pd.current ? ('<img src="' + esc(pd.current) + '" alt="' + esc(pd.label) + '">') : '<span>등록된 사진 없음</span>') +
-            '</div>' +
-            '<button type="button" class="pe-photo-upload-btn" data-pe-photo-pick="' + esc(pd.key) + '">새 사진으로 교체</button>' +
-          '</div>'
-        ).join('') +
-      '</div>' +
-    '</div>';
+  photoDefs.forEach(pd => {
+    const host = document.querySelector('[data-pe-photo-slot="' + pd.key + '"]');
+    if (!host) return;
+    host.innerHTML =
+      '<div class="pe-slot-card" data-pe-slot-card="' + esc(pd.key) + '">' +
+        '<div class="pe-slot-thumb">' +
+          (pd.current ? ('<img src="' + esc(pd.current) + '" alt="' + esc(pd.label) + '">') : '<span>사진 없음</span>') +
+        '</div>' +
+        '<div class="pe-slot-info"><div class="pe-slot-name">' + esc(pd.label) + '</div><div class="pe-slot-hint">' + esc(pd.hint) + '</div></div>' +
+        '<button type="button" class="pe-slot-btn" data-pe-photo-pick="' + esc(pd.key) + '">사진 교체</button>' +
+      '</div>';
+  });
+}
+
+/* V7.3 2단 스티키 고마워톡 하단 신청 바 + ^ 캠페인 정보 바텀시트 */
+function formatPartnerGmtDate(d) {
+  const dt = d || new Date();
+  const pad = n => String(n).padStart(2, '0');
+  return dt.getFullYear() + '. ' + pad(dt.getMonth() + 1) + '. ' + pad(dt.getDate());
+}
+
+function setPartnerGmtInfoDrawer(open) {
+  const drawer = $('#pe-gmt-info-drawer');
+  const toggle = $('#btn-pe-gmt-info-toggle');
+  const icon = $('#pe-gmt-toggle-icon');
+  const willOpen = !!open;
+  if (ST.selfEdit) ST.selfEdit.gmtInfoOpen = willOpen;
+  if (drawer) drawer.hidden = !willOpen;
+  if (toggle) {
+    toggle.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    toggle.setAttribute('aria-label', willOpen ? '캠페인 정보 닫기' : '캠페인 정보 열기');
+    toggle.dataset.state = willOpen ? 'open' : 'closed';
+  }
+  if (icon) icon.innerHTML = willOpen ? '<path d="M6 9l6 6 6-6"/>' : '<path d="M6 15l6-6 6 6"/>';
+}
+
+function syncPartnerGmtPreviewBar() {
+  const bar = $('#pe-gmt-preview-bar');
+  if (!bar) return false;
+  const se = ST.selfEdit || {};
+  const visible = (normalizePartnerEditTabKey(se.activeTab) === 'tab1') && (se.viewMode !== 'edit');
+  const c = se.campaign || {};
+  const t1 = c.tab1_basic_settings || {};
+  const t1L = c.tab1_landing || {};
+  const ctaInp = $('#pe-t1-apply');
+  const titleInp = $('#pe-admin-title');
+  const ctaText = String(ctaInp ? ctaInp.value : (t1.apply_btn_text || '')).trim() || '무료 신청하기';
+  const titleText = String(titleInp ? titleInp.value : (t1L.admin_title || t1.title_30chars || '')).trim() || '캠페인';
+  const lbl = $('#pe-gmt-cta-label');
+  if (lbl) lbl.textContent = ctaText;
+  const dTitle = $('#pe-gmt-drawer-title');
+  if (dTitle) dTitle.textContent = titleText;
+  const dMeta = $('#pe-gmt-drawer-meta');
+  if (dMeta) dMeta.textContent = '조회수 0회 · 신청자 0명 · ' + formatPartnerGmtDate();
+  if (!visible || !se.gmtInfoOpen) setPartnerGmtInfoDrawer(false);
+  bar.hidden = !visible;
+  return visible;
 }
 
 function collectPartnerSelfEditPatch() {
@@ -21705,10 +21790,14 @@ if ($('#pe-editor-body')) {
 if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
   window.addEventListener('message', handlePartnerPreviewIframeMessage);
 }
-if ($('#pe-sec-photos')) {
-  $('#pe-sec-photos').addEventListener('click', e => {
+if ($('#pe-sec-landing')) {
+  $('#pe-sec-landing').addEventListener('click', e => {
     const pBtn = e.target && e.target.closest && e.target.closest('[data-pe-photo-pick]');
     if (pBtn) {
+      if (ST.selfEdit && ST.selfEdit.adminPreview) {
+        openAdminReadOnlyPreviewModal();
+        return;
+      }
       ST.selfEdit.pendingPhotoKey = pBtn.dataset.pePhotoPick;
       if ($('#pe-photo-file-input')) $('#pe-photo-file-input').click();
     }
@@ -21718,6 +21807,10 @@ if ($('#pe-photo-file-input')) {
   $('#pe-photo-file-input').addEventListener('change', async e => {
     const f = e.target.files && e.target.files[0];
     e.target.value = '';
+    if (ST.selfEdit && ST.selfEdit.adminPreview) {
+      openAdminReadOnlyPreviewModal();
+      return;
+    }
     if (!f || !ST.selfEdit.pendingPhotoKey) return;
     try {
       const res = await compressImageOnCanvas(f, 1200, 0.84, false);
@@ -21732,6 +21825,25 @@ if ($('#pe-photo-file-input')) {
   });
 }
 if ($('#btn-pe-smart-cta')) $('#btn-pe-smart-cta').onclick = () => handlePartnerSmartCtaClick();
+if ($('#btn-pe-gmt-info-toggle')) {
+  $('#btn-pe-gmt-info-toggle').onclick = () => setPartnerGmtInfoDrawer(!(ST.selfEdit && ST.selfEdit.gmtInfoOpen));
+}
+if ($('#btn-pe-gmt-drawer-close')) $('#btn-pe-gmt-drawer-close').onclick = () => setPartnerGmtInfoDrawer(false);
+if ($('#btn-pe-gmt-cta-preview')) {
+  $('#btn-pe-gmt-cta-preview').onclick = e => {
+    if (e && e.preventDefault) e.preventDefault();
+    showBotToast('실제 고객이 눌러 카카오로 3초 신청하는 버튼 미리보기입니다.');
+  };
+}
+if ($('#pe-gmt-info-drawer')) {
+  $('#pe-gmt-info-drawer').addEventListener('click', e => {
+    const m = e.target && e.target.closest && e.target.closest('[data-pe-gmt-menu]');
+    if (m) showBotToast('고객 화면에 표시되는 기본 메뉴 미리보기입니다.');
+  });
+}
+if ($('#pe-editor-body')) {
+  $('#pe-editor-body').addEventListener('input', () => syncPartnerGmtPreviewBar());
+}
 if ($('#btn-pe-modal-cancel')) $('#btn-pe-modal-cancel').onclick = () => { if ($('#pe-paid-confirm-modal')) $('#pe-paid-confirm-modal').hidden = true; };
 if ($('#btn-pe-modal-confirm')) {
   $('#btn-pe-modal-confirm').onclick = () => {
@@ -21844,6 +21956,9 @@ window.BOT = {
   switchPartnerEditTab,
   normalizePartnerEditTabKey,
   setPartnerEditViewMode,
+  setPartnerGmtInfoDrawer,
+  syncPartnerGmtPreviewBar,
+  renderPartnerSelfEditPhotos,
   startPartnerMirrorLoadingBar,
   updatePartnerMirrorLoadingBar,
   advancePartnerMirrorLoadingBar,

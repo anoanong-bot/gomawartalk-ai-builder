@@ -60,7 +60,7 @@ assert(
 );
 
 assert(
-  IB_HTML.includes('<summary class="pe-acc-summary">썸네일 · 기본 제목</summary>') &&
+  IB_HTML.includes('<summary class="pe-acc-summary">썸네일 · 카톡 공유</summary>') &&
   STANDARD_LABELS.every(lbl => IB_HTML.includes('<summary class="pe-acc-summary">' + lbl + '</summary>')),
   'InterviewBot.html Tab 1 edit accordions match all 6 universal section names 1:1'
 );
@@ -181,8 +181,8 @@ assert(
 console.log('\n[5] V6.9 Version Badge, Forbidden Word & Security Checks');
 
 assert(
-  LB_HTML.includes('<small>V7.2</small>') &&
-  LB_HTML.includes('🚀 V7.2 375px 실물 미리보기'),
+  LB_HTML.includes('<small>V7.3</small>') &&
+  LB_HTML.includes('🚀 V7.3 375px 실물 미리보기'),
   'LandingBuilder.html updates cockpit version badge and secondary hint to V6.9'
 );
 

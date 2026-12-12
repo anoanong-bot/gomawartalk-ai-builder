@@ -1199,7 +1199,7 @@ body.embed-partner-preview #tab1-thumb-card .card-b,
 body.embed-partner-preview .tab1-preview-stage{padding:0!important;background:transparent!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:0!important;width:100%!important;max-width:100%!important;min-width:0!important;overflow-x:hidden!important;box-sizing:border-box!important}
 body.embed-partner-preview .thumb-frame{position:relative!important;max-width:100%!important;border-radius:14px!important;overflow:hidden!important;box-shadow:0 8px 22px rgba(15,23,42,.12)!important;border:1px solid #E2E8F0!important;cursor:default!important;pointer-events:none!important;margin:0 auto!important;box-sizing:border-box!important;flex-shrink:0!important}
 body.embed-partner-preview #thumb{position:absolute!important;top:0!important;left:0!important;transform-origin:top left!important;pointer-events:none!important}
-body.embed-partner-preview #lz{max-width:100%!important;border-radius:16px!important;overflow:hidden!important;box-shadow:0 8px 26px rgba(15,23,42,.10)!important;border:1px solid #E2E8F0!important;margin:0 auto!important;box-sizing:border-box!important}
+body.embed-partner-preview #lz{max-width:100%!important;border-radius:0 0 16px 16px!important;overflow:hidden!important;box-shadow:0 8px 26px rgba(15,23,42,.10)!important;border:1px solid #E2E8F0!important;border-top:none!important;margin:0 auto!important;box-sizing:border-box!important}
 body.embed-partner-preview #lc,
 body.embed-partner-preview #lc *,
 body.embed-partner-preview #thumb,
@@ -1207,6 +1207,23 @@ body.embed-partner-preview #thumb *{pointer-events:none!important;user-select:no
 body.embed-partner-preview .ed:hover,
 body.embed-partner-preview .ed:focus,
 body.embed-partner-preview .lb:hover{outline:none!important;box-shadow:none!important;background-color:inherit}
+/* ═════════ V7.3 실물 미리보기: 카톡 공유 카드 · 연결 브릿지 · 상단 브랜드 헤더 (embed 전용 · PNG 캡처 대상 바깥) ═════════ */
+.pe-kk-meta,.pe-bridge,.pe-app-header{display:none}
+body.embed-partner-preview .pe-kk-chat{display:block!important;background:#B2C7D9;padding:16px;border-radius:16px;box-sizing:border-box;width:100%;max-width:375px;margin:0 auto}
+body.embed-partner-preview .pe-kk-card{background:#FFFFFF;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(15,23,42,0.08)}
+body.embed-partner-preview .pe-kk-card .thumb-frame{border-radius:0!important;border:none!important;box-shadow:none!important;margin:0!important}
+body.embed-partner-preview .pe-kk-meta{display:block!important;background:#FFFFFF;padding:12px 14px;font-family:'Pretendard Variable','Pretendard',-apple-system,BlinkMacSystemFont,'Malgun Gothic',sans-serif;text-align:left}
+body.embed-partner-preview .pe-kk-title{font-size:14.5px;font-weight:800;color:#111827;line-height:1.4;word-break:keep-all}
+body.embed-partner-preview .pe-kk-desc{color:#64748B;font-size:13px;line-height:1.45;margin-top:3px}
+body.embed-partner-preview .pe-kk-domain{color:#94A3B8;font-size:11.5px;margin-top:6px}
+body.embed-partner-preview .pe-bridge{display:flex!important;align-items:center;justify-content:center;gap:8px;width:100%;max-width:375px;margin:10px auto;padding:8px 12px;background:#F1F5F9;border-radius:12px;box-sizing:border-box;font-family:'Pretendard Variable','Pretendard',-apple-system,BlinkMacSystemFont,'Malgun Gothic',sans-serif;font-size:12.5px;font-weight:700;color:#475569}
+body.embed-partner-preview .pe-bridge-arrow{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#182232;color:#fff;font-size:14px;font-weight:800;flex-shrink:0}
+body.embed-partner-preview .pe-app-header{display:flex!important;height:48px;background:#FFFFFF;border-bottom:1px solid #F1F5F9;padding:0 16px;align-items:center;justify-content:space-between;box-sizing:border-box;width:100%;max-width:375px;margin:0 auto;border:1px solid #E2E8F0;border-bottom:1px solid #F1F5F9;border-radius:16px 16px 0 0;font-family:'Pretendard Variable','Pretendard',-apple-system,BlinkMacSystemFont,'Malgun Gothic',sans-serif}
+body.embed-partner-preview .pe-app-left{display:inline-flex;align-items:center;gap:8px;min-width:0}
+body.embed-partner-preview .pe-app-logo{width:22px;height:22px;border-radius:6px;object-fit:cover;flex-shrink:0}
+body.embed-partner-preview .pe-app-logo[hidden]{display:none!important}
+body.embed-partner-preview .pe-app-brand{font-size:14.5px;font-weight:800;color:#111827;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:75%}
+body.embed-partner-preview .pe-app-profile{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:#F1F5F9;flex-shrink:0}
 </style>
 </head>
 <body>
@@ -1216,7 +1233,7 @@ body.embed-partner-preview .lb:hover{outline:none!important;box-shadow:none!impo
   <div class="nav-row-primary">
     <div class="nav-left">
       <div class="brand">
-        <span class="brand-mark">🎯</span>고마워톡 조종석 <small>V7.2</small>
+        <span class="brand-mark">🎯</span>고마워톡 조종석 <small>V7.3</small>
       </div>
       <button type="button" class="side-toggle-btn" id="btn-toggle-sidebar" data-act="toggle-sidebar" aria-expanded="true" title="좌측 패널 접기/펼치기 (Ctrl + \)">◀ 패널 접기</button>
       <div class="menus">
@@ -1234,7 +1251,7 @@ body.embed-partner-preview .lb:hover{outline:none!important;box-shadow:none!impo
     </div>
   </div>
   <div class="nav-row-secondary">
-    <span class="nav-secondary-hint">🚀 V7.2 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링</span>
+    <span class="nav-secondary-hint">🚀 V7.3 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링</span>
     <div class="nav-right">
       <button class="nbtn" id="btn-ai-cfg" data-act="ai-cfg-open" title="로컬 Gemini API Key 또는 Backend Proxy 설정 (인터뷰 봇과 자동 공유)">🔑 AI 엔진</button>
       <button class="wz-pill" id="nav-wz" title="모바일 웹진 사용 ON/OFF"><i></i><span id="nav-wz-text">웹진 OFF</span></button>
@@ -1328,7 +1345,7 @@ body.embed-partner-preview .lb:hover{outline:none!important;box-shadow:none!impo
         <div class="asset-gallery-split" id="partner-assets-gallery">
           <div class="asset-group must-use" id="asset-group-must-use" tabindex="0" data-asset-paste-box="must_use">
             <div class="asset-group-h">
-              <span>📌 꼭 넣을 사진 (must_use_images)</span>
+              <span>📌 꼭 넣을 사진</span>
               <div class="asset-group-h-right">
                 <span class="hint">선택 후 Ctrl+V 추가 지원</span>
                 <button type="button" class="asset-add-btn" id="btn-add-must-use" data-act="must-img-add">+ 사진 추가</button>
@@ -1339,7 +1356,7 @@ body.embed-partner-preview .lb:hover{outline:none!important;box-shadow:none!impo
           </div>
           <div class="asset-group reference" id="asset-group-reference" tabindex="0" data-asset-paste-box="reference">
             <div class="asset-group-h">
-              <span>👀 참고용 이미지 (reference_images)</span>
+              <span>👀 참고용 이미지</span>
               <div class="asset-group-h-right">
                 <span class="hint">선택 후 Ctrl+V 추가 지원</span>
                 <button type="button" class="asset-add-btn" id="btn-add-reference" data-act="ref-img-add">+ 사진 추가</button>
@@ -1357,12 +1374,12 @@ body.embed-partner-preview .lb:hover{outline:none!important;box-shadow:none!impo
       <!-- 1열 좌측 카드: 썸네일 미리보기 & 조작 -->
       <div class="card" id="tab1-thumb-card">
         <div class="card-h">
-          <h3>🖼️ 썸네일 미리보기 &amp; 조작</h3><span class="badge">500×280px · 16:9</span>
-          <span class="badge g" style="margin-left:auto">Pretendard 단일 서체</span>
+          <h3>썸네일</h3>
         </div>
         <div class="card-b">
           <div class="embed-preview-section-lbl"><span>🖼️ 공유 썸네일 미리보기</span><span>500×280 · 16:9</span></div>
-          <div class="pe-common-section-title is-thumb" id="pe-preview-title-thumb" data-pe-anchor="thumb">썸네일</div>
+          <div class="pe-common-section-title is-thumb" id="pe-preview-title-thumb" data-pe-anchor="thumb">썸네일 · 카톡 공유</div>
+          <div class="pe-kk-chat" id="pe-kk-chat"><div class="pe-kk-card" id="pe-kk-card">
           <div class="thumb-frame" id="thumb-frame-wrap" data-open-vstudio="thumb">
             <div class="thumb-kakao-safe-guide" id="thumb-kakao-safe-guide" data-html2canvas-ignore="true" aria-hidden="true">
               <span class="thumb-kakao-safe-line top" data-html2canvas-ignore="true"></span>
@@ -1390,28 +1407,29 @@ body.embed-partner-preview .lb:hover{outline:none!important;box-shadow:none!impo
               </div>
             </div>
           </div>
-          <div class="field" style="margin-bottom:0">
-            <div class="lbl">✍️ 썸네일 타이틀 편집 <span class="badge g">2줄 완결형 · **핵심어** 강조 지원</span></div>
-            <textarea class="in" id="f-thumb-head" rows="2" style="resize:vertical;font-weight:800;line-height:1.4" placeholder="예) 기다리면 말 트인다는데&#10;지금 정말 괜찮을까요?"></textarea>
+          <div class="pe-kk-meta" id="pe-kk-meta" data-html2canvas-ignore="true">
+            <div class="pe-kk-title" id="pe-kk-title"></div>
+            <div class="pe-kk-desc" id="pe-kk-desc"></div>
+            <div class="pe-kk-domain">gomawartalk.com</div>
+          </div>
+          </div></div>
+          <div class="thumb-internal-nodes" id="thumb-internal-nodes" style="display:none !important" aria-hidden="true">
+            <textarea class="in" id="f-thumb-head" rows="2" tabindex="-1"></textarea>
+            <input type="file" accept="image/*" data-act="vslot-upload" data-step="thumb" hidden>
+            <input type="file" accept="image/*" id="thumb-bg-file" hidden>
           </div>
           <div class="row" style="flex-wrap:wrap;gap:6px">
-            <button type="button" class="act pri" data-act="thumb-png">📸 썸네일 PNG 다운로드</button>
-            <label class="act" style="cursor:pointer">📁 썸네일 이미지 업로드<input type="file" accept="image/*" data-act="vslot-upload" data-step="thumb" hidden></label>
-            <button type="button" class="act" data-act="slot-copy-prompt" data-step="thumb">📋 프롬프트 복사</button>
-            <button type="button" class="act" data-act="open-vstudio" data-step="thumb">🎛️ 구도·스튜디오</button>
-            <button type="button" class="act" data-act="slot-clear-img" data-step="thumb">↺ 이미지 초기화</button>
-            <label class="act sm" style="cursor:pointer">🖼️ 배경 전체<input type="file" accept="image/*" id="thumb-bg-file" hidden></label>
-            <button type="button" class="act sm" data-act="thumb-bg-clear">배경 제거</button>
+            <button type="button" class="act pri" data-act="thumb-png">썸네일 PNG 다운로드</button>
           </div>
         </div>
       </div>
 
       <!-- 1열 우측 카드: 어드민 등록용 텍스트 -->
       <div class="card" id="tab1-admin-text-card">
-        <div class="card-h"><h3>📝 어드민 등록용 텍스트</h3><span class="hint">어드민 [기본 설정] 입력칸에 그대로 붙여넣기</span></div>
+        <div class="card-h"><h3>기본 등록 문구</h3><span class="hint">어드민 [기본 설정] 입력칸에 그대로 붙여넣기</span></div>
         <div class="card-b">
           <div class="field">
-            <div class="lbl">📌 신청페이지 타이틀 (admin_title) <span class="badge y">30자 이내</span></div>
+            <div class="lbl">타이틀 <span class="badge y">30자 이내</span></div>
             <div class="copy-row"><div class="box ed" id="f-title" contenteditable="true" data-single></div><button class="copy" data-copy="#f-title">복사</button></div>
             <div class="title-counter-row">
               <button type="button" class="act sm pri" id="btn-trim-admin-title" data-act="trim-admin-title" hidden>✂️ 30자 맞춤 축약</button>
@@ -1419,16 +1437,16 @@ body.embed-partner-preview .lb:hover{outline:none!important;box-shadow:none!impo
             </div>
           </div>
           <div class="field">
-            <div class="lbl">📋 신청페이지 설명문 (admin_desc)</div>
+            <div class="lbl">설명문구</div>
             <div class="copy-row"><div class="box ed" id="f-desc" contenteditable="true" style="min-height:84px"></div><button class="copy" data-copy="#f-desc">복사</button></div>
           </div>
           <div class="grid2">
             <div class="field">
-              <div class="lbl" style="color:var(--purple)">🟣 [신청하기] 버튼명</div>
+              <div class="lbl" style="color:var(--purple)">신청하기 버튼명</div>
               <div class="copy-row"><div class="kbtn purple ed" id="f-apply" contenteditable="true" data-single style="flex:1"></div><button class="copy" data-copy="#f-apply">복사</button></div>
             </div>
             <div class="field">
-              <div class="lbl" style="color:var(--yellow-dk)">🟡 노란색 [신청취소] 버튼명</div>
+              <div class="lbl" style="color:var(--yellow-dk)">신청취소 버튼명</div>
               <div class="copy-row"><div class="kbtn yellow ed" id="f-cancel" contenteditable="true" data-single style="flex:1"></div><button class="copy" data-copy="#f-cancel">복사</button></div>
             </div>
           </div>
@@ -1448,8 +1466,10 @@ body.embed-partner-preview .lb:hover{outline:none!important;box-shadow:none!impo
           </div>
           <div class="tab1-preview-stage">
             <div class="embed-preview-section-lbl"><span>📱 신청페이지 실물 미리보기</span><span>1단~5단 완성본</span></div>
+            <div class="pe-bridge" id="pe-bridge" data-html2canvas-ignore="true"><span class="pe-bridge-arrow" aria-hidden="true">↓</span><span class="pe-bridge-text">카톡 링크를 누르면 열리는 신청페이지</span></div>
             <div class="pe-common-section-title is-landing" id="pe-preview-title-landing" data-pe-anchor="landing">신청페이지</div>
             <div class="hint" style="margin-bottom:10px;text-align:center">글자 클릭 ➔ 직접 수정 · 사진 클릭 ➔ 스튜디오 · 블록 호버 ➔ 배경/항목 조작</div>
+            <div class="pe-app-header" id="pe-app-header" data-html2canvas-ignore="true"><span class="pe-app-left"><img class="pe-app-logo" id="pe-app-logo" alt="" hidden><span class="pe-app-brand" id="pe-app-brand"></span></span><span class="pe-app-profile" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="#94A3B8"><circle cx="12" cy="9" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7z"/></svg></span></div>
             <div id="lz"><div id="lc" class="landing-canvas-1000"></div></div>
             <div class="tab1-preview-foot-hint">↓ 이 아래에 고마워톡 자체 [신청하기] 버튼이 붙습니다 (가짜 상단 헤더 · 하단 신청 버튼 없음)</div>
           </div>
@@ -1851,7 +1871,7 @@ body.embed-partner-preview .lb:hover{outline:none!important;box-shadow:none!impo
     <!-- 트랙 A: 무료 유입 예산 (FREE_FUNNEL) -->
     <div class="ct-track-card track-a" id="ct-card-track-a">
       <div class="ct-track-head">
-        <span class="ct-track-title">🎯 트랙 A · 무료 유입 비용 (FREE_FUNNEL)</span>
+        <span class="ct-track-title">🎯 트랙 A · 무료 유입 비용</span>
         <span class="badge" id="ct-track-a-badge">서킷 브레이커 단독 연동</span>
       </div>
       <div class="ct-money-row">
@@ -1879,7 +1899,7 @@ body.embed-partner-preview .lb:hover{outline:none!important;box-shadow:none!impo
     <!-- 트랙 B: 유료 파트너 & 관제탑 제작 원가 (PAID_PRODUCTION) -->
     <div class="ct-track-card track-b" id="ct-card-track-b">
       <div class="ct-track-head">
-        <span class="ct-track-title">👑 트랙 B · 유료·관제탑 이미지 원가 (PAID_PRODUCTION)</span>
+        <span class="ct-track-title">👑 트랙 B · 유료·관제탑 이미지 원가</span>
         <span class="badge g">🛡️ 서킷 브레이커 미연동 · 횟수 무제한</span>
       </div>
       <div class="ct-money-row">
@@ -8698,7 +8718,7 @@ function renderTab1PartnerDraftAndAssets() {
 
 function renderLinksBoxHtml(links) {
   if (!Array.isArray(links) || !links.length) return '';
-  return '<div><b style="font-size:11.5px;color:#1D4ED8">🔗 파트너 실제 연결 링크 (actual_links)</b><div class="hitl-link-list" style="margin-top:5px">' +
+  return '<div><b style="font-size:11.5px;color:#1D4ED8">🔗 파트너 실제 연결 링크</b><div class="hitl-link-list" style="margin-top:5px">' +
     links.map((lk, i) =>
       '<div class="hitl-link-row">' +
         '<span class="badge">' + esc(lk.label || ('링크 ' + (i + 1))) + '</span>' +
@@ -12039,8 +12059,24 @@ function stripPartnerPreviewInteractivity() {
   } catch (err) {}
 }
 
-function applyPartnerPreviewResponsiveScale() {
-  if (!IS_PARTNER_PREVIEW_EMBED) return;
+function updatePartnerPreviewChrome() {
+  if (!IS_PARTNER_PREVIEW_EMBED || !S) return;
+  const t1 = S.t1 || {};
+  const brandName = String((S.partner && S.partner.channel_name) || (S.meta && S.meta.brand_name) || (S.brand && S.brand.name) || '').trim();
+  const title = String(t1.title || '').trim() || brandName || '캠페인';
+  const desc = String(t1.desc || '').trim() || '여기를 눌러 내용을 확인하세요.';
+  const te = $('#pe-kk-title'), de = $('#pe-kk-desc'), be = $('#pe-app-brand');
+  if (te) te.textContent = title;
+  if (de) de.textContent = desc;
+  if (be) be.textContent = brandName || '고마워톡';
+  const lg = $('#pe-app-logo');
+  if (lg) {
+    const src = (S.brand && S.brand.logo) || '';
+    if (src) { lg.src = src; lg.hidden = false; } else { lg.removeAttribute('src'); lg.hidden = true; }
+  }
+}
+
+function applyPartnerPreviewResponsiveScale() {  if (!IS_PARTNER_PREVIEW_EMBED) return;
   const docEl = document.documentElement;
   const rawClientW = (docEl && docEl.clientWidth) || (typeof window !== 'undefined' && window.innerWidth) || 375;
   const availW = Math.max(240, Math.min(375, rawClientW - 16));
@@ -12048,13 +12084,14 @@ function applyPartnerPreviewResponsiveScale() {
   const thumbFrame = $('#thumb-frame-wrap');
   const thumbEl = $('#thumb');
   if (thumbFrame && thumbEl) {
-    const thumbScale = availW / 500;
+    const thumbW = availW - 32;
+    const thumbScale = thumbW / 500;
     const scaledThumbH = Math.round(280 * thumbScale);
     thumbEl.style.width = '500px';
     thumbEl.style.height = '280px';
     thumbEl.style.transformOrigin = 'top left';
     thumbEl.style.transform = 'scale(' + thumbScale.toFixed(4) + ')';
-    thumbFrame.style.width = availW + 'px';
+    thumbFrame.style.width = thumbW + 'px';
     thumbFrame.style.height = scaledThumbH + 'px';
   }
 
@@ -12065,6 +12102,8 @@ function applyPartnerPreviewResponsiveScale() {
     if (titleEl && titleEl.style) titleEl.style.maxWidth = availW + 'px';
   });
 
+  ['#pe-kk-chat', '#pe-bridge', '#pe-app-header'].forEach(sel => { const el = $(sel); if (el && el.style) el.style.maxWidth = availW + 'px'; });
+  const lzEl = $('#lz'); if (lzEl && lzEl.style) lzEl.style.maxWidth = availW + 'px';
   viewZoom = availW / 1000;
   applyZoom();
 }
@@ -12168,6 +12207,7 @@ function renderPartnerPreviewCampaign(campaignJson) {
     applyNormalizedPartnerLogo(S.brand.logo, S.brand.logo_auto_clean !== false);
   }
   partnerPreviewRenderedOnce = true;
+  updatePartnerPreviewChrome();
   if (document.body && document.body.classList) {
     document.body.classList.remove('is-awaiting-render');
   }

@@ -549,7 +549,7 @@ async function run() {
   assert(!/AIzaSy[A-Za-z0-9_-]{20,}/.test(botHtml), 'InterviewBot.html has 0 hardcoded GEMINI_API_KEY');
   const botWithoutIntro = botHtml.replace('바쁜 사장님 대신 고객 챙기는 일을 도와드리는', '');
   assert(!/\uB300\uD45C\uB2D8|\uC0AC\uC7A5\uB2D8/.test(botWithoutIntro + lbHtml), '0 forbidden honoree terms in InterviewBot.html & LandingBuilder.html');
-  assert(lbHtml.includes('고마워톡 조종석 <small>V7.2</small>'), 'LandingBuilder.html top-left version badge updated to V6.9');
+  assert(lbHtml.includes('고마워톡 조종석 <small>V7.3</small>'), 'LandingBuilder.html top-left version badge updated to V6.9');
   assert(lbHtml.includes('gmt-hitl-v5.2') && lbHtml.includes('GOMAWARTALK_COCKPIT_SPEC'), 'LandingBuilder.html preserves gmt-hitl-v5.2 & GOMAWARTALK_COCKPIT_SPEC');
   assert(lbHtml.includes('id="btn-cloud-save-final"') && lbHtml.includes('id="cloud-dirty-dot"'), 'LandingBuilder.html renders prominent [☁️ 최종본 클라우드 반영] button & 🔴 dirty dot');
   assert(lbHtml.includes('beforeunload') && lbHtml.includes('confirmDiscardDirtyChanges'), 'LandingBuilder.html includes dirty-state navigation & beforeunload exit guards');
@@ -561,7 +561,7 @@ async function run() {
   const pePhotoIdx = botHtml.indexOf('function renderPartnerSelfEditPhotos()');
   const pePhotoEnd = botHtml.indexOf('function collectPartnerSelfEditPatch()', pePhotoIdx);
   const pePhotoSlice = botHtml.slice(pePhotoIdx, pePhotoEnd > pePhotoIdx ? pePhotoEnd : (pePhotoIdx + 1200));
-  assert(pePhotoSlice.includes('새 사진으로 교체') && !/AI\s*이미지\s*재생성|zoom|crop|vstudio/i.test(pePhotoSlice),
+  assert(pePhotoSlice.includes('사진 교체') && !pePhotoSlice.includes('새 사진으로 교체') && !/AI\s*이미지\s*재생성|zoom|crop|vstudio/i.test(pePhotoSlice),
     'Partner Self-Edit photo tab allows direct photo replacement without AI regen or zoom/crop controls');
 
   const Eng = loadRagEngineInNode();

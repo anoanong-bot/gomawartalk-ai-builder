@@ -7,7 +7,7 @@ const path = require('path');
 const assert = require('assert');
 
 const ROOT = path.resolve(__dirname, '..');
-const ibHtml = fs.readFileSync(path.join(ROOT, 'InterviewBot.html'), 'utf8');
+const ibHtml = fs.readFileSync(path.join(ROOT, 'InterviewBot.html'), 'utf8').replace(/\r\n/g, '\n');
 const lbHtml = fs.readFileSync(path.join(ROOT, 'LandingBuilder.html'), 'utf8');
 
 let passed = 0;
@@ -97,8 +97,8 @@ test('3) 전 화면 #182232 다크 네이비 원톤 통일, #flt-launcher 전 �
     '#stage-welcome에 모바일 스크롤 및 하단 여백이 적용되어야 합니다'
   );
   assert.ok(
-    ibHtml.includes('padding-bottom: 180px;'),
-    '#stage-self-edit 미리보기 하단에 180px 여유 여백이 확보되어야 합니다'
+    ibHtml.includes('padding-bottom: 240px;'),
+    '#stage-self-edit 미리보기 하단에 240px 여유 여백(V7.3 2단 스티키)이 확보되어야 합니다'
   );
   assert.ok(
     ibHtml.includes('.gemini-send-btn {\n  background: #182232;'),
@@ -127,8 +127,8 @@ test('4) LandingBuilder post-scale sectionOffsets(docTop 기준) + InterviewBot 
 });
 
 test('5) 조종석 V6.9 배지 갱신, 금지어 0건, 공개 파일 API 키 노출 0건 확인', () => {
-  assert.ok(lbHtml.includes('<small>V7.2</small>'), '조종석 브랜드 배지가 V6.9여야 합니다');
-  assert.ok(lbHtml.includes('🚀 V7.2 375px 실물 미리보기'), '조종석 보조 안내가 V6.9여야 합니다');
+  assert.ok(lbHtml.includes('<small>V7.3</small>'), '조종석 브랜드 배지가 V6.9여야 합니다');
+  assert.ok(lbHtml.includes('🚀 V7.3 375px 실물 미리보기'), '조종석 보조 안내가 V6.9여야 합니다');
   const forbidden = '\uB274\uC2A4\uB808\uD130';
   assert.strictEqual(ibHtml.includes(forbidden), false, 'InterviewBot.html에 금지어가 없어야 합니다');
   assert.strictEqual(lbHtml.includes(forbidden), false, 'LandingBuilder.html에 금지어가 없어야 합니다');

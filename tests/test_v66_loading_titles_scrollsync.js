@@ -514,8 +514,8 @@ async function run() {
   }
   assert(syntaxOk, 'InterviewBot.html, LandingBuilder.html & RagInterviewEngine.js compile cleanly in V8');
   assert(
-    lbHtml.includes('고마워톡 조종석 <small>V7.2</small>') &&
-    lbHtml.includes('V7.2 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'),
+    lbHtml.includes('고마워톡 조종석 <small>V7.3</small>') &&
+    lbHtml.includes('V7.3 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'),
     'LandingBuilder.html updates cockpit version badge and secondary hint to V6.9'
   );
 
@@ -651,7 +651,7 @@ async function run() {
   // [3] Common Section Titles ('썸네일' / '신청페이지') in Preview & Edit Modes
   logs.push('\n[3] Common Section Titles (썸네일 / 신청페이지) Across Preview & Edit Modes');
   assert(
-    lbHtml.includes('id="pe-preview-title-thumb" data-pe-anchor="thumb">썸네일</div>') &&
+    lbHtml.includes('id="pe-preview-title-thumb" data-pe-anchor="thumb">썸네일 · 카톡 공유</div>') &&
     lbHtml.includes('id="pe-preview-title-landing" data-pe-anchor="landing">신청페이지</div>') &&
     /\.pe-common-section-title\{display:none\}/.test(lbHtml) &&
     /body\.embed-partner-preview\s+\.pe-common-section-title\{display:flex!important/.test(lbHtml),
@@ -665,13 +665,13 @@ async function run() {
   assert(
     editLandingHtml.includes('id="pe-edit-title-thumb" data-pe-edit-anchor="thumb" data-pe-section="thumb">썸네일</div>') &&
     editLandingHtml.includes('id="pe-edit-title-landing" data-pe-edit-anchor="landing">신청페이지</div>') &&
-    editLandingHtml.includes('<summary class="pe-acc-summary">썸네일 · 기본 제목</summary>') &&
+    editLandingHtml.includes('<summary class="pe-acc-summary">썸네일 · 카톡 공유</summary>') &&
     !editLandingHtml.includes('어드민 제목 (30자 카운터)') &&
     editLandingHtml.includes('id="pe-admin-title-cnt"') &&
     editLandingHtml.includes('data-pe-edit-anchor="block1" data-pe-section="sec1"') &&
     editLandingHtml.includes('data-pe-edit-anchor="block5" data-pe-section="sec5"') &&
-    botSb.elMap['pe-sec-photos'].innerHTML.includes('data-pe-edit-anchor="photos"'),
-    'InterviewBot.html Tab 1 Edit mode renders matching [썸네일] / [신청페이지] common titles, partner-friendly [썸네일 · 기본 제목], 30-char counter & data-pe-section anchors (thumb, sec1~sec5, photos)'
+    editLandingHtml.includes('data-pe-photo-slot="thumb"') && editLandingHtml.includes('data-pe-photo-slot="block4"'),
+    'InterviewBot.html Tab 1 Edit mode renders matching [썸네일] / [신청페이지] common titles, partner-friendly [썸네일 · 카톡 공유], 30-char counter & data-pe-section anchors (thumb, sec1~sec5, photos)'
   );
 
   // [4] Bidirectional Scroll Sync (보기 <-> 수정 동일 영역 스크롤 동기화)

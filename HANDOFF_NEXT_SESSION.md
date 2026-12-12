@@ -1328,3 +1328,20 @@
 - [ ] **1순위 (V7.0 ~ V7.2 일괄 배포) — `git push origin master`로 GitHub Pages 배포 + Apps Script에 `Backend_Proxy.gs`·`Sheet_ControlTower_Magnifier.gs` 반영 후 웹앱 새 버전 배포**
 - [ ] **2순위 (실서버 육안 검증) — ① 관제탑 시트에서 `normalizeAllControlTowerRows()` 실행 후 F열 4종 드롭다운·`PRO(운영자)`→`운영자` 자동 변환·G열 `{N}회 (무제한)`·A1 `V7.2`·PRO KPI 분리 확인 ② 운영자 계정 로그인 시 `#hub-meta-bar` 무제한 표시 및 11회+ 캠페인 생성/복제 무제한 통과 확인 ③ 일반 `PRO` 10/10 소진 화면(카드 0개, `#182232` 원톤) 확인**
 - [ ] **3순위 — Wave 1 외부 스토어 공식 앱(Track B) 착수 준비**
+
+
+---
+
+## 50. [2026-12-12 V7.3 마감 완료] `보기` 모드 실물화(카톡 공유 카드·연결 브릿지·상단 브랜드 헤더·2단 스티키 하단 바 + `^` 정보 시트) · `수정` 모드 사진 슬롯 섹션 내장 · PC 조종석 정리 (`LandingBuilder.html` · `InterviewBot.html` · `tests/test_v73_*.js`)
+
+### 완료된 기능
+- **`LandingBuilder.html` `?embed=partner_preview`:** `썸네일 · 카톡 공유` 카톡 채팅방 배경 + 흰색 공유 카드(`admin_title` / `admin_desc` / `gomawartalk.com`), `↓` 연결 브릿지, 신청페이지 상단 48px 브랜드 앱 헤더(브랜드명 + 고객 프로필 아이콘). `admin_desc`와 1단 부제는 독립. 세 요소 모두 `data-html2canvas-ignore="true"`·캡처 대상 바깥이라 PNG 오염 0.
+- **`InterviewBot.html` 탭 1 `보기`:** `#pe-gmt-preview-bar`(`^` 토글 + 보라색 CTA + 노란 `카카오 로그인` 배지) + `#pe-gmt-info-drawer` 바텀시트(타이틀·조회수/신청자/날짜·좋아요/댓글/공유/신고) 2단 스티키. `수정` 모드·탭 2~5에서는 자동 숨김, CTA는 `cta_button` 실시간 연동, 제출 없이 토스트만.
+- **`수정` 모드:** 하단 사진 박스·`업로드 시 자동 리사이징·압축` 문구 삭제, 4개 사진 슬롯을 썸네일/1단/3단/4단 아코디언 최상단 슬림 카드로 내장, `썸네일 · 카톡 공유`(타이틀+설명문구), `cta_button` 입력칸은 `5단 · 신청 안내` 맨 아래로 이동.
+- **PC 조종석:** 썸네일 중복 조작부 삭제(`썸네일 PNG 다운로드`만 유지), 영문 변수 꼬리표·장식 이모티콘 라벨 정리, 배지 `V7.3`.
+- **검증:** `test_v73_*.js` **85/85 PASS**, `test_v54`~`test_v73` 전 19대 PASS. `Backend_Proxy.gs`·`Sheet_ControlTower_Magnifier.gs` 0바이트 무변경.
+
+### 다음 세션 체크리스트
+- [ ] **1순위 (V7.0 ~ V7.3 일괄 배포) — `git push origin master`로 GitHub Pages 배포 (`.gs` 2종은 V7.2 상태 그대로이므로 V7.2 미반영 시에만 Apps Script 재배포)**
+- [ ] **2순위 (실기기 육안 검증) — ① 파트너 `?edit=` 탭 1 `보기`에서 카톡 카드·브릿지·상단 헤더 ② 2단 스티키 `^` 시트 토글·`수정`/탭 전환 시 숨김 ③ `수정` 모드 사진 슬롯 업로드·`5단` 하단 신청 버튼 문구 입력 즉시 보라색 버튼 반영 ④ PC 조종석 썸네일 PNG 추출에 카톡 프레임이 찍히지 않는지**
+- [ ] **3순위 — Wave 1 외부 스토어 공식 앱(Track B) 착수 준비**

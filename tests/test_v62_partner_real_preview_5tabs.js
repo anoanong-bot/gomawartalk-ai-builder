@@ -697,7 +697,7 @@ async function run() {
     'Edit Mode activates [수정] segment in #pe-mode-switch');
   assert(sbEdit.elMap['pe-sec-landing'].innerHTML.includes('1단 · 첫 화면') &&
          sbEdit.elMap['pe-sec-landing'].innerHTML.includes('5단 · 신청 안내') &&
-         sbEdit.elMap['pe-sec-photos'].innerHTML.includes('새 사진으로 교체'),
+         sbEdit.elMap['pe-sec-landing'].innerHTML.includes('data-pe-photo-slot=\"thumb\"'),
     'Tab 1 Edit Mode integrates 1~5 blocks, 30-char title counter & real photo replacement in one tab');
 
   sbEdit.elMap['pe-admin-title'].value = '파트너가 바로 수정한 제목';

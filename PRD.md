@@ -1917,3 +1917,16 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
   3. **조종석 `V7.1` 배지 동기화 & 자동화 회귀 검증 (`LandingBuilder.html`, `tests/`):**
      - `LandingBuilder.html` 조종석 배지 및 보조 안내 `V7.1` 갱신, `test_v54`~`test_v70` 배지 단언 현행화.
      - 신규 `tests/test_v71_hub_quota_and_clone_fix.js` **26/26 PASS** 및 `test_v54`~`test_v71` 전 16대 현행 스위트(V7.0 포함) 100% PASS (`.gs` 백틱 0건, 금지어 0건, 공개 파일 API 키 0건).
+
+## 60. 2026-12-12 V7.1 후속 패치 — 관제탑 F열 드롭다운 'PRO(운영자)'·'운영자' 영구 추가, 라벨 보존 및 시트 헤더·KPI·조건부 서식 V7.1 동기화 (`Backend_Proxy.gs` · `Sheet_ControlTower_Magnifier.gs` · `tests/test_v71_control_tower_admin_dropdown.js`)
+
+- **동기화 일자:** 2026-12-12
+- **핵심 구현 내역:**
+  1. **관제탑 F열(`플랜`) 드롭다운 5종 표준 영구 확장 (`Backend_Proxy.gs`, `Sheet_ControlTower_Magnifier.gs` — 백틱 0건):**
+     - `PLAN_OPTIONS_V71` / `MAG_PLAN_OPTIONS_V71` 표준 5종 배열 `['가망고객', 'Starter', 'PRO', 'PRO(운영자)', '운영자']` 정의 및 `applyV5SheetLayoutAndValidations_`, `ensureRowDropdowns_`, `ensurePlanValidationV71_`, `magEnsurePlanValidationV71_` 전 지점 통일(구형 3종 드롭다운 자동 업그레이드 포함).
+     - `syncAllMemberProfilesToHistory_`, `applyMemberProfileToRawRow_`, `mergeDuplicateControlRows_`, `retRec`/`targetRec` 제출·재로그인 및 `Sheet_ControlTower_Magnifier.gs` 단독 동기화(`magApplyMemberProfileToRow_`, `magSyncMemberProfileAcrossSheetsStandalone_`, `magSyncAllMemberProfilesToHistoryStandalone_`, `magMigrateStandalone_`, `buildRowMagnifierHtml_`) 전 구간에서 `PRO(운영자)`·`운영자` 원본 라벨이 `PRO`로 덮어쓰기되지 않고 보존되도록 보강.
+  2. **시트 A1 V7.1 표기 · 3행 F열 드롭다운 안내 5종 · 상단 PRO 집계 수식 & 조건부 서식 정합화:**
+     - `buildV5RemoteRows_()` 및 기존 시트 자동 동기화(`syncControlTowerHeaderV71_`, `magSyncRemoteHeaderV71_`): A1 `고마워톡 통합 관제탑 (V7.1)`, 3행 `F열 플랜: 가망고객 / Starter / PRO / PRO(운영자) / 운영자`, I1 PRO 집계 수식 `=COUNTIF(F5:F,"PRO")+COUNTIF(F5:F,"PRO(운영자)")+COUNTIF(F5:F,"운영자")`로 누락·중복 없이 정확히 합산.
+     - `applyPlanConditionalFormattingV71_()` / `magApplyPlanConditionalFormattingV71_()`로 기존 3종 스타일 보존 + `PRO(운영자)`(`#1E293B`/`#F8FAFC`)·`운영자`(`#0F172A`/`#E2E8F0`) 다크 네이비·슬레이트 강조 스타일 적용(상세보기 모달 `.badge-pro-admin` 동기화 포함).
+  3. **자동화 회귀 검증:**
+     - `tests/test_v71_control_tower_admin_dropdown.js` **48/48 PASS** 및 `test_v54`~`test_v71` 전 17대 회귀 스위트 100% PASS (프론트엔드 `InterviewBot.html`, `LandingBuilder.html` 0바이트 무변경 유지).

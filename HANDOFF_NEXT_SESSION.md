@@ -1,11 +1,11 @@
 # 🤝 다음 세션 인수인계서 (`HANDOFF_NEXT_SESSION.md`)
 
-- **최종 갱신일시:** 2026-12-12 (KST · **V7.1 마감 완료 (V7.0 로컬 커밋 직결 후속): `#hub-meta-bar` 이번 달 잔여 횟수 복구(`#hub-quota-pill`) · `.bot-toast` 자동 줄바꿈 수리 + `복사해 새로 만들기` 확인 모달/0회 사전 차단/백엔드 Fail-Fast 원자성(`QUOTA_EXCEEDED` 시 파일·시트·웹훅 0건)/`(사본)` 5탭 깊은 복사·`시안검토중`·무료 3회 초기화/구글챗 `[신규 인터뷰 접수]` 오발송 완전 차단/복제 직후 `#stage-self-edit` 자동 진입 완성 + 조종석 `V7.1` 배지 동기화**)
-- **기준 버전:** Master PRD V7.1 / `InterviewBot.html` V7.1 / `LandingBuilder.html` V7.1 / `Backend_Proxy.gs` V7.1 / `Sheet_ControlTower_Magnifier.gs` V7.0 / `engines/RagInterviewEngine.js` V6.4 / `engines/ImageCapturer.js` V5.2.5 / `Proposal.html` V4.6 / `assets/gomawar-hand-only.png` V4.4.2 / `data/GomawartalkManual.js` V4.2
+- **최종 갱신일시:** 2026-12-12 (KST · **V7.1 관제탑 F열 운영자 드롭다운 패치 마감 완료 (`fa3ae4f` 직결 후속): `Backend_Proxy.gs`·`Sheet_ControlTower_Magnifier.gs` F열 드롭다운 5종(`가망고객 / Starter / PRO / PRO(운영자) / 운영자`) 영구 확장 + 동기화/정렬/마이그레이션/`onEdit` 시 `PRO(운영자)`·`운영자` 원본 라벨 보존 + A1 `V7.1` / 3행 안내 5종 / 상단 PRO 3종 합산 수식 / F열 다크 네이비·슬레이트 조건부 서식 정합화 + `InterviewBot.html`/`LandingBuilder.html` 0바이트 무변경 유지**)
+- **기준 버전:** Master PRD V7.1 / `InterviewBot.html` V7.1 / `LandingBuilder.html` V7.1 / `Backend_Proxy.gs` V7.1 / `Sheet_ControlTower_Magnifier.gs` V7.1 / `engines/RagInterviewEngine.js` V6.4 / `engines/ImageCapturer.js` V5.2.5 / `Proposal.html` V4.6 / `assets/gomawar-hand-only.png` V4.4.2 / `data/GomawartalkManual.js` V4.2
 - **본체 프로젝트 완공 목표일:** **2026년 11월 30일(월)** *(개발 팀장님 본체 어드민 내 구글 폼·시트 연동 마감일 **12월 7일**과 별도 구분)*
 - **핵심 워크스페이스:** `c:\gomawartalk-ai-builder`
 - **실서버 배포 URL:** `https://anoanong-bot.github.io/gomawartalk-ai-builder/`
-- **코드 검증 상태:** 전 수정 파일(`Backend_Proxy.gs`, `Sheet_ControlTower_Magnifier.gs`, `InterviewBot.html`, `LandingBuilder.html`, `tests/test_v71_hub_quota_and_clone_fix.js` 및 현행화 스위트) 보안(`.gs` 백틱 0건, 비밀키 0건, 금지어 0건, V8 문법 통과) 통과 · **`tests/test_v71_hub_quota_and_clone_fix.js`(26/26 PASS)** 및 `test_v54`~`test_v71` 전 16대 현행 스위트(V7.0 39/39 포함) 100% PASS · 0 FAIL
+- **코드 검증 상태:** 전 수정 파일(`Backend_Proxy.gs`, `Sheet_ControlTower_Magnifier.gs`, `tests/test_v71_control_tower_admin_dropdown.js`) 보안(`.gs` 백틱 0건, 비밀키 0건, 금지어 0건, V8 문법 통과) 및 프론트엔드(`InterviewBot.html`, `LandingBuilder.html`) 0바이트 무변경 통과 · **`tests/test_v71_control_tower_admin_dropdown.js`(48/48 PASS)** 및 `test_v54`~`test_v71` 전 17대 현행 스위트 100% PASS · 0 FAIL
 
 ---
 

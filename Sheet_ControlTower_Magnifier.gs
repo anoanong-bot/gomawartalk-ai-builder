@@ -1,6 +1,6 @@
 /**
  * Sheet_ControlTower_Magnifier.gs
- * [구글 시트 관제탑 돋보기·양방향 이동·자동정렬·마이그레이션 UI 모듈] 고마워톡 통합 관제탑 (V5.5 심플 12열 + 숨김 _SYS_META)
+ * [구글 시트 관제탑 돋보기·양방향 이동·자동정렬·마이그레이션 UI 모듈] 고마워톡 통합 관제탑 (V7.1 심플 12열 + 숨김 _SYS_META)
  *
  * 주요 기능:
  *   1) onOpen()                              : 상단 커스텀 메뉴 [🔍 관제탑 돋보기] 생성
@@ -66,6 +66,14 @@ var MAG_HISTORY_HEADERS_V5 = [
   "_SYS_META"
 ];
 
+var MAG_PLAN_OPTIONS_V71 = [
+  "가망고객",
+  "Starter",
+  "PRO",
+  "PRO(운영자)",
+  "운영자"
+];
+
 var MAG_SETTING_STATUS_OPTIONS_V64 = [
   "미확인",
   "시안검토중",
@@ -101,6 +109,155 @@ function magEnsureSettingStatusValidationV64_(sheet, targetRowOpt) {
     return true;
   } catch (err) {
     Logger.log("[magEnsureSettingStatusValidationV64_ Warning] " + err);
+    return false;
+  }
+}
+
+function magEnsurePlanValidationV71_(sheet, targetRowOpt) {
+  if (!sheet) return false;
+  try {
+    var schema = magGetSchema_(sheet);
+    var m = schema.map;
+    if (m.plan === -1) return false;
+    var colIdx = m.plan + 1;
+    var dataStart = schema.dataStartRow;
+    var lastRow = (typeof sheet.getLastRow === "function") ? sheet.getLastRow() : dataStart;
+    var maxRows = Math.max(
+      typeof sheet.getMaxRows === "function" ? sheet.getMaxRows() : 1000,
+      lastRow,
+      targetRowOpt || dataStart
+    );
+    var checkRow = (targetRowOpt && targetRowOpt >= dataStart) ? targetRowOpt : dataStart;
+    var needsUpgrade = true;
+    try {
+      var existingDv = sheet.getRange(checkRow, colIdx).getDataValidation();
+      if (existingDv) {
+        var existingVals = null;
+        if (typeof existingDv.getCriteriaValues === "function") {
+          var cv = existingDv.getCriteriaValues();
+          if (Array.isArray(cv) && Array.isArray(cv[0])) existingVals = cv[0];
+        } else if (Array.isArray(existingDv.values)) {
+          existingVals = existingDv.values;
+        }
+        if (Array.isArray(existingVals) &&
+            existingVals.indexOf("가망고객") !== -1 &&
+            existingVals.indexOf("Starter") !== -1 &&
+            existingVals.indexOf("PRO") !== -1 &&
+            existingVals.indexOf("PRO(운영자)") !== -1 &&
+            existingVals.indexOf("운영자") !== -1) {
+          needsUpgrade = false;
+        }
+      }
+    } catch (chkErr) {
+      needsUpgrade = true;
+    }
+    if (!needsUpgrade) return false;
+
+    var ruleBuilder = SpreadsheetApp.newDataValidation()
+      .requireValueInList(MAG_PLAN_OPTIONS_V71, true)
+      .setAllowInvalid(true);
+    if (typeof ruleBuilder.setHelpText === "function") {
+      ruleBuilder.setHelpText("플랜을 선택하세요: 가망고객 / Starter / PRO / PRO(운영자) / 운영자");
+    }
+    var rule = ruleBuilder.build();
+    sheet.getRange(dataStart, colIdx, Math.max(1, maxRows - (dataStart - 1)), 1).setDataValidation(rule);
+    if (targetRowOpt && targetRowOpt >= dataStart) {
+      sheet.getRange(targetRowOpt, colIdx).setDataValidation(rule);
+    }
+    return true;
+  } catch (err) {
+    Logger.log("[magEnsurePlanValidationV71_ Warning] " + err);
+    return false;
+  }
+}
+
+function magApplyPlanConditionalFormattingV71_(sheet, startRowOpt) {
+  if (!sheet) return false;
+  try {
+    if (typeof SpreadsheetApp === "undefined" || !SpreadsheetApp ||
+        typeof SpreadsheetApp.newConditionalFormatRule !== "function" ||
+        typeof sheet.getConditionalFormatRules !== "function" ||
+        typeof sheet.setConditionalFormatRules !== "function") {
+      return false;
+    }
+    var schema = magGetSchema_(sheet);
+    var m = schema.map;
+    if (m.plan === -1) return false;
+    var planCol = m.plan + 1;
+    var dataStart = startRowOpt || schema.dataStartRow;
+    var lastRow = (typeof sheet.getLastRow === "function") ? sheet.getLastRow() : dataStart;
+    var maxRows = Math.max(
+      typeof sheet.getMaxRows === "function" ? sheet.getMaxRows() : 1000,
+      lastRow,
+      dataStart
+    );
+    var planRange = sheet.getRange(dataStart, planCol, Math.max(1, maxRows - (dataStart - 1)), 1);
+
+    var existingRules = sheet.getConditionalFormatRules() || [];
+    var keptRules = [];
+    for (var i = 0; i < existingRules.length; i++) {
+      var rule = existingRules[i];
+      var isPlanColRule = false;
+      try {
+        var ranges = (rule && typeof rule.getRanges === "function") ? (rule.getRanges() || []) : [];
+        if (ranges.length === 1 &&
+            typeof ranges[0].getColumn === "function" &&
+            typeof ranges[0].getNumColumns === "function" &&
+            ranges[0].getColumn() === planCol &&
+            ranges[0].getNumColumns() === 1) {
+          isPlanColRule = true;
+        }
+      } catch (rErr) {}
+      if (!isPlanColRule) keptRules.push(rule);
+    }
+
+    var styles = [
+      { label: "가망고객", bg: "#F1F5F9", fg: "#475569", bold: false },
+      { label: "Starter", bg: "#E0F2FE", fg: "#0369A1", bold: true },
+      { label: "PRO", bg: "#EEF2FF", fg: "#3730A3", bold: true },
+      { label: "PRO(운영자)", bg: "#1E293B", fg: "#F8FAFC", bold: true },
+      { label: "운영자", bg: "#0F172A", fg: "#E2E8F0", bold: true }
+    ];
+    for (var s = 0; s < styles.length; s++) {
+      var st = styles[s];
+      var builder = SpreadsheetApp.newConditionalFormatRule()
+        .whenTextEqualTo(st.label)
+        .setBackground(st.bg)
+        .setFontColor(st.fg);
+      if (st.bold && typeof builder.setBold === "function") {
+        builder.setBold(true);
+      }
+      builder.setRanges([planRange]);
+      keptRules.push(builder.build());
+    }
+    sheet.setConditionalFormatRules(keptRules);
+    return true;
+  } catch (err) {
+    Logger.log("[magApplyPlanConditionalFormattingV71_ Warning] " + err);
+    return false;
+  }
+}
+
+function magSyncRemoteHeaderV71_(sheet) {
+  if (!sheet) return false;
+  try {
+    var schema = magGetSchema_(sheet);
+    if (schema.headerRow < 4) return false;
+    var a1 = magCellStr_(sheet.getRange(1, 1).getValue());
+    if (!a1 || a1.indexOf("고마워톡 통합 관제탑") !== -1) {
+      sheet.getRange(1, 1).setValue("고마워톡 통합 관제탑 (V7.1)");
+    }
+    var h1 = magCellStr_(sheet.getRange(1, 8).getValue());
+    if (h1 === "PRO") {
+      sheet.getRange(1, 9).setValue("=COUNTIF(F5:F,\"PRO\")+COUNTIF(F5:F,\"PRO(운영자)\")+COUNTIF(F5:F,\"운영자\")");
+    }
+    var d3 = magCellStr_(sheet.getRange(3, 4).getValue());
+    if (!d3 || d3.indexOf("F열 플랜") !== -1) {
+      sheet.getRange(3, 4).setValue("F열 플랜: 가망고객 / Starter / PRO / PRO(운영자) / 운영자");
+    }
+    return true;
+  } catch (err) {
+    Logger.log("[magSyncRemoteHeaderV71_ Warning] " + err);
     return false;
   }
 }
@@ -723,10 +880,17 @@ function onMagnifierSheetEdit(e) {
       return;
     }
 
-    // 4) [V6.0.1] 운영자가 관제탑 [채널명 / 역할 / 플랜] 수동 변경 시 양 시트 동일 회원 실시간 동기화 + 자동 정렬
+    // 4) [V6.0.1 / V7.1] 운영자가 관제탑 [채널명 / 역할 / 플랜] 수동 변경 시 양 시트 동일 회원 실시간 동기화 + 자동 정렬
     if (isControl && ((channelCol !== -1 && col === channelCol) ||
         (roleCol !== -1 && col === roleCol) ||
         (planCol !== -1 && col === planCol))) {
+      if (planCol !== -1 && col === planCol) {
+        if (typeof ensurePlanValidationV71_ === "function") {
+          ensurePlanValidationV71_(sheet, row);
+        } else {
+          magEnsurePlanValidationV71_(sheet, row);
+        }
+      }
       if (typeof syncMemberProfileAcrossSheets_ === "function") {
         syncMemberProfileAcrossSheets_(sheet, row);
       } else {
@@ -960,6 +1124,9 @@ function magNormalizeStandalone_(sheetOpt) {
       try { sheet.hideColumns(schema.map.sysMeta + 1); } catch (e) {}
     }
   }
+  magSyncRemoteHeaderV71_(sheet);
+  magEnsurePlanValidationV71_(sheet);
+  magApplyPlanConditionalFormattingV71_(sheet, schema.dataStartRow);
   return {
     ok: true,
     sheetName: sheet.getName(),
@@ -1237,13 +1404,15 @@ function magApplyMemberProfileToRow_(rowArr, schema, profile) {
   var m = schema.map;
   var meta = (m.sysMeta !== -1) ? magParseSysMeta_(magReadCell_(rowArr, m.sysMeta)) : {};
   var targetPlan = magNormalizeTier_(profile.plan);
+  var targetRawPlan = magCellStr_(profile.rawPlan || "");
+  var targetIsAdminOp = !!(profile.isAdminOperator || magIsAdminPlanLabel_(targetRawPlan));
   var targetRole = magNormalizeRole_(profile.role, targetPlan);
   var targetChannelName = magCellStr_(profile.channelName);
   var targetChannelId = magCellStr_(profile.channelId);
   var rawCk = magNormalizeChannelKey_(targetChannelName, targetChannelId);
   var targetChannelKey = magIsUnassignedChannelKey_(rawCk) ? "" : rawCk;
   var roleDisplay = magFormatRole_(targetRole, targetPlan);
-  var planDisplay = magFormatPlan_(targetPlan);
+  var planDisplay = magFormatPlan_(targetPlan, targetIsAdminOp ? (targetRawPlan || "PRO(운영자)") : "");
 
   var changed = false;
   if (m.channelName !== -1 && magCellStr_(rowArr[m.channelName]) !== targetChannelName) {
@@ -1259,11 +1428,14 @@ function magApplyMemberProfileToRow_(rowArr, schema, profile) {
     changed = true;
   }
   if (m.sysMeta !== -1) {
+    var nextMetaRawPlan = targetIsAdminOp ? (targetRawPlan || "PRO(운영자)") : "";
     if (magCellStr_(meta.channelName) !== targetChannelName ||
         magCellStr_(meta.channelKey) !== targetChannelKey ||
         magCellStr_(meta.role) !== targetRole ||
         magCellStr_(meta.plan) !== targetPlan ||
-        magCellStr_(meta.tier) !== targetPlan) {
+        magCellStr_(meta.tier) !== targetPlan ||
+        magCellStr_(meta.rawPlan) !== nextMetaRawPlan ||
+        (!!meta.isAdminOperator) !== targetIsAdminOp) {
       changed = true;
     }
     meta.channelName = targetChannelName;
@@ -1272,6 +1444,8 @@ function magApplyMemberProfileToRow_(rowArr, schema, profile) {
     meta.role = targetRole;
     meta.plan = targetPlan;
     meta.tier = targetPlan;
+    meta.rawPlan = nextMetaRawPlan;
+    meta.isAdminOperator = targetIsAdminOp;
     rowArr[m.sysMeta] = JSON.stringify(meta);
   }
   return changed;
@@ -1297,7 +1471,9 @@ function magSyncMemberProfileAcrossSheetsStandalone_(controlSheet, editedRowNum)
   var cm = cSchema.map;
   var srcId = magExtractRowIdentity_(editedRow, cSchema);
   var newChannelName = (cm.channelName !== -1) ? magCellStr_(magReadCell_(editedRow, cm.channelName)) : magCellStr_(srcId.meta.channelName);
-  var newPlan = magNormalizeTier_((cm.plan !== -1) ? magCellStr_(magReadCell_(editedRow, cm.plan)) : (srcId.meta.plan || srcId.meta.tier || "가망고객"));
+  var rawPlanCell = (cm.plan !== -1) ? magCellStr_(magReadCell_(editedRow, cm.plan)) : magCellStr_(srcId.meta.rawPlan || srcId.meta.plan || srcId.meta.tier || "가망고객");
+  var newPlan = magNormalizeTier_(rawPlanCell);
+  var newIsAdminOp = magIsAdminPlanLabel_(rawPlanCell);
   var newRole = magNormalizeRole_((cm.role !== -1) ? magCellStr_(magReadCell_(editedRow, cm.role)) : (srcId.meta.role || "마스터"), newPlan);
   var newChannelId = (newChannelName && newChannelName === magCellStr_(srcId.meta.channelName)) ? magCellStr_(srcId.meta.channelId) : "";
   var rawCk = magNormalizeChannelKey_(newChannelName, newChannelId);
@@ -1307,7 +1483,9 @@ function magSyncMemberProfileAcrossSheetsStandalone_(controlSheet, editedRowNum)
     channelId: newChannelId,
     channelKey: newChannelKey,
     role: newRole,
-    plan: newPlan
+    plan: newPlan,
+    rawPlan: newIsAdminOp ? rawPlanCell : "",
+    isAdminOperator: newIsAdminOp
   };
 
   var canPropagate = srcId.hasValidIdentity;
@@ -1405,7 +1583,10 @@ function magSyncAllMemberProfilesToHistoryStandalone_(ssOpt, controlSheetOpt) {
       continue;
     }
     var chName = (cm.channelName !== -1) ? magCellStr_(magReadCell_(cVals[i], cm.channelName)) : magCellStr_(idInfo.meta.channelName);
-    var pl = magNormalizeTier_((cm.plan !== -1) ? magCellStr_(magReadCell_(cVals[i], cm.plan)) : (idInfo.meta.plan || idInfo.meta.tier || "가망고객"));
+    var rawPlCell = (cm.plan !== -1) ? magCellStr_(magReadCell_(cVals[i], cm.plan)) : magCellStr_(idInfo.meta.rawPlan || idInfo.meta.plan || idInfo.meta.tier || "가망고객");
+    var effRawPl = magIsAdminPlanLabel_(rawPlCell) ? rawPlCell : (idInfo.meta.isAdminOperator ? (magCellStr_(idInfo.meta.rawPlan) || "PRO(운영자)") : "");
+    var isAdminOpRow = magIsAdminPlanLabel_(effRawPl) || (idInfo.meta.isAdminOperator === true);
+    var pl = magNormalizeTier_(rawPlCell);
     var rl = magNormalizeRole_((cm.role !== -1) ? magCellStr_(magReadCell_(cVals[i], cm.role)) : (idInfo.meta.role || "마스터"), pl);
     var chId = (chName && chName === magCellStr_(idInfo.meta.channelName)) ? magCellStr_(idInfo.meta.channelId) : "";
     var rawCk = magNormalizeChannelKey_(chName, chId);
@@ -1419,7 +1600,9 @@ function magSyncAllMemberProfilesToHistoryStandalone_(ssOpt, controlSheetOpt) {
       channelId: chId,
       channelKey: magIsUnassignedChannelKey_(rawCk) ? "" : rawCk,
       role: rl,
-      plan: pl
+      plan: pl,
+      rawPlan: isAdminOpRow ? (effRawPl || "PRO(운영자)") : "",
+      isAdminOperator: isAdminOpRow
     });
   }
 
@@ -1532,6 +1715,7 @@ function magArchiveRowToHistoryStandalone_(controlSheet, rowNum) {
   var hSheet = magEnsureHistorySheetStandalone_(ss);
   var hSchema = magGetSchema_(hSheet);
   var targetRow = Math.max(hSchema.dataStartRow, hSheet.getLastRow() + 1);
+  magEnsurePlanValidationV71_(hSheet, targetRow);
   magEnsureSettingStatusValidationV64_(hSheet, targetRow);
   hSheet.getRange(targetRow, 1, 1, Math.min(rowVals.length, hSchema.colCount)).setValues([rowVals.slice(0, hSchema.colCount)]);
   if (typeof controlSheet.deleteRow === "function") controlSheet.deleteRow(rowNum);
@@ -1565,6 +1749,7 @@ function magRestoreRowToControlStandalone_(historySheet, rowNum) {
   var cSheet = magGetControlSheet_();
   var cSchema = magGetSchema_(cSheet);
   var targetRow = Math.max(cSchema.dataStartRow, cSheet.getLastRow() + 1);
+  magEnsurePlanValidationV71_(cSheet, targetRow);
   magEnsureSettingStatusValidationV64_(cSheet, targetRow);
   cSheet.getRange(targetRow, 1, 1, Math.min(rowVals.length, cSchema.colCount)).setValues([rowVals.slice(0, cSchema.colCount)]);
   if (typeof historySheet.deleteRow === "function") historySheet.deleteRow(rowNum);
@@ -1649,7 +1834,10 @@ function magMigrateStandalone_(sheet) {
     var realName = magCellStr_(m.realName !== -1 ? magReadCell_(r, m.realName) : "") || magCellStr_(prevMeta.realName);
     var nick = magCellStr_(m.kakaoNickname !== -1 ? magReadCell_(r, m.kakaoNickname) : "") || magCellStr_(prevMeta.kakaoNickname);
     var phone = magCellStr_(m.phone !== -1 ? magReadCell_(r, m.phone) : "") || magCellStr_(prevMeta.phone);
-    var plan = magNormalizeTier_(magCellStr_(m.plan !== -1 ? magReadCell_(r, m.plan) : "") || prevMeta.plan || "가망고객");
+    var rawPlanCell = magCellStr_(m.plan !== -1 ? magReadCell_(r, m.plan) : "");
+    var effectiveRawPlan = rawPlanCell || magCellStr_(prevMeta.rawPlan || "");
+    var isAdminOpRow = magIsAdminPlanLabel_(effectiveRawPlan) || (prevMeta.isAdminOperator === true);
+    var plan = magNormalizeTier_(rawPlanCell || prevMeta.plan || "가망고객");
     var role = magNormalizeRole_(magCellStr_(m.role !== -1 ? magReadCell_(r, m.role) : "") || prevMeta.role || "마스터", plan);
     var status = magCellStr_(m.settingStatus !== -1 ? magReadCell_(r, m.settingStatus) : "") || "미확인";
     var createdAt = magFormatCellVal_(m.createdAt !== -1 ? magReadCell_(r, m.createdAt) : "") || magFormatCellVal_(prevMeta.createdAt);
@@ -1692,6 +1880,8 @@ function magMigrateStandalone_(sheet) {
       channelKey: magIsUnassignedChannelKey_(normCk) ? "" : normCk,
       role: role,
       plan: plan,
+      rawPlan: isAdminOpRow ? (effectiveRawPlan || "PRO(운영자)") : "",
+      isAdminOperator: isAdminOpRow,
       personalTotalUsed: pTot,
       personalMonthlyUsed: pMon,
       totalUsage: pTot,
@@ -1712,7 +1902,7 @@ function magMigrateStandalone_(sheet) {
       realName,
       nick,
       phone,
-      magFormatPlan_(plan),
+      magFormatPlan_(plan, isAdminOpRow ? (effectiveRawPlan || "PRO(운영자)") : ""),
       (plan === "Pro" ? (effMon + "/10회") : (plan === "Starter" ? (effMon + "/2회") : (pTot + "/2회"))),
       status,
       createdAt,
@@ -1772,6 +1962,9 @@ function magMigrateStandalone_(sheet) {
     try { SpreadsheetApp.flush(); } catch (fErr) {}
   }
   var freezeInfo = magApplyFreeze_(sheet);
+  magSyncRemoteHeaderV71_(sheet);
+  magEnsurePlanValidationV71_(sheet);
+  magApplyPlanConditionalFormattingV71_(sheet, 5);
   magEnsureSettingStatusValidationV64_(sheet);
   if (typeof sheet.hideColumns === "function") {
     try { sheet.hideColumns(totalCols); } catch (eH) {}
@@ -1922,8 +2115,11 @@ function buildRowMagnifierHtml_(sheet, row) {
   var meta = (m.sysMeta !== -1) ? magParseSysMeta_(magReadCell_(rowVals, m.sysMeta)) : {};
 
   var channelName = String((m.channelName !== -1 ? magReadCell_(rowVals, m.channelName) : "") || meta.channelName || "").trim();
-  var plan = magNormalizeTier_((m.plan !== -1 ? magReadCell_(rowVals, m.plan) : "") || meta.plan || "가망고객");
-  var planLabel = magFormatPlan_(plan);
+  var rawPlanCell = String((m.plan !== -1 ? magReadCell_(rowVals, m.plan) : "") || "").trim();
+  var effectiveRawPlan = rawPlanCell || String(meta.rawPlan || "").trim();
+  var isAdminOpRow = magIsAdminPlanLabel_(effectiveRawPlan) || (meta.isAdminOperator === true);
+  var plan = magNormalizeTier_(rawPlanCell || meta.plan || "가망고객");
+  var planLabel = magFormatPlan_(plan, isAdminOpRow ? (effectiveRawPlan || "PRO(운영자)") : "");
   var role = magNormalizeRole_((m.role !== -1 ? magReadCell_(rowVals, m.role) : "") || meta.role || "마스터", plan);
   var roleLabel = magFormatRole_(role, plan);
   var realName = String((m.realName !== -1 ? magReadCell_(rowVals, m.realName) : "") || meta.realName || "이름 미등록").trim();
@@ -1998,7 +2194,8 @@ function buildRowMagnifierHtml_(sheet, row) {
   var nameWithNick = kakaoNickname ? (realName + " (" + kakaoNickname + ")") : realName;
 
   var tierClass = "badge-lead";
-  if (plan === "Pro") tierClass = "badge-pro";
+  if (isAdminOpRow) tierClass = "badge-pro-admin";
+  else if (plan === "Pro") tierClass = "badge-pro";
   else if (plan === "Starter") tierClass = "badge-starter";
 
   var roleClass = (role === "관리자") ? "badge-admin" : "badge-master";
@@ -2076,6 +2273,7 @@ function buildRowMagnifierHtml_(sheet, row) {
     + ".row-chip { font-size: 11.5px; color: #94A3B8; background: rgba(255,255,255,0.09); padding: 2px 8px; border-radius: 999px; }"
     + ".badge { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }"
     + ".badge-pro { background: #4F46E5; color: #FFFFFF; }"
+    + ".badge-pro-admin { background: #1E293B; color: #F8FAFC; border: 1px solid #475569; }"
     + ".badge-starter { background: #0284C7; color: #FFFFFF; }"
     + ".badge-lead { background: #334155; color: #E2E8F0; }"
     + ".badge-master { background: #F59E0B; color: #111827; }"

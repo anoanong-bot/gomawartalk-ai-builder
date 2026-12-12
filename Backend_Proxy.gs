@@ -46,6 +46,15 @@ var TIER_LEAD = "가망고객";
 var TIER_STARTER = "Starter";
 var TIER_PRO = "Pro";
 var PLAN_DISPLAY_PRO = "PRO";
+var PLAN_DISPLAY_PRO_ADMIN = "PRO(운영자)";
+var PLAN_DISPLAY_ADMIN = "운영자";
+var PLAN_OPTIONS_V71 = [
+  TIER_LEAD,
+  TIER_STARTER,
+  PLAN_DISPLAY_PRO,
+  PLAN_DISPLAY_PRO_ADMIN,
+  PLAN_DISPLAY_ADMIN
+];
 
 var ROLE_MASTER = "마스터";
 var ROLE_ADMIN = "관리자";
@@ -1574,7 +1583,7 @@ function appendControlRowLog_(sheet, rowNum, entryText) {
 function buildV5RemoteRows_() {
   return [
     [
-      "고마워톡 통합 관제탑 (V5.5)",
+      "고마워톡 통합 관제탑 (V7.1)",
       "총 활성건",
       "=COUNTA(C5:C)",
       "가망고객",
@@ -1582,7 +1591,7 @@ function buildV5RemoteRows_() {
       "Starter",
       "=COUNTIF(F5:F,\"Starter\")",
       "PRO",
-      "=COUNTIF(F5:F,\"PRO\")",
+      "=COUNTIF(F5:F,\"PRO\")+COUNTIF(F5:F,\"PRO(운영자)\")+COUNTIF(F5:F,\"운영자\")",
       "세팅완료",
       "=COUNTIF(H5:H,\"세팅완료\")",
       "",
@@ -1607,7 +1616,7 @@ function buildV5RemoteRows_() {
       "드롭다운 안내",
       "B열 역할: 👑 마스터 / ↳ 관리자",
       "",
-      "F열 플랜: 가망고객 / Starter / PRO",
+      "F열 플랜: 가망고객 / Starter / PRO / PRO(운영자) / 운영자",
       "",
       "H열 세팅상태: 미확인 / 시안검토중 / 시안수정요청 / 결제·세팅요청 / 수정요청 / 세팅완료",
       "",
@@ -1664,13 +1673,15 @@ function applyV5SheetLayoutAndValidations_(sheet, startRowOpt) {
     sheet.getRange(dataStart, m.role + 1, dataRowCount, 1).setDataValidation(roleRule);
   }
 
-  // 플랜 드롭다운 (가망고객 / Starter / PRO)
+  // 플랜 드롭다운 (V7.1 5종: 가망고객 / Starter / PRO / PRO(운영자) / 운영자)
   if (m.plan !== -1) {
-    var planRule = SpreadsheetApp.newDataValidation()
-      .requireValueInList([TIER_LEAD, TIER_STARTER, PLAN_DISPLAY_PRO], true)
-      .setAllowInvalid(true)
-      .setHelpText("플랜을 선택하세요: 가망고객 / Starter / PRO")
-      .build();
+    var planBuilder = SpreadsheetApp.newDataValidation()
+      .requireValueInList(PLAN_OPTIONS_V71, true)
+      .setAllowInvalid(true);
+    if (typeof planBuilder.setHelpText === "function") {
+      planBuilder.setHelpText("플랜을 선택하세요: 가망고객 / Starter / PRO / PRO(운영자) / 운영자");
+    }
+    var planRule = planBuilder.build();
     sheet.getRange(dataStart, m.plan + 1, dataRowCount, 1).setDataValidation(planRule);
   }
 
@@ -1712,6 +1723,7 @@ function applyV5SheetLayoutAndValidations_(sheet, startRowOpt) {
     dataRange.setVerticalAlignment("middle");
   }
 
+  applyPlanConditionalFormattingV71_(sheet, dataStart);
   applyControlTowerFreeze_(sheet);
 }
 
@@ -1860,13 +1872,13 @@ function ensureRowDropdowns_(sheet, rowNumber) {
     sheet.getRange(rowNumber, m.role + 1).setDataValidation(roleRule);
   }
   if (m.plan !== -1) {
-    var planList = schema.isSimpleV5
-      ? [TIER_LEAD, TIER_STARTER, PLAN_DISPLAY_PRO]
-      : [TIER_LEAD, TIER_STARTER, TIER_PRO];
-    var tierRule = SpreadsheetApp.newDataValidation()
-      .requireValueInList(planList, true)
-      .setAllowInvalid(true)
-      .build();
+    var tierBuilder = SpreadsheetApp.newDataValidation()
+      .requireValueInList(PLAN_OPTIONS_V71, true)
+      .setAllowInvalid(true);
+    if (typeof tierBuilder.setHelpText === "function") {
+      tierBuilder.setHelpText("플랜을 선택하세요: 가망고객 / Starter / PRO / PRO(운영자) / 운영자");
+    }
+    var tierRule = tierBuilder.build();
     sheet.getRange(rowNumber, m.plan + 1).setDataValidation(tierRule);
   }
   if (m.settingStatus !== -1) {
@@ -1935,6 +1947,167 @@ function ensureSettingStatusValidationV64_(sheet, targetRowOpt) {
     return true;
   } catch (err) {
     Logger.log("[ensureSettingStatusValidationV64_ Warning] " + err);
+    return false;
+  }
+}
+
+/**
+ * [V7.1] F열(플랜) 5종 드롭다운 자동 보강 (가망고객 / Starter / PRO / PRO(운영자) / 운영자)
+ */
+function ensurePlanValidationV71_(sheet, targetRowOpt) {
+  if (!sheet) return false;
+  try {
+    var schema = getControlSchema_(sheet);
+    var m = schema.map;
+    if (m.plan === -1) return false;
+    var colIdx = m.plan + 1;
+    var dataStart = schema.headerRow + 1;
+    var lastRow = (typeof sheet.getLastRow === "function") ? sheet.getLastRow() : dataStart;
+    var maxRows = Math.max(
+      typeof sheet.getMaxRows === "function" ? sheet.getMaxRows() : 1000,
+      lastRow,
+      targetRowOpt || dataStart
+    );
+    var checkRow = (targetRowOpt && targetRowOpt >= dataStart) ? targetRowOpt : dataStart;
+    var needsUpgrade = true;
+    try {
+      var existingDv = sheet.getRange(checkRow, colIdx).getDataValidation();
+      if (existingDv) {
+        var existingVals = null;
+        if (typeof existingDv.getCriteriaValues === "function") {
+          var cv = existingDv.getCriteriaValues();
+          if (Array.isArray(cv) && Array.isArray(cv[0])) existingVals = cv[0];
+        } else if (Array.isArray(existingDv.values)) {
+          existingVals = existingDv.values;
+        }
+        if (Array.isArray(existingVals) &&
+            existingVals.indexOf(TIER_LEAD) !== -1 &&
+            existingVals.indexOf(TIER_STARTER) !== -1 &&
+            existingVals.indexOf(PLAN_DISPLAY_PRO) !== -1 &&
+            existingVals.indexOf(PLAN_DISPLAY_PRO_ADMIN) !== -1 &&
+            existingVals.indexOf(PLAN_DISPLAY_ADMIN) !== -1) {
+          needsUpgrade = false;
+        }
+      }
+    } catch (chkErr) {
+      needsUpgrade = true;
+    }
+    if (!needsUpgrade) return false;
+
+    var planBuilder = SpreadsheetApp.newDataValidation()
+      .requireValueInList(PLAN_OPTIONS_V71, true)
+      .setAllowInvalid(true);
+    if (typeof planBuilder.setHelpText === "function") {
+      planBuilder.setHelpText("플랜을 선택하세요: 가망고객 / Starter / PRO / PRO(운영자) / 운영자");
+    }
+    var planRule = planBuilder.build();
+    var dataRowCount = Math.max(1, maxRows - (dataStart - 1));
+    sheet.getRange(dataStart, colIdx, dataRowCount, 1).setDataValidation(planRule);
+    if (targetRowOpt && targetRowOpt >= dataStart) {
+      sheet.getRange(targetRowOpt, colIdx).setDataValidation(planRule);
+    }
+    return true;
+  } catch (err) {
+    Logger.log("[ensurePlanValidationV71_ Warning] " + err);
+    return false;
+  }
+}
+
+/**
+ * [V7.1] F열(플랜) 조건부 서식 보강 — 기존 가망고객/Starter/PRO 보존 + PRO(운영자)/운영자 다크 네이비·슬레이트 강조
+ */
+function applyPlanConditionalFormattingV71_(sheet, startRowOpt) {
+  if (!sheet) return false;
+  try {
+    if (typeof SpreadsheetApp === "undefined" || !SpreadsheetApp ||
+        typeof SpreadsheetApp.newConditionalFormatRule !== "function" ||
+        typeof sheet.getConditionalFormatRules !== "function" ||
+        typeof sheet.setConditionalFormatRules !== "function") {
+      return false;
+    }
+    var schema = getControlSchema_(sheet);
+    var m = schema.map;
+    if (m.plan === -1) return false;
+    var planCol = m.plan + 1;
+    var dataStart = startRowOpt || (schema.headerRow + 1);
+    var lastRow = (typeof sheet.getLastRow === "function") ? sheet.getLastRow() : dataStart;
+    var maxRows = Math.max(
+      typeof sheet.getMaxRows === "function" ? sheet.getMaxRows() : 1000,
+      lastRow,
+      dataStart
+    );
+    var dataRowCount = Math.max(1, maxRows - (dataStart - 1));
+    var planRange = sheet.getRange(dataStart, planCol, dataRowCount, 1);
+
+    var existingRules = sheet.getConditionalFormatRules() || [];
+    var keptRules = [];
+    for (var i = 0; i < existingRules.length; i++) {
+      var rule = existingRules[i];
+      var isPlanColRule = false;
+      try {
+        var ranges = (rule && typeof rule.getRanges === "function") ? (rule.getRanges() || []) : [];
+        if (ranges.length === 1 &&
+            typeof ranges[0].getColumn === "function" &&
+            typeof ranges[0].getNumColumns === "function" &&
+            ranges[0].getColumn() === planCol &&
+            ranges[0].getNumColumns() === 1) {
+          isPlanColRule = true;
+        }
+      } catch (rErr) {}
+      if (!isPlanColRule) keptRules.push(rule);
+    }
+
+    var styles = [
+      { label: TIER_LEAD, bg: "#F1F5F9", fg: "#475569", bold: false },
+      { label: TIER_STARTER, bg: "#E0F2FE", fg: "#0369A1", bold: true },
+      { label: PLAN_DISPLAY_PRO, bg: "#EEF2FF", fg: "#3730A3", bold: true },
+      { label: PLAN_DISPLAY_PRO_ADMIN, bg: "#1E293B", fg: "#F8FAFC", bold: true },
+      { label: PLAN_DISPLAY_ADMIN, bg: "#0F172A", fg: "#E2E8F0", bold: true }
+    ];
+    for (var s = 0; s < styles.length; s++) {
+      var st = styles[s];
+      var builder = SpreadsheetApp.newConditionalFormatRule()
+        .whenTextEqualTo(st.label)
+        .setBackground(st.bg)
+        .setFontColor(st.fg);
+      if (st.bold && typeof builder.setBold === "function") {
+        builder.setBold(true);
+      }
+      builder.setRanges([planRange]);
+      keptRules.push(builder.build());
+    }
+    sheet.setConditionalFormatRules(keptRules);
+    return true;
+  } catch (err) {
+    Logger.log("[applyPlanConditionalFormattingV71_ Warning] " + err);
+    return false;
+  }
+}
+
+/**
+ * [V7.1] 기존 관제탑 시트 1~3행 헤더(A1 버전, I1 PRO 집계 수식, D3 F열 드롭다운 안내) 최신 동기화
+ */
+function syncControlTowerHeaderV71_(sheet) {
+  if (!sheet) return false;
+  try {
+    var schema = getControlSchema_(sheet);
+    if (schema.headerRow < 4) return false;
+    var remoteRows = buildV5RemoteRows_();
+    var a1 = cellToCleanString_(sheet.getRange(1, 1).getValue());
+    if (!a1 || a1.indexOf("고마워톡 통합 관제탑") !== -1) {
+      sheet.getRange(1, 1).setValue(remoteRows[0][0]);
+    }
+    var h1 = cellToCleanString_(sheet.getRange(1, 8).getValue());
+    if (h1 === "PRO") {
+      sheet.getRange(1, 9).setValue(remoteRows[0][8]);
+    }
+    var d3 = cellToCleanString_(sheet.getRange(3, 4).getValue());
+    if (!d3 || d3.indexOf("F열 플랜") !== -1) {
+      sheet.getRange(3, 4).setValue(remoteRows[2][3]);
+    }
+    return true;
+  } catch (err) {
+    Logger.log("[syncControlTowerHeaderV71_ Warning] " + err);
     return false;
   }
 }
@@ -2259,6 +2432,8 @@ function sortAndGroupControlTowerRows(sheetOpt, optsOpt) {
     for (var dr = 0; dr < writtenCount; dr++) {
       ensureRowDropdowns_(sheet, hRow + 1 + dr);
     }
+    ensurePlanValidationV71_(sheet);
+    applyPlanConditionalFormattingV71_(sheet, hRow + 1);
   }
 
   if (!lightweight && schema.map.sysMeta !== -1 && typeof sheet.hideColumns === "function") {
@@ -2614,6 +2789,8 @@ function sortCampaignHistorySheet_(sheetOpt) {
   for (var dr = 0; dr < writtenCount; dr++) {
     ensureRowDropdowns_(sheet, hRow + 1 + dr);
   }
+  ensurePlanValidationV71_(sheet);
+  applyPlanConditionalFormattingV71_(sheet, hRow + 1);
   if (schema.map.sysMeta !== -1 && typeof sheet.hideColumns === "function") {
     try { sheet.hideColumns(schema.map.sysMeta + 1); } catch (eH) {}
   }
@@ -2844,11 +3021,16 @@ function applyMemberProfileToRawRow_(rowArr, schema, profile) {
     var prevMetaRole = cellToCleanString_(meta.role);
     var prevMetaPlan = cellToCleanString_(meta.plan);
     var prevMetaTier = cellToCleanString_(meta.tier);
+    var prevMetaRawPlan = cellToCleanString_(meta.rawPlan);
+    var prevMetaIsAdminOp = !!meta.isAdminOperator;
+    var nextMetaRawPlan = targetIsAdminOp ? (targetRawPlan || PLAN_DISPLAY_PRO_ADMIN) : "";
     if (prevMetaChannelName !== targetChannelName ||
         prevMetaChannelKey !== targetChannelKey ||
         prevMetaRole !== targetRole ||
         prevMetaPlan !== targetPlan ||
-        prevMetaTier !== targetPlan) {
+        prevMetaTier !== targetPlan ||
+        prevMetaRawPlan !== nextMetaRawPlan ||
+        prevMetaIsAdminOp !== targetIsAdminOp) {
       changed = true;
     }
     meta.channelName = targetChannelName;
@@ -2857,7 +3039,7 @@ function applyMemberProfileToRawRow_(rowArr, schema, profile) {
     meta.role = targetRole;
     meta.plan = targetPlan;
     meta.tier = targetPlan;
-    meta.rawPlan = targetIsAdminOp ? (targetRawPlan || "PRO(운영자)") : "";
+    meta.rawPlan = nextMetaRawPlan;
     meta.isAdminOperator = targetIsAdminOp;
     rowArr[m.sysMeta] = JSON.stringify(meta);
   }
@@ -3029,6 +3211,8 @@ function syncAllMemberProfilesToHistory_(ssOpt, controlSheetOpt) {
     var rec = parseControlRow_(row, cSchema, cSchema.dataStartRow + i);
     var chName = (cm.channelName !== -1) ? cellToCleanString_(readCellByMap_(row, cm.channelName)) : rec.channelName;
     var rawPl = (cm.plan !== -1) ? cellToCleanString_(readCellByMap_(row, cm.plan)) : rec.plan;
+    var effRawPl = isAdminPlanLabel_(rawPl) ? rawPl : (rec.isAdminOperator ? (cellToCleanString_(rec.rawPlan) || PLAN_DISPLAY_PRO_ADMIN) : "");
+    var isAdminOpCand = isAdminPlanLabel_(effRawPl) || !!rec.isAdminOperator;
     var normPl = normalizeTier_(rawPl);
     var rawRl = (cm.role !== -1) ? cellToCleanString_(readCellByMap_(row, cm.role)) : rec.role;
     var normRl = normalizeRole_(rawRl, normPl);
@@ -3043,7 +3227,9 @@ function syncAllMemberProfilesToHistory_(ssOpt, controlSheetOpt) {
       channelId: chId,
       channelKey: isUnassignedChannelKey_(normCk) ? "" : normCk,
       role: normRl,
-      plan: normPl
+      plan: normPl,
+      rawPlan: isAdminOpCand ? (effRawPl || PLAN_DISPLAY_PRO_ADMIN) : "",
+      isAdminOperator: isAdminOpCand
     });
   }
 
@@ -3785,6 +3971,9 @@ function normalizeAllControlTowerRows() {
       try { sheet.hideColumns(schema.map.sysMeta + 1); } catch (hErr) {}
     }
   }
+  syncControlTowerHeaderV71_(sheet);
+  ensurePlanValidationV71_(sheet);
+  applyPlanConditionalFormattingV71_(sheet, schema.headerRow + 1);
 
   // 보조 탭 [캠페인접수이력]도 동일하게 36px · CLIP · 체크박스 · 5열 틀고정 통일
   var historyNormalized = 0;
@@ -3818,6 +4007,8 @@ function normalizeAllControlTowerRows() {
         if (hSchema.map.sysMeta !== -1 && typeof hSheet.hideColumns === "function") {
           try { hSheet.hideColumns(hSchema.map.sysMeta + 1); } catch (hHideErr) {}
         }
+        ensurePlanValidationV71_(hSheet);
+        applyPlanConditionalFormattingV71_(hSheet, hSchema.headerRow + 1);
         applyControlTowerFreeze_(hSheet);
       }
     }
@@ -4364,9 +4555,15 @@ function deduplicateControlTowerRows_(sheet, headerRow) {
       var keepRec = items[0];
       var merged = JSON.parse(JSON.stringify(items[items.length - 1]));
       var bestTier = TIER_LEAD;
+      var bestRawPlan = "";
+      var hasAdminOp = false;
       for (var k = 0; k < items.length; k++) {
         var r = items[k];
         if (tierRank_(r.plan) > tierRank_(bestTier)) bestTier = r.plan;
+        if (r.isAdminOperator || isAdminPlanLabel_(r.rawPlan)) {
+          hasAdminOp = true;
+          if (cellToCleanString_(r.rawPlan)) bestRawPlan = cellToCleanString_(r.rawPlan);
+        }
         if (r.kakaoId && !merged.kakaoId) merged.kakaoId = r.kakaoId;
         if (r.realName && (!merged.realName || merged.realName === "고객님")) merged.realName = r.realName;
         if (r.kakaoNickname && !merged.kakaoNickname) merged.kakaoNickname = r.kakaoNickname;
@@ -4376,8 +4573,10 @@ function deduplicateControlTowerRows_(sheet, headerRow) {
         if (r.personalTotalUsed > merged.personalTotalUsed) merged.personalTotalUsed = r.personalTotalUsed;
         if (r.personalMonthlyUsed > merged.personalMonthlyUsed) merged.personalMonthlyUsed = r.personalMonthlyUsed;
       }
-      merged.plan = bestTier;
-      merged.role = normalizeRole_(merged.role, bestTier);
+      merged.plan = hasAdminOp ? TIER_PRO : bestTier;
+      merged.rawPlan = hasAdminOp ? (bestRawPlan || PLAN_DISPLAY_PRO_ADMIN) : "";
+      merged.isAdminOperator = hasAdminOp;
+      merged.role = normalizeRole_(merged.role, merged.plan);
       merged.channelKey = normalizeChannelKey_(merged.channelName, merged.channelId);
 
       var serialized = serializeControlRow_(merged, schema);
@@ -4938,6 +5137,10 @@ function verifyUserAndQuota(body) {
           kakaoNickname: profile.kakaoNickname || (histProfile ? histProfile.kakaoNickname : ""),
           phone: profile.phone || (histProfile ? histProfile.phone : ""),
           plan: tier,
+          rawPlan: (histProfile && (histProfile.isAdminOperator || isAdminPlanLabel_(histProfile.rawPlan)))
+            ? (cellToCleanString_(histProfile.rawPlan) || PLAN_DISPLAY_PRO_ADMIN)
+            : "",
+          isAdminOperator: !!(histProfile && (histProfile.isAdminOperator || isAdminPlanLabel_(histProfile.rawPlan))),
           personalTotalUsed: totalUsed,
           personalMonthlyUsed: monthlyUsed,
           activeMonth: currentMonth,
@@ -5778,6 +5981,9 @@ function handleSubmitCampaign_(body) {
         }
 
         var baseProfile = fillEmptySlot ? emptySlotRec : profileRec;
+        var adminPlanSrc = (baseProfile && (baseProfile.isAdminOperator || isAdminPlanLabel_(baseProfile.rawPlan)))
+          ? baseProfile
+          : ((profileRec && (profileRec.isAdminOperator || isAdminPlanLabel_(profileRec.rawPlan))) ? profileRec : null);
         var targetRec = {
           rowNum: fillEmptySlot ? emptySlotRowNum : -1,
           channelName: (baseProfile && baseProfile.channelName) || "",
@@ -5788,6 +5994,8 @@ function handleSubmitCampaign_(body) {
           kakaoNickname: (baseProfile && baseProfile.kakaoNickname) || "",
           phone: (baseProfile && baseProfile.phone) || "",
           plan: (baseProfile && baseProfile.plan) || TIER_LEAD,
+          rawPlan: adminPlanSrc ? (cellToCleanString_(adminPlanSrc.rawPlan) || PLAN_DISPLAY_PRO_ADMIN) : "",
+          isAdminOperator: !!adminPlanSrc,
           personalTotalUsed: nextTotalUsed,
           personalMonthlyUsed: nextMonthlyUsed,
           activeMonth: currentMonth,

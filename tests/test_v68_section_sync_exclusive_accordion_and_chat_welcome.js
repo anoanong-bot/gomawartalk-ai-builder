@@ -181,8 +181,8 @@ assert(
 console.log('\n[5] V6.9 Version Badge, Forbidden Word & Security Checks');
 
 assert(
-  LB_HTML.includes('<small>V6.9</small>') &&
-  LB_HTML.includes('🚀 V6.9 375px 실물 미리보기'),
+  LB_HTML.includes('<small>V7.0</small>') &&
+  LB_HTML.includes('🚀 V7.0 375px 실물 미리보기'),
   'LandingBuilder.html updates cockpit version badge and secondary hint to V6.9'
 );
 

@@ -1,11 +1,11 @@
 # 🤝 다음 세션 인수인계서 (`HANDOFF_NEXT_SESSION.md`)
 
-- **최종 갱신일시:** 2026-12-12 (KST · **V6.9 마감 완료: 전 화면 52px 1줄 3열 그리드 공통 헤더(`좌측 복귀 | 중앙 타이틀 | 우측 ✕ 고정`) 통일 & `#stage-hub` 2층 헤더·우측 `[내 캠페인 함]` 알약 폐지 + 전 화면 `#182232` 다크 네이비 원톤 통일·`#flt-launcher` 전 화면 비노출·`#stage-welcome` 하단 잘림 해결 + `LandingBuilder.html` post-scale `docTop` 실측 `sectionOffsets` 및 `InterviewBot.html` `peTopControlBar.bottom + 10px` 뷰포트 차분 정렬 수리 + 조종석 `V6.9` 배지 동기화**)
-- **기준 버전:** Master PRD V6.9 / `InterviewBot.html` V6.9 / `LandingBuilder.html` V6.9 / `engines/RagInterviewEngine.js` V6.4 / `Backend_Proxy.gs` V6.4 (무변경) / `Sheet_ControlTower_Magnifier.gs` V6.4 (무변경) / `engines/ImageCapturer.js` V5.2.5 / `Proposal.html` V4.6 / `assets/gomawar-hand-only.png` V4.4.2 / `data/GomawartalkManual.js` V4.2
+- **최종 갱신일시:** 2026-12-12 (KST · **V7.0 마감 완료: 운영자 전용 `?edit=` 타 파트너 시안 읽기·체험 패스스루 — 관제탑 시트 `플랜` 열(`PRO(운영자)`/`ADMIN`/`운영자`/`MASTER`/`마스터`) & GAS ScriptProperties(`ADMIN_KAKAO_IDS`) 양방향 운영자 판별 + PRO 혜택 100% 계승 + 소유권 우선(`Owner First ➔ Admin Passthrough`) + 대상 파트너 실제 쿼터·무료 수정 잔여 횟수 재현 + 백엔드 쓰기 이중 잠금(`ADMIN_READONLY_PREVIEW`) + 프론트 슬림 검수 배너(`#pe-admin-preview-banner`)·캐시 격리·단일 `[확인]` 차단 모달 + 조종석 `V7.0` 배지 동기화**)
+- **기준 버전:** Master PRD V7.0 / `InterviewBot.html` V7.0 / `LandingBuilder.html` V7.0 / `Backend_Proxy.gs` V7.0 / `Sheet_ControlTower_Magnifier.gs` V7.0 / `engines/RagInterviewEngine.js` V6.4 / `engines/ImageCapturer.js` V5.2.5 / `Proposal.html` V4.6 / `assets/gomawar-hand-only.png` V4.4.2 / `data/GomawartalkManual.js` V4.2
 - **본체 프로젝트 완공 목표일:** **2026년 11월 30일(월)** *(개발 팀장님 본체 어드민 내 구글 폼·시트 연동 마감일 **12월 7일**과 별도 구분)*
 - **핵심 워크스페이스:** `c:\gomawartalk-ai-builder`
 - **실서버 배포 URL:** `https://anoanong-bot.github.io/gomawartalk-ai-builder/`
-- **코드 검증 상태:** 전 수정 파일(`InterviewBot.html`, `LandingBuilder.html`, `tests/test_v69_unified_header_theme_and_view_marker_scroll.js` 및 현행화 스위트) 보안(`.gs` 0바이트 변경, 비밀키 0건, 금지어 0건) 통과 · **`tests/test_v69_unified_header_theme_and_view_marker_scroll.js`(5/5 PASS)** 및 `test_v60`~`test_v69` 전 12대 스위트 100% PASS · 0 FAIL
+- **코드 검증 상태:** 전 수정 파일(`Backend_Proxy.gs`, `Sheet_ControlTower_Magnifier.gs`, `InterviewBot.html`, `LandingBuilder.html`, `tests/test_v70_admin_readonly_passthrough.js` 및 현행화 스위트) 보안(`.gs` 백틱 0건, 비밀키 0건, 금지어 0건, V8 문법 통과) 통과 · **`tests/test_v70_admin_readonly_passthrough.js`(39/39 PASS)** 및 `test_v54`~`test_v70` 전 15대 현행 스위트 100% PASS · 0 FAIL
 
 ---
 

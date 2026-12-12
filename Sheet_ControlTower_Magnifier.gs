@@ -271,14 +271,28 @@ function magGetSchema_(sheet, headerRowOpt) {
   };
 }
 
+function magIsAdminPlanLabel_(raw) {
+  var s = String(raw === null || raw === undefined ? "" : raw).trim().toLowerCase();
+  if (!s) return false;
+  return (
+    s.indexOf("admin") !== -1 ||
+    s.indexOf("운영자") !== -1 ||
+    s.indexOf("master") !== -1 ||
+    s.indexOf("마스터") !== -1
+  );
+}
+
 function magNormalizeTier_(raw) {
   var s = String(raw === null || raw === undefined ? "" : raw).trim().toLowerCase();
-  if (s === "pro") return "Pro";
+  if (magIsAdminPlanLabel_(s)) return "Pro";
+  if (s === "pro" || s.indexOf("pro(") === 0 || s.indexOf("pro/") === 0 || s.indexOf("pro ") === 0) return "Pro";
   if (s === "starter") return "Starter";
   return "가망고객";
 }
 
-function magFormatPlan_(tier) {
+function magFormatPlan_(tier, rawPlanOpt) {
+  var rp = magCellStr_(rawPlanOpt || "");
+  if (rp && magIsAdminPlanLabel_(rp)) return rp;
   var t = magNormalizeTier_(tier);
   if (t === "Pro") return "PRO";
   return t;
@@ -971,7 +985,10 @@ function magSortAndGroupStandalone_(sheet) {
     if (!magIsValidRawRow_(row, schema)) continue;
     var meta = (m.sysMeta !== -1) ? magParseSysMeta_(magReadCell_(row, m.sysMeta)) : {};
     var chName = magCellStr_(magReadCell_(row, m.channelName)) || magCellStr_(meta.channelName);
-    var plan = magNormalizeTier_(magCellStr_(magReadCell_(row, m.plan)) || meta.plan || "가망고객");
+    var rawPlanCellStr = magCellStr_(magReadCell_(row, m.plan));
+    var effectiveRawPlan = rawPlanCellStr || magCellStr_(meta.rawPlan || "");
+    var isAdminOpRow = magIsAdminPlanLabel_(effectiveRawPlan) || (meta.isAdminOperator === true);
+    var plan = magNormalizeTier_(rawPlanCellStr || meta.plan || "가망고객");
     var role = magNormalizeRole_(magCellStr_(magReadCell_(row, m.role)) || meta.role || "마스터", plan);
     var phone = magCellStr_(magReadCell_(row, m.phone)) || magCellStr_(meta.phone);
     var kakaoId = magCellStr_(meta.kakaoId);
@@ -993,6 +1010,8 @@ function magSortAndGroupStandalone_(sheet) {
     items.push({
       row: row,
       meta: meta,
+      rawPlan: isAdminOpRow ? (effectiveRawPlan || "PRO(운영자)") : "",
+      isAdminOperator: isAdminOpRow,
       chName: chName,
       ck: ck,
       kakaoId: kakaoId,
@@ -1059,7 +1078,7 @@ function magSortAndGroupStandalone_(sheet) {
     for (var k = 0; k < gItems.length; k++) {
       var cur = gItems[k];
       if (m.role !== -1) cur.row[m.role] = magFormatRole_(cur.role, cur.plan);
-      if (m.plan !== -1) cur.row[m.plan] = magFormatPlan_(cur.plan);
+      if (m.plan !== -1) cur.row[m.plan] = magFormatPlan_(cur.plan, cur.rawPlan);
       if (m.detail !== -1) cur.row[m.detail] = false;
       if (m.complete !== -1) cur.row[m.complete] = false;
       if (m.moveToControl !== -1) cur.row[m.moveToControl] = false;
@@ -1081,6 +1100,8 @@ function magSortAndGroupStandalone_(sheet) {
         cur.meta.role = cur.role;
         cur.meta.plan = cur.plan;
         cur.meta.tier = cur.plan;
+        cur.meta.rawPlan = cur.isAdminOperator ? (cur.rawPlan || "PRO(운영자)") : "";
+        cur.meta.isAdminOperator = !!cur.isAdminOperator;
         cur.meta.channelKey = cur.ck;
         if (bucket) {
           cur.meta.channelMonthlyUsed = bucket.total;

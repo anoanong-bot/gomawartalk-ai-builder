@@ -337,14 +337,71 @@ function normalizeYearMonth_(val) {
   return "";
 }
 
+function isAdminPlanLabel_(raw) {
+  var s = String(raw === null || raw === undefined ? "" : raw).trim().toLowerCase();
+  if (!s) return false;
+  return (
+    s.indexOf("admin") !== -1 ||
+    s.indexOf("운영자") !== -1 ||
+    s.indexOf("master") !== -1 ||
+    s.indexOf("마스터") !== -1
+  );
+}
+
+function getAdminKakaoIdsList_() {
+  var raw = String(getProp_("ADMIN_KAKAO_IDS", "") || "").trim();
+  if (!raw) return [];
+  var parts = raw.split(/[,;\r\n]+/);
+  var out = [];
+  for (var i = 0; i < parts.length; i++) {
+    var id = String(parts[i] || "").trim();
+    if (id) out.push(id);
+  }
+  return out;
+}
+
+function isAdminKakaoId_(kakaoId) {
+  var uid = cellToCleanString_(kakaoId);
+  if (!uid) return false;
+  var list = getAdminKakaoIdsList_();
+  for (var i = 0; i < list.length; i++) {
+    if (list[i] === uid) return true;
+  }
+  return false;
+}
+
+function isAdminOperator_(callerAuth, lookupOpt) {
+  var auth = callerAuth || {};
+  var uid = cellToCleanString_(auth.kakaoId || auth.kakao_user_id || "");
+  if (uid && isAdminKakaoId_(uid)) return true;
+  var lk = lookupOpt || null;
+  if (lk) {
+    if (lk.isAdminOperator === true) return true;
+    if (lk.latestProfileRecord && (lk.latestProfileRecord.isAdminOperator === true || isAdminPlanLabel_(lk.latestProfileRecord.rawPlan))) {
+      return true;
+    }
+    var matched = (lk.controlMatchedRecords || []).concat(lk.historyMatchedRecords || []);
+    for (var j = 0; j < matched.length; j++) {
+      var mRec = matched[j];
+      if (mRec && (mRec.isAdminOperator === true || isAdminPlanLabel_(mRec.rawPlan))) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
 function normalizeTier_(raw) {
   var s = String(raw === null || raw === undefined ? "" : raw).trim().toLowerCase();
-  if (s === "pro") return TIER_PRO;
+  if (isAdminPlanLabel_(s)) return TIER_PRO;
+  if (s === "pro" || s.indexOf("pro(") === 0 || s.indexOf("pro/") === 0 || s.indexOf("pro ") === 0) return TIER_PRO;
   if (s === "starter") return TIER_STARTER;
   return TIER_LEAD;
 }
 
-function formatPlanDisplay_(tier) {
+function formatPlanDisplay_(tier, rawPlanOpt) {
+  var rp = cellToCleanString_(rawPlanOpt || "");
+  if (rp && isAdminPlanLabel_(rp)) return rp;
   var t = normalizeTier_(tier);
   if (t === TIER_PRO) return PLAN_DISPLAY_PRO;
   if (t === TIER_STARTER) return TIER_STARTER;
@@ -875,6 +932,9 @@ function parseControlRow_(rowArr, schema, rowNum) {
 
   var rawPlanCell = readCellByMap_(rowArr, m.plan);
   var rawPlanStr = cellToCleanString_(rawPlanCell);
+  var metaRawPlan = cellToCleanString_(meta.rawPlan || "");
+  var effectiveRawPlan = rawPlanStr !== "" ? rawPlanStr : metaRawPlan;
+  var isAdminOpRow = isAdminPlanLabel_(effectiveRawPlan) || (meta.isAdminOperator === true);
   var plan = normalizeTier_(rawPlanStr !== "" ? rawPlanStr : (meta.plan || TIER_LEAD));
 
   var channelName = cellToCleanString_(m.channelName !== -1 ? readCellByMap_(rowArr, m.channelName) : "") || cellToCleanString_(meta.channelName);
@@ -998,6 +1058,8 @@ function parseControlRow_(rowArr, schema, rowNum) {
     kakaoNickname: kakaoNickname,
     phone: phone,
     plan: plan,
+    rawPlan: isAdminOpRow ? (effectiveRawPlan || "PRO(운영자)") : "",
+    isAdminOperator: isAdminOpRow,
     personalTotalUsed: personalTotalUsed,
     personalMonthlyUsed: personalMonthlyUsed,
     activeMonth: activeMonth,
@@ -1062,6 +1124,8 @@ function buildSysMetaJson_(rec) {
     role: normalizeRole_(rec.role, rec.plan),
     plan: normalizeTier_(rec.plan),
     tier: normalizeTier_(rec.plan),
+    rawPlan: (rec.isAdminOperator || isAdminPlanLabel_(rec.rawPlan)) ? (cellToCleanString_(rec.rawPlan) || "PRO(운영자)") : "",
+    isAdminOperator: !!(rec.isAdminOperator || isAdminPlanLabel_(rec.rawPlan)),
     personalTotalUsed: pTot,
     personalMonthlyUsed: pMon,
     totalUsage: pTot,
@@ -1168,7 +1232,7 @@ function serializeControlRow_(rec, schema, usageDisplayOpt) {
     if (m.realName !== -1) row[m.realName] = String(rec.realName || "");
     if (m.kakaoNickname !== -1) row[m.kakaoNickname] = sanitizeCorruptedText_(rec.kakaoNickname || "");
     if (m.phone !== -1) row[m.phone] = String(rec.phone || "");
-    if (m.plan !== -1) row[m.plan] = formatPlanDisplay_(rec.plan);
+    if (m.plan !== -1) row[m.plan] = formatPlanDisplay_(rec.plan, rec.rawPlan);
     if (m.usage !== -1) row[m.usage] = usageDisplay;
     if (m.settingStatus !== -1) row[m.settingStatus] = String(rec.settingStatus || CONFIRM_UNCHECKED);
     if (m.createdAt !== -1) row[m.createdAt] = rec.createdAt ? formatCellTimestamp_(rec.createdAt) : "";
@@ -2751,13 +2815,15 @@ function applyMemberProfileToRawRow_(rowArr, schema, profile) {
   var m = schema.map;
   var meta = (m.sysMeta !== -1) ? parseSysMeta_(readCellByMap_(rowArr, m.sysMeta)) : {};
   var targetPlan = normalizeTier_(profile.plan);
+  var targetRawPlan = cellToCleanString_(profile.rawPlan || "");
+  var targetIsAdminOp = !!(profile.isAdminOperator || isAdminPlanLabel_(targetRawPlan));
   var targetRole = normalizeRole_(profile.role, targetPlan);
   var targetChannelName = cellToCleanString_(profile.channelName);
   var targetChannelId = cellToCleanString_(profile.channelId);
   var normCk = normalizeChannelKey_(targetChannelName, targetChannelId);
   var targetChannelKey = isUnassignedChannelKey_(normCk) ? "" : normCk;
   var roleDisplay = formatRoleDisplay_(targetRole, targetPlan);
-  var planDisplay = formatPlanDisplay_(targetPlan);
+  var planDisplay = formatPlanDisplay_(targetPlan, targetIsAdminOp ? (targetRawPlan || "PRO(운영자)") : "");
 
   var changed = false;
   if (m.channelName !== -1 && cellToCleanString_(rowArr[m.channelName]) !== targetChannelName) {
@@ -2791,6 +2857,8 @@ function applyMemberProfileToRawRow_(rowArr, schema, profile) {
     meta.role = targetRole;
     meta.plan = targetPlan;
     meta.tier = targetPlan;
+    meta.rawPlan = targetIsAdminOp ? (targetRawPlan || "PRO(운영자)") : "";
+    meta.isAdminOperator = targetIsAdminOp;
     rowArr[m.sysMeta] = JSON.stringify(meta);
   }
   return changed;
@@ -2844,7 +2912,9 @@ function syncMemberProfileAcrossSheets_(controlSheetOpt, editedRowNum) {
     channelId: newChannelId,
     channelKey: newChannelKey,
     role: newRole,
-    plan: newPlan
+    plan: newPlan,
+    rawPlan: isAdminPlanLabel_(rawPlan) ? rawPlan : "",
+    isAdminOperator: isAdminPlanLabel_(rawPlan)
   };
 
   var canPropagate = srcId.hasValidIdentity;
@@ -4456,6 +4526,7 @@ function findUserRowsAcrossSheets_(ss, controlSheet, headerRow, kakaoUserId, nor
   var latestHistoryTs = -1;
   var bestTier = TIER_LEAD;
   var latestLastMonth = "";
+  var hasAdminOperatorRow = isAdminKakaoId_(targetUid);
 
   for (var i = 0; i < combinedRecords.length; i++) {
     var rec = combinedRecords[i];
@@ -4463,6 +4534,9 @@ function findUserRowsAcrossSheets_(ss, controlSheet, headerRow, kakaoUserId, nor
     var phoneMatch = (targetPhoneValid && isValidPhoneForMatch_(rec.phone) && rec.phone === targetPhone);
     if (!uidMatch && !phoneMatch) continue;
 
+    if (rec.isAdminOperator === true || isAdminPlanLabel_(rec.rawPlan)) {
+      hasAdminOperatorRow = true;
+    }
     if (tierRank_(rec.plan) > tierRank_(bestTier)) {
       bestTier = rec.plan;
     }
@@ -4537,8 +4611,9 @@ function findUserRowsAcrossSheets_(ss, controlSheet, headerRow, kakaoUserId, nor
     latestProfileRecord: latestProfileRecord,
     openEmptyFileRowNumber: openEmptyFileRowNumber,
     openEmptyFileRecord: openEmptyFileRecord,
-    bestTier: bestTier,
-    bestRole: latestProfileRecord ? normalizeRole_(latestProfileRecord.role, bestTier) : ROLE_MASTER,
+    isAdminOperator: hasAdminOperatorRow,
+    bestTier: hasAdminOperatorRow ? TIER_PRO : bestTier,
+    bestRole: latestProfileRecord ? normalizeRole_(latestProfileRecord.role, hasAdminOperatorRow ? TIER_PRO : bestTier) : ROLE_MASTER,
     maxTotalUsed: combinedTotalUsed,
     latestMonthlyUsed: combinedMonthlyUsed,
     latestLastMonth: combinedMonthlyUsed > 0 ? currentMonth : (latestLastMonth || currentMonth),
@@ -7871,7 +7946,8 @@ function resolveCallerContextFromSheets_(ss, controlSheet, callerAuth, currentMo
     ? findUserRowsAcrossSheets_(ss, controlSheet, headerRow, callerAuth.kakaoId, callerAuth.phone, currentMonth)
     : null;
   var profileRec = (lookup && lookup.latestProfileRecord) ? lookup.latestProfileRecord : null;
-  var tier = callerAuth.isAdminBypass
+  var isAdminOp = isAdminOperator_(callerAuth, lookup);
+  var tier = (callerAuth.isAdminBypass || isAdminOp)
     ? TIER_PRO
     : (lookup && lookup.hasAnyHistoryOrControl ? lookup.bestTier : TIER_LEAD);
   var role = profileRec ? normalizeRole_(profileRec.role, tier) : ROLE_MASTER;
@@ -7909,6 +7985,7 @@ function resolveCallerContextFromSheets_(ss, controlSheet, callerAuth, currentMo
 
   return {
     isAdminBypass: !!callerAuth.isAdminBypass,
+    isAdmin: isAdminOp,
     kakaoId: callerAuth.kakaoId,
     name: (profileRec && profileRec.realName) || callerAuth.name || "파트너님",
     kakaoNickname: (profileRec && profileRec.kakaoNickname) || callerAuth.kakaoNickname || "",
@@ -7920,6 +7997,77 @@ function resolveCallerContextFromSheets_(ss, controlSheet, callerAuth, currentMo
     channelKey: channelKey,
     quota: quota,
     lookup: lookup
+  };
+}
+
+/**
+ * [V7.0] 운영자 읽기·체험 모드(adminPreview)에서 대상 캠페인 소유 파트너의 실제 등급·쿼터·표시 정보 계산
+ */
+function resolveRecordOwnerContextForPreview_(ss, controlSheet, rec, currentMonth, preloadedCombinedOpt) {
+  var r = rec || {};
+  var headerRow = controlSheet ? detectControlHeaderRow_(controlSheet) : 4;
+  var ownerUid = cellToCleanString_(r.kakaoId);
+  var ownerPhone = normalizePhone_(r.phone || "");
+  var preOpt = null;
+  if (preloadedCombinedOpt && preloadedCombinedOpt.controlRecords) {
+    preOpt = {
+      cLoaded: {
+        schema: preloadedCombinedOpt.controlSchema || (controlSheet ? getControlSchema_(controlSheet, headerRow) : null),
+        records: preloadedCombinedOpt.controlRecords || [],
+        rawValues: []
+      },
+      hLoaded: {
+        sheet: preloadedCombinedOpt.historySheet || null,
+        schema: preloadedCombinedOpt.historySchema || null,
+        records: preloadedCombinedOpt.historyRecords || [],
+        rawValues: []
+      }
+    };
+  }
+  var ownerLookup = (controlSheet && (ownerUid || isValidPhoneForMatch_(ownerPhone)))
+    ? findUserRowsAcrossSheets_(ss, controlSheet, headerRow, ownerUid, ownerPhone, currentMonth, preOpt)
+    : null;
+  var ownerProfile = (ownerLookup && ownerLookup.latestProfileRecord) ? ownerLookup.latestProfileRecord : r;
+  var ownerTier = (ownerLookup && ownerLookup.hasAnyHistoryOrControl)
+    ? normalizeTier_(ownerLookup.bestTier)
+    : normalizeTier_(r.plan);
+  var ownerRole = normalizeRole_((ownerProfile && ownerProfile.role) || r.role, ownerTier);
+  var ownerChannelName = cellToCleanString_((ownerProfile && ownerProfile.channelName) || r.channelName || "");
+  var ownerChannelId = cellToCleanString_((ownerProfile && ownerProfile.channelId) || r.channelId || "");
+  var ownerChannelKey = normalizeChannelKey_(ownerChannelName, ownerChannelId);
+  if (isUnassignedChannelKey_(ownerChannelKey)) ownerChannelKey = "";
+
+  var usageState = (ownerLookup && ownerLookup.usageState)
+    ? ownerLookup.usageState
+    : computeCombinedUserAndChannelUsage_(ownerLookup ? ownerLookup.combinedRecords : [r], currentMonth);
+  var chBucket = (ownerTier === TIER_PRO && ownerChannelKey && usageState.byChannel[ownerChannelKey])
+    ? usageState.byChannel[ownerChannelKey]
+    : null;
+  var totalUsed = ownerLookup ? ownerLookup.maxTotalUsed : Math.max(0, parseInt(r.personalTotalUsed, 10) || 0);
+  var monthlyUsed = ownerLookup ? ownerLookup.latestMonthlyUsed : Math.max(0, parseInt(r.personalMonthlyUsed, 10) || 0);
+  var lastMonth = ownerLookup ? ownerLookup.latestLastMonth : (normalizeYearMonth_(r.createdAt) || normalizeYearMonth_(r.activeMonth) || currentMonth);
+  var chCtx = {
+    role: ownerRole,
+    channelName: ownerChannelName,
+    channelKey: ownerChannelKey,
+    channelMonthlyUsed: chBucket ? chBucket.totalMonthlyUsed : monthlyUsed,
+    masterMonthlyUsed: chBucket ? chBucket.masterMonthlyUsed : (ownerRole === ROLE_MASTER ? monthlyUsed : 0),
+    adminMonthlyUsed: chBucket ? chBucket.adminMonthlyUsed : (ownerRole === ROLE_ADMIN ? monthlyUsed : 0),
+    memberCount: chBucket ? chBucket.memberCount : 1
+  };
+  var ownerQuota = evaluateQuota_(ownerTier, totalUsed, monthlyUsed, lastMonth, currentMonth, chCtx);
+  var partnerName = cellToCleanString_(r.realName || r.kakaoNickname || (ownerProfile && ownerProfile.realName) || (ownerProfile && ownerProfile.kakaoNickname) || "파트너");
+
+  return {
+    tier: ownerTier,
+    role: ownerRole,
+    channelName: ownerChannelName,
+    quota: ownerQuota,
+    ownerDisplay: {
+      partnerName: partnerName,
+      channelName: ownerChannelName,
+      tier: ownerTier
+    }
   };
 }
 
@@ -8571,13 +8719,19 @@ function handleGetPartnerCampaign_(req) {
   }
 
   var rec = found.record;
-  if (!canPartnerAccessCampaignRecord_(caller, rec)) {
-    return {
-      ok: false,
-      forbidden: true,
-      code: "FORBIDDEN",
-      error: "접근 권한이 없습니다. 본인 계정 또는 동일 PRO 채널의 마스터·관리자 계정으로 로그인해 주세요."
-    };
+  var isOwnerOrTeam = canPartnerAccessCampaignRecord_(caller, rec);
+  var isAdminPreview = false;
+  if (!isOwnerOrTeam) {
+    if (caller.isAdmin === true) {
+      isAdminPreview = true;
+    } else {
+      return {
+        ok: false,
+        forbidden: true,
+        code: "FORBIDDEN",
+        error: "접근 권한이 없습니다. 본인 계정 또는 동일 PRO 채널의 마스터·관리자 계정으로 로그인해 주세요."
+      };
+    }
   }
 
   var campaignObj = null;
@@ -8591,10 +8745,22 @@ function handleGetPartnerCampaign_(req) {
 
   var policy = evaluatePartnerRevisionPolicy_(rec, nowMs);
   var authorRole = normalizeRole_(rec.role, rec.plan);
+  var ownerPreviewCtx = isAdminPreview
+    ? resolveRecordOwnerContextForPreview_(ss, cSheet, rec, currentMonth, found.combined)
+    : null;
+  var effectiveTier = isAdminPreview ? ownerPreviewCtx.tier : caller.tier;
+  var effectiveQuota = isAdminPreview ? ownerPreviewCtx.quota : caller.quota;
 
-  return {
+  var resp = {
     ok: true,
     fileId: fileId,
+    adminPreview: isAdminPreview,
+    adminReadOnly: isAdminPreview,
+    tier: effectiveTier,
+    draftRevisionCount: rec.draftEditCount || 0,
+    freeRevisionRemaining: policy.freeDraftEditsRemaining,
+    settingConfirmed: !!(rec.settingConfirmed === true),
+    status: rec.settingStatus || CONFIRM_UNCHECKED,
     campaign: campaignObj,
     rowMeta: {
       sheetSource: found.source,
@@ -8626,10 +8792,15 @@ function handleGetPartnerCampaign_(req) {
       name: caller.name,
       role: caller.role,
       tier: caller.tier,
-      channelName: caller.channelName
+      channelName: caller.channelName,
+      isAdmin: !!(caller.isAdmin === true)
     },
-    quota: caller.quota
+    quota: effectiveQuota
   };
+  if (isAdminPreview && ownerPreviewCtx) {
+    resp.ownerDisplay = ownerPreviewCtx.ownerDisplay;
+  }
+  return resp;
 }
 
 /**
@@ -8674,6 +8845,16 @@ function handleSubmitPartnerRevision_(body) {
 
     var rec = found.record;
     if (!canPartnerAccessCampaignRecord_(caller, rec)) {
+      if (caller.isAdmin === true) {
+        return {
+          ok: false,
+          forbidden: true,
+          adminReadOnly: true,
+          code: "ADMIN_READONLY_PREVIEW",
+          message: "운영자 읽기·체험 모드에서는 제출이나 횟수 차감이 실행되지 않습니다.",
+          error: "운영자 읽기·체험 모드에서는 제출이나 횟수 차감이 실행되지 않습니다."
+        };
+      }
       return {
         ok: false,
         forbidden: true,
@@ -8889,6 +9070,16 @@ function handleRequestAdminSetting_(body) {
 
     var rec = found.record;
     if (!canPartnerAccessCampaignRecord_(caller, rec)) {
+      if (caller.isAdmin === true) {
+        return {
+          ok: false,
+          forbidden: true,
+          adminReadOnly: true,
+          code: "ADMIN_READONLY_PREVIEW",
+          message: "운영자 읽기·체험 모드에서는 제출이나 횟수 차감이 실행되지 않습니다.",
+          error: "운영자 읽기·체험 모드에서는 제출이나 횟수 차감이 실행되지 않습니다."
+        };
+      }
       return {
         ok: false,
         forbidden: true,
@@ -9028,6 +9219,16 @@ function handleClonePartnerCampaign_(body) {
     return { ok: false, notFound: true, code: "NOT_FOUND", error: "복제할 원본 캠페인을 찾을 수 없습니다." };
   }
   if (!canPartnerAccessCampaignRecord_(caller, found.record)) {
+    if (caller.isAdmin === true) {
+      return {
+        ok: false,
+        forbidden: true,
+        adminReadOnly: true,
+        code: "ADMIN_READONLY_PREVIEW",
+        message: "운영자 읽기·체험 모드에서는 제출이나 횟수 차감이 실행되지 않습니다.",
+        error: "운영자 읽기·체험 모드에서는 제출이나 횟수 차감이 실행되지 않습니다."
+      };
+    }
     return { ok: false, forbidden: true, code: "FORBIDDEN", error: "원본 캠페인을 복제할 권한이 없습니다." };
   }
 

@@ -1875,3 +1875,26 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
   4. **조종석 `V6.9` 배지 갱신 & 회귀 검증:**
      - `LandingBuilder.html` 조종석 배지 및 보조 안내 `V6.9` 갱신.
      - 신규 `tests/test_v69_unified_header_theme_and_view_marker_scroll.js` **5/5 PASS** 및 `test_v60`~`test_v69` 12대 스위트 전원 PASS (`.gs` 0바이트 변경, 금지어 0건, 공개 파일 API 키 0건).
+
+## 58. 2026-12-12 V7.0 운영자 전용 `?edit=` 타 파트너 시안 읽기·체험 패스스루(서버 권한 검증 + 파트너 동일 상태 재현 + 이중 제출 차단) As-Built 동기화 (`Backend_Proxy.gs` · `Sheet_ControlTower_Magnifier.gs` · `InterviewBot.html` · `LandingBuilder.html` · `tests/test_v70_admin_readonly_passthrough.js`)
+
+- **동기화 일자:** 2026-12-12
+- **핵심 구현 내역 (3대 개편):**
+  1. **백엔드 운영자 권한 판별 & `?edit=` 읽기 전용 패스스루 · 이중 제출 차단 (`Backend_Proxy.gs`, `Sheet_ControlTower_Magnifier.gs` — 백틱 0건 엄수):**
+     - `isAdminPlanLabel_()`, `getAdminKakaoIdsList_()`, `isAdminKakaoId_()`, `isAdminOperator_()` 도입:
+       - 관제탑 시트(`고마워톡_통합관제탑` / `캠페인접수이력`) `플랜` 열(F열) 문자열에 `ADMIN`, `운영자`, `MASTER`, `마스터`가 포함되거나(예: `PRO(운영자)`, `ADMIN`, `운영자`, `PRO/ADMIN`, 대소문자 무관),
+       - GAS 스크립트 속성 `ADMIN_KAKAO_IDS`(쉼표 구분 카카오 ID 목록)에 요청자 카카오 ID가 포함되면 운영자(`isAdmin = true`)로 판별.
+       - `normalizeTier_()` / `magNormalizeTier_()`에서 운영자 등급 라벨을 항상 `Pro`로 계승하여 본인 캠페인 생성·조회·팀 공유 시 PRO 혜택을 100% 유지하며, `formatPlanDisplay_()` / `magFormatPlan_()` 및 `_SYS_META.rawPlan`/`isAdminOperator`로 정렬·동기화 시에도 `PRO(운영자)` 라벨을 손실 없이 보존.
+     - **소유권 우선 판별 (`Owner First ➔ Admin Passthrough`):**
+       - 1순위(본인 또는 동일 PRO 채널 팀 소유 캠페인): 운영자 계정이라도 `adminPreview: false`, `adminReadOnly: false`로 열려 정상 수정·제출 가능.
+       - 2순위(타 파트너 캠페인 + `isAdmin === true`): `FORBIDDEN` 대신 조회 허용, `adminPreview: true`, `adminReadOnly: true`, `ownerDisplay: { partnerName, channelName, tier }` 및 `resolveRecordOwnerContextForPreview_()`로 계산한 **대상 파트너 기준 실제 등급(`tier`)·월 쿼터(`quota`)·시안 수정 횟수(`draftRevisionCount` / `freeRevisionRemaining`)·세팅 확정 여부(`settingConfirmed` / `status`)** 반환.
+       - 3순위(타 파트너 캠페인 + 일반 파트너): 기존대로 `FORBIDDEN` 즉시 차단.
+     - **백엔드 쓰기·차감 이중 잠금 (Write Guard):** `handleSubmitPartnerRevision_`, `handleRequestAdminSetting_`, `handleClonePartnerCampaign_`에서 비소유 운영자 호출 시 드라이브·시트 변경 및 횟수 차감 없이 즉시 `{ ok: false, code: "ADMIN_READONLY_PREVIEW", message: "운영자 읽기·체험 모드에서는 제출이나 횟수 차감이 실행되지 않습니다." }` 반환.
+  2. **프론트엔드 운영자 읽기·체험 모드 UI & 캐시 격리 (`InterviewBot.html`):**
+     - `adminPreview: true` 로드 시 타 파트너의 `tier`/`quota`/`channelName`을 `ST.selfEdit.previewQuota`·`previewTier`·`ownerDisplay`에만 격리 저장하여 운영자 본인의 `ST.user`·`ST.quota` 및 `localStorage` 인증 캐시 오염 원천 차단.
+     - `#pe-editor-body` 최상단(`#pe-top-control-bar` 위쪽 비고정 슬림 스트립)에 `#pe-admin-preview-banner`(`#182232` 다크 슬레이트, `운영자 읽기·체험 모드 · {파트너 브랜드명 또는 이름} 화면 (제출·차감 잠금)`) 표시(일반 진입 및 본인 캠페인 진입 시 `hidden` 유지, sticky 오프셋 오차 0px).
+     - 파트너와 100% 동일한 5대 탭 드롭다운·`보기 | 수정`·단독 아코디언·실시간 미리보기·스마트 CTA 문구 변화 체험 허용. 단, `#btn-pe-smart-cta` 클릭(또는 제출 함수 직접 호출) 시 네트워크 호출 0건으로 차단하고 단일 `[확인]` 버튼 안내 모달(`운영자 읽기·체험 전용 모드`) 표시.
+     - 상단 좌측 `← 처음으로`(`#btn-header-back`) 클릭 시 `adminPreview` 상태를 초기화하고 이탈 경고 모달 없이 `#stage-welcome`으로 즉시 복귀.
+  3. **조종석 `V7.0` 배지 동기화 & 자동화 회귀 검증 (`LandingBuilder.html`, `tests/`):**
+     - `LandingBuilder.html` 상단 조종석 배지 및 보조 안내를 `V7.0`으로 갱신.
+     - 신규 `tests/test_v70_admin_readonly_passthrough.js` **39/39 PASS** 및 `test_v54`~`test_v70` 전 15대 현행 스위트 100% PASS (`.gs` 백틱 0건, 금지어 0건, 공개 파일 API 키 0건).

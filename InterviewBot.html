@@ -7251,6 +7251,28 @@ html.flag-hide-final-photo #stage4-photo-card,
 .hub-past-list[hidden] { display: none !important; }
 .hub-empty { text-align: center; padding: 34px 16px; background: #FFFFFF; border-top: 1px solid #E5E7EB; border-bottom: 1px solid #E5E7EB; color: #6B7280; font-size: 14.5px; line-height: 1.6; }
 
+/* V7.0 운영자 읽기·체험 전용 상단 슬림 검수 배너 (비고정 — sticky .pe-top-control-bar 상단 배치로 스크롤 오프셋 0px 오차 유지) */
+.pe-admin-preview-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0 0 6px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  background: #182232;
+  color: #F8FAFC;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  text-align: center;
+}
+.pe-admin-preview-banner[hidden] {
+  display: none !important;
+}
+
 /* V6.5 1줄 고정 컨트롤 바 (좌: 5대 탭 드롭다운 + 우: 보기/수정 2단 세그먼트 스위치) */
 .pe-top-control-bar {
   position: sticky;
@@ -7788,6 +7810,7 @@ html.flag-hide-final-photo #stage4-photo-card,
       <section class="stage-pane" id="stage-self-edit" hidden>
         <div id="pe-forbidden-wrap" hidden></div>
         <div id="pe-editor-body">
+          <div class="pe-admin-preview-banner" id="pe-admin-preview-banner" role="status" aria-live="polite" hidden></div>
           <div class="pe-top-control-bar" id="pe-top-control-bar">
             <div class="pe-tab-select-wrap">
               <select class="pe-tab-select" id="pe-tab-select" aria-label="캠페인 탭 선택">
@@ -8799,7 +8822,12 @@ const ST = {
     submitting: false,
     requestingSetting: false,
     forbidden: false,
-    forbiddenMessage: ''
+    forbiddenMessage: '',
+    adminPreview: false,
+    adminReadOnly: false,
+    ownerDisplay: null,
+    previewQuota: null,
+    previewTier: ''
   },
   followUpSeries: [],
   q4OpenEditIdx: -1,
@@ -8958,7 +8986,7 @@ function syncHeaderBadge() {
       hdrBack.classList.add('is-placeholder');
       hdrBack.textContent = '← 처음으로';
       hdrBack.setAttribute('aria-label', '처음으로 돌아가기');
-    } else if (st === 'self-edit' && ST.selfEdit && ST.selfEdit.entrySource === 'hub') {
+    } else if (st === 'self-edit' && ST.selfEdit && ST.selfEdit.entrySource === 'hub' && !ST.selfEdit.adminPreview) {
       hdrBack.classList.remove('is-placeholder');
       hdrBack.textContent = '← 내 캠페인 함';
       hdrBack.setAttribute('aria-label', '내 캠페인 함으로 돌아가기');
@@ -9013,7 +9041,8 @@ function getAiMode() {
 /* ═══════════════ 1. V2.3 카카오싱크 선인증 & 등급·잔여 횟수 배지 / 한도 차단 게이트 ═══════════════ */
 function normalizeTier(raw) {
   const s = String(raw == null ? '' : raw).trim().toLowerCase();
-  if (s === 'pro') return 'Pro';
+  if (s.includes('admin') || s.includes('운영자') || s.includes('master') || s.includes('마스터')) return 'Pro';
+  if (s === 'pro' || s.startsWith('pro(') || s.startsWith('pro/') || s.startsWith('pro ')) return 'Pro';
   if (s === 'starter') return 'Starter';
   return '가망고객';
 }
@@ -11442,10 +11471,21 @@ function handleHeaderBackClick(fromPopstate) {
     return;
   }
   if (ST.stage === 'self-edit') {
+    if (ST.selfEdit && ST.selfEdit.adminPreview) {
+      resetPartnerAdminPreviewState();
+      ST.selfEdit.hasUserEdits = false;
+      ST.selfEdit.replacedPhotos = {};
+      if ($('#pe-additional-memo')) $('#pe-additional-memo').value = '';
+      ST.selfEdit.memoAccordionOpen = false;
+      syncPartnerMemoAccordionUi();
+      openWelcomeConciergeStage();
+      return;
+    }
     const leaveTarget = (ST.selfEdit && ST.selfEdit.entrySource === 'hub') ? 'hub' : 'welcome';
     if (isPartnerSelfEditDirty()) {
       const modal = $('#pe-paid-confirm-modal');
       if (modal) {
+        if ($('#btn-pe-modal-cancel')) $('#btn-pe-modal-cancel').hidden = false;
         $('#pe-modal-title').textContent = '수정 중인 내용이 있습니다';
         $('#pe-modal-desc').textContent = leaveTarget === 'hub'
           ? '저장하지 않고 내 캠페인 함으로 돌아가시겠습니까?\n입력한 수정 내용과 요청 메모는 저장되지 않습니다.'
@@ -11468,6 +11508,7 @@ function handleHeaderBackClick(fromPopstate) {
     if (hasInterviewUserProgress()) {
       const modal = $('#pe-paid-confirm-modal');
       if (modal) {
+        if ($('#btn-pe-modal-cancel')) $('#btn-pe-modal-cancel').hidden = false;
         $('#pe-modal-title').textContent = '작성 중인 내용이 있습니다';
         $('#pe-modal-desc').textContent = '처음 화면으로 돌아가시겠습니까?\n진행 중인 인터뷰 내용은 저장되지 않습니다.';
         $('#btn-pe-modal-confirm').textContent = '처음으로 돌아가기';
@@ -20437,6 +20478,55 @@ function switchPartnerEditTab(tabKey) {
   }
 }
 
+function resetPartnerAdminPreviewState() {
+  if (!ST.selfEdit) return;
+  ST.selfEdit.adminPreview = false;
+  ST.selfEdit.adminReadOnly = false;
+  ST.selfEdit.ownerDisplay = null;
+  ST.selfEdit.previewQuota = null;
+  ST.selfEdit.previewTier = '';
+  const banner = $('#pe-admin-preview-banner');
+  if (banner) {
+    banner.hidden = true;
+    banner.textContent = '';
+  }
+}
+
+function renderPartnerAdminPreviewBanner() {
+  const banner = $('#pe-admin-preview-banner');
+  if (!banner) return;
+  if (!ST.selfEdit || !ST.selfEdit.adminPreview) {
+    banner.hidden = true;
+    banner.textContent = '';
+    return;
+  }
+  const od = ST.selfEdit.ownerDisplay || {};
+  const rm = ST.selfEdit.rowMeta || {};
+  const partnerLabel = String(od.channelName || od.partnerName || rm.channelName || rm.authorName || '파트너').trim();
+  banner.textContent = '운영자 읽기·체험 모드 · ' + partnerLabel + ' 화면 (제출·차감 잠금)';
+  banner.hidden = false;
+}
+
+function openAdminReadOnlyPreviewModal() {
+  const modal = $('#pe-paid-confirm-modal');
+  if (!modal) {
+    showBotToast('운영자 읽기·체험 전용 모드에서는 제출이나 횟수 차감이 실행되지 않습니다.');
+    return { ok: false, blocked: 'ADMIN_READONLY_PREVIEW', modalOpened: false };
+  }
+  if ($('#pe-modal-title')) $('#pe-modal-title').textContent = '운영자 읽기·체험 전용 모드';
+  if ($('#pe-modal-desc')) {
+    $('#pe-modal-desc').textContent =
+      '파트너 화면 검수용 읽기·체험 모드입니다.\n실제 세팅 요청이나 수정 반영(횟수 차감)은 실행되지 않으며, 실제 수정은 PC 조종석에서 반영해 주세요.';
+  }
+  if ($('#btn-pe-modal-cancel')) $('#btn-pe-modal-cancel').hidden = true;
+  if ($('#btn-pe-modal-confirm')) {
+    $('#btn-pe-modal-confirm').textContent = '확인';
+    $('#btn-pe-modal-confirm').dataset.mode = 'admin_readonly_notice';
+  }
+  modal.hidden = false;
+  return { ok: false, blocked: 'ADMIN_READONLY_PREVIEW', modalOpened: true };
+}
+
 async function openPartnerSelfEditorByFileId(fileId, opts) {
   const fid = String(fileId || '').trim();
   if (!fid) return { ok: false, error: 'NO_FILE_ID' };
@@ -20452,6 +20542,7 @@ async function openPartnerSelfEditorByFileId(fileId, opts) {
   ST.selfEdit.campaign = null;
   ST.selfEdit.forbidden = false;
   ST.selfEdit.forbiddenMessage = '';
+  resetPartnerAdminPreviewState();
   ST.selfEdit.replacedPhotos = {};
   ST.selfEdit.activeTab = 'tab1';
   ST.selfEdit.viewMode = 'preview';
@@ -20486,10 +20577,22 @@ async function openPartnerSelfEditorByFileId(fileId, opts) {
     ST.selfEdit.campaign = res.campaign || {};
     ST.selfEdit.rowMeta = res.rowMeta || {};
     ST.selfEdit.policy = res.revisionPolicy || (PartnerEditHelper ? PartnerEditHelper.evaluateRevisionPolicy(res.rowMeta) : null);
-    if (res.quota) {
+    const isAdminPreview = !!(res.adminPreview === true);
+    ST.selfEdit.adminPreview = isAdminPreview;
+    ST.selfEdit.adminReadOnly = !!(res.adminReadOnly === true || isAdminPreview);
+    ST.selfEdit.ownerDisplay = (isAdminPreview && res.ownerDisplay && typeof res.ownerDisplay === 'object') ? res.ownerDisplay : null;
+    ST.selfEdit.previewQuota = (isAdminPreview && res.quota && typeof res.quota === 'object')
+      ? Object.assign({}, res.quota, { tier: normalizeTier(res.quota.tier || res.tier) })
+      : null;
+    ST.selfEdit.previewTier = isAdminPreview
+      ? normalizeTier(res.tier || (res.quota && res.quota.tier) || (res.ownerDisplay && res.ownerDisplay.tier))
+      : '';
+    if (!isAdminPreview && res.quota) {
       ST.quota = Object.assign({}, ST.quota, res.quota, { tier: normalizeTier(res.quota.tier) });
       renderQuotaBadge();
     }
+    renderPartnerAdminPreviewBanner();
+    syncHeaderBadge();
     advancePartnerMirrorLoadingBar(68, '실물 썸네일과 신청페이지를 렌더링하는 중입니다...');
     renderPartnerSelfEditor();
     return res;
@@ -20883,7 +20986,11 @@ function resolvePartnerSmartCtaState() {
     : (isPostSetting ? 0 : 3);
   const isDirty = isPartnerSelfEditDirty();
   const viewMode = (ST.selfEdit.viewMode === 'edit') ? 'edit' : 'preview';
-  const quotaRem = ST.isAdminBypass ? 999 : Number((ST.quota && ST.quota.remaining) || 0);
+  const isAdminPreview = !!(ST.selfEdit.adminPreview === true);
+  const effectiveQuota = (isAdminPreview && ST.selfEdit.previewQuota) ? ST.selfEdit.previewQuota : ST.quota;
+  const quotaRem = (isAdminPreview && ST.selfEdit.previewQuota)
+    ? Number(effectiveQuota.remaining || 0)
+    : (ST.isAdminBypass ? 999 : Number((effectiveQuota && effectiveQuota.remaining) || 0));
   const needsPaidCredit = isPostSetting || freeRem <= 0;
   const blockedByQuota = needsPaidCredit && quotaRem <= 0;
 
@@ -20987,6 +21094,13 @@ function updatePartnerSmartCta() {
 function handlePartnerSmartCtaClick() {
   const st = resolvePartnerSmartCtaState();
   if (st.action === 'busy') return { ok: false, busy: true };
+  if (st.action === 'switch_to_edit') {
+    setPartnerEditViewMode('edit');
+    return { ok: true, switchedToEdit: true };
+  }
+  if (ST.selfEdit && ST.selfEdit.adminPreview) {
+    return openAdminReadOnlyPreviewModal();
+  }
   if (st.action === 'noop_empty_edit') {
     showBotToast('수정할 내용이나 추가 요청 메모를 입력해 주세요.');
     return { ok: false, blocked: 'NO_CHANGES' };
@@ -20995,10 +21109,6 @@ function handlePartnerSmartCtaClick() {
     showBotToast('이번 달 이용횟수가 모두 소진되어 제출할 수 없습니다.');
     return { ok: false, quotaExceeded: true };
   }
-  if (st.action === 'switch_to_edit') {
-    setPartnerEditViewMode('edit');
-    return { ok: true, switchedToEdit: true };
-  }
   if (st.action === 'request_setting') {
     return handlePartnerRequestSettingClick();
   }
@@ -21006,9 +21116,14 @@ function handlePartnerSmartCtaClick() {
 }
 
 function handleTopCampaignHubClick() {
+  if (ST.stage === 'self-edit' && ST.selfEdit && ST.selfEdit.adminPreview) {
+    resetPartnerAdminPreviewState();
+    return openCampaignHub(true);
+  }
   if (ST.stage === 'self-edit' && isPartnerSelfEditDirty()) {
     const modal = $('#pe-paid-confirm-modal');
     if (modal) {
+      if ($('#btn-pe-modal-cancel')) $('#btn-pe-modal-cancel').hidden = false;
       $('#pe-modal-title').textContent = '수정 중인 내용이 있습니다';
       $('#pe-modal-desc').textContent = '저장하지 않고 내 캠페인 함으로 돌아가시겠습니까?\n입력한 수정 내용과 요청 메모는 저장되지 않습니다.';
       $('#btn-pe-modal-confirm').textContent = '저장 안 하고 나가기';
@@ -21021,6 +21136,9 @@ function handleTopCampaignHubClick() {
 }
 
 async function executePartnerRevisionSubmit() {
+  if (ST.selfEdit && ST.selfEdit.adminPreview) {
+    return openAdminReadOnlyPreviewModal();
+  }
   if (ST.selfEdit.submitting) return { ok: false, error: 'ALREADY_SUBMITTING' };
   const proxyUrl = getProxyUrl();
   const hasPhotoReplacements = !!(ST.selfEdit.replacedPhotos && Object.keys(ST.selfEdit.replacedPhotos).length > 0);
@@ -21065,6 +21183,9 @@ async function executePartnerRevisionSubmit() {
 }
 
 async function executePartnerRequestSetting() {
+  if (ST.selfEdit && ST.selfEdit.adminPreview) {
+    return openAdminReadOnlyPreviewModal();
+  }
   if (ST.selfEdit.requestingSetting) return { ok: false, error: 'ALREADY_REQUESTING' };
   const proxyUrl = getProxyUrl();
   const memo = ($('#pe-additional-memo') && $('#pe-additional-memo').value || '').trim();
@@ -21111,6 +21232,9 @@ async function executePartnerRequestSetting() {
 }
 
 function handlePartnerRequestSettingClick() {
+  if (ST.selfEdit && ST.selfEdit.adminPreview) {
+    return openAdminReadOnlyPreviewModal();
+  }
   const policy = ST.selfEdit.policy || {};
   if (policy.isPostSettingRequest) {
     showBotToast('이미 세팅 요청이 확정된 캠페인입니다.');
@@ -21123,6 +21247,7 @@ function handlePartnerRequestSettingClick() {
   }
   const modal = $('#pe-paid-confirm-modal');
   if (modal) {
+    if ($('#btn-pe-modal-cancel')) $('#btn-pe-modal-cancel').hidden = false;
     $('#pe-modal-title').textContent = '최종 확정 · 세팅 요청';
     $('#pe-modal-desc').textContent =
       '현재 5개 탭 시안으로 최종 확정하고 고마워톡 어드민 세팅을 요청하시겠습니까?\n\n' +
@@ -21137,6 +21262,9 @@ function handlePartnerRequestSettingClick() {
 }
 
 function handlePartnerRevisionSubmitClick() {
+  if (ST.selfEdit && ST.selfEdit.adminPreview) {
+    return openAdminReadOnlyPreviewModal();
+  }
   const policy = ST.selfEdit.policy || { creditCost: 0 };
   if (policy.isPostSettingRequest && !isPartnerSelfEditDirty()) {
     showBotToast('수정할 내용이나 추가 요청 메모를 입력해 주세요.');
@@ -21154,6 +21282,7 @@ function handlePartnerRevisionSubmitClick() {
       ? '이번 수정 요청 시 당월 이용횟수 1회가 차감됩니다. 진행하시겠습니까?'
       : ('이번 수정 요청 시 당월 이용횟수 1회가 차감됩니다 (잔여 ' + quotaRem + '회 -> ' + nextRem + '회). 진행하시겠습니까?');
     if (modal) {
+      if ($('#btn-pe-modal-cancel')) $('#btn-pe-modal-cancel').hidden = false;
       $('#pe-modal-title').textContent = '이용횟수 1회 차감 안내';
       $('#pe-modal-desc').textContent = remDesc;
       $('#btn-pe-modal-confirm').textContent = '1회 차감하고 제출하기';
@@ -21225,6 +21354,7 @@ function handleHubListContainerClick(e) {
     const targetId = cloneBtn.dataset.hubClone;
     const modal = $('#pe-paid-confirm-modal');
     if (modal) {
+      if ($('#btn-pe-modal-cancel')) $('#btn-pe-modal-cancel').hidden = false;
       $('#pe-modal-title').textContent = '기존 내용 복사해 새로 만들기';
       $('#pe-modal-desc').textContent = '선택한 캠페인의 문구·설문·사진 구성을 그대로 복제하여 새 회차 캠페인으로 접수합니다. 이번 달 이용횟수 1회가 차감됩니다. 계속할까요?';
       $('#btn-pe-modal-confirm').textContent = '1회 차감하고 새로 만들기';
@@ -21327,6 +21457,9 @@ if ($('#btn-pe-modal-confirm')) {
     const mode = btn ? btn.dataset.mode : '';
     const cloneId = btn ? btn.dataset.cloneId : '';
     if ($('#pe-paid-confirm-modal')) $('#pe-paid-confirm-modal').hidden = true;
+    if (mode === 'admin_readonly_notice') {
+      return;
+    }
     if (mode === 'leave_self_edit') {
       const leaveTarget = btn ? (btn.dataset.leaveTarget || 'hub') : 'hub';
       ST.selfEdit.hasUserEdits = false;
@@ -21405,6 +21538,9 @@ window.BOT = {
   toggleHubPastCampaigns,
   openPartnerSelfEditorByFileId,
   renderPartnerSelfEditor,
+  renderPartnerAdminPreviewBanner,
+  resetPartnerAdminPreviewState,
+  openAdminReadOnlyPreviewModal,
   collectPartnerSelfEditPatch,
   isPartnerSelfEditDirty,
   syncPartnerSelfEditDirtyState,

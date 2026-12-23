@@ -418,7 +418,7 @@ body.capturing .thumb-edit-pill,body.capturing .thumb-must-badge,body.capturing 
 .trust-profile-info{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:20px}
 .trust-profile-name{font-family:var(--font-head);font-size:48px;font-weight:800;line-height:1.22;letter-spacing:-0.03em;color:#191F28;word-break:keep-all;text-wrap:balance}
 .trust-profile-badges{display:flex;flex-wrap:wrap;gap:12px}
-.trust-profile-badge{display:inline-flex;align-items:center;padding:10px 22px;border-radius:99px;background:var(--brand-trust-bg);border:1px solid var(--brand-bd-12);color:var(--brand-card-em,var(--brand-dkr));font-family:var(--font-body);font-size:36px;font-weight:700;line-height:1.2;word-break:keep-all;text-wrap:balance}
+.trust-profile-badge{display:inline-block;vertical-align:middle;min-width:24px;padding:10px 22px;border-radius:99px;background:var(--brand-trust-bg);border:1px solid var(--brand-bd-12);color:var(--brand-card-em,var(--brand-dkr));font-family:var(--font-body);font-size:36px;font-weight:700;line-height:1.2;word-break:keep-all;text-wrap:balance;user-select:text;-webkit-user-select:text}
 .trust-profile-badge.ed{cursor:text;outline:none;transition:box-shadow .14s ease,background-color .14s ease}
 .trust-profile-badge.ed:hover{box-shadow:0 0 0 3px rgba(37,99,235,.22)}
 .trust-profile-badge.ed:focus{box-shadow:0 0 0 4px rgba(37,99,235,.42);background:#FFFFFF}
@@ -1210,6 +1210,13 @@ body.embed-partner-preview .vslot-must-overlay-badge,
 body.embed-partner-preview .vslot-placeholder-overlay,
 body.embed-partner-preview .embed-preview-section-lbl,
 body.embed-partner-preview .partner-diff-inline-bar{display:none!important}
+body.embed-partner-preview .pe-editorial-visual-mask{position:absolute;inset:0;z-index:6;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:44px 48px;text-align:center;background:linear-gradient(145deg,var(--brand-tint-08,#EEF2FF) 0%,var(--brand-pain-bg,#F8FAFC) 58%,#FFFFFF 100%);color:var(--brand-dkr,#182232);pointer-events:none}
+body.embed-partner-preview .pe-editorial-visual-mask .pe-ed-kicker{font-family:'Pretendard Variable','Pretendard',sans-serif;font-size:28px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:var(--brand,#1E3932);opacity:.78}
+body.embed-partner-preview .pe-editorial-visual-mask .pe-ed-brand{font-family:var(--font-head);font-size:48px;font-weight:900;line-height:1.28;letter-spacing:-0.03em;color:var(--brand-dkr,#111827);word-break:keep-all;text-wrap:balance}
+body.embed-partner-preview .pe-editorial-visual-mask .pe-ed-accent{width:76px;height:6px;border-radius:999px;background:var(--brand,#1E3932);opacity:.85}
+body.embed-partner-preview [data-has-image="0"] .lb-visual-img{opacity:0!important}
+.pe-editorial-visual-mask{display:none}
+body.capturing .pe-editorial-visual-mask{display:none!important}
 body.embed-partner-preview .pe-common-section-title{display:flex!important;align-items:center;justify-content:space-between;gap:8px;width:100%;max-width:390px;margin:2px auto 8px;padding:2px 2px 6px;border-bottom:1px solid #E5E7EB;font-family:'Pretendard Variable','Pretendard',-apple-system,BlinkMacSystemFont,'Malgun Gothic',sans-serif;font-size:13.5px;font-weight:800;line-height:1.35;letter-spacing:-0.02em;color:#111827;box-sizing:border-box}
 .pe-sec-edit-btn,.embed-sec-edit-btn{display:none!important}
 .embed-sec-marker{display:none!important}
@@ -1293,7 +1300,7 @@ body.embed-partner-preview .pe-app-profile{display:inline-flex;align-items:cente
   <div class="nav-row-primary">
     <div class="nav-left">
       <div class="brand">
-        <span class="brand-mark">🎯</span>고마워톡 조종석 <small>V7.6</small>
+        <span class="brand-mark">🎯</span>고마워톡 조종석 <small>V8.0</small>
       </div>
       <button type="button" class="side-toggle-btn" id="btn-toggle-sidebar" data-act="toggle-sidebar" aria-expanded="true" title="좌측 패널 접기/펼치기 (Ctrl + \)">◀ 패널 접기</button>
       <div class="menus">
@@ -1311,7 +1318,7 @@ body.embed-partner-preview .pe-app-profile{display:inline-flex;align-items:cente
     </div>
   </div>
   <div class="nav-row-secondary">
-    <span class="nav-secondary-hint">🚀 V7.6 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링</span>
+    <span class="nav-secondary-hint">🚀 V8.0 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링</span>
     <div class="nav-right">
       <button class="nbtn" id="btn-ai-cfg" data-act="ai-cfg-open" title="로컬 Gemini API Key 또는 Backend Proxy 설정 (인터뷰 봇과 자동 공유)">🔑 AI 엔진</button>
       <button class="wz-pill" id="nav-wz" title="모바일 웹진 사용 ON/OFF"><i></i><span id="nav-wz-text">웹진 OFF</span></button>
@@ -4208,14 +4215,23 @@ function normalizeBlocks(arr) {
     if (step === 4) {
       t.title = b.title || ''; t.stat_highlight = b.stat_highlight || '';
       t.layout = b.layout === 'profile_card' ? 'profile_card' : 'wide';
-      if (b.profile && typeof b.profile === 'object') {
+      if ((b.profile && typeof b.profile === 'object') || Array.isArray(b.profile_badges)) {
+        const bp = (b.profile && typeof b.profile === 'object') ? b.profile : {};
+        const explicitArr = Array.isArray(bp.badges)
+          ? bp.badges
+          : (Array.isArray(bp.credentials)
+            ? bp.credentials
+            : (Array.isArray(b.profile_badges) ? b.profile_badges : null));
+        const normBadges = explicitArr ? explicitArr.map(x => String(x || '').trim()).filter(Boolean) : [];
         t.profile = {
-          name: b.profile.name || '',
-          role: b.profile.role || b.profile.title || '',
-          badges: Array.isArray(b.profile.badges || b.profile.credentials) ? (b.profile.badges || b.profile.credentials).slice() : [],
-          bio: b.profile.bio || b.profile.intro || '',
-          quote: b.profile.quote || ''
+          name: bp.name || '',
+          role: bp.role || bp.title || '',
+          badges: normBadges.slice(),
+          bio: bp.bio || bp.intro || '',
+          quote: bp.quote || ''
         };
+        t.profile_badges = normBadges.slice();
+        if (explicitArr) t._hasExplicitBadges = true;
       }
       if (b.rec1_title) t.rec1_title = b.rec1_title; if (b.rec1_body) t.rec1_body = b.rec1_body;
       if (b.rec1_icon) t.rec1_icon = b.rec1_icon;
@@ -4379,12 +4395,39 @@ function extractPartnerProfileFromCampaignData(rawInput, state) {
   const bioSources = textSources.filter(Boolean).map(x => String(x)).join('\n');
   const corpus = textSources.concat([b4 && b4.stat_highlight]).filter(Boolean).map(x => String(x)).join('\n');
 
-  // 1) 핵심 자격·학위·경력 배지 추출 (기존 명시 배지 최우선)
+  // 1) 핵심 자격·학위·경력 배지 추출 (V8.0: 저장된 명시 배지 배열 최우선 · 문자 훼손 및 원문 재추출 덮어쓰기 원천 차단)
   const badges = [];
   const seenKey = new Set();
+  const s4ProfileIn = (d.tab1_landing && d.tab1_landing.section4_trust && d.tab1_landing.section4_trust.profile && typeof d.tab1_landing.section4_trust.profile === 'object')
+    ? d.tab1_landing.section4_trust.profile
+    : null;
+  const rawBlocksIn = (d.tab2_landing_content && Array.isArray(d.tab2_landing_content.blocks_1000px))
+    ? d.tab2_landing_content.blocks_1000px
+    : [];
+  const rawB4In = rawBlocksIn.find(bk => bk && Number(bk.step) === 4) || rawBlocksIn[3] || null;
+  const savedBadgeSources = [
+    (s4ProfileIn && Array.isArray(s4ProfileIn.badges)) ? s4ProfileIn.badges : null,
+    (rawB4In && rawB4In.profile && Array.isArray(rawB4In.profile.badges)) ? rawB4In.profile.badges : null,
+    (rawB4In && Array.isArray(rawB4In.profile_badges)) ? rawB4In.profile_badges : null,
+    (b4 && b4._hasExplicitBadges && Array.isArray(existing.badges)) ? existing.badges : null,
+    (Array.isArray(existing.badges) && existing.badges.length) ? existing.badges : null,
+    (b4 && Array.isArray(b4.profile_badges) && b4.profile_badges.length) ? b4.profile_badges : null
+  ];
+  let explicitSavedBadges = null;
+  for (let sbi = 0; sbi < savedBadgeSources.length; sbi++) {
+    if (Array.isArray(savedBadgeSources[sbi])) {
+      if (savedBadgeSources[sbi].length > 0) {
+        explicitSavedBadges = savedBadgeSources[sbi];
+        break;
+      } else if (explicitSavedBadges === null && (sbi === 0 || sbi === 1 || sbi === 2 || sbi === 3)) {
+        explicitSavedBadges = savedBadgeSources[sbi];
+      }
+    }
+  }
+
   const pushBadge = rawVal => {
     const cleaned = String(rawVal || '')
-      .replace(/[\uB300\uD45C\uB2D8\uC0AC\uC7A5\uB2D8]/g, '')
+      .replace(/(?:\uB300\uD45C\uB2D8|\uC0AC\uC7A5\uB2D8)/g, '')
       .replace(/\s+/g, ' ')
       .replace(/^[,·•\-\s]+|[,·•\-\s]+$/g, '')
       .trim();
@@ -4395,8 +4438,15 @@ function extractPartnerProfileFromCampaignData(rawInput, state) {
     badges.push(cleaned);
   };
 
-  if (Array.isArray(existing.badges) && existing.badges.length) {
-    existing.badges.forEach(pushBadge);
+  if (Array.isArray(explicitSavedBadges)) {
+    explicitSavedBadges.forEach(rawVal => {
+      const preserved = String(rawVal || '').replace(/\s+/g, ' ').trim();
+      if (!preserved) return;
+      const k = preserved.toUpperCase().replace(/\s+/g, '');
+      if (seenKey.has(k)) return;
+      seenKey.add(k);
+      badges.push(preserved);
+    });
   } else {
     if (Array.isArray(piProf.badges)) piProf.badges.forEach(pushBadge);
     if (Array.isArray(pi.badges)) pi.badges.forEach(pushBadge);
@@ -4795,6 +4845,8 @@ function stateFromData(rawInput, keep) {
 
   if (blocks[3]) {
     blocks[3].profile = extractPartnerProfileFromCampaignData(rawInput || d, s);
+    blocks[3].profile_badges = Array.isArray(blocks[3].profile && blocks[3].profile.badges) ? blocks[3].profile.badges.slice() : [];
+    blocks[3]._hasExplicitBadges = true;
     const s4Vis = d.tab1_landing && d.tab1_landing.section4_trust && d.tab1_landing.section4_trust.visual;
     const profMode = (s4Vis && s4Vis.source === 'partner_upload') ? 'upload'
       : ((s4Vis && s4Vis.source === 'ai') || ba.profile_photo_mode === 'space_ai' || (tabs5 && tabs5.tab1_landing && tabs5.tab1_landing.profile_photo_mode === 'space_ai') ? 'space_ai' : '');
@@ -4974,7 +5026,10 @@ function syncLandingFromDom() {
         if (pb) b.profile.bio = pb;
         if (pq) b.profile.quote = pq;
         if (badgeEls.length) {
-          b.profile.badges = badgeEls.map(be => readText(be).trim()).filter(Boolean);
+          const nextDomBadges = badgeEls.map(be => readText(be).replace(/\s+/g, ' ').trim()).filter(Boolean);
+          b.profile.badges = nextDomBadges.slice();
+          b.profile_badges = nextDomBadges.slice();
+          b._hasExplicitBadges = true;
         }
       }
       b.rec1_title = f('rec1_title') || b.rec1_title; b.rec1_body = f('rec1_body') || b.rec1_body;
@@ -5020,6 +5075,9 @@ function toCampaignMaster() {
       admin_title: enforceAdminTitleLimit(S.t1.title, 30),
       landing_style: normalizeLandingStyle(S.meta && S.meta.landing_style) || 'empathy_story',
       section4_trust: {
+        profile: (S.t2.blocks[3] && S.t2.blocks[3].profile) ? Object.assign({}, clone(S.t2.blocks[3].profile), {
+          badges: Array.isArray(S.t2.blocks[3].profile.badges) ? S.t2.blocks[3].profile.badges.slice() : []
+        }) : null,
         visual: {
           show: S.t2.blocks[3] ? S.t2.blocks[3].show_visual !== false : true,
           source: (S.t2.blocks[3] && S.t2.blocks[3].visual_source) || 'ai',
@@ -5048,7 +5106,7 @@ function toCampaignMaster() {
         if (b.step === 1) { o.tag = b.tag; o.title = b.title; o.subtitle = b.subtitle; o.spec_1 = b.spec_1; o.spec_2 = b.spec_2; o.spec_3 = b.spec_3; o.promise_icons = b.promise_icons || null; o.show_visual = b.show_visual !== false; o.imagePrompt = b.prompt_en || b.imagePrompt || ''; o.prompt_ko = b.prompt_ko || ''; o.prompt_en = b.prompt_en || b.imagePrompt || ''; o.frame_ratio = b.frame_ratio || '4:3'; o.pos_x = b.pos_x ?? 50; o.pos_y = b.pos_y ?? 15; o.zoom = b.zoom ?? 100; o.stock_index = b.stock_index || 0; o.visual_image = b.visual_image || null; o.visual_source = b.visual_source || ''; o.partnerUploaded = isPartnerUploadedPhoto(b); }
         if (b.step === 2) { o.title = b.title; o.items = b.items.filter(x => x.trim()); o.item_icons = b.item_icons || null; o.lead = b.lead; o.bottom_quote = b.bottom_quote; }
         if (b.step === 3) { o.title = b.title; o.points = b.points.filter(x => x.trim()); o.show_visual = b.show_visual !== false; o.imagePrompt = b.prompt_en || b.imagePrompt || ''; o.prompt_ko = b.prompt_ko || ''; o.prompt_en = b.prompt_en || b.imagePrompt || ''; o.frame_ratio = b.frame_ratio || '4:3'; o.pos_x = b.pos_x ?? 50; o.pos_y = b.pos_y ?? 15; o.zoom = b.zoom ?? 100; o.stock_index = b.stock_index || 0; o.visual_image = b.visual_image || null; o.visual_source = b.visual_source || ''; o.partnerUploaded = isPartnerUploadedPhoto(b); }
-        if (b.step === 4) { o.title = b.title; o.layout = b.layout || 'wide'; o.profile = b.profile ? clone(b.profile) : null; o.stat_highlight = b.stat_highlight; o.rec1_title = b.rec1_title; o.rec1_body = b.rec1_body; o.rec1_icon = b.rec1_icon || 'target'; o.rec2_title = b.rec2_title; o.rec2_body = b.rec2_body; o.rec2_icon = b.rec2_icon || 'gift'; o.show_visual = b.show_visual !== false; o.imagePrompt = b.prompt_en || b.imagePrompt || ''; o.prompt_ko = b.prompt_ko || ''; o.prompt_en = b.prompt_en || b.imagePrompt || ''; o.frame_ratio = b.frame_ratio || '4:3'; o.pos_x = b.pos_x ?? 50; o.pos_y = b.pos_y ?? 12; o.zoom = b.zoom ?? 100; o.stock_index = b.stock_index || 0; o.visual_image = b.visual_image || null; o.visual_source = b.visual_source || ''; o.partnerUploaded = isPartnerUploadedPhoto(b); }
+        if (b.step === 4) { const b4ProfOut = b.profile ? clone(b.profile) : null; const b4BadgesOut = (b4ProfOut && Array.isArray(b4ProfOut.badges)) ? b4ProfOut.badges.slice() : (Array.isArray(b.profile_badges) ? b.profile_badges.slice() : []); if (b4ProfOut) b4ProfOut.badges = b4BadgesOut.slice(); o.title = b.title; o.layout = b.layout || 'wide'; o.profile = b4ProfOut; o.profile_badges = b4BadgesOut.slice(); o.stat_highlight = b.stat_highlight; o.rec1_title = b.rec1_title; o.rec1_body = b.rec1_body; o.rec1_icon = b.rec1_icon || 'target'; o.rec2_title = b.rec2_title; o.rec2_body = b.rec2_body; o.rec2_icon = b.rec2_icon || 'gift'; o.show_visual = b.show_visual !== false; o.imagePrompt = b.prompt_en || b.imagePrompt || ''; o.prompt_ko = b.prompt_ko || ''; o.prompt_en = b.prompt_en || b.imagePrompt || ''; o.frame_ratio = b.frame_ratio || '4:3'; o.pos_x = b.pos_x ?? 50; o.pos_y = b.pos_y ?? 12; o.zoom = b.zoom ?? 100; o.stock_index = b.stock_index || 0; o.visual_image = b.visual_image || null; o.visual_source = b.visual_source || ''; o.partnerUploaded = isPartnerUploadedPhoto(b); }
         if (b.step === 5) { o.notice = b.notice; o.arrow_text = b.arrow_text; o.rows = b.rows ? clone(b.rows) : null; o.sum_method = b.sum_method; o.sum_benefit = b.sum_benefit; o.sum_timing = b.sum_timing; o.sum_notice = b.sum_notice; }
         return o;
       }),
@@ -6644,9 +6702,17 @@ function visualSlotHTML(b, extraOpts) {
         '<span class="vslot-ph-cta">🖱️ 클릭하여 사진 넣기 · 프롬프트 복사</span>' +
       '</div>'
     : '';
+  const partnerEditorialMaskHtml = !hasRealImg
+    ? '<div class="pe-editorial-visual-mask" data-editorial-mask-slot="' + b.step + '" data-html2canvas-ignore="true">' +
+        '<span class="pe-ed-kicker">OFFICIAL CAMPAIGN</span>' +
+        '<span class="pe-ed-accent" aria-hidden="true"></span>' +
+        '<span class="pe-ed-brand">' + esc((S && S.partner && S.partner.channel_name) || (S && S.meta && S.meta.brand_name) || (S && S.t1 && S.t1.title) || '고마워톡') + '</span>' +
+      '</div>'
+    : '';
   const hoverPillHtml = '<span class="vslot-edit-pill" data-html2canvas-ignore="true">🖼️ 사진 넣기 · 구도 조정 · 프롬프트 복사</span>';
   return '<div class="' + wrapCls + '" data-vslot="' + b.step + '" data-act="open-vstudio" data-step="' + b.step + '" data-frame-ratio="' + esc(ratio) + '" data-has-image="' + (hasRealImg ? '1' : '0') + '" data-partner-uploaded="' + (isPartnerPhoto ? '1' : '0') + '">' +
     '<img class="lb-visual-img' + (extraOpts.isProfile ? ' trust-profile-img' : '') + '" data-slot-img="' + b.step + '" data-w="' + wAttr + '" data-h="' + hAttr + '" crossorigin="anonymous" src="' + esc(src) + '" style="' + imgStyle + '" alt="">' +
+    partnerEditorialMaskHtml +
     placeholderHtml +
     mustBadgeHtml +
     partnerPhotoBadgeHtml +
@@ -6875,11 +6941,18 @@ function blockHTML(b) {
     const rec2BodyTxt = verbatim ? (b.rec2_body || '') : balanceKoreanLines(b.rec2_body || '핵심 자료 즉시 발송 및 후속 맞춤 가이드 무료 제공', 17);
     const pf = b.profile || {};
     const pfName = String(pf.name || '').trim();
-    const pfBadges = (Array.isArray(pf.badges) && pf.badges.length ? pf.badges : (pf.role ? [pf.role] : []))
+    const rawBadgesSource = Array.isArray(pf.badges)
+      ? pf.badges
+      : (Array.isArray(b.profile_badges) ? b.profile_badges : (pf.role ? [pf.role] : []));
+    const pfBadges = rawBadgesSource
       .map(x => String(x || '').trim()).filter(Boolean).slice(0, 6);
     const pfBio = String(pf.bio || '').trim();
     const cardQuote = String(pf.quote || statTxt || '').trim();
     const wideQuote = String(statTxt || pf.quote || '').trim();
+    const isEmbedReadOnly = (typeof IS_PARTNER_PREVIEW_EMBED !== 'undefined' && IS_PARTNER_PREVIEW_EMBED);
+    const renderBadgePill = (bg, bi) => isEmbedReadOnly
+      ? ('<span class="trust-profile-badge" data-f="profile_badges" data-badge-idx="' + bi + '" aria-readonly="true">' + esc(bg) + '</span>')
+      : ('<span class="trust-profile-badge ed" contenteditable="true" spellcheck="false" data-single data-f="profile_badges" data-badge-idx="' + bi + '">' + esc(bg) + '</span>');
     let topTrustVisualHtml = '';
     if (isProfile) {
       const cardName = pfName || ((S.partner && S.partner.owner_name) ? (S.partner.owner_name + ' · ' + (S.partner.channel_name || '')) : ((S.partner && S.partner.channel_name) || ''));
@@ -6891,7 +6964,7 @@ function blockHTML(b) {
           visualSlotHTML(b, { isProfile: true }) +
           '<div class="trust-profile-info">' +
             (cardName ? E('profile_name', cardName, 'trust-profile-name', false) : '') +
-            (cardBadges.length ? ('<div class="trust-profile-badges">' + cardBadges.map((bg, bi) => '<span class="trust-profile-badge ed" contenteditable="true" data-single data-f="profile_badges" data-badge-idx="' + bi + '">' + esc(bg) + '</span>').join('') + '</div>') : '') +
+            (cardBadges.length ? ('<div class="trust-profile-badges">' + cardBadges.map(renderBadgePill).join('') + '</div>') : '') +
             (cardBio ? E('profile_bio', cardBio, 'trust-profile-bio', false) : '') +
             (cardQuote && cardQuote !== cardBio ? ('<div class="trust-profile-quote"><span class="trust-quote-mark" aria-hidden="true">“</span><span class="trust-ed-accent-line" aria-hidden="true"></span>' + E('profile_quote', cardQuote, '', false) + '</div>') : '') +
           '</div>' +
@@ -6901,7 +6974,7 @@ function blockHTML(b) {
       const wideMetaHtml = hasWideMeta
         ? ('<div class="trust-wide-meta">' +
             (pfName ? E('profile_name', pfName, 'trust-profile-name', false) : '') +
-            (pfBadges.length ? ('<div class="trust-profile-badges">' + pfBadges.map((bg, bi) => '<span class="trust-profile-badge ed" contenteditable="true" data-single data-f="profile_badges" data-badge-idx="' + bi + '">' + esc(bg) + '</span>').join('') + '</div>') : '') +
+            (pfBadges.length ? ('<div class="trust-profile-badges">' + pfBadges.map(renderBadgePill).join('') + '</div>') : '') +
             (pfBio ? E('profile_bio', pfBio, 'trust-profile-bio', false) : '') +
           '</div>')
         : '';
@@ -9043,6 +9116,34 @@ function buildCockpitStatusBadgeHtml(statusRaw, settingConfirmed) {
   return '<span class="ibadge wait">' + esc(status) + '</span>';
 }
 
+function formatCockpitActorBadge(actorObj, fallbackRole, fallbackName) {
+  const roleRaw = (actorObj && (actorObj.actorRole || actorObj.role)) || fallbackRole || '';
+  const nameRaw = (actorObj && (actorObj.actorName || actorObj.name)) || fallbackName || '';
+  const name = String(nameRaw || '').trim();
+  if (!name) return '';
+  const roleStr = String(roleRaw || '');
+  if (roleStr.indexOf('운영자') !== -1) return '🛡️ 운영자 ' + name;
+  if (roleStr.indexOf('관리자') !== -1) return '↳ 관리자 ' + name;
+  return '👑 마스터 ' + name;
+}
+
+function buildCockpitActorStripHtml(metaObj, revOpt) {
+  const m = metaObj || {};
+  const rev = revOpt || m.lastPartnerDiff || (S && S.partner_revision) || null;
+  const created = m.createdBy || (rev && rev.createdBy) || (m.ownerName ? { actorRole: m.role || '마스터', actorName: m.ownerName } : null);
+  const modified = m.lastModifiedBy || (rev && (rev.lastModifiedBy || (rev.revisedByName ? { actorRole: rev.revisedByRole || '마스터', actorName: rev.revisedByName, changedCount: rev.changedCount || 0 } : null))) || null;
+  const confirmed = m.confirmedBy || (rev && rev.confirmedBy) || ((m.settingConfirmed && m.settingRequestedBy) ? { actorRole: m.role || '마스터', actorName: m.settingRequestedBy } : null);
+  const pills = [];
+  const crLbl = formatCockpitActorBadge(created);
+  if (crLbl) pills.push('<span class="ibadge" style="background:#F1F5F9;color:#334155">최초 신청: ' + esc(crLbl) + '</span>');
+  const mdLbl = formatCockpitActorBadge(modified);
+  if (mdLbl) pills.push('<span class="ibadge" style="background:#FFF7ED;color:#9A3412">최근 수정: ' + esc(mdLbl) + (modified && modified.changedCount ? (' (' + modified.changedCount + '건)') : '') + '</span>');
+  const cfLbl = formatCockpitActorBadge(confirmed);
+  if (cfLbl) pills.push('<span class="ibadge" style="background:#ECFDF5;color:#065F46">확정 요청: ' + esc(cfLbl) + '</span>');
+  if (!pills.length) return '';
+  return '<div class="cockpit-actor-strip" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">' + pills.join('') + '</div>';
+}
+
 function renderQaPostItBanner() {
   const el = $('#qa-postit-banner');
   if (!el || !S) return;
@@ -9099,6 +9200,7 @@ function renderQaPostItBanner() {
       '</div>';
   }
 
+  const actorStripHtml = buildCockpitActorStripHtml(meta, getActivePartnerRevision());
   el.hidden = false;
   el.innerHTML =
     '<div class="qa-top-strip">' +
@@ -9111,6 +9213,7 @@ function renderQaPostItBanner() {
         '<div class="qa-flag-pills">' + flagPillsHtml + '</div>' +
       '</div>' +
     '</div>' +
+    actorStripHtml +
     memoBodyHtml;
 }
 
@@ -10273,7 +10376,12 @@ function renderPartnerDiffBanner() {
   });
 
   const cnt = rev.changedPaths.length;
-  const byWho = (rev.revisedByRole === '관리자' ? '↳ 관리자 ' : '👑 마스터 ') + (rev.revisedByName || '파트너');
+  const byWho = (typeof formatCockpitActorBadge === 'function')
+    ? formatCockpitActorBadge(rev.lastModifiedBy || { actorRole: rev.revisedByRole || '마스터', actorName: rev.revisedByName || '파트너' })
+    : ((rev.revisedByRole === '관리자' ? '↳ 관리자 ' : '👑 마스터 ') + (rev.revisedByName || '파트너'));
+  const diffActorStripHtml = (typeof buildCockpitActorStripHtml === 'function')
+    ? buildCockpitActorStripHtml(ACTIVE_QA_META, rev)
+    : '';
   const savedBadgeHtml = CLOUD_SYNC_STATE.cloudSavedAt
     ? '<span class="pdb-saved-pill">💾 저장됨 (' + esc(String(CLOUD_SYNC_STATE.cloudSavedAt).slice(11, 16) || CLOUD_SYNC_STATE.cloudSavedAt) + ') · 검수 완료 전까지 유지</span>'
     : '';
@@ -10305,6 +10413,7 @@ function renderPartnerDiffBanner() {
       '</div>' +
     '</div>' +
     '<div class="pdb-body">' +
+      diffActorStripHtml +
       (rev.partnerRevisionMemo ? ('<div class="pdb-memo-box"><strong>📝 파트너 추가 요청 메모:</strong>\n' + esc(rev.partnerRevisionMemo) + '</div>') : '') +
       (substantiveItems.length ? (
         '<div class="pdb-group" data-diff-group="substantive">' +
@@ -10414,8 +10523,14 @@ function applyPartnerDiffHighlights() {
           if (target) attachDiffBadgeToElement(target, path, val, beforeVal, diffKind);
         } else if (arrIdx !== undefined && field === 'profile_badges') {
           const badges = $$('.trust-profile-badge[data-badge-idx]', blkEl);
-          const target = badges[+arrIdx] || blkEl.querySelector('.trust-profile-badges');
-          if (target) attachDiffBadgeToElement(target, path, val, beforeVal, diffKind);
+          const badgeWrap = blkEl.querySelector('.trust-profile-badges');
+          const target = badges[+arrIdx] || badgeWrap;
+          if (target) {
+            target.classList.add('partner-diff-highlight');
+            if (diffKind === 'whitespace_only') target.classList.add('is-ws-only');
+            target.setAttribute('data-partner-diff-path', normalizePartnerDiffPath(path));
+            attachDiffBadgeToElement(badgeWrap || target, path, val, beforeVal, diffKind);
+          }
         } else {
           const fieldSel = '[data-f="' + field + '"], [data-field="' + field + '"], [data-field="' + field.replace('profile_', 'prof_') + '"]';
           let fe = blkEl.querySelector(fieldSel);
@@ -10539,10 +10654,21 @@ function renderPaidIntakeList(items) {
       ? (' data-code="' + esc(f._demoCode) + '" data-idx="' + idx + '"')
       : (' data-id="' + esc(id) + '" data-idx="' + idx + '"');
     const displayLabel = f.channelName ? (f.channelName + (f.ownerName ? (' · ' + f.ownerName) : '')) : (f.name || f.ownerName || '(이름 없음)');
+    const crBadge = formatCockpitActorBadge(f.createdBy, f.role, f.ownerName);
+    const mdBadge = formatCockpitActorBadge(f.lastModifiedBy || (f.lastPartnerDiff && f.lastPartnerDiff.revisedByName ? { actorRole: f.lastPartnerDiff.revisedByRole, actorName: f.lastPartnerDiff.revisedByName } : null));
+    const cfBadge = formatCockpitActorBadge(f.confirmedBy);
+    const actorSubLines = [];
+    if (crBadge) actorSubLines.push('최초 신청: ' + crBadge);
+    if (mdBadge) actorSubLines.push('최근 수정: ' + mdBadge);
+    if (cfBadge) actorSubLines.push('확정 요청: ' + cfBadge);
+    const actorLineHtml = actorSubLines.length
+      ? ('<div class="intake-actor-meta" style="font-size:11px;color:#475569;margin-top:3px;line-height:1.4">' + esc(actorSubLines.join(' · ')) + '</div>')
+      : '';
     return '<div class="intake-item' + (activeId && activeId === id ? ' active' : '') + '" data-act="' + actName + '"' + extraAttr + '>' +
       '<div class="intake-badges">' + (isPriorityStatus ? (statusBadge + tierBadge + roleBadge + memoBadge) : (tierBadge + roleBadge + statusBadge + memoBadge)) + '</div>' +
       '<b>' + esc(displayLabel) + '</b>' +
       '<span>' + esc(f.createdTime || '') + (f.industry ? (' · ' + esc(f.industry)) : '') + '</span>' +
+      actorLineHtml +
       (isEditMemo ? ('<div class="intake-memo-snip">📌 ' + esc(displayMemo) + '</div>') : '') +
     '</div>';
   }).join('');
@@ -10779,6 +10905,10 @@ async function loadIntake(id) {
       revisionMemo: (rowMeta && rowMeta.revisionMemo) || '',
       partnerRevisionMemo: (rowMeta && rowMeta.partnerRevisionMemo) || '',
       lastPartnerDiff: (rowMeta && rowMeta.lastPartnerDiff) || (data && data._partner_revision) || null,
+      createdBy: (rowMeta && rowMeta.createdBy) || (data && data.meta && data.meta.created_by) || null,
+      lastModifiedBy: (rowMeta && rowMeta.lastModifiedBy) || (data && data.meta && data.meta.last_modified_by) || null,
+      confirmedBy: (rowMeta && rowMeta.confirmedBy) || (data && data.meta && data.meta.confirmed_by) || null,
+      actorHistory: (rowMeta && rowMeta.actorHistory) || (data && data.meta && data.meta.actor_history) || [],
       cloudSavedAt: (rowMeta && rowMeta.cloudSavedAt) || (data && data.meta && data.meta.cloud_saved_at) || '',
       partnerEditUrl: '',
       rawMemo: (rowMeta && rowMeta.rawMemo) || '',
@@ -11375,6 +11505,11 @@ function bind() {
         ACTIVE_PASTE_GALLERY = null;
         $$('[data-asset-paste-box]').forEach(box => box.classList.remove('paste-active'));
       }
+    }
+
+    // V8.0: 조종석 캔버스 내 4단 알약 배지 및 직접 편집 요소 클릭 시 상위 핸들러 간섭 차단 및 포커스 보호
+    if (t && t.closest && t.closest('#lc .trust-profile-badge.ed')) {
+      return;
     }
 
     // ★ V5.2: 썸네일 프리뷰 클릭 시 텍스트(#t-head) 편집 방해 없이 스튜디오 팝업 오픈
@@ -11977,7 +12112,12 @@ function bind() {
         else if (t.classList && t.classList.contains('trust-profile-badge')) markCustomEdited('b4_profile_badges');
         else if (t.classList && (t.classList.contains('li-text') || t.classList.contains('sol-item-head') || t.classList.contains('sol-item-sub'))) markCustomEdited(st === 2 ? 'b2_items' : 'b3_points');
       }
-      syncLandingFromDom(); applyHeroAutoFitTypography(); applyZoom();
+      syncLandingFromDom();
+      if (!(t.classList && t.classList.contains('trust-profile-badge'))) {
+        applyHeroAutoFitTypography();
+        applyZoom();
+      }
+      scheduleCloudDirtyCheck();
     }
 
     // 탭 4·5 실시간 입력 반영 + 커서 유지 실시간 프리뷰 업데이트

@@ -2145,8 +2145,8 @@ function buildRowMagnifierHtml_(sheet, row) {
   var industry = String((m.industry !== -1 ? magReadCell_(rowVals, m.industry) : "") || meta.industry || "").trim();
   var fileId = String((m.fileId !== -1 ? magReadCell_(rowVals, m.fileId) : "") || meta.fileId || "").trim();
   var driveJsonUrl = magSafeHttpUrl_((m.driveLink !== -1 ? magReadCell_(rowVals, m.driveLink) : "") || meta.driveLink || (fileId ? ("https://drive.google.com/file/d/" + fileId + "/view") : ""));
-  var proposalUrl = magSafeHttpUrl_((m.proposalUrl !== -1 ? magReadCell_(rowVals, m.proposalUrl) : "") || meta.proposalUrl || "");
   var partnerEditUrl = magSafeHttpUrl_(magBuildPartnerEditUrl_(fileId));
+  var proposalUrl = partnerEditUrl || magSafeHttpUrl_((m.proposalUrl !== -1 ? magReadCell_(rowVals, m.proposalUrl) : "") || meta.proposalUrl || "");
   var cloudSavedAt = String(meta.cloudSavedAt || "").trim();
   var lastPartnerDiff = (meta.lastPartnerDiff && typeof meta.lastPartnerDiff === "object") ? meta.lastPartnerDiff : null;
   var diffChangedCount = (lastPartnerDiff && Array.isArray(lastPartnerDiff.changedPaths)) ? lastPartnerDiff.changedPaths.length : 0;
@@ -2188,9 +2188,11 @@ function buildRowMagnifierHtml_(sheet, row) {
       for (var mi = 0; mi < chSummary.members.length; mi++) {
         var mb = chSummary.members[mi];
         var mbNick = mb.kakaoNickname ? ("(" + mb.kakaoNickname + ")") : "";
+        var mbFree = Math.max(0, parseInt(mb.personalFreeActions || mb.freeEditCount || 0, 10) || 0);
+        var mbSuffix = " · " + mb.monthlyUsed + "회" + (mbFree > 0 ? (" · 수정참여 " + mbFree) : "");
         chipList.push(
           "<span class=\"member-chip\">" +
-          magEscapeHtml_((mb.role === "마스터" ? "👑 " : "↳ ") + mb.name + mbNick + " · " + mb.monthlyUsed + "회") +
+          magEscapeHtml_((mb.role === "마스터" ? "👑 " : "↳ ") + mb.name + mbNick + mbSuffix) +
           "</span>"
         );
       }
@@ -2217,8 +2219,61 @@ function buildRowMagnifierHtml_(sheet, row) {
   else if (settingStatus.indexOf("완료") !== -1) confirmClass = "badge-done";
 
   var proposalBtnHtml = proposalUrl
-    ? ("<a class=\"link-btn link-primary\" href=\"" + magEscapeHtml_(proposalUrl) + "\" target=\"_blank\" rel=\"noopener noreferrer\">📄 제안서 새 탭 열기 ↗</a>")
-    : "<span class=\"link-btn link-disabled\">📄 제안서 URL 없음</span>";
+    ? ("<a class=\"link-btn link-primary\" href=\"" + magEscapeHtml_(proposalUrl) + "\" target=\"_blank\" rel=\"noopener noreferrer\">📄 캠페인 확인 · 체험 열기 ↗</a>")
+    : "<span class=\"link-btn link-disabled\">📄 캠페인 확인 URL 없음</span>";
+
+  function magFormatActorChip_(actObj, fallbackRole, fallbackName) {
+    var aRole = (actObj && actObj.actorRole) ? String(actObj.actorRole) : String(fallbackRole || "");
+    var aName = (actObj && actObj.actorName) ? String(actObj.actorName) : String(fallbackName || "");
+    if (!aName) return "-";
+    var prefix = (aRole === "운영자") ? "🛡️ 운영자 " : ((aRole === "관리자") ? "↳ 관리자 " : "👑 마스터 ");
+    return prefix + aName;
+  }
+
+  var createdByObj = (meta.createdBy && typeof meta.createdBy === "object")
+    ? meta.createdBy
+    : (realName ? { actorRole: isAdminOpRow ? "운영자" : role, actorName: realName } : null);
+  var modifiedByObj = (meta.lastModifiedBy && typeof meta.lastModifiedBy === "object")
+    ? meta.lastModifiedBy
+    : ((lastPartnerDiff && lastPartnerDiff.revisedByName)
+      ? { actorRole: lastPartnerDiff.revisedByRole || "마스터", actorName: lastPartnerDiff.revisedByName, changedCount: lastPartnerDiff.changedCount || 0 }
+      : null);
+  var confirmedByObj = (meta.confirmedBy && typeof meta.confirmedBy === "object")
+    ? meta.confirmedBy
+    : ((meta.settingConfirmed === true && meta.settingRequestedBy)
+      ? { actorRole: role, actorName: meta.settingRequestedBy }
+      : null);
+
+  var actorStatsRowsHtml = "";
+  if (chSummary.members && chSummary.members.length > 0) {
+    var statChips = [];
+    for (var si = 0; si < chSummary.members.length; si++) {
+      var sm = chSummary.members[si];
+      var sPrefix = (sm.role === "마스터") ? "👑 마스터 " : "↳ 관리자 ";
+      var cCnt = Math.max(0, parseInt(sm.createdCount !== undefined ? sm.createdCount : sm.monthlyUsed, 10) || 0);
+      var pCnt = Math.max(0, parseInt(sm.paidEditCount || 0, 10) || 0);
+      var fCnt = Math.max(0, parseInt(sm.freeEditCount || sm.personalFreeActions || 0, 10) || 0);
+      statChips.push(
+        "<span class=\"actor-stat-chip\">" +
+        magEscapeHtml_(sPrefix + sm.name + " · 생성 " + cCnt + " · 유료수정 " + pCnt + " · 무료수정 " + fCnt) +
+        "</span>"
+      );
+    }
+    actorStatsRowsHtml = "<div class=\"actor-stats-row\">" + statChips.join("") + "</div>";
+  }
+
+  var actorSummaryCardHtml = ""
+    + "<div class=\"card card-actor\" id=\"actor-summary-card\">"
+    + "  <div class=\"card-head\"><div class=\"card-title\">👥 채널 작업자 요약</div></div>"
+    + "  <div class=\"actor-pill-row\">"
+    + "    <span class=\"actor-kv\"><strong>최초 신청:</strong> " + magEscapeHtml_(magFormatActorChip_(createdByObj, role, realName)) + "</span>"
+    + "    <span class=\"actor-sep\">|</span>"
+    + "    <span class=\"actor-kv\"><strong>최근 수정:</strong> " + magEscapeHtml_(modifiedByObj ? (magFormatActorChip_(modifiedByObj) + (modifiedByObj.changedCount ? (" (" + modifiedByObj.changedCount + "건)") : "")) : "없음") + "</span>"
+    + "    <span class=\"actor-sep\">|</span>"
+    + "    <span class=\"actor-kv\"><strong>세팅 확정:</strong> " + magEscapeHtml_(confirmedByObj ? magFormatActorChip_(confirmedByObj) : "미확정") + "</span>"
+    + "  </div>"
+    + actorStatsRowsHtml
+    + "</div>";
 
   var driveBtnHtml = driveJsonUrl
     ? ("<a class=\"link-btn link-secondary\" href=\"" + magEscapeHtml_(driveJsonUrl) + "\" target=\"_blank\" rel=\"noopener noreferrer\">🗂️ 드라이브 원본 JSON 열기 ↗</a>")
@@ -2307,6 +2362,12 @@ function buildRowMagnifierHtml_(sheet, row) {
     + ".link-edit.copied { background: #10B981; color: #FFFFFF; border-color: #10B981; }"
     + ".link-disabled { background: #E2E8F0; color: #64748B; cursor: default; }"
     + ".card { background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 12px; padding: 12px 14px; margin-bottom: 11px; }"
+    + ".card-actor { border-color: #CBD5E1; background: #F8FAFC; }"
+    + ".actor-pill-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 12.5px; color: #0F172A; }"
+    + ".actor-kv strong { color: #475569; font-weight: 700; margin-right: 3px; }"
+    + ".actor-sep { color: #CBD5E1; }"
+    + ".actor-stats-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed #E2E8F0; }"
+    + ".actor-stat-chip { font-size: 11.5px; background: #FFFFFF; border: 1px solid #E2E8F0; color: #334155; padding: 3px 9px; border-radius: 999px; font-weight: 600; }"
     + ".card-memo { border-color: #FCD34D; background: #FFFBEB; }"
     + ".card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }"
     + ".card-title { font-size: 13px; font-weight: 800; color: #1E293B; }"
@@ -2363,6 +2424,7 @@ function buildRowMagnifierHtml_(sheet, row) {
     + "    " + driveBtnHtml
     + "    " + partnerEditBtnHtml
     + "  </div>"
+    + "  " + actorSummaryCardHtml
     + "  <div class=\"card\">"
     + "    <div class=\"card-head\"><div class=\"card-title\">📋 캠페인 요약 · 신청 질문 / 태그</div></div>"
     + "    " + bizRowsHtml

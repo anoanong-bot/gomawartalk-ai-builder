@@ -2936,6 +2936,13 @@
     }, opts || {}));
   };
 
+  TOSS.confirmProposal = function (proxyUrl, payload, opts) {
+    return TOSS.postProxy(proxyUrl, Object.assign({ action: 'confirm_proposal' }, payload || {}), Object.assign({
+      allowErrorPayload: true,
+      timeoutMs: 48000
+    }, opts || {}));
+  };
+
   TOSS.clonePartnerCampaign = function (proxyUrl, payload, opts) {
     return TOSS.postProxy(proxyUrl, Object.assign({ action: 'clone_partner_campaign' }, payload || {}), Object.assign({
       allowErrorPayload: true,
@@ -8780,7 +8787,14 @@
     map['landing.block4.profile_role'] = peCleanStr(prof.role || '');
     map['landing.block4.profile_bio'] = peCleanStr(prof.bio || '');
     map['landing.block4.profile_quote'] = peCleanStr(prof.quote || '');
-    var pBadges = Array.isArray(prof.badges) ? prof.badges : [];
+    var s4Prof = (d.tab1_landing && d.tab1_landing.section4_trust && d.tab1_landing.section4_trust.profile && typeof d.tab1_landing.section4_trust.profile === 'object')
+      ? d.tab1_landing.section4_trust.profile
+      : {};
+    var pBadges = Array.isArray(prof.badges) && prof.badges.length
+      ? prof.badges
+      : (Array.isArray(b4.profile_badges) && b4.profile_badges.length
+        ? b4.profile_badges
+        : (Array.isArray(s4Prof.badges) ? s4Prof.badges : []));
     for (var ib = 0; ib < pBadges.length; ib++) {
       map['landing.block4.profile_badges[' + ib + ']'] = peCleanStr(pBadges[ib]);
     }
@@ -9109,7 +9123,23 @@
         if (L.block4.profile_role !== undefined) b4.profile.role = cleanVal(L.block4.profile_role);
         if (L.block4.profile_bio !== undefined) b4.profile.bio = cleanVal(L.block4.profile_bio);
         if (L.block4.profile_quote !== undefined) b4.profile.quote = cleanVal(L.block4.profile_quote);
-        if (Array.isArray(L.block4.profile_badges)) b4.profile.badges = L.block4.profile_badges.map(function (x) { return cleanVal(x); }).filter(Boolean);
+        if (Array.isArray(L.block4.profile_badges)) {
+          var nextBadges = L.block4.profile_badges.map(function (x) { return cleanVal(x); }).filter(Boolean);
+          b4.profile.badges = nextBadges.slice();
+          b4.profile_badges = nextBadges.slice();
+          if (!out.tab1_landing || typeof out.tab1_landing !== 'object') out.tab1_landing = {};
+          if (!out.tab1_landing.section4_trust || typeof out.tab1_landing.section4_trust !== 'object') out.tab1_landing.section4_trust = {};
+          if (!out.tab1_landing.section4_trust.profile || typeof out.tab1_landing.section4_trust.profile !== 'object') {
+            out.tab1_landing.section4_trust.profile = { name: b4.profile.name || '', role: b4.profile.role || '', badges: [], bio: b4.profile.bio || '', quote: b4.profile.quote || '' };
+          }
+          out.tab1_landing.section4_trust.profile.badges = nextBadges.slice();
+        }
+        if (out.tab1_landing && out.tab1_landing.section4_trust && out.tab1_landing.section4_trust.profile) {
+          out.tab1_landing.section4_trust.profile.name = b4.profile.name || '';
+          out.tab1_landing.section4_trust.profile.role = b4.profile.role || '';
+          out.tab1_landing.section4_trust.profile.bio = b4.profile.bio || '';
+          out.tab1_landing.section4_trust.profile.quote = b4.profile.quote || '';
+        }
         ['stat_highlight', 'rec1_title', 'rec1_body', 'rec2_title', 'rec2_body'].forEach(function (f) {
           if (L.block4[f] !== undefined) b4[f] = cleanVal(L.block4[f]);
         });
@@ -9378,6 +9408,48 @@
       })
     };
     return JSON.stringify({ s: editSnap, x: extra });
+  };
+
+  PARTNER_EDIT.normalizeActorEntry = function (entry) {
+    if (!entry || typeof entry !== 'object') return null;
+    var rawRole = String(entry.actorRole || entry.role || '마스터').trim();
+    var role = rawRole.indexOf('운영자') !== -1 ? '운영자' : (rawRole.indexOf('관리자') !== -1 ? '관리자' : '마스터');
+    var name = String(entry.actorName || entry.name || entry.actorNickname || '').trim();
+    if (!name) return null;
+    return {
+      action: String(entry.action || '').trim(),
+      actorKakaoId: String(entry.actorKakaoId || entry.kakaoId || '').trim(),
+      actorPhone: String(entry.actorPhone || entry.phone || '').trim(),
+      actorName: name,
+      actorNickname: String(entry.actorNickname || entry.kakaoNickname || '').trim(),
+      actorRole: role,
+      at: String(entry.at || '').trim(),
+      charged: Number(entry.charged) > 0 ? 1 : 0,
+      changedCount: Math.max(0, parseInt(entry.changedCount, 10) || 0)
+    };
+  };
+
+  PARTNER_EDIT.formatActorBadge = function (entry) {
+    var norm = PARTNER_EDIT.normalizeActorEntry(entry);
+    if (!norm) return '';
+    if (norm.actorRole === '운영자') return '🛡️ 운영자 ' + norm.actorName;
+    if (norm.actorRole === '관리자') return '↳ 관리자 ' + norm.actorName;
+    return '👑 마스터 ' + norm.actorName;
+  };
+
+  PARTNER_EDIT.buildActorSummaryLine = function (info) {
+    var d = info || {};
+    var parts = [];
+    var cr = PARTNER_EDIT.formatActorBadge(d.createdBy);
+    var md = PARTNER_EDIT.formatActorBadge(d.lastModifiedBy);
+    var cf = PARTNER_EDIT.formatActorBadge(d.confirmedBy);
+    if (cr) parts.push('최초 신청: ' + cr);
+    if (md) {
+      var cnt = d.lastModifiedBy && d.lastModifiedBy.changedCount ? (' (' + d.lastModifiedBy.changedCount + '건)') : '';
+      parts.push('최근 수정: ' + md + cnt);
+    }
+    if (cf) parts.push('세팅 확정: ' + cf);
+    return parts.join(' · ');
   };
 
   RagInterviewEngine.PartnerEdit = PARTNER_EDIT;

@@ -43,7 +43,7 @@ assert(!/`/.test(proxyGs) && !/`/.test(magGs), '0 backticks in Backend_Proxy.gs 
 assert(!/AIzaSy[A-Za-z0-9_-]{20,}/.test(botHtml), '0 hardcoded Gemini API keys in InterviewBot.html');
 assert(!/gemini-(?:1\.5|2\.0|2\.5)-/i.test(lbHtml) && !/gemini-(?:1\.5|2\.0|2\.5)-/i.test(botHtml) && !/gemini-(?:1\.5|2\.0|2\.5)-/i.test(ragJs),
   '0 deprecated Gemini 1.5/2.0/2.5 model references');
-assert(lbHtml.includes('고마워톡 조종석 <small>V7.6</small>') && lbHtml.includes('🚀 V7.6 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'),
+assert(lbHtml.includes('고마워톡 조종석 <small>V8.0</small>') && lbHtml.includes('🚀 V8.0 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'),
   'LandingBuilder.html top badge and secondary hint updated to V7.6');
 
 // Fix 3 CSS checks
@@ -271,10 +271,10 @@ assert(lbHtml.includes('✏️ 실제 문구·사진 변경 (') && lbHtml.includ
   'LandingBuilder.html partner diff banner separates [실제 문구·사진 변경] and [줄바꿈·띄어쓰기 정리]');
 assert(lbHtml.includes("beforeBox.textContent = '수정 전 원문: ' + beforeStr;") && lbHtml.includes("pill.textContent = '✏️ 파트너 수정됨';"),
   'LandingBuilder.html inline diff bar renders both [✏️ 파트너 수정됨] pill and [수정 전 원문]');
-assert(lbHtml.includes('class="trust-profile-badge ed" contenteditable="true" data-single data-f="profile_badges" data-badge-idx="'),
+assert(lbHtml.includes('class="trust-profile-badge ed" contenteditable="true"') && lbHtml.includes('data-single data-f="profile_badges" data-badge-idx="'),
   'LandingBuilder.html renders 4단 profile badges as directly click-editable contenteditable pills');
 assert(lbHtml.includes("const badgeEls = $$('.trust-profile-badge[data-badge-idx]', el);") &&
-  lbHtml.includes('b.profile.badges = badgeEls.map(be => readText(be).trim()).filter(Boolean);'),
+  lbHtml.includes('b.profile.badges = nextDomBadges.slice();'),
   'LandingBuilder.html syncLandingFromDom() reads edited 4단 profile badges directly into state & JSON');
 
 // Execute actual LandingBuilder.html functions (syncCurrentCloudFileId, buildCockpitPartnerEditUrl, saveCockpitFinalToCloud, loadIntake, renderPartnerDiffBanner, applyPartnerDiffHighlights, syncLandingFromDom) in VM!

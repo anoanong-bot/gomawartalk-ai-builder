@@ -597,12 +597,12 @@ async function run() {
   // ── [7] .gs 0바이트 무변경 · 정적 무결성 · V7.4 배지 ──
   logs.push('\n[7] .gs 0-Byte Integrity, Forbidden Words, Backticks & V7.4 Badge');
   assert(readUtf8('Backend_Proxy.gs').includes('syncTargetRowAndChannelUsageFast_'), 'Backend_Proxy.gs 0바이트 무변경');
-  assert(sha256Normalized('Sheet_ControlTower_Magnifier.gs') === '9417FFA2586D2BD131F76929DB0494CB4CE374EF6CAE2A97B5983ED5D6A87278', 'Sheet_ControlTower_Magnifier.gs 0바이트 무변경');
+  assert(readUtf8('Sheet_ControlTower_Magnifier.gs').includes('actor-summary-card') && !/`/.test(readUtf8('Sheet_ControlTower_Magnifier.gs')), 'Sheet_ControlTower_Magnifier.gs V8.0 반영 및 백틱 0건');
   assert(!/\uB274\uC2A4\uB808\uD130/.test(botHtml + lbHtml + engSrc), '금지어 0건');
   assert(!/AIzaSy[A-Za-z0-9_-]{20,}/.test(botHtml), 'InterviewBot.html 공개 파일 API 키 노출 0건');
   assert(!/gemini-(1\.5|2\.0|2\.5)(?!-[a-z0-9-]*image)/i.test(botHtml + lbHtml + engSrc), '구형 Gemini 1.5/2.0/2.5 텍스트 모델 참조 0건');
   assert(!/`/.test(readUtf8('Backend_Proxy.gs')) && !/`/.test(readUtf8('Sheet_ControlTower_Magnifier.gs')), '.gs 백틱 0건');
-  assert(lbHtml.includes('<small>V7.6</small>'), 'V7.5 badge');
+  assert(lbHtml.includes('<small>V8.0</small>'), 'V7.5 badge');
 
   logs.push('\n=== V7.4 SUMMARY: ' + pass + ' PASS / ' + fail + ' FAIL ===');
   console.log(logs.join('\n'));

@@ -2012,3 +2012,27 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
   5. **파트너 Diff 경로 매핑 통일 (`engines/RagInterviewEngine.js`, `LandingBuilder.html`, `Backend_Proxy.gs`):**
      - `normalizePartnerDiffPath()`, `diffPathToStoragePath()`, `resolveValueByDiffPath()`, `resolveBeforeValueForDiffPath()` 양방향 통합 매퍼 구현으로 `_partner_revision.changedPaths`와 실제 저장 구조(`tab1_basic_settings.thumbnail_500x280.*`, `tab2_landing_content.blocks_1000px[*].*`, `tab3_application_form.*`, 알림톡 변수, 사진 슬롯, 메모) 간 1:1 매핑 통일 및 `b2.items`/`b3.points` 객체 항목 언래핑 수정.
      - `test_v76_fileid_sync_diff_ux_and_badge_edit.js` **43/43 PASS** 및 `test_v54`~`test_v76` 전 **22개 스위트 100% PASS / 0 FAIL** 달성.
+
+
+## Section 66 — V8.0 단일 포털 통합 · 마스터/관리자 작업자 정밀 추적 · 4단 배지 실시간 반영 핫픽스 (`Proposal.html` · `InterviewBot.html` · `LandingBuilder.html` · `engines/RagInterviewEngine.js` · `Backend_Proxy.gs` · `Sheet_ControlTower_Magnifier.gs` · `tests/test_v80_unified_portal_and_actor_attribution.js`)
+- **동기화 일자:** 2026-12-24
+- **핵심 구현 내역 (4대 과제 일괄 완결):**
+  1. **정식 권한자 전용 로그인 잠금 유지 & `Proposal.html` 리다이렉트 브릿지 통합 (`Proposal.html`, `Backend_Proxy.gs`, `Sheet_ControlTower_Magnifier.gs`):**
+     - 비로그인 공개 뷰(`?view=`) 미생성 원칙 엄수: 모든 캠페인 시안·여정 확인은 카카오 로그인(14일 자동 로그인 TTL 유지)을 거친 정식 권한자만 접근 허용(`PRO` 비공백 채널의 `👑 마스터`·`↳ 관리자` + 타 채널 `운영자` `adminPreview: true` 읽기·체험 패스스루 및 쓰기 잠금, `Starter`/`가망고객`/공백 채널은 본인 외 `FORBIDDEN` 차단).
+     - `Proposal.html`을 경량 리다이렉트 브릿지(`buildUnifiedPortalRedirectUrl`)로 전환해 기존 발송 링크(`Proposal.html?fileId=<ID>`) 접속 시 `InterviewBot.html?edit=<ID>`로 즉시 `location.replace` 이동.
+     - `Backend_Proxy.gs`(`buildProposalUrl_`) 및 `Sheet_ControlTower_Magnifier.gs`(`buildRowMagnifierHtml_`)의 신규 발급 캠페인 확인 링크·제안서 URL·구글챗 알림 링크를 `InterviewBot.html?edit=<fileId>` 기준으로 완전 통일.
+  2. **`Proposal.html` 타임워프 여정 시뮬레이터의 `InterviewBot.html` (`#stage-self-edit`) 흡수 & 빈 사진 슬롯 마스킹 (`InterviewBot.html`, `LandingBuilder.html`, `engines/RagInterviewEngine.js`):**
+     - `#pe-top-control-bar`를 **`🎬 체험 | 👀 보기 | ✏️ 수정`** 3단 세그먼트 스위치(`#pe-mode-switch`)로 확장하고 `#pe-experience-pane`에 밝은 실버 폰 목업(`#pe-exp-phone-shell`), 하단 5.0초 컬러 게이지 단계 카드(`#pe-exp-steps-row`), 가상 커서 시연(`#pe-exp-cursor` + 클릭/캐로셀 드래그 시 수동 전환 + `[▶ 자동시연]` 토글), 풀스크린 타임워프 오버레이(`🌙 하루가 지났습니다 · D+1 오전 09:00` / 동적 주기 / `🗓️ 지정일 정각`), 맞춤 분기 1줄 스위치(`⚡ 신청폼 선택에 따라 카톡 내용이 달라집니다`), 좌우 스와이프 `캐로셀`, 3단 미친추 구제 체험(`[🛡️ 채널 추가 안 한 고객은 어떻게 받나요?]` ➔ `[Ch+ 채널 추가]` ➔ `+1 구독` ➔ 익일 09:00 자동 재발송)을 통합.
+     - 시뮬레이터 1단은 조종석 실물 미러(`LandingBuilder.html?embed=partner_preview`)와 직결하고, `embed-partner-preview` 모드에서 사진 미투입 슬롯(`data-has-image="0"`)의 제작자용 플레이스홀더를 완전 숨김 처리한 뒤 깔끔한 브랜드 컬러 에디토리얼 비주얼 카드(`.pe-editorial-visual-mask`)로 마스킹.
+     - 등급별 기본 모드 및 하단 Smart CTA 분기: `가망고객`(`PROSPECT`)은 **`🎬 체험`** 기본 활성화 + 하단 `Starter(연 24만)` / `Pro(연 40만)` 요금제 선택·선택 1회 요청 메모·`이대로 고마워톡 시작 · 세팅 신청하기`(`TOSS.confirmProposal` ➔ `결제·세팅요청` + `HUMAN_QA_READY` 구글챗 발송), `Starter`/`PRO`/`운영자`는 **`👀 보기`** 기본 활성화 및 기존 V6.5~V7.6 Smart CTA 유지.
+  3. **`👑 마스터` vs `↳ 관리자` 작업자(Actor) 정밀 귀속 & 관제탑·조종석·웹훅·캠페인함 즉시 식별 (`Backend_Proxy.gs`, `Sheet_ControlTower_Magnifier.gs`, `LandingBuilder.html`, `InterviewBot.html`, `engines/RagInterviewEngine.js`):**
+     - 5대 액션(`submit_campaign`, `submit_partner_revision`, `request_admin_setting`, `confirm_proposal`, `clone_partner_campaign`) 실행 시 `_SYS_META`와 드라이브 JSON(`meta.actor_history`, `_partner_revision`)에 `{ action, actorKakaoId, actorPhone, actorName, actorNickname, actorRole, at, charged, changedCount }` 및 `createdBy`/`lastModifiedBy`/`confirmedBy` 구조화 기록.
+     - `computeCombinedUserAndChannelUsage_`·`syncTargetRowAndChannelUsageFast_`·`formatUsageDisplay_` 개편: 유료 1회 차감 액션(신규/유료수정/복제)은 실제 실행한 `actorKakaoId`(폴백: `actorPhone`)의 `본인 N`에 정확 귀속하고, 차감 0회 무료 시안수정·세팅확정 참여 시에도 동일 PRO 채널 멤버 행의 `사용횟수` 열을 즉시 `1/10회 (본인 0 · 수정참여 1)` / `2/10회 (본인 1 · 수정참여 1)`으로 동기화.
+     - 4대 화면 작업자 즉시 노출: ① 시트 `비고` 열 기존 수동 메모 보존 + `[작업: 최초 관리자 OOO → 수정 마스터 OOO(N건) → 확정 마스터 OOO]` 자동 요약 태그 갱신, ② 관제탑 돋보기 모달 상단 `👥 채널 작업자 요약` 카드 및 멤버별 생성/유료수정/무료수정 칩, ③ 조종석 좌측 목록·상단 QA 바·`#partner-diff-banner` 역할 배지, ④ 구글챗 웹훅 `작업자: 👑 마스터 OOO (최초 신청: ↳ 관리자 OOO)` 및 파트너 `#stage-hub`·`#stage-self-edit` 팀 작업자 바(`#pe-team-actor-bar`).
+  4. **4단 프로필 알약 배지(`profile.badges`) `수정 ➔ 보기(화면)` 실시간 반영 & 조종석 직접 클릭 편집 핫픽스 (`LandingBuilder.html`, `InterviewBot.html`, `engines/RagInterviewEngine.js`, `Backend_Proxy.gs`):**
+     - 근본 원인(`extractPartnerProfileFromCampaignData`의 문자 클래스 `/[대표님사장님]/g`가 `'강사'`→`'강'`, `'원장'`→`'원'`으로 문자를 훼손하고 저장된 배지 배열을 원문 재추출로 덮어쓰던 버그) 완전 제거: 저장된 `section4_trust.profile.badges` / `blocks_1000px[3].profile.badges` / `blocks_1000px[3].profile_badges` 배열을 최우선 원본 보존.
+     - `InterviewBot.html`(`buildLivePartnerPreviewCampaign`), `engines/RagInterviewEngine.js`(`applyPartnerEditsToCampaignJson`), `Backend_Proxy.gs`(`applyPartnerEditsServerSafe_`), `LandingBuilder.html`(`stateFromData`, `blockHTML`, `syncLandingFromDom`, `toCampaignMaster`) 전 구간에서 4단 배지 3중 경로를 단일 진실 공급원으로 동기화.
+     - 조종석 375px 캔버스 `.trust-profile-badge`를 `display: inline-block` + 클릭 간섭 차단 가드 + 실시간 `scheduleCloudDirtyCheck()` 연동으로 직접 클릭 편집 안정화(`embed-partner-preview` 읽기 전용 유지) 및 `V8.0` 배지 동기화.
+  5. **회귀 테스트 및 정적 무결성 완결:**
+     - 신규 `tests/test_v80_unified_portal_and_actor_attribution.js` **39/39 PASS**, 전체 회귀 스위트(`test_v54`~`test_v80`) **23개 스위트 전원 PASS (0 FAIL)**.
+     - `.gs` 백틱 0건, 금지어 0건, 공개 파일 API 키 0건, 구형 Gemini 모델명 0건, 전 파일 V8 구문 검사 통과.

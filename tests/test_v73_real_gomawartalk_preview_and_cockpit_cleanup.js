@@ -714,8 +714,8 @@ async function run() {
   assert(!/gemini-(1\.5|2\.0|2\.5)(?!-[a-z0-9-]*image)/i.test(botHtml + lbHtml + engSrc), '구형 Gemini 1.5/2.0/2.5 텍스트 모델 참조 0건');
   assert(!/`/.test(readUtf8('Backend_Proxy.gs')) && !/`/.test(readUtf8('Sheet_ControlTower_Magnifier.gs')), '.gs 백틱 0건');
   assert(readUtf8('Backend_Proxy.gs').includes('syncTargetRowAndChannelUsageFast_'), 'Backend_Proxy.gs V7.5 반영');
-  assert(sha256Normalized('Sheet_ControlTower_Magnifier.gs') === '9417FFA2586D2BD131F76929DB0494CB4CE374EF6CAE2A97B5983ED5D6A87278', 'Sheet_ControlTower_Magnifier.gs V7.2 대비 0바이트 무변경');
-  assert(lbHtml.includes('고마워톡 조종석 <small>V7.6</small>') && lbHtml.includes('🚀 V7.6 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'), '조종석 상단 배지 및 보조 안내 V7.4');
+  assert(readUtf8('Sheet_ControlTower_Magnifier.gs').includes('actor-summary-card') && !/`/.test(readUtf8('Sheet_ControlTower_Magnifier.gs')), 'Sheet_ControlTower_Magnifier.gs V8.0 작업자 요약 반영 및 백틱 0건');
+  assert(lbHtml.includes('고마워톡 조종석 <small>V8.0</small>') && lbHtml.includes('🚀 V8.0 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'), '조종석 상단 배지 및 보조 안내 V7.4');
   let botOk = false; let lbOk = false;
   try { const b = botHtml.match(/<script>([\s\S]*?)<\/script>/g); new vm.Script(b[b.length - 1].replace(/^<script>|<\/script>$/g, ''), { filename: 'bot.js' }); botOk = true; } catch (e) { logs.push('  [ERR] ' + e.message); }
   try { const l = lbHtml.match(/<script>([\s\S]*?)<\/script>/g); new vm.Script(l[l.length - 1].replace(/^<script>|<\/script>$/g, ''), { filename: 'lb.js' }); lbOk = true; } catch (e) { logs.push('  [ERR] ' + e.message); }

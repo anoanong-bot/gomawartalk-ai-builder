@@ -602,17 +602,21 @@ function parseUsageCell_(raw) {
   return { hasValue: false, personal: 0, total: 0 };
 }
 
-function formatUsageDisplay_(tier, personalTotalUsed, personalMonthlyUsed, channelMonthlyUsed, channelMemberCount) {
+function formatUsageDisplay_(tier, personalTotalUsed, personalMonthlyUsed, channelMonthlyUsed, channelMemberCount, personalFreeActions) {
   var t = normalizeTier_(tier);
   var pTot = Math.max(0, parseInt(personalTotalUsed, 10) || 0);
   var pMon = Math.max(0, parseInt(personalMonthlyUsed, 10) || 0);
   var chMon = Math.max(0, parseInt(channelMonthlyUsed, 10) || 0);
   var members = Math.max(1, parseInt(channelMemberCount, 10) || 1);
+  var pFree = Math.max(0, parseInt(personalFreeActions, 10) || 0);
   if (t === TIER_OPERATOR) {
     return pMon + "회 (무제한)";
   }
   if (t === TIER_PRO) {
-    if (members > 1 || chMon !== pMon) {
+    if (members > 1 || chMon !== pMon || pFree > 0) {
+      if (pFree > 0) {
+        return chMon + "/" + QUOTA_LIMIT_PRO_MONTHLY + "회 (본인 " + pMon + " · 수정참여 " + pFree + ")";
+      }
       return chMon + "/" + QUOTA_LIMIT_PRO_MONTHLY + "회 (본인 " + pMon + ")";
     }
     return chMon + "/" + QUOTA_LIMIT_PRO_MONTHLY + "회";
@@ -621,6 +625,134 @@ function formatUsageDisplay_(tier, personalTotalUsed, personalMonthlyUsed, chann
     return pMon + "/" + QUOTA_LIMIT_STARTER_MONTHLY + "회";
   }
   return pTot + "/" + QUOTA_LIMIT_LEAD_TOTAL + "회";
+}
+
+function resolveActorRoleLabel_(roleRaw, planRaw, isAdminFlag) {
+  if (isAdminFlag === true || normalizeTier_(planRaw) === TIER_OPERATOR || isAdminPlanLabel_(planRaw) || String(roleRaw || "").indexOf("운영자") !== -1) {
+    return "운영자";
+  }
+  var normRole = normalizeRole_(roleRaw, planRaw);
+  return normRole === ROLE_ADMIN ? "관리자" : "마스터";
+}
+
+function buildActorEntry_(action, actorInfo, opts) {
+  var info = actorInfo || {};
+  var options = opts || {};
+  var roleLabel = resolveActorRoleLabel_(info.actorRole || info.role, info.plan || info.tier, info.isAdmin === true || info.isAdminOperator === true);
+  var nameVal = cellToCleanString_(info.actorName || info.name || info.realName || info.actorNickname || info.kakaoNickname || "파트너");
+  var nickVal = sanitizeCorruptedText_(cellToCleanString_(info.actorNickname || info.kakaoNickname || ""));
+  var atVal = cellToCleanString_(options.at || info.at || formatDateKst_(new Date(), "yyyy-MM-dd HH:mm"));
+  var chargedNum = (Number(options.charged !== undefined ? options.charged : info.charged) > 0) ? 1 : 0;
+  var changedNum = Math.max(0, parseInt(options.changedCount !== undefined ? options.changedCount : info.changedCount, 10) || 0);
+  return {
+    action: cellToCleanString_(action || info.action || "submit_campaign"),
+    actorKakaoId: cellToCleanString_(info.actorKakaoId || info.kakaoId || info.kakao_user_id || ""),
+    actorPhone: normalizePhone_(info.actorPhone || info.phone || ""),
+    actorName: nameVal,
+    actorNickname: nickVal,
+    actorRole: roleLabel,
+    at: atVal,
+    charged: chargedNum,
+    changedCount: changedNum
+  };
+}
+
+function formatActorBadgeText_(actorObj) {
+  if (!actorObj || typeof actorObj !== "object") return "";
+  var role = cellToCleanString_(actorObj.actorRole || actorObj.role || "마스터");
+  var name = cellToCleanString_(actorObj.actorName || actorObj.name || actorObj.actorNickname || "파트너");
+  if (role === "운영자") return "🛡️ 운영자 " + name;
+  if (role === "관리자") return "↳ 관리자 " + name;
+  return "👑 마스터 " + name;
+}
+
+function formatActorShortText_(actorObj) {
+  if (!actorObj || typeof actorObj !== "object") return "";
+  var role = cellToCleanString_(actorObj.actorRole || actorObj.role || "마스터");
+  var name = cellToCleanString_(actorObj.actorName || actorObj.name || actorObj.actorNickname || "파트너");
+  return role + " " + name;
+}
+
+function buildActorSummaryTag_(rec) {
+  if (!rec || typeof rec !== "object") return "";
+  var created = (rec.createdBy && typeof rec.createdBy === "object")
+    ? rec.createdBy
+    : (rec.realName ? { actorRole: resolveActorRoleLabel_(rec.role, rec.plan, rec.isAdminOperator), actorName: rec.realName } : null);
+  var modified = (rec.lastModifiedBy && typeof rec.lastModifiedBy === "object")
+    ? rec.lastModifiedBy
+    : ((rec.lastPartnerDiff && rec.lastPartnerDiff.revisedByName)
+      ? { actorRole: resolveActorRoleLabel_(rec.lastPartnerDiff.revisedByRole, rec.plan, false), actorName: rec.lastPartnerDiff.revisedByName, changedCount: rec.lastPartnerDiff.changedCount || 0 }
+      : null);
+  var confirmed = (rec.confirmedBy && typeof rec.confirmedBy === "object")
+    ? rec.confirmedBy
+    : (rec.settingConfirmed && rec.settingRequestedBy
+      ? { actorRole: resolveActorRoleLabel_(rec.role, rec.plan, rec.isAdminOperator), actorName: rec.settingRequestedBy }
+      : null);
+
+  var parts = [];
+  if (created && created.actorName) {
+    parts.push("최초 " + formatActorShortText_(created));
+  }
+  if (modified && modified.actorName) {
+    var cnt = Math.max(0, parseInt(modified.changedCount || (rec.lastPartnerDiff && rec.lastPartnerDiff.changedCount) || 0, 10) || 0);
+    parts.push("수정 " + formatActorShortText_(modified) + (cnt > 0 ? ("(" + cnt + "건)") : ""));
+  }
+  if (confirmed && confirmed.actorName) {
+    parts.push("확정 " + formatActorShortText_(confirmed));
+  }
+  if (parts.length === 0) return "";
+  return "[작업: " + parts.join(" → ") + "]";
+}
+
+function upsertActorNoteSummary_(existingNote, rec) {
+  var base = String(existingNote || "")
+    .replace(/\s*\[작업:[^\]]*\]/g, "")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+  var tag = buildActorSummaryTag_(rec);
+  if (!tag) return base;
+  return base ? (base + " " + tag) : tag;
+}
+
+function appendActorHistoryToRecord_(rec, entry) {
+  if (!rec || !entry) return [];
+  if (!Array.isArray(rec.actorHistory)) rec.actorHistory = [];
+  rec.actorHistory.push(entry);
+  if (rec.actorHistory.length > 30) {
+    rec.actorHistory = rec.actorHistory.slice(rec.actorHistory.length - 30);
+  }
+  if (entry.action === "submit_campaign" || entry.action === "clone_partner_campaign") {
+    if (!rec.createdBy) rec.createdBy = entry;
+  } else if (entry.action === "submit_partner_revision") {
+    rec.lastModifiedBy = entry;
+  } else if (entry.action === "request_admin_setting" || entry.action === "confirm_proposal") {
+    rec.confirmedBy = entry;
+  }
+  rec.note = upsertActorNoteSummary_(rec.note, rec);
+  return rec.actorHistory;
+}
+
+function appendActorHistoryToCampaignJson_(jsonObj, entry, recOpt) {
+  if (!jsonObj || typeof jsonObj !== "object" || !entry) return jsonObj;
+  if (!jsonObj.meta || typeof jsonObj.meta !== "object") jsonObj.meta = {};
+  if (!Array.isArray(jsonObj.meta.actor_history)) jsonObj.meta.actor_history = [];
+  jsonObj.meta.actor_history.push(entry);
+  if (jsonObj.meta.actor_history.length > 40) {
+    jsonObj.meta.actor_history = jsonObj.meta.actor_history.slice(jsonObj.meta.actor_history.length - 40);
+  }
+  if (entry.action === "submit_campaign" || entry.action === "clone_partner_campaign") {
+    if (!jsonObj.meta.created_by) jsonObj.meta.created_by = entry;
+  } else if (entry.action === "submit_partner_revision") {
+    jsonObj.meta.last_modified_by = entry;
+  } else if (entry.action === "request_admin_setting" || entry.action === "confirm_proposal") {
+    jsonObj.meta.confirmed_by = entry;
+  }
+  if (recOpt && typeof recOpt === "object") {
+    if (recOpt.createdBy && !jsonObj.meta.created_by) jsonObj.meta.created_by = recOpt.createdBy;
+    if (recOpt.lastModifiedBy && !jsonObj.meta.last_modified_by) jsonObj.meta.last_modified_by = recOpt.lastModifiedBy;
+    if (recOpt.confirmedBy && !jsonObj.meta.confirmed_by) jsonObj.meta.confirmed_by = recOpt.confirmedBy;
+  }
+  return jsonObj;
 }
 
 function isLocalOrAdminBypass_(obj) {
@@ -689,17 +821,11 @@ function verifyUserToken_(tokenStr) {
 }
 
 function buildProposalUrl_(fileId) {
-  var base = getProp_("PROPOSAL_URL", "");
-  if (!base) {
-    var builderUrl = getProp_("BUILDER_URL", "");
-    if (builderUrl && builderUrl.indexOf("LandingBuilder.html") !== -1) {
-      base = builderUrl.replace("LandingBuilder.html", "Proposal.html");
-    } else {
-      base = "Proposal.html";
-    }
-  }
-  var sep = (base.indexOf("?") === -1) ? "?" : "&";
-  return base + sep + "fileId=" + encodeURIComponent(String(fileId || ""));
+  // V8.0: 신규 발급 캠페인 확인 링크·제안서 URL·구글챗 알림 링크를 InterviewBot.html?edit=<fileId>로 통일
+  var unified = buildPartnerEditUrl_(fileId);
+  if (unified) return unified;
+  var fid = String(fileId || "").trim();
+  return "InterviewBot.html?edit=" + encodeURIComponent(fid);
 }
 
 function buildPartnerEditUrl_(fileId) {
@@ -1075,6 +1201,13 @@ function parseControlRow_(rowArr, schema, rowNum) {
   var createdAtMs = (typeof meta.createdAtMs === "number" && Number.isFinite(meta.createdAtMs) && meta.createdAtMs > 0)
     ? meta.createdAtMs
     : 0;
+  var actorHistory = Array.isArray(meta.actorHistory) ? meta.actorHistory.slice() : [];
+  var createdBy = (meta.createdBy && typeof meta.createdBy === "object") ? meta.createdBy : null;
+  var lastModifiedBy = (meta.lastModifiedBy && typeof meta.lastModifiedBy === "object") ? meta.lastModifiedBy : null;
+  var confirmedBy = (meta.confirmedBy && typeof meta.confirmedBy === "object") ? meta.confirmedBy : null;
+  var personalFreeActions = (typeof meta.personalFreeActions === "number" && Number.isFinite(meta.personalFreeActions))
+    ? Math.max(0, Math.floor(meta.personalFreeActions))
+    : 0;
 
   return {
     rowNum: rowNum || -1,
@@ -1133,6 +1266,11 @@ function parseControlRow_(rowArr, schema, rowNum) {
     masterMonthlyUsed: (typeof meta.masterMonthlyUsed === "number" && Number.isFinite(meta.masterMonthlyUsed)) ? meta.masterMonthlyUsed : 0,
     adminMonthlyUsed: (typeof meta.adminMonthlyUsed === "number" && Number.isFinite(meta.adminMonthlyUsed)) ? meta.adminMonthlyUsed : 0,
     channelMemberCount: (typeof meta.channelMemberCount === "number" && Number.isFinite(meta.channelMemberCount)) ? meta.channelMemberCount : 1,
+    actorHistory: actorHistory,
+    createdBy: createdBy,
+    lastModifiedBy: lastModifiedBy,
+    confirmedBy: confirmedBy,
+    personalFreeActions: personalFreeActions,
     rawMeta: meta,
     _rawKakaoNicknameCell: cellToCleanString_(m.kakaoNickname !== -1 ? readCellByMap_(rowArr, m.kakaoNickname) : "")
   };
@@ -1242,6 +1380,21 @@ function buildSysMetaJson_(rec) {
   if (rec.billingMeta && typeof rec.billingMeta === "object" && Object.keys(rec.billingMeta).length > 0) {
     metaObj.billingMeta = rec.billingMeta;
   }
+  if (Array.isArray(rec.actorHistory) && rec.actorHistory.length > 0) {
+    metaObj.actorHistory = rec.actorHistory.slice(-30);
+  }
+  if (rec.createdBy && typeof rec.createdBy === "object") {
+    metaObj.createdBy = rec.createdBy;
+  }
+  if (rec.lastModifiedBy && typeof rec.lastModifiedBy === "object") {
+    metaObj.lastModifiedBy = rec.lastModifiedBy;
+  }
+  if (rec.confirmedBy && typeof rec.confirmedBy === "object") {
+    metaObj.confirmedBy = rec.confirmedBy;
+  }
+  if (typeof rec.personalFreeActions === "number" && Number.isFinite(rec.personalFreeActions) && rec.personalFreeActions > 0) {
+    metaObj.personalFreeActions = Math.max(0, Math.floor(rec.personalFreeActions));
+  }
   return JSON.stringify(metaObj);
 }
 
@@ -1253,7 +1406,7 @@ function serializeControlRow_(rec, schema, usageDisplayOpt) {
 
   var effMonthly = (rec.activeMonth === getCurrentYearMonth_()) ? rec.personalMonthlyUsed : 0;
   var chMonthly = (typeof rec.channelMonthlyUsed === "number") ? rec.channelMonthlyUsed : effMonthly;
-  var usageDisplay = usageDisplayOpt || formatUsageDisplay_(rec.plan, rec.personalTotalUsed, effMonthly, chMonthly, rec.channelMemberCount || 1);
+  var usageDisplay = usageDisplayOpt || formatUsageDisplay_(rec.plan, rec.personalTotalUsed, effMonthly, chMonthly, rec.channelMemberCount || 1, rec.personalFreeActions || 0);
 
   if (schema.isSimpleV5) {
     if (m.channelName !== -1) row[m.channelName] = String(rec.channelName || "");
@@ -1409,10 +1562,18 @@ function computeCombinedUserAndChannelUsage_(records, currentMonth) {
         latestRoleTs: -1,
         currentMonthFileIds: {},
         allFileIds: {},
+        createdFileIds: {},
+        paidEditEventIds: {},
+        freeEditEventIds: {},
+        freeParticipatedFileIds: {},
         maxLegacyMonthlyBonus: 0,
         maxLegacyTotalBonus: 0,
         monthlyUsed: 0,
         totalUsed: 0,
+        personalFreeActions: 0,
+        createdCount: 0,
+        paidEditCount: 0,
+        freeEditCount: 0,
         records: []
       });
     }
@@ -1455,29 +1616,9 @@ function computeCombinedUserAndChannelUsage_(records, currentMonth) {
       ub.role = normalizeRole_(rec.role, ub.plan);
     }
 
-    // 고유 fileId 기준 당월/누적 건수 + originalCreatedAt 보존 + paidRevisionHistory 월별 유료 수정 합산 + 레거시 보정
-    var fid = cellToCleanString_(rec.fileId);
-    var origCreatedMonth = normalizeYearMonth_(rec.originalCreatedAt || "") || normalizeYearMonth_(rec.createdAt) || normalizeYearMonth_(rec.activeMonth);
+    var fidPre = cellToCleanString_(rec.fileId);
     var rowMode = cellToCleanString_(rec.v55RowMode);
     var effMon = getEffectiveRecordMonthly_(rec, curMonth);
-
-    if (fid) {
-      ub.allFileIds[fid] = true;
-      if (origCreatedMonth === curMonth) {
-        ub.currentMonthFileIds[fid] = true;
-      }
-      // V6.0 유료 사후 수정 이력(paidRevisionHistory): 각 유료 수정 발생월(YYYY-MM)에 1회씩 정확히 합산 (중복·누락 방지)
-      var paidHist = Array.isArray(rec.paidRevisionHistory) ? rec.paidRevisionHistory : [];
-      for (var phIdx = 0; phIdx < paidHist.length; phIdx++) {
-        var revTs = paidHist[phIdx];
-        var revYm = normalizeYearMonth_(revTs);
-        var revEventKey = fid + "::PAID_REV::" + phIdx + "::" + String(revTs || "");
-        ub.allFileIds[revEventKey] = true;
-        if (revYm && revYm === curMonth) {
-          ub.currentMonthFileIds[revEventKey] = true;
-        }
-      }
-    }
 
     var legacyMonBonus = 0;
     var legacyTotBonus = 0;
@@ -1497,7 +1638,7 @@ function computeCombinedUserAndChannelUsage_(records, currentMonth) {
       }
     } else {
       // 레거시 V2.3 / V5.4 무태그 행 호환: fileId 없으면 당월/누적 그대로, fileId 있으면 1건 초과분만 보정
-      if (!fid) {
+      if (!fidPre) {
         legacyMonBonus = effMon;
         legacyTotBonus = Math.max(0, parseInt(rec.personalTotalUsed, 10) || 0);
       } else {
@@ -1510,6 +1651,143 @@ function computeCombinedUserAndChannelUsage_(records, currentMonth) {
     if (legacyTotBonus > ub.maxLegacyTotalBonus) ub.maxLegacyTotalBonus = legacyTotBonus;
   }
 
+  // V8.0 Pass 2: 실제 실행자(Actor) 기준 유료 1회 차감 귀속 & 차감 0회 수정참여(personalFreeActions) 정밀 집계
+  function resolveActorBucket_(actorObj, fallbackUserIdx, hostRec) {
+    if (actorObj && typeof actorObj === "object") {
+      var aUid = cellToCleanString_(actorObj.actorKakaoId || actorObj.kakaoId || "");
+      var aPh = normalizePhone_(actorObj.actorPhone || actorObj.phone || "");
+      var aPhValid = isValidPhoneForMatch_(aPh);
+      if (aUid && uidToIdx.hasOwnProperty(aUid)) {
+        return userBuckets[uidToIdx[aUid]];
+      }
+      if (aPhValid && phoneToIdx.hasOwnProperty(aPh)) {
+        return userBuckets[phoneToIdx[aPh]];
+      }
+      if (aUid || aPhValid) {
+        var newIdx = userBuckets.length;
+        var aKey = aUid ? ("UID::" + aUid) : ("PH::" + aPh);
+        var hostCk = hostRec ? normalizeChannelKey_(hostRec.channelName, hostRec.channelId) : "";
+        var aPlan = hostRec ? normalizeTier_(hostRec.plan) : TIER_PRO;
+        var aRole = resolveActorRoleLabel_(actorObj.actorRole || actorObj.role, aPlan, false);
+        var createdBucket = {
+          userKey: aKey,
+          kakaoId: aUid,
+          phone: aPhValid ? aPh : "",
+          realName: cellToCleanString_(actorObj.actorName || actorObj.name || "파트너"),
+          kakaoNickname: sanitizeCorruptedText_(cellToCleanString_(actorObj.actorNickname || actorObj.kakaoNickname || "")),
+          plan: aPlan,
+          role: aRole === "관리자" ? ROLE_ADMIN : ROLE_MASTER,
+          channelName: (hostRec && hostRec.channelName) ? hostRec.channelName : "",
+          channelId: (hostRec && hostRec.channelId) ? hostRec.channelId : "",
+          channelKey: isUnassignedChannelKey_(hostCk) ? "" : hostCk,
+          latestRolePrioritySrc: 0,
+          latestRoleTs: 0,
+          currentMonthFileIds: {},
+          allFileIds: {},
+          createdFileIds: {},
+          paidEditEventIds: {},
+          freeEditEventIds: {},
+          freeParticipatedFileIds: {},
+          maxLegacyMonthlyBonus: 0,
+          maxLegacyTotalBonus: 0,
+          monthlyUsed: 0,
+          totalUsed: 0,
+          personalFreeActions: 0,
+          createdCount: 0,
+          paidEditCount: 0,
+          freeEditCount: 0,
+          records: []
+        };
+        userBuckets.push(createdBucket);
+        if (aUid) uidToIdx[aUid] = newIdx;
+        if (aPhValid) phoneToIdx[aPh] = newIdx;
+        return createdBucket;
+      }
+    }
+    return (fallbackUserIdx >= 0 && userBuckets[fallbackUserIdx]) ? userBuckets[fallbackUserIdx] : null;
+  }
+
+  for (var ri = 0; ri < list.length; ri++) {
+    var rec2 = list[ri];
+    var ownerKey = recToUserKey[ri];
+    var ownerIdx = -1;
+    for (var bi = 0; bi < userBuckets.length; bi++) {
+      if (userBuckets[bi].userKey === ownerKey) { ownerIdx = bi; break; }
+    }
+    var fid = cellToCleanString_(rec2.fileId);
+    var origCreatedMonth = normalizeYearMonth_(rec2.originalCreatedAt || "") || normalizeYearMonth_(rec2.createdAt) || normalizeYearMonth_(rec2.activeMonth);
+
+    // 2-A) 신규 생성 / 사본 복제 1회 귀속 (createdBy 실행자 우선, 레거시는 행 소유자 폴백)
+    if (fid) {
+      var creatorBucket = resolveActorBucket_(rec2.createdBy, ownerIdx, rec2);
+      if (creatorBucket) {
+        creatorBucket.allFileIds[fid] = true;
+        creatorBucket.createdFileIds[fid] = true;
+        if (origCreatedMonth === curMonth) {
+          creatorBucket.currentMonthFileIds[fid] = true;
+        }
+      }
+    }
+
+    // 2-B) 구조화 actorHistory 기반 유료 수정 귀속 + 무료 수정·확정 참여(personalFreeActions) 집계
+    var structuredPaidAtSet = {};
+    var aHist = Array.isArray(rec2.actorHistory) ? rec2.actorHistory : [];
+    for (var ai = 0; ai < aHist.length; ai++) {
+      var act = aHist[ai];
+      if (!act || typeof act !== "object") continue;
+      var actName = cellToCleanString_(act.action || "");
+      var actAt = cellToCleanString_(act.at || "");
+      var actYm = normalizeYearMonth_(actAt) || origCreatedMonth;
+      var actCharged = Number(act.charged) > 0 ? 1 : 0;
+      var actBucket = resolveActorBucket_(act, ownerIdx, rec2);
+      if (!actBucket) continue;
+
+      if (actName === "submit_partner_revision") {
+        var revKey = (fid || ("ROW_" + ri)) + "::ACT_REV::" + actAt + "::" + cellToCleanString_(act.actorKakaoId || act.actorPhone || act.actorName || "") + "::" + actCharged;
+        if (actCharged > 0) {
+          structuredPaidAtSet[actAt] = true;
+          actBucket.allFileIds[revKey] = true;
+          actBucket.paidEditEventIds[revKey] = true;
+          if (actYm && actYm === curMonth) {
+            actBucket.currentMonthFileIds[revKey] = true;
+          }
+        } else {
+          actBucket.freeEditEventIds[revKey] = true;
+          var partKey = fid || revKey;
+          if (!actYm || actYm === curMonth) {
+            actBucket.freeParticipatedFileIds[partKey] = true;
+          }
+        }
+      } else if (actName === "request_admin_setting" || actName === "confirm_proposal") {
+        var confKey = (fid || ("ROW_" + ri)) + "::ACT_CONF::" + actAt + "::" + cellToCleanString_(act.actorKakaoId || act.actorPhone || act.actorName || "");
+        actBucket.freeEditEventIds[confKey] = true;
+        var confPartKey = fid || confKey;
+        if (!actYm || actYm === curMonth) {
+          actBucket.freeParticipatedFileIds[confPartKey] = true;
+        }
+      }
+    }
+
+    // 2-C) 레거시 문자열 paidRevisionHistory 안전 폴백 (구조화 actorHistory에 이미 집계되지 않은 유료 수정분만 행 소유자에 귀속)
+    if (fid) {
+      var ownerBucket = (ownerIdx >= 0) ? userBuckets[ownerIdx] : null;
+      var paidHist = Array.isArray(rec2.paidRevisionHistory) ? rec2.paidRevisionHistory : [];
+      for (var phIdx = 0; phIdx < paidHist.length; phIdx++) {
+        var revTs = cellToCleanString_(paidHist[phIdx]);
+        if (revTs && structuredPaidAtSet[revTs]) continue;
+        var revYm = normalizeYearMonth_(revTs);
+        var revEventKey = fid + "::PAID_REV::" + phIdx + "::" + revTs;
+        if (ownerBucket) {
+          ownerBucket.allFileIds[revEventKey] = true;
+          ownerBucket.paidEditEventIds[revEventKey] = true;
+          if (revYm && revYm === curMonth) {
+            ownerBucket.currentMonthFileIds[revEventKey] = true;
+          }
+        }
+      }
+    }
+  }
+
   var byUserKey = {};
   var byChannel = {};
 
@@ -1520,6 +1798,10 @@ function computeCombinedUserAndChannelUsage_(records, currentMonth) {
     var allFileCnt = Object.keys(b.allFileIds).length;
     b.monthlyUsed = curFileCnt + b.maxLegacyMonthlyBonus;
     b.totalUsed = Math.max(b.monthlyUsed, allFileCnt + b.maxLegacyTotalBonus);
+    b.createdCount = Object.keys(b.createdFileIds).length;
+    b.paidEditCount = Object.keys(b.paidEditEventIds).length;
+    b.freeEditCount = Object.keys(b.freeEditEventIds).length;
+    b.personalFreeActions = Object.keys(b.freeParticipatedFileIds).length;
     byUserKey[b.userKey] = b;
 
     if (b.plan !== TIER_PRO) continue;
@@ -1560,7 +1842,11 @@ function computeCombinedUserAndChannelUsage_(records, currentMonth) {
       kakaoId: b.kakaoId,
       role: b.role,
       monthlyUsed: b.monthlyUsed,
-      totalUsed: b.totalUsed
+      totalUsed: b.totalUsed,
+      personalFreeActions: b.personalFreeActions,
+      createdCount: b.createdCount,
+      paidEditCount: b.paidEditCount,
+      freeEditCount: b.freeEditCount
     });
   }
 
@@ -2368,7 +2654,9 @@ function sortAndGroupControlTowerRows(sheetOpt, optsOpt) {
       var uBucket = uKey ? usageState.byUserKey[uKey] : null;
       var effMon = uBucket ? uBucket.monthlyUsed : getEffectiveRecordMonthly_(recObj, currentMonth);
       var effTot = uBucket ? uBucket.totalUsed : recObj.personalTotalUsed;
+      var effFree = uBucket ? (uBucket.personalFreeActions || 0) : (recObj.personalFreeActions || 0);
       recObj.personalTotalUsed = effTot;
+      recObj.personalFreeActions = effFree;
       if (recObj.activeMonth === currentMonth || effMon > 0) {
         recObj.personalMonthlyUsed = effMon;
       }
@@ -2391,7 +2679,8 @@ function sortAndGroupControlTowerRows(sheetOpt, optsOpt) {
         effTot,
         effMon,
         recObj.channelMonthlyUsed,
-        recObj.channelMemberCount
+        recObj.channelMemberCount,
+        effFree
       );
       sortedRows.push(serializeControlRow_(recObj, schema, usageText));
       sortedItems.push(recObj);
@@ -2584,8 +2873,10 @@ function migrateCampaignHistoryToSimpleV5_(ssOpt, historySheetOpt) {
       var uBucket = uKey ? usageState.byUserKey[uKey] : null;
       var effMon = uBucket ? uBucket.monthlyUsed : getEffectiveRecordMonthly_(recItem, currentMonth);
       var effTot = uBucket ? uBucket.totalUsed : Math.max(1, recItem.personalTotalUsed);
+      var effFree = uBucket ? (uBucket.personalFreeActions || 0) : (recItem.personalFreeActions || 0);
       recItem.personalTotalUsed = effTot;
       recItem.personalMonthlyUsed = effMon;
+      recItem.personalFreeActions = effFree;
 
       var ck = recItem.channelKey;
       var bucket = (recItem.plan === TIER_PRO && !isUnassignedChannelKey_(ck) && chMap[ck]) ? chMap[ck] : null;
@@ -2600,7 +2891,7 @@ function migrateCampaignHistoryToSimpleV5_(ssOpt, historySheetOpt) {
         recItem.adminMonthlyUsed = (recItem.role === ROLE_ADMIN) ? effMon : 0;
         recItem.channelMemberCount = 1;
       }
-      var usageText = formatUsageDisplay_(recItem.plan, effTot, effMon, recItem.channelMonthlyUsed, recItem.channelMemberCount);
+      var usageText = formatUsageDisplay_(recItem.plan, effTot, effMon, recItem.channelMonthlyUsed, recItem.channelMemberCount, effFree);
       migratedMatrix.push(serializeControlRow_(recItem, fixedHistorySchema, usageText));
     }
   }
@@ -2755,7 +3046,9 @@ function sortCampaignHistorySheet_(sheetOpt, optsOpt) {
     var uBucket = uKey ? usageState.byUserKey[uKey] : null;
     var effMon = uBucket ? uBucket.monthlyUsed : getEffectiveRecordMonthly_(recObj, currentMonth);
     var effTot = uBucket ? uBucket.totalUsed : recObj.personalTotalUsed;
+    var effFree = uBucket ? (uBucket.personalFreeActions || 0) : (recObj.personalFreeActions || 0);
     recObj.personalTotalUsed = effTot;
+    recObj.personalFreeActions = effFree;
     if (recObj.activeMonth === currentMonth || effMon > 0) {
       recObj.personalMonthlyUsed = effMon;
     }
@@ -2773,7 +3066,7 @@ function sortCampaignHistorySheet_(sheetOpt, optsOpt) {
       recObj.adminMonthlyUsed = (recObj.role === ROLE_ADMIN) ? effMon : 0;
       recObj.channelMemberCount = 1;
     }
-    var usageText = formatUsageDisplay_(recObj.plan, effTot, effMon, recObj.channelMonthlyUsed, recObj.channelMemberCount);
+    var usageText = formatUsageDisplay_(recObj.plan, effTot, effMon, recObj.channelMonthlyUsed, recObj.channelMemberCount, effFree);
     sortedRows.push(serializeControlRow_(recObj, schema, usageText));
   }
 
@@ -3769,7 +4062,9 @@ function migrateControlTowerToSimpleV5(sheetOpt) {
       var uBucket = uKey ? usageState.byUserKey[uKey] : null;
       var effMon = uBucket ? uBucket.monthlyUsed : getEffectiveRecordMonthly_(recItem, currentMonth);
       var effTot = uBucket ? uBucket.totalUsed : recItem.personalTotalUsed;
+      var effFree = uBucket ? (uBucket.personalFreeActions || 0) : (recItem.personalFreeActions || 0);
       recItem.personalTotalUsed = effTot;
+      recItem.personalFreeActions = effFree;
       if (recItem.activeMonth === currentMonth || effMon > 0) {
         recItem.personalMonthlyUsed = effMon;
       }
@@ -3792,7 +4087,8 @@ function migrateControlTowerToSimpleV5(sheetOpt) {
         effTot,
         effMon,
         recItem.channelMonthlyUsed,
-        recItem.channelMemberCount
+        recItem.channelMemberCount,
+        effFree
       );
       migratedMatrix.push(serializeControlRow_(recItem, fixedV5Schema, usageText));
     }
@@ -5655,6 +5951,9 @@ function listPaidCampaigns_() {
     var effTot = uBucket ? uBucket.totalUsed : rec.personalTotalUsed;
 
     var lastDiff = (rec.lastPartnerDiff && typeof rec.lastPartnerDiff === "object") ? rec.lastPartnerDiff : null;
+    var createdByOut = rec.createdBy || (realName ? { action: "submit_campaign", actorKakaoId: rec.kakaoId || "", actorPhone: normalizePhone_(rec.phone || ""), actorName: realName, actorNickname: rec.kakaoNickname || "", actorRole: resolveActorRoleLabel_(rec.role, tier, rec.isAdminOperator), at: createdDisplay, charged: 1, changedCount: 0 } : null);
+    var lastModByOut = rec.lastModifiedBy || ((lastDiff && lastDiff.revisedByName) ? { action: "submit_partner_revision", actorKakaoId: lastDiff.revisedByKakaoId || "", actorPhone: "", actorName: lastDiff.revisedByName, actorNickname: "", actorRole: resolveActorRoleLabel_(lastDiff.revisedByRole, tier, false), at: lastDiff.revisedAt || "", charged: (Number(lastDiff.creditCost) > 0 ? 1 : 0), changedCount: lastDiff.changedCount || 0 } : null);
+    var confirmedByOut = rec.confirmedBy || ((rec.settingConfirmed && rec.settingRequestedBy) ? { action: "request_admin_setting", actorKakaoId: "", actorPhone: "", actorName: rec.settingRequestedBy, actorNickname: "", actorRole: resolveActorRoleLabel_(rec.role, tier, rec.isAdminOperator), at: rec.settingRequestedAt || "", charged: 0, changedCount: 0 } : null);
     paidList.push({
       id: fileId,
       fileId: fileId,
@@ -5672,11 +5971,12 @@ function listPaidCampaigns_() {
       industry: industry,
       totalUsed: effTot,
       monthlyUsed: effMon,
+      personalFreeActions: uBucket ? (uBucket.personalFreeActions || 0) : (rec.personalFreeActions || 0),
       channelMonthlyUsed: chBucket ? chBucket.totalMonthlyUsed : effMon,
       masterMonthlyUsed: chBucket ? chBucket.masterMonthlyUsed : effMon,
       adminMonthlyUsed: chBucket ? chBucket.adminMonthlyUsed : 0,
       lastUsedMonth: normalizeYearMonth_(createdDisplay) || rec.activeMonth || "",
-      proposalUrl: rec.proposalUrl || buildProposalUrl_(fileId),
+      proposalUrl: buildPartnerEditUrl_(fileId),
       partnerEditUrl: buildPartnerEditUrl_(fileId),
       confirmStatus: rec.settingStatus || CONFIRM_UNCHECKED,
       settingConfirmed: !!(rec.settingConfirmed === true),
@@ -5687,6 +5987,11 @@ function listPaidCampaigns_() {
       revisionMemo: rec.revisionMemo || "",
       partnerRevisionMemo: (lastDiff && lastDiff.partnerRevisionMemo) ? String(lastDiff.partnerRevisionMemo) : "",
       lastPartnerDiff: lastDiff,
+      createdBy: createdByOut,
+      lastModifiedBy: lastModByOut,
+      confirmedBy: confirmedByOut,
+      actorHistory: Array.isArray(rec.actorHistory) ? rec.actorHistory : [],
+      actorSummaryText: buildActorSummaryTag_(rec),
       cloudSavedAt: rec.cloudSavedAt || "",
       note: rec.note || "",
       driveLink: rec.driveLink || ("https://drive.google.com/file/d/" + fileId + "/view"),
@@ -6033,6 +6338,20 @@ function handleSubmitCampaign_(body) {
     fileName = tsFile + "_" + chName + "_" + safeOwner + ".json";
 
     var folder = getOrCreateIntakeFolder_();
+    var submitActorAction = cellToCleanString_(req.actorAction || (req.isCloneSubmit ? "clone_partner_campaign" : "submit_campaign"));
+    var submitActorEntry = buildActorEntry_(submitActorAction, {
+      actorKakaoId: kakaoUserId || (profileRec ? profileRec.kakaoId : ""),
+      actorPhone: normPhone || String(partner.phone || "") || (profileRec ? profileRec.phone : ""),
+      actorName: ownerName,
+      actorNickname: kakaoNickname || (profileRec ? profileRec.kakaoNickname : ""),
+      actorRole: resolveActorRoleLabel_(userRole, userTier, userTier === TIER_OPERATOR),
+      plan: userTier
+    }, {
+      at: tsShort,
+      charged: isOperatorTier_(userTier) ? 0 : 1,
+      changedCount: 0
+    });
+    appendActorHistoryToCampaignJson_(payload, submitActorEntry, null);
     var jsonStr = JSON.stringify(payload, null, 2);
     savedFile = folder.createFile(fileName, jsonStr, MimeType.PLAIN_TEXT);
     var fileId = savedFile.getId();
@@ -6162,6 +6481,16 @@ function handleSubmitCampaign_(body) {
         targetRec.channelId = resolvedCh.channelId || targetRec.channelId;
         targetRec.channelKey = normalizeChannelKey_(targetRec.channelName, targetRec.channelId);
 
+        submitActorEntry.actorKakaoId = targetRec.kakaoId || submitActorEntry.actorKakaoId;
+        submitActorEntry.actorPhone = targetRec.phone || submitActorEntry.actorPhone;
+        submitActorEntry.actorName = targetRec.realName || submitActorEntry.actorName;
+        submitActorEntry.actorNickname = targetRec.kakaoNickname || submitActorEntry.actorNickname;
+        submitActorEntry.actorRole = resolveActorRoleLabel_(targetRec.role, targetRec.plan, targetRec.isAdminOperator);
+        submitActorEntry.charged = isOperatorTier_(targetRec.plan) ? 0 : 1;
+        targetRec.createdBy = submitActorEntry;
+        targetRec.actorHistory = [submitActorEntry];
+        targetRec.note = upsertActorNoteSummary_(targetRec.note, targetRec);
+
         var logSummary = "캠페인 JSON 저장 완료 (" + formatPlanDisplay_(userTier) + " · " + targetRec.role + " / 본인 누적 " + nextTotalUsed + "회 · 당월 " + nextMonthlyUsed + "회 / fileId:" + fileId + ")";
         targetRec.statusLog = appendLogEntry_(targetRec.statusLog, logSummary);
 
@@ -6232,7 +6561,7 @@ function handleSubmitCampaign_(body) {
 
   // (4) 구글 챗 즉시 알림 (사본 복제 생성 시에는 신규 인터뷰 접수 오발송 완전 차단)
   if (!req.skipGoogleChatAlert && !req.isCloneSubmit) {
-    sendGoogleChatAlert_(partner, meta, fileName, savedFile.getId(), userTier, proposalUrl, writeRowNum);
+    sendGoogleChatAlert_(partner, meta, fileName, savedFile.getId(), userTier, proposalUrl, writeRowNum, submitActorEntry);
   }
 
   return {
@@ -6279,6 +6608,9 @@ function handleConfirmProposal_(body) {
   var proposalUrl = buildProposalUrl_(fileId);
   var driveLink = "";
   var matchedRowNum = -1;
+  var confirmAtShort = formatDateKst_(new Date(), "yyyy-MM-dd HH:mm");
+  var confirmActorEntry = null;
+  var confirmCreatedBy = null;
 
   var lock = LockService.getScriptLock();
   var locked = lock.tryLock(10000);
@@ -6305,12 +6637,41 @@ function handleConfirmProposal_(body) {
 
         rec.settingStatus = CONFIRM_REQUESTED;
         rec.settingConfirmed = true;
-        if (!rec.settingRequestedAt) rec.settingRequestedAt = formatDateKst_(new Date(), "yyyy-MM-dd HH:mm");
+        if (!rec.settingRequestedAt) rec.settingRequestedAt = confirmAtShort;
         rec.revisionMemo = storedMemo;
         rec.partnerRequest = storedMemo;
+        confirmActorEntry = buildActorEntry_("confirm_proposal", {
+          actorKakaoId: cellToCleanString_(req.kakao_user_id || req.kakaoId || rec.kakaoId || ""),
+          actorPhone: customerPhone || rec.phone || "",
+          actorName: customerName || rec.realName || "고객님",
+          actorNickname: cellToCleanString_(req.kakaoNickname || rec.kakaoNickname || ""),
+          actorRole: resolveActorRoleLabel_(req.role || rec.role, rec.plan, rec.isAdminOperator),
+          plan: rec.plan
+        }, { at: confirmAtShort, charged: 0, changedCount: 0 });
+        if (!rec.createdBy && rec.realName) {
+          rec.createdBy = buildActorEntry_("submit_campaign", {
+            actorKakaoId: rec.kakaoId || "",
+            actorPhone: rec.phone || "",
+            actorName: rec.realName,
+            actorNickname: rec.kakaoNickname || "",
+            actorRole: resolveActorRoleLabel_(rec.role, rec.plan, rec.isAdminOperator),
+            plan: rec.plan
+          }, { at: rec.originalCreatedAt || rec.createdAt || confirmAtShort, charged: 1, changedCount: 0 });
+        }
+        confirmCreatedBy = rec.createdBy;
+        rec.settingRequestedBy = confirmActorEntry.actorName;
+        appendActorHistoryToRecord_(rec, confirmActorEntry);
+        try {
+          var cfFile = DriveApp.getFileById(fileId);
+          if (cfFile) {
+            var cfJson = JSON.parse(cfFile.getBlob().getDataAsString("UTF-8"));
+            appendActorHistoryToCampaignJson_(cfJson, confirmActorEntry, rec);
+            cfFile.setContent(JSON.stringify(cfJson, null, 2));
+          }
+        } catch (cfDriveErr) {}
         rec.statusLog = appendLogEntry_(
           rec.statusLog,
-          "HUMAN_QA_READY 확정 접수 (" + selectedPlan + " / " + modeLabel + ")"
+          "HUMAN_QA_READY 확정 접수 (" + selectedPlan + " / " + modeLabel + " · 확정자: " + formatActorBadgeText_(confirmActorEntry) + ")"
         );
         ensureSettingStatusValidationV64_(sheet, matchedRowNum);
         sheet.getRange(matchedRowNum, 1, 1, schema.colCount).setValues([serializeControlRow_(rec, schema)]);
@@ -6405,8 +6766,10 @@ function handleConfirmProposal_(body) {
     selectedPlan: selectedPlan,
     modeLabel: modeLabel,
     revisionMemo: storedMemo,
-    proposalUrl: proposalUrl,
-    driveLink: driveLink
+    proposalUrl: buildPartnerEditUrl_(fileId),
+    driveLink: driveLink,
+    actorEntry: confirmActorEntry,
+    createdBy: confirmCreatedBy
   });
 
   return {
@@ -6497,7 +6860,7 @@ function recordCircuitBreakerError_(channelName, errSummary, sheetRowForLog) {
   }
 }
 
-function sendGoogleChatAlert_(partner, meta, fileName, fileId, tier, proposalUrl, sheetRowForLog) {
+function sendGoogleChatAlert_(partner, meta, fileName, fileId, tier, proposalUrl, sheetRowForLog, actorEntryOpt) {
   try {
     var builderUrl = getProp_("BUILDER_URL", "LandingBuilder.html");
     var ss = getControlSpreadsheet_();
@@ -6506,13 +6869,15 @@ function sendGoogleChatAlert_(partner, meta, fileName, fileId, tier, proposalUrl
     var industryText = String((partner && (partner.sub_industry || partner.sector_label || partner.industry_code)) || "-").trim();
     var flowText = String((partner && (partner.flow_title || partner.track_id)) || "").trim();
     var industryFlow = flowText ? (industryText + " / " + flowText) : industryText;
+    var actorLine = actorEntryOpt ? formatActorBadgeText_(actorEntryOpt) : (((partner && partner.owner_name) || "-") + " (" + (tier || TIER_LEAD) + ")");
+    var unifiedLink = buildPartnerEditUrl_(fileId) || proposalUrl || buildProposalUrl_(fileId);
 
     var text =
       "🔔 [신규 인터뷰 접수 — 24시간 내 제안서 검토·발송 대기]\n" +
       "- 상호·브랜드명: " + brandName + "\n" +
-      "- 파트너: " + ((partner && partner.owner_name) || "-") + " (" + ((partner && partner.phone) || "-") + ") · 등급: [" + (tier || TIER_LEAD) + "]\n" +
+      "- 작업자: " + actorLine + " (" + ((partner && partner.phone) || "-") + ") · 등급: [" + (tier || TIER_LEAD) + "]\n" +
       "- 업종·선택 흐름: " + industryFlow + "\n" +
-      "- 제안서 검수 링크: " + (proposalUrl || buildProposalUrl_(fileId)) + "\n" +
+      "- 캠페인 확인 링크: " + unifiedLink + "\n" +
       "- 관제탑 시트 바로가기: " + (sheetUrl || "스프레드시트 직접 열기") + "\n" +
       "- 대표님 조종석: " + builderUrl + "\n" +
       "- 저장 파일: " + fileName + " (ID: " + fileId + ")";
@@ -6529,15 +6894,18 @@ function sendHumanQaReadyAlert_(info) {
     var builderUrl = getProp_("BUILDER_URL", "LandingBuilder.html");
     var ss = getControlSpreadsheet_();
     var sheetUrl = ss ? ss.getUrl() : "";
+    var actorLabel = info.actorEntry ? formatActorBadgeText_(info.actorEntry) : (info.customerName || "-");
+    var createdLabel = info.createdBy ? (" (최초 신청: " + formatActorBadgeText_(info.createdBy) + ")") : "";
+    var unifiedLink = buildPartnerEditUrl_(info.fileId) || info.proposalUrl || "-";
 
     var text =
       "🚀 [세팅 확정 신청 도착] [HUMAN_QA_READY]\n" +
-      "- 고객명: " + (info.customerName || "-") + " (" + (info.customerPhone || "-") + ")\n" +
+      "- 작업자: " + actorLabel + createdLabel + " (" + (info.customerPhone || "-") + ")\n" +
       "- 업종: " + (info.industry || "-") + "\n" +
       "- 현재 시트 등급: " + (info.currentTier || TIER_LEAD) + " -> 희망 요금제: " + (info.selectedPlan || TIER_STARTER) + "\n" +
       "- 세팅 방식: " + (info.modeLabel || "-") + "\n" +
       "- 고객 1회 수정 메모: " + (info.revisionMemo || "-") + "\n" +
-      "- 제안서 URL: " + (info.proposalUrl || "-") + "\n" +
+      "- 캠페인 확인 링크: " + unifiedLink + "\n" +
       "- 드라이브 JSON: " + (info.driveLink || info.fileId || "-") + "\n" +
       "- 조치 안내: 입금 확인 후 시트 " + info.sheetRow + "행 [등급]을 " + info.selectedPlan + "(으)로 변경하면 조종석에 즉시 노출됩니다.\n" +
       "- 관제탑 시트: " + (sheetUrl || "스프레드시트 직접 열기") + "\n" +
@@ -8525,7 +8893,14 @@ function buildEditableSnapshotServer_(campaignJson) {
   map["landing.block4.profile_role"] = cellToCleanString_(prof.role || "");
   map["landing.block4.profile_bio"] = cellToCleanString_(prof.bio || "");
   map["landing.block4.profile_quote"] = cellToCleanString_(prof.quote || "");
-  var pBadges = Array.isArray(prof.badges) ? prof.badges : [];
+  var s4ProfSrv = (d.tab1_landing && d.tab1_landing.section4_trust && d.tab1_landing.section4_trust.profile && typeof d.tab1_landing.section4_trust.profile === "object")
+    ? d.tab1_landing.section4_trust.profile
+    : {};
+  var pBadges = (Array.isArray(prof.badges) && prof.badges.length > 0)
+    ? prof.badges
+    : ((Array.isArray(b4.profile_badges) && b4.profile_badges.length > 0)
+      ? b4.profile_badges
+      : (Array.isArray(s4ProfSrv.badges) ? s4ProfSrv.badges : []));
   for (var ib = 0; ib < pBadges.length; ib++) {
     map["landing.block4.profile_badges[" + ib + "]"] = cellToCleanString_(pBadges[ib]);
   }
@@ -8873,7 +9248,21 @@ function applyPartnerEditsServerSafe_(baseJson, patchObj) {
       if (L.block4.profile_bio !== undefined) b4.profile.bio = cl_(L.block4.profile_bio);
       if (L.block4.profile_quote !== undefined) b4.profile.quote = cl_(L.block4.profile_quote);
       if (Array.isArray(L.block4.profile_badges)) {
-        b4.profile.badges = L.block4.profile_badges.map(function (x) { return cl_(x).trim(); }).filter(Boolean);
+        var nextSrvBadges = L.block4.profile_badges.map(function (x) { return cl_(x).trim(); }).filter(Boolean);
+        b4.profile.badges = nextSrvBadges.slice();
+        b4.profile_badges = nextSrvBadges.slice();
+        if (!out.tab1_landing || typeof out.tab1_landing !== "object") out.tab1_landing = {};
+        if (!out.tab1_landing.section4_trust || typeof out.tab1_landing.section4_trust !== "object") out.tab1_landing.section4_trust = {};
+        if (!out.tab1_landing.section4_trust.profile || typeof out.tab1_landing.section4_trust.profile !== "object") {
+          out.tab1_landing.section4_trust.profile = { name: b4.profile.name || "", role: b4.profile.role || "", badges: [], bio: b4.profile.bio || "", quote: b4.profile.quote || "" };
+        }
+        out.tab1_landing.section4_trust.profile.badges = nextSrvBadges.slice();
+      }
+      if (out.tab1_landing && out.tab1_landing.section4_trust && out.tab1_landing.section4_trust.profile) {
+        out.tab1_landing.section4_trust.profile.name = b4.profile.name || "";
+        out.tab1_landing.section4_trust.profile.role = b4.profile.role || "";
+        out.tab1_landing.section4_trust.profile.bio = b4.profile.bio || "";
+        out.tab1_landing.section4_trust.profile.quote = b4.profile.quote || "";
       }
       var f4 = ["stat_highlight", "rec1_title", "rec1_body", "rec2_title", "rec2_body"];
       for (var i4 = 0; i4 < f4.length; i4++) {
@@ -9230,6 +9619,10 @@ function handleListPartnerCampaigns_(req) {
       authorRole: authorRole,
       authorRoleText: authorRole + " " + authorName,
       authorRoleBadge: (authorRole === ROLE_ADMIN ? "↳ 관리자 " : "👑 마스터 ") + authorName,
+      createdBy: r.createdBy || { action: "submit_campaign", actorKakaoId: r.kakaoId || "", actorPhone: normalizePhone_(r.phone || ""), actorName: authorName, actorNickname: r.kakaoNickname || "", actorRole: resolveActorRoleLabel_(r.role, r.plan, r.isAdminOperator), at: origStr || createdStr, charged: 1, changedCount: 0 },
+      lastModifiedBy: r.lastModifiedBy || ((r.lastPartnerDiff && r.lastPartnerDiff.revisedByName) ? { action: "submit_partner_revision", actorName: r.lastPartnerDiff.revisedByName, actorRole: resolveActorRoleLabel_(r.lastPartnerDiff.revisedByRole, r.plan, false), at: r.lastPartnerDiff.revisedAt || "", changedCount: r.lastPartnerDiff.changedCount || 0 } : null),
+      confirmedBy: r.confirmedBy || ((r.settingConfirmed && r.settingRequestedBy) ? { action: "request_admin_setting", actorName: r.settingRequestedBy, actorRole: resolveActorRoleLabel_(r.role, r.plan, r.isAdminOperator), at: r.settingRequestedAt || "" } : null),
+      actorHistory: Array.isArray(r.actorHistory) ? r.actorHistory : [],
       createdAt: createdStr,
       updatedAt: createdStr,
       originalCreatedAt: origStr,
@@ -9382,6 +9775,10 @@ function handleGetPartnerCampaign_(req) {
       freeEditUsedAt: rec.freeEditUsedAt || "",
       paidRevisionHistory: rec.paidRevisionHistory || [],
       lastPartnerDiff: rec.lastPartnerDiff || null,
+      createdBy: rec.createdBy || { action: "submit_campaign", actorKakaoId: rec.kakaoId || "", actorPhone: normalizePhone_(rec.phone || ""), actorName: rec.realName || "", actorNickname: rec.kakaoNickname || "", actorRole: resolveActorRoleLabel_(rec.role, rec.plan, rec.isAdminOperator), at: rec.originalCreatedAt || rec.createdAt || "", charged: 1, changedCount: 0 },
+      lastModifiedBy: rec.lastModifiedBy || ((rec.lastPartnerDiff && rec.lastPartnerDiff.revisedByName) ? { action: "submit_partner_revision", actorName: rec.lastPartnerDiff.revisedByName, actorRole: resolveActorRoleLabel_(rec.lastPartnerDiff.revisedByRole, rec.plan, false), at: rec.lastPartnerDiff.revisedAt || "", changedCount: rec.lastPartnerDiff.changedCount || 0 } : null),
+      confirmedBy: rec.confirmedBy || ((rec.settingConfirmed && rec.settingRequestedBy) ? { action: "request_admin_setting", actorName: rec.settingRequestedBy, actorRole: resolveActorRoleLabel_(rec.role, rec.plan, rec.isAdminOperator), at: rec.settingRequestedAt || "" } : null),
+      actorHistory: Array.isArray(rec.actorHistory) ? rec.actorHistory : [],
       partnerEditUrl: buildPartnerEditUrl_(fileId)
     },
     revisionPolicy: policy,
@@ -9455,7 +9852,9 @@ function syncTargetRowAndChannelUsageFast_(ss, cSheet, cSchema, found, rec, curr
   var uBucket = uKey ? usageState.byUserKey[uKey] : null;
   var effMon = uBucket ? uBucket.monthlyUsed : getEffectiveRecordMonthly_(rec, currentMonth);
   var effTot = uBucket ? uBucket.totalUsed : rec.personalTotalUsed;
+  var effFree = uBucket ? (uBucket.personalFreeActions || 0) : (rec.personalFreeActions || 0);
   rec.personalTotalUsed = effTot;
+  rec.personalFreeActions = effFree;
   if (rec.activeMonth === currentMonth || effMon > 0) {
     rec.personalMonthlyUsed = effMon;
   }
@@ -9473,12 +9872,13 @@ function syncTargetRowAndChannelUsageFast_(ss, cSheet, cSchema, found, rec, curr
     rec.adminMonthlyUsed = (rec.role === ROLE_ADMIN) ? effMon : 0;
     rec.channelMemberCount = 1;
   }
-  var targetUsageText = formatUsageDisplay_(rec.plan, effTot, effMon, rec.channelMonthlyUsed, rec.channelMemberCount);
+  var targetUsageText = formatUsageDisplay_(rec.plan, effTot, effMon, rec.channelMonthlyUsed, rec.channelMemberCount, effFree);
   cSheet.getRange(rec.rowNum, 1, 1, cSchema.colCount).setValues([serializeControlRow_(rec, cSchema, targetUsageText)]);
 
-  // 동일 채널 PRO 행들의 사용횟수 셀만 타깃 업데이트 (전체 시트 서식·드롭다운 루프 실행 금지)
-  if (creditCost > 0 && cSchema.map.usage !== -1 && rec.plan === TIER_PRO && !isUnassignedChannelKey_(rec.channelKey)) {
+  // V8.0: 유료 차감(creditCost > 0)뿐 아니라 차감 0회 무료 수정·확정 참여 시에도 동일 PRO 채널 멤버 행의 사용횟수·메타를 즉시 동기화
+  if (cSchema.map.usage !== -1 && rec.plan === TIER_PRO && !isUnassignedChannelKey_(rec.channelKey)) {
     var usageCol1 = cSchema.map.usage + 1;
+    var sysMetaCol1 = (cSchema.map.sysMeta !== -1) ? (cSchema.map.sysMeta + 1) : -1;
     for (var ci = 0; ci < cRecs.length; ci++) {
       var peer = cRecs[ci];
       if (!peer || peer.rowNum === rec.rowNum || !peer.rowNum) continue;
@@ -9488,14 +9888,28 @@ function syncTargetRowAndChannelUsageFast_(ss, cSheet, cSchema, found, rec, curr
         var peerBucket = peerKey ? usageState.byUserKey[peerKey] : null;
         var peerMon = peerBucket ? peerBucket.monthlyUsed : getEffectiveRecordMonthly_(peer, currentMonth);
         var peerTot = peerBucket ? peerBucket.totalUsed : peer.personalTotalUsed;
+        var peerFree = peerBucket ? (peerBucket.personalFreeActions || 0) : (peer.personalFreeActions || 0);
+        peer.personalMonthlyUsed = peerMon;
+        peer.personalTotalUsed = peerTot;
+        peer.personalFreeActions = peerFree;
+        if (chBucket) {
+          peer.channelMonthlyUsed = chBucket.totalMonthlyUsed;
+          peer.masterMonthlyUsed = chBucket.masterMonthlyUsed;
+          peer.adminMonthlyUsed = chBucket.adminMonthlyUsed;
+          peer.channelMemberCount = chBucket.memberCount;
+        }
         var peerUsageText = formatUsageDisplay_(
           peer.plan,
           peerTot,
           peerMon,
           chBucket ? chBucket.totalMonthlyUsed : peerMon,
-          chBucket ? chBucket.memberCount : 1
+          chBucket ? chBucket.memberCount : 1,
+          peerFree
         );
         cSheet.getRange(peer.rowNum, usageCol1).setValue(peerUsageText);
+        if (sysMetaCol1 !== -1) {
+          cSheet.getRange(peer.rowNum, sysMetaCol1).setValue(buildSysMetaJson_(peer));
+        }
       }
     }
   }
@@ -9608,11 +10022,42 @@ function handleSubmitPartnerRevision_(body) {
       clientChangedFields: Array.isArray(req.changedFields) ? req.changedFields : null
     });
 
+    var revActorRole = resolveActorRoleLabel_(caller.role, caller.tier, caller.isAdmin === true);
+    var revActorEntry = buildActorEntry_("submit_partner_revision", {
+      actorKakaoId: caller.kakaoId || "",
+      actorPhone: caller.phone || "",
+      actorName: caller.name || "파트너",
+      actorNickname: caller.kakaoNickname || "",
+      actorRole: revActorRole,
+      plan: caller.tier
+    }, {
+      at: tsShort,
+      charged: effectiveCreditCost > 0 ? 1 : 0,
+      changedCount: diff.changedCount
+    });
+    if (!rec.createdBy && rec.realName) {
+      rec.createdBy = buildActorEntry_("submit_campaign", {
+        actorKakaoId: rec.kakaoId || "",
+        actorPhone: rec.phone || "",
+        actorName: rec.realName,
+        actorNickname: rec.kakaoNickname || "",
+        actorRole: resolveActorRoleLabel_(rec.role, rec.plan, rec.isAdminOperator),
+        plan: rec.plan
+      }, { at: rec.originalCreatedAt || rec.createdAt || tsShort, charged: 1, changedCount: 0 });
+    }
+    appendActorHistoryToRecord_(rec, revActorEntry);
+
     var revisionRecord = {
       revisedAt: tsShort,
-      revisedByName: caller.name || "파트너",
-      revisedByRole: caller.role || ROLE_MASTER,
-      revisedByKakaoId: caller.kakaoId || "",
+      revisedByName: revActorEntry.actorName,
+      revisedByRole: revActorEntry.actorRole,
+      revisedByKakaoId: revActorEntry.actorKakaoId,
+      revisedByPhone: revActorEntry.actorPhone,
+      revisedByNickname: revActorEntry.actorNickname,
+      createdBy: rec.createdBy || null,
+      lastModifiedBy: revActorEntry,
+      confirmedBy: rec.confirmedBy || null,
+      actorEntry: revActorEntry,
       partnerRevisionMemo: partnerMemo,
       changedPaths: diff.changedPaths,
       changedLabels: diff.changedLabels,
@@ -9629,6 +10074,7 @@ function handleSubmitPartnerRevision_(body) {
       acknowledged: false
     };
     afterJson._partner_revision = revisionRecord;
+    appendActorHistoryToCampaignJson_(afterJson, revActorEntry, rec);
     driveFile.setContent(JSON.stringify(afterJson, null, 2));
 
     // 원본 생성월 보존 (originalCreatedAt) + V6.4 차감/시안 카운터 반영
@@ -9727,12 +10173,15 @@ function handleSubmitPartnerRevision_(body) {
           ? "차감 0회 (draft_free)"
           : ("차감 " + effectiveCreditCost + "회 (" + String(policy.phase || "").toLowerCase() + ")"));
     var summarySuffix = diff.summaryText ? (" (" + diff.summaryText + ")") : "";
+    var revCreatorSuffix = rec.createdBy ? (" (최초 신청: " + formatActorBadgeText_(rec.createdBy) + ")") : "";
     pendingChatMsg =
       "✏️ [파트너 셀프 수정 요청 도착]\n" +
-      "- 채널/성함: " + (rec.channelName || "-") + " / " + (caller.name || rec.realName || "파트너") + " (" + caller.role + ")\n" +
+      "- 채널: " + (rec.channelName || "-") + "\n" +
+      "- 작업자: " + formatActorBadgeText_(revActorEntry) + revCreatorSuffix + "\n" +
       "- 변경 항목 " + diff.changedCount + "건" + summarySuffix + " · " + creditChatLabel + "\n" +
       (restoredFromHistory ? ("- 상태: 캠페인접수이력 → 관제탑 최상단 자동 복귀 (" + nextSettingStatus + ")\n") : ("- 상태: 관제탑 [" + nextSettingStatus + "] 전환\n")) +
       (partnerMemo ? ("- 추가 요청 메모: " + partnerMemo + "\n") : "") +
+      "- 캠페인 확인 링크: " + buildPartnerEditUrl_(fileId) + "\n" +
       "- fileId: " + fileId;
 
     finalResponse = {
@@ -9846,6 +10295,26 @@ function handleRequestAdminSetting_(body) {
     }
 
     var requesterLabel = cellToCleanString_(caller.name || caller.kakaoNickname || rec.realName || "파트너");
+    var setActorRole = resolveActorRoleLabel_(caller.role, caller.tier, caller.isAdmin === true);
+    var setActorEntry = buildActorEntry_("request_admin_setting", {
+      actorKakaoId: caller.kakaoId || "",
+      actorPhone: caller.phone || "",
+      actorName: requesterLabel,
+      actorNickname: caller.kakaoNickname || "",
+      actorRole: setActorRole,
+      plan: caller.tier
+    }, { at: tsShort, charged: 0, changedCount: 0 });
+    if (!rec.createdBy && rec.realName) {
+      rec.createdBy = buildActorEntry_("submit_campaign", {
+        actorKakaoId: rec.kakaoId || "",
+        actorPhone: rec.phone || "",
+        actorName: rec.realName,
+        actorNickname: rec.kakaoNickname || "",
+        actorRole: resolveActorRoleLabel_(rec.role, rec.plan, rec.isAdminOperator),
+        plan: rec.plan
+      }, { at: rec.originalCreatedAt || rec.createdAt || tsShort, charged: 1, changedCount: 0 });
+    }
+    appendActorHistoryToRecord_(rec, setActorEntry);
 
     // 드라이브 JSON 메타 동기화 (실패 시 시트 기록은 정상 진행)
     try {
@@ -9860,8 +10329,10 @@ function handleRequestAdminSetting_(body) {
           settingConfirmed: true,
           settingRequestedAt: tsShort,
           settingRequestedBy: requesterLabel,
+          confirmedBy: setActorEntry,
           partnerMemo: partnerMemo
         };
+        appendActorHistoryToCampaignJson_(jsonObj, setActorEntry, rec);
         driveFile.setContent(JSON.stringify(jsonObj, null, 2));
       }
     } catch (driveSyncErr) {
@@ -9917,11 +10388,14 @@ function handleRequestAdminSetting_(body) {
     var callerAfter = resolveCallerContextFromSheets_(ss, cSheet, callerAuth, currentMonth);
     var nextPolicy = evaluatePartnerRevisionPolicy_(rec, nowMs);
 
+    var setCreatorSuffix = rec.createdBy ? (" (최초 신청: " + formatActorBadgeText_(rec.createdBy) + ")") : "";
     pendingChatMsg =
       "✅ [파트너 최종 시안 확정 · 어드민 세팅 요청]\n" +
-      "- 채널/성함: " + (rec.channelName || "-") + " / " + requesterLabel + " (" + caller.role + ")\n" +
+      "- 채널: " + (rec.channelName || "-") + "\n" +
+      "- 작업자: " + formatActorBadgeText_(setActorEntry) + setCreatorSuffix + "\n" +
       "- 세팅상태: 결제·세팅요청 (추가 차감 0회" + (restoredFromHistory ? " · 이력->관제탑 복귀" : "") + ")\n" +
       (partnerMemo ? ("- 요청 메모: " + partnerMemo + "\n") : "") +
+      "- 캠페인 확인 링크: " + buildPartnerEditUrl_(fileId) + "\n" +
       "- fileId: " + fileId;
 
     finalResponse = {
@@ -10098,6 +10572,7 @@ function handleClonePartnerCampaign_(body) {
   // (4) 시트/드라이브 저장 (구글챗 신규 인터뷰 접수 알림 완전 차단 + 시안검토중 상태 강제 초기화)
   var submitRes = handleSubmitCampaign_({
     action: "submit_campaign",
+    actorAction: "clone_partner_campaign",
     userToken: req.userToken || "",
     adminBypass: caller.isAdminBypass,
     kakao_user_id: caller.kakaoId,
@@ -10135,6 +10610,17 @@ function handleClonePartnerCampaign_(body) {
       authorRole: authorRole,
       authorRoleText: authorRole + " " + authorName,
       authorRoleBadge: (authorRole === ROLE_ADMIN ? "↳ 관리자 " : "👑 마스터 ") + authorName,
+      createdBy: buildActorEntry_("clone_partner_campaign", {
+        actorKakaoId: caller.kakaoId || "",
+        actorPhone: caller.phone || "",
+        actorName: authorName,
+        actorNickname: caller.kakaoNickname || "",
+        actorRole: resolveActorRoleLabel_(authorRole, submitRes.tier || caller.tier, caller.isAdmin === true),
+        plan: submitRes.tier || caller.tier
+      }, { at: createdShort, charged: isOperatorTier_(submitRes.tier || caller.tier) ? 0 : 1, changedCount: 0 }),
+      lastModifiedBy: null,
+      confirmedBy: null,
+      actorHistory: [],
       createdAt: createdShort,
       updatedAt: createdShort,
       originalCreatedAt: createdShort,

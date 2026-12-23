@@ -668,8 +668,8 @@ async function run() {
   }
   assert(compiled, 'InterviewBot.html, LandingBuilder.html & RagInterviewEngine.js compile cleanly in V8');
   assert(
-    lbHtml.includes('고마워톡 조종석 <small>V7.6</small>') &&
-    lbHtml.includes('V7.6 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'),
+    lbHtml.includes('고마워톡 조종석 <small>V8.0</small>') &&
+    lbHtml.includes('V8.0 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'),
     'LandingBuilder.html updates cockpit version badge and secondary hint to V6.9'
   );
 
@@ -769,8 +769,9 @@ async function run() {
   );
   assert(
     /\.pe-mode-toggle-btn\s*\{[^}]*flex:\s*0 0 40%/s.test(botHtml) &&
-    !botHtml.includes('id="pe-mode-switch"'),
-    '#pe-mode-switch uses #F1F5F9 pill track with #182232 solid navy active segment and #FFFFFF text'
+    botHtml.includes('id="pe-mode-switch"') &&
+    botHtml.includes('data-pe-mode="experience"'),
+    '#pe-mode-switch uses pill track with #182232 solid navy active segment and #FFFFFF text (3-way: 체험 | 보기 | 수정)'
   );
 
   // Switch all 5 tabs via #pe-tab-select change event

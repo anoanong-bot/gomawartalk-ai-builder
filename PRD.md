@@ -1989,3 +1989,26 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
 
 ## Section 64 — V7.5 Immersive Mobile Frame, Full-Photo Contain, Symmetric Footer & Submit Timeout/Diff Fix
 - Mobile silver floating card, scroll-down header collapse, symmetric 2-button bar, `object-fit: contain` partner photos, 45s timeout & 4-slot photo/memo diff sync.
+
+
+## Section 65 — V7.6 실전 검수 5대 오류 일괄 수정 (`LandingBuilder.html` · `InterviewBot.html` · `engines/RagInterviewEngine.js` · `Backend_Proxy.gs` · `tests/test_v76_fileid_sync_diff_ux_and_badge_edit.js`)
+- **동기화 일자:** 2026-12-24
+- **핵심 구현 내역 (5대 수정):**
+  1. **파트너 수정 링크 최신 `fileId` 강제 동기화 (`LandingBuilder.html`, `Backend_Proxy.gs`):**
+     - 전역 `CURRENT_CLOUD_FILE_ID` 및 `syncCurrentCloudFileId(fileIdRaw, partnerEditUrlOpt)` 도입.
+     - `[접수 목록]` 로드(`loadIntake`) 및 빨간색 `[저장]`(`saveCockpitFinalToCloud`) 완료 시 `CURRENT_CLOUD_FILE_ID`, `CLOUD_SYNC_STATE.fileId`, `S.meta.file_id`, `ACTIVE_QA_META.fileId`/`partnerEditUrl`, `PAID_INTAKE_LIST` 해당 행을 현재 최신 `fileId`로 즉시 덮어쓰고, `toCampaignMaster().meta.file_id` 및 `Backend_Proxy.gs` `handleSaveCockpitFinal_`의 저장 JSON `meta.file_id`까지 동기화.
+     - `buildCockpitPartnerEditUrl()`이 캐시된 구버전/마스터 `fileId` URL을 절대 반환하지 않도록 최신 `fileId` 포함 여부 검증 가드 추가.
+  2. **저장 후에도 파트너 수정 내역 비교창 유지 & 조종석 본문 원문 표기 (`LandingBuilder.html`, `Backend_Proxy.gs`):**
+     - `CLOUD_SYNC_STATE.ackPartnerDiffOnSave = false` 기본 고정: 운영자가 빨간색 `[저장]`을 눌러도 상단 `#partner-diff-banner`(`[✏️ 파트너 수정 내역 비교]`) 및 조종석 인라인 하이라이트가 자동으로 닫히지 않으며, 저장 시각 배지(`💾 저장됨 (...) · 검수 완료 전까지 유지`)를 함께 노출.
+     - 별도의 `[✅ 검수 완료 · 알림 닫기]`(`#btn-dismiss-partner-diff`, `data-act="ack-partner-diff"`) 버튼 클릭 시에만 `acknowledged = true`로 닫힘.
+     - 조종석 편집 패널의 모든 수정 항목(탭 1 어드민 필드, 썸네일, `#lc` 1~5단 `[data-f=...]`/항목/4단 프로필 배지, 신청폼, 알림톡, 사진 슬롯) 바로 위에 `✏️ 파트너 수정됨` 배지와 `수정 전 원문: ...`을 함께 표기(`data-html2canvas-ignore="true"` 및 `body.capturing`/`body.embed-partner-preview` 완전 숨김으로 PNG 캡처·파트너 미러 무오염).
+  3. **모바일 자연 줄바꿈 & 엔터 삭제 시 자동 띄어쓰기 보정 + 비교창 분류 (`LandingBuilder.html`, `InterviewBot.html`, `engines/RagInterviewEngine.js`, `Backend_Proxy.gs`):**
+     - `LandingBuilder.html`과 `InterviewBot.html`의 제목·카드 문구 전반에 `word-break: keep-all; text-wrap: balance;` 적용.
+     - `InterviewBot.html` 파트너 편집기(`.pe-textarea`)에 `fixJoinedCharsAfterNewlineDelete()` + 데스크톱 `keydown`(`Backspace`/`Delete`) + 모바일 IME `beforeinput`/`input` 이중 바인딩 적용: 줄바꿈(`\n`) 삭제 시 앞뒤 글자가 한글·영문·숫자(`/[가-힣ㄱ-ㅎㅏ-ㅣA-Za-z0-9]/`)이면 자동으로 공백 1칸(` `) 삽입(이미 공백·문장부호·맨앞/맨뒤인 경우 미삽입).
+     - 조종석 비교창 및 Diff 엔진에 `classifyPartnerDiffChange()` 도입: `[✏️ 실제 문구·사진 변경]`과 `[↩️ 줄바꿈·띄어쓰기 정리]` 그룹으로 분리 표기.
+  4. **4단 프로필 배지 캔버스 직접 클릭 편집 (`LandingBuilder.html`):**
+     - 4단(`section4_trust`) 파란색 알약 배지(`.trust-profile-badge`)에 `profile_card`/`wide` 양쪽 레이아웃 모두 `contenteditable="true" data-single data-f="profile_badges" data-badge-idx="..."` 바인딩 및 호버/포커스 스타일 추가(`body.capturing`에서 비노출).
+     - `syncLandingFromDom()`과 `#lc` 실시간 `input` 핸들러가 `.trust-profile-badge[data-badge-idx]` 텍스트를 즉시 `S.t2.blocks[3].profile.badges` 및 `toCampaignMaster().tab2_landing_content.blocks_1000px[3].profile.badges`에 반영.
+  5. **파트너 Diff 경로 매핑 통일 (`engines/RagInterviewEngine.js`, `LandingBuilder.html`, `Backend_Proxy.gs`):**
+     - `normalizePartnerDiffPath()`, `diffPathToStoragePath()`, `resolveValueByDiffPath()`, `resolveBeforeValueForDiffPath()` 양방향 통합 매퍼 구현으로 `_partner_revision.changedPaths`와 실제 저장 구조(`tab1_basic_settings.thumbnail_500x280.*`, `tab2_landing_content.blocks_1000px[*].*`, `tab3_application_form.*`, 알림톡 변수, 사진 슬롯, 메모) 간 1:1 매핑 통일 및 `b2.items`/`b3.points` 객체 항목 언래핑 수정.
+     - `test_v76_fileid_sync_diff_ux_and_badge_edit.js` **43/43 PASS** 및 `test_v54`~`test_v76` 전 **22개 스위트 100% PASS / 0 FAIL** 달성.

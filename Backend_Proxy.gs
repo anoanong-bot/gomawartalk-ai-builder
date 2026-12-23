@@ -8600,6 +8600,97 @@ function buildEditableSnapshotServer_(campaignJson) {
   return map;
 }
 
+function normalizePartnerDiffPathServer_(rawPath) {
+  var p = cellToCleanString_(rawPath || "");
+  if (!p) return "";
+  if (p === "tab1_basic_settings.title_30chars" || p === "tab1_landing.admin_title") return "landing.admin_title";
+  if (p === "tab1_basic_settings.description") return "landing.description";
+  if (p === "tab1_basic_settings.apply_btn_text") return "landing.apply_btn_text";
+  if (p === "tab1_basic_settings.thumbnail_500x280.badge") return "landing.thumb_badge";
+  if (p === "tab1_basic_settings.thumbnail_500x280.headline") return "landing.thumb_headline";
+  if (p === "tab1_basic_settings.thumbnail_500x280.subtext") return "landing.thumb_subtext";
+  if (p === "tab1_basic_settings.thumbnail_500x280.visual_image") return "photos.thumb";
+  if (p === "_partner_revision.partnerRevisionMemo") return "memo.partnerRevisionMemo";
+
+  var blkM = p.match(/^tab2_landing_content\.blocks(?:_1000px)?\[(\d+)\]\.(.+)$/);
+  if (blkM) {
+    var stepNum = parseInt(blkM[1], 10) + 1;
+    var rest = blkM[2];
+    if (rest === "visual_image") return "photos.block" + stepNum;
+    if (stepNum === 4) {
+      if (rest === "profile.name") return "landing.block4.profile_name";
+      if (rest === "profile.role") return "landing.block4.profile_role";
+      if (rest === "profile.bio") return "landing.block4.profile_bio";
+      if (rest === "profile.quote") return "landing.block4.profile_quote";
+      var pbM = rest.match(/^profile\.badges\[(\d+)\]$/);
+      if (pbM) return "landing.block4.profile_badges[" + pbM[1] + "]";
+    }
+    return "landing.block" + stepNum + "." + rest;
+  }
+  if (p === "tab3_application_form.form_title" || p === "tab2_application_form.form_title") return "form.form_title";
+  if (p === "tab3_application_form.form_guide_text" || p === "tab2_application_form.form_guide_text") return "form.form_guide_text";
+  var qM = p.match(/^tab[23]_application_form\.(questions\[\d+\](?:\.options\[\d+\])?\.[a-zA-Z0-9_]+)$/);
+  if (qM) return "form." + qM[1];
+  if (p.indexOf("tab3_first_alimtalk.variables.") === 0) {
+    return "alimtalk.tab3.variables." + p.slice("tab3_first_alimtalk.variables.".length);
+  }
+  var a4M = p.match(/^tab4_interval_messages\.sequence\[(\d+)\]\.branches\[(\d+)\]\.variables\.(.+)$/);
+  if (a4M) return "alimtalk.tab4[" + a4M[1] + "].branches[" + a4M[2] + "].variables." + a4M[3];
+  var a5M = p.match(/^tab5_date_messages\[(\d+)\]\.branches\[(\d+)\]\.variables\.(.+)$/);
+  if (a5M) return "alimtalk.tab5[" + a5M[1] + "].branches[" + a5M[2] + "].variables." + a5M[3];
+  return p;
+}
+
+function diffPathToStoragePathServer_(rawPath) {
+  var p = normalizePartnerDiffPathServer_(rawPath);
+  if (!p) return "";
+  if (p === "landing.admin_title") return "tab1_basic_settings.title_30chars";
+  if (p === "landing.description") return "tab1_basic_settings.description";
+  if (p === "landing.apply_btn_text") return "tab1_basic_settings.apply_btn_text";
+  if (p === "landing.thumb_badge") return "tab1_basic_settings.thumbnail_500x280.badge";
+  if (p === "landing.thumb_headline") return "tab1_basic_settings.thumbnail_500x280.headline";
+  if (p === "landing.thumb_subtext") return "tab1_basic_settings.thumbnail_500x280.subtext";
+  if (p === "photos.thumb") return "tab1_basic_settings.thumbnail_500x280.visual_image";
+  if (p === "memo.partnerRevisionMemo") return "_partner_revision.partnerRevisionMemo";
+  var phM = p.match(/^photos\.block([1-5])$/);
+  if (phM) return "tab2_landing_content.blocks_1000px[" + (parseInt(phM[1], 10) - 1) + "].visual_image";
+  var lbM = p.match(/^landing\.block([1-5])\.(.+)$/);
+  if (lbM) {
+    var idx = parseInt(lbM[1], 10) - 1;
+    var field = lbM[2];
+    if (idx === 3) {
+      if (field === "profile_name") return "tab2_landing_content.blocks_1000px[3].profile.name";
+      if (field === "profile_role") return "tab2_landing_content.blocks_1000px[3].profile.role";
+      if (field === "profile_bio") return "tab2_landing_content.blocks_1000px[3].profile.bio";
+      if (field === "profile_quote") return "tab2_landing_content.blocks_1000px[3].profile.quote";
+      var pbM = field.match(/^profile_badges\[(\d+)\]$/);
+      if (pbM) return "tab2_landing_content.blocks_1000px[3].profile.badges[" + pbM[1] + "]";
+    }
+    return "tab2_landing_content.blocks_1000px[" + idx + "]." + field;
+  }
+  if (p === "form.form_title") return "tab3_application_form.form_title";
+  if (p === "form.form_guide_text") return "tab3_application_form.form_guide_text";
+  if (p.indexOf("form.questions[") === 0) return "tab3_application_form." + p.slice(5);
+  if (p.indexOf("alimtalk.tab3.variables.") === 0) return "tab3_first_alimtalk.variables." + p.slice("alimtalk.tab3.variables.".length);
+  var a4M = p.match(/^alimtalk\.tab4\[(\d+)\]\.branches\[(\d+)\]\.variables\.(.+)$/);
+  if (a4M) return "tab4_interval_messages.sequence[" + a4M[1] + "].branches[" + a4M[2] + "].variables." + a4M[3];
+  var a5M = p.match(/^alimtalk\.tab5\[(\d+)\]\.branches\[(\d+)\]\.variables\.(.+)$/);
+  if (a5M) return "tab5_date_messages[" + a5M[1] + "].branches[" + a5M[2] + "].variables." + a5M[3];
+  return p;
+}
+
+function classifyPartnerDiffServer_(path, beforeVal, afterVal) {
+  var canon = normalizePartnerDiffPathServer_(path);
+  if (canon.indexOf("photos.") === 0 || canon.indexOf("memo.") === 0) return "substantive";
+  var bStr = String(beforeVal === undefined || beforeVal === null ? "" : beforeVal);
+  var aStr = String(afterVal === undefined || afterVal === null ? "" : afterVal);
+  if (bStr === aStr) return "whitespace_only";
+  var bc = bStr.replace(/\s+/g, "");
+  var ac = aStr.replace(/\s+/g, "");
+  if (bc === ac && bc.length > 0) return "whitespace_only";
+  return "substantive";
+}
+
 function computePartnerDiffServer_(beforeJson, afterJson, optsOpt) {
   var opts = (optsOpt && typeof optsOpt === "object") ? optsOpt : {};
   var bSnap = buildEditableSnapshotServer_(beforeJson);
@@ -8615,6 +8706,10 @@ function computePartnerDiffServer_(beforeJson, afterJson, optsOpt) {
   var changedPaths = [];
   var changedSet = {};
   var beforeMap = {};
+  var afterMap = {};
+  var storagePathMap = {};
+  var substantivePaths = [];
+  var whitespaceOnlyPaths = [];
   for (i = 0; i < keys.length; i++) {
     var k = keys[i];
     var prev = bSnap[k] || "";
@@ -8622,10 +8717,18 @@ function computePartnerDiffServer_(beforeJson, afterJson, optsOpt) {
     if (prev !== next) {
       changedPaths.push(k);
       changedSet[k] = true;
+      storagePathMap[k] = diffPathToStoragePathServer_(k);
       if (k.indexOf("photos.") === 0) {
         beforeMap[k] = prev ? "(기존 이미지)" : "(이미지 없음)";
+        afterMap[k] = next ? "(새 이미지 적용됨)" : "(이미지 없음)";
       } else {
-        beforeMap[k] = prev.length > 100 ? (prev.slice(0, 100) + "…") : prev;
+        beforeMap[k] = prev.length > 240 ? (prev.slice(0, 240) + "…") : prev;
+        afterMap[k] = next.length > 240 ? (next.slice(0, 240) + "…") : next;
+      }
+      if (classifyPartnerDiffServer_(k, prev, next) === "whitespace_only") {
+        whitespaceOnlyPaths.push(k);
+      } else {
+        substantivePaths.push(k);
       }
     }
   }
@@ -8642,7 +8745,10 @@ function computePartnerDiffServer_(beforeJson, afterJson, optsOpt) {
     if ((hasPatchImg || hasChangeFlag) && !changedSet[pPath]) {
       changedPaths.push(pPath);
       changedSet[pPath] = true;
+      storagePathMap[pPath] = diffPathToStoragePathServer_(pPath);
       beforeMap[pPath] = bSnap[pPath] ? "(기존 이미지)" : "(이미지 없음)";
+      afterMap[pPath] = "(새 이미지 적용됨)";
+      substantivePaths.push(pPath);
     }
   }
 
@@ -8653,18 +8759,24 @@ function computePartnerDiffServer_(beforeJson, afterJson, optsOpt) {
     if (!changedSet["memo.partnerRevisionMemo"]) {
       changedPaths.push("memo.partnerRevisionMemo");
       changedSet["memo.partnerRevisionMemo"] = true;
-      beforeMap["memo.partnerRevisionMemo"] = prevMemoText ? (prevMemoText.length > 100 ? (prevMemoText.slice(0, 100) + "…") : prevMemoText) : "(메모 없음)";
+      storagePathMap["memo.partnerRevisionMemo"] = "_partner_revision.partnerRevisionMemo";
+      beforeMap["memo.partnerRevisionMemo"] = prevMemoText ? (prevMemoText.length > 240 ? (prevMemoText.slice(0, 240) + "…") : prevMemoText) : "(메모 없음)";
+      afterMap["memo.partnerRevisionMemo"] = memoText.length > 240 ? (memoText.slice(0, 240) + "…") : memoText;
+      substantivePaths.push("memo.partnerRevisionMemo");
     }
   }
 
   // 클라이언트 보고 변경 항목 보강 (서버 스냅샷 비교 누락 안전망)
   if (changedPaths.length === 0 && Array.isArray(opts.clientChangedFields) && opts.clientChangedFields.length > 0) {
     for (var ci = 0; ci < opts.clientChangedFields.length; ci++) {
-      var cf = cellToCleanString_(opts.clientChangedFields[ci]);
+      var cf = normalizePartnerDiffPathServer_(opts.clientChangedFields[ci]);
       if (cf && !changedSet[cf]) {
         changedPaths.push(cf);
         changedSet[cf] = true;
-        beforeMap[cf] = "";
+        storagePathMap[cf] = diffPathToStoragePathServer_(cf);
+        beforeMap[cf] = bSnap[cf] || "";
+        afterMap[cf] = aSnap[cf] || "";
+        substantivePaths.push(cf);
       }
     }
   }
@@ -8682,6 +8794,10 @@ function computePartnerDiffServer_(beforeJson, afterJson, optsOpt) {
   return {
     changedPaths: changedPaths,
     beforeMap: beforeMap,
+    afterMap: afterMap,
+    storagePathMap: storagePathMap,
+    substantivePaths: substantivePaths,
+    whitespaceOnlyPaths: whitespaceOnlyPaths,
     changedCount: changedPaths.length,
     changedLabels: labels,
     summaryText: formatPartnerDiffSummaryServer_(changedPaths)
@@ -8700,10 +8816,14 @@ function applyPartnerEditsServerSafe_(baseJson, patchObj) {
     if (!out.tab1_landing) out.tab1_landing = {};
     if (!out.tab2_landing_content) out.tab2_landing_content = {};
     if (!Array.isArray(out.tab2_landing_content.blocks_1000px)) {
-      out.tab2_landing_content.blocks_1000px = [
-        { step: 1, type: "hero" }, { step: 2, type: "empathy" },
-        { step: 3, type: "solution" }, { step: 4, type: "authority" }, { step: 5, type: "cta" }
-      ];
+      if (Array.isArray(out.tab2_landing_content.blocks) && out.tab2_landing_content.blocks.length > 0) {
+        out.tab2_landing_content.blocks_1000px = JSON.parse(JSON.stringify(out.tab2_landing_content.blocks));
+      } else {
+        out.tab2_landing_content.blocks_1000px = [
+          { step: 1, type: "hero" }, { step: 2, type: "empathy" },
+          { step: 3, type: "solution" }, { step: 4, type: "authority" }, { step: 5, type: "cta" }
+        ];
+      }
     }
     var blocks = out.tab2_landing_content.blocks_1000px;
     function ensBlk_(st) {
@@ -8960,6 +9080,7 @@ function handleSaveCockpitFinal_(body) {
     var createdNewFile = false;
     var driveUrl = "";
     if (fileId) {
+      payload.meta.file_id = fileId;
       var file = DriveApp.getFileById(fileId);
       if (!file) {
         return { ok: false, error: "드라이브 파일(" + fileId + ")을 찾을 수 없습니다." };
@@ -8972,6 +9093,8 @@ function handleSaveCockpitFinal_(body) {
       var fName = formatDateKst_(now, "yyyyMMdd_HHmmss") + "_" + chNm + "_cockpit.json";
       var newFile = folder.createFile(fName, JSON.stringify(payload, null, 2), MimeType.PLAIN_TEXT);
       fileId = newFile.getId();
+      payload.meta.file_id = fileId;
+      try { newFile.setContent(JSON.stringify(payload, null, 2)); } catch (eId) {}
       driveUrl = (typeof newFile.getUrl === "function") ? newFile.getUrl() : ("https://drive.google.com/file/d/" + fileId + "/view");
       createdNewFile = true;
     }
@@ -9495,6 +9618,10 @@ function handleSubmitPartnerRevision_(body) {
       changedLabels: diff.changedLabels,
       summaryText: diff.summaryText,
       beforeMap: diff.beforeMap,
+      afterMap: diff.afterMap,
+      storagePathMap: diff.storagePathMap,
+      substantivePaths: diff.substantivePaths,
+      whitespaceOnlyPaths: diff.whitespaceOnlyPaths,
       changedCount: diff.changedCount,
       creditCost: effectiveCreditCost,
       policyPhase: isOperatorAccount ? "OPERATOR_UNLIMITED" : policy.phase,

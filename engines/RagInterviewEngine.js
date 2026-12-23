@@ -8760,7 +8760,9 @@
     map['landing.block2.title'] = peCleanStr(b2.title || '');
     var b2Items = Array.isArray(b2.items) ? b2.items : [];
     for (var i2 = 0; i2 < b2Items.length; i2++) {
-      map['landing.block2.items[' + i2 + ']'] = peCleanStr(b2Items[i2]);
+      var it2 = b2Items[i2];
+      var it2Val = (it2 && typeof it2 === 'object') ? (it2.text || it2.title || it2.head || '') : it2;
+      map['landing.block2.items[' + i2 + ']'] = peCleanStr(it2Val);
     }
     map['landing.block2.lead'] = peCleanStr(b2.lead || '');
     map['landing.block2.bottom_quote'] = peCleanStr(b2.bottom_quote || '');
@@ -8768,7 +8770,9 @@
     map['landing.block3.title'] = peCleanStr(b3.title || '');
     var b3Points = Array.isArray(b3.points) ? b3.points : [];
     for (var i3 = 0; i3 < b3Points.length; i3++) {
-      map['landing.block3.points[' + i3 + ']'] = peCleanStr(b3Points[i3]);
+      var pt3 = b3Points[i3];
+      var pt3Val = (pt3 && typeof pt3 === 'object') ? (pt3.text || pt3.title || pt3.desc || '') : pt3;
+      map['landing.block3.points[' + i3 + ']'] = peCleanStr(pt3Val);
     }
 
     map['landing.block4.title'] = peCleanStr(b4.title || '');
@@ -8831,6 +8835,127 @@
     return map;
   };
 
+  /* ── V7.6: _partner_revision.changedPaths <-> 실제 저장 구조(thumbnail_500x280 / blocks_1000px) 통합 경로 매퍼 ── */
+  PARTNER_EDIT.normalizePartnerDiffPath = function (rawPath) {
+    var p = String(rawPath || '').trim();
+    if (!p) return '';
+    if (p === 'tab1_basic_settings.title_30chars' || p === 'tab1_landing.admin_title') return 'landing.admin_title';
+    if (p === 'tab1_basic_settings.description') return 'landing.description';
+    if (p === 'tab1_basic_settings.apply_btn_text') return 'landing.apply_btn_text';
+    if (p === 'tab1_basic_settings.thumbnail_500x280.badge') return 'landing.thumb_badge';
+    if (p === 'tab1_basic_settings.thumbnail_500x280.headline') return 'landing.thumb_headline';
+    if (p === 'tab1_basic_settings.thumbnail_500x280.subtext') return 'landing.thumb_subtext';
+    if (p === 'tab1_basic_settings.thumbnail_500x280.visual_image') return 'photos.thumb';
+    if (p === '_partner_revision.partnerRevisionMemo') return 'memo.partnerRevisionMemo';
+
+    var blkM = p.match(/^tab2_landing_content\.blocks(?:_1000px)?\[(\d+)\]\.(.+)$/);
+    if (blkM) {
+      var stepNum = parseInt(blkM[1], 10) + 1;
+      var rest = blkM[2];
+      if (rest === 'visual_image') return 'photos.block' + stepNum;
+      if (stepNum === 4) {
+        if (rest === 'profile.name') return 'landing.block4.profile_name';
+        if (rest === 'profile.role') return 'landing.block4.profile_role';
+        if (rest === 'profile.bio') return 'landing.block4.profile_bio';
+        if (rest === 'profile.quote') return 'landing.block4.profile_quote';
+        var pbM = rest.match(/^profile\.badges\[(\d+)\]$/);
+        if (pbM) return 'landing.block4.profile_badges[' + pbM[1] + ']';
+      }
+      return 'landing.block' + stepNum + '.' + rest;
+    }
+
+    if (p === 'tab3_application_form.form_title' || p === 'tab2_application_form.form_title') return 'form.form_title';
+    if (p === 'tab3_application_form.form_guide_text' || p === 'tab2_application_form.form_guide_text') return 'form.form_guide_text';
+    var qM = p.match(/^tab[23]_application_form\.(questions\[\d+\](?:\.options\[\d+\])?\.[a-zA-Z0-9_]+)$/);
+    if (qM) return 'form.' + qM[1];
+    if (p.indexOf('tab3_first_alimtalk.variables.') === 0) {
+      return 'alimtalk.tab3.variables.' + p.slice('tab3_first_alimtalk.variables.'.length);
+    }
+    var a4M = p.match(/^tab4_interval_messages\.sequence\[(\d+)\]\.branches\[(\d+)\]\.variables\.(.+)$/);
+    if (a4M) return 'alimtalk.tab4[' + a4M[1] + '].branches[' + a4M[2] + '].variables.' + a4M[3];
+    var a5M = p.match(/^tab5_date_messages\[(\d+)\]\.branches\[(\d+)\]\.variables\.(.+)$/);
+    if (a5M) return 'alimtalk.tab5[' + a5M[1] + '].branches[' + a5M[2] + '].variables.' + a5M[3];
+    return p;
+  };
+
+  PARTNER_EDIT.diffPathToStoragePath = function (rawPath) {
+    var p = PARTNER_EDIT.normalizePartnerDiffPath(rawPath);
+    if (!p) return '';
+    if (p === 'landing.admin_title') return 'tab1_basic_settings.title_30chars';
+    if (p === 'landing.description') return 'tab1_basic_settings.description';
+    if (p === 'landing.apply_btn_text') return 'tab1_basic_settings.apply_btn_text';
+    if (p === 'landing.thumb_badge') return 'tab1_basic_settings.thumbnail_500x280.badge';
+    if (p === 'landing.thumb_headline') return 'tab1_basic_settings.thumbnail_500x280.headline';
+    if (p === 'landing.thumb_subtext') return 'tab1_basic_settings.thumbnail_500x280.subtext';
+    if (p === 'photos.thumb') return 'tab1_basic_settings.thumbnail_500x280.visual_image';
+    if (p === 'memo.partnerRevisionMemo') return '_partner_revision.partnerRevisionMemo';
+
+    var phM = p.match(/^photos\.block([1-5])$/);
+    if (phM) return 'tab2_landing_content.blocks_1000px[' + (parseInt(phM[1], 10) - 1) + '].visual_image';
+
+    var lbM = p.match(/^landing\.block([1-5])\.(.+)$/);
+    if (lbM) {
+      var idx = parseInt(lbM[1], 10) - 1;
+      var field = lbM[2];
+      if (idx === 3) {
+        if (field === 'profile_name') return 'tab2_landing_content.blocks_1000px[3].profile.name';
+        if (field === 'profile_role') return 'tab2_landing_content.blocks_1000px[3].profile.role';
+        if (field === 'profile_bio') return 'tab2_landing_content.blocks_1000px[3].profile.bio';
+        if (field === 'profile_quote') return 'tab2_landing_content.blocks_1000px[3].profile.quote';
+        var pbM = field.match(/^profile_badges\[(\d+)\]$/);
+        if (pbM) return 'tab2_landing_content.blocks_1000px[3].profile.badges[' + pbM[1] + ']';
+      }
+      return 'tab2_landing_content.blocks_1000px[' + idx + '].' + field;
+    }
+
+    if (p === 'form.form_title') return 'tab3_application_form.form_title';
+    if (p === 'form.form_guide_text') return 'tab3_application_form.form_guide_text';
+    if (p.indexOf('form.questions[') === 0) return 'tab3_application_form.' + p.slice(5);
+    if (p.indexOf('alimtalk.tab3.variables.') === 0) return 'tab3_first_alimtalk.variables.' + p.slice('alimtalk.tab3.variables.'.length);
+    var a4M = p.match(/^alimtalk\.tab4\[(\d+)\]\.branches\[(\d+)\]\.variables\.(.+)$/);
+    if (a4M) return 'tab4_interval_messages.sequence[' + a4M[1] + '].branches[' + a4M[2] + '].variables.' + a4M[3];
+    var a5M = p.match(/^alimtalk\.tab5\[(\d+)\]\.branches\[(\d+)\]\.variables\.(.+)$/);
+    if (a5M) return 'tab5_date_messages[' + a5M[1] + '].branches[' + a5M[2] + '].variables.' + a5M[3];
+    return p;
+  };
+
+  PARTNER_EDIT.resolveValueByDiffPath = function (campaignJson, rawPath) {
+    var d = (campaignJson && typeof campaignJson === 'object') ? campaignJson : {};
+    var canon = PARTNER_EDIT.normalizePartnerDiffPath(rawPath);
+    if (!canon) return '';
+    if (canon === 'memo.partnerRevisionMemo') {
+      return peCleanStr((d._partner_revision && d._partner_revision.partnerRevisionMemo) || '');
+    }
+    var snap = PARTNER_EDIT.buildEditableSnapshot(d);
+    if (Object.prototype.hasOwnProperty.call(snap, canon)) {
+      return snap[canon];
+    }
+    var storagePath = PARTNER_EDIT.diffPathToStoragePath(canon);
+    var tokens = storagePath.replace(/\[(\d+)\]/g, '.$1').split('.').filter(Boolean);
+    var cur = d;
+    for (var i = 0; i < tokens.length; i++) {
+      if (cur === null || cur === undefined) return '';
+      cur = cur[tokens[i]];
+    }
+    if (cur && typeof cur === 'object') {
+      return peCleanStr(cur.text || cur.title || cur.answer_text || cur.head || '');
+    }
+    return peCleanStr(cur);
+  };
+
+  PARTNER_EDIT.classifyDiffChange = function (path, beforeVal, afterVal) {
+    var canon = PARTNER_EDIT.normalizePartnerDiffPath(path);
+    if (canon.indexOf('photos.') === 0 || canon.indexOf('memo.') === 0) return 'substantive';
+    if (beforeVal === undefined || beforeVal === null) return 'substantive';
+    var bStr = String(beforeVal);
+    var aStr = String(afterVal === undefined || afterVal === null ? '' : afterVal);
+    if (bStr === aStr) return 'whitespace_only';
+    var bCompact = bStr.replace(/\s+/g, '');
+    var aCompact = aStr.replace(/\s+/g, '');
+    if (bCompact === aCompact && bCompact.length > 0) return 'whitespace_only';
+    return 'substantive';
+  };
+
   PARTNER_EDIT.computePartnerCampaignDiff = function (beforeJson, afterJson, opts) {
     var o = (opts && typeof opts === 'object') ? opts : {};
     var beforeSnap = PARTNER_EDIT.buildEditableSnapshot(beforeJson);
@@ -8842,16 +8967,28 @@
     var changedPaths = [];
     var changedSet = {};
     var beforeMap = {};
+    var afterMap = {};
+    var storagePathMap = {};
+    var substantivePaths = [];
+    var whitespaceOnlyPaths = [];
     Object.keys(keysMap).sort().forEach(function (k) {
       var prev = beforeSnap[k] || '';
       var next = afterSnap[k] || '';
       if (prev !== next) {
         changedPaths.push(k);
         changedSet[k] = true;
+        storagePathMap[k] = PARTNER_EDIT.diffPathToStoragePath(k);
         if (k.indexOf('photos.') === 0) {
           beforeMap[k] = prev ? '(기존 이미지)' : '(이미지 없음)';
+          afterMap[k] = next ? '(새 이미지 적용됨)' : '(이미지 없음)';
         } else {
-          beforeMap[k] = prev.length > 120 ? (prev.slice(0, 120) + '…') : prev;
+          beforeMap[k] = prev.length > 240 ? (prev.slice(0, 240) + '…') : prev;
+          afterMap[k] = next.length > 240 ? (next.slice(0, 240) + '…') : next;
+        }
+        if (PARTNER_EDIT.classifyDiffChange(k, prev, next) === 'whitespace_only') {
+          whitespaceOnlyPaths.push(k);
+        } else {
+          substantivePaths.push(k);
         }
       }
     });
@@ -8862,7 +8999,10 @@
         if ((o.photoChanges[sk] === true || (o.photoChanges[sk] && o.photoChanges[sk].changed === true)) && !changedSet[pk]) {
           changedPaths.push(pk);
           changedSet[pk] = true;
+          storagePathMap[pk] = PARTNER_EDIT.diffPathToStoragePath(pk);
           beforeMap[pk] = beforeSnap[pk] ? '(기존 이미지)' : '(이미지 없음)';
+          afterMap[pk] = '(새 이미지 적용됨)';
+          substantivePaths.push(pk);
         }
       });
     }
@@ -8870,12 +9010,19 @@
     if (memoTxt && !changedSet['memo.partnerRevisionMemo']) {
       changedPaths.push('memo.partnerRevisionMemo');
       changedSet['memo.partnerRevisionMemo'] = true;
+      storagePathMap['memo.partnerRevisionMemo'] = '_partner_revision.partnerRevisionMemo';
       beforeMap['memo.partnerRevisionMemo'] = '(메모 없음)';
+      afterMap['memo.partnerRevisionMemo'] = memoTxt.length > 240 ? (memoTxt.slice(0, 240) + '…') : memoTxt;
+      substantivePaths.push('memo.partnerRevisionMemo');
     }
 
     return {
       changedPaths: changedPaths,
       beforeMap: beforeMap,
+      afterMap: afterMap,
+      storagePathMap: storagePathMap,
+      substantivePaths: substantivePaths,
+      whitespaceOnlyPaths: whitespaceOnlyPaths,
       changedCount: changedPaths.length
     };
   };
@@ -8896,13 +9043,17 @@
       if (!out.tab1_landing) out.tab1_landing = {};
       if (!out.tab2_landing_content) out.tab2_landing_content = {};
       if (!Array.isArray(out.tab2_landing_content.blocks_1000px)) {
-        out.tab2_landing_content.blocks_1000px = [
-          { step: 1, type: 'hero' },
-          { step: 2, type: 'empathy' },
-          { step: 3, type: 'solution' },
-          { step: 4, type: 'authority' },
-          { step: 5, type: 'cta' }
-        ];
+        if (Array.isArray(out.tab2_landing_content.blocks) && out.tab2_landing_content.blocks.length) {
+          out.tab2_landing_content.blocks_1000px = JSON.parse(JSON.stringify(out.tab2_landing_content.blocks));
+        } else {
+          out.tab2_landing_content.blocks_1000px = [
+            { step: 1, type: 'hero' },
+            { step: 2, type: 'empathy' },
+            { step: 3, type: 'solution' },
+            { step: 4, type: 'authority' },
+            { step: 5, type: 'cta' }
+          ];
+        }
       }
       var blocks = out.tab2_landing_content.blocks_1000px;
       var ensureBlock = function (step) {

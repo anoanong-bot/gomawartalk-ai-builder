@@ -276,11 +276,11 @@ function loadInterviewBotV82Sandbox() {
     'pe-edit-tab1', 'pe-sec-landing', 'pe-preview-tab2', 'pe-edit-tab2', 'pe-sec-form',
     'pe-preview-tab3', 'pe-edit-tab3', 'pe-sec-alim-tab3', 'pe-preview-tab4', 'pe-edit-tab4', 'pe-sec-alim-tab4', 'pe-preview-tab5', 'pe-edit-tab5', 'pe-sec-alim-tab5',
     'pe-memo-accordion', 'btn-pe-memo-toggle', 'pe-memo-acc-body', 'pe-memo-written-badge', 'pe-additional-memo',
-    'pe-photo-file-input', 'pe-edit-chip-tray', 'pe-bottom-action-bar', 'pe-sticky-footer', 'btn-pe-section-edit', 'btn-pe-smart-cta',
+    'pe-photo-file-input', 'pe-edit-chip-tray', 'pe-bottom-action-bar', 'pe-sticky-footer', 'btn-pe-inline-edit-toggle', 'pe-inline-edit-banner', 'btn-pe-inline-edit-close', 'btn-pe-smart-cta',
     'pe-kakao-login-sheet', 'btn-pe-kakao-login-close', 'btn-pe-kakao-login-continue',
     'pe-apply-confirm-popup', 'pe-apply-confirm-desc', 'btn-pe-apply-confirm-x', 'btn-pe-apply-confirm-cancel', 'btn-pe-apply-confirm-ok',
-    'pe-section-edit-sheet', 'pe-section-sheet-title', 'pe-section-sheet-subtabs', 'pe-section-sheet-body',
-    'btn-pe-section-sheet-close', 'btn-pe-section-sheet-cancel', 'btn-pe-section-sheet-apply',
+    'pe-live-field-dock', 'pe-dock-badge', 'pe-dock-label', 'pe-dock-counter', 'btn-pe-dock-delete',
+    'pe-dock-input-single', 'pe-dock-input-multi', 'btn-pe-dock-cancel', 'btn-pe-dock-apply',
     'pe-submit-confirm-modal', 'pe-confirm-edit-list', 'pe-confirm-memo-input', 'pe-confirm-policy-box', 'btn-pe-confirm-cancel', 'btn-pe-confirm-submit',
     'pe-prospect-start-modal', 'pe-prospect-cta-wrap', 'pe-prospect-plan-starter', 'pe-prospect-plan-pro', 'pe-prospect-memo', 'btn-pe-prospect-cancel', 'btn-pe-prospect-start',
     'pe-paid-confirm-modal', 'pe-modal-title', 'pe-modal-desc', 'btn-pe-modal-cancel', 'btn-pe-modal-confirm',
@@ -292,7 +292,7 @@ function loadInterviewBotV82Sandbox() {
     'pe-form-title', 'pe-form-guide', 'pe-thumb-mirror-iframe', 'pe-series-timewarp', 'pe-series-tw-icon', 'pe-series-tw-title', 'pe-series-tw-sub'
   ].forEach(getEl);
 
-  ['pe-kakao-login-sheet', 'pe-apply-confirm-popup', 'pe-section-edit-sheet', 'pe-submit-confirm-modal', 'pe-prospect-start-modal', 'pe-paid-confirm-modal', 'pe-edit-chip-tray', 'pe-team-actor-bar'].forEach(id => { elMap[id].hidden = true; });
+  ['pe-kakao-login-sheet', 'pe-apply-confirm-popup', 'pe-live-field-dock', 'pe-inline-edit-banner', 'pe-submit-confirm-modal', 'pe-prospect-start-modal', 'pe-paid-confirm-modal', 'pe-edit-chip-tray', 'pe-team-actor-bar'].forEach(id => { elMap[id].hidden = true; });
 
   elMap['pe-landing-mirror-iframe'].contentWindow = {
     postMessage(msg, origin) { iframePosted.push({ msg, origin }); }
@@ -510,7 +510,7 @@ async function run() {
   assert(!/\uB274\uC2A4\uB808\uD130/.test(botHtml + lbHtml + engSrc + gsSrc + magSrc + propHtml), '0 forbidden Kakao Alimtalk terms across all files');
   assert(!/AIzaSy[A-Za-z0-9_-]{20,}/.test(botHtml + propHtml + engSrc), '0 hardcoded GEMINI_API_KEY in public files');
   assert(engSrc.includes('gemini-3.8-flash') && !/gemini-(1\.5|2\.0|2\.5)(?!-[a-z0-9-]*image)/i.test(botHtml + lbHtml + engSrc), 'Default AI model remains gemini-3.8-flash with 0 deprecated text models');
-  assert(lbHtml.includes('고마워톡 조종석 <small>V8.2</small>') && lbHtml.includes('🚀 V8.2 375px 실물 미리보기'), 'LandingBuilder.html cockpit badge & hint synced to V8.2');
+  assert(lbHtml.includes('고마워톡 조종석 <small>V8.4</small>') && lbHtml.includes('🚀 V8.4 375px 실물 미리보기'), 'LandingBuilder.html cockpit badge & hint synced to V8.4');
   assert(!botHtml.includes('id="pe-pin-guide-bar"') && !botHtml.includes('id="btn-pe-pin-toggle"') && !botHtml.includes('pe-inflow-thumb-overlay'), 'Unstable Pin-to-Edit dotted UI & fake semi-transparent thumbnail overlay abolished');
 
   let syntaxOk = true;
@@ -574,9 +574,9 @@ async function run() {
   assert(bot.BOT.PE_SIM_STATE.actorExpanded === false, 'Top dropdown step switch automatically closes #pe-team-actor-bar');
 
   bot.BOT.togglePartnerTeamActorBar(true);
-  bot.BOT.openSectionEditSheet({ step: 'step2_landing' });
-  assert(bot.BOT.PE_SIM_STATE.actorExpanded === false, 'Opening Section Edit Sheet automatically closes #pe-team-actor-bar');
-  bot.BOT.closeSectionEditSheet();
+  bot.BOT.setPartnerInlineEditSkin(true);
+  assert(bot.BOT.PE_SIM_STATE.actorExpanded === false, 'Enabling Inline Edit Skin automatically closes #pe-team-actor-bar');
+  bot.BOT.setPartnerInlineEditSkin(false);
 
   bot.BOT.togglePartnerTeamActorBar(true);
   bot.dispatchWin('blur');
@@ -672,95 +672,63 @@ async function run() {
     'Clicking thumbOnly iframe posts GMT_PARTNER_THUMB_CLICK & GMT_PARTNER_IFRAME_INTERACT to parent'
   );
 
-  // ── [3] 과제 3: 사각지대 제로 구역 수정 바텀시트 + 번호 칩 바구니 ──
-  logs.push('\n[3] Task 3: Zero-Blind-Spot Section Edit Bottom Sheet + Numbered Chip Tray');
-  // Check step-synced button labels & post-setting 0-edit pressure-free rule
+  // ── [3] 과제 3: V8.4 실물 디자인 인라인 편집 스킨 + 하단 1칸 도크 + 번호 칩 바구니 ──
+  logs.push('\n[3] Task 3: V8.4 Real-Design Inline Edit Skin + Live Field Dock + Numbered Chip Tray');
   bot.BOT.goPartnerSimStep('step1_inflow');
-  const lbl1 = bot.elMap['btn-pe-section-edit'].textContent;
+  const lbl1 = bot.elMap['btn-pe-inline-edit-toggle'].textContent;
   const ctaHiddenPost0 = bot.elMap['btn-pe-smart-cta'].hidden;
-  bot.BOT.goPartnerSimStep('step2_landing');
-  const lbl2 = bot.elMap['btn-pe-section-edit'].textContent;
-  bot.BOT.goPartnerSimStep('step3_form');
-  const lbl3 = bot.elMap['btn-pe-section-edit'].textContent;
-  bot.BOT.goPartnerSimStep('step4_series');
-  const lbl4 = bot.elMap['btn-pe-section-edit'].textContent;
   assert(
-    lbl1 === '✏️ 썸네일·제목 수정' &&
-    lbl2 === '✏️ 신청페이지 수정' &&
-    lbl3 === '✏️ 신청폼 수정' &&
-    lbl4 === '✏️ 메시지 수정' &&
+    lbl1 === '✏️ 이 화면 수정하기' &&
     ctaHiddenPost0 === true &&
-    !(lbl1 + lbl2 + lbl3 + lbl4).includes('1회 차감'),
-    'Bottom single edit button syncs labels across steps ①~④ without (1회 차감) and hides black CTA at post-setting 0 edits'
+    !lbl1.includes('1회 차감'),
+    'Bottom single edit button shows [✏️ 이 화면 수정하기] without (1회 차감) and hides black CTA at post-setting 0 edits'
   );
 
-  // ① 고객 유입 시트: 사진 + 썸네일 문구 + 30자 기본 제목 + 설명 + 버튼명 -> 적용 & #thumb 미러 반영
+  // ① 고객 유입: 30자 기본 제목 + 썸네일 문구 + 사진 교체 -> #thumb 미러 반영
   bot.BOT.goPartnerSimStep('step1_inflow');
   bot.BOT.PE_SIM_STATE.inflowChannel = 'kakao';
   bot.BOT.renderPartnerStepInflow();
   bot.ST.selfEdit.thumbMirrorReady = true;
-  bot.BOT.openSectionEditSheet({ step: 'step1_inflow' });
-  const sheet1Html = bot.elMap['pe-section-sheet-body'].innerHTML;
-  assert(
-    sheet1Html.includes('data-sheet-pick-photo="thumb"') &&
-    sheet1Html.includes('landing.thumb_badge') &&
-    sheet1Html.includes('landing.thumb_headline') &&
-    sheet1Html.includes('landing.admin_title') &&
-    sheet1Html.includes('data-sheet-counter="landing.admin_title"') &&
-    sheet1Html.includes('landing.description') &&
-    sheet1Html.includes('landing.apply_btn_text'),
-    'Step ① sheet provides all fields (thumb photo, badge, headline, 30-char admin_title counter, desc, apply_btn_text)'
-  );
-  bot.BOT.PE_SHEET_STATE.pendingValues['landing.admin_title'] = '123456789012345678901234567890OVERFLOW';
-  bot.BOT.PE_SHEET_STATE.pendingValues['landing.thumb_headline'] = '새로운 썸네일 빅타이틀';
-  bot.BOT.PE_SHEET_STATE.pendingPhotos['thumb'] = 'data:image/jpeg;base64,NEW_THUMB_PHOTO';
-  bot.BOT.applySectionEditSheet();
+  bot.BOT.setPartnerInlineEditSkin(true);
+  bot.BOT.openLiveFieldDock('landing.admin_title', { label: '기본 제목 (30자 제한)' });
+  bot.elMap['pe-dock-input-single'].value = '123456789012345678901234567890OVERFLOW';
+  bot.BOT.handleLiveFieldDockInput(bot.elMap['pe-dock-input-single'].value);
+  bot.BOT.applyLiveFieldDock();
+  bot.BOT.openLiveFieldDock('landing.thumb_headline', { label: '썸네일 문구' });
+  bot.elMap['pe-dock-input-multi'].value = '새로운 썸네일 빅타이틀';
+  bot.BOT.applyLiveFieldDock();
+  bot.BOT.recordPinEditChange('photos.thumb', 'data:image/jpeg;base64,NEW_THUMB_PHOTO', { kind: 'photo', label: '썸네일 사진' });
   const liveAfterS1 = bot.BOT.buildLivePartnerPreviewCampaign();
   assert(
     liveAfterS1.tab1_landing.admin_title === '123456789012345678901234567890' &&
     liveAfterS1.tab1_basic_settings.thumbnail_500x280.headline === '새로운 썸네일 빅타이틀' &&
     bot.thumbIframePosted.some(p => p.msg && p.msg.type === 'GMT_PARTNER_PREVIEW_RENDER' && p.msg.thumbOnly === true && p.msg.campaign.tab1_basic_settings.thumbnail_500x280.headline === '새로운 썸네일 빅타이틀'),
-    'Applying Step ① sheet clamps 30-char title, updates thumb headline/photo & posts GMT_PARTNER_PREVIEW_RENDER to #thumb mirror'
+    'Step ① inline dock clamps 30-char title, updates thumb headline/photo & posts GMT_PARTNER_PREVIEW_RENDER to #thumb mirror'
   );
 
-  // ② 신청페이지 시트: 1단~5단 퀵탭 + 4단 배지 3중 경로 + 🎨 아이콘·디자인 요청 메모
+  // ② 신청페이지: 4단 배지 개별 클릭 수정 3중 경로 + 🎨 아이콘·디자인 요청 메모
   bot.BOT.goPartnerSimStep('step2_landing');
   bot.ST.selfEdit.mirrorReady = true;
-  bot.BOT.openSectionEditSheet({ step: 'step2_landing', blockStep: 4 });
-  const sheet2SubHtml = bot.elMap['pe-section-sheet-subtabs'].innerHTML;
-  const sheet2BodyHtml = bot.elMap['pe-section-sheet-body'].innerHTML;
-  assert(
-    sheet2SubHtml.includes('1단') && sheet2SubHtml.includes('5단') &&
-    sheet2BodyHtml.includes('data-sheet-pick-photo="block4"') &&
-    sheet2BodyHtml.includes('landing.block4.profile_badges') &&
-    sheet2BodyHtml.includes('landing.block4.rec1_title') &&
-    sheet2BodyHtml.includes('아이콘·디자인 변경 요청'),
-    'Step ② sheet provides 1~5단 quick tabs, 4단 photo/badges/rec cards, and 🎨 icon/design request memo'
-  );
-  bot.BOT.PE_SHEET_STATE.pendingValues['landing.block4.profile_badges'] = '대한민국 1위 브랜딩 강사\n누적 컨설팅 500건';
-  bot.BOT.PE_SHEET_STATE.pendingValues['memo.design'] = '2단 아이콘을 체크마크에서 별 모양으로 바꿔주세요';
-  bot.BOT.applySectionEditSheet();
+  bot.BOT.openLiveFieldDock('landing.block4.profile_badges.0', { kind: 'badge', label: '4단 배지 1' });
+  bot.elMap['pe-dock-input-single'].value = '대한민국 1위 브랜딩 강사';
+  bot.BOT.applyLiveFieldDock();
+  bot.BOT.openLiveFieldDock('memo.design', { kind: 'memo', label: '아이콘·디자인 메모' });
+  bot.elMap['pe-dock-input-multi'].value = '2단 아이콘을 체크마크에서 별 모양으로 바꿔주세요';
+  bot.BOT.applyLiveFieldDock();
   const liveAfterS2 = bot.BOT.buildLivePartnerPreviewCampaign();
   assert(
     liveAfterS2.tab1_landing.section4_trust.profile.badges[0] === '대한민국 1위 브랜딩 강사' &&
     liveAfterS2.tab2_landing_content.blocks_1000px[3].profile.badges[0] === '대한민국 1위 브랜딩 강사' &&
     liveAfterS2.tab2_landing_content.blocks_1000px[3].profile_badges[0] === '대한민국 1위 브랜딩 강사' &&
     bot.elMap['pe-additional-memo'].value.includes('[아이콘·디자인 요청] 2단 아이콘을 체크마크에서 별 모양으로 바꿔주세요'),
-    'Applying Step ② sheet updates 4단 badges across all 3 JSON paths & merges design request into partnerRevisionMemo'
+    'Step ② inline dock updates 4단 badges across all 3 JSON paths & merges design request into partnerRevisionMemo'
   );
 
-  // ③ 신청폼 시트: 문항/보기 수정(TAG 보존) + 문항 추가/삭제 메모
-  bot.BOT.openSectionEditSheet({ step: 'step3_form' });
-  const sheet3Html = bot.elMap['pe-section-sheet-body'].innerHTML;
-  assert(
-    sheet3Html.includes('form.form_title') &&
-    sheet3Html.includes('form.questions.0.question_text') &&
-    sheet3Html.includes('form.questions.0.options.0') &&
-    sheet3Html.includes('문항 추가·삭제 요청'),
-    'Step ③ sheet provides form title, guide, questions/options & add/delete question memo'
-  );
-  bot.BOT.PE_SHEET_STATE.pendingValues['form.questions.0.options.0'] = '예비 창업자 (준비 중)';
-  bot.BOT.applySectionEditSheet();
+  // ③ 신청폼: 보기 텍스트 수정 시 기존 TAG/SHEET 액션 100% 보존
+  bot.BOT.goPartnerSimStep('step3_form');
+  bot.BOT.openLiveFieldDock('form.questions.0.options.0', { label: 'Q1 보기 1' });
+  bot.elMap['pe-dock-input-single'].value = '예비 창업자 (준비 중)';
+  bot.BOT.applyLiveFieldDock();
   const liveAfterS3 = bot.BOT.buildLivePartnerPreviewCampaign();
   assert(
     liveAfterS3.tab3_application_form.questions[0].options[0].answer_text === '예비 창업자 (준비 중)' &&
@@ -768,18 +736,15 @@ async function run() {
     'Step ③ option text edit preserves underlying TAG/SHEET actions intact'
   );
 
-  // ④ 메시지 시트: 신청직후|간격발송|날짜발송 서브탭 + 변수 편집 + 고정 문구 변경 요청 메모
-  bot.BOT.openSectionEditSheet({ step: 'step4_series', seriesTab: 'instant' });
-  const sheet4Html = bot.elMap['pe-section-sheet-body'].innerHTML;
+  // ④ 메시지 시리즈: 말풍선 내 #{변수} 인라인 칩 확인
+  bot.BOT.goPartnerSimStep('step4_series');
+  const step4HtmlCheck = bot.elMap['pe-step-series'].innerHTML;
   assert(
-    bot.elMap['pe-section-sheet-subtabs'].innerHTML.includes('신청직후') &&
-    bot.elMap['pe-section-sheet-subtabs'].innerHTML.includes('간격발송') &&
-    bot.elMap['pe-section-sheet-subtabs'].innerHTML.includes('날짜발송') &&
-    sheet4Html.includes('alimtalk.tab3.안내제목') &&
-    sheet4Html.includes('이 메시지 변경 요청 메모'),
-    'Step ④ sheet provides 3 series subtabs, #{변수} inputs & locked-template change request memo'
+    step4HtmlCheck.includes('data-pe-key="alimtalk.tab3.안내제목"') &&
+    step4HtmlCheck.includes('data-pe-memo-tap="series"'),
+    'Step ④ renders editable #{변수} inline chip & locked-template memo tap inside real Kakao bubble'
   );
-  bot.BOT.closeSectionEditSheet();
+  bot.BOT.setPartnerInlineEditSkin(false);
 
   // 번호 칩 바구니 확인 & 개별 × 원복 + 번호 재정렬
   const trayBeforeUndo = bot.elMap['pe-edit-chip-tray'].innerHTML;

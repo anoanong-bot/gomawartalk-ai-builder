@@ -2114,3 +2114,28 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
      - `doGet(action === "ping")` `version`을 `"V8.3-0"`으로 갱신하고 `Backend_Proxy.gs` 상단 아키텍처 주석 최신화.
      - 프론트엔드·`Sheet_ControlTower_Magnifier.gs`·`test_v54`~`test_v82` 전수 grep으로 참조 0건이 검증된 데드 심볼(`HCOL_*` 12종, `CONTROL_DETAIL_HEADER`/`CONTROL_COMPLETE_HEADER`/`HISTORY_RESTORE_HEADER`/`CONTROL_MAGNIFIER_HEADER`, `SETTING_STATUS_OPTIONS_V6`, `SHEET_NAME_PARTNERS`, `getOrCreateHistorySheet_`, `appendCampaignHistoryRow_`, `lookup_partner`/`handleLookupPartner_`, `fetchAvailableGeminiModel_`, `callGemini_`)을 안전 제거하고, 마이그레이션 경로(`CONTROL_HEADERS_V23`, `migrateControlTowerToSimpleV5`) 및 프론트엔드 래퍼(`verifyPartner`, `generate_image`, `pinpoint_edit`)는 온전 보존.
      - 신규 `tests/test_v83_backend_optimization_and_guards.js` **31/31 PASS**, 전체 회귀 스위트(`test_v54`~`test_v83`) **26개 스위트 전원 PASS (0 FAIL)**, `.gs` 백틱 0건, 프론트엔드 4개 파일 `git diff` 0바이트, 금지어 0건, V8 구문 검사 통과.
+
+
+
+## Section 70 — V8.4 실물 디자인 인라인 편집(Real-Design Inline Edit) 프론트엔드 단독 패치 (`InterviewBot.html` · `LandingBuilder.html` · `engines/RagInterviewEngine.js` · `tests/test_v84_real_design_inline_edit.js`)
+- **동기화 일자:** 2026-12-24 (백엔드 분리 프론트엔드 단독 패치: `Backend_Proxy.gs` · `Sheet_ControlTower_Magnifier.gs` · `Proposal.html` 3개 파일 `git diff afa885c` 0바이트 무변경 잠금 엄수)
+- **핵심 구현 내역 (5대 과제 완결):**
+  1. **유령 항목(Zero Ghost Fields) 제거 & `신청 버튼명` 위치 정상화 (`InterviewBot.html`, `LandingBuilder.html`, `engines/RagInterviewEngine.js`):**
+     - 실제 `500×280` `#thumb` 포스터에 렌더링되지 않는 `썸네일 이미지 상단 배지 문구`(`thumb_badge`), `2단` 미노출 `lead`, `4단` 미노출 `profile.role`, `5단` 미노출 `sum_notice`를 파트너 수정 UI·정규 스토어·패치에서 전면 제거(`PARTNER_EDIT.GHOST_FIELDS`, `isGhostEditableField`, `getVisibleEditableKeys` 신설).
+     - `신청 버튼명`(`apply_btn_text`)을 `① 고객 유입`에서 제거하고 실제 버튼이 위치한 **`② 신청페이지` 하단 보라색 신청 CTA 버튼(`#btn-pe-gmt-cta-preview`)**에 직접 `data-pe-key="landing.apply_btn_text"`로 바인딩.
+     - `4단` 레이아웃(`wide` vs `profile_card`) 및 비주얼 슬롯 표시 여부(`show_visual !== false`)에 따라 실제 DOM에 그려진 요소만 편집 타깃으로 노출(`wide`는 `stat_highlight`, `profile_card`는 `profile_quote`, 숨김 슬롯은 `[📷 사진 교체]` 제외 · 빈 에디토리얼 마스크 슬롯은 포함).
+  2. **1~5단 폼 바텀시트(`#pe-section-edit-sheet`) 완전 폐기 ➔ 「실물 디자인 그대로 수정 스킨(`is-inline-edit-skin`) + 하단 1칸 실시간 입력 도크(`#pe-live-field-dock`)」 (`InterviewBot.html`, `LandingBuilder.html`):**
+     - 평소에는 4단계 고객 시뮬레이터로 동작하고, 하단 `[✏️ 이 화면 수정하기]`(`#btn-pe-inline-edit-toggle`) 클릭 시 스크롤 이동 없이 제자리에서 `.is-inline-edit-skin` 스킨과 상단 슬림 안내 바(`#pe-inline-edit-banner`: `"고칠 글자나 사진을 바로 눌러 수정하세요"` + `[편집 닫기]`)만 활성화.
+     - 실물 사진(`#thumb`, `#lc` 1단·3단·4단 가시 슬롯) 우상단 `[📷 사진 교체]` 클릭 시 `GMT_PARTNER_PICK_PHOTO` `postMessage`로 중간 폼 팝업 없이 즉시 파일 선택창 직결 ➔ 클라이언트 압축 ➔ 실물 사진 즉시 교체 및 번호 칩 생성.
+     - 모바일 iframe `contenteditable` 커서 튕김을 방지하기 위해 실물 텍스트 클릭 시 파란 포커스 하이라이트(`.is-inline-focus`) + 상단 가시 영역 정렬(`GMT_PARTNER_INLINE_SCROLL_TO`)과 함께 하단 1칸 전용 `#pe-live-field-dock`만 오픈(타이핑 1글자 단위 `GMT_PARTNER_LIVE_TEXT`/DOM 실시간 반영, `admin_title` 30자 실시간 카운터, V7.6 줄바꿈 삭제 자동 공백 보정, `[취소]` 시 직전 값 즉시 복원, `[적용]` 또는 다른 요소 탭 시 확정 및 번호 핀 `①..N` 부착).
+     - `4단` 파란 알약 배지(`.trust-profile-badge`) 줄바꿈 `<textarea>` 폐기 ➔ 개별 실물 배지 클릭 수정/삭제(`[삭제]`) + `[+ 배지 추가]`(최대 6개) + V8.0 3중 저장 경로 동기화 유지.
+     - 섹션 아이콘, `2단` BEFORE/AFTER 그래픽, 각 단 우상단 `[🎨 아이콘·디자인 요청]` 칩, `③ 신청폼` `[+ 문항 추가·구조 변경 요청]`, `④ 메시지` 고정 본문/`🔒 카카오 승인 고정 문구` 클릭 시 무반응 0%로 `#pe-live-field-dock` 매니저 전달 1줄 요청 메모 모드를 열어 `partnerRevisionMemo` 및 메모 칩에 즉시 반영.
+  3. **4단계(`①`~`④`) 전 구간 실물 인라인 편집 정밀 매핑 (`InterviewBot.html`, `LandingBuilder.html`, `engines/RagInterviewEngine.js`):**
+     - `① 고객 유입`: `카톡`/`블로그` 실물 `#thumb` 사진·`thumb_headline` + 공유 카드 `admin_title`(30자)·`description` 직접 점선 편집, `인스타`/`QR` 탭 제목·설명 인라인 편집 및 썸네일 안내 연결.
+     - `② 신청페이지`: 1~5단 전 가시 텍스트(`tag`/`eyebrow`, `title`, `subtitle`, `spec_1..3`, 2단 `items 01~03`·`bottom_quote`, 3단 `Step 01~03` `.head`/`.sub` 분리 편집·형제 문구 보존, 4단 `title`·`profile.name`·개별 `badges`·`profile.bio`·`stat_highlight`/`profile_quote`·추천/혜택 카드 1~2, 5단 3행 요약·`notice`·`arrow_text`) 100% `data-pe-key` 매핑 + 하단 보라색 신청 버튼 점선·`✏️` 배지 직결.
+     - `③ 신청폼`: V8.2 일체형 모바일 프레임·딤 오버레이·순정 화이트 모달 유지 + `폼 제목`/`안내문`/각 `질문`/각 `선택지`(기존 TAG/SHEET 액션 100% 보존) 직접 클릭 실시간 수정 + `[+ 문항 추가·구조 변경 요청]`(0문항 시 `[+ 신청질문 추가 요청]`).
+     - `④ 메시지 시리즈`: 수정 스킨 진입 시 자동 재생 Smart Pause + 실제 카톡 말풍선 안 편집 가능 `#{변수}`만 파란 점선 칩(`.pe-var-inline-chip`)으로 실시간 수정 + 고정 본문 클릭 시 메시지 변경 요청 메모 연결.
+  4. **번호 핀·칩 바구니(`#pe-edit-chip-tray`) & 압박 없는 하단 바 + 최종 팝업 차감 고지 · 전 27개 회귀 스위트 완결:**
+     - 수정 항목 옆 실물 번호 핀(`①`..`N`) + 하단 `#pe-edit-chip-tray`(클릭 시 해당 단계·요소 이동 후 도크 오픈, `×` 클릭 시 원본 복원·실물 화면 및 보라색 CTA 즉시 갱신·번호 재정렬) 유지.
+     - 하단 버튼 `(1회 차감)` 미표기 원칙(`editCount === 0` & 확정 후 `[✏️ 이 화면 수정하기]` 단독, `editCount > 0` 시 `[수정 요청하기 (N곳)]`) 및 `#pe-submit-confirm-modal` 내부 변경 리스트/차감 정책 고지 후 `submit_partner_revision` 제출 유지.
+     - `LandingBuilder.html` 조종석 버전 배지 및 보조 안내 `V8.4` 동기화, `test_v54`~`test_v82` 현행화, `test_v83` 백엔드 스위트 무변경 통과 유지, 신규 `tests/test_v84_real_design_inline_edit.js` **46/46 PASS**, 전 **27개 회귀 스위트(`test_v54`~`test_v84`) 100% PASS (0 FAIL)** 달성.

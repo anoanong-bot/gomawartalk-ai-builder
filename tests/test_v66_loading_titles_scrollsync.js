@@ -514,9 +514,9 @@ async function run() {
   }
   assert(syntaxOk, 'InterviewBot.html, LandingBuilder.html & RagInterviewEngine.js compile cleanly in V8');
   assert(
-    lbHtml.includes('고마워톡 조종석 <small>V8.2</small>') &&
-    lbHtml.includes('V8.2 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'),
-    'LandingBuilder.html updates cockpit version badge and secondary hint to V6.9'
+    lbHtml.includes('고마워톡 조종석 <small>V8.4</small>') &&
+    lbHtml.includes('V8.4 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'),
+    'LandingBuilder.html updates cockpit version badge and secondary hint to V8.4'
   );
 
   // [1] Partner Draft Preview Pro Upgrade Card Hidden
@@ -675,19 +675,19 @@ async function run() {
     'InterviewBot.html Tab 1 Edit mode renders matching [썸네일] / [신청페이지] common titles, partner-friendly [썸네일 · 카톡 공유], 30-char counter & data-pe-section anchors (thumb, sec1~sec5, photos)'
   );
 
-  // [4] V8.2 Single-Screen 4-Step Simulator & Section Edit Sheet (Scroll Preserved In-Place)
-  logs.push('\n[4] V8.2 Single-Screen Section Edit Sheet & Step Scroll Reset');
+  // [4] V8.4 Single-Screen 4-Step Simulator & Inline Edit Skin (Scroll Preserved In-Place)
+  logs.push('\n[4] V8.4 Single-Screen Inline Edit Skin & Step Scroll Reset');
   botSb.api.goPartnerSimStep('step2_landing');
   botSb.viewport.scrollTop = 640;
-  botSb.api.openSectionEditSheet({ step: 'step2_landing' });
+  botSb.api.setPartnerInlineEditSkin(true);
   assert(
-    botSb.api.PE_SHEET_STATE.open === true && botSb.viewport.scrollTop === 640,
-    'V8.2 Section Edit Sheet opens over simulator without losing viewport scroll position (640px)'
+    botSb.api.PE_INLINE_STATE.enabled === true && botSb.viewport.scrollTop === 640,
+    'V8.4 Inline Edit Skin activates in-place without losing viewport scroll position (640px)'
   );
-  botSb.api.closeSectionEditSheet();
+  botSb.api.setPartnerInlineEditSkin(false);
   assert(
-    botSb.api.PE_SHEET_STATE.open === false && botSb.viewport.scrollTop === 640,
-    'V8.2 Section Edit Sheet close keeps viewport scroll position intact (640px)'
+    botSb.api.PE_INLINE_STATE.enabled === false && botSb.viewport.scrollTop === 640,
+    'V8.4 Inline Edit Skin close keeps viewport scroll position intact (640px)'
   );
   botSb.api.goPartnerSimStep('step3_form');
   assert(

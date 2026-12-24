@@ -1305,7 +1305,39 @@ body.embed-partner-preview.is-thumb-only #tab1-row1-grid{margin:0!important;padd
 body.embed-partner-preview.is-thumb-only .pe-kk-chat{background:transparent!important;padding:0!important;margin:0!important;border-radius:0!important;max-width:100%!important;width:100%!important}
 body.embed-partner-preview.is-thumb-only .pe-kk-card{background:transparent!important;border-radius:0!important;box-shadow:none!important;margin:0!important;padding:0!important;width:100%!important}
 body.embed-partner-preview.is-thumb-only .thumb-frame{border-radius:0!important;border:none!important;box-shadow:none!important;margin:0!important}
+/* ═════════ V8.4 실물 디자인 인라인 편집 스킨 (is-inline-edit-skin · PNG 캡처 완전 제외) ═════════ */
+.pe-inline-photo-btn,.pe-inline-badge-add,.pe-inline-design-req-btn{display:none!important}
+body.capturing .pe-inline-photo-btn,
+body.capturing .pe-inline-badge-add,
+body.capturing .pe-inline-design-req-btn,
+body.capturing .pe-iframe-pin-badge{display:none!important}
 .pe-iframe-pin-badge{display:none!important}
+body.embed-partner-preview .pe-iframe-pin-badge{display:inline-flex!important;align-items:center;justify-content:center;position:absolute;top:-10px;left:-10px;z-index:42;min-width:22px;height:22px;padding:0 5px;border-radius:999px;background:#2563EB;color:#FFFFFF;font-family:'Pretendard Variable','Pretendard',sans-serif;font-size:12px;font-weight:900;line-height:1;box-shadow:0 2px 8px rgba(37,99,235,0.45);border:2px solid #FFFFFF;pointer-events:none}
+body.embed-partner-preview #lc .pe-iframe-pin-badge{top:-18px;left:-18px;min-width:46px;height:46px;padding:0 10px;font-size:28px;border-width:4px}
+body.embed-partner-preview [data-pe-key].has-pin-edit{position:relative}
+body.embed-partner-preview.is-inline-edit-skin #thumb-frame-wrap,
+body.embed-partner-preview.is-inline-edit-skin #thumb,
+body.embed-partner-preview.is-inline-edit-skin #thumb #t-head,
+body.embed-partner-preview.is-inline-edit-skin #thumb #t-visual-wrap,
+body.embed-partner-preview.is-inline-edit-skin #lc,
+body.embed-partner-preview.is-inline-edit-skin #lc .lb,
+body.embed-partner-preview.is-inline-edit-skin #lc [data-pe-key],
+body.embed-partner-preview.is-inline-edit-skin #lc [data-pe-memo-kind],
+body.embed-partner-preview.is-inline-edit-skin #lc [data-vslot],
+body.embed-partner-preview.is-inline-edit-skin .pe-inline-photo-btn,
+body.embed-partner-preview.is-inline-edit-skin .pe-inline-badge-add,
+body.embed-partner-preview.is-inline-edit-skin .pe-inline-design-req-btn{pointer-events:auto!important;cursor:pointer!important}
+body.embed-partner-preview.is-inline-edit-skin #lc .lb{position:relative}
+body.embed-partner-preview.is-inline-edit-skin #lc [data-pe-key]{position:relative;outline:3px dashed rgba(37,99,235,0.68)!important;outline-offset:6px;border-radius:10px;transition:outline-color .15s ease,box-shadow .15s ease,background-color .15s ease}
+body.embed-partner-preview.is-inline-edit-skin #lc [data-pe-key]:hover{outline-color:#2563EB!important;background-color:rgba(239,246,255,0.22)!important}
+body.embed-partner-preview.is-inline-edit-skin #lc [data-pe-key].is-inline-focus{outline:5px solid #2563EB!important;outline-offset:8px;box-shadow:0 0 0 12px rgba(37,99,235,0.24)!important;background-color:rgba(239,246,255,0.34)!important;z-index:25}
+body.embed-partner-preview.is-inline-edit-skin #thumb #t-head[data-pe-key]{position:relative;outline:2.5px dashed rgba(255,255,255,0.92)!important;outline-offset:4px;border-radius:8px;background:rgba(15,23,42,0.16)}
+body.embed-partner-preview.is-inline-edit-skin #thumb #t-head[data-pe-key].is-inline-focus{outline:3.5px solid #60A5FA!important;box-shadow:0 0 0 6px rgba(37,99,235,0.38)!important;background:rgba(37,99,235,0.2)}
+body.embed-partner-preview.is-inline-edit-skin .pe-inline-photo-btn{display:inline-flex!important;align-items:center;gap:5px;position:absolute;top:8px;right:8px;z-index:38;padding:6px 12px;border-radius:999px;background:rgba(15,23,42,0.9);color:#FFFFFF;border:1.5px solid rgba(255,255,255,0.92);font-family:'Pretendard Variable','Pretendard',sans-serif;font-size:11.5px;font-weight:800;line-height:1.2;box-shadow:0 4px 12px rgba(15,23,42,0.32);white-space:nowrap}
+body.embed-partner-preview.is-inline-edit-skin #lc .pe-inline-photo-btn{top:22px;right:22px;padding:16px 30px;font-size:30px;border-width:3px;gap:10px;box-shadow:0 8px 24px rgba(15,23,42,0.34)}
+body.embed-partner-preview.is-inline-edit-skin .pe-inline-badge-add{display:inline-flex!important;align-items:center;justify-content:center;padding:10px 22px;border-radius:99px;background:#EFF6FF;border:2.5px dashed #2563EB;color:#1D4ED8;font-family:var(--font-body);font-size:34px;font-weight:800;line-height:1.2;white-space:nowrap}
+body.embed-partner-preview.is-inline-edit-skin .pe-inline-design-req-btn{display:inline-flex!important;align-items:center;gap:6px;position:absolute;top:18px;right:24px;z-index:34;padding:10px 20px;border-radius:999px;background:rgba(255,251,235,0.96);border:2px solid #F59E0B;color:#92400E;font-family:'Pretendard Variable','Pretendard',sans-serif;font-size:26px;font-weight:800;line-height:1.2;box-shadow:0 4px 14px rgba(15,23,42,0.12);white-space:nowrap}
+body.embed-partner-preview.is-inline-edit-skin #lc [data-pe-memo-kind]:not(.pe-inline-design-req-btn){outline:2.5px dashed rgba(245,158,11,0.55);outline-offset:4px;border-radius:12px}
 </style>
 </head>
 <body>
@@ -1315,7 +1347,7 @@ body.embed-partner-preview.is-thumb-only .thumb-frame{border-radius:0!important;
   <div class="nav-row-primary">
     <div class="nav-left">
       <div class="brand">
-        <span class="brand-mark">🎯</span>고마워톡 조종석 <small>V8.2</small>
+        <span class="brand-mark">🎯</span>고마워톡 조종석 <small>V8.4</small>
       </div>
       <button type="button" class="side-toggle-btn" id="btn-toggle-sidebar" data-act="toggle-sidebar" aria-expanded="true" title="좌측 패널 접기/펼치기 (Ctrl + \)">◀ 패널 접기</button>
       <div class="menus">
@@ -1333,7 +1365,7 @@ body.embed-partner-preview.is-thumb-only .thumb-frame{border-radius:0!important;
     </div>
   </div>
   <div class="nav-row-secondary">
-    <span class="nav-secondary-hint">🚀 V8.2 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링</span>
+    <span class="nav-secondary-hint">🚀 V8.4 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링</span>
     <div class="nav-right">
       <button class="nbtn" id="btn-ai-cfg" data-act="ai-cfg-open" title="로컬 Gemini API Key 또는 Backend Proxy 설정 (인터뷰 봇과 자동 공유)">🔑 AI 엔진</button>
       <button class="wz-pill" id="nav-wz" title="모바일 웹진 사용 ON/OFF"><i></i><span id="nav-wz-text">웹진 OFF</span></button>
@@ -12580,7 +12612,7 @@ function bind() {
   });
 }
 
-/* ═══════════════ V6.2/V6.6/V8.2 파트너 전용 실물 미러 임베드 모드 (?embed=partner_preview & ?thumbOnly=1) ═══════════════ */
+/* ═══════════════ V6.2/V6.6/V8.2/V8.4 파트너 전용 실물 미러 임베드 모드 (?embed=partner_preview & ?thumbOnly=1) ═══════════════ */
 const IS_PARTNER_PREVIEW_EMBED = (typeof location !== 'undefined') && /[?&]embed=partner_preview(?:&|$)/.test(location.search || '');
 const IS_PARTNER_THUMB_ONLY = IS_PARTNER_PREVIEW_EMBED && (typeof location !== 'undefined') && /[?&]thumbOnly=1(?:&|$)/.test(location.search || '');
 let partnerThumbOnlyMode = IS_PARTNER_THUMB_ONLY;
@@ -12588,6 +12620,8 @@ let lastPartnerPreviewHeight = 0;
 let partnerPreviewHeightTimer = null;
 let partnerPreviewRenderedOnce = false;
 let partnerPinEditMode = false;
+let partnerInlineEditSkin = false;
+let partnerActiveInlineKey = '';
 let partnerPinMap = {};
 
 const PIN_CIRCLE_NUMS = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨', '⑩', '⑪', '⑫', '⑬', '⑭', '⑮', '⑯', '⑰', '⑱', '⑲', '⑳'];
@@ -12597,60 +12631,176 @@ function formatPinCircleNum(n) {
   return num > 0 ? ('#' + num) : '';
 }
 
-function annotatePartnerPinTargets() {
+function annotatePartnerInlineTargets() {
   if (!IS_PARTNER_PREVIEW_EMBED) return;
   try {
+    document.querySelectorAll('.pe-inline-photo-btn, .pe-inline-badge-add, .pe-inline-design-req-btn, .pe-inline-badges-empty').forEach(n => n.remove());
+    document.querySelectorAll('[data-pe-key]').forEach(el => {
+      el.removeAttribute('data-pe-key');
+      el.removeAttribute('data-pe-label');
+      el.removeAttribute('data-pe-kind');
+      el.removeAttribute('data-pe-step');
+      el.classList.remove('is-inline-focus');
+    });
+    document.querySelectorAll('[data-pe-memo-kind]').forEach(el => {
+      el.removeAttribute('data-pe-memo-kind');
+      el.removeAttribute('data-pe-memo-prefix');
+      el.removeAttribute('data-pe-step');
+    });
+
     const tagEl = (el, key, label, kind, step) => {
       if (!el || typeof el.setAttribute !== 'function') return;
+      el.setAttribute('data-pe-key', key);
+      el.setAttribute('data-pe-label', label);
+      el.setAttribute('data-pe-kind', kind || 'text');
       el.setAttribute('data-pin-target', key);
       el.setAttribute('data-pin-label', label);
       el.setAttribute('data-pin-kind', kind || 'text');
-      if (step) el.setAttribute('data-pin-step', String(step));
+      if (step !== undefined && step !== null) {
+        el.setAttribute('data-pe-step', String(step));
+        el.setAttribute('data-pin-step', String(step));
+      }
     };
-    tagEl($('#pe-kk-title'), 'landing.admin_title', '썸네일 제목', 'text', 0);
-    tagEl($('#pe-kk-desc'), 'landing.description', '썸네일 설명', 'text', 0);
-    tagEl($('#thumb-frame-wrap'), 'photos.thumb', '썸네일 사진', 'photo', 0);
+    const tagMemoEl = (el, memoKind, prefix, step) => {
+      if (!el || typeof el.setAttribute !== 'function') return;
+      el.setAttribute('data-pe-memo-kind', memoKind || 'design');
+      el.setAttribute('data-pe-memo-prefix', prefix || '');
+      if (step !== undefined && step !== null) el.setAttribute('data-pe-step', String(step));
+    };
+    const injectPhotoBtn = (hostEl, slotKey, label, step) => {
+      if (!hostEl || typeof hostEl.appendChild !== 'function') return;
+      tagEl(hostEl, 'photos.' + slotKey, label, 'photo', step);
+      hostEl.setAttribute('data-pe-photo-slot', slotKey);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pe-inline-photo-btn';
+      btn.setAttribute('data-pe-photo-slot', slotKey);
+      btn.setAttribute('data-pe-photo-label', label);
+      btn.setAttribute('data-html2canvas-ignore', 'true');
+      btn.textContent = '📷 사진 교체';
+      hostEl.appendChild(btn);
+    };
 
+    // ① 썸네일 실물 미러 (#thumb — 유령 항목 thumb_badge 배제, 실제 렌더링되는 빅타이틀 & 사진만 바인딩)
+    const tHeadEl = $('#t-head');
+    if (tHeadEl) tagEl(tHeadEl, 'landing.thumb_headline', '썸네일 문구', 'text', 0);
+    const thumbFrameWrap = $('#thumb-frame-wrap');
+    const thumbVisualWrap = $('#t-visual-wrap');
+    if (thumbFrameWrap && (!S || !S.t1 || S.t1.show_visual !== false)) {
+      injectPhotoBtn(thumbFrameWrap, 'thumb', '썸네일 사진', 0);
+      if (thumbVisualWrap) thumbVisualWrap.setAttribute('data-pe-photo-slot', 'thumb');
+    }
+
+    // ② 신청페이지 1~5단 실제 가시 요소 100% 바인딩 (Zero Ghost Fields)
     for (let step = 1; step <= 5; step++) {
       const sec = document.querySelector('#lc [data-block-step="' + step + '"]');
       if (!sec) continue;
+      // 각 단 우상단 작은 [🎨 아이콘·디자인 요청] 칩
+      const designBtn = document.createElement('button');
+      designBtn.type = 'button';
+      designBtn.className = 'pe-inline-design-req-btn';
+      designBtn.setAttribute('data-pe-memo-kind', 'design');
+      designBtn.setAttribute('data-pe-memo-prefix', '[' + step + '단 아이콘·디자인 요청] ');
+      designBtn.setAttribute('data-pe-step', String(step));
+      designBtn.setAttribute('data-html2canvas-ignore', 'true');
+      designBtn.textContent = '🎨 아이콘·디자인 요청';
+      sec.appendChild(designBtn);
+
       if (step === 1) {
         tagEl(sec.querySelector('[data-f="tag"]'), 'landing.block1.tag', '1단 상단 배지', 'text', 1);
-        tagEl(sec.querySelector('[data-f="title"]'), 'landing.block1.title', '1단 메인 제목', 'text', 1);
+        tagEl(sec.querySelector('[data-f="title"]'), 'landing.block1.title', '1단 대제목', 'text', 1);
         tagEl(sec.querySelector('[data-f="subtitle"]'), 'landing.block1.subtitle', '1단 부제', 'text', 1);
-        tagEl(sec.querySelector('.vslot-wrap, .vslot-box, .pe-editorial-visual-mask'), 'photos.block1', '1단 사진', 'photo', 1);
+        tagEl(sec.querySelector('[data-f="spec_1"]'), 'landing.block1.spec_1', '1단 핵심 약속 1', 'text', 1);
+        tagEl(sec.querySelector('[data-f="spec_2"]'), 'landing.block1.spec_2', '1단 핵심 약속 2', 'text', 1);
+        tagEl(sec.querySelector('[data-f="spec_3"]'), 'landing.block1.spec_3', '1단 핵심 약속 3', 'text', 1);
+        const slot1 = sec.querySelector('[data-vslot="1"]');
+        if (slot1) injectPhotoBtn(slot1, 'block1', '1단 사진', 1);
+        sec.querySelectorAll('.hero-promise-ico').forEach(ic => tagMemoEl(ic, 'design', '[1단 아이콘·디자인 요청] ', 1));
       } else if (step === 2) {
+        tagEl(sec.querySelector('.sec-eyebrow-txt'), 'landing.block2.eyebrow', '2단 상단 배지', 'text', 2);
         tagEl(sec.querySelector('[data-f="title"]'), 'landing.block2.title', '2단 제목', 'text', 2);
-        tagEl(sec.querySelector('[data-f="bottom_quote"]'), 'landing.block2.bottom_quote', '2단 마무리 문구', 'text', 2);
-        const painItems = sec.querySelectorAll('.pain-bubble-list > li');
-        painItems.forEach((li, idx) => {
-          tagEl(li, 'landing.block2.items.' + idx, '2단 공감 항목 ' + (idx + 1), 'text', 2);
+        sec.querySelectorAll('.pain-bubble-list > li').forEach((li, idx) => {
+          const textHost = li.querySelector('.li-text') || li;
+          tagEl(textHost, 'landing.block2.items.' + idx, '2단 공감 항목 0' + (idx + 1), 'text', 2);
+          const numPill = li.querySelector('.pain-check-num-pill');
+          if (numPill) tagMemoEl(numPill, 'design', '[2단 아이콘·디자인 요청] ', 2);
         });
+        // 2단 미노출 유령 필드(lead) 배제 · 실제 노출되는 bottom_quote만 바인딩
+        tagEl(sec.querySelector('[data-f="bottom_quote"]'), 'landing.block2.bottom_quote', '2단 하단 강조 문구', 'text', 2);
+        const baVis = sec.querySelector('.pain-ba-visual');
+        if (baVis) tagMemoEl(baVis, 'design', '[2단 BEFORE/AFTER 그래픽 요청] ', 2);
       } else if (step === 3) {
+        tagEl(sec.querySelector('.sec-eyebrow-txt'), 'landing.block3.eyebrow', '3단 상단 배지', 'text', 3);
         tagEl(sec.querySelector('[data-f="title"]'), 'landing.block3.title', '3단 제목', 'text', 3);
-        tagEl(sec.querySelector('.vslot-wrap, .vslot-box, .pe-editorial-visual-mask'), 'photos.block3', '3단 사진', 'photo', 3);
-        const solItems = sec.querySelectorAll('.sol-step-list > li .sol-step-card');
-        solItems.forEach((card, idx) => {
-          tagEl(card, 'landing.block3.points.' + idx, '3단 핵심 포인트 ' + (idx + 1), 'text', 3);
+        const slot3 = sec.querySelector('[data-vslot="3"]');
+        if (slot3) injectPhotoBtn(slot3, 'block3', '3단 사진', 3);
+        sec.querySelectorAll('.sol-step-list > li').forEach((li, idx) => {
+          const headEl = li.querySelector('.sol-item-head');
+          const subEl = li.querySelector('.sol-item-sub');
+          if (headEl && subEl) {
+            tagEl(headEl, 'landing.block3.points.' + idx + '.head', '3단 Step 0' + (idx + 1) + ' 제목', 'text', 3);
+            tagEl(subEl, 'landing.block3.points.' + idx + '.sub', '3단 Step 0' + (idx + 1) + ' 설명', 'text', 3);
+          } else if (headEl) {
+            tagEl(headEl, 'landing.block3.points.' + idx, '3단 Step 0' + (idx + 1), 'text', 3);
+          }
+          const nodeCol = li.querySelector('.sol-node-col');
+          if (nodeCol) tagMemoEl(nodeCol, 'design', '[3단 아이콘·디자인 요청] ', 3);
+          const arrowEl = li.querySelector('.sol-flow-arrow');
+          if (arrowEl) tagMemoEl(arrowEl, 'design', '[3단 화살표·디자인 요청] ', 3);
         });
       } else if (step === 4) {
+        tagEl(sec.querySelector('.sec-eyebrow-txt'), 'landing.block4.eyebrow', '4단 상단 배지', 'text', 4);
         tagEl(sec.querySelector('[data-f="title"]'), 'landing.block4.title', '4단 제목', 'text', 4);
+        const slot4 = sec.querySelector('[data-vslot="4"]');
+        if (slot4) injectPhotoBtn(slot4, 'block4', '4단 사진', 4);
+        // Zero Ghost Field: 현재 레이아웃(wide vs profile_card)에서 실제 DOM에 렌더링된 항목만 바인딩 (profile.role 미노출 제외)
         tagEl(sec.querySelector('[data-f="profile_name"]'), 'landing.block4.profile_name', '4단 이름 · 브랜드명', 'text', 4);
-        tagEl(sec.querySelector('[data-f="profile_bio"]'), 'landing.block4.profile_bio', '4단 한 줄 소개', 'text', 4);
-        tagEl(sec.querySelector('[data-f="profile_quote"]') || sec.querySelector('[data-f="stat_highlight"]'), 'landing.block4.profile_quote', '4단 강조 문구', 'text', 4);
-        tagEl(sec.querySelector('.vslot-wrap, .vslot-box, .pe-editorial-visual-mask'), 'photos.block4', '4단 사진', 'photo', 4);
+        tagEl(sec.querySelector('[data-f="profile_bio"]'), 'landing.block4.profile_bio', '4단 소개', 'text', 4);
+        tagEl(sec.querySelector('[data-f="profile_quote"]'), 'landing.block4.profile_quote', '4단 인용문', 'text', 4);
+        tagEl(sec.querySelector('[data-f="stat_highlight"]'), 'landing.block4.stat_highlight', '4단 강조 문구', 'text', 4);
+        let badgesWrap = sec.querySelector('.trust-profile-badges');
+        if (!badgesWrap) {
+          const metaHost = sec.querySelector('.trust-profile-info') || sec.querySelector('.trust-wide-meta');
+          if (metaHost) {
+            badgesWrap = document.createElement('div');
+            badgesWrap.className = 'trust-profile-badges pe-inline-badges-empty';
+            badgesWrap.setAttribute('data-html2canvas-ignore', 'true');
+            metaHost.appendChild(badgesWrap);
+          }
+        }
         const badges = sec.querySelectorAll('.trust-profile-badge[data-badge-idx]');
         badges.forEach((bgEl, bi) => {
           const bIdx = bgEl.getAttribute('data-badge-idx') || String(bi);
-          tagEl(bgEl, 'landing.block4.profile_badges.' + bIdx, '4단 배지 ' + (Number(bIdx) + 1), 'text', 4);
+          tagEl(bgEl, 'landing.block4.profile_badges.' + bIdx, '4단 배지 ' + (Number(bIdx) + 1), 'badge', 4);
         });
+        if (badgesWrap && badges.length < 6) {
+          const addBtn = document.createElement('button');
+          addBtn.type = 'button';
+          addBtn.className = 'pe-inline-badge-add';
+          addBtn.setAttribute('data-pe-action', 'add-b4-badge');
+          addBtn.setAttribute('data-html2canvas-ignore', 'true');
+          addBtn.textContent = '+ 배지 추가';
+          badgesWrap.appendChild(addBtn);
+        }
+        tagEl(sec.querySelector('[data-f="rec1_title"]'), 'landing.block4.rec1_title', '4단 추천 카드 1 제목', 'text', 4);
+        tagEl(sec.querySelector('[data-f="rec1_body"]'), 'landing.block4.rec1_body', '4단 추천 카드 1 본문', 'text', 4);
+        tagEl(sec.querySelector('[data-f="rec2_title"]'), 'landing.block4.rec2_title', '4단 혜택 카드 2 제목', 'text', 4);
+        tagEl(sec.querySelector('[data-f="rec2_body"]'), 'landing.block4.rec2_body', '4단 혜택 카드 2 본문', 'text', 4);
+        sec.querySelectorAll('.trust-card-ico').forEach(ic => tagMemoEl(ic, 'design', '[4단 아이콘·디자인 요청] ', 4));
       } else if (step === 5) {
+        tagEl(sec.querySelector('.sec-eyebrow-txt'), 'landing.block5.eyebrow', '5단 상단 배지', 'text', 5);
+        tagEl(sec.querySelector('[data-f="sum_method"]'), 'landing.block5.sum_method', '5단 요약 · 신청 방식', 'text', 5);
+        tagEl(sec.querySelector('[data-f="sum_benefit"]'), 'landing.block5.sum_benefit', '5단 요약 · 제공 자료', 'text', 5);
+        tagEl(sec.querySelector('[data-f="sum_timing"]'), 'landing.block5.sum_timing', '5단 요약 · 안내 시점', 'text', 5);
         tagEl(sec.querySelector('[data-f="notice"]'), 'landing.block5.notice', '5단 안내 문구', 'text', 5);
         tagEl(sec.querySelector('[data-f="arrow_text"]'), 'landing.block5.arrow_text', '5단 하단 강조 문구', 'text', 5);
+        sec.querySelectorAll('.cue-row-ico, .lb-chev').forEach(ic => tagMemoEl(ic, 'design', '[5단 아이콘·디자인 요청] ', 5));
       }
     }
+    if (partnerActiveInlineKey) setPartnerActiveInlineTarget(partnerActiveInlineKey, { skipScroll: true });
   } catch (err) {}
 }
+const annotatePartnerPinTargets = annotatePartnerInlineTargets;
 
 function applyPartnerPinBadges(pinsObj) {
   if (!IS_PARTNER_PREVIEW_EMBED) return;
@@ -12659,12 +12809,15 @@ function applyPartnerPinBadges(pinsObj) {
   }
   try {
     document.querySelectorAll('.pe-iframe-pin-badge').forEach(b => b.remove());
-    document.querySelectorAll('[data-pin-target].has-pin-edit').forEach(el => el.classList.remove('has-pin-edit'));
+    document.querySelectorAll('.has-pin-edit').forEach(el => el.classList.remove('has-pin-edit'));
     const map = partnerPinMap || {};
     Object.keys(map).forEach(key => {
       const pinNum = Number(map[key]) || 0;
       if (!pinNum) return;
-      const el = document.querySelector('[data-pin-target="' + key.replace(/"/g, '') + '"]');
+      let el = document.querySelector('[data-pe-key="' + key.replace(/"/g, '') + '"]');
+      if (!el && key === 'landing.block4.profile_badges') {
+        el = document.querySelector('#lc [data-block-step="4"] .trust-profile-badges');
+      }
       if (!el) return;
       el.classList.add('has-pin-edit');
       const badge = document.createElement('span');
@@ -12677,36 +12830,167 @@ function applyPartnerPinBadges(pinsObj) {
   } catch (err) {}
 }
 
-function setPartnerPinEditMode(enabled, pinsObj) {
-  // V8.2: 불안정한 캔버스 점선 Pin-to-Edit 모드 폐기 (항상 순수 시뮬레이터 미리보기 유지)
+function setPartnerInlineEditSkin(enabled, pinsObj, activeKeyOpt) {
   if (!IS_PARTNER_PREVIEW_EMBED) return false;
-  partnerPinEditMode = false;
+  partnerInlineEditSkin = !!enabled;
+  partnerPinEditMode = partnerInlineEditSkin;
   if (document.body && document.body.classList) {
+    document.body.classList.toggle('is-inline-edit-skin', partnerInlineEditSkin);
     document.body.classList.remove('is-pin-edit-mode');
   }
   if (pinsObj && typeof pinsObj === 'object') {
     partnerPinMap = Object.assign({}, pinsObj);
   }
+  if (typeof activeKeyOpt === 'string') {
+    partnerActiveInlineKey = activeKeyOpt;
+  } else if (!partnerInlineEditSkin) {
+    partnerActiveInlineKey = '';
+  }
+  annotatePartnerInlineTargets();
+  applyPartnerPinBadges(partnerPinMap);
+  if (partnerInlineEditSkin && partnerActiveInlineKey) {
+    setPartnerActiveInlineTarget(partnerActiveInlineKey, { skipScroll: true });
+  }
+  return partnerInlineEditSkin;
+}
+
+function setPartnerPinEditMode(enabled, pinsObj) {
+  return setPartnerInlineEditSkin(enabled, pinsObj);
+}
+
+function setPartnerActiveInlineTarget(targetKey, opts) {
+  if (!IS_PARTNER_PREVIEW_EMBED) return false;
+  const o = opts || {};
+  partnerActiveInlineKey = String(targetKey || '').trim();
+  try {
+    document.querySelectorAll('.is-inline-focus').forEach(el => el.classList.remove('is-inline-focus'));
+    if (!partnerActiveInlineKey) return true;
+    let el = document.querySelector('[data-pe-key="' + partnerActiveInlineKey.replace(/"/g, '') + '"]');
+    if (!el && partnerActiveInlineKey === 'landing.block4.profile_badges') {
+      el = document.querySelector('#lc [data-block-step="4"] .trust-profile-badge') || document.querySelector('#lc [data-block-step="4"] .trust-profile-badges');
+    }
+    if (!el) return false;
+    el.classList.add('is-inline-focus');
+    if (!o.skipScroll && typeof el.getBoundingClientRect === 'function') {
+      const docTop = (document.documentElement && typeof document.documentElement.getBoundingClientRect === 'function')
+        ? (Number((document.documentElement.getBoundingClientRect() || {}).top) || 0) : 0;
+      const r = el.getBoundingClientRect() || {};
+      const top = Math.max(0, Math.round((Number(r.top) || 0) - docTop));
+      const height = Math.max(24, Math.round(Number(r.height) || 40));
+      if (typeof window !== 'undefined' && window.parent && window.parent !== window && typeof window.parent.postMessage === 'function') {
+        window.parent.postMessage({
+          type: 'GMT_PARTNER_INLINE_SCROLL_TO',
+          targetKey: partnerActiveInlineKey,
+          top,
+          height
+        }, getPartnerPreviewTargetOrigin());
+      }
+    }
+    return true;
+  } catch (err) {}
+  return false;
+}
+
+function applyPartnerLiveText(targetKey, nextVal) {
+  if (!IS_PARTNER_PREVIEW_EMBED) return false;
+  const key = String(targetKey || '').trim();
+  const val = String(nextVal === undefined || nextVal === null ? '' : nextVal);
+  if (!key) return false;
+  try {
+    const el = document.querySelector('[data-pe-key="' + key.replace(/"/g, '') + '"]');
+    if (!el) return false;
+    const savedBadge = el.querySelector('.pe-iframe-pin-badge');
+    if (key === 'landing.thumb_headline') {
+      if (S && S.t1) S.t1.headline = val;
+      el.innerHTML = formatTwoLineAccentHtml(val, 't-hl');
+      applyThumbnailAutoFitTypography();
+    } else if (key === 'landing.block1.title') {
+      el.innerHTML = formatTwoLineAccentHtml(val, 'hero-hl');
+      applyHeroAutoFitTypography();
+    } else if (key === 'landing.block2.bottom_quote') {
+      el.innerHTML = formatTwoLineAccentHtml(val, 'bridge-hl');
+    } else if (key === 'landing.block5.arrow_text') {
+      el.innerHTML = formatTwoLineAccentHtml(val.replace(/\uBCF4\uB77C\uC0C9\s*/g, ''), 'cta-hl');
+    } else if (key.indexOf('landing.block2.items.') === 0) {
+      const sepIdx = val.indexOf(' — ');
+      const colonIdx = (sepIdx === -1 && val.indexOf(': ') !== -1 && val.indexOf(': ') <= 18) ? val.indexOf(': ') : -1;
+      if (sepIdx !== -1) {
+        el.innerHTML = '<span class="pain-item-head">' + renderInlineEmphasisHtml(val.slice(0, sepIdx).trim(), true) + '</span>' +
+          '<span class="pain-item-sub">' + renderInlineEmphasisHtml(val.slice(sepIdx + 3).trim(), true) + '</span>';
+      } else if (colonIdx !== -1) {
+        el.innerHTML = '<span class="pain-item-head">' + renderInlineEmphasisHtml(val.slice(0, colonIdx).trim(), true) + '</span>' +
+          '<span class="pain-item-sub">' + renderInlineEmphasisHtml(val.slice(colonIdx + 2).trim(), true) + '</span>';
+      } else {
+        el.innerHTML = renderInlineEmphasisHtml(val, true);
+      }
+    } else if (key.indexOf('landing.block4.profile_badges.') === 0 || /\.eyebrow$/.test(key) || key === 'landing.block1.tag') {
+      el.textContent = val;
+    } else {
+      el.innerHTML = renderInlineEmphasisHtml(val, true);
+    }
+    if (savedBadge) el.appendChild(savedBadge);
+    schedulePartnerPreviewHeightSync(false);
+    return true;
+  } catch (err) {}
+  return false;
+}
+
+function postPartnerPickPhoto(slotKey, label) {
+  if (!IS_PARTNER_PREVIEW_EMBED || !slotKey) return false;
+  try {
+    if (typeof window !== 'undefined' && window.parent && window.parent !== window && typeof window.parent.postMessage === 'function') {
+      window.parent.postMessage({
+        type: 'GMT_PARTNER_PICK_PHOTO',
+        slotKey: String(slotKey),
+        label: String(label || slotKey)
+      }, getPartnerPreviewTargetOrigin());
+      return true;
+    }
+  } catch (err) {}
+  return false;
+}
+
+function postPartnerInlineMemoTap(memoKind, prefix, blockStep) {
+  if (!IS_PARTNER_PREVIEW_EMBED) return false;
+  try {
+    if (typeof window !== 'undefined' && window.parent && window.parent !== window && typeof window.parent.postMessage === 'function') {
+      window.parent.postMessage({
+        type: 'GMT_PARTNER_INLINE_MEMO_TAP',
+        memoKind: String(memoKind || 'design'),
+        label: '아이콘·디자인 요청',
+        prefix: String(prefix || ''),
+        blockStep: Number(blockStep) || 0
+      }, getPartnerPreviewTargetOrigin());
+      return true;
+    }
+  } catch (err) {}
   return false;
 }
 
 function postPartnerPinTap(targetEl) {
   if (!IS_PARTNER_PREVIEW_EMBED || !targetEl) return false;
-  const targetKey = targetEl.getAttribute('data-pin-target') || '';
+  const targetKey = targetEl.getAttribute('data-pe-key') || targetEl.getAttribute('data-pin-target') || '';
   if (!targetKey) return false;
-  const label = targetEl.getAttribute('data-pin-label') || targetKey;
-  const kind = targetEl.getAttribute('data-pin-kind') || 'text';
-  const blockStep = Number(targetEl.getAttribute('data-pin-step')) || 0;
+  const label = targetEl.getAttribute('data-pe-label') || targetEl.getAttribute('data-pin-label') || targetKey;
+  const kind = targetEl.getAttribute('data-pe-kind') || targetEl.getAttribute('data-pin-kind') || 'text';
+  const blockStep = Number(targetEl.getAttribute('data-pe-step') || targetEl.getAttribute('data-pin-step')) || 0;
   let currentValue = '';
-  if (kind === 'text') {
+  if (kind === 'text' || kind === 'badge') {
     const clone = targetEl.cloneNode(true);
-    clone.querySelectorAll('.pe-iframe-pin-badge, .li-del, .pain-check-num-pill, .sol-num-typo, .sol-node-col').forEach(n => n.remove());
-    currentValue = String(clone.textContent || '').trim();
+    clone.querySelectorAll('.pe-iframe-pin-badge, .pe-inline-photo-btn, .pe-inline-badge-add, .pe-inline-design-req-btn, .li-del, .pain-check-num-pill, .sol-num-typo, .sol-node-col').forEach(n => n.remove());
+    const head = clone.querySelector('.pain-item-head');
+    const sub = clone.querySelector('.pain-item-sub');
+    if (head && sub) {
+      currentValue = String(head.textContent || '').trim() + ' — ' + String(sub.textContent || '').trim();
+    } else {
+      currentValue = String(clone.textContent || '').trim();
+    }
   }
+  setPartnerActiveInlineTarget(targetKey);
   try {
     if (typeof window !== 'undefined' && window.parent && window.parent !== window && typeof window.parent.postMessage === 'function') {
       window.parent.postMessage({
-        type: 'GMT_PARTNER_PIN_TAP',
+        type: 'GMT_PARTNER_INLINE_TAP',
         targetKey,
         label,
         kind,
@@ -13054,15 +13338,28 @@ function handlePartnerPreviewMessage(e) {
     if (d.pins && typeof d.pins === 'object') {
       partnerPinMap = Object.assign({}, d.pins);
     }
-    partnerPinEditMode = false;
-    if (document.body && document.body.classList) {
-      document.body.classList.remove('is-pin-edit-mode');
+    if (typeof d.inlineEditSkin === 'boolean') {
+      partnerInlineEditSkin = !!d.inlineEditSkin;
+      partnerPinEditMode = partnerInlineEditSkin;
+      if (document.body && document.body.classList) {
+        document.body.classList.toggle('is-inline-edit-skin', partnerInlineEditSkin);
+        document.body.classList.remove('is-pin-edit-mode');
+      }
+    }
+    if (typeof d.activeKey === 'string') {
+      partnerActiveInlineKey = d.activeKey;
     }
     return renderPartnerPreviewCampaign(d.campaign);
   }
-  if (d.type === 'GMT_PARTNER_PIN_MODE') {
-    setPartnerPinEditMode(false, d.pins);
+  if (d.type === 'GMT_PARTNER_INLINE_EDIT_SKIN' || d.type === 'GMT_PARTNER_PIN_MODE') {
+    setPartnerInlineEditSkin(!!d.enabled, d.pins, typeof d.activeKey === 'string' ? d.activeKey : undefined);
     return true;
+  }
+  if (d.type === 'GMT_PARTNER_LIVE_TEXT' && d.targetKey) {
+    return applyPartnerLiveText(d.targetKey, d.value);
+  }
+  if (d.type === 'GMT_PARTNER_INLINE_FOCUS') {
+    return setPartnerActiveInlineTarget(d.targetKey || '', { skipScroll: !!d.skipScroll });
   }
   if (d.type === 'GMT_PARTNER_PREVIEW_PING_HEIGHT') {
     notifyPartnerPreviewHeight(true);
@@ -13100,6 +13397,64 @@ function init() {
       document.addEventListener('touchstart', notifyParentInteract, { passive: true });
       document.addEventListener('click', e => {
         notifyParentInteract();
+        const t = e && e.target;
+        if (partnerInlineEditSkin && t && typeof t.closest === 'function') {
+          const photoBtn = t.closest('.pe-inline-photo-btn');
+          if (photoBtn) {
+            if (e.preventDefault) e.preventDefault();
+            if (e.stopPropagation) e.stopPropagation();
+            postPartnerPickPhoto(photoBtn.getAttribute('data-pe-photo-slot') || '', photoBtn.getAttribute('data-pe-photo-label') || '');
+            return;
+          }
+          const addBadgeBtn = t.closest('.pe-inline-badge-add, [data-pe-action="add-b4-badge"]');
+          if (addBadgeBtn) {
+            if (e.preventDefault) e.preventDefault();
+            if (e.stopPropagation) e.stopPropagation();
+            try {
+              if (window.parent && window.parent !== window && typeof window.parent.postMessage === 'function') {
+                window.parent.postMessage({
+                  type: 'GMT_PARTNER_INLINE_TAP',
+                  targetKey: 'landing.block4.profile_badges.__new__',
+                  label: '4단 새 배지 추가',
+                  kind: 'badge_add',
+                  blockStep: 4,
+                  currentValue: ''
+                }, getPartnerPreviewTargetOrigin());
+              }
+            } catch (err) {}
+            return;
+          }
+          const textTarget = t.closest('[data-pe-key]');
+          if (textTarget && textTarget.getAttribute('data-pe-kind') !== 'photo') {
+            if (e.preventDefault) e.preventDefault();
+            if (e.stopPropagation) e.stopPropagation();
+            postPartnerPinTap(textTarget);
+            return;
+          }
+          const photoSlot = t.closest('[data-pe-photo-slot]');
+          if (photoSlot) {
+            if (e.preventDefault) e.preventDefault();
+            if (e.stopPropagation) e.stopPropagation();
+            const sk = photoSlot.getAttribute('data-pe-photo-slot') || '';
+            postPartnerPickPhoto(sk, photoSlot.getAttribute('data-pe-label') || sk);
+            return;
+          }
+          const memoTarget = t.closest('[data-pe-memo-kind]');
+          if (memoTarget) {
+            if (e.preventDefault) e.preventDefault();
+            if (e.stopPropagation) e.stopPropagation();
+            postPartnerInlineMemoTap(
+              memoTarget.getAttribute('data-pe-memo-kind') || 'design',
+              memoTarget.getAttribute('data-pe-memo-prefix') || '',
+              Number(memoTarget.getAttribute('data-pe-step')) || 0
+            );
+            return;
+          }
+          if (partnerThumbOnlyMode) {
+            if (e.preventDefault) e.preventDefault();
+            return;
+          }
+        }
         if (partnerThumbOnlyMode) {
           try {
             if (window.parent && window.parent !== window && typeof window.parent.postMessage === 'function') {
@@ -13108,7 +13463,6 @@ function init() {
           } catch (err) {}
           return;
         }
-        const t = e && e.target;
         if (!t || typeof t.closest !== 'function') return;
         const jumpBtn = t.closest('[data-pe-jump-edit]');
         if (jumpBtn) {
@@ -13151,8 +13505,15 @@ function init() {
       postPartnerPreviewJumpEdit,
       postPartnerPreviewScrollPhone,
       setPartnerPinEditMode,
+      setPartnerInlineEditSkin,
+      isInlineEditSkinActive: () => !!partnerInlineEditSkin,
       annotatePartnerPinTargets,
+      annotatePartnerInlineTargets,
       applyPartnerPinBadges,
+      setPartnerActiveInlineTarget,
+      applyPartnerLiveText,
+      postPartnerPickPhoto,
+      postPartnerInlineMemoTap,
       postPartnerPinTap,
       postPartnerSimApplyClick,
       notifyPartnerPreviewHeight,

@@ -497,7 +497,7 @@ async function run() {
   assert(!bannedRe.test(backendSrc + magnifierSrc + engineSrc + botHtml + lbHtml), '0 forbidden Kakao Alimtalk terms across all files');
   assert(!/AIzaSy[A-Za-z0-9_-]{20,}/.test(botHtml) && !/AIzaSy[A-Za-z0-9_-]{20,}/.test(engineSrc), '0 hardcoded GEMINI_API_KEY in public HTML/JS');
   assert(botHtml.includes('gemini-3.8-flash') && lbHtml.includes('gemini-3.8-flash'), 'Default AI model remains gemini-3.8-flash');
-  assert(lbHtml.includes('고마워톡 조종석 <small>V8.2</small>') && lbHtml.includes('🚀 V8.2 375px 실물 미리보기'), 'LandingBuilder.html cockpit badge synced to V8.1');
+  assert(lbHtml.includes('고마워톡 조종석 <small>V8.4</small>') && lbHtml.includes('🚀 V8.4 375px 실물 미리보기'), 'LandingBuilder.html cockpit badge synced to V8.4');
 
   let syntaxOk = true;
   try {
@@ -735,48 +735,49 @@ async function run() {
   bot.ST.selfEdit.originalDraft = JSON.parse(JSON.stringify(campJson));
   bot.BOT.renderPartnerSelfEditor();
 
-  // ── [3] 과제 3: V8.2 구역 수정 바텀시트 · 4단 배지 3중 동기화 · 칩 바구니/원복 · 확인 팝업 차감 고지 ──
-  logs.push('\n[3] Task 3: V8.2 Section Edit Sheet, 4-Badge 3-Path Sync, Chip Tray Undo & Submit Confirm Modal');
-  // Post-setting confirmed with 0 edits -> hide main CTA, show single step-synced section edit button
+  // ── [3] 과제 3: V8.4 실물 인라인 편집 스킨 · 4단 배지 3중 동기화 · 칩 바구니/원복 · 확인 팝업 차감 고지 ──
+  logs.push('\n[3] Task 3: V8.4 Real-Design Inline Edit Skin, 4-Badge 3-Path Sync, Chip Tray Undo & Submit Confirm Modal');
+  // Post-setting confirmed with 0 edits -> hide main CTA, show single [✏️ 이 화면 수정하기] button
   bot.ST.selfEdit.rowMeta = Object.assign({}, getRes.rowMeta, { settingConfirmed: true, settingStatus: '결제·세팅요청' });
   bot.ST.selfEdit.policy = bot.PartnerEdit.evaluateRevisionPolicy(bot.ST.selfEdit.rowMeta);
   bot.BOT.goPartnerSimStep('step2_landing');
   bot.BOT.updatePartnerSmartCta();
   assert(
     bot.elMap['btn-pe-smart-cta'].hidden === true &&
-    bot.elMap['btn-pe-section-edit'].textContent === '✏️ 신청페이지 수정' &&
-    !bot.elMap['btn-pe-section-edit'].textContent.includes('1회 차감'),
-    'Post-setting with 0 edits hides black CTA and shows single [✏️ 신청페이지 수정] without (1회 차감)'
+    bot.elMap['btn-pe-inline-edit-toggle'].textContent === '✏️ 이 화면 수정하기' &&
+    !bot.elMap['btn-pe-inline-edit-toggle'].textContent.includes('1회 차감'),
+    'Post-setting with 0 edits hides black CTA and shows single [✏️ 이 화면 수정하기] without (1회 차감)'
   );
 
-  // Open Section Edit Sheet on Step 2 Block 4 -> verify sheet opens cleanly
+  // Activate V8.4 Inline Edit Skin -> verify banner & iframe sync
   bot.ST.selfEdit.mirrorReady = true;
-  bot.BOT.openSectionEditSheet({ step: 'step2_landing', blockStep: 4 });
+  bot.BOT.setPartnerInlineEditSkin(true);
   assert(
-    bot.BOT.PE_SHEET_STATE.open === true &&
-    bot.elMap['pe-section-edit-sheet'].hidden === false &&
-    bot.elMap['pe-section-sheet-body'].innerHTML.includes('landing.block4.profile_badges'),
-    'Section Edit Sheet opens for Step 2 Block 4 with 4단 badges field'
+    bot.BOT.PE_INLINE_STATE.enabled === true &&
+    bot.elMap['pe-inline-edit-banner'].hidden === false,
+    'V8.4 Inline Edit Skin activates cleanly with slim top guide banner'
   );
 
   const lbEmb = loadLandingBuilderEmbedV81Sandbox();
-  lbEmb.dispatchMessage('https://anoanong-bot.github.io', { type: 'GMT_PARTNER_PREVIEW_RENDER', campaign: campJson, landingOnly: true, thumbOnly: false });
+  lbEmb.dispatchMessage('https://anoanong-bot.github.io', { type: 'GMT_PARTNER_PREVIEW_RENDER', campaign: campJson, landingOnly: true, thumbOnly: false, inlineEditSkin: true });
   assert(
     lbEmb.doc.body.classList.contains('is-landing-step-only') &&
+    lbEmb.doc.body.classList.contains('is-inline-edit-skin') &&
     !lbEmb.doc.body.classList.contains('is-pin-edit-mode'),
-    'LandingBuilder embed receives landingOnly flag cleanly with Pin-Edit dotted mode abolished'
+    'LandingBuilder embed receives landingOnly & inlineEditSkin flags cleanly'
   );
 
-  // Apply 4단 badge edit via Section Edit Sheet -> 3-path sync + chip ①
-  bot.BOT.PE_SHEET_STATE.pendingValues['landing.block4.profile_badges'] = '대한민국 브랜딩 대표 강사\n누적 컨설팅 500건';
-  bot.BOT.applySectionEditSheet();
+  // Apply 4단 badge edit via Live Field Dock -> 3-path sync + chip ①
+  bot.BOT.openLiveFieldDock('landing.block4.profile_badges.0', { kind: 'badge', label: '4단 배지 1' });
+  bot.elMap['pe-dock-input-single'].value = '대한민국 브랜딩 대표 강사';
+  bot.BOT.applyLiveFieldDock();
   const liveAfterBadge = bot.BOT.buildLivePartnerPreviewCampaign();
   assert(
-    bot.elMap['pe-section-edit-sheet'].hidden === true &&
+    bot.elMap['pe-live-field-dock'].hidden === true &&
     liveAfterBadge.tab1_landing.section4_trust.profile.badges[0] === '대한민국 브랜딩 대표 강사' &&
     liveAfterBadge.tab2_landing_content.blocks_1000px[3].profile.badges[0] === '대한민국 브랜딩 대표 강사' &&
     liveAfterBadge.tab2_landing_content.blocks_1000px[3].profile_badges[0] === '대한민국 브랜딩 대표 강사',
-    'Applying 4단 badges in section edit sheet updates ALL 3 JSON paths & live preview immediately'
+    'Applying 4단 badge edit in live field dock updates ALL 3 JSON paths & live preview immediately'
   );
 
   // Add second edit (2단 제목) -> chips ① & ② appear

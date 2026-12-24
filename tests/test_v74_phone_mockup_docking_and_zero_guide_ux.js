@@ -475,9 +475,9 @@ async function run() {
   // ── [4][5][6] 런타임: V8.1 4단계 시뮬레이터 · Pin-to-Edit 토글 · 데모 카카오 1초 로그인 바텀시트 ──
   logs.push('\n[4-6] Runtime: V8.1 2-Button Footer, Pin-Edit Toggle, Docking & Demo Kakao 1s Login Sheet');
   assert(
-    botLf.includes('id="btn-pe-section-edit"') &&
+    botLf.includes('id="btn-pe-inline-edit-toggle"') &&
     botLf.includes('id="btn-pe-sim-reset"'),
-    'V8.2 상단 [↻ 처음부터] 및 하단 단계 연동 [✏️ 구역 수정] 버튼 존재'
+    'V8.4 상단 [↻ 처음부터] 및 하단 [✏️ 이 화면 수정하기] 버튼 존재'
   );
 
   const botSb = loadInterviewBotSandbox();
@@ -504,10 +504,10 @@ async function run() {
   botSb.sandbox.updatePartnerSmartCta();
   botSb.sandbox.syncPartnerGmtPreviewBar();
   assert(
-    E['btn-pe-section-edit'].hidden === false &&
-    E['btn-pe-section-edit'].textContent === '✏️ 신청페이지 수정' &&
+    E['btn-pe-inline-edit-toggle'].hidden === false &&
+    E['btn-pe-inline-edit-toggle'].textContent === '✏️ 이 화면 수정하기' &&
     E['btn-pe-smart-cta'].textContent === '이대로 세팅 요청하기',
-    '비수정(!isDirty): 하단 2버튼 [✏️ 신청페이지 수정] + [이대로 세팅 요청하기] 병렬 노출'
+    '비수정(!isDirty): 하단 2버튼 [✏️ 이 화면 수정하기] + [이대로 세팅 요청하기] 병렬 노출'
   );
   assert(E['pe-gmt-preview-bar-wrap'].hidden === false && E['pe-gmt-preview-bar'].hidden === false, '② 신청페이지에서 스마트폰 하단 베젤 노출');
 
@@ -524,10 +524,10 @@ async function run() {
   const dockSt = botSb.sandbox.syncPartnerGmtPreviewBarPosition();
   assert(dockSt === 'docked' && !E['pe-gmt-preview-bar-wrap'].classList.contains('is-floating-hidden'), '5단 하단 도킹 상태에서 스마트폰 하단 베젤 100% 표시');
 
-  // 하단 '✏️ 신청페이지 수정' 클릭 -> 구역 수정 바텀시트 오픈
-  E['btn-pe-section-edit'].click();
-  assert(botSb.sandbox.PE_SHEET_STATE.open === true && E['pe-section-edit-sheet'].hidden === false, '#btn-pe-section-edit 클릭 시 즉시 구역 수정 바텀시트 오픈');
-  botSb.sandbox.closeSectionEditSheet();
+  // 하단 '✏️ 이 화면 수정하기' 클릭 -> 제자리 인라인 편집 스킨 활성
+  E['btn-pe-inline-edit-toggle'].click();
+  assert(botSb.sandbox.PE_INLINE_STATE.enabled === true && E['pe-inline-edit-banner'].hidden === false, '#btn-pe-inline-edit-toggle 클릭 시 제자리 인라인 편집 스킨 활성');
+  botSb.sandbox.setPartnerInlineEditSkin(false);
 
   // 수정 발생 시 '수정 요청하기 (1곳)' 전환 (버튼에 1회 차감 미노출)
   botSb.sandbox.recordPinEditChange('landing.admin_title', '수정된 타이틀', { label: '기본 제목', kind: 'text' });
@@ -575,7 +575,7 @@ async function run() {
   assert(!/AIzaSy[A-Za-z0-9_-]{20,}/.test(botHtml), 'InterviewBot.html 공개 파일 API 키 노출 0건');
   assert(!/gemini-(1\.5|2\.0|2\.5)(?!-[a-z0-9-]*image)/i.test(botHtml + lbHtml + engSrc), '구형 Gemini 1.5/2.0/2.5 텍스트 모델 참조 0건');
   assert(!/`/.test(readUtf8('Backend_Proxy.gs')) && !/`/.test(readUtf8('Sheet_ControlTower_Magnifier.gs')), '.gs 백틱 0건');
-  assert(lbHtml.includes('<small>V8.2</small>'), 'V7.5 badge');
+  assert(lbHtml.includes('<small>V8.4</small>'), 'V8.4 badge');
 
   logs.push('\n=== V7.4 SUMMARY: ' + pass + ' PASS / ' + fail + ' FAIL ===');
   console.log(logs.join('\n'));

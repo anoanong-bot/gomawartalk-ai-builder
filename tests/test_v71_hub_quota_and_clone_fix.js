@@ -530,7 +530,7 @@ function createInterviewBotSandbox(tossOverrides) {
     Error,
     URLSearchParams,
     URL,
-    AbortController,
+    AbortController: (typeof AbortController !== 'undefined') ? AbortController : function MockAbortController() { this.signal = { aborted: false }; this.abort = () => { this.signal.aborted = true; }; },
     encodeURIComponent,
     decodeURIComponent,
     parseInt,
@@ -989,9 +989,9 @@ async function run() {
   assert(!/AIza[0-9A-Za-z_-]{30,}/.test(botHtml),
     'InterviewBot.html exposes ZERO hardcoded Gemini API keys');
   assert(
-    lbHtml.includes('고마워톡 조종석 <small>V8.2</small>') &&
-    lbHtml.includes('🚀 V8.2 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'),
-    'LandingBuilder.html cockpit version badge and subtitle updated to V7.1'
+    lbHtml.includes('고마워톡 조종석 <small>V8.4</small>') &&
+    lbHtml.includes('🚀 V8.4 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'),
+    'LandingBuilder.html cockpit version badge and subtitle updated to V8.4'
   );
 
   logs.push('\n=== V7.1 SUMMARY: ' + pass + ' PASS / ' + fail + ' FAIL ===');

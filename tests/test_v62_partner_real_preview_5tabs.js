@@ -689,12 +689,12 @@ async function run() {
   assert(sbEdit.iframeEl.style.height === '2480px' && sbEdit.elMap['pe-mirror-loading'].hidden === true,
     'GMT_PARTNER_PREVIEW_HEIGHT auto-expands iframe height (2480px) & hides loading indicator (0 double scroll)');
 
-  // V8.2 Section Edit Sheet + Live Draft Render to Mirror
+  // V8.4 Real-Design Inline Edit Skin + Live Field Dock + Mirror Render
   sbEdit.BOT.goPartnerSimStep('step2_landing');
-  sbEdit.BOT.openSectionEditSheet({ step: 'step2_landing', blockStep: 1 });
-  assert(sbEdit.BOT.PE_SHEET_STATE.open === true && sbEdit.elMap['pe-section-edit-sheet'].hidden === false,
-    'V8.2 Section Edit Sheet opens cleanly for Step 2 (② 신청페이지)');
-  sbEdit.BOT.closeSectionEditSheet();
+  sbEdit.BOT.setPartnerInlineEditSkin(true);
+  assert(sbEdit.BOT.PE_INLINE_STATE.enabled === true && sbEdit.elMap['pe-inline-edit-banner'].hidden === false,
+    'V8.4 Inline Edit Skin activates cleanly for Step 2 (② 신청페이지)');
+  sbEdit.BOT.setPartnerInlineEditSkin(false);
   assert(sbEdit.elMap['pe-sec-landing'].innerHTML.includes('1단 · 첫 화면') &&
          sbEdit.elMap['pe-sec-landing'].innerHTML.includes('5단 · 신청 안내') &&
          sbEdit.elMap['pe-sec-landing'].innerHTML.includes('data-pe-photo-slot="thumb"'),

@@ -8767,6 +8767,7 @@
     map['landing.block1.spec_2'] = peCleanStr(b1.spec_2 || '');
     map['landing.block1.spec_3'] = peCleanStr(b1.spec_3 || '');
 
+    map['landing.block2.eyebrow'] = peCleanStr(b2.eyebrow || '');
     map['landing.block2.title'] = peCleanStr(b2.title || '');
     var b2Items = Array.isArray(b2.items) ? b2.items : [];
     for (var i2 = 0; i2 < b2Items.length; i2++) {
@@ -8777,6 +8778,7 @@
     map['landing.block2.lead'] = peCleanStr(b2.lead || '');
     map['landing.block2.bottom_quote'] = peCleanStr(b2.bottom_quote || '');
 
+    map['landing.block3.eyebrow'] = peCleanStr(b3.eyebrow || '');
     map['landing.block3.title'] = peCleanStr(b3.title || '');
     var b3Points = Array.isArray(b3.points) ? b3.points : [];
     for (var i3 = 0; i3 < b3Points.length; i3++) {
@@ -8785,6 +8787,7 @@
       map['landing.block3.points[' + i3 + ']'] = peCleanStr(pt3Val);
     }
 
+    map['landing.block4.eyebrow'] = peCleanStr(b4.eyebrow || '');
     map['landing.block4.title'] = peCleanStr(b4.title || '');
     map['landing.block4.profile_name'] = peCleanStr(prof.name || '');
     map['landing.block4.profile_role'] = peCleanStr(prof.role || '');
@@ -8807,6 +8810,7 @@
     map['landing.block4.rec2_title'] = peCleanStr(b4.rec2_title || '');
     map['landing.block4.rec2_body'] = peCleanStr(b4.rec2_body || '');
 
+    map['landing.block5.eyebrow'] = peCleanStr(b5.eyebrow || '');
     map['landing.block5.notice'] = peCleanStr(b5.notice || '');
     map['landing.block5.arrow_text'] = peCleanStr(b5.arrow_text || '');
     map['landing.block5.sum_method'] = peCleanStr(b5.sum_method || '');
@@ -9099,6 +9103,7 @@
         });
       }
       if (L.block2 && typeof L.block2 === 'object') {
+        if (L.block2.eyebrow !== undefined) b2.eyebrow = cleanVal(L.block2.eyebrow);
         if (L.block2.title !== undefined) b2.title = cleanVal(L.block2.title);
         if (Array.isArray(L.block2.items)) {
           var prevB2Items = Array.isArray(b2.items) ? b2.items : [];
@@ -9116,10 +9121,12 @@
         if (L.block2.bottom_quote !== undefined) b2.bottom_quote = cleanVal(L.block2.bottom_quote);
       }
       if (L.block3 && typeof L.block3 === 'object') {
+        if (L.block3.eyebrow !== undefined) b3.eyebrow = cleanVal(L.block3.eyebrow);
         if (L.block3.title !== undefined) b3.title = cleanVal(L.block3.title);
         if (Array.isArray(L.block3.points)) b3.points = L.block3.points.map(function (x) { return cleanVal(x); }).filter(Boolean);
       }
       if (L.block4 && typeof L.block4 === 'object') {
+        if (L.block4.eyebrow !== undefined) b4.eyebrow = cleanVal(L.block4.eyebrow);
         if (L.block4.title !== undefined) b4.title = cleanVal(L.block4.title);
         if (!b4.profile || typeof b4.profile !== 'object') b4.profile = { name: '', role: '', badges: [], bio: '', quote: '' };
         if (L.block4.profile_name !== undefined) b4.profile.name = cleanVal(L.block4.profile_name);
@@ -9127,7 +9134,7 @@
         if (L.block4.profile_bio !== undefined) b4.profile.bio = cleanVal(L.block4.profile_bio);
         if (L.block4.profile_quote !== undefined) b4.profile.quote = cleanVal(L.block4.profile_quote);
         if (Array.isArray(L.block4.profile_badges)) {
-          var nextBadges = L.block4.profile_badges.map(function (x) { return cleanVal(x); }).filter(Boolean);
+          var nextBadges = L.block4.profile_badges.map(function (x) { return cleanVal(x); }).filter(Boolean).slice(0, 6);
           b4.profile.badges = nextBadges.slice();
           b4.profile_badges = nextBadges.slice();
           if (!out.tab1_landing || typeof out.tab1_landing !== 'object') out.tab1_landing = {};
@@ -9148,7 +9155,7 @@
         });
       }
       if (L.block5 && typeof L.block5 === 'object') {
-        ['notice', 'arrow_text', 'sum_method', 'sum_benefit', 'sum_timing', 'sum_notice'].forEach(function (f) {
+        ['eyebrow', 'notice', 'arrow_text', 'sum_method', 'sum_benefit', 'sum_timing', 'sum_notice'].forEach(function (f) {
           if (L.block5[f] !== undefined) b5[f] = cleanVal(L.block5[f]);
         });
       }
@@ -9354,6 +9361,100 @@
     }
     return out;
   }
+
+  // V8.4: 실물 미노출 유령 항목(Zero Ghost Fields) 차단 규칙 & 가시 편집 키 추출기
+  PARTNER_EDIT.GHOST_FIELDS = [
+    'landing.thumb_badge',
+    'landing.thumb_subtext',
+    'landing.block2.lead',
+    'landing.block4.profile_role',
+    'landing.block5.sum_notice'
+  ];
+
+  PARTNER_EDIT.isGhostEditableField = function (fieldKey) {
+    var k = PARTNER_EDIT.normalizePartnerDiffPath(fieldKey);
+    if (!k) return false;
+    return PARTNER_EDIT.GHOST_FIELDS.indexOf(k) !== -1;
+  };
+
+  PARTNER_EDIT.getVisibleEditableKeys = function (campaignJson) {
+    var d = (campaignJson && typeof campaignJson === 'object') ? campaignJson : {};
+    var t1 = d.tab1_basic_settings || {};
+    var t1L = d.tab1_landing || {};
+    var thumb = t1.thumbnail_500x280 || {};
+    var t2 = d.tab2_landing_content || {};
+    var blocks = Array.isArray(t2.blocks_1000px) ? t2.blocks_1000px : (Array.isArray(t2.blocks) ? t2.blocks : []);
+    var getBlock = function (step) {
+      for (var i = 0; i < blocks.length; i++) {
+        if (blocks[i] && Number(blocks[i].step) === step) return blocks[i];
+      }
+      return blocks[step - 1] || {};
+    };
+    var b1 = getBlock(1), b2 = getBlock(2), b3 = getBlock(3), b4 = getBlock(4), b5 = getBlock(5);
+    var prof = (b4.profile && typeof b4.profile === 'object') ? b4.profile : {};
+    var keys = [];
+    // ① 고객 유입 (thumb_badge, apply_btn_text 제외!)
+    if (thumb.show_visual !== false) keys.push('photos.thumb');
+    keys.push('landing.thumb_headline', 'landing.admin_title', 'landing.description');
+    // ② 신청페이지 1~5단 실제 가시 요소만
+    if (b1.show_visual !== false) keys.push('photos.block1');
+    keys.push('landing.block1.tag', 'landing.block1.title', 'landing.block1.subtitle', 'landing.block1.spec_1', 'landing.block1.spec_2', 'landing.block1.spec_3');
+    keys.push('landing.block2.eyebrow', 'landing.block2.title');
+    var b2Items = Array.isArray(b2.items) ? b2.items : [];
+    for (var i2 = 0; i2 < b2Items.length; i2++) keys.push('landing.block2.items.' + i2);
+    keys.push('landing.block2.bottom_quote');
+    if (b3.show_visual !== false) keys.push('photos.block3');
+    keys.push('landing.block3.eyebrow', 'landing.block3.title');
+    var b3Pts = Array.isArray(b3.points) ? b3.points : [];
+    for (var i3 = 0; i3 < b3Pts.length; i3++) keys.push('landing.block3.points.' + i3);
+    if (b4.show_visual !== false) keys.push('photos.block4');
+    keys.push('landing.block4.eyebrow', 'landing.block4.title');
+    var isProfileCard = (b4.layout === 'profile_card');
+    var pfName = peCleanStr(prof.name || '');
+    var pfBio = peCleanStr(prof.bio || '');
+    var s4Prof = (t1L.section4_trust && t1L.section4_trust.profile) || {};
+    var pBadges = Array.isArray(prof.badges) && prof.badges.length
+      ? prof.badges
+      : (Array.isArray(b4.profile_badges) && b4.profile_badges.length ? b4.profile_badges : (Array.isArray(s4Prof.badges) ? s4Prof.badges : []));
+    var cleanedBadges = pBadges.map(function (x) { return peCleanStr(x); }).filter(Boolean).slice(0, 6);
+    if (isProfileCard) {
+      if (pfName || (d.partner_info && (d.partner_info.owner_name || d.partner_info.channel_name))) keys.push('landing.block4.profile_name');
+      for (var ib1 = 0; ib1 < cleanedBadges.length; ib1++) keys.push('landing.block4.profile_badges.' + ib1);
+      if (pfBio) keys.push('landing.block4.profile_bio');
+      var cardQuote = peCleanStr(prof.quote || b4.stat_highlight || '');
+      if (cardQuote && cardQuote !== pfBio) keys.push('landing.block4.profile_quote');
+    } else {
+      if (pfName) keys.push('landing.block4.profile_name');
+      for (var ib2 = 0; ib2 < cleanedBadges.length; ib2++) keys.push('landing.block4.profile_badges.' + ib2);
+      if (pfBio) keys.push('landing.block4.profile_bio');
+      if (peCleanStr(b4.stat_highlight || prof.quote || '')) keys.push('landing.block4.stat_highlight');
+    }
+    keys.push('landing.block4.rec1_title', 'landing.block4.rec1_body', 'landing.block4.rec2_title', 'landing.block4.rec2_body');
+    keys.push('landing.block5.eyebrow', 'landing.block5.sum_method', 'landing.block5.sum_benefit', 'landing.block5.sum_timing', 'landing.block5.notice', 'landing.block5.arrow_text');
+    // ② 신청페이지 하단 보라색 신청 버튼
+    keys.push('landing.apply_btn_text');
+    // ③ 신청폼
+    var t3 = d.tab3_application_form || d.tab2_application_form || {};
+    var qs = Array.isArray(t3.questions) ? t3.questions : [];
+    if (qs.length > 0) {
+      keys.push('form.form_title', 'form.form_guide_text');
+      qs.forEach(function (q, qi) {
+        if (!q) return;
+        keys.push('form.questions.' + qi + '.question_text');
+        var opts = Array.isArray(q.options) ? q.options : [];
+        opts.forEach(function (op, oi) { keys.push('form.questions.' + qi + '.options.' + oi); });
+      });
+    }
+    // ④ 메시지 시리즈 #{변수}
+    var alimSlots = PARTNER_EDIT.extractAlimtalkSlots(d);
+    alimSlots.forEach(function (sl) {
+      (sl.variableNames || []).forEach(function (vn) {
+        var k = sl.slotId === 'tab3' ? ('alimtalk.tab3.' + vn) : ('alimtalk.' + sl.scope + '.' + sl.msgIndex + '_' + sl.branchIndex + '.' + vn);
+        keys.push(k);
+      });
+    });
+    return keys;
+  };
 
   PARTNER_EDIT.normalizeSection2PainPatch = normalizeSection2PainPatch;
   if (typeof global !== 'undefined' && global.RagInterviewEngine) {

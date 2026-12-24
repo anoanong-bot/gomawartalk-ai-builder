@@ -690,23 +690,27 @@ async function run() {
   assert(h.ST.quota.tier === 'Pro' && h.ST.quota.remaining === 8 && h.ST.user.channelName === '고마워톡본사',
     'Admin global ST.quota (Pro, 8 remaining) and ST.user.channelName are NOT overwritten by target partner Starter state');
 
-  // Interactive experience: Preview -> Edit switch + typing updates Smart CTA
+  // Interactive experience: Pin-Edit toggle + editing updates Smart CTA
   assert(h.elMap['btn-pe-smart-cta'].textContent === '이대로 세팅 요청' || h.elMap['btn-pe-smart-cta'].textContent === '이대로 세팅 요청하기',
-    'Initial Smart CTA matches target partner unedited draft state (이대로 세팅 요청)');
-  h.BOT.setPartnerEditViewMode('edit');
-  assert(h.ST.selfEdit.viewMode === 'edit', 'Admin can freely switch 보기 -> 수정 mode');
-  h.elMap['pe-admin-title'].value = '운영자 체험 수정 입력';
-  h.BOT.syncPartnerSelfEditDirtyState();
-  assert(h.elMap['btn-pe-smart-cta'].textContent === '수정 요청 (무료 2회)',
-    'Typing in admin preview updates Smart CTA using target partner remaining free revisions (무료 2회 남음)');
+    'Initial Smart CTA matches target partner unedited draft state (이대로 세팅 요청하기)');
+  h.BOT.togglePartnerPinEditMode(true);
+  assert(h.BOT.PE_PIN_STATE.enabled === true, 'Admin can freely toggle Pin-Edit mode for inspection');
+  h.BOT.recordPinEditChange('landing.admin_title', '운영자 체험 수정 입력', { label: '썸네일 제목', kind: 'text' });
+  assert(h.elMap['btn-pe-smart-cta'].textContent === '수정 요청하기 (1곳)',
+    'Pin edit in admin preview updates Smart CTA to [수정 요청하기 (1곳)] without (1회 차감)');
 
-  // Clicking Smart CTA: 0 network calls + single-button modal
+  // Clicking Smart CTA opens confirm modal with read-only lock notice, and clicking submit blocks with 0 network calls
   const netCallsBeforeClick = h.proxyCalls.length;
   const ctaClickRes = h.BOT.handlePartnerSmartCtaClick();
-  assert(ctaClickRes && ctaClickRes.blocked === 'ADMIN_READONLY_PREVIEW' && ctaClickRes.modalOpened === true,
-    'Clicking #btn-pe-smart-cta in adminPreview mode is blocked locally');
+  assert(ctaClickRes && ctaClickRes.modalOpened === true &&
+    h.elMap['pe-submit-confirm-modal'].hidden === false &&
+    h.elMap['pe-confirm-policy-box'].textContent.includes('운영자 읽기·체험 모드'),
+    'Clicking #btn-pe-smart-cta in adminPreview opens confirm modal with read-only lock notice');
+  const submitBlockedRes = await h.BOT.executePartnerRevisionSubmit();
+  assert(submitBlockedRes && submitBlockedRes.blocked === 'ADMIN_READONLY_PREVIEW' && submitBlockedRes.modalOpened === true,
+    'Attempting submit in adminPreview mode is blocked locally with ADMIN_READONLY_PREVIEW');
   assert(h.proxyCalls.length === netCallsBeforeClick,
-    'Zero network calls sent when clicking #btn-pe-smart-cta in adminPreview mode');
+    'Zero network calls sent when attempting submit in adminPreview mode');
   assert(h.elMap['pe-paid-confirm-modal'].hidden === false &&
     h.elMap['pe-modal-title'].textContent === '운영자 읽기·체험 전용 모드' &&
     h.elMap['pe-modal-desc'].textContent.includes('PC 조종석에서 반영해 주세요') &&
@@ -739,8 +743,8 @@ async function run() {
   assert(!bannedRe.test(backendSrc) && !bannedRe.test(magnifierSrc) && !bannedRe.test(botHtml) && !bannedRe.test(lbHtml),
     'Zero forbidden words across Backend_Proxy.gs, Sheet_ControlTower_Magnifier.gs, InterviewBot.html, LandingBuilder.html');
   assert(!/AIza[0-9A-Za-z\-_]{30,}/.test(botHtml), 'Zero hardcoded Gemini API keys in public InterviewBot.html');
-  assert(lbHtml.includes('고마워톡 조종석 <small>V8.0</small>') &&
-    lbHtml.includes('🚀 V8.0 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'),
+  assert(lbHtml.includes('고마워톡 조종석 <small>V8.1</small>') &&
+    lbHtml.includes('🚀 V8.1 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'),
     'LandingBuilder.html cockpit version badge and secondary hint updated to V7.4');
 
   // Syntax check on Backend_Proxy.gs, Sheet_ControlTower_Magnifier.gs, InterviewBot.html inline script

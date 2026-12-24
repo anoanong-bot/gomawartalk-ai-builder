@@ -459,7 +459,9 @@ function createInterviewBotSandbox(mockFetchHandler) {
     'pe-preview-tab2', 'pe-edit-tab2', 'pe-preview-tab3', 'pe-edit-tab3', 'pe-preview-tab4', 'pe-edit-tab4', 'pe-preview-tab5', 'pe-edit-tab5',
     'pe-sec-landing', 'pe-sec-photos', 'pe-sec-form', 'pe-sec-alim-tab3', 'pe-sec-alim-tab4', 'pe-sec-alim-tab5',
     'pe-photo-file-input', 'pe-memo-accordion', 'btn-pe-memo-toggle', 'pe-memo-written-badge', 'pe-memo-acc-body', 'pe-additional-memo',
-    'pe-bottom-action-bar', 'btn-pe-smart-cta',
+    'pe-bottom-action-bar', 'btn-pe-pin-toggle', 'btn-pe-smart-cta', 'btn-pe-sim-reset',
+    'pe-pin-guide-bar', 'pe-step-inflow', 'pe-step-form', 'pe-step-series', 'pe-edit-chip-tray',
+    'pe-submit-confirm-modal', 'pe-confirm-edit-list', 'pe-confirm-memo-input', 'pe-confirm-policy-box', 'btn-pe-confirm-cancel', 'btn-pe-confirm-submit',
     'pe-paid-confirm-modal', 'pe-modal-title', 'pe-modal-desc', 'btn-pe-modal-cancel', 'btn-pe-modal-confirm',
     'quota-bar-row', 'quota-badge', 'quota-sub-hint', 'kakao-auth-overlay', 'kakao-auth-title', 'auth-status-box', 'btn-kakao-login',
     'pe-admin-title', 'pe-admin-title-cnt', 'pe-t1-desc', 'pe-t1-apply', 'pe-b1-tag', 'pe-b1-title', 'pe-b1-sub',
@@ -668,8 +670,8 @@ async function run() {
   }
   assert(compiled, 'InterviewBot.html, LandingBuilder.html & RagInterviewEngine.js compile cleanly in V8');
   assert(
-    lbHtml.includes('고마워톡 조종석 <small>V8.0</small>') &&
-    lbHtml.includes('V8.0 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'),
+    lbHtml.includes('고마워톡 조종석 <small>V8.1</small>') &&
+    lbHtml.includes('V8.1 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'),
     'LandingBuilder.html updates cockpit version badge and secondary hint to V6.9'
   );
 
@@ -755,56 +757,47 @@ async function run() {
   botSb.BOT.renderPartnerSelfEditor();
 
   // ──────────────────────────────────────────────────────────────────────────
-  // [2] Sticky 1-Row Control Bar (#pe-top-control-bar): Dropdown + [보기 | 수정] Switch
+  // [2] V8.1 Sticky 1-Row Control Bar (#pe-top-control-bar): 4-Step Dropdown + [↻ 처음부터]
   // ──────────────────────────────────────────────────────────────────────────
-  logs.push('\n[2] Sticky 1-Row Control Bar (#pe-top-control-bar): 5-Tab Dropdown + [보기 | 수정] Switch');
+  logs.push('\n[2] V8.1 Sticky 1-Row Control Bar (#pe-top-control-bar): 4-Step Dropdown + [↻ 처음부터]');
   assert(
     /\.pe-top-control-bar\s*\{[^}]*position:\s*sticky;[^}]*top:\s*0;[^}]*z-index:\s*40;/s.test(botHtml) &&
-    botHtml.includes('value="tab1_landing">① 썸네일 · 신청페이지</option>') &&
-    botHtml.includes('value="tab2_questions">② 신청질문 (폼)</option>') &&
-    botHtml.includes('value="tab3_first_alimtalk">③ 신청직후 첫 알림톡</option>') &&
-    botHtml.includes('value="tab4_delay_alimtalk">④ 며칠뒤 알림톡</option>') &&
-    botHtml.includes('value="tab5_date_alimtalk">⑤ 날짜지정 알림톡</option>'),
-    '#pe-top-control-bar is sticky (top:0, z-index:40) with all 5 required <select id="pe-tab-select"> options'
+    botHtml.includes('value="step1_inflow">① 고객 유입 (썸네일·링크·QR)</option>') &&
+    botHtml.includes('value="step2_landing">② 신청페이지</option>') &&
+    botHtml.includes('value="step3_form" id="pe-opt-step3-form">③ 신청폼</option>') &&
+    botHtml.includes('value="step4_series">④ 메시지 시리즈</option>'),
+    '#pe-top-control-bar is sticky (top:0, z-index:40) with all 4 V8.1 <select id="pe-tab-select"> options'
   );
   assert(
-    /\.pe-mode-toggle-btn\s*\{[^}]*flex:\s*0 0 40%/s.test(botHtml) &&
-    botHtml.includes('id="pe-mode-switch"') &&
-    botHtml.includes('data-pe-mode="experience"'),
-    '#pe-mode-switch uses pill track with #182232 solid navy active segment and #FFFFFF text (3-way: 체험 | 보기 | 수정)'
+    !botHtml.includes('id="pe-mode-switch"') &&
+    botHtml.includes('id="btn-pe-sim-reset"') &&
+    botHtml.includes('id="btn-pe-pin-toggle"'),
+    'Legacy #pe-mode-switch abolished; replaced by #btn-pe-sim-reset + #btn-pe-pin-toggle'
   );
 
-  // Switch all 5 tabs via #pe-tab-select change event
-  const tabPairs = [
-    ['tab2_questions', 'tab2'],
-    ['tab3_first_alimtalk', 'tab3'],
-    ['tab4_delay_alimtalk', 'tab4'],
-    ['tab5_date_alimtalk', 'tab5'],
-    ['tab1_landing', 'tab1']
+  // Switch all 4 steps via #pe-tab-select change event
+  const stepPairs = [
+    ['step1_inflow', 'pe-step-inflow'],
+    ['step2_landing', 'pe-preview-tab1'],
+    ['step3_form', 'pe-step-form'],
+    ['step4_series', 'pe-step-series']
   ];
-  let allTabsSwitched = true;
-  tabPairs.forEach(([optVal, paneKey]) => {
+  let allStepsSwitched = true;
+  stepPairs.forEach(([optVal, paneId]) => {
     botSb.elMap['pe-tab-select'].value = optVal;
     botSb.elMap['pe-tab-select'].dispatchEvent({ type: 'change', target: botSb.elMap['pe-tab-select'] });
-    if (botSb.ST.selfEdit.activeTab !== paneKey || botSb.elMap['pe-preview-' + paneKey].hidden !== false) {
-      allTabsSwitched = false;
+    if (botSb.BOT.PE_SIM_STATE.step !== optVal || botSb.elMap[paneId].hidden !== false) {
+      allStepsSwitched = false;
     }
   });
-  assert(allTabsSwitched, 'Selecting each option (tab1_landing ~ tab5_date_alimtalk) in #pe-tab-select switches active pane accurately');
+  assert(allStepsSwitched, 'Selecting each option (step1_inflow ~ step4_series) in #pe-tab-select switches active pane accurately');
 
-  // Toggle [보기 | 수정] switch both directions
-  botSb.elMap['btn-pe-mode-toggle'].click();
-  const editModeOk =
-    botSb.ST.selfEdit.viewMode === 'edit' &&
-    botSb.elMap['btn-pe-mode-toggle'].textContent === '화면 보기' &&
-    botSb.elMap['pe-edit-tab1'].hidden === false &&
-    botSb.elMap['pe-preview-tab1'].hidden === true;
-  botSb.elMap['btn-pe-mode-toggle'].click();
-  const previewModeOk =
-    botSb.ST.selfEdit.viewMode === 'preview' &&
-    botSb.elMap['pe-preview-tab1'].hidden === false &&
-    botSb.elMap['pe-edit-tab1'].hidden === true;
-  assert(editModeOk && previewModeOk, '[보기 | 수정] segmented switch (#pe-mode-switch) toggles preview <-> edit cleanly in both directions');
+  // Toggle Pin-Edit mode both directions
+  botSb.elMap['btn-pe-pin-toggle'].click();
+  const pinOnOk = botSb.BOT.PE_PIN_STATE.enabled === true && botSb.elMap['pe-pin-guide-bar'].hidden === false;
+  botSb.elMap['btn-pe-pin-toggle'].click();
+  const pinOffOk = botSb.BOT.PE_PIN_STATE.enabled === false && botSb.elMap['pe-pin-guide-bar'].hidden === true;
+  assert(pinOnOk && pinOffOk, '#btn-pe-pin-toggle toggles Pin-Edit mode cleanly in both directions');
 
   // ──────────────────────────────────────────────────────────────────────────
   // [3] Collapsible Memo Accordion (#pe-memo-accordion) & Instant isDirty Detection
@@ -877,7 +870,7 @@ async function run() {
   );
   botSb.elMap['pe-paid-confirm-modal'].hidden = true;
 
-  // 4-2: Editing text field -> [수정 요청 (무료 2회)], reverting text -> [이대로 세팅 요청하기]
+  // 4-2: Editing text field -> [수정 요청하기 (1곳)], reverting text -> [이대로 세팅 요청하기]
   botSb.elMap['pe-admin-title'].value = '수정된 임플란트 캠페인';
   botSb.elMap['pe-editor-body'].dispatchEvent({ type: 'input', target: botSb.elMap['pe-admin-title'] });
   const afterEditLabel = botSb.elMap['btn-pe-smart-cta'].textContent;
@@ -885,12 +878,13 @@ async function run() {
   botSb.elMap['pe-editor-body'].dispatchEvent({ type: 'input', target: botSb.elMap['pe-admin-title'] });
   const afterRevertLabel = botSb.elMap['btn-pe-smart-cta'].textContent;
   assert(
-    afterEditLabel === '수정 요청 (무료 2회)' &&
+    afterEditLabel === '수정 요청하기 (1곳)' &&
+    !afterEditLabel.includes('1회 차감') &&
     (afterRevertLabel === '이대로 세팅 요청' || afterRevertLabel === '이대로 세팅 요청하기'),
-    'Editing field switches CTA to [수정 요청 (무료 2회)] and reverting field restores [이대로 세팅 요청]'
+    'Editing field switches CTA to [수정 요청하기 (1곳)] and reverting field restores [이대로 세팅 요청하기]'
   );
 
-  // 4-3: Memo-only input -> [수정 요청 (무료 2회)], clearing memo -> [이대로 세팅 요청]
+  // 4-3: Memo-only input -> [수정 요청하기 (1곳)], clearing memo -> [이대로 세팅 요청하기]
   botSb.elMap['pe-additional-memo'].value = '썸네일 배경을 좀 더 따뜻하게 해주세요';
   botSb.elMap['pe-additional-memo'].dispatchEvent('input');
   const afterMemoLabel = botSb.elMap['btn-pe-smart-cta'].textContent;
@@ -898,12 +892,12 @@ async function run() {
   botSb.elMap['pe-additional-memo'].dispatchEvent('input');
   const afterMemoClearLabel = botSb.elMap['btn-pe-smart-cta'].textContent;
   assert(
-    afterMemoLabel === '수정 요청 (무료 2회)' &&
+    afterMemoLabel === '수정 요청하기 (1곳)' &&
     (afterMemoClearLabel === '이대로 세팅 요청' || afterMemoClearLabel === '이대로 세팅 요청하기'),
-    'Memo-only input switches CTA to [수정 요청 (무료 2회)] and clearing restores [이대로 세팅 요청]'
+    'Memo-only input switches CTA to [수정 요청하기 (1곳)] and clearing restores [이대로 세팅 요청하기]'
   );
 
-  // 4-4: Draft free edits exhausted (3/3 used -> freeRemaining=0) + dirty -> [수정 요청 (1회 차감)] + quota modal
+  // 4-4: Draft free edits exhausted (3/3 used -> freeRemaining=0) + dirty -> [수정 요청하기 (1곳)] (no 1회 차감 on button) + deduction notice inside #pe-submit-confirm-modal
   botSb.ST.selfEdit.rowMeta = { settingStatus: '시안수정요청', draftEditCount: 3, settingConfirmed: false };
   botSb.ST.selfEdit.policy = botSb.PartnerEditHelper.evaluateRevisionPolicy(botSb.ST.selfEdit.rowMeta);
   botSb.ST.quota = { tier: 'Pro', limit: 10, used: 4, remaining: 6, allowed: true };
@@ -911,15 +905,16 @@ async function run() {
   botSb.elMap['pe-additional-memo'].value = '4회차 시안 유료 메모';
   botSb.elMap['pe-additional-memo'].dispatchEvent('input');
   const exhaustedLabel = botSb.elMap['btn-pe-smart-cta'].textContent;
-  botSb.elMap['pe-paid-confirm-modal'].hidden = true;
+  botSb.elMap['pe-submit-confirm-modal'].hidden = true;
   botSb.elMap['btn-pe-smart-cta'].click();
   assert(
-    exhaustedLabel === '수정 요청 (1회 차감)' &&
-    botSb.elMap['pe-paid-confirm-modal'].hidden === false &&
-    botSb.elMap['pe-modal-desc'].textContent.includes('잔여 6회 -> 5회'),
-    'Draft free-exhausted + dirty displays [수정 요청 (1회 차감)] and opens quota modal (잔여 6회 -> 5회)'
+    exhaustedLabel === '수정 요청하기 (1곳)' &&
+    !exhaustedLabel.includes('1회 차감') &&
+    botSb.elMap['pe-submit-confirm-modal'].hidden === false &&
+    botSb.elMap['pe-confirm-policy-box'].textContent.includes('잔여 6회 → 5회'),
+    'Draft free-exhausted + dirty displays [수정 요청하기 (1곳)] without (1회 차감) and shows deduction preview inside confirm modal (잔여 6회 → 5회)'
   );
-  botSb.elMap['pe-paid-confirm-modal'].hidden = true;
+  botSb.elMap['pe-submit-confirm-modal'].hidden = true;
 
   // ──────────────────────────────────────────────────────────────────────────
   // [5] End-to-End Memo-Only submit_partner_revision (Frontend + Backend_Proxy.gs)
@@ -1002,56 +997,49 @@ async function run() {
   postSb.BOT.goStage('self-edit');
   postSb.BOT.renderPartnerSelfEditor();
 
-  // 6-1: !isDirty & preview -> outline [수정 요청 (1회 차감)] -> click switches to edit mode without server call
-  const stPreviewClean = postSb.elMap['btn-pe-smart-cta'].textContent;
-  const previewIsOutline = postSb.elMap['btn-pe-smart-cta'].classList.contains('is-outline') && !postSb.elMap['btn-pe-smart-cta'].disabled;
+  // 6-1: V8.1 !isDirty post-setting hides black CTA and shows single [✏️ 화면 찍어 수정하기] button
   const callsBeforeClick = postSb.proxyCalls.length;
-  postSb.elMap['btn-pe-smart-cta'].click();
   assert(
-    stPreviewClean === '수정 요청 (1회 차감)' &&
-    previewIsOutline &&
-    postSb.ST.selfEdit.viewMode === 'edit' &&
+    postSb.elMap['btn-pe-smart-cta'].hidden === true &&
+    postSb.elMap['btn-pe-pin-toggle'].textContent === '✏️ 화면 찍어 수정하기' &&
     postSb.proxyCalls.length === callsBeforeClick,
-    'Post-setting !isDirty in [보기] renders outline [수정 요청 (1회 차감)] and switches to [수정] without server submission'
+    'V8.1 Post-setting !isDirty hides Smart CTA and shows single [✏️ 화면 찍어 수정하기] button with 0 server calls'
   );
 
-  // 6-2: !isDirty & edit -> disabled [수정 내용을 입력해 주세요] & blocks empty submit
-  const emptyGuardRes = postSb.BOT.handlePartnerSmartCtaClick();
+  // 6-2: Empty submit guard blocks direct paid submission with 0 edits
   const directEmptyGuardRes = postSb.BOT.handlePartnerRevisionSubmitClick();
   assert(
-    postSb.elMap['btn-pe-smart-cta'].textContent === '수정 내용을 입력해 주세요' &&
-    postSb.elMap['btn-pe-smart-cta'].disabled === true &&
-    emptyGuardRes.ok === false && emptyGuardRes.blocked === 'NO_CHANGES' &&
     directEmptyGuardRes.ok === false && directEmptyGuardRes.blocked === 'NO_CHANGES' &&
     postSb.proxyCalls.length === callsBeforeClick,
-    'Post-setting !isDirty in [수정] renders disabled [수정 내용을 입력해 주세요] and blocks empty paid submission'
+    'Post-setting !isDirty blocks empty paid submission'
   );
 
-  // 6-3: isDirty (edit or memo) -> solid dark [수정 요청 (1회 차감)] -> opens quota deduction modal
+  // 6-3: isDirty (edit or memo) -> [수정 요청하기 (1곳)] (no 1회 차감 on button) -> opens confirm modal with deduction notice
   postSb.elMap['pe-admin-title'].value = '확정 후 긴급 문구 변경';
   postSb.elMap['pe-editor-body'].dispatchEvent({ type: 'input', target: postSb.elMap['pe-admin-title'] });
   const dirtyPostLabel = postSb.elMap['btn-pe-smart-cta'].textContent;
   const dirtyPostPrimary = postSb.elMap['btn-pe-smart-cta'].classList.contains('is-primary') && !postSb.elMap['btn-pe-smart-cta'].disabled;
-  postSb.elMap['pe-paid-confirm-modal'].hidden = true;
+  postSb.elMap['pe-submit-confirm-modal'].hidden = true;
   postSb.elMap['btn-pe-smart-cta'].click();
   assert(
-    dirtyPostLabel === '수정 요청 (1회 차감)' &&
+    dirtyPostLabel === '수정 요청하기 (1곳)' &&
+    !dirtyPostLabel.includes('1회 차감') &&
     dirtyPostPrimary &&
-    postSb.elMap['pe-paid-confirm-modal'].hidden === false &&
-    postSb.elMap['pe-modal-desc'].textContent.includes('잔여 7회 -> 6회'),
-    'Post-setting isDirty renders solid dark [수정 요청 (1회 차감)] and opens quota modal (잔여 7회 -> 6회)'
+    postSb.elMap['pe-submit-confirm-modal'].hidden === false &&
+    postSb.elMap['pe-confirm-policy-box'].textContent.includes('잔여 7회 → 6회'),
+    'Post-setting isDirty renders [수정 요청하기 (1곳)] and shows deduction notice inside confirm modal (잔여 7회 → 6회)'
   );
 
-  // 6-4: Quota remaining === 0 + isDirty -> disabled quota block
-  postSb.elMap['pe-paid-confirm-modal'].hidden = true;
+  // 6-4: Quota remaining === 0 + isDirty -> confirm modal disables submit button with exhausted notice
+  postSb.elMap['pe-submit-confirm-modal'].hidden = true;
   postSb.ST.quota = { tier: 'Pro', limit: 10, used: 10, remaining: 0, allowed: false };
   postSb.BOT.updatePartnerSmartCta();
-  const zeroQuotaRes = postSb.BOT.handlePartnerSmartCtaClick();
+  postSb.BOT.handlePartnerSmartCtaClick();
   assert(
-    postSb.elMap['btn-pe-smart-cta'].textContent === '이용횟수 소진' &&
-    postSb.elMap['btn-pe-smart-cta'].disabled === true &&
-    zeroQuotaRes.ok === false && zeroQuotaRes.quotaExceeded === true,
-    'Post-setting quota=0 disables Smart CTA with [이용횟수 소진] and blocks submission'
+    postSb.elMap['pe-submit-confirm-modal'].hidden === false &&
+    postSb.elMap['pe-confirm-policy-box'].textContent.includes('모두 소진') &&
+    postSb.elMap['btn-pe-confirm-submit'].disabled === true,
+    'Post-setting quota=0 shows exhausted notice and disables confirm submit button'
   );
 
   logs.push('\n=== V6.5 SUMMARY: ' + pass + ' PASS / ' + fail + ' FAIL ===');

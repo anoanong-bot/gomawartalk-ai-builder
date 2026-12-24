@@ -258,7 +258,7 @@ async function run() {
   assert(!/AIzaSy[A-Za-z0-9_-]{20,}/.test(botHtml + propHtml + engSrc), '0 hardcoded Gemini API keys in public files');
   assert(!/gemini-(1\.5|2\.0|2\.5)(?!-[a-z0-9-]*image)/i.test(botHtml + lbHtml + propHtml + engSrc + gsSrc), '0 deprecated Gemini 1.5/2.0/2.5 text model references');
   assert(engSrc.includes('gemini-3.8-flash') && gsSrc.includes('gemini-3.8-flash'), 'Default Gemini model remains gemini-3.8-flash');
-  assert(lbHtml.includes('고마워톡 조종석 <small>V8.0</small>') && lbHtml.includes('🚀 V8.0 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'), 'LandingBuilder.html badge synced to V8.0');
+  assert(lbHtml.includes('고마워톡 조종석 <small>V8.1</small>') && lbHtml.includes('🚀 V8.1 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'), 'LandingBuilder.html badge synced to V8.0');
 
   let compileOk = true;
   try {
@@ -404,35 +404,31 @@ async function run() {
   assert(resOpWriteBlocked.ok === false && resOpWriteBlocked.code === 'ADMIN_READONLY_PREVIEW',
     'Operator read-only preview write attempt is blocked with ADMIN_READONLY_PREVIEW');
 
-  // ── [2] 과제 2: 🎬 체험 | 👀 보기 | ✏️ 수정 시뮬레이터 & 빈 사진 슬롯 마스킹 & 등급별 CTA ──
-  logs.push('\n[2] Task 2: 3-Mode Experience Simulator, Empty Photo Slot Masking & Tier-Based CTA');
+  // ── [2] 과제 2: V8.1 4단계 고객 여정 시뮬레이터 · 빈 사진 슬롯 마스킹 · 등급별 CTA ──
+  logs.push('\n[2] Task 2: 4-Step Customer Journey Simulator, Empty Photo Slot Masking & Tier-Based CTA');
   assert(
-    botHtml.includes('data-pe-mode="experience"') &&
-    botHtml.includes('data-pe-mode="preview"') &&
-    botHtml.includes('data-pe-mode="edit"') &&
-    botHtml.includes('id="pe-experience-pane"') &&
-    botHtml.includes('id="pe-exp-phone-shell"') &&
-    botHtml.includes('id="pe-exp-steps-row"') &&
-    botHtml.includes('peExpGaugeFill 5s linear forwards') &&
-    botHtml.includes('id="pe-exp-cursor"') &&
-    botHtml.includes('id="pe-exp-timewarp"') &&
+    !botHtml.includes('id="pe-mode-switch"') &&
+    botHtml.includes('id="btn-pe-sim-reset"') &&
+    botHtml.includes('id="pe-step-inflow"') &&
+    botHtml.includes('id="pe-step-form"') &&
+    botHtml.includes('id="pe-step-series"') &&
+    botHtml.includes('peSeriesGauge 4.5s linear forwards') &&
+    botHtml.includes('id="pe-series-timewarp"') &&
     botHtml.includes('🌙 하루가 지났습니다 · D+1 오전 09:00') &&
-    botHtml.includes('🗓️ 지정일 정각') &&
-    botHtml.includes('⚡ 신청폼 선택에 따라 카톡 내용이 달라집니다') &&
-    botHtml.includes('id="pe-exp-carousel-track"') &&
-    botHtml.includes('🛡️ 채널 추가 안 한 고객은 어떻게 받나요?') &&
+    botHtml.includes('🗓️ 지정일 · ') &&
+    botHtml.includes('id="pe-series-carousel-track"') &&
+    botHtml.includes('채널 추가 안 한 고객은 어떻게 받나요?') &&
     botHtml.includes('Ch+ 채널 추가') &&
     botHtml.includes('+1 구독 완료') &&
-    botHtml.includes('id="pe-exp-landing-iframe"') &&
     botHtml.includes('LandingBuilder.html?embed=partner_preview'),
-    'InterviewBot.html absorbs full Proposal interactive experience simulator (silver phone, 5s gauge, cursor, timewarp, A/B switch, carousel, 3-step rescue, cockpit mirror)'
+    'InterviewBot.html absorbs V8.1 4-step interactive simulator (inflow, landing mirror, native form, 3-stage series with 4.5s gauge, timewarp, branch switch, carousel, rescue)'
   );
   assert(
     botHtml.includes('Starter · 연 24만 원') &&
     botHtml.includes('Pro · 연 40만 원') &&
-    botHtml.includes('이대로 고마워톡 시작 · 세팅 신청하기') &&
-    botHtml.includes("ST.selfEdit.viewMode = isProspectTierForSelfEdit() ? 'experience' : 'preview'"),
-    'Prospect defaults to 🎬 체험 with Starter(24만)/Pro(40만) + confirm_proposal CTA, while Paid/Operator default to 👀 보기'
+    botHtml.includes('이 흐름으로 고마워톡 시작하기') &&
+    botHtml.includes('id="pe-prospect-start-modal"'),
+    'Prospect gets Starter(24만)/Pro(40만) start modal + confirm_proposal CTA, while Paid/Operator get Pin-to-Edit & Smart CTA'
   );
   assert(
     lbHtml.includes('body.embed-partner-preview .pe-editorial-visual-mask') &&

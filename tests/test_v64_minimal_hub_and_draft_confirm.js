@@ -867,8 +867,8 @@ async function run() {
   const dirtyDraftLabel = botSb.elMap['btn-pe-smart-cta'].textContent;
   assert(
     (cleanDraftLabel === '이대로 세팅 요청' || cleanDraftLabel === '이대로 세팅 요청하기') &&
-    dirtyDraftLabel === '수정 요청 (무료 2회)',
-    '#stage-self-edit Smart CTA switches between [이대로 세팅 요청하기] (clean) and [수정 요청 (무료 2회)] (dirty)'
+    /^수정 요청하기 \(\d+곳\)$/.test(dirtyDraftLabel) && !dirtyDraftLabel.includes('1회 차감'),
+    '#stage-self-edit Smart CTA switches between [이대로 세팅 요청하기] (clean) and [수정 요청하기 (N곳)] (dirty, without 1회 차감 on button)'
   );
 
   // Unsaved edits guard prevents losing edits on [이대로 세팅 요청하기]
@@ -891,20 +891,20 @@ async function run() {
     'Clean state opens final confirmation modal with exact setting confirmation guidance'
   );
 
-  // Post-setting confirmed state: preview clean -> [수정 요청 (1회 차감)], dirty -> [수정 요청 (1회 차감)]
+  // V8.1 Post-setting confirmed state: clean hides black CTA (single Pin-Edit button only), dirty shows [수정 요청하기 (N곳)] without (1회 차감)
   botSb.ST.selfEdit.rowMeta = { settingStatus: '결제·세팅요청', settingConfirmed: true };
   botSb.ST.selfEdit.policy = botSb.PartnerEditHelper.evaluateRevisionPolicy(botSb.ST.selfEdit.rowMeta);
   botSb.ST.quota = { tier: 'Pro', limit: 10, used: 3, remaining: 7, allowed: true };
   botSb.ST.selfEdit.viewMode = 'preview';
   botSb.BOT.renderPartnerSelfEditor();
-  const postCleanPreviewLabel = botSb.elMap['btn-pe-smart-cta'].textContent;
+  const postCleanHidden = botSb.elMap['btn-pe-smart-cta'].hidden === true;
   botSb.ST.selfEdit.hasUserEdits = true;
   botSb.BOT.updatePartnerSmartCta();
   const postDirtyLabel = botSb.elMap['btn-pe-smart-cta'].textContent;
   assert(
-    postCleanPreviewLabel === '수정 요청 (1회 차감)' &&
-    postDirtyLabel === '수정 요청 (1회 차감)',
-    'Post-setting state renders Smart CTA [수정 요청 (1회 차감)] (clean) -> [수정 요청 (1회 차감)] (dirty)'
+    postCleanHidden &&
+    /^수정 요청하기 \(\d+곳\)$/.test(postDirtyLabel) && !postDirtyLabel.includes('1회 차감'),
+    'V8.1 Post-setting state hides Smart CTA when clean and shows [수정 요청하기 (N곳)] when dirty (deduction shown inside confirm modal)'
   );
   botSb.elMap['pe-paid-confirm-modal'].hidden = true;
   const paidModalRes = botSb.BOT.handlePartnerRevisionSubmitClick();
@@ -970,7 +970,7 @@ async function run() {
     lbHelper.buildCockpitStatusBadgeHtml('시안수정요청', false).includes('시안수정요청') &&
     lbHelper.buildCockpitStatusBadgeHtml('결제·세팅요청', true).includes('✅ 시안확정 · 세팅요청') &&
     lbHelper.buildCockpitStatusBadgeHtml('수정요청', true).includes('세팅후 수정요청') &&
-    lbHtml.includes('고마워톡 조종석 <small>V8.0</small>'),
+    lbHtml.includes('고마워톡 조종석 <small>V8.1</small>'),
     'LandingBuilder.html renders all 4 V6.4 status badges ([시안작업·검토중], [시안수정요청], [✅ 시안확정 · 세팅요청], [세팅후 수정요청]) & V6.9 version'
   );
 

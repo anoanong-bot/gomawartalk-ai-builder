@@ -1291,6 +1291,21 @@ body.embed-partner-preview .pe-app-logo{width:22px;height:22px;border-radius:6px
 body.embed-partner-preview .pe-app-logo[hidden]{display:none!important}
 body.embed-partner-preview .pe-app-brand{font-size:14.5px;font-weight:800;color:#111827;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:75%}
 body.embed-partner-preview .pe-app-profile{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:#F1F5F9;flex-shrink:0}
+/* ═════════ V8.1 ② 신청페이지 전용 모드 & 플로우식 Pin-to-Edit 하이라이트 · 번호 핀 배지 ═════════ */
+body.embed-partner-preview.is-landing-step-only #pe-preview-title-thumb,
+body.embed-partner-preview.is-landing-step-only #pe-kk-chat,
+body.embed-partner-preview.is-landing-step-only #gmt-click-bridge{display:none!important}
+body.embed-partner-preview [data-pin-target]{position:relative}
+body.embed-partner-preview.is-pin-edit-mode #lc [data-pin-target],
+body.embed-partner-preview.is-pin-edit-mode #lc [data-pin-target] *,
+body.embed-partner-preview.is-pin-edit-mode #pe-kk-chat [data-pin-target],
+body.embed-partner-preview.is-pin-edit-mode #pe-kk-chat [data-pin-target] *{pointer-events:auto!important;cursor:pointer!important}
+body.embed-partner-preview.is-pin-edit-mode #lc [data-pin-target]{outline:4px dashed rgba(37,99,235,0.58)!important;outline-offset:6px!important;border-radius:12px!important;transition:outline-color .16s ease,background-color .16s ease}
+body.embed-partner-preview.is-pin-edit-mode #lc [data-pin-target]:hover{outline-color:rgba(29,78,216,0.95)!important;background-color:rgba(37,99,235,0.06)!important}
+body.embed-partner-preview.is-pin-edit-mode #lc [data-pin-target].has-pin-edit{outline:4px solid rgba(37,99,235,0.88)!important}
+.pe-iframe-pin-badge{display:none}
+body.embed-partner-preview .pe-iframe-pin-badge{display:inline-flex!important;align-items:center;justify-content:center;position:absolute;top:-16px;right:-10px;z-index:30;min-width:56px;height:56px;padding:0 10px;border-radius:999px;background:#2563EB;color:#FFFFFF;font-size:32px;font-weight:900;line-height:1;box-shadow:0 6px 18px rgba(37,99,235,0.38);border:4px solid #FFFFFF;pointer-events:auto!important;cursor:pointer!important;font-family:'Pretendard Variable','Pretendard',sans-serif}
+body.capturing .pe-iframe-pin-badge{display:none!important}
 </style>
 </head>
 <body>
@@ -1300,7 +1315,7 @@ body.embed-partner-preview .pe-app-profile{display:inline-flex;align-items:cente
   <div class="nav-row-primary">
     <div class="nav-left">
       <div class="brand">
-        <span class="brand-mark">🎯</span>고마워톡 조종석 <small>V8.0</small>
+        <span class="brand-mark">🎯</span>고마워톡 조종석 <small>V8.1</small>
       </div>
       <button type="button" class="side-toggle-btn" id="btn-toggle-sidebar" data-act="toggle-sidebar" aria-expanded="true" title="좌측 패널 접기/펼치기 (Ctrl + \)">◀ 패널 접기</button>
       <div class="menus">
@@ -1318,7 +1333,7 @@ body.embed-partner-preview .pe-app-profile{display:inline-flex;align-items:cente
     </div>
   </div>
   <div class="nav-row-secondary">
-    <span class="nav-secondary-hint">🚀 V8.0 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링</span>
+    <span class="nav-secondary-hint">🚀 V8.1 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링</span>
     <div class="nav-right">
       <button class="nbtn" id="btn-ai-cfg" data-act="ai-cfg-open" title="로컬 Gemini API Key 또는 Backend Proxy 설정 (인터뷰 봇과 자동 공유)">🔑 AI 엔진</button>
       <button class="wz-pill" id="nav-wz" title="모바일 웹진 사용 ON/OFF"><i></i><span id="nav-wz-text">웹진 OFF</span></button>
@@ -12565,11 +12580,158 @@ function bind() {
   });
 }
 
-/* ═══════════════ V6.2/V6.6 파트너 전용 실물 미러 임베드 모드 (?embed=partner_preview) ═══════════════ */
+/* ═══════════════ V6.2/V6.6/V8.1 파트너 전용 실물 미러 임베드 모드 (?embed=partner_preview) ═══════════════ */
 const IS_PARTNER_PREVIEW_EMBED = (typeof location !== 'undefined') && /[?&]embed=partner_preview(?:&|$)/.test(location.search || '');
 let lastPartnerPreviewHeight = 0;
 let partnerPreviewHeightTimer = null;
 let partnerPreviewRenderedOnce = false;
+let partnerPinEditMode = false;
+let partnerPinMap = {};
+
+const PIN_CIRCLE_NUMS = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨', '⑩', '⑪', '⑫', '⑬', '⑭', '⑮', '⑯', '⑰', '⑱', '⑲', '⑳'];
+function formatPinCircleNum(n) {
+  const num = Number(n) || 0;
+  if (num >= 1 && num <= PIN_CIRCLE_NUMS.length) return PIN_CIRCLE_NUMS[num - 1];
+  return num > 0 ? ('#' + num) : '';
+}
+
+function annotatePartnerPinTargets() {
+  if (!IS_PARTNER_PREVIEW_EMBED) return;
+  try {
+    const tagEl = (el, key, label, kind, step) => {
+      if (!el || typeof el.setAttribute !== 'function') return;
+      el.setAttribute('data-pin-target', key);
+      el.setAttribute('data-pin-label', label);
+      el.setAttribute('data-pin-kind', kind || 'text');
+      if (step) el.setAttribute('data-pin-step', String(step));
+    };
+    tagEl($('#pe-kk-title'), 'landing.admin_title', '썸네일 제목', 'text', 0);
+    tagEl($('#pe-kk-desc'), 'landing.description', '썸네일 설명', 'text', 0);
+    tagEl($('#thumb-frame-wrap'), 'photos.thumb', '썸네일 사진', 'photo', 0);
+
+    for (let step = 1; step <= 5; step++) {
+      const sec = document.querySelector('#lc [data-block-step="' + step + '"]');
+      if (!sec) continue;
+      if (step === 1) {
+        tagEl(sec.querySelector('[data-f="tag"]'), 'landing.block1.tag', '1단 상단 배지', 'text', 1);
+        tagEl(sec.querySelector('[data-f="title"]'), 'landing.block1.title', '1단 메인 제목', 'text', 1);
+        tagEl(sec.querySelector('[data-f="subtitle"]'), 'landing.block1.subtitle', '1단 부제', 'text', 1);
+        tagEl(sec.querySelector('.vslot-wrap, .vslot-box, .pe-editorial-visual-mask'), 'photos.block1', '1단 사진', 'photo', 1);
+      } else if (step === 2) {
+        tagEl(sec.querySelector('[data-f="title"]'), 'landing.block2.title', '2단 제목', 'text', 2);
+        tagEl(sec.querySelector('[data-f="bottom_quote"]'), 'landing.block2.bottom_quote', '2단 마무리 문구', 'text', 2);
+        const painItems = sec.querySelectorAll('.pain-bubble-list > li');
+        painItems.forEach((li, idx) => {
+          tagEl(li, 'landing.block2.items.' + idx, '2단 공감 항목 ' + (idx + 1), 'text', 2);
+        });
+      } else if (step === 3) {
+        tagEl(sec.querySelector('[data-f="title"]'), 'landing.block3.title', '3단 제목', 'text', 3);
+        tagEl(sec.querySelector('.vslot-wrap, .vslot-box, .pe-editorial-visual-mask'), 'photos.block3', '3단 사진', 'photo', 3);
+        const solItems = sec.querySelectorAll('.sol-step-list > li .sol-step-card');
+        solItems.forEach((card, idx) => {
+          tagEl(card, 'landing.block3.points.' + idx, '3단 핵심 포인트 ' + (idx + 1), 'text', 3);
+        });
+      } else if (step === 4) {
+        tagEl(sec.querySelector('[data-f="title"]'), 'landing.block4.title', '4단 제목', 'text', 4);
+        tagEl(sec.querySelector('[data-f="profile_name"]'), 'landing.block4.profile_name', '4단 이름 · 브랜드명', 'text', 4);
+        tagEl(sec.querySelector('[data-f="profile_bio"]'), 'landing.block4.profile_bio', '4단 한 줄 소개', 'text', 4);
+        tagEl(sec.querySelector('[data-f="profile_quote"]') || sec.querySelector('[data-f="stat_highlight"]'), 'landing.block4.profile_quote', '4단 강조 문구', 'text', 4);
+        tagEl(sec.querySelector('.vslot-wrap, .vslot-box, .pe-editorial-visual-mask'), 'photos.block4', '4단 사진', 'photo', 4);
+        const badges = sec.querySelectorAll('.trust-profile-badge[data-badge-idx]');
+        badges.forEach((bgEl, bi) => {
+          const bIdx = bgEl.getAttribute('data-badge-idx') || String(bi);
+          tagEl(bgEl, 'landing.block4.profile_badges.' + bIdx, '4단 배지 ' + (Number(bIdx) + 1), 'text', 4);
+        });
+      } else if (step === 5) {
+        tagEl(sec.querySelector('[data-f="notice"]'), 'landing.block5.notice', '5단 안내 문구', 'text', 5);
+        tagEl(sec.querySelector('[data-f="arrow_text"]'), 'landing.block5.arrow_text', '5단 하단 강조 문구', 'text', 5);
+      }
+    }
+  } catch (err) {}
+}
+
+function applyPartnerPinBadges(pinsObj) {
+  if (!IS_PARTNER_PREVIEW_EMBED) return;
+  if (pinsObj && typeof pinsObj === 'object') {
+    partnerPinMap = Object.assign({}, pinsObj);
+  }
+  try {
+    document.querySelectorAll('.pe-iframe-pin-badge').forEach(b => b.remove());
+    document.querySelectorAll('[data-pin-target].has-pin-edit').forEach(el => el.classList.remove('has-pin-edit'));
+    const map = partnerPinMap || {};
+    Object.keys(map).forEach(key => {
+      const pinNum = Number(map[key]) || 0;
+      if (!pinNum) return;
+      const el = document.querySelector('[data-pin-target="' + key.replace(/"/g, '') + '"]');
+      if (!el) return;
+      el.classList.add('has-pin-edit');
+      const badge = document.createElement('span');
+      badge.className = 'pe-iframe-pin-badge';
+      badge.setAttribute('data-html2canvas-ignore', 'true');
+      badge.setAttribute('data-pin-badge-for', key);
+      badge.textContent = formatPinCircleNum(pinNum);
+      el.appendChild(badge);
+    });
+  } catch (err) {}
+}
+
+function setPartnerPinEditMode(enabled, pinsObj) {
+  if (!IS_PARTNER_PREVIEW_EMBED) return false;
+  partnerPinEditMode = !!enabled;
+  if (document.body && document.body.classList) {
+    document.body.classList.toggle('is-pin-edit-mode', partnerPinEditMode);
+  }
+  annotatePartnerPinTargets();
+  if (pinsObj && typeof pinsObj === 'object') {
+    applyPartnerPinBadges(pinsObj);
+  } else {
+    applyPartnerPinBadges(partnerPinMap);
+  }
+  return partnerPinEditMode;
+}
+
+function postPartnerPinTap(targetEl) {
+  if (!IS_PARTNER_PREVIEW_EMBED || !targetEl) return false;
+  const targetKey = targetEl.getAttribute('data-pin-target') || '';
+  if (!targetKey) return false;
+  const label = targetEl.getAttribute('data-pin-label') || targetKey;
+  const kind = targetEl.getAttribute('data-pin-kind') || 'text';
+  const blockStep = Number(targetEl.getAttribute('data-pin-step')) || 0;
+  let currentValue = '';
+  if (kind === 'text') {
+    const clone = targetEl.cloneNode(true);
+    clone.querySelectorAll('.pe-iframe-pin-badge, .li-del, .pain-check-num-pill, .sol-num-typo, .sol-node-col').forEach(n => n.remove());
+    currentValue = String(clone.textContent || '').trim();
+  }
+  try {
+    if (typeof window !== 'undefined' && window.parent && window.parent !== window && typeof window.parent.postMessage === 'function') {
+      window.parent.postMessage({
+        type: 'GMT_PARTNER_PIN_TAP',
+        targetKey,
+        label,
+        kind,
+        blockStep,
+        currentValue
+      }, getPartnerPreviewTargetOrigin());
+      return true;
+    }
+  } catch (err) {}
+  return false;
+}
+
+function postPartnerSimApplyClick(source) {
+  if (!IS_PARTNER_PREVIEW_EMBED) return false;
+  try {
+    if (typeof window !== 'undefined' && window.parent && window.parent !== window && typeof window.parent.postMessage === 'function') {
+      window.parent.postMessage({
+        type: 'GMT_PARTNER_SIM_APPLY_CLICK',
+        source: String(source || 'iframe')
+      }, getPartnerPreviewTargetOrigin());
+      return true;
+    }
+  } catch (err) {}
+  return false;
+}
 
 function isAllowedPartnerPreviewOrigin(origin) {
   try {
@@ -12812,6 +12974,8 @@ function renderPartnerPreviewCampaign(campaignJson) {
     document.body.classList.remove('is-awaiting-render');
   }
   stripPartnerPreviewInteractivity();
+  annotatePartnerPinTargets();
+  applyPartnerPinBadges(partnerPinMap);
   applyPartnerPreviewResponsiveScale();
 
   // 모든 이미지 로드 완료 시 높이·앵커 재계산
@@ -12838,7 +13002,23 @@ function handlePartnerPreviewMessage(e) {
   if (!isAllowedPartnerPreviewOrigin(e.origin)) return false;
   const d = e.data || {};
   if (d.type === 'GMT_PARTNER_PREVIEW_RENDER' && d.campaign && typeof d.campaign === 'object') {
+    if (document.body && document.body.classList && typeof d.landingOnly === 'boolean') {
+      document.body.classList.toggle('is-landing-step-only', !!d.landingOnly);
+    }
+    if (d.pins && typeof d.pins === 'object') {
+      partnerPinMap = Object.assign({}, d.pins);
+    }
+    if (typeof d.pinEditMode === 'boolean') {
+      partnerPinEditMode = !!d.pinEditMode;
+      if (document.body && document.body.classList) {
+        document.body.classList.toggle('is-pin-edit-mode', partnerPinEditMode);
+      }
+    }
     return renderPartnerPreviewCampaign(d.campaign);
+  }
+  if (d.type === 'GMT_PARTNER_PIN_MODE') {
+    setPartnerPinEditMode(!!d.enabled, d.pins);
+    return true;
   }
   if (d.type === 'GMT_PARTNER_PREVIEW_PING_HEIGHT') {
     notifyPartnerPreviewHeight(true);
@@ -12864,6 +13044,25 @@ function init() {
       document.addEventListener('click', e => {
         const t = e && e.target;
         if (!t || typeof t.closest !== 'function') return;
+        const badgeEl = t.closest('.pe-iframe-pin-badge[data-pin-badge-for]');
+        if (badgeEl) {
+          const pinHost = badgeEl.closest('[data-pin-target]');
+          if (pinHost) {
+            if (e.preventDefault) e.preventDefault();
+            if (e.stopPropagation) e.stopPropagation();
+            postPartnerPinTap(pinHost);
+            return;
+          }
+        }
+        if (partnerPinEditMode) {
+          const pinTarget = t.closest('[data-pin-target]');
+          if (pinTarget) {
+            if (e.preventDefault) e.preventDefault();
+            if (e.stopPropagation) e.stopPropagation();
+            postPartnerPinTap(pinTarget);
+            return;
+          }
+        }
         const jumpBtn = t.closest('[data-pe-jump-edit]');
         if (jumpBtn) {
           if (e.preventDefault) e.preventDefault();
@@ -12902,6 +13101,11 @@ function init() {
       collectPartnerPreviewPhoneFrameBox,
       postPartnerPreviewJumpEdit,
       postPartnerPreviewScrollPhone,
+      setPartnerPinEditMode,
+      annotatePartnerPinTargets,
+      applyPartnerPinBadges,
+      postPartnerPinTap,
+      postPartnerSimApplyClick,
       notifyPartnerPreviewHeight,
       stripPartnerPreviewInteractivity,
       isPartnerUploadedPhoto,

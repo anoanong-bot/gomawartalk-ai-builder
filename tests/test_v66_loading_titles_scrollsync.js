@@ -514,8 +514,8 @@ async function run() {
   }
   assert(syntaxOk, 'InterviewBot.html, LandingBuilder.html & RagInterviewEngine.js compile cleanly in V8');
   assert(
-    lbHtml.includes('고마워톡 조종석 <small>V8.0</small>') &&
-    lbHtml.includes('V8.0 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'),
+    lbHtml.includes('고마워톡 조종석 <small>V8.1</small>') &&
+    lbHtml.includes('V8.1 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'),
     'LandingBuilder.html updates cockpit version badge and secondary hint to V6.9'
   );
 
@@ -675,100 +675,29 @@ async function run() {
     'InterviewBot.html Tab 1 Edit mode renders matching [썸네일] / [신청페이지] common titles, partner-friendly [썸네일 · 카톡 공유], 30-char counter & data-pe-section anchors (thumb, sec1~sec5, photos)'
   );
 
-  // [4] Bidirectional Scroll Sync (보기 <-> 수정 동일 영역 스크롤 동기화)
-  logs.push('\n[4] Bidirectional Scroll Sync (보기 <-> 수정 Same-Section Alignment)');
-  // 4A. Tab 1 Preview scrolled to block3 (anchor.top=1030, iframe starts at contentY=60 -> scrollTop=1080 puts localY=1096 inside block3)
-  botSb.viewport.scrollTop = 1080;
-  botSb.editAnchorNodes.block3.open = false;
-  botSb.api.setPartnerEditViewMode('edit');
+  // [4] V8.1 Single-Screen 4-Step Simulator & Pin-to-Edit (Scroll Preserved In-Place)
+  logs.push('\n[4] V8.1 Single-Screen Pin-to-Edit Mode & Step Scroll Reset');
+  botSb.api.goPartnerSimStep('step2_landing');
+  botSb.viewport.scrollTop = 640;
+  botSb.api.togglePartnerPinEditMode(true);
   assert(
-    botSb.editAnchorNodes.block3.open === true &&
-    Math.abs(botSb.viewport.scrollTop - (708 - 58)) <= 4,
-    'Tab 1 보기(3단) -> 수정 auto-opens 3단 accordion and scrolls #stage-viewport directly to 3단 (' + botSb.viewport.scrollTop + 'px)'
+    botSb.api.PE_PIN_STATE.enabled === true && botSb.viewport.scrollTop === 640,
+    'V8.1 Pin-Edit toggle activates inline dashed editing without losing viewport scroll position (640px)'
   );
-
-  // 4B. Tab 1 Edit scrolled to block4 (contentY=898 -> scrollTop=860 puts focusY inside block4) -> switch to 보기
-  botSb.viewport.scrollTop = 860;
-  botSb.api.setPartnerEditViewMode('preview');
-  const expectedBlock4Top = 60 + renderedAnchors.block4.top - 58;
+  botSb.api.togglePartnerPinEditMode(false);
   assert(
-    botSb.viewport.scrollTop >= expectedBlock4Top - 5 &&
-    botSb.viewport.scrollTop <= expectedBlock4Top + Math.round(renderedAnchors.block4.height * 0.6),
-    'Tab 1 수정(4단) -> 보기 scrolls #stage-viewport directly to 4단 inside preview iframe (' + botSb.viewport.scrollTop + 'px)'
+    botSb.api.PE_PIN_STATE.enabled === false && botSb.viewport.scrollTop === 640,
+    'V8.1 Pin-Edit toggle off keeps viewport scroll position intact (640px)'
   );
-
-  // 4C. Async post-render refinement when fresh GMT_PARTNER_PREVIEW_HEIGHT arrives with shifted block4 anchor
-  const shiftedAnchors = Object.assign({}, renderedAnchors, { block4: { top: 1620, height: 410 } });
-  botSb.api.handlePartnerPreviewIframeMessage({
-    origin: 'https://anoanong-bot.github.io',
-    data: { type: 'GMT_PARTNER_PREVIEW_HEIGHT', height: 2320, anchors: shiftedAnchors, rendered: true }
-  });
+  botSb.api.goPartnerSimStep('step3_form');
   assert(
-    botSb.viewport.scrollTop >= (60 + 1620 - 58) - 5,
-    'Fresh GMT_PARTNER_PREVIEW_HEIGHT refines Tab 1 preview scroll to updated post-edit anchor (' + botSb.viewport.scrollTop + 'px)'
+    botSb.viewport.scrollTop === 0 && botSb.api.PE_SIM_STATE.step === 'step3_form',
+    'Switching steps (step2_landing -> step3_form) resets #stage-viewport scroll cleanly to 0px'
   );
-
-  // 4D. Tab 1 Preview at top (thumb) -> 수정 lands at top (0px)
-  botSb.viewport.scrollTop = 0;
-  botSb.api.setPartnerEditViewMode('edit');
+  botSb.api.goPartnerSimStep('step4_series');
   assert(
-    botSb.viewport.scrollTop === 0,
-    'Tab 1 보기(썸네일 최상단) -> 수정 stays aligned at top (0px)'
-  );
-
-  // 4E. Tab 1 Preview at landing common title -> 수정 opens 1단 & aligns to 신청페이지 title
-  botSb.api.setPartnerEditViewMode('preview');
-  botSb.editAnchorNodes.block1.open = false;
-  botSb.viewport.scrollTop = 246; // focusY localY = 262 -> inside landing title (top=254, height=28)
-  botSb.api.setPartnerEditViewMode('edit');
-  assert(
-    botSb.editAnchorNodes.block1.open === true &&
-    Math.abs(botSb.viewport.scrollTop - (312 - 58)) <= 4,
-    'Tab 1 보기(신청페이지 타이틀) -> 수정 opens 1단 accordion and aligns to [신청페이지] common title (' + botSb.viewport.scrollTop + 'px)'
-  );
-
-  // 4F. Tab 1 Edit at photos section after replacing block3 photo -> 보기 jumps to block3
-  botSb.st().selfEdit.lastReplacedPhotoAnchor = 'block3';
-  botSb.viewport.scrollTop = 1280; // inside photos (y=1290..1550)
-  botSb.api.setPartnerEditViewMode('preview');
-  assert(
-    botSb.viewport.scrollTop >= (60 + shiftedAnchors.block3.top - 58) - 5 &&
-    botSb.viewport.scrollTop <= (60 + shiftedAnchors.block3.top + shiftedAnchors.block3.height),
-    'Tab 1 수정(사진 교체 영역 · 3단 사진 교체 후) -> 보기 jumps directly to 3단 in preview (' + botSb.viewport.scrollTop + 'px)'
-  );
-
-  // 4G. Tab switch resets scroll to top (tab1 -> tab2)
-  botSb.api.switchPartnerEditTab('tab2_questions');
-  assert(
-    botSb.viewport.scrollTop === 0 && botSb.st().selfEdit.activeTab === 'tab2',
-    'Switching tabs (tab1 -> tab2) resets #stage-viewport scroll cleanly to 0px'
-  );
-
-  // 4H. Tab 2 bidirectional sync (form_q_1)
-  botSb.viewport.scrollTop = 360; // focusY at contentY=436 -> inside form_q_1 (380..540)
-  botSb.api.setPartnerEditViewMode('edit');
-  assert(
-    Math.abs(botSb.viewport.scrollTop - (480 - 58)) <= 4,
-    'Tab 2 보기(Q2) -> 수정 aligns directly to Q2 edit card (' + botSb.viewport.scrollTop + 'px)'
-  );
-  botSb.api.setPartnerEditViewMode('preview');
-  assert(
-    Math.abs(botSb.viewport.scrollTop - (380 - 58)) <= 4,
-    'Tab 2 수정(Q2) -> 보기 aligns directly back to Q2 preview card (' + botSb.viewport.scrollTop + 'px)'
-  );
-
-  // 4I. Tab 4 bidirectional sync (alim_1)
-  botSb.api.switchPartnerEditTab('tab4_delay_alimtalk');
-  botSb.viewport.scrollTop = 300; // focusY at contentY=376 -> inside alim_1 (320..560)
-  botSb.api.setPartnerEditViewMode('edit');
-  assert(
-    Math.abs(botSb.viewport.scrollTop - (380 - 58)) <= 4,
-    'Tab 4 보기(2회차) -> 수정 aligns directly to 2회차 edit card (' + botSb.viewport.scrollTop + 'px)'
-  );
-  botSb.api.setPartnerEditViewMode('preview');
-  assert(
-    Math.abs(botSb.viewport.scrollTop - (320 - 58)) <= 4,
-    'Tab 4 수정(2회차) -> 보기 aligns directly back to 2회차 preview card (' + botSb.viewport.scrollTop + 'px)'
+    botSb.viewport.scrollTop === 0 && botSb.api.PE_SIM_STATE.step === 'step4_series',
+    'Switching steps (step3_form -> step4_series) resets #stage-viewport scroll cleanly to 0px'
   );
 
   logs.push('\n=== V6.6 SUMMARY: ' + pass + ' PASS / ' + fail + ' FAIL ===');

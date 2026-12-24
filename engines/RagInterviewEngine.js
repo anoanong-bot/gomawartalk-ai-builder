@@ -9437,15 +9437,109 @@
     return '👑 마스터 ' + norm.actorName;
   };
 
-  PARTNER_EDIT.buildActorSummaryLine = function (info) {
+  PARTNER_EDIT.formatActorShortDate = function (atStr) {
+    var s = String(atStr || '').trim();
+    if (!s) return '';
+    var m = s.match(/(\d{4})[-./](\d{1,2})[-./](\d{1,2})(?:\s+(\d{1,2}):(\d{2}))?/);
+    if (m) {
+      var mm = String(m[2]).padStart(2, '0');
+      var dd = String(m[3]).padStart(2, '0');
+      if (m[4] !== undefined && m[5] !== undefined) {
+        return mm + '/' + dd + ' ' + String(m[4]).padStart(2, '0') + ':' + String(m[5]).padStart(2, '0');
+      }
+      return mm + '/' + dd;
+    }
+    return s;
+  };
+
+  PARTNER_EDIT.resolveConsistentActorRoles = function (info) {
     var d = info || {};
+    var cr = PARTNER_EDIT.normalizeActorEntry(d.createdBy);
+    var md = PARTNER_EDIT.normalizeActorEntry(d.lastModifiedBy);
+    var cf = PARTNER_EDIT.normalizeActorEntry(d.confirmedBy);
+    var hist = Array.isArray(d.actorHistory) ? d.actorHistory.map(PARTNER_EDIT.normalizeActorEntry).filter(Boolean) : [];
+    var all = [cr, md, cf].concat(hist).filter(Boolean);
+    var roleByUid = {};
+    var roleByPhone = {};
+    var roleByName = {};
+    var pri = function (r) { return r === '운영자' ? 3 : (r === '마스터' ? 2 : 1); };
+    all.forEach(function (a) {
+      var r = a.actorRole || '마스터';
+      if (a.actorKakaoId) {
+        if (!roleByUid[a.actorKakaoId] || pri(r) > pri(roleByUid[a.actorKakaoId])) roleByUid[a.actorKakaoId] = r;
+      }
+      if (a.actorPhone && a.actorPhone.length >= 9) {
+        if (!roleByPhone[a.actorPhone] || pri(r) > pri(roleByPhone[a.actorPhone])) roleByPhone[a.actorPhone] = r;
+      }
+      var nk = String(a.actorName || '').trim().toLowerCase();
+      if (nk) {
+        if (!roleByName[nk] || pri(r) > pri(roleByName[nk])) roleByName[nk] = r;
+      }
+    });
+    function fixRole(a) {
+      if (!a) return null;
+      var out = Object.assign({}, a);
+      var nk = String(out.actorName || '').trim().toLowerCase();
+      if (out.actorKakaoId && roleByUid[out.actorKakaoId]) out.actorRole = roleByUid[out.actorKakaoId];
+      else if (out.actorPhone && roleByPhone[out.actorPhone]) out.actorRole = roleByPhone[out.actorPhone];
+      else if (nk && roleByName[nk]) out.actorRole = roleByName[nk];
+      return out;
+    }
+    return {
+      createdBy: fixRole(cr),
+      lastModifiedBy: fixRole(md),
+      confirmedBy: fixRole(cf)
+    };
+  };
+
+  PARTNER_EDIT.buildPartnerActorBarModel = function (info) {
+    var fixed = PARTNER_EDIT.resolveConsistentActorRoles(info);
+    var rows = [
+      { key: 'created', label: '최초 신청', entry: fixed.createdBy },
+      { key: 'modified', label: '최근 수정', entry: fixed.lastModifiedBy },
+      { key: 'confirmed', label: '세팅 확정', entry: fixed.confirmedBy }
+    ].map(function (row) {
+      var e = row.entry;
+      return {
+        key: row.key,
+        label: row.label,
+        hasEntry: !!e,
+        role: e ? e.actorRole : '',
+        roleBadge: e ? (e.actorRole === '운영자' ? '🛡️ 운영자' : (e.actorRole === '관리자' ? '↳ 관리자' : '👑 마스터')) : '',
+        name: e ? e.actorName : (row.key === 'confirmed' ? '미확정' : '없음'),
+        time: e ? PARTNER_EDIT.formatActorShortDate(e.at) : ''
+      };
+    });
+    var latest = fixed.confirmedBy || fixed.lastModifiedBy || fixed.createdBy || null;
+    if (fixed.lastModifiedBy && fixed.confirmedBy) {
+      var mAt = String(fixed.lastModifiedBy.at || '');
+      var cAt = String(fixed.confirmedBy.at || '');
+      if (mAt && cAt && mAt > cAt) latest = fixed.lastModifiedBy;
+    }
+    return {
+      hasAny: !!(fixed.createdBy || fixed.lastModifiedBy || fixed.confirmedBy),
+      latest: latest ? {
+        role: latest.actorRole,
+        roleBadge: latest.actorRole === '운영자' ? '🛡️ 운영자' : (latest.actorRole === '관리자' ? '↳ 관리자' : '👑 마스터'),
+        name: latest.actorName,
+        time: PARTNER_EDIT.formatActorShortDate(latest.at)
+      } : null,
+      rows: rows
+    };
+  };
+
+  PARTNER_EDIT.buildActorSummaryLine = function (info, opts) {
+    var options = opts || {};
+    var fixed = PARTNER_EDIT.resolveConsistentActorRoles(info);
     var parts = [];
-    var cr = PARTNER_EDIT.formatActorBadge(d.createdBy);
-    var md = PARTNER_EDIT.formatActorBadge(d.lastModifiedBy);
-    var cf = PARTNER_EDIT.formatActorBadge(d.confirmedBy);
+    var cr = PARTNER_EDIT.formatActorBadge(fixed.createdBy);
+    var md = PARTNER_EDIT.formatActorBadge(fixed.lastModifiedBy);
+    var cf = PARTNER_EDIT.formatActorBadge(fixed.confirmedBy);
     if (cr) parts.push('최초 신청: ' + cr);
     if (md) {
-      var cnt = d.lastModifiedBy && d.lastModifiedBy.changedCount ? (' (' + d.lastModifiedBy.changedCount + '건)') : '';
+      var cnt = (options.includeChangedCount === true && fixed.lastModifiedBy && fixed.lastModifiedBy.changedCount)
+        ? (' (' + fixed.lastModifiedBy.changedCount + '건)')
+        : '';
       parts.push('최근 수정: ' + md + cnt);
     }
     if (cf) parts.push('세팅 확정: ' + cf);

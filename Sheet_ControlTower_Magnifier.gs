@@ -2076,6 +2076,8 @@ function magComputeChannelSummaryForRow_(sheet, schema, targetChannelKey, target
         userMap[uKey] = {
           name: String((m.realName !== -1 ? magReadCell_(r, m.realName) : "") || meta.realName || "파트너").trim(),
           kakaoNickname: String((m.kakaoNickname !== -1 ? magReadCell_(r, m.kakaoNickname) : "") || meta.kakaoNickname || "").trim(),
+          kakaoId: uid,
+          phone: ph,
           role: role,
           fileIds: {},
           maxLegacy: 0
@@ -2111,6 +2113,8 @@ function magComputeChannelSummaryForRow_(sheet, schema, targetChannelKey, target
     summary.members.push({
       name: mItem.name,
       kakaoNickname: mItem.kakaoNickname,
+      kakaoId: mItem.kakaoId || "",
+      phone: mItem.phone || "",
       role: mItem.role,
       monthlyUsed: mUsed
     });
@@ -2222,8 +2226,37 @@ function buildRowMagnifierHtml_(sheet, row) {
     ? ("<a class=\"link-btn link-primary\" href=\"" + magEscapeHtml_(proposalUrl) + "\" target=\"_blank\" rel=\"noopener noreferrer\">📄 캠페인 확인 · 체험 열기 ↗</a>")
     : "<span class=\"link-btn link-disabled\">📄 캠페인 확인 URL 없음</span>";
 
+  var magMemberRoleDir = { byKakaoId: {}, byPhone: {}, byName: {} };
+  function magRegisterMemberRole_(uidVal, phVal, nameVal, roleVal) {
+    var rNorm = (String(roleVal || "").indexOf("운영자") !== -1) ? "운영자" : ((String(roleVal || "").indexOf("관리자") !== -1) ? "관리자" : "마스터");
+    var uStr = String(uidVal || "").trim();
+    var pStr = String(phVal || "").replace(/[^0-9]/g, "");
+    var nStr = String(nameVal || "").trim().toLowerCase();
+    if (uStr && !magMemberRoleDir.byKakaoId[uStr]) magMemberRoleDir.byKakaoId[uStr] = rNorm;
+    if (pStr.length >= 9 && !magMemberRoleDir.byPhone[pStr]) magMemberRoleDir.byPhone[pStr] = rNorm;
+    if (nStr && !magMemberRoleDir.byName[nStr]) magMemberRoleDir.byName[nStr] = rNorm;
+  }
+  if (chSummary && Array.isArray(chSummary.members)) {
+    for (var mri = 0; mri < chSummary.members.length; mri++) {
+      var cm = chSummary.members[mri];
+      if (cm) magRegisterMemberRole_(cm.kakaoId || "", cm.phone || "", cm.name || "", cm.role || "마스터");
+    }
+  }
+  magRegisterMemberRole_(kakaoId, phone, realName, isAdminOpRow ? "운영자" : role);
+
+  function magResolveActorRole_(actObj, fallbackRole) {
+    var a = (actObj && typeof actObj === "object") ? actObj : {};
+    var aUid = String(a.actorKakaoId || a.kakaoId || "").trim();
+    var aPh = String(a.actorPhone || a.phone || "").replace(/[^0-9]/g, "");
+    var aNm = String(a.actorName || a.name || "").trim().toLowerCase();
+    if (aUid && magMemberRoleDir.byKakaoId[aUid]) return magMemberRoleDir.byKakaoId[aUid];
+    if (aPh.length >= 9 && magMemberRoleDir.byPhone[aPh]) return magMemberRoleDir.byPhone[aPh];
+    if (aNm && magMemberRoleDir.byName[aNm]) return magMemberRoleDir.byName[aNm];
+    return String(a.actorRole || fallbackRole || "마스터");
+  }
+
   function magFormatActorChip_(actObj, fallbackRole, fallbackName) {
-    var aRole = (actObj && actObj.actorRole) ? String(actObj.actorRole) : String(fallbackRole || "");
+    var aRole = magResolveActorRole_(actObj, fallbackRole);
     var aName = (actObj && actObj.actorName) ? String(actObj.actorName) : String(fallbackName || "");
     if (!aName) return "-";
     var prefix = (aRole === "운영자") ? "🛡️ 운영자 " : ((aRole === "관리자") ? "↳ 관리자 " : "👑 마스터 ");
@@ -2232,16 +2265,16 @@ function buildRowMagnifierHtml_(sheet, row) {
 
   var createdByObj = (meta.createdBy && typeof meta.createdBy === "object")
     ? meta.createdBy
-    : (realName ? { actorRole: isAdminOpRow ? "운영자" : role, actorName: realName } : null);
+    : (realName ? { actorKakaoId: kakaoId, actorPhone: phone, actorRole: isAdminOpRow ? "운영자" : role, actorName: realName } : null);
   var modifiedByObj = (meta.lastModifiedBy && typeof meta.lastModifiedBy === "object")
     ? meta.lastModifiedBy
     : ((lastPartnerDiff && lastPartnerDiff.revisedByName)
-      ? { actorRole: lastPartnerDiff.revisedByRole || "마스터", actorName: lastPartnerDiff.revisedByName, changedCount: lastPartnerDiff.changedCount || 0 }
+      ? { actorKakaoId: lastPartnerDiff.revisedByKakaoId || "", actorPhone: lastPartnerDiff.revisedByPhone || "", actorRole: lastPartnerDiff.revisedByRole || "마스터", actorName: lastPartnerDiff.revisedByName, changedCount: lastPartnerDiff.changedCount || 0 }
       : null);
   var confirmedByObj = (meta.confirmedBy && typeof meta.confirmedBy === "object")
     ? meta.confirmedBy
     : ((meta.settingConfirmed === true && meta.settingRequestedBy)
-      ? { actorRole: role, actorName: meta.settingRequestedBy }
+      ? { actorRole: "", actorName: meta.settingRequestedBy }
       : null);
 
   var actorStatsRowsHtml = "";

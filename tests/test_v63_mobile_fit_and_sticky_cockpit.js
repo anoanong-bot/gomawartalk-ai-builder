@@ -394,23 +394,21 @@ async function run() {
   assert(
     /\.pe-top-control-bar\s*\{[^}]*position:\s*sticky;[^}]*top:\s*0;[^}]*z-index:\s*40;/s.test(botHtml) &&
     botHtml.includes('id="pe-tab-select"') &&
-    botHtml.includes('id="pe-mode-switch"') &&
-    botHtml.includes('data-pe-mode="experience"'),
-    'V8.0 sticky 1-row control bar (#pe-top-control-bar) keeps 5-tab dropdown (#pe-tab-select) and 3-way mode switch (체험 | 보기 | 수정)'
+    botHtml.includes('id="btn-pe-sim-reset"') &&
+    !botHtml.includes('id="pe-mode-switch"'),
+    'V8.1 sticky 1-row control bar (#pe-top-control-bar) keeps 4-step dropdown (#pe-tab-select) + reset button (#btn-pe-sim-reset) without legacy mode switch'
   );
   assert(
-    botHtml.includes('value="tab1_landing">① 썸네일 · 신청페이지</option>') &&
-    botHtml.includes('value="tab2_questions">② 신청질문 (폼)</option>') &&
-    botHtml.includes('value="tab3_first_alimtalk">③ 신청직후 첫 알림톡</option>') &&
-    botHtml.includes('value="tab4_delay_alimtalk">④ 며칠뒤 알림톡</option>') &&
-    botHtml.includes('value="tab5_date_alimtalk">⑤ 날짜지정 알림톡</option>'),
-    'All 5 partner tabs render inside #pe-tab-select dropdown (① 썸네일 · 신청페이지 ~ ⑤ 날짜지정 알림톡)'
+    botHtml.includes('value="step1_inflow">① 고객 유입 (썸네일·링크·QR)</option>') &&
+    botHtml.includes('value="step2_landing">② 신청페이지</option>') &&
+    botHtml.includes('value="step3_form" id="pe-opt-step3-form">③ 신청폼</option>') &&
+    botHtml.includes('value="step4_series">④ 메시지 시리즈</option>'),
+    'All 4 customer journey steps render inside #pe-tab-select dropdown (① 고객 유입 ~ ④ 메시지 시리즈)'
   );
   assert(
-    botHtml.includes('id="btn-pe-mode-toggle"') &&
-    botHtml.includes('id="btn-pe-smart-cta"') &&
-    /\.pe-mode-toggle-btn\s*\{[^}]*flex:\s*0 0 40%/s.test(botHtml),
-    'V7.5 footer keeps symmetric 40%/60% 2-button layout (#btn-pe-mode-toggle + #btn-pe-smart-cta)'
+    botHtml.includes('id="btn-pe-pin-toggle"') &&
+    botHtml.includes('id="btn-pe-smart-cta"'),
+    'V8.1 footer renders pressure-free Pin-to-Edit toggle (#btn-pe-pin-toggle) + Smart CTA (#btn-pe-smart-cta)'
   );
   assert(
     botHtml.includes('#flt-launcher,') &&
@@ -492,8 +490,8 @@ async function run() {
   // [2] Cockpit Version Badge & Secondary Hint Updated to V6.3
   // ──────────────────────────────────────────────────────────────────────────
   logs.push('\n[2] Cockpit Version Badge & Secondary Hint V6.6 Synchronization');
-  assert(lbHtml.includes('고마워톡 조종석 <small>V8.0</small>'), 'Top-left brand badge updated to <small>V8.0</small>');
-  assert(lbHtml.includes('V8.0 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'), 'Secondary navigation hint updated to V7.4');
+  assert(lbHtml.includes('고마워톡 조종석 <small>V8.1</small>'), 'Top-left brand badge updated to <small>V8.1</small>');
+  assert(lbHtml.includes('V8.1 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'), 'Secondary navigation hint updated to V7.4');
   assert(!lbHtml.includes('<small>V6.1</small>') && !lbHtml.includes('V6.1 375px 실물 미리보기'), 'No stale visible V6.1 cockpit version badges remain');
   assert(lbHtml.includes('GOMAWARTALK_COCKPIT_SPEC') && lbHtml.includes('gmt-hitl-v5.2'), 'Preserves backward-compatible GOMAWARTALK_COCKPIT_SPEC & gmt-hitl-v5.2 schema identifiers');
 

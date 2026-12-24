@@ -715,7 +715,7 @@ async function run() {
   assert(!/`/.test(readUtf8('Backend_Proxy.gs')) && !/`/.test(readUtf8('Sheet_ControlTower_Magnifier.gs')), '.gs 백틱 0건');
   assert(readUtf8('Backend_Proxy.gs').includes('syncTargetRowAndChannelUsageFast_'), 'Backend_Proxy.gs V7.5 반영');
   assert(readUtf8('Sheet_ControlTower_Magnifier.gs').includes('actor-summary-card') && !/`/.test(readUtf8('Sheet_ControlTower_Magnifier.gs')), 'Sheet_ControlTower_Magnifier.gs V8.0 작업자 요약 반영 및 백틱 0건');
-  assert(lbHtml.includes('고마워톡 조종석 <small>V8.0</small>') && lbHtml.includes('🚀 V8.0 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'), '조종석 상단 배지 및 보조 안내 V7.4');
+  assert(lbHtml.includes('고마워톡 조종석 <small>V8.1</small>') && lbHtml.includes('🚀 V8.1 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'), '조종석 상단 배지 및 보조 안내 V7.4');
   let botOk = false; let lbOk = false;
   try { const b = botHtml.match(/<script>([\s\S]*?)<\/script>/g); new vm.Script(b[b.length - 1].replace(/^<script>|<\/script>$/g, ''), { filename: 'bot.js' }); botOk = true; } catch (e) { logs.push('  [ERR] ' + e.message); }
   try { const l = lbHtml.match(/<script>([\s\S]*?)<\/script>/g); new vm.Script(l[l.length - 1].replace(/^<script>|<\/script>$/g, ''), { filename: 'lb.js' }); lbOk = true; } catch (e) { logs.push('  [ERR] ' + e.message); }
@@ -790,8 +790,9 @@ async function run() {
   });
   await sbEdit.BOT.verifyUserAndQuotaWithBackend({ code: 'AUTH_V73' });
   const E = sbEdit.elMap;
-  assert(sbEdit.ST.selfEdit.activeTab === 'tab1' && sbEdit.ST.selfEdit.viewMode === 'preview', '탭 1 보기 모드 진입');
-  assert(E['pe-gmt-preview-bar'].hidden === false, '탭 1 + 보기 모드: #pe-gmt-preview-bar 노출');
+  sbEdit.BOT.goPartnerSimStep('step2_landing');
+  assert(sbEdit.ST.selfEdit.activeTab === 'tab1' && sbEdit.BOT.PE_SIM_STATE.step === 'step2_landing', '② 신청페이지 진입');
+  assert(E['pe-gmt-preview-bar'].hidden === false, '② 신청페이지: #pe-gmt-preview-bar 노출');
   E['pe-t1-apply'].value = '무료 상담 신청하기';
   E['pe-editor-body'].dispatchEvent({ type: 'input', target: E['pe-t1-apply'] });
   assert(E['pe-gmt-cta-label'].textContent === '무료 상담 신청하기', '보라색 버튼 문구 = cta_button 현재값 연동');
@@ -812,18 +813,18 @@ async function run() {
   E['btn-pe-gmt-drawer-close'].click();
   assert(E['pe-gmt-info-drawer'].hidden === true, '✕ 닫기 버튼으로 시트 닫힘');
   E['btn-pe-gmt-info-toggle'].click();
-  sbEdit.BOT.setPartnerEditViewMode('edit');
-  assert(E['pe-gmt-preview-bar'].hidden === true && E['pe-gmt-info-drawer'].hidden === true, '수정 모드 전환 시 바텀시트 닫고 #pe-gmt-preview-bar 즉시 숨김');
-  sbEdit.BOT.setPartnerEditViewMode('preview');
-  assert(E['pe-gmt-preview-bar'].hidden === false, '다시 보기 모드 → 재노출');
+  sbEdit.BOT.goPartnerSimStep('step1_inflow');
+  assert(E['pe-gmt-preview-bar'].hidden === true && E['pe-gmt-info-drawer'].hidden === true, '① 고객 유입 이동 시 바텀시트 닫고 #pe-gmt-preview-bar 숨김');
+  sbEdit.BOT.goPartnerSimStep('step2_landing');
+  assert(E['pe-gmt-preview-bar'].hidden === false, '② 신청페이지 복귀 시 재노출');
   E['btn-pe-gmt-info-toggle'].click();
-  ['tab2', 'tab3', 'tab4', 'tab5'].forEach(tk => {
-    sbEdit.BOT.switchPartnerEditTab(tk);
-    assert(E['pe-gmt-preview-bar'].hidden === true && E['pe-gmt-info-drawer'].hidden === true, '탭 ' + tk + ' 이동 시 하단 바·시트 자동 숨김');
+  ['step3_form', 'step4_series'].forEach(tk => {
+    sbEdit.BOT.goPartnerSimStep(tk);
+    assert(E['pe-gmt-preview-bar'].hidden === true && E['pe-gmt-info-drawer'].hidden === true, '단계 ' + tk + ' 이동 시 하단 바·시트 자동 숨김');
   });
-  sbEdit.BOT.switchPartnerEditTab('tab1');
-  assert(E['pe-gmt-preview-bar'].hidden === false, '탭 1 복귀 시 재노출');
-  assert(/\$\('#btn-pe-gmt-cta-preview'\)\.onclick = e => \{\s*if \(e && e\.preventDefault\) e\.preventDefault\(\);\s*openPartnerKakaoPreviewModal\(\);/.test(botLf) && !/btn-pe-gmt-cta-preview[\s\S]{0,200}executePartnerRequestSetting/.test(botLf), '보라색 미리보기 버튼은 실제 세팅 제출 없이 중앙 카카오 체험 모달만 오픈');
+  sbEdit.BOT.goPartnerSimStep('step2_landing');
+  assert(E['pe-gmt-preview-bar'].hidden === false, '② 신청페이지 복귀 시 재노출');
+  assert(botLf.includes('openDemoKakaoLoginSheet()') && !/btn-pe-gmt-cta-preview[\s\S]{0,200}executePartnerRequestSetting/.test(botLf), '보라색 미리보기 버튼은 실제 세팅 제출 없이 데모 카카오 1초 로그인 바텀시트만 오픈');
 
   logs.push('\n[3-5] 수정 모드: 사진 슬롯 내장 · 설명문구 · 5단 신청 버튼 이동');
   assert(!botHtml.includes('본인 실사 사진 직접 교체') && !botHtml.includes('업로드 시 자동 리사이징·압축') && !botHtml.includes('pe-photo-card') && !botHtml.includes('id="pe-sec-photos"') && !botHtml.includes('새 사진으로 교체'), '하단 별도 2×2 사진 박스·기술 문구·구형 파란 버튼 문구 완전 삭제');

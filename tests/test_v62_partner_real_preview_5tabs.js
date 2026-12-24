@@ -653,25 +653,25 @@ async function run() {
     'Applies responsive mobile scaling (<= 375px) to both #thumb and #lc');
 
   // ──────────────────────────────────────────────────────────────────────────
-  // [4] InterviewBot.html 5-Tab Preview-First -> Edit Toggle UX
+  // [4] InterviewBot.html V8.1 4-Step Simulator & Pin-to-Edit UX
   // ──────────────────────────────────────────────────────────────────────────
-  logs.push('\n[4] InterviewBot.html 5-Tab Real Preview-First -> [보기 | 수정] Switch UX (V6.5 One-Bar)');
-  assert(botHtml.includes('value="tab1_landing">① 썸네일 · 신청페이지</option>') &&
-         botHtml.includes('value="tab2_questions">② 신청질문 (폼)</option>') &&
-         botHtml.includes('value="tab3_first_alimtalk">③ 신청직후 첫 알림톡</option>') &&
-         botHtml.includes('value="tab4_delay_alimtalk">④ 며칠뒤 알림톡</option>') &&
-         botHtml.includes('value="tab5_date_alimtalk">⑤ 날짜지정 알림톡</option>'),
-    'InterviewBot.html mounts all 5 Cockpit-matching partner tabs inside #pe-tab-select (① ~ ⑤)');
+  logs.push('\n[4] InterviewBot.html V8.1 4-Step Simulator & Real Mirror Bridge');
+  assert(botHtml.includes('value="step1_inflow">① 고객 유입 (썸네일·링크·QR)</option>') &&
+         botHtml.includes('value="step2_landing">② 신청페이지</option>') &&
+         botHtml.includes('value="step3_form" id="pe-opt-step3-form">③ 신청폼</option>') &&
+         botHtml.includes('value="step4_series">④ 메시지 시리즈</option>'),
+    'InterviewBot.html mounts all 4 customer journey steps inside #pe-tab-select (① ~ ④)');
 
-  // Check Tab 1 default preview mode + mirror bridge on sbEdit
+  // Check default Step 1 Inflow + Step 2 Landing mirror bridge on sbEdit
+  assert(sbEdit.elMap['pe-step-inflow'].hidden === false && sbEdit.elMap['pe-edit-tab1'].hidden === true,
+    'V8.1 opens live simulator Step 1 (① 고객 유입) by default with canonical edit store hidden');
+  sbEdit.BOT.goPartnerSimStep('step2_landing');
   assert(sbEdit.elMap['pe-preview-tab1'].hidden === false && sbEdit.elMap['pe-edit-tab1'].hidden === true,
-    'Tab 1 opens in Preview Mode by default (#pe-preview-tab1 visible, #pe-edit-tab1 hidden)');
-  assert(sbEdit.elMap['pe-preview-tab1'].hidden === false && sbEdit.elMap['pe-edit-tab1'].hidden === true,
-    'Preview Mode shows footer toggle label [✎ 썸네일 수정]');
+    'Step 2 (② 신청페이지) displays real mirror preview pane');
   assert(!botHtml.includes('id="pe-tab1-meta-summary"') && !botHtml.includes('class="pe-t1-meta-card"'),
     'V6.5 removes duplicate Tab 1 top summary metadata card for direct real preview');
   assert(sbEdit.iframeEl.getAttribute('src') === 'LandingBuilder.html?embed=partner_preview',
-    'Tab 1 Preview mounts LandingBuilder.html?embed=partner_preview mirror iframe');
+    'Step 2 Preview mounts LandingBuilder.html?embed=partner_preview mirror iframe');
 
   // Cross-origin READY/HEIGHT ignored by InterviewBot
   sbEdit.dispatchMessage('https://evil.example', { type: 'GMT_PARTNER_PREVIEW_READY' });
@@ -689,80 +689,71 @@ async function run() {
   assert(sbEdit.iframeEl.style.height === '2480px' && sbEdit.elMap['pe-mirror-loading'].hidden === true,
     'GMT_PARTNER_PREVIEW_HEIGHT auto-expands iframe height (2480px) & hides loading indicator (0 double scroll)');
 
-  // Toggle to Edit Mode on Tab 1 -> edit title -> toggle back to Preview Mode -> live draft sent to mirror!
-  sbEdit.BOT.setPartnerEditViewMode('edit');
-  assert(sbEdit.elMap['pe-preview-tab1'].hidden === true && sbEdit.elMap['pe-edit-tab1'].hidden === false,
-    'Clicking [수정] segment switches Tab 1 into Edit Mode');
-  assert(sbEdit.elMap['btn-pe-mode-toggle'].textContent === '화면 보기',
-    'Edit Mode footer left button shows [화면 보기]');
+  // V8.1 Pin-Edit Mode + Live Draft Render to Mirror
+  sbEdit.BOT.goPartnerSimStep('step2_landing');
+  sbEdit.BOT.togglePartnerPinEditMode(true);
+  assert(sbEdit.BOT.PE_PIN_STATE.enabled === true && sbEdit.elMap['pe-pin-guide-bar'].hidden === false,
+    'V8.1 Pin-Edit toggle activates single-screen pin editing & guide bar');
   assert(sbEdit.elMap['pe-sec-landing'].innerHTML.includes('1단 · 첫 화면') &&
          sbEdit.elMap['pe-sec-landing'].innerHTML.includes('5단 · 신청 안내') &&
-         sbEdit.elMap['pe-sec-landing'].innerHTML.includes('data-pe-photo-slot=\"thumb\"'),
-    'Tab 1 Edit Mode integrates 1~5 blocks, 30-char title counter & real photo replacement in one tab');
+         sbEdit.elMap['pe-sec-landing'].innerHTML.includes('data-pe-photo-slot="thumb"'),
+    'Canonical hidden store preserves 1~5 blocks, 30-char title counter & real photo replacement slots');
 
-  sbEdit.elMap['pe-admin-title'].value = '파트너가 바로 수정한 제목';
-  sbEdit.elMap['pe-b1-title'].value = '실시간 반영 테스트 대제목';
-  sbEdit.elMap['pe-form-title'].value = '간편 사전 진단 설문';
-  sbEdit.elMap['pe-form-guide'].value = '정확한 안내를 위해 아래 1가지만 선택해 주세요.';
-  sbEdit.ST.selfEdit.hasUserEdits = true;
-  sbEdit.BOT.setPartnerEditViewMode('preview');
-  const latestRenderMsg = sbEdit.iframePosted[sbEdit.iframePosted.length - 1];
-  assert(sbEdit.iframePosted.length >= 2 &&
-         latestRenderMsg.msg.type === 'GMT_PARTNER_PREVIEW_RENDER' &&
+  sbEdit.BOT.recordPinEditChange('landing.admin_title', '파트너가 바로 수정한 제목', { label: '썸네일 제목', kind: 'text' });
+  sbEdit.BOT.recordPinEditChange('landing.block1.title', '실시간 반영 테스트 대제목', { label: '1단 제목', kind: 'text' });
+  sbEdit.BOT.recordPinEditChange('form.form_title', '간편 사전 진단 설문', { label: '신청폼 제목', kind: 'text' });
+  sbEdit.BOT.recordPinEditChange('form.form_guide_text', '정확한 안내를 위해 아래 1가지만 선택해 주세요.', { label: '신청폼 안내문', kind: 'text' });
+  const renderMsgs = sbEdit.iframePosted.filter(m => m && m.msg && m.msg.type === 'GMT_PARTNER_PREVIEW_RENDER');
+  const latestRenderMsg = renderMsgs[renderMsgs.length - 1];
+  assert(renderMsgs.length >= 2 &&
          latestRenderMsg.msg.campaign.tab1_landing.admin_title === '파트너가 바로 수정한 제목' &&
          latestRenderMsg.msg.campaign.tab2_landing_content.blocks_1000px[0].title === '실시간 반영 테스트 대제목',
-    'Returning to Preview Mode immediately sends updated live draft to LandingBuilder mirror via postMessage');
+    'Pin edit immediately sends updated live draft to LandingBuilder mirror via GMT_PARTNER_PREVIEW_RENDER');
 
-  // Tab 2: Mobile Application Form Preview & Edit
-  sbEdit.BOT.switchPartnerEditTab('tab2');
-  assert(sbEdit.elMap['pe-preview-tab2'].hidden === false &&
-         sbEdit.elMap['pe-preview-tab2'].innerHTML.includes('간편 사전 진단 설문') &&
-         sbEdit.elMap['pe-preview-tab2'].innerHTML.includes('홍길동') &&
-         sbEdit.elMap['pe-preview-tab2'].innerHTML.includes('어금니 임플란트'),
-    'Tab 2 Preview renders realistic mobile application form (guide, Name/Phone examples, survey choices)');
-  sbEdit.BOT.setPartnerEditViewMode('edit');
-  assert(sbEdit.elMap['pe-edit-tab2'].hidden === false && sbEdit.elMap['pe-sec-form'].innerHTML.includes('어금니 임플란트'),
-    'Tab 2 Edit Mode opens form guide/question/option inputs');
+  // Step 3: Native Application Form Modal Preview
+  sbEdit.BOT.goPartnerSimStep('step3_form');
+  assert(sbEdit.elMap['pe-step-form'].hidden === false &&
+         sbEdit.elMap['pe-step-form'].innerHTML.includes('간편 사전 진단 설문') &&
+         sbEdit.elMap['pe-step-form'].innerHTML.includes('홍길동') &&
+         sbEdit.elMap['pe-step-form'].innerHTML.includes('어금니 임플란트'),
+    'Step 3 renders native GomawarTalk application form modal (guide, Kakao auto-sync, survey choices)');
+  assert(sbEdit.elMap['pe-sec-form'].innerHTML.includes('어금니 임플란트'),
+    'Canonical form store preserves question/option inputs');
 
-  // Tabs 3, 4, 5: KakaoTalk Bubble Preview & Locked Fixed Template / #{Variable}-Only Edit
-  sbEdit.BOT.setPartnerEditViewMode('preview');
-  sbEdit.BOT.switchPartnerEditTab('tab3');
-  assert(sbEdit.elMap['pe-preview-tab3'].hidden === false &&
-         sbEdit.elMap['pe-preview-tab3'].innerHTML.includes('홍길동님') &&
-         sbEdit.elMap['pe-preview-tab3'].innerHTML.includes('겨울 임플란트 정밀 상담') &&
-         sbEdit.elMap['pe-preview-tab3'].innerHTML.includes('오시는 길 확인'),
-    'Tab 3 Preview renders KakaoTalk Alimtalk bubble with #{변수} substituted + button');
+  // Step 4: Unified 3-Stage Message Series (신청직후 · 간격발송 · 날짜발송) & Locked Fixed Region
+  sbEdit.BOT.goPartnerSimStep('step4_series');
+  assert(sbEdit.elMap['pe-step-series'].hidden === false &&
+         sbEdit.elMap['pe-step-series'].innerHTML.includes('신청직후') &&
+         sbEdit.elMap['pe-step-series'].innerHTML.includes('간격발송') &&
+         sbEdit.elMap['pe-step-series'].innerHTML.includes('날짜발송') &&
+         sbEdit.elMap['pe-step-series'].innerHTML.includes('🔒 고정 영역'),
+    'Step 4 renders 3-stage message series with locked fixed region badge and variable chips');
 
-  sbEdit.BOT.switchPartnerEditTab('tab4');
-  assert(sbEdit.elMap['pe-preview-tab4'].hidden === false &&
-         sbEdit.elMap['pe-preview-tab4'].innerHTML.includes('D+1') &&
-         sbEdit.elMap['pe-preview-tab4'].innerHTML.includes('임플란트 관리 가이드'),
-    'Tab 4 Preview renders D+N interval KakaoTalk Alimtalk bubble with #{변수} substituted');
+  sbEdit.BOT.goPartnerSeriesStage('interval', { fromAuto: false, skipTimewarp: true });
+  assert(sbEdit.elMap['pe-step-series'].innerHTML.includes('D+1'),
+    'Step 4 간격발송 renders D+N interval KakaoTalk Alimtalk bubble');
 
-  sbEdit.BOT.switchPartnerEditTab('tab5');
-  assert(sbEdit.elMap['pe-preview-tab5'].hidden === false &&
-         sbEdit.elMap['pe-preview-tab5'].innerHTML.includes('설정된 날짜지정 알림톡이 없습니다'),
-    'Tab 5 Preview displays "설정된 날짜지정 알림톡이 없습니다" when unused');
+  sbEdit.BOT.goPartnerSeriesStage('date', { fromAuto: false, skipTimewarp: true });
+  assert(sbEdit.elMap['pe-step-series'].innerHTML.includes('설정된 날짜발송 메시지가 없습니다'),
+    'Step 4 날짜발송 displays empty message when date messages are unconfigured');
 
-  // Edit mode on Tab 3 & Tab 4 locks fixed template region & opens #{variable} slots only
-  sbEdit.BOT.switchPartnerEditTab('tab3');
-  sbEdit.BOT.setPartnerEditViewMode('edit');
+  // Canonical Tab 3 & Tab 4 lock fixed template region & open #{variable} slots only
   assert(sbEdit.elMap['pe-sec-alim-tab3'].innerHTML.includes('🔒 카카오 승인 템플릿 고정 영역 (수정 불가)') &&
          sbEdit.elMap['pe-sec-alim-tab3'].innerHTML.includes('aria-readonly="true"') &&
          sbEdit.elMap['pe-sec-alim-tab3'].innerHTML.includes('data-pe-alim-var="안내제목"'),
-    'Tab 3 Edit Mode locks Kakao approved template region and opens only #{변수} inputs');
+    'Tab 3 canonical store locks Kakao approved template region and opens only #{변수} inputs');
 
-  sbEdit.BOT.switchPartnerEditTab('tab4');
   assert(sbEdit.elMap['pe-sec-alim-tab4'].innerHTML.includes('🔒 카카오 승인 템플릿 고정 영역 (수정 불가)') &&
          sbEdit.elMap['pe-sec-alim-tab4'].innerHTML.includes('data-pe-alim-var="콘텐츠 제목"'),
-    'Tab 4 Edit Mode locks Kakao approved template region and opens only Tab 4 #{변수} inputs');
+    'Tab 4 canonical store locks Kakao approved template region and opens only Tab 4 #{변수} inputs');
 
-  // Bottom common controls preserved (V6.5 collapsible memo accordion + single Smart CTA)
-  assert(sbEdit.elMap['btn-pe-smart-cta'].textContent.includes('수정 요청') &&
-         !!sbEdit.elMap['pe-memo-accordion'] &&
+  // Bottom common controls preserved (V8.1 Pin-Edit chip tray + Smart CTA without 1회 차감)
+  assert(sbEdit.elMap['btn-pe-smart-cta'].textContent.includes('수정 요청하기') &&
+         !sbEdit.elMap['btn-pe-smart-cta'].textContent.includes('1회 차감') &&
+         !!sbEdit.elMap['pe-edit-chip-tray'] &&
          !!sbEdit.elMap['pe-additional-memo'] &&
          !!sbEdit.elMap['pe-bottom-action-bar'],
-    'V6.5 collapsible memo accordion (#pe-memo-accordion/#pe-additional-memo) & single Smart CTA (#btn-pe-smart-cta) preserved');
+    'V8.1 edit chip tray (#pe-edit-chip-tray) & pressure-free Smart CTA (#btn-pe-smart-cta) preserved');
 
   logs.push('\n=== V6.2 SUMMARY: ' + pass + ' PASS / ' + fail + ' FAIL ===');
   process.stdout.write(logs.join('\n') + '\n');

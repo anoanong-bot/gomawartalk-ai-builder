@@ -1,25 +1,27 @@
-# Handoff — V8.0 Completed (2026-12-24)
+# Handoff — V8.1 Completed (2026-12-24)
 
 ## [완료된 기능]
-- **V8.0 단일 포털 통합 · 마스터/관리자 작업자 정밀 추적 · 4단 배지 실시간 반영 핫픽스 완료:**
-  1. **정식 권한자 전용 로그인 잠금 유지 & `Proposal.html` 리다이렉트 브릿지 통합** (`Proposal.html`, `Backend_Proxy.gs`, `Sheet_ControlTower_Magnifier.gs`):
-     - 비로그인 공개 뷰(`?view=`) 미생성 유지, `PRO` 비공백 채널 팀원 및 타 채널 `운영자`(`adminPreview: true` 읽기 전용) 외 계정 `FORBIDDEN` 차단.
-     - `Proposal.html`을 경량 리다이렉트 브릿지(`Proposal.html?fileId=<ID>` ➔ `location.replace('InterviewBot.html?edit=<ID>')`)로 교체하고, 백엔드/관제탑 신규 발급 링크 및 구글챗 알림 링크를 `InterviewBot.html?edit=<fileId>`로 통일.
-  2. **`Proposal.html` 타임워프 여정 시뮬레이터의 `InterviewBot.html` (`#stage-self-edit`) 흡수 & 빈 사진 슬롯 마스킹** (`InterviewBot.html`, `LandingBuilder.html`, `engines/RagInterviewEngine.js`):
-     - `#pe-top-control-bar` 3단 스위치(`🎬 체험 | 👀 보기 | ✏️ 수정`) 신설 및 `#pe-experience-pane`(밝은 실버 폰 목업, 5.0초 컬러 게이지 단계 카드, 가상 커서 + 수동 전환/`[▶ 자동시연]`, `🌙 하루가 지났습니다 · D+1 오전 09:00`/`🗓️ 지정일 정각` 타임워프, A↔B 맞춤 분기 1줄 스위치, 스와이프 `캐로셀`, 미친추 `[Ch+ 채널 추가]` ➔ `+1 구독` ➔ 익일 09:00 자동 재발송 3단 체험, 조종석 실물 미러 연동) 탑재.
-     - `LandingBuilder.html` `embed-partner-preview` 모드에서 빈 사진 슬롯 제작자 플레이스홀더 숨김 및 브랜드 컬러 에디토리얼 비주얼 카드(`.pe-editorial-visual-mask`) 마스킹.
-     - `가망고객` 진입 시 `🎬 체험` 기본 활성화 + `Starter(연 24만)`/`Pro(연 40만)` 요금제 선택 및 `이대로 고마워톡 시작 · 세팅 신청하기`(`confirm_proposal` ➔ `결제·세팅요청` + `HUMAN_QA_READY` 구글챗 발송) 연결; `Starter`/`PRO`/`운영자`는 `👀 보기` 기본 활성화 및 기존 Smart CTA 유지.
-  3. **`👑 마스터` vs `↳ 관리자` 작업자(Actor) 정밀 귀속 & 관제탑·조종석·웹훅·캠페인함 즉시 식별** (`Backend_Proxy.gs`, `Sheet_ControlTower_Magnifier.gs`, `LandingBuilder.html`, `InterviewBot.html`, `engines/RagInterviewEngine.js`):
-     - 5대 액션 실행자(`actorHistory`, `createdBy`, `lastModifiedBy`, `confirmedBy`) 구조화 기록, 유료 차감의 실행자 `본인 N` 정밀 귀속, 무료 수정·확정 참여 시 동일 PRO 채널 행 `사용횟수` 즉시 동기화(`1/10회 (본인 0 · 수정참여 1)` / `2/10회 (본인 1 · 수정참여 1)`).
-     - 시트 `비고` 열 기존 수동 메모 보존 + `[작업: 최초 관리자 OOO → 수정 마스터 OOO(N건) → 확정 마스터 OOO]` 자동 요약, 돋보기 모달 `👥 채널 작업자 요약` 카드, 조종석 좌측 목록·QA 바·Diff 배너 역할 배지, 구글챗 `작업자: ... (최초 신청: ...)` 및 파트너 `#stage-hub`/`#stage-self-edit` 팀 작업자 바 반영.
-  4. **4단 프로필 알약 배지(`profile.badges`) `수정 ➔ 보기(화면)` 실시간 반영 & 조종석 직접 클릭 편집 핫픽스** (`LandingBuilder.html`, `InterviewBot.html`, `engines/RagInterviewEngine.js`, `Backend_Proxy.gs`):
-     - `extractPartnerProfileFromCampaignData`의 `/[대표님사장님]/g` 문자 훼손(`강사`→`강`) 및 원문 재추출 덮어쓰기 버그 제거, 3중 저장 경로(`tab1_landing.section4_trust.profile.badges`, `blocks_1000px[3].profile.badges`, `blocks_1000px[3].profile_badges`) 단일 진실 공급원 통일, 조종석 `.trust-profile-badge` `inline-block` 직접 클릭 편집 및 `CLOUD_SYNC_STATE` dirty 연동 수리, 조종석 버전 배지 `V8.0` 동기화.
-- **회귀 테스트 전체 검증 완료:**
-  - 신규 `tests/test_v80_unified_portal_and_actor_attribution.js` **39/39 PASS**
-  - 전체 회귀 스위트(`test_v54` ~ `test_v80`) **23개 스위트 전원 PASS (0 FAIL)**
-  - 정적 무결성: `.gs` 백틱 0건, 금지어 0건, 공개 파일 API 키 0건, 구형 Gemini 모델명 0건, 전 파일 V8 문법 통과.
+- **V8.1 원클릭 고객 여정 시뮬레이터 & 플로우식 핀 수정(Pin-to-Edit) 전면 개편 완료:**
+  1. **작업 이력 바(`#pe-team-actor-bar`) 1줄 접이식 개편 · `(13건)` 제거 · 역할 오표기 버그 수리** (`Backend_Proxy.gs`, `Sheet_ControlTower_Magnifier.gs`, `engines/RagInterviewEngine.js`, `InterviewBot.html`):
+     - `buildMemberRoleDirectory_`, `resolveActorRoleFromDirectory_`, `recordActorAction_` 도입 및 `list_paid` / `list_partner_campaigns` / `get_partner_campaign` / `confirm_proposal` / `submit_partner_revision` / `request_admin_setting` / 돋보기 모달 전 구간에 실행자 본인(`actorKakaoId` 우선 ➔ 정규화 `actorPhone` ➔ 동일 채널·성함 폴백)의 멤버 행 역할(`마스터`/`관리자`/`운영자`) 일관 매핑 적용.
+     - 파트너 화면(`#pe-team-actor-bar`, `#stage-hub`)에서 `(13건)` 내부 JSON 필드 수 노출 완전 제거(조종석 `#partner-diff-banner` 상세에서만 유지).
+     - `#pe-team-actor-bar`를 평소 1줄 요약 바(`최근 작업 · [역할 배지] 성함 (MM/DD HH:mm)` + `이력 ▾`) ➔ 클릭 시 3행(`최초 신청` / `최근 수정` / `세팅 확정`)이 펼쳐지는 접이식 아코디언으로 개편.
+  2. **상단 `체험|보기|수정` 스위치 폐지 & 4단계 실제 고마워톡 고객 관통 시뮬레이션** (`InterviewBot.html`, `LandingBuilder.html`):
+     - `#pe-mode-switch` 폐지, 상단 바에 좌측 4단계 드롭다운(`#pe-tab-select`) + 우측 `[↻ 처음부터]`(`#btn-pe-sim-reset`)만 배치.
+     - `① 고객 유입 (썸네일·링크·QR)`: `💬 카톡 공유` / `📱 SNS · 블로그` / `📷 매장 · 강의 QR`(순수 클라이언트 SVG QR + `?edit=` 비노출 시안 체험용 배지) 3채널 쇼케이스 ➔ 클릭 시 `② 신청페이지` 직행.
+     - `② 신청페이지`: 실물 미러(`landingOnly: true`) + 하단 보라색 신청 CTA ➔ 클릭 시 데모 카카오 1초 로그인 바텀시트(`#pe-kakao-login-sheet`) 호출.
+     - `③ 신청폼`: 딤 배경 위 순정 화이트 모달(자동 연동 배지, `PHONE` 질문 시에만 번호 입력란, 약관 동의, `취소`/`제출하기`) ➔ `이대로 신청 할까요?` 확인 팝업(`#pe-apply-confirm-popup`) ➔ `④ 메시지 시리즈` 직행. 0문항 캠페인은 드롭다운 `③ 신청폼 (미사용 · 1초 접수)` 표기 및 로그인 직후 확인 팝업 직행.
+     - `④ 메시지 시리즈`: 공식 3단 타임라인 바(`[⚡ 신청직후] ──▶ [⏱ 간격발송 (N)] ──▶ [📅 날짜발송 (M)]` + `[⏸ / ▶]`, 미설정 흐림/스킵), 4.5초 게이지·타임워프·맞춤 분기·캐로셀·미친추 3단 구제 및 사용자 조작 시 Smart Pause.
+  3. **구글 플로우식 '화면 콕 찍어 수정(Pin-to-Edit)' · 번호 칩 바구니 · 확인 팝업 내 차감 고지** (`InterviewBot.html`, `LandingBuilder.html`):
+     - `[✏️ 화면 찍어 수정]` 토글 + `GMT_PARTNER_PIN_MODE`/`GMT_PARTNER_PIN_TAP`/`GMT_PARTNER_SIM_APPLY_CLICK` 크로스프레임 연동 + 부모 창 하단 미니 수정 시트(`#pe-pin-editor-sheet`, V7.6 줄바꿈 삭제 공백 보정 및 실사 사진 압축 교체, 4단 배지 3중 경로 동기화) + 화면 번호 핀(`①`, `②`...).
+     - 하단 수정 칩 바구니(`#pe-edit-chip-tray`) 점프/개별 원복(`×` 및 번호 재정렬)/기타 요청 메모 연동.
+     - 압박 없는 하단 바(버튼 `(1회 차감)` 문구 전면 제거, 세팅 확정 후 수정 0건 시 단일 `[✏️ 화면 찍어 수정하기]`만 노출) + 최종 확인 팝업(`#pe-submit-confirm-modal`) 내부 ①~N 요약·추가 메모·차감 정책 안내 및 `submit_partner_revision` 제출 왕복, `가망고객` 시작 팝업(`#pe-prospect-start-modal` ➔ `confirm_proposal`), V7.0 `adminPreview` 읽기 전용 잠금 유지.
+  4. **조종석 `V8.1` 배지 동기화 & 전 24개 회귀 테스트 0 FAIL 완결:**
+     - 신규 `tests/test_v81_flow_sim_and_pin_edit.js` **41/41 PASS**
+     - 전체 회귀 스위트(`test_v54` ~ `test_v81`) **24개 스위트 전원 PASS (0 FAIL)**
+     - 정적 무결성: `.gs` 백틱 0건, 금지어 0건, 공개 파일 API 키 0건, 기본 모델 `gemini-3.8-flash` 유지, 전 파일 V8 구문 검사 통과.
 
 ## [다음 세션 체크리스트]
-- [ ] GitHub `Push origin` 배포 (`Proposal.html`, `InterviewBot.html`, `LandingBuilder.html`, `engines/RagInterviewEngine.js`)
-- [ ] Google Apps Script `Backend_Proxy.gs` 및 `Sheet_ControlTower_Magnifier.gs` 새 버전 배포 (`InterviewBot.html?edit=` 링크 통일, 작업자 정밀 귀속 및 `👥 채널 작업자 요약` 모달 반영)
-- [ ] 실전 브라우저(모바일 + PC 조종석 + 구글 시트 관제탑)에서 `Proposal.html?fileId=` 리다이렉트, `🎬 체험` 시뮬레이터, `브랜딩포유` 작업자 표시, 4단 알약 배지 수정·보기 실시간 반영 최종 육안 검수
+- [ ] GitHub `Push origin` 배포 (`InterviewBot.html`, `LandingBuilder.html`, `engines/RagInterviewEngine.js`)
+- [ ] Google Apps Script `Backend_Proxy.gs` 및 `Sheet_ControlTower_Magnifier.gs` 새 버전 배포 (실행자 멤버 역할 디렉터리 일관 매핑 반영)
+- [ ] 실전 모바일/PC 브라우저에서 ① 유입(카톡/SNS/QR) ➔ ② 신청페이지·데모 카카오 1초 로그인 ➔ ③ 순정 신청폼·확인 팝업 ➔ ④ 3단 메시지 시리즈 자동/수동 재생 및 Pin-to-Edit(`①`~`N` 칩·원복·최종 확인 팝업) 최종 육안 검수

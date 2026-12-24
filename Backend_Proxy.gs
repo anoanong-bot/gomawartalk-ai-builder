@@ -635,6 +635,156 @@ function resolveActorRoleLabel_(roleRaw, planRaw, isAdminFlag) {
   return normRole === ROLE_ADMIN ? "관리자" : "마스터";
 }
 
+function buildMemberRoleDirectory_(records) {
+  var dir = {
+    byKakaoId: {},
+    byPhone: {},
+    byChannelName: {},
+    byName: {}
+  };
+  var list = Array.isArray(records) ? records : [];
+  function putIfBetter_(mapObj, key, roleLabel, priority, ts) {
+    if (!key) return;
+    var cur = mapObj[key];
+    if (!cur || priority > cur.priority || (priority === cur.priority && ts >= cur.ts)) {
+      mapObj[key] = { roleLabel: roleLabel, priority: priority, ts: ts };
+    }
+  }
+  for (var i = 0; i < list.length; i++) {
+    var rec = list[i];
+    if (!rec || typeof rec !== "object") continue;
+    var uid = cellToCleanString_(rec.kakaoId || "");
+    var ph = normalizePhone_(rec.phone || "");
+    var phValid = isValidPhoneForMatch_(ph);
+    var rName = cellToCleanString_(rec.realName || "");
+    var chKey = normalizeChannelKey_(rec.channelName || "", rec.channelId || "");
+    var priority = (rec._sourceSheet === "HISTORY") ? 1 : 2;
+    var ts = getEffectiveSortTimestampMs_(rec) || parseTimestampMs_(rec.createdAt) || i;
+    var roleLabel = resolveActorRoleLabel_(rec.role, rec.plan, rec.isAdminOperator === true || isAdminPlanLabel_(rec.rawPlan || rec.plan));
+    if (uid) putIfBetter_(dir.byKakaoId, uid, roleLabel, priority, ts);
+    if (phValid) putIfBetter_(dir.byPhone, ph, roleLabel, priority, ts);
+    if (rName) {
+      var nameKey = rName.toLowerCase();
+      if (chKey && !isUnassignedChannelKey_(chKey)) {
+        putIfBetter_(dir.byChannelName, chKey + "::" + nameKey, roleLabel, priority, ts);
+      }
+      putIfBetter_(dir.byName, nameKey, roleLabel, priority, ts);
+    }
+  }
+  return dir;
+}
+
+function resolveActorRoleFromDirectory_(actorObj, dir, hostRec) {
+  var a = (actorObj && typeof actorObj === "object") ? actorObj : {};
+  var d = (dir && typeof dir === "object") ? dir : null;
+  if (d) {
+    var uid = cellToCleanString_(a.actorKakaoId || a.kakaoId || a.kakao_user_id || "");
+    if (uid && d.byKakaoId && d.byKakaoId[uid]) {
+      return d.byKakaoId[uid].roleLabel;
+    }
+    var ph = normalizePhone_(a.actorPhone || a.phone || "");
+    if (isValidPhoneForMatch_(ph) && d.byPhone && d.byPhone[ph]) {
+      return d.byPhone[ph].roleLabel;
+    }
+    var aName = cellToCleanString_(a.actorName || a.name || a.realName || "");
+    if (aName) {
+      var nKey = aName.toLowerCase();
+      var hostCk = hostRec ? normalizeChannelKey_(hostRec.channelName || "", hostRec.channelId || "") : "";
+      if (hostCk && !isUnassignedChannelKey_(hostCk) && d.byChannelName && d.byChannelName[hostCk + "::" + nKey]) {
+        return d.byChannelName[hostCk + "::" + nKey].roleLabel;
+      }
+      if (d.byName && d.byName[nKey]) {
+        return d.byName[nKey].roleLabel;
+      }
+    }
+  }
+  var fallbackPlan = a.plan || a.tier || (hostRec ? hostRec.plan : "");
+  var fallbackAdmin = (a.isAdmin === true || a.isAdminOperator === true);
+  return resolveActorRoleLabel_(a.actorRole || a.role || (hostRec ? hostRec.role : ""), fallbackPlan, fallbackAdmin);
+}
+
+function enrichActorEntryWithMemberRole_(actorObj, dir, hostRec) {
+  if (!actorObj || typeof actorObj !== "object") return null;
+  var copy = {};
+  var ks = Object.keys(actorObj);
+  for (var i = 0; i < ks.length; i++) {
+    copy[ks[i]] = actorObj[ks[i]];
+  }
+  copy.actorRole = resolveActorRoleFromDirectory_(copy, dir, hostRec);
+  return copy;
+}
+
+function enrichActorHistoryList_(historyList, dir, hostRec) {
+  if (!Array.isArray(historyList)) return [];
+  var out = [];
+  for (var i = 0; i < historyList.length; i++) {
+    var enriched = enrichActorEntryWithMemberRole_(historyList[i], dir, hostRec);
+    if (enriched) out.push(enriched);
+  }
+  return out;
+}
+
+function resolveRecordActorsWithDirectory_(rec, dir, fallbackCreatedAt) {
+  var r = rec || {};
+  var lastDiff = (r.lastPartnerDiff && typeof r.lastPartnerDiff === "object") ? r.lastPartnerDiff : null;
+  var realName = cellToCleanString_(r.realName || r.kakaoNickname || "");
+  var rawCreated = (r.createdBy && typeof r.createdBy === "object")
+    ? r.createdBy
+    : (realName ? {
+        action: "submit_campaign",
+        actorKakaoId: r.kakaoId || "",
+        actorPhone: normalizePhone_(r.phone || ""),
+        actorName: realName,
+        actorNickname: r.kakaoNickname || "",
+        actorRole: resolveActorRoleLabel_(r.role, r.plan, r.isAdminOperator),
+        at: fallbackCreatedAt || r.originalCreatedAt || r.createdAt || "",
+        charged: 1,
+        changedCount: 0
+      } : null);
+  var rawModified = (r.lastModifiedBy && typeof r.lastModifiedBy === "object")
+    ? r.lastModifiedBy
+    : ((lastDiff && lastDiff.revisedByName) ? {
+        action: "submit_partner_revision",
+        actorKakaoId: lastDiff.revisedByKakaoId || "",
+        actorPhone: normalizePhone_(lastDiff.revisedByPhone || ""),
+        actorName: lastDiff.revisedByName,
+        actorNickname: lastDiff.revisedByNickname || "",
+        actorRole: resolveActorRoleLabel_(lastDiff.revisedByRole, r.plan, false),
+        at: lastDiff.revisedAt || "",
+        charged: (Number(lastDiff.creditCost) > 0 ? 1 : 0),
+        changedCount: lastDiff.changedCount || 0
+      } : null);
+  var rawConfirmed = (r.confirmedBy && typeof r.confirmedBy === "object")
+    ? r.confirmedBy
+    : ((r.settingConfirmed && r.settingRequestedBy) ? {
+        action: "request_admin_setting",
+        actorKakaoId: (rawModified && rawModified.actorName === r.settingRequestedBy && rawModified.actorKakaoId)
+          ? rawModified.actorKakaoId
+          : ((rawCreated && rawCreated.actorName === r.settingRequestedBy && rawCreated.actorKakaoId) ? rawCreated.actorKakaoId : ""),
+        actorPhone: (rawModified && rawModified.actorName === r.settingRequestedBy && rawModified.actorPhone)
+          ? rawModified.actorPhone
+          : ((rawCreated && rawCreated.actorName === r.settingRequestedBy && rawCreated.actorPhone) ? rawCreated.actorPhone : ""),
+        actorName: r.settingRequestedBy,
+        actorNickname: "",
+        actorRole: "",
+        at: r.settingRequestedAt || "",
+        charged: 0,
+        changedCount: 0
+      } : null);
+  return {
+    createdBy: enrichActorEntryWithMemberRole_(rawCreated, dir, r),
+    lastModifiedBy: enrichActorEntryWithMemberRole_(rawModified, dir, r),
+    confirmedBy: enrichActorEntryWithMemberRole_(rawConfirmed, dir, r),
+    actorHistory: enrichActorHistoryList_(r.actorHistory, dir, r)
+  };
+}
+
+function recordActorAction_(rec, entry, dirOpt) {
+  if (!rec || !entry) return [];
+  var finalEntry = dirOpt ? enrichActorEntryWithMemberRole_(entry, dirOpt, rec) : entry;
+  return appendActorHistoryToRecord_(rec, finalEntry);
+}
+
 function buildActorEntry_(action, actorInfo, opts) {
   var info = actorInfo || {};
   var options = opts || {};
@@ -673,21 +823,12 @@ function formatActorShortText_(actorObj) {
   return role + " " + name;
 }
 
-function buildActorSummaryTag_(rec) {
+function buildActorSummaryTag_(rec, memberRoleDirOpt) {
   if (!rec || typeof rec !== "object") return "";
-  var created = (rec.createdBy && typeof rec.createdBy === "object")
-    ? rec.createdBy
-    : (rec.realName ? { actorRole: resolveActorRoleLabel_(rec.role, rec.plan, rec.isAdminOperator), actorName: rec.realName } : null);
-  var modified = (rec.lastModifiedBy && typeof rec.lastModifiedBy === "object")
-    ? rec.lastModifiedBy
-    : ((rec.lastPartnerDiff && rec.lastPartnerDiff.revisedByName)
-      ? { actorRole: resolveActorRoleLabel_(rec.lastPartnerDiff.revisedByRole, rec.plan, false), actorName: rec.lastPartnerDiff.revisedByName, changedCount: rec.lastPartnerDiff.changedCount || 0 }
-      : null);
-  var confirmed = (rec.confirmedBy && typeof rec.confirmedBy === "object")
-    ? rec.confirmedBy
-    : (rec.settingConfirmed && rec.settingRequestedBy
-      ? { actorRole: resolveActorRoleLabel_(rec.role, rec.plan, rec.isAdminOperator), actorName: rec.settingRequestedBy }
-      : null);
+  var resolved = resolveRecordActorsWithDirectory_(rec, memberRoleDirOpt || null, rec.originalCreatedAt || rec.createdAt || "");
+  var created = resolved.createdBy;
+  var modified = resolved.lastModifiedBy;
+  var confirmed = resolved.confirmedBy;
 
   var parts = [];
   if (created && created.actorName) {
@@ -1840,6 +1981,7 @@ function computeCombinedUserAndChannelUsage_(records, currentMonth) {
       name: b.realName,
       kakaoNickname: b.kakaoNickname,
       kakaoId: b.kakaoId,
+      phone: b.phone || "",
       role: b.role,
       monthlyUsed: b.monthlyUsed,
       totalUsed: b.totalUsed,
@@ -5924,6 +6066,7 @@ function listPaidCampaigns_() {
   var ss = (typeof sheet.getParent === "function") ? (sheet.getParent() || getControlSpreadsheet_()) : getControlSpreadsheet_();
   var combined = readCombinedControlAndHistoryRecords_(ss, sheet);
   var usageState = computeCombinedUserAndChannelUsage_(combined.combinedRecords, currentMonth);
+  var memberRoleDir = buildMemberRoleDirectory_(combined.combinedRecords);
   var chUsageMap = usageState.byChannel;
   var paidList = [];
 
@@ -5951,9 +6094,10 @@ function listPaidCampaigns_() {
     var effTot = uBucket ? uBucket.totalUsed : rec.personalTotalUsed;
 
     var lastDiff = (rec.lastPartnerDiff && typeof rec.lastPartnerDiff === "object") ? rec.lastPartnerDiff : null;
-    var createdByOut = rec.createdBy || (realName ? { action: "submit_campaign", actorKakaoId: rec.kakaoId || "", actorPhone: normalizePhone_(rec.phone || ""), actorName: realName, actorNickname: rec.kakaoNickname || "", actorRole: resolveActorRoleLabel_(rec.role, tier, rec.isAdminOperator), at: createdDisplay, charged: 1, changedCount: 0 } : null);
-    var lastModByOut = rec.lastModifiedBy || ((lastDiff && lastDiff.revisedByName) ? { action: "submit_partner_revision", actorKakaoId: lastDiff.revisedByKakaoId || "", actorPhone: "", actorName: lastDiff.revisedByName, actorNickname: "", actorRole: resolveActorRoleLabel_(lastDiff.revisedByRole, tier, false), at: lastDiff.revisedAt || "", charged: (Number(lastDiff.creditCost) > 0 ? 1 : 0), changedCount: lastDiff.changedCount || 0 } : null);
-    var confirmedByOut = rec.confirmedBy || ((rec.settingConfirmed && rec.settingRequestedBy) ? { action: "request_admin_setting", actorKakaoId: "", actorPhone: "", actorName: rec.settingRequestedBy, actorNickname: "", actorRole: resolveActorRoleLabel_(rec.role, tier, rec.isAdminOperator), at: rec.settingRequestedAt || "", charged: 0, changedCount: 0 } : null);
+    var resolvedActors = resolveRecordActorsWithDirectory_(rec, memberRoleDir, createdDisplay);
+    var createdByOut = resolvedActors.createdBy;
+    var lastModByOut = resolvedActors.lastModifiedBy;
+    var confirmedByOut = resolvedActors.confirmedBy;
     paidList.push({
       id: fileId,
       fileId: fileId,
@@ -5990,8 +6134,8 @@ function listPaidCampaigns_() {
       createdBy: createdByOut,
       lastModifiedBy: lastModByOut,
       confirmedBy: confirmedByOut,
-      actorHistory: Array.isArray(rec.actorHistory) ? rec.actorHistory : [],
-      actorSummaryText: buildActorSummaryTag_(rec),
+      actorHistory: resolvedActors.actorHistory,
+      actorSummaryText: buildActorSummaryTag_(rec, memberRoleDir),
       cloudSavedAt: rec.cloudSavedAt || "",
       note: rec.note || "",
       driveLink: rec.driveLink || ("https://drive.google.com/file/d/" + fileId + "/view"),
@@ -6623,6 +6767,9 @@ function handleConfirmProposal_(body) {
     var headerRow = detectControlHeaderRow_(sheet);
     var schema = getControlSchema_(sheet, headerRow);
     var loaded = readAllControlRecords_(sheet, schema);
+    var ssConf = (typeof sheet.getParent === "function") ? (sheet.getParent() || getControlSpreadsheet_()) : getControlSpreadsheet_();
+    var combinedConf = readCombinedControlAndHistoryRecords_(ssConf, sheet);
+    var confirmRoleDir = buildMemberRoleDirectory_(combinedConf.combinedRecords || loaded.records);
 
     for (var i = 0; i < loaded.records.length; i++) {
       var rec = loaded.records[i];
@@ -6640,12 +6787,23 @@ function handleConfirmProposal_(body) {
         if (!rec.settingRequestedAt) rec.settingRequestedAt = confirmAtShort;
         rec.revisionMemo = storedMemo;
         rec.partnerRequest = storedMemo;
+        var confActorKakaoId = cellToCleanString_(req.kakao_user_id || req.kakaoId || rec.kakaoId || "");
+        var confActorPhone = normalizePhone_(req.phone || customerPhone || rec.phone || "");
+        var confActorName = cellToCleanString_(req.actorName || req.name || customerName || rec.realName || "고객님");
+        var confResolvedRole = resolveActorRoleFromDirectory_({
+          actorKakaoId: confActorKakaoId,
+          actorPhone: confActorPhone,
+          actorName: confActorName,
+          actorRole: req.role || rec.role,
+          plan: rec.plan,
+          isAdminOperator: rec.isAdminOperator
+        }, confirmRoleDir, rec);
         confirmActorEntry = buildActorEntry_("confirm_proposal", {
-          actorKakaoId: cellToCleanString_(req.kakao_user_id || req.kakaoId || rec.kakaoId || ""),
-          actorPhone: customerPhone || rec.phone || "",
-          actorName: customerName || rec.realName || "고객님",
+          actorKakaoId: confActorKakaoId,
+          actorPhone: confActorPhone,
+          actorName: confActorName,
           actorNickname: cellToCleanString_(req.kakaoNickname || rec.kakaoNickname || ""),
-          actorRole: resolveActorRoleLabel_(req.role || rec.role, rec.plan, rec.isAdminOperator),
+          actorRole: confResolvedRole,
           plan: rec.plan
         }, { at: confirmAtShort, charged: 0, changedCount: 0 });
         if (!rec.createdBy && rec.realName) {
@@ -6654,13 +6812,20 @@ function handleConfirmProposal_(body) {
             actorPhone: rec.phone || "",
             actorName: rec.realName,
             actorNickname: rec.kakaoNickname || "",
-            actorRole: resolveActorRoleLabel_(rec.role, rec.plan, rec.isAdminOperator),
+            actorRole: resolveActorRoleFromDirectory_({
+              actorKakaoId: rec.kakaoId || "",
+              actorPhone: rec.phone || "",
+              actorName: rec.realName,
+              actorRole: rec.role,
+              plan: rec.plan,
+              isAdminOperator: rec.isAdminOperator
+            }, confirmRoleDir, rec),
             plan: rec.plan
           }, { at: rec.originalCreatedAt || rec.createdAt || confirmAtShort, charged: 1, changedCount: 0 });
         }
         confirmCreatedBy = rec.createdBy;
         rec.settingRequestedBy = confirmActorEntry.actorName;
-        appendActorHistoryToRecord_(rec, confirmActorEntry);
+        recordActorAction_(rec, confirmActorEntry, confirmRoleDir);
         try {
           var cfFile = DriveApp.getFileById(fileId);
           if (cfFile) {
@@ -9594,6 +9759,7 @@ function handleListPartnerCampaigns_(req) {
   });
 
   // 전체 가용 월 목록 (YYYY-MM 내림차순)
+  var listRoleDir = buildMemberRoleDirectory_(combined.combinedRecords);
   var monthSet = {};
   var cardsAll = [];
   for (var j = 0; j < visibleRecords.length; j++) {
@@ -9606,6 +9772,7 @@ function handleListPartnerCampaigns_(req) {
     var policy = evaluatePartnerRevisionPolicy_(r, nowMs);
     var authorRole = normalizeRole_(r.role, r.plan);
     var authorName = cellToCleanString_(r.realName || r.kakaoNickname || "파트너");
+    var resolvedCardActors = resolveRecordActorsWithDirectory_(r, listRoleDir, origStr || createdStr);
     var titleDisplay = cellToCleanString_(r.campaignTitle) ||
       (r.campaignSummary ? String(r.campaignSummary).split(" · ")[0].trim() : "") ||
       (r.channelName ? (r.channelName + " 캠페인") : ("캠페인 (" + String(r.fileId).slice(0, 8) + ")"));
@@ -9616,13 +9783,13 @@ function handleListPartnerCampaigns_(req) {
       channelName: r.channelName || "",
       industry: r.industry || "",
       authorName: authorName,
-      authorRole: authorRole,
-      authorRoleText: authorRole + " " + authorName,
-      authorRoleBadge: (authorRole === ROLE_ADMIN ? "↳ 관리자 " : "👑 마스터 ") + authorName,
-      createdBy: r.createdBy || { action: "submit_campaign", actorKakaoId: r.kakaoId || "", actorPhone: normalizePhone_(r.phone || ""), actorName: authorName, actorNickname: r.kakaoNickname || "", actorRole: resolveActorRoleLabel_(r.role, r.plan, r.isAdminOperator), at: origStr || createdStr, charged: 1, changedCount: 0 },
-      lastModifiedBy: r.lastModifiedBy || ((r.lastPartnerDiff && r.lastPartnerDiff.revisedByName) ? { action: "submit_partner_revision", actorName: r.lastPartnerDiff.revisedByName, actorRole: resolveActorRoleLabel_(r.lastPartnerDiff.revisedByRole, r.plan, false), at: r.lastPartnerDiff.revisedAt || "", changedCount: r.lastPartnerDiff.changedCount || 0 } : null),
-      confirmedBy: r.confirmedBy || ((r.settingConfirmed && r.settingRequestedBy) ? { action: "request_admin_setting", actorName: r.settingRequestedBy, actorRole: resolveActorRoleLabel_(r.role, r.plan, r.isAdminOperator), at: r.settingRequestedAt || "" } : null),
-      actorHistory: Array.isArray(r.actorHistory) ? r.actorHistory : [],
+      authorRole: (resolvedCardActors.createdBy && resolvedCardActors.createdBy.actorRole) || authorRole,
+      authorRoleText: ((resolvedCardActors.createdBy && resolvedCardActors.createdBy.actorRole) || authorRole) + " " + authorName,
+      authorRoleBadge: (((resolvedCardActors.createdBy && resolvedCardActors.createdBy.actorRole) || authorRole) === ROLE_ADMIN ? "↳ 관리자 " : "👑 마스터 ") + authorName,
+      createdBy: resolvedCardActors.createdBy,
+      lastModifiedBy: resolvedCardActors.lastModifiedBy,
+      confirmedBy: resolvedCardActors.confirmedBy,
+      actorHistory: resolvedCardActors.actorHistory,
       createdAt: createdStr,
       updatedAt: createdStr,
       originalCreatedAt: origStr,
@@ -9735,7 +9902,9 @@ function handleGetPartnerCampaign_(req) {
   }
 
   var policy = evaluatePartnerRevisionPolicy_(rec, nowMs);
-  var authorRole = normalizeRole_(rec.role, rec.plan);
+  var getRoleDir = buildMemberRoleDirectory_((found.combined && found.combined.combinedRecords) ? found.combined.combinedRecords : [rec]);
+  var resolvedGetActors = resolveRecordActorsWithDirectory_(rec, getRoleDir, rec.originalCreatedAt || rec.createdAt || "");
+  var authorRole = (resolvedGetActors.createdBy && resolvedGetActors.createdBy.actorRole) || normalizeRole_(rec.role, rec.plan);
   var ownerPreviewCtx = isAdminPreview
     ? resolveRecordOwnerContextForPreview_(ss, cSheet, rec, currentMonth, found.combined)
     : null;
@@ -9775,10 +9944,10 @@ function handleGetPartnerCampaign_(req) {
       freeEditUsedAt: rec.freeEditUsedAt || "",
       paidRevisionHistory: rec.paidRevisionHistory || [],
       lastPartnerDiff: rec.lastPartnerDiff || null,
-      createdBy: rec.createdBy || { action: "submit_campaign", actorKakaoId: rec.kakaoId || "", actorPhone: normalizePhone_(rec.phone || ""), actorName: rec.realName || "", actorNickname: rec.kakaoNickname || "", actorRole: resolveActorRoleLabel_(rec.role, rec.plan, rec.isAdminOperator), at: rec.originalCreatedAt || rec.createdAt || "", charged: 1, changedCount: 0 },
-      lastModifiedBy: rec.lastModifiedBy || ((rec.lastPartnerDiff && rec.lastPartnerDiff.revisedByName) ? { action: "submit_partner_revision", actorName: rec.lastPartnerDiff.revisedByName, actorRole: resolveActorRoleLabel_(rec.lastPartnerDiff.revisedByRole, rec.plan, false), at: rec.lastPartnerDiff.revisedAt || "", changedCount: rec.lastPartnerDiff.changedCount || 0 } : null),
-      confirmedBy: rec.confirmedBy || ((rec.settingConfirmed && rec.settingRequestedBy) ? { action: "request_admin_setting", actorName: rec.settingRequestedBy, actorRole: resolveActorRoleLabel_(rec.role, rec.plan, rec.isAdminOperator), at: rec.settingRequestedAt || "" } : null),
-      actorHistory: Array.isArray(rec.actorHistory) ? rec.actorHistory : [],
+      createdBy: resolvedGetActors.createdBy,
+      lastModifiedBy: resolvedGetActors.lastModifiedBy,
+      confirmedBy: resolvedGetActors.confirmedBy,
+      actorHistory: resolvedGetActors.actorHistory,
       partnerEditUrl: buildPartnerEditUrl_(fileId)
     },
     revisionPolicy: policy,
@@ -10022,7 +10191,15 @@ function handleSubmitPartnerRevision_(body) {
       clientChangedFields: Array.isArray(req.changedFields) ? req.changedFields : null
     });
 
-    var revActorRole = resolveActorRoleLabel_(caller.role, caller.tier, caller.isAdmin === true);
+    var revRoleDir = buildMemberRoleDirectory_((found.combined && found.combined.combinedRecords) ? found.combined.combinedRecords : [rec]);
+    var revActorRole = resolveActorRoleFromDirectory_({
+      actorKakaoId: caller.kakaoId || "",
+      actorPhone: caller.phone || "",
+      actorName: caller.name || "파트너",
+      actorRole: caller.role,
+      plan: caller.tier,
+      isAdmin: caller.isAdmin === true
+    }, revRoleDir, rec);
     var revActorEntry = buildActorEntry_("submit_partner_revision", {
       actorKakaoId: caller.kakaoId || "",
       actorPhone: caller.phone || "",
@@ -10041,11 +10218,18 @@ function handleSubmitPartnerRevision_(body) {
         actorPhone: rec.phone || "",
         actorName: rec.realName,
         actorNickname: rec.kakaoNickname || "",
-        actorRole: resolveActorRoleLabel_(rec.role, rec.plan, rec.isAdminOperator),
+        actorRole: resolveActorRoleFromDirectory_({
+          actorKakaoId: rec.kakaoId || "",
+          actorPhone: rec.phone || "",
+          actorName: rec.realName,
+          actorRole: rec.role,
+          plan: rec.plan,
+          isAdminOperator: rec.isAdminOperator
+        }, revRoleDir, rec),
         plan: rec.plan
       }, { at: rec.originalCreatedAt || rec.createdAt || tsShort, charged: 1, changedCount: 0 });
     }
-    appendActorHistoryToRecord_(rec, revActorEntry);
+    recordActorAction_(rec, revActorEntry, revRoleDir);
 
     var revisionRecord = {
       revisedAt: tsShort,
@@ -10294,8 +10478,16 @@ function handleRequestAdminSetting_(body) {
       };
     }
 
+    var setRoleDir = buildMemberRoleDirectory_((found.combined && found.combined.combinedRecords) ? found.combined.combinedRecords : [rec]);
     var requesterLabel = cellToCleanString_(caller.name || caller.kakaoNickname || rec.realName || "파트너");
-    var setActorRole = resolveActorRoleLabel_(caller.role, caller.tier, caller.isAdmin === true);
+    var setActorRole = resolveActorRoleFromDirectory_({
+      actorKakaoId: caller.kakaoId || "",
+      actorPhone: caller.phone || "",
+      actorName: requesterLabel,
+      actorRole: caller.role,
+      plan: caller.tier,
+      isAdmin: caller.isAdmin === true
+    }, setRoleDir, rec);
     var setActorEntry = buildActorEntry_("request_admin_setting", {
       actorKakaoId: caller.kakaoId || "",
       actorPhone: caller.phone || "",
@@ -10310,11 +10502,18 @@ function handleRequestAdminSetting_(body) {
         actorPhone: rec.phone || "",
         actorName: rec.realName,
         actorNickname: rec.kakaoNickname || "",
-        actorRole: resolveActorRoleLabel_(rec.role, rec.plan, rec.isAdminOperator),
+        actorRole: resolveActorRoleFromDirectory_({
+          actorKakaoId: rec.kakaoId || "",
+          actorPhone: rec.phone || "",
+          actorName: rec.realName,
+          actorRole: rec.role,
+          plan: rec.plan,
+          isAdminOperator: rec.isAdminOperator
+        }, setRoleDir, rec),
         plan: rec.plan
       }, { at: rec.originalCreatedAt || rec.createdAt || tsShort, charged: 1, changedCount: 0 });
     }
-    appendActorHistoryToRecord_(rec, setActorEntry);
+    recordActorAction_(rec, setActorEntry, setRoleDir);
 
     // 드라이브 JSON 메타 동기화 (실패 시 시트 기록은 정상 진행)
     try {

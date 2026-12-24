@@ -2036,3 +2036,26 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
   5. **회귀 테스트 및 정적 무결성 완결:**
      - 신규 `tests/test_v80_unified_portal_and_actor_attribution.js` **39/39 PASS**, 전체 회귀 스위트(`test_v54`~`test_v80`) **23개 스위트 전원 PASS (0 FAIL)**.
      - `.gs` 백틱 0건, 금지어 0건, 공개 파일 API 키 0건, 구형 Gemini 모델명 0건, 전 파일 V8 구문 검사 통과.
+
+
+## Section 67 — V8.1 원클릭 고객 여정 시뮬레이터 & 플로우식 핀 수정(Pin-to-Edit) 전면 개편 (`Backend_Proxy.gs` · `Sheet_ControlTower_Magnifier.gs` · `engines/RagInterviewEngine.js` · `InterviewBot.html` · `LandingBuilder.html` · `tests/test_v81_flow_sim_and_pin_edit.js`)
+- **동기화 일자:** 2026-12-24
+- **핵심 구현 내역 (4대 과제 완결):**
+  1. **작업 이력 바(`#pe-team-actor-bar`) 1줄 접이식 개편 · `(13건)` 제거 · 역할 오표기 버그 수리 (`Backend_Proxy.gs`, `Sheet_ControlTower_Magnifier.gs`, `engines/RagInterviewEngine.js`, `InterviewBot.html`):**
+     - `buildMemberRoleDirectory_()`, `resolveActorRoleFromDirectory_()`, `enrichActorEntryWithMemberRole_()`, `resolveRecordActorsWithDirectory_()`, `recordActorAction_()` 도입: 액션 기록·조회(`list_paid`, `list_partner_campaigns`, `get_partner_campaign`, `confirm_proposal`, `submit_partner_revision`, `request_admin_setting`, 관제탑 돋보기 모달) 전 구간에서 행의 최초 작성자 역할 대신 **실행자 본인(`actorKakaoId` 최우선 ➔ 정규화 `actorPhone` 폴백 ➔ 동일 채널+성함 폴백)**의 관제탑·이력 시트 멤버 행 역할(`마스터`/`관리자`/`운영자`)을 일관 매핑.
+     - 파트너 화면(`#pe-team-actor-bar`, `#stage-hub`, `PARTNER_EDIT.buildPartnerActorBarModel`, `buildActorSummaryLine`)에서 `(13건)` 같은 내부 `changedCount` 표기를 전면 제거(조종석 운영자 전용 `#partner-diff-banner` 비교 상세에서만 유지).
+     - `#pe-team-actor-bar`를 1줄 접이식 아코디언(`최근 작업 · [역할 배지] 성함 (MM/DD HH:mm)` + `이력 ▾` ➔ 클릭 시 정렬된 3행 `최초 신청` / `최근 수정` / `세팅 확정` 펼침)으로 개편.
+  2. **상단 `체험|보기|수정` 스위치 폐지 & 4단계 실제 고마워톡 고객 관통 시뮬레이션 (`InterviewBot.html`, `LandingBuilder.html`):**
+     - `#pe-mode-switch`를 전면 폐지하고, `#pe-top-control-bar`에 좌측 **4단계 드롭다운(`#pe-tab-select`)**과 우측 **`[↻ 처음부터]`(`#btn-pe-sim-reset`)**만 배치.
+     - **`① 고객 유입 (썸네일·링크·QR)` (`#pe-step-inflow`):** `💬 카톡 공유`(실제 카톡 말풍선 2:1 링크 카드 + 클릭 시 `② 신청페이지` 이동), `📱 SNS · 블로그`(인스타그램 프로필 링크 + 블로그 하단 배너 목업), `📷 매장 · 강의 QR`(외부 API 없는 순수 클라이언트 SVG QR `buildClientQrSvg` + `?edit=` 혼동 방지 시안 체험용 배지 + `[QR 스캔 체험하기]`) 3채널 전환 쇼케이스.
+     - **`② 신청페이지` & 데모 카카오 1초 로그인 바텀시트 (`#pe-kakao-login-sheet`):** 조종석 실물 미러(`LandingBuilder.html?embed=partner_preview`, `landingOnly: true`) + 하단 보라색 고마워톡 신청 버튼(노란 `카카오 로그인` 배지) ➔ 클릭 시 `[필수] 이름 · 카카오 인증 전화번호 자동 연동` + `[동의하고 1초 계속하기]` 바텀시트 호출.
+     - **`③ 신청폼` (`#pe-step-form`) & `이대로 신청 할까요?` 확인 팝업 (`#pe-apply-confirm-popup`):** 질문 1개 이상 시 어둡게 딤 처리된 배경 위 순정 화이트 모달(우상단 `✕`, `* 표시는 필수 질문임`, `💬 카카오 자동 연동됨 · 홍길동 (010-1234-5678) — 별도 입력 불필요`, `PHONE` 질문 시에만 추가 번호 입력란, 선택 가능 라디오, 약관 동의, `취소`/`제출하기`) ➔ `제출하기` 클릭 시 `이대로 신청 할까요?` (`{채널명} 에서\n카톡메시지(시리즈)가 발송됩니다.`) ➔ `확인` 클릭 즉시 `④ 메시지 시리즈` 진입. 질문 0개 시 드롭다운 `③ 신청폼 (미사용 · 1초 접수)` 표기, 로그인 직후 폼 없이 확인 팝업 직행 및 안내 카드/질문 추가 요청 진입점 제공.
+     - **`④ 메시지 시리즈` (`#pe-step-series`):** 공식 3단 타임라인 바(`[⚡ 신청직후] ──▶ [⏱ 간격발송 (N)] ──▶ [📅 날짜발송 (M)]` + `[⏸ / ▶]`, 미설정 단계 흐림/스킵), 4.5초 게이지 + 풀스크린 타임워프(`🌙 하루가 지났습니다 · D+1 오전 09:00` / `🗓️ 지정일 · ...`), `③ 신청폼` 선택 연동 맞춤 분기 비교 칩, 좌우 스와이프 캐로셀, 미친추 `[Ch+ 채널 추가]` ➔ `+1 구독 완료!` ➔ `익일 09:00 자동 발송` 구제 체험, 탭·스크롤·분기·핀모드 조작 시 즉시 일시정지(Smart Pause).
+  3. **구글 플로우식 '화면 콕 찍어 수정(Pin-to-Edit)' · 번호 칩 바구니 · 확인 팝업 내 차감 고지 (`InterviewBot.html`, `LandingBuilder.html`):**
+     - `[✏️ 화면 찍어 수정]`(`#btn-pe-pin-toggle`) 활성화 시 수정 가능 요소에만 점선 하이라이트 + 1줄 가이드(`"고칠 글자나 사진을 톡 눌러 바로 수정하세요"`, 알림톡 승인 문구는 `🔒 고정 영역` 유지).
+     - `② 신청페이지` iframe과 `GMT_PARTNER_PIN_MODE` / `GMT_PARTNER_PIN_TAP` / `GMT_PARTNER_SIM_APPLY_CLICK` `postMessage` 연동(iframe 내 `contenteditable` 미오픈, 부모 창 `#pe-pin-editor-sheet`에서 텍스트 수정·V7.6 줄바꿈 삭제 자동 공백 보정·본인 실사 사진 압축 교체 수행, `[화면에 적용]` 시 4단 배지 3중 경로 포함 즉시 갱신 + 번호 핀 `①`, `②`... 부착).
+     - 하단 수정 칩 바구니(`#pe-edit-chip-tray`): `[① 항목 ×]` 클릭 시 해당 단계·시트 재오픈, `×` 클릭 시 해당 항목만 원본 복구 및 잔여 번호 `①~N` 재정렬, `[+ 기타 요청 메모]` 연동.
+     - 압박 없는 하단 고정 바(버튼 `(1회 차감)` 문구 전면 제거): 수정 0건 시 `가망고객`은 `[✏️ 화면 찍어 수정]` | `[이 흐름으로 고마워톡 시작하기]`(`#pe-prospect-start-modal` ➔ `confirm_proposal`), 유료 시안 검토 중은 `[✏️ 화면 찍어 수정]` | `[이대로 세팅 요청하기]`, 유료 세팅 확정 이후는 단일 `[✏️ 화면 찍어 수정하기]`만 노출. 수정 1건 이상 시 `[수정 요청하기 (N곳)]` ➔ 최종 확인 팝업(`#pe-submit-confirm-modal`) 내부에서 ①~N 요약 리스트, 추가 메모, 차감 정책 안내(`시안 무료 수정` / `이번 달 횟수 1회 차감: 잔여 M회 → M-1회` / `운영자 무제한` / `adminPreview` 읽기 전용 잠금)를 명확히 고지한 뒤 `submit_partner_revision` 제출.
+  4. **조종석 `V8.1` 배지 동기화 & 전 24개 회귀 스위트 100% 통과:**
+     - `LandingBuilder.html` 버전 배지 및 보조 안내 `V8.1` 갱신, `test_v62`~`test_v80` V8.1 규격 현행화.
+     - 신규 `tests/test_v81_flow_sim_and_pin_edit.js` **41/41 PASS**, 전체 회귀 스위트(`test_v54` ~ `test_v81`) **24개 스위트 전원 PASS (0 FAIL)**, `.gs` 백틱 0건 · 금지어 0건 · 공개 파일 API 키 0건 · `gemini-3.8-flash` 유지 · V8 구문 검사 통과.

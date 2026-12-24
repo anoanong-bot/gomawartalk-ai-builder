@@ -335,14 +335,14 @@ async function waitForCondition(cdp, expr, timeoutMs) {
   assert(!/AIza[0-9A-Za-z_-]{20,}/.test(botHtml), 'InterviewBot.html has 0 hardcoded Gemini API keys');
   assert(botHtml.includes('gemini-3.8-flash') && lbHtml.includes('gemini-3.8-flash'), 'Default AI model gemini-3.8-flash preserved');
   assert(
-    lbHtml.includes('고마워톡 조종석 <small>V8.6</small>') &&
-    lbHtml.includes('🚀 V8.6 375px 실물 미리보기'),
+    lbHtml.includes('고마워톡 조종석 <small>V8.7</small>') &&
+    lbHtml.includes('🚀 V8.7 375px 실물 미리보기'),
     'LandingBuilder.html cockpit version badge synced to V8.6'
   );
   assert(
-    botHtml.includes('LandingBuilder.html?embed=partner_preview&landingOnly=1&v=8.6') &&
-    botHtml.includes('LandingBuilder.html?embed=partner_preview&thumbOnly=1&v=8.6'),
-    'All InterviewBot.html preview iframe URLs carry &v=8.6 cache buster'
+    botHtml.includes('LandingBuilder.html?embed=partner_preview&landingOnly=1&v=8.7') &&
+    botHtml.includes('LandingBuilder.html?embed=partner_preview&thumbOnly=1&v=8.7'),
+    'All InterviewBot.html preview iframe URLs carry &v=8.7 cache buster'
   );
   assert(
     !/button[^>]*>\s*✓\s*수정\s*완료/.test(botHtml) &&
@@ -482,8 +482,8 @@ async function waitForCondition(cdp, expr, timeoutMs) {
       };
     })()`);
     assert(
-      mounted && mounted.stage === 'self-edit' && mounted.step === 'step1_inflow' && mounted.thumbSrc.includes('&v=8.6'),
-      'Mounted #stage-self-edit on Step ① with thumbOnly=1&v=8.6 iframe'
+      mounted && mounted.stage === 'self-edit' && mounted.step === 'step1_inflow' && mounted.thumbSrc.includes('&v=8.7'),
+      'Mounted #stage-self-edit on Step ① with thumbOnly=1&v=8.7 iframe'
     );
 
     // Wait for thumbOnly=1 iframe to finish rendering
@@ -538,7 +538,7 @@ async function waitForCondition(cdp, expr, timeoutMs) {
 
     // ── Check ③: Step ① Inflow edit mode ON -> click title/desc opens dock without jumping to Step ② ──
     const step1Result = await cdp.eval(`(async () => {
-      const toggleBtn = document.getElementById('btn-pe-inline-edit-toggle');
+      const toggleBtn = document.getElementById('btn-pe-floating-edit-bubble');
       const mainBtn = document.getElementById('btn-pe-smart-cta');
       const beforeLabels = { left: toggleBtn.textContent.trim(), right: mainBtn.textContent.trim() };
       toggleBtn.click();
@@ -564,11 +564,10 @@ async function waitForCondition(cdp, expr, timeoutMs) {
       const afterDescKey = window.BOT.PE_INLINE_STATE.activeKey;
       window.BOT.cancelLiveFieldDock();
 
-      // Also verify edit-mode bottom bar (0 edits)
+      // Verify V8.7 edit-mode floating bubble & conditional CTA (0 edits)
       const editZeroLeft = toggleBtn.textContent.trim();
-      const editZeroLeftBg = getComputedStyle(toggleBtn).backgroundColor;
+      const editZeroRedBezel = document.getElementById('pe-unified-phone-frame').classList.contains('is-edit-red-bezel');
       const editZeroRight = mainBtn.textContent.trim();
-      const editZeroRightDisabled = !!mainBtn.disabled;
 
       return {
         beforeLabels,
@@ -576,17 +575,16 @@ async function waitForCondition(cdp, expr, timeoutMs) {
         hasThumbNativeFileInput: !!thumbPhotoLabel,
         afterTitleStep, afterTitleDockOpen, afterTitleKey,
         afterDescStep, afterDescDockOpen, afterDescKey,
-        editZeroLeft, editZeroLeftBg, editZeroRight, editZeroRightDisabled
+        editZeroLeft, editZeroRedBezel, editZeroRight
       };
     })()`);
     assert(
-      step1Result.beforeLabels.left === '✏️ 문구·사진 고치기' &&
+      step1Result.beforeLabels.left === '✏️ 수정하기' &&
       step1Result.beforeLabels.right === '이대로 세팅 요청하기' &&
-      step1Result.editZeroLeft === '👀 체험 화면으로' &&
-      step1Result.editZeroLeftBg === 'rgb(255, 255, 255)' &&
-      step1Result.editZeroRight === '고칠 곳을 눌러주세요' &&
-      step1Result.editZeroRightDisabled === true,
-      'Real DOM Check (Task 4): View mode [✏️ 문구·사진 고치기] -> Edit mode 2-col neutral [👀 체험 화면으로] (white bg) + disabled [고칠 곳을 눌러주세요]'
+      step1Result.editZeroLeft === '↩ 체험 화면' &&
+      step1Result.editZeroRedBezel === true &&
+      step1Result.editZeroRight === '이대로 세팅 요청하기',
+      'Real DOM Check (V8.7 Task 3): View mode floating [✏️ 수정하기] -> Edit mode [↩ 체험 화면] + red bezel + draft CTA preserved'
     );
     assert(
       step1Result.thumbEditActive &&
@@ -660,10 +658,10 @@ async function waitForCondition(cdp, expr, timeoutMs) {
       const chipTextAfterPhoto = (document.getElementById('pe-edit-chip-tray') || {}).textContent || '';
       const mainBtnAfterPhoto = document.getElementById('btn-pe-smart-cta').textContent.trim();
 
-      // Switch to view mode via [👀 체험 화면으로] -> shows [✏️ 이어서 고치기] + [수정 반영 요청 (2개)] + chip tray
-      document.getElementById('btn-pe-inline-edit-toggle').click();
+      // Switch to view mode via [↩ 체험 화면] -> shows [✏️ 수정하기] + [수정 반영 요청 (2개)] + chip tray
+      document.getElementById('btn-pe-floating-edit-bubble').click();
       await new Promise(r => setTimeout(r, 120));
-      const viewModeLeft = document.getElementById('btn-pe-inline-edit-toggle').textContent.trim();
+      const viewModeLeft = document.getElementById('btn-pe-floating-edit-bubble').textContent.trim();
       const viewModeRight = document.getElementById('btn-pe-smart-cta').textContent.trim();
       const viewModeTrayVisible = !document.getElementById('pe-edit-chip-tray').hidden;
 
@@ -692,7 +690,7 @@ async function waitForCondition(cdp, expr, timeoutMs) {
       };
     })()`);
     assert(
-      step2Result.src.includes('&v=8.6') &&
+      step2Result.src.includes('&v=8.7') &&
       step2Result.bodyHasEdit &&
       step2Result.keyCount >= 15 &&
       step2Result.photoLabelCount >= 3 &&
@@ -716,17 +714,17 @@ async function waitForCondition(cdp, expr, timeoutMs) {
       step2Result.hasReplacedBlock1 &&
       step2Result.chipTextAfterPhoto.includes('1단 사진') &&
       step2Result.mainBtnAfterPhoto === '수정 반영 요청 (2개)' &&
-      step2Result.viewModeLeft === '✏️ 이어서 고치기' &&
+      step2Result.viewModeLeft === '✏️ 수정하기' &&
       step2Result.viewModeRight === '수정 반영 요청 (2개)' &&
       step2Result.viewModeTrayVisible,
-      'Real DOM Check ②-C: Native iframe file change posts GMT_PARTNER_PHOTO_DATA -> updates replacedPhotos & [② 1단 사진] chip; exiting edit mode shows [✏️ 이어서 고치기] | [수정 반영 요청 (2개)]'
+      'Real DOM Check ②-C: Native iframe file change posts GMT_PARTNER_PHOTO_DATA -> updates replacedPhotos & [② 1단 사진] chip; exiting edit mode shows [✏️ 수정하기] + [수정 반영 요청 (2개)]'
     );
 
     // ── Check ④: PC 1280x800 1.5s Vertical Jitter Measurement (oscillationCount === 0) ──
     const jitterResult = await cdp.eval(`(async () => {
       await new Promise(r => setTimeout(r, 350)); // allow post-edit settle
       const f = document.getElementById('pe-landing-mirror-iframe');
-      const vp = document.getElementById('stage-viewport');
+      const vp = document.getElementById('pe-phone-scroll-viewport');
       const heights = [];
       const widths = [];
       for (let i = 0; i < 16; i++) {

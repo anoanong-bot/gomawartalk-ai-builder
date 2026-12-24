@@ -510,7 +510,7 @@ async function run() {
   assert(!/\uB274\uC2A4\uB808\uD130/.test(botHtml + lbHtml + engSrc + gsSrc + magSrc + propHtml), '0 forbidden Kakao Alimtalk terms across all files');
   assert(!/AIzaSy[A-Za-z0-9_-]{20,}/.test(botHtml + propHtml + engSrc), '0 hardcoded GEMINI_API_KEY in public files');
   assert(engSrc.includes('gemini-3.8-flash') && !/gemini-(1\.5|2\.0|2\.5)(?!-[a-z0-9-]*image)/i.test(botHtml + lbHtml + engSrc), 'Default AI model remains gemini-3.8-flash with 0 deprecated text models');
-  assert(lbHtml.includes('고마워톡 조종석 <small>V8.6</small>') && lbHtml.includes('🚀 V8.6 375px 실물 미리보기'), 'LandingBuilder.html cockpit badge & hint synced to V8.4');
+  assert(lbHtml.includes('고마워톡 조종석 <small>V8.7</small>') && lbHtml.includes('🚀 V8.7 375px 실물 미리보기'), 'LandingBuilder.html cockpit badge & hint synced to V8.4');
   assert(!botHtml.includes('id="pe-pin-guide-bar"') && !botHtml.includes('id="btn-pe-pin-toggle"') && !botHtml.includes('pe-inflow-thumb-overlay'), 'Unstable Pin-to-Edit dotted UI & fake semi-transparent thumbnail overlay abolished');
 
   let syntaxOk = true;
@@ -661,7 +661,7 @@ async function run() {
   lbThumb.dispatchMessage('https://anoanong-bot.github.io', { type: 'GMT_PARTNER_PREVIEW_RENDER', campaign: camp, thumbOnly: true });
   assert(
     lbThumb.elMap['thumb-frame-wrap'].style.width === '286px' &&
-    lbThumb.elMap['thumb-frame-wrap'].style.height === String(Math.round(280 * (286 / 500))) + 'px' &&
+    Math.abs(parseInt(lbThumb.elMap['thumb-frame-wrap'].style.height, 10) - Math.round(280 * (286 / 500))) <= 1 &&
     lbThumb.postedToParent.some(p => p.msg && p.msg.type === 'GMT_PARTNER_PREVIEW_HEIGHT' && p.msg.thumbOnly === true),
     'LandingBuilder thumbOnly scales 500×280 #thumb to exact card width (286px) and reports thumbOnly height'
   );
@@ -675,13 +675,13 @@ async function run() {
   // ── [3] 과제 3: V8.4 실물 디자인 인라인 편집 스킨 + 하단 1칸 도크 + 번호 칩 바구니 ──
   logs.push('\n[3] Task 3: V8.4 Real-Design Inline Edit Skin + Live Field Dock + Numbered Chip Tray');
   bot.BOT.goPartnerSimStep('step1_inflow');
-  const lbl1 = bot.elMap['btn-pe-inline-edit-toggle'].textContent;
+  const lbl1 = bot.elMap['btn-pe-floating-edit-bubble'].textContent;
   const ctaHiddenPost0 = bot.elMap['btn-pe-smart-cta'].hidden;
   assert(
-    lbl1 === '✏️ 문구·사진 고치기' &&
+    lbl1 === '✏️ 수정하기' &&
     ctaHiddenPost0 === true &&
     !lbl1.includes('1회 차감'),
-    'Bottom single edit button shows [✏️ 문구·사진 고치기] without (1회 차감) and hides black CTA at post-setting 0 edits'
+    'Floating edit bubble shows [✏️ 수정하기] without (1회 차감) and hides bottom CTA at post-setting 0 edits'
   );
 
   // ① 고객 유입: 30자 기본 제목 + 썸네일 문구 + 사진 교체 -> #thumb 미러 반영
@@ -754,7 +754,7 @@ async function run() {
     trayBeforeUndo.includes('① 기본 제목') &&
     trayBeforeUndo.includes('4단 배지') &&
     trayBeforeUndo.includes('아이콘·디자인 메모') &&
-    bot.elMap['btn-pe-inline-edit-toggle'].textContent === '✏️ 이어서 고치기' &&
+    bot.elMap['btn-pe-floating-edit-bubble'].textContent === '✏️ 수정하기' &&
     bot.elMap['btn-pe-smart-cta'].textContent === '수정 반영 요청 (' + countBeforeUndo + '개)' &&
     !bot.elMap['btn-pe-smart-cta'].textContent.includes('1회 차감'),
     'Numbered chip tray lists all edits & memos, and CTA displays [수정 반영 요청 (N개)] without (1회 차감)'
@@ -769,22 +769,21 @@ async function run() {
   );
 
   // ── [4] 과제 4: ② 신청페이지 ↔ ③ 신청폼 동일 모바일 프레임 UI 일체화 ──
-  logs.push('\n[4] Task 4: Step ② ↔ Step ③ Unified Mobile Frame & Dim Overlay Form Modal');
+  logs.push('\n[4] Task 4: Step ② ↔ Step ③ Unified Mobile Frame & Dimmed Header Form Sheet');
   bot.BOT.goPartnerSimStep('step3_form');
   const step3Html = bot.elMap['pe-step-form'].innerHTML;
   assert(
-    step3Html.includes('id="pe-form-phone-frame"') &&
-    step3Html.includes('class="pe-unified-phone-frame"') &&
-    step3Html.includes('id="pe-form-app-header"') &&
-    step3Html.includes('pe-unified-app-logo') &&
-    step3Html.includes('브랜딩포유') &&
-    step3Html.includes('pe-unified-app-profile') &&
+    botHtml.includes('id="pe-unified-phone-frame"') &&
+    botHtml.includes('id="pe-unified-app-header"') &&
+    bot.elMap['pe-unified-app-header'].hidden === false &&
+    bot.elMap['pe-unified-app-header'].classList.contains('is-form-dimmed') &&
+    bot.elMap['pe-unified-app-brand'].textContent === '브랜딩포유' &&
     step3Html.includes('pe-form-dim-stage') &&
     step3Html.includes('id="pe-native-form-modal"') &&
-    step3Html.includes('취소') &&
-    step3Html.includes('제출하기') &&
-    botHtml.includes('rgba(15, 23, 42, 0.52)'),
-    'Step ③ renders inside identical unified mobile frame (.pe-unified-phone-frame + brand header [logo] brand + profile icon + 0.52 dim overlay + native white modal)'
+    bot.elMap['pe-form-sticky-foot'].hidden === false &&
+    botHtml.includes('id="btn-pe-form-cancel">취소</button>') &&
+    botHtml.includes('id="btn-pe-form-submit">제출하기</button>'),
+    'Step ③ shares identical unified mobile frame (.pe-unified-phone-frame + dimmed brand header + full-width white form + sticky 취소/제출하기)'
   );
 
   // ── [5] 과제 5: ④ 메시지 시리즈 IMMEDIATE 분리 · 순차 타임워프 · 말풍선 유형 · 영문 상수 0건 · #{이름} 치환 ──

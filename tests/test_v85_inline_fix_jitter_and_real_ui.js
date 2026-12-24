@@ -746,8 +746,8 @@ async function run() {
     'Default AI model remains gemini-3.8-flash with 0 deprecated text models'
   );
   assert(
-    lbHtml.includes('고마워톡 조종석 <small>V8.6</small>') &&
-    lbHtml.includes('🚀 V8.6 375px 실물 미리보기'),
+    lbHtml.includes('고마워톡 조종석 <small>V8.7</small>') &&
+    lbHtml.includes('🚀 V8.7 375px 실물 미리보기'),
     'LandingBuilder.html cockpit version badge & hint synced to V8.5'
   );
   let syntaxOk = true;
@@ -779,9 +779,9 @@ async function run() {
   const lbThumb = loadLandingBuilderEmbedSandbox({ thumbOnly: true, clientWidth: 286 });
   lbThumb.dispatchMessage('https://anoanong-bot.github.io', { type: 'GMT_PARTNER_PREVIEW_RENDER', campaign: camp, thumbOnly: true });
   assert(
-    lbThumb.body.querySelector('#thumb').style.borderRadius === '0' &&
-    lbThumb.body.querySelector('#thumb-frame-wrap').style.borderRadius === '0' &&
-    lbThumb.body.querySelector('#t-visual-wrap').style.borderRadius === '0',
+    (lbThumb.body.querySelector('#thumb').style.borderRadius === '0px' || lbThumb.body.querySelector('#thumb').style.borderRadius === '0') &&
+    (lbThumb.body.querySelector('#thumb-frame-wrap').style.borderRadius === '0px' || lbThumb.body.querySelector('#thumb-frame-wrap').style.borderRadius === '0') &&
+    (lbThumb.body.querySelector('#t-visual-wrap').style.borderRadius === '0px' || lbThumb.body.querySelector('#t-visual-wrap').style.borderRadius === '0'),
     'thumbOnly=1 runtime render applies 0 border-radius across #thumb, #thumb-frame-wrap, and .t-poster-photo'
   );
 
@@ -798,9 +798,9 @@ async function run() {
   );
   assert(
     /\.is-inline-edit-skin\s+\.pe-thumb-mirror-iframe\s*\{[^}]*pointer-events:\s*auto\s*!important;/s.test(botHtml) &&
-    /\.pe-inline-edit-banner\s*\{[^}]*position:\s*relative;/s.test(botHtml) &&
-    !/\.pe-inline-edit-banner\s*\{[^}]*position:\s*sticky;/s.test(botHtml),
-    'InterviewBot.html enables pointer-events:auto on thumb iframe in edit mode & places #pe-inline-edit-banner in non-overlapping normal flow'
+    /\.pe-unified-phone-frame\.is-edit-red-bezel/.test(botHtml) &&
+    botHtml.includes('id="btn-pe-floating-edit-bubble"'),
+    'InterviewBot.html enables pointer-events:auto on thumb iframe in edit mode & uses V8.7 floating edit bubble + red bezel (zero overlapping banner)'
   );
 
   const lbMain = loadLandingBuilderEmbedSandbox({ thumbOnly: false, clientWidth: 375, phoneHeight: 1620 });
@@ -891,10 +891,9 @@ async function run() {
   logs.push('\n[3] Task 3: PC Vertical Jitter Elimination (scrollbar-gutter: stable & ±2px Height Deadzone)');
   assert(
     /\.stage-viewport\s*\{[^}]*scrollbar-gutter:\s*stable;/s.test(botHtml) &&
-    /#stage-self-edit\s*\{[^}]*scrollbar-gutter:\s*stable;/s.test(botHtml) &&
-    /\.pe-stage-body\s*\{[^}]*scrollbar-gutter:\s*stable;/s.test(botHtml) &&
+    /\.pe-phone-scroll-viewport\s*\{[^}]*scrollbar-gutter:\s*stable;/s.test(botHtml) &&
     /@media\s*\(min-width:\s*1024px\)\s*\{[^}]*#stage-viewport[\s\S]{0,120}scrollbar-gutter:\s*stable;/s.test(botHtml),
-    'CSS applies scrollbar-gutter: stable to #stage-viewport, #stage-self-edit, .pe-stage-body & PC >=1024px'
+    'CSS applies scrollbar-gutter: stable to #stage-viewport, .pe-phone-scroll-viewport & PC >=1024px'
   );
   // Iframe ±2px deadzone test
   lbMain.postedToParent.length = 0;
@@ -921,8 +920,8 @@ async function run() {
   assert(keptOn2px && updatedOn6px,
     'InterviewBot GMT_PARTNER_PREVIEW_HEIGHT skips DOM height write for <=2px diff (1620->1622) and applies >2px diff (1626)');
 
-  // ── [4] Task 4: V8.6 1-Step Direct Bottom Bar ([👀 체험 화면으로] | [수정 반영 요청 (N개)]) & Live Chip Tray ──
-  logs.push('\n[4] Task 4: V8.6 1-Step Direct Bottom Bar & Live Chip Tray');
+  // ── [4] Task 4: V8.7 Floating Bubble ([✏️ 수정하기] ↔ [↩ 체험 화면]) & Live Chip Tray ──
+  logs.push('\n[4] Task 4: V8.7 Floating Bubble & Conditional Bottom Submit Tray');
   // Currently edit mode is ON, record 2 edits while editing
   bot.BOT.recordPinEditChange('landing.block1.title', '수정된 1단 대제목', { label: '1단 대제목', kind: 'text' });
   bot.BOT.recordPinEditChange('landing.block4.profile_badges', '브랜드 전략 15년\n누적 매출 400억', { label: '4단 배지', kind: 'text' });
@@ -932,12 +931,11 @@ async function run() {
     bot.getEl('#btn-pe-smart-cta').disabled === false &&
     bot.getEl('#btn-pe-smart-cta').textContent === '수정 반영 요청 (2개)' &&
     bot.getEl('#pe-edit-chip-tray').hidden === false &&
-    bot.getEl('#btn-pe-inline-edit-toggle').textContent === '👀 체험 화면으로' &&
-    !bot.getEl('#btn-pe-inline-edit-toggle').classList.contains('is-full'),
-    'V8.6 Edit mode ON keeps live #pe-edit-chip-tray + 2-col [👀 체험 화면으로] | [수정 반영 요청 (2개)]'
+    bot.getEl('#btn-pe-floating-edit-bubble').textContent === '↩ 체험 화면',
+    'V8.7 Edit mode ON keeps live #pe-edit-chip-tray + floating [↩ 체험 화면] + [수정 반영 요청 (2개)]'
   );
 
-  // Exit edit mode (click [👀 체험 화면으로]) -> View mode OFF with 2 edits!
+  // Exit edit mode (click [↩ 체험 화면]) -> View mode OFF with 2 edits!
   bot.BOT.setPartnerInlineEditSkin(false);
   assert(
     bot.BOT.PE_INLINE_STATE.active === false &&
@@ -945,15 +943,15 @@ async function run() {
     bot.getEl('#pe-edit-chip-tray').innerHTML.includes('① 1단 대제목') &&
     bot.getEl('#pe-edit-chip-tray').innerHTML.includes('② 4단 배지') &&
     bot.getEl('#pe-edit-chip-tray').innerHTML.includes('+ 기타 요청 메모') &&
-    bot.getEl('#btn-pe-inline-edit-toggle').textContent === '✏️ 이어서 고치기' &&
+    bot.getEl('#btn-pe-floating-edit-bubble').textContent === '✏️ 수정하기' &&
     bot.getEl('#btn-pe-smart-cta').hidden === false &&
     bot.getEl('#btn-pe-smart-cta').textContent === '수정 반영 요청 (2개)' &&
     !bot.getEl('#btn-pe-smart-cta').textContent.includes('곳') &&
     !bot.getEl('#btn-pe-smart-cta').textContent.includes('1회 차감'),
-    'View mode OFF with 2 edits shows #pe-edit-chip-tray + [✏️ 이어서 고치기] + [수정 반영 요청 (2개)] (0 곳, 0 차감 text)'
+    'View mode OFF with 2 edits shows #pe-edit-chip-tray + floating [✏️ 수정하기] + [수정 반영 요청 (2개)] (0 곳, 0 차감 text)'
   );
 
-  // Undo both edits -> View mode OFF with 0 edits -> [✏️ 문구·사진 고치기] + [이대로 세팅 요청하기]
+  // Undo both edits -> View mode OFF with 0 edits -> floating [✏️ 수정하기] + [이대로 세팅 요청하기]
   bot.BOT.undoPinEdit('landing.block1.title');
   assert(
     bot.getEl('#pe-edit-chip-tray').innerHTML.includes('① 4단 배지') &&
@@ -963,9 +961,9 @@ async function run() {
   bot.BOT.undoPinEdit('landing.block4.profile_badges');
   assert(
     bot.getEl('#pe-edit-chip-tray').hidden === true &&
-    bot.getEl('#btn-pe-inline-edit-toggle').textContent === '✏️ 문구·사진 고치기' &&
+    bot.getEl('#btn-pe-floating-edit-bubble').textContent === '✏️ 수정하기' &&
     bot.getEl('#btn-pe-smart-cta').textContent === '이대로 세팅 요청하기',
-    'View mode OFF with 0 edits hides chip tray and shows [✏️ 문구·사진 고치기] + [이대로 세팅 요청하기]'
+    'View mode OFF with 0 edits hides chip tray and shows floating [✏️ 수정하기] + [이대로 세팅 요청하기]'
   );
 
   // ── [5] Task 5: Step ③ Real Gomawartalk (test II) 100% Full-Width UI ──
@@ -973,7 +971,7 @@ async function run() {
   bot.BOT.goPartnerSimStep('step3_form');
   const formHtml = bot.getEl('#pe-step-form').innerHTML;
   assert(
-    formHtml.includes('pe-unified-app-header is-form-dimmed') &&
+    bot.getEl('#pe-unified-app-header').classList.contains('is-form-dimmed') &&
     formHtml.includes('pe-form-dim-stage is-fullbleed-form') &&
     !formHtml.includes('pe-form-bg-preview') &&
     formHtml.includes('id="btn-pe-form-close"') &&
@@ -983,9 +981,8 @@ async function run() {
     formHtml.includes('pe-terms-req-tag">[필수]</span>') &&
     formHtml.includes('모두 동의') &&
     formHtml.includes('개인정보 수집 및 이용동의') &&
-    formHtml.includes('id="btn-pe-form-cancel">취소</button>') &&
-    formHtml.includes('id="btn-pe-form-submit">제출하기</button>'),
-    'Step ③ renders dimmed top brand header + full-width 0-margin white form + circular radios + purple [필수] terms + 취소/제출하기'
+    bot.getEl('#pe-form-sticky-foot').hidden === false,
+    'Step ③ renders dimmed top brand header + full-width 0-margin white form + circular radios + purple [필수] terms + sticky 취소/제출하기'
   );
   assert(
     /\.pe-native-form-modal\s*\{[^}]*border-radius:\s*0;/s.test(botHtml) &&

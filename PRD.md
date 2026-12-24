@@ -2190,3 +2190,32 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
   5. **실제 헤드리스 브라우저 실측 검증 & 전 29개 회귀 스위트 완결:**
      - `tests/test_v86_real_dom_and_inline_hotfix.js`로 로컬 HTTP 서버 + 실제 Windows 설치 `chrome.exe --headless=new`(CDP, `1280×800`) 실측 검증 **21/21 PASS** (① `thumbOnly=1` 전 레이어 하단 `0px` & `seamGap=0px`, ② `② 신청페이지` 33개 `[data-pe-key]` & 3개 순정 `<label><input type="file">`·실클릭·실시간 타이핑·1단계 제출 모달·`GMT_PARTNER_PHOTO_DATA`, ③ `① 고객 유입` 편집 모드 클릭 시 `step1_inflow` 유지 + 도크 오픈, ④ PC `1280×800` 1.5초 높이 고정 `3256..3256px`, `oscillationCount=0`).
      - 잠금 3파일 `git diff f58c681` 0바이트, 금지어 0건, 공개 파일 API 키 0건, 기본 모델 `gemini-3.8-flash` 유지, `test_v54`~`test_v86` 전 **29개 스위트 100% PASS (0 FAIL)** 달성.
+
+
+## Section 73 — V8.7 고정 높이 3단 모바일 앱 프레임 · 플로팅 수정 버블 · 빨간 베젤 · 타겟 밀착 수정 토스트 & PNG 픽셀 실측 (`InterviewBot.html` · `LandingBuilder.html` · `tests/test_v87_floating_bubble_toast_anchor_and_pixel_proof.js`)
+- **동기화 일자:** 2026-12-24 (백엔드 분리 프론트엔드 단독 전면 수리 패치: `Backend_Proxy.gs` · `Sheet_ControlTower_Magnifier.gs` · `Proposal.html` 3개 파일 `git diff b0ecc96` 0바이트 무변경 잠금 엄수 · 조종석 UI 배지 `V8.7` 동기화)
+- **핵심 구현 내역 (6대 과제 완결):**
+  1. **고정 높이 3단 모바일 앱 프레임 복구 — 상단 타이틀 · 하단 보라색 CTA 상시 고정 & PC 떨림 원천 차단 (`InterviewBot.html`, `LandingBuilder.html`):**
+     - V8.6의 바깥 스크롤 3,256px 전체 확장 레이아웃 폐기 ➔ `#stage-self-edit` 뷰포트 고정(`height: 100dvh` / 폴백 `100vh`, `display: flex; flex-direction: column; overflow: hidden;`), `#mobile-shell.is-self-edit-stage #stage-viewport` 및 `#gmt-official-footer` 오버플로/푸터 정리.
+     - 최상단 내비게이션(`← 처음으로 | 시안 확인·수정 | ✕`)과 4단계 컨트롤 바(`#pe-top-control-bar`: `①~④ 드롭다운 | ↻ 처음부터`)를 `flex: 0 0 auto`로 상단 상시 고정(스크롤 자동 접힘 비활성화).
+     - 단일 통합 모바일 앱 프레임(`.pe-unified-phone-frame#pe-unified-phone-frame`, PC `390px` 중앙 / 모바일 `100%`, `flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; position: relative;`) 내부를 3단으로 분리:
+       - **1단 (`.pe-unified-app-header#pe-unified-app-header`, `flex: 0 0 48px`):** `[로고] {브랜드명}` + 우측 프로필 상시 고정(`LandingBuilder.html?embed=partner_preview&landingOnly=1&v=8.7` 내부 중복 헤더/프레임 테두리 숨김).
+       - **2단 (`.pe-phone-scroll-viewport#pe-phone-scroll-viewport`, `flex: 1 1 auto; min-height: 0; overflow-y: scroll; overflow-x: hidden; overscroll-behavior: contain; scrollbar-gutter: stable;`):** 오직 이 중앙 뷰포트만 세로 스크롤되어 바깥 창 스크롤바 변동 `0px` 및 PC 떨림 원천 차단.
+       - **3단 (`.pe-phone-sticky-cta-bar#pe-gmt-preview-bar-wrap`, `flex: 0 0 auto`):** `② 신청페이지` 좌측 `^` 버튼 + 우측 보라색 신청 CTA(`#btn-pe-gmt-cta-preview` + 노란 `💬 카카오 로그인` 배지) 상시 하단 고정 노출.
+  2. **`③ 신청폼` 실제 고마워톡(`test II`) 회색 딤 타이틀 바 + 최상단(`0px`) 무여백 밀착 (`InterviewBot.html`):**
+     - `② 신청페이지`와 동일한 `#pe-unified-phone-frame`·`#pe-unified-app-header`를 공유하여 전환 시 상단 Y좌표 오차 `0px` 달성.
+     - `③ 신청폼` 진입 시 `.pe-unified-app-header.is-form-dimmed`(차분한 회색 딤 `#7A7E85` + 로고·브랜드명·우측 프로필)로 전환하고, 바로 아래 `0px` 경계(`border-radius: 0`)부터 순백(`#FFFFFF`) 풀폭 신청폼 시트 + 하단 고정 2열 `#pe-form-sticky-foot`(`취소` / 보라색 `제출하기`)까지 빈틈없이 연결.
+  3. **우하단 플로팅 버블(`✏️ 수정하기` ↔ `↩ 체험 화면`) + 빨간 수정 베젤(`#EF4444`) + 스크롤 점프 `0px` + 조건부 하단 트레이 (`InterviewBot.html`, `LandingBuilder.html`):**
+     - 구형 하단 `[✏️ 문구·사진 고치기]`/`[👀 체험 화면으로]`/`[✏️ 이어서 고치기]` 버튼 및 상단 `#pe-inline-edit-banner` 전면 폐지 ➔ `.pe-unified-phone-frame` 우하단 플로팅 버블(`#btn-pe-floating-edit-bubble`, `position: absolute; right: 14px;`, `② 신청페이지`/`③ 신청폼` `bottom: 74px`, 그 외 `bottom: 18px`, `z-index: 40`) 도입.
+     - 수정 모드 ON 시 프레임 외곽 `.is-edit-red-bezel`(`border: 3px solid #EF4444 !important; box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.16);`) + 버블 `↩ 체험 화면` 전환, 토스트 입력창 열림 중 자동 숨김.
+     - `setPartnerInlineEditSkin()`에서 `renderT2()`/`GMT_PARTNER_PREVIEW_RENDER`/iframe 재생성·스크롤 리셋 전면 배제 및 `savedScrollTop` 즉시·`rAF`(단계 가드 포함) 보존으로 토글 시 `scrollTop` 변동 `0px` 보장.
+     - 프레임 바깥 조건부 제출 트레이: `editCount >= 1` & 토스트 닫힘 시 `#pe-edit-chip-tray` + `[수정 반영 요청 (N개)]` 노출; `editCount === 0`일 때 세팅 확정 후 파트너에게는 하단 바 완전 숨김, 시안 검토 중(`[이대로 세팅 요청하기]`)·가망고객(`[이 흐름으로 고마워톡 시작하기]`)만 단일 확정 CTA 노출(수정 모드 ON 0개 시 `[+ 기타 요청 메모]` 보조 칩 제공).
+  4. **타겟 요소 바로 아래에 붙는 수정 토스트 팝업(`Anchor-Right-Above-Toast`) (`InterviewBot.html`, `LandingBuilder.html`):**
+     - `#pe-live-field-dock`을 `.pe-unified-phone-frame` 내부 하단 플렉스 슬롯(`flex: 0 0 auto`)으로 배치. 본문/폼/메시지 요소 편집 시 보라색 CTA 바를 일시 숨겨 뷰포트 하단과 토스트 상단을 직접 맞닿게 하고, `landing.apply_btn_text` 클릭 시에는 보라색 CTA 바를 토스트 바로 위에 유지.
+     - iframe이 클릭 요소의 실측 `elRect` (`top`, `bottom`, `height`)를 `GMT_PARTNER_INLINE_TAP`/`GMT_PARTNER_INLINE_MEMO_TAP`으로 전달 ➔ 부모 `alignTargetRightAboveToast()`가 `.is-dock-open`(`padding-bottom: 240px`) + 레이아웃 확정 후 타겟 하단을 토스트 상단보다 정확히 `18px` 위에 배치(긴 요소는 상단 `+16px`), `focus({ preventScroll: true })` 적용, `[적용]`/`[취소]` 닫힘 시 보고 있던 스크롤 위치 유지.
+  5. **썸네일 하단 좌우 라운드 근본 원인 제거 & 실제 PNG 픽셀 RGB 실측 (`LandingBuilder.html`, `InterviewBot.html`):**
+     - 근본 원인(`LandingBuilder.html` `#tab1-thumb-card.card`의 `border-radius: 14px; overflow: hidden;` 미초기화)을 CSS 및 `renderT1()`/`applyPartnerPreviewResponsiveScale()` JS 루프(`borderRadius/borderBottomLeftRadius/borderBottomRightRadius = '0px'`, `clipPath = 'none'`)로 완전 제거(좌상단 로고 패드·편집 버튼 곡률만 보존), 모든 미러 iframe URL `&v=8.7` 갱신.
+     - 헤드리스 크롬 CDP `Page.captureScreenshot` PNG 바이너리를 순수 Node PNG 디코더로 복원해 카톡 썸네일 하단 좌측(`left+3, bottom-3`)·우측(`right-4, bottom-3`) 실측 RGB가 흰색 카드 배경(`R>245 && G>245 && B>245`)이 아님을 증명.
+  6. **헤드리스 크롬 실측 테스트(`test_v87`) & 전 30개 스위트 회귀 검증 완결:**
+     - `tests/test_v87_floating_bubble_toast_anchor_and_pixel_proof.js` 실제 로컬 HTTP + `chrome.exe --headless=new` CDP 실측 **18/18 PASS** (① PNG 픽셀 RGB 칼직각 증명, ② `scrollTop >= 800px` 상·하단 바 고정 & 외부 스크롤 `0`, ③ 플로팅 버블 토글 빨간 베젤 `rgb(239, 68, 68)` & `scrollDelta = 0px`, ④ 4단 제목 클릭 토스트 정렬 `gap = 18.1px`·실시간 타이핑·순정 `<label><input type="file">` 사진 교체·종료 `exitScrollDelta = 0px`, ⑤ 카카오 1초 로그인 ➔ `③ 신청폼` 딤 헤더 `headerTopDelta = 0px`·`header->modal gap = 0px`·하단 고정 `취소`/`제출하기` `bottomDelta = 0px`).
+     - 잠금 3파일 `git diff b0ecc96` 0바이트, 금지어 0건, 공개 API 키 0건, 기본 모델 `gemini-3.8-flash` 유지, `test_v54`~`test_v87` 전 **30개 스위트 100% PASS (0 FAIL)** 달성.

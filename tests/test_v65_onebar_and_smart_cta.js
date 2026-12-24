@@ -670,8 +670,8 @@ async function run() {
   }
   assert(compiled, 'InterviewBot.html, LandingBuilder.html & RagInterviewEngine.js compile cleanly in V8');
   assert(
-    lbHtml.includes('고마워톡 조종석 <small>V8.6</small>') &&
-    lbHtml.includes('V8.6 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'),
+    lbHtml.includes('고마워톡 조종석 <small>V8.7</small>') &&
+    lbHtml.includes('V8.7 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'),
     'LandingBuilder.html updates cockpit version badge and secondary hint to V8.4'
   );
 
@@ -761,18 +761,18 @@ async function run() {
   // ──────────────────────────────────────────────────────────────────────────
   logs.push('\n[2] V8.1 Sticky 1-Row Control Bar (#pe-top-control-bar): 4-Step Dropdown + [↻ 처음부터]');
   assert(
-    /\.pe-top-control-bar\s*\{[^}]*position:\s*sticky;[^}]*top:\s*0;[^}]*z-index:\s*40;/s.test(botHtml) &&
+    /\.pe-top-control-bar\s*\{[^}]*flex:\s*0 0 auto;/s.test(botHtml) &&
     botHtml.includes('value="step1_inflow">① 고객 유입 (썸네일·링크·QR)</option>') &&
     botHtml.includes('value="step2_landing">② 신청페이지</option>') &&
     botHtml.includes('value="step3_form" id="pe-opt-step3-form">③ 신청폼</option>') &&
     botHtml.includes('value="step4_series">④ 메시지 시리즈</option>'),
-    '#pe-top-control-bar is sticky (top:0, z-index:40) with all 4 V8.1 <select id="pe-tab-select"> options'
+    '#pe-top-control-bar is fixed (flex: 0 0 auto) with all 4 V8.7 <select id="pe-tab-select"> options'
   );
   assert(
     !botHtml.includes('id="pe-mode-switch"') &&
     botHtml.includes('id="btn-pe-sim-reset"') &&
-    botHtml.includes('id="btn-pe-inline-edit-toggle"'),
-    'Legacy #pe-mode-switch abolished; replaced by #btn-pe-sim-reset + #btn-pe-inline-edit-toggle'
+    botHtml.includes('id="btn-pe-floating-edit-bubble"'),
+    'Legacy #pe-mode-switch abolished; replaced by #btn-pe-sim-reset + #btn-pe-floating-edit-bubble'
   );
 
   // Switch all 4 steps via #pe-tab-select change event
@@ -792,12 +792,12 @@ async function run() {
   });
   assert(allStepsSwitched, 'Selecting each option (step1_inflow ~ step4_series) in #pe-tab-select switches active pane accurately');
 
-  // Toggle V8.4 Inline Edit Skin cleanly
-  botSb.elMap['btn-pe-inline-edit-toggle'].click();
-  const skinOpenOk = botSb.BOT.PE_INLINE_STATE.enabled === true && botSb.elMap['pe-inline-edit-banner'].hidden === false;
+  // Toggle V8.7 Inline Edit Skin cleanly via Floating Edit Bubble
+  botSb.elMap['btn-pe-floating-edit-bubble'].click();
+  const skinOpenOk = botSb.BOT.PE_INLINE_STATE.enabled === true && botSb.elMap['pe-unified-phone-frame'].classList.contains('is-edit-red-bezel');
   botSb.BOT.setPartnerInlineEditSkin(false);
-  const skinCloseOk = botSb.BOT.PE_INLINE_STATE.enabled === false && botSb.elMap['pe-inline-edit-banner'].hidden === true;
-  assert(skinOpenOk && skinCloseOk, '#btn-pe-inline-edit-toggle activates and closes inline edit skin cleanly');
+  const skinCloseOk = botSb.BOT.PE_INLINE_STATE.enabled === false && !botSb.elMap['pe-unified-phone-frame'].classList.contains('is-edit-red-bezel');
+  assert(skinOpenOk && skinCloseOk, '#btn-pe-floating-edit-bubble activates and closes inline edit skin & red bezel cleanly');
 
   // ──────────────────────────────────────────────────────────────────────────
   // [3] Collapsible Memo Accordion (#pe-memo-accordion) & Instant isDirty Detection
@@ -997,14 +997,15 @@ async function run() {
   postSb.BOT.goStage('self-edit');
   postSb.BOT.renderPartnerSelfEditor();
 
-  // 6-1: V8.6 !isDirty post-setting hides black CTA and shows single [✏️ 문구·사진 고치기] button
+  // 6-1: V8.7 !isDirty post-setting hides bottom action bar and shows floating [✏️ 수정하기] bubble
   const callsBeforeClick = postSb.proxyCalls.length;
   assert(
     postSb.elMap['btn-pe-smart-cta'].hidden === true &&
-    postSb.elMap['btn-pe-inline-edit-toggle'].textContent === '✏️ 문구·사진 고치기' &&
-    !postSb.elMap['btn-pe-inline-edit-toggle'].textContent.includes('1회 차감') &&
+    postSb.elMap['pe-bottom-action-bar'].hidden === true &&
+    postSb.elMap['btn-pe-floating-edit-bubble'].textContent === '✏️ 수정하기' &&
+    !postSb.elMap['btn-pe-floating-edit-bubble'].textContent.includes('1회 차감') &&
     postSb.proxyCalls.length === callsBeforeClick,
-    'V8.6 Post-setting !isDirty hides Smart CTA and shows single [✏️ 문구·사진 고치기] button with 0 server calls'
+    'V8.7 Post-setting !isDirty hides bottom CTA bar and shows floating [✏️ 수정하기] bubble with 0 server calls'
   );
 
   // 6-2: Empty submit guard blocks direct paid submission with 0 edits

@@ -497,7 +497,7 @@ async function run() {
   assert(!bannedRe.test(backendSrc + magnifierSrc + engineSrc + botHtml + lbHtml), '0 forbidden Kakao Alimtalk terms across all files');
   assert(!/AIzaSy[A-Za-z0-9_-]{20,}/.test(botHtml) && !/AIzaSy[A-Za-z0-9_-]{20,}/.test(engineSrc), '0 hardcoded GEMINI_API_KEY in public HTML/JS');
   assert(botHtml.includes('gemini-3.8-flash') && lbHtml.includes('gemini-3.8-flash'), 'Default AI model remains gemini-3.8-flash');
-  assert(lbHtml.includes('고마워톡 조종석 <small>V8.6</small>') && lbHtml.includes('🚀 V8.6 375px 실물 미리보기'), 'LandingBuilder.html cockpit badge synced to V8.4');
+  assert(lbHtml.includes('고마워톡 조종석 <small>V8.7</small>') && lbHtml.includes('🚀 V8.7 375px 실물 미리보기'), 'LandingBuilder.html cockpit badge synced to V8.4');
 
   let syntaxOk = true;
   try {
@@ -660,9 +660,10 @@ async function run() {
     formHtml.includes('모두 동의') &&
     formHtml.includes('[필수]') &&
     formHtml.includes('개인정보 수집 및 이용동의') &&
-    formHtml.includes('id="btn-pe-form-cancel">취소</button>') &&
-    formHtml.includes('id="btn-pe-form-submit">제출하기</button>'),
-    'Step ③ renders authentic GomawarTalk full-width white modal (test II layout, terms, 취소/제출하기)'
+    bot.elMap['pe-form-sticky-foot'].hidden === false &&
+    botHtml.includes('id="btn-pe-form-cancel">취소</button>') &&
+    botHtml.includes('id="btn-pe-form-submit">제출하기</button>'),
+    'Step ③ renders authentic GomawarTalk full-width white modal (test II layout, terms, sticky 취소/제출하기)'
   );
 
   // Select Option B (index 1: 운영 중인 대표) and submit -> confirm popup
@@ -745,18 +746,19 @@ async function run() {
   bot.BOT.updatePartnerSmartCta();
   assert(
     bot.elMap['btn-pe-smart-cta'].hidden === true &&
-    bot.elMap['btn-pe-inline-edit-toggle'].textContent === '✏️ 문구·사진 고치기' &&
-    !bot.elMap['btn-pe-inline-edit-toggle'].textContent.includes('1회 차감'),
-    'Post-setting with 0 edits hides black CTA and shows single [✏️ 문구·사진 고치기] without (1회 차감)'
+    bot.elMap['btn-pe-floating-edit-bubble'].textContent === '✏️ 수정하기' &&
+    !bot.elMap['btn-pe-floating-edit-bubble'].textContent.includes('1회 차감'),
+    'Post-setting with 0 edits hides bottom CTA and shows floating [✏️ 수정하기] bubble without (1회 차감)'
   );
 
-  // Activate V8.4 Inline Edit Skin -> verify banner & iframe sync
+  // Activate V8.7 Inline Edit Skin -> verify red bezel & floating bubble [↩ 체험 화면]
   bot.ST.selfEdit.mirrorReady = true;
   bot.BOT.setPartnerInlineEditSkin(true);
   assert(
     bot.BOT.PE_INLINE_STATE.enabled === true &&
-    bot.elMap['pe-inline-edit-banner'].hidden === false,
-    'V8.4 Inline Edit Skin activates cleanly with slim top guide banner'
+    bot.elMap['pe-unified-phone-frame'].classList.contains('is-edit-red-bezel') &&
+    bot.elMap['btn-pe-floating-edit-bubble'].textContent === '↩ 체험 화면',
+    'V8.7 Inline Edit Skin activates cleanly with red bezel & [↩ 체험 화면] bubble'
   );
 
   const lbEmb = loadLandingBuilderEmbedV81Sandbox();
@@ -790,7 +792,7 @@ async function run() {
     trayHtml1.includes('① 4단 배지') &&
     trayHtml1.includes('② 2단 제목') &&
     trayHtml1.includes('+ 기타 요청 메모') &&
-    bot.elMap['btn-pe-inline-edit-toggle'].textContent === '✏️ 이어서 고치기' &&
+    bot.elMap['btn-pe-floating-edit-bubble'].textContent === '✏️ 수정하기' &&
     bot.elMap['btn-pe-smart-cta'].textContent === '수정 반영 요청 (2개)' &&
     !bot.elMap['btn-pe-smart-cta'].textContent.includes('1회 차감'),
     'Chip tray displays [① 4단 배지 ×] [② 2단 제목 ×] [+ 기타 요청 메모] & CTA shows [수정 반영 요청 (2개)] without (1회 차감)'

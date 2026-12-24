@@ -670,8 +670,8 @@ async function run() {
     'Step 2 (② 신청페이지) displays real mirror preview pane');
   assert(!botHtml.includes('id="pe-tab1-meta-summary"') && !botHtml.includes('class="pe-t1-meta-card"'),
     'V6.5 removes duplicate Tab 1 top summary metadata card for direct real preview');
-  assert(sbEdit.iframeEl.getAttribute('src') === 'LandingBuilder.html?embed=partner_preview&landingOnly=1&v=8.6',
-    'Step 2 Preview mounts LandingBuilder.html?embed=partner_preview&landingOnly=1&v=8.6 mirror iframe');
+  assert(sbEdit.iframeEl.getAttribute('src') === 'LandingBuilder.html?embed=partner_preview&landingOnly=1&v=8.7',
+    'Step 2 Preview mounts LandingBuilder.html?embed=partner_preview&landingOnly=1&v=8.7 mirror iframe');
 
   // Cross-origin READY/HEIGHT ignored by InterviewBot
   sbEdit.iframePosted.length = 0;
@@ -690,11 +690,11 @@ async function run() {
   assert(sbEdit.iframeEl.style.height === '2480px' && sbEdit.elMap['pe-mirror-loading'].hidden === true,
     'GMT_PARTNER_PREVIEW_HEIGHT auto-expands iframe height (2480px) & hides loading indicator (0 double scroll)');
 
-  // V8.4 Real-Design Inline Edit Skin + Live Field Dock + Mirror Render
+  // V8.4/V8.7 Real-Design Inline Edit Skin + Live Field Dock + Mirror Render
   sbEdit.BOT.goPartnerSimStep('step2_landing');
   sbEdit.BOT.setPartnerInlineEditSkin(true);
-  assert(sbEdit.BOT.PE_INLINE_STATE.enabled === true && sbEdit.elMap['pe-inline-edit-banner'].hidden === false,
-    'V8.4 Inline Edit Skin activates cleanly for Step 2 (② 신청페이지)');
+  assert(sbEdit.BOT.PE_INLINE_STATE.enabled === true && sbEdit.elMap['pe-unified-phone-frame'].classList.contains('is-edit-red-bezel'),
+    'V8.7 Inline Edit Skin activates cleanly with red bezel for Step 2 (② 신청페이지)');
   sbEdit.BOT.setPartnerInlineEditSkin(false);
   assert(sbEdit.elMap['pe-sec-landing'].innerHTML.includes('1단 · 첫 화면') &&
          sbEdit.elMap['pe-sec-landing'].innerHTML.includes('5단 · 신청 안내') &&

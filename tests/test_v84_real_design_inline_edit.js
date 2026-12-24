@@ -767,14 +767,14 @@ async function run() {
   assert(!/\uB274\uC2A4\uB808\uD130/.test(botHtml + lbHtml + engSrc + gsSrc + magSrc + propHtml), '0 forbidden Kakao Alimtalk terms across all files');
   assert(!/AIzaSy[A-Za-z0-9_-]{20,}/.test(botHtml + propHtml + engSrc), '0 hardcoded GEMINI_API_KEY in public files');
   assert(engSrc.includes('gemini-3.8-flash') && !/gemini-(1\.5|2\.0|2\.5)(?!-[a-z0-9-]*image)/i.test(botHtml + lbHtml + engSrc), 'Default AI model remains gemini-3.8-flash with 0 deprecated text models');
-  assert(lbHtml.includes('고마워톡 조종석 <small>V8.6</small>') && lbHtml.includes('🚀 V8.6 375px 실물 미리보기'), 'LandingBuilder.html cockpit badge & hint synced to V8.4');
+  assert(lbHtml.includes('고마워톡 조종석 <small>V8.7</small>') && lbHtml.includes('🚀 V8.7 375px 실물 미리보기'), 'LandingBuilder.html cockpit badge & hint synced to V8.4');
   assert(
     !botHtml.includes('id="pe-section-edit-sheet"') &&
     !botHtml.includes('id="pe-thumb-badge"') &&
     botHtml.includes('id="pe-live-field-dock"') &&
-    botHtml.includes('id="pe-inline-edit-banner"') &&
-    botHtml.includes('id="btn-pe-inline-edit-toggle"'),
-    'Old #pe-section-edit-sheet & #pe-thumb-badge abolished; V8.4 inline skin banner & #pe-live-field-dock present'
+    botHtml.includes('id="btn-pe-floating-edit-bubble"') &&
+    botHtml.includes('is-edit-red-bezel'),
+    'Old #pe-section-edit-sheet & #pe-thumb-badge abolished; V8.7 floating edit bubble, red bezel & #pe-live-field-dock present'
   );
 
   let syntaxOk = true;
@@ -842,15 +842,16 @@ async function run() {
   );
   bot.BOT.closeDemoKakaoLoginSheet();
 
-  // Preserve viewport scroll when toggling Inline Edit Skin ON
-  bot.elMap['stage-viewport'].scrollTop = 520;
-  bot.elMap['btn-pe-inline-edit-toggle'].click();
+  // Preserve viewport scroll when toggling Inline Edit Skin ON via Floating Bubble
+  const activeScrollVp = bot.elMap['pe-phone-scroll-viewport'] || bot.elMap['stage-viewport'];
+  activeScrollVp.scrollTop = 520;
+  bot.elMap['btn-pe-floating-edit-bubble'].click();
   assert(
     bot.BOT.PE_INLINE_STATE.enabled === true &&
     bot.elMap['stage-self-edit'].classList.contains('is-inline-edit-skin') &&
-    bot.elMap['pe-inline-edit-banner'].hidden === false &&
-    bot.elMap['stage-viewport'].scrollTop === 520,
-    'Clicking [✏️ 이 화면 수정하기] activates is-inline-edit-skin & slim banner IN-PLACE with 0 scroll jump (520px)'
+    bot.elMap['pe-unified-phone-frame'].classList.contains('is-edit-red-bezel') &&
+    activeScrollVp.scrollTop === 520,
+    'Clicking [✏️ 수정하기] activates is-inline-edit-skin & red bezel IN-PLACE with 0 scroll jump (520px)'
   );
 
   bot.elMap['btn-pe-gmt-cta-preview'].click();
@@ -1129,12 +1130,12 @@ async function run() {
 
   // ── [4] 과제 4: 번호 칩 바구니 원복/재정렬 · 압박 없는 하단 버튼 · 최종 팝업 차감 고지 & 제출 왕복 ──
   logs.push('\n[4] Task 4: Chip Tray Undo/Renumber, Pressure-Free Footer & Submit Confirm Modal Round-Trip');
-  // V8.6: 보기 모드 복귀 시 [✏️ 이어서 고치기] + [수정 반영 요청 (N개)] + 칩 바구니 노출
+  // V8.7: 보기 모드 복귀 시 플로팅 버블 [✏️ 수정하기] + [수정 반영 요청 (N개)] + 칩 바구니 노출
   bot.BOT.setPartnerInlineEditSkin(false);
   const countBeforeUndo = bot.BOT.PE_PIN_STATE.order.length;
   assert(
     countBeforeUndo >= 4 &&
-    bot.elMap['btn-pe-inline-edit-toggle'].textContent === '✏️ 이어서 고치기' &&
+    bot.elMap['btn-pe-floating-edit-bubble'].textContent === '✏️ 수정하기' &&
     bot.elMap['btn-pe-smart-cta'].textContent === '수정 반영 요청 (' + countBeforeUndo + '개)' &&
     !bot.elMap['btn-pe-smart-cta'].textContent.includes('1회 차감'),
     'Bottom CTA displays [수정 반영 요청 (N개)] with ZERO (1회 차감) text'
@@ -1164,8 +1165,8 @@ async function run() {
     bot.BOT.PE_INLINE_STATE.enabled === false &&
     bot.elMap['pe-edit-chip-tray'].hidden === true &&
     bot.elMap['btn-pe-smart-cta'].hidden === true &&
-    bot.elMap['btn-pe-inline-edit-toggle'].textContent === '✏️ 문구·사진 고치기',
-    'submit_partner_revision succeeds cleanly, resets chips/skin, and restores single [✏️ 문구·사진 고치기] footer'
+    bot.elMap['btn-pe-floating-edit-bubble'].textContent === '✏️ 수정하기',
+    'submit_partner_revision succeeds cleanly, resets chips/skin, and restores floating [✏️ 수정하기] bubble'
   );
 
   logs.push('\n=== V8.4 SUMMARY: ' + pass + ' PASS / ' + fail + ' FAIL ===');

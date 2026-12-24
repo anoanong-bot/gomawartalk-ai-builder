@@ -392,11 +392,11 @@ async function run() {
     'Parent .stage-viewport and .stage-pane lock horizontal width & prevent centered overflow clipping'
   );
   assert(
-    /\.pe-top-control-bar\s*\{[^}]*position:\s*sticky;[^}]*top:\s*0;[^}]*z-index:\s*40;/s.test(botHtml) &&
+    /\.pe-top-control-bar\s*\{[^}]*flex:\s*0 0 auto;/s.test(botHtml) &&
     botHtml.includes('id="pe-tab-select"') &&
     botHtml.includes('id="btn-pe-sim-reset"') &&
     !botHtml.includes('id="pe-mode-switch"'),
-    'V8.1 sticky 1-row control bar (#pe-top-control-bar) keeps 4-step dropdown (#pe-tab-select) + reset button (#btn-pe-sim-reset) without legacy mode switch'
+    'V8.7 fixed 1-row control bar (#pe-top-control-bar) keeps 4-step dropdown (#pe-tab-select) + reset button (#btn-pe-sim-reset) without legacy mode switch'
   );
   assert(
     botHtml.includes('value="step1_inflow">① 고객 유입 (썸네일·링크·QR)</option>') &&
@@ -406,9 +406,9 @@ async function run() {
     'All 4 customer journey steps render inside #pe-tab-select dropdown (① 고객 유입 ~ ④ 메시지 시리즈)'
   );
   assert(
-    botHtml.includes('id="btn-pe-inline-edit-toggle"') &&
+    botHtml.includes('id="btn-pe-floating-edit-bubble"') &&
     botHtml.includes('id="btn-pe-smart-cta"'),
-    'V8.4 footer renders Inline Edit toggle button (#btn-pe-inline-edit-toggle) + Smart CTA (#btn-pe-smart-cta)'
+    'V8.7 renders Floating Edit Bubble (#btn-pe-floating-edit-bubble) + conditional Smart CTA (#btn-pe-smart-cta)'
   );
   assert(
     botHtml.includes('#flt-launcher,') &&
@@ -490,8 +490,8 @@ async function run() {
   // [2] Cockpit Version Badge & Secondary Hint Updated to V6.3
   // ──────────────────────────────────────────────────────────────────────────
   logs.push('\n[2] Cockpit Version Badge & Secondary Hint V6.6 Synchronization');
-  assert(lbHtml.includes('고마워톡 조종석 <small>V8.6</small>'), 'Top-left brand badge updated to <small>V8.4</small>');
-  assert(lbHtml.includes('V8.6 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'), 'Secondary navigation hint updated to V8.4');
+  assert(lbHtml.includes('고마워톡 조종석 <small>V8.7</small>'), 'Top-left brand badge updated to <small>V8.4</small>');
+  assert(lbHtml.includes('V8.7 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'), 'Secondary navigation hint updated to V8.4');
   assert(!lbHtml.includes('<small>V6.1</small>') && !lbHtml.includes('V6.1 375px 실물 미리보기'), 'No stale visible V6.1 cockpit version badges remain');
   assert(lbHtml.includes('GOMAWARTALK_COCKPIT_SPEC') && lbHtml.includes('gmt-hitl-v5.2'), 'Preserves backward-compatible GOMAWARTALK_COCKPIT_SPEC & gmt-hitl-v5.2 schema identifiers');
 

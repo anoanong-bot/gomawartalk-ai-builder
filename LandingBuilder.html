@@ -1242,7 +1242,7 @@ body.embed-partner-preview #tab1-row2-workspace{display:flex!important;flex-dire
 body.embed-partner-preview #tab1-row2-workspace{margin-bottom:0!important}
 body.embed-partner-preview #tab1-thumb-card,
 body.embed-partner-preview #tab1-landing-preview-col,
-body.embed-partner-preview .tab1-preview-card{width:100%!important;max-width:100%!important;min-width:0!important;margin:0 auto!important;border:none!important;box-shadow:none!important;background:transparent!important;padding:0!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:hidden!important;box-sizing:border-box!important}
+body.embed-partner-preview .tab1-preview-card{width:100%!important;max-width:100%!important;min-width:0!important;margin:0 auto!important;border:none!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;padding:0!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:hidden!important;box-sizing:border-box!important}
 body.embed-partner-preview #tab1-thumb-card .card-b,
 body.embed-partner-preview .tab1-preview-stage{padding:0!important;background:transparent!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:0!important;width:100%!important;max-width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:hidden!important;box-sizing:border-box!important}
 body.embed-partner-preview .thumb-frame{position:relative!important;max-width:100%!important;border-radius:14px!important;overflow:hidden!important;box-shadow:0 8px 22px rgba(15,23,42,.12)!important;border:1px solid #E2E8F0!important;cursor:default!important;pointer-events:none!important;margin:0 auto!important;box-sizing:border-box!important;flex-shrink:0!important}
@@ -1294,26 +1294,39 @@ body.embed-partner-preview .pe-app-logo{width:22px;height:22px;border-radius:6px
 body.embed-partner-preview .pe-app-logo[hidden]{display:none!important}
 body.embed-partner-preview .pe-app-brand{font-size:14.5px;font-weight:800;color:#111827;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:75%}
 body.embed-partner-preview .pe-app-profile{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:#F1F5F9;flex-shrink:0}
-/* ═════════ V8.2 ② 신청페이지 전용 모드 & ① 고객 유입 실물 썸네일 단독 미러(?thumbOnly=1) ═════════ */
+/* ═════════ V8.2/V8.7 ② 신청페이지 전용 모드 & ① 고객 유입 실물 썸네일 단독 미러(?thumbOnly=1) ═════════ */
 body.embed-partner-preview.is-landing-step-only #pe-preview-title-thumb,
 body.embed-partner-preview.is-landing-step-only #pe-kk-chat,
-body.embed-partner-preview.is-landing-step-only #gmt-click-bridge{display:none!important}
+body.embed-partner-preview.is-landing-step-only #gmt-click-bridge,
+body.embed-partner-preview.is-landing-step-only #gmt-phone-statusbar,
+body.embed-partner-preview.is-landing-step-only .gmt-phone-statusbar,
+body.embed-partner-preview.is-landing-step-only #pe-app-header,
+body.embed-partner-preview.is-landing-step-only .pe-app-header{display:none!important}
+body.embed-partner-preview.is-landing-step-only .gmt-phone-frame,
+body.embed-partner-preview.is-landing-step-only #gmt-phone-frame{border:none!important;border-radius:0!important;box-shadow:none!important;max-width:100%!important;width:100%!important;margin:0!important;padding:0!important;background:#FFFFFF!important}
+body.embed-partner-preview.is-landing-step-only #lz{width:100%!important;max-width:100%!important;margin:0!important;padding:0!important;border:none!important;border-radius:0!important;box-shadow:none!important}
 body.embed-partner-preview.is-thumb-only #pe-preview-title-thumb,
 body.embed-partner-preview.is-thumb-only #pe-kk-meta,
 body.embed-partner-preview.is-thumb-only #gmt-click-bridge,
 body.embed-partner-preview.is-thumb-only #tab1-row2-workspace,
 body.embed-partner-preview.is-thumb-only #gmt-phone-frame,
 body.embed-partner-preview.is-thumb-only #tab1-thumb-card .row{display:none!important}
-body.embed-partner-preview.is-thumb-only #tab1-row1-grid{margin:0!important;padding:0!important}
-body.embed-partner-preview.is-thumb-only{background:transparent!important;overflow:hidden!important;margin:0!important;padding:0!important}
-body.embed-partner-preview.is-thumb-only .pe-kk-chat{background:transparent!important;padding:0!important;margin:0!important;border-radius:0!important;max-width:100%!important;width:100%!important}
-body.embed-partner-preview.is-thumb-only .pe-kk-card{background:transparent!important;border-radius:0!important;box-shadow:none!important;margin:0!important;padding:0!important;width:100%!important}
+html.embed-partner-preview.is-thumb-only,
+body.embed-partner-preview.is-thumb-only{background:var(--brand,#1E3932)!important;overflow:hidden!important;margin:0!important;padding:0!important;border-radius:0!important;clip-path:none!important;width:100%!important;height:100%!important}
+body.embed-partner-preview.is-thumb-only #tab1-row1-grid,
+body.embed-partner-preview.is-thumb-only #tab1-thumb-card,
+body.embed-partner-preview.is-thumb-only #tab1-thumb-card .card-b,
+body.embed-partner-preview.is-thumb-only .pe-kk-chat,
+body.embed-partner-preview.is-thumb-only .pe-kk-card{background:transparent!important;padding:0!important;margin:0!important;border:none!important;border-radius:0!important;border-bottom-left-radius:0!important;border-bottom-right-radius:0!important;clip-path:none!important;box-shadow:none!important;max-width:100%!important;width:100%!important}
 body.embed-partner-preview.is-thumb-only .thumb-frame,
 body.embed-partner-preview.is-thumb-only #thumb-frame-wrap,
 body.embed-partner-preview.is-thumb-only #thumb-frame-wrap[data-pe-key],
 body.embed-partner-preview.is-thumb-only #thumb,
 body.embed-partner-preview.is-thumb-only #thumb::before,
 body.embed-partner-preview.is-thumb-only #thumb::after,
+body.embed-partner-preview.is-thumb-only #t-visual-wrap,
+body.embed-partner-preview.is-thumb-only #t-visual-img,
+body.embed-partner-preview.is-thumb-only #t-poster-feather,
 body.embed-partner-preview.is-thumb-only #thumb .t-poster-photo,
 body.embed-partner-preview.is-thumb-only #thumb .t-poster-photo img,
 body.embed-partner-preview.is-thumb-only #thumb .t-poster-feather,
@@ -1321,8 +1334,8 @@ body.embed-partner-preview.is-thumb-only #thumb .t-in,
 body.embed-partner-preview.is-thumb-only #thumb .t-bg,
 body.embed-partner-preview.is-thumb-only #thumb .t-grad,
 body.embed-partner-preview.is-thumb-only #thumb img:not(.t-logo),
-body.embed-partner-preview.is-thumb-only #thumb > *:not(.t-logo-pad):not(.t-logo-pill):not(.t-logo-circle):not(.pe-photo-swap-btn):not(.pe-inline-photo-btn):not([data-pe-key]){border-radius:0!important;border-bottom-left-radius:0!important;border-bottom-right-radius:0!important;border:none!important;box-shadow:none!important;margin:0!important}
-body.embed-partner-preview.is-thumb-only .thumb-frame{width:100%!important;background:transparent!important;overflow:hidden!important}
+body.embed-partner-preview.is-thumb-only #thumb > *:not(.t-logo-pad):not(.t-logo-pill):not(.t-logo-circle):not(.t-text-logo):not(.pe-photo-swap-btn):not(.pe-inline-photo-btn):not([data-pe-key]){border-radius:0!important;border-bottom-left-radius:0!important;border-bottom-right-radius:0!important;clip-path:none!important;border:none!important;box-shadow:none!important;margin:0!important}
+body.embed-partner-preview.is-thumb-only .thumb-frame{width:100%!important;background:var(--brand,#1E3932)!important;overflow:hidden!important}
 /* ═════════ V8.4/V8.5/V8.6 실물 디자인 인라인 편집 스킨 (pe-inline-edit-on · is-inline-edit-skin · PNG 캡처 완전 제외) ═════════ */
 .pe-inline-photo-btn,.pe-photo-swap-btn,.pe-inline-badge-add,.pe-inline-design-req-btn{display:none!important}
 body.capturing .pe-inline-photo-btn,
@@ -1435,7 +1448,7 @@ body.embed-partner-preview.is-inline-edit-skin #lc [data-pe-memo-kind]:not(.pe-i
   <div class="nav-row-primary">
     <div class="nav-left">
       <div class="brand">
-        <span class="brand-mark">🎯</span>고마워톡 조종석 <small>V8.6</small>
+        <span class="brand-mark">🎯</span>고마워톡 조종석 <small>V8.7</small>
       </div>
       <button type="button" class="side-toggle-btn" id="btn-toggle-sidebar" data-act="toggle-sidebar" aria-expanded="true" title="좌측 패널 접기/펼치기 (Ctrl + \)">◀ 패널 접기</button>
       <div class="menus">
@@ -1453,7 +1466,7 @@ body.embed-partner-preview.is-inline-edit-skin #lc [data-pe-memo-kind]:not(.pe-i
     </div>
   </div>
   <div class="nav-row-secondary">
-    <span class="nav-secondary-hint">🚀 V8.6 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링</span>
+    <span class="nav-secondary-hint">🚀 V8.7 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링</span>
     <div class="nav-right">
       <button class="nbtn" id="btn-ai-cfg" data-act="ai-cfg-open" title="로컬 Gemini API Key 또는 Backend Proxy 설정 (인터뷰 봇과 자동 공유)">🔑 AI 엔진</button>
       <button class="wz-pill" id="nav-wz" title="모바일 웹진 사용 ON/OFF"><i></i><span id="nav-wz-text">웹진 OFF</span></button>
@@ -6765,14 +6778,26 @@ function renderT1() {
     }
   }
   if (typeof IS_PARTNER_PREVIEW_EMBED !== 'undefined' && IS_PARTNER_PREVIEW_EMBED && typeof partnerThumbOnlyMode !== 'undefined' && partnerThumbOnlyMode) {
+    const thumbCardEl = $('#tab1-thumb-card');
+    const thumbCardBody = thumbCardEl && thumbCardEl.querySelector ? thumbCardEl.querySelector('.card-b') : null;
     const thumbFrameEl = $('#thumb-frame-wrap');
-    [thumbFrameEl, th, vw, vi, featherEl, th && th.querySelector ? th.querySelector('.t-in') : null].forEach(el => {
+    [document.documentElement, document.body, $('#tab1-row1-grid'), thumbCardEl, thumbCardBody, $('#pe-kk-chat'), $('#pe-kk-card'), thumbFrameEl, th, vw, vi, featherEl, th && th.querySelector ? th.querySelector('.t-in') : null].forEach(el => {
       if (el && el.style) {
-        el.style.borderRadius = '0';
-        el.style.borderBottomLeftRadius = '0';
-        el.style.borderBottomRightRadius = '0';
+        el.style.borderRadius = '0px';
+        el.style.borderBottomLeftRadius = '0px';
+        el.style.borderBottomRightRadius = '0px';
+        el.style.clipPath = 'none';
       }
     });
+    if (th && typeof th.querySelectorAll === 'function') {
+      th.querySelectorAll('*').forEach(node => {
+        if (!node || !node.style || !node.classList) return;
+        if (node.closest && (node.closest('.t-logo-pad') || node.closest('.t-text-logo') || node.closest('.pe-photo-swap-btn') || node.closest('.pe-inline-photo-btn') || node.closest('.pe-iframe-pin-badge') || node.closest('.pe-partner-photo-badge'))) return;
+        node.style.borderBottomLeftRadius = '0px';
+        node.style.borderBottomRightRadius = '0px';
+        node.style.clipPath = 'none';
+      });
+    }
   }
   const fmRadio = $('input[name=formmode][value=' + (S.t1.form_only_mode ? 'formonly' : 'normal') + ']');
   if (fmRadio) fmRadio.checked = true;
@@ -13148,7 +13173,18 @@ function postPartnerPickPhoto(slotKey, label) {
   return false;
 }
 
-function postPartnerInlineMemoTap(memoKind, prefix, blockStep) {
+function readPartnerElementRect(el) {
+  if (!el || typeof el.getBoundingClientRect !== 'function') return null;
+  const r = el.getBoundingClientRect();
+  if (!r) return null;
+  return {
+    top: Math.round(Number(r.top) || 0),
+    bottom: Math.round(Number(r.bottom) || 0),
+    height: Math.max(1, Math.round(Number(r.height) || 0))
+  };
+}
+
+function postPartnerInlineMemoTap(memoKind, prefix, blockStep, sourceEl) {
   if (!IS_PARTNER_PREVIEW_EMBED) return false;
   try {
     if (typeof window !== 'undefined' && window.parent && window.parent !== window && typeof window.parent.postMessage === 'function') {
@@ -13157,7 +13193,8 @@ function postPartnerInlineMemoTap(memoKind, prefix, blockStep) {
         memoKind: String(memoKind || 'design'),
         label: '아이콘·디자인 요청',
         prefix: String(prefix || ''),
-        blockStep: Number(blockStep) || 0
+        blockStep: Number(blockStep) || 0,
+        elRect: readPartnerElementRect(sourceEl)
       }, getPartnerPreviewTargetOrigin());
       return true;
     }
@@ -13184,7 +13221,8 @@ function postPartnerPinTap(targetEl) {
       currentValue = String(clone.textContent || '').trim();
     }
   }
-  setPartnerActiveInlineTarget(targetKey);
+  const elRect = readPartnerElementRect(targetEl);
+  setPartnerActiveInlineTarget(targetKey, { skipScroll: true });
   try {
     if (typeof window !== 'undefined' && window.parent && window.parent !== window && typeof window.parent.postMessage === 'function') {
       window.parent.postMessage({
@@ -13193,7 +13231,8 @@ function postPartnerPinTap(targetEl) {
         label,
         kind,
         blockStep,
-        currentValue
+        currentValue,
+        elRect
       }, getPartnerPreviewTargetOrigin());
       return true;
     }
@@ -13276,8 +13315,10 @@ function applyPartnerPreviewResponsiveScale() {
   const docEl = document.documentElement;
   const rawClientW = (docEl && docEl.clientWidth) || (typeof window !== 'undefined' && window.innerWidth) || 375;
 
-  // V8.2/V8.5/V8.6: thumbOnly=1 모드 — 조종석 500×280 #thumb을 사방 직각(border-radius:0) 100% 풀블리드 미러링
+  // V8.2/V8.5/V8.7: thumbOnly=1 모드 — 조종석 500×280 #thumb을 사방 직각(border-radius:0) 100% 풀블리드 미러링
   if (partnerThumbOnlyMode) {
+    const thumbCardEl = $('#tab1-thumb-card');
+    const thumbCardBody = thumbCardEl && thumbCardEl.querySelector ? thumbCardEl.querySelector('.card-b') : null;
     const thumbFrame = $('#thumb-frame-wrap');
     const thumbEl = $('#thumb');
     const posterPhoto = $('#t-visual-wrap');
@@ -13286,27 +13327,42 @@ function applyPartnerPreviewResponsiveScale() {
     if (thumbFrame && thumbEl) {
       const thumbW = Math.max(180, rawClientW);
       const thumbScale = thumbW / 500;
-      const scaledThumbH = Math.round(280 * thumbScale);
+      const scaledThumbH = Math.ceil(280 * thumbScale);
       thumbEl.style.width = '500px';
       thumbEl.style.height = '280px';
-      thumbEl.style.borderRadius = '0';
-      thumbEl.style.borderBottomLeftRadius = '0';
-      thumbEl.style.borderBottomRightRadius = '0';
+      thumbEl.style.borderRadius = '0px';
+      thumbEl.style.borderBottomLeftRadius = '0px';
+      thumbEl.style.borderBottomRightRadius = '0px';
+      thumbEl.style.clipPath = 'none';
       thumbEl.style.transformOrigin = 'top left';
       thumbEl.style.transform = 'scale(' + thumbScale.toFixed(4) + ')';
       thumbFrame.style.width = thumbW + 'px';
       thumbFrame.style.height = scaledThumbH + 'px';
-      thumbFrame.style.borderRadius = '0';
-      thumbFrame.style.borderBottomLeftRadius = '0';
-      thumbFrame.style.borderBottomRightRadius = '0';
-      [posterPhoto, posterImg, featherEl, thumbEl.querySelector ? thumbEl.querySelector('.t-in') : null].forEach(el => {
+      thumbFrame.style.borderRadius = '0px';
+      thumbFrame.style.borderBottomLeftRadius = '0px';
+      thumbFrame.style.borderBottomRightRadius = '0px';
+      thumbFrame.style.clipPath = 'none';
+      [document.documentElement, document.body, $('#tab1-row1-grid'), thumbCardEl, thumbCardBody, $('#pe-kk-chat'), $('#pe-kk-card'), posterPhoto, posterImg, featherEl, thumbEl.querySelector ? thumbEl.querySelector('.t-in') : null].forEach(el => {
         if (el && el.style) {
-          el.style.borderRadius = '0';
-          el.style.borderBottomLeftRadius = '0';
-          el.style.borderBottomRightRadius = '0';
+          el.style.borderRadius = '0px';
+          el.style.borderBottomLeftRadius = '0px';
+          el.style.borderBottomRightRadius = '0px';
+          el.style.clipPath = 'none';
         }
       });
     }
+    return;
+  }
+
+  // V8.7: landingOnly=1 모드 — 부모 .pe-unified-phone-frame 내부 중앙 스크롤 영역 100% 풀폭 맞춤 (중복 헤더/테두리 0px)
+  if (partnerLandingOnlyMode) {
+    const availW = Math.max(220, rawClientW);
+    const phoneEl = $('#gmt-phone-frame');
+    if (phoneEl && phoneEl.style) phoneEl.style.maxWidth = availW + 'px';
+    const lzEl = $('#lz');
+    if (lzEl && lzEl.style) lzEl.style.maxWidth = availW + 'px';
+    viewZoom = availW / 1000;
+    applyZoom();
     return;
   }
 
@@ -13478,8 +13534,10 @@ function postPartnerPreviewHeight(force, opts) {
   const lcScaledH = curLcOffsetH > 0
     ? Math.ceil(curLcOffsetH * (Number(viewZoom) || 0.375))
     : ((lzEl && typeof lzEl.getBoundingClientRect === 'function') ? Math.ceil(Number((lzEl.getBoundingClientRect() || {}).height) || 0) : 0);
-  const chromeTopH = ((statusEl && statusEl.offsetHeight) ? Math.ceil(statusEl.offsetHeight) : 0) +
-    ((appHeadEl && appHeadEl.offsetHeight) ? Math.ceil(appHeadEl.offsetHeight) : 0) + 4;
+  const chromeTopH = partnerLandingOnlyMode
+    ? 0
+    : (((statusEl && statusEl.offsetHeight) ? Math.ceil(statusEl.offsetHeight) : 0) +
+       ((appHeadEl && appHeadEl.offsetHeight) ? Math.ceil(appHeadEl.offsetHeight) : 0) + 4);
   const phoneBottom = (phoneFrameBox && typeof phoneFrameBox.bottom === 'number' && phoneFrameBox.bottom > 0) ? Math.ceil(phoneFrameBox.bottom) : 0;
   const nextH = partnerLandingOnlyMode
     ? Math.max(320, lcScaledH > 0 ? (lcScaledH + chromeTopH) : phoneBottom)
@@ -13581,6 +13639,9 @@ function handlePartnerPreviewMessage(e) {
   if (d.type === 'GMT_PARTNER_PREVIEW_RENDER' && d.campaign && typeof d.campaign === 'object') {
     if (typeof d.thumbOnly === 'boolean') {
       partnerThumbOnlyMode = !!d.thumbOnly;
+      if (document.documentElement && document.documentElement.classList) {
+        document.documentElement.classList.toggle('is-thumb-only', partnerThumbOnlyMode);
+      }
       if (document.body && document.body.classList) {
         document.body.classList.toggle('is-thumb-only', partnerThumbOnlyMode);
       }
@@ -13641,6 +13702,7 @@ function init() {
       document.body.classList.add('is-awaiting-render');
       if (IS_PARTNER_THUMB_ONLY) {
         partnerThumbOnlyMode = true;
+        if (document.documentElement) document.documentElement.classList.add('is-thumb-only');
         document.body.classList.add('is-thumb-only');
       }
       if (IS_PARTNER_LANDING_ONLY) {
@@ -13695,7 +13757,8 @@ function init() {
                   label: '4단 새 배지 추가',
                   kind: 'badge_add',
                   blockStep: 4,
-                  currentValue: ''
+                  currentValue: '',
+                  elRect: readPartnerElementRect(addBadgeBtn)
                 }, getPartnerPreviewTargetOrigin());
               }
             } catch (err) {}
@@ -13708,7 +13771,8 @@ function init() {
             postPartnerInlineMemoTap(
               designReqBtn.getAttribute('data-pe-memo-kind') || 'design',
               designReqBtn.getAttribute('data-pe-memo-prefix') || '',
-              Number(designReqBtn.getAttribute('data-pe-step')) || 0
+              Number(designReqBtn.getAttribute('data-pe-step')) || 0,
+              designReqBtn
             );
             return;
           }
@@ -13736,7 +13800,8 @@ function init() {
             postPartnerInlineMemoTap(
               memoTarget.getAttribute('data-pe-memo-kind') || 'design',
               memoTarget.getAttribute('data-pe-memo-prefix') || '',
-              Number(memoTarget.getAttribute('data-pe-step')) || 0
+              Number(memoTarget.getAttribute('data-pe-step')) || 0,
+              memoTarget
             );
             return;
           }

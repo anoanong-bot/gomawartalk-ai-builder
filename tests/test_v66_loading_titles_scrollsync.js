@@ -514,8 +514,8 @@ async function run() {
   }
   assert(syntaxOk, 'InterviewBot.html, LandingBuilder.html & RagInterviewEngine.js compile cleanly in V8');
   assert(
-    lbHtml.includes('고마워톡 조종석 <small>V8.6</small>') &&
-    lbHtml.includes('V8.6 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'),
+    lbHtml.includes('고마워톡 조종석 <small>V8.7</small>') &&
+    lbHtml.includes('V8.7 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'),
     'LandingBuilder.html updates cockpit version badge and secondary hint to V8.4'
   );
 
@@ -675,29 +675,30 @@ async function run() {
     'InterviewBot.html Tab 1 Edit mode renders matching [썸네일] / [신청페이지] common titles, partner-friendly [썸네일 · 카톡 공유], 30-char counter & data-pe-section anchors (thumb, sec1~sec5, photos)'
   );
 
-  // [4] V8.4 Single-Screen 4-Step Simulator & Inline Edit Skin (Scroll Preserved In-Place)
-  logs.push('\n[4] V8.4 Single-Screen Inline Edit Skin & Step Scroll Reset');
+  // [4] V8.7 Single-Screen 4-Step Simulator & Inline Edit Skin (Central Scroll Preserved In-Place)
+  logs.push('\n[4] V8.7 Single-Screen Inline Edit Skin & Step Scroll Reset');
   botSb.api.goPartnerSimStep('step2_landing');
-  botSb.viewport.scrollTop = 640;
+  const activeVp = botSb.elMap['pe-phone-scroll-viewport'] || botSb.viewport;
+  activeVp.scrollTop = 640;
   botSb.api.setPartnerInlineEditSkin(true);
   assert(
-    botSb.api.PE_INLINE_STATE.enabled === true && botSb.viewport.scrollTop === 640,
-    'V8.4 Inline Edit Skin activates in-place without losing viewport scroll position (640px)'
+    botSb.api.PE_INLINE_STATE.enabled === true && activeVp.scrollTop === 640,
+    'V8.7 Inline Edit Skin activates in-place without losing viewport scroll position (640px)'
   );
   botSb.api.setPartnerInlineEditSkin(false);
   assert(
-    botSb.api.PE_INLINE_STATE.enabled === false && botSb.viewport.scrollTop === 640,
-    'V8.4 Inline Edit Skin close keeps viewport scroll position intact (640px)'
+    botSb.api.PE_INLINE_STATE.enabled === false && activeVp.scrollTop === 640,
+    'V8.7 Inline Edit Skin close keeps viewport scroll position intact (640px)'
   );
   botSb.api.goPartnerSimStep('step3_form');
   assert(
-    botSb.viewport.scrollTop === 0 && botSb.api.PE_SIM_STATE.step === 'step3_form',
-    'Switching steps (step2_landing -> step3_form) resets #stage-viewport scroll cleanly to 0px'
+    activeVp.scrollTop === 0 && botSb.api.PE_SIM_STATE.step === 'step3_form',
+    'Switching steps (step2_landing -> step3_form) resets central scroll cleanly to 0px'
   );
   botSb.api.goPartnerSimStep('step4_series');
   assert(
-    botSb.viewport.scrollTop === 0 && botSb.api.PE_SIM_STATE.step === 'step4_series',
-    'Switching steps (step3_form -> step4_series) resets #stage-viewport scroll cleanly to 0px'
+    activeVp.scrollTop === 0 && botSb.api.PE_SIM_STATE.step === 'step4_series',
+    'Switching steps (step3_form -> step4_series) resets central scroll cleanly to 0px'
   );
 
   logs.push('\n=== V6.6 SUMMARY: ' + pass + ' PASS / ' + fail + ' FAIL ===');

@@ -670,8 +670,8 @@ async function run() {
   }
   assert(compiled, 'InterviewBot.html, LandingBuilder.html & RagInterviewEngine.js compile cleanly in V8');
   assert(
-    lbHtml.includes('고마워톡 조종석 <small>V8.5</small>') &&
-    lbHtml.includes('V8.5 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'),
+    lbHtml.includes('고마워톡 조종석 <small>V8.6</small>') &&
+    lbHtml.includes('V8.6 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'),
     'LandingBuilder.html updates cockpit version badge and secondary hint to V8.4'
   );
 
@@ -997,14 +997,14 @@ async function run() {
   postSb.BOT.goStage('self-edit');
   postSb.BOT.renderPartnerSelfEditor();
 
-  // 6-1: V8.5 !isDirty post-setting hides black CTA and shows single [✏️ 화면 수정하기] button
+  // 6-1: V8.6 !isDirty post-setting hides black CTA and shows single [✏️ 문구·사진 고치기] button
   const callsBeforeClick = postSb.proxyCalls.length;
   assert(
     postSb.elMap['btn-pe-smart-cta'].hidden === true &&
-    postSb.elMap['btn-pe-inline-edit-toggle'].textContent === '✏️ 화면 수정하기' &&
+    postSb.elMap['btn-pe-inline-edit-toggle'].textContent === '✏️ 문구·사진 고치기' &&
     !postSb.elMap['btn-pe-inline-edit-toggle'].textContent.includes('1회 차감') &&
     postSb.proxyCalls.length === callsBeforeClick,
-    'V8.5 Post-setting !isDirty hides Smart CTA and shows single [✏️ 화면 수정하기] button with 0 server calls'
+    'V8.6 Post-setting !isDirty hides Smart CTA and shows single [✏️ 문구·사진 고치기] button with 0 server calls'
   );
 
   // 6-2: Empty submit guard blocks direct paid submission with 0 edits

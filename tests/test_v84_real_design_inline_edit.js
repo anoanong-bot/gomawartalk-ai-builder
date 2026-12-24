@@ -767,7 +767,7 @@ async function run() {
   assert(!/\uB274\uC2A4\uB808\uD130/.test(botHtml + lbHtml + engSrc + gsSrc + magSrc + propHtml), '0 forbidden Kakao Alimtalk terms across all files');
   assert(!/AIzaSy[A-Za-z0-9_-]{20,}/.test(botHtml + propHtml + engSrc), '0 hardcoded GEMINI_API_KEY in public files');
   assert(engSrc.includes('gemini-3.8-flash') && !/gemini-(1\.5|2\.0|2\.5)(?!-[a-z0-9-]*image)/i.test(botHtml + lbHtml + engSrc), 'Default AI model remains gemini-3.8-flash with 0 deprecated text models');
-  assert(lbHtml.includes('고마워톡 조종석 <small>V8.5</small>') && lbHtml.includes('🚀 V8.5 375px 실물 미리보기'), 'LandingBuilder.html cockpit badge & hint synced to V8.4');
+  assert(lbHtml.includes('고마워톡 조종석 <small>V8.6</small>') && lbHtml.includes('🚀 V8.6 375px 실물 미리보기'), 'LandingBuilder.html cockpit badge & hint synced to V8.4');
   assert(
     !botHtml.includes('id="pe-section-edit-sheet"') &&
     !botHtml.includes('id="pe-thumb-badge"') &&
@@ -939,22 +939,26 @@ async function run() {
     'LandingBuilder profile_card layout exposes profile_quote and excludes unrendered stat_highlight & profile_role'
   );
 
-  // Verify 1-tap [📷 사진 교체] posts GMT_PARTNER_PICK_PHOTO -> parent triggers file picker immediately
+  // V8.6: Verify 1-tap [📷 사진 교체] uses native <label><input type="file"> (zero User Activation block) and parent handles GMT_PARTNER_PHOTO_DATA
   lbWide.postedToParent.length = 0;
-  const block1PhotoBtn = lbWide.doc.querySelector('.pe-inline-photo-btn[data-pe-photo-slot="block1"]');
-  lbWide.clickEl(block1PhotoBtn);
-  const pickMsg = lbWide.postedToParent.find(p => p.msg && p.msg.type === 'GMT_PARTNER_PICK_PHOTO');
+  const block1PhotoBtn = lbWide.doc.querySelector('label.pe-photo-swap-btn[data-pe-photo-slot="block1"]');
+  const block1NativeInp = block1PhotoBtn && block1PhotoBtn.querySelector('input[type="file"].pe-native-file-input');
   assert(
-    !!pickMsg && pickMsg.msg.slotKey === 'block1',
-    'Clicking [📷 사진 교체] on 1단 photo slot posts GMT_PARTNER_PICK_PHOTO(slotKey:"block1") directly'
+    !!block1PhotoBtn && !!block1NativeInp && block1NativeInp.getAttribute('data-pe-photo-slot') === 'block1',
+    'V8.6 [📷 사진 교체] on 1단 photo slot renders native <label><input type="file" data-pe-photo-slot="block1">'
   );
-  const clicksBefore = bot.elMap['pe-photo-file-input']._clicked;
-  bot.dispatchMessage('https://anoanong-bot.github.io', pickMsg.msg);
+  bot.dispatchMessage('https://anoanong-bot.github.io', {
+    type: 'GMT_PARTNER_PHOTO_DATA',
+    slot: 'block1',
+    dataUrl: 'data:image/jpeg;base64,V86_TEST_PHOTO',
+    kb: 12
+  });
   assert(
-    bot.ST.selfEdit.pendingPhotoKey === 'block1' &&
-    bot.elMap['pe-photo-file-input']._clicked === clicksBefore + 1,
-    'Parent receiving GMT_PARTNER_PICK_PHOTO immediately triggers #pe-photo-file-input.click() with 0 intermediate popups'
+    bot.ST.selfEdit.replacedPhotos.block1 === 'data:image/jpeg;base64,V86_TEST_PHOTO' &&
+    bot.elMap['pe-edit-chip-tray'].innerHTML.includes('1단 사진'),
+    'Parent receiving GMT_PARTNER_PHOTO_DATA saves replacedPhotos.block1 & creates [1단 사진] chip cleanly'
   );
+  bot.BOT.undoPinEdit('photos.block1');
 
   // Verify real-time GMT_PARTNER_LIVE_TEXT updates #lc in-place
   lbWide.dispatchMessage('https://anoanong-bot.github.io', {
@@ -1125,12 +1129,12 @@ async function run() {
 
   // ── [4] 과제 4: 번호 칩 바구니 원복/재정렬 · 압박 없는 하단 버튼 · 최종 팝업 차감 고지 & 제출 왕복 ──
   logs.push('\n[4] Task 4: Chip Tray Undo/Renumber, Pressure-Free Footer & Submit Confirm Modal Round-Trip');
-  // V8.5: 수정 모드 ON 중에는 단일 [✓ 수정 완료], 수정 완료 후 보기 모드 복귀 시 [✏️ 더 수정하기] + [수정 반영 요청 (N개)] + 칩 바구니 노출
+  // V8.6: 보기 모드 복귀 시 [✏️ 이어서 고치기] + [수정 반영 요청 (N개)] + 칩 바구니 노출
   bot.BOT.setPartnerInlineEditSkin(false);
   const countBeforeUndo = bot.BOT.PE_PIN_STATE.order.length;
   assert(
     countBeforeUndo >= 4 &&
-    bot.elMap['btn-pe-inline-edit-toggle'].textContent === '✏️ 더 수정하기' &&
+    bot.elMap['btn-pe-inline-edit-toggle'].textContent === '✏️ 이어서 고치기' &&
     bot.elMap['btn-pe-smart-cta'].textContent === '수정 반영 요청 (' + countBeforeUndo + '개)' &&
     !bot.elMap['btn-pe-smart-cta'].textContent.includes('1회 차감'),
     'Bottom CTA displays [수정 반영 요청 (N개)] with ZERO (1회 차감) text'
@@ -1160,8 +1164,8 @@ async function run() {
     bot.BOT.PE_INLINE_STATE.enabled === false &&
     bot.elMap['pe-edit-chip-tray'].hidden === true &&
     bot.elMap['btn-pe-smart-cta'].hidden === true &&
-    bot.elMap['btn-pe-inline-edit-toggle'].textContent === '✏️ 화면 수정하기',
-    'submit_partner_revision succeeds cleanly, resets chips/skin, and restores single [✏️ 화면 수정하기] footer'
+    bot.elMap['btn-pe-inline-edit-toggle'].textContent === '✏️ 문구·사진 고치기',
+    'submit_partner_revision succeeds cleanly, resets chips/skin, and restores single [✏️ 문구·사진 고치기] footer'
   );
 
   logs.push('\n=== V8.4 SUMMARY: ' + pass + ' PASS / ' + fail + ' FAIL ===');

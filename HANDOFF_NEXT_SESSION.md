@@ -1,31 +1,26 @@
-# Handoff — V8.5 Completed (2026-12-24)
+# Handoff — V8.6 Completed (2026-12-24)
 
 ## [완료된 기능]
-- **V8.5 실서버 QA 6대 UI·버그 정밀 수리 프론트엔드 단독 패치 완료** (`Backend_Proxy.gs`, `Sheet_ControlTower_Magnifier.gs`, `Proposal.html` 3개 파일 `git diff be1b567` 0바이트 무변경 잠금 엄수 · 조종석 UI 배지 `V8.5` 동기화):
-  1. **썸네일 하단 검정 라운드 모서리 제거 — 100% 직사각형 풀블리드 (`LandingBuilder.html`, `InterviewBot.html`):**
-     - `LandingBuilder.html?embed=partner_preview&thumbOnly=1`에서 `#thumb`, `.thumb-frame`, `.t-poster-photo` 사방 `border-radius: 0 !important` 고정 및 검정 여백 0% 풀블리드 적용.
-     - `InterviewBot.html` `.pe-thumb-mirror-box` 투명 배경(`background: transparent; overflow: hidden;`) + 카톡(`14px 14px 0 0`)·블로그(`10px 10px 0 0`) 상단 모서리만 클리핑, 하단 직각(`0`) 밀착.
-  2. **`② 신청페이지` & `① 고객 유입` 인라인 수정 먹통 근본 수리 & 상단 안내 바 비가림 배치 (`LandingBuilder.html`, `InterviewBot.html`):**
-     - `LandingBuilder.html` 전역 `PARTNER_INLINE_EDIT_ACTIVE` 및 `reapplyPartnerInlineEditStateAfterRender()`로 `GMT_PARTNER_PREVIEW_RENDER`·`renderT2()` 이후에도 `body.pe-inline-edit-on`, `[data-pe-key]`, `.pe-photo-swap-btn`, `.pe-inline-badge-add`, `[data-pe-design-req]` 자동 재적용.
-     - `body.pe-inline-edit-on` 활성 시 `#lz`, `#lc`, `.lb`, `[data-pe-key]`(하위 자식 포함), `.pe-photo-swap-btn`, `.trust-profile-badge`, `[data-pe-design-req]`에 `pointer-events: auto !important; cursor: pointer !important;` 명시, `.is-inline-edit-skin .pe-thumb-mirror-iframe { pointer-events: auto !important; }` 적용, 토글·`READY`·`HEIGHT` 불일치 시 `GMT_PARTNER_INLINE_EDIT` 자동 재동기화.
-     - `#pe-inline-edit-banner`를 모바일 프레임 바깥 상단 정상 흐름(`position: relative;`)으로 이동해 본문 가림 완전 해소.
-  3. **PC 화면 상하 떨림(Vertical Jitter) 근본 제거 (`InterviewBot.html`, `LandingBuilder.html`):**
-     - `#stage-viewport`, `#stage-self-edit`, `.pe-stage-body`(및 PC `>= 1024px`)에 `scrollbar-gutter: stable;` 적용.
-     - `LandingBuilder.html` `requestAnimationFrame` 디바운스 + `postPartnerPreviewHeight()` `±2px` 데드존 및 `InterviewBot.html` `GMT_PARTNER_PREVIEW_HEIGHT` `±2px` DOM 쓰기 생략 적용.
-  4. **수정 모드 vs 보기 모드 하단 바 완전 분리 & `N개` · `수정 반영 요청` 명칭 정돈 (`InterviewBot.html`):**
-     - 수정 모드 ON: 제출 버튼·`#pe-edit-chip-tray` 숨김 + 단일 풀와이드 **`[✓ 수정 완료]`** 노출.
-     - 수정 모드 OFF: 수정 0개 시 **`[✏️ 화면 수정하기]`** + 정책 CTA, 수정 1개 이상 시 **`#pe-edit-chip-tray`** + 좌측 **`[✏️ 더 수정하기]`** + 우측 **`[수정 반영 요청 (N개)]`**(`N곳` → `N개` 전 구간 정돈, 4단 배지 원복 시 `peBadgesTouched` 초기화 보정).
-  5. **`③ 신청폼` 실제 고마워톡(`test II`) 100% 풀폭 UI 재현 (`InterviewBot.html`):**
-     - 최상단 얇은 딤 브랜드 헤더(`.is-form-dimmed`) 아래 좌우·하단 여백 0의 100% 풀폭 흰색 신청폼(`border-radius: 0`), 미니멀 `✕`, 20px ExtraBold 제목, `#EF4444` 필수 안내, 테두리 없는 순백 원형 라디오(`.pe-radio-circle`), 보라 밑줄 `[필수]` 약관 카드, 2열 `#ECEEF2` `취소` + `#9945FF` `제출하기` 정밀 재현.
-  6. **`④ 메시지 시리즈` 실제 카카오톡 알림톡 & `(광고)` 캐로셀 UI 정밀 고증 (`InterviewBot.html`):**
-     - `#B2C7DA` 채팅방 상단 원형 로고 + 채널명 + 공식 인증 `✓` 배지 + 검색·메뉴 아이콘 + 흰색 `[Ch+ 채널 추가 | 🚫 알림톡 받지 않기]` 바 배치.
-     - 원형 로고 + 발신자명 + `#FEE500` `알림톡 도착` + 우상단 경계 겹침 `#3C3C3C` 원형 `kakao` 배지 + 흰색 본문 + 우하단 시각 + V8.4 `#{변수}` 칩 유지.
-     - `(광고)` 캐로셀 상단 `원형 로고 + (광고) {채널명}`, 멀티카드(`.kk-carousel-card`), 하단 `#B2C7DA` 위 `수신거부: 홈 > 채널 차단` 정밀 고증.
-  7. **잠금 무결성 · 전 28개 회귀 스위트 완결:**
-     - 신규 `tests/test_v85_inline_fix_jitter_and_real_ui.js` **29/29 PASS**, 전체 회귀 스위트(`test_v54` ~ `test_v85`) **28개 스위트 전원 PASS (0 FAIL)**, 잠금 3파일 `git diff be1b567` 0바이트, 금지어 0건, 공개 파일 API 키 0건, 기본 모델 `gemini-3.8-flash` 유지, V8 구문 검사 통과.
-     - `PRD.md`(Section 71) 및 `HANDOFF_NEXT_SESSION.md` 동기화 완료.
+- **V8.6 프론트엔드 단독 긴급 실측 수리 패치 완료** (`Backend_Proxy.gs`, `Sheet_ControlTower_Magnifier.gs`, `Proposal.html` 3개 파일 `git diff f58c681` 0바이트 무변경 잠금 엄수 · 조종석 UI 배지 `V8.6` 동기화):
+  1. **썸네일 하단 좌우 '흰색 라운드 구멍' 완전 제거 — 칼직각(90°) 밀착 (`LandingBuilder.html`, `InterviewBot.html`):**
+     - `LandingBuilder.html` `thumbOnly=1`에서 `#thumb-frame-wrap`, `.thumb-frame`, `#thumb`, `#thumb::before/::after`, `.t-poster-photo`, `.t-poster-photo img`, `.t-poster-feather`, `.t-in`, `.t-bg`, `.t-grad` 및 `renderT1()` 인라인 스타일까지 `border-radius: 0 !important;` 강제(좌상단 로고 배지·편집 버튼 곡률 보존).
+     - `InterviewBot.html` `.pe-thumb-mirror-box`·`.pe-thumb-mirror-iframe`은 상단 좌우만 클리핑(`14px 14px 0 0` / `10px 10px 0 0`)하고 하단 `0 !important` 및 정확한 `500 / 280` 비율로 흰색 제목 박스와 `0px` 틈 없이 직각 밀착.
+  2. **`①~④` 텍스트 수정 & `[📷 사진 교체]` 먹통 3중 원인 근본 수리 (`InterviewBot.html`, `LandingBuilder.html`):**
+     - 모든 `LandingBuilder.html?embed=partner_preview...` iframe `src`에 `&v=8.6` 캐시 버스터 강제 부착, `sendInlineEditMode()`로 `#stage-self-edit iframe` 전체 브로드캐스트, `GMT_PARTNER_PREVIEW_RENDER`에 `inlineEdit: !!PE_INLINE_STATE.active` 상시 직결.
+     - `① 고객 유입` 편집 모드 ON 시 카드/`#pe-virtual-link-bar`의 `② 신청페이지` 이동 차단 + 제목/설명 클릭 시 `#pe-live-field-dock` 즉시 오픈; `② 신청페이지` 상위 래퍼·iframe `pointer-events: auto !important;` 해제 및 `decoratePartnerInlineEditTargets()` 각 단 독립 `try/catch`로 1~5단 전 항목(실측 33개) 바인딩.
+     - 비동기 `GMT_PARTNER_PICK_PHOTO` 대리 클릭 폐기 ➔ `LandingBuilder.html` 내부에 순정 **`<label class="pe-photo-swap-btn">📷 사진 교체<input type="file" accept="image/*" class="pe-native-file-input" data-pe-photo-slot="..." hidden></label>`** 직접 렌더링(`preventDefault()` 금지, `stopPropagation()`만 적용). 선택 즉시 로컬 압축·실물 DOM 즉시 교체 + `GMT_PARTNER_PHOTO_DATA` 부모 전달로 패치 저장 및 번호 칩 생성 완결.
+  3. **PC 화면 상하 떨림(Vertical Jitter) 물리적 루프 절단 (`InterviewBot.html`, `LandingBuilder.html`):**
+     - `#stage-viewport`, `#stage-self-edit`, `.pe-stage-body`에 `overflow-y: scroll !important; scrollbar-gutter: stable;` 적용 및 모든 미리보기 iframe `scrolling="no"` + `overflow: hidden !important;`.
+     - `LandingBuilder.html` `embed=partner_preview` 상위 레이어 `100vh`/`100dvh`/`height: 100%` 제거, `postPartnerPreviewHeight()`에서 `document.body.scrollHeight` 완전 삭제(`#lc` / `#thumb` 단일 측정) 및 `ResizeObserver` `document.body` 관찰 제거 + 진동 차단 가드(Oscillation Lock) 적용.
+  4. **파란 `✓ 수정 완료` 버튼 폐지 ➔ 1단계 직결 하단 바 (`InterviewBot.html`):**
+     - 체험 상태: 0개 **`[✏️ 문구·사진 고치기]`** + 정책 CTA / 1개 이상 **`#pe-edit-chip-tray`** + **`[✏️ 이어서 고치기]`** | **`[수정 반영 요청 (N개)]`**.
+     - 고치는 중(편집 스킨 ON): **`#pe-edit-chip-tray`** 실시간 상시 노출 + 2열 고정 하단 바 — 좌측 흰 배경·회색 테두리 중립 **`[👀 체험 화면으로]`** | 우측 0개 비활성 **`고칠 곳을 눌러주세요`** / 1개 이상 즉시 활성 **`[수정 반영 요청 (N개)]`**(1단계 클릭으로 `#pe-submit-confirm-modal` 직결 오픈).
+  5. **실제 헤드리스 브라우저 실측 검증 & 전 29개 회귀 스위트 완결:**
+     - `tests/test_v86_real_dom_and_inline_hotfix.js` 실제 로컬 HTTP 서버 + Windows 설치 `chrome.exe --headless=new`(CDP, `1280×800`) 실측 **21/21 PASS** (`borderBottomLeftRadius/RightRadius === '0px'`, `seamGap=0px`, `#lc [data-pe-key]` 33개, 순정 `<label><input type="file">` 3개, 실클릭·실시간 타이핑·1단계 모달·`GMT_PARTNER_PHOTO_DATA`, PC 1.5초 높이 `3256..3256px` / `oscillationCount=0`).
+     - 잠금 3파일 `git diff f58c681` 0바이트, 금지어 0건, 공개 파일 API 키 0건, 기본 모델 `gemini-3.8-flash` 유지, `test_v54`~`test_v86` 전 **29개 스위트 100% PASS (0 FAIL)** 달성.
+     - `PRD.md`(Section 72) 및 `HANDOFF_NEXT_SESSION.md` 동기화 완료.
 
 ## [다음 세션 체크리스트]
 - [ ] Google Apps Script 웹앱 편집기에 `Backend_Proxy.gs`(V8.3-0) 코드 반영 및 새 배포 업데이트 (`doGet?action=ping` → `version: "V8.3-0"` 확인)
-- [ ] GitHub `Push origin` 배포 (V8.3, V8.4, V8.5 커밋 포함 전체 반영)
-- [ ] 실서버 모바일/PC 브라우저에서 ① 썸네일 직사각형 풀블리드(검정 모서리 0%), ② `② 신청페이지` 및 `① 고객 유입` 사진·텍스트·배지 인라인 클릭 수정, ③ PC 상하 떨림 0%, ④ 수정 모드 `[✓ 수정 완료]` ↔ 보기 모드 `[✏️ 더 수정하기]` + `[수정 반영 요청 (N개)]`, ⑤ `③ 신청폼` 풀폭 `test II` 화면, ⑥ `④ 메시지 시리즈` 실제 알림톡 `kakao` 원형 배지 및 `(광고)` 캐로셀 육안 최종 검수
+- [ ] GitHub `Push origin` 배포 (V8.6 커밋 포함 반영)
+- [ ] 실서버 모바일(iOS Safari/Android Chrome)·PC 브라우저에서 ① 썸네일 하단 칼직각(90°) 밀착, ② `①~④` 텍스트 클릭·실시간 도크 반영 및 순정 `[📷 사진 교체]` 파일 선택창 즉시 오픈, ③ PC 상하 떨림 0%, ④ 1단계 직결 하단 바(`[👀 체험 화면으로]` | `[수정 반영 요청 (N개)]`) 최종 육안 검수

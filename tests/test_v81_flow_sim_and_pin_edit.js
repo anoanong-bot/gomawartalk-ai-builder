@@ -497,7 +497,7 @@ async function run() {
   assert(!bannedRe.test(backendSrc + magnifierSrc + engineSrc + botHtml + lbHtml), '0 forbidden Kakao Alimtalk terms across all files');
   assert(!/AIzaSy[A-Za-z0-9_-]{20,}/.test(botHtml) && !/AIzaSy[A-Za-z0-9_-]{20,}/.test(engineSrc), '0 hardcoded GEMINI_API_KEY in public HTML/JS');
   assert(botHtml.includes('gemini-3.8-flash') && lbHtml.includes('gemini-3.8-flash'), 'Default AI model remains gemini-3.8-flash');
-  assert(lbHtml.includes('고마워톡 조종석 <small>V8.5</small>') && lbHtml.includes('🚀 V8.5 375px 실물 미리보기'), 'LandingBuilder.html cockpit badge synced to V8.4');
+  assert(lbHtml.includes('고마워톡 조종석 <small>V8.6</small>') && lbHtml.includes('🚀 V8.6 375px 실물 미리보기'), 'LandingBuilder.html cockpit badge synced to V8.4');
 
   let syntaxOk = true;
   try {
@@ -745,9 +745,9 @@ async function run() {
   bot.BOT.updatePartnerSmartCta();
   assert(
     bot.elMap['btn-pe-smart-cta'].hidden === true &&
-    bot.elMap['btn-pe-inline-edit-toggle'].textContent === '✏️ 화면 수정하기' &&
+    bot.elMap['btn-pe-inline-edit-toggle'].textContent === '✏️ 문구·사진 고치기' &&
     !bot.elMap['btn-pe-inline-edit-toggle'].textContent.includes('1회 차감'),
-    'Post-setting with 0 edits hides black CTA and shows single [✏️ 화면 수정하기] without (1회 차감)'
+    'Post-setting with 0 edits hides black CTA and shows single [✏️ 문구·사진 고치기] without (1회 차감)'
   );
 
   // Activate V8.4 Inline Edit Skin -> verify banner & iframe sync
@@ -790,7 +790,7 @@ async function run() {
     trayHtml1.includes('① 4단 배지') &&
     trayHtml1.includes('② 2단 제목') &&
     trayHtml1.includes('+ 기타 요청 메모') &&
-    bot.elMap['btn-pe-inline-edit-toggle'].textContent === '✏️ 더 수정하기' &&
+    bot.elMap['btn-pe-inline-edit-toggle'].textContent === '✏️ 이어서 고치기' &&
     bot.elMap['btn-pe-smart-cta'].textContent === '수정 반영 요청 (2개)' &&
     !bot.elMap['btn-pe-smart-cta'].textContent.includes('1회 차감'),
     'Chip tray displays [① 4단 배지 ×] [② 2단 제목 ×] [+ 기타 요청 메모] & CTA shows [수정 반영 요청 (2개)] without (1회 차감)'

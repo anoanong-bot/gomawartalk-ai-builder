@@ -510,7 +510,7 @@ async function run() {
   assert(!/\uB274\uC2A4\uB808\uD130/.test(botHtml + lbHtml + engSrc + gsSrc + magSrc + propHtml), '0 forbidden Kakao Alimtalk terms across all files');
   assert(!/AIzaSy[A-Za-z0-9_-]{20,}/.test(botHtml + propHtml + engSrc), '0 hardcoded GEMINI_API_KEY in public files');
   assert(engSrc.includes('gemini-3.8-flash') && !/gemini-(1\.5|2\.0|2\.5)(?!-[a-z0-9-]*image)/i.test(botHtml + lbHtml + engSrc), 'Default AI model remains gemini-3.8-flash with 0 deprecated text models');
-  assert(lbHtml.includes('고마워톡 조종석 <small>V8.5</small>') && lbHtml.includes('🚀 V8.5 375px 실물 미리보기'), 'LandingBuilder.html cockpit badge & hint synced to V8.4');
+  assert(lbHtml.includes('고마워톡 조종석 <small>V8.6</small>') && lbHtml.includes('🚀 V8.6 375px 실물 미리보기'), 'LandingBuilder.html cockpit badge & hint synced to V8.4');
   assert(!botHtml.includes('id="pe-pin-guide-bar"') && !botHtml.includes('id="btn-pe-pin-toggle"') && !botHtml.includes('pe-inflow-thumb-overlay'), 'Unstable Pin-to-Edit dotted UI & fake semi-transparent thumbnail overlay abolished');
 
   let syntaxOk = true;
@@ -678,10 +678,10 @@ async function run() {
   const lbl1 = bot.elMap['btn-pe-inline-edit-toggle'].textContent;
   const ctaHiddenPost0 = bot.elMap['btn-pe-smart-cta'].hidden;
   assert(
-    lbl1 === '✏️ 화면 수정하기' &&
+    lbl1 === '✏️ 문구·사진 고치기' &&
     ctaHiddenPost0 === true &&
     !lbl1.includes('1회 차감'),
-    'Bottom single edit button shows [✏️ 화면 수정하기] without (1회 차감) and hides black CTA at post-setting 0 edits'
+    'Bottom single edit button shows [✏️ 문구·사진 고치기] without (1회 차감) and hides black CTA at post-setting 0 edits'
   );
 
   // ① 고객 유입: 30자 기본 제목 + 썸네일 문구 + 사진 교체 -> #thumb 미러 반영
@@ -754,7 +754,7 @@ async function run() {
     trayBeforeUndo.includes('① 기본 제목') &&
     trayBeforeUndo.includes('4단 배지') &&
     trayBeforeUndo.includes('아이콘·디자인 메모') &&
-    bot.elMap['btn-pe-inline-edit-toggle'].textContent === '✏️ 더 수정하기' &&
+    bot.elMap['btn-pe-inline-edit-toggle'].textContent === '✏️ 이어서 고치기' &&
     bot.elMap['btn-pe-smart-cta'].textContent === '수정 반영 요청 (' + countBeforeUndo + '개)' &&
     !bot.elMap['btn-pe-smart-cta'].textContent.includes('1회 차감'),
     'Numbered chip tray lists all edits & memos, and CTA displays [수정 반영 요청 (N개)] without (1회 차감)'

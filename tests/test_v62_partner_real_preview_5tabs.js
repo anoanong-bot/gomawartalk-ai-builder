@@ -670,19 +670,20 @@ async function run() {
     'Step 2 (② 신청페이지) displays real mirror preview pane');
   assert(!botHtml.includes('id="pe-tab1-meta-summary"') && !botHtml.includes('class="pe-t1-meta-card"'),
     'V6.5 removes duplicate Tab 1 top summary metadata card for direct real preview');
-  assert(sbEdit.iframeEl.getAttribute('src') === 'LandingBuilder.html?embed=partner_preview',
-    'Step 2 Preview mounts LandingBuilder.html?embed=partner_preview mirror iframe');
+  assert(sbEdit.iframeEl.getAttribute('src') === 'LandingBuilder.html?embed=partner_preview&landingOnly=1&v=8.6',
+    'Step 2 Preview mounts LandingBuilder.html?embed=partner_preview&landingOnly=1&v=8.6 mirror iframe');
 
   // Cross-origin READY/HEIGHT ignored by InterviewBot
+  sbEdit.iframePosted.length = 0;
   sbEdit.dispatchMessage('https://evil.example', { type: 'GMT_PARTNER_PREVIEW_READY' });
   assert(sbEdit.ST.selfEdit.mirrorReady === false && sbEdit.iframePosted.length === 0,
     'InterviewBot ignores cross-origin postMessage from untrusted iframe origin');
 
   // Same-origin READY triggers GMT_PARTNER_PREVIEW_RENDER; HEIGHT resizes iframe & hides loading
   sbEdit.dispatchMessage('https://anoanong-bot.github.io', { type: 'GMT_PARTNER_PREVIEW_READY' });
-  assert(sbEdit.ST.selfEdit.mirrorReady === true && sbEdit.iframePosted.length === 1 &&
-         sbEdit.iframePosted[0].msg.type === 'GMT_PARTNER_PREVIEW_RENDER' &&
-         sbEdit.iframePosted[0].msg.campaign.tab1_landing.admin_title === '겨울 임플란트 정밀 상담',
+  const renderMsg = sbEdit.iframePosted.find(p => p.msg && p.msg.type === 'GMT_PARTNER_PREVIEW_RENDER');
+  assert(sbEdit.ST.selfEdit.mirrorReady === true && !!renderMsg &&
+         renderMsg.msg.campaign.tab1_landing.admin_title === '겨울 임플란트 정밀 상담',
     'Same-origin GMT_PARTNER_PREVIEW_READY triggers GMT_PARTNER_PREVIEW_RENDER with campaign JSON');
 
   sbEdit.dispatchMessage('https://anoanong-bot.github.io', { type: 'GMT_PARTNER_PREVIEW_HEIGHT', height: 2480 });

@@ -614,7 +614,7 @@ button { cursor: pointer; border: none; background: none; }
   user-select: none;
 }
 
-/* 메인 스크롤 영역 (하단 고정 CTA 가림 방지 · V6.3 가로 넘침 원천 차단 · V8.5 PC 떨림 방지 scrollbar-gutter) */
+/* 메인 스크롤 영역 (하단 고정 CTA 가림 방지 · V6.3 가로 넘침 원천 차단 · V8.5/V8.6 PC 떨림 방지 overflow-y: scroll 고정) */
 .stage-viewport {
   flex: 1;
   width: 100%;
@@ -623,7 +623,7 @@ button { cursor: pointer; border: none; background: none; }
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  overflow-y: auto;
+  overflow-y: scroll !important;
   overflow-x: hidden;
   scrollbar-gutter: stable;
   padding: 0;
@@ -5312,6 +5312,7 @@ button { cursor: pointer; border: none; background: none; }
   #stage-self-edit,
   .pe-stage-body {
     scrollbar-gutter: stable;
+    overflow-y: scroll !important;
   }
   .mobile-hook-wrap,
   .mobile-hook-scrim {
@@ -7274,9 +7275,15 @@ html.flag-hide-final-photo #stage4-photo-card,
 #stage-self-edit {
   padding: 0 12px 24px;
   background: #EEF2F6;
+  overflow-y: scroll !important;
   scrollbar-gutter: stable;
 }
+#stage-self-edit::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
 .pe-stage-body {
+  overflow-y: scroll !important;
   scrollbar-gutter: stable;
 }
 #pe-editor-body, #pe-forbidden-wrap, .pe-section, .pe-top-control-bar, .pe-mirror-wrap, .pe-card, .pe-memo-accordion, .pe-bottom-action-bar {
@@ -7495,20 +7502,28 @@ html.flag-hide-final-photo #stage4-photo-card,
 }
 .pe-thumb-mirror-box {
   position: relative;
+  display: block;
   width: 100%;
   aspect-ratio: 500 / 280;
   background: transparent;
   overflow: hidden;
   border-radius: 0;
+  border-bottom-left-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
   line-height: 0;
+  font-size: 0;
 }
 .pe-inflow-kk-card .pe-thumb-mirror-box {
   border-radius: 14px 14px 0 0;
+  border-bottom-left-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
   overflow: hidden;
   background: transparent;
 }
 .pe-blog-og-card .pe-thumb-mirror-box {
   border-radius: 10px 10px 0 0;
+  border-bottom-left-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
   overflow: hidden;
   background: transparent;
 }
@@ -7518,12 +7533,29 @@ html.flag-hide-final-photo #stage4-photo-card,
   width: 100%;
   height: 100%;
   border: 0;
-  border-radius: 0;
+  border-radius: 0 !important;
+  border-bottom-left-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
   display: block;
+  overflow: hidden !important;
   pointer-events: none;
   background: transparent;
 }
 .is-inline-edit-skin .pe-thumb-mirror-iframe {
+  pointer-events: auto !important;
+}
+.is-inline-edit-skin .pe-inflow-kk-card,
+.is-inline-edit-skin .pe-blog-og-card {
+  cursor: default;
+}
+.is-inline-edit-skin .pe-inflow-kk-card:active {
+  transform: none;
+}
+.is-inline-edit-skin #pe-preview-tab1,
+.is-inline-edit-skin #pe-mirror-wrap,
+.is-inline-edit-skin .pe-mirror-wrap,
+.is-inline-edit-skin #pe-landing-mirror-iframe:not(.is-loading),
+.is-inline-edit-skin .pe-unified-phone-frame {
   pointer-events: auto !important;
 }
 .pe-inflow-kk-room {
@@ -8692,9 +8724,9 @@ html.flag-hide-final-photo #stage4-photo-card,
 .pe-inline-banner-close {
   appearance: none;
   flex-shrink: 0;
-  border: 1px solid #93C5FD;
+  border: 1px solid #CBD5E1;
   background: #FFFFFF;
-  color: #1E3A8A;
+  color: #334155;
   border-radius: 8px;
   padding: 5px 10px;
   font-size: 12px;
@@ -8951,9 +8983,9 @@ html.flag-hide-final-photo #stage4-photo-card,
   background: #B45309;
 }
 .pe-pin-toggle-btn.is-active {
-  background: #2563EB;
-  border-color: #2563EB;
-  color: #FFFFFF;
+  background: #FFFFFF;
+  border-color: #CBD5E1;
+  color: #334155;
 }
 
 /* 하단 수정 칩 바구니 (#pe-edit-chip-tray) */
@@ -9110,9 +9142,9 @@ html.flag-hide-final-photo #stage4-photo-card,
   white-space: nowrap;
 }
 .pe-pin-toggle-btn.is-active {
-  background: #2563EB;
-  border-color: #2563EB;
-  color: #FFFFFF;
+  background: #FFFFFF;
+  border-color: #CBD5E1;
+  color: #334155;
 }
 .pe-pin-toggle-btn.is-full { width: 100%; }
 
@@ -9275,6 +9307,7 @@ html.flag-hide-final-photo #stage4-photo-card,
   height: 430px;
   border: none;
   display: block;
+  overflow: hidden !important;
   background: #FFFFFF;
 }
 .pe-exp-landing-cta-bar {
@@ -9683,7 +9716,7 @@ html.flag-hide-final-photo #stage4-photo-card,
 .pe-mirror-loading.is-error .pe-loading-pct { color: #B91C1C; }
 .pe-mirror-loading.is-error .pe-loading-bar-fill { background: #DC2626; }
 .pe-mirror-loading.is-error .pe-loading-bar-fill::after { animation: none; display: none; }
-.pe-mirror-iframe { width: 100%; max-width: 100%; min-width: 0; min-height: 460px; border: none; display: block; overflow: hidden; background: transparent; transition: opacity 0.2s ease; }
+.pe-mirror-iframe { width: 100%; max-width: 100%; min-width: 0; min-height: 460px; border: none; display: block; overflow: hidden !important; background: transparent; transition: opacity 0.2s ease; }
 .pe-mirror-iframe.is-loading { opacity: 0 !important; height: 1px !important; min-height: 0 !important; pointer-events: none !important; overflow: hidden !important; }
 .pe-common-section-title { width: 100%; display: flex; align-items: center; justify-content: flex-start; font-family: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif; font-size: 13.5px; font-weight: 800; line-height: 1.35; letter-spacing: -0.02em; color: #111827; padding: 2px 2px 6px; margin: 2px 0 8px; border-bottom: 1px solid #E5E7EB; box-sizing: border-box; word-break: keep-all; text-wrap: balance; }
 .pe-common-section-title.is-landing { margin-top: 14px; }
@@ -10184,10 +10217,10 @@ html.flag-hide-final-photo #stage4-photo-card,
             </div>
             <button type="button" class="pe-sim-reset-btn" id="btn-pe-sim-reset" aria-label="처음부터 다시 체험">↻ 처음부터</button>
           </div>
-          <!-- V8.4/V8.5 실물 디자인 인라인 편집 스킨 상단 슬림 안내 바 (모바일 프레임 바깥 정상 흐름 배치) -->
+          <!-- V8.4/V8.6 실물 디자인 인라인 편집 스킨 상단 슬림 안내 바 (모바일 프레임 바깥 정상 흐름 배치) -->
           <div class="pe-inline-edit-banner" id="pe-inline-edit-banner" role="status" aria-live="polite" hidden>
             <span class="pe-inline-banner-txt">고칠 글자나 사진을 바로 눌러 수정하세요</span>
-            <button type="button" class="pe-inline-banner-close" id="btn-pe-inline-edit-close">✓ 수정 완료</button>
+            <button type="button" class="pe-inline-banner-close" id="btn-pe-inline-edit-close">👀 체험 화면으로</button>
           </div>
           <!-- ① 고객 유입 (심플 가상 링크 바 + 4탭: 카톡 | 블로그 | 인스타 | QR) -->
           <div class="pe-sim-pane" id="pe-step-inflow">
@@ -10278,12 +10311,12 @@ html.flag-hide-final-photo #stage4-photo-card,
 
           <input type="file" id="pe-photo-file-input" accept="image/*" hidden>
 
-          <!-- V8.2/V8.5 하단 수정 칩 바구니 (보기 모드에서 수정 1개 이상 또는 메모 작성 시 노출 · 수정 모드 중 숨김) -->
+          <!-- V8.2/V8.6 하단 수정 칩 바구니 (수정 1개 이상 또는 메모 작성 시 편집·체험 모드 모두 실시간 노출) -->
           <div class="pe-edit-chip-tray" id="pe-edit-chip-tray" aria-label="수정 항목 바구니" hidden></div>
 
           <div class="pe-bottom-action-bar" id="pe-bottom-action-bar">
             <div id="pe-sticky-footer">
-              <button type="button" class="pe-pin-toggle-btn" id="btn-pe-inline-edit-toggle" aria-pressed="false">✏️ 화면 수정하기</button>
+              <button type="button" class="pe-pin-toggle-btn" id="btn-pe-inline-edit-toggle" aria-pressed="false">✏️ 문구·사진 고치기</button>
               <button type="button" class="pe-smart-cta is-primary" id="btn-pe-smart-cta" data-cta-action="request_setting">이대로 세팅 요청하기</button>
             </div>
           </div>
@@ -22332,17 +22365,17 @@ function formatPartnerTimingLabel(timingRaw, scope, idx) {
 function ensurePartnerPreviewIframeMounted() {
   const iframe = $('#pe-landing-mirror-iframe');
   if (!iframe) return null;
-  const targetSrc = 'LandingBuilder.html?embed=partner_preview';
+  const targetSrc = 'LandingBuilder.html?embed=partner_preview&landingOnly=1&v=8.6';
   const curSrc = iframe.getAttribute('src') || '';
   if (!iframe._peLoadBound) {
     iframe._peLoadBound = true;
     iframe.onload = () => {
       ST.selfEdit.mirrorReady = true;
       if (ST.selfEdit.campaign) postPartnerPreviewRender();
-      syncInlineEditSkinToIframes();
+      sendInlineEditMode();
     };
   }
-  if (!curSrc || curSrc.indexOf('embed=partner_preview') === -1) {
+  if (!curSrc || curSrc.indexOf('embed=partner_preview') === -1 || curSrc.indexOf('v=8.6') === -1) {
     ST.selfEdit.mirrorReady = false;
     iframe.setAttribute('src', targetSrc);
   }
@@ -22354,12 +22387,13 @@ function postPartnerThumbPreviewRender() {
   const thumbIframe = $('#pe-thumb-mirror-iframe');
   if (!thumbIframe || !thumbIframe.contentWindow || typeof thumbIframe.contentWindow.postMessage !== 'function') return false;
   if (!ST.selfEdit.thumbMirrorReady) return false;
-  const isInlineOn = !!(typeof PE_INLINE_STATE !== 'undefined' && PE_INLINE_STATE.enabled);
+  const isInlineOn = !!(typeof PE_INLINE_STATE !== 'undefined' && PE_INLINE_STATE.active);
   try {
     thumbIframe.contentWindow.postMessage({
       type: 'GMT_PARTNER_PREVIEW_RENDER',
       campaign: live,
       thumbOnly: true,
+      inlineEdit: isInlineOn,
       inlineEditActive: isInlineOn,
       inlineEditSkin: isInlineOn,
       pins: (typeof buildPinNumberMap === 'function') ? buildPinNumberMap() : {},
@@ -22422,13 +22456,14 @@ function postPartnerPreviewRender() {
   postPartnerThumbPreviewRender();
   const iframe = ensurePartnerPreviewIframeMounted();
   if (!iframe) return false;
-  const isInlineOn = !!(typeof PE_INLINE_STATE !== 'undefined' && PE_INLINE_STATE.enabled);
+  const isInlineOn = !!(typeof PE_INLINE_STATE !== 'undefined' && PE_INLINE_STATE.active);
   if (ST.selfEdit.mirrorReady && iframe.contentWindow && typeof iframe.contentWindow.postMessage === 'function') {
     try {
       iframe.contentWindow.postMessage({
         type: 'GMT_PARTNER_PREVIEW_RENDER',
         campaign: live,
         landingOnly: true,
+        inlineEdit: isInlineOn,
         inlineEditActive: isInlineOn,
         inlineEditSkin: isInlineOn,
         pinEditMode: isInlineOn,
@@ -23055,6 +23090,37 @@ function handlePartnerPreviewIframeMessage(e) {
     goPartnerSimStep('step2_landing');
     return true;
   }
+  if (d.type === 'GMT_PARTNER_PHOTO_DATA' && (d.slot || d.slotKey) && d.dataUrl) {
+    if (typeof closePartnerTeamActorBarIfOpen === 'function') closePartnerTeamActorBarIfOpen();
+    if (ST.selfEdit && ST.selfEdit.adminPreview) {
+      openAdminReadOnlyPreviewModal();
+      return true;
+    }
+    const slotKey = String(d.slot || d.slotKey).trim();
+    const dataUrl = String(d.dataUrl).trim();
+    const kb = Number(d.kb) || Math.max(1, Math.round((dataUrl.length * 3 / 4) / 1024));
+    ST.selfEdit.replacedPhotos[slotKey] = dataUrl;
+    if (!ST.selfEdit.photoUploadMeta || typeof ST.selfEdit.photoUploadMeta !== 'object') {
+      ST.selfEdit.photoUploadMeta = {};
+    }
+    ST.selfEdit.photoUploadMeta[slotKey] = {
+      changed: true,
+      partnerUploaded: true,
+      kb: kb,
+      zoom: 100,
+      scale: 1,
+      pos_x: 50,
+      pos_y: 50
+    };
+    ST.selfEdit.lastReplacedPhotoAnchor = normalizePartnerPhotoAnchorKey(slotKey);
+    renderPartnerSelfEditPhotos();
+    recordPinEditChange('photos.' + slotKey, dataUrl, {
+      kind: 'photo',
+      label: getHumanLabelForEditKey('photos.' + slotKey) || d.label || '사진'
+    });
+    showBotToast('📷 사진을 바로 교체했어요 (' + kb + 'KB 자동 최적화)');
+    return true;
+  }
   if (d.type === 'GMT_PARTNER_PICK_PHOTO' && d.slotKey) {
     if (typeof closePartnerTeamActorBarIfOpen === 'function') closePartnerTeamActorBarIfOpen();
     triggerPartnerDirectPhotoPick(d.slotKey);
@@ -23121,17 +23187,10 @@ function handlePartnerPreviewIframeMessage(e) {
     return true;
   }
   if (d.type === 'GMT_PARTNER_PREVIEW_HEIGHT') {
-    const wantInlineOn = !!(typeof PE_INLINE_STATE !== 'undefined' && PE_INLINE_STATE.enabled);
+    const wantInlineOn = !!(typeof PE_INLINE_STATE !== 'undefined' && PE_INLINE_STATE.active);
     if (isFromThumbIframe) {
-      const th = Math.max(96, Math.ceil(Number(d.height) || 160));
-      if (thumbIframe && thumbIframe.parentElement && thumbIframe.parentElement.style) {
-        const prevTh = parseInt(thumbIframe.parentElement.style.minHeight || '0', 10) || 0;
-        if (!prevTh || Math.abs(th - prevTh) > 2) {
-          thumbIframe.parentElement.style.minHeight = th + 'px';
-        }
-      }
       if (typeof d.inlineEditActive !== 'boolean' || d.inlineEditActive !== wantInlineOn) {
-        syncInlineEditSkinToIframes({ thumbOnly: true });
+        sendInlineEditMode({ thumbOnly: true });
       }
       return true;
     }
@@ -23476,6 +23535,8 @@ const PE_PIN_STATE = {
 
 const PE_INLINE_STATE = {
   enabled: false,
+  get active() { return !!this.enabled; },
+  set active(v) { this.enabled = !!v; },
   dockOpen: false,
   activeKey: '',
   activeLabel: '',
@@ -23722,14 +23783,28 @@ function renderPartnerStepInflow(liveCampaign) {
     btn.setAttribute('aria-selected', on ? 'true' : 'false');
   });
 
-  // 조종석 실제 500×280 #thumb 미러링 iframe 마크업 (가짜 반투명 오버레이 완전 제거)
+  // 조종석 실제 500×280 #thumb 미러링 iframe 마크업 (V8.6 캐시 버스터 &v=8.6 + 순정 직각 밀착)
   const thumbMirrorHtml =
     '<div class="pe-thumb-mirror-box" data-thumb-mirror="1">' +
-      '<iframe id="pe-thumb-mirror-iframe" class="pe-thumb-mirror-iframe" src="LandingBuilder.html?embed=partner_preview&thumbOnly=1" scrolling="no" title="조종석 실물 썸네일 미리보기"></iframe>' +
+      '<iframe id="pe-thumb-mirror-iframe" class="pe-thumb-mirror-iframe" src="LandingBuilder.html?embed=partner_preview&thumbOnly=1&v=8.6" scrolling="no" title="조종석 실물 썸네일 미리보기"></iframe>' +
     '</div>';
 
   const prevCh = stage.dataset ? stage.dataset.renderedChannel : '';
   const needsThumbIframe = (ch === 'kakao' || ch === 'blog');
+  const bindInflowInlineTextClicks = container => {
+    if (!container || typeof container.querySelectorAll !== 'function') return;
+    container.querySelectorAll('[data-pe-key]').forEach(el => {
+      el.onclick = ev => {
+        if (!PE_INLINE_STATE.active) return;
+        if (ev && ev.preventDefault) ev.preventDefault();
+        if (ev && ev.stopPropagation) ev.stopPropagation();
+        openLiveFieldDock(el.getAttribute('data-pe-key'), {
+          label: el.getAttribute('data-pe-label') || '',
+          kind: el.getAttribute('data-pe-kind') || 'text'
+        });
+      };
+    });
+  };
 
   if (ch === 'kakao') {
     stage.innerHTML =
@@ -23749,10 +23824,12 @@ function renderPartnerStepInflow(liveCampaign) {
         '<p class="pe-inflow-guide">단톡방·지인에게 링크만 보내면 이렇게 뜹니다 · 카드를 눌러 열어보세요</p>' +
       '</div>';
     if ($('#pe-inflow-kakao-card')) {
+      bindInflowInlineTextClicks($('#pe-inflow-kakao-card'));
       $('#pe-inflow-kakao-card').onclick = e => {
-        if (PE_INLINE_STATE.enabled) {
+        if (PE_INLINE_STATE.active) {
           const hit = e && e.target && e.target.closest && e.target.closest('[data-pe-key]');
           if (hit) {
+            if (e.preventDefault) e.preventDefault();
             if (e.stopPropagation) e.stopPropagation();
             openLiveFieldDock(hit.getAttribute('data-pe-key'), { label: hit.getAttribute('data-pe-label') || '', kind: 'text' });
           }
@@ -23774,12 +23851,14 @@ function renderPartnerStepInflow(liveCampaign) {
           '</div>' +
         '</div>' +
       '</div>';
-    if ($('#btn-pe-blog-top-link')) $('#btn-pe-blog-top-link').onclick = () => { if (!PE_INLINE_STATE.enabled) goPartnerSimStep('step2_landing'); };
+    if ($('#btn-pe-blog-top-link')) $('#btn-pe-blog-top-link').onclick = () => { if (!PE_INLINE_STATE.active) goPartnerSimStep('step2_landing'); };
     if ($('#pe-inflow-blog-og-card')) {
+      bindInflowInlineTextClicks($('#pe-inflow-blog-og-card'));
       $('#pe-inflow-blog-og-card').onclick = e => {
-        if (PE_INLINE_STATE.enabled) {
+        if (PE_INLINE_STATE.active) {
           const hit = e && e.target && e.target.closest && e.target.closest('[data-pe-key]');
           if (hit) {
+            if (e.preventDefault) e.preventDefault();
             if (e.stopPropagation) e.stopPropagation();
             openLiveFieldDock(hit.getAttribute('data-pe-key'), { label: hit.getAttribute('data-pe-label') || '', kind: 'text' });
           }
@@ -23813,16 +23892,18 @@ function renderPartnerStepInflow(liveCampaign) {
         '<div class="pe-inline-step1-hint">💡 썸네일 사진과 큰 문구는 <b>카톡</b> 또는 <b>블로그</b> 탭에서 바로 눌러 바꿀 수 있어요.</div>' +
       '</div>';
     if ($('#pe-inflow-insta-card')) {
+      bindInflowInlineTextClicks($('#pe-inflow-insta-card'));
       $('#pe-inflow-insta-card').onclick = e => {
-        if (!PE_INLINE_STATE.enabled) return;
+        if (!PE_INLINE_STATE.active) return;
         const hit = e && e.target && e.target.closest && e.target.closest('[data-pe-key]');
         if (hit) {
+          if (e.preventDefault) e.preventDefault();
           if (e.stopPropagation) e.stopPropagation();
           openLiveFieldDock(hit.getAttribute('data-pe-key'), { label: hit.getAttribute('data-pe-label') || '', kind: 'text' });
         }
       };
     }
-    if ($('#btn-pe-insta-bio-link')) $('#btn-pe-insta-bio-link').onclick = () => { if (!PE_INLINE_STATE.enabled) goPartnerSimStep('step2_landing'); };
+    if ($('#btn-pe-insta-bio-link')) $('#btn-pe-insta-bio-link').onclick = () => { if (!PE_INLINE_STATE.active) goPartnerSimStep('step2_landing'); };
   } else {
     const issuedLiveUrl = String((c.meta && c.meta.live_customer_url) || '').trim();
     const isDemoQr = !issuedLiveUrl || issuedLiveUrl.indexOf('?edit=') !== -1;
@@ -23841,17 +23922,19 @@ function renderPartnerStepInflow(liveCampaign) {
         '<div class="pe-inline-step1-hint">💡 썸네일 사진과 큰 문구는 <b>카톡</b> 또는 <b>블로그</b> 탭에서 바로 눌러 바꿀 수 있어요.</div>' +
       '</div>';
     if ($('#pe-inflow-qr-poster')) {
+      bindInflowInlineTextClicks($('#pe-inflow-qr-poster'));
       $('#pe-inflow-qr-poster').onclick = e => {
-        if (!PE_INLINE_STATE.enabled) return;
+        if (!PE_INLINE_STATE.active) return;
         const hit = e && e.target && e.target.closest && e.target.closest('[data-pe-key]');
         if (hit) {
+          if (e.preventDefault) e.preventDefault();
           if (e.stopPropagation) e.stopPropagation();
           openLiveFieldDock(hit.getAttribute('data-pe-key'), { label: hit.getAttribute('data-pe-label') || '', kind: 'text' });
         }
       };
     }
     if ($('#btn-pe-qr-scan-try')) {
-      $('#btn-pe-qr-scan-try').onclick = () => { if (!PE_INLINE_STATE.enabled) goPartnerSimStep('step2_landing'); };
+      $('#btn-pe-qr-scan-try').onclick = () => { if (!PE_INLINE_STATE.active) goPartnerSimStep('step2_landing'); };
     }
   }
 
@@ -24841,11 +24924,11 @@ function buildPinNumberMap() {
 }
 
 function getInlineEditToggleButtonLabel(editCountOpt) {
-  if (PE_INLINE_STATE.enabled) return '✓ 수정 완료';
+  if (PE_INLINE_STATE.active) return '👀 체험 화면으로';
   const cnt = (typeof editCountOpt === 'number')
     ? editCountOpt
     : ((typeof getPartnerPinEditCount === 'function') ? getPartnerPinEditCount() : 0);
-  return cnt > 0 ? '✏️ 더 수정하기' : '✏️ 화면 수정하기';
+  return cnt > 0 ? '✏️ 이어서 고치기' : '✏️ 문구·사진 고치기';
 }
 
 function getSectionEditButtonLabel() {
@@ -25321,31 +25404,39 @@ function deleteBlock4ProfileBadge(idx) {
   return true;
 }
 
-function syncInlineEditSkinToIframes(opts) {
+function sendInlineEditMode(opts) {
   const o = opts || {};
-  const isEnabled = !!PE_INLINE_STATE.enabled;
+  const isEnabled = !!PE_INLINE_STATE.active;
   const payload = {
     type: 'GMT_PARTNER_INLINE_EDIT',
     enabled: isEnabled,
+    inlineEdit: isEnabled,
     pins: buildPinNumberMap(),
     activeKey: PE_INLINE_STATE.activeKey || ''
   };
   const origin = getPartnerPreviewTargetOrigin();
-  if (!o.thumbOnly) {
-    const mainIf = $('#pe-landing-mirror-iframe');
-    if ((ST.selfEdit.mirrorReady || isEnabled) && mainIf && mainIf.contentWindow && typeof mainIf.contentWindow.postMessage === 'function') {
-      try { mainIf.contentWindow.postMessage(payload, origin); } catch (e) {}
+  const targets = [];
+  const pushUnique = el => {
+    if (el && targets.indexOf(el) === -1) targets.push(el);
+  };
+  try {
+    if (typeof document !== 'undefined' && typeof document.querySelectorAll === 'function') {
+      document.querySelectorAll('#stage-self-edit iframe').forEach(pushUnique);
     }
-  }
-  if (!o.mainOnly) {
-    const thumbIf = $('#pe-thumb-mirror-iframe');
-    if ((ST.selfEdit.thumbMirrorReady || isEnabled) && thumbIf && thumbIf.contentWindow && typeof thumbIf.contentWindow.postMessage === 'function') {
-      try { thumbIf.contentWindow.postMessage(payload, origin); } catch (e) {}
-    }
-  }
+  } catch (e) {}
+  pushUnique($('#pe-landing-mirror-iframe'));
+  pushUnique($('#pe-thumb-mirror-iframe'));
+
+  targets.forEach(ifEl => {
+    if (!ifEl || !ifEl.contentWindow || typeof ifEl.contentWindow.postMessage !== 'function') return;
+    if (o.thumbOnly && ifEl.id !== 'pe-thumb-mirror-iframe') return;
+    if (o.mainOnly && ifEl.id === 'pe-thumb-mirror-iframe') return;
+    try { ifEl.contentWindow.postMessage(payload, origin); } catch (e) {}
+  });
   return isEnabled;
 }
-function syncPinModeToIframe() { return syncInlineEditSkinToIframes(); }
+const syncInlineEditSkinToIframes = sendInlineEditMode;
+function syncPinModeToIframe() { return sendInlineEditMode(); }
 
 function postLiveTextToIframes(targetKey, value) {
   const key = String(targetKey || '').trim();
@@ -25822,8 +25913,8 @@ function renderPinEditChipTray() {
     '</span>';
   }).join('');
   tray.innerHTML = chipsHtml + '<button type="button" class="pe-edit-chip-add-memo" id="btn-pe-chip-add-memo">+ 기타 요청 메모</button>';
-  // V8.5: 수정 모드 ON 중에는 칩 바구니 숨김(수정 집중), 보기 모드 복귀 시 노출
-  tray.hidden = !!(typeof PE_INLINE_STATE !== 'undefined' && PE_INLINE_STATE.enabled);
+  // V8.6: 고치는 중(편집 스킨 ON)에도 칩 바구니를 숨기지 않고 실시간 노출
+  tray.hidden = false;
 }
 
 function recordPinEditChange(targetKey, nextVal, metaOpt) {
@@ -26859,14 +26950,24 @@ function resolvePartnerSmartCtaState() {
     return { action: 'busy', label: '요청 전송 중...', variant: 'primary', disabled: true, hideMainCta: false, editCount, isDirty, isPostSetting, freeRem, isOpUnlimited, isProspect };
   }
 
-  // V8.5 과제 4: 수정 모드 ON(isInlineEdit === true) — 제출 버튼·칩 바구니 숨기고 단일 [✓ 수정 완료]에만 집중
-  if (typeof PE_INLINE_STATE !== 'undefined' && PE_INLINE_STATE.enabled) {
+  // V8.6 과제 4: 고치는 중(편집 스킨 ON) — 파란 '✓ 수정 완료' 폐지, 2열 고정([👀 체험 화면으로] | [고칠 곳을 눌러주세요] 또는 [수정 반영 요청 (N개)])
+  if (typeof PE_INLINE_STATE !== 'undefined' && PE_INLINE_STATE.active) {
+    if (editCount === 0) {
+      return {
+        action: 'inline_pick_prompt',
+        label: '고칠 곳을 눌러주세요',
+        variant: 'disabled',
+        disabled: true,
+        hideMainCta: false,
+        editCount: 0, isDirty, isPostSetting, freeRem, isOpUnlimited, isProspect, blockedByQuota
+      };
+    }
     return {
-      action: 'inline_edit_done',
-      label: '',
-      variant: 'hidden',
+      action: 'open_submit_confirm',
+      label: '수정 반영 요청 (' + editCount + '개)',
+      variant: 'primary',
       disabled: false,
-      hideMainCta: true,
+      hideMainCta: false,
       editCount, isDirty, isPostSetting, freeRem, isOpUnlimited, isProspect, blockedByQuota
     };
   }
@@ -26940,11 +27041,13 @@ function updatePartnerSmartCta() {
 function handlePartnerSmartCtaClick() {
   const st = resolvePartnerSmartCtaState();
   if (st.action === 'busy') return { ok: false, busy: true };
+  if (st.action === 'inline_pick_prompt' || st.disabled) return { ok: false, disabled: true };
   if (st.action === 'pin_edit_only') {
     togglePartnerInlineEditSkin();
-    return { ok: true, inlineEditSkin: !!PE_INLINE_STATE.enabled };
+    return { ok: true, inlineEditSkin: !!PE_INLINE_STATE.active };
   }
   if (st.action === 'open_submit_confirm') {
+    if (PE_INLINE_STATE.dockOpen) applyLiveFieldDock({ silentToast: true });
     return openSubmitConfirmModal();
   }
   if (st.action === 'open_prospect_start') {
@@ -27356,7 +27459,10 @@ if ($('#btn-pe-sim-reset')) {
   $('#btn-pe-sim-reset').onclick = () => resetPartnerSimulator();
 }
 if ($('#pe-virtual-link-bar')) {
-  $('#pe-virtual-link-bar').onclick = () => goPartnerSimStep('step2_landing');
+  $('#pe-virtual-link-bar').onclick = () => {
+    if (PE_INLINE_STATE.active) return;
+    goPartnerSimStep('step2_landing');
+  };
 }
 if ($('#pe-inflow-channel-chips')) {
   $('#pe-inflow-channel-chips').addEventListener('click', e => {
@@ -27924,6 +28030,7 @@ window.BOT = {
   renderSimBubbleBodyHtml,
   setPartnerInlineEditSkin,
   togglePartnerInlineEditSkin,
+  sendInlineEditMode,
   syncInlineEditSkinToIframes,
   triggerPartnerDirectPhotoPick,
   openLiveFieldDock,

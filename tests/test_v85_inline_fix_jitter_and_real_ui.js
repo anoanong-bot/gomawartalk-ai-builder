@@ -492,8 +492,10 @@ function loadLandingBuilderEmbedSandbox(opts) {
   docEl.clientWidth = o.clientWidth || 375;
   docEl.getBoundingClientRect = () => ({ top: 0, left: 0, width: docEl.clientWidth, height: o.docHeight || 1600 });
   const phoneFrameEl = body.querySelector('#gmt-phone-frame');
+  const lzMockEl = body.querySelector('#lz');
   let mockPhoneHeight = o.phoneHeight || 1600;
   phoneFrameEl.getBoundingClientRect = () => ({ top: 0, left: 0, width: docEl.clientWidth, height: mockPhoneHeight, bottom: mockPhoneHeight });
+  if (lzMockEl) lzMockEl.getBoundingClientRect = () => ({ top: 0, left: 0, width: docEl.clientWidth, height: mockPhoneHeight, bottom: mockPhoneHeight });
   const tab1El = body.querySelector('#tab1');
   tab1El.getBoundingClientRect = () => ({ top: 0, left: 0, width: docEl.clientWidth, height: mockPhoneHeight, bottom: mockPhoneHeight });
 
@@ -744,8 +746,8 @@ async function run() {
     'Default AI model remains gemini-3.8-flash with 0 deprecated text models'
   );
   assert(
-    lbHtml.includes('고마워톡 조종석 <small>V8.5</small>') &&
-    lbHtml.includes('🚀 V8.5 375px 실물 미리보기'),
+    lbHtml.includes('고마워톡 조종석 <small>V8.6</small>') &&
+    lbHtml.includes('🚀 V8.6 375px 실물 미리보기'),
     'LandingBuilder.html cockpit version badge & hint synced to V8.5'
   );
   let syntaxOk = true;
@@ -763,8 +765,8 @@ async function run() {
   assert(
     lbHtml.includes('body.embed-partner-preview.is-thumb-only .thumb-frame,') &&
     lbHtml.includes('body.embed-partner-preview.is-thumb-only #thumb,') &&
-    lbHtml.includes('body.embed-partner-preview.is-thumb-only .t-poster-photo,') &&
-    /body\.embed-partner-preview\.is-thumb-only[\s\S]{0,260}border-radius:0!important/.test(lbHtml),
+    lbHtml.includes('body.embed-partner-preview.is-thumb-only #thumb .t-poster-photo,') &&
+    /body\.embed-partner-preview\.is-thumb-only[\s\S]{0,800}border-radius:0!important/.test(lbHtml),
     'LandingBuilder.html forces border-radius:0!important on #thumb, .thumb-frame, and .t-poster-photo in thumbOnly=1'
   );
   assert(
@@ -830,35 +832,35 @@ async function run() {
     'Subsequent GMT_PARTNER_PREVIEW_RENDER preserves active inline edit skin without wiping buttons'
   );
 
-  // Test single document click delegation after re-render: 1단 text, 4단 badge, photo swap btn, design request btn
+  // Test single document click delegation after re-render: 1단 text, 4단 badge, native <label><input type="file"> photo swap btn, design request btn
   lbMain.postedToParent.length = 0;
   const b1Title = lbMain.body.querySelector('[data-pe-key="landing.block1.title"]');
   const b4Badge = lbMain.body.querySelector('[data-pe-key="landing.block4.profile_badges.0"]');
-  const b1PhotoBtn = lbMain.body.querySelector('#lc [data-block-step="1"] .pe-photo-swap-btn');
+  const b1PhotoBtn = lbMain.body.querySelector('#lc [data-block-step="1"] label.pe-photo-swap-btn');
+  const b1PhotoInp = b1PhotoBtn && b1PhotoBtn.querySelector('input[type="file"].pe-native-file-input');
   const b2DesignBtn = lbMain.body.querySelector('#lc [data-block-step="2"] [data-pe-design-req]');
   lbMain.dispatchClickOn(b1Title);
   lbMain.dispatchClickOn(b4Badge);
-  lbMain.dispatchClickOn(b1PhotoBtn);
   lbMain.dispatchClickOn(b2DesignBtn);
   assert(
     lbMain.postedToParent.some(p => p.msg.type === 'GMT_PARTNER_INLINE_TAP' && p.msg.targetKey === 'landing.block1.title') &&
     lbMain.postedToParent.some(p => p.msg.type === 'GMT_PARTNER_INLINE_TAP' && p.msg.targetKey === 'landing.block4.profile_badges.0') &&
-    lbMain.postedToParent.some(p => p.msg.type === 'GMT_PARTNER_PICK_PHOTO' && p.msg.slotKey === 'block1') &&
+    !!b1PhotoInp && b1PhotoInp.getAttribute('data-pe-photo-slot') === 'block1' &&
     lbMain.postedToParent.some(p => p.msg.type === 'GMT_PARTNER_INLINE_MEMO_TAP' && p.msg.blockStep === 2),
-    'Single document click delegation handles 1~5단 text, 4단 badge, [📷 사진 교체] & [🎨 아이콘·디자인 요청] cleanly after re-render'
+    'Single document click delegation handles 1~5단 text, 4단 badge, native [📷 사진 교체] & [🎨 아이콘·디자인 요청] cleanly after re-render'
   );
 
-  // Step ① thumbOnly inline edit clicks: photo swap & thumb headline
+  // Step ① thumbOnly inline edit: native <label><input type="file"> & thumb headline tap
   lbThumb.dispatchMessage('https://anoanong-bot.github.io', { type: 'GMT_PARTNER_INLINE_EDIT', enabled: true });
   lbThumb.postedToParent.length = 0;
-  const thumbPhotoBtn = lbThumb.body.querySelector('#thumb-frame-wrap .pe-photo-swap-btn');
+  const thumbPhotoBtn = lbThumb.body.querySelector('#thumb-frame-wrap label.pe-photo-swap-btn');
+  const thumbPhotoInp = thumbPhotoBtn && thumbPhotoBtn.querySelector('input[type="file"].pe-native-file-input');
   const thumbHead = lbThumb.body.querySelector('#t-head');
-  lbThumb.dispatchClickOn(thumbPhotoBtn);
   lbThumb.dispatchClickOn(thumbHead);
   assert(
-    lbThumb.postedToParent.some(p => p.msg.type === 'GMT_PARTNER_PICK_PHOTO' && p.msg.slotKey === 'thumb') &&
+    !!thumbPhotoInp && thumbPhotoInp.getAttribute('data-pe-photo-slot') === 'thumb' &&
     lbThumb.postedToParent.some(p => p.msg.type === 'GMT_PARTNER_INLINE_TAP' && p.msg.targetKey === 'landing.thumb_headline'),
-    'Step ① thumbOnly=1 inline edit fires GMT_PARTNER_PICK_PHOTO(thumb) & GMT_PARTNER_INLINE_TAP(landing.thumb_headline)'
+    'Step ① thumbOnly=1 inline edit mounts native <label><input type="file" data-pe-photo-slot="thumb"> & fires GMT_PARTNER_INLINE_TAP(landing.thumb_headline)'
   );
 
   // Parent re-sync on toggle, GMT_PARTNER_PREVIEW_READY & GMT_PARTNER_PREVIEW_HEIGHT mismatch
@@ -919,37 +921,39 @@ async function run() {
   assert(keptOn2px && updatedOn6px,
     'InterviewBot GMT_PARTNER_PREVIEW_HEIGHT skips DOM height write for <=2px diff (1620->1622) and applies >2px diff (1626)');
 
-  // ── [4] Task 4: Edit Mode vs View Mode Bottom Bar Separation & N개 / 수정 반영 요청 ──
-  logs.push('\n[4] Task 4: Edit Mode vs View Mode Bottom Bar Separation & N개 / 수정 반영 요청');
+  // ── [4] Task 4: V8.6 1-Step Direct Bottom Bar ([👀 체험 화면으로] | [수정 반영 요청 (N개)]) & Live Chip Tray ──
+  logs.push('\n[4] Task 4: V8.6 1-Step Direct Bottom Bar & Live Chip Tray');
   // Currently edit mode is ON, record 2 edits while editing
   bot.BOT.recordPinEditChange('landing.block1.title', '수정된 1단 대제목', { label: '1단 대제목', kind: 'text' });
   bot.BOT.recordPinEditChange('landing.block4.profile_badges', '브랜드 전략 15년\n누적 매출 400억', { label: '4단 배지', kind: 'text' });
   assert(
-    bot.BOT.PE_INLINE_STATE.enabled === true &&
-    bot.getEl('#btn-pe-smart-cta').hidden === true &&
-    bot.getEl('#pe-edit-chip-tray').hidden === true &&
-    bot.getEl('#btn-pe-inline-edit-toggle').textContent === '✓ 수정 완료' &&
-    bot.getEl('#btn-pe-inline-edit-toggle').classList.contains('is-full'),
-    'Edit mode ON hides [수정 반영 요청] & #pe-edit-chip-tray, showing single full-width [✓ 수정 완료]'
+    bot.BOT.PE_INLINE_STATE.active === true &&
+    bot.getEl('#btn-pe-smart-cta').hidden === false &&
+    bot.getEl('#btn-pe-smart-cta').disabled === false &&
+    bot.getEl('#btn-pe-smart-cta').textContent === '수정 반영 요청 (2개)' &&
+    bot.getEl('#pe-edit-chip-tray').hidden === false &&
+    bot.getEl('#btn-pe-inline-edit-toggle').textContent === '👀 체험 화면으로' &&
+    !bot.getEl('#btn-pe-inline-edit-toggle').classList.contains('is-full'),
+    'V8.6 Edit mode ON keeps live #pe-edit-chip-tray + 2-col [👀 체험 화면으로] | [수정 반영 요청 (2개)]'
   );
 
-  // Exit edit mode (click [✓ 수정 완료]) -> View mode OFF with 2 edits!
+  // Exit edit mode (click [👀 체험 화면으로]) -> View mode OFF with 2 edits!
   bot.BOT.setPartnerInlineEditSkin(false);
   assert(
-    bot.BOT.PE_INLINE_STATE.enabled === false &&
+    bot.BOT.PE_INLINE_STATE.active === false &&
     bot.getEl('#pe-edit-chip-tray').hidden === false &&
     bot.getEl('#pe-edit-chip-tray').innerHTML.includes('① 1단 대제목') &&
     bot.getEl('#pe-edit-chip-tray').innerHTML.includes('② 4단 배지') &&
     bot.getEl('#pe-edit-chip-tray').innerHTML.includes('+ 기타 요청 메모') &&
-    bot.getEl('#btn-pe-inline-edit-toggle').textContent === '✏️ 더 수정하기' &&
+    bot.getEl('#btn-pe-inline-edit-toggle').textContent === '✏️ 이어서 고치기' &&
     bot.getEl('#btn-pe-smart-cta').hidden === false &&
     bot.getEl('#btn-pe-smart-cta').textContent === '수정 반영 요청 (2개)' &&
     !bot.getEl('#btn-pe-smart-cta').textContent.includes('곳') &&
     !bot.getEl('#btn-pe-smart-cta').textContent.includes('1회 차감'),
-    'View mode OFF with 2 edits shows #pe-edit-chip-tray + [✏️ 더 수정하기] + [수정 반영 요청 (2개)] (0 곳, 0 차감 text)'
+    'View mode OFF with 2 edits shows #pe-edit-chip-tray + [✏️ 이어서 고치기] + [수정 반영 요청 (2개)] (0 곳, 0 차감 text)'
   );
 
-  // Undo both edits -> View mode OFF with 0 edits -> [✏️ 화면 수정하기] + [이대로 세팅 요청하기]
+  // Undo both edits -> View mode OFF with 0 edits -> [✏️ 문구·사진 고치기] + [이대로 세팅 요청하기]
   bot.BOT.undoPinEdit('landing.block1.title');
   assert(
     bot.getEl('#pe-edit-chip-tray').innerHTML.includes('① 4단 배지') &&
@@ -959,9 +963,9 @@ async function run() {
   bot.BOT.undoPinEdit('landing.block4.profile_badges');
   assert(
     bot.getEl('#pe-edit-chip-tray').hidden === true &&
-    bot.getEl('#btn-pe-inline-edit-toggle').textContent === '✏️ 화면 수정하기' &&
+    bot.getEl('#btn-pe-inline-edit-toggle').textContent === '✏️ 문구·사진 고치기' &&
     bot.getEl('#btn-pe-smart-cta').textContent === '이대로 세팅 요청하기',
-    'View mode OFF with 0 edits hides chip tray and shows [✏️ 화면 수정하기] + [이대로 세팅 요청하기]'
+    'View mode OFF with 0 edits hides chip tray and shows [✏️ 문구·사진 고치기] + [이대로 세팅 요청하기]'
   );
 
   // ── [5] Task 5: Step ③ Real Gomawartalk (test II) 100% Full-Width UI ──

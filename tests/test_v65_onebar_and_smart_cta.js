@@ -670,8 +670,8 @@ async function run() {
   }
   assert(compiled, 'InterviewBot.html, LandingBuilder.html & RagInterviewEngine.js compile cleanly in V8');
   assert(
-    lbHtml.includes('고마워톡 조종석 <small>V8.1</small>') &&
-    lbHtml.includes('V8.1 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'),
+    lbHtml.includes('고마워톡 조종석 <small>V8.2</small>') &&
+    lbHtml.includes('V8.2 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'),
     'LandingBuilder.html updates cockpit version badge and secondary hint to V6.9'
   );
 
@@ -771,8 +771,8 @@ async function run() {
   assert(
     !botHtml.includes('id="pe-mode-switch"') &&
     botHtml.includes('id="btn-pe-sim-reset"') &&
-    botHtml.includes('id="btn-pe-pin-toggle"'),
-    'Legacy #pe-mode-switch abolished; replaced by #btn-pe-sim-reset + #btn-pe-pin-toggle'
+    botHtml.includes('id="btn-pe-section-edit"'),
+    'Legacy #pe-mode-switch abolished; replaced by #btn-pe-sim-reset + #btn-pe-section-edit'
   );
 
   // Switch all 4 steps via #pe-tab-select change event
@@ -792,12 +792,12 @@ async function run() {
   });
   assert(allStepsSwitched, 'Selecting each option (step1_inflow ~ step4_series) in #pe-tab-select switches active pane accurately');
 
-  // Toggle Pin-Edit mode both directions
-  botSb.elMap['btn-pe-pin-toggle'].click();
-  const pinOnOk = botSb.BOT.PE_PIN_STATE.enabled === true && botSb.elMap['pe-pin-guide-bar'].hidden === false;
-  botSb.elMap['btn-pe-pin-toggle'].click();
-  const pinOffOk = botSb.BOT.PE_PIN_STATE.enabled === false && botSb.elMap['pe-pin-guide-bar'].hidden === true;
-  assert(pinOnOk && pinOffOk, '#btn-pe-pin-toggle toggles Pin-Edit mode cleanly in both directions');
+  // Open & close Section Edit Bottom Sheet cleanly
+  botSb.elMap['btn-pe-section-edit'].click();
+  const sheetOpenOk = botSb.BOT.PE_SHEET_STATE.open === true && botSb.elMap['pe-section-edit-sheet'].hidden === false;
+  botSb.BOT.closeSectionEditSheet();
+  const sheetCloseOk = botSb.BOT.PE_SHEET_STATE.open === false && botSb.elMap['pe-section-edit-sheet'].hidden === true;
+  assert(sheetOpenOk && sheetCloseOk, '#btn-pe-section-edit opens and closes #pe-section-edit-sheet cleanly');
 
   // ──────────────────────────────────────────────────────────────────────────
   // [3] Collapsible Memo Accordion (#pe-memo-accordion) & Instant isDirty Detection
@@ -997,13 +997,14 @@ async function run() {
   postSb.BOT.goStage('self-edit');
   postSb.BOT.renderPartnerSelfEditor();
 
-  // 6-1: V8.1 !isDirty post-setting hides black CTA and shows single [✏️ 화면 찍어 수정하기] button
+  // 6-1: V8.2 !isDirty post-setting hides black CTA and shows single step-synced section edit button
   const callsBeforeClick = postSb.proxyCalls.length;
   assert(
     postSb.elMap['btn-pe-smart-cta'].hidden === true &&
-    postSb.elMap['btn-pe-pin-toggle'].textContent === '✏️ 화면 찍어 수정하기' &&
+    postSb.elMap['btn-pe-section-edit'].textContent.startsWith('✏️ ') &&
+    !postSb.elMap['btn-pe-section-edit'].textContent.includes('1회 차감') &&
     postSb.proxyCalls.length === callsBeforeClick,
-    'V8.1 Post-setting !isDirty hides Smart CTA and shows single [✏️ 화면 찍어 수정하기] button with 0 server calls'
+    'V8.2 Post-setting !isDirty hides Smart CTA and shows single step-synced section edit button with 0 server calls'
   );
 
   // 6-2: Empty submit guard blocks direct paid submission with 0 edits

@@ -689,11 +689,12 @@ async function run() {
   assert(sbEdit.iframeEl.style.height === '2480px' && sbEdit.elMap['pe-mirror-loading'].hidden === true,
     'GMT_PARTNER_PREVIEW_HEIGHT auto-expands iframe height (2480px) & hides loading indicator (0 double scroll)');
 
-  // V8.1 Pin-Edit Mode + Live Draft Render to Mirror
+  // V8.2 Section Edit Sheet + Live Draft Render to Mirror
   sbEdit.BOT.goPartnerSimStep('step2_landing');
-  sbEdit.BOT.togglePartnerPinEditMode(true);
-  assert(sbEdit.BOT.PE_PIN_STATE.enabled === true && sbEdit.elMap['pe-pin-guide-bar'].hidden === false,
-    'V8.1 Pin-Edit toggle activates single-screen pin editing & guide bar');
+  sbEdit.BOT.openSectionEditSheet({ step: 'step2_landing', blockStep: 1 });
+  assert(sbEdit.BOT.PE_SHEET_STATE.open === true && sbEdit.elMap['pe-section-edit-sheet'].hidden === false,
+    'V8.2 Section Edit Sheet opens cleanly for Step 2 (② 신청페이지)');
+  sbEdit.BOT.closeSectionEditSheet();
   assert(sbEdit.elMap['pe-sec-landing'].innerHTML.includes('1단 · 첫 화면') &&
          sbEdit.elMap['pe-sec-landing'].innerHTML.includes('5단 · 신청 안내') &&
          sbEdit.elMap['pe-sec-landing'].innerHTML.includes('data-pe-photo-slot="thumb"'),
@@ -726,12 +727,12 @@ async function run() {
          sbEdit.elMap['pe-step-series'].innerHTML.includes('신청직후') &&
          sbEdit.elMap['pe-step-series'].innerHTML.includes('간격발송') &&
          sbEdit.elMap['pe-step-series'].innerHTML.includes('날짜발송') &&
-         sbEdit.elMap['pe-step-series'].innerHTML.includes('🔒 고정 영역'),
-    'Step 4 renders 3-stage message series with locked fixed region badge and variable chips');
+         sbEdit.elMap['pe-step-series'].innerHTML.includes('🔒 카카오 승인 고정 문구'),
+    'Step 4 renders 3-stage message series with locked fixed region badge');
 
   sbEdit.BOT.goPartnerSeriesStage('interval', { fromAuto: false, skipTimewarp: true });
-  assert(sbEdit.elMap['pe-step-series'].innerHTML.includes('D+1'),
-    'Step 4 간격발송 renders D+N interval KakaoTalk Alimtalk bubble');
+  assert(sbEdit.elMap['pe-step-series'].innerHTML.includes('1일 뒤'),
+    'Step 4 간격발송 renders natural Korean interval KakaoTalk Alimtalk bubble');
 
   sbEdit.BOT.goPartnerSeriesStage('date', { fromAuto: false, skipTimewarp: true });
   assert(sbEdit.elMap['pe-step-series'].innerHTML.includes('설정된 날짜발송 메시지가 없습니다'),

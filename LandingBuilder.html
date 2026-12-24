@@ -1291,21 +1291,21 @@ body.embed-partner-preview .pe-app-logo{width:22px;height:22px;border-radius:6px
 body.embed-partner-preview .pe-app-logo[hidden]{display:none!important}
 body.embed-partner-preview .pe-app-brand{font-size:14.5px;font-weight:800;color:#111827;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:75%}
 body.embed-partner-preview .pe-app-profile{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:#F1F5F9;flex-shrink:0}
-/* ═════════ V8.1 ② 신청페이지 전용 모드 & 플로우식 Pin-to-Edit 하이라이트 · 번호 핀 배지 ═════════ */
+/* ═════════ V8.2 ② 신청페이지 전용 모드 & ① 고객 유입 실물 썸네일 단독 미러(?thumbOnly=1) ═════════ */
 body.embed-partner-preview.is-landing-step-only #pe-preview-title-thumb,
 body.embed-partner-preview.is-landing-step-only #pe-kk-chat,
 body.embed-partner-preview.is-landing-step-only #gmt-click-bridge{display:none!important}
-body.embed-partner-preview [data-pin-target]{position:relative}
-body.embed-partner-preview.is-pin-edit-mode #lc [data-pin-target],
-body.embed-partner-preview.is-pin-edit-mode #lc [data-pin-target] *,
-body.embed-partner-preview.is-pin-edit-mode #pe-kk-chat [data-pin-target],
-body.embed-partner-preview.is-pin-edit-mode #pe-kk-chat [data-pin-target] *{pointer-events:auto!important;cursor:pointer!important}
-body.embed-partner-preview.is-pin-edit-mode #lc [data-pin-target]{outline:4px dashed rgba(37,99,235,0.58)!important;outline-offset:6px!important;border-radius:12px!important;transition:outline-color .16s ease,background-color .16s ease}
-body.embed-partner-preview.is-pin-edit-mode #lc [data-pin-target]:hover{outline-color:rgba(29,78,216,0.95)!important;background-color:rgba(37,99,235,0.06)!important}
-body.embed-partner-preview.is-pin-edit-mode #lc [data-pin-target].has-pin-edit{outline:4px solid rgba(37,99,235,0.88)!important}
-.pe-iframe-pin-badge{display:none}
-body.embed-partner-preview .pe-iframe-pin-badge{display:inline-flex!important;align-items:center;justify-content:center;position:absolute;top:-16px;right:-10px;z-index:30;min-width:56px;height:56px;padding:0 10px;border-radius:999px;background:#2563EB;color:#FFFFFF;font-size:32px;font-weight:900;line-height:1;box-shadow:0 6px 18px rgba(37,99,235,0.38);border:4px solid #FFFFFF;pointer-events:auto!important;cursor:pointer!important;font-family:'Pretendard Variable','Pretendard',sans-serif}
-body.capturing .pe-iframe-pin-badge{display:none!important}
+body.embed-partner-preview.is-thumb-only #pe-preview-title-thumb,
+body.embed-partner-preview.is-thumb-only #pe-kk-meta,
+body.embed-partner-preview.is-thumb-only #gmt-click-bridge,
+body.embed-partner-preview.is-thumb-only #tab1-row2-workspace,
+body.embed-partner-preview.is-thumb-only #gmt-phone-frame,
+body.embed-partner-preview.is-thumb-only #tab1-thumb-card .row{display:none!important}
+body.embed-partner-preview.is-thumb-only #tab1-row1-grid{margin:0!important;padding:0!important}
+body.embed-partner-preview.is-thumb-only .pe-kk-chat{background:transparent!important;padding:0!important;margin:0!important;border-radius:0!important;max-width:100%!important;width:100%!important}
+body.embed-partner-preview.is-thumb-only .pe-kk-card{background:transparent!important;border-radius:0!important;box-shadow:none!important;margin:0!important;padding:0!important;width:100%!important}
+body.embed-partner-preview.is-thumb-only .thumb-frame{border-radius:0!important;border:none!important;box-shadow:none!important;margin:0!important}
+.pe-iframe-pin-badge{display:none!important}
 </style>
 </head>
 <body>
@@ -1315,7 +1315,7 @@ body.capturing .pe-iframe-pin-badge{display:none!important}
   <div class="nav-row-primary">
     <div class="nav-left">
       <div class="brand">
-        <span class="brand-mark">🎯</span>고마워톡 조종석 <small>V8.1</small>
+        <span class="brand-mark">🎯</span>고마워톡 조종석 <small>V8.2</small>
       </div>
       <button type="button" class="side-toggle-btn" id="btn-toggle-sidebar" data-act="toggle-sidebar" aria-expanded="true" title="좌측 패널 접기/펼치기 (Ctrl + \)">◀ 패널 접기</button>
       <div class="menus">
@@ -1333,7 +1333,7 @@ body.capturing .pe-iframe-pin-badge{display:none!important}
     </div>
   </div>
   <div class="nav-row-secondary">
-    <span class="nav-secondary-hint">🚀 V8.1 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링</span>
+    <span class="nav-secondary-hint">🚀 V8.2 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링</span>
     <div class="nav-right">
       <button class="nbtn" id="btn-ai-cfg" data-act="ai-cfg-open" title="로컬 Gemini API Key 또는 Backend Proxy 설정 (인터뷰 봇과 자동 공유)">🔑 AI 엔진</button>
       <button class="wz-pill" id="nav-wz" title="모바일 웹진 사용 ON/OFF"><i></i><span id="nav-wz-text">웹진 OFF</span></button>
@@ -12580,8 +12580,10 @@ function bind() {
   });
 }
 
-/* ═══════════════ V6.2/V6.6/V8.1 파트너 전용 실물 미러 임베드 모드 (?embed=partner_preview) ═══════════════ */
+/* ═══════════════ V6.2/V6.6/V8.2 파트너 전용 실물 미러 임베드 모드 (?embed=partner_preview & ?thumbOnly=1) ═══════════════ */
 const IS_PARTNER_PREVIEW_EMBED = (typeof location !== 'undefined') && /[?&]embed=partner_preview(?:&|$)/.test(location.search || '');
+const IS_PARTNER_THUMB_ONLY = IS_PARTNER_PREVIEW_EMBED && (typeof location !== 'undefined') && /[?&]thumbOnly=1(?:&|$)/.test(location.search || '');
+let partnerThumbOnlyMode = IS_PARTNER_THUMB_ONLY;
 let lastPartnerPreviewHeight = 0;
 let partnerPreviewHeightTimer = null;
 let partnerPreviewRenderedOnce = false;
@@ -12676,18 +12678,16 @@ function applyPartnerPinBadges(pinsObj) {
 }
 
 function setPartnerPinEditMode(enabled, pinsObj) {
+  // V8.2: 불안정한 캔버스 점선 Pin-to-Edit 모드 폐기 (항상 순수 시뮬레이터 미리보기 유지)
   if (!IS_PARTNER_PREVIEW_EMBED) return false;
-  partnerPinEditMode = !!enabled;
+  partnerPinEditMode = false;
   if (document.body && document.body.classList) {
-    document.body.classList.toggle('is-pin-edit-mode', partnerPinEditMode);
+    document.body.classList.remove('is-pin-edit-mode');
   }
-  annotatePartnerPinTargets();
   if (pinsObj && typeof pinsObj === 'object') {
-    applyPartnerPinBadges(pinsObj);
-  } else {
-    applyPartnerPinBadges(partnerPinMap);
+    partnerPinMap = Object.assign({}, pinsObj);
   }
-  return partnerPinEditMode;
+  return false;
 }
 
 function postPartnerPinTap(targetEl) {
@@ -12793,6 +12793,25 @@ function applyPartnerPreviewResponsiveScale() {
   if (!IS_PARTNER_PREVIEW_EMBED) return;
   const docEl = document.documentElement;
   const rawClientW = (docEl && docEl.clientWidth) || (typeof window !== 'undefined' && window.innerWidth) || 375;
+
+  // V8.2: thumbOnly=1 모드 — 조종석 500×280 #thumb을 카드 폭에 100% 무오차 미러링
+  if (partnerThumbOnlyMode) {
+    const thumbFrame = $('#thumb-frame-wrap');
+    const thumbEl = $('#thumb');
+    if (thumbFrame && thumbEl) {
+      const thumbW = Math.max(180, rawClientW);
+      const thumbScale = thumbW / 500;
+      const scaledThumbH = Math.round(280 * thumbScale);
+      thumbEl.style.width = '500px';
+      thumbEl.style.height = '280px';
+      thumbEl.style.transformOrigin = 'top left';
+      thumbEl.style.transform = 'scale(' + thumbScale.toFixed(4) + ')';
+      thumbFrame.style.width = thumbW + 'px';
+      thumbFrame.style.height = scaledThumbH + 'px';
+    }
+    return;
+  }
+
   const isMobileViewport = rawClientW <= 520;
   const availW = isMobileViewport
     ? Math.max(240, rawClientW - 2)
@@ -12916,6 +12935,27 @@ function notifyPartnerPreviewHeight(force) {
   if (!IS_PARTNER_PREVIEW_EMBED) return 0;
   if (!force && !partnerPreviewRenderedOnce) return 0;
   applyPartnerPreviewResponsiveScale();
+  if (partnerThumbOnlyMode) {
+    const docEl = document.documentElement;
+    const rawClientW = (docEl && docEl.clientWidth) || (typeof window !== 'undefined' && window.innerWidth) || 320;
+    const thumbFrame = $('#thumb-frame-wrap');
+    const frameH = thumbFrame ? parseInt(thumbFrame.style.height || '0', 10) : 0;
+    const nextThumbH = frameH > 0 ? frameH : Math.max(100, Math.round(rawClientW * 280 / 500));
+    if (force || Math.abs(nextThumbH - lastPartnerPreviewHeight) >= 2) {
+      lastPartnerPreviewHeight = nextThumbH;
+      try {
+        if (typeof window !== 'undefined' && window.parent && window.parent !== window && typeof window.parent.postMessage === 'function') {
+          window.parent.postMessage({
+            type: 'GMT_PARTNER_PREVIEW_HEIGHT',
+            height: nextThumbH,
+            thumbOnly: true,
+            rendered: partnerPreviewRenderedOnce
+          }, getPartnerPreviewTargetOrigin());
+        }
+      } catch (err) {}
+    }
+    return nextThumbH;
+  }
   const tab1El = $('#tab1');
   const mainEl = $('#main');
   const phoneFrameBox = collectPartnerPreviewPhoneFrameBox();
@@ -13002,22 +13042,26 @@ function handlePartnerPreviewMessage(e) {
   if (!isAllowedPartnerPreviewOrigin(e.origin)) return false;
   const d = e.data || {};
   if (d.type === 'GMT_PARTNER_PREVIEW_RENDER' && d.campaign && typeof d.campaign === 'object') {
+    if (typeof d.thumbOnly === 'boolean') {
+      partnerThumbOnlyMode = !!d.thumbOnly;
+      if (document.body && document.body.classList) {
+        document.body.classList.toggle('is-thumb-only', partnerThumbOnlyMode);
+      }
+    }
     if (document.body && document.body.classList && typeof d.landingOnly === 'boolean') {
       document.body.classList.toggle('is-landing-step-only', !!d.landingOnly);
     }
     if (d.pins && typeof d.pins === 'object') {
       partnerPinMap = Object.assign({}, d.pins);
     }
-    if (typeof d.pinEditMode === 'boolean') {
-      partnerPinEditMode = !!d.pinEditMode;
-      if (document.body && document.body.classList) {
-        document.body.classList.toggle('is-pin-edit-mode', partnerPinEditMode);
-      }
+    partnerPinEditMode = false;
+    if (document.body && document.body.classList) {
+      document.body.classList.remove('is-pin-edit-mode');
     }
     return renderPartnerPreviewCampaign(d.campaign);
   }
   if (d.type === 'GMT_PARTNER_PIN_MODE') {
-    setPartnerPinEditMode(!!d.enabled, d.pins);
+    setPartnerPinEditMode(false, d.pins);
     return true;
   }
   if (d.type === 'GMT_PARTNER_PREVIEW_PING_HEIGHT') {
@@ -13034,6 +13078,10 @@ function init() {
     if (document.body) {
       document.body.classList.add('embed-partner-preview');
       document.body.classList.add('is-awaiting-render');
+      if (IS_PARTNER_THUMB_ONLY) {
+        partnerThumbOnlyMode = true;
+        document.body.classList.add('is-thumb-only');
+      }
     }
     S = blankState();
     stripPartnerPreviewInteractivity();
@@ -13041,28 +13089,27 @@ function init() {
     window.addEventListener('message', handlePartnerPreviewMessage);
     window.addEventListener('resize', () => schedulePartnerPreviewHeightSync(true));
     if (document && typeof document.addEventListener === 'function') {
+      const notifyParentInteract = () => {
+        try {
+          if (window.parent && window.parent !== window && typeof window.parent.postMessage === 'function') {
+            window.parent.postMessage({ type: 'GMT_PARTNER_IFRAME_INTERACT', thumbOnly: !!partnerThumbOnlyMode }, getPartnerPreviewTargetOrigin());
+          }
+        } catch (err) {}
+      };
+      document.addEventListener('pointerdown', notifyParentInteract, { passive: true });
+      document.addEventListener('touchstart', notifyParentInteract, { passive: true });
       document.addEventListener('click', e => {
+        notifyParentInteract();
+        if (partnerThumbOnlyMode) {
+          try {
+            if (window.parent && window.parent !== window && typeof window.parent.postMessage === 'function') {
+              window.parent.postMessage({ type: 'GMT_PARTNER_THUMB_CLICK' }, getPartnerPreviewTargetOrigin());
+            }
+          } catch (err) {}
+          return;
+        }
         const t = e && e.target;
         if (!t || typeof t.closest !== 'function') return;
-        const badgeEl = t.closest('.pe-iframe-pin-badge[data-pin-badge-for]');
-        if (badgeEl) {
-          const pinHost = badgeEl.closest('[data-pin-target]');
-          if (pinHost) {
-            if (e.preventDefault) e.preventDefault();
-            if (e.stopPropagation) e.stopPropagation();
-            postPartnerPinTap(pinHost);
-            return;
-          }
-        }
-        if (partnerPinEditMode) {
-          const pinTarget = t.closest('[data-pin-target]');
-          if (pinTarget) {
-            if (e.preventDefault) e.preventDefault();
-            if (e.stopPropagation) e.stopPropagation();
-            postPartnerPinTap(pinTarget);
-            return;
-          }
-        }
         const jumpBtn = t.closest('[data-pe-jump-edit]');
         if (jumpBtn) {
           if (e.preventDefault) e.preventDefault();
@@ -13092,6 +13139,8 @@ function init() {
     }
     window.LB = {
       IS_PARTNER_PREVIEW_EMBED,
+      IS_PARTNER_THUMB_ONLY,
+      isThumbOnlyMode: () => !!partnerThumbOnlyMode,
       isAllowedPartnerPreviewOrigin,
       getPartnerPreviewTargetOrigin,
       renderPartnerPreviewCampaign,
@@ -13115,7 +13164,7 @@ function init() {
     };
     try {
       if (window.parent && window.parent !== window && typeof window.parent.postMessage === 'function') {
-        window.parent.postMessage({ type: 'GMT_PARTNER_PREVIEW_READY' }, getPartnerPreviewTargetOrigin());
+        window.parent.postMessage({ type: 'GMT_PARTNER_PREVIEW_READY', thumbOnly: !!partnerThumbOnlyMode }, getPartnerPreviewTargetOrigin());
       }
     } catch (err) {}
     return;

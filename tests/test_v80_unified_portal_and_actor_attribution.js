@@ -258,7 +258,7 @@ async function run() {
   assert(!/AIzaSy[A-Za-z0-9_-]{20,}/.test(botHtml + propHtml + engSrc), '0 hardcoded Gemini API keys in public files');
   assert(!/gemini-(1\.5|2\.0|2\.5)(?!-[a-z0-9-]*image)/i.test(botHtml + lbHtml + propHtml + engSrc + gsSrc), '0 deprecated Gemini 1.5/2.0/2.5 text model references');
   assert(engSrc.includes('gemini-3.8-flash') && gsSrc.includes('gemini-3.8-flash'), 'Default Gemini model remains gemini-3.8-flash');
-  assert(lbHtml.includes('고마워톡 조종석 <small>V8.1</small>') && lbHtml.includes('🚀 V8.1 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'), 'LandingBuilder.html badge synced to V8.0');
+  assert(lbHtml.includes('고마워톡 조종석 <small>V8.2</small>') && lbHtml.includes('🚀 V8.2 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'), 'LandingBuilder.html badge synced to V8.0');
 
   let compileOk = true;
   try {
@@ -412,10 +412,10 @@ async function run() {
     botHtml.includes('id="pe-step-inflow"') &&
     botHtml.includes('id="pe-step-form"') &&
     botHtml.includes('id="pe-step-series"') &&
-    botHtml.includes('peSeriesGauge 4.5s linear forwards') &&
+    botHtml.includes('peSeriesGauge 4s linear forwards') &&
     botHtml.includes('id="pe-series-timewarp"') &&
-    botHtml.includes('🌙 하루가 지났습니다 · D+1 오전 09:00') &&
-    botHtml.includes('🗓️ 지정일 · ') &&
+    botHtml.includes('🌙 하루가 지났습니다 · 1일 뒤 오전 09:00') &&
+    botHtml.includes('formatSeriesTimewarpHeading') &&
     botHtml.includes('id="pe-series-carousel-track"') &&
     botHtml.includes('채널 추가 안 한 고객은 어떻게 받나요?') &&
     botHtml.includes('Ch+ 채널 추가') &&

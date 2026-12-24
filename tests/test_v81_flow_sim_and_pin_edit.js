@@ -497,7 +497,7 @@ async function run() {
   assert(!bannedRe.test(backendSrc + magnifierSrc + engineSrc + botHtml + lbHtml), '0 forbidden Kakao Alimtalk terms across all files');
   assert(!/AIzaSy[A-Za-z0-9_-]{20,}/.test(botHtml) && !/AIzaSy[A-Za-z0-9_-]{20,}/.test(engineSrc), '0 hardcoded GEMINI_API_KEY in public HTML/JS');
   assert(botHtml.includes('gemini-3.8-flash') && lbHtml.includes('gemini-3.8-flash'), 'Default AI model remains gemini-3.8-flash');
-  assert(lbHtml.includes('고마워톡 조종석 <small>V8.1</small>') && lbHtml.includes('🚀 V8.1 375px 실물 미리보기'), 'LandingBuilder.html cockpit badge synced to V8.1');
+  assert(lbHtml.includes('고마워톡 조종석 <small>V8.2</small>') && lbHtml.includes('🚀 V8.2 375px 실물 미리보기'), 'LandingBuilder.html cockpit badge synced to V8.1');
 
   let syntaxOk = true;
   try {
@@ -599,13 +599,15 @@ async function run() {
   bot.BOT.togglePartnerTeamActorBar(true);
   const actorExpandedHtml = bot.elMap['pe-team-actor-bar'].innerHTML;
   assert(
-    actorExpandedHtml.includes('이력 ▴') &&
+    actorExpandedHtml.includes('작업 이력 (3건)') &&
+    actorExpandedHtml.includes('닫기 ▴') &&
     !actorExpandedHtml.includes('id="pe-team-actor-list" hidden') &&
-    actorExpandedHtml.includes('최초 신청') &&
-    actorExpandedHtml.includes('최근 수정') &&
     actorExpandedHtml.includes('세팅 확정') &&
+    actorExpandedHtml.includes('최근 수정') &&
+    actorExpandedHtml.includes('최초 신청') &&
+    actorExpandedHtml.indexOf('세팅 확정') < actorExpandedHtml.indexOf('최초 신청') &&
     !actorExpandedHtml.includes('13건'),
-    'Clicking #pe-team-actor-bar expands 3 aligned rows (최초 신청 / 최근 수정 / 세팅 확정) with zero (13건)'
+    'Clicking #pe-team-actor-bar expands 3 descending rows (세팅 확정 -> 최근 수정 -> 최초 신청) with header 작업 이력 (3건) + 닫기 ▴ and zero (13건)'
   );
 
   // ── [2] 과제 2: 4단계 실제 고마워톡 고객 관통 시뮬레이션 ──
@@ -619,10 +621,14 @@ async function run() {
   assert(bot.elMap['pe-inflow-stage'].innerHTML.includes('단톡방·지인에게 링크만 보내면 이렇게 뜹니다'),
     'Step ① default 💬 카톡 공유 renders Kakao link preview card & guide');
 
-  bot.BOT.PE_SIM_STATE.inflowChannel = 'sns';
+  bot.BOT.PE_SIM_STATE.inflowChannel = 'blog';
   bot.BOT.renderPartnerStepInflow();
-  assert(bot.elMap['pe-inflow-stage'].innerHTML.includes('인스타그램 프로필 링크') && bot.elMap['pe-inflow-stage'].innerHTML.includes('블로그 하단 신청 배너'),
-    'Step ① 📱 SNS · 블로그 renders Instagram profile link + blog bottom banner mockups');
+  const blogHtml = bot.elMap['pe-inflow-stage'].innerHTML;
+  bot.BOT.PE_SIM_STATE.inflowChannel = 'insta';
+  bot.BOT.renderPartnerStepInflow();
+  const instaHtml = bot.elMap['pe-inflow-stage'].innerHTML;
+  assert(blogHtml.includes('pe-blog-og-card') && instaHtml.includes('pe-insta-profile-card') && !instaHtml.includes('pe-thumb-mirror-iframe'),
+    'Step ① 블로그 renders OG card with real thumb mirror & 인스타 renders logo + bio link only (no thumb card)');
 
   bot.BOT.PE_SIM_STATE.inflowChannel = 'qr';
   bot.BOT.renderPartnerStepInflow();
@@ -677,7 +683,7 @@ async function run() {
     seriesHtmlInstant.includes('⚡ 신청직후') &&
     seriesHtmlInstant.includes('⏱ 간격발송 (1)') &&
     seriesHtmlInstant.includes('📅 날짜발송 (1)') &&
-    seriesHtmlInstant.includes('🔒 고정 영역'),
+    seriesHtmlInstant.includes('🔒 카카오 승인 고정 문구'),
     'Step ④ displays official 3-stage timeline bar (신청직후 / 간격발송 / 날짜발송) & locked fixed region'
   );
 
@@ -695,7 +701,7 @@ async function run() {
   bot.BOT.triggerPartnerSeriesChannelAdd();
   assert(
     bot.elMap['pe-step-series'].innerHTML.includes('+1 구독 완료!') &&
-    bot.elMap['pe-step-series'].innerHTML.includes('익일 09:00 자동 발송'),
+    bot.elMap['pe-step-series'].innerHTML.includes('익일 오전 09:00'),
     'Clicking [Ch+ 채널 추가] shows +1 구독 완료! and next-day 09:00 automatic delivery'
   );
 
@@ -729,83 +735,70 @@ async function run() {
   bot.ST.selfEdit.originalDraft = JSON.parse(JSON.stringify(campJson));
   bot.BOT.renderPartnerSelfEditor();
 
-  // ── [3] 과제 3: 플로우식 Pin-to-Edit · iframe postMessage · 칩 바구니/원복 · 확인 팝업 차감 고지 ──
-  logs.push('\n[3] Task 3: Pin-to-Edit Cross-Frame, 4-Badge 3-Path Sync, Chip Tray Undo & Submit Confirm Modal');
-  // Post-setting confirmed with 0 edits -> hide main CTA, show single [✏️ 화면 찍어 수정하기]
+  // ── [3] 과제 3: V8.2 구역 수정 바텀시트 · 4단 배지 3중 동기화 · 칩 바구니/원복 · 확인 팝업 차감 고지 ──
+  logs.push('\n[3] Task 3: V8.2 Section Edit Sheet, 4-Badge 3-Path Sync, Chip Tray Undo & Submit Confirm Modal');
+  // Post-setting confirmed with 0 edits -> hide main CTA, show single step-synced section edit button
   bot.ST.selfEdit.rowMeta = Object.assign({}, getRes.rowMeta, { settingConfirmed: true, settingStatus: '결제·세팅요청' });
   bot.ST.selfEdit.policy = bot.PartnerEdit.evaluateRevisionPolicy(bot.ST.selfEdit.rowMeta);
+  bot.BOT.goPartnerSimStep('step2_landing');
   bot.BOT.updatePartnerSmartCta();
   assert(
     bot.elMap['btn-pe-smart-cta'].hidden === true &&
-    bot.elMap['btn-pe-pin-toggle'].textContent === '✏️ 화면 찍어 수정하기' &&
-    !bot.elMap['btn-pe-pin-toggle'].textContent.includes('1회 차감'),
-    'Post-setting with 0 edits hides black CTA and shows single [✏️ 화면 찍어 수정하기] without (1회 차감)'
+    bot.elMap['btn-pe-section-edit'].textContent === '✏️ 신청페이지 수정' &&
+    !bot.elMap['btn-pe-section-edit'].textContent.includes('1회 차감'),
+    'Post-setting with 0 edits hides black CTA and shows single [✏️ 신청페이지 수정] without (1회 차감)'
   );
 
-  // Enable Pin-Edit mode & test LandingBuilder embed iframe GMT_PARTNER_PIN_MODE -> GMT_PARTNER_PIN_TAP
-  bot.BOT.goPartnerSimStep('step2_landing');
+  // Open Section Edit Sheet on Step 2 Block 4 -> verify sheet opens cleanly
   bot.ST.selfEdit.mirrorReady = true;
-  bot.BOT.togglePartnerPinEditMode(true);
-  const pinModeMsg = bot.iframePosted.filter(m => m.msg && m.msg.type === 'GMT_PARTNER_PIN_MODE').pop();
+  bot.BOT.openSectionEditSheet({ step: 'step2_landing', blockStep: 4 });
   assert(
-    bot.BOT.PE_PIN_STATE.enabled === true &&
-    bot.elMap['pe-pin-guide-bar'].hidden === false &&
-    !!pinModeMsg && pinModeMsg.msg.enabled === true,
-    'Pin-Edit mode turns ON, shows 1-line guide bar, and posts GMT_PARTNER_PIN_MODE to iframe'
+    bot.BOT.PE_SHEET_STATE.open === true &&
+    bot.elMap['pe-section-edit-sheet'].hidden === false &&
+    bot.elMap['pe-section-sheet-body'].innerHTML.includes('landing.block4.profile_badges'),
+    'Section Edit Sheet opens for Step 2 Block 4 with 4단 badges field'
   );
 
   const lbEmb = loadLandingBuilderEmbedV81Sandbox();
-  lbEmb.dispatchMessage('https://anoanong-bot.github.io', { type: 'GMT_PARTNER_PREVIEW_RENDER', campaign: campJson, landingOnly: true, pinEditMode: true, pins: {} });
+  lbEmb.dispatchMessage('https://anoanong-bot.github.io', { type: 'GMT_PARTNER_PREVIEW_RENDER', campaign: campJson, landingOnly: true, thumbOnly: false });
   assert(
     lbEmb.doc.body.classList.contains('is-landing-step-only') &&
-    lbEmb.doc.body.classList.contains('is-pin-edit-mode'),
-    'LandingBuilder embed receives landingOnly & pinEditMode flags via postMessage'
+    !lbEmb.doc.body.classList.contains('is-pin-edit-mode'),
+    'LandingBuilder embed receives landingOnly flag cleanly with Pin-Edit dotted mode abolished'
   );
 
-  // Simulate iframe tap on 4단 badge 0 -> parent opens mini sheet -> apply change -> 3-path sync + pin ①
-  bot.dispatchMessage('https://anoanong-bot.github.io', {
-    type: 'GMT_PARTNER_PIN_TAP',
-    targetKey: 'landing.block4.profile_badges.0',
-    label: '4단 배지 1',
-    kind: 'text',
-    currentValue: '모두의창업 특강 강사'
-  });
-  assert(
-    bot.elMap['pe-pin-editor-sheet'].hidden === false &&
-    bot.elMap['pe-pin-text-input'].value === '모두의창업 특강 강사',
-    'Receiving GMT_PARTNER_PIN_TAP opens parent mini editor sheet (#pe-pin-editor-sheet) with exact current value'
-  );
-  bot.elMap['pe-pin-text-input'].value = '대한민국 브랜딩 대표 강사';
-  bot.BOT.applyPinEditorSheetChange();
+  // Apply 4단 badge edit via Section Edit Sheet -> 3-path sync + chip ①
+  bot.BOT.PE_SHEET_STATE.pendingValues['landing.block4.profile_badges'] = '대한민국 브랜딩 대표 강사\n누적 컨설팅 500건';
+  bot.BOT.applySectionEditSheet();
   const liveAfterBadge = bot.BOT.buildLivePartnerPreviewCampaign();
   assert(
-    bot.elMap['pe-pin-editor-sheet'].hidden === true &&
+    bot.elMap['pe-section-edit-sheet'].hidden === true &&
     liveAfterBadge.tab1_landing.section4_trust.profile.badges[0] === '대한민국 브랜딩 대표 강사' &&
     liveAfterBadge.tab2_landing_content.blocks_1000px[3].profile.badges[0] === '대한민국 브랜딩 대표 강사' &&
     liveAfterBadge.tab2_landing_content.blocks_1000px[3].profile_badges[0] === '대한민국 브랜딩 대표 강사',
-    'Applying 4단 badge in mini sheet updates ALL 3 JSON paths & live preview immediately'
+    'Applying 4단 badges in section edit sheet updates ALL 3 JSON paths & live preview immediately'
   );
 
-  // Add second pin edit (2단 제목) -> chips ① & ② appear
+  // Add second edit (2단 제목) -> chips ① & ② appear
   bot.BOT.recordPinEditChange('landing.block2.title', '브랜드가 안 팔리는 진짜 이유', { label: '2단 제목', kind: 'text' });
   const trayHtml1 = bot.elMap['pe-edit-chip-tray'].innerHTML;
   assert(
     bot.elMap['pe-edit-chip-tray'].hidden === false &&
-    trayHtml1.includes('① 4단 배지 1') &&
+    trayHtml1.includes('① 4단 배지') &&
     trayHtml1.includes('② 2단 제목') &&
     trayHtml1.includes('+ 기타 요청 메모') &&
     bot.elMap['btn-pe-smart-cta'].textContent === '수정 요청하기 (2곳)' &&
     !bot.elMap['btn-pe-smart-cta'].textContent.includes('1회 차감'),
-    'Chip tray displays [① 4단 배지 1 ×] [② 2단 제목 ×] [+ 기타 요청 메모] & CTA shows [수정 요청하기 (2곳)] without (1회 차감)'
+    'Chip tray displays [① 4단 배지 ×] [② 2단 제목 ×] [+ 기타 요청 메모] & CTA shows [수정 요청하기 (2곳)] without (1회 차감)'
   );
 
   // Undo chip ① -> 4단 badge reverts to original & chip ② renumbers to ①!
-  bot.BOT.undoPinEdit('landing.block4.profile_badges.0');
+  bot.BOT.undoPinEdit('landing.block4.profile_badges');
   const liveAfterUndo = bot.BOT.buildLivePartnerPreviewCampaign();
   const trayHtml2 = bot.elMap['pe-edit-chip-tray'].innerHTML;
   assert(
     liveAfterUndo.tab2_landing_content.blocks_1000px[3].profile.badges[0] === '모두의창업 특강 강사' &&
-    !trayHtml2.includes('4단 배지 1') &&
+    !trayHtml2.includes('4단 배지') &&
     trayHtml2.includes('① 2단 제목') &&
     bot.elMap['btn-pe-smart-cta'].textContent === '수정 요청하기 (1곳)',
     'Clicking × on chip ① reverts only 4단 badge to original and renumbers remaining chip to ① 2단 제목'

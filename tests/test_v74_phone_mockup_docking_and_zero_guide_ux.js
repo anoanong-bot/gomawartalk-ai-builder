@@ -475,9 +475,9 @@ async function run() {
   // ── [4][5][6] 런타임: V8.1 4단계 시뮬레이터 · Pin-to-Edit 토글 · 데모 카카오 1초 로그인 바텀시트 ──
   logs.push('\n[4-6] Runtime: V8.1 2-Button Footer, Pin-Edit Toggle, Docking & Demo Kakao 1s Login Sheet');
   assert(
-    botLf.includes('id="btn-pe-pin-toggle"') &&
+    botLf.includes('id="btn-pe-section-edit"') &&
     botLf.includes('id="btn-pe-sim-reset"'),
-    'V8.1 상단 [↻ 처음부터] 및 하단 [✏️ 화면 찍어 수정] 버튼 존재'
+    'V8.2 상단 [↻ 처음부터] 및 하단 단계 연동 [✏️ 구역 수정] 버튼 존재'
   );
 
   const botSb = loadInterviewBotSandbox();
@@ -504,9 +504,10 @@ async function run() {
   botSb.sandbox.updatePartnerSmartCta();
   botSb.sandbox.syncPartnerGmtPreviewBar();
   assert(
-    E['btn-pe-pin-toggle'].hidden === false &&
+    E['btn-pe-section-edit'].hidden === false &&
+    E['btn-pe-section-edit'].textContent === '✏️ 신청페이지 수정' &&
     E['btn-pe-smart-cta'].textContent === '이대로 세팅 요청하기',
-    '비수정(!isDirty): 하단 2버튼 [✏️ 화면 찍어 수정] + [이대로 세팅 요청하기] 병렬 노출'
+    '비수정(!isDirty): 하단 2버튼 [✏️ 신청페이지 수정] + [이대로 세팅 요청하기] 병렬 노출'
   );
   assert(E['pe-gmt-preview-bar-wrap'].hidden === false && E['pe-gmt-preview-bar'].hidden === false, '② 신청페이지에서 스마트폰 하단 베젤 노출');
 
@@ -523,33 +524,25 @@ async function run() {
   const dockSt = botSb.sandbox.syncPartnerGmtPreviewBarPosition();
   assert(dockSt === 'docked' && !E['pe-gmt-preview-bar-wrap'].classList.contains('is-floating-hidden'), '5단 하단 도킹 상태에서 스마트폰 하단 베젤 100% 표시');
 
-  // 하단 '✏️ 화면 찍어 수정' 클릭 -> Pin-Edit 모드 활성화
-  E['btn-pe-pin-toggle'].click();
-  assert(botSb.sandbox.PE_PIN_STATE.enabled === true, '#btn-pe-pin-toggle 클릭 시 즉시 Pin-Edit 모드 전환');
+  // 하단 '✏️ 신청페이지 수정' 클릭 -> 구역 수정 바텀시트 오픈
+  E['btn-pe-section-edit'].click();
+  assert(botSb.sandbox.PE_SHEET_STATE.open === true && E['pe-section-edit-sheet'].hidden === false, '#btn-pe-section-edit 클릭 시 즉시 구역 수정 바텀시트 오픈');
+  botSb.sandbox.closeSectionEditSheet();
 
   // 수정 발생 시 '수정 요청하기 (1곳)' 전환 (버튼에 1회 차감 미노출)
-  botSb.sandbox.recordPinEditChange('landing.admin_title', '수정된 타이틀', { label: '썸네일 제목', kind: 'text' });
+  botSb.sandbox.recordPinEditChange('landing.admin_title', '수정된 타이틀', { label: '기본 제목', kind: 'text' });
   assert(
     E['btn-pe-smart-cta'].textContent === '수정 요청하기 (1곳)' &&
     !E['btn-pe-smart-cta'].textContent.includes('1회 차감'),
-    '핀 수정 발생 시 메인 버튼 [수정 요청하기 (1곳)] 전환'
+    '수정 발생 시 메인 버튼 [수정 요청하기 (1곳)] 전환'
   );
   botSb.sandbox.undoPinEdit('landing.admin_title');
-  botSb.sandbox.togglePartnerPinEditMode(false);
 
-  // iframe 핀 탭 postMessage -> 미니 시트 오픈 검증
-  lbEmb.LB.setPartnerPinEditMode(true, {});
-  lbEmb.dispatchDocClick({
-    closest: sel => (sel === '[data-pin-target]' ? { getAttribute: k => ({ 'data-pin-target': 'landing.block3.title', 'data-pin-label': '3단 제목', 'data-pin-kind': 'text', 'data-pin-step': '3' }[k] || ''), cloneNode: () => ({ querySelectorAll: () => [], textContent: '3단계 안심 진료' }) } : null)
-  });
-  const pinTapMsg = lbEmb.postedToParent.find(m => m.msg && m.msg.type === 'GMT_PARTNER_PIN_TAP' && m.msg.targetKey === 'landing.block3.title');
-  assert(!!pinTapMsg, 'LandingBuilder 핀 모드에서 3단 제목 클릭 시 GMT_PARTNER_PIN_TAP 전송');
-  botSb.dispatchMessage('https://anoanong-bot.github.io', pinTapMsg.msg);
-  assert(
-    E['pe-pin-editor-sheet'].hidden === false && botSb.sandbox.PE_PIN_STATE.activeTargetKey === 'landing.block3.title',
-    'InterviewBot이 GMT_PARTNER_PIN_TAP 수신 즉시 하단 미니 수정 시트 오픈'
-  );
-  botSb.sandbox.closePinEditorSheet();
+  // LandingBuilder thumbOnly=1 실물 썸네일 미러 지원 검증
+  lbEmb.dispatchMessage('https://anoanong-bot.github.io', { type: 'GMT_PARTNER_PREVIEW_RENDER', campaign: camp, thumbOnly: true });
+  assert(lbEmb.LB.isThumbOnlyMode() === true, 'LandingBuilder embed가 thumbOnly=1 실물 썸네일 미러 모드를 정확히 지원');
+  lbEmb.dispatchMessage('https://anoanong-bot.github.io', { type: 'GMT_PARTNER_PREVIEW_RENDER', campaign: camp, thumbOnly: false, landingOnly: true });
+  assert(lbEmb.LB.isThumbOnlyMode() === false, 'LandingBuilder embed가 landingOnly=true 신청페이지 모드로 복귀');
 
   // [6] 보라색 CTA 클릭 -> 데모 카카오 1초 로그인 바텀시트 -> ③ 신청폼 이동
   botSb.sandbox.goPartnerSimStep('step2_landing');
@@ -582,7 +575,7 @@ async function run() {
   assert(!/AIzaSy[A-Za-z0-9_-]{20,}/.test(botHtml), 'InterviewBot.html 공개 파일 API 키 노출 0건');
   assert(!/gemini-(1\.5|2\.0|2\.5)(?!-[a-z0-9-]*image)/i.test(botHtml + lbHtml + engSrc), '구형 Gemini 1.5/2.0/2.5 텍스트 모델 참조 0건');
   assert(!/`/.test(readUtf8('Backend_Proxy.gs')) && !/`/.test(readUtf8('Sheet_ControlTower_Magnifier.gs')), '.gs 백틱 0건');
-  assert(lbHtml.includes('<small>V8.1</small>'), 'V7.5 badge');
+  assert(lbHtml.includes('<small>V8.2</small>'), 'V7.5 badge');
 
   logs.push('\n=== V7.4 SUMMARY: ' + pass + ' PASS / ' + fail + ' FAIL ===');
   console.log(logs.join('\n'));

@@ -693,8 +693,9 @@ async function run() {
   // Interactive experience: Pin-Edit toggle + editing updates Smart CTA
   assert(h.elMap['btn-pe-smart-cta'].textContent === '이대로 세팅 요청' || h.elMap['btn-pe-smart-cta'].textContent === '이대로 세팅 요청하기',
     'Initial Smart CTA matches target partner unedited draft state (이대로 세팅 요청하기)');
-  h.BOT.togglePartnerPinEditMode(true);
-  assert(h.BOT.PE_PIN_STATE.enabled === true, 'Admin can freely toggle Pin-Edit mode for inspection');
+  h.BOT.openSectionEditSheet({ step: 'step1_inflow' });
+  assert(h.BOT.PE_SHEET_STATE.open === true, 'Admin can freely open Section Edit Sheet for inspection');
+  h.BOT.closeSectionEditSheet();
   h.BOT.recordPinEditChange('landing.admin_title', '운영자 체험 수정 입력', { label: '썸네일 제목', kind: 'text' });
   assert(h.elMap['btn-pe-smart-cta'].textContent === '수정 요청하기 (1곳)',
     'Pin edit in admin preview updates Smart CTA to [수정 요청하기 (1곳)] without (1회 차감)');
@@ -743,8 +744,8 @@ async function run() {
   assert(!bannedRe.test(backendSrc) && !bannedRe.test(magnifierSrc) && !bannedRe.test(botHtml) && !bannedRe.test(lbHtml),
     'Zero forbidden words across Backend_Proxy.gs, Sheet_ControlTower_Magnifier.gs, InterviewBot.html, LandingBuilder.html');
   assert(!/AIza[0-9A-Za-z\-_]{30,}/.test(botHtml), 'Zero hardcoded Gemini API keys in public InterviewBot.html');
-  assert(lbHtml.includes('고마워톡 조종석 <small>V8.1</small>') &&
-    lbHtml.includes('🚀 V8.1 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'),
+  assert(lbHtml.includes('고마워톡 조종석 <small>V8.2</small>') &&
+    lbHtml.includes('🚀 V8.2 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'),
     'LandingBuilder.html cockpit version badge and secondary hint updated to V7.4');
 
   // Syntax check on Backend_Proxy.gs, Sheet_ControlTower_Magnifier.gs, InterviewBot.html inline script

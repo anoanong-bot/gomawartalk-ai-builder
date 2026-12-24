@@ -2059,3 +2059,33 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
   4. **조종석 `V8.1` 배지 동기화 & 전 24개 회귀 스위트 100% 통과:**
      - `LandingBuilder.html` 버전 배지 및 보조 안내 `V8.1` 갱신, `test_v62`~`test_v80` V8.1 규격 현행화.
      - 신규 `tests/test_v81_flow_sim_and_pin_edit.js` **41/41 PASS**, 전체 회귀 스위트(`test_v54` ~ `test_v81`) **24개 스위트 전원 PASS (0 FAIL)**, `.gs` 백틱 0건 · 금지어 0건 · 공개 파일 API 키 0건 · `gemini-3.8-flash` 유지 · V8 구문 검사 통과.
+
+
+## Section 68 — V8.2 프론트엔드 UX 완결 패치: 작업 이력 바 정렬/자동닫힘 · 실물 `#thumb` 미러 4탭 · 구역 수정 바텀시트 · ②↔③ 동일 모바일 프레임 · ④ 메시지 순차 타임워프 (`InterviewBot.html` · `LandingBuilder.html` · `engines/RagInterviewEngine.js` · `tests/test_v82_ux_polish_and_section_sheet.js`)
+- **동기화 일자:** 2026-12-24 (백엔드 분리 단독 패치: `Backend_Proxy.gs` · `Sheet_ControlTower_Magnifier.gs` · `Proposal.html` 3개 파일 `git diff` 0바이트 무변경 잠금 엄수)
+- **핵심 구현 내역 (5대 UX 수정 완결):**
+  1. **작업 이력 바(`#pe-team-actor-bar`) 최신순(내림차순) 정렬 · 제목 중복 제거 · 바깥 클릭 자동 닫힘 (`engines/RagInterviewEngine.js`, `InterviewBot.html`, `LandingBuilder.html`):**
+     - `PARTNER_EDIT.buildPartnerActorBarModel()`을 시간/단계 역순으로 정렬해 가장 최근 작업(예: `세팅 확정` ➔ `최근 수정` ➔ `최초 신청`)이 1행, `최초 신청`이 항상 최하단 행에 위치하도록 개편.
+     - 접힘 상태는 `최근 작업 · [역할 배지] 성함 (작업종류 · MM/DD HH:mm)` + `이력 ▾`, 펼침 상태는 상단 헤더를 **`작업 이력 (N건)`** + **`닫기 ▴`**로 전환하여 1행과의 문구 중복을 완전 제거.
+     - `#pe-team-actor-bar` 외부 클릭/터치(`document` `pointerdown`/`click`), 상단 드롭다운 단계 전환, 하단 수정 시트 오픈, `window` `blur`, 미리보기 iframe `GMT_PARTNER_IFRAME_INTERACT` `postMessage` 발생 시 즉시 자동 접힘(`closePartnerTeamActorBarIfOpen`).
+  2. **`① 고객 유입` 조종석 실제 `500×280` `#thumb` 미러링 & 심플 4탭(`카톡 | 블로그 | 인스타 | QR`) (`InterviewBot.html`, `LandingBuilder.html`):**
+     - 가짜 반투명 오버레이 썸네일(`.pe-inflow-thumb-overlay`) 폐기 ➔ `LandingBuilder.html?embed=partner_preview&thumbOnly=1` 모드 신설로 조종석의 실물 `#thumb`(원형 로고 패드, 브랜드 컬러 페더링 그라데이션, 빅타이틀, 크롭/워터마크 컷, `GMT_PARTNER_PREVIEW_RENDER` 실시간 반영)을 카드 폭에 무오차 미러링.
+     - 상단 1줄 가상 링크 바(`🔗 app.gomawartalk.co.kr/{채널슬러그}`) + 슬림 4분할 탭 **`카톡 | 블로그 | 인스타 | QR`** 구성(어느 탭에서든 카드·링크 클릭 시 `② 신청페이지` 이동):
+       - `카톡`(기본): `#B2C7DA` 채팅방 + 날짜 캡슐 + 우측 공유 카드(실물 `#thumb` 미러 + `admin_title`/`description`/파란 `app.gomawartalk.co.kr`) + 좌하단 `오전 10:00`.
+       - `블로그`: 상단 파란 밑줄 링크(`https://app.gomawartalk.co.kr/{slug}/content/campaign`) + 테두리 화이트 OG 카드(실물 `#thumb` 미러 + 초록 `app.gomawartalk.co.kr`).
+       - `인스타`: 썸네일 카드 미표시 ➔ 인스타 그라데이션 링 안의 파트너 실제 브랜드 로고(미등록 시 브랜드 컬러 이니셜 심볼) + 브랜드명 + 1줄 소개 + 파란 링크 아이콘 및 `app.gomawartalk.co.kr/...` 링크 1줄만 렌더링.
+       - `QR`: 파트너 브랜드 로고 + 브랜드명 + 타이틀 + 순수 클라이언트 SVG QR 미니 포스터(시안 체험용 안내 · `?edit=` 비노출).
+  3. **불안정한 '화면 찍어 수정(Pin-to-Edit)' 폐기 ➔ 사각지대 제로 「구역 수정 바텀시트(`#pe-section-edit-sheet`) + 번호 칩 바구니(`#pe-edit-chip-tray`)」 (`InterviewBot.html`, `LandingBuilder.html`):**
+     - 캔버스 점선 핀 찍기 UI(`#pe-pin-guide-bar`, `#btn-pe-pin-toggle`, `.is-pin-edit-mode`) 폐지 및 평소 화면을 100% 순수 고객 시뮬레이터로 유지.
+     - 하단 단일 수정 버튼(`#btn-pe-section-edit`)이 현재 단계에 따라 `✏️ 썸네일·제목 수정` / `✏️ 신청페이지 수정` / `✏️ 신청폼 수정` / `✏️ 메시지 수정`으로 자동 연동되며, 클릭 시 `#pe-section-edit-sheet`를 열어 해당 구역의 모든 필드·사진·30자 실시간 카운터·4단 배지 3중 경로·추천/요약 카드·TAG 보존 신청폼·알림톡 `#{변수}`(V7.6 줄바꿈 삭제 공백 보정 유지) 및 구역별 매니저 전달 메모(`🎨 아이콘·디자인 변경 요청`, `📝 문항 추가·삭제 요청`, `📝 이 메시지 변경 요청 메모`)를 누락 없이 제공.
+     - `[화면에 적용]` 클릭 시 `#thumb` 미러·`②` 신청페이지 iframe·`③` 신청폼·`④` 카톡 말풍선에 즉시 반영 및 번호 칩 바구니(`#pe-edit-chip-tray`: 클릭 시 해당 시트/입력칸 포커스, `×` 클릭 시 개별 원복 및 번호 재정렬) 유지. 하단 메인 버튼 `(1회 차감)` 미표기 원칙 및 `#pe-submit-confirm-modal` 내부 차감 고지 유지.
+  4. **`② 신청페이지` ↔ `③ 신청폼` 동일 모바일 프레임 UI 일체화 (`InterviewBot.html`):**
+     - `③ 신청폼`을 `② 신청페이지`와 완전히 동일한 `.pe-unified-phone-frame`(동일 폭·실버 테두리·라운드·상단 고마워톡 브랜드 바 `[로고] 브랜드명` + 우측 회색 프로필 아이콘)으로 통일하고, 흐린 신청페이지 배경 위 `rgba(15, 23, 42, 0.52)` 딤 오버레이 + 순정 화이트 신청폼 모달(`취소`/`제출하기`) 및 `이대로 신청 할까요?` 팝업이 자연스럽게 겹쳐 뜨도록 구현.
+  5. **`④ 메시지 시리즈` `IMMEDIATE` 엄격 분리 · 순차 타임워프 애니메이션 복구 · 실제 카톡 말풍선 구분 · 영문 상수/미치환 변수 제거 (`InterviewBot.html`, `engines/RagInterviewEngine.js`):**
+     - `PARTNER_EDIT.isImmediateSeriesMessage()`로 `tab4_interval_messages.sequence`의 `IMMEDIATE`/0분 즉시 발송을 **`⚡ 신청직후`**에만 배정하고 **`⏱ 간격발송`** 목록 및 배지 숫자 `(N)`에서 엄격 제외.
+     - `간격발송`·다회차 `날짜발송` 진입 시 전체를 한꺼번에 펼치지 않고, 회차별 타임워프 오버레이(`0.85s`) ➔ 말풍선 슬라이드 순차 누적 등장 ➔ `4.0s` 진행 게이지 & 하단 `[다음 메시지 보기 ▶]` ➔ 다음 회차 타임워프 흐름으로 재생(조작 시 Smart Pause + 우상단 `[전체 한눈에]` 토글 제공).
+     - `BRAND_CAROUSEL`(또는 멀티카드 2장 이상)만 가로 스와이프 캐로셀, `ALIMTALK`은 노란 `알림톡 도착`, 단일 광고(`FREE_FRIENDTALK` 등)는 `(광고) {채널명}` 단일 말풍선으로 구분 렌더링.
+     - `PARTNER_EDIT.formatPartnerTimingKorean()` 및 `renderAlimtalkPreviewText()`/`renderSimBubbleBody()`로 내부 영문 상수(`IMMEDIATE`, `AFTER_1_DAY`, `AFTER_3_DAYS_0900` 등) 0건 노출 및 `#{이름}`·`#{고객명}` ➔ `홍길동` 자동 치환 완결.
+  6. **조종석 `V8.2` 배지 동기화 & 전 25개 회귀 스위트 100% 통과:**
+     - `LandingBuilder.html` 상단 배지 및 보조 안내 `V8.2` 동기화, `test_v54`~`test_v81` 현행화, 신규 `tests/test_v82_ux_polish_and_section_sheet.js` **40/40 PASS**.
+     - 전체 회귀 스위트(`test_v54` ~ `test_v82`) **25개 스위트 전원 PASS (0 FAIL)**, 잠금 3개 파일 `git diff` 0바이트, 금지어 0건, 공개 파일 API 키 0건, 기본 모델 `gemini-3.8-flash` 유지, 전 파일 V8 구문 검사 통과.

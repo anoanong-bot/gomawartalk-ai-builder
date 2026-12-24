@@ -8586,14 +8586,17 @@
     var txt = String(templateBody || '');
     var vars = (varValues && typeof varValues === 'object') ? varValues : {};
     var fb = (sheetFallbacks && typeof sheetFallbacks === 'object') ? sheetFallbacks : {};
-    txt = txt.replace(/#\{이름\}/g, '홍길동');
+    var isDemoNameKey = function (k) {
+      return k === '이름' || k === '고객명' || k === '성함' || k === '신청자명' || k === '회원명' || k === '고객이름';
+    };
+    txt = txt.replace(/#\{\s*(?:이름|고객명|성함|신청자명|회원명|고객이름)\s*\}/g, '홍길동');
     txt = txt.replace(/#\{@([^}]+)\}/g, function (_, key) {
       var k = String(key || '').trim();
       return (fb[k] !== undefined && String(fb[k]).trim() !== '') ? String(fb[k]) : ('[' + k + ']');
     });
     txt = txt.replace(/#\{([^}]+)\}/g, function (_, key) {
       var k = String(key || '').trim();
-      if (k === '이름') return '홍길동';
+      if (isDemoNameKey(k)) return '홍길동';
       if (k.charAt(0) === '@') return '[' + k.slice(1) + ']';
       return (vars[k] !== undefined && String(vars[k]).trim() !== '') ? String(vars[k]) : ('[' + k + ']');
     });
@@ -9494,38 +9497,163 @@
 
   PARTNER_EDIT.buildPartnerActorBarModel = function (info) {
     var fixed = PARTNER_EDIT.resolveConsistentActorRoles(info);
-    var rows = [
-      { key: 'created', label: '최초 신청', entry: fixed.createdBy },
+    var stageOrder = { confirmed: 3, modified: 2, created: 1 };
+    var rawRows = [
+      { key: 'confirmed', label: '세팅 확정', entry: fixed.confirmedBy },
       { key: 'modified', label: '최근 수정', entry: fixed.lastModifiedBy },
-      { key: 'confirmed', label: '세팅 확정', entry: fixed.confirmedBy }
-    ].map(function (row) {
+      { key: 'created', label: '최초 신청', entry: fixed.createdBy }
+    ].filter(function (row) { return !!row.entry; }).map(function (row) {
       var e = row.entry;
+      var tsMs = peParseKstTimestampMs(e.at);
       return {
         key: row.key,
         label: row.label,
-        hasEntry: !!e,
-        role: e ? e.actorRole : '',
-        roleBadge: e ? (e.actorRole === '운영자' ? '🛡️ 운영자' : (e.actorRole === '관리자' ? '↳ 관리자' : '👑 마스터')) : '',
-        name: e ? e.actorName : (row.key === 'confirmed' ? '미확정' : '없음'),
-        time: e ? PARTNER_EDIT.formatActorShortDate(e.at) : ''
+        hasEntry: true,
+        role: e.actorRole,
+        roleBadge: e.actorRole === '운영자' ? '🛡️ 운영자' : (e.actorRole === '관리자' ? '↳ 관리자' : '👑 마스터'),
+        name: e.actorName,
+        time: PARTNER_EDIT.formatActorShortDate(e.at),
+        rawAt: String(e.at || ''),
+        tsMs: tsMs || 0
       };
     });
-    var latest = fixed.confirmedBy || fixed.lastModifiedBy || fixed.createdBy || null;
-    if (fixed.lastModifiedBy && fixed.confirmedBy) {
-      var mAt = String(fixed.lastModifiedBy.at || '');
-      var cAt = String(fixed.confirmedBy.at || '');
-      if (mAt && cAt && mAt > cAt) latest = fixed.lastModifiedBy;
-    }
+
+    // V8.2: 최신순(내림차순) 정렬 — 가장 최근 작업이 1행, '최초 신청(created)'은 항상 맨 아래 행
+    rawRows.sort(function (a, b) {
+      if (a.key === 'created' && b.key !== 'created') return 1;
+      if (b.key === 'created' && a.key !== 'created') return -1;
+      if (a.tsMs && b.tsMs && a.tsMs !== b.tsMs) return b.tsMs - a.tsMs;
+      if (a.rawAt && b.rawAt && a.rawAt !== b.rawAt) return b.rawAt.localeCompare(a.rawAt);
+      return (stageOrder[b.key] || 0) - (stageOrder[a.key] || 0);
+    });
+
+    var topRow = rawRows[0] || null;
     return {
-      hasAny: !!(fixed.createdBy || fixed.lastModifiedBy || fixed.confirmedBy),
-      latest: latest ? {
-        role: latest.actorRole,
-        roleBadge: latest.actorRole === '운영자' ? '🛡️ 운영자' : (latest.actorRole === '관리자' ? '↳ 관리자' : '👑 마스터'),
-        name: latest.actorName,
-        time: PARTNER_EDIT.formatActorShortDate(latest.at)
+      hasAny: rawRows.length > 0,
+      count: rawRows.length,
+      latest: topRow ? {
+        key: topRow.key,
+        actionLabel: topRow.label,
+        role: topRow.role,
+        roleBadge: topRow.roleBadge,
+        name: topRow.name,
+        time: topRow.time
       } : null,
-      rows: rows
+      rows: rawRows
     };
+  };
+
+  /* ── V8.2: 신청직후(IMMEDIATE) 분리 & 자연 한글 발송 시점 포매터 ── */
+  PARTNER_EDIT.isImmediateSeriesMessage = function (msg) {
+    if (!msg || typeof msg !== 'object') return false;
+    var raw = String(msg.timing || '').trim();
+    var upper = raw.toUpperCase();
+    if (upper === 'IMMEDIATE' || upper === 'INSTANT' || upper === 'NOW' || upper === 'AFTER_0_MIN' || upper === 'AFTER_0_DAYS' || upper === 'AFTER_0_DAY') {
+      return true;
+    }
+    if (/^(IMMEDIATE|INSTANT|AFTER_0_(?:MIN|MINUTES?|DAYS?|HOURS?)|0\s*(?:분|초|일|시간)?(?:\s*뒤|\s*후)?|즉시(?:\s*발송)?|신청\s*직후(?:\s*발송)?)$/i.test(raw)) {
+      return true;
+    }
+    if (msg.is_immediate === true) return true;
+    if (typeof msg.delay_minutes === 'number' && msg.delay_minutes === 0 && (!msg.delay_days || Number(msg.delay_days) === 0) && (!raw || /즉시|직후/i.test(raw))) {
+      return true;
+    }
+    return false;
+  };
+
+  PARTNER_EDIT.formatPartnerTimingKorean = function (timingRaw, scope, idx) {
+    var raw = String(timingRaw || '').trim();
+    var formatKoAmPm = function (hhNum, mmStr) {
+      var hh = Number(hhNum);
+      var mm = String(mmStr || '00').padStart(2, '0');
+      var h12 = hh % 12;
+      if (h12 === 0) h12 = 12;
+      var hPad = String(h12).padStart(2, '0');
+      return (hh < 12 ? '오전 ' : '오후 ') + hPad + ':' + mm;
+    };
+
+    if (scope === 'tab3' || scope === 'instant') return '신청 직후';
+    if (PARTNER_EDIT.isImmediateSeriesMessage({ timing: raw })) return '신청 직후';
+
+    // ISO / YYYY-MM-DD HH:mm 날짜 형식 (날짜발송)
+    var mIso = raw.match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})(?:[T\s]+(\d{1,2}):(\d{2}))?/);
+    if (mIso) {
+      var yy = parseInt(mIso[1], 10);
+      var mo = parseInt(mIso[2], 10);
+      var dd = parseInt(mIso[3], 10);
+      var daysKo = ['일', '월', '화', '수', '목', '금', '토'];
+      var dtObj = new Date(yy, mo - 1, dd);
+      var dow = isNaN(dtObj.getTime()) ? '' : ('(' + daysKo[dtObj.getDay()] + ')');
+      var datePart = mo + '월 ' + dd + '일' + dow;
+      if (mIso[4] !== undefined && mIso[5] !== undefined) {
+        return datePart + ' ' + formatKoAmPm(parseInt(mIso[4], 10), mIso[5]);
+      }
+      return datePart;
+    }
+
+    // AFTER_N_DAYS_HHMM / AFTER_N_DAY_HHMM
+    var mDayTime = raw.match(/^AFTER_(\d+)_DAYS?_(\d{2})(\d{2})$/i);
+    if (mDayTime) {
+      return parseInt(mDayTime[1], 10) + '일 뒤 · ' + formatKoAmPm(parseInt(mDayTime[2], 10), mDayTime[3]);
+    }
+    var mDay = raw.match(/^AFTER_(\d+)_DAYS?$/i);
+    if (mDay) {
+      return parseInt(mDay[1], 10) + '일 뒤';
+    }
+    var mMonthTime = raw.match(/^AFTER_(\d+)_MONTHS?_(\d{2})(\d{2})$/i);
+    if (mMonthTime) {
+      return parseInt(mMonthTime[1], 10) + '개월 뒤 · ' + formatKoAmPm(parseInt(mMonthTime[2], 10), mMonthTime[3]);
+    }
+    var mMonth = raw.match(/^AFTER_(\d+)_MONTHS?$/i);
+    if (mMonth) {
+      return parseInt(mMonth[1], 10) + '개월 뒤';
+    }
+    var mWeekTime = raw.match(/^AFTER_(\d+)_WEEKS?_(\d{2})(\d{2})$/i);
+    if (mWeekTime) {
+      return parseInt(mWeekTime[1], 10) + '주 뒤 · ' + formatKoAmPm(parseInt(mWeekTime[2], 10), mWeekTime[3]);
+    }
+    var mWeek = raw.match(/^AFTER_(\d+)_WEEKS?$/i);
+    if (mWeek) {
+      return parseInt(mWeek[1], 10) + '주 뒤';
+    }
+    var mHour = raw.match(/^AFTER_(\d+)_HOURS?$/i);
+    if (mHour) {
+      return parseInt(mHour[1], 10) + '시간 뒤';
+    }
+    var mMin = raw.match(/^AFTER_(\d+)_MIN(?:UTES?)?$/i);
+    if (mMin) {
+      return parseInt(mMin[1], 10) + '분 뒤';
+    }
+    if (scope === 'tab5' || scope === 'date') {
+      return raw ? raw : ('지정일 ' + ((Number(idx) || 0) + 1) + '회차');
+    }
+    // 내부 영문 상수(예: AFTER_..., DELAY_...)가 남지 않도록 안전 변환
+    if (/^[A-Z0-9_]+$/.test(raw)) {
+      var nMatch = raw.match(/(\d+)/);
+      return nMatch ? (nMatch[1] + '일 뒤') : (((Number(idx) || 0) + 1) + '회차 발송');
+    }
+    return raw || (((Number(idx) || 0) + 1) + '회차 발송');
+  };
+
+  PARTNER_EDIT.formatTimewarpHeading = function (timingRaw, scope, idx) {
+    var koTiming = PARTNER_EDIT.formatPartnerTimingKorean(timingRaw, scope, idx);
+    if (scope === 'tab5' || scope === 'date') {
+      return '🗓️ ' + koTiming;
+    }
+    var raw = String(timingRaw || '').trim();
+    var mDay = raw.match(/AFTER_(\d+)_DAYS?/i);
+    if (mDay) {
+      var dNum = parseInt(mDay[1], 10);
+      var lead = dNum === 1 ? '하루가 지났습니다' : (dNum + '일이 지났습니다');
+      return '🌙 ' + lead + ' · ' + koTiming.replace(' · ', ' ');
+    }
+    var mMonth = raw.match(/AFTER_(\d+)_MONTHS?/i);
+    if (mMonth) {
+      var mNum = parseInt(mMonth[1], 10);
+      var mLead = mNum === 1 ? '한 달이 지났습니다' : (mNum + '개월이 지났습니다');
+      return '🌙 ' + mLead + ' · ' + koTiming.replace(' · ', ' ');
+    }
+    return '🌙 시간이 지났습니다 · ' + koTiming.replace(' · ', ' ');
   };
 
   PARTNER_EDIT.buildActorSummaryLine = function (info, opts) {

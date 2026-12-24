@@ -1,33 +1,37 @@
 /**
  * Backend_Proxy.gs
- * [클라우드 보안 배관] 고마워톡 AI 캠페인 빌더 Google Apps Script 웹앱 백엔드 (V5.5 관제탑 ↔ 캠페인접수이력 양방향 워크플로우 & 전 시트 최신 날짜순 정렬)
+ * [클라우드 보안 배관] 고마워톡 AI 캠페인 빌더 Google Apps Script 웹앱 백엔드 (V8.3 런타임 최적화 · 안전 락 가드 · 통합 관제탑 워크플로우)
  *
  * 주요 기능:
- *   1) 통합 관제탑 시트 자동 초기화 & 무손실 V5.5 마이그레이션
- *      - setupV23ControlTowerSheet()        : 상단 모바일 리모컨(1~3행) + V5.5 심플 12열(+숨김 _SYS_META, 완료 체크박스 포함) + 전화번호 5열 틀고정 + 드롭다운 자동 세팅
- *      - migrateControlTowerToSimpleV5()    : 기존 V2.3(19열)/V5.4(12열)/V5.5(13열) 관제탑 및 캠페인접수이력을 백업 후 유실 없이 V5.5 12열(+숨김 _SYS_META) 구조로 자동 이관
- *      - archiveControlTowerRowToHistory()  : 관제탑 [완료] 체크 -> 세팅완료 전환 후 [캠페인접수이력] 이동 + 양 시트 최신 날짜순 정렬
- *      - restoreHistoryRowToControlTower()  : [캠페인접수이력] [관제탑 이동] 체크 -> 작업상태 복원 후 관제탑 복귀 + 양 시트 최신 날짜순 정렬
- *      - sortAndGroupControlTowerRows(sheet): 동일 채널 최신순 그룹핑 & 마스터(위) -> 관리자(아래) -> 동일 역할 내 최신순 정렬 + 양 시트 통합 PRO 합산 사용횟수 동기화
- *      - sortAllOperationalSheetsByLatestDate(): 스프레드시트 내 날짜/일시 보유 전 운영 시트 최신 날짜 최상단(내림차순) 정렬 통일
+ *   1) 통합 관제탑(파트너캠페인관제탑) ↔ 캠페인접수이력 양방향 워크플로우 & V8.3 고속 배치 시트 제어
+ *      - setupV23ControlTowerSheet()        : 상단 리모컨(1~3행) + 심플 12열(+숨김 _SYS_META) + 전화번호 5열 틀고정 + 4종 플랜 드롭다운(가망고객/Starter/PRO/운영자)
+ *      - migrateControlTowerToSimpleV5()    : 기존 V2.3/V5.4/V5.5 관제탑 및 캠페인접수이력 백업 후 무손실 V5.5 구조 이관
+ *      - archiveControlTowerRowToHistory()  : 관제탑 [완료] 체크 -> 세팅완료 전환 후 [캠페인접수이력] 이동 + 양 시트 최신순 정렬
+ *      - restoreHistoryRowToControlTower()  : [캠페인접수이력] [관제탑 이동] 체크 -> 작업상태 복원 후 관제탑 복귀 + 양 시트 최신순 정렬
+ *      - sortAndGroupControlTowerRows(sheet): 동일 채널 최신순 그룹핑 & 마스터->관리자 정렬 + 양 시트 PRO 합산 사용횟수 동기화 + ensureRangeDropdownsBatch_ 컬럼 일괄 서식
+ *      - prependRowBelowHeaderFast_()       : 과금장부/파트너제보함 2행 O(1) 단일 행 삽입 + 1행 다크 헤더 서식 상속 화이트 초기화
+ *      - sortAllOperationalSheetsByLatestDate(): 운영 전 시트 최신 날짜 최상단(내림차순) 정렬
  *
- *   2) doPost(e)
- *      - action === "verifyUserAndQuota" : 카카오싱크(인가코드/토큰) 검증 + 카톡 닉네임 저장 + PRO 채널 합산 10회 쿼터 검증 + 마스터->관리자 정렬
- *      - action === "verifyPartner"      : (V2.2 하위 호환) [승인파트너명단] 시트 선인증
- *      - action === "chat"               : 파트너 챗봇 AI 대화 프록시 (API 키 100% 서버 은닉, gemini-3.8-flash 기본 + 실시간 동적 모델 탐색 폴백)
- *      - action === "generate_image"     : 비주얼 슬롯 AI 이미지 생성 프록시 (imagen-4 / imagen-3 폴백)
- *      - action === "pinpoint_edit"      : 조종석(LandingBuilder.html) 탭별 핀셋 AI 수정 프록시
- *      - action === "submit_campaign"    : PRO 채널 합산 10회 검증 -> 드라이브 [파트너접수함] JSON 저장 -> 관제탑 시트 기록 & 정렬 -> 제안서 URL -> 구글 챗 알림
- *      - action === "confirm_proposal"   : Proposal.html 하단 무인 확정 폼 접수 (세팅상태="결제·세팅요청", 1회 수정메모 저장 + 정렬 + Google Chat 알림)
- *      - action === "report_issue"       : 우측 하단 플로팅 위젯 1초 제보 접수 ([파트너제보함] 9컬럼 자동 기록 + 유형 1·2 구글 챗 즉시 알림)
- *      - action === "lookup_partner"     : (V2.2 하위 호환) 파트너 시트 간편 조회
+ *   2) doPost(e) — 모든 시트 변경 액션에 LockService 미획득(locked === false) SERVER_BUSY 안전 차단 적용
+ *      - action === "verifyUserAndQuota"      : 카카오싱크 검증 + 전화번호 선차단 + Fast-Path 조회 + 채널 합산 쿼터(운영자 무제한) + 세션 토큰 발급
+ *      - action === "chat"                    : 파트너 AI 인터뷰 프록시 (API 키 서버 은닉, gemini-3.8-flash 기본 + /v1beta/models 동적 폴백 + 2-Track 과금/회로차단)
+ *      - action === "submit_campaign"         : 쿼터 검증 -> 드라이브 JSON 저장 -> 관제탑 기록·정렬 -> 작업자 귀속 -> 구글 챗 알림
+ *      - action === "confirm_proposal"        : 무인 세팅 확정 접수 (세팅상태="결제·세팅요청", 수정메모 저장 + 정렬 + 구글 챗 알림)
+ *      - action === "report_issue"            : 플로팅 제보·VIP 맞춤 견적 접수 ([파트너제보함] O(1) 상단 1행 삽입 + 긴급/VIP 구글 챗 알림)
+ *      - action === "save_cockpit_final"      : 조종석(LandingBuilder.html) 최종본 드라이브·관제탑 동기화 저장
+ *      - action === "list_partner_campaigns"  : 파트너/운영자 허브 캠페인 목록 및 실시간 작업자 역할(마스터/관리자/운영자) 조회
+ *      - action === "get_partner_campaign"    : 소유권 검증(비소유 운영자 읽기·체험 전용 통과) 후 캠페인 JSON 및 수정 정책 조회
+ *      - action === "submit_partner_revision" : 파트너 셀프 수정 diff 계산·드라이브 저장·시안 무료 3회/세팅 후 1회 차감·고속 행 동기화
+ *      - action === "request_admin_setting"   : 파트너 시안 확정 -> 세팅 요청 전환 및 담당자 알림
+ *      - action === "clone_partner_campaign"  : 기존 캠페인 사본 복제 (권한·쿼터 선검증 + 락 보호 + 시안검토중 초기화)
+ *      - action === "billing_stats" / "set_billing_config" / "log_blocked_free_visitor" / "record_client_image_usage" / "checkQuota"
+ *      - 하위 호환 프론트엔드 래퍼 유지: "verifyPartner", "generate_image", "pinpoint_edit"
  *
  *   3) doGet(e)
- *      - action === "ping"               : 서버 상태 헬스체크
- *      - action === "list"               : [파트너접수함] 최신 .json 목록 조회 (paidOnly=1 전달 시 유료 고객 전용 필터링)
- *      - action === "list_paid"          : 조종석(LandingBuilder.html) 전용 — 유료(Starter/PRO) 행 필터링 + _SYS_META 파일ID/수정메모 반환
- *      - action === "load"               : fileId 기준 캠페인 JSON 원문 로드 (조종석용)
- *      - action === "load_proposal"      : Proposal.html 전용 — 드라이브 JSON 로드 후 민감 개인정보 제거 후 반환
+ *      - action === "ping"                  : 서버 상태 헬스체크 (version: "V8.3-0")
+ *      - action === "list" / "list_paid"    : 조종석 유료(Starter/PRO/운영자) 캠페인 목록 (Fast-Path 관제탑 1회 읽기 + 이력 1회 결합)
+ *      - action === "load" / "load_proposal": 드라이브 캠페인 JSON 로드
+ *      - action === "list_partner_campaigns" / "get_partner_campaign" / "checkQuota" / "billing_stats" / "circuit_status"
  *
  * 주의: Apps Script 구문 안전성을 위해 백틱 문자를 절대 사용하지 않으며, 표준 큰따옴표(")와 + 문자열 결합만 사용합니다.
  */
@@ -39,7 +43,6 @@ var SHEET_NAME_HISTORY = "캠페인접수이력";
 var SHEET_NAME_REPORTS = "파트너제보함";
 var SHEET_NAME_BILLING = "AI토큰과금장부";
 var SHEET_NAME_APPROVED_PARTNERS = "승인파트너명단";
-var SHEET_NAME_PARTNERS = "파트너목록";
 var DEFAULT_GEMINI_MODEL = "models/gemini-3.8-flash";
 
 var TIER_LEAD = "가망고객";
@@ -76,7 +79,6 @@ var SETTING_STATUS_OPTIONS_V64 = [
   CONFIRM_REVISION_REQUESTED,
   CONFIRM_DONE
 ];
-var SETTING_STATUS_OPTIONS_V6 = SETTING_STATUS_OPTIONS_V64;
 var DRAFT_FREE_EDIT_LIMIT = 3;
 var FREE_EDIT_WINDOW_MS = 7 * 24 * 60 * 60 * 1000; // 레거시 호환 상수 (V6.4는 시안 3회 무료 -> 세팅 요청 확정 -> 이후 1회 차감)
 
@@ -147,9 +149,6 @@ var HISTORY_HEADERS_V5 = [
 var CONTROL_VISIBLE_COL_COUNT_V5 = 12;
 var CONTROL_TOTAL_COL_COUNT_V5 = 13;
 var CONTROL_SYS_META_HEADER = "_SYS_META";
-var CONTROL_DETAIL_HEADER = "상세보기";
-var CONTROL_COMPLETE_HEADER = "완료";
-var HISTORY_RESTORE_HEADER = "관제탑 이동";
 
 // 레거시 V2.3 헤더 목록 (마이그레이션 및 구 시트 하위 호환 참조용)
 var CONTROL_HEADERS_V23 = [
@@ -200,21 +199,7 @@ var HISTORY_HEADERS_V25 = [
   "고객수정메모"
 ];
 
-var HCOL_CREATED_AT = 0;
-var HCOL_KAKAO_ID = 1;
-var HCOL_REAL_NAME = 2;
-var HCOL_PHONE = 3;
-var HCOL_TIER = 4;
-var HCOL_ROUND = 5;
-var HCOL_INDUSTRY = 6;
-var HCOL_PROPOSAL_URL = 7;
-var HCOL_DRIVE_LINK = 8;
-var HCOL_FILE_ID = 9;
-var HCOL_CONFIRM_STATUS = 10;
-var HCOL_REVISION_MEMO = 11;
-
 var CONTROL_ROW_HEIGHT_PX = 36;
-var CONTROL_MAGNIFIER_HEADER = "상세보기";
 var CONTROL_MAGNIFIER_COL_WIDTH = 74;
 
 /* =========================================================================
@@ -233,6 +218,16 @@ function jsonResponse_(obj) {
   return ContentService
     .createTextOutput(JSON.stringify(obj))
     .setMimeType(ContentService.MimeType.JSON);
+}
+
+function buildServerBusyResponse_() {
+  var msg = "잠시 요청이 몰리고 있습니다. 2~3초 후 다시 시도해 주세요.";
+  return {
+    ok: false,
+    code: "SERVER_BUSY",
+    message: msg,
+    error: msg
+  };
 }
 
 function isValidDateObject_(val) {
@@ -2302,22 +2297,72 @@ function getOrInitControlSheet_() {
   return sheet;
 }
 
-function ensureRowDropdowns_(sheet, rowNumber) {
-  if (!sheet || !rowNumber) return;
-  var schema = getControlSchema_(sheet);
+/**
+ * [V8.3] 헤더(1행) 바로 아래(2행) O(1) 단일 행 삽입 헬퍼
+ *  - 기존 데이터 행이 없으면(lastRow < 2) 2행에 바로 기록
+ *  - insertRowBefore 지원 시 2행에 1행 삽입 후 1행 다크 헤더 서식 상속을 화이트 본문 서식으로 초기화 (전체 읽기/정렬 생략)
+ *  - insertRowBefore 미구현 테스트 모킹 환경에서는 기존 배열 prepend 폴백
+ */
+function prependRowBelowHeaderFast_(sheet, rowValues, colCount) {
+  if (!sheet || !Array.isArray(rowValues)) return -1;
+  var cols = (typeof colCount === "number" && colCount > 0) ? colCount : rowValues.length;
+  var lastRow = (typeof sheet.getLastRow === "function") ? sheet.getLastRow() : 1;
+
+  if (lastRow < 2) {
+    var firstRng = sheet.getRange(2, 1, 1, cols);
+    firstRng.setValues([rowValues]);
+    if (typeof firstRng.setBackground === "function") firstRng.setBackground("#FFFFFF");
+    if (typeof firstRng.setFontColor === "function") firstRng.setFontColor("#0F172A");
+    if (typeof firstRng.setFontWeight === "function") firstRng.setFontWeight("normal");
+    return 2;
+  }
+
+  if (typeof sheet.insertRowBefore === "function") {
+    sheet.insertRowBefore(2);
+    var topRng = sheet.getRange(2, 1, 1, cols);
+    topRng.setValues([rowValues]);
+    if (typeof topRng.setBackground === "function") topRng.setBackground("#FFFFFF");
+    if (typeof topRng.setFontColor === "function") topRng.setFontColor("#0F172A");
+    if (typeof topRng.setFontWeight === "function") topRng.setFontWeight("normal");
+    return 2;
+  }
+
+  var existingRows = sheet.getRange(2, 1, lastRow - 1, cols).getValues();
+  var combinedRows = [rowValues].concat(existingRows);
+  sheet.getRange(2, 1, combinedRows.length, cols).setValues(combinedRows);
+  return 2;
+}
+
+/**
+ * [V8.3] 연속된 numRows 범위에 텍스트 서식(@) 및 역할/플랜/세팅상태 드롭다운을 컬럼 단위 1회 일괄 적용
+ */
+function ensureRangeDropdownsBatch_(sheet, startRow, numRows, schemaOpt) {
+  if (!sheet || !startRow || !numRows || numRows < 1) return;
+  var schema = schemaOpt || getControlSchema_(sheet);
   var m = schema.map;
 
-  if (m.phone !== -1) sheet.getRange(rowNumber, m.phone + 1).setNumberFormat("@");
-  if (m.createdAt !== -1) sheet.getRange(rowNumber, m.createdAt + 1).setNumberFormat("@");
-  if (m.kakaoId !== -1) sheet.getRange(rowNumber, m.kakaoId + 1).setNumberFormat("@");
-  if (m.lastMonth !== -1) sheet.getRange(rowNumber, m.lastMonth + 1).setNumberFormat("@");
+  function setColTextFormat_(colZeroIdx) {
+    if (colZeroIdx === -1) return;
+    var rng = sheet.getRange(startRow, colZeroIdx + 1, numRows, 1);
+    if (rng && typeof rng.setNumberFormat === "function") {
+      rng.setNumberFormat("@");
+    }
+  }
+
+  setColTextFormat_(m.phone);
+  setColTextFormat_(m.createdAt);
+  setColTextFormat_(m.kakaoId);
+  setColTextFormat_(m.lastMonth);
 
   if (m.role !== -1) {
     var roleRule = SpreadsheetApp.newDataValidation()
       .requireValueInList([ROLE_DISPLAY_MASTER, ROLE_DISPLAY_ADMIN], true)
       .setAllowInvalid(true)
       .build();
-    sheet.getRange(rowNumber, m.role + 1).setDataValidation(roleRule);
+    var roleRng = sheet.getRange(startRow, m.role + 1, numRows, 1);
+    if (roleRng && typeof roleRng.setDataValidation === "function") {
+      roleRng.setDataValidation(roleRule);
+    }
   }
   if (m.plan !== -1) {
     var tierBuilder = SpreadsheetApp.newDataValidation()
@@ -2327,15 +2372,26 @@ function ensureRowDropdowns_(sheet, rowNumber) {
       tierBuilder.setHelpText("플랜을 선택하세요: 가망고객 / Starter / PRO / 운영자");
     }
     var tierRule = tierBuilder.build();
-    sheet.getRange(rowNumber, m.plan + 1).setDataValidation(tierRule);
+    var planRng = sheet.getRange(startRow, m.plan + 1, numRows, 1);
+    if (planRng && typeof planRng.setDataValidation === "function") {
+      planRng.setDataValidation(tierRule);
+    }
   }
   if (m.settingStatus !== -1) {
     var confirmRule = SpreadsheetApp.newDataValidation()
       .requireValueInList(SETTING_STATUS_OPTIONS_V64, true)
       .setAllowInvalid(true)
       .build();
-    sheet.getRange(rowNumber, m.settingStatus + 1).setDataValidation(confirmRule);
+    var statusRng = sheet.getRange(startRow, m.settingStatus + 1, numRows, 1);
+    if (statusRng && typeof statusRng.setDataValidation === "function") {
+      statusRng.setDataValidation(confirmRule);
+    }
   }
+}
+
+function ensureRowDropdowns_(sheet, rowNumber, schemaOpt) {
+  if (!sheet || !rowNumber) return;
+  ensureRangeDropdownsBatch_(sheet, rowNumber, 1, schemaOpt);
 }
 
 /**
@@ -2880,9 +2936,7 @@ function sortAndGroupControlTowerRows(sheetOpt, optsOpt) {
       }
     } catch (bgErr) {}
 
-    for (var dr = 0; dr < writtenCount; dr++) {
-      ensureRowDropdowns_(sheet, hRow + 1 + dr);
-    }
+    ensureRangeDropdownsBatch_(sheet, hRow + 1, writtenCount, schema);
     ensurePlanValidationV71_(sheet);
     applyPlanConditionalFormattingV71_(sheet, hRow + 1);
   }
@@ -3244,9 +3298,7 @@ function sortCampaignHistorySheet_(sheetOpt, optsOpt) {
     if (schema.map.moveToControl !== -1) {
       ensureCheckboxColumnRange_(sheet, hRow + 1, writtenCount, schema.map.moveToControl + 1);
     }
-    for (var dr = 0; dr < writtenCount; dr++) {
-      ensureRowDropdowns_(sheet, hRow + 1 + dr);
-    }
+    ensureRangeDropdownsBatch_(sheet, hRow + 1, writtenCount, schema);
     ensurePlanValidationV71_(sheet);
     applyPlanConditionalFormattingV71_(sheet, hRow + 1);
     if (schema.map.sysMeta !== -1 && typeof sheet.hideColumns === "function") {
@@ -3688,7 +3740,7 @@ function syncAllMemberProfilesToHistory_(ssOpt, controlSheetOpt) {
       channelKey: isUnassignedChannelKey_(normCk) ? "" : normCk,
       role: normRl,
       plan: normPl,
-      rawPlan: isAdminOpCand ? (effRawPl || PLAN_DISPLAY_PRO_ADMIN) : "",
+      rawPlan: isAdminOpCand ? (effRawPl || PLAN_DISPLAY_ADMIN) : "",
       isAdminOperator: isAdminOpCand
     });
   }
@@ -4505,7 +4557,7 @@ function doGet(e) {
       return jsonResponse_({
         ok: true,
         service: "Gomawartalk Backend_Proxy",
-        version: "V4.6-0",
+        version: "V8.3-0",
         defaultModel: DEFAULT_GEMINI_MODEL,
         currentMonth: getCurrentYearMonth_(),
         webhookConfigured: !!getGoogleChatWebhookUrl_(),
@@ -4614,10 +4666,6 @@ function doPost(e) {
 
     if (action === "report_issue") {
       return jsonResponse_(handleReportIssue_(body));
-    }
-
-    if (action === "lookup_partner") {
-      return jsonResponse_(handleLookupPartner_(body));
     }
 
     if (action === "billing_stats" || action === "get_billing_stats") {
@@ -4951,63 +4999,6 @@ function isValidPhoneForMatch_(normPhone) {
   return true;
 }
 
-function getOrCreateHistorySheet_() {
-  return ensureCampaignHistorySheet_(getControlSpreadsheet_());
-}
-
-function appendCampaignHistoryRow_(entry) {
-  try {
-    var hSheet = ensureCampaignHistorySheet_(getControlSpreadsheet_());
-    if (!hSheet) return -1;
-    var hSchema = getControlSchema_(hSheet);
-    var rowNum = Math.max(hSchema.headerRow + 1, hSheet.getLastRow() + 1);
-    var nowMs = new Date().getTime();
-    var rec = {
-      rowNum: rowNum,
-      channelName: String(entry.channelName || ""),
-      channelId: String(entry.channelId || ""),
-      channelKey: normalizeChannelKey_(entry.channelName || "", entry.channelId || ""),
-      role: normalizeRole_(entry.role || ROLE_MASTER, entry.tier),
-      realName: String(entry.realName || ""),
-      kakaoNickname: String(entry.kakaoNickname || ""),
-      phone: normalizePhone_(entry.phone || ""),
-      plan: normalizeTier_(entry.tier),
-      personalTotalUsed: Number(entry.round) || 1,
-      personalMonthlyUsed: 1,
-      activeMonth: normalizeYearMonth_(entry.createdAt || "") || getCurrentYearMonth_(),
-      settingStatus: String(entry.confirmStatus || CONFIRM_DONE),
-      createdAt: formatCellTimestamp_(entry.createdAt || getShortNowDisplay_()),
-      createdAtMs: nowMs,
-      registeredAt: formatCellTimestamp_(entry.createdAt || getShortNowDisplay_()),
-      note: String(entry.note || ""),
-      kakaoId: String(entry.kakaoUserId || ""),
-      industry: String(entry.industry || ""),
-      fileId: String(entry.fileId || ""),
-      driveLink: String(entry.driveLink || ""),
-      proposalUrl: String(entry.proposalUrl || ""),
-      revisionMemo: String(entry.revisionMemo || ""),
-      campaignSummary: String(entry.campaignSummary || ""),
-      appliedQuestions: String(entry.appliedQuestions || ""),
-      appliedTags: String(entry.appliedTags || ""),
-      partnerRequest: String(entry.partnerRequest || entry.revisionMemo || ""),
-      statusLog: String(entry.statusLog || ""),
-      v55RowMode: entry.fileId ? "CAMPAIGN" : "LEGACY",
-      legacyMonthlyBonus: 0,
-      legacyTotalBonus: 0,
-      legacyBonusMonth: ""
-    };
-    var rowVals = serializeControlRow_(rec, hSchema);
-    hSheet.getRange(rowNum, 1, 1, hSchema.colCount).setValues([rowVals]);
-    ensureRowDropdowns_(hSheet, rowNum);
-    enforceCompactControlTowerRow_(hSheet, rowNum);
-    sortCampaignHistorySheet_(hSheet);
-    return rowNum;
-  } catch (err) {
-    Logger.log("[appendCampaignHistoryRow_ Warning] " + err);
-    return -1;
-  }
-}
-
 /* =========================================================================
  * [V5.5] 중복 행 안전 정리 (다중 캠페인 개별 보존: 서로 다른 fileId 행은 절대 병합하지 않음!)
  *  - 동일 fileId 완전 중복 행 또는 동일인의 빈(fileId 공백) 유령 로그인 중복 행만 정리
@@ -5059,14 +5050,12 @@ function deduplicateControlTowerRows_(sheet, headerRow) {
       var keepRec = items[0];
       var merged = JSON.parse(JSON.stringify(items[items.length - 1]));
       var bestTier = TIER_LEAD;
-      var bestRawPlan = "";
       var hasAdminOp = false;
       for (var k = 0; k < items.length; k++) {
         var r = items[k];
         if (tierRank_(r.plan) > tierRank_(bestTier)) bestTier = r.plan;
-        if (r.isAdminOperator || isAdminPlanLabel_(r.rawPlan)) {
+        if (r.isAdminOperator || isOperatorTier_(r.plan) || isAdminPlanLabel_(r.rawPlan)) {
           hasAdminOp = true;
-          if (cellToCleanString_(r.rawPlan)) bestRawPlan = cellToCleanString_(r.rawPlan);
         }
         if (r.kakaoId && !merged.kakaoId) merged.kakaoId = r.kakaoId;
         if (r.realName && (!merged.realName || merged.realName === "고객님")) merged.realName = r.realName;
@@ -5077,15 +5066,15 @@ function deduplicateControlTowerRows_(sheet, headerRow) {
         if (r.personalTotalUsed > merged.personalTotalUsed) merged.personalTotalUsed = r.personalTotalUsed;
         if (r.personalMonthlyUsed > merged.personalMonthlyUsed) merged.personalMonthlyUsed = r.personalMonthlyUsed;
       }
-      merged.plan = hasAdminOp ? TIER_PRO : bestTier;
-      merged.rawPlan = hasAdminOp ? (bestRawPlan || PLAN_DISPLAY_PRO_ADMIN) : "";
+      merged.plan = hasAdminOp ? TIER_OPERATOR : bestTier;
+      merged.rawPlan = hasAdminOp ? PLAN_DISPLAY_ADMIN : "";
       merged.isAdminOperator = hasAdminOp;
       merged.role = normalizeRole_(merged.role, merged.plan);
       merged.channelKey = normalizeChannelKey_(merged.channelName, merged.channelId);
 
       var serialized = serializeControlRow_(merged, schema);
       sheet.getRange(keepRec.rowNum, 1, 1, schema.colCount).setValues([serialized]);
-      ensureRowDropdowns_(sheet, keepRec.rowNum);
+      ensureRowDropdowns_(sheet, keepRec.rowNum, schema);
       enforceCompactControlTowerRow_(sheet, keepRec.rowNum);
 
       for (var d = 1; d < items.length; d++) {
@@ -5505,6 +5494,9 @@ function verifyUserAndQuota(body) {
   // 3) [V6.1.1 Fast-Path] 관제탑 + 캠페인접수이력 1회 읽기, 변경 없음 시 시트 쓰기/서식/정렬 완전 생략
   var lock = LockService.getScriptLock();
   var locked = lock.tryLock(10000);
+  if (locked === false) {
+    return buildServerBusyResponse_();
+  }
   try {
     var sheet = getOrInitControlSheet_();
     if (!sheet) {
@@ -6031,10 +6023,16 @@ function listPaidCampaigns_() {
     };
   }
 
-  var headerRow = detectControlHeaderRow_(sheet);
-  deduplicateControlTowerRows_(sheet, headerRow);
-  var loaded = readAllControlRecords_(sheet, getControlSchema_(sheet, headerRow));
-  var records = loaded.records;
+  // [V8.3 Fast-Path] 관제탑 1회 읽기 -> 중복 존재 시에만 정리 후 재읽기 + 캠페인접수이력 1회 결합 (3중 읽기 제거)
+  var isV5HeaderReady = isV5SheetHeaderReady_(sheet, CONTROL_HEADERS_V5, 4);
+  var headerRow = isV5HeaderReady ? 4 : detectControlHeaderRow_(sheet);
+  var schema = isV5HeaderReady ? buildFixedV5Schema_(4, false) : getControlSchema_(sheet, headerRow);
+  var cLoaded = readAllControlRecords_(sheet, schema, "CONTROL");
+  if (hasDuplicateControlRecords_(cLoaded.records)) {
+    deduplicateControlTowerRows_(sheet, headerRow);
+    cLoaded = readAllControlRecords_(sheet, schema, "CONTROL");
+  }
+  var records = cLoaded.records;
   if (records.length === 0) {
     return {
       ok: true,
@@ -6064,9 +6062,10 @@ function listPaidCampaigns_() {
 
   var currentMonth = getCurrentYearMonth_();
   var ss = (typeof sheet.getParent === "function") ? (sheet.getParent() || getControlSpreadsheet_()) : getControlSpreadsheet_();
-  var combined = readCombinedControlAndHistoryRecords_(ss, sheet);
-  var usageState = computeCombinedUserAndChannelUsage_(combined.combinedRecords, currentMonth);
-  var memberRoleDir = buildMemberRoleDirectory_(combined.combinedRecords);
+  var hLoaded = readAllHistoryRecords_(ss);
+  var combinedRecords = records.concat(hLoaded.records || []);
+  var usageState = computeCombinedUserAndChannelUsage_(combinedRecords, currentMonth);
+  var memberRoleDir = buildMemberRoleDirectory_(combinedRecords);
   var chUsageMap = usageState.byChannel;
   var paidList = [];
 
@@ -6334,7 +6333,7 @@ function extractCampaignBusinessMeta_(payload) {
 /* =========================================================================
  * 5. 캠페인 접수 처리: PRO 채널 합산 10회 강제 검증 -> 드라이브 저장 -> 시트 기록 & 정렬 -> 알림
  * ========================================================================= */
-function handleSubmitCampaign_(body) {
+function handleSubmitCampaign_(body, internalOpts) {
   var req = body || {};
   var payload = req.payload ? req.payload : req;
   var partner = payload.partner_info || {};
@@ -6386,8 +6385,12 @@ function handleSubmitCampaign_(body) {
   var tsDisplay = Utilities.formatDate(now, "Asia/Seoul", "yyyy-MM-dd HH:mm:ss");
   var currentMonth = getCurrentYearMonth_();
 
-  var lock = LockService.getScriptLock();
-  var locked = lock.tryLock(10000);
+  var skipLock = !!(internalOpts && internalOpts.skipLock === true);
+  var lock = skipLock ? null : LockService.getScriptLock();
+  var locked = skipLock ? false : lock.tryLock(10000);
+  if (!skipLock && locked === false) {
+    return buildServerBusyResponse_();
+  }
   var savedFile = null;
   var fileName = "";
   var proposalUrl = "";
@@ -6698,7 +6701,7 @@ function handleSubmitCampaign_(body) {
 
     updatedQuota = evaluateQuota_(userTier, finalTotalUsed, finalMonthlyUsed, currentMonth, currentMonth, postChannelCtx);
   } finally {
-    if (locked) {
+    if (locked && lock) {
       lock.releaseLock();
     }
   }
@@ -6758,6 +6761,9 @@ function handleConfirmProposal_(body) {
 
   var lock = LockService.getScriptLock();
   var locked = lock.tryLock(10000);
+  if (locked === false) {
+    return buildServerBusyResponse_();
+  }
   try {
     var sheet = getOrInitControlSheet_();
     if (!sheet) {
@@ -7223,15 +7229,8 @@ function handleReportIssue_(body) {
         blackboxJsonStr,
         "접수"
       ];
-      var existingLast = rSheet.getLastRow();
-      var existingRows = (existingLast >= 2)
-        ? rSheet.getRange(2, 1, existingLast - 1, REPORT_HEADERS_V25.length).getValues()
-        : [];
-      var combinedReportRows = [rowValues].concat(existingRows);
-      rSheet.getRange(2, 1, combinedReportRows.length, REPORT_HEADERS_V25.length).setValues(combinedReportRows);
-      sortSheetByLatestDateDesc_(rSheet);
-      rowNumber = 2;
-      sheetSaved = true;
+      rowNumber = prependRowBelowHeaderFast_(rSheet, rowValues, REPORT_HEADERS_V25.length);
+      sheetSaved = (rowNumber > 0);
     }
   } catch (sheetErr) {
     Logger.log("[handleReportIssue_ Sheet Warning] " + sheetErr);
@@ -7298,47 +7297,7 @@ function handleReportIssue_(body) {
 }
 
 /* =========================================================================
- * 8. V2.2 하위 호환: 파트너 시트 간편 조회
- * ========================================================================= */
-function handleLookupPartner_(body) {
-  var name = String(body.owner_name || "").trim();
-  var phone = normalizePhone_(body.phone || "");
-  try {
-    var ss = getControlSpreadsheet_();
-    var sheet = ss ? (ss.getSheetByName(SHEET_NAME_APPROVED_PARTNERS) || ss.getSheetByName(SHEET_NAME_PARTNERS)) : null;
-    if (sheet) {
-      var rows = sheet.getDataRange().getValues();
-      for (var i = 1; i < rows.length; i++) {
-        var rPhone = normalizePhone_(rows[i][2] || rows[i][1] || "");
-        if ((phone && rPhone === phone) || (name && String(rows[i][1] || rows[i][0]).trim() === name)) {
-          return {
-            ok: true,
-            found: true,
-            owner_name: rows[i][1] || rows[i][0],
-            phone: rPhone,
-            channel_name: rows[i][0] || rows[i][2],
-            channel_id_num: String(rows[i][3] || ""),
-            current_plan: "STARTER"
-          };
-        }
-      }
-    }
-  } catch (err) {
-    Logger.log("[lookup_partner] " + err);
-  }
-  return {
-    ok: true,
-    found: false,
-    owner_name: name,
-    phone: body.phone || "",
-    channel_name: name ? (name + " 채널") : "신규 파트너 채널",
-    channel_id_num: "",
-    current_plan: "STARTER"
-  };
-}
-
-/* =========================================================================
- * 9. Gemini API 프록시 (gemini-3.8-flash 기본 + 실시간 /v1beta/models 다중 폴백 & 캐시)
+ * 8. Gemini API 프록시 (gemini-3.8-flash 기본 + 실시간 /v1beta/models 다중 폴백 & 캐시)
  * ========================================================================= */
 function fetchAvailableGeminiModels_(apiKey) {
   var url = "https://generativelanguage.googleapis.com/v1beta/models?key=" + encodeURIComponent(apiKey);
@@ -7374,11 +7333,6 @@ function fetchAvailableGeminiModels_(apiKey) {
   });
 
   return candidates.length ? candidates : [DEFAULT_GEMINI_MODEL];
-}
-
-function fetchAvailableGeminiModel_(apiKey) {
-  var list = fetchAvailableGeminiModels_(apiKey);
-  return list.length ? list[0] : DEFAULT_GEMINI_MODEL;
 }
 
 function extractGeminiResponseText_(parsed) {
@@ -7526,11 +7480,6 @@ function callGeminiWithUsage_(promptText, systemPrompt, temperature, maxTokens, 
     );
   }
   throw new Error("Gemini API 오류 (HTTP " + lastCode + "): " + String(lastText || "").slice(0, 200));
-}
-
-function callGemini_(promptText, systemPrompt, temperature, maxTokens, responseMimeType, thinkingBudget) {
-  var result = callGeminiWithUsage_(promptText, systemPrompt, temperature, maxTokens, responseMimeType, thinkingBudget);
-  return result.text;
 }
 
 function enforceKoreanImagePrompt_(rawPrompt, slotRole) {
@@ -8286,13 +8235,7 @@ function recordBillingUsage_(entry) {
           costObj.usd,
           costObj.krw
         ];
-        var bLast = bSheet.getLastRow();
-        var existingBilling = (bLast >= 2)
-          ? bSheet.getRange(2, 1, bLast - 1, BILLING_HEADERS_V45.length).getValues()
-          : [];
-        var allBillingRows = [newBillingRow].concat(existingBilling);
-        bSheet.getRange(2, 1, allBillingRows.length, BILLING_HEADERS_V45.length).setValues(allBillingRows);
-        sortSheetByLatestDateDesc_(bSheet);
+        prependRowBelowHeaderFast_(bSheet, newBillingRow, BILLING_HEADERS_V45.length);
       }
     } catch (sheetErr) {
       Logger.log("[recordBillingUsage_ Sheet Warning] " + sheetErr);
@@ -9630,6 +9573,9 @@ function handleSaveCockpitFinal_(body) {
 
   var lock = LockService.getScriptLock();
   var locked = lock.tryLock(10000);
+  if (locked === false) {
+    return buildServerBusyResponse_();
+  }
   try {
     var createdNewFile = false;
     var driveUrl = "";
@@ -10121,6 +10067,9 @@ function handleSubmitPartnerRevision_(body) {
 
   var lock = LockService.getScriptLock();
   var locked = lock.tryLock(8000);
+  if (locked === false) {
+    return buildServerBusyResponse_();
+  }
   var pendingChatMsg = "";
   var finalResponse = null;
 
@@ -10443,6 +10392,9 @@ function handleRequestAdminSetting_(body) {
 
   var lock = LockService.getScriptLock();
   var locked = lock.tryLock(8000);
+  if (locked === false) {
+    return buildServerBusyResponse_();
+  }
   var pendingChatMsg = "";
   var finalResponse = null;
 
@@ -10669,7 +10621,14 @@ function handleClonePartnerCampaign_(body) {
     return { ok: false, code: "INVALID_PARAM", message: "복제할 원본 캠페인 sourceFileId가 필요합니다.", error: "복제할 원본 캠페인 sourceFileId가 필요합니다." };
   }
 
-  var currentMonth = getCurrentYearMonth_();
+  var lock = LockService.getScriptLock();
+  var locked = lock.tryLock(8000);
+  if (locked === false) {
+    return buildServerBusyResponse_();
+  }
+
+  try {
+    var currentMonth = getCurrentYearMonth_();
   var cSheet = getOrInitControlSheet_();
   var ss = (cSheet && typeof cSheet.getParent === "function") ? (cSheet.getParent() || getControlSpreadsheet_()) : getControlSpreadsheet_();
   var caller = resolveCallerContextFromSheets_(ss, cSheet, callerAuth, currentMonth);
@@ -10786,7 +10745,7 @@ function handleClonePartnerCampaign_(body) {
     forceDraftReviewStatus: true,
     minCreatedAtMs: found.record.createdAtMs || 0,
     payload: clonedPayload
-  });
+  }, { skipLock: true });
 
   if (submitRes && submitRes.ok) {
     var newFileId = submitRes.fileId;
@@ -10855,4 +10814,9 @@ function handleClonePartnerCampaign_(body) {
     submitRes.campaign = clonedCard;
   }
   return submitRes;
+  } finally {
+    if (locked) {
+      lock.releaseLock();
+    }
+  }
 }

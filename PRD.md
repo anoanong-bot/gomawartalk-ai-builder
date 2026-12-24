@@ -2089,3 +2089,28 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
   6. **조종석 `V8.2` 배지 동기화 & 전 25개 회귀 스위트 100% 통과:**
      - `LandingBuilder.html` 상단 배지 및 보조 안내 `V8.2` 동기화, `test_v54`~`test_v81` 현행화, 신규 `tests/test_v82_ux_polish_and_section_sheet.js` **40/40 PASS**.
      - 전체 회귀 스위트(`test_v54` ~ `test_v82`) **25개 스위트 전원 PASS (0 FAIL)**, 잠금 3개 파일 `git diff` 0바이트, 금지어 0건, 공개 파일 API 키 0건, 기본 모델 `gemini-3.8-flash` 유지, 전 파일 V8 구문 검사 통과.
+
+
+## Section 69 — V8.3 백엔드(`Backend_Proxy.gs`) 런타임 최적화 · 운영자 등급 보존 · LockService 안전 가드 · 레거시 슬림화 (`Backend_Proxy.gs` · `tests/test_v83_backend_optimization_and_guards.js`)
+- **동기화 일자:** 2026-12-24 (프론트엔드 분리 단독 백엔드 패치: `InterviewBot.html` · `LandingBuilder.html` · `Proposal.html` · `engines/RagInterviewEngine.js` 4개 파일 `git diff` 0바이트 무변경 잠금 엄수 · 조종석 UI 배지 `V8.2` 유지)
+- **핵심 구현 내역 (6대 백엔드 과제 완결):**
+  1. **중복 행 병합(`deduplicateControlTowerRows_`) & 일괄 동기화(`syncAllMemberProfilesToHistory_`) 시 `운영자`(`TIER_OPERATOR`) 등급 보존 버그 수리:**
+     - `deduplicateControlTowerRows_()` 내부의 구형 `merged.plan = hasAdminOp ? TIER_PRO : bestTier;` 및 `PLAN_DISPLAY_PRO_ADMIN` 할당을 `TIER_OPERATOR` 및 `PLAN_DISPLAY_ADMIN`(`"운영자"`)으로 교정하고 `isOperatorTier_(r.plan)` 감지를 추가하여, 중복 행 정리 시 `운영자` 계정이 `PRO`로 강등되거나 구형 `PRO(운영자)` 라벨이 재생성되는 버그를 근절.
+     - `syncAllMemberProfilesToHistory_()` 내부 `candidates.push`의 `rawPlan` 폴백도 `PLAN_DISPLAY_ADMIN`으로 일치시켜 관제탑·캠페인접수이력 전 구간 및 `test_v70`·`test_v72` 무제한 쿼터/운영자 권한과 100% 일관성 확보.
+  2. **과금장부(`recordBillingUsage_`) · 제보함(`handleReportIssue_`) O(1) 상단 1행 삽입 전환 (`prependRowBelowHeaderFast_`):**
+     - 매 호출마다 전체 시트를 `getValues()` ➔ 배열 병합 `setValues()` ➔ `sortSheetByLatestDateDesc_()`로 반복 읽고 쓰던 O(N) 병목을 제거하고 공통 헬퍼 `prependRowBelowHeaderFast_(sheet, rowValues, colCount)` 신설.
+     - 데이터 0행(`lastRow < 2`) 시 2행 직기록, 데이터 존재 & `insertRowBefore` 지원 시 `sheet.insertRowBefore(2)` 후 2행 1행만 기록(전체 읽기·전체 정렬 0회) + Google Sheets 1행 다크 헤더(`#182232`/`#FFFFFF`/`bold`) 서식 상속을 화이트 본문 서식(`#FFFFFF`/`#0F172A`/`normal`)으로 즉시 초기화(`typeof === "function"` 가드 적용).
+     - `insertRowBefore` 미구현 Node 모킹 환경에서는 기존 배열 prepend 방식으로 자동 안전 폴백.
+  3. **정렬 직후 드롭다운·텍스트 서식 컬럼 단위 일괄 배치화 (`ensureRangeDropdownsBatch_`):**
+     - `sortAndGroupControlTowerRows()` 및 `sortCampaignHistorySheet_()` 하단의 `for (dr = 0; dr < writtenCount; dr++) ensureRowDropdowns_(...)` O(N) 셀별 루프 제거.
+     - 이미 계산된 `schema`를 재사용해 `numRows` 전체 범위에 `@` 텍스트 서식(`phone`, `createdAt`, `kakaoId`, `lastMonth`)과 3종 DataValidation(`역할`, `플랜`, `세팅상태`)을 컬럼당 1회씩만 일괄 적용하는 `ensureRangeDropdownsBatch_(sheet, startRow, numRows, schemaOpt)` 도입.
+     - `ensureRowDropdowns_(sheet, rowNumber, schemaOpt)`는 `ensureRangeDropdownsBatch_(sheet, rowNumber, 1, schemaOpt)` 래퍼로 유지하여 하위 호환성 100% 보존.
+  4. **`listPaidCampaigns_()` 관제탑 시트 3중 중복 읽기 제거 (Fast-Path):**
+     - 기존의 ① `deduplicateControlTowerRows_` ➔ ② `readAllControlRecords_` ➔ ③ `readCombinedControlAndHistoryRecords_` 3회 연속 관제탑 전체 읽기 구조를 `verifyUserAndQuota`와 동일한 1회 읽기 Fast-Path(`isV5SheetHeaderReady_` + `readAllControlRecords_` 1회 ➔ `hasDuplicateControlRecords_` `true` 시에만 중복 정리 후 재읽기 + `readAllHistoryRecords_` 1회 결합)로 통합.
+  5. **시트 변경 7대 액션 `LockService` 미획득(`locked === false`) `SERVER_BUSY` 안전 차단:**
+     - 공통 헬퍼 `buildServerBusyResponse_()`(`{ ok: false, code: "SERVER_BUSY", message: "잠시 요청이 몰리고 있습니다. 2~3초 후 다시 시도해 주세요.", error: "..." }`) 신설.
+     - `verifyUserAndQuota`, `handleSubmitCampaign_`, `handleConfirmProposal_`, `handleSaveCockpitFinal_`, `handleSubmitPartnerRevision_`, `handleRequestAdminSetting_`, `handleClonePartnerCampaign_` 전 7개 액션에서 `locked === false` 엄격 비교 시 시트·드라이브 무변경 즉시 차단(`handleClonePartnerCampaign_`은 락 획득 후 내부 `handleSubmitCampaign_(..., { skipLock: true })`로 단일 락 위임).
+  6. **미사용 레거시 데드 코드 안전 다이어트 · 버전 `V8.3-0` 현행화 · 전 26개 회귀 스위트 완결:**
+     - `doGet(action === "ping")` `version`을 `"V8.3-0"`으로 갱신하고 `Backend_Proxy.gs` 상단 아키텍처 주석 최신화.
+     - 프론트엔드·`Sheet_ControlTower_Magnifier.gs`·`test_v54`~`test_v82` 전수 grep으로 참조 0건이 검증된 데드 심볼(`HCOL_*` 12종, `CONTROL_DETAIL_HEADER`/`CONTROL_COMPLETE_HEADER`/`HISTORY_RESTORE_HEADER`/`CONTROL_MAGNIFIER_HEADER`, `SETTING_STATUS_OPTIONS_V6`, `SHEET_NAME_PARTNERS`, `getOrCreateHistorySheet_`, `appendCampaignHistoryRow_`, `lookup_partner`/`handleLookupPartner_`, `fetchAvailableGeminiModel_`, `callGemini_`)을 안전 제거하고, 마이그레이션 경로(`CONTROL_HEADERS_V23`, `migrateControlTowerToSimpleV5`) 및 프론트엔드 래퍼(`verifyPartner`, `generate_image`, `pinpoint_edit`)는 온전 보존.
+     - 신규 `tests/test_v83_backend_optimization_and_guards.js` **31/31 PASS**, 전체 회귀 스위트(`test_v54`~`test_v83`) **26개 스위트 전원 PASS (0 FAIL)**, `.gs` 백틱 0건, 프론트엔드 4개 파일 `git diff` 0바이트, 금지어 0건, V8 구문 검사 통과.

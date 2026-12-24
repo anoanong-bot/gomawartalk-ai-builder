@@ -4,7 +4,7 @@
  * V8.7 Frontend-Only Complete Repair — Real Headless Chrome CDP Pixel & Coordinate Verification Suite
  * ---------------------------------------------------------------------------
  * [0] Static Integrity: Locked 3 Files 0-Byte Diff (vs b0ecc96), Forbidden Words 0,
- *     API Key 0, Model gemini-3.8-flash, V8.7 Badge, &v=8.7 Cache Buster, V8 Syntax
+ *     API Key 0, Model gemini-3.8-flash, V8.7 Badge, &v=8.8 Cache Buster, V8 Syntax
  * [1] Real Headless Chrome (1280x800, HTTP server + Chrome CDP):
  *     ① Kakao share card real Page.captureScreenshot PNG pixel decode:
  *       bottom-left (left+3, bottom-3) & bottom-right (right-4, bottom-3) are non-white thumbnail pixels (90deg sharp)
@@ -379,14 +379,14 @@ async function waitForCondition(cdp, expr, timeoutMs) {
   assert(!/AIza[0-9A-Za-z_-]{20,}/.test(botHtml), 'InterviewBot.html has 0 hardcoded Gemini API keys');
   assert(botHtml.includes('gemini-3.8-flash') && lbHtml.includes('gemini-3.8-flash'), 'Default AI model gemini-3.8-flash preserved');
   assert(
-    lbHtml.includes('고마워톡 조종석 <small>V8.7</small>') &&
-    lbHtml.includes('🚀 V8.7 375px 실물 미리보기'),
+    lbHtml.includes('고마워톡 조종석 <small>V8.8</small>') &&
+    lbHtml.includes('🚀 V8.8 375px 실물 미리보기'),
     'LandingBuilder.html cockpit version badge synced to V8.7'
   );
   assert(
-    botHtml.includes('LandingBuilder.html?embed=partner_preview&landingOnly=1&v=8.7') &&
-    botHtml.includes('LandingBuilder.html?embed=partner_preview&thumbOnly=1&v=8.7'),
-    'Both preview iframe URLs in InterviewBot.html carry &v=8.7 cache buster'
+    botHtml.includes('LandingBuilder.html?embed=partner_preview&landingOnly=1&v=8.8') &&
+    botHtml.includes('LandingBuilder.html?embed=partner_preview&thumbOnly=1&v=8.8'),
+    'Both preview iframe URLs in InterviewBot.html carry &v=8.8 cache buster'
   );
   assert(
     botHtml.includes('id="btn-pe-floating-edit-bubble"') &&
@@ -530,8 +530,8 @@ async function waitForCondition(cdp, expr, timeoutMs) {
       };
     })()`);
     assert(
-      mounted && mounted.stage === 'self-edit' && mounted.step === 'step1_inflow' && mounted.thumbSrc.includes('&v=8.7'),
-      'Mounted #stage-self-edit on Step ① with thumbOnly=1&v=8.7 iframe'
+      mounted && mounted.stage === 'self-edit' && mounted.step === 'step1_inflow' && mounted.thumbSrc.includes('&v=8.8'),
+      'Mounted #stage-self-edit on Step ① with thumbOnly=1&v=8.8 iframe'
     );
 
     const thumbLoaded = await waitForCondition(cdp, `(() => {
@@ -591,7 +591,7 @@ async function waitForCondition(cdp, expr, timeoutMs) {
       const lc = f.contentDocument.getElementById('lc');
       return Boolean(lc && lc.querySelectorAll('[data-block-step]').length >= 5 && Math.round(f.getBoundingClientRect().height) > 1200);
     })()`, 12000);
-    assert(!!landingLoaded, 'Step ② landing iframe (#pe-landing-mirror-iframe&v=8.7) loaded with full 5-block height > 1200px');
+    assert(!!landingLoaded, 'Step ② landing iframe (#pe-landing-mirror-iframe&v=8.8) loaded with full 5-block height > 1200px');
     await sleep(200);
 
     const step2ScrollCheck = await cdp.eval(`(() => {
@@ -628,9 +628,10 @@ async function waitForCondition(cdp, expr, timeoutMs) {
       step2ScrollCheck.outerStageScrollTop === 0 &&
       step2ScrollCheck.windowScrollY === 0 &&
       step2ScrollCheck.headerVisible &&
-      Math.abs(step2ScrollCheck.headerTop - (step2ScrollCheck.frameTop + 3)) <= 2 &&
+      Math.abs(step2ScrollCheck.headerTop - step2ScrollCheck.frameTop) <= 2 &&
+      step2ScrollCheck.headerTop <= 1 &&
       step2ScrollCheck.ctaVisible &&
-      Math.abs(step2ScrollCheck.ctaWrapBottom - (step2ScrollCheck.frameBottom - 3)) <= 2 &&
+      Math.abs(step2ScrollCheck.ctaWrapBottom - step2ScrollCheck.frameBottom) <= 2 &&
       step2ScrollCheck.vpOverflowY === 'scroll',
       'Check ② (3-Tier Fixed Frame at scrollTop=' + step2ScrollCheck.scrollTop + 'px): top header fixed at ' + step2ScrollCheck.headerTop + 'px, purple CTA fixed at bottom ' + step2ScrollCheck.ctaWrapBottom + 'px (frame bottom=' + step2ScrollCheck.frameBottom + 'px), outer scroll=0'
     );
@@ -648,6 +649,8 @@ async function waitForCondition(cdp, expr, timeoutMs) {
       const afterScroll = Math.round(vp.scrollTop);
       const afterLabel = bubble.textContent.trim();
       const frameStyle = getComputedStyle(frame);
+      const overlay = document.getElementById('pe-edit-red-bezel-overlay');
+      const overlayStyle = overlay ? getComputedStyle(overlay) : frameStyle;
       const f = document.getElementById('pe-landing-mirror-iframe');
       const fDoc = f.contentDocument;
       return {
@@ -658,8 +661,8 @@ async function waitForCondition(cdp, expr, timeoutMs) {
         beforeBubbleHidden,
         afterLabel,
         hasRedBezelClass: frame.classList.contains('is-edit-red-bezel'),
-        borderColor: frameStyle.borderTopColor,
-        borderWidth: frameStyle.borderTopWidth,
+        borderColor: overlayStyle.borderTopColor,
+        borderWidth: overlayStyle.borderTopWidth,
         iframeEditOn: fDoc.body.classList.contains('pe-inline-edit-on'),
         keyCount: fDoc.querySelectorAll('#lc [data-pe-key]').length,
         nativePhotoInputs: fDoc.querySelectorAll('#lc label.pe-photo-swap-btn input[type="file"].pe-native-file-input').length
@@ -815,7 +818,7 @@ async function waitForCondition(cdp, expr, timeoutMs) {
     })()`);
     const headerTopDelta = Math.abs(formTransitionCheck.headerTop - step2ScrollCheck.headerTop);
     const headerToModalGap = Math.abs(formTransitionCheck.modalTop - formTransitionCheck.headerBottom);
-    const footBottomDelta = Math.abs(formTransitionCheck.footBottom - (formTransitionCheck.frameBottom - 3));
+    const footBottomDelta = Math.abs(formTransitionCheck.footBottom - formTransitionCheck.frameBottom);
     assert(
       formTransitionCheck.kakaoSheetOpen &&
       formTransitionCheck.step === 'step3_form' &&

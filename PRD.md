@@ -2219,3 +2219,21 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
   6. **헤드리스 크롬 실측 테스트(`test_v87`) & 전 30개 스위트 회귀 검증 완결:**
      - `tests/test_v87_floating_bubble_toast_anchor_and_pixel_proof.js` 실제 로컬 HTTP + `chrome.exe --headless=new` CDP 실측 **18/18 PASS** (① PNG 픽셀 RGB 칼직각 증명, ② `scrollTop >= 800px` 상·하단 바 고정 & 외부 스크롤 `0`, ③ 플로팅 버블 토글 빨간 베젤 `rgb(239, 68, 68)` & `scrollDelta = 0px`, ④ 4단 제목 클릭 토스트 정렬 `gap = 18.1px`·실시간 타이핑·순정 `<label><input type="file">` 사진 교체·종료 `exitScrollDelta = 0px`, ⑤ 카카오 1초 로그인 ➔ `③ 신청폼` 딤 헤더 `headerTopDelta = 0px`·`header->modal gap = 0px`·하단 고정 `취소`/`제출하기` `bottomDelta = 0px`).
      - 잠금 3파일 `git diff b0ecc96` 0바이트, 금지어 0건, 공개 API 키 0건, 기본 모델 `gemini-3.8-flash` 유지, `test_v54`~`test_v87` 전 **30개 스위트 100% PASS (0 FAIL)** 달성.
+
+
+## Section 74 — V8.8 모바일 인터넷 주소창 직결(`Y = 0px`) 풀화면 밀착 & 가상 키보드 대응 슬림 수정 토스트 (`InterviewBot.html` · `LandingBuilder.html` · `tests/test_v88_top_flush_fullscreen_and_mobile_keyboard_dock.js`)
+- **동기화 일자:** 2026-12-24 (프론트엔드 단독 모바일 풀스크린·키보드 대응 패치: `Backend_Proxy.gs` · `Sheet_ControlTower_Magnifier.gs` · `Proposal.html` 3개 파일 `git diff 67b2c66` 0바이트 무변경 잠금 엄수 · 조종석 UI 배지 `V8.8` 동기화)
+- **핵심 구현 내역 (3대 과제 완결):**
+  1. **인터넷 주소창 바로 아래(`Y = 0px`) 풀화면 밀착 — `② 신청페이지` · `③ 신청폼` · `④ 메시지 시리즈` 공통 (`InterviewBot.html`, `LandingBuilder.html`):**
+     - `#stage-self-edit` 활성 시 상단 4줄 크롬(`#kgm-chat-header`, `#pe-admin-preview-banner`, `#pe-team-actor-bar`, `#pe-top-control-bar`)을 수직 레이아웃 흐름에서 완전히 분리하여 `position: fixed; top: 0; left: 0; right: 0; z-index: 90;` 오버레이 서랍(`#pe-top-chrome-drawer` + 반투명 딤 `#pe-top-chrome-backdrop`)에 수납(기본 슬라이드 숨김, 기존 DOM ID·`hidden` 속성·이벤트 100% 보존).
+     - 우하단 수정 버블(`#btn-pe-floating-edit-bubble`)과 대칭되는 좌하단 플로팅 단계·메뉴 버블(`#btn-pe-floating-menu-pill`: `☰ ② 신청페이지 ▾`, 운영자 읽기 모드 시 `🔒` 병기) 추가 — 클릭 시 서랍 오픈, `← 처음으로`·4단계 원탭 전환·`#pe-tab-select`·`↻ 처음부터`·작업 이력 확인 가능, 단계 선택·바깥 딤 터치 시 자동 닫힘.
+     - 모바일(`<= 768px`)에서 외곽 여백·라운드·미니 폰 테두리를 제거한 `width: 100%; height: 100%; border-radius: 0; border: none;` 풀스크린 직결, 수정 모드 빨간 베젤은 레이아웃 크기를 줄이지 않는 인셋 오버레이(`.pe-edit-red-bezel-overlay`, `z-index: 65`, `pointer-events: none`)로 표시.
+     - `② 신청페이지`(흰색 브랜드 바), `③ 신청폼`(회색 딤 브랜드 바), `④ 메시지 시리즈`(카카오톡 채팅방 상단 헤더 `.pe-series-kk-head`, 기존 외부 타임라인 바를 채팅방 내부 채널추가 바 아래 슬림 고정 서브바로 통합) 모두 주소창 바로 아래 `Y = 0px`, `left = 0px`, `width = 100%` 밀착(`&v=8.8` 캐시 버스터 적용).
+  2. **모바일 가상 키보드 오픈 시 수정 토스트(`#pe-live-field-dock`) 가림 & 버튼 잘림 근본 해결 (`InterviewBot.html`):**
+     - `<meta name="viewport">`에 `interactive-widget=resizes-content` 추가 + `syncSelfEditVisualViewport()`로 `window.visualViewport`(`resize`·`scroll`)·`window.resize`·입력창 `focus`/`blur`(즉시 + `80ms` + `220ms` + `380ms`) 시점마다 `#stage-self-edit`의 `top`/`height`를 `vv.offsetTop`/`vv.height`에 실시간 고정 동기화.
+     - `#pe-live-field-dock`을 **슬림 헤더형(총 높이 ~127px)**으로 개편: 상단 1줄 헤더(`min-height: 34px`) 좌측에 `[실시간] 항목 라벨`(+ `admin_title` 글자수), 우측에 `[삭제]`·`[취소]`·`[적용]` 버튼을 직결 배치해 어떤 작은 화면에서도 버튼 잘림 0%, 입력창 `font-size: 16px !important`로 iOS 자동 줌 방지.
+     - `.pe-phone-scroll-viewport`를 `flex: 1 1 0%; min-height: 60px;`로 유연 수축시키고 `.is-dock-open`의 240px 하단 스크롤 여백을 `::after` 가상 요소로 분리해 키보드 축소(`390×410`) 시 토스트가 프레임 밖으로 밀려나지 않게 차단.
+     - `visualViewport` 높이 변화 직후 `alignTargetRightAboveToast()`를 자동 재실행해 키보드 위 축소 영역에서도 수정 타겟 하단이 토스트 상단 바로 위(`18px` 간격)에 실시간 정렬 유지.
+  3. **헤드리스 크롬 모바일 에뮬레이션 실측 테스트(`test_v88`) & 전 31개 스위트 100% 통과:**
+     - `tests/test_v88_top_flush_fullscreen_and_mobile_keyboard_dock.js` 모바일 에뮬레이션(`390×780`, `mobile: true` ➔ 키보드 오픈 `390×410`) 실측 **16/16 PASS** (`②`·`③`·`④` `top=0px, left=0px, width=390px`, 오버레이 서랍 토글·자동 닫힘, 키보드 전 `bottom=780px <= 780`, 키보드 후 `bottom=410px <= 410` & `targetScreen=[206..264]px` & `gap=18.8px` & 실시간 타이핑 반영).
+     - 잠금 3파일 `git diff 67b2c66` 0바이트, 금지어 0건, 공개 API 키 0건, `test_v54`~`test_v88` 전 **31개 스위트 0 FAIL** 달성.

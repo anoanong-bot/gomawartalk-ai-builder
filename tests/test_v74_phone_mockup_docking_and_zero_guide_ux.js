@@ -468,8 +468,8 @@ async function run() {
   );
   assert(
     !/6px solid #1E293B/.test(botLf) &&
-    /\.pe-unified-phone-frame \{[^}]*border: 3px solid #CBD5E1;/.test(botLf),
-    'V8.7 통합 모바일 프레임 3px 실버 베젤 규격 (무검정 베젤)'
+    /\.pe-unified-phone-frame \{[^}]*border-left: 1px solid #CBD5E1;/.test(botLf),
+    'V8.8 풀스크린 통합 모바일 프레임 규격 (무검정 베젤 · 상단 0px 밀착)'
   );
 
   // ── [4][5][6] 런타임: V8.1 4단계 시뮬레이터 · Pin-to-Edit 토글 · 데모 카카오 1초 로그인 바텀시트 ──
@@ -575,7 +575,7 @@ async function run() {
   assert(!/AIzaSy[A-Za-z0-9_-]{20,}/.test(botHtml), 'InterviewBot.html 공개 파일 API 키 노출 0건');
   assert(!/gemini-(1\.5|2\.0|2\.5)(?!-[a-z0-9-]*image)/i.test(botHtml + lbHtml + engSrc), '구형 Gemini 1.5/2.0/2.5 텍스트 모델 참조 0건');
   assert(!/`/.test(readUtf8('Backend_Proxy.gs')) && !/`/.test(readUtf8('Sheet_ControlTower_Magnifier.gs')), '.gs 백틱 0건');
-  assert(lbHtml.includes('<small>V8.7</small>'), 'V8.5 badge');
+  assert(lbHtml.includes('<small>V8.8</small>'), 'V8.5 badge');
 
   logs.push('\n=== V7.4 SUMMARY: ' + pass + ' PASS / ' + fail + ' FAIL ===');
   console.log(logs.join('\n'));

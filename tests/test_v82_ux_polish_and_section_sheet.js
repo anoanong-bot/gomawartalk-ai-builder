@@ -510,7 +510,7 @@ async function run() {
   assert(!/\uB274\uC2A4\uB808\uD130/.test(botHtml + lbHtml + engSrc + gsSrc + magSrc + propHtml), '0 forbidden Kakao Alimtalk terms across all files');
   assert(!/AIzaSy[A-Za-z0-9_-]{20,}/.test(botHtml + propHtml + engSrc), '0 hardcoded GEMINI_API_KEY in public files');
   assert(engSrc.includes('gemini-3.8-flash') && !/gemini-(1\.5|2\.0|2\.5)(?!-[a-z0-9-]*image)/i.test(botHtml + lbHtml + engSrc), 'Default AI model remains gemini-3.8-flash with 0 deprecated text models');
-  assert(lbHtml.includes('고마워톡 조종석 <small>V8.4</small>') && lbHtml.includes('🚀 V8.4 375px 실물 미리보기'), 'LandingBuilder.html cockpit badge & hint synced to V8.4');
+  assert(lbHtml.includes('고마워톡 조종석 <small>V8.5</small>') && lbHtml.includes('🚀 V8.5 375px 실물 미리보기'), 'LandingBuilder.html cockpit badge & hint synced to V8.4');
   assert(!botHtml.includes('id="pe-pin-guide-bar"') && !botHtml.includes('id="btn-pe-pin-toggle"') && !botHtml.includes('pe-inflow-thumb-overlay'), 'Unstable Pin-to-Edit dotted UI & fake semi-transparent thumbnail overlay abolished');
 
   let syntaxOk = true;
@@ -678,10 +678,10 @@ async function run() {
   const lbl1 = bot.elMap['btn-pe-inline-edit-toggle'].textContent;
   const ctaHiddenPost0 = bot.elMap['btn-pe-smart-cta'].hidden;
   assert(
-    lbl1 === '✏️ 이 화면 수정하기' &&
+    lbl1 === '✏️ 화면 수정하기' &&
     ctaHiddenPost0 === true &&
     !lbl1.includes('1회 차감'),
-    'Bottom single edit button shows [✏️ 이 화면 수정하기] without (1회 차감) and hides black CTA at post-setting 0 edits'
+    'Bottom single edit button shows [✏️ 화면 수정하기] without (1회 차감) and hides black CTA at post-setting 0 edits'
   );
 
   // ① 고객 유입: 30자 기본 제목 + 썸네일 문구 + 사진 교체 -> #thumb 미러 반영
@@ -754,9 +754,10 @@ async function run() {
     trayBeforeUndo.includes('① 기본 제목') &&
     trayBeforeUndo.includes('4단 배지') &&
     trayBeforeUndo.includes('아이콘·디자인 메모') &&
-    bot.elMap['btn-pe-smart-cta'].textContent === '수정 요청하기 (' + countBeforeUndo + '곳)' &&
+    bot.elMap['btn-pe-inline-edit-toggle'].textContent === '✏️ 더 수정하기' &&
+    bot.elMap['btn-pe-smart-cta'].textContent === '수정 반영 요청 (' + countBeforeUndo + '개)' &&
     !bot.elMap['btn-pe-smart-cta'].textContent.includes('1회 차감'),
-    'Numbered chip tray lists all edits & memos, and CTA displays [수정 요청하기 (N곳)] without (1회 차감)'
+    'Numbered chip tray lists all edits & memos, and CTA displays [수정 반영 요청 (N개)] without (1회 차감)'
   );
   bot.BOT.undoPinEdit('landing.admin_title');
   const liveAfterTitleUndo = bot.BOT.buildLivePartnerPreviewCampaign();
@@ -846,10 +847,10 @@ async function run() {
     bot.elMap['pe-series-tw-title'].textContent === '🌙 7일이 지났습니다 · 7일 뒤 오전 10:00' &&
     s4Int2Html.includes('data-series-msg-idx="2" data-bubble-kind="ad_single"') &&
     s4Int2Html.includes('(광고) 브랜딩포유') &&
-    s4Int2Html.includes('무료수신거부') &&
+    s4Int2Html.includes('수신거부: 홈 &gt; 채널 차단') &&
     !/\b(IMMEDIATE|AFTER_1_DAY|AFTER_3_DAYS_0900|AFTER_7_DAYS_1000)\b/.test(s4Int2Html) &&
     !s4Int2Html.includes('#{이름}') && !s4Int2Html.includes('#{고객명}'),
-    'Advancing to 3rd message renders single ad bubble [(광고) 브랜딩포유], zero English timing constants, zero raw #{이름}/#{고객명}'
+    'Advancing to 3rd message renders single ad bubble [(광고) 브랜딩포유] + 수신거부: 홈 > 채널 차단, zero English timing constants, zero raw #{이름}/#{고객명}'
   );
 
   // [전체 한눈에] toggle & 날짜발송 Korean date formatting (12월 24일(목) 오전 10:00)

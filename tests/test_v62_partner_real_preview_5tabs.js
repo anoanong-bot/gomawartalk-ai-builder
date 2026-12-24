@@ -715,9 +715,9 @@ async function run() {
   sbEdit.BOT.goPartnerSimStep('step3_form');
   assert(sbEdit.elMap['pe-step-form'].hidden === false &&
          sbEdit.elMap['pe-step-form'].innerHTML.includes('간편 사전 진단 설문') &&
-         sbEdit.elMap['pe-step-form'].innerHTML.includes('홍길동') &&
+         sbEdit.elMap['pe-step-form'].innerHTML.includes('개인정보 수집 및 이용동의') &&
          sbEdit.elMap['pe-step-form'].innerHTML.includes('어금니 임플란트'),
-    'Step 3 renders native GomawarTalk application form modal (guide, Kakao auto-sync, survey choices)');
+    'Step 3 renders native GomawarTalk application form modal (guide, terms, survey choices)');
   assert(sbEdit.elMap['pe-sec-form'].innerHTML.includes('어금니 임플란트'),
     'Canonical form store preserves question/option inputs');
 
@@ -748,13 +748,13 @@ async function run() {
          sbEdit.elMap['pe-sec-alim-tab4'].innerHTML.includes('data-pe-alim-var="콘텐츠 제목"'),
     'Tab 4 canonical store locks Kakao approved template region and opens only Tab 4 #{변수} inputs');
 
-  // Bottom common controls preserved (V8.1 Pin-Edit chip tray + Smart CTA without 1회 차감)
-  assert(sbEdit.elMap['btn-pe-smart-cta'].textContent.includes('수정 요청하기') &&
+  // Bottom common controls preserved (V8.5 Pin-Edit chip tray + Smart CTA without 1회 차감)
+  assert(sbEdit.elMap['btn-pe-smart-cta'].textContent.includes('수정 반영 요청') &&
          !sbEdit.elMap['btn-pe-smart-cta'].textContent.includes('1회 차감') &&
          !!sbEdit.elMap['pe-edit-chip-tray'] &&
          !!sbEdit.elMap['pe-additional-memo'] &&
          !!sbEdit.elMap['pe-bottom-action-bar'],
-    'V8.1 edit chip tray (#pe-edit-chip-tray) & pressure-free Smart CTA (#btn-pe-smart-cta) preserved');
+    'V8.1/V8.5 edit chip tray (#pe-edit-chip-tray) & pressure-free Smart CTA (#btn-pe-smart-cta) preserved');
 
   logs.push('\n=== V6.2 SUMMARY: ' + pass + ' PASS / ' + fail + ' FAIL ===');
   process.stdout.write(logs.join('\n') + '\n');

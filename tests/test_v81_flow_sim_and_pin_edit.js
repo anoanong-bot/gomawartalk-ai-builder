@@ -497,7 +497,7 @@ async function run() {
   assert(!bannedRe.test(backendSrc + magnifierSrc + engineSrc + botHtml + lbHtml), '0 forbidden Kakao Alimtalk terms across all files');
   assert(!/AIzaSy[A-Za-z0-9_-]{20,}/.test(botHtml) && !/AIzaSy[A-Za-z0-9_-]{20,}/.test(engineSrc), '0 hardcoded GEMINI_API_KEY in public HTML/JS');
   assert(botHtml.includes('gemini-3.8-flash') && lbHtml.includes('gemini-3.8-flash'), 'Default AI model remains gemini-3.8-flash');
-  assert(lbHtml.includes('고마워톡 조종석 <small>V8.4</small>') && lbHtml.includes('🚀 V8.4 375px 실물 미리보기'), 'LandingBuilder.html cockpit badge synced to V8.4');
+  assert(lbHtml.includes('고마워톡 조종석 <small>V8.5</small>') && lbHtml.includes('🚀 V8.5 375px 실물 미리보기'), 'LandingBuilder.html cockpit badge synced to V8.4');
 
   let syntaxOk = true;
   try {
@@ -656,12 +656,13 @@ async function run() {
   const formHtml = bot.elMap['pe-step-form'].innerHTML;
   assert(
     formHtml.includes('* 표시는 필수 질문임') &&
-    formHtml.includes('카카오 자동 연동됨 · 홍길동 (010-1234-5678) — 별도 입력 불필요') &&
+    formHtml.includes('is-fullbleed-form') &&
     formHtml.includes('모두 동의') &&
-    formHtml.includes('[필수] 개인정보 수집 및 이용동의') &&
+    formHtml.includes('[필수]') &&
+    formHtml.includes('개인정보 수집 및 이용동의') &&
     formHtml.includes('id="btn-pe-form-cancel">취소</button>') &&
     formHtml.includes('id="btn-pe-form-submit">제출하기</button>'),
-    'Step ③ renders authentic GomawarTalk white modal (auto-sync badge, terms, 취소/제출하기)'
+    'Step ③ renders authentic GomawarTalk full-width white modal (test II layout, terms, 취소/제출하기)'
   );
 
   // Select Option B (index 1: 운영 중인 대표) and submit -> confirm popup
@@ -744,9 +745,9 @@ async function run() {
   bot.BOT.updatePartnerSmartCta();
   assert(
     bot.elMap['btn-pe-smart-cta'].hidden === true &&
-    bot.elMap['btn-pe-inline-edit-toggle'].textContent === '✏️ 이 화면 수정하기' &&
+    bot.elMap['btn-pe-inline-edit-toggle'].textContent === '✏️ 화면 수정하기' &&
     !bot.elMap['btn-pe-inline-edit-toggle'].textContent.includes('1회 차감'),
-    'Post-setting with 0 edits hides black CTA and shows single [✏️ 이 화면 수정하기] without (1회 차감)'
+    'Post-setting with 0 edits hides black CTA and shows single [✏️ 화면 수정하기] without (1회 차감)'
   );
 
   // Activate V8.4 Inline Edit Skin -> verify banner & iframe sync
@@ -780,17 +781,19 @@ async function run() {
     'Applying 4단 badge edit in live field dock updates ALL 3 JSON paths & live preview immediately'
   );
 
-  // Add second edit (2단 제목) -> chips ① & ② appear
+  // Add second edit (2단 제목) and exit edit mode -> chips ① & ② + [✏️ 더 수정하기] + [수정 반영 요청 (2개)] appear
   bot.BOT.recordPinEditChange('landing.block2.title', '브랜드가 안 팔리는 진짜 이유', { label: '2단 제목', kind: 'text' });
+  bot.BOT.setPartnerInlineEditSkin(false);
   const trayHtml1 = bot.elMap['pe-edit-chip-tray'].innerHTML;
   assert(
     bot.elMap['pe-edit-chip-tray'].hidden === false &&
     trayHtml1.includes('① 4단 배지') &&
     trayHtml1.includes('② 2단 제목') &&
     trayHtml1.includes('+ 기타 요청 메모') &&
-    bot.elMap['btn-pe-smart-cta'].textContent === '수정 요청하기 (2곳)' &&
+    bot.elMap['btn-pe-inline-edit-toggle'].textContent === '✏️ 더 수정하기' &&
+    bot.elMap['btn-pe-smart-cta'].textContent === '수정 반영 요청 (2개)' &&
     !bot.elMap['btn-pe-smart-cta'].textContent.includes('1회 차감'),
-    'Chip tray displays [① 4단 배지 ×] [② 2단 제목 ×] [+ 기타 요청 메모] & CTA shows [수정 요청하기 (2곳)] without (1회 차감)'
+    'Chip tray displays [① 4단 배지 ×] [② 2단 제목 ×] [+ 기타 요청 메모] & CTA shows [수정 반영 요청 (2개)] without (1회 차감)'
   );
 
   // Undo chip ① -> 4단 badge reverts to original & chip ② renumbers to ①!
@@ -801,7 +804,7 @@ async function run() {
     liveAfterUndo.tab2_landing_content.blocks_1000px[3].profile.badges[0] === '모두의창업 특강 강사' &&
     !trayHtml2.includes('4단 배지') &&
     trayHtml2.includes('① 2단 제목') &&
-    bot.elMap['btn-pe-smart-cta'].textContent === '수정 요청하기 (1곳)',
+    bot.elMap['btn-pe-smart-cta'].textContent === '수정 반영 요청 (1개)',
     'Clicking × on chip ① reverts only 4단 badge to original and renumbers remaining chip to ① 2단 제목'
   );
 

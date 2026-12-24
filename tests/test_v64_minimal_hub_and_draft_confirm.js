@@ -867,8 +867,8 @@ async function run() {
   const dirtyDraftLabel = botSb.elMap['btn-pe-smart-cta'].textContent;
   assert(
     (cleanDraftLabel === '이대로 세팅 요청' || cleanDraftLabel === '이대로 세팅 요청하기') &&
-    /^수정 요청하기 \(\d+곳\)$/.test(dirtyDraftLabel) && !dirtyDraftLabel.includes('1회 차감'),
-    '#stage-self-edit Smart CTA switches between [이대로 세팅 요청하기] (clean) and [수정 요청하기 (N곳)] (dirty, without 1회 차감 on button)'
+    /^수정 반영 요청 \(\d+개\)$/.test(dirtyDraftLabel) && !dirtyDraftLabel.includes('1회 차감'),
+    '#stage-self-edit Smart CTA switches between [이대로 세팅 요청하기] (clean) and [수정 반영 요청 (N개)] (dirty, without 1회 차감 on button)'
   );
 
   // Unsaved edits guard prevents losing edits on [이대로 세팅 요청하기]
@@ -903,8 +903,8 @@ async function run() {
   const postDirtyLabel = botSb.elMap['btn-pe-smart-cta'].textContent;
   assert(
     postCleanHidden &&
-    /^수정 요청하기 \(\d+곳\)$/.test(postDirtyLabel) && !postDirtyLabel.includes('1회 차감'),
-    'V8.1 Post-setting state hides Smart CTA when clean and shows [수정 요청하기 (N곳)] when dirty (deduction shown inside confirm modal)'
+    /^수정 반영 요청 \(\d+개\)$/.test(postDirtyLabel) && !postDirtyLabel.includes('1회 차감'),
+    'V8.5 Post-setting state hides Smart CTA when clean and shows [수정 반영 요청 (N개)] when dirty (deduction shown inside confirm modal)'
   );
   botSb.elMap['pe-paid-confirm-modal'].hidden = true;
   const paidModalRes = botSb.BOT.handlePartnerRevisionSubmitClick();
@@ -970,7 +970,7 @@ async function run() {
     lbHelper.buildCockpitStatusBadgeHtml('시안수정요청', false).includes('시안수정요청') &&
     lbHelper.buildCockpitStatusBadgeHtml('결제·세팅요청', true).includes('✅ 시안확정 · 세팅요청') &&
     lbHelper.buildCockpitStatusBadgeHtml('수정요청', true).includes('세팅후 수정요청') &&
-    lbHtml.includes('고마워톡 조종석 <small>V8.4</small>'),
+    lbHtml.includes('고마워톡 조종석 <small>V8.5</small>'),
     'LandingBuilder.html renders all 4 V6.4 status badges ([시안작업·검토중], [시안수정요청], [✅ 시안확정 · 세팅요청], [세팅후 수정요청]) & V6.9 version'
   );
 

@@ -614,7 +614,7 @@ button { cursor: pointer; border: none; background: none; }
   user-select: none;
 }
 
-/* 메인 스크롤 영역 (하단 고정 CTA 가림 방지 · V6.3 가로 넘침 원천 차단) */
+/* 메인 스크롤 영역 (하단 고정 CTA 가림 방지 · V6.3 가로 넘침 원천 차단 · V8.5 PC 떨림 방지 scrollbar-gutter) */
 .stage-viewport {
   flex: 1;
   width: 100%;
@@ -625,6 +625,7 @@ button { cursor: pointer; border: none; background: none; }
   flex-direction: column;
   overflow-y: auto;
   overflow-x: hidden;
+  scrollbar-gutter: stable;
   padding: 0;
   scroll-behavior: smooth;
   background: #F5F4F9;
@@ -5307,6 +5308,11 @@ button { cursor: pointer; border: none; background: none; }
   height: 100%;
 }
 @media (min-width: 1024px) {
+  #stage-viewport,
+  #stage-self-edit,
+  .pe-stage-body {
+    scrollbar-gutter: stable;
+  }
   .mobile-hook-wrap,
   .mobile-hook-scrim {
     display: none !important;
@@ -7268,6 +7274,10 @@ html.flag-hide-final-photo #stage4-photo-card,
 #stage-self-edit {
   padding: 0 12px 24px;
   background: #EEF2F6;
+  scrollbar-gutter: stable;
+}
+.pe-stage-body {
+  scrollbar-gutter: stable;
 }
 #pe-editor-body, #pe-forbidden-wrap, .pe-section, .pe-top-control-bar, .pe-mirror-wrap, .pe-card, .pe-memo-accordion, .pe-bottom-action-bar {
   width: 100%;
@@ -7487,8 +7497,20 @@ html.flag-hide-final-photo #stage4-photo-card,
   position: relative;
   width: 100%;
   aspect-ratio: 500 / 280;
-  background: #182232;
+  background: transparent;
   overflow: hidden;
+  border-radius: 0;
+  line-height: 0;
+}
+.pe-inflow-kk-card .pe-thumb-mirror-box {
+  border-radius: 14px 14px 0 0;
+  overflow: hidden;
+  background: transparent;
+}
+.pe-blog-og-card .pe-thumb-mirror-box {
+  border-radius: 10px 10px 0 0;
+  overflow: hidden;
+  background: transparent;
 }
 .pe-thumb-mirror-iframe {
   position: absolute;
@@ -7496,9 +7518,13 @@ html.flag-hide-final-photo #stage4-photo-card,
   width: 100%;
   height: 100%;
   border: 0;
+  border-radius: 0;
   display: block;
   pointer-events: none;
   background: transparent;
+}
+.is-inline-edit-skin .pe-thumb-mirror-iframe {
+  pointer-events: auto !important;
 }
 .pe-inflow-kk-room {
   background: #B2C7DA;
@@ -7765,6 +7791,22 @@ html.flag-hide-final-photo #stage4-photo-card,
   justify-content: space-between;
   box-sizing: border-box;
 }
+.pe-unified-app-header.is-form-dimmed {
+  height: 42px;
+  background: #4B5563;
+  border-bottom: none;
+  position: relative;
+}
+.pe-unified-app-header.is-form-dimmed .pe-unified-app-brand {
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 13.5px;
+}
+.pe-unified-app-header.is-form-dimmed .pe-unified-app-logo {
+  opacity: 0.78;
+}
+.pe-unified-app-header.is-form-dimmed .pe-unified-app-profile {
+  background: rgba(255, 255, 255, 0.2);
+}
 .pe-unified-app-left { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
 .pe-unified-app-logo { width: 22px; height: 22px; border-radius: 6px; object-fit: cover; flex-shrink: 0; }
 .pe-unified-app-logo[hidden] { display: none !important; }
@@ -7773,8 +7815,10 @@ html.flag-hide-final-photo #stage4-photo-card,
 .pe-form-frame-viewport {
   position: relative;
   min-height: 460px;
-  background: #F8FAFC;
+  background: #FFFFFF;
   overflow: hidden;
+  padding: 0;
+  margin: 0;
 }
 .pe-form-bg-preview {
   position: absolute;
@@ -7799,86 +7843,128 @@ html.flag-hide-final-photo #stage4-photo-card,
   flex-direction: column;
   justify-content: center;
 }
+.pe-form-dim-stage.is-fullbleed-form {
+  background: #FFFFFF;
+  padding: 0;
+  margin: 0;
+  justify-content: flex-start;
+}
 @media (max-width: 520px) {
   .pe-unified-phone-frame { max-width: 100%; border: 1px solid #D8E0EA; border-radius: 18px; }
   .pe-unified-statusbar { display: none !important; }
 }
 .pe-native-form-modal {
   background: #FFFFFF;
-  border-radius: 16px;
+  border-radius: 0;
   overflow: hidden;
-  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.28);
+  box-shadow: none;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  min-height: 460px;
+  display: flex;
+  flex-direction: column;
 }
 .pe-native-form-head {
-  padding: 16px 16px 12px;
-  border-bottom: 1px solid #E5E7EB;
+  padding: 18px 18px 14px;
+  border-bottom: 1px solid #F1F5F9;
   position: relative;
+  background: #FFFFFF;
 }
 .pe-native-form-close {
   position: absolute;
   top: 12px;
   right: 12px;
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   border: none;
   border-radius: 50%;
-  background: #F1F5F9;
-  color: #475569;
-  font-size: 15px;
-  font-weight: 700;
+  background: transparent;
+  color: #64748B;
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1;
   cursor: pointer;
 }
+.pe-native-form-close:hover { background: #F1F5F9; color: #111827; }
 .pe-native-form-title {
   margin: 0 34px 6px 0;
-  font-size: 16.5px;
-  font-weight: 900;
-  color: #0F172A;
-  line-height: 1.35;
+  font-size: 20px;
+  font-weight: 800;
+  color: #111827;
+  line-height: 1.32;
+  letter-spacing: -0.025em;
   word-break: keep-all;
 }
 .pe-native-form-guide {
   margin: 0 0 8px;
   font-size: 13px;
-  color: #475569;
-  line-height: 1.5;
+  color: #64748B;
+  line-height: 1.48;
   word-break: keep-all;
 }
-.pe-native-form-req { font-size: 11.5px; font-weight: 700; color: #DC2626; }
-.pe-native-form-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 14px; }
+.pe-native-form-req { font-size: 12.5px; font-weight: 600; color: #EF4444; }
+.pe-native-form-body { padding: 18px 18px 20px; display: flex; flex-direction: column; gap: 18px; flex: 1; background: #FFFFFF; }
 .pe-native-auto-badge {
-  padding: 9px 11px;
-  border-radius: 10px;
-  background: #FEF9C3;
-  border: 1px solid #FDE047;
-  color: #713F12;
+  padding: 8px 11px;
+  border-radius: 8px;
+  background: #F8FAFC;
+  border: 1px solid #E5E7EB;
+  color: #475569;
   font-size: 11.5px;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.4;
 }
-.pe-native-q-block { display: flex; flex-direction: column; gap: 7px; }
-.pe-native-q-title { font-size: 13.5px; font-weight: 800; color: #0F172A; line-height: 1.4; }
+.pe-native-q-block { display: flex; flex-direction: column; gap: 8px; }
+.pe-native-q-title { font-size: 14.5px; font-weight: 700; color: #334155; line-height: 1.45; word-break: keep-all; }
+.pe-native-q-list { display: flex; flex-direction: column; gap: 2px; }
 .pe-native-q-opt {
   appearance: none;
   width: 100%;
   text-align: left;
-  padding: 10px 12px;
-  border-radius: 10px;
-  border: 1.5px solid #E2E8F0;
-  background: #FFFFFF;
+  padding: 7px 2px;
+  border-radius: 0;
+  border: none;
+  background: transparent;
   color: #1E293B;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 500;
   font-family: inherit;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   cursor: pointer;
 }
+.pe-native-q-opt:hover { color: #0F172A; }
+.pe-radio-circle {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid #CBD5E1;
+  background: #FFFFFF;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
 .pe-native-q-opt.is-selected {
-  border-color: #7C3AED;
-  background: #F5F3FF;
-  color: #5B21B6;
-  font-weight: 800;
+  border: none;
+  background: transparent;
+  color: #111827;
+  font-weight: 700;
+}
+.pe-native-q-opt.is-selected .pe-radio-circle {
+  border-color: #8B5CF6;
+}
+.pe-native-q-opt.is-selected .pe-radio-circle::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #8B5CF6;
+  display: block;
 }
 .pe-native-q-input {
   width: 100%;
@@ -7886,47 +7972,81 @@ html.flag-hide-final-photo #stage4-photo-card,
   padding: 10px 12px;
   border-radius: 10px;
   border: 1px solid #CBD5E1;
-  font-size: 13px;
+  font-size: 13.5px;
   font-family: inherit;
 }
 .pe-native-terms-box {
-  background: #F8FAFC;
-  border: 1px solid #E2E8F0;
+  background: #FFFFFF;
+  border: 1px solid #E5E7EB;
   border-radius: 12px;
-  padding: 11px 12px;
+  padding: 14px;
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 0;
+  font-size: 13px;
+  margin-top: auto;
+}
+.pe-native-terms-all {
+  font-weight: 800;
+  color: #111827;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 10px;
+}
+.pe-native-terms-divider {
+  height: 1px;
+  background: #F1F5F9;
+  margin: 0 0 10px;
+}
+.pe-native-terms-item {
+  color: #475569;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   font-size: 12.5px;
 }
-.pe-native-terms-all { font-weight: 800; color: #0F172A; display: flex; align-items: center; gap: 6px; }
-.pe-native-terms-item { color: #475569; font-weight: 600; display: flex; align-items: center; justify-content: space-between; font-size: 12px; }
+.pe-terms-check-ico {
+  color: #8B5CF6;
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 1;
+}
+.pe-terms-req-tag {
+  color: #8B5CF6;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  font-weight: 700;
+  margin-right: 3px;
+}
 .pe-native-form-foot {
   display: grid;
-  grid-template-columns: 1fr 1.4fr;
-  gap: 8px;
-  padding: 12px 16px;
-  border-top: 1px solid #E5E7EB;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 12px 16px 14px;
+  border-top: 1px solid #F1F5F9;
   background: #FFFFFF;
 }
 .pe-native-btn-cancel {
-  height: 44px;
-  border-radius: 11px;
-  border: 1px solid #E2E8F0;
-  background: #F1F5F9;
-  color: #334155;
-  font-size: 14px;
-  font-weight: 800;
+  height: 46px;
+  border-radius: 10px;
+  border: none;
+  background: #ECEEF2;
+  color: #374151;
+  font-size: 14.5px;
+  font-weight: 700;
   font-family: inherit;
   cursor: pointer;
 }
 .pe-native-btn-submit {
-  height: 44px;
-  border-radius: 11px;
+  height: 46px;
+  border-radius: 10px;
   border: none;
-  background: #7C3AED;
+  background: #9945FF;
   color: #FFFFFF;
-  font-size: 14px;
+  font-size: 14.5px;
   font-weight: 800;
   font-family: inherit;
   cursor: pointer;
@@ -8026,24 +8146,181 @@ html.flag-hide-final-photo #stage4-photo-card,
   to { opacity: 1; transform: translateY(0); }
 }
 .pe-series-chatroom {
-  padding: 12px 12px 16px;
+  padding: 10px 12px 16px;
   min-height: 360px;
-  max-height: 520px;
+  max-height: 540px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 .pe-series-kk-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 8px 12px;
-  background: rgba(178, 199, 218, 0.94);
-  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
-  font-size: 13px;
+  gap: 8px;
+  padding: 10px 12px 8px;
+  background: #B2C7DA;
+  font-size: 13.5px;
   font-weight: 800;
-  color: #0F172A;
+  color: #191919;
+}
+.kk-head-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+.kk-head-back {
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1;
+  color: #191919;
+  flex-shrink: 0;
+}
+.kk-head-avatar,
+.kk-sender-avatar {
+  border-radius: 50%;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #FFFFFF;
+  font-weight: 900;
+  flex-shrink: 0;
+  background: #182232;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+}
+.kk-head-avatar {
+  width: 26px;
+  height: 26px;
+  font-size: 11px;
+}
+.kk-sender-avatar {
+  width: 34px;
+  height: 34px;
+  font-size: 13px;
+}
+.kk-head-avatar img,
+.kk-sender-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.kk-head-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 800;
+  color: #191919;
+}
+.kk-official-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #191919;
+  color: #FFFFFF;
+  font-size: 9.5px;
+  font-weight: 900;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.kk-head-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+.kk-head-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #191919;
+  opacity: 0.86;
+}
+.kk-channel-action-bar {
+  display: grid;
+  grid-template-columns: 1fr 1px 1fr;
+  align-items: center;
+  margin: 0 12px 6px;
+  padding: 2px 0;
+  background: #FFFFFF;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+.kk-ch-act-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  padding: 8px 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  color: #191919;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.kk-ch-act-btn.is-mute { color: #475569; }
+.kk-ch-act-divider {
+  width: 1px;
+  height: 18px;
+  background: #E5E7EB;
+}
+.kk-ch-badge-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: #FEE500;
+  color: #191919;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+.kk-msg-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
+}
+.kk-msg-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.kk-sender-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: #191919;
+  line-height: 1.2;
+}
+.kk-bubble-time-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  width: 100%;
+}
+.kk-msg-time {
+  font-size: 10px;
+  font-weight: 600;
+  color: #334155;
+  white-space: nowrap;
+  flex-shrink: 0;
+  padding-bottom: 2px;
 }
 .pe-series-showall-btn {
   appearance: none;
@@ -8051,8 +8328,8 @@ html.flag-hide-final-photo #stage4-photo-card,
   background: rgba(255, 255, 255, 0.88);
   color: #1E293B;
   border-radius: 999px;
-  padding: 4px 9px;
-  font-size: 11px;
+  padding: 4px 8px;
+  font-size: 10.5px;
   font-weight: 800;
   font-family: inherit;
   cursor: pointer;
@@ -8101,28 +8378,66 @@ html.flag-hide-final-photo #stage4-photo-card,
   color: #FFFFFF;
 }
 .pe-series-bubble {
+  position: relative;
+  flex: 1;
+  min-width: 0;
   background: #FFFFFF;
-  border-radius: 14px;
+  border-radius: 12px;
   overflow: hidden;
-  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.09);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.09);
+}
+.pe-series-bubble.is-alimtalk {
+  overflow: visible;
+  background: transparent;
+  box-shadow: none;
+  margin-top: 6px;
 }
 .pe-series-bubble.is-entering {
   animation: peBubbleSlideIn 0.34s ease-out both;
 }
 .pe-series-bubble-bar {
   background: #FEE500;
-  padding: 7px 12px;
+  padding: 9px 13px;
+  border-radius: 12px 12px 0 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 800;
   color: #191919;
 }
+.kk-kakao-badge {
+  position: absolute;
+  top: -10px;
+  right: 10px;
+  z-index: 4;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #3C3C3C;
+  color: #FFFFFF;
+  font-family: -apple-system, BlinkMacSystemFont, 'Pretendard', sans-serif;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+  pointer-events: none;
+}
+.kk-alim-white-body {
+  background: #FFFFFF;
+  border-radius: 0 0 12px 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.09);
+}
 .pe-series-bubble-bar.is-ad-single {
-  background: #F8FAFC;
-  color: #334155;
-  border-bottom: 1px solid #E2E8F0;
+  background: #FFFFFF;
+  color: #191919;
+  border-bottom: 1px solid #F1F5F9;
+  font-size: 12px;
+  padding: 8px 12px;
 }
 .pe-series-bubble-bar.is-carousel {
   background: #182232;
@@ -8132,7 +8447,7 @@ html.flag-hide-final-photo #stage4-photo-card,
   padding: 12px 13px;
   font-size: 13px;
   line-height: 1.58;
-  color: #1E293B;
+  color: #191919;
   white-space: pre-wrap;
   word-break: keep-all;
 }
@@ -8146,15 +8461,20 @@ html.flag-hide-final-photo #stage4-photo-card,
   display: block;
   width: calc(100% - 24px);
   margin: 0 12px 10px;
-  padding: 8px 10px;
+  padding: 9px 10px;
   border-radius: 8px;
-  border: 1px solid #E2E8F0;
-  background: #F8FAFC;
+  border: 1px solid #E5E7EB;
+  background: #F5F6F8;
   color: #1E293B;
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 700;
   text-align: center;
   box-sizing: border-box;
+}
+.pe-series-bubble-cta.is-kk-link {
+  color: #2563EB;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 .pe-alim-locked-badge {
   display: inline-flex;
@@ -8199,20 +8519,127 @@ html.flag-hide-final-photo #stage4-photo-card,
 }
 .pe-series-timewarp.show { opacity: 1; pointer-events: auto; }
 .pe-series-timewarp.is-sunrise { background: linear-gradient(160deg, rgba(124, 58, 237, 0.94), rgba(30, 41, 59, 0.94)); }
+.kk-carousel-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+.kk-carousel-sender-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #191919;
+}
 .pe-series-carousel-track {
   display: flex;
   gap: 10px;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
-  padding-bottom: 4px;
+  padding: 2px 0 4px;
 }
-.pe-series-carousel-card {
-  flex: 0 0 82%;
+.pe-series-carousel-card,
+.kk-carousel-card {
+  flex: 0 0 80%;
   scroll-snap-align: start;
   background: #FFFFFF;
-  border-radius: 13px;
+  border-radius: 12px;
   overflow: hidden;
   box-shadow: 0 3px 10px rgba(15, 23, 42, 0.1);
+  display: flex;
+  flex-direction: column;
+}
+.kk-carousel-img-wrap {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: #182232;
+  overflow: hidden;
+  position: relative;
+}
+.kk-carousel-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.kk-carousel-img-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 12px 14px;
+  box-sizing: border-box;
+  color: #FFFFFF;
+}
+.kk-carousel-brand-strip {
+  font-size: 10.5px;
+  font-weight: 800;
+  opacity: 0.88;
+  letter-spacing: -0.01em;
+}
+.kk-carousel-visual-title {
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1.32;
+  word-break: keep-all;
+}
+.kk-carousel-body {
+  padding: 12px 13px 10px;
+  background: #FFFFFF;
+  flex: 1;
+}
+.kk-carousel-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #111827;
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.kk-carousel-divider {
+  height: 1px;
+  background: #F1F5F9;
+  margin: 8px 0;
+}
+.kk-carousel-desc {
+  font-size: 12.5px;
+  color: #374151;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: keep-all;
+}
+.kk-carousel-btn-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  background: #F5F6F8;
+  border-top: 1px solid #ECEEF2;
+}
+.kk-carousel-btn-row.is-two-btn {
+  grid-template-columns: 1fr 1fr;
+}
+.kk-carousel-action-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #1E293B;
+  text-align: center;
+}
+.kk-carousel-btn-row.is-two-btn .kk-carousel-action-btn + .kk-carousel-action-btn {
+  border-left: 1px solid #E5E7EB;
+}
+.kk-carousel-optout {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #475569;
+  padding: 2px 4px 0;
+  line-height: 1.35;
 }
 .pe-series-rescue-btn {
   width: 100%;
@@ -8239,21 +8666,21 @@ html.flag-hide-final-photo #stage4-photo-card,
   cursor: pointer;
 }
 
-/* V8.4 실물 디자인 인라인 편집 스킨 (is-inline-edit-skin) & 하단 1칸 실시간 도킹 입력바 (#pe-live-field-dock) */
+/* V8.4/V8.5 실물 디자인 인라인 편집 스킨 (is-inline-edit-skin) & 비가림 상단 안내 바 + 하단 1칸 실시간 도킹 입력바 (#pe-live-field-dock) */
 .pe-inline-edit-banner {
-  position: sticky;
-  top: 46px;
-  z-index: 36;
+  position: relative;
+  top: auto;
+  z-index: 12;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 8px 12px;
+  padding: 7px 12px;
   margin: 0 0 8px;
-  border-radius: 12px;
+  border-radius: 10px;
   background: #EFF6FF;
   border: 1px solid #BFDBFE;
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.1);
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.08);
 }
 .pe-inline-edit-banner[hidden] { display: none !important; }
 .pe-inline-banner-txt {
@@ -9757,10 +10184,10 @@ html.flag-hide-final-photo #stage4-photo-card,
             </div>
             <button type="button" class="pe-sim-reset-btn" id="btn-pe-sim-reset" aria-label="처음부터 다시 체험">↻ 처음부터</button>
           </div>
-          <!-- V8.4 실물 디자인 인라인 편집 스킨 상단 슬림 안내 바 -->
+          <!-- V8.4/V8.5 실물 디자인 인라인 편집 스킨 상단 슬림 안내 바 (모바일 프레임 바깥 정상 흐름 배치) -->
           <div class="pe-inline-edit-banner" id="pe-inline-edit-banner" role="status" aria-live="polite" hidden>
             <span class="pe-inline-banner-txt">고칠 글자나 사진을 바로 눌러 수정하세요</span>
-            <button type="button" class="pe-inline-banner-close" id="btn-pe-inline-edit-close">편집 닫기</button>
+            <button type="button" class="pe-inline-banner-close" id="btn-pe-inline-edit-close">✓ 수정 완료</button>
           </div>
           <!-- ① 고객 유입 (심플 가상 링크 바 + 4탭: 카톡 | 블로그 | 인스타 | QR) -->
           <div class="pe-sim-pane" id="pe-step-inflow">
@@ -9851,12 +10278,12 @@ html.flag-hide-final-photo #stage4-photo-card,
 
           <input type="file" id="pe-photo-file-input" accept="image/*" hidden>
 
-          <!-- V8.2 하단 수정 칩 바구니 (수정 1곳 이상 또는 메모 작성 시 노출) -->
+          <!-- V8.2/V8.5 하단 수정 칩 바구니 (보기 모드에서 수정 1개 이상 또는 메모 작성 시 노출 · 수정 모드 중 숨김) -->
           <div class="pe-edit-chip-tray" id="pe-edit-chip-tray" aria-label="수정 항목 바구니" hidden></div>
 
           <div class="pe-bottom-action-bar" id="pe-bottom-action-bar">
             <div id="pe-sticky-footer">
-              <button type="button" class="pe-pin-toggle-btn" id="btn-pe-inline-edit-toggle" aria-pressed="false">✏️ 이 화면 수정하기</button>
+              <button type="button" class="pe-pin-toggle-btn" id="btn-pe-inline-edit-toggle" aria-pressed="false">✏️ 화면 수정하기</button>
               <button type="button" class="pe-smart-cta is-primary" id="btn-pe-smart-cta" data-cta-action="request_setting">이대로 세팅 요청하기</button>
             </div>
           </div>
@@ -21907,6 +22334,14 @@ function ensurePartnerPreviewIframeMounted() {
   if (!iframe) return null;
   const targetSrc = 'LandingBuilder.html?embed=partner_preview';
   const curSrc = iframe.getAttribute('src') || '';
+  if (!iframe._peLoadBound) {
+    iframe._peLoadBound = true;
+    iframe.onload = () => {
+      ST.selfEdit.mirrorReady = true;
+      if (ST.selfEdit.campaign) postPartnerPreviewRender();
+      syncInlineEditSkinToIframes();
+    };
+  }
   if (!curSrc || curSrc.indexOf('embed=partner_preview') === -1) {
     ST.selfEdit.mirrorReady = false;
     iframe.setAttribute('src', targetSrc);
@@ -21919,12 +22354,14 @@ function postPartnerThumbPreviewRender() {
   const thumbIframe = $('#pe-thumb-mirror-iframe');
   if (!thumbIframe || !thumbIframe.contentWindow || typeof thumbIframe.contentWindow.postMessage !== 'function') return false;
   if (!ST.selfEdit.thumbMirrorReady) return false;
+  const isInlineOn = !!(typeof PE_INLINE_STATE !== 'undefined' && PE_INLINE_STATE.enabled);
   try {
     thumbIframe.contentWindow.postMessage({
       type: 'GMT_PARTNER_PREVIEW_RENDER',
       campaign: live,
       thumbOnly: true,
-      inlineEditSkin: !!(typeof PE_INLINE_STATE !== 'undefined' && PE_INLINE_STATE.enabled),
+      inlineEditActive: isInlineOn,
+      inlineEditSkin: isInlineOn,
       pins: (typeof buildPinNumberMap === 'function') ? buildPinNumberMap() : {},
       activeKey: (typeof PE_INLINE_STATE !== 'undefined' && PE_INLINE_STATE.activeKey) || ''
     }, getPartnerPreviewTargetOrigin());
@@ -21985,14 +22422,16 @@ function postPartnerPreviewRender() {
   postPartnerThumbPreviewRender();
   const iframe = ensurePartnerPreviewIframeMounted();
   if (!iframe) return false;
+  const isInlineOn = !!(typeof PE_INLINE_STATE !== 'undefined' && PE_INLINE_STATE.enabled);
   if (ST.selfEdit.mirrorReady && iframe.contentWindow && typeof iframe.contentWindow.postMessage === 'function') {
     try {
       iframe.contentWindow.postMessage({
         type: 'GMT_PARTNER_PREVIEW_RENDER',
         campaign: live,
         landingOnly: true,
-        inlineEditSkin: !!(typeof PE_INLINE_STATE !== 'undefined' && PE_INLINE_STATE.enabled),
-        pinEditMode: !!(typeof PE_INLINE_STATE !== 'undefined' && PE_INLINE_STATE.enabled),
+        inlineEditActive: isInlineOn,
+        inlineEditSkin: isInlineOn,
+        pinEditMode: isInlineOn,
         pins: (typeof buildPinNumberMap === 'function') ? buildPinNumberMap() : {},
         activeKey: (typeof PE_INLINE_STATE !== 'undefined' && PE_INLINE_STATE.activeKey) || ''
       }, getPartnerPreviewTargetOrigin());
@@ -22645,9 +23084,11 @@ function handlePartnerPreviewIframeMessage(e) {
     return true;
   }
   if (d.type === 'GMT_PARTNER_PREVIEW_READY') {
+    const isInlineOn = !!(typeof PE_INLINE_STATE !== 'undefined' && PE_INLINE_STATE.enabled);
     if (isFromThumbIframe) {
       ST.selfEdit.thumbMirrorReady = true;
       if (ST.selfEdit.campaign) postPartnerThumbPreviewRender();
+      if (isInlineOn || !ST.selfEdit.campaign) syncInlineEditSkinToIframes({ thumbOnly: true });
       return true;
     }
     if (isFromExpIframe) {
@@ -22660,6 +23101,7 @@ function handlePartnerPreviewIframeMessage(e) {
       advancePartnerMirrorLoadingBar(76, '실물 썸네일과 신청페이지를 렌더링하는 중입니다...');
       postPartnerPreviewRender();
     }
+    if (isInlineOn || !ST.selfEdit.campaign) syncInlineEditSkinToIframes({ mainOnly: true });
     return true;
   }
   if (d.type === 'GMT_PARTNER_SIM_APPLY_CLICK') {
@@ -22679,16 +23121,26 @@ function handlePartnerPreviewIframeMessage(e) {
     return true;
   }
   if (d.type === 'GMT_PARTNER_PREVIEW_HEIGHT') {
+    const wantInlineOn = !!(typeof PE_INLINE_STATE !== 'undefined' && PE_INLINE_STATE.enabled);
     if (isFromThumbIframe) {
       const th = Math.max(96, Math.ceil(Number(d.height) || 160));
       if (thumbIframe && thumbIframe.parentElement && thumbIframe.parentElement.style) {
-        thumbIframe.parentElement.style.minHeight = th + 'px';
+        const prevTh = parseInt(thumbIframe.parentElement.style.minHeight || '0', 10) || 0;
+        if (!prevTh || Math.abs(th - prevTh) > 2) {
+          thumbIframe.parentElement.style.minHeight = th + 'px';
+        }
+      }
+      if (typeof d.inlineEditActive !== 'boolean' || d.inlineEditActive !== wantInlineOn) {
+        syncInlineEditSkinToIframes({ thumbOnly: true });
       }
       return true;
     }
     if (isFromExpIframe) {
       const eh = Math.max(380, Math.ceil(Number(d.height) || 430));
-      expIframe.style.height = eh + 'px';
+      const prevEh = parseInt((expIframe && expIframe.style && expIframe.style.height) || '0', 10) || 0;
+      if (!prevEh || Math.abs(eh - prevEh) > 2) {
+        expIframe.style.height = eh + 'px';
+      }
       return true;
     }
     if (d.rendered === false && !ST.selfEdit.campaign) {
@@ -22696,7 +23148,15 @@ function handlePartnerPreviewIframeMessage(e) {
     }
     const h = Math.max(320, Math.ceil(Number(d.height) || 600));
     const iframe = $('#pe-landing-mirror-iframe');
-    if (iframe) iframe.style.height = h + 'px';
+    if (iframe && iframe.style) {
+      const prevH = parseInt(iframe.style.height || '0', 10) || 0;
+      if (!prevH || Math.abs(h - prevH) > 2) {
+        iframe.style.height = h + 'px';
+      }
+    }
+    if (typeof d.inlineEditActive !== 'boolean' || d.inlineEditActive !== wantInlineOn) {
+      syncInlineEditSkinToIframes({ mainOnly: true });
+    }
     if (d.phoneFrameBox && typeof d.phoneFrameBox === 'object') {
       ST.selfEdit.phoneFrameBox = d.phoneFrameBox;
     }
@@ -23474,11 +23934,13 @@ function confirmDemoApplyAndStartSeries() {
   return true;
 }
 
-/* V8.2 과제 4: ② 신청페이지와 100% 동일한 외곽 모바일 프레임(동일 폭·테두리·라운드·고마워톡 상단 브랜드 바) 공유 */
-function buildUnifiedPhoneFrameHtml(camp, innerBodyHtml) {
+/* V8.2/V8.5 과제 5: ② 신청페이지와 동일한 모바일 프레임 + 최상단 딤 브랜드 헤더 + 100% 풀폭 무여백 신청폼(test II) */
+function buildUnifiedPhoneFrameHtml(camp, innerBodyHtml, opts) {
+  const o = opts || {};
   const c = camp || buildLivePartnerPreviewCampaign() || {};
   const brandName = getPartnerBrandDisplayName(c);
   const logoSrc = getPartnerBrandLogoSrc(c);
+  const dimHeaderCls = o.dimmedHeader ? ' is-form-dimmed' : '';
   return '<div class="pe-unified-phone-frame" id="pe-form-phone-frame">' +
     '<div class="pe-unified-statusbar" aria-hidden="true">' +
       '<span class="pe-unified-sb-time">9:41</span>' +
@@ -23489,13 +23951,13 @@ function buildUnifiedPhoneFrameHtml(camp, innerBodyHtml) {
         '<svg width="19" height="10" viewBox="0 0 22 11" fill="none"><rect x="0.8" y="0.8" width="18" height="9.4" rx="2.2" stroke="#0F172A" stroke-width="1.4"/><rect x="2.6" y="2.6" width="14.4" height="5.8" rx="1" fill="#0F172A"/><rect x="19.6" y="3.5" width="1.8" height="4" rx="0.8" fill="#0F172A"/></svg>' +
       '</span>' +
     '</div>' +
-    '<div class="pe-unified-app-header" id="pe-form-app-header">' +
+    '<div class="pe-unified-app-header' + dimHeaderCls + '" id="pe-form-app-header">' +
       '<span class="pe-unified-app-left">' +
         (logoSrc ? ('<img class="pe-unified-app-logo" src="' + esc(logoSrc) + '" alt="' + esc(brandName) + ' 로고">') : '') +
         '<span class="pe-unified-app-brand">' + esc(brandName) + '</span>' +
       '</span>' +
       '<span class="pe-unified-app-profile" aria-hidden="true">' +
-        '<svg viewBox="0 0 24 24" width="18" height="18" fill="#94A3B8"><circle cx="12" cy="9" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7z"/></svg>' +
+        '<svg viewBox="0 0 24 24" width="18" height="18" fill="' + (o.dimmedHeader ? 'rgba(255,255,255,0.82)' : '#94A3B8') + '"><circle cx="12" cy="9" r="4"/><path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7z"/></svg>' +
       '</span>' +
     '</div>' +
     '<div class="pe-form-frame-viewport">' + innerBodyHtml + '</div>' +
@@ -23536,7 +23998,7 @@ function renderPartnerStepForm(liveCampaign) {
           '</div>' +
         '</div>' +
       '</div>';
-    box.innerHTML = buildUnifiedPhoneFrameHtml(c, unusedInner);
+    box.innerHTML = buildUnifiedPhoneFrameHtml(c, unusedInner, { dimmedHeader: true });
     if ($('#btn-pe-form-unused-try')) {
       $('#btn-pe-form-unused-try').onclick = () => openApplyConfirmPopup({ directOneSec: true });
     }
@@ -23559,27 +24021,27 @@ function renderPartnerStepForm(liveCampaign) {
 
     if (isPhoneQ && opts.length === 0) {
       return '<div class="pe-native-q-block">' +
-        '<div class="pe-native-q-title"><span data-pe-key="' + qKey + '" data-pe-label="신청폼 Q' + (qi + 1) + '" data-pe-kind="text">' + esc(qTitle) + '</span>' + (isReq ? ' <span style="color:#DC2626">*</span>' : '') + '</div>' +
+        '<div class="pe-native-q-title"><span data-pe-key="' + qKey + '" data-pe-label="신청폼 Q' + (qi + 1) + '" data-pe-kind="text">' + esc(qTitle) + '</span>' + (isReq ? ' <span style="color:#EF4444">*</span>' : '') + '</div>' +
         '<input type="tel" class="pe-native-q-input" placeholder="다른 번호로 연락받으실 때만 입력" value="">' +
       '</div>';
     }
     return '<div class="pe-native-q-block">' +
-      '<div class="pe-native-q-title"><span data-pe-key="' + qKey + '" data-pe-label="신청폼 Q' + (qi + 1) + '" data-pe-kind="text">' + esc(qTitle) + '</span>' + (isReq ? ' <span style="color:#DC2626">*</span>' : '') + '</div>' +
+      '<div class="pe-native-q-title"><span data-pe-key="' + qKey + '" data-pe-label="신청폼 Q' + (qi + 1) + '" data-pe-kind="text">' + esc(qTitle) + '</span>' + (isReq ? ' <span style="color:#EF4444">*</span>' : '') + '</div>' +
       (opts.length
-        ? opts.map((op, oi) => {
+        ? ('<div class="pe-native-q-list">' + opts.map((op, oi) => {
             const oTxt = (typeof op === 'object' && op) ? String(op.answer_text || op.text || '') : String(op || '');
             const isSel = Number(selOpt) === oi;
             const oKey = 'form.questions.' + qi + '.options.' + oi;
             return '<button type="button" class="pe-native-q-opt' + (isSel ? ' is-selected' : '') + '" data-sim-q="' + qi + '" data-sim-opt="' + oi + '" data-pe-key="' + oKey + '" data-pe-label="Q' + (qi + 1) + ' 보기 ' + (oi + 1) + '" data-pe-kind="text">' +
-              '<span>' + (isSel ? '●' : '○') + '</span><span class="pe-native-opt-label">' + esc(oTxt) + '</span>' +
+              '<span class="pe-radio-circle" aria-hidden="true"></span><span class="pe-native-opt-label">' + esc(oTxt) + '</span>' +
             '</button>';
-          }).join('')
+          }).join('') + '</div>')
         : '<input type="text" class="pe-native-q-input" placeholder="답변을 입력해 주세요">') +
     '</div>';
   }).join('');
 
-  const modalInner = bgPreviewHtml +
-    '<div class="pe-form-dim-stage" id="pe-form-dim-stage">' +
+  const modalInner =
+    '<div class="pe-form-dim-stage is-fullbleed-form" id="pe-form-dim-stage">' +
       '<div class="pe-native-form-modal" id="pe-native-form-modal">' +
         '<div class="pe-native-form-head">' +
           '<button type="button" class="pe-native-form-close" id="btn-pe-form-close" aria-label="신청폼 닫기">✕</button>' +
@@ -23588,11 +24050,11 @@ function renderPartnerStepForm(liveCampaign) {
           '<div class="pe-native-form-req">* 표시는 필수 질문임</div>' +
         '</div>' +
         '<div class="pe-native-form-body">' +
-          '<div class="pe-native-auto-badge">💬 카카오 자동 연동됨 · 홍길동 (010-1234-5678) — 별도 입력 불필요</div>' +
           qHtml +
           '<div class="pe-native-terms-box">' +
-            '<div class="pe-native-terms-all"><span>☑</span><span>모두 동의</span></div>' +
-            '<div class="pe-native-terms-item"><span>☑ [필수] 개인정보 수집 및 이용동의</span><span>&gt;</span></div>' +
+            '<div class="pe-native-terms-all"><span class="pe-terms-check-ico" aria-hidden="true">☑</span><span>모두 동의</span></div>' +
+            '<div class="pe-native-terms-divider" aria-hidden="true"></div>' +
+            '<div class="pe-native-terms-item"><span><span class="pe-terms-check-ico" aria-hidden="true">☑</span> <span class="pe-terms-req-tag">[필수]</span> 개인정보 수집 및 이용동의</span><span style="color:#94A3B8">&gt;</span></div>' +
           '</div>' +
           '<button type="button" class="pe-inline-form-req-chip" id="btn-pe-form-struct-req" data-pe-memo-tap="form">+ 문항 추가·구조 변경 요청</button>' +
         '</div>' +
@@ -23603,7 +24065,7 @@ function renderPartnerStepForm(liveCampaign) {
       '</div>' +
     '</div>';
 
-  box.innerHTML = buildUnifiedPhoneFrameHtml(c, modalInner);
+  box.innerHTML = buildUnifiedPhoneFrameHtml(c, modalInner, { dimmedHeader: true });
 
   if ($('#pe-native-form-modal')) {
     $('#pe-native-form-modal').onclick = e => {
@@ -23947,7 +24409,15 @@ function triggerPartnerSeriesChannelAdd() {
   return { subscribed: true, rescueStep: 1 };
 }
 
-function buildSingleSeriesMessageHtml(item, displayIdx, scope, brandName, selBr, selOptText, isNewest) {
+function buildKkBrandAvatarHtml(brandName, logoSrc, primaryCol, cls) {
+  const initial = String(brandName || '고').trim().charAt(0) || '고';
+  if (logoSrc) {
+    return '<span class="' + cls + '"><img src="' + esc(logoSrc) + '" alt="' + esc(brandName) + '"></span>';
+  }
+  return '<span class="' + cls + '" style="background:' + esc(primaryCol || '#182232') + '">' + esc(initial) + '</span>';
+}
+
+function buildSingleSeriesMessageHtml(item, displayIdx, scope, brandName, selBr, selOptText, isNewest, brandMeta) {
   const msg = item.msg || {};
   const origIdx = item.origMsgIndex;
   const branches = Array.isArray(msg.branches) ? msg.branches : [];
@@ -23958,23 +24428,46 @@ function buildSingleSeriesMessageHtml(item, displayIdx, scope, brandName, selBr,
   const slotObj = (ST.selfEdit.alimtalkSlots || []).find(s => s && s.scope === scope && Number(s.msgIndex) === Number(origIdx) && Number(s.branchIndex) === Number(effBrIdx));
   const typeInfo = classifySeriesBubbleType(msg, br);
   const enterCls = isNewest ? ' is-entering' : '';
+  const meta = brandMeta || {};
+  const avatarHtml = buildKkBrandAvatarHtml(brandName, meta.logoSrc || '', meta.primaryCol || '#182232', 'kk-sender-avatar');
+  const sendTimeTxt = scope === 'tab5' ? '오전 09:00' : (displayIdx === 0 ? '오전 09:00' : '오후 12:10');
 
   const timingSepHtml = '<div class="pe-series-timing-sep">' + esc(timingLbl) + '</div>';
 
   if (typeInfo.kind === 'carousel') {
     const cards = typeInfo.cards.length ? typeInfo.cards : [{ header_20chars: '안내 카드 1', body_180chars: br.body_text_400chars || '' }];
     return timingSepHtml +
-      '<div class="pe-series-carousel-track' + enterCls + '" id="pe-series-carousel-track" data-series-msg-idx="' + displayIdx + '" data-bubble-kind="carousel">' +
-        cards.map((card, ci) => {
-          const cHead = renderSimBubbleBody(card.header_20chars || card.title || ('카드 ' + (ci + 1)), null, selOptText);
-          const cBody = renderSimBubbleBody(card.body_180chars || card.body || '', null, selOptText);
-          const cBtn = String(card.button_8chars || card.button_name || '').trim();
-          return '<div class="pe-series-carousel-card" data-pe-memo-tap="series">' +
-            '<div class="pe-series-bubble-bar is-carousel"><span>(광고) ' + esc(brandName) + '</span><span>' + (ci + 1) + '/' + cards.length + '</span></div>' +
-            '<div class="pe-series-bubble-body"><strong>' + esc(cHead) + '</strong>' + (cBody ? ('\n' + esc(cBody)) : '') + '</div>' +
-            (cBtn ? ('<span class="pe-series-bubble-cta">' + esc(cBtn) + '</span>') : '') +
-          '</div>';
-        }).join('') +
+      '<div class="kk-carousel-block' + enterCls + '" data-series-msg-idx="' + displayIdx + '" data-bubble-kind="carousel">' +
+        '<div class="kk-carousel-sender-head">' + avatarHtml + '<span>(광고) ' + esc(brandName) + '</span></div>' +
+        '<div class="pe-series-carousel-track" id="pe-series-carousel-track" data-series-msg-idx="' + displayIdx + '" data-bubble-kind="carousel">' +
+          cards.map((card, ci) => {
+            const cHead = renderSimBubbleBody(card.header_20chars || card.title || ('카드 ' + (ci + 1)), null, selOptText);
+            const cBody = renderSimBubbleBody(card.body_180chars || card.body || '', null, selOptText);
+            const cardImg = String(card.image_base64 || card.image || card.visual_image || '').trim();
+            const cardBtns = Array.isArray(card.buttons) && card.buttons.length
+              ? card.buttons.slice(0, 2).map(b => String((b && b.name) || b || '').trim()).filter(Boolean)
+              : [String(card.button_8chars || card.button_name || '자세히 보기').trim(), String(card.button2_8chars || card.button2_name || '').trim()].filter(Boolean);
+            const visualHtml = cardImg
+              ? ('<img src="' + esc(cardImg) + '" alt="' + esc(cHead) + '">')
+              : ('<div class="kk-carousel-img-fallback" style="background:linear-gradient(145deg,' + esc(meta.primaryCol || '#182232') + ',#0F172A)">' +
+                  '<span class="kk-carousel-brand-strip">' + esc(brandName) + ' · ' + (ci + 1) + '/' + cards.length + '</span>' +
+                  '<span class="kk-carousel-visual-title">' + esc(cHead) + '</span>' +
+                '</div>');
+            return '<div class="pe-series-carousel-card kk-carousel-card" data-pe-memo-tap="series">' +
+              '<div class="kk-carousel-img-wrap">' + visualHtml + '</div>' +
+              '<div class="kk-carousel-body">' +
+                '<div class="kk-carousel-title">' + esc(cHead) + '</div>' +
+                (cBody ? ('<div class="kk-carousel-divider" aria-hidden="true"></div><div class="kk-carousel-desc">' + esc(cBody) + '</div>') : '') +
+              '</div>' +
+              (cardBtns.length
+                ? ('<div class="kk-carousel-btn-row' + (cardBtns.length >= 2 ? ' is-two-btn' : '') + '">' +
+                    cardBtns.map(bTxt => '<span class="kk-carousel-action-btn">' + esc(bTxt) + '</span>').join('') +
+                  '</div>')
+                : '') +
+            '</div>';
+          }).join('') +
+        '</div>' +
+        '<div class="kk-carousel-optout">수신거부: 홈 &gt; 채널 차단</div>' +
       '</div>';
   }
 
@@ -23984,26 +24477,46 @@ function buildSingleSeriesMessageHtml(item, displayIdx, scope, brandName, selBr,
     ? slotObj.fixedButtons
     : (Array.isArray(br.buttons) ? br.buttons : []);
   const btnsHtml = btns.length
-    ? btns.map(bt => '<span class="pe-series-bubble-cta">' + esc((bt && bt.name) || '자세히 보기') + '</span>').join('')
+    ? btns.map(bt => '<span class="pe-series-bubble-cta is-kk-link">' + esc((bt && bt.name) || '자세히 보기') + '</span>').join('')
     : '';
 
   if (typeInfo.kind === 'alimtalk') {
     return timingSepHtml +
-      '<div class="pe-series-bubble' + enterCls + '" data-series-msg-idx="' + displayIdx + '" data-bubble-kind="alimtalk" data-pe-memo-tap="series">' +
-        '<div class="pe-series-bubble-bar"><span>알림톡 도착</span><span>' + esc(timingLbl) + '</span></div>' +
-        '<div class="pe-series-bubble-body">' + renderedBodyHtml + '</div>' +
-        btnsHtml +
-        '<span class="pe-alim-locked-badge" data-pe-memo-tap="series">🔒 카카오 승인 고정 문구</span>' +
+      '<div class="kk-msg-row' + enterCls + '">' +
+        avatarHtml +
+        '<div class="kk-msg-col">' +
+          '<div class="kk-sender-name">' + esc(brandName) + '</div>' +
+          '<div class="kk-bubble-time-row">' +
+            '<div class="pe-series-bubble is-alimtalk" data-series-msg-idx="' + displayIdx + '" data-bubble-kind="alimtalk" data-pe-memo-tap="series">' +
+              '<span class="kk-kakao-badge" aria-hidden="true">kakao</span>' +
+              '<div class="pe-series-bubble-bar"><span>알림톡 도착</span></div>' +
+              '<div class="kk-alim-white-body">' +
+                '<div class="pe-series-bubble-body">' + renderedBodyHtml + '</div>' +
+                btnsHtml +
+                '<span class="pe-alim-locked-badge" data-pe-memo-tap="series">🔒 카카오 승인 고정 문구</span>' +
+              '</div>' +
+            '</div>' +
+            '<span class="kk-msg-time">' + esc(sendTimeTxt) + '</span>' +
+          '</div>' +
+        '</div>' +
       '</div>';
   }
 
   // 단일 광고 메시지 (FREE_FRIENDTALK 등)
   return timingSepHtml +
-    '<div class="pe-series-bubble' + enterCls + '" data-series-msg-idx="' + displayIdx + '" data-bubble-kind="ad_single" data-pe-memo-tap="series">' +
-      '<div class="pe-series-bubble-bar is-ad-single"><span>(광고) ' + esc(brandName) + '</span><span>' + esc(timingLbl) + '</span></div>' +
-      '<div class="pe-series-bubble-body">' + renderedBodyHtml + '</div>' +
-      btnsHtml +
-      '<div class="pe-series-ad-foot">무료수신거부 080-000-0000</div>' +
+    '<div class="kk-msg-row' + enterCls + '">' +
+      avatarHtml +
+      '<div class="kk-msg-col">' +
+        '<div class="kk-sender-name">(광고) ' + esc(brandName) + '</div>' +
+        '<div class="kk-bubble-time-row">' +
+          '<div class="pe-series-bubble" data-series-msg-idx="' + displayIdx + '" data-bubble-kind="ad_single" data-pe-memo-tap="series">' +
+            '<div class="pe-series-bubble-body">' + renderedBodyHtml + '</div>' +
+            btnsHtml +
+          '</div>' +
+          '<span class="kk-msg-time">' + esc(sendTimeTxt) + '</span>' +
+        '</div>' +
+        '<div class="kk-carousel-optout">수신거부: 홈 &gt; 채널 차단</div>' +
+      '</div>' +
     '</div>';
 }
 
@@ -24012,6 +24525,9 @@ function renderPartnerStepSeries(liveCampaign) {
   if (!box) return;
   const c = liveCampaign || buildLivePartnerPreviewCampaign() || {};
   const brandName = getPartnerBrandDisplayName(c);
+  const logoSrc = getPartnerBrandLogoSrc(c);
+  const primaryCol = getPartnerBrandPrimaryColor(c);
+  const brandMeta = { logoSrc, primaryCol };
   const counts = getSeriesConfigCounts(c);
   const brOpts = getSeriesBranchOptions(c);
   const selBr = Math.min(brOpts.length - 1, Math.max(0, Number(PE_SIM_STATE.selectedBranch) || 0));
@@ -24033,32 +24549,68 @@ function renderPartnerStepSeries(liveCampaign) {
     ? t3Slot.fixedButtons
     : ((c.tab3_first_alimtalk && c.tab3_first_alimtalk.button_name) ? [{ name: c.tab3_first_alimtalk.button_name }] : []);
 
+  const headAvatarHtml = buildKkBrandAvatarHtml(brandName, logoSrc, primaryCol, 'kk-head-avatar');
+  const senderAvatarHtml = buildKkBrandAvatarHtml(brandName, logoSrc, primaryCol, 'kk-sender-avatar');
+
   let stageBodyHtml = '';
   let showNextBtn = false;
   let nextBtnLabel = '다음 메시지 보기 ▶';
 
   if (PE_SIM_STATE.rescueActive) {
     stageBodyHtml = PE_SIM_STATE.rescueStep === 0
-      ? ('<div class="pe-series-bubble is-entering" id="pe-series-rescue-stage">' +
-          '<div class="pe-series-bubble-bar"><span>알림톡 도착</span><span>채널 미추가 고객</span></div>' +
-          '<div class="pe-series-bubble-body">홍길동 님, 신청하신 맞춤 혜택을 받아보시려면 아래 버튼을 눌러 1초 만에 채널을 추가해 주세요!</div>' +
-          '<button type="button" class="pe-series-ch-add-btn" id="btn-pe-series-ch-add">Ch+ 채널 추가</button>' +
+      ? ('<div class="kk-msg-row is-entering">' +
+          senderAvatarHtml +
+          '<div class="kk-msg-col">' +
+            '<div class="kk-sender-name">' + esc(brandName) + '</div>' +
+            '<div class="kk-bubble-time-row">' +
+              '<div class="pe-series-bubble is-alimtalk" id="pe-series-rescue-stage">' +
+                '<span class="kk-kakao-badge" aria-hidden="true">kakao</span>' +
+                '<div class="pe-series-bubble-bar"><span>알림톡 도착</span></div>' +
+                '<div class="kk-alim-white-body">' +
+                  '<div class="pe-series-bubble-body">홍길동 님, 신청하신 맞춤 혜택을 받아보시려면 아래 버튼을 눌러 1초 만에 채널을 추가해 주세요!</div>' +
+                  '<button type="button" class="pe-series-ch-add-btn" id="btn-pe-series-ch-add">Ch+ 채널 추가</button>' +
+                '</div>' +
+              '</div>' +
+              '<span class="kk-msg-time">오후 12:10</span>' +
+            '</div>' +
+          '</div>' +
         '</div>' +
         '<button type="button" class="pe-series-rescue-btn" id="btn-pe-series-rescue-back">← 메시지 화면으로 돌아가기</button>')
       : ('<div style="text-align:center"><span class="pe-exp-sub-badge" id="pe-series-sub-badge">+1 구독 완료!</span></div>' +
-        '<div class="pe-series-bubble is-entering" id="pe-series-rescue-delivered">' +
-          '<div class="pe-series-bubble-bar is-ad-single"><span>(광고) ' + esc(brandName) + '</span><span>익일 오전 09:00</span></div>' +
-          '<div class="pe-series-bubble-body">채널 추가가 확인되어 다음 날 오전 09:00 정각에 놓쳤던 맞춤 메시지가 자동으로 발송되었습니다!</div>' +
+        '<div class="kk-msg-row is-entering">' +
+          senderAvatarHtml +
+          '<div class="kk-msg-col">' +
+            '<div class="kk-sender-name">(광고) ' + esc(brandName) + '</div>' +
+            '<div class="kk-bubble-time-row">' +
+              '<div class="pe-series-bubble" id="pe-series-rescue-delivered">' +
+                '<div class="pe-series-bubble-body">채널 추가가 확인되어 다음 날 오전 09:00 정각에 놓쳤던 맞춤 메시지가 자동으로 발송되었습니다!</div>' +
+              '</div>' +
+              '<span class="kk-msg-time">익일 오전 09:00</span>' +
+            '</div>' +
+            '<div class="kk-carousel-optout">수신거부: 홈 &gt; 채널 차단</div>' +
+          '</div>' +
         '</div>' +
         '<button type="button" class="pe-series-rescue-btn" id="btn-pe-series-rescue-back">← 메시지 화면으로 돌아가기</button>');
   } else if (stg === 'instant') {
     stageBodyHtml =
       '<div class="pe-series-timing-sep">신청 직후</div>' +
-      '<div class="pe-series-bubble is-entering" data-bubble-kind="alimtalk" data-pe-memo-tap="series">' +
-        '<div class="pe-series-bubble-bar"><span>알림톡 도착</span><span>신청 직후</span></div>' +
-        '<div class="pe-series-bubble-body">' + t3RenderedHtml + '</div>' +
-        (t3Btns.length ? t3Btns.map(bt => '<span class="pe-series-bubble-cta">' + esc(bt.name || '자세히 보기') + '</span>').join('') : '') +
-        '<span class="pe-alim-locked-badge" data-pe-memo-tap="series">🔒 카카오 승인 고정 문구</span>' +
+      '<div class="kk-msg-row is-entering">' +
+        senderAvatarHtml +
+        '<div class="kk-msg-col">' +
+          '<div class="kk-sender-name">' + esc(brandName) + '</div>' +
+          '<div class="kk-bubble-time-row">' +
+            '<div class="pe-series-bubble is-alimtalk" data-bubble-kind="alimtalk" data-pe-memo-tap="series">' +
+              '<span class="kk-kakao-badge" aria-hidden="true">kakao</span>' +
+              '<div class="pe-series-bubble-bar"><span>알림톡 도착</span></div>' +
+              '<div class="kk-alim-white-body">' +
+                '<div class="pe-series-bubble-body">' + t3RenderedHtml + '</div>' +
+                (t3Btns.length ? t3Btns.map(bt => '<span class="pe-series-bubble-cta is-kk-link">' + esc(bt.name || '자세히 보기') + '</span>').join('') : '') +
+                '<span class="pe-alim-locked-badge" data-pe-memo-tap="series">🔒 카카오 승인 고정 문구</span>' +
+              '</div>' +
+            '</div>' +
+            '<span class="kk-msg-time">오후 12:10</span>' +
+          '</div>' +
+        '</div>' +
       '</div>';
     if (counts.intervalCount > 0 || counts.dateCount > 0) {
       showNextBtn = true;
@@ -24073,7 +24625,7 @@ function renderPartnerStepSeries(liveCampaign) {
       const visibleCount = showAll ? counts.intervalCount : (clampedCursor + 1);
       const visibleItems = counts.intervalItems.slice(0, visibleCount);
       stageBodyHtml = visibleItems.map((item, idx) =>
-        buildSingleSeriesMessageHtml(item, idx, 'tab4', brandName, selBr, selOptText, !showAll && idx === visibleItems.length - 1)
+        buildSingleSeriesMessageHtml(item, idx, 'tab4', brandName, selBr, selOptText, !showAll && idx === visibleItems.length - 1, brandMeta)
       ).join('');
       if (!showAll && clampedCursor < counts.intervalCount - 1) {
         showNextBtn = true;
@@ -24093,7 +24645,7 @@ function renderPartnerStepSeries(liveCampaign) {
       const visibleCount = showAll ? counts.dateCount : (clampedCursor + 1);
       const visibleItems = counts.dateItems.slice(0, visibleCount);
       stageBodyHtml = visibleItems.map((item, idx) =>
-        buildSingleSeriesMessageHtml(item, idx, 'tab5', brandName, selBr, selOptText, !showAll && idx === visibleItems.length - 1)
+        buildSingleSeriesMessageHtml(item, idx, 'tab5', brandName, selBr, selOptText, !showAll && idx === visibleItems.length - 1, brandMeta)
       ).join('');
       if (!showAll && clampedCursor < counts.dateCount - 1) {
         showNextBtn = true;
@@ -24121,8 +24673,22 @@ function renderPartnerStepSeries(liveCampaign) {
     '<div class="pe-series-phone">' +
       '<div class="pe-series-gauge-track"><div class="pe-series-gauge-fill' + (PE_SIM_STATE.seriesAutoPlay && !showAll ? ' is-running' : '') + '" id="pe-series-gauge-fill"></div></div>' +
       '<div class="pe-series-kk-head">' +
-        '<span>‹ ' + esc(brandName) + '</span>' +
-        '<button type="button" class="pe-series-showall-btn' + (showAll ? ' is-active' : '') + '" id="btn-pe-series-show-all" aria-pressed="' + (showAll ? 'true' : 'false') + '">' + (showAll ? '순차 재생' : '전체 한눈에') + '</button>' +
+        '<span class="kk-head-left">' +
+          '<span class="kk-head-back" aria-hidden="true">‹</span>' +
+          headAvatarHtml +
+          '<span class="kk-head-name">' + esc(brandName) + '</span>' +
+          '<span class="kk-official-badge" aria-label="공식 채널 인증">✓</span>' +
+        '</span>' +
+        '<span class="kk-head-right">' +
+          '<button type="button" class="pe-series-showall-btn' + (showAll ? ' is-active' : '') + '" id="btn-pe-series-show-all" aria-pressed="' + (showAll ? 'true' : 'false') + '">' + (showAll ? '순차 재생' : '전체 한눈에') + '</button>' +
+          '<span class="kk-head-icon" aria-label="검색"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span>' +
+          '<span class="kk-head-icon" aria-label="메뉴"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span>' +
+        '</span>' +
+      '</div>' +
+      '<div class="kk-channel-action-bar" id="pe-series-ch-action-bar">' +
+        '<button type="button" class="kk-ch-act-btn" id="btn-pe-kk-bar-ch-add"><span class="kk-ch-badge-ico">Ch+</span><span>채널 추가</span></button>' +
+        '<span class="kk-ch-act-divider" aria-hidden="true"></span>' +
+        '<button type="button" class="kk-ch-act-btn is-mute" id="btn-pe-kk-bar-mute"><span>🚫</span><span>알림톡 받지 않기</span></button>' +
       '</div>' +
       '<div class="pe-series-chatroom" id="pe-series-chatroom">' +
         '<div class="pe-series-branch-bar" id="pe-series-branch-bar">' +
@@ -24274,8 +24840,12 @@ function buildPinNumberMap() {
   return map;
 }
 
-function getInlineEditToggleButtonLabel() {
-  return PE_INLINE_STATE.enabled ? '✓ 편집 닫기' : '✏️ 이 화면 수정하기';
+function getInlineEditToggleButtonLabel(editCountOpt) {
+  if (PE_INLINE_STATE.enabled) return '✓ 수정 완료';
+  const cnt = (typeof editCountOpt === 'number')
+    ? editCountOpt
+    : ((typeof getPartnerPinEditCount === 'function') ? getPartnerPinEditCount() : 0);
+  return cnt > 0 ? '✏️ 더 수정하기' : '✏️ 화면 수정하기';
 }
 
 function getSectionEditButtonLabel() {
@@ -24638,10 +25208,12 @@ function writeCanonicalValueForPinTarget(targetKey, nextVal) {
   else if (k === 'landing.block4.rec2_body') setVal('#pe-b4-rec2-body', val);
   else if (k === 'landing.block4.profile_badges') {
     const cleaned = val.split(/\n+/).map(x => x.trim()).filter(Boolean).slice(0, 6);
+    const origBadgesStr = readOriginalValueForKey('landing.block4.profile_badges');
+    const isRestoredOrig = cleaned.join('\n') === String(origBadgesStr || '').trim();
     const bEl = $('#pe-b4-badges');
     if (bEl) {
       bEl.value = cleaned.join('\n');
-      if (bEl.dataset) bEl.dataset.peBadgesTouched = '1';
+      if (bEl.dataset) bEl.dataset.peBadgesTouched = isRestoredOrig ? '' : '1';
     }
     syncBlock4BadgesThreePaths(cleaned);
   } else if (k.indexOf('landing.block4.profile_badges.') === 0) {
@@ -24749,23 +25321,29 @@ function deleteBlock4ProfileBadge(idx) {
   return true;
 }
 
-function syncInlineEditSkinToIframes() {
+function syncInlineEditSkinToIframes(opts) {
+  const o = opts || {};
+  const isEnabled = !!PE_INLINE_STATE.enabled;
   const payload = {
-    type: 'GMT_PARTNER_INLINE_EDIT_SKIN',
-    enabled: !!PE_INLINE_STATE.enabled,
+    type: 'GMT_PARTNER_INLINE_EDIT',
+    enabled: isEnabled,
     pins: buildPinNumberMap(),
     activeKey: PE_INLINE_STATE.activeKey || ''
   };
   const origin = getPartnerPreviewTargetOrigin();
-  const mainIf = $('#pe-landing-mirror-iframe');
-  if (ST.selfEdit.mirrorReady && mainIf && mainIf.contentWindow && typeof mainIf.contentWindow.postMessage === 'function') {
-    try { mainIf.contentWindow.postMessage(payload, origin); } catch (e) {}
+  if (!o.thumbOnly) {
+    const mainIf = $('#pe-landing-mirror-iframe');
+    if ((ST.selfEdit.mirrorReady || isEnabled) && mainIf && mainIf.contentWindow && typeof mainIf.contentWindow.postMessage === 'function') {
+      try { mainIf.contentWindow.postMessage(payload, origin); } catch (e) {}
+    }
   }
-  const thumbIf = $('#pe-thumb-mirror-iframe');
-  if (ST.selfEdit.thumbMirrorReady && thumbIf && thumbIf.contentWindow && typeof thumbIf.contentWindow.postMessage === 'function') {
-    try { thumbIf.contentWindow.postMessage(payload, origin); } catch (e) {}
+  if (!o.mainOnly) {
+    const thumbIf = $('#pe-thumb-mirror-iframe');
+    if ((ST.selfEdit.thumbMirrorReady || isEnabled) && thumbIf && thumbIf.contentWindow && typeof thumbIf.contentWindow.postMessage === 'function') {
+      try { thumbIf.contentWindow.postMessage(payload, origin); } catch (e) {}
+    }
   }
-  return !!PE_INLINE_STATE.enabled;
+  return isEnabled;
 }
 function syncPinModeToIframe() { return syncInlineEditSkinToIframes(); }
 
@@ -24888,6 +25466,7 @@ function setPartnerInlineEditSkin(enabled, opts) {
   }
   syncInlineEditSkinToIframes();
   applyDomPinBadges();
+  renderPinEditChipTray();
   updatePartnerSmartCta();
   return nextOn;
 }
@@ -25243,7 +25822,8 @@ function renderPinEditChipTray() {
     '</span>';
   }).join('');
   tray.innerHTML = chipsHtml + '<button type="button" class="pe-edit-chip-add-memo" id="btn-pe-chip-add-memo">+ 기타 요청 메모</button>';
-  tray.hidden = false;
+  // V8.5: 수정 모드 ON 중에는 칩 바구니 숨김(수정 집중), 보기 모드 복귀 시 노출
+  tray.hidden = !!(typeof PE_INLINE_STATE !== 'undefined' && PE_INLINE_STATE.enabled);
 }
 
 function recordPinEditChange(targetKey, nextVal, metaOpt) {
@@ -26279,11 +26859,23 @@ function resolvePartnerSmartCtaState() {
     return { action: 'busy', label: '요청 전송 중...', variant: 'primary', disabled: true, hideMainCta: false, editCount, isDirty, isPostSetting, freeRem, isOpUnlimited, isProspect };
   }
 
-  // 1) 수정 1건 이상 (editCount > 0): 하단 버튼에 '(1회 차감)' 절대 미표기 -> 확인 팝업 내부에서만 차감 고지
+  // V8.5 과제 4: 수정 모드 ON(isInlineEdit === true) — 제출 버튼·칩 바구니 숨기고 단일 [✓ 수정 완료]에만 집중
+  if (typeof PE_INLINE_STATE !== 'undefined' && PE_INLINE_STATE.enabled) {
+    return {
+      action: 'inline_edit_done',
+      label: '',
+      variant: 'hidden',
+      disabled: false,
+      hideMainCta: true,
+      editCount, isDirty, isPostSetting, freeRem, isOpUnlimited, isProspect, blockedByQuota
+    };
+  }
+
+  // 1) 수정 1개 이상 (editCount > 0, 보기 모드 OFF): 하단 버튼에 '(1회 차감)' 절대 미표기 -> 확인 팝업 내부에서만 차감 고지
   if (editCount > 0) {
     return {
       action: 'open_submit_confirm',
-      label: '수정 요청하기 (' + editCount + '곳)',
+      label: '수정 반영 요청 (' + editCount + '개)',
       variant: 'primary',
       disabled: false,
       hideMainCta: false,
@@ -26331,7 +26923,7 @@ function updatePartnerSmartCta() {
     editBtn.classList.toggle('is-full', !!st.hideMainCta);
     editBtn.classList.toggle('is-active', !!PE_INLINE_STATE.enabled);
     editBtn.setAttribute('aria-pressed', PE_INLINE_STATE.enabled ? 'true' : 'false');
-    editBtn.textContent = getInlineEditToggleButtonLabel();
+    editBtn.textContent = getInlineEditToggleButtonLabel(st.editCount);
   }
   if (btn) {
     btn.hidden = !!st.hideMainCta;

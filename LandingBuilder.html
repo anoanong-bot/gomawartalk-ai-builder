@@ -1302,41 +1302,109 @@ body.embed-partner-preview.is-thumb-only #tab1-row2-workspace,
 body.embed-partner-preview.is-thumb-only #gmt-phone-frame,
 body.embed-partner-preview.is-thumb-only #tab1-thumb-card .row{display:none!important}
 body.embed-partner-preview.is-thumb-only #tab1-row1-grid{margin:0!important;padding:0!important}
+body.embed-partner-preview.is-thumb-only{background:transparent!important;overflow:hidden!important;margin:0!important;padding:0!important}
 body.embed-partner-preview.is-thumb-only .pe-kk-chat{background:transparent!important;padding:0!important;margin:0!important;border-radius:0!important;max-width:100%!important;width:100%!important}
 body.embed-partner-preview.is-thumb-only .pe-kk-card{background:transparent!important;border-radius:0!important;box-shadow:none!important;margin:0!important;padding:0!important;width:100%!important}
-body.embed-partner-preview.is-thumb-only .thumb-frame{border-radius:0!important;border:none!important;box-shadow:none!important;margin:0!important}
-/* ═════════ V8.4 실물 디자인 인라인 편집 스킨 (is-inline-edit-skin · PNG 캡처 완전 제외) ═════════ */
-.pe-inline-photo-btn,.pe-inline-badge-add,.pe-inline-design-req-btn{display:none!important}
+body.embed-partner-preview.is-thumb-only .thumb-frame,
+body.embed-partner-preview.is-thumb-only #thumb-frame-wrap,
+body.embed-partner-preview.is-thumb-only #thumb,
+body.embed-partner-preview.is-thumb-only .t-poster-photo,
+body.embed-partner-preview.is-thumb-only .t-poster-photo img{border-radius:0!important;border:none!important;box-shadow:none!important;margin:0!important}
+body.embed-partner-preview.is-thumb-only .thumb-frame{width:100%!important;background:transparent!important;overflow:hidden!important}
+/* ═════════ V8.4/V8.5 실물 디자인 인라인 편집 스킨 (pe-inline-edit-on · is-inline-edit-skin · PNG 캡처 완전 제외) ═════════ */
+.pe-inline-photo-btn,.pe-photo-swap-btn,.pe-inline-badge-add,.pe-inline-design-req-btn{display:none!important}
 body.capturing .pe-inline-photo-btn,
+body.capturing .pe-photo-swap-btn,
 body.capturing .pe-inline-badge-add,
 body.capturing .pe-inline-design-req-btn,
 body.capturing .pe-iframe-pin-badge{display:none!important}
 .pe-iframe-pin-badge{display:none!important}
-body.embed-partner-preview .pe-iframe-pin-badge{display:inline-flex!important;align-items:center;justify-content:center;position:absolute;top:-10px;left:-10px;z-index:42;min-width:22px;height:22px;padding:0 5px;border-radius:999px;background:#2563EB;color:#FFFFFF;font-family:'Pretendard Variable','Pretendard',sans-serif;font-size:12px;font-weight:900;line-height:1;box-shadow:0 2px 8px rgba(37,99,235,0.45);border:2px solid #FFFFFF;pointer-events:none}
+body.embed-partner-preview .pe-iframe-pin-badge{display:inline-flex!important;align-items:center;justify-content:center;position:absolute;top:-10px;left:-10px;z-index:42;min-width:22px;height:22px;padding:0 5px;border-radius:999px;background:#2563EB;color:#FFFFFF;font-family:'Pretendard Variable','Pretendard',sans-serif;font-size:12px;font-weight:900;line-height:1;box-shadow:0 2px 8px rgba(37,99,235,0.45);border:2px solid #FFFFFF;pointer-events:none!important}
 body.embed-partner-preview #lc .pe-iframe-pin-badge{top:-18px;left:-18px;min-width:46px;height:46px;padding:0 10px;font-size:28px;border-width:4px}
 body.embed-partner-preview [data-pe-key].has-pin-edit{position:relative}
+body.embed-partner-preview.pe-inline-edit-on #lz,
+body.embed-partner-preview.pe-inline-edit-on #lc,
+body.embed-partner-preview.pe-inline-edit-on .lb,
+body.embed-partner-preview.pe-inline-edit-on [data-pe-key],
+body.embed-partner-preview.pe-inline-edit-on [data-pe-key] *,
+body.embed-partner-preview.pe-inline-edit-on .pe-photo-swap-btn,
+body.embed-partner-preview.pe-inline-edit-on .pe-photo-swap-btn *,
+body.embed-partner-preview.pe-inline-edit-on .pe-inline-photo-btn,
+body.embed-partner-preview.pe-inline-edit-on .pe-inline-photo-btn *,
+body.embed-partner-preview.pe-inline-edit-on .trust-profile-badge,
+body.embed-partner-preview.pe-inline-edit-on .trust-profile-badge *,
+body.embed-partner-preview.pe-inline-edit-on .pe-inline-badge-add,
+body.embed-partner-preview.pe-inline-edit-on [data-pe-design-req],
+body.embed-partner-preview.pe-inline-edit-on [data-pe-design-req] *,
+body.embed-partner-preview.pe-inline-edit-on [data-pe-memo-kind],
+body.embed-partner-preview.pe-inline-edit-on [data-pe-memo-kind] *,
+body.embed-partner-preview.pe-inline-edit-on [data-vslot],
+body.embed-partner-preview.pe-inline-edit-on [data-vslot] *,
+body.embed-partner-preview.pe-inline-edit-on #thumb-frame-wrap,
+body.embed-partner-preview.pe-inline-edit-on .thumb-frame,
+body.embed-partner-preview.pe-inline-edit-on #thumb,
+body.embed-partner-preview.pe-inline-edit-on #thumb #t-head,
+body.embed-partner-preview.pe-inline-edit-on #thumb #t-head *,
+body.embed-partner-preview.pe-inline-edit-on #thumb #t-visual-wrap,
+body.embed-partner-preview.pe-inline-edit-on #thumb #t-visual-wrap *,
+body.embed-partner-preview.is-inline-edit-skin #lz,
+body.embed-partner-preview.is-inline-edit-skin #lc,
+body.embed-partner-preview.is-inline-edit-skin .lb,
+body.embed-partner-preview.is-inline-edit-skin [data-pe-key],
+body.embed-partner-preview.is-inline-edit-skin [data-pe-key] *,
+body.embed-partner-preview.is-inline-edit-skin .pe-photo-swap-btn,
+body.embed-partner-preview.is-inline-edit-skin .pe-photo-swap-btn *,
+body.embed-partner-preview.is-inline-edit-skin .pe-inline-photo-btn,
+body.embed-partner-preview.is-inline-edit-skin .pe-inline-photo-btn *,
+body.embed-partner-preview.is-inline-edit-skin .trust-profile-badge,
+body.embed-partner-preview.is-inline-edit-skin .trust-profile-badge *,
+body.embed-partner-preview.is-inline-edit-skin .pe-inline-badge-add,
+body.embed-partner-preview.is-inline-edit-skin [data-pe-design-req],
+body.embed-partner-preview.is-inline-edit-skin [data-pe-design-req] *,
+body.embed-partner-preview.is-inline-edit-skin [data-pe-memo-kind],
+body.embed-partner-preview.is-inline-edit-skin [data-pe-memo-kind] *,
+body.embed-partner-preview.is-inline-edit-skin [data-vslot],
+body.embed-partner-preview.is-inline-edit-skin [data-vslot] *,
 body.embed-partner-preview.is-inline-edit-skin #thumb-frame-wrap,
+body.embed-partner-preview.is-inline-edit-skin .thumb-frame,
 body.embed-partner-preview.is-inline-edit-skin #thumb,
 body.embed-partner-preview.is-inline-edit-skin #thumb #t-head,
+body.embed-partner-preview.is-inline-edit-skin #thumb #t-head *,
 body.embed-partner-preview.is-inline-edit-skin #thumb #t-visual-wrap,
-body.embed-partner-preview.is-inline-edit-skin #lc,
-body.embed-partner-preview.is-inline-edit-skin #lc .lb,
-body.embed-partner-preview.is-inline-edit-skin #lc [data-pe-key],
-body.embed-partner-preview.is-inline-edit-skin #lc [data-pe-memo-kind],
-body.embed-partner-preview.is-inline-edit-skin #lc [data-vslot],
-body.embed-partner-preview.is-inline-edit-skin .pe-inline-photo-btn,
-body.embed-partner-preview.is-inline-edit-skin .pe-inline-badge-add,
-body.embed-partner-preview.is-inline-edit-skin .pe-inline-design-req-btn{pointer-events:auto!important;cursor:pointer!important}
+body.embed-partner-preview.is-inline-edit-skin #thumb #t-visual-wrap *{pointer-events:auto!important;cursor:pointer!important}
+body.embed-partner-preview.pe-inline-edit-on #thumb .t-poster-feather,
+body.embed-partner-preview.pe-inline-edit-on .pe-editorial-visual-mask,
+body.embed-partner-preview.pe-inline-edit-on .pe-iframe-pin-badge,
+body.embed-partner-preview.is-inline-edit-skin #thumb .t-poster-feather,
+body.embed-partner-preview.is-inline-edit-skin .pe-editorial-visual-mask,
+body.embed-partner-preview.is-inline-edit-skin .pe-iframe-pin-badge{pointer-events:none!important}
+body.embed-partner-preview.pe-inline-edit-on #lc .lb,
 body.embed-partner-preview.is-inline-edit-skin #lc .lb{position:relative}
+body.embed-partner-preview.pe-inline-edit-on #lc [data-pe-key],
 body.embed-partner-preview.is-inline-edit-skin #lc [data-pe-key]{position:relative;outline:3px dashed rgba(37,99,235,0.68)!important;outline-offset:6px;border-radius:10px;transition:outline-color .15s ease,box-shadow .15s ease,background-color .15s ease}
+body.embed-partner-preview.pe-inline-edit-on #lc [data-pe-key]:hover,
 body.embed-partner-preview.is-inline-edit-skin #lc [data-pe-key]:hover{outline-color:#2563EB!important;background-color:rgba(239,246,255,0.22)!important}
+body.embed-partner-preview.pe-inline-edit-on #lc [data-pe-key].is-inline-focus,
 body.embed-partner-preview.is-inline-edit-skin #lc [data-pe-key].is-inline-focus{outline:5px solid #2563EB!important;outline-offset:8px;box-shadow:0 0 0 12px rgba(37,99,235,0.24)!important;background-color:rgba(239,246,255,0.34)!important;z-index:25}
+body.embed-partner-preview.pe-inline-edit-on #thumb #t-head[data-pe-key],
 body.embed-partner-preview.is-inline-edit-skin #thumb #t-head[data-pe-key]{position:relative;outline:2.5px dashed rgba(255,255,255,0.92)!important;outline-offset:4px;border-radius:8px;background:rgba(15,23,42,0.16)}
+body.embed-partner-preview.pe-inline-edit-on #thumb #t-head[data-pe-key].is-inline-focus,
 body.embed-partner-preview.is-inline-edit-skin #thumb #t-head[data-pe-key].is-inline-focus{outline:3.5px solid #60A5FA!important;box-shadow:0 0 0 6px rgba(37,99,235,0.38)!important;background:rgba(37,99,235,0.2)}
-body.embed-partner-preview.is-inline-edit-skin .pe-inline-photo-btn{display:inline-flex!important;align-items:center;gap:5px;position:absolute;top:8px;right:8px;z-index:38;padding:6px 12px;border-radius:999px;background:rgba(15,23,42,0.9);color:#FFFFFF;border:1.5px solid rgba(255,255,255,0.92);font-family:'Pretendard Variable','Pretendard',sans-serif;font-size:11.5px;font-weight:800;line-height:1.2;box-shadow:0 4px 12px rgba(15,23,42,0.32);white-space:nowrap}
-body.embed-partner-preview.is-inline-edit-skin #lc .pe-inline-photo-btn{top:22px;right:22px;padding:16px 30px;font-size:30px;border-width:3px;gap:10px;box-shadow:0 8px 24px rgba(15,23,42,0.34)}
+body.embed-partner-preview.pe-inline-edit-on .pe-inline-photo-btn,
+body.embed-partner-preview.pe-inline-edit-on .pe-photo-swap-btn,
+body.embed-partner-preview.is-inline-edit-skin .pe-inline-photo-btn,
+body.embed-partner-preview.is-inline-edit-skin .pe-photo-swap-btn{display:inline-flex!important;align-items:center;gap:5px;position:absolute;top:8px;right:8px;z-index:38;padding:6px 12px;border-radius:999px;background:rgba(15,23,42,0.9);color:#FFFFFF;border:1.5px solid rgba(255,255,255,0.92);font-family:'Pretendard Variable','Pretendard',sans-serif;font-size:11.5px;font-weight:800;line-height:1.2;box-shadow:0 4px 12px rgba(15,23,42,0.32);white-space:nowrap}
+body.embed-partner-preview.pe-inline-edit-on #lc .pe-inline-photo-btn,
+body.embed-partner-preview.pe-inline-edit-on #lc .pe-photo-swap-btn,
+body.embed-partner-preview.is-inline-edit-skin #lc .pe-inline-photo-btn,
+body.embed-partner-preview.is-inline-edit-skin #lc .pe-photo-swap-btn{top:22px;right:22px;padding:16px 30px;font-size:30px;border-width:3px;gap:10px;box-shadow:0 8px 24px rgba(15,23,42,0.34)}
+body.embed-partner-preview.pe-inline-edit-on .pe-inline-badge-add,
 body.embed-partner-preview.is-inline-edit-skin .pe-inline-badge-add{display:inline-flex!important;align-items:center;justify-content:center;padding:10px 22px;border-radius:99px;background:#EFF6FF;border:2.5px dashed #2563EB;color:#1D4ED8;font-family:var(--font-body);font-size:34px;font-weight:800;line-height:1.2;white-space:nowrap}
-body.embed-partner-preview.is-inline-edit-skin .pe-inline-design-req-btn{display:inline-flex!important;align-items:center;gap:6px;position:absolute;top:18px;right:24px;z-index:34;padding:10px 20px;border-radius:999px;background:rgba(255,251,235,0.96);border:2px solid #F59E0B;color:#92400E;font-family:'Pretendard Variable','Pretendard',sans-serif;font-size:26px;font-weight:800;line-height:1.2;box-shadow:0 4px 14px rgba(15,23,42,0.12);white-space:nowrap}
+body.embed-partner-preview.pe-inline-edit-on .pe-inline-design-req-btn,
+body.embed-partner-preview.pe-inline-edit-on [data-pe-design-req],
+body.embed-partner-preview.is-inline-edit-skin .pe-inline-design-req-btn,
+body.embed-partner-preview.is-inline-edit-skin [data-pe-design-req]{display:inline-flex!important;align-items:center;gap:6px;position:absolute;top:18px;right:24px;z-index:34;padding:10px 20px;border-radius:999px;background:rgba(255,251,235,0.96);border:2px solid #F59E0B;color:#92400E;font-family:'Pretendard Variable','Pretendard',sans-serif;font-size:26px;font-weight:800;line-height:1.2;box-shadow:0 4px 14px rgba(15,23,42,0.12);white-space:nowrap}
+body.embed-partner-preview.pe-inline-edit-on #lc [data-pe-memo-kind]:not(.pe-inline-design-req-btn),
 body.embed-partner-preview.is-inline-edit-skin #lc [data-pe-memo-kind]:not(.pe-inline-design-req-btn){outline:2.5px dashed rgba(245,158,11,0.55);outline-offset:4px;border-radius:12px}
 </style>
 </head>
@@ -1347,7 +1415,7 @@ body.embed-partner-preview.is-inline-edit-skin #lc [data-pe-memo-kind]:not(.pe-i
   <div class="nav-row-primary">
     <div class="nav-left">
       <div class="brand">
-        <span class="brand-mark">🎯</span>고마워톡 조종석 <small>V8.4</small>
+        <span class="brand-mark">🎯</span>고마워톡 조종석 <small>V8.5</small>
       </div>
       <button type="button" class="side-toggle-btn" id="btn-toggle-sidebar" data-act="toggle-sidebar" aria-expanded="true" title="좌측 패널 접기/펼치기 (Ctrl + \)">◀ 패널 접기</button>
       <div class="menus">
@@ -1365,7 +1433,7 @@ body.embed-partner-preview.is-inline-edit-skin #lc [data-pe-memo-kind]:not(.pe-i
     </div>
   </div>
   <div class="nav-row-secondary">
-    <span class="nav-secondary-hint">🚀 V8.4 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링</span>
+    <span class="nav-secondary-hint">🚀 V8.5 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링</span>
     <div class="nav-right">
       <button class="nbtn" id="btn-ai-cfg" data-act="ai-cfg-open" title="로컬 Gemini API Key 또는 Backend Proxy 설정 (인터뷰 봇과 자동 공유)">🔑 AI 엔진</button>
       <button class="wz-pill" id="nav-wz" title="모바일 웹진 사용 ON/OFF"><i></i><span id="nav-wz-text">웹진 OFF</span></button>
@@ -7125,6 +7193,9 @@ function renderT2() {
   syncVisualPromptInputs();
   renderCockpitSlotPanel();
   renderBranch(); applyZoom();
+  if (typeof IS_PARTNER_PREVIEW_EMBED !== 'undefined' && IS_PARTNER_PREVIEW_EMBED) {
+    reapplyPartnerInlineEditStateAfterRender();
+  }
 }
 function renderBranch() {
   const bw = $('#branch-wrap');
@@ -12612,17 +12683,36 @@ function bind() {
   });
 }
 
-/* ═══════════════ V6.2/V6.6/V8.2/V8.4 파트너 전용 실물 미러 임베드 모드 (?embed=partner_preview & ?thumbOnly=1) ═══════════════ */
+/* ═══════════════ V6.2/V6.6/V8.2/V8.4/V8.5 파트너 전용 실물 미러 임베드 모드 (?embed=partner_preview & ?thumbOnly=1) ═══════════════ */
 const IS_PARTNER_PREVIEW_EMBED = (typeof location !== 'undefined') && /[?&]embed=partner_preview(?:&|$)/.test(location.search || '');
 const IS_PARTNER_THUMB_ONLY = IS_PARTNER_PREVIEW_EMBED && (typeof location !== 'undefined') && /[?&]thumbOnly=1(?:&|$)/.test(location.search || '');
 let partnerThumbOnlyMode = IS_PARTNER_THUMB_ONLY;
 let lastPartnerPreviewHeight = 0;
 let partnerPreviewHeightTimer = null;
+let partnerPreviewHeightRafId = 0;
 let partnerPreviewRenderedOnce = false;
+let PARTNER_INLINE_EDIT_ACTIVE = false;
 let partnerPinEditMode = false;
 let partnerInlineEditSkin = false;
 let partnerActiveInlineKey = '';
 let partnerPinMap = {};
+
+function reapplyPartnerInlineEditStateAfterRender() {
+  if (!IS_PARTNER_PREVIEW_EMBED) return;
+  try {
+    stripPartnerPreviewInteractivity();
+    annotatePartnerInlineTargets();
+    if (document.body && document.body.classList) {
+      document.body.classList.toggle('pe-inline-edit-on', !!PARTNER_INLINE_EDIT_ACTIVE);
+      document.body.classList.toggle('is-inline-edit-skin', !!PARTNER_INLINE_EDIT_ACTIVE);
+      document.body.classList.remove('is-pin-edit-mode');
+    }
+    applyPartnerPinBadges(partnerPinMap);
+    if (PARTNER_INLINE_EDIT_ACTIVE && partnerActiveInlineKey) {
+      setPartnerActiveInlineTarget(partnerActiveInlineKey, { skipScroll: true });
+    }
+  } catch (err) {}
+}
 
 const PIN_CIRCLE_NUMS = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨', '⑩', '⑪', '⑫', '⑬', '⑭', '⑮', '⑯', '⑰', '⑱', '⑲', '⑳'];
 function formatPinCircleNum(n) {
@@ -12673,7 +12763,7 @@ function annotatePartnerInlineTargets() {
       hostEl.setAttribute('data-pe-photo-slot', slotKey);
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'pe-inline-photo-btn';
+      btn.className = 'pe-inline-photo-btn pe-photo-swap-btn';
       btn.setAttribute('data-pe-photo-slot', slotKey);
       btn.setAttribute('data-pe-photo-label', label);
       btn.setAttribute('data-html2canvas-ignore', 'true');
@@ -12699,6 +12789,7 @@ function annotatePartnerInlineTargets() {
       const designBtn = document.createElement('button');
       designBtn.type = 'button';
       designBtn.className = 'pe-inline-design-req-btn';
+      designBtn.setAttribute('data-pe-design-req', '1');
       designBtn.setAttribute('data-pe-memo-kind', 'design');
       designBtn.setAttribute('data-pe-memo-prefix', '[' + step + '단 아이콘·디자인 요청] ');
       designBtn.setAttribute('data-pe-step', String(step));
@@ -12832,10 +12923,12 @@ function applyPartnerPinBadges(pinsObj) {
 
 function setPartnerInlineEditSkin(enabled, pinsObj, activeKeyOpt) {
   if (!IS_PARTNER_PREVIEW_EMBED) return false;
-  partnerInlineEditSkin = !!enabled;
-  partnerPinEditMode = partnerInlineEditSkin;
+  PARTNER_INLINE_EDIT_ACTIVE = !!enabled;
+  partnerInlineEditSkin = PARTNER_INLINE_EDIT_ACTIVE;
+  partnerPinEditMode = PARTNER_INLINE_EDIT_ACTIVE;
   if (document.body && document.body.classList) {
-    document.body.classList.toggle('is-inline-edit-skin', partnerInlineEditSkin);
+    document.body.classList.toggle('pe-inline-edit-on', PARTNER_INLINE_EDIT_ACTIVE);
+    document.body.classList.toggle('is-inline-edit-skin', PARTNER_INLINE_EDIT_ACTIVE);
     document.body.classList.remove('is-pin-edit-mode');
   }
   if (pinsObj && typeof pinsObj === 'object') {
@@ -12843,15 +12936,15 @@ function setPartnerInlineEditSkin(enabled, pinsObj, activeKeyOpt) {
   }
   if (typeof activeKeyOpt === 'string') {
     partnerActiveInlineKey = activeKeyOpt;
-  } else if (!partnerInlineEditSkin) {
+  } else if (!PARTNER_INLINE_EDIT_ACTIVE) {
     partnerActiveInlineKey = '';
   }
   annotatePartnerInlineTargets();
   applyPartnerPinBadges(partnerPinMap);
-  if (partnerInlineEditSkin && partnerActiveInlineKey) {
+  if (PARTNER_INLINE_EDIT_ACTIVE && partnerActiveInlineKey) {
     setPartnerActiveInlineTarget(partnerActiveInlineKey, { skipScroll: true });
   }
-  return partnerInlineEditSkin;
+  return PARTNER_INLINE_EDIT_ACTIVE;
 }
 
 function setPartnerPinEditMode(enabled, pinsObj) {
@@ -13078,20 +13171,24 @@ function applyPartnerPreviewResponsiveScale() {
   const docEl = document.documentElement;
   const rawClientW = (docEl && docEl.clientWidth) || (typeof window !== 'undefined' && window.innerWidth) || 375;
 
-  // V8.2: thumbOnly=1 모드 — 조종석 500×280 #thumb을 카드 폭에 100% 무오차 미러링
+  // V8.2/V8.5: thumbOnly=1 모드 — 조종석 500×280 #thumb을 사방 직각(border-radius:0) 100% 풀블리드 미러링
   if (partnerThumbOnlyMode) {
     const thumbFrame = $('#thumb-frame-wrap');
     const thumbEl = $('#thumb');
+    const posterPhoto = $('#t-visual-wrap');
     if (thumbFrame && thumbEl) {
       const thumbW = Math.max(180, rawClientW);
       const thumbScale = thumbW / 500;
       const scaledThumbH = Math.round(280 * thumbScale);
       thumbEl.style.width = '500px';
       thumbEl.style.height = '280px';
+      thumbEl.style.borderRadius = '0';
       thumbEl.style.transformOrigin = 'top left';
       thumbEl.style.transform = 'scale(' + thumbScale.toFixed(4) + ')';
       thumbFrame.style.width = thumbW + 'px';
       thumbFrame.style.height = scaledThumbH + 'px';
+      thumbFrame.style.borderRadius = '0';
+      if (posterPhoto && posterPhoto.style) posterPhoto.style.borderRadius = '0';
     }
     return;
   }
@@ -13215,7 +13312,7 @@ function collectPartnerPreviewSectionAnchors() {
   return anchors;
 }
 
-function notifyPartnerPreviewHeight(force) {
+function postPartnerPreviewHeight(force) {
   if (!IS_PARTNER_PREVIEW_EMBED) return 0;
   if (!force && !partnerPreviewRenderedOnce) return 0;
   applyPartnerPreviewResponsiveScale();
@@ -13224,8 +13321,11 @@ function notifyPartnerPreviewHeight(force) {
     const rawClientW = (docEl && docEl.clientWidth) || (typeof window !== 'undefined' && window.innerWidth) || 320;
     const thumbFrame = $('#thumb-frame-wrap');
     const frameH = thumbFrame ? parseInt(thumbFrame.style.height || '0', 10) : 0;
-    const nextThumbH = frameH > 0 ? frameH : Math.max(100, Math.round(rawClientW * 280 / 500));
-    if (force || Math.abs(nextThumbH - lastPartnerPreviewHeight) >= 2) {
+    const nextThumbH = frameH > 0 ? frameH : Math.max(100, Math.ceil(rawClientW * 280 / 500));
+    if (!force && lastPartnerPreviewHeight > 0 && Math.abs(nextThumbH - lastPartnerPreviewHeight) <= 2) {
+      return lastPartnerPreviewHeight;
+    }
+    if (force || lastPartnerPreviewHeight === 0 || Math.abs(nextThumbH - lastPartnerPreviewHeight) > 2) {
       lastPartnerPreviewHeight = nextThumbH;
       try {
         if (typeof window !== 'undefined' && window.parent && window.parent !== window && typeof window.parent.postMessage === 'function') {
@@ -13233,7 +13333,8 @@ function notifyPartnerPreviewHeight(force) {
             type: 'GMT_PARTNER_PREVIEW_HEIGHT',
             height: nextThumbH,
             thumbOnly: true,
-            rendered: partnerPreviewRenderedOnce
+            rendered: partnerPreviewRenderedOnce,
+            inlineEditActive: !!PARTNER_INLINE_EDIT_ACTIVE
           }, getPartnerPreviewTargetOrigin());
         }
       } catch (err) {}
@@ -13248,6 +13349,9 @@ function notifyPartnerPreviewHeight(force) {
   const bodyH = (document.body && document.body.scrollHeight) ? Math.ceil(document.body.scrollHeight) : 0;
   const phoneBottom = (phoneFrameBox && typeof phoneFrameBox.bottom === 'number' && phoneFrameBox.bottom > 0) ? Math.ceil(phoneFrameBox.bottom) : 0;
   const nextH = phoneBottom > 0 ? Math.max(320, phoneBottom) : Math.max(320, rectH, mainH, bodyH);
+  if (!force && lastPartnerPreviewHeight > 0 && Math.abs(nextH - lastPartnerPreviewHeight) <= 2) {
+    return lastPartnerPreviewHeight;
+  }
   const anchors = collectPartnerPreviewSectionAnchors();
   const sectionOffsets = {};
   if (anchors.thumb && typeof anchors.thumb.top === 'number') sectionOffsets.thumb = anchors.thumb.top;
@@ -13255,7 +13359,7 @@ function notifyPartnerPreviewHeight(force) {
     const a = anchors['block' + step];
     if (a && typeof a.top === 'number') sectionOffsets['sec' + step] = a.top;
   }
-  if (force || Math.abs(nextH - lastPartnerPreviewHeight) >= 2) {
+  if (force || lastPartnerPreviewHeight === 0 || Math.abs(nextH - lastPartnerPreviewHeight) > 2) {
     lastPartnerPreviewHeight = nextH;
     try {
       if (typeof window !== 'undefined' && window.parent && window.parent !== window && typeof window.parent.postMessage === 'function') {
@@ -13265,22 +13369,37 @@ function notifyPartnerPreviewHeight(force) {
           anchors: anchors,
           sectionOffsets: sectionOffsets,
           phoneFrameBox: phoneFrameBox,
-          rendered: partnerPreviewRenderedOnce
+          rendered: partnerPreviewRenderedOnce,
+          inlineEditActive: !!PARTNER_INLINE_EDIT_ACTIVE
         }, getPartnerPreviewTargetOrigin());
       }
     } catch (err) {}
   }
   return nextH;
 }
+const notifyPartnerPreviewHeight = postPartnerPreviewHeight;
 
 function schedulePartnerPreviewHeightSync(force) {
   if (!IS_PARTNER_PREVIEW_EMBED) return;
   if (!force && !partnerPreviewRenderedOnce) return;
-  if (partnerPreviewHeightTimer) clearTimeout(partnerPreviewHeightTimer);
-  partnerPreviewHeightTimer = setTimeout(() => {
+  if (partnerPreviewHeightTimer) {
+    clearTimeout(partnerPreviewHeightTimer);
     partnerPreviewHeightTimer = null;
-    notifyPartnerPreviewHeight(!!force);
-  }, 60);
+  }
+  if (partnerPreviewHeightRafId && typeof cancelAnimationFrame === 'function') {
+    cancelAnimationFrame(partnerPreviewHeightRafId);
+    partnerPreviewHeightRafId = 0;
+  }
+  const runSync = () => {
+    partnerPreviewHeightRafId = 0;
+    partnerPreviewHeightTimer = null;
+    postPartnerPreviewHeight(!!force);
+  };
+  if (typeof requestAnimationFrame === 'function') {
+    partnerPreviewHeightRafId = requestAnimationFrame(runSync);
+  } else {
+    partnerPreviewHeightTimer = setTimeout(runSync, 16);
+  }
 }
 
 function renderPartnerPreviewCampaign(campaignJson) {
@@ -13297,27 +13416,25 @@ function renderPartnerPreviewCampaign(campaignJson) {
   if (document.body && document.body.classList) {
     document.body.classList.remove('is-awaiting-render');
   }
-  stripPartnerPreviewInteractivity();
-  annotatePartnerPinTargets();
-  applyPartnerPinBadges(partnerPinMap);
+  reapplyPartnerInlineEditStateAfterRender();
   applyPartnerPreviewResponsiveScale();
 
-  // 모든 이미지 로드 완료 시 높이·앵커 재계산
+  // 모든 이미지 로드 완료 시 높이·앵커 재계산 (±2px 데드존으로 떨림 차단)
   try {
     const imgs = document.querySelectorAll('#thumb img, #lc img');
     imgs.forEach(im => {
       if (!im || im.dataset.peMirrorBound) return;
       im.dataset.peMirrorBound = '1';
-      im.addEventListener('load', () => schedulePartnerPreviewHeightSync(true));
-      im.addEventListener('error', () => schedulePartnerPreviewHeightSync(true));
+      im.addEventListener('load', () => schedulePartnerPreviewHeightSync(false));
+      im.addEventListener('error', () => schedulePartnerPreviewHeightSync(false));
     });
   } catch (err) {}
 
-  notifyPartnerPreviewHeight(true);
+  postPartnerPreviewHeight(true);
   if (typeof requestAnimationFrame === 'function') {
-    requestAnimationFrame(() => notifyPartnerPreviewHeight(true));
+    requestAnimationFrame(() => postPartnerPreviewHeight(false));
   }
-  setTimeout(() => notifyPartnerPreviewHeight(true), 180);
+  setTimeout(() => postPartnerPreviewHeight(false), 180);
   return true;
 }
 
@@ -13338,11 +13455,16 @@ function handlePartnerPreviewMessage(e) {
     if (d.pins && typeof d.pins === 'object') {
       partnerPinMap = Object.assign({}, d.pins);
     }
-    if (typeof d.inlineEditSkin === 'boolean') {
-      partnerInlineEditSkin = !!d.inlineEditSkin;
-      partnerPinEditMode = partnerInlineEditSkin;
+    if (typeof d.inlineEditActive === 'boolean' || typeof d.inlineEditSkin === 'boolean' || typeof d.enabled === 'boolean') {
+      const nextEditOn = (typeof d.inlineEditActive === 'boolean')
+        ? !!d.inlineEditActive
+        : (typeof d.inlineEditSkin === 'boolean' ? !!d.inlineEditSkin : !!d.enabled);
+      PARTNER_INLINE_EDIT_ACTIVE = nextEditOn;
+      partnerInlineEditSkin = nextEditOn;
+      partnerPinEditMode = nextEditOn;
       if (document.body && document.body.classList) {
-        document.body.classList.toggle('is-inline-edit-skin', partnerInlineEditSkin);
+        document.body.classList.toggle('pe-inline-edit-on', PARTNER_INLINE_EDIT_ACTIVE);
+        document.body.classList.toggle('is-inline-edit-skin', PARTNER_INLINE_EDIT_ACTIVE);
         document.body.classList.remove('is-pin-edit-mode');
       }
     }
@@ -13351,7 +13473,7 @@ function handlePartnerPreviewMessage(e) {
     }
     return renderPartnerPreviewCampaign(d.campaign);
   }
-  if (d.type === 'GMT_PARTNER_INLINE_EDIT_SKIN' || d.type === 'GMT_PARTNER_PIN_MODE') {
+  if (d.type === 'GMT_PARTNER_INLINE_EDIT' || d.type === 'GMT_PARTNER_INLINE_EDIT_SKIN' || d.type === 'GMT_PARTNER_PIN_MODE') {
     setPartnerInlineEditSkin(!!d.enabled, d.pins, typeof d.activeKey === 'string' ? d.activeKey : undefined);
     return true;
   }
@@ -13362,7 +13484,7 @@ function handlePartnerPreviewMessage(e) {
     return setPartnerActiveInlineTarget(d.targetKey || '', { skipScroll: !!d.skipScroll });
   }
   if (d.type === 'GMT_PARTNER_PREVIEW_PING_HEIGHT') {
-    notifyPartnerPreviewHeight(true);
+    postPartnerPreviewHeight(true);
     return true;
   }
   return false;
@@ -13384,7 +13506,7 @@ function init() {
     stripPartnerPreviewInteractivity();
     applyPartnerPreviewResponsiveScale();
     window.addEventListener('message', handlePartnerPreviewMessage);
-    window.addEventListener('resize', () => schedulePartnerPreviewHeightSync(true));
+    window.addEventListener('resize', () => schedulePartnerPreviewHeightSync(false));
     if (document && typeof document.addEventListener === 'function') {
       const notifyParentInteract = () => {
         try {
@@ -13398,8 +13520,8 @@ function init() {
       document.addEventListener('click', e => {
         notifyParentInteract();
         const t = e && e.target;
-        if (partnerInlineEditSkin && t && typeof t.closest === 'function') {
-          const photoBtn = t.closest('.pe-inline-photo-btn');
+        if (PARTNER_INLINE_EDIT_ACTIVE && t && typeof t.closest === 'function') {
+          const photoBtn = t.closest('.pe-photo-swap-btn, .pe-inline-photo-btn');
           if (photoBtn) {
             if (e.preventDefault) e.preventDefault();
             if (e.stopPropagation) e.stopPropagation();
@@ -13422,6 +13544,17 @@ function init() {
                 }, getPartnerPreviewTargetOrigin());
               }
             } catch (err) {}
+            return;
+          }
+          const designReqBtn = t.closest('[data-pe-design-req]');
+          if (designReqBtn) {
+            if (e.preventDefault) e.preventDefault();
+            if (e.stopPropagation) e.stopPropagation();
+            postPartnerInlineMemoTap(
+              designReqBtn.getAttribute('data-pe-memo-kind') || 'design',
+              designReqBtn.getAttribute('data-pe-memo-prefix') || '',
+              Number(designReqBtn.getAttribute('data-pe-step')) || 0
+            );
             return;
           }
           const textTarget = t.closest('[data-pe-key]');
@@ -13506,7 +13639,9 @@ function init() {
       postPartnerPreviewScrollPhone,
       setPartnerPinEditMode,
       setPartnerInlineEditSkin,
-      isInlineEditSkinActive: () => !!partnerInlineEditSkin,
+      isInlineEditSkinActive: () => !!PARTNER_INLINE_EDIT_ACTIVE,
+      isPartnerInlineEditActive: () => !!PARTNER_INLINE_EDIT_ACTIVE,
+      reapplyPartnerInlineEditStateAfterRender,
       annotatePartnerPinTargets,
       annotatePartnerInlineTargets,
       applyPartnerPinBadges,
@@ -13516,16 +13651,18 @@ function init() {
       postPartnerInlineMemoTap,
       postPartnerPinTap,
       postPartnerSimApplyClick,
+      postPartnerPreviewHeight,
       notifyPartnerPreviewHeight,
       stripPartnerPreviewInteractivity,
       isPartnerUploadedPhoto,
       getVisualImgInlineStyle,
+      renderT2,
       state: () => S,
       openState: d => renderPartnerPreviewCampaign(d)
     };
     try {
       if (window.parent && window.parent !== window && typeof window.parent.postMessage === 'function') {
-        window.parent.postMessage({ type: 'GMT_PARTNER_PREVIEW_READY', thumbOnly: !!partnerThumbOnlyMode }, getPartnerPreviewTargetOrigin());
+        window.parent.postMessage({ type: 'GMT_PARTNER_PREVIEW_READY', thumbOnly: !!partnerThumbOnlyMode, inlineEditActive: !!PARTNER_INLINE_EDIT_ACTIVE }, getPartnerPreviewTargetOrigin());
       }
     } catch (err) {}
     return;

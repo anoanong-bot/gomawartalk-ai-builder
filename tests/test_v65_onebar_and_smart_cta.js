@@ -670,8 +670,8 @@ async function run() {
   }
   assert(compiled, 'InterviewBot.html, LandingBuilder.html & RagInterviewEngine.js compile cleanly in V8');
   assert(
-    lbHtml.includes('고마워톡 조종석 <small>V8.4</small>') &&
-    lbHtml.includes('V8.4 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'),
+    lbHtml.includes('고마워톡 조종석 <small>V8.5</small>') &&
+    lbHtml.includes('V8.5 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'),
     'LandingBuilder.html updates cockpit version badge and secondary hint to V8.4'
   );
 
@@ -878,13 +878,13 @@ async function run() {
   botSb.elMap['pe-editor-body'].dispatchEvent({ type: 'input', target: botSb.elMap['pe-admin-title'] });
   const afterRevertLabel = botSb.elMap['btn-pe-smart-cta'].textContent;
   assert(
-    afterEditLabel === '수정 요청하기 (1곳)' &&
+    afterEditLabel === '수정 반영 요청 (1개)' &&
     !afterEditLabel.includes('1회 차감') &&
     (afterRevertLabel === '이대로 세팅 요청' || afterRevertLabel === '이대로 세팅 요청하기'),
-    'Editing field switches CTA to [수정 요청하기 (1곳)] and reverting field restores [이대로 세팅 요청하기]'
+    'Editing field switches CTA to [수정 반영 요청 (1개)] and reverting field restores [이대로 세팅 요청하기]'
   );
 
-  // 4-3: Memo-only input -> [수정 요청하기 (1곳)], clearing memo -> [이대로 세팅 요청하기]
+  // 4-3: Memo-only input -> [수정 반영 요청 (1개)], clearing memo -> [이대로 세팅 요청하기]
   botSb.elMap['pe-additional-memo'].value = '썸네일 배경을 좀 더 따뜻하게 해주세요';
   botSb.elMap['pe-additional-memo'].dispatchEvent('input');
   const afterMemoLabel = botSb.elMap['btn-pe-smart-cta'].textContent;
@@ -892,12 +892,12 @@ async function run() {
   botSb.elMap['pe-additional-memo'].dispatchEvent('input');
   const afterMemoClearLabel = botSb.elMap['btn-pe-smart-cta'].textContent;
   assert(
-    afterMemoLabel === '수정 요청하기 (1곳)' &&
+    afterMemoLabel === '수정 반영 요청 (1개)' &&
     (afterMemoClearLabel === '이대로 세팅 요청' || afterMemoClearLabel === '이대로 세팅 요청하기'),
-    'Memo-only input switches CTA to [수정 요청하기 (1곳)] and clearing restores [이대로 세팅 요청하기]'
+    'Memo-only input switches CTA to [수정 반영 요청 (1개)] and clearing restores [이대로 세팅 요청하기]'
   );
 
-  // 4-4: Draft free edits exhausted (3/3 used -> freeRemaining=0) + dirty -> [수정 요청하기 (1곳)] (no 1회 차감 on button) + deduction notice inside #pe-submit-confirm-modal
+  // 4-4: Draft free edits exhausted (3/3 used -> freeRemaining=0) + dirty -> [수정 반영 요청 (1개)] (no 1회 차감 on button) + deduction notice inside #pe-submit-confirm-modal
   botSb.ST.selfEdit.rowMeta = { settingStatus: '시안수정요청', draftEditCount: 3, settingConfirmed: false };
   botSb.ST.selfEdit.policy = botSb.PartnerEditHelper.evaluateRevisionPolicy(botSb.ST.selfEdit.rowMeta);
   botSb.ST.quota = { tier: 'Pro', limit: 10, used: 4, remaining: 6, allowed: true };
@@ -908,11 +908,11 @@ async function run() {
   botSb.elMap['pe-submit-confirm-modal'].hidden = true;
   botSb.elMap['btn-pe-smart-cta'].click();
   assert(
-    exhaustedLabel === '수정 요청하기 (1곳)' &&
+    exhaustedLabel === '수정 반영 요청 (1개)' &&
     !exhaustedLabel.includes('1회 차감') &&
     botSb.elMap['pe-submit-confirm-modal'].hidden === false &&
     botSb.elMap['pe-confirm-policy-box'].textContent.includes('잔여 6회 → 5회'),
-    'Draft free-exhausted + dirty displays [수정 요청하기 (1곳)] without (1회 차감) and shows deduction preview inside confirm modal (잔여 6회 → 5회)'
+    'Draft free-exhausted + dirty displays [수정 반영 요청 (1개)] without (1회 차감) and shows deduction preview inside confirm modal (잔여 6회 → 5회)'
   );
   botSb.elMap['pe-submit-confirm-modal'].hidden = true;
 
@@ -997,14 +997,14 @@ async function run() {
   postSb.BOT.goStage('self-edit');
   postSb.BOT.renderPartnerSelfEditor();
 
-  // 6-1: V8.4 !isDirty post-setting hides black CTA and shows single [✏️ 이 화면 수정하기] button
+  // 6-1: V8.5 !isDirty post-setting hides black CTA and shows single [✏️ 화면 수정하기] button
   const callsBeforeClick = postSb.proxyCalls.length;
   assert(
     postSb.elMap['btn-pe-smart-cta'].hidden === true &&
-    postSb.elMap['btn-pe-inline-edit-toggle'].textContent === '✏️ 이 화면 수정하기' &&
+    postSb.elMap['btn-pe-inline-edit-toggle'].textContent === '✏️ 화면 수정하기' &&
     !postSb.elMap['btn-pe-inline-edit-toggle'].textContent.includes('1회 차감') &&
     postSb.proxyCalls.length === callsBeforeClick,
-    'V8.4 Post-setting !isDirty hides Smart CTA and shows single [✏️ 이 화면 수정하기] button with 0 server calls'
+    'V8.5 Post-setting !isDirty hides Smart CTA and shows single [✏️ 화면 수정하기] button with 0 server calls'
   );
 
   // 6-2: Empty submit guard blocks direct paid submission with 0 edits
@@ -1015,7 +1015,7 @@ async function run() {
     'Post-setting !isDirty blocks empty paid submission'
   );
 
-  // 6-3: isDirty (edit or memo) -> [수정 요청하기 (1곳)] (no 1회 차감 on button) -> opens confirm modal with deduction notice
+  // 6-3: isDirty (edit or memo) -> [수정 반영 요청 (1개)] (no 1회 차감 on button) -> opens confirm modal with deduction notice
   postSb.elMap['pe-admin-title'].value = '확정 후 긴급 문구 변경';
   postSb.elMap['pe-editor-body'].dispatchEvent({ type: 'input', target: postSb.elMap['pe-admin-title'] });
   const dirtyPostLabel = postSb.elMap['btn-pe-smart-cta'].textContent;
@@ -1023,12 +1023,12 @@ async function run() {
   postSb.elMap['pe-submit-confirm-modal'].hidden = true;
   postSb.elMap['btn-pe-smart-cta'].click();
   assert(
-    dirtyPostLabel === '수정 요청하기 (1곳)' &&
+    dirtyPostLabel === '수정 반영 요청 (1개)' &&
     !dirtyPostLabel.includes('1회 차감') &&
     dirtyPostPrimary &&
     postSb.elMap['pe-submit-confirm-modal'].hidden === false &&
     postSb.elMap['pe-confirm-policy-box'].textContent.includes('잔여 7회 → 6회'),
-    'Post-setting isDirty renders [수정 요청하기 (1곳)] and shows deduction notice inside confirm modal (잔여 7회 → 6회)'
+    'Post-setting isDirty renders [수정 반영 요청 (1개)] and shows deduction notice inside confirm modal (잔여 7회 → 6회)'
   );
 
   // 6-4: Quota remaining === 0 + isDirty -> confirm modal disables submit button with exhausted notice

@@ -767,7 +767,7 @@ async function run() {
   assert(!/\uB274\uC2A4\uB808\uD130/.test(botHtml + lbHtml + engSrc + gsSrc + magSrc + propHtml), '0 forbidden Kakao Alimtalk terms across all files');
   assert(!/AIzaSy[A-Za-z0-9_-]{20,}/.test(botHtml + propHtml + engSrc), '0 hardcoded GEMINI_API_KEY in public files');
   assert(engSrc.includes('gemini-3.8-flash') && !/gemini-(1\.5|2\.0|2\.5)(?!-[a-z0-9-]*image)/i.test(botHtml + lbHtml + engSrc), 'Default AI model remains gemini-3.8-flash with 0 deprecated text models');
-  assert(lbHtml.includes('고마워톡 조종석 <small>V8.4</small>') && lbHtml.includes('🚀 V8.4 375px 실물 미리보기'), 'LandingBuilder.html cockpit badge & hint synced to V8.4');
+  assert(lbHtml.includes('고마워톡 조종석 <small>V8.5</small>') && lbHtml.includes('🚀 V8.5 375px 실물 미리보기'), 'LandingBuilder.html cockpit badge & hint synced to V8.4');
   assert(
     !botHtml.includes('id="pe-section-edit-sheet"') &&
     !botHtml.includes('id="pe-thumb-badge"') &&
@@ -1125,12 +1125,15 @@ async function run() {
 
   // ── [4] 과제 4: 번호 칩 바구니 원복/재정렬 · 압박 없는 하단 버튼 · 최종 팝업 차감 고지 & 제출 왕복 ──
   logs.push('\n[4] Task 4: Chip Tray Undo/Renumber, Pressure-Free Footer & Submit Confirm Modal Round-Trip');
+  // V8.5: 수정 모드 ON 중에는 단일 [✓ 수정 완료], 수정 완료 후 보기 모드 복귀 시 [✏️ 더 수정하기] + [수정 반영 요청 (N개)] + 칩 바구니 노출
+  bot.BOT.setPartnerInlineEditSkin(false);
   const countBeforeUndo = bot.BOT.PE_PIN_STATE.order.length;
   assert(
     countBeforeUndo >= 4 &&
-    bot.elMap['btn-pe-smart-cta'].textContent === '수정 요청하기 (' + countBeforeUndo + '곳)' &&
+    bot.elMap['btn-pe-inline-edit-toggle'].textContent === '✏️ 더 수정하기' &&
+    bot.elMap['btn-pe-smart-cta'].textContent === '수정 반영 요청 (' + countBeforeUndo + '개)' &&
     !bot.elMap['btn-pe-smart-cta'].textContent.includes('1회 차감'),
-    'Bottom CTA displays [수정 요청하기 (N곳)] with ZERO (1회 차감) text'
+    'Bottom CTA displays [수정 반영 요청 (N개)] with ZERO (1회 차감) text'
   );
 
   // Undo chip ① (landing.apply_btn_text) -> restores original CTA text & renumbers remaining chips from ①
@@ -1157,8 +1160,8 @@ async function run() {
     bot.BOT.PE_INLINE_STATE.enabled === false &&
     bot.elMap['pe-edit-chip-tray'].hidden === true &&
     bot.elMap['btn-pe-smart-cta'].hidden === true &&
-    bot.elMap['btn-pe-inline-edit-toggle'].textContent === '✏️ 이 화면 수정하기',
-    'submit_partner_revision succeeds cleanly, resets chips/skin, and restores single [✏️ 이 화면 수정하기] footer'
+    bot.elMap['btn-pe-inline-edit-toggle'].textContent === '✏️ 화면 수정하기',
+    'submit_partner_revision succeeds cleanly, resets chips/skin, and restores single [✏️ 화면 수정하기] footer'
   );
 
   logs.push('\n=== V8.4 SUMMARY: ' + pass + ' PASS / ' + fail + ' FAIL ===');

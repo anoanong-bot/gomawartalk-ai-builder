@@ -3,7 +3,7 @@
 /**
  * V9.4 UX Feedback 6-Pack, Expert Handoff Separation & Kakao Time Machine Simulator Suite
  * ---------------------------------------------------------------------------------------
- * [0] Static Integrity, File Locks, Forbidden Words & Version Sync (V9.4 / &v=9.5)
+ * [0] Static Integrity, File Locks, Forbidden Words & Version Sync (V9.4 / &v=9.6)
  * [1] Unit Tests (Node VM — RagInterviewEngine.js):
  *     - Full price tiers (free_participation, low_ticket_1_10m, mid_ticket_10_30m, high_ticket_30_100m, premium_100m_plus, custom_quote)
  *     - free_participation removes paid/earlybird/discount wording & builds attendance/guide/share arc
@@ -303,14 +303,14 @@ async function runSuite() {
   assert(!/AIza[0-9A-Za-z_-]{30,}/.test(botHtml), 'Zero hardcoded Gemini API keys in public InterviewBot.html');
   assert(engJs.includes("DEFAULT_MODEL = 'gemini-3.8-flash'") || engJs.includes('gemini-3.8-flash'), 'Default AI model gemini-3.8-flash preserved');
   assert(
-    lbHtml.includes('고마워톡 조종석 <small>V9.5</small>') &&
-    lbHtml.includes('🚀 V9.5 375px 실물 미리보기'),
+    lbHtml.includes('고마워톡 조종석 <small>V9.6</small>') &&
+    lbHtml.includes('🚀 V9.6 375px 실물 미리보기'),
     'LandingBuilder.html cockpit badge & hint synchronized to V9.4'
   );
   assert(
-    botHtml.includes('LandingBuilder.html?embed=partner_preview&landingOnly=1&v=9.5') &&
-    botHtml.includes('LandingBuilder.html?embed=partner_preview&thumbOnly=1&v=9.5'),
-    'InterviewBot.html preview iframe cache busters synchronized to &v=9.5'
+    botHtml.includes('LandingBuilder.html?embed=partner_preview&landingOnly=1&v=9.6') &&
+    botHtml.includes('LandingBuilder.html?embed=partner_preview&thumbOnly=1&v=9.6'),
+    'InterviewBot.html preview iframe cache busters synchronized to &v=9.6'
   );
 
   /* ── [1] Unit Tests (RagInterviewEngine.js) ── */

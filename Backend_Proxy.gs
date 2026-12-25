@@ -10997,6 +10997,70 @@ function isBlockedPrivateIpOrHost_(hostRaw) {
   return false;
 }
 
+function extractYoutubeVideoId_(rawUrl) {
+  var s = String(rawUrl || "").trim();
+  if (!s) return "";
+  if (!/^https?:\/\//i.test(s)) {
+    s = "https://" + s.replace(/^\/+/, "");
+  }
+  var mHost = s.match(/^https?:\/\/([^\/?#]+)([^\s#]*)/i);
+  if (!mHost) return "";
+  var host = String(mHost[1] || "").toLowerCase().replace(/:\d+$/, "");
+  var rest = String(mHost[2] || "");
+  if (!/(?:^|\.)(?:youtube\.com|youtu\.be|youtube-nocookie\.com)$/.test(host)) return "";
+  var id = "";
+  if (host === "youtu.be" || host === "www.youtu.be") {
+    var mShort = rest.match(/^\/([A-Za-z0-9_-]{11})(?:[\/?&#]|$)/);
+    if (mShort && mShort[1]) id = mShort[1];
+  }
+  if (!id) {
+    var mWatch = rest.match(/[?&]v=([A-Za-z0-9_-]{11})(?:[&#]|$)/);
+    if (mWatch && mWatch[1]) id = mWatch[1];
+  }
+  if (!id) {
+    var mPath = rest.match(/^\/(?:shorts|live|embed|v)\/([A-Za-z0-9_-]{11})(?:[\/?&#]|$)/i);
+    if (mPath && mPath[1]) id = mPath[1];
+  }
+  return id;
+}
+
+function isGenericYoutubeShellTitle_(titleRaw) {
+  var t = cleanScanPlainText_(titleRaw || "", 300)
+    .replace(/\s*[-|:]\s*YouTube\s*$/i, "")
+    .trim();
+  if (!t) return true;
+  var low = t.toLowerCase();
+  return (
+    low === "youtube" ||
+    low === "youtube - broadcast yourself" ||
+    low === "youtube - broadcast yourself." ||
+    low === "youtube music" ||
+    low === "youtube shorts" ||
+    low === "유튜브" ||
+    low === "home" ||
+    low === "watch" ||
+    low === "before you continue to youtube" ||
+    low === "youtube에 계속하기 전에"
+  );
+}
+
+function cleanYoutubeTitle_(titleRaw) {
+  var t = cleanScanPlainText_(titleRaw || "", 300)
+    .replace(/\s*[-|:]\s*YouTube\s*$/i, "")
+    .trim();
+  if (isGenericYoutubeShellTitle_(t)) return "";
+  return t;
+}
+
+function isGenericYoutubeBoilerplateDesc_(descRaw) {
+  var d = cleanScanPlainText_(descRaw || "", 600).toLowerCase();
+  if (!d) return true;
+  if (d.indexOf("enjoy the videos and music you love, upload original content") !== -1) return true;
+  if (d.indexOf("youtube에서 마음에 드는 동영상과 음악을 감상하고") !== -1) return true;
+  if (d.indexOf("share your videos with friends, family, and the world") !== -1) return true;
+  return false;
+}
+
 function validateAndNormalizeScanUrl_(rawUrl) {
   var input = String(rawUrl || "").trim();
   if (!input) {
@@ -11063,12 +11127,9 @@ function validateAndNormalizeScanUrl_(rawUrl) {
         normalizedUrl = "https://m.blog.naver.com" + restPath;
       }
     }
-  } else if (/(?:^|\.)(?:youtube\.com|youtu\.be)$/.test(hostOnly)) {
+  } else if (/(?:^|\.)(?:youtube\.com|youtu\.be|youtube-nocookie\.com)$/.test(hostOnly)) {
     sourceType = "youtube";
-    var ytShort = (hostOnly === "youtu.be") ? restPath.match(/^\/([A-Za-z0-9_-]{6,20})/) : null;
-    var ytWatch = restPath.match(/[?&]v=([A-Za-z0-9_-]{6,20})/);
-    var ytShortsPath = restPath.match(/^\/(?:shorts|live|embed)\/([A-Za-z0-9_-]{6,20})/);
-    youtubeVideoId = (ytShort && ytShort[1]) || (ytWatch && ytWatch[1]) || (ytShortsPath && ytShortsPath[1]) || "";
+    youtubeVideoId = extractYoutubeVideoId_(normalizedUrl);
     if (youtubeVideoId) {
       normalizedUrl = "https://www.youtube.com/watch?v=" + youtubeVideoId;
     }
@@ -11191,6 +11252,195 @@ function computeEffectiveScanLength_(title, description, bodySnippet, sourceType
   return combined.length;
 }
 
+function extractYoutubeHtmlMeta_(htmlRaw) {
+  var html = String(htmlRaw || "").slice(0, MAX_SCAN_RAW_HTML_CHARS);
+  var titleTagMatch = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+  var titleTag = titleTagMatch ? cleanScanPlainText_(titleTagMatch[1], 300) : "";
+  var ogTitle = extractMetaTagContent_(html, "property", "og:title") || extractMetaTagContent_(html, "name", "twitter:title");
+  var ogDesc = extractMetaTagContent_(html, "property", "og:description") || extractMetaTagContent_(html, "name", "description") || extractMetaTagContent_(html, "name", "twitter:description");
+  var metaAuthor = extractMetaTagContent_(html, "name", "author") || "";
+
+  var ytShortDescMatch = html.match(/"shortDescription"\s*:\s*"((?:\\.|[^"\\])*)"/);
+  var ytAttrDescMatch = !ytShortDescMatch ? html.match(/"description"\s*:\s*\{\s*"simpleText"\s*:\s*"((?:\\.|[^"\\])*)"/) : null;
+  var ytChannelMatch = html.match(/"ownerChannelName"\s*:\s*"((?:\\.|[^"\\])*)"/) || html.match(/"author"\s*:\s*"((?:\\.|[^"\\])*)"/);
+  var ytTitleJsonMatch = html.match(/"videoDetails"\s*:\s*\{[\s\S]{0,600}?"title"\s*:\s*"((?:\\.|[^"\\])*)"/);
+
+  var title = "";
+  var candidates = [
+    ytTitleJsonMatch && ytTitleJsonMatch[1] ? unescapeJsonStringLiteral_(ytTitleJsonMatch[1]) : "",
+    ogTitle,
+    titleTag
+  ];
+  for (var i = 0; i < candidates.length; i++) {
+    var cleaned = cleanYoutubeTitle_(candidates[i]);
+    if (cleaned) {
+      title = cleaned;
+      break;
+    }
+  }
+
+  var author = "";
+  var rawAuthor = (ytChannelMatch && ytChannelMatch[1]) ? cleanScanPlainText_(unescapeJsonStringLiteral_(ytChannelMatch[1]), 160) : cleanScanPlainText_(metaAuthor, 160);
+  if (rawAuthor && !isGenericYoutubeShellTitle_(rawAuthor)) {
+    author = rawAuthor;
+  }
+
+  var ytDescRaw = (ytShortDescMatch && ytShortDescMatch[1]) || (ytAttrDescMatch && ytAttrDescMatch[1]) || "";
+  var ytDescClean = ytDescRaw ? cleanScanPlainText_(unescapeJsonStringLiteral_(ytDescRaw), MAX_SCAN_CHARS) : "";
+  if (isGenericYoutubeBoilerplateDesc_(ytDescClean)) ytDescClean = "";
+  var ogDescClean = isGenericYoutubeBoilerplateDesc_(ogDesc) ? "" : cleanScanPlainText_(ogDesc, MAX_SCAN_CHARS);
+  var description = ytDescClean || ogDescClean || "";
+
+  return {
+    title: title,
+    author: author,
+    description: description
+  };
+}
+
+/**
+ * V9.6 3단계 YouTube 메타 추출 파이프라인 (Data API v3 -> oEmbed 폴백 -> 보조 HTML 메타 보강)
+ * - 데이터센터 IP 봇 차단으로 인한 <title>YouTube</title> 껍데기 제목을 원천 차단하고,
+ *   절대 확보된 실제 제목/채널명을 범용 껍데기 문자열로 덮어쓰지 않습니다.
+ */
+function fetchYoutubeLightweightContext_(urlMeta, fetchOpts) {
+  var opts = fetchOpts || {};
+  var videoId = (urlMeta && urlMeta.youtubeVideoId) || extractYoutubeVideoId_((urlMeta && urlMeta.normalizedUrl) || "");
+  var watchUrl = videoId ? ("https://www.youtube.com/watch?v=" + videoId) : ((urlMeta && urlMeta.normalizedUrl) || "");
+  var title = "";
+  var author = "";
+  var description = "";
+  var tags = [];
+  var youtubeFetchMethod = "";
+  var fetchStatus = 0;
+
+  // [1순위] YouTube Data API v3 (스크립트 속성 YOUTUBE_API_KEY가 설정된 경우)
+  var ytApiKey = getProp_("YOUTUBE_API_KEY", "");
+  if (ytApiKey && videoId && !opts.skipDataApi) {
+    try {
+      var apiUrl = "https://www.googleapis.com/youtube/v3/videos?part=snippet&id=" + encodeURIComponent(videoId) + "&key=" + encodeURIComponent(ytApiKey);
+      var apiRes = UrlFetchApp.fetch(apiUrl, {
+        method: "get",
+        muteHttpExceptions: true,
+        followRedirects: true
+      });
+      var apiCode = apiRes && typeof apiRes.getResponseCode === "function" ? Number(apiRes.getResponseCode()) : 0;
+      if (apiCode >= 200 && apiCode < 300) {
+        fetchStatus = apiCode;
+        var apiJson = JSON.parse(String(apiRes.getContentText("UTF-8") || "{}").slice(0, 60000));
+        var item = (apiJson && Array.isArray(apiJson.items) && apiJson.items[0]) ? apiJson.items[0] : null;
+        var snippet = (item && item.snippet && typeof item.snippet === "object") ? item.snippet : null;
+        if (snippet) {
+          var apiTitle = cleanYoutubeTitle_(snippet.title || "");
+          var apiAuthor = cleanScanPlainText_(snippet.channelTitle || "", 160);
+          var apiDesc = cleanScanPlainText_(snippet.description || "", MAX_SCAN_CHARS);
+          if (isGenericYoutubeBoilerplateDesc_(apiDesc)) apiDesc = "";
+          if (apiTitle) title = apiTitle;
+          if (apiAuthor && !isGenericYoutubeShellTitle_(apiAuthor)) author = apiAuthor;
+          if (apiDesc) description = apiDesc;
+          if (Array.isArray(snippet.tags)) {
+            for (var ti = 0; ti < snippet.tags.length && tags.length < 20; ti++) {
+              var tg = cleanScanPlainText_(snippet.tags[ti], 40);
+              if (tg) tags.push(tg);
+            }
+          }
+          if (title || description) {
+            youtubeFetchMethod = "data_api_v3";
+          }
+        }
+      }
+    } catch (apiErr) {}
+  }
+
+  // [2순위] YouTube oEmbed API (API 키 미설정/실패 시 차단 없이 실제 제목·채널명 즉시 확보)
+  if ((!title || !author) && videoId && !opts.skipOembed) {
+    try {
+      var oembedUrl = "https://www.youtube.com/oembed?url=" + encodeURIComponent(watchUrl) + "&format=json";
+      var oRes = UrlFetchApp.fetch(oembedUrl, {
+        method: "get",
+        muteHttpExceptions: true,
+        followRedirects: true
+      });
+      var oCode = oRes && typeof oRes.getResponseCode === "function" ? Number(oRes.getResponseCode()) : 0;
+      if (oCode >= 200 && oCode < 300) {
+        if (!fetchStatus) fetchStatus = oCode;
+        var oJson = JSON.parse(String(oRes.getContentText("UTF-8") || "{}").slice(0, 12000));
+        var oTitle = cleanYoutubeTitle_(oJson && oJson.title ? oJson.title : "");
+        var oAuthor = cleanScanPlainText_(oJson && oJson.author_name ? oJson.author_name : "", 160);
+        if (!title && oTitle) title = oTitle;
+        if (!author && oAuthor && !isGenericYoutubeShellTitle_(oAuthor)) author = oAuthor;
+        if (!youtubeFetchMethod && (oTitle || oAuthor)) {
+          youtubeFetchMethod = "oembed";
+        }
+      }
+    } catch (oErr) {}
+  }
+
+  // [3순위] 보조 HTML 메타 보강 (더보기란 설명이 비어 있거나 제목이 비어 있는 경우에만 시도, 실제 제목 덮어쓰기 절대 금지)
+  if ((!description || !title) && watchUrl && !opts.skipHtml) {
+    try {
+      var htmlRes = UrlFetchApp.fetch(watchUrl, {
+        method: "get",
+        muteHttpExceptions: true,
+        followRedirects: true,
+        headers: {
+          "User-Agent": "Mozilla/5.0 (Linux; Android 13; SM-S908B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
+          "Accept-Language": "ko-KR,ko;q=0.9,en-US;q=0.8,en;q=0.7"
+        }
+      });
+      var htmlCode = htmlRes && typeof htmlRes.getResponseCode === "function" ? Number(htmlRes.getResponseCode()) : 0;
+      if (htmlCode >= 200 && htmlCode < 400) {
+        if (!fetchStatus) fetchStatus = htmlCode;
+        var rawHtml = String(htmlRes.getContentText("UTF-8") || "").slice(0, MAX_SCAN_RAW_HTML_CHARS);
+        if (rawHtml) {
+          var htmlMeta = extractYoutubeHtmlMeta_(rawHtml);
+          if (!title && htmlMeta.title) title = htmlMeta.title;
+          if (!author && htmlMeta.author) author = htmlMeta.author;
+          if (!description && htmlMeta.description) description = htmlMeta.description;
+          if (!youtubeFetchMethod && (htmlMeta.title || htmlMeta.description)) {
+            youtubeFetchMethod = "html";
+          }
+        }
+      }
+    } catch (hErr) {}
+  }
+
+  // 최종 안전 필터: 범용 껍데기 제목("YouTube", "YouTube - Broadcast Yourself") 절대 통과 금지
+  title = cleanYoutubeTitle_(title);
+  if (isGenericYoutubeShellTitle_(author)) author = "";
+  if (isGenericYoutubeBoilerplateDesc_(description)) description = "";
+
+  var bodySnippet = description ? description.slice(0, MAX_SCAN_CHARS) : "";
+  if (tags.length > 0 && bodySnippet && bodySnippet.length < MAX_SCAN_CHARS - 20) {
+    var tagLine = "\n태그: " + tags.join(", ");
+    bodySnippet = (bodySnippet + tagLine).slice(0, MAX_SCAN_CHARS);
+  }
+  var descSummary = description ? description.slice(0, 500) : "";
+
+  var hasRealTitle = !!(title && !isGenericYoutubeShellTitle_(title));
+  var effectiveCharCount = computeEffectiveScanLength_(title, descSummary, bodySnippet, "youtube");
+  var descEffectiveLen = computeEffectiveScanLength_("", descSummary, bodySnippet, "youtube");
+  var isThinContent = (effectiveCharCount < MIN_VALID_SCAN_CHARS) || (descEffectiveLen < 30);
+
+  return {
+    ok: true,
+    sourceType: "youtube",
+    normalizedUrl: watchUrl,
+    videoId: videoId,
+    title: title,
+    author: author,
+    description: descSummary,
+    bodySnippet: bodySnippet,
+    tags: tags,
+    hasRealTitle: hasRealTitle,
+    charCount: bodySnippet.length,
+    effectiveCharCount: effectiveCharCount,
+    isThinContent: isThinContent,
+    youtubeFetchMethod: youtubeFetchMethod || "html",
+    fetchStatus: fetchStatus || 200
+  };
+}
+
 function extractLightweightPageContext_(htmlRaw, urlMeta, fetchOpts) {
   var html = String(htmlRaw || "").slice(0, MAX_SCAN_RAW_HTML_CHARS);
   var sourceType = (urlMeta && urlMeta.sourceType) || "web";
@@ -11202,22 +11452,15 @@ function extractLightweightPageContext_(htmlRaw, urlMeta, fetchOpts) {
   var title = ogTitle || titleTag || "";
   var description = ogDesc || "";
   var bodySnippet = "";
+  var hasRealTitle = false;
+  var youtubeFetchMethod = "";
 
   if (sourceType === "youtube") {
-    // Extract YouTube title, channel author, and description text only (never video streams or JS noise)
-    var ytShortDescMatch = html.match(/"shortDescription"\s*:\s*"((?:\\.|[^"\\])*)"/);
-    var ytAttrDescMatch = !ytShortDescMatch ? html.match(/"description"\s*:\s*\{\s*"simpleText"\s*:\s*"((?:\\.|[^"\\])*)"/) : null;
-    var ytChannelMatch = html.match(/"ownerChannelName"\s*:\s*"((?:\\.|[^"\\])*)"/) || html.match(/"author"\s*:\s*"((?:\\.|[^"\\])*)"/);
-    var ytTitleJsonMatch = html.match(/"videoDetails"\s*:\s*\{[\s\S]{0,600}?"title"\s*:\s*"((?:\\.|[^"\\])*)"/);
-
-    if (!title && ytTitleJsonMatch && ytTitleJsonMatch[1]) {
-      title = cleanScanPlainText_(unescapeJsonStringLiteral_(ytTitleJsonMatch[1]), 300);
-    }
-    if (ytChannelMatch && ytChannelMatch[1]) {
-      author = cleanScanPlainText_(unescapeJsonStringLiteral_(ytChannelMatch[1]), 160);
-    }
-    var ytDescRaw = (ytShortDescMatch && ytShortDescMatch[1]) || (ytAttrDescMatch && ytAttrDescMatch[1]) || "";
-    var ytDescClean = ytDescRaw ? cleanScanPlainText_(unescapeJsonStringLiteral_(ytDescRaw), MAX_SCAN_CHARS) : "";
+    var ytMeta = extractYoutubeHtmlMeta_(html);
+    title = ytMeta.title;
+    author = ytMeta.author;
+    description = ytMeta.description;
+    youtubeFetchMethod = "html";
 
     // Optional lightweight YouTube oEmbed supplement when title or author is missing
     if ((!title || !author) && urlMeta && urlMeta.normalizedUrl && !(fetchOpts && fetchOpts.skipOembed)) {
@@ -11226,18 +11469,22 @@ function extractLightweightPageContext_(htmlRaw, urlMeta, fetchOpts) {
         var oRes = UrlFetchApp.fetch(oembedUrl, { method: "get", muteHttpExceptions: true, followRedirects: true });
         if (oRes && oRes.getResponseCode() >= 200 && oRes.getResponseCode() < 300) {
           var oJson = JSON.parse(String(oRes.getContentText("UTF-8") || "{}").slice(0, 8000));
-          if (!title && oJson.title) title = cleanScanPlainText_(oJson.title, 300);
-          if (!author && oJson.author_name) author = cleanScanPlainText_(oJson.author_name, 160);
+          var oTitle = cleanYoutubeTitle_(oJson.title || "");
+          var oAuthor = cleanScanPlainText_(oJson.author_name || "", 160);
+          if (!title && oTitle) {
+            title = oTitle;
+            youtubeFetchMethod = "oembed";
+          }
+          if (!author && oAuthor && !isGenericYoutubeShellTitle_(oAuthor)) author = oAuthor;
         }
       } catch (oe) {}
     }
 
-    title = title.replace(/\s*-\s*YouTube\s*$/i, "").trim();
-    if (ytDescClean) {
-      description = description || ytDescClean.slice(0, 320);
-      bodySnippet = ytDescClean.slice(0, MAX_SCAN_CHARS);
-    } else if (description) {
+    title = cleanYoutubeTitle_(title);
+    hasRealTitle = !!title;
+    if (description) {
       bodySnippet = description.slice(0, MAX_SCAN_CHARS);
+      description = description.slice(0, 500);
     }
   } else if (sourceType === "naver_blog") {
     title = title.replace(/\s*:\s*네이버\s*블로그\s*$/i, "").trim();
@@ -11269,14 +11516,21 @@ function extractLightweightPageContext_(htmlRaw, urlMeta, fetchOpts) {
   }
   var effectiveCharCount = computeEffectiveScanLength_(title, description, bodySnippet, sourceType);
   var isThinContent = effectiveCharCount < MIN_VALID_SCAN_CHARS;
+  if (sourceType === "youtube") {
+    var ytDescLen = computeEffectiveScanLength_("", description, bodySnippet, "youtube");
+    isThinContent = isThinContent || (ytDescLen < 30);
+  }
 
   return {
     sourceType: sourceType,
     normalizedUrl: (urlMeta && urlMeta.normalizedUrl) || "",
+    videoId: (urlMeta && urlMeta.youtubeVideoId) || "",
     title: title,
     author: author,
     description: description,
     bodySnippet: bodySnippet,
+    hasRealTitle: sourceType === "youtube" ? hasRealTitle : !!title,
+    youtubeFetchMethod: youtubeFetchMethod || "",
     charCount: bodySnippet.length,
     effectiveCharCount: effectiveCharCount,
     isThinContent: isThinContent
@@ -11295,6 +11549,11 @@ function handleScanReferenceUrl_(payload) {
       error: checked.error || "허용되지 않는 URL입니다.",
       isThinContent: true
     };
+  }
+
+  // V9.6: YouTube 링크는 3단계 파이프라인(Data API v3 -> oEmbed 폴백 -> 보조 HTML 보강)으로 정밀 추출
+  if (checked.sourceType === "youtube") {
+    return fetchYoutubeLightweightContext_(checked, {});
   }
 
   var fetchRes = null;

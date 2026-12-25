@@ -2434,3 +2434,31 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
      - 세로로 길던 3단계 타임라인 박스를 제거하고 상단 종이비행기·체크 완료 아이콘 + 타이틀 1줄(`맞춤 캠페인 의뢰가 접수되었어요!`) + 안내 2줄 + 3행 컴팩트 요약(`캠페인`·`진행 방식`·`접수번호 ✅ <fileId>`) + 하단 `확인 (내 캠페인 목록)` 버튼 단일 카드로 압축하여 `390×780` 모바일 화면 스크롤 없이 온전히 노출(`bottom <= 780px`)되도록 완성하였다.
   9. **Node VM 백엔드 실결합 + 헤드리스 크롬 CDP(`test_v95`) 및 전 39개 스위트 0 FAIL 달성:**
      - `tests/test_v95_sheet_gchat_e2e_and_interview_ux8_overhaul.js` **19/19 PASS** + `test_v54`~`test_v95` 전 **39개 스위트 39 PASS / 0 FAIL** 통과.
+
+---
+
+### 83. V9.6 역방향 동기화 — 유튜브 3중 정밀 추출(Data API v3 + oEmbed + HTML 보강) · 카카오 알림톡 심사 반려 리스크 자동 판정기 · 단일 최저 원가 ROAS 엔진 (2026-12-26)
+
+- **배경:** Google Apps Script 데이터센터 IP에서 `youtube.com/watch` HTML을 직접 호출 시 봇 차단으로 `<title>YouTube</title>` 껍데기만 반환되어 유튜브 링크 인식이 실패하는 실서버 긴급 이슈를 근본 해결하고, 향후 V10(AI-Driven Architect)의 핵심 기반이 될 카카오 알림톡 심사 반려 리스크 자동 판정기와 단일 최저 원가 기반 ROAS 시뮬레이션 엔진을 구축하였다. (`Sheet_ControlTower_Magnifier.gs`·`Proposal.html` `git diff ea1c976` 0바이트 무변경 잠금 · `.gs` 백틱 0건 · 금지어 0건 · `gemini-3.8-flash` 및 V8.3 보안·레이트 리밋·V9.5 구글챗 알림 100% 유지)
+- **핵심 구현 내역 (`Backend_Proxy.gs`, `InterviewBot.html`, `engines/RagInterviewEngine.js`, `LandingBuilder.html`):**
+  1. **유튜브 링크 3중 메타 추출 파이프라인 & 스마트 인터뷰 응대 (`Backend_Proxy.gs`, `InterviewBot.html`):**
+     - `extractYoutubeVideoId_`로 `youtube.com/watch?v=...&t=1s`, `youtu.be/...`, `youtube.com/shorts/...`, `m.youtube.com/watch?v=...`, `embed`/`live` 등 모든 포맷에서 11자리 `videoId`를 정확히 파싱한다.
+     - `fetchYoutubeLightweightContext_` 3단계 파이프라인을 구축하였다:
+       - **1순위 — YouTube Data API v3 (`YOUTUBE_API_KEY` 스크립트 속성 설정 시):** `googleapis.com/youtube/v3/videos?part=snippet` 호출로 실제 영상 `title`, `channelTitle`, `description`(더보기란 전문), `tags`를 JSON으로 추출(`youtubeFetchMethod: 'data_api_v3'`).
+       - **2순위 — YouTube oEmbed API (무설정 폴백):** API 키가 없거나 실패 시 `youtube.com/oembed?url=...&format=json`을 호출해 차단 없이 실제 영상 제목(`title`)과 채널명(`author_name`)을 확보(`youtubeFetchMethod: 'oembed'`).
+       - **3순위 — 보조 HTML 메타 보강:** 더보기란 설명이 비어 있는 경우에만 `ytInitialPlayerResponse`의 `shortDescription`/`og:description` 보강을 시도하되, `isGenericYoutubeShellTitle_`/`cleanYoutubeTitle_`/`isGenericYoutubeBoilerplateDesc_`로 `"YouTube"`, `"YouTube - Broadcast Yourself"` 등 범용 껍데기 제목·보일러플레이트 덮어쓰기를 원천 차단한다.
+     - 반환 스키마에 `videoId`, `hasRealTitle`, `youtubeFetchMethod`, `tags`를 추가하고, 제목·채널명만 확보되고 더보기란이 짧은 경우 `{ ok: true, sourceType: 'youtube', hasRealTitle: true, isThinContent: true }`로 구분 반환한다.
+     - `InterviewBot.html` `renderV90ThinLinkFallbackCard` / `handleV90ThinFallbackSubmit`에서 `sourceType === 'youtube'` & `hasRealTitle === true`인 경우 **`보내주신 [${author}] 채널의 「${title}」 영상을 확인했어요!`** 확인 헤더와 1줄 보충 질문을 렌더링하고, 사용자가 1줄만 보태면 영상 제목·채널명과 합쳐져 즉시 3줄 요약 카드(`#ib-yt-merged-summary`) 및 STEP 1 전략 조립으로 진입한다.
+  2. **카카오 알림톡 심사 반려 리스크 자동 판정기 (`engines/RagInterviewEngine.js`):**
+     - `assessAlimtalkApprovalRisk(slotOrBranch)` 순수 함수와 `auditCampaignAlimtalkCompliance(admin5Tabs)` 전체 캠페인 집계 함수를 추가하였다.
+     - **3단계 판정 (`risk_level`):**
+       - `'safe_public'` (`✅ 공용 무적 통과권`): 순수 신청·접수 확인, 일정 리마인드, 요청 자료 도착 안내 패턴이며 광고·쿠폰·정기 소식지·구매 유도 표현 0건.
+       - `'review_needed'` (`⚠️ 신규 검수 필요 · 정보성 검증`): `pro_custom_new` / `pro_logo_header` / `custom_alimtalk` 또는 다수 변수(5개 이상) 포함 신규 정보성 문구.
+       - `'rejection_risk'` (`🚨 반려 위험 · 친구톡/웹 브릿지 전환 권장`): 정기 소식지·연재 표현(`매주 보내드리는 칼럼`, `꿀팁 연재`, 금지어), 직접 할인·쿠폰·얼리버드·특가·선착순 마감·지금 결제·프로모션, 또는 알림톡 슬롯 내 `kakao_coupon` 버튼 감지 시 구체적 사유(`reasons`)와 우회 처방(`remediation_tip`)을 자동 반환한다.
+  3. **단일 최저 원가 기반 ROAS 시뮬레이션 엔진 & 조종석 심사 배지 연동 (`engines/RagInterviewEngine.js`, `LandingBuilder.html`):**
+     - `computeUnifiedCostRoasSummary(admin5Tabs, coreContext)`를 구축해 단일 최저 원가(알림톡 `6.5원` / 자유작성·일반 캐러셀 `18.5원` / 브랜드메시지 M형 `25.0원`) 기준 1인당 풀코스 예상 원가(`unified_cost_krw_per_lead`), 100명 유입 총발송비(`cost_per_100_leads_krw`), 상품 가격대(`core_offer.price_band`) 기반 손익분기 전환 수 및 예상 ROAS(`sample_roas_pct`)를 산출한다(무료·참여 트랙은 `참석률·도달 효율` 지표로 자동 전환).
+     - `computeSeriesStrategyMeta` 하위 호환 필드를 100% 유지하면서 `unified_cost_krw_per_lead`, `cost_per_100_leads_krw`, `roas_preview`를 확장하고, `buildAdminSettingChecklist`에 `alimtalk_compliance`와 `unified_cost_roas`를 연동하였다.
+     - `LandingBuilder.html` 탭 4·탭 5 각 알림톡 분기 카드에 실시간 심사 리스크 배지(`[data-a5-risk-badge]`)와 반려 위험 1줄 처방 박스(`[data-a5-risk-remediation]`)를 표시하고(입력·버튼 변경 즉시 무포커스 손실 실시간 갱신), `#lb-admin-copy-helper`에 **`🛡️ 카카오 알림톡 심사 안전 진단 (안전 N건 / 신규검수 N건 / 반려위험 N건)`**과 **`💰 단일 원가 예상 발송비 (1인당 약 XX원)`** 요약을 자동 노출한다.
+  4. **버전 동기화(`V9.6` / `v9.6` / `?v=9.6`) · 실측 테스트(`test_v96`) · 전 40개 스위트 0 FAIL 달성:**
+     - `tests/test_v96_youtube_oembed_api_and_alimtalk_approval_guard.js` **27/27 PASS** (Node VM 실제 `Backend_Proxy.gs` + 헤드리스 크롬 CDP 모바일 `390×780` & 조종석 데스크톱 실결합 검증).
+     - `test_v54`~`test_v96` 전 **40개 스위트 40 PASS / 0 FAIL** 통과.

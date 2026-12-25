@@ -9,17 +9,17 @@
 <link rel="stylesheet" crossorigin="anonymous" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 
 <!-- 외부 라이브러리: vendor/ 로컬 번들 (file:// 더블클릭 + 오프라인에서도 100% 동작, CORS 없음) -->
-<script src="vendor/html2canvas.min.js?v=9.5"></script>
-<script src="vendor/jszip.min.js?v=9.5"></script>
+<script src="vendor/html2canvas.min.js?v=9.6"></script>
+<script src="vendor/jszip.min.js?v=9.6"></script>
 
 <!-- 범용 엔진 2종 (일반 <script src>, window 전역 등록) -->
-<script src="engines/ImageCapturer.js?v=9.5"></script>
-<script src="engines/RagInterviewEngine.js?v=9.5"></script>
+<script src="engines/ImageCapturer.js?v=9.6"></script>
+<script src="engines/RagInterviewEngine.js?v=9.6"></script>
 
 <!-- 고마워톡 전용 데이터 카트리지 3종 (window 전역 등록) -->
-<script src="data/GomawartalkManual.js?v=9.5"></script>
-<script src="data/AlimtalkTemplates.js?v=9.5"></script>
-<script src="data/IndustryPresets.js?v=9.5"></script>
+<script src="data/GomawartalkManual.js?v=9.6"></script>
+<script src="data/AlimtalkTemplates.js?v=9.6"></script>
+<script src="data/IndustryPresets.js?v=9.6"></script>
 
 <style>
 :root{
@@ -1457,6 +1457,12 @@ body.embed-partner-preview .a5-t1-thumb-prompt-box{display:none!important}
 .ach-pill{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:800;background:#FFFFFF;border:1px solid #C7D2FE;color:#3730A3}
 .ach-pill.warn{background:#FFFBEB;border-color:#FCD34D;color:#92400E}
 .ach-pill.ok{background:#ECFDF5;border-color:#A7F3D0;color:#065F46}
+.ach-pill.danger{background:#FEF2F2;border-color:#FCA5A5;color:#991B1B}
+.a5-risk-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:99px;font-size:11.5px;font-weight:900;border:1px solid transparent;white-space:nowrap}
+.a5-risk-badge.is-safe_public{background:#ECFDF5;border-color:#A7F3D0;color:#065F46}
+.a5-risk-badge.is-review_needed{background:#FFFBEB;border-color:#FCD34D;color:#92400E}
+.a5-risk-badge.is-rejection_risk{background:#FEF2F2;border-color:#FCA5A5;color:#991B1B}
+.a5-risk-remediation{margin:0 0 10px;padding:8px 12px;border-radius:10px;background:#FEF2F2;border:1px solid #FECACA;color:#991B1B;font-size:12px;line-height:1.5;font-weight:700}
 .ach-body{padding:10px 14px 12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px}
 .ach-body[hidden]{display:none}
 .ach-item{display:flex;align-items:flex-start;gap:8px;padding:8px 10px;border-radius:10px;background:#FFFFFF;border:1px solid #E2E8F0;font-size:12px;line-height:1.45}
@@ -1499,7 +1505,7 @@ body.embed-partner-preview .a5-t1-thumb-prompt-box{display:none!important}
   <div class="nav-row-primary">
     <div class="nav-left">
       <div class="brand">
-        <span class="brand-mark">🎯</span>고마워톡 조종석 <small>V9.5</small>
+        <span class="brand-mark">🎯</span>고마워톡 조종석 <small>V9.6</small>
       </div>
       <button type="button" class="side-toggle-btn" id="btn-toggle-sidebar" data-act="toggle-sidebar" aria-expanded="true" title="좌측 패널 접기/펼치기 (Ctrl + \)">◀ 패널 접기</button>
       <div class="menus">
@@ -1519,7 +1525,7 @@ body.embed-partner-preview .a5-t1-thumb-prompt-box{display:none!important}
     </div>
   </div>
   <div class="nav-row-secondary">
-    <span class="nav-secondary-hint">🚀 V9.5 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링</span>
+    <span class="nav-secondary-hint">🚀 V9.6 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링</span>
     <div class="nav-right">
       <button class="nbtn" id="btn-ai-cfg" data-act="ai-cfg-open" title="로컬 Gemini API Key 또는 Backend Proxy 설정 (인터뷰 봇과 자동 공유)">🔑 AI 엔진</button>
       <button class="wz-pill" id="nav-wz" title="모바일 웹진 사용 ON/OFF"><i></i><span id="nav-wz-text">웹진 OFF</span></button>
@@ -8502,7 +8508,7 @@ function buildGeminiMasterBriefing(stateOpt, tabIdOpt) {
   const adminTabKey = ADMIN_TAB_SCOPE_MAP[resolvedTab.adminTab] ? resolvedTab.adminTab : 'admin_tab1_basic';
   const legacyTabId = (tabIdOpt && TAB_SCOPE_MAP[tabIdOpt]) ? tabIdOpt : resolvedTab.legacyTab;
   const activeScope = adminTabKey;
-  const headerLine = '[GOMAWARTALK_COCKPIT_SPEC: V9.5 | SCHEMA: gmt-hitl-v5.2 | ACTIVE_TAB: ' + activeScope + ' | MODE: full]';
+  const headerLine = '[GOMAWARTALK_COCKPIT_SPEC: V9.6 | SCHEMA: gmt-hitl-v5.2 | ACTIVE_TAB: ' + activeScope + ' | MODE: full]';
   if (!st) return headerLine;
 
   ensureAdmin5State(st);
@@ -8613,7 +8619,7 @@ function buildGeminiMasterBriefing(stateOpt, tabIdOpt) {
 
   lines.push(
     '',
-    '## 3. 고마워톡 매뉴얼 하드 규격 & AI 디렉터 응답 가드 (V9.5)',
+    '## 3. 고마워톡 매뉴얼 하드 규격 & AI 디렉터 응답 가드 (V9.6)',
     ...(tabSpecRulesMap[adminTabKey] || []),
     '- [이미지 생성 절대 금지] 내부에 prompt_ko 필드가 있더라도 절대 이미지를 생성하지 말고, 반드시 현재 단일 탭 전체 JSON(mode: "full")과 텍스트로만 응답하세요.',
     '- [금지어 엄수] 카카오 알림톡 정기 소식지 금지어 및 하드코딩 색상어 사용 금지.',
@@ -15085,6 +15091,34 @@ function renderA5CarouselHtml(tabKey, sIdx, bIdx, br) {
   '</div>';
 }
 
+function buildA5AlimtalkRiskUiHtml(br) {
+  const tplType = (br && br.template_type) || 'public_alimtalk';
+  if (tplType !== 'public_alimtalk' && tplType !== 'custom_alimtalk') {
+    return { badgeHtml: '', remediationHtml: '', risk: null };
+  }
+  const Eng = window.RagInterviewEngine;
+  const risk = (Eng && typeof Eng.assessAlimtalkApprovalRisk === 'function')
+    ? Eng.assessAlimtalkApprovalRisk(br)
+    : { is_alimtalk: true, risk_level: 'safe_public', badge_label: '✅ 공용 무적 통과권', reasons: [], remediation_tip: '' };
+  const badgeHtml =
+    '<span class="a5-risk-badge is-' + esc(risk.risk_level) + '" data-a5-risk-badge="1" data-risk-level="' + esc(risk.risk_level) + '" title="' + esc((risk.reasons || []).join(' / ') || risk.badge_label) + '">' +
+      esc(risk.badge_label) +
+    '</span>';
+  const remediationHtml = (risk.risk_level === 'rejection_risk' && risk.remediation_tip)
+    ? '<div class="a5-risk-remediation" data-a5-risk-remediation="1">🚨 <strong>반려 위험 처방:</strong> ' + esc(risk.remediation_tip) + '</div>'
+    : '';
+  return { badgeHtml, remediationHtml, risk };
+}
+
+function updateA5BranchRiskBadgeInDom(slotCardEl, br) {
+  if (!slotCardEl || !br) return;
+  const ui = buildA5AlimtalkRiskUiHtml(br);
+  const badgeHost = slotCardEl.querySelector('[data-a5-risk-badge-host="1"]');
+  const remHost = slotCardEl.querySelector('[data-a5-risk-remediation-host="1"]');
+  if (badgeHost) badgeHost.innerHTML = ui.badgeHtml;
+  if (remHost) remHost.innerHTML = ui.remediationHtml;
+}
+
 function renderAdmin5SlotsWorkstation(tabKey, containerSel, refs) {
   const box = $(containerSel);
   if (!box || !S) return;
@@ -15139,13 +15173,16 @@ function renderAdmin5SlotsWorkstation(tabKey, containerSel, refs) {
 
     let bodyHtml = '';
     if (br) {
+      const riskUi = buildA5AlimtalkRiskUiHtml(br);
       const tplSelHtml = '<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:10px">' +
         '<b style="font-size:12px">템플릿 유형:</b>' +
         '<select class="in" style="width:290px;padding:6px" data-a5-br="template_type" data-t="' + tabKey + '" data-si="' + sIdx + '" data-bi="' + bi + '">' +
           Object.keys(A5_TPL_LABELS).map(tk => '<option value="' + tk + '"' + (tplType === tk ? ' selected' : '') + '>' + esc(A5_TPL_LABELS[tk]) + '</option>').join('') +
         '</select>' +
+        '<span data-a5-risk-badge-host="1">' + riskUi.badgeHtml + '</span>' +
         (br.intent_badge ? '<span class="badge g">' + esc(br.intent_badge) + '</span>' : '') +
-      '</div>';
+      '</div>' +
+      '<div data-a5-risk-remediation-host="1">' + riskUi.remediationHtml + '</div>';
 
       const condHtml = renderA5ConditionBuilderHtml(tabKey, sIdx, bi, br, refs);
       const editorHtml = (tplType === 'public_alimtalk' || tplType === 'custom_alimtalk')
@@ -15184,7 +15221,22 @@ function renderAdminCopyHelperChecklist() {
     ? Eng.buildAdminSettingChecklist({ admin_5tabs: S.admin5, campaign_core_context: S.coreCtx, series_strategy_meta: S.passthrough && S.passthrough.series_strategy_meta })
     : { brand_carousel_count: 0, form_save_first_action_count: 0, button_action_count: 0, friendtalk_rescue_enabled: true, operator_one_line_guide: '', items: [] };
 
+  const comp = report.alimtalk_compliance || ((Eng && typeof Eng.auditCampaignAlimtalkCompliance === 'function')
+    ? Eng.auditCampaignAlimtalkCompliance(S.admin5)
+    : { safe_public_count: 0, review_needed_count: 0, rejection_risk_count: 0, overall_status: 'safe_public', summary_label: '🛡️ 카카오 알림톡 심사 안전 진단 (안전 0건 / 신규검수 0건 / 반려위험 0건)' });
+  const roas = report.unified_cost_roas || ((Eng && typeof Eng.computeUnifiedCostRoasSummary === 'function')
+    ? Eng.computeUnifiedCostRoasSummary(S.admin5, S.coreCtx)
+    : { unified_cost_krw_per_lead: 0, cost_per_100_leads_krw: 0, summary_ko: '' });
+
+  const compPillCls = comp.rejection_risk_count > 0 ? ' danger' : (comp.review_needed_count > 0 ? ' warn' : ' ok');
+
   pillsEl.innerHTML =
+    '<span class="ach-pill' + compPillCls + '" data-ach-metric="alimtalk-compliance" data-safe-count="' + comp.safe_public_count + '" data-review-count="' + comp.review_needed_count + '" data-risk-count="' + comp.rejection_risk_count + '">' +
+      '🛡️ 카카오 알림톡 심사 안전 진단 (안전 ' + comp.safe_public_count + '건 / 신규검수 ' + comp.review_needed_count + '건 / 반려위험 ' + comp.rejection_risk_count + '건)' +
+    '</span>' +
+    '<span class="ach-pill ok" data-ach-metric="unified-cost-roas" data-cost-per-lead="' + esc(roas.unified_cost_krw_per_lead) + '" title="' + esc(roas.summary_ko || '') + '">' +
+      '💰 단일 원가 예상 발송비 (1인당 약 ' + esc(roas.unified_cost_krw_per_lead) + '원)' +
+    '</span>' +
     '<span class="ach-pill' + (report.brand_carousel_count > 0 ? ' warn' : '') + '" data-ach-metric="carousel">🎠 브랜드 캐러셀 선등록 ' + report.brand_carousel_count + '건</span>' +
     '<span class="ach-pill" data-ach-metric="form-actions">📝 폼 선저장 액션 ' + report.form_save_first_action_count + '건</span>' +
     '<span class="ach-pill" data-ach-metric="btn-actions">⚡ 버튼 태그 액션 ' + report.button_action_count + '건</span>' +
@@ -15207,6 +15259,11 @@ function renderAdminCopyHelperChecklist() {
   wrap.dataset.btnActionCount = String(report.button_action_count);
   wrap.dataset.deferredLinksCount = String(report.deferred_trust_links_count || 0);
   wrap.dataset.oneLineGuide = report.operator_one_line_guide || '';
+  wrap.dataset.alimtalkSafeCount = String(comp.safe_public_count);
+  wrap.dataset.alimtalkReviewCount = String(comp.review_needed_count);
+  wrap.dataset.alimtalkRiskCount = String(comp.rejection_risk_count);
+  wrap.dataset.unifiedCostPerLead = String(roas.unified_cost_krw_per_lead);
+  wrap.dataset.costPer100Leads = String(roas.cost_per_100_leads_krw);
   return report;
 }
 
@@ -15684,6 +15741,9 @@ function bindAdmin5WorkstationEvents() {
       syncAdmin5ToState(S);
       if (t.dataset.a5Msg === 'body' && br.alimtalk_template_mode === 'pro_custom_new') {
         refreshA5Tab(tKey);
+      } else {
+        updateA5BranchRiskBadgeInDom(t.closest('.a5-slot-card'), br);
+        renderAdminCopyHelperChecklist();
       }
       return;
     }
@@ -15728,6 +15788,8 @@ function bindAdmin5WorkstationEvents() {
         if (prevEl) prevEl.textContent = merged.merged_text;
       }
       syncAdmin5ToState(S);
+      updateA5BranchRiskBadgeInDom(t.closest('.a5-slot-card'), br);
+      renderAdminCopyHelperChecklist();
       return;
     }
     if (t.dataset.a5Sf !== undefined && br && br.message) {
@@ -15746,6 +15808,8 @@ function bindAdmin5WorkstationEvents() {
       const f = t.dataset.a5Btn;
       br.message.buttons[bti][f] = f === 'url' ? Array.from(String(t.value || '')).slice(0, 140).join('') : t.value;
       syncAdmin5ToState(S);
+      updateA5BranchRiskBadgeInDom(t.closest('.a5-slot-card'), br);
+      renderAdminCopyHelperChecklist();
       return;
     }
     if (t.dataset.a5Car && br && br.carousel_cards && br.carousel_cards[ci]) {

@@ -670,8 +670,8 @@ async function run() {
     'Step 2 (② 신청페이지) displays real mirror preview pane');
   assert(!botHtml.includes('id="pe-tab1-meta-summary"') && !botHtml.includes('class="pe-t1-meta-card"'),
     'V6.5 removes duplicate Tab 1 top summary metadata card for direct real preview');
-  assert(sbEdit.iframeEl.getAttribute('src') === 'LandingBuilder.html?embed=partner_preview&landingOnly=1&v=9.5',
-    'Step 2 Preview mounts LandingBuilder.html?embed=partner_preview&landingOnly=1&v=9.5 mirror iframe');
+  assert(sbEdit.iframeEl.getAttribute('src') === 'LandingBuilder.html?embed=partner_preview&landingOnly=1&v=9.6',
+    'Step 2 Preview mounts LandingBuilder.html?embed=partner_preview&landingOnly=1&v=9.6 mirror iframe');
 
   // Cross-origin READY/HEIGHT ignored by InterviewBot
   sbEdit.iframePosted.length = 0;

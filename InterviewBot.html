@@ -9,9 +9,9 @@
 <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js" crossorigin="anonymous"></script>
 
 <!-- 고마워톡 로컬 지식 카트리지 & 5단계 컨설턴트 인터뷰 엔진 (file:// 더블클릭 100% 호환) -->
-<script src="data/GomawartalkManual.js?v=9.5"></script>
-<script src="data/AlimtalkTemplates.js?v=9.5"></script>
-<script src="engines/RagInterviewEngine.js?v=9.5"></script>
+<script src="data/GomawartalkManual.js?v=9.6"></script>
+<script src="data/AlimtalkTemplates.js?v=9.6"></script>
+<script src="engines/RagInterviewEngine.js?v=9.6"></script>
 
 <style>
 :root {
@@ -12213,7 +12213,7 @@ html.flag-hide-final-photo #stage4-photo-card,
         <div class="rex-avatar-wrap gomawar-anim-logo" id="rex-intro-avatar" role="button" tabindex="0" aria-label="고마워 인사 다시 보기">
           <div class="gomawar-anim-stage" aria-hidden="true">
             <div class="gomawar-anim-hand">
-              <img src="assets/gomawar-hand-only.png?v=9.5" alt="고마워톡 전담 매니저 고마워" class="gomawar-hand-img" width="80" height="80">
+              <img src="assets/gomawar-hand-only.png?v=9.6" alt="고마워톡 전담 매니저 고마워" class="gomawar-hand-img" width="80" height="80">
               <svg class="gomawar-wink-overlay" viewBox="0 0 256 256" fill="none" aria-hidden="true">
                 <ellipse cx="149.6" cy="152" rx="10.2" ry="9.4" fill="#FFFFFF"/>
                 <path d="M140.4 154.6 Q149.6 143.6 158.8 154.6" stroke="#314064" stroke-width="7.8" stroke-linecap="round" fill="none"/>
@@ -12398,7 +12398,7 @@ html.flag-hide-final-photo #stage4-photo-card,
         <button type="button" class="btn-header-back is-placeholder" id="btn-header-back" aria-label="처음으로 돌아가기">← 처음으로</button>
         <div class="hdr-title-wrap">
           <div class="hdr-unified-title" id="hdr-unified-title">고마워톡</div>
-          <span class="hdr-ver-tag" id="ib-header-version-tag" aria-label="버전 9.5">v9.5</span>
+          <span class="hdr-ver-tag" id="ib-header-version-tag" aria-label="버전 9.6">v9.6</span>
         </div>
         <div class="hdr-process-nav" id="hdr-process-nav" aria-label="캠페인 진행 단계" hidden>
           <span class="hdr-proc-pill is-active" id="hdr-proc-step0">① 소개</span>
@@ -13226,7 +13226,7 @@ html.flag-hide-final-photo #stage4-photo-card,
     <div class="phase-bridge-logo gomawar-anim-logo" id="phase-bridge-logo" aria-hidden="true">
       <div class="gomawar-anim-stage">
         <div class="gomawar-anim-hand">
-          <img src="assets/gomawar-hand-only.png?v=9.5" alt="고마워" class="gomawar-hand-img" width="64" height="64">
+          <img src="assets/gomawar-hand-only.png?v=9.6" alt="고마워" class="gomawar-hand-img" width="64" height="64">
           <svg class="gomawar-wink-overlay" viewBox="0 0 256 256" fill="none" aria-hidden="true">
             <ellipse cx="149.6" cy="152" rx="10.2" ry="9.4" fill="#FFFFFF"/>
             <path d="M140.4 154.6 Q149.6 143.6 158.8 154.6" stroke="#314064" stroke-width="7.8" stroke-linecap="round" fill="none"/>
@@ -13305,7 +13305,7 @@ html.flag-hide-final-photo #stage4-photo-card,
     <div class="kakao-auth-logo gomawar-anim-logo is-greeting-loop" id="kakao-auth-logo" aria-hidden="true">
       <div class="gomawar-anim-stage">
         <div class="gomawar-anim-hand">
-          <img src="assets/gomawar-hand-only.png?v=9.5" alt="고마워" class="gomawar-hand-img" width="72" height="72">
+          <img src="assets/gomawar-hand-only.png?v=9.6" alt="고마워" class="gomawar-hand-img" width="72" height="72">
           <svg class="gomawar-wink-overlay" viewBox="0 0 256 256" fill="none" aria-hidden="true">
             <ellipse cx="149.6" cy="152" rx="10.2" ry="9.4" fill="#FFFFFF"/>
             <path d="M140.4 154.6 Q149.6 143.6 158.8 154.6" stroke="#314064" stroke-width="7.8" stroke-linecap="round" fill="none"/>
@@ -24944,7 +24944,7 @@ function formatPartnerTimingLabel(timingRaw, scope, idx) {
 function ensurePartnerPreviewIframeMounted() {
   const iframe = $('#pe-landing-mirror-iframe');
   if (!iframe) return null;
-  const targetSrc = 'LandingBuilder.html?embed=partner_preview&landingOnly=1&v=9.5';
+  const targetSrc = 'LandingBuilder.html?embed=partner_preview&landingOnly=1&v=9.6';
   const curSrc = iframe.getAttribute('src') || '';
   if (!iframe._peLoadBound) {
     iframe._peLoadBound = true;
@@ -24954,7 +24954,7 @@ function ensurePartnerPreviewIframeMounted() {
       sendInlineEditMode();
     };
   }
-  if (!curSrc || curSrc.indexOf('embed=partner_preview') === -1 || curSrc.indexOf('v=9.5') === -1) {
+  if (!curSrc || curSrc.indexOf('embed=partner_preview') === -1 || curSrc.indexOf('v=9.6') === -1) {
     ST.selfEdit.mirrorReady = false;
     iframe.setAttribute('src', targetSrc);
   }
@@ -26425,7 +26425,7 @@ function renderPartnerStepInflow(liveCampaign) {
   // 조종석 실제 500×280 #thumb 미러링 iframe 마크업 (V9.4 캐시 버스터 &v=9.4 + 순정 직각 밀착)
   const thumbMirrorHtml =
     '<div class="pe-thumb-mirror-box" data-thumb-mirror="1">' +
-      '<iframe id="pe-thumb-mirror-iframe" class="pe-thumb-mirror-iframe" src="LandingBuilder.html?embed=partner_preview&thumbOnly=1&v=9.5" scrolling="no" title="조종석 실물 썸네일 미리보기"></iframe>' +
+      '<iframe id="pe-thumb-mirror-iframe" class="pe-thumb-mirror-iframe" src="LandingBuilder.html?embed=partner_preview&thumbOnly=1&v=9.6" scrolling="no" title="조종석 실물 썸네일 미리보기"></iframe>' +
     '</div>';
 
   const prevCh = stage.dataset ? stage.dataset.renderedChannel : '';
@@ -32844,34 +32844,81 @@ function buildCurrentCampaignCoreContext() {
   return built;
 }
 
+function isGenericYoutubeShellTitleClient(rawTitle) {
+  const t = String(rawTitle || '').replace(/\s*[-|:]\s*YouTube\s*$/i, '').trim().toLowerCase();
+  if (!t) return true;
+  return (
+    t === 'youtube' ||
+    t === 'youtube - broadcast yourself' ||
+    t === 'youtube - broadcast yourself.' ||
+    t === 'youtube music' ||
+    t === 'youtube shorts' ||
+    t === '유튜브'
+  );
+}
+
 function renderV90ThinLinkFallbackCard(scanRes, rawUrl) {
   const v = ensureV90State();
   v.linkSummaryGateLocked = false;
   v.linkSummaryPending = null;
   v.linkThinFallbackActive = true;
-  const detectedTitle = String((scanRes && scanRes.title) || '').trim();
+  const sourceType = (scanRes && scanRes.sourceType) || 'web';
+  const rawTitle = String((scanRes && scanRes.title) || '').trim();
+  const isYtSource = sourceType === 'youtube';
+  const detectedTitle = (isYtSource && isGenericYoutubeShellTitleClient(rawTitle)) ? '' : rawTitle;
+  const rawAuthor = String((scanRes && scanRes.author) || '').trim();
+  const detectedAuthor = (isYtSource && isGenericYoutubeShellTitleClient(rawAuthor)) ? '' : rawAuthor;
+  const hasRealYoutubeTitle = isYtSource && !!detectedTitle && (scanRes.hasRealTitle !== false);
+
   v.linkThinDetectedTitle = detectedTitle;
   v.linkScanResult = {
-    sourceType: (scanRes && scanRes.sourceType) || 'web',
+    sourceType: sourceType,
     normalizedUrl: (scanRes && scanRes.normalizedUrl) || rawUrl,
+    videoId: (scanRes && scanRes.videoId) || '',
     title: detectedTitle,
+    author: detectedAuthor,
+    hasRealTitle: hasRealYoutubeTitle,
+    youtubeFetchMethod: (scanRes && scanRes.youtubeFetchMethod) || '',
     isThinContent: true
   };
 
-  const titleFrag = detectedTitle ? ('제목(<strong>' + esc(detectedTitle) + '</strong>)') : '링크 기본 정보';
-  const cardHtml =
-    '<div class="ib-v90-card is-thin-fallback" id="ib-thin-link-fallback" data-thin-fallback="1">' +
-      '<div class="ib-v90-card-head">' +
-        '<span class="ib-v90-badge is-warn">🔎 확인이 필요해요</span>' +
-        '<span class="ib-v90-source-tag">추측 금지 · 정확 설계</span>' +
-      '</div>' +
-      '<div style="font-size:13.5px;color:#1E293B;line-height:1.55;word-break:keep-all">' +
-        '보내주신 링크에서 ' + titleFrag + '까지만 확인되어 상세 내용을 추측하지 않고 여쭙습니다. ' +
-        '<strong>어떤 고객에게 무엇을 안내·판매하시는지 한 줄로만 알려주실래요?</strong>' +
-      '</div>' +
-      '<input type="text" class="ib-v90-input" id="ib-thin-link-input" placeholder="예: 2027년 정책자금을 준비하는 소상공인에게 무료 진단 특강을 안내해요">' +
-      '<button type="button" class="ib-v90-btn-primary" id="btn-ib-thin-link-submit">이 내용으로 전략 조립 시작 →</button>' +
-    '</div>';
+  let cardHtml = '';
+  if (hasRealYoutubeTitle) {
+    const channelHeadline = detectedAuthor
+      ? ('보내주신 [<strong>' + esc(detectedAuthor) + '</strong>] 채널의 「<strong>' + esc(detectedTitle) + '</strong>」 영상을 확인했어요!')
+      : ('보내주신 「<strong>' + esc(detectedTitle) + '</strong>」 영상을 확인했어요!');
+    cardHtml =
+      '<div class="ib-v90-card is-thin-fallback is-youtube-smart" id="ib-thin-link-fallback" data-thin-fallback="1" data-youtube-real-title="1">' +
+        '<div class="ib-v90-card-head">' +
+          '<span class="ib-v90-badge">🎬 유튜브 영상 확인</span>' +
+          '<span class="ib-v90-source-tag">1줄 보충 · 정확 설계</span>' +
+        '</div>' +
+        '<div id="ib-yt-confirmed-headline" style="font-size:14px;font-weight:800;color:#0F172A;line-height:1.5;margin-bottom:6px;word-break:keep-all">' +
+          channelHeadline +
+        '</div>' +
+        '<div style="font-size:13.5px;color:#334155;line-height:1.55;word-break:keep-all">' +
+          '영상 설명란에 상세 상품 안내가 짧아 정확히 여쭙습니다. ' +
+          '<strong>이 영상을 본 고객에게 최종적으로 어떤 상품·안내를 연결하고 싶으신지 한 줄로만 알려주실래요?</strong>' +
+        '</div>' +
+        '<input type="text" class="ib-v90-input" id="ib-thin-link-input" placeholder="예: 이 영상을 본 소상공인에게 1:1 정책자금 무료 진단 특강을 연결하고 싶어요">' +
+        '<button type="button" class="ib-v90-btn-primary" id="btn-ib-thin-link-submit">이 내용으로 전략 조립 시작 →</button>' +
+      '</div>';
+  } else {
+    const titleFrag = detectedTitle ? ('제목(<strong>' + esc(detectedTitle) + '</strong>)') : '링크 기본 정보';
+    cardHtml =
+      '<div class="ib-v90-card is-thin-fallback" id="ib-thin-link-fallback" data-thin-fallback="1">' +
+        '<div class="ib-v90-card-head">' +
+          '<span class="ib-v90-badge is-warn">🔎 확인이 필요해요</span>' +
+          '<span class="ib-v90-source-tag">추측 금지 · 정확 설계</span>' +
+        '</div>' +
+        '<div style="font-size:13.5px;color:#1E293B;line-height:1.55;word-break:keep-all">' +
+          '보내주신 링크에서 ' + titleFrag + '까지만 확인되어 상세 내용을 추측하지 않고 여쭙습니다. ' +
+          '<strong>어떤 고객에게 무엇을 안내·판매하시는지 한 줄로만 알려주실래요?</strong>' +
+        '</div>' +
+        '<input type="text" class="ib-v90-input" id="ib-thin-link-input" placeholder="예: 2027년 정책자금을 준비하는 소상공인에게 무료 진단 특강을 안내해요">' +
+        '<button type="button" class="ib-v90-btn-primary" id="btn-ib-thin-link-submit">이 내용으로 전략 조립 시작 →</button>' +
+      '</div>';
+  }
 
   appendBotChatSequence([{ html: cardHtml, className: 'is-summary-card' }], { instant: true }).then(() => {
     const submitBtn = $('#btn-ib-thin-link-submit');
@@ -32901,33 +32948,77 @@ function handleV90ThinFallbackSubmit(oneLineText) {
   v.linkSummaryGateLocked = false;
   appendUserChatBubble(cleanLine);
 
+  const scanMeta = (v.linkScanResult && typeof v.linkScanResult === 'object') ? v.linkScanResult : {};
+  const isYtMerged = !!(scanMeta.sourceType === 'youtube' && scanMeta.hasRealTitle && scanMeta.title);
+  const ytAuthor = isYtMerged ? String(scanMeta.author || '').trim() : '';
+  const ytTitle = isYtMerged ? String(scanMeta.title || '').trim() : '';
+  const mergedForTrack = isYtMerged
+    ? [ytAuthor, ytTitle, cleanLine].filter(Boolean).join(' ')
+    : cleanLine;
+
   const trackProfile = (Consult && typeof Consult.detectBusinessTrackProfile === 'function')
-    ? Consult.detectBusinessTrackProfile(cleanLine)
+    ? Consult.detectBusinessTrackProfile(mergedForTrack)
     : { track_type: 'consult_visit', isNonCoreCare: false, label: '라이브/상담 유도 후 72시간 클로징 트랙', diagnosisNote: '' };
 
   const topicShort = shortLine(cleanLine, 42);
-  v.confirmedScanSummary = [
-    '업종·주제: ' + topicShort,
-    '주요 타깃: ' + topicShort + ' 관심 고객',
+  const mergedTopic = isYtMerged
+    ? shortLine((ytTitle ? (ytTitle + ' → ') : '') + cleanLine, 54)
+    : topicShort;
+  const targetMatch = mergedForTrack.match(/([가-힣A-Za-z0-9\s]{2,24}(?:사업자|\uB300\uD45C\uB2D8|원장님|소상공인|직장인|학부모|예비\s*창업자|초보자|고객님|수강생|환자분|자영업자|프리랜서|시청자))/);
+  const resolvedTarget = (targetMatch && targetMatch[1])
+    ? shortLine(targetMatch[1].replace(/\s+/g, ' ').trim(), 44)
+    : (topicShort + ' 관심 고객');
+
+  const summaryLines = [
+    '업종·주제: ' + mergedTopic,
+    '주요 타깃: ' + resolvedTarget,
     '추천 트랙: ' + trackProfile.label
-  ].join('\n');
+  ];
+  if (ytAuthor) summaryLines.push('운영 채널: ' + shortLine(ytAuthor, 30));
+  if (ytTitle) summaryLines.push('참고 영상: ' + shortLine(ytTitle, 44));
+  v.confirmedScanSummary = summaryLines.join('\n');
+
   v.linkSummaryPending = {
-    industryTopic: topicShort,
-    targetCustomer: topicShort + ' 관심 고객',
+    sourceType: scanMeta.sourceType || 'web',
+    industryTopic: mergedTopic,
+    targetCustomer: resolvedTarget,
     recommendedTrack: trackProfile.track_type,
     recommendedTrackLabel: trackProfile.label,
     isNonCoreCare: !!trackProfile.isNonCoreCare,
     diagnosisNote: trackProfile.diagnosisNote || '',
+    author: ytAuthor,
+    videoTitle: ytTitle,
     confirmedScanSummary: v.confirmedScanSummary
   };
+  if (ytAuthor && !ST.brandName) {
+    ST.brandName = shortLine(ytAuthor, 20);
+    ST.partnerInfo.businessName = ST.brandName;
+  }
   ST.subIndustry = ST.subIndustry || shortLine(cleanLine, 18);
   ST.brainDumpText = v.confirmedScanSummary;
   ST.phaseAConcept = Object.assign({}, ST.phaseAConcept || {}, {
     refinedCategory: ST.subIndustry,
     targetAudience: v.linkSummaryPending.targetCustomer,
-    coreOffer: topicShort
+    coreOffer: mergedTopic
   });
   v.coreDraft.track_type = trackProfile.track_type;
+
+  if (isYtMerged) {
+    const mergedReceiptHtml =
+      '<div class="ib-v90-card is-summary-gate" id="ib-yt-merged-summary" data-yt-merged-summary="1">' +
+        '<div class="ib-v90-card-head">' +
+          '<span class="ib-v90-badge">✅ 영상 + 1줄 요약 반영 완료</span>' +
+          '<span class="ib-v90-source-tag">' + esc(ytAuthor || '유튜브') + '</span>' +
+        '</div>' +
+        '<div class="ib-v90-summary-list">' +
+          '<div class="ib-v90-summary-row"><div class="ib-v90-summary-lbl">① 파악한 업종·주제</div><div class="ib-v90-summary-val">' + esc(mergedTopic) + '</div></div>' +
+          '<div class="ib-v90-summary-row"><div class="ib-v90-summary-lbl">② 주요 타깃 고객</div><div class="ib-v90-summary-val">' + esc(resolvedTarget) + '</div></div>' +
+          '<div class="ib-v90-summary-row"><div class="ib-v90-summary-lbl">③ 추천 세일즈 트랙</div><div class="ib-v90-summary-val">' + esc(trackProfile.label) + '</div></div>' +
+        '</div>' +
+      '</div>';
+    mountV90CardInChatStream('summary-gate', mergedReceiptHtml);
+  }
+
   openV90PersuasionTurn(1);
   return v.linkSummaryPending;
 }

@@ -4,7 +4,7 @@
  * V8.8 Mobile Top-Flush Fullscreen & Virtual Keyboard Dock Verification Suite
  * ---------------------------------------------------------------------------
  * [0] Static Integrity: Locked 3 Files 0-Byte Diff (vs 67b2c66), Forbidden Words 0,
- *     API Key 0, Model gemini-3.8-flash, V8.8 Badge, &v=9.5 Cache Buster,
+ *     API Key 0, Model gemini-3.8-flash, V8.8 Badge, &v=9.6 Cache Buster,
  *     interactive-widget=resizes-content, V8 Syntax
  * [1] Real Headless Chrome CDP Mobile Emulation (390x780, mobile: true -> Keyboard 390x410):
  *     ① ② 신청페이지 (white brand bar), ③ 신청폼 (dimmed brand bar), ④ 메시지 시리즈 (KakaoTalk header):
@@ -296,11 +296,11 @@ const FORBIDDEN = '\uB274\uC2A4\uB808\uD130';
 assert(!botHtml.includes(FORBIDDEN) && !lbHtml.includes(FORBIDDEN), 'Forbidden word 0 occurrences across InterviewBot.html & LandingBuilder.html');
 assert(!/AIzaSy[0-9A-Za-z_-]{20,}/.test(botHtml), 'No hardcoded public Gemini API key in InterviewBot.html');
 assert(botHtml.includes('interactive-widget=resizes-content'), 'Viewport meta includes interactive-widget=resizes-content');
-assert(lbHtml.includes('고마워톡 조종석 <small>V9.5</small>') && lbHtml.includes('🚀 V9.5 375px 실물 미리보기'), 'LandingBuilder.html cockpit badge synchronized to V8.8');
+assert(lbHtml.includes('고마워톡 조종석 <small>V9.6</small>') && lbHtml.includes('🚀 V9.6 375px 실물 미리보기'), 'LandingBuilder.html cockpit badge synchronized to V8.8');
 assert(
-  botHtml.includes('LandingBuilder.html?embed=partner_preview&landingOnly=1&v=9.5') &&
-  botHtml.includes('LandingBuilder.html?embed=partner_preview&thumbOnly=1&v=9.5'),
-  'InterviewBot.html cache buster updated to &v=9.5 for both landingOnly & thumbOnly'
+  botHtml.includes('LandingBuilder.html?embed=partner_preview&landingOnly=1&v=9.6') &&
+  botHtml.includes('LandingBuilder.html?embed=partner_preview&thumbOnly=1&v=9.6'),
+  'InterviewBot.html cache buster updated to &v=9.6 for both landingOnly & thumbOnly'
 );
 assert(
   botHtml.includes('id="pe-top-chrome-drawer"') &&
@@ -491,7 +491,7 @@ async function runMobileCdpVerification() {
       const lc = f.contentDocument.getElementById('lc');
       return Boolean(lc && lc.querySelectorAll('[data-block-step]').length >= 5 && Math.round(f.getBoundingClientRect().height) > 1200);
     })()`, 12000);
-    assert(!!landingLoaded, 'Step ② landing iframe (&v=9.5) loaded in mobile 390x780 viewport');
+    assert(!!landingLoaded, 'Step ② landing iframe (&v=9.6) loaded in mobile 390x780 viewport');
     await sleep(200);
 
     // ── Check ①: Top-Flush Fullscreen (top <= 1, left === 0, width === 390) on Steps ②, ③, ④ ──

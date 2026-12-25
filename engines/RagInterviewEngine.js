@@ -13322,13 +13322,415 @@
     return built;
   };
 
+  /* ── [V9.6 과제 2] 카카오 알림톡 심사 반려 리스크 자동 판정기 (assessAlimtalkApprovalRisk / auditCampaignAlimtalkCompliance) ── */
+  var V96_UNIFIED_PRICING = {
+    alimtalk: 6.5,
+    friendtalk_or_carousel: 18.5,
+    brand_m_type: 25.0
+  };
+
+  var V96_NEWSLETTER_SERIES_PATTERNS = [
+    { re: /\uB274\uC2A4\uB808\uD130/, label: '정기 소식지 금지어' },
+    { re: /매주\s*보내\s*드리는\s*(?:칼럼|소식|꿀팁|리포트|콘텐츠)?/, label: '매주 보내드리는 칼럼' },
+    { re: /매주\s*(?:발송|전해\s*드리는|연재)\s*(?:칼럼|소식|꿀팁|리포트)?/, label: '매주 정기 발송' },
+    { re: /꿀팁\s*연재/, label: '꿀팁 연재' },
+    { re: /무료\s*(?:칼럼|소식지|연재)/, label: '무료 연재·칼럼' },
+    { re: /정기\s*(?:칼럼|소식지)\s*(?:발송|연재)/, label: '정기 칼럼 발송' },
+    { re: /주간\s*(?:칼럼|매거진|리포트)\s*발송/, label: '주간 매거진 발송' }
+  ];
+
+  var V96_AD_REJECTION_PATTERNS = [
+    { re: /할인\s*쿠폰/, label: '할인쿠폰' },
+    { re: /얼리버드/, label: '얼리버드' },
+    { re: /초특가|한정\s*특가|특가/, label: '특가' },
+    { re: /선착순\s*마감|선착순/, label: '선착순 마감' },
+    { re: /마감\s*임박|긴급\s*마감/, label: '마감 임박' },
+    { re: /지금\s*결제|바로\s*결제|즉시\s*결제|결제하기/, label: '지금 결제' },
+    { re: /지금\s*구매|즉시\s*구매|바로\s*구매/, label: '구매 유도' },
+    { re: /프로모션/, label: '프로모션' },
+    { re: /쿠폰/, label: '쿠폰' },
+    { re: /\d+\s*(?:%|원|천원|만원)\s*할인|파격\s*할인|특별\s*할인|할인/, label: '할인' },
+    { re: /최저가|타임세일|무료\s*증정|사은품|경품/, label: '판촉·증정' }
+  ];
+
+  var V96_PURE_INFO_PATTERN = /신청|접수|완료|확인|예약|일정|리마인드|도착|전달|안내|입장|참여|문의|감사|점검|가이드|자료|등록|발급|상담/;
+
+  function v96AssessSingleAlimtalkBranch(branchInput) {
+    var br = (branchInput && typeof branchInput === 'object') ? branchInput : {};
+    var rawTpl = String(br.template_type || '').trim();
+    var tplLower = rawTpl.toLowerCase();
+    if (
+      tplLower === 'free_friendtalk' ||
+      tplLower === 'brand_carousel' ||
+      tplLower === 'brand_m_type'
+    ) {
+      return {
+        is_alimtalk: false,
+        risk_level: 'not_applicable',
+        badge_label: '💬 광고/브랜드 (심사 불필요)',
+        badge_full_label: '💬 광고/브랜드 (심사 불필요)',
+        reasons: [],
+        matched_keywords: [],
+        remediation_tip: ''
+      };
+    }
+
+    var msg = (br.message && typeof br.message === 'object') ? br.message : br;
+    var mode = String(br.alimtalk_template_mode || msg.alimtalk_template_mode || 'unset_draft').trim();
+    var title = String(msg.title || '').trim();
+    var body = String(msg.body || '').trim();
+    var buttons = Array.isArray(msg.buttons) ? msg.buttons : (Array.isArray(br.buttons) ? br.buttons : []);
+    var pasteMerged = '';
+    if (mode === 'public_paste' && br.alimtalk_paste_spec && br.alimtalk_paste_spec.raw_template_text) {
+      try {
+        var mRes = CONSULT.renderMergedPublicAlimtalk(
+          br.alimtalk_paste_spec.raw_template_text,
+          br.alimtalk_paste_spec.variable_map || {}
+        );
+        pasteMerged = String((mRes && mRes.merged_text) || '');
+      } catch (e) {}
+    }
+
+    var btnLabels = buttons.map(function (bt) { return String((bt && (bt.label || bt.name)) || ''); }).join(' ');
+    var fullText = [title, body, pasteMerged, btnLabels].filter(Boolean).join('\n');
+
+    var reasons = [];
+    var matchedKeywords = [];
+    var hasNewsletterViolation = false;
+    var hasAdViolation = false;
+    var hasCouponButton = false;
+
+    V96_NEWSLETTER_SERIES_PATTERNS.forEach(function (item) {
+      if (item.re.test(fullText)) {
+        hasNewsletterViolation = true;
+        if (matchedKeywords.indexOf(item.label) === -1) matchedKeywords.push(item.label);
+      }
+    });
+
+    var matchedAdLabels = [];
+    V96_AD_REJECTION_PATTERNS.forEach(function (item) {
+      if (item.re.test(fullText)) {
+        hasAdViolation = true;
+        if (matchedAdLabels.indexOf(item.label) === -1) matchedAdLabels.push(item.label);
+        if (matchedKeywords.indexOf(item.label) === -1) matchedKeywords.push(item.label);
+      }
+    });
+
+    buttons.forEach(function (bt) {
+      if (!bt || typeof bt !== 'object') return;
+      var lt = String(bt.link_type || '').trim().toLowerCase();
+      if (lt === 'kakao_coupon' || lt === 'kc' || bt.kakao_coupon === true) {
+        hasCouponButton = true;
+        if (matchedKeywords.indexOf('kakao_coupon') === -1) matchedKeywords.push('kakao_coupon');
+      }
+    });
+
+    if (hasNewsletterViolation) {
+      reasons.push('무료 소식지·연재형 발송 표현 감지 (카카오 알림톡 정보성 규정 위반)');
+    }
+    if (hasAdViolation) {
+      reasons.push('직접 할인·쿠폰·특가·마감 압박·구매 유도 표현 감지 (' + matchedAdLabels.join(', ') + ')');
+    }
+    if (hasCouponButton) {
+      reasons.push('알림톡 슬롯에 카카오 쿠폰(kakao_coupon) 버튼 연결 감지 (자유작성 친구톡 전용)');
+    }
+
+    if (reasons.length > 0) {
+      var tip = (hasAdViolation || hasCouponButton)
+        ? "쿠폰·마감 세일즈는 심사 없는 [자유작성 친구톡/브랜드 캐러셀]로 옮기고, 알림톡은 '신청하신 안내 페이지 도착' 문구 + 웹 브릿지 버튼만 사용하세요."
+        : "정기 칼럼·연재 발송은 카카오 알림톡 심사 반려 대상입니다. 심사 없는 [자유작성 친구톡]으로 옮기고, 알림톡은 '신청하신 안내 페이지 도착' 문구 + 웹 브릿지 버튼만 사용하세요.";
+      return {
+        is_alimtalk: true,
+        risk_level: 'rejection_risk',
+        badge_label: '🚨 반려 위험',
+        badge_full_label: '🚨 반려 위험 · 친구톡/웹 브릿지 전환 권장',
+        reasons: reasons,
+        matched_keywords: matchedKeywords,
+        remediation_tip: tip
+      };
+    }
+
+    // 2단계: 정책 위반 표현은 0건이지만 신규 검수가 필요한 경우 (pro_custom_new / pro_logo_header / custom_alimtalk / 다수 변수)
+    var varMatches = fullText.match(/#\{[^{}\r\n]+\}/g) || [];
+    var uniqueVars = [];
+    varMatches.forEach(function (tok) {
+      if (uniqueVars.indexOf(tok) === -1) uniqueVars.push(tok);
+    });
+    var reviewReasons = [];
+    if (mode === 'pro_custom_new') {
+      reviewReasons.push('맞춤 알림톡 신규 검수 모드(pro_custom_new) — 카카오 사전 승인 필요');
+    } else if (mode === 'pro_logo_header') {
+      reviewReasons.push('브랜드 로고 헤더형(pro_logo_header) — 카카오 사전 승인 필요');
+    } else if (tplLower === 'custom_alimtalk') {
+      reviewReasons.push('맞춤 알림톡(custom_alimtalk) — 신규 정보성 템플릿 검수 필요');
+    }
+    if (uniqueVars.length >= 5) {
+      reviewReasons.push('치환 변수 다수(' + uniqueVars.length + '개) 포함 — 변수 예시값 사전 검수 필요');
+    }
+    if (!reviewReasons.length && fullText.length >= 80 && !V96_PURE_INFO_PATTERN.test(fullText)) {
+      reviewReasons.push('표준 신청·일정 확인 외 신규 정보성 문구 — 사전 검수 권장');
+    }
+
+    if (reviewReasons.length > 0) {
+      return {
+        is_alimtalk: true,
+        risk_level: 'review_needed',
+        badge_label: '⚠️ 신규 검수 필요',
+        badge_full_label: '⚠️ 신규 검수 필요 · 정보성 검증',
+        reasons: reviewReasons,
+        matched_keywords: [],
+        remediation_tip: '신규 맞춤 템플릿은 카카오 사전 검수(통상 최대 3영업일)가 필요합니다. 대기 중에는 [공용 템플릿 붙여넣기]로 먼저 오픈 후 승인 완료 시 교체하세요.'
+      };
+    }
+
+    return {
+      is_alimtalk: true,
+      risk_level: 'safe_public',
+      badge_label: '✅ 공용 무적 통과권',
+      badge_full_label: '✅ 공용 무적 통과권',
+      reasons: [],
+      matched_keywords: [],
+      remediation_tip: ''
+    };
+  }
+
+  CONSULT.assessAlimtalkApprovalRisk = function (slotOrBranch) {
+    if (!slotOrBranch || typeof slotOrBranch !== 'object') {
+      return v96AssessSingleAlimtalkBranch({});
+    }
+    if (Array.isArray(slotOrBranch.branches)) {
+      var rank = { not_applicable: 0, safe_public: 1, review_needed: 2, rejection_risk: 3 };
+      var worst = null;
+      var branchResults = [];
+      slotOrBranch.branches.forEach(function (br, idx) {
+        var r = v96AssessSingleAlimtalkBranch(br);
+        branchResults.push(Object.assign({ branch_priority: (br && br.priority) || (idx + 1) }, r));
+        if (!worst || (rank[r.risk_level] || 0) > (rank[worst.risk_level] || 0)) {
+          worst = r;
+        }
+      });
+      return Object.assign({}, worst || v96AssessSingleAlimtalkBranch({}), { branch_results: branchResults });
+    }
+    return v96AssessSingleAlimtalkBranch(slotOrBranch);
+  };
+
+  CONSULT.auditCampaignAlimtalkCompliance = function (admin5Tabs) {
+    var input = (admin5Tabs && typeof admin5Tabs === 'object') ? admin5Tabs : {};
+    var a5 = (input.admin_tab4_interval || input.admin_tab5_date)
+      ? input
+      : ((input.admin_5tabs && typeof input.admin_5tabs === 'object') ? input.admin_5tabs : {});
+
+    var safeCount = 0;
+    var reviewCount = 0;
+    var rejectionCount = 0;
+    var totalAlimtalk = 0;
+    var findings = [];
+
+    var inspectList = function (slots, tabKey, tabLabel) {
+      if (!Array.isArray(slots)) return;
+      slots.forEach(function (sl, sIdx) {
+        if (!sl || !Array.isArray(sl.branches)) return;
+        sl.branches.forEach(function (br, bIdx) {
+          if (!br) return;
+          var res = v96AssessSingleAlimtalkBranch(br);
+          if (!res.is_alimtalk) return;
+          totalAlimtalk++;
+          if (res.risk_level === 'rejection_risk') rejectionCount++;
+          else if (res.risk_level === 'review_needed') reviewCount++;
+          else safeCount++;
+
+          findings.push({
+            tab_key: tabKey,
+            tab_label: tabLabel,
+            slot_index: sIdx + 1,
+            branch_priority: br.priority || (bIdx + 1),
+            slot_label: sl.label || (tabLabel + ' #' + (sIdx + 1)),
+            risk_level: res.risk_level,
+            badge_label: res.badge_label,
+            badge_full_label: res.badge_full_label,
+            reasons: res.reasons,
+            matched_keywords: res.matched_keywords,
+            remediation_tip: res.remediation_tip
+          });
+        });
+      });
+    };
+
+    if (a5.admin_tab4_interval) inspectList(a5.admin_tab4_interval.slots, 'admin_tab4_interval', '탭 4 간격발송');
+    if (a5.admin_tab5_date && a5.admin_tab5_date.enabled !== false) inspectList(a5.admin_tab5_date.slots, 'admin_tab5_date', '탭 5 날짜발송');
+
+    var overall = rejectionCount > 0 ? 'rejection_risk' : (reviewCount > 0 ? 'review_needed' : 'safe_public');
+    var summaryLabel = '🛡️ 카카오 알림톡 심사 안전 진단 (안전 ' + safeCount + '건 / 신규검수 ' + reviewCount + '건 / 반려위험 ' + rejectionCount + '건)';
+
+    return {
+      total_alimtalk_branches: totalAlimtalk,
+      safe_public_count: safeCount,
+      review_needed_count: reviewCount,
+      rejection_risk_count: rejectionCount,
+      overall_status: overall,
+      summary_label: summaryLabel,
+      findings: findings
+    };
+  };
+
+  /* ── [V9.6 과제 3] 단일 최저 원가 기반 ROAS 시뮬레이션 엔진 (computeUnifiedCostRoasSummary) ── */
+  function v96ParseTicketPriceKrw(priceBand, priceTier) {
+    var raw = String(priceBand || '').trim();
+    var rangeMan = raw.match(/(\d+(?:\.\d+)?)\s*~\s*(\d+(?:\.\d+)?)\s*만/);
+    if (rangeMan) {
+      var a = parseFloat(rangeMan[1]);
+      var b = parseFloat(rangeMan[2]);
+      if (isFinite(a) && isFinite(b) && a >= 0 && b >= a) {
+        return Math.round(((a + b) / 2) * 10000);
+      }
+    }
+    var plusMan = raw.match(/(\d+(?:\.\d+)?)\s*만\s*원?\s*이상/);
+    if (plusMan) {
+      var base = parseFloat(plusMan[1]);
+      if (isFinite(base) && base > 0) return Math.round(base * 1.5 * 10000);
+    }
+    var singleMan = raw.match(/(\d+(?:\.\d+)?)\s*만/);
+    if (singleMan) {
+      var sm = parseFloat(singleMan[1]);
+      if (isFinite(sm) && sm > 0) return Math.round(sm * 10000);
+    }
+    var wonMatch = raw.replace(/,/g, '').match(/(\d{4,9})\s*원/);
+    if (wonMatch) {
+      var wv = parseInt(wonMatch[1], 10);
+      if (isFinite(wv) && wv > 0) return wv;
+    }
+    if (priceTier === 'low_ticket_1_10m') return 55000;
+    if (priceTier === 'mid_ticket_10_30m') return 200000;
+    if (priceTier === 'high_ticket_30_100m') return 500000;
+    if (priceTier === 'premium_100m_plus') return 1500000;
+    if (priceTier === 'care_coupon') return 80000;
+    return 300000;
+  }
+
+  CONSULT.computeUnifiedCostRoasSummary = function (admin5Tabs, coreCtxInput) {
+    var input = (admin5Tabs && typeof admin5Tabs === 'object') ? admin5Tabs : {};
+    var a5 = (input.admin_tab4_interval || input.admin_tab5_date)
+      ? input
+      : ((input.admin_5tabs && typeof input.admin_5tabs === 'object') ? input.admin_5tabs : {});
+    var coreCtx = CONSULT.normalizeCampaignCoreContext(
+      coreCtxInput || input.campaign_core_context || (input.meta && input.meta.campaign_core_context) || {}
+    );
+
+    var slots = []
+      .concat((a5.admin_tab4_interval && Array.isArray(a5.admin_tab4_interval.slots)) ? a5.admin_tab4_interval.slots : [])
+      .concat((a5.admin_tab5_date && a5.admin_tab5_date.enabled !== false && Array.isArray(a5.admin_tab5_date.slots)) ? a5.admin_tab5_date.slots : []);
+
+    var unifiedPerLead = 0;
+    var alimtalkCount = 0;
+    var friendtalkCarouselCount = 0;
+    var brandMCount = 0;
+
+    slots.forEach(function (sl) {
+      if (!sl || !Array.isArray(sl.branches) || !sl.branches.length) return;
+      var primary = sl.branches[0];
+      var tpl = (primary && primary.template_type) || 'public_alimtalk';
+      if (tpl === 'public_alimtalk' || tpl === 'custom_alimtalk') {
+        alimtalkCount++;
+        unifiedPerLead += V96_UNIFIED_PRICING.alimtalk;
+      } else if (tpl === 'brand_m_type') {
+        brandMCount++;
+        unifiedPerLead += V96_UNIFIED_PRICING.brand_m_type;
+      } else {
+        friendtalkCarouselCount++;
+        unifiedPerLead += V96_UNIFIED_PRICING.friendtalk_or_carousel;
+      }
+    });
+
+    unifiedPerLead = Math.round(unifiedPerLead * 10) / 10;
+    var costPer100 = Math.round(unifiedPerLead * 100);
+    var priceBand = sanitizeText((coreCtx.core_offer && coreCtx.core_offer.price_band) || '').trim();
+    var priceTier = (coreCtx.core_offer && coreCtx.core_offer.price_tier) || v94ResolveOfferPriceTier(priceBand, coreCtx.track_type);
+    var isFreeTrack = (priceTier === 'free_participation') || /무료|참여\s*\/\s*모집|참여·모집|무료\s*모집|무료\s*참여/.test(priceBand);
+
+    var breakdown = {
+      alimtalk_count: alimtalkCount,
+      alimtalk_unit_krw: V96_UNIFIED_PRICING.alimtalk,
+      friendtalk_carousel_count: friendtalkCarouselCount,
+      friendtalk_carousel_unit_krw: V96_UNIFIED_PRICING.friendtalk_or_carousel,
+      brand_m_type_count: brandMCount,
+      brand_m_type_unit_krw: V96_UNIFIED_PRICING.brand_m_type,
+      total_slots: alimtalkCount + friendtalkCarouselCount + brandMCount
+    };
+
+    if (isFreeTrack) {
+      var estReachPct = 96;
+      var estAttendancePct = coreCtx.track_type === 'webinar_event' ? 62 : 55;
+      var costPerAttendee = unifiedPerLead > 0 ? Math.round(unifiedPerLead / (estAttendancePct / 100)) : 0;
+      return {
+        pricing_policy: 'unified_lowest_v96',
+        unit_rates_krw: v91DeepClone(V96_UNIFIED_PRICING),
+        unified_cost_krw_per_lead: unifiedPerLead,
+        cost_per_100_leads_krw: costPer100,
+        price_band: priceBand || '무료 · 참여/모집',
+        price_tier: 'free_participation',
+        is_free_track: true,
+        metric_mode: 'attendance_reach_efficiency',
+        metric_label: '참석률·도달 효율',
+        estimated_ticket_price_krw: 0,
+        breakeven_conversions_per_100: 0,
+        sample_conversion_rate_pct: null,
+        sample_conversions_per_100: null,
+        sample_revenue_per_100_krw: null,
+        sample_roas_pct: null,
+        sample_roas_multiple: null,
+        est_reach_rate_pct: estReachPct,
+        est_attendance_rate_pct: estAttendancePct,
+        cost_per_attendee_krw: costPerAttendee,
+        breakdown: breakdown,
+        summary_ko: '참석률·도달 효율 — 1인당 약 ' + unifiedPerLead + '원 (100명 ' + costPer100.toLocaleString() + '원 · 예상 도달률 ' + estReachPct + '% · 예상 참석률 ' + estAttendancePct + '% · 참석자 1인당 약 ' + costPerAttendee + '원)'
+      };
+    }
+
+    var ticketPrice = v96ParseTicketPriceKrw(priceBand, priceTier);
+    var sampleConvPct = 2;
+    if (priceTier === 'low_ticket_1_10m') sampleConvPct = 5;
+    else if (priceTier === 'mid_ticket_10_30m') sampleConvPct = 3;
+    else if (priceTier === 'premium_100m_plus') sampleConvPct = 1;
+    else if (priceTier === 'care_coupon') sampleConvPct = 10;
+
+    var sampleConvs = Math.max(1, Math.round(100 * sampleConvPct / 100));
+    var sampleRevenue = sampleConvs * ticketPrice;
+    var breakevenConvs = ticketPrice > 0 ? Math.max(1, Math.ceil(costPer100 / ticketPrice)) : 1;
+    var sampleRoasPct = costPer100 > 0 ? Math.round((sampleRevenue / costPer100) * 100) : 0;
+    var sampleRoasMultiple = costPer100 > 0 ? Math.round((sampleRevenue / costPer100) * 10) / 10 : 0;
+
+    return {
+      pricing_policy: 'unified_lowest_v96',
+      unit_rates_krw: v91DeepClone(V96_UNIFIED_PRICING),
+      unified_cost_krw_per_lead: unifiedPerLead,
+      cost_per_100_leads_krw: costPer100,
+      price_band: priceBand || '상담 후 견적',
+      price_tier: priceTier,
+      is_free_track: false,
+      metric_mode: 'paid_roas',
+      metric_label: '예상 ROAS',
+      estimated_ticket_price_krw: ticketPrice,
+      breakeven_conversions_per_100: breakevenConvs,
+      sample_conversion_rate_pct: sampleConvPct,
+      sample_conversions_per_100: sampleConvs,
+      sample_revenue_per_100_krw: sampleRevenue,
+      sample_roas_pct: sampleRoasPct,
+      sample_roas_multiple: sampleRoasMultiple,
+      est_reach_rate_pct: 96,
+      est_attendance_rate_pct: null,
+      cost_per_attendee_krw: null,
+      breakdown: breakdown,
+      summary_ko: '1인당 약 ' + unifiedPerLead + '원 (100명 ' + costPer100.toLocaleString() + '원) · 손익분기 ' + breakevenConvs + '건 전환 · ' + sampleConvPct + '% 전환 시 예상 ROAS ' + sampleRoasPct.toLocaleString() + '% (' + sampleRoasMultiple + '배)'
+    };
+  };
+
   /* ── [과제 2-C] 비용/전략 요약 메타 계산기 (computeSeriesStrategyMeta) ── */
   CONSULT.computeSeriesStrategyMeta = function (admin5Tabs, coreCtxInput) {
     var a5 = (admin5Tabs && typeof admin5Tabs === 'object') ? admin5Tabs : {};
     var coreCtx = CONSULT.normalizeCampaignCoreContext(coreCtxInput || {});
     var slots = []
       .concat((a5.admin_tab4_interval && Array.isArray(a5.admin_tab4_interval.slots)) ? a5.admin_tab4_interval.slots : [])
-      .concat((a5.admin_tab5_date && Array.isArray(a5.admin_tab5_date.slots)) ? a5.admin_tab5_date.slots : []);
+      .concat((a5.admin_tab5_date && a5.admin_tab5_date.enabled !== false && Array.isArray(a5.admin_tab5_date.slots)) ? a5.admin_tab5_date.slots : []);
 
     var proCost = 0;
     var starterCost = 0;
@@ -13365,9 +13767,14 @@
       care_referral: "서비스 이용 후 3통의 사후관리·소개 쿠폰이 자동 발송되며, 재이용·소개 완료 고객은 어드민 [명단 보기]에서 '결제완료' 태그로 관리해 주세요"
     };
 
+    var roasPreview = CONSULT.computeUnifiedCostRoasSummary(a5, coreCtx);
+
     return {
       pro_est_cost_krw_per_lead: Math.round(proCost * 10) / 10,
       starter_est_cost_krw_per_lead: Math.round(starterCost * 10) / 10,
+      unified_cost_krw_per_lead: roasPreview.unified_cost_krw_per_lead,
+      cost_per_100_leads_krw: roasPreview.cost_per_100_leads_krw,
+      roas_preview: roasPreview,
       alimtalk_count: alimtalkCount,
       ad_msg_count: adMsgCount,
       ratio_label: '알림톡 ' + alimtalkCount + ' : 광고/브랜드 ' + adMsgCount,
@@ -14412,11 +14819,31 @@
       send_fail_alimtalk: true, retry_next_day_9am: true, max_loops: 2
     };
     var strategyMeta = (input.series_strategy_meta) || (input.meta && input.meta.series_strategy_meta) || CONSULT.computeSeriesStrategyMeta(a5, coreCtx);
+    var alimtalkCompliance = CONSULT.auditCampaignAlimtalkCompliance(a5);
+    var unifiedCostRoas = CONSULT.computeUnifiedCostRoasSummary(a5, coreCtx);
     var oneLineGuide = (strategyMeta && strategyMeta.operator_one_line_guide)
       ? strategyMeta.operator_one_line_guide
       : '결제 완료 고객에게 [결제완료] 태그만 수동 부착하면 후속 마감 메시지가 자동 중단됩니다.';
 
     var items = [
+      {
+        id: 'alimtalk_compliance_audit',
+        required: alimtalkCompliance.rejection_risk_count > 0 || alimtalkCompliance.review_needed_count > 0,
+        count: alimtalkCompliance.total_alimtalk_branches,
+        title: alimtalkCompliance.summary_label,
+        detail: alimtalkCompliance.rejection_risk_count > 0
+          ? ('반려 위험 ' + alimtalkCompliance.rejection_risk_count + '건 감지 — 쿠폰·할인·마감 표현은 [자유작성 친구톡/캐러셀]로 옮기고 알림톡은 정보성 문구 + 웹 브릿지만 유지하세요.')
+          : (alimtalkCompliance.review_needed_count > 0
+            ? ('신규 검수 필요 ' + alimtalkCompliance.review_needed_count + '건 — 검수 대기 중에는 [공용 템플릿 붙여넣기]로 먼저 오픈 후 승인 시 교체하세요.')
+            : '모든 알림톡 슬롯이 순수 정보성 공용 통과 기준을 충족합니다.')
+      },
+      {
+        id: 'unified_cost_roas_summary',
+        required: true,
+        count: unifiedCostRoas.unified_cost_krw_per_lead,
+        title: '💰 단일 원가 예상 발송비 (1인당 약 ' + unifiedCostRoas.unified_cost_krw_per_lead + '원)',
+        detail: unifiedCostRoas.summary_ko
+      },
       {
         id: 'brand_carousel_prereg',
         required: carouselSlots.length > 0,
@@ -14495,6 +14922,8 @@
       deferred_trust_links: deferredTrustLinks,
       friendtalk_rescue_enabled: !!(rescue.send_fail_alimtalk !== false && rescue.retry_next_day_9am !== false),
       operator_one_line_guide: oneLineGuide,
+      alimtalk_compliance: alimtalkCompliance,
+      unified_cost_roas: unifiedCostRoas,
       items: items
     };
   };
@@ -14536,6 +14965,11 @@
   RagInterviewEngine.normalizeSheetVarTokensInText = v94NormalizeSheetVarTokensInText;
   RagInterviewEngine.resolveOfferPriceTier = v94ResolveOfferPriceTier;
   RagInterviewEngine.cleanCompleteKoreanPhrase = v94CleanCompleteKoreanPhrase;
+
+  // V9.6 Exports
+  RagInterviewEngine.assessAlimtalkApprovalRisk = CONSULT.assessAlimtalkApprovalRisk;
+  RagInterviewEngine.auditCampaignAlimtalkCompliance = CONSULT.auditCampaignAlimtalkCompliance;
+  RagInterviewEngine.computeUnifiedCostRoasSummary = CONSULT.computeUnifiedCostRoasSummary;
 
   RagInterviewEngine.PartnerEdit = PARTNER_EDIT;
   global.GomawarPartnerEdit = PARTNER_EDIT;

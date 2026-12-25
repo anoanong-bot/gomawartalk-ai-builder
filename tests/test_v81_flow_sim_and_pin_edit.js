@@ -497,7 +497,7 @@ async function run() {
   assert(!bannedRe.test(backendSrc + magnifierSrc + engineSrc + botHtml + lbHtml), '0 forbidden Kakao Alimtalk terms across all files');
   assert(!/AIzaSy[A-Za-z0-9_-]{20,}/.test(botHtml) && !/AIzaSy[A-Za-z0-9_-]{20,}/.test(engineSrc), '0 hardcoded GEMINI_API_KEY in public HTML/JS');
   assert(botHtml.includes('gemini-3.8-flash') && lbHtml.includes('gemini-3.8-flash'), 'Default AI model remains gemini-3.8-flash');
-  assert(lbHtml.includes('고마워톡 조종석 <small>V9.3</small>') && lbHtml.includes('🚀 V9.3 375px 실물 미리보기'), 'LandingBuilder.html cockpit badge synced to V8.4');
+  assert(lbHtml.includes('고마워톡 조종석 <small>V9.4</small>') && lbHtml.includes('🚀 V9.4 375px 실물 미리보기'), 'LandingBuilder.html cockpit badge synced to V8.4');
 
   let syntaxOk = true;
   try {
@@ -685,8 +685,8 @@ async function run() {
     seriesHtmlInstant.includes('⚡ 신청직후') &&
     seriesHtmlInstant.includes('⏱ 간격발송 (1)') &&
     seriesHtmlInstant.includes('📅 날짜발송 (1)') &&
-    seriesHtmlInstant.includes('🔒 카카오 승인 고정 문구'),
-    'Step ④ displays official 3-stage timeline bar (신청직후 / 간격발송 / 날짜발송) & locked fixed region'
+    seriesHtmlInstant.includes('알림톡 도착'),
+    'Step ④ displays official 3-stage timeline bar (신청직후 / 간격발송 / 날짜발송) & authentic KakaoTalk Alimtalk'
   );
 
   // Smart Pause on manual stage switch + branch B reflected in interval message

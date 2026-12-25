@@ -767,7 +767,7 @@ async function run() {
   assert(!/\uB274\uC2A4\uB808\uD130/.test(botHtml + lbHtml + engSrc + gsSrc + magSrc + propHtml), '0 forbidden Kakao Alimtalk terms across all files');
   assert(!/AIzaSy[A-Za-z0-9_-]{20,}/.test(botHtml + propHtml + engSrc), '0 hardcoded GEMINI_API_KEY in public files');
   assert(engSrc.includes('gemini-3.8-flash') && !/gemini-(1\.5|2\.0|2\.5)(?!-[a-z0-9-]*image)/i.test(botHtml + lbHtml + engSrc), 'Default AI model remains gemini-3.8-flash with 0 deprecated text models');
-  assert(lbHtml.includes('고마워톡 조종석 <small>V9.3</small>') && lbHtml.includes('🚀 V9.3 375px 실물 미리보기'), 'LandingBuilder.html cockpit badge & hint synced to V8.4');
+  assert(lbHtml.includes('고마워톡 조종석 <small>V9.4</small>') && lbHtml.includes('🚀 V9.4 375px 실물 미리보기'), 'LandingBuilder.html cockpit badge & hint synced to V8.4');
   assert(
     !botHtml.includes('id="pe-section-edit-sheet"') &&
     !botHtml.includes('id="pe-thumb-badge"') &&
@@ -1107,10 +1107,10 @@ async function run() {
     'Step ③ option text edit preserves underlying TAG/SHEET mapping 100%'
   );
 
-  // Step ④ 메시지 시리즈: Smart Pause + blue dashed #{변수} chips + live bubble update + locked area memo
+  // Step ④ 메시지 시리즈: V9.4 Time Machine simulation default + Smart Pause + blue dashed #{변수} chips + live bubble update
   bot.BOT.setPartnerInlineEditSkin(false);
   bot.BOT.goPartnerSimStep('step4_series');
-  assert(bot.BOT.PE_SIM_STATE.seriesAutoPlay === true, 'Step ④ starts auto-play when Inline Edit Skin is OFF');
+  assert(bot.BOT.PE_SIM_STATE.seriesViewMode === 'simulation', 'Step ④ starts in Time Machine simulation mode when Inline Edit Skin is OFF');
   bot.BOT.setPartnerInlineEditSkin(true);
   assert(bot.BOT.PE_SIM_STATE.seriesAutoPlay === false, 'Enabling Inline Edit Skin on Step ④ triggers Smart Pause');
   const varChip = bot.elMap['pe-step-series'].querySelector('.pe-var-inline-chip[data-pe-key="alimtalk.tab3.안내제목"]');

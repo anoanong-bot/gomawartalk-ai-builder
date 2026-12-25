@@ -10046,11 +10046,11 @@
     var buildLocalSummary = function () {
       var industryTopic = '';
       if (title) {
-        industryTopic = tFirst(title.replace(/\s*[-|:·]\s*(?:네이버\s*블로그|YouTube|유튜브|공식).*$/i, '').trim(), 48);
+        industryTopic = v94CleanCompleteKoreanPhrase(title.replace(/\s*[-|:·]\s*(?:네이버\s*블로그|YouTube|유튜브|공식).*$/i, '').trim(), '맞춤 비즈니스 캠페인');
       } else if (desc) {
-        industryTopic = tFirst(desc, 48);
+        industryTopic = v94CleanCompleteKoreanPhrase(desc, '맞춤 비즈니스 캠페인');
       } else {
-        industryTopic = tFirst(body.split(/[\n.!?]/)[0] || '맞춤 비즈니스 캠페인', 48);
+        industryTopic = v94CleanCompleteKoreanPhrase(body.split(/[\n.!?]/)[0] || '맞춤 비즈니스 캠페인', '맞춤 비즈니스 캠페인');
       }
       var targetCustomer = '';
       var tMatch = mergedText.match(/([가-힣A-Za-z0-9\s]{3,28}(?:사업자|대표님|원장님|소상공인|직장인|학부모|예비\s*창업자|초보자|고객님|수강생|환자분|신혼부부|자영업자|프리랜서))/);
@@ -10153,6 +10153,79 @@
     });
   };
 
+  /* ── V9.4 유틸: 단일 점 시트 변수 정규화 · 가격대 티어 판별 · 절단('...') 없는 완결 한국어 구문 추출 ── */
+  function v94NormalizeSheetField(raw) {
+    var s = String(raw == null ? '' : raw).trim();
+    s = s.replace(/^[#{@\s]+/, '').replace(/[}\s]+$/, '');
+    s = s.replace(/\.{2,}/g, '.').replace(/^\.+|\.+$/g, '');
+    if (!s) return 'my.고민유형';
+    // my.my.고민유형 -> my.고민유형
+    while (/^my\.my\./i.test(s)) {
+      s = s.replace(/^my\.my\./i, 'my.');
+    }
+    if (!/^my\./i.test(s)) {
+      s = 'my.' + s.replace(/^\.+/, '');
+    }
+    s = s.replace(/\.{2,}/g, '.').replace(/\.+$/, '');
+    return s === 'my' ? 'my.고민유형' : s;
+  }
+
+  function v94NormalizeSheetVarTokensInText(text) {
+    var s = String(text == null ? '' : text);
+    if (!s || s.indexOf('#{@') === -1) return s;
+    return s.replace(/#\{@([^}]+)\}/g, function (_, inner) {
+      var cleaned = String(inner || '').trim()
+        .replace(/\.{2,}/g, '.')
+        .replace(/^\.+|\.+$/g, '');
+      while (/^my\.my\./i.test(cleaned)) {
+        cleaned = cleaned.replace(/^my\.my\./i, 'my.');
+      }
+      return '#{@' + (cleaned || 'my.고민유형') + '}';
+    });
+  }
+
+  function v94ResolveOfferPriceTier(priceBandOrTier, trackType) {
+    var raw = String(priceBandOrTier || '').trim();
+    var low = raw.toLowerCase();
+    if (!raw) return trackType === 'care_referral' ? 'care_coupon' : 'high_ticket_30_100m';
+    if (low === 'free_participation' || /무료|참여\s*\/\s*모집|참여·모집|무료\s*모집|무료\s*참여|집회|무료\s*구독/.test(raw)) {
+      return 'free_participation';
+    }
+    if (low === 'low_ticket_1_10m' || /1\s*~\s*10만|1만\s*~\s*10만|소액|저가|1~9만/.test(raw)) {
+      return 'low_ticket_1_10m';
+    }
+    if (low === 'mid_ticket_10_30m' || /10\s*~\s*30만/.test(raw)) {
+      return 'mid_ticket_10_30m';
+    }
+    if (low === 'high_ticket_30_100m' || /30\s*~\s*100만|30\s*~\s*50만|50\s*~\s*100만/.test(raw)) {
+      return 'high_ticket_30_100m';
+    }
+    if (low === 'premium_100m_plus' || /100만\s*원?\s*이상|고액|프리미엄/.test(raw)) {
+      return 'premium_100m_plus';
+    }
+    if (low === 'custom_quote' || /상담\s*후\s*견적|맞춤\s*견적|별도\s*문의/.test(raw)) {
+      return 'custom_quote';
+    }
+    if (low === 'care_coupon' || /재방문|단골\s*쿠폰|소개\s*쿠폰/.test(raw)) {
+      return 'care_coupon';
+    }
+    return 'custom_direct';
+  }
+
+  function v94CleanCompleteKoreanPhrase(rawText, fallback) {
+    var s = sanitizeText(toCleanDisplayText(rawText, '')).replace(/\s+/g, ' ').trim();
+    s = s.replace(/(?:\.\.\.|…)+\s*$/g, '').replace(/(?:\.\.\.|…)+/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!s) return sanitizeText(fallback || '').trim();
+    // 구분자(-, |, ·, —) 기준으로 지나치게 긴 부가 설명이 붙은 경우 첫 핵심 명사구만 깔끔히 추출 (글자수 절단 '...' 금지)
+    if (Array.from(s).length > 36) {
+      var parts = s.split(/\s*(?:\||—| - | · |,)\s*/).map(function (p) { return p.trim(); }).filter(Boolean);
+      if (parts.length > 1 && Array.from(parts[0]).length >= 4) {
+        s = parts[0];
+      }
+    }
+    return s;
+  }
+
   CONSULT.normalizeCampaignCoreContext = function (raw, fallbackOpt) {
     var src = (raw && typeof raw === 'object') ? raw : {};
     var fb = (fallbackOpt && typeof fallbackOpt === 'object') ? fallbackOpt : {};
@@ -10168,9 +10241,12 @@
     var leadMagnet = sanitizeText(toCleanDisplayText(src.lead_magnet || fb.lead_magnet, '')).slice(0, 140);
     var rawOffer = (src.core_offer && typeof src.core_offer === 'object') ? src.core_offer : {};
     var fbOffer = (fb.core_offer && typeof fb.core_offer === 'object') ? fb.core_offer : {};
+    var resolvedPriceBand = sanitizeText(toCleanDisplayText(rawOffer.price_band || fbOffer.price_band, '')).slice(0, 60);
+    var resolvedPriceTier = v94ResolveOfferPriceTier(rawOffer.price_tier || resolvedPriceBand || fbOffer.price_tier || fbOffer.price_band, trackType);
     var coreOffer = {
-      name: sanitizeText(toCleanDisplayText(rawOffer.name || fbOffer.name || (typeof src.core_offer === 'string' ? src.core_offer : ''), '')).slice(0, 100),
-      price_band: sanitizeText(toCleanDisplayText(rawOffer.price_band || fbOffer.price_band, '')).slice(0, 60),
+      name: sanitizeText(toCleanDisplayText(rawOffer.name || fbOffer.name || (typeof src.core_offer === 'string' ? src.core_offer : ''), '')).slice(0, 120),
+      price_band: resolvedPriceBand,
+      price_tier: resolvedPriceTier,
       summary: sanitizeText(toCleanDisplayText(rawOffer.summary || fbOffer.summary || rawOffer.name || fbOffer.name, '')).slice(0, 160)
     };
 
@@ -10180,9 +10256,7 @@
       lead_magnet: leadMagnet,
       core_offer: coreOffer
     });
-    var sheetFieldRaw = String(rawQual.sheet_field || fbQual.sheet_field || 'my.고민유형').trim();
-    if (!sheetFieldRaw) sheetFieldRaw = 'my.고민유형';
-    if (!/^my\./i.test(sheetFieldRaw)) sheetFieldRaw = 'my.' + sheetFieldRaw.replace(/^[@#{}]+/, '');
+    var sheetFieldRaw = v94NormalizeSheetField(rawQual.sheet_field || fbQual.sheet_field || 'my.고민유형');
     var sheetVar = '#{@' + sheetFieldRaw + '}';
     var qualOptsRaw = Array.isArray(rawQual.options) && rawQual.options.length ? rawQual.options : (Array.isArray(fbQual.options) ? fbQual.options : []);
     var qualOptions = qualOptsRaw
@@ -10221,10 +10295,12 @@
         kakao_coupon: '카톡 할인쿠폰',
         chat_consult: '1:1 카톡 상담 유도'
       };
+      var cleanUrl = String(ta.url || '').trim().slice(0, 500);
       return {
         type: tType,
         label: sanitizeText(toCleanDisplayText(ta.label, defaultLabels[tType] || tType)).slice(0, 60),
-        url: String(ta.url || '').trim().slice(0, 500)
+        url: cleanUrl,
+        deferred_to_admin: !cleanUrl && !!ta.deferred_to_admin
       };
     }).filter(Boolean);
 
@@ -10771,8 +10847,8 @@
     var alimMode = ALLOWED_ALIMTALK_TEMPLATE_MODES.indexOf(rawMode) !== -1 ? rawMode : 'unset_draft';
 
     var rawMsg = (b.message && typeof b.message === 'object') ? b.message : {};
-    var title = sanitizeText(rawMsg.title || b.title || (b.variables && b.variables['콘텐츠 제목']) || (brandName + ' 안내')).trim();
-    var body = sanitizeText(rawMsg.body || b.body_text_400chars || b.template_body || (b.variables && b.variables['콘텐츠 소개']) || '').trim();
+    var title = v94NormalizeSheetVarTokensInText(sanitizeText(rawMsg.title || b.title || (b.variables && b.variables['콘텐츠 제목']) || (brandName + ' 안내')).trim());
+    var body = v94NormalizeSheetVarTokensInText(sanitizeText(rawMsg.body || b.body_text_400chars || b.template_body || (b.variables && b.variables['콘텐츠 소개']) || '').trim());
     var imgUrl = rawMsg.image_url !== undefined ? rawMsg.image_url : (b.image_base64 || b.image_url || null);
     var promptKo = sanitizeText(rawMsg.prompt_ko || (b.image_copy && b.image_copy.headline ? (brandName + ' ' + b.image_copy.headline + ' 고해상도 2:1 가로 비주얼, 텍스트 없음') : '')).trim();
     var fallbacks = {};
@@ -10780,7 +10856,8 @@
       ? rawMsg.sheet_fallbacks
       : ((b.sheet_fallback_strings && typeof b.sheet_fallback_strings === 'object') ? b.sheet_fallback_strings : {});
     Object.keys(srcFb).forEach(function (k) {
-      fallbacks[k] = sanitizeText(srcFb[k]);
+      var cleanK = v94NormalizeSheetField(k);
+      fallbacks[cleanK] = sanitizeText(srcFb[k]);
     });
     if (coreCtx && coreCtx.qualifying_question && coreCtx.qualifying_question.sheet_field) {
       var sf = coreCtx.qualifying_question.sheet_field;
@@ -11688,6 +11765,41 @@
             });
           }
 
+          // [V9.4 규칙 0] 이중 점 시트 변수(#{@my..고민유형} -> #{@my.고민유형}) 전수 정규화
+          var normMsgTitle = v94NormalizeSheetVarTokensInText(msg.title || '');
+          if (normMsgTitle !== String(msg.title || '')) {
+            msg.title = normMsgTitle;
+            recordRepair('SHEET_VAR_SINGLE_DOT', brPath + '.message.title', '시트 변수의 이중 점을 단일 점으로 정규화했습니다.');
+          }
+          var normMsgBody = v94NormalizeSheetVarTokensInText(msg.body || '');
+          if (normMsgBody !== String(msg.body || '')) {
+            msg.body = normMsgBody;
+            recordRepair('SHEET_VAR_SINGLE_DOT', brPath + '.message.body', '시트 변수의 이중 점을 단일 점으로 정규화했습니다.');
+          }
+          if (br.alimtalk_paste_spec && typeof br.alimtalk_paste_spec === 'object') {
+            if (br.alimtalk_paste_spec.raw_template_text) {
+              br.alimtalk_paste_spec.raw_template_text = v94NormalizeSheetVarTokensInText(br.alimtalk_paste_spec.raw_template_text);
+            }
+            if (br.alimtalk_paste_spec.variable_map && typeof br.alimtalk_paste_spec.variable_map === 'object') {
+              Object.keys(br.alimtalk_paste_spec.variable_map).forEach(function (vk) {
+                br.alimtalk_paste_spec.variable_map[vk] = v94NormalizeSheetVarTokensInText(br.alimtalk_paste_spec.variable_map[vk]);
+              });
+            }
+          }
+          if (Array.isArray(br.carousel_cards)) {
+            br.carousel_cards.forEach(function (c) {
+              if (!c) return;
+              if (c.header) c.header = v94NormalizeSheetVarTokensInText(c.header);
+              if (c.body) c.body = v94NormalizeSheetVarTokensInText(c.body);
+            });
+          }
+          var normalizedFbObj = {};
+          Object.keys(msg.sheet_fallbacks).forEach(function (sk) {
+            var cleanSk = v94NormalizeSheetField(sk);
+            normalizedFbObj[cleanSk] = msg.sheet_fallbacks[sk];
+          });
+          msg.sheet_fallbacks = normalizedFbObj;
+
           // [규칙 4-A] 시트 치환 대체 문자열 (<= 20자) 자동 보충·트리밍
           var textsToScan = [msg.title, msg.body];
           if (br.alimtalk_paste_spec && br.alimtalk_paste_spec.raw_template_text) {
@@ -11784,17 +11896,26 @@
     var leadMagnet = sanitizeText(coreCtx.lead_magnet || '무료 핵심 가이드').trim();
     var offerName = sanitizeText((coreCtx.core_offer && coreCtx.core_offer.name) || (brandName + ' 본 프로그램')).trim();
     var offerPrice = sanitizeText((coreCtx.core_offer && coreCtx.core_offer.price_band) || '맞춤 견적').trim();
+    var priceTier = (coreCtx.core_offer && coreCtx.core_offer.price_tier) || v94ResolveOfferPriceTier(offerPrice, track);
+    var isFreeParticipation = (priceTier === 'free_participation');
+    var isLowTicket = (priceTier === 'low_ticket_1_10m');
     var qq = coreCtx.qualifying_question || CONSULT.recommendQualifyingQuestion(coreCtx);
-    var sheetField = qq.sheet_field || 'my.고민유형';
-    var sheetVar = qq.sheet_var || ('#{@' + sheetField + '}');
+    var sheetField = v94NormalizeSheetField(qq.sheet_field || 'my.고민유형');
+    var sheetVar = '#{@' + sheetField + '}';
     var sheetFb = trimFallbackText20(qq.fallback_text, '맞춤 안내');
     var fbMap = {};
     fbMap[sheetField] = sheetFb;
 
-    var obj1 = sanitizeText((coreCtx.objections_top2 && coreCtx.objections_top2[0]) || '비용 대비 확실한 효과가 나올지 고민돼요');
+    var obj1 = sanitizeText((coreCtx.objections_top2 && coreCtx.objections_top2[0]) || (isFreeParticipation ? '처음 참여해도 어색하지 않을지 걱정돼요' : '비용 대비 확실한 효과가 나올지 고민돼요'));
     var obj2 = sanitizeText((coreCtx.objections_top2 && coreCtx.objections_top2[1]) || '시간이 부족해서 끝까지 따라갈 수 있을지 걱정돼요');
-    var closingLabel = sanitizeText((coreCtx.closing_trigger && coreCtx.closing_trigger.label) || '72시간 한정 특전');
-    var closingNote = sanitizeText((coreCtx.closing_trigger && coreCtx.closing_trigger.deadline_note) || '마감 전 신청 시 적용');
+    var closingLabel = sanitizeText((coreCtx.closing_trigger && coreCtx.closing_trigger.label) || (isFreeParticipation ? '현장 참석 및 지인 초대 안내' : '72시간 한정 특전'));
+    if (isFreeParticipation) {
+      closingLabel = closingLabel.replace(/72시간\s*얼리버드\s*특가|얼리버드\s*특가|유료\s*결제|특별\s*할인/g, '현장 참석 및 지인 공유 안내');
+    }
+    var closingNote = sanitizeText((coreCtx.closing_trigger && coreCtx.closing_trigger.deadline_note) || (isFreeParticipation ? '행사·모임 시작 전 지인과 함께 참여해 주세요' : '마감 전 신청 시 적용'));
+    if (isFreeParticipation) {
+      closingNote = closingNote.replace(/얼리버드\s*특가\s*적용|유료\s*결제|할인\s*적용/g, '지인 공유 및 현장 참여 안내');
+    }
     var tags = coreCtx.standard_tags || DEFAULT_STANDARD_TAGS;
 
     var trustList = Array.isArray(coreCtx.trust_assets) ? coreCtx.trust_assets : [];
@@ -11827,6 +11948,42 @@
 
     var buildOfferCarouselCards = function (contextLabel, btnTagName) {
       var act = btnTagName ? [{ target: 'tag', mode: 'attach', tag_name: btnTagName }] : [];
+      if (isFreeParticipation) {
+        return [
+          {
+            card_index: 1,
+            image_url: poolImg(0),
+            prompt_ko: brandName + ' ' + contextLabel + ' 현장 참여 핵심 요약 4:3 밝은 에디토리얼 실사, 텍스트 없음',
+            header: v91TrimChars(contextLabel + ' 핵심 요약', 20),
+            body: v91TrimChars(sheetVar + ' 관심 포인트와 ' + offerName + ' 참여 핵심 내용을 한눈에 정리했습니다.', 180),
+            buttons: [{ label: '핵심요약', link_type: 'web_link', url: mainUrl, button_actions: act }]
+          },
+          {
+            card_index: 2,
+            image_url: poolImg(1),
+            prompt_ko: brandName + ' ' + offerName + ' 현장 안내 및 동선 4:3 자연광 실사, 텍스트 없음',
+            header: v91TrimChars(offerName + ' 안내', 20),
+            body: v91TrimChars('처음 참여하시는 분도 편하게 함께하실 수 있도록 ' + offerName + ' 상세 일정과 준비 사항을 안내해 드립니다.', 180),
+            buttons: [{ label: '참여안내', link_type: 'web_link', url: mainUrl, button_actions: act }]
+          },
+          {
+            card_index: 3,
+            image_url: poolImg(2),
+            prompt_ko: brandName + ' 참여자 현장 분위기와 생생한 후기 4:3 자연광 실사, 텍스트 없음',
+            header: '참여자 현장 분위기',
+            body: v91TrimChars('함께 참여하신 분들의 생생한 현장 후기와 주요 하이라이트를 확인해 보세요.', 180),
+            buttons: [{ label: '현장후기', link_type: 'web_link', url: blogUrl, button_actions: act }]
+          },
+          {
+            card_index: 4,
+            image_url: poolImg(0),
+            prompt_ko: brandName + ' 지인 공유 및 함께 참여하기 4:3 밝은 커뮤니티 실사, 텍스트 없음',
+            header: '지인과 함께 참여하기',
+            body: v91TrimChars('주변에 함께하면 좋은 지인·동료에게 이 안내를 공유하고 같이 참여해 보세요.', 180),
+            buttons: [{ label: '지인공유', link_type: 'web_link', url: mainUrl, button_actions: act }]
+          }
+        ];
+      }
       return [
         {
           card_index: 1,
@@ -12219,6 +12376,288 @@
           ]
         }
       ];
+    } else if (track === 'consult_visit' && isFreeParticipation) {
+      // ── V9.4 무료·참여/모집 (상시 참여·현장 안내·지인 공유 4통) ──
+      adminTab4.slots = [
+        {
+          slot_index: 1,
+          timing_base: 'after_apply',
+          delay_type: 'immediate',
+          label: '바로 즉시',
+          ignore_exclude_weekdays: true,
+          days_after: 0,
+          send_time: '',
+          branches: [{
+            priority: 1,
+            condition: { type: 'all', operator: 'AND', rules: [] },
+            template_type: 'public_alimtalk',
+            alimtalk_template_mode: coreCtx.alimtalk_template_mode || 'unset_draft',
+            message: {
+              title: brandName + ' 참여 신청 완료 및 핵심 안내',
+              body: '#{이름}님, ' + brandName + ' ' + offerName + ' 신청이 정상 접수되었습니다.\n요청하신 ' + leadMagnet + ' 내용과 참여 방법을 아래 버튼에서 바로 확인해 주세요.',
+              image_url: null,
+              prompt_ko: '',
+              sheet_fallbacks: {},
+              buttons: [{
+                label: '참여 안내 확인',
+                link_type: 'web_link',
+                url: mainUrl,
+                button_actions: [{ target: 'tag', mode: 'attach', tag_name: tags.visit_intent }]
+              }],
+              unsubscribe_footer_btn: false
+            },
+            intent_badge: '🎯 신청 즉시 참여 안내 전달 + 클릭 시 [' + tags.visit_intent + '] 자동 태깅'
+          }]
+        },
+        {
+          slot_index: 2,
+          timing_base: 'after_prev_slot',
+          delay_type: 'days_after',
+          days_after: 1,
+          send_time: '10:00',
+          label: '바로 앞 메시지로부터 1일 뒤 10:00',
+          ignore_exclude_weekdays: false,
+          branches: [{
+            priority: 1,
+            condition: { type: 'all', operator: 'AND', rules: [] },
+            template_type: 'public_alimtalk',
+            alimtalk_template_mode: coreCtx.alimtalk_template_mode || 'unset_draft',
+            message: {
+              title: sheetVar + ' 맞춤 참여 준비 가이드',
+              body: '#{이름}님, 신청 시 선택해 주신 [' + sheetVar + '] 관심사에 맞춰 ' + offerName + ' 참여 전 확인하시면 좋은 핵심 안내를 정리했습니다.',
+              image_url: null,
+              prompt_ko: '',
+              sheet_fallbacks: v91DeepClone(fbMap),
+              buttons: [{
+                label: ytAsset ? '유튜브 안내 보기' : '참여 가이드 보기',
+                link_type: ytAsset ? 'youtube_app' : 'web_link',
+                url: ytAsset ? ytUrl : mainUrl,
+                button_actions: [{ target: 'tag', mode: 'attach', tag_name: tags.interest }]
+              }],
+              unsubscribe_footer_btn: false
+            },
+            intent_badge: '💬 [' + sheetVar + '] 맞춤 참여 준비 안내로 참석률 극대화'
+          }]
+        },
+        {
+          slot_index: 3,
+          timing_base: 'after_prev_slot',
+          delay_type: 'days_after',
+          days_after: 1,
+          send_time: '11:00',
+          label: '바로 앞 메시지로부터 1일 뒤 11:00',
+          ignore_exclude_weekdays: false,
+          branches: [
+            {
+              priority: 1,
+              condition: { type: 'filter', operator: 'AND', rules: [mkOrGroup([tags.visit_intent, tags.interest])] },
+              template_type: 'brand_carousel',
+              alimtalk_template_mode: coreCtx.alimtalk_template_mode || 'unset_draft',
+              message: {
+                title: offerName + ' 현장 안내 & 지인 공유',
+                body: '#{이름}님, ' + offerName + ' 현장 분위기·상세 안내와 지인과 함께 참여하는 방법을 카드로 정리했습니다.',
+                image_url: poolImg(0),
+                prompt_ko: brandName + ' ' + offerName + ' 현장 참여 및 지인 공유 안내 캐러셀, 텍스트 없음',
+                sheet_fallbacks: v91DeepClone(fbMap),
+                buttons: [],
+                unsubscribe_footer_btn: false
+              },
+              carousel_cards: buildOfferCarouselCards(offerName, tags.hot_lead),
+              intent_badge: '🔥 관심 참여자 전용 현장 안내·지인 공유 카드'
+            },
+            {
+              priority: 2,
+              condition: { type: 'remaining_all', operator: 'AND', rules: [] },
+              template_type: 'public_alimtalk',
+              alimtalk_template_mode: coreCtx.alimtalk_template_mode || 'unset_draft',
+              message: {
+                title: offerName + ' 참여 전 자주 묻는 질문',
+                body: '#{이름}님, 참여 전 많이 궁금해하시는 2가지를 정리했습니다.\n1) ' + obj1 + '\n2) ' + obj2 + '\n부담 없이 확인하시고 편하게 참여해 주세요.',
+                image_url: null,
+                prompt_ko: '',
+                sheet_fallbacks: {},
+                buttons: [{ label: '참여 안내 보기', link_type: 'web_link', url: chatUrl, button_actions: [{ target: 'tag', mode: 'attach', tag_name: tags.visit_intent }] }],
+                unsubscribe_footer_btn: false
+              },
+              intent_badge: '🛡️ 미확인 신청자 부담 완화 및 참석 유도 안내'
+            }
+          ]
+        },
+        {
+          slot_index: 4,
+          timing_base: 'after_prev_slot',
+          delay_type: 'days_after',
+          days_after: 2,
+          send_time: '14:00',
+          label: '바로 앞 메시지로부터 2일 뒤 14:00',
+          ignore_exclude_weekdays: false,
+          branches: [{
+            priority: 1,
+            condition: { type: 'all', operator: 'AND', rules: [] },
+            template_type: 'public_alimtalk',
+            alimtalk_template_mode: coreCtx.alimtalk_template_mode || 'unset_draft',
+            message: {
+              title: offerName + ' 지인 공유 및 참여 확인 안내',
+              body: '#{이름}님, ' + brandName + ' ' + offerName + ' 소식을 주변 지인·동료와 함께 나누고 싶으시다면 아래 안내 링크를 편하게 공유해 주세요.',
+              image_url: null,
+              prompt_ko: '',
+              sheet_fallbacks: {},
+              buttons: [{ label: '참여 링크 공유하기', link_type: 'web_link', url: mainUrl, button_actions: [] }],
+              unsubscribe_footer_btn: true
+            },
+            intent_badge: '🤝 지인 공유 확산 및 참여 확정 리마인드'
+          }]
+        }
+      ];
+    } else if ((track === 'consult_visit' || track === 'direct_offer') && isLowTicket) {
+      // ── V9.4 1~10만 원대 저저항 경쾌 전환 구조 (3~4통: 핵심 가치 확인 -> 활용 예시 -> 가벼운 혜택/쿠폰 클로징) ──
+      adminTab4.slots = [
+        {
+          slot_index: 1,
+          timing_base: 'after_apply',
+          delay_type: 'immediate',
+          label: '바로 즉시',
+          ignore_exclude_weekdays: true,
+          days_after: 0,
+          send_time: '',
+          branches: [{
+            priority: 1,
+            condition: { type: 'all', operator: 'AND', rules: [] },
+            template_type: 'public_alimtalk',
+            alimtalk_template_mode: coreCtx.alimtalk_template_mode || 'unset_draft',
+            message: {
+              title: brandName + ' ' + leadMagnet + ' 도착',
+              body: '#{이름}님, 신청하신 ' + leadMagnet + ' 안내를 바로 보내드립니다.\n핵심 가치와 사용법을 1분 만에 확인해 보세요.',
+              image_url: null,
+              prompt_ko: '',
+              sheet_fallbacks: {},
+              buttons: [{
+                label: '핵심 가치 확인',
+                link_type: 'web_link',
+                url: mainUrl,
+                button_actions: [{ target: 'tag', mode: 'attach', tag_name: tags.interest }]
+              }],
+              unsubscribe_footer_btn: false
+            },
+            intent_badge: '⚡ 1~10만 원대 저저항 1통 · 핵심 가치 즉시 확인'
+          }]
+        },
+        {
+          slot_index: 2,
+          timing_base: 'after_prev_slot',
+          delay_type: 'days_after',
+          days_after: 1,
+          send_time: '10:30',
+          label: '바로 앞 메시지로부터 1일 뒤 10:30',
+          ignore_exclude_weekdays: false,
+          branches: [{
+            priority: 1,
+            condition: { type: 'all', operator: 'AND', rules: [] },
+            template_type: 'public_alimtalk',
+            alimtalk_template_mode: coreCtx.alimtalk_template_mode || 'unset_draft',
+            message: {
+              title: offerName + ' 실제 활용 예시 안내',
+              body: '#{이름}님, [' + sheetVar + '] 상황에서 ' + offerName + '을 실제로 어떻게 활용하시는지 생생한 예시와 후기를 가볍게 정리해 드립니다.',
+              image_url: null,
+              prompt_ko: '',
+              sheet_fallbacks: v91DeepClone(fbMap),
+              buttons: [{
+                label: ytAsset ? '활용 영상 보기' : '활용 예시 보기',
+                link_type: ytAsset ? 'youtube_app' : 'web_link',
+                url: ytAsset ? ytUrl : blogUrl,
+                button_actions: [{ target: 'tag', mode: 'attach', tag_name: tags.hot_lead }]
+              }],
+              unsubscribe_footer_btn: false
+            },
+            intent_badge: '✨ 2통 · 부담 없는 활용 예시와 후기 공유'
+          }]
+        },
+        {
+          slot_index: 3,
+          timing_base: 'after_prev_slot',
+          delay_type: 'days_after',
+          days_after: 2,
+          send_time: '11:00',
+          label: '바로 앞 메시지로부터 2일 뒤 11:00',
+          ignore_exclude_weekdays: false,
+          branches: [
+            {
+              priority: 1,
+              condition: {
+                type: 'filter',
+                operator: 'AND',
+                rules: [mkOrGroup([tags.interest, tags.hot_lead]), mkRule(tags.paid_exclude, 'not_includes')]
+              },
+              template_type: couponAsset ? 'free_friendtalk' : 'brand_carousel',
+              alimtalk_template_mode: coreCtx.alimtalk_template_mode || 'unset_draft',
+              message: {
+                title: offerName + ' 가벼운 첫 시작 혜택',
+                body: '#{이름}님! ' + offerName + ' (' + offerPrice + ')을 부담 없이 시작하실 수 있도록 ' + closingLabel + ' 혜택을 챙겨드렸어요.',
+                image_url: poolImg(0),
+                prompt_ko: brandName + ' ' + offerName + ' 가벼운 첫 구매 혜택 2:1 밝은 라이프스타일 실사, 텍스트 없음',
+                sheet_fallbacks: v91DeepClone(fbMap),
+                buttons: couponAsset
+                  ? [{ label: '혜택 쿠폰 받기', link_type: 'kakao_coupon', url: couponUrl, button_actions: [] }]
+                  : [{ label: '혜택 확인하기', link_type: 'web_link', url: mainUrl, button_actions: [] }],
+                unsubscribe_footer_btn: true
+              },
+              carousel_cards: couponAsset ? [] : buildOfferCarouselCards(offerName + ' 혜택', tags.hot_lead),
+              intent_badge: '🎁 3통 · 1~10만 원대 가벼운 혜택/쿠폰 저저항 클로징'
+            },
+            {
+              priority: 2,
+              condition: {
+                type: 'remaining_all',
+                operator: 'AND',
+                rules: [mkRule(tags.paid_exclude, 'not_includes')]
+              },
+              template_type: 'public_alimtalk',
+              alimtalk_template_mode: coreCtx.alimtalk_template_mode || 'unset_draft',
+              message: {
+                title: offerName + ' 간단 확인 안내',
+                body: '#{이름}님, ' + offerName + ' 선택 전 궁금하신 점(' + obj1 + ')을 짧게 정리해 두었습니다. 편하실 때 가볍게 확인해 보세요.',
+                image_url: null,
+                prompt_ko: '',
+                sheet_fallbacks: {},
+                buttons: [{ label: '간단 안내 보기', link_type: 'web_link', url: mainUrl, button_actions: [] }],
+                unsubscribe_footer_btn: true
+              },
+              intent_badge: '💬 미확인 신청자 가벼운 Q&A 안내'
+            }
+          ]
+        }
+      ];
+      if (track === 'consult_visit') {
+        adminTab4.slots.push({
+          slot_index: 4,
+          timing_base: 'after_prev_slot',
+          delay_type: 'days_after',
+          days_after: 2,
+          send_time: '14:00',
+          label: '바로 앞 메시지로부터 2일 뒤 14:00',
+          ignore_exclude_weekdays: false,
+          branches: [{
+            priority: 1,
+            condition: {
+              type: 'filter',
+              operator: 'AND',
+              rules: [mkOrGroup([tags.interest, tags.hot_lead]), mkRule(tags.paid_exclude, 'not_includes')]
+            },
+            template_type: 'public_alimtalk',
+            alimtalk_template_mode: coreCtx.alimtalk_template_mode || 'unset_draft',
+            message: {
+              title: offerName + ' 1:1 가벼운 문의 안내',
+              body: '#{이름}님, ' + offerName + ' 이용 전 궁금한 점이 있으시면 카톡으로 짧게 물어보셔도 바로 안내해 드립니다.',
+              image_url: null,
+              prompt_ko: '',
+              sheet_fallbacks: {},
+              buttons: [{ label: '가볍게 문의하기', link_type: 'web_link', url: chatUrl, button_actions: [] }],
+              unsubscribe_footer_btn: true
+            },
+            intent_badge: '🤝 4통 · 저저항 1:1 문의 연결 마무리'
+          }]
+        });
+      }
     } else if (track === 'consult_visit') {
       // ── 트랙 2: 상시 1:1·방문 상담형 (간격발송 5통 + 오프라인 누수 방지 안전망) ──
       adminTab4.slots = [
@@ -12403,6 +12842,114 @@
             },
             intent_badge: '⏰ 관심군 최종 슬롯 마감 + [소식 그만 받기] 안전밸브'
           }]
+        }
+      ];
+    } else if (track === 'direct_offer' && isFreeParticipation) {
+      // ── V9.4 무료·참여/모집 (직결 참여·구독·공유 3통) ──
+      adminTab4.slots = [
+        {
+          slot_index: 1,
+          timing_base: 'after_apply',
+          delay_type: 'immediate',
+          label: '바로 즉시',
+          ignore_exclude_weekdays: true,
+          days_after: 0,
+          send_time: '',
+          branches: [{
+            priority: 1,
+            condition: { type: 'all', operator: 'AND', rules: [] },
+            template_type: 'public_alimtalk',
+            alimtalk_template_mode: coreCtx.alimtalk_template_mode || 'unset_draft',
+            message: {
+              title: brandName + ' ' + offerName + ' 참여 안내',
+              body: '#{이름}님, ' + brandName + ' 신청이 정상 완료되었습니다.\n' + leadMagnet + ' 자료와 ' + offerName + ' 참여 방법을 지금 바로 확인해 보세요.',
+              image_url: null,
+              prompt_ko: '',
+              sheet_fallbacks: {},
+              buttons: [{
+                label: '참여 안내 확인',
+                link_type: 'web_link',
+                url: mainUrl,
+                button_actions: [{ target: 'tag', mode: 'attach', tag_name: tags.interest }]
+              }],
+              unsubscribe_footer_btn: false
+            },
+            intent_badge: '🎯 즉시 참여 안내 전달 + [' + tags.interest + '] 태깅'
+          }]
+        },
+        {
+          slot_index: 2,
+          timing_base: 'after_prev_slot',
+          delay_type: 'days_after',
+          days_after: 1,
+          send_time: '10:00',
+          label: '바로 앞 메시지로부터 1일 뒤 10:00',
+          ignore_exclude_weekdays: false,
+          branches: [{
+            priority: 1,
+            condition: { type: 'all', operator: 'AND', rules: [] },
+            template_type: 'public_alimtalk',
+            alimtalk_template_mode: coreCtx.alimtalk_template_mode || 'unset_draft',
+            message: {
+              title: sheetVar + ' 참여 핵심 가이드',
+              body: '#{이름}님, 선택해 주신 [' + sheetVar + '] 주제로 ' + offerName + '에 바로 참여하실 수 있는 핵심 가이드를 보내드립니다.',
+              image_url: null,
+              prompt_ko: '',
+              sheet_fallbacks: v91DeepClone(fbMap),
+              buttons: [{
+                label: ytAsset ? '유튜브 안내 보기' : '핵심 가이드 보기',
+                link_type: ytAsset ? 'youtube_app' : 'web_link',
+                url: ytAsset ? ytUrl : mainUrl,
+                button_actions: [{ target: 'tag', mode: 'attach', tag_name: tags.hot_lead }]
+              }],
+              unsubscribe_footer_btn: false
+            },
+            intent_badge: '✨ 참여율 극대화 맞춤 가이드 안내'
+          }]
+        },
+        {
+          slot_index: 3,
+          timing_base: 'after_prev_slot',
+          delay_type: 'days_after',
+          days_after: 2,
+          send_time: '11:00',
+          label: '바로 앞 메시지로부터 2일 뒤 11:00',
+          ignore_exclude_weekdays: false,
+          branches: [
+            {
+              priority: 1,
+              condition: { type: 'filter', operator: 'AND', rules: [mkOrGroup([tags.interest, tags.hot_lead])] },
+              template_type: 'brand_carousel',
+              alimtalk_template_mode: coreCtx.alimtalk_template_mode || 'unset_draft',
+              message: {
+                title: offerName + ' 참여 요약 & 지인 공유',
+                body: '#{이름}님, ' + offerName + ' 현장 안내와 주변 지인에게 공유할 핵심 카드를 정리해 드립니다.',
+                image_url: poolImg(0),
+                prompt_ko: brandName + ' ' + offerName + ' 참여 및 지인 공유 캐러셀, 텍스트 없음',
+                sheet_fallbacks: v91DeepClone(fbMap),
+                buttons: [],
+                unsubscribe_footer_btn: true
+              },
+              carousel_cards: buildOfferCarouselCards(offerName, tags.hot_lead),
+              intent_badge: '🤝 참여자 현장 안내 + 지인 공유 유도 카드'
+            },
+            {
+              priority: 2,
+              condition: { type: 'remaining_all', operator: 'AND', rules: [] },
+              template_type: 'public_alimtalk',
+              alimtalk_template_mode: coreCtx.alimtalk_template_mode || 'unset_draft',
+              message: {
+                title: offerName + ' 놓치지 않게 다시 안내드려요',
+                body: '#{이름}님, 아직 안내를 못 보셨다면 아래 버튼에서 ' + offerName + ' 참여 방법과 일정을 가볍게 확인해 보세요.',
+                image_url: null,
+                prompt_ko: '',
+                sheet_fallbacks: {},
+                buttons: [{ label: '참여 방법 확인', link_type: 'web_link', url: mainUrl, button_actions: [] }],
+                unsubscribe_footer_btn: true
+              },
+              intent_badge: '🔔 미확인 신청자 참여 리마인드'
+            }
+          ]
         }
       ];
     } else if (track === 'direct_offer') {
@@ -12695,6 +13242,38 @@
       ];
     }
 
+    if (isFreeParticipation && track === 'webinar_event' && adminTab5 && Array.isArray(adminTab5.slots)) {
+      // V9.4 무료·참여/모집 웨비나/행사형: 유료 결제·얼리버드 가격 할인 문구 전면 제거 -> 참석률 극대화 + 현장 안내 + 지인 공유 유도
+      adminTab5.slots.forEach(function (sl) {
+        if (!sl || !Array.isArray(sl.branches)) return;
+        sl.branches.forEach(function (br) {
+          if (!br) return;
+          if (br.condition && Array.isArray(br.condition.rules)) {
+            br.condition.rules = br.condition.rules.filter(function (r) { return !(r && r.key === tags.paid_exclude); });
+          }
+          if (br.message) {
+            br.message.title = String(br.message.title || '')
+              .replace(/72시간\s*특별\s*제안/g, '현장 참석 요약 & 지인 공유')
+              .replace(/마지막\s*궁금증\s*1:1\s*안내/g, '현장 참여 후속 안내')
+              .replace(/마감\s*3시간\s*전\s*안내/g, '지인 초대·참여 안내')
+              .replace(/마감\s*임박\s*안내/g, '함께 참여 안내')
+              .replace(/결제|얼리버드\s*특가|가격\s*할인|할인\s*쿠폰/g, '현장 참여');
+            br.message.body = String(br.message.body || '')
+              .replace(/72시간\s*특전을\s*카드로\s*정리했습니다\./g, '핵심 요약과 지인 공유 가이드를 카드로 정리했습니다.')
+              .replace(/전용\s*쿠폰\s*혜택\s*적용/g, '지인 초대 및 현장 참여 안내')
+              .replace(/마케팅\s*수신동의\s*고객님께\s*마지막\s*신청\s*링크를\s*전해드립니다\./g, '주변 지인과 함께 참여하실 수 있도록 안내 링크를 전해드립니다.')
+              .replace(/신청\s*접수가\s*3시간\s*뒤\s*마감됩니다\./g, '참여 및 지인 공유 안내를 다시 한 번 전해드립니다.')
+              .replace(/유료\s*결제|얼리버드\s*특가|얼리버드\s*가격\s*할인|가격\s*할인/g, '무료 현장 참여');
+          }
+          if (br.intent_badge) {
+            br.intent_badge = String(br.intent_badge)
+              .replace(/미결제자\s*전용\s*4장\s*클로징\s*캐러셀/g, '참석자 전용 현장 요약·지인 공유 4장 카드')
+              .replace(/미결제자/g, '참석·관심자');
+          }
+        });
+      });
+    }
+
     var built = CONSULT.buildAdmin5TabsMaster(coreCtx, {
       admin_tab4_interval: adminTab4,
       admin_tab5_date: adminTab5
@@ -12810,6 +13389,8 @@
       '- 광고성/브랜드 메시지(free_friendtalk, brand_carousel, brand_m_type)는 반드시 08:00~20:30 주간 시각만 허용 (야간 라이브 종료 직후는 반드시 public_alimtalk + 라이브입장 단독)',
       '- youtube_app은 알림톡·자유작성만 허용, kakao_coupon은 free_friendtalk만 허용, brand_carousel은 2~6장·header<=20자(줄바꿈X)·body<=180자·버튼1~2개(<=8자, web_link 고정)',
       '- 트랙 공식: webinar_event(전반전 D-3/D-1/1h/5m 라이브입장 + 야간 종료직후 참석자 단독 알림톡 + 익일 09:00 캐러셀vs다시보기 + 마감 D-1 + 3h전), consult_visit(간격 5통 + 2순위 쿠션 화법 + 5번 수신거부), direct_offer(간격 5통), care_referral(심플 3통 만족도->7일점검->14일소개쿠폰)',
+      '- 가격대 연동(V9.4): core_offer.price_tier === "free_participation"이면 유료 결제·얼리버드 가격 할인 표현을 전면 제거하고 참석률 극대화+현장 안내+지인 공유 유도 시나리오로 작성. "low_ticket_1_10m"(1~10만 원대)이면 무거운 고관여 다단계 압박 대신 경쾌한 3~4통 저저항 전환 구조(핵심 가치 확인->활용 예시->가벼운 혜택/쿠폰 클로징)로 작성.',
+      '- 시트 변수는 반드시 단일 점 형식(#{@my.고민유형})만 사용하고 이중 점(#{@my..고민유형}) 절대 금지.',
       '출력 JSON 키: {"admin_tab4_interval":{...},"admin_tab5_date":{...}}'
     ].join('\n');
     var usr = JSON.stringify({
@@ -13839,6 +14420,22 @@
       }
     ];
 
+    var deferredTrustLinks = (coreCtx && Array.isArray(coreCtx.trust_assets))
+      ? coreCtx.trust_assets.filter(function (ta) { return ta && ta.deferred_to_admin === true && !String(ta.url || '').trim(); })
+      : [];
+
+    if (deferredTrustLinks.length > 0) {
+      items.push({
+        id: 'deferred_trust_links',
+        required: true,
+        count: deferredTrustLinks.length,
+        title: '🔗 파트너 추후 입력 예정 링크 ' + deferredTrustLinks.length + '건 (어드민 버튼 URL 교체 안내 필요)',
+        detail: '파트너가 나중에 어드민에서 직접 입력하기로 선택한 신뢰 자료: ' +
+          deferredTrustLinks.map(function (ta) { return ta.label || ta.type; }).join(', ') +
+          ' — 세팅 완료 시 어드민 해당 버튼 URL 교체 위치를 안내해 주세요.'
+      });
+    }
+
     if (proReviewCount > 0) {
       items.push({
         id: 'pro_alimtalk_review_swap',
@@ -13856,6 +14453,8 @@
       button_action_count: buttonActionCount,
       sheet_fallback_count: sheetFallbackCount,
       pro_review_count: proReviewCount,
+      deferred_trust_links_count: deferredTrustLinks.length,
+      deferred_trust_links: deferredTrustLinks,
       friendtalk_rescue_enabled: !!(rescue.send_fail_alimtalk !== false && rescue.retry_next_day_9am !== false),
       operator_one_line_guide: oneLineGuide,
       items: items
@@ -13893,6 +14492,12 @@
   RagInterviewEngine.buildProCustomAlimtalkSubmissionDraft = CONSULT.buildProCustomAlimtalkSubmissionDraft;
   RagInterviewEngine.buildAdminSettingChecklist = CONSULT.buildAdminSettingChecklist;
   RagInterviewEngine.detectAlimtalkAdWarnings = v93DetectAlimtalkAdWarnings;
+
+  // V9.4 Exports
+  RagInterviewEngine.normalizeSheetField = v94NormalizeSheetField;
+  RagInterviewEngine.normalizeSheetVarTokensInText = v94NormalizeSheetVarTokensInText;
+  RagInterviewEngine.resolveOfferPriceTier = v94ResolveOfferPriceTier;
+  RagInterviewEngine.cleanCompleteKoreanPhrase = v94CleanCompleteKoreanPhrase;
 
   RagInterviewEngine.PartnerEdit = PARTNER_EDIT;
   global.GomawarPartnerEdit = PARTNER_EDIT;

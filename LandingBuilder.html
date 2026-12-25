@@ -1499,7 +1499,7 @@ body.embed-partner-preview .a5-t1-thumb-prompt-box{display:none!important}
   <div class="nav-row-primary">
     <div class="nav-left">
       <div class="brand">
-        <span class="brand-mark">🎯</span>고마워톡 조종석 <small>V9.3</small>
+        <span class="brand-mark">🎯</span>고마워톡 조종석 <small>V9.4</small>
       </div>
       <button type="button" class="side-toggle-btn" id="btn-toggle-sidebar" data-act="toggle-sidebar" aria-expanded="true" title="좌측 패널 접기/펼치기 (Ctrl + \)">◀ 패널 접기</button>
       <div class="menus">
@@ -1513,11 +1513,13 @@ body.embed-partner-preview .a5-t1-thumb-prompt-box{display:none!important}
         <span id="cloud-save-btn-label">☁️ 최종본 클라우드 반영</span>
         <span class="cloud-dirty-dot" id="cloud-dirty-dot" aria-label="미저장 변경 있음" hidden></span>
       </button>
-      <button type="button" class="nbtn partner-link-btn" id="btn-copy-partner-edit-link" data-act="copy-partner-edit-link" title="파트너에게 카톡/알림톡으로 전달할 전용 수정 바로가기 링크 복사">🔗 파트너 전용 수정 링크 복사</button>
+      <button type="button" class="nbtn" id="btn-cockpit-partner-preview" data-act="cockpit-partner-preview" title="파트너가 보게 될 완성된 4단계 체험 화면을 새 창으로 미리봅니다">🔍 파트너 체험 화면 미리보기</button>
+      <button type="button" class="nbtn partner-link-btn" id="btn-cockpit-copy-ready-link" data-act="cockpit-copy-ready-link" title="캠페인을 세팅 완료(expert_ready)로 표시하고 파트너 알림톡용 체험 링크를 복사합니다">🔗 세팅 완료 · 파트너 체험 링크 복사</button>
+      <button type="button" class="nbtn partner-link-btn" id="btn-copy-partner-edit-link" data-act="copy-partner-edit-link" title="파트너에게 카톡/알림톡으로 전달할 전용 수정 바로가기 링크 복사" style="display:none">🔗 파트너 전용 수정 링크 복사</button>
     </div>
   </div>
   <div class="nav-row-secondary">
-    <span class="nav-secondary-hint">🚀 V9.3 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링</span>
+    <span class="nav-secondary-hint">🚀 V9.4 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링</span>
     <div class="nav-right">
       <button class="nbtn" id="btn-ai-cfg" data-act="ai-cfg-open" title="로컬 Gemini API Key 또는 Backend Proxy 설정 (인터뷰 봇과 자동 공유)">🔑 AI 엔진</button>
       <button class="wz-pill" id="nav-wz" title="모바일 웹진 사용 ON/OFF"><i></i><span id="nav-wz-text">웹진 OFF</span></button>
@@ -4142,14 +4144,19 @@ function findBannedWords(text) {
   const s = String(text || '');
   return AD_BANNED_WORDS.filter(w => s.indexOf(w) !== -1);
 }
-// #{고객진단.학년} → #{@고객진단.학년} 자동 교정 (#{이름} 제외)
+// #{고객진단.학년} → #{@고객진단.학년} 자동 교정 및 이중 점(#{@my..고민유형} → #{@my.고민유형}) 단일 점 정규화 (#{이름} 제외)
 function fixSheetVars(text) {
   let count = 0;
-  const fixed = String(text || '').replace(/#\{([^}@]+)\}/g, (m, inner) => {
-    const k = inner.trim();
+  let fixed = String(text || '').replace(/#\{([^}@]+)\}/g, (m, inner) => {
+    const k = inner.trim().replace(/\.{2,}/g, '.').replace(/^\.+|\.+$/g, '');
     if (k === '이름' || k.indexOf('.') === -1) return m;
     count++;
     return '#{@' + k + '}';
+  });
+  fixed = fixed.replace(/#\{@([^}]+)\}/g, (m, inner) => {
+    const cleaned = String(inner || '').trim().replace(/\.{2,}/g, '.').replace(/^\.+|\.+$/g, '');
+    if (cleaned !== inner.trim()) count++;
+    return '#{@' + (cleaned || 'my.고민유형') + '}';
   });
   return { text: fixed, count };
 }
@@ -8485,7 +8492,7 @@ function buildGeminiMasterBriefing(stateOpt, tabIdOpt) {
   const adminTabKey = ADMIN_TAB_SCOPE_MAP[resolvedTab.adminTab] ? resolvedTab.adminTab : 'admin_tab1_basic';
   const legacyTabId = (tabIdOpt && TAB_SCOPE_MAP[tabIdOpt]) ? tabIdOpt : resolvedTab.legacyTab;
   const activeScope = adminTabKey;
-  const headerLine = '[GOMAWARTALK_COCKPIT_SPEC: V9.3 | SCHEMA: gmt-hitl-v5.2 | ACTIVE_TAB: ' + activeScope + ' | MODE: full]';
+  const headerLine = '[GOMAWARTALK_COCKPIT_SPEC: V9.4 | SCHEMA: gmt-hitl-v5.2 | ACTIVE_TAB: ' + activeScope + ' | MODE: full]';
   if (!st) return headerLine;
 
   ensureAdmin5State(st);
@@ -8596,7 +8603,7 @@ function buildGeminiMasterBriefing(stateOpt, tabIdOpt) {
 
   lines.push(
     '',
-    '## 3. 고마워톡 매뉴얼 하드 규격 & AI 디렉터 응답 가드 (V9.3)',
+    '## 3. 고마워톡 매뉴얼 하드 규격 & AI 디렉터 응답 가드 (V9.4)',
     ...(tabSpecRulesMap[adminTabKey] || []),
     '- [이미지 생성 절대 금지] 내부에 prompt_ko 필드가 있더라도 절대 이미지를 생성하지 말고, 반드시 현재 단일 탭 전체 JSON(mode: "full")과 텍스트로만 응답하세요.',
     '- [금지어 엄수] 카카오 알림톡 정기 소식지 금지어 및 하드코딩 색상어 사용 금지.',
@@ -10509,6 +10516,78 @@ function buildCockpitPartnerEditUrl(fileIdOpt, opts) {
     return base + '?edit=' + encodeURIComponent(fid);
   }
   return 'https://anoanong-bot.github.io/gomawartalk-ai-builder/InterviewBot.html?edit=' + encodeURIComponent(fid);
+}
+
+function buildCockpitPartnerReviewUrl(fileIdOpt, opts) {
+  const o = opts || {};
+  const fid = String(
+    fileIdOpt ||
+    CURRENT_CLOUD_FILE_ID ||
+    CLOUD_SYNC_STATE.fileId ||
+    (S && S.meta && S.meta.file_id) ||
+    (ACTIVE_QA_META && ACTIVE_QA_META.fileId) ||
+    ('expert_' + Date.now())
+  ).trim();
+  const suffix = o.preview ? '&preview=1&review=1' : '&review=1';
+  if (typeof location !== 'undefined' && /^https?:\/\//i.test(location.href || '')) {
+    const base = location.href.split('?')[0].split('#')[0].replace(/LandingBuilder\.html$/i, 'InterviewBot.html');
+    return base + '?p=' + encodeURIComponent(fid) + suffix;
+  }
+  return 'https://anoanong-bot.github.io/gomawartalk-ai-builder/InterviewBot.html?p=' + encodeURIComponent(fid) + suffix;
+}
+
+function stageCockpitExpertReadyPreview(opts) {
+  const o = opts || {};
+  syncFromDom();
+  ensureAdmin5State(S);
+  syncStateToAdmin5(S);
+  const master = toCampaignMaster();
+  const fid = String(
+    o.fileId ||
+    CURRENT_CLOUD_FILE_ID ||
+    CLOUD_SYNC_STATE.fileId ||
+    (S && S.meta && S.meta.file_id) ||
+    (ACTIVE_QA_META && ACTIVE_QA_META.fileId) ||
+    ('expert_ready_' + Date.now())
+  ).trim();
+  master.handoff_status = 'expert_ready';
+  if (!master.meta || typeof master.meta !== 'object') master.meta = {};
+  master.meta.handoff_status = 'expert_ready';
+  master.meta.file_id = fid;
+  if (S && S.meta) {
+    S.meta.handoff_status = 'expert_ready';
+    S.meta.file_id = fid;
+  }
+  try {
+    if (window.RagInterviewEngine && typeof window.RagInterviewEngine.saveBridgeCampaign === 'function') {
+      window.RagInterviewEngine.saveBridgeCampaign(master);
+    }
+    if (typeof localStorage !== 'undefined' && localStorage) {
+      const jsonStr = JSON.stringify(master);
+      localStorage.setItem('gmt_v94_expert_ready_preview_' + fid, jsonStr);
+      localStorage.setItem('gmt_v94_expert_ready_preview_latest', jsonStr);
+    }
+  } catch (e) {}
+  return { fileId: fid, master };
+}
+
+function openCockpitPartnerPreview(opts) {
+  const o = opts || {};
+  const staged = stageCockpitExpertReadyPreview(o);
+  const url = buildCockpitPartnerReviewUrl(staged.fileId, { preview: true });
+  if (!o.suppressOpen && typeof window !== 'undefined' && typeof window.open === 'function') {
+    try { window.open(url, '_blank', 'noopener'); } catch (e) {}
+  }
+  toast('🔍 파트너 완성 체험 화면(4단계)을 미리보기 링크로 준비했습니다.', { type: 'ok', ms: 4000 });
+  return { ok: true, fileId: staged.fileId, url, handoff_status: 'expert_ready', master: staged.master };
+}
+
+function copyCockpitPartnerReadyLink(btnEl, opts) {
+  const staged = stageCockpitExpertReadyPreview(opts);
+  const url = buildCockpitPartnerReviewUrl(staged.fileId, { preview: false });
+  copyText(url, btnEl);
+  toast('🔗 세팅 완료(expert_ready) 표시 및 파트너 체험 링크를 복사했습니다! 완료 알림톡으로 전달하세요.', { type: 'ok', ms: 4500 });
+  return { ok: true, fileId: staged.fileId, url, handoff_status: 'expert_ready' };
 }
 
 function copyCockpitPartnerEditLink(btnEl) {
@@ -15091,7 +15170,10 @@ function renderAdminCopyHelperChecklist() {
     '<span class="ach-pill' + (report.brand_carousel_count > 0 ? ' warn' : '') + '" data-ach-metric="carousel">🎠 브랜드 캐러셀 선등록 ' + report.brand_carousel_count + '건</span>' +
     '<span class="ach-pill" data-ach-metric="form-actions">📝 폼 선저장 액션 ' + report.form_save_first_action_count + '건</span>' +
     '<span class="ach-pill" data-ach-metric="btn-actions">⚡ 버튼 태그 액션 ' + report.button_action_count + '건</span>' +
-    '<span class="ach-pill ' + (report.friendtalk_rescue_enabled ? 'ok' : 'warn') + '" data-ach-metric="rescue">🛡️ 미친추 2회 구제 ' + (report.friendtalk_rescue_enabled ? 'ON' : 'OFF') + '</span>';
+    '<span class="ach-pill ' + (report.friendtalk_rescue_enabled ? 'ok' : 'warn') + '" data-ach-metric="rescue">🛡️ 미친추 2회 구제 ' + (report.friendtalk_rescue_enabled ? 'ON' : 'OFF') + '</span>' +
+    ((report.deferred_trust_links_count || 0) > 0
+      ? ('<span class="ach-pill warn" data-ach-metric="deferred-links">🔗 추후 입력 링크 ' + report.deferred_trust_links_count + '건</span>')
+      : '');
 
   bodyEl.hidden = !!ADMIN5_CHECKLIST_COLLAPSED;
   if ($('#btn-ach-toggle')) $('#btn-ach-toggle').textContent = ADMIN5_CHECKLIST_COLLAPSED ? '▸ 펼치기' : '▾ 접기';
@@ -15105,6 +15187,7 @@ function renderAdminCopyHelperChecklist() {
   wrap.dataset.carouselCount = String(report.brand_carousel_count);
   wrap.dataset.formActionCount = String(report.form_save_first_action_count);
   wrap.dataset.btnActionCount = String(report.button_action_count);
+  wrap.dataset.deferredLinksCount = String(report.deferred_trust_links_count || 0);
   wrap.dataset.oneLineGuide = report.operator_one_line_guide || '';
   return report;
 }
@@ -15141,6 +15224,14 @@ function bindAdmin5WorkstationEvents() {
     const bti = Number(a.dataset.bti);
     const ai = Number(a.dataset.ai);
 
+    if (act === 'cockpit-partner-preview') {
+      openCockpitPartnerPreview();
+      return;
+    }
+    if (act === 'cockpit-copy-ready-link') {
+      copyCockpitPartnerReadyLink(a);
+      return;
+    }
     if (act === 'ach-toggle') {
       ADMIN5_CHECKLIST_COLLAPSED = !ADMIN5_CHECKLIST_COLLAPSED;
       renderAdminCopyHelperChecklist();
@@ -16234,7 +16325,7 @@ function init() {
                 buildImageModelWaterfall, discoverImageModelsDirect, callGeminiNativeImageDirect, callImagenPredictDirect, callGasImageProxy, generateLandingAiImage,
                 normalizeHexColor, applyBrandColorHarmony, deriveHarmoniousTint, computeBrandHarmonyTokens, computeRelativeLuminance, renderBrand,
                 refreshIntake, loadIntake, loadDemoIntakeList, loadLocalBridgeToCockpit, buildCockpitStatusBadgeHtml, renderPaidIntakeList, renderQaPostItBanner, renderExternalPlatformGuard, renderQuickModeBanner, fillDeferredAiVisuals, classifyQaMemo,
-                CLOUD_SYNC_STATE, getCurrentCloudFileId: () => CURRENT_CLOUD_FILE_ID, syncCurrentCloudFileId, captureCloudSavedBaseline, refreshCloudDirtyState, renderCloudSaveButton, confirmDiscardDirtyChanges, optimizeCampaignImagesForCloud, saveCockpitFinalToCloud, buildCockpitPartnerEditUrl, copyCockpitPartnerEditLink, renderPartnerDiffBanner, applyPartnerDiffHighlights, getActivePartnerRevision, formatDiffPathKoreanLabel, normalizePartnerDiffPath, diffPathToStoragePath, resolveCurrentValueForDiffPath, resolveBeforeValueForDiffPath, classifyPartnerDiffChange,
+                CLOUD_SYNC_STATE, getCurrentCloudFileId: () => CURRENT_CLOUD_FILE_ID, syncCurrentCloudFileId, captureCloudSavedBaseline, refreshCloudDirtyState, renderCloudSaveButton, confirmDiscardDirtyChanges, optimizeCampaignImagesForCloud, saveCockpitFinalToCloud, buildCockpitPartnerEditUrl, copyCockpitPartnerEditLink, buildCockpitPartnerReviewUrl, stageCockpitExpertReadyPreview, openCockpitPartnerPreview, copyCockpitPartnerReadyLink, renderPartnerDiffBanner, applyPartnerDiffHighlights, getActivePartnerRevision, formatDiffPathKoreanLabel, normalizePartnerDiffPath, diffPathToStoragePath, resolveCurrentValueForDiffPath, resolveBeforeValueForDiffPath, classifyPartnerDiffChange,
                 IS_PARTNER_PREVIEW_EMBED, isAllowedPartnerPreviewOrigin, getPartnerPreviewTargetOrigin, renderPartnerPreviewCampaign, handlePartnerPreviewMessage, applyPartnerPreviewResponsiveScale, notifyPartnerPreviewHeight, stripPartnerPreviewInteractivity,
                 refreshBillingStats, renderBillingDashboard, saveBillingDailyLimit, applyBillingSimulatorOverride, restoreBillingRealValues, saveBillingPrepaidCredit, recordControlTowerImageLocal, getBillingState: () => computeBillingViewModel(loadLocalBillingState()),
                 doThumbPng, doLandingPng, doFriendtalkJpg, doCarouselPng, doZip, switchTab, switchMenu, setWebzine, setZoom, runPinpointAi, toggleSlotVisual, cycleSlotStock, openAiImgModal, translateAiImgPrompt, generateSlotAiImage, runBatchVisualAi, autoGenerateCampaignVisuals, withCapture, compressFile, updateAiKeyBadge };

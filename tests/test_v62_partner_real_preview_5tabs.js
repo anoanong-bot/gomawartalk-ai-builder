@@ -670,8 +670,8 @@ async function run() {
     'Step 2 (② 신청페이지) displays real mirror preview pane');
   assert(!botHtml.includes('id="pe-tab1-meta-summary"') && !botHtml.includes('class="pe-t1-meta-card"'),
     'V6.5 removes duplicate Tab 1 top summary metadata card for direct real preview');
-  assert(sbEdit.iframeEl.getAttribute('src') === 'LandingBuilder.html?embed=partner_preview&landingOnly=1&v=9.3',
-    'Step 2 Preview mounts LandingBuilder.html?embed=partner_preview&landingOnly=1&v=9.3 mirror iframe');
+  assert(sbEdit.iframeEl.getAttribute('src') === 'LandingBuilder.html?embed=partner_preview&landingOnly=1&v=9.4',
+    'Step 2 Preview mounts LandingBuilder.html?embed=partner_preview&landingOnly=1&v=9.4 mirror iframe');
 
   // Cross-origin READY/HEIGHT ignored by InterviewBot
   sbEdit.iframePosted.length = 0;
@@ -722,14 +722,14 @@ async function run() {
   assert(sbEdit.elMap['pe-sec-form'].innerHTML.includes('어금니 임플란트'),
     'Canonical form store preserves question/option inputs');
 
-  // Step 4: Unified 3-Stage Message Series (신청직후 · 간격발송 · 날짜발송) & Locked Fixed Region
+  // Step 4: Unified 3-Stage Message Series (신청직후 · 간격발송 · 날짜발송) & Real Kakao Alimtalk (V9.4 zero wireframe lock badge)
   sbEdit.BOT.goPartnerSimStep('step4_series');
   assert(sbEdit.elMap['pe-step-series'].hidden === false &&
          sbEdit.elMap['pe-step-series'].innerHTML.includes('신청직후') &&
          sbEdit.elMap['pe-step-series'].innerHTML.includes('간격발송') &&
          sbEdit.elMap['pe-step-series'].innerHTML.includes('날짜발송') &&
-         sbEdit.elMap['pe-step-series'].innerHTML.includes('🔒 카카오 승인 고정 문구'),
-    'Step 4 renders 3-stage message series with locked fixed region badge');
+         sbEdit.elMap['pe-step-series'].innerHTML.includes('알림톡 도착'),
+    'Step 4 renders 3-stage message series with authentic KakaoTalk Alimtalk bubble');
 
   sbEdit.BOT.goPartnerSeriesStage('interval', { fromAuto: false, skipTimewarp: true });
   assert(sbEdit.elMap['pe-step-series'].innerHTML.includes('1일 뒤'),

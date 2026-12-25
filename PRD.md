@@ -2356,3 +2356,30 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
   5. **헤드리스 크롬 실측 테스트(`test_v93`) & 전 36개 스위트 100% 통과:**
      - `tests/test_v93_cockpit_admin5tabs_alimtalk_modes_and_copy_helper.js` **22/22 PASS** (정적 잠금·유닛·어드민 5탭 전환 & 구형 JSON 승격·`public_paste` 잠금/변수/즐겨찾기·Pro 2종·캐러셀 `prompt_ko`/규격 가드/대체문자열/버튼액션·체크리스트 복붙·AI 디렉터 브리핑 및 `mode:"full"` 규격 자동 교정·콘솔 에러 0건).
      - `test_v54`~`test_v93` 전 **36개 스위트 36 PASS / 0 FAIL** 달성.
+
+
+## Section 80 — V9.4 마감 패치: 전 가격대(무료·1~10만 원~100만+) 확장 · 자동 추천 `...` 절단 제거 및 포커스 펼침/블러 접힘 아코디언 입력창 · 신뢰 자료 링크 소프트 가드 · 전문가 제작 의뢰 접수 화면(`expert_pending`) 분리 & 완료 링크(`?p=...&review=1`) 체험 분리 · 조종석 실사 반영 카톡 타임머신 애니메이션 시뮬레이터 (`InterviewBot.html` · `engines/RagInterviewEngine.js` · `LandingBuilder.html` · `tests/test_v94_ux_feedback6_expert_handoff_and_time_machine_sim.js`)
+- **동기화 일자:** 2026-12-25 (`Backend_Proxy.gs` `git diff 455c04e` 0바이트 무변경 잠금 · `Sheet_ControlTower_Magnifier.gs` & `Proposal.html` `git diff ea1c976` 0바이트 무변경 잠금 · 조종석 UI 배지 `V9.4` 및 `&v=9.4` 캐시 버스터 동기화)
+- **핵심 구현 내역 (실기 테스트 6대 UX·마케팅·시스템 피드백 & 시각 결함 100% 해결):**
+  1. **전 가격대 스펙트럼 확장 + 자동 추천 `...` 절단 제거 + 포커스 펼침/블러 접힘 입력창 (`InterviewBot.html`, `engines/RagInterviewEngine.js`):**
+     - STEP 2 가격대 칩을 전 구간(`무료·참여/모집`[`free_participation`] · `1~10만 원대`[`low_ticket_1_10m`] · `10~30만 원대`[`mid_ticket_10_30m`] · `30~100만 원대`[`high_ticket_30_100m`] · `100만 원 이상`[`premium_100m_plus`] · `상담 후 견적`[`custom_quote`] · `✏️ 직접 입력`, `care_referral` 트랙 시 `재방문·단골 쿠폰` 활성)으로 재편하고 `core_offer.price_tier` 정규화(`resolveOfferPriceTier`).
+     - `free_participation` 선택 시 ② 라벨을 `② 최종 안내할 참여·행동 목표를 적어주세요 (예: 현장 참석, 모임 참여, 무료 구독)`로 즉시 전환하고 뒷단 메시지·프롬프트에서 유료 결제·얼리버드 할인 표현을 제거해 **참석률 극대화 + 현장 안내 + 지인 공유 유도** 시나리오로 생성.
+     - `low_ticket_1_10m`(1~10만 원대) 선택 시 경쾌한 **3~4통 저저항 전환 구조**(핵심 가치 확인 ➔ 활용 예시 ➔ 가벼운 혜택/쿠폰 클로징)로 구성.
+     - `cleanCompleteKoreanPhrase` / `buildCleanAutoFillPhrase` 도입으로 자동 채움 시 `"..."`/`"…"` 절단 원천 차단. STEP 2 ①·② 입력칸을 **`.ib-expandable-field`** 아코디언 `<textarea>`로 교체(기본 1줄 접힘 + `▾` ➔ 클릭/포커스 시 `scrollHeight` 전체 펼침 ➔ 블러/외부 클릭 시 1줄 접힘, 실제 `.value` 원문 무훼손).
+     - 상단 실시간 조립 바(`#ib-strategy-assembly-bar`) 390px 모바일 컴팩트 패딩 및 활성 스텝 중앙 자동 스크롤(`scrollLeft` + `scrollIntoView({ inline: 'center', block: 'nearest' })`) 보정.
+  2. **STEP 3 신뢰 자료 링크 소프트 가드 & STEP 4 `기존 업로드 유지` 개발자 문구 제거 (`InterviewBot.html`, `LandingBuilder.html`, `engines/RagInterviewEngine.js`):**
+     - `1:1 카톡 상담 유도`(`chat_consult`)는 빈칸 통과 허용 및 기본 카카오톡 채널 1:1 채팅 연결 안내를 명시하고, `youtube`·`review_blog`·`kakao_coupon` 선택 후 URL 미입력 시 `[다음]` 차단 + 안내 및 원탭 **`[⏳ 나중에 어드민에서 직접 넣을게요]`**(`deferred_to_admin: true` + `⏳ 세팅 후 어드민에서 링크 입력 예정` 배지) 제공.
+     - `deferred_to_admin: true` 항목은 `campaign_core_context.trust_assets`에 기록되고 `buildAdminSettingChecklist()` 및 조종석 `#lb-admin-copy-helper`에 **`🔗 파트너 추후 입력 예정 링크 N건 (어드민 버튼 URL 교체 안내 필요)`**로 자동 집계.
+     - 신규 캠페인 STEP 4에서 `기존 업로드 유지` 문구를 전면 제거하고 `② 브랜드 로고 & 사진 올리기 (선택)` + *"지금 사진이 없으셔도 괜찮아요. 건너뛰시면 전담 전문가가 업종에 맞춰 제작해 드립니다."* 안심 문구 노출(기존 사진 존재 시에만 `(등록된 사진 적용됨 · 눌러서 변경)` 및 실제 썸네일 노출).
+  3. **인터뷰 완료 ➔ 전문가 제작 의뢰 접수 화면(`#ib-expert-handoff-complete`) 분리 & 세팅 완료 링크(`?p=...&review=1`) 체험 분리 (`InterviewBot.html`, `LandingBuilder.html`):**
+     - STEP 4 최종 버튼을 **`✨ 전담 전문가에게 맞춤 제작 의뢰하기 →`**로 변경하고, 제출 시 백그라운드 2-엔진 병렬 초안(`handoff_status: 'expert_pending'`) 생성·전달 후 `#stage-self-edit` 대신 **`#stage-expert-handoff` / `#ib-expert-handoff-complete`**(`맞춤 캠페인 제작 의뢰가 접수되었습니다!` + 의뢰 요약 + 3단계 타임라인 + `[내 캠페인 목록으로]`)를 표시. 캠페인 허브에서도 `expert_pending` 건은 `🛠️ 전문가 세팅 중` 배지로 미완성 시안 노출 차단.
+     - 조종석 상단에 **`[🔍 파트너 체험 화면 미리보기]`**(`openCockpitPartnerPreview`)와 **`[🔗 세팅 완료 · 파트너 체험 링크 복사]`**(`copyCockpitPartnerReadyLink`, `handoff_status: 'expert_ready'` 표시 + `InterviewBot.html?p=<ID>&review=1` 복사)를 탑재.
+     - 파트너가 `?p=...`/`?id=...`/`?campaign=...`/`?preview=1`/`?review=1` 또는 `expert_ready` 상태로 진입 시에만 `#stage-self-edit` 4단계 완성 체험 화면을 열고 하단 확정 버튼 문구를 **`🚀 세팅 확인 완료 · 오픈 확정하기`**로 정돈(기존 `#btn-pe-smart-cta` DOM ID 및 제출 이벤트 호환 유지).
+  4. **`④ 메시지 시리즈` 전면 개편 — 조종석 실사 직결 + 카톡 타임머신 애니메이션 시뮬레이터 (`InterviewBot.html`, `engines/RagInterviewEngine.js`, `LandingBuilder.html`):**
+     - `normalizeSheetField` / `normalizeSheetVarTokensInText`로 `#{@my..고민유형}` 이중 점 오타를 엔진·렌더러 전 구간에서 단일 점(`#{@my.고민유형}`)으로 정규화하고, 파트너 체험 말풍선에는 고객 눈높이 자연 치환(`.ib-natural-var`, 은은한 밑줄 + 터치 시 안내 토스트)으로 표시.
+     - 노란 알림톡 헤더 `.kk-kakao-badge`와 `채널 추가` 겹침 0px 해결(`padding-right: 48px`), 말풍선 내부 `🔒 카카오 승인 고정 문구`·버튼 옆 `⚡ 관심` 개발자 태그 칩 제거, 4단 상단 툴바를 헤더 우측 **`[📊 설계 요약]`** 바텀시트 드로어(`#ib-series-summary-sheet`)로 수납.
+     - 조종석 `public_paste` 합본 원문(`renderMergedPublicAlimtalk`), `pro_logo_header` 브랜드 전용 로고 헤더 배너(`.ib-alim-pro-logo-banner`), 자유작성·캐러셀 등록 이미지(`image_url`)를 실사 그대로 렌더링하고 파트너 화면에서 `prompt_ko` 원문 노출 완전 차단.
+     - 첫 진입 시 **`seriesViewMode = 'simulation'`(카톡 타임머신 기본 모드)**로 1번째 메시지만 도착 + 상단 슬림 타임라인 진행 바(`#ib-sim-time-rail`) + 시간 점프 배너(`⏳ 시간이 흘러 ...`) & 도착 애니메이션 + 분기점 인터랙티브 선택 프롬프트(`#ib-sim-branch-prompt`: `🔥 버튼을 누른 고객` 캐러셀 vs `👀 안 누른 고객` 야간 발송 자동 제외 + 다시보기 부활) + 하단 컨트롤러(`#ib-sim-dock`: `[↺ 처음부터]` · `[▶ 자동 재생/⏸ 멈춤]` · `[⏭ 다음 카톡 보기]`) + 헤더 `[📋 전체 한눈에]` 전환 완비.
+  5. **헤드리스 크롬 실측 테스트(`test_v94`) & 전 37개 스위트 100% 통과:**
+     - `tests/test_v94_ux_feedback6_expert_handoff_and_time_machine_sim.js` **24/24 PASS** (`390×780` 모바일 가로 넘침 0, 콘솔 에러 0).
+     - `test_v54`~`test_v94` 전 **37개 스위트 37 PASS / 0 FAIL** 달성.

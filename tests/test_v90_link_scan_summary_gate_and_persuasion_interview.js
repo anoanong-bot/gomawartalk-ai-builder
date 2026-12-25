@@ -4,7 +4,7 @@
  * V9.0 Construction Phase 1 Verification Suite
  * --------------------------------------------
  * [0] Static Integrity, File Lock (Sheet_ControlTower_Magnifier.gs & Proposal.html 0-byte vs ea1c976),
- *     0 backticks in .gs, 0 forbidden words, 0 hardcoded API keys, gemini-3.8-flash, V9.0 badge & &v=9.3
+ *     0 backticks in .gs, 0 forbidden words, 0 hardcoded API keys, gemini-3.8-flash, V9.0 badge & &v=9.4
  * [1] Backend_Proxy.gs scanReferenceUrl Unit & Security Verification (VM Sandbox):
  *     - Naver Blog desktop -> mobile URL normalization & content extraction
  *     - YouTube lightweight metadata/description extraction (no video stream)
@@ -302,14 +302,14 @@ assert(!/\uB274\uC2A4\uB808\uD130/.test(gsSrc + magSrc + botHtml + lbHtml + prop
 assert(!/AIzaSy[A-Za-z0-9_-]{20,}/.test(botHtml), '0 hardcoded Gemini API keys in InterviewBot.html');
 assert(gsSrc.includes('gemini-3.8-flash') && engSrc.includes('gemini-3.8-flash'), 'Default model gemini-3.8-flash preserved');
 assert(
-  lbHtml.includes('고마워톡 조종석 <small>V9.3</small>') &&
-  lbHtml.includes('🚀 V9.3 375px 실물 미리보기'),
+  lbHtml.includes('고마워톡 조종석 <small>V9.4</small>') &&
+  lbHtml.includes('🚀 V9.4 375px 실물 미리보기'),
   'LandingBuilder.html cockpit badge & hint synchronized to V9.0'
 );
 assert(
-  botHtml.includes('LandingBuilder.html?embed=partner_preview&landingOnly=1&v=9.3') &&
-  botHtml.includes('LandingBuilder.html?embed=partner_preview&thumbOnly=1&v=9.3'),
-  'InterviewBot.html cache busters synchronized to &v=9.3'
+  botHtml.includes('LandingBuilder.html?embed=partner_preview&landingOnly=1&v=9.4') &&
+  botHtml.includes('LandingBuilder.html?embed=partner_preview&thumbOnly=1&v=9.4'),
+  'InterviewBot.html cache busters synchronized to &v=9.4'
 );
 
 let syntaxOk = true;
@@ -609,20 +609,23 @@ async function runCdpTests() {
       // Turn B: Lead magnet + Core offer + Price band + Qualifying question (>20 char fallback trimming check)
       document.getElementById('ib-turn-b-lead-magnet').value = '2027 정책자금 자가진단 체크리스트 PDF';
       document.getElementById('ib-turn-b-offer-name').value = '1:1 정책자금 컨설팅 패키지';
-      document.querySelector('#ib-persuasion-turn-b [data-ib-price="50~100만 원대"]').click();
+      document.querySelector('#ib-persuasion-turn-b [data-ib-price="30~100만 원대"]').click();
       document.getElementById('btn-ib-qualify-edit').click();
       document.getElementById('ib-qualify-fallback-input').removeAttribute('maxlength');
       document.getElementById('ib-qualify-fallback-input').value = '스무글자를초과하는아주긴대체문구자동트리밍검증용문자열';
       document.getElementById('btn-ib-turn-b-next').click();
       await new Promise(r => setTimeout(r, 100));
 
-      // Turn C: Objections TOP 2 + Trust Assets (youtube with URL + kakao_coupon)
+      // Turn C: Objections TOP 2 + Trust Assets (youtube with URL + kakao_coupon with URL)
       document.querySelector('#ib-persuasion-turn-c [data-ib-obj="바빠서 못 따라갈까 봐"]').click();
       document.querySelector('#ib-persuasion-turn-c [data-ib-trust="youtube"]').click();
       document.querySelector('#ib-persuasion-turn-c [data-ib-trust="kakao_coupon"]').click();
       const ytUrlIn = document.querySelector('#ib-turn-c-trust-urls [data-ib-trust-url="youtube"]');
       ytUrlIn.value = 'https://youtu.be/abc123XYZ09';
       ytUrlIn.dispatchEvent(new Event('input'));
+      const cpUrlIn = document.querySelector('#ib-turn-c-trust-urls [data-ib-trust-url="kakao_coupon"]');
+      cpUrlIn.value = 'https://gomawartalk.com/coupon/policy';
+      cpUrlIn.dispatchEvent(new Event('input'));
       document.getElementById('btn-ib-turn-c-next').click();
       await new Promise(r => setTimeout(r, 100));
 
@@ -648,9 +651,8 @@ async function runCdpTests() {
       const master = st.lastGeneratedCampaign;
       const core = master && master.campaign_core_context;
       const metaCore = master && master.meta && master.meta.campaign_core_context;
-      const selfEditVisible = !document.getElementById('stage-self-edit').hidden;
-      const inflowBarText = (document.getElementById('pe-inflow-flow-bar') && document.getElementById('pe-inflow-flow-bar').textContent) || '';
-
+      const handoffVisible = !document.getElementById('stage-expert-handoff').hidden;
+      const handoffStatus = master && master.handoff_status;
       return {
         dtWrapVisible, asmStep1Done, asmStep2Active,
         hasCore: !!core && !!metaCore,
@@ -674,8 +676,8 @@ async function runCdpTests() {
         } : null,
         alimtalk_template_mode: core && core.alimtalk_template_mode,
         stageNow: st.stage,
-        selfEditVisible,
-        inflowBarHas4Steps: inflowBarText.includes('유입(썸네일)') && inflowBarText.includes('메시지 시리즈')
+        handoffVisible,
+        handoffStatus
       };
     })()`);
 
@@ -689,7 +691,7 @@ async function runCdpTests() {
       scenB.event_datetime === '2027-02-18 20:00' &&
       scenB.needs_phone_call === false &&
       scenB.lead_magnet.includes('자가진단 체크리스트') &&
-      scenB.core_offer && scenB.core_offer.name === '1:1 정책자금 컨설팅 패키지' && scenB.core_offer.price_band === '50~100만 원대',
+      scenB.core_offer && scenB.core_offer.name === '1:1 정책자금 컨설팅 패키지' && scenB.core_offer.price_band === '30~100만 원대',
       'Scenario B: campaign_core_context normalizes track_type, event_datetime, needs_phone_call, lead_magnet, and core_offer'
     );
     assert(
@@ -722,8 +724,8 @@ async function runCdpTests() {
       'Scenario B: all 7 standard_tags & visual_assets (brand logo + uploaded section photos + carousel_recycle_pool) preserved'
     );
     assert(
-      scenB.stageNow === 'self-edit' && scenB.selfEditVisible && scenB.inflowBarHas4Steps,
-      'Scenario B: completing 4-turn persuasion interview transitions cleanly into 4-step preview (#stage-self-edit)'
+      scenB.stageNow === 'expert-handoff' && scenB.handoffVisible && scenB.handoffStatus === 'expert_pending',
+      'Scenario B: completing 4-turn persuasion interview transitions cleanly into V9.4 expert handoff screen (#stage-expert-handoff, expert_pending)'
     );
 
     // Scenario C & D: Thin/Locked Link Honest Fallback -> Non-Core Care/Referral (3-Message Reverse Proposal)
@@ -776,7 +778,7 @@ async function runCdpTests() {
         event_datetime: core && core.event_datetime,
         followUpCount: Array.isArray(st.followUpSeries) ? st.followUpSeries.length : 0,
         fallbackLenOk: !!(core && core.qualifying_question && core.qualifying_question.fallback_text.length <= 20),
-        enteredPreview: st.stage === 'self-edit' && !document.getElementById('stage-self-edit').hidden
+        enteredPreview: st.stage === 'expert-handoff' && !document.getElementById('stage-expert-handoff').hidden && master && master.handoff_status === 'expert_pending'
       };
     })()`);
 

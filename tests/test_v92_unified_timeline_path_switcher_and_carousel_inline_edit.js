@@ -7,7 +7,7 @@
  *     - git diff 455c04e -- Backend_Proxy.gs (0 bytes)
  *     - git diff ea1c976 -- Sheet_ControlTower_Magnifier.gs Proposal.html (0 bytes)
  *     - 0 forbidden words, 0 backticks in .gs, 0 hardcoded API keys, gemini-3.8-flash preserved
- *     - LandingBuilder.html V9.2 badge & InterviewBot.html &v=9.3 cache busters
+ *     - LandingBuilder.html V9.2 badge & InterviewBot.html &v=9.4 cache busters
  * [1] Unit Tests (Node VM):
  *     - buildUnifiedSeriesTimeline: merges tab4 (slots[0] 바로 즉시 pinned #1 + interval) & tab5 chronologically with exact reverse coords
  *     - evaluateTimelineForPersonaPath: hot_attended vs cold_missed branching + skipped_reason (🔕) on webinar_event & consult_visit
@@ -342,13 +342,13 @@ async function run() {
     'Default AI model gemini-3.8-flash preserved'
   );
   assert(
-    lbHtml.includes('고마워톡 조종석 <small>V9.3</small>') && lbHtml.includes('V9.3 375px 실물 미리보기'),
+    lbHtml.includes('고마워톡 조종석 <small>V9.4</small>') && lbHtml.includes('V9.4 375px 실물 미리보기'),
     'LandingBuilder.html cockpit badge & hint synchronized to V9.2'
   );
   assert(
-    botHtml.includes('LandingBuilder.html?embed=partner_preview&landingOnly=1&v=9.3') &&
-    botHtml.includes('LandingBuilder.html?embed=partner_preview&thumbOnly=1&v=9.3'),
-    'InterviewBot.html preview iframe cache busters synchronized to &v=9.3'
+    botHtml.includes('LandingBuilder.html?embed=partner_preview&landingOnly=1&v=9.4') &&
+    botHtml.includes('LandingBuilder.html?embed=partner_preview&thumbOnly=1&v=9.4'),
+    'InterviewBot.html preview iframe cache busters synchronized to &v=9.4'
   );
 
   /* ── [1] Unit Tests in Node VM ── */
@@ -560,6 +560,8 @@ async function run() {
       ST.selfEdit.initialState = JSON.parse(JSON.stringify(master));
       window.BOT.renderPartnerSelfEditor();
       window.BOT.goPartnerSimStep('step4_series');
+      // V9.4 defaults Step 4 to Time Machine simulation mode (1st msg); switch to [📋 전체 한눈에] for V9.2 full-timeline assertions
+      window.BOT.togglePartnerSeriesShowAll(true);
       await new Promise(r => setTimeout(r, 200));
 
       const stratBar = document.getElementById('ib-series-strategy-bar');
@@ -758,6 +760,7 @@ async function run() {
       ST.selfEdit.initialState = JSON.parse(JSON.stringify(legacyCamp));
       window.BOT.renderPartnerSelfEditor();
       window.BOT.goPartnerSimStep('step4_series');
+      window.BOT.togglePartnerSeriesShowAll(true);
       await new Promise(r => setTimeout(r, 150));
 
       const slots = document.querySelectorAll('#pe-series-chatroom .ib-series-slot-wrap');

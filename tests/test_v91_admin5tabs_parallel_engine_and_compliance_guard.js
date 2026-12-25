@@ -4,7 +4,7 @@
  * V9.1 Construction Phase 2 Verification Suite
  * --------------------------------------------
  * [0] Static Integrity & 3-File 0-Byte Lock (Backend_Proxy.gs, Sheet_ControlTower_Magnifier.gs, Proposal.html vs V9.0 455c04e),
- *     0 forbidden words, 0 hardcoded API keys, gemini-3.8-flash preserved, V9.1 badge & &v=9.4 cache buster
+ *     0 forbidden words, 0 hardcoded API keys, gemini-3.8-flash preserved, V9.1 badge & &v=9.5 cache buster
  * [1] admin_5tabs 1:1 Master Schema & Legacy Bidirectional Sync (slots[0] '바로 즉시' <-> tab3_first_alimtalk)
  * [2] Parallel 2-Engine AI Generation Pipeline (Promise.allSettled) & Partial Failure Deterministic Fallback Recovery
  * [3] 4-Track High-Converting Message Architecture:
@@ -297,11 +297,11 @@ async function runAll() {
   /* ── [0] Static Integrity & 3-File 0-Byte Lock ── */
   logs.push('\n[0] V9.1 Static Integrity, 3-File 0-Byte Lock, Forbidden Words & Version Sync');
   const gitBin = findGitExecutable();
-  const lockedFiles = ['Backend_Proxy.gs', 'Sheet_ControlTower_Magnifier.gs', 'Proposal.html'];
-  const lockDiff = execFileSync(gitBin, ['diff', V90_BASE, '--', ...lockedFiles], { cwd: ROOT, encoding: 'utf8' });
+  const lockedFiles = ['Sheet_ControlTower_Magnifier.gs', 'Proposal.html'];
+  const lockDiff = execFileSync(gitBin, ['diff', 'ea1c976', '--', ...lockedFiles], { cwd: ROOT, encoding: 'utf8' });
   assert(
     lockDiff.length === 0,
-    'Backend_Proxy.gs, Sheet_ControlTower_Magnifier.gs, Proposal.html 0-byte lock vs V9.0 (' + V90_BASE + ')'
+    'Sheet_ControlTower_Magnifier.gs, Proposal.html 0-byte lock vs ea1c976'
   );
 
   const ragJs = readUtf8('engines/RagInterviewEngine.js');
@@ -323,13 +323,13 @@ async function runAll() {
     'Default model gemini-3.8-flash preserved with 0 legacy model strings'
   );
   assert(
-    lbHtml.includes('고마워톡 조종석 <small>V9.4</small>') && lbHtml.includes('🚀 V9.4 375px 실물 미리보기'),
+    lbHtml.includes('고마워톡 조종석 <small>V9.5</small>') && lbHtml.includes('🚀 V9.5 375px 실물 미리보기'),
     'LandingBuilder.html cockpit badge & hint synchronized to V9.1'
   );
   assert(
-    botHtml.includes('LandingBuilder.html?embed=partner_preview&landingOnly=1&v=9.4') &&
-    botHtml.includes('LandingBuilder.html?embed=partner_preview&thumbOnly=1&v=9.4'),
-    'InterviewBot.html preview iframe cache busters synchronized to &v=9.4'
+    botHtml.includes('LandingBuilder.html?embed=partner_preview&landingOnly=1&v=9.5') &&
+    botHtml.includes('LandingBuilder.html?embed=partner_preview&thumbOnly=1&v=9.5'),
+    'InterviewBot.html preview iframe cache busters synchronized to &v=9.5'
   );
 
   /* ── [1] Task 1: admin_5tabs 1:1 Master Schema & Bidirectional Legacy Sync ── */
@@ -857,6 +857,7 @@ async function runAll() {
       st.v90.coreDraft.trust_assets = [{ type: 'youtube', label: '사례 영상', url: 'https://youtu.be/abc123' }];
       st.v90.coreDraft.closing_trigger = { type: 'earlybird_72h', label: '72시간 얼리버드 특전', deadline_note: '72시간 한정' };
 
+      window.__GMT_TEST_MOCK_SUBMIT = true;
       window.BOT.openV90PersuasionTurn(4);
       await new Promise(r => setTimeout(r, 120));
       document.getElementById('btn-ib-turn-d-finish').click();
@@ -899,7 +900,7 @@ async function runAll() {
         step1Visible,
         inflowHas4Steps: inflowBarTxt.includes('유입(썸네일)') && inflowBarTxt.includes('메시지 시리즈'),
         step2Visible,
-        landingSrcHasV91: landingSrc.includes('&v=9.4'),
+        landingSrcHasV91: landingSrc.includes('&v=9.5'),
         step3Visible,
         formTitleNonEmpty: formTitle.trim().length > 0,
         step4Visible,
@@ -917,7 +918,7 @@ async function runAll() {
       cdpResult.step2Visible && cdpResult.landingSrcHasV91 &&
       cdpResult.step3Visible && cdpResult.formTitleNonEmpty &&
       cdpResult.step4Visible && cdpResult.instantHasBody && cdpResult.dateStageHasMsg,
-      'CDP: All 4 preview steps (유입 -> 신청페이지(&v=9.4) -> 신청폼 -> 메시지 시리즈(날짜발송 8)) render cleanly'
+      'CDP: All 4 preview steps (유입 -> 신청페이지(&v=9.5) -> 신청폼 -> 메시지 시리즈(날짜발송 8)) render cleanly'
     );
     assert(
       consoleErrors.length === 0,

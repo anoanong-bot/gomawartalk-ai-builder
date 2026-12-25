@@ -1498,6 +1498,9 @@ function buildSysMetaJson_(rec) {
   if (rec.v55RowMode) {
     metaObj.v55RowMode = String(rec.v55RowMode);
   }
+  if (rec.handoffStatus) {
+    metaObj.handoffStatus = String(rec.handoffStatus);
+  }
   if (typeof rec.legacyMonthlyBonus === "number" && Number.isFinite(rec.legacyMonthlyBonus)) {
     metaObj.legacyMonthlyBonus = Math.max(0, Math.floor(rec.legacyMonthlyBonus));
   }
@@ -6318,7 +6321,8 @@ function extractCampaignBusinessMeta_(payload) {
 
   var summaryParts = [];
   var tab1L = p.tab1_landing || {};
-  var campaignTitle = String(tab1L.admin_title || tab1.title_30chars || tab1.admin_title || tab1.title || "").trim();
+  var a5Basic = (p.admin_5tabs && p.admin_5tabs.admin_tab1_basic) ? p.admin_5tabs.admin_tab1_basic : {};
+  var campaignTitle = String(a5Basic.title || tab1L.admin_title || tab1.title_30chars || tab1.admin_title || tab1.title || meta.campaign_title || "").trim();
   if (campaignTitle) summaryParts.push(campaignTitle);
   if (meta.concept_summary || meta.campaign_concept) summaryParts.push(String(meta.concept_summary || meta.campaign_concept).trim());
   else if (partner.flow_title) summaryParts.push(String(partner.flow_title).trim());
@@ -6341,17 +6345,46 @@ function extractCampaignBusinessMeta_(payload) {
 /* =========================================================================
  * 5. 캠페인 접수 처리: PRO 채널 합산 10회 강제 검증 -> 드라이브 저장 -> 시트 기록 & 정렬 -> 알림
  * ========================================================================= */
+function sanitizeSettingStatusV64_(rawStatus, fallback) {
+  var st = cellToCleanString_(rawStatus || "");
+  for (var i = 0; i < SETTING_STATUS_OPTIONS_V64.length; i++) {
+    if (SETTING_STATUS_OPTIONS_V64[i] === st) return st;
+  }
+  return fallback || CONFIRM_UNCHECKED;
+}
+
+function formatTrackSummaryForAlert_(coreCtx, fallbackText) {
+  var c = (coreCtx && typeof coreCtx === "object") ? coreCtx : null;
+  if (!c) return fallbackText || "-";
+  var tMap = {
+    webinar_event: "날짜 지정 라이브·설명회" + (c.event_datetime ? (" (" + c.event_datetime + ")") : ""),
+    consult_visit: "상시 1:1·방문 상담 트랙",
+    direct_offer: "상시 직결 안내·판매 트랙",
+    care_referral: "사후관리·재방문·지인 소개 3통 트랙"
+  };
+  var parts = [];
+  if (c.track_type && tMap[c.track_type]) parts.push(tMap[c.track_type]);
+  if (c.lead_magnet) parts.push("무료혜택: " + String(c.lead_magnet).slice(0, 48));
+  if (c.core_offer && c.core_offer.name) {
+    var offerLine = String(c.core_offer.name).slice(0, 48);
+    if (c.core_offer.price_band) offerLine += " (" + String(c.core_offer.price_band).slice(0, 24) + ")";
+    parts.push("본상품: " + offerLine);
+  }
+  return parts.length ? parts.join(" / ") : (fallbackText || "-");
+}
+
 function handleSubmitCampaign_(body, internalOpts) {
   var req = body || {};
   var payload = req.payload ? req.payload : req;
   var partner = payload.partner_info || {};
   var meta = payload.meta || {};
   var authInfo = req.auth || payload.auth || {};
+  var handoffStatus = cellToCleanString_(req.handoff_status || payload.handoff_status || meta.handoff_status || "");
 
   var isAdminBypass = isLocalOrAdminBypass_(req) || isLocalOrAdminBypass_(payload) || isLocalOrAdminBypass_(authInfo);
 
   // 서명 토큰 또는 전달 필드에서 사용자 식별자 해석
-  var kakaoUserId = String(req.kakao_user_id || authInfo.kakao_user_id || partner.kakao_user_id || "").trim();
+  var kakaoUserId = String(req.kakao_user_id || req.kakaoId || authInfo.kakao_user_id || authInfo.kakaoId || partner.kakao_user_id || "").trim();
   var ownerName = String(req.name || authInfo.name || partner.owner_name || "파트너님").trim();
   var kakaoNickname = sanitizeCorruptedText_(req.kakaoNickname || req.kakao_nickname || authInfo.kakaoNickname || authInfo.kakao_nickname || partner.kakao_nickname || partner.kakaoNickname || "");
   var normPhone = normalizePhone_(req.phone || authInfo.phone || partner.phone || "");
@@ -6359,8 +6392,9 @@ function handleSubmitCampaign_(body, internalOpts) {
   var reqChannelId = String(req.channelId || req.channel_id || partner.channel_id || partner.channel_id_num || "").trim();
   var reqRole = String(req.role || authInfo.role || partner.role || "").trim();
 
-  if (req.userToken || authInfo.userToken) {
-    var decoded = verifyUserToken_(req.userToken || authInfo.userToken);
+  var rawSubmitToken = String(req.userToken || authInfo.userToken || req.sessionToken || authInfo.sessionToken || "").trim();
+  if (rawSubmitToken) {
+    var decoded = verifyUserToken_(rawSubmitToken);
     if (decoded) {
       if (decoded.uid) kakaoUserId = String(decoded.uid);
       if (decoded.name && (!ownerName || ownerName === "대표님" || ownerName === "파트너님")) ownerName = String(decoded.name);
@@ -6409,6 +6443,9 @@ function handleSubmitCampaign_(body, internalOpts) {
   var resolvedChannelKey = normalizeChannelKey_(reqChannelName, reqChannelId);
   var updatedQuota = null;
   var writeRowNum = -1;
+  var finalSettingStatus = CONFIRM_UNCHECKED;
+  var finalAlertPhone = normPhone || String(partner.phone || "");
+  var finalAlertTitle = String(req.campaignTitle || meta.campaign_title || "").trim();
 
   try {
     var sheet = getOrInitControlSheet_();
@@ -6631,7 +6668,14 @@ function handleSubmitCampaign_(body, internalOpts) {
         }
         targetRec.plan = userTier;
         targetRec.role = normalizeRole_(userRole, userTier);
-        targetRec.settingStatus = (req.forceDraftReviewStatus === true || isPaidTier_(userTier)) ? CONFIRM_DRAFT_REVIEW : CONFIRM_UNCHECKED;
+        targetRec.handoffStatus = handoffStatus;
+        var rawNextSettingStatus = (handoffStatus === "expert_pending")
+          ? CONFIRM_REQUESTED
+          : ((req.forceDraftReviewStatus === true || isPaidTier_(userTier)) ? CONFIRM_DRAFT_REVIEW : CONFIRM_UNCHECKED);
+        targetRec.settingStatus = sanitizeSettingStatusV64_(rawNextSettingStatus, CONFIRM_UNCHECKED);
+        finalSettingStatus = targetRec.settingStatus;
+        finalAlertPhone = targetRec.phone || finalAlertPhone;
+        finalAlertTitle = targetRec.campaignTitle || finalAlertTitle || resolvedChannelName;
         targetRec.channelName = resolvedChannelName || targetRec.channelName;
         targetRec.channelId = resolvedCh.channelId || targetRec.channelId;
         targetRec.channelKey = normalizeChannelKey_(targetRec.channelName, targetRec.channelId);
@@ -6645,8 +6689,14 @@ function handleSubmitCampaign_(body, internalOpts) {
         targetRec.createdBy = submitActorEntry;
         targetRec.actorHistory = [submitActorEntry];
         targetRec.note = upsertActorNoteSummary_(targetRec.note, targetRec);
+        if (handoffStatus === "expert_pending" && String(targetRec.note || "").indexOf("[전문가 맞춤 제작 의뢰 접수]") === -1) {
+          targetRec.note = targetRec.note
+            ? ("[전문가 맞춤 제작 의뢰 접수] " + targetRec.note)
+            : "[전문가 맞춤 제작 의뢰 접수]";
+        }
 
-        var logSummary = "캠페인 JSON 저장 완료 (" + formatPlanDisplay_(userTier) + " · " + targetRec.role + " / 본인 누적 " + nextTotalUsed + "회 · 당월 " + nextMonthlyUsed + "회 / fileId:" + fileId + ")";
+        var logSummary = (handoffStatus === "expert_pending" ? "[전문가 맞춤 제작 의뢰 접수] " : "") +
+          "캠페인 JSON 저장 완료 (" + formatPlanDisplay_(userTier) + " · " + targetRec.role + " / 본인 누적 " + nextTotalUsed + "회 · 당월 " + nextMonthlyUsed + "회 / fileId:" + fileId + ")";
         targetRec.statusLog = appendLogEntry_(targetRec.statusLog, logSummary);
 
         var rowValuesOut = serializeControlRow_(targetRec, schema);
@@ -6714,9 +6764,23 @@ function handleSubmitCampaign_(body, internalOpts) {
     }
   }
 
-  // (4) 구글 챗 즉시 알림 (사본 복제 생성 시에는 신규 인터뷰 접수 오발송 완전 차단)
+  // (4) 구글 챗 즉시 알림 (운영자 테스트 계정 포함 전원 발송 · 사본 복제 시에만 오발송 차단 · 침묵형 회로 차단기 보호)
+  var webhookResult = { ok: false, skipped: true };
   if (!req.skipGoogleChatAlert && !req.isCloneSubmit) {
-    sendGoogleChatAlert_(partner, meta, fileName, savedFile.getId(), userTier, proposalUrl, writeRowNum, submitActorEntry);
+    try {
+      webhookResult = sendGoogleChatAlert_(partner, meta, fileName, savedFile.getId(), userTier, proposalUrl, writeRowNum, submitActorEntry, {
+        channelName: resolvedChannelName,
+        ownerName: ownerName,
+        phone: finalAlertPhone,
+        planDisplay: formatPlanDisplay_(userTier),
+        campaignTitle: finalAlertTitle || resolvedChannelName,
+        handoffStatus: handoffStatus,
+        coreContext: payload.campaign_core_context || meta.campaign_core_context || null
+      });
+    } catch (alertErr) {
+      Logger.log("[submit_campaign GoogleChat Circuit Breaker] " + alertErr);
+      webhookResult = { ok: false, error: String(alertErr) };
+    }
   }
 
   return {
@@ -6727,8 +6791,12 @@ function handleSubmitCampaign_(body, internalOpts) {
     proposalUrl: proposalUrl,
     createdAt: tsDisplay,
     tier: userTier,
+    plan: formatPlanDisplay_(userTier),
     role: userRole,
     channelName: resolvedChannelName,
+    settingStatus: finalSettingStatus,
+    handoff_status: handoffStatus,
+    webhookNotified: !!(webhookResult && webhookResult.ok),
     isPaid: isPaidTier_(userTier),
     quota: updatedQuota
   };
@@ -7039,27 +7107,38 @@ function recordCircuitBreakerError_(channelName, errSummary, sheetRowForLog) {
   }
 }
 
-function sendGoogleChatAlert_(partner, meta, fileName, fileId, tier, proposalUrl, sheetRowForLog, actorEntryOpt) {
+function sendGoogleChatAlert_(partner, meta, fileName, fileId, tier, proposalUrl, sheetRowForLog, actorEntryOpt, extraOpt) {
   try {
+    var extra = (extraOpt && typeof extraOpt === "object") ? extraOpt : {};
     var builderUrl = getProp_("BUILDER_URL", "LandingBuilder.html");
     var ss = getControlSpreadsheet_();
     var sheetUrl = ss ? ss.getUrl() : "";
-    var brandName = String((meta && meta.brand_name) || (partner && partner.channel_name) || "상호 미입력").trim();
+    var brandName = String(extra.channelName || (meta && meta.brand_name) || (partner && partner.channel_name) || "상호 미입력").trim();
+    var campaignTitle = String(extra.campaignTitle || (meta && meta.campaign_title) || brandName).trim();
+    var planDisplay = String(extra.planDisplay || formatPlanDisplay_(tier) || TIER_LEAD).trim();
+    var phoneDisplay = String(extra.phone || (actorEntryOpt && actorEntryOpt.actorPhone) || (partner && partner.phone) || "-").trim();
     var industryText = String((partner && (partner.sub_industry || partner.sector_label || partner.industry_code)) || "-").trim();
     var flowText = String((partner && (partner.flow_title || partner.track_id)) || "").trim();
     var industryFlow = flowText ? (industryText + " / " + flowText) : industryText;
-    var actorLine = actorEntryOpt ? formatActorBadgeText_(actorEntryOpt) : (((partner && partner.owner_name) || "-") + " (" + (tier || TIER_LEAD) + ")");
+    var trackSummary = formatTrackSummaryForAlert_(extra.coreContext || (meta && meta.campaign_core_context) || null, industryFlow);
+    var actorLine = actorEntryOpt ? formatActorBadgeText_(actorEntryOpt) : (String(extra.ownerName || (partner && partner.owner_name) || "-") + " (" + planDisplay + ")");
     var unifiedLink = buildPartnerEditUrl_(fileId) || proposalUrl || buildProposalUrl_(fileId);
+    var isExpertPending = String(extra.handoffStatus || (meta && meta.handoff_status) || "").trim() === "expert_pending";
+    var headerTitle = isExpertPending
+      ? "🚀 [전문가 맞춤 제작 의뢰 접수]"
+      : "🔔 [신규 인터뷰 접수 — 24시간 내 제안서 검토·발송 대기]";
 
     var text =
-      "🔔 [신규 인터뷰 접수 — 24시간 내 제안서 검토·발송 대기]\n" +
-      "- 상호·브랜드명: " + brandName + "\n" +
-      "- 작업자: " + actorLine + " (" + ((partner && partner.phone) || "-") + ") · 등급: [" + (tier || TIER_LEAD) + "]\n" +
-      "- 업종·선택 흐름: " + industryFlow + "\n" +
+      headerTitle + "\n" +
+      "- 채널명: " + brandName + "\n" +
+      "- 성함·연락처: " + actorLine + " (" + phoneDisplay + ")\n" +
+      "- 플랜: [" + planDisplay + "]\n" +
+      "- 캠페인명: " + campaignTitle + "\n" +
+      "- 트랙 요약: " + trackSummary + "\n" +
+      "- Drive fileId: " + fileId + " (" + fileName + ")\n" +
       "- 캠페인 확인 링크: " + unifiedLink + "\n" +
       "- 관제탑 시트 바로가기: " + (sheetUrl || "스프레드시트 직접 열기") + "\n" +
-      "- 대표님 조종석: " + builderUrl + "\n" +
-      "- 저장 파일: " + fileName + " (ID: " + fileId + ")";
+      "- 대표님 조종석 바로가기: " + builderUrl;
 
     return postGoogleChatWebhook_(text, sheetRowForLog || -1);
   } catch (chatErr) {

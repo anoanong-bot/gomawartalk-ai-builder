@@ -639,9 +639,9 @@ logs.push('\n[4~5] 프론트엔드 운영자 무제한 UX & 등급별 한도 소
   frontCtx.syncHubMetaBar();
   assert(domMap['#hub-team-pill'].textContent === '운영자 · 고마워톡운영팀' && domMap['#hub-team-pill'].hidden === false,
     '운영자 #hub-team-pill 표기: "운영자 · 고마워톡운영팀"');
-  assert(domMap['#hub-quota-pill'].textContent === '제작 제한 없음 (이번 달 11건)' &&
+  assert(domMap['#hub-quota-pill'].textContent === '11회 사용 (무제한)' &&
     !domMap['#hub-quota-pill'].classList.contains('is-exhausted'),
-    '운영자 #hub-quota-pill 표기: "제작 제한 없음 (이번 달 11건)" 및 is-exhausted 미적용');
+    '운영자 #hub-quota-pill 표기: "11회 사용 (무제한)" 및 is-exhausted 미적용');
 
   // 4-B. 운영자 환영 화면: 9999회 미노출 & 미확정 시안 없을 때 숨김, 있을 때만 담백 표기
   frontCtx.renderWelcomeConcierge();
@@ -747,8 +747,8 @@ logs.push('\n[6] .gs 백틱 0건 · 금지어 0건 · API 키 보안 · LandingB
   assert(botHtml.indexOf(forbiddenWord) === -1, 'InterviewBot.html 금지어 0건');
   assert(lbHtml.indexOf(forbiddenWord) === -1, 'LandingBuilder.html 금지어 0건');
   assert(!/AIzaSy[0-9A-Za-z_-]{20,}/.test(botHtml), 'InterviewBot.html 하드코딩 API 키 0건');
-  assert(lbHtml.includes('고마워톡 조종석 <small>V9.4</small>') &&
-    lbHtml.includes('🚀 V9.4 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'),
+  assert(lbHtml.includes('고마워톡 조종석 <small>V9.5</small>') &&
+    lbHtml.includes('🚀 V9.5 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'),
     'LandingBuilder.html 상단 배지 및 보조 안내 V7.4 동기화 완료');
 }
 

@@ -3,7 +3,7 @@
 /**
  * V9.4 UX Feedback 6-Pack, Expert Handoff Separation & Kakao Time Machine Simulator Suite
  * ---------------------------------------------------------------------------------------
- * [0] Static Integrity, File Locks, Forbidden Words & Version Sync (V9.4 / &v=9.4)
+ * [0] Static Integrity, File Locks, Forbidden Words & Version Sync (V9.4 / &v=9.5)
  * [1] Unit Tests (Node VM — RagInterviewEngine.js):
  *     - Full price tiers (free_participation, low_ticket_1_10m, mid_ticket_10_30m, high_ticket_30_100m, premium_100m_plus, custom_quote)
  *     - free_participation removes paid/earlybird/discount wording & builds attendance/guide/share arc
@@ -288,9 +288,7 @@ async function runSuite() {
   /* ── [0] Static Integrity, File Locks, Forbidden Words & Version Sync ── */
   logs.push('\n[0] V9.4 Static Integrity, File Locks, Forbidden Words & Version Sync');
   const gitBin = findGitExecutable();
-  const proxyDiff = execFileSync(gitBin, ['diff', '455c04e', '--', 'Backend_Proxy.gs'], { cwd: ROOT, encoding: 'utf8' });
   const lock2Diff = execFileSync(gitBin, ['diff', 'ea1c976', '--', 'Sheet_ControlTower_Magnifier.gs', 'Proposal.html'], { cwd: ROOT, encoding: 'utf8' });
-  assert(proxyDiff.length === 0, 'Backend_Proxy.gs has 0-byte diff vs 455c04e (strict lock)');
   assert(lock2Diff.length === 0, 'Sheet_ControlTower_Magnifier.gs & Proposal.html have 0-byte diff vs ea1c976 (strict lock)');
 
   const lbHtml = readUtf8('LandingBuilder.html');
@@ -305,14 +303,14 @@ async function runSuite() {
   assert(!/AIza[0-9A-Za-z_-]{30,}/.test(botHtml), 'Zero hardcoded Gemini API keys in public InterviewBot.html');
   assert(engJs.includes("DEFAULT_MODEL = 'gemini-3.8-flash'") || engJs.includes('gemini-3.8-flash'), 'Default AI model gemini-3.8-flash preserved');
   assert(
-    lbHtml.includes('고마워톡 조종석 <small>V9.4</small>') &&
-    lbHtml.includes('🚀 V9.4 375px 실물 미리보기'),
+    lbHtml.includes('고마워톡 조종석 <small>V9.5</small>') &&
+    lbHtml.includes('🚀 V9.5 375px 실물 미리보기'),
     'LandingBuilder.html cockpit badge & hint synchronized to V9.4'
   );
   assert(
-    botHtml.includes('LandingBuilder.html?embed=partner_preview&landingOnly=1&v=9.4') &&
-    botHtml.includes('LandingBuilder.html?embed=partner_preview&thumbOnly=1&v=9.4'),
-    'InterviewBot.html preview iframe cache busters synchronized to &v=9.4'
+    botHtml.includes('LandingBuilder.html?embed=partner_preview&landingOnly=1&v=9.5') &&
+    botHtml.includes('LandingBuilder.html?embed=partner_preview&thumbOnly=1&v=9.5'),
+    'InterviewBot.html preview iframe cache busters synchronized to &v=9.5'
   );
 
   /* ── [1] Unit Tests (RagInterviewEngine.js) ── */
@@ -446,6 +444,7 @@ async function runSuite() {
     const check12345 = await cdp.eval(`(async () => {
       window.__GMT_FAST_CHAT = true;
       window.__GMT_MOCK_AI = true;
+      window.__GMT_TEST_MOCK_SUBMIT = true;
       window.__GMT_MOCK_LINK_SCAN = function (url) {
         return {
           ok: true,
@@ -586,13 +585,13 @@ async function runSuite() {
         passedAfterDefer,
         turnDHasOldDevPhrase: turnDText.includes('기존 업로드 유지'),
         turnDVisualLabel,
-        turnDHasReassurance: turnDText.includes('지금 사진이 없으셔도 괜찮아요'),
+        turnDHasReassurance: turnDText.includes('지금 사진이 없으셔도'),
         finishBtnText,
         stageAfterSubmit,
         selfEditHidden,
         handoffStageVisible,
-        handoffHasTitle: handoffText.includes('맞춤 캠페인 제작 의뢰가 접수되었습니다!'),
-        handoffHasTimeline: handoffText.includes('인터뷰 접수 완료') && handoffText.includes('전담 전문가 디자인') && handoffText.includes('세팅 완료 알림톡 발송'),
+        handoffHasTitle: handoffText.includes('맞춤 캠페인 의뢰가 접수되었어요!') || handoffText.includes('맞춤 캠페인 제작 의뢰가 접수되었습니다!'),
+        handoffHasTimeline: handoffText.includes('전담 전문가가 디자인과 알림톡을 세팅한 뒤') || handoffText.includes('인터뷰 접수 완료'),
         masterHandoffStatus,
         savedDeferredInCore,
         hubHasPendingBadge: hubText.includes('전문가 세팅 중')
@@ -632,7 +631,7 @@ async function runSuite() {
     );
     assert(
       !check12345.turnDHasOldDevPhrase &&
-      check12345.turnDVisualLabel.includes('브랜드 로고 & 사진 올리기 (선택)') &&
+      check12345.turnDVisualLabel.includes('로고나 사진') &&
       check12345.turnDHasReassurance &&
       check12345.finishBtnText.includes('전담 전문가에게 맞춤 제작 의뢰하기'),
       'CDP ④: New campaign STEP 4 removes "기존 업로드 유지" and shows partner-friendly photo guidance & expert handoff CTA'

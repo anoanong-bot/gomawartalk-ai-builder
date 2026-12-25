@@ -2402,3 +2402,35 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
   4. **네트워크 가로채기 헤드리스 크롬 CDP 테스트(`test_v941`) & 전 38개 스위트 0 FAIL 달성:**
      - `tests/test_v941_control_tower_submit_and_handoff_integrity.js` **17/17 PASS**: 병렬 AI `chat`×2 직후 `submit_campaign` 실호출·페이로드 정합성, `TEST_FILE_ID_941` 배지·히스토리 반영, `SAVE_FAILED` / 빈 `fileId` / HTTP 500 차단 및 `[🔄 다시 접수 시도]` 무과금 복구, 조종석 `loadIntake`→`saveCockpitFinalToCloud`→크로스 디바이스 `?p=TEST_FILE_ID_941&review=1` 타임머신 시뮬레이터 로드 전 구간 0 FAIL 검증.
      - `test_v54`~`test_v941` 전 **38개 스위트 38 PASS / 0 FAIL**, 잠금 파일(`Backend_Proxy.gs` vs `455c04e`, `Sheet_ControlTower_Magnifier.gs`·`Proposal.html` vs `ea1c976`) 0바이트 무변경 준수.
+
+---
+
+### 82. V9.5 역방향 동기화 — 관제탑 시트 저장 & 구글챗 웹훅 즉시 알림 E2E 직결 · `?v=9.5` 캐시 무력화 · 8대 실기 UX 전면 개편 (2026-12-25)
+
+- **배경:** V9.4.1 실서버 실기 검증 결과 8가지 중대 이슈(캐시 버스터 미갱신으로 구형 `RagInterviewEngine.js` 캐시 실행 및 관제탑 미등록·구글챗 미발송, 채팅 입력창 `잔여 7회` 오표기 및 운영자 쿼터 불일치, 링크 분석·단계 전환 5초 먹통, `[← 이전]` 뒤로가기 부재, 신청폼 질문·보기 직접 편집 불편, STEP 4 `1단·3단·4단` 내부 용어 노출, 전달 중 종이비행기 아이콘 누락, 모바일 완료 화면 세로 잘림)가 확인되어 전 8대 과제를 일괄 해결하였다. (`Sheet_ControlTower_Magnifier.gs`, `Proposal.html` `git diff ea1c976` 0바이트 무변경 잠금 · `.gs` 백틱 0건 · `gemini-3.8-flash` 및 V8.3 보안·레이트 리밋·락 가드 100% 유지)
+- **핵심 구현 내역 (`Backend_Proxy.gs`, `InterviewBot.html`, `LandingBuilder.html`, `engines/RagInterviewEngine.js`):**
+  1. **관제탑 시트 저장 + 구글챗 웹훅 즉시 발송 직결 & `?v=9.5` 캐시 무력화 (`Backend_Proxy.gs`, `InterviewBot.html`, `LandingBuilder.html`, `engines/RagInterviewEngine.js`):**
+     - `InterviewBot.html`·`LandingBuilder.html` 전 로컬 스크립트·이미지·미리보기 iframe 쿼리를 `?v=9.5` / `&v=9.5`로 일괄 갱신하고, 조종석(`V9.5`)과 더불어 `InterviewBot.html` 상단 헤더 타이틀 옆에도 미니 버전 태그(`#ib-header-version-tag`: `v9.5`)를 표시한다.
+     - `finalizeV94ExpertPendingSubmission`에서 `isAdminBypass`·`isAdminOperator`·`운영자`·`쿨팁` 여부를 불문하고 실서버에서는 예외 없이 `Toss.submitCampaign`(`action: 'submit_campaign'`)을 `await` 호출하도록 고정(오직 로컬 자동화 테스트 플래그 `window.__GMT_TEST_MOCK_SUBMIT === true`일 때만 목 허용). `ST.partner`·`ST.user`·`ST.quota`·`localStorage`/`sessionStorage`에서 `kakao_user_id`/`kakaoId`, `name`, `kakaoNickname`, `phone`, `channelName`, `role`, `plan`, `sessionToken`/`userToken`을 누락 없이 매핑한다.
+     - `Backend_Proxy.gs` `handleSubmitCampaign_`에 `sanitizeSettingStatusV64_` 가드를 적용해 `파트너캠페인관제탑` `H열(세팅상태)` 드롭다운 허용값(`미확인/시안검토중/시안수정요청/결제·세팅요청/수정요청/세팅완료`)만 기록하며, `handoff_status === 'expert_pending'` 접수 시 `결제·세팅요청` + 비고·상태로그 `[전문가 맞춤 제작 의뢰 접수]`를 기록한다.
+     - 시트 저장 직후 `운영자`(`isAdminOperator`) 테스트 계정을 포함한 전 접수 건에 대해 `sendGoogleChatAlert_`가 채널명·성함·연락처·플랜·캠페인명·트랙 요약(`formatTrackSummaryForAlert_`)·Drive `fileId`·조종석 바로가기를 포함한 구글챗 웹훅 알림을 발송하며, 웹훅 URL 미설정·통신 오류 시 침묵형 회로 차단기(`try/catch`)로 시트 저장 및 `{ ok: true, fileId }` 응답을 보호한다.
+  2. **채팅창 `잔여 7회` 오표기 제거 & 관제탑·조종석 쿼터 1:1 동기화 (`InterviewBot.html`, `LandingBuilder.html`):**
+     - 채팅 입력창 플레이스홀더에서 턴 기반 `· 잔여 N회` 문구를 전면 제거해 `고마워에게 편하게 적어주세요 (엔터=줄바꿈)`으로 정리하였다.
+     - `운영자`(`OPERATOR`/`isAdminOperator`) 계정의 허브·헤더·배지(`formatQuotaBadgeText`, `syncHubMetaBar`)를 `운영자 · 무제한` / `N회 사용 (무제한)` 기준으로 통일하고, `LandingBuilder.html` `normalizePaidTier`에서도 `OPERATOR`/`운영자`를 정식 인식해 `🛡️ 운영자 · 무제한` 배지로 동기화하였다.
+  3. **전 대화 단계 무응답 공백 0초 「실시간 진행 로딩 버블(`#ib-live-progress-bubble`)」 (`InterviewBot.html`):**
+     - 링크 전송(`runV90ReferenceLinkScan`) 즉시(16ms 이내) `고마워` 아바타 + 애니메이션 프로그레스 바 + 단계 안내(`🔍 보내주신 링크 페이지를 열고 있어요...` ➔ `📖 핵심 서비스와 고객 정보를 읽고 있어요...` ➔ `✨ 3줄 요약 카드를 정리하고 있어요...`) 버블을 표시하고 완료 시 3줄 요약 카드로 자연 교체한다.
+     - 브랜드명 입력·1~2줄 직접 소개·요약 확인·STEP 1→2→3→4 이동 클릭 즉시 중복 클릭 방지 + `#ib-live-progress-bubble` 피드백을 띄운 뒤 새 STEP 카드 상단으로 자동 스크롤한다.
+  4. **전 단계 `[← 이전]` 뒤로가기 & 상단 `#ib-strategy-assembly-bar` 완료 칩 클릭 복귀 (`InterviewBot.html`):**
+     - 3줄 요약 확인 카드(`← 링크·소개 다시 입력`) 및 STEP 1~4 전 카드 하단을 `[← 이전]` + `[다음 ... →]` 2열 액션 바로 배치하고, 상단 `#ib-strategy-assembly-bar` 완료(초록색) 스텝 칩 클릭 이동을 구현하였다.
+     - `captureCurrentV90TurnDraft`와 `data-v90-card-slot` 슬롯 정리로 뒤로가기·점프 시 모든 입력값·선택값을 무손실 보존하고 채팅창 중복 카드 누적을 0건으로 차단한다.
+  5. **STEP 2 직관적 미니 신청폼 인라인 편집기(`#ib-inline-form-editor`) & `admin_tab3_form` 1:1 연동 (`InterviewBot.html`, `engines/RagInterviewEngine.js`):**
+     - 별도 `[✏️ 수정]` 토글 없이 상시 열림 `Q.` 질문 입력칸 + `○` 라디오·텍스트 입력·`✕` 삭제 버튼(최소 2개) + `[+ 답변 보기 추가]`(최대 5개) 인라인 편집기를 탑재하였다.
+     - `RagInterviewEngine.js` `buildCampaignCoreContext`·`buildAdmin5TabsMaster`가 최대 5개 보기 및 파트너 인라인 수정 문항(`coreCtx.qualifying_question`)을 레거시 파싱보다 최우선으로 `admin_tab3_form`에 1:1 반영하도록 보강하였다.
+  6. **STEP 4 `1단·3단·4단` 용어 완전 제거 & 사진 미업로드 안심 UX (`InterviewBot.html`):**
+     - 파트너 화면 STEP 4에서 `1단`, `3단`, `4단`, `기존 업로드 유지` 문구를 100% 제거하고, `② 넣을 로고나 사진이 있으신가요? (선택 · 없어도 바로 제작 가능)` + 상단 안심 안내 + 기본 접힘 토글(`📷 내 로고·사진 직접 첨부하기 (선택) ▾`) 및 일상어 4슬롯(`🏷️ 브랜드 로고`, `🌟 대표 표지 사진`, `📸 현장·사례 사진`, `👤 대표자·담당자 사진`, 내부 키 `logo`/`block1`/`block3`/`block4` 호환 유지)으로 개편하였다.
+  7. **전달 중 로딩 모달 종이비행기 애니메이션 아이콘(`#ib-flying-plane-icon`) 복원 (`InterviewBot.html`):**
+     - STEP 4 제출(`context: 'submit'`) 시 메모장·연필(`pencil`) 대신 대각선 활공·부유 키프레임 모션과 2중 궤적이 적용된 `#ib-flying-plane-icon`(`data-motion="plane"`)을 렌더링하도록 교정하였다.
+  8. **접수 완료 화면(`#ib-expert-handoff-complete`) 모바일 원스크린 심플 개편 (`InterviewBot.html`):**
+     - 세로로 길던 3단계 타임라인 박스를 제거하고 상단 종이비행기·체크 완료 아이콘 + 타이틀 1줄(`맞춤 캠페인 의뢰가 접수되었어요!`) + 안내 2줄 + 3행 컴팩트 요약(`캠페인`·`진행 방식`·`접수번호 ✅ <fileId>`) + 하단 `확인 (내 캠페인 목록)` 버튼 단일 카드로 압축하여 `390×780` 모바일 화면 스크롤 없이 온전히 노출(`bottom <= 780px`)되도록 완성하였다.
+  9. **Node VM 백엔드 실결합 + 헤드리스 크롬 CDP(`test_v95`) 및 전 39개 스위트 0 FAIL 달성:**
+     - `tests/test_v95_sheet_gchat_e2e_and_interview_ux8_overhaul.js` **19/19 PASS** + `test_v54`~`test_v95` 전 **39개 스위트 39 PASS / 0 FAIL** 통과.

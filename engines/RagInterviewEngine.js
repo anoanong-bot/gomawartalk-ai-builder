@@ -2882,20 +2882,25 @@
     var resolvedNick = String(opts.kakaoNickname || opts.kakao_nickname || pInfo.kakao_nickname || pInfo.kakaoNickname || '').trim();
     var resolvedPhone = String(opts.phone || pInfo.phone || '').trim();
     var resolvedRole = String(opts.role || pInfo.role || '').trim();
+    var resolvedPlan = String(opts.plan || opts.tier || pInfo.tier || '').trim();
+    var resolvedSessionToken = String(opts.sessionToken || opts.userToken || opts.partnerToken || '').trim();
     var resolvedChannel = String(opts.channelName || opts.channel_name || pInfo.channel_name || mMeta.brand_name || t1Basic.channel_name || '').trim();
     var resolvedTitle = String(opts.campaignTitle || t1Land.admin_title || t1Basic.title_30chars || a5Basic.title || mMeta.campaign_title || resolvedChannel || '').trim();
     var resolvedIndustry = String(opts.industry || pInfo.sub_industry || pInfo.industry_label || pInfo.industry_code || mMeta.industry_code || '').trim();
     var resolvedHandoff = String(opts.handoff_status || m.handoff_status || mMeta.handoff_status || '').trim();
     var payloadBody = {
       action: 'submit_campaign',
-      partnerToken: opts.partnerToken || opts.userToken || '',
-      userToken: opts.userToken || '',
+      partnerToken: opts.partnerToken || opts.userToken || resolvedSessionToken,
+      userToken: opts.userToken || resolvedSessionToken,
+      sessionToken: resolvedSessionToken,
       kakao_user_id: resolvedKakaoId,
       kakaoId: resolvedKakaoId,
       name: resolvedName,
       kakaoNickname: resolvedNick,
       phone: resolvedPhone,
       role: resolvedRole,
+      plan: resolvedPlan,
+      tier: resolvedPlan,
       channelName: resolvedChannel,
       campaignTitle: resolvedTitle,
       industry: resolvedIndustry,
@@ -2904,11 +2909,14 @@
       skip_image_gen: opts.skip_image_gen !== false,
       auth: {
         kakao_user_id: resolvedKakaoId,
+        kakaoId: resolvedKakaoId,
         name: resolvedName,
         kakaoNickname: resolvedNick,
         phone: resolvedPhone,
         role: resolvedRole,
-        userToken: opts.userToken || '',
+        plan: resolvedPlan,
+        userToken: opts.userToken || resolvedSessionToken,
+        sessionToken: resolvedSessionToken,
         adminBypass: !!opts.adminBypass
       },
       payload: master
@@ -10289,7 +10297,7 @@
     var qualOptions = qualOptsRaw
       .map(function (o) { return sanitizeText(toCleanDisplayText(o, '')).slice(0, 48); })
       .filter(Boolean)
-      .slice(0, 4);
+      .slice(0, 5);
     var qualifyingQuestion = {
       question: sanitizeText(toCleanDisplayText(rawQual.question || fbQual.question, '현재 가장 먼저 해결하고 싶은 고민은 무엇인가요?')).slice(0, 120),
       options: qualOptions,
@@ -11074,7 +11082,7 @@
     var qq = coreCtx.qualifying_question || CONSULT.recommendQualifyingQuestion(coreCtx);
     var stdTags = coreCtx.standard_tags || DEFAULT_STANDARD_TAGS;
     var buildDefaultQualQuestion = function () {
-      var opts = (Array.isArray(qq.options) && qq.options.length ? qq.options : ['맞춤 진단 받기', '사례·비용 확인', '1:1 상담 방향 잡기']).slice(0, 4);
+      var opts = (Array.isArray(qq.options) && qq.options.length ? qq.options : ['맞춤 진단 받기', '사례·비용 확인', '1:1 상담 방향 잡기']).slice(0, 5);
       return {
         id: 'q_qualify_1',
         type: '객관식 선택',
@@ -11096,9 +11104,12 @@
       };
     };
 
+    var hasExplicitCoreQual = !!(qq && qq.question && Array.isArray(qq.options) && qq.options.length >= 2);
     var rawFormQs = Array.isArray(inT3.questions) && inT3.questions.length
       ? inT3.questions
-      : (Array.isArray(legT3Form.questions) && legT3Form.questions.length ? legT3Form.questions : [buildDefaultQualQuestion()]);
+      : (hasExplicitCoreQual
+          ? [buildDefaultQualQuestion()]
+          : (Array.isArray(legT3Form.questions) && legT3Form.questions.length ? legT3Form.questions : [buildDefaultQualQuestion()]));
 
     var normFormQs = rawFormQs.map(function (q, qi) {
       if (!q || typeof q !== 'object') return null;

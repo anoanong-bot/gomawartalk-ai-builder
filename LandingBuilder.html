@@ -9,17 +9,17 @@
 <link rel="stylesheet" crossorigin="anonymous" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 
 <!-- 외부 라이브러리: vendor/ 로컬 번들 (file:// 더블클릭 + 오프라인에서도 100% 동작, CORS 없음) -->
-<script src="vendor/html2canvas.min.js"></script>
-<script src="vendor/jszip.min.js"></script>
+<script src="vendor/html2canvas.min.js?v=9.5"></script>
+<script src="vendor/jszip.min.js?v=9.5"></script>
 
 <!-- 범용 엔진 2종 (일반 <script src>, window 전역 등록) -->
-<script src="engines/ImageCapturer.js?v=5.2.5"></script>
-<script src="engines/RagInterviewEngine.js?v=5.2.5"></script>
+<script src="engines/ImageCapturer.js?v=9.5"></script>
+<script src="engines/RagInterviewEngine.js?v=9.5"></script>
 
 <!-- 고마워톡 전용 데이터 카트리지 3종 (window 전역 등록) -->
-<script src="data/GomawartalkManual.js"></script>
-<script src="data/AlimtalkTemplates.js"></script>
-<script src="data/IndustryPresets.js"></script>
+<script src="data/GomawartalkManual.js?v=9.5"></script>
+<script src="data/AlimtalkTemplates.js?v=9.5"></script>
+<script src="data/IndustryPresets.js?v=9.5"></script>
 
 <style>
 :root{
@@ -1499,7 +1499,7 @@ body.embed-partner-preview .a5-t1-thumb-prompt-box{display:none!important}
   <div class="nav-row-primary">
     <div class="nav-left">
       <div class="brand">
-        <span class="brand-mark">🎯</span>고마워톡 조종석 <small>V9.4</small>
+        <span class="brand-mark">🎯</span>고마워톡 조종석 <small>V9.5</small>
       </div>
       <button type="button" class="side-toggle-btn" id="btn-toggle-sidebar" data-act="toggle-sidebar" aria-expanded="true" title="좌측 패널 접기/펼치기 (Ctrl + \)">◀ 패널 접기</button>
       <div class="menus">
@@ -1519,7 +1519,7 @@ body.embed-partner-preview .a5-t1-thumb-prompt-box{display:none!important}
     </div>
   </div>
   <div class="nav-row-secondary">
-    <span class="nav-secondary-hint">🚀 V9.4 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링</span>
+    <span class="nav-secondary-hint">🚀 V9.5 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링</span>
     <div class="nav-right">
       <button class="nbtn" id="btn-ai-cfg" data-act="ai-cfg-open" title="로컬 Gemini API Key 또는 Backend Proxy 설정 (인터뷰 봇과 자동 공유)">🔑 AI 엔진</button>
       <button class="wz-pill" id="nav-wz" title="모바일 웹진 사용 ON/OFF"><i></i><span id="nav-wz-text">웹진 OFF</span></button>
@@ -8502,7 +8502,7 @@ function buildGeminiMasterBriefing(stateOpt, tabIdOpt) {
   const adminTabKey = ADMIN_TAB_SCOPE_MAP[resolvedTab.adminTab] ? resolvedTab.adminTab : 'admin_tab1_basic';
   const legacyTabId = (tabIdOpt && TAB_SCOPE_MAP[tabIdOpt]) ? tabIdOpt : resolvedTab.legacyTab;
   const activeScope = adminTabKey;
-  const headerLine = '[GOMAWARTALK_COCKPIT_SPEC: V9.4 | SCHEMA: gmt-hitl-v5.2 | ACTIVE_TAB: ' + activeScope + ' | MODE: full]';
+  const headerLine = '[GOMAWARTALK_COCKPIT_SPEC: V9.5 | SCHEMA: gmt-hitl-v5.2 | ACTIVE_TAB: ' + activeScope + ' | MODE: full]';
   if (!st) return headerLine;
 
   ensureAdmin5State(st);
@@ -8613,7 +8613,7 @@ function buildGeminiMasterBriefing(stateOpt, tabIdOpt) {
 
   lines.push(
     '',
-    '## 3. 고마워톡 매뉴얼 하드 규격 & AI 디렉터 응답 가드 (V9.4)',
+    '## 3. 고마워톡 매뉴얼 하드 규격 & AI 디렉터 응답 가드 (V9.5)',
     ...(tabSpecRulesMap[adminTabKey] || []),
     '- [이미지 생성 절대 금지] 내부에 prompt_ko 필드가 있더라도 절대 이미지를 생성하지 말고, 반드시 현재 단일 탭 전체 JSON(mode: "full")과 텍스트로만 응답하세요.',
     '- [금지어 엄수] 카카오 알림톡 정기 소식지 금지어 및 하드코딩 색상어 사용 금지.',
@@ -9514,7 +9514,8 @@ function renderAll() { renderBrand(); renderSidebar(); renderPersuasionStyleBar(
 /* ═══════════════ V2.3-4 유료 등급 검수 요약 & 고객 1회 수정메모 포스트잇 ═══════════════ */
 function normalizePaidTier(raw) {
   const s = String(raw == null ? '' : raw).trim().toLowerCase();
-  if (s === 'pro') return 'Pro';
+  if (s === 'operator' || s.includes('운영자') || s.includes('admin')) return 'OPERATOR';
+  if (s === 'pro' || s.startsWith('pro(') || s.startsWith('pro/') || s.startsWith('pro ')) return 'Pro';
   if (s === 'starter') return 'Starter';
   return '';
 }
@@ -9655,9 +9656,11 @@ function renderQaPostItBanner() {
   const checked = isMemoChecked(fileId);
   const flags = computeRedFlags();
 
-  const tierBadgeHtml = tier === 'Pro'
-    ? '<span class="ibadge pro">👑 Pro · 영업일 1일 패스트트랙</span>'
-    : '<span class="ibadge starter">⭐ Starter · 영업일 3일 이내</span>';
+  const tierBadgeHtml = tier === 'OPERATOR'
+    ? '<span class="ibadge pro">🛡️ 운영자 · 무제한</span>'
+    : (tier === 'Pro'
+      ? '<span class="ibadge pro">👑 Pro · 영업일 1일 패스트트랙</span>'
+      : '<span class="ibadge starter">⭐ Starter · 영업일 3일 이내</span>');
   const statusBadgeHtml = buildCockpitStatusBadgeHtml(confirmStatus, !!(meta && meta.settingConfirmed === true));
 
   const flagPillsHtml =
@@ -11232,9 +11235,11 @@ function renderPaidIntakeList(items) {
     const tier = normalizePaidTier(f.tier) || 'Starter';
     const status = String(f.confirmStatus || '미확인').trim();
     const { isEditMemo, displayMemo } = classifyQaMemo(f);
-    const tierBadge = tier === 'Pro'
-      ? '<span class="ibadge pro">👑 Pro</span>'
-      : '<span class="ibadge starter">⭐ Starter</span>';
+    const tierBadge = tier === 'OPERATOR'
+      ? '<span class="ibadge pro">🛡️ 운영자 · 무제한</span>'
+      : (tier === 'Pro'
+        ? '<span class="ibadge pro">👑 Pro</span>'
+        : '<span class="ibadge starter">⭐ Starter</span>');
     const roleBadge = (tier === 'Pro' && f.role === '관리자')
       ? '<span class="ibadge wait">↳ 관리자</span>'
       : '';
@@ -11483,8 +11488,8 @@ async function loadIntake(id) {
     const data = await res.json();
     S = stateFromData(data, null);
     const resolvedTier = normalizePaidTier((rowMeta && rowMeta.tier) || (data && data.partner_info && data.partner_info.tier)) || 'Starter';
-    S.partner.current_plan = resolvedTier === 'Pro' ? 'PRO' : 'STARTER';
-    S.partner.pro_upgrade_requested = (resolvedTier === 'Pro');
+    S.partner.current_plan = (resolvedTier === 'Pro' || resolvedTier === 'OPERATOR') ? 'PRO' : 'STARTER';
+    S.partner.pro_upgrade_requested = (resolvedTier === 'Pro' || resolvedTier === 'OPERATOR');
     ACTIVE_QA_META = {
       fileId: latestFileId,
       tier: resolvedTier,

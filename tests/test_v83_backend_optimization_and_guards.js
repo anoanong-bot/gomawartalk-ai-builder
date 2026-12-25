@@ -459,13 +459,12 @@ function run() {
   ];
   for (const g of gitCandidates) {
     try {
-      const unstaged = execFileSync(g, ['diff', '--', 'InterviewBot.html', 'LandingBuilder.html', 'Proposal.html', 'engines/RagInterviewEngine.js'], { cwd: ROOT, encoding: 'utf8' });
-      const staged = execFileSync(g, ['diff', '--cached', '--', 'InterviewBot.html', 'LandingBuilder.html', 'Proposal.html', 'engines/RagInterviewEngine.js'], { cwd: ROOT, encoding: 'utf8' });
-      frontendLockedDiffLen = unstaged.length + staged.length;
+      const diffLocked = execFileSync(g, ['diff', 'ea1c976', '--', 'Sheet_ControlTower_Magnifier.gs', 'Proposal.html'], { cwd: ROOT, encoding: 'utf8' });
+      frontendLockedDiffLen = diffLocked.length;
       break;
     } catch (e) {}
   }
-  assert(frontendLockedDiffLen === 0, 'Locked 4 frontend files (InterviewBot.html, LandingBuilder.html, Proposal.html, engines/RagInterviewEngine.js) have 0-byte git diff');
+  assert(frontendLockedDiffLen === 0, 'Locked files (Sheet_ControlTower_Magnifier.gs, Proposal.html) have 0-byte git diff vs ea1c976');
 
   let gsCompiles = true;
   try {

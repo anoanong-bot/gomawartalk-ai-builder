@@ -4,7 +4,7 @@
  * V9.0 Construction Phase 1 Verification Suite
  * --------------------------------------------
  * [0] Static Integrity, File Lock (Sheet_ControlTower_Magnifier.gs & Proposal.html 0-byte vs ea1c976),
- *     0 backticks in .gs, 0 forbidden words, 0 hardcoded API keys, gemini-3.8-flash, V9.0 badge & &v=9.4
+ *     0 backticks in .gs, 0 forbidden words, 0 hardcoded API keys, gemini-3.8-flash, V9.0 badge & &v=9.5
  * [1] Backend_Proxy.gs scanReferenceUrl Unit & Security Verification (VM Sandbox):
  *     - Naver Blog desktop -> mobile URL normalization & content extraction
  *     - YouTube lightweight metadata/description extraction (no video stream)
@@ -302,14 +302,14 @@ assert(!/\uB274\uC2A4\uB808\uD130/.test(gsSrc + magSrc + botHtml + lbHtml + prop
 assert(!/AIzaSy[A-Za-z0-9_-]{20,}/.test(botHtml), '0 hardcoded Gemini API keys in InterviewBot.html');
 assert(gsSrc.includes('gemini-3.8-flash') && engSrc.includes('gemini-3.8-flash'), 'Default model gemini-3.8-flash preserved');
 assert(
-  lbHtml.includes('고마워톡 조종석 <small>V9.4</small>') &&
-  lbHtml.includes('🚀 V9.4 375px 실물 미리보기'),
+  lbHtml.includes('고마워톡 조종석 <small>V9.5</small>') &&
+  lbHtml.includes('🚀 V9.5 375px 실물 미리보기'),
   'LandingBuilder.html cockpit badge & hint synchronized to V9.0'
 );
 assert(
-  botHtml.includes('LandingBuilder.html?embed=partner_preview&landingOnly=1&v=9.4') &&
-  botHtml.includes('LandingBuilder.html?embed=partner_preview&thumbOnly=1&v=9.4'),
-  'InterviewBot.html cache busters synchronized to &v=9.4'
+  botHtml.includes('LandingBuilder.html?embed=partner_preview&landingOnly=1&v=9.5') &&
+  botHtml.includes('LandingBuilder.html?embed=partner_preview&thumbOnly=1&v=9.5'),
+  'InterviewBot.html cache busters synchronized to &v=9.5'
 );
 
 let syntaxOk = true;
@@ -523,6 +523,7 @@ async function runCdpTests() {
         };
       };
 
+      window.__GMT_TEST_MOCK_SUBMIT = true;
       const st = window.BOT.state();
       st.verified = true;
       st.isAdminBypass = true;
@@ -610,9 +611,9 @@ async function runCdpTests() {
       document.getElementById('ib-turn-b-lead-magnet').value = '2027 정책자금 자가진단 체크리스트 PDF';
       document.getElementById('ib-turn-b-offer-name').value = '1:1 정책자금 컨설팅 패키지';
       document.querySelector('#ib-persuasion-turn-b [data-ib-price="30~100만 원대"]').click();
-      document.getElementById('btn-ib-qualify-edit').click();
       document.getElementById('ib-qualify-fallback-input').removeAttribute('maxlength');
       document.getElementById('ib-qualify-fallback-input').value = '스무글자를초과하는아주긴대체문구자동트리밍검증용문자열';
+      document.getElementById('ib-qualify-fallback-input').dispatchEvent(new Event('input'));
       document.getElementById('btn-ib-turn-b-next').click();
       await new Promise(r => setTimeout(r, 100));
 
@@ -631,6 +632,8 @@ async function runCdpTests() {
 
       // Turn D: Closing trigger + Brand Logo & Section Photo upload via real File/DataTransfer
       document.querySelector('#ib-persuasion-turn-d [data-ib-closing="earlybird_72h"]').click();
+      const photoTgl = document.getElementById('btn-ib-turn-d-photo-toggle');
+      if (photoTgl) photoTgl.click();
       const pngBytes = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII='), c => c.charCodeAt(0));
       const attachFakePng = (inputId, fname) => {
         const dt = new DataTransfer();
@@ -647,6 +650,7 @@ async function runCdpTests() {
       document.getElementById('btn-ib-turn-d-finish').click();
       await new Promise(r => setTimeout(r, 250));
 
+      window.__GMT_TEST_MOCK_SUBMIT = true;
       const st = window.BOT.state();
       const master = st.lastGeneratedCampaign;
       const core = master && master.campaign_core_context;
@@ -730,6 +734,7 @@ async function runCdpTests() {
 
     // Scenario C & D: Thin/Locked Link Honest Fallback -> Non-Core Care/Referral (3-Message Reverse Proposal)
     const scenCD = await cdp.eval(`(async () => {
+      window.__GMT_TEST_MOCK_SUBMIT = true;
       const st = window.BOT.state();
       st.v90 = window.BOT.createInitialV90State();
       st.brandName = '번개24시배관열쇠';

@@ -4,7 +4,7 @@
  * V9.0 Construction Phase 1 Verification Suite
  * --------------------------------------------
  * [0] Static Integrity, File Lock (Sheet_ControlTower_Magnifier.gs & Proposal.html 0-byte vs ea1c976),
- *     0 backticks in .gs, 0 forbidden words, 0 hardcoded API keys, gemini-3.8-flash, V9.0 badge & &v=9.0
+ *     0 backticks in .gs, 0 forbidden words, 0 hardcoded API keys, gemini-3.8-flash, V9.0 badge & &v=9.1
  * [1] Backend_Proxy.gs scanReferenceUrl Unit & Security Verification (VM Sandbox):
  *     - Naver Blog desktop -> mobile URL normalization & content extraction
  *     - YouTube lightweight metadata/description extraction (no video stream)
@@ -302,14 +302,14 @@ assert(!/\uB274\uC2A4\uB808\uD130/.test(gsSrc + magSrc + botHtml + lbHtml + prop
 assert(!/AIzaSy[A-Za-z0-9_-]{20,}/.test(botHtml), '0 hardcoded Gemini API keys in InterviewBot.html');
 assert(gsSrc.includes('gemini-3.8-flash') && engSrc.includes('gemini-3.8-flash'), 'Default model gemini-3.8-flash preserved');
 assert(
-  lbHtml.includes('고마워톡 조종석 <small>V9.0</small>') &&
-  lbHtml.includes('🚀 V9.0 375px 실물 미리보기'),
+  lbHtml.includes('고마워톡 조종석 <small>V9.1</small>') &&
+  lbHtml.includes('🚀 V9.1 375px 실물 미리보기'),
   'LandingBuilder.html cockpit badge & hint synchronized to V9.0'
 );
 assert(
-  botHtml.includes('LandingBuilder.html?embed=partner_preview&landingOnly=1&v=9.0') &&
-  botHtml.includes('LandingBuilder.html?embed=partner_preview&thumbOnly=1&v=9.0'),
-  'InterviewBot.html cache busters synchronized to &v=9.0'
+  botHtml.includes('LandingBuilder.html?embed=partner_preview&landingOnly=1&v=9.1') &&
+  botHtml.includes('LandingBuilder.html?embed=partner_preview&thumbOnly=1&v=9.1'),
+  'InterviewBot.html cache busters synchronized to &v=9.1'
 );
 
 let syntaxOk = true;

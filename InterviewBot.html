@@ -23164,7 +23164,7 @@ function formatPartnerTimingLabel(timingRaw, scope, idx) {
 function ensurePartnerPreviewIframeMounted() {
   const iframe = $('#pe-landing-mirror-iframe');
   if (!iframe) return null;
-  const targetSrc = 'LandingBuilder.html?embed=partner_preview&landingOnly=1&v=9.0';
+  const targetSrc = 'LandingBuilder.html?embed=partner_preview&landingOnly=1&v=9.1';
   const curSrc = iframe.getAttribute('src') || '';
   if (!iframe._peLoadBound) {
     iframe._peLoadBound = true;
@@ -23174,7 +23174,7 @@ function ensurePartnerPreviewIframeMounted() {
       sendInlineEditMode();
     };
   }
-  if (!curSrc || curSrc.indexOf('embed=partner_preview') === -1 || curSrc.indexOf('v=9.0') === -1) {
+  if (!curSrc || curSrc.indexOf('embed=partner_preview') === -1 || curSrc.indexOf('v=9.1') === -1) {
     ST.selfEdit.mirrorReady = false;
     iframe.setAttribute('src', targetSrc);
   }
@@ -24633,10 +24633,10 @@ function renderPartnerStepInflow(liveCampaign) {
     btn.setAttribute('aria-selected', on ? 'true' : 'false');
   });
 
-  // 조종석 실제 500×280 #thumb 미러링 iframe 마크업 (V9.0 캐시 버스터 &v=9.0 + 순정 직각 밀착)
+  // 조종석 실제 500×280 #thumb 미러링 iframe 마크업 (V9.1 캐시 버스터 &v=9.1 + 순정 직각 밀착)
   const thumbMirrorHtml =
     '<div class="pe-thumb-mirror-box" data-thumb-mirror="1">' +
-      '<iframe id="pe-thumb-mirror-iframe" class="pe-thumb-mirror-iframe" src="LandingBuilder.html?embed=partner_preview&thumbOnly=1&v=9.0" scrolling="no" title="조종석 실물 썸네일 미리보기"></iframe>' +
+      '<iframe id="pe-thumb-mirror-iframe" class="pe-thumb-mirror-iframe" src="LandingBuilder.html?embed=partner_preview&thumbOnly=1&v=9.1" scrolling="no" title="조종석 실물 썸네일 미리보기"></iframe>' +
     '</div>';
 
   const prevCh = stage.dataset ? stage.dataset.renderedChannel : '';
@@ -27588,6 +27588,9 @@ async function openPartnerSelfEditorByFileId(fileId, opts) {
       throw new Error((res && res.error) || '캠페인을 불러오지 못했어요.');
     }
     const loadedCampaign = JSON.parse(JSON.stringify(res.campaign || {}));
+    if (Engine && typeof Engine.syncAdmin5TabsWithLegacyPayload === 'function') {
+      Engine.syncAdmin5TabsWithLegacyPayload(loadedCampaign);
+    }
     ST.selfEdit.campaign = loadedCampaign;
     ST.selfEdit.originalDraft = JSON.parse(JSON.stringify(loadedCampaign));
     ST.selfEdit.initialState = JSON.parse(JSON.stringify(loadedCampaign));
@@ -30365,7 +30368,10 @@ function openGeneratedCampaignInSelfEdit(master) {
   goStage('self-edit');
 
   const cloned = JSON.parse(JSON.stringify(master));
-  ST.selfEdit.fileId = String(ST.selfEdit.fileId || ('local_v90_' + Date.now()));
+  if (Engine && typeof Engine.syncAdmin5TabsWithLegacyPayload === 'function') {
+    Engine.syncAdmin5TabsWithLegacyPayload(cloned);
+  }
+  ST.selfEdit.fileId = String(ST.selfEdit.fileId || ('local_v91_' + Date.now()));
   ST.selfEdit.campaign = cloned;
   ST.selfEdit.originalDraft = JSON.parse(JSON.stringify(cloned));
   ST.selfEdit.initialState = JSON.parse(JSON.stringify(cloned));
@@ -30397,6 +30403,89 @@ function openGeneratedCampaignInSelfEdit(master) {
   return true;
 }
 
+function buildV91GenerationContext(coreCtxOverride) {
+  syncLandingPhotosToBrandAssets();
+  const coreCtx = coreCtxOverride || buildCurrentCampaignCoreContext();
+  return {
+    mode: getAiMode(),
+    proxyUrl: getProxyUrl(),
+    token: ST.partnerToken || ST.userToken,
+    skipImageGen: true,
+    useV91HighConvertingSeries: true,
+    sectorId: ST.sectorId,
+    subIndustry: toCleanDisplayText(ST.subIndustry, ''),
+    brandName: toCleanDisplayText(ST.brandName, ''),
+    customScenarioInput: toCleanDisplayText(ST.customScenarioInput, ''),
+    customScenarioData: ST.customScenarioData,
+    flowId: ST.flowId,
+    phaseAConcept: ST.phaseAConcept,
+    brainBriefing: ST.brainBriefing,
+    landingStyle: (ST.tabs5Drafts && ST.tabs5Drafts.tab1_landing && ST.tabs5Drafts.tab1_landing.landing_style) || ST.landingStyle || (ST.phaseAConcept && ST.phaseAConcept.landingStyle) || (ST.brainBriefing && (ST.brainBriefing.selectedLandingStyle || ST.brainBriefing.recommendedLandingStyle)) || '',
+    landingStyleSelectedByPartner: !!(ST.landingStyleSelectedByPartner || (ST.tabs5Drafts && ST.tabs5Drafts.tab1_landing && ST.tabs5Drafts.tab1_landing.landing_style)),
+    profilePhotoMode: (ST.tabs5Drafts && ST.tabs5Drafts.tab1_landing && ST.tabs5Drafts.tab1_landing.profile_photo_mode) || 'space_ai',
+    category6: toCleanDisplayText((ST.phaseAConcept && ST.phaseAConcept.category6) || (ST.brainBriefing && ST.brainBriefing.category6), ''),
+    conversionGoal: toCleanDisplayText((ST.phaseAConcept && ST.phaseAConcept.conversionGoal) || (ST.brainBriefing && ST.brainBriefing.conversionGoal), ''),
+    rawInterviewLog: Array.isArray(ST.rawInterviewLog) ? ST.rawInterviewLog.slice() : [],
+    tabs5Drafts: ST.tabs5Drafts || createEmptyTabs5Drafts(),
+    campaignCoreContext: coreCtx,
+    confirmedScanSummary: (ST.v90 && ST.v90.confirmedScanSummary) || '',
+    userEditedQ: ST.userEditedQ || {},
+    refinedCategory: toCleanDisplayText((ST.phaseAConcept && ST.phaseAConcept.refinedCategory) || ST.subIndustry, ''),
+    targetAudience: toCleanDisplayText(ST.phaseAConcept && ST.phaseAConcept.targetAudience, ''),
+    targetPainPoint: toCleanDisplayText(ST.phaseAConcept && ST.phaseAConcept.targetPainPoint, ''),
+    coreOffer: toCleanDisplayText(ST.phaseAConcept && ST.phaseAConcept.coreOffer, ''),
+    conceptSummary: toCleanDisplayText(ST.phaseAConcept && ST.phaseAConcept.conceptSummary, ''),
+    keyPillars: Array.isArray(ST.phaseAConcept && ST.phaseAConcept.keyPillars) ? ST.phaseAConcept.keyPillars.slice(0, 6) : [],
+    answers: normalizeAnswersMap(ST.answers),
+    skipFormQuestion: ST.skipFormQuestion,
+    intervalConfig: ST.intervalConfig,
+    dateReservation: ST.dateReservation,
+    followUpEnabled: ST.followUpEnabled,
+    followUpSeries: Array.isArray(ST.followUpSeries) ? ST.followUpSeries.slice(0, 3) : [],
+    scheduledEnabled: ST.scheduledEnabled,
+    scheduledSeries: Array.isArray(ST.scheduledSeries) ? ST.scheduledSeries.slice(0, 3) : [],
+    pinnedConsultNotes: ST.pinnedConsultNotes.map(x => toCleanDisplayText(x, '')).filter(Boolean),
+    partner: Object.assign({}, ST.partnerInfo, { businessName: toCleanDisplayText(ST.brandName, ''), channel_name: toCleanDisplayText(ST.brandName, '') }),
+    brandAssets: {
+      logoBase64: ST.brandAssets.logoBase64,
+      colorThemeId: ST.brandAssets.colorThemeId,
+      colorThemeLabel: ST.brandAssets.colorThemeLabel,
+      primaryColor: ST.brandAssets.primaryColor,
+      secondaryColor: ST.brandAssets.secondaryColor,
+      photos: ST.brandAssets.photos.filter(Boolean),
+      photoTags: Array.isArray(ST.brandAssets.photoTags) ? ST.brandAssets.photoTags.filter((_, idx) => !!ST.brandAssets.photos[idx]) : [],
+      photoMeta: Array.isArray(ST.brandAssets.photoMeta) ? ST.brandAssets.photoMeta.slice(0, 3) : [],
+      referenceImages: Array.isArray(ST.brandAssets.referenceImages) ? ST.brandAssets.referenceImages.slice() : [],
+      photoMode: ST.brandAssets.photos.some(Boolean) ? 'uploaded' : 'ai_auto',
+      aiPhotoAuto: ST.brandAssets.photos.some(Boolean) ? (ST.brandAssets.photos.filter(Boolean).length < 3) : (ST.brandAssets.aiPhotoAuto !== false)
+    }
+  };
+}
+
+async function generateV91CampaignParallel(opts) {
+  const options = opts || {};
+  const coreCtx = buildCurrentCampaignCoreContext();
+  ST.campaignCoreContext = coreCtx;
+  ST.lastGeneratedCampaign = null;
+  const ctx = buildV91GenerationContext(coreCtx);
+  const rawMaster = await Consult.generateHighConvertingCampaignParallel(ctx, Object.assign({
+    mode: ctx.mode,
+    proxyUrl: ctx.proxyUrl,
+    token: ctx.token,
+    userToken: ST.userToken || '',
+    kakao_user_id: (ST.user && ST.user.kakao_user_id) || '',
+    deviceId: getDeviceId(),
+    tier: (ST.quota && ST.quota.tier) || ''
+  }, options));
+  const master = enrichMasterPhotoPayload(rawMaster);
+  master.campaign_core_context = coreCtx;
+  if (!master.meta) master.meta = {};
+  master.meta.campaign_core_context = coreCtx;
+  ST.lastGeneratedCampaign = master;
+  Engine.saveBridgeCampaign(master);
+  return master;
+}
+
 function completeV90PersuasionAndOpenPreview() {
   const v = ensureV90State();
   v.persuasionDone = true;
@@ -30405,6 +30494,7 @@ function completeV90PersuasionAndOpenPreview() {
 
   const coreCtx = buildCurrentCampaignCoreContext();
   ST.campaignCoreContext = coreCtx;
+  ST.lastGeneratedCampaign = null;
 
   // 기존 5대 답변 & 시리즈 데이터와 무손실 동기화
   ST.answers[1] = ST.answers[1] || [coreCtx.lead_magnet, coreCtx.core_offer && coreCtx.core_offer.name].filter(Boolean).join(' · ');
@@ -30418,8 +30508,8 @@ function completeV90PersuasionAndOpenPreview() {
     ST.followUpEnabled = true;
     ST.followUpSeries = [
       { stepOrder: 2, offsetDays: 1, cumulativeDays: 1, hour: 10, minute: 0, time24: '10:00', target: '모두', title: '만족도 체크', message: '이용하신 서비스는 만족스러우셨나요? 불편하신 점이 있다면 언제든 카톡으로 편하게 말씀해 주세요.' },
-      { stepOrder: 3, offsetDays: 14, cumulativeDays: 15, hour: 10, minute: 0, time24: '10:00', target: '모두', title: '정기 점검 알림', message: '이용하신 지 2주가 지나 정기 점검 시기를 안내해 드립니다. 필요하실 때 편하게 예약해 주세요.' },
-      { stepOrder: 4, offsetDays: 15, cumulativeDays: 30, hour: 10, minute: 0, time24: '10:00', target: '모두', title: '지인 소개·재방문 쿠폰', message: (coreCtx.closing_trigger && coreCtx.closing_trigger.label ? coreCtx.closing_trigger.label : '지인 소개·재방문 특별 쿠폰') + ' 혜택을 준비했습니다.' }
+      { stepOrder: 3, offsetDays: 7, cumulativeDays: 8, hour: 10, minute: 30, time24: '10:30', target: '모두', title: '정기 점검 알림', message: '이용하신 지 일주일이 지나 정기 점검 시기를 안내해 드립니다. 필요하실 때 편하게 예약해 주세요.' },
+      { stepOrder: 4, offsetDays: 14, cumulativeDays: 22, hour: 11, minute: 0, time24: '11:00', target: '모두', title: '지인 소개·재방문 쿠폰', message: (coreCtx.closing_trigger && coreCtx.closing_trigger.label ? coreCtx.closing_trigger.label : '지인 소개·재방문 특별 쿠폰') + ' 혜택을 준비했습니다.' }
     ];
     ST.answers[4] = buildFollowUpSummaryString();
   } else if (coreCtx.track_type === 'webinar_event' && coreCtx.event_datetime) {
@@ -30434,7 +30524,40 @@ function completeV90PersuasionAndOpenPreview() {
     ST.answers[5] = buildScheduledSummaryString();
   }
 
-  const master = window.BOT.buildCampaignMasterJson();
+  // V9.1: 실서버 라이브 AI 가용 시 앞단·뒷단 2-엔진 병렬 생성, 로컬/테스트 환경은 결정론적 4대 트랙 즉시 조립 + 규격 자동 교정
+  const canRunLiveParallel = !!(
+    Consult &&
+    typeof Consult.generateHighConvertingCampaignParallel === 'function' &&
+    typeof Consult.hasAiAvailable === 'function' &&
+    Consult.hasAiAvailable({ mode: getAiMode(), proxyUrl: getProxyUrl() }) &&
+    !(Engine && typeof Engine.isLiveAiBlockedForTest === 'function' && Engine.isLiveAiBlockedForTest())
+  );
+
+  if (canRunLiveParallel) {
+    showLoadingOverlay('앞단 랜딩·신청폼과 뒷단 고전환 메시지 시리즈를 동시에 설계하고 있어요', {
+      subject: ST.brandName || ST.subIndustry || '',
+      motion: 'pencil',
+      context: 'submit',
+      startPct: 24
+    });
+    return generateV91CampaignParallel().then(master => {
+      hideLoadingOverlay(true);
+      openGeneratedCampaignInSelfEdit(master);
+      return master;
+    }).catch(() => {
+      hideLoadingOverlay(false);
+      const fallbackMaster = enrichMasterPhotoPayload(Consult.assembleCampaign(null, buildV91GenerationContext(coreCtx)));
+      fallbackMaster.campaign_core_context = coreCtx;
+      if (!fallbackMaster.meta) fallbackMaster.meta = {};
+      fallbackMaster.meta.campaign_core_context = coreCtx;
+      ST.lastGeneratedCampaign = fallbackMaster;
+      Engine.saveBridgeCampaign(fallbackMaster);
+      openGeneratedCampaignInSelfEdit(fallbackMaster);
+      return fallbackMaster;
+    });
+  }
+
+  const master = enrichMasterPhotoPayload(Consult.assembleCampaign(null, buildV91GenerationContext(coreCtx)));
   master.campaign_core_context = coreCtx;
   if (!master.meta) master.meta = {};
   master.meta.campaign_core_context = coreCtx;
@@ -30456,6 +30579,8 @@ window.BOT = {
   resetV90LinkSummary,
   handleV90ThinFallbackSubmit,
   openV90PersuasionTurn,
+  buildV91GenerationContext,
+  generateV91CampaignParallel,
   completeV90PersuasionAndOpenPreview,
   openGeneratedCampaignInSelfEdit,
   config: PARTNER_BOT_CONFIG,

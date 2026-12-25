@@ -1448,7 +1448,7 @@ body.embed-partner-preview.is-inline-edit-skin #lc [data-pe-memo-kind]:not(.pe-i
   <div class="nav-row-primary">
     <div class="nav-left">
       <div class="brand">
-        <span class="brand-mark">🎯</span>고마워톡 조종석 <small>V9.0</small>
+        <span class="brand-mark">🎯</span>고마워톡 조종석 <small>V9.1</small>
       </div>
       <button type="button" class="side-toggle-btn" id="btn-toggle-sidebar" data-act="toggle-sidebar" aria-expanded="true" title="좌측 패널 접기/펼치기 (Ctrl + \)">◀ 패널 접기</button>
       <div class="menus">
@@ -1466,7 +1466,7 @@ body.embed-partner-preview.is-inline-edit-skin #lc [data-pe-memo-kind]:not(.pe-i
     </div>
   </div>
   <div class="nav-row-secondary">
-    <span class="nav-secondary-hint">🚀 V9.0 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링</span>
+    <span class="nav-secondary-hint">🚀 V9.1 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링</span>
     <div class="nav-right">
       <button class="nbtn" id="btn-ai-cfg" data-act="ai-cfg-open" title="로컬 Gemini API Key 또는 Backend Proxy 설정 (인터뷰 봇과 자동 공유)">🔑 AI 엔진</button>
       <button class="wz-pill" id="nav-wz" title="모바일 웹진 사용 ON/OFF"><i></i><span id="nav-wz-text">웹진 OFF</span></button>
@@ -4724,8 +4724,15 @@ function extractPartnerProfileFromCampaignData(rawInput, state) {
 }
 
 function stateFromData(rawInput, keep) {
-  const d = sanitizeAndDecomposeCampaignJson(rawInput || {});
+  let incoming = rawInput ? clone(rawInput) : {};
+  if (incoming && incoming.admin_5tabs && window.RagInterviewEngine && typeof window.RagInterviewEngine.syncAdmin5TabsWithLegacyPayload === 'function') {
+    window.RagInterviewEngine.syncAdmin5TabsWithLegacyPayload(incoming, { direction: 'admin_to_legacy' });
+  }
+  const d = sanitizeAndDecomposeCampaignJson(incoming);
   const s = blankState();
+  if (d.admin_5tabs && typeof d.admin_5tabs === 'object') s.passthrough.admin_5tabs = clone(d.admin_5tabs);
+  if (d.campaign_core_context && typeof d.campaign_core_context === 'object') s.passthrough.campaign_core_context = clone(d.campaign_core_context);
+  if (d.series_strategy_meta && typeof d.series_strategy_meta === 'object') s.passthrough.series_strategy_meta = clone(d.series_strategy_meta);
   const m = d.meta || {}, pi = d.partner_info || {}, ba = d.brand_assets || {};
   s.meta.use_webzine = !!m.use_webzine; s.meta.webzine_base_url = m.webzine_base_url || s.meta.webzine_base_url; s.meta.industry_code = (d.industry_code || pi.industry_code || m.industry_code || '');
   s.meta.file_id = String(m.file_id || '').trim();
@@ -5309,6 +5316,9 @@ function toCampaignMaster() {
     out.pinned_consult_notes = S.pinned_consult_notes.slice();
   }
   Object.keys(S.passthrough || {}).forEach(k => { out[k] = S.passthrough[k]; });
+  if (window.RagInterviewEngine && typeof window.RagInterviewEngine.syncAdmin5TabsWithLegacyPayload === 'function') {
+    window.RagInterviewEngine.syncAdmin5TabsWithLegacyPayload(out, { direction: 'legacy_to_admin' });
+  }
   return out;
 }
 

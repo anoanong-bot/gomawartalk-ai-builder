@@ -5919,6 +5919,22 @@
       }
     }
 
+    // ★ V9.1: admin_5tabs 자동 동기화 탑재 (레거시 호출 시 legacy_to_admin 무손실 승격, V9.1 고전환 모드 시 4대 트랙 빌더 + 규격 교정 + 양방향 미러링)
+    if (!ctx.skipV91AutoSync) {
+      if (ctx.useV91HighConvertingSeries === true) {
+        master.admin_5tabs = CONSULT.buildDeterministicHighConvertingSeriesFallback(coreContext, Object.assign({}, ctx, { existingMaster: master }));
+        master = CONSULT.validateAndRepairSeriesCompliance(master);
+        var smV91 = CONSULT.computeSeriesStrategyMeta(master.admin_5tabs, coreContext);
+        master.series_strategy_meta = smV91;
+        master.meta.series_strategy_meta = smV91;
+      } else {
+        CONSULT.syncAdmin5TabsWithLegacyPayload(master, { direction: 'legacy_to_admin' });
+        var smLeg = CONSULT.computeSeriesStrategyMeta(master.admin_5tabs, coreContext);
+        master.series_strategy_meta = smLeg;
+        master.meta.series_strategy_meta = smLeg;
+      }
+    }
+
     return sanitizeObject(master);
   };
 
@@ -10371,11 +10387,2570 @@
     return CONSULT.normalizeCampaignCoreContext(mergedInput, fallbackCore);
   };
 
+  /* =========================================================================
+   * V9.1 공사 2단계:
+   *  1) 고마워톡 어드민 5탭 1:1 마스터 스키마(admin_5tabs) & 레거시 양방향 동기화 어댑터
+   *  2) 고마워톡 매뉴얼 하드 규격 자동 검증·교정기(validateAndRepairSeriesCompliance)
+   *  3) 4대 트랙 고전환 메시지 아키텍처 결정론적 빌더(buildDeterministicHighConvertingSeriesFallback)
+   *  4) 앞단(탭 1~3) + 뒷단(탭 4~5) 2-엔진 병렬 AI 생성 파이프라인(generateHighConvertingCampaignParallel)
+   * ========================================================================= */
+  var V91_PRICING = {
+    PRO: { alimtalk: 6.5, ad: 18.5, brand_m_type: 25.0 },
+    STARTER: { alimtalk: 8.5, ad: 21.5, brand_m_type: 25.0 }
+  };
+  var V91_ADMIN_Q_TYPES = ['단문형', '장문형', '객관식 선택', '이메일', '전화번호'];
+  var V91_TEMPLATE_TYPES = ['public_alimtalk', 'custom_alimtalk', 'free_friendtalk', 'brand_carousel', 'brand_m_type'];
+  var V91_AD_TEMPLATE_TYPES = ['free_friendtalk', 'brand_carousel', 'brand_m_type'];
+  var V91_WEEKDAYS_KO = ['월', '화', '수', '목', '금', '토', '일'];
+  var V91_DEFAULT_FALLBACK_URL = 'https://gomawartalk.com';
+
+  function v91DeepClone(obj) {
+    try { return JSON.parse(JSON.stringify(obj)); } catch (e) { return obj; }
+  }
+
+  function v91TrimChars(str, maxLen) {
+    var clean = sanitizeText(str == null ? '' : String(str)).trim();
+    var arr = Array.from(clean);
+    if (arr.length <= maxLen) return clean;
+    return arr.slice(0, maxLen).join('').trim();
+  }
+
+  function v91ClampLineBreaks(str, maxBreaks) {
+    var s = sanitizeText(str == null ? '' : String(str)).replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+    var lines = s.split('\n');
+    if (lines.length <= maxBreaks + 1) return s;
+    var head = lines.slice(0, maxBreaks);
+    var tail = lines.slice(maxBreaks).map(function (ln) { return ln.trim(); }).filter(Boolean).join(' ');
+    return head.concat(tail ? [tail] : []).join('\n');
+  }
+
+  function v91EnsureFormGuideUrlSpacing(rawText) {
+    var s = sanitizeText(rawText == null ? '' : String(rawText));
+    if (!s) return '';
+    // URL(http:// 또는 https://) 앞뒤 공백 1칸 강제 보장 (한글·기호가 바로 붙은 경우도 분리)
+    var urlRe = /https?:\/\/[^\s"'<>()가-힣ㄱ-ㅎㅏ-ㅣ]+/g;
+    var out = '';
+    var lastIdx = 0;
+    var match;
+    while ((match = urlRe.exec(s)) !== null) {
+      var url = match[0];
+      var start = match.index;
+      var end = start + url.length;
+      var before = s.slice(lastIdx, start);
+      if (before.length > 0 && !/\s$/.test(before)) {
+        before = before + ' ';
+      } else if (out.length > 0 && before.length === 0 && !/\s$/.test(out)) {
+        before = ' ';
+      }
+      out += before + url;
+      var nextChar = s.charAt(end);
+      if (nextChar && !/\s/.test(nextChar)) {
+        out += ' ';
+      }
+      lastIdx = end;
+    }
+    out += s.slice(lastIdx);
+    return out.replace(/[ \t]{2,}/g, ' ').trim();
+  }
+
+  function v91NormalizeUrl(rawUrl, maxLen) {
+    var lim = maxLen || 140;
+    var u = String(rawUrl || '').trim();
+    if (!u) return V91_DEFAULT_FALLBACK_URL;
+    if (!/^https?:\/\//i.test(u)) {
+      if (/^www\./i.test(u) || /^[a-z0-9-]+\.[a-z]{2,}/i.test(u)) {
+        u = 'https://' + u;
+      } else {
+        u = V91_DEFAULT_FALLBACK_URL;
+      }
+    }
+    if (u.length > lim) {
+      u = u.slice(0, lim);
+    }
+    return u;
+  }
+
+  function v91MapLegacyQTypeToAdmin(rawType) {
+    var t = String(rawType || '').trim();
+    if (V91_ADMIN_Q_TYPES.indexOf(t) !== -1) return t;
+    var u = t.toUpperCase();
+    if (u === 'MULTIPLE_CHOICE' || u === 'RADIO' || u === 'CHECKBOX' || u === 'SELECT') return '객관식 선택';
+    if (u === 'PHONE' || u === 'TEL') return '전화번호';
+    if (u === 'EMAIL') return '이메일';
+    if (u === 'LONG_TEXT' || u === 'TEXTAREA') return '장문형';
+    return '단문형';
+  }
+
+  function v91MapAdminQTypeToLegacy(adminType) {
+    var t = v91MapLegacyQTypeToAdmin(adminType);
+    if (t === '객관식 선택') return 'MULTIPLE_CHOICE';
+    if (t === '전화번호') return 'PHONE';
+    if (t === '이메일') return 'EMAIL';
+    if (t === '장문형') return 'LONG_TEXT';
+    return 'SHORT_TEXT';
+  }
+
+  function v91MapLegacyTemplateToAdmin(rawTpl) {
+    var t = String(rawTpl || '').trim();
+    if (V91_TEMPLATE_TYPES.indexOf(t) !== -1) return t;
+    var u = t.toUpperCase();
+    if (u === 'CAROUSEL' || u === 'BRAND_CAROUSEL') return 'brand_carousel';
+    if (u === 'BRAND_M_TYPE' || u === 'M_TYPE') return 'brand_m_type';
+    if (u === 'FREE_FRIENDTALK' || u === 'FRIENDTALK') return 'free_friendtalk';
+    if (u === 'CUSTOM_ALIMTALK') return 'custom_alimtalk';
+    return 'public_alimtalk';
+  }
+
+  function v91MapAdminTemplateToLegacy(adminTpl) {
+    var t = v91MapLegacyTemplateToAdmin(adminTpl);
+    if (t === 'brand_carousel') return 'CAROUSEL';
+    if (t === 'brand_m_type') return 'BRAND_M_TYPE';
+    if (t === 'free_friendtalk') return 'FREE_FRIENDTALK';
+    return 'ALIMTALK';
+  }
+
+  function v91NormalizeActionItem(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    // 레거시 포맷({ action_type: 'TAG'|'SHEET', operation, target, field_name, data_type, value }) 자동 흡수
+    var target = String(raw.target || '').toLowerCase();
+    if (raw.action_type) {
+      target = String(raw.action_type).toUpperCase() === 'SHEET' ? 'sheet' : 'tag';
+    }
+    if (target !== 'tag' && target !== 'sheet') {
+      target = raw.sheet_field || raw.field_name ? 'sheet' : 'tag';
+    }
+    var rawMode = String(raw.mode || raw.operation || 'attach').toLowerCase();
+    var mode = 'attach';
+    if (rawMode === 'remove' || rawMode === 'detach' || rawMode === 'delete') mode = 'remove';
+    else if (rawMode === 'add' || rawMode === 'increment' || rawMode === 'plus') mode = 'add';
+    else mode = 'attach';
+
+    if (target === 'tag') {
+      var tagName = sanitizeText(raw.tag_name || (raw.action_type ? raw.target : '') || raw.value || '').trim();
+      if (!tagName) return null;
+      return {
+        target: 'tag',
+        mode: mode === 'remove' ? 'remove' : 'attach',
+        tag_name: v91TrimChars(tagName, 24)
+      };
+    }
+
+    var sheetField = sanitizeText(raw.sheet_field || raw.field_name || 'my.고민유형').trim();
+    if (!sheetField) sheetField = 'my.고민유형';
+    var rawVt = String(raw.value_type || raw.data_type || 'string').toLowerCase();
+    var valueType = 'string';
+    if (rawVt === 'int' || rawVt === 'integer' || rawVt === 'number') valueType = 'int';
+    else if (rawVt === 'datetime' || rawVt === 'date') valueType = 'datetime';
+    else valueType = 'string';
+
+    // 규격: 'add'는 'int' 전용!
+    if (mode === 'add' && valueType !== 'int') {
+      mode = 'attach';
+    }
+    var val = raw.value !== undefined && raw.value !== null ? raw.value : (valueType === 'int' ? 1 : '');
+    if (valueType === 'int') {
+      var num = Number(val);
+      val = isFinite(num) ? Math.round(num) : 1;
+    } else {
+      val = sanitizeText(val).trim();
+    }
+    return {
+      target: 'sheet',
+      mode: mode,
+      sheet_field: sheetField,
+      value_type: valueType,
+      value: val
+    };
+  }
+
+  function v91NormalizeActionsList(list) {
+    if (!Array.isArray(list)) return [];
+    var out = [];
+    for (var i = 0; i < list.length && out.length < 5; i++) {
+      var norm = v91NormalizeActionItem(list[i]);
+      if (norm) out.push(norm);
+    }
+    return out;
+  }
+
+  function v91ConvertActionsToLegacyAfterSave(actions) {
+    return v91NormalizeActionsList(actions).map(function (a) {
+      if (a.target === 'tag') {
+        return {
+          action_type: 'TAG',
+          operation: a.mode === 'remove' ? 'REMOVE' : 'ATTACH',
+          target: a.tag_name
+        };
+      }
+      return {
+        action_type: 'SHEET',
+        data_type: a.value_type === 'int' ? 'INTEGER' : (a.value_type === 'datetime' ? 'DATETIME' : 'STRING'),
+        operation: a.mode === 'add' ? 'ADD' : (a.mode === 'remove' ? 'REMOVE' : 'SET'),
+        field_name: a.sheet_field,
+        value: a.value
+      };
+    });
+  }
+
+  function v91NormalizeConditionRule(r) {
+    if (!r || typeof r !== 'object') return null;
+    var src = String(r.source || 'tag').toLowerCase();
+    if (src !== 'tag' && src !== 'sheet' && src !== 'group') src = 'tag';
+    var key = sanitizeText(r.key || '').trim();
+    if (!key) return null;
+    var validOps = ['includes', 'not_includes', '=', '!=', '>=', '<='];
+    var op = validOps.indexOf(String(r.op || 'includes')) !== -1 ? String(r.op) : 'includes';
+    var out = { source: src, key: key, op: op };
+    if (r.value !== undefined && r.value !== null && r.value !== '') {
+      out.value = (typeof r.value === 'number') ? r.value : sanitizeText(r.value);
+    }
+    if (src === 'group' && Array.isArray(r.rules)) {
+      out.rules = r.rules.map(v91NormalizeConditionRule).filter(Boolean);
+    }
+    return out;
+  }
+
+  function v91FormatConditionSummaryKo(cond) {
+    if (!cond || cond.type === 'all') return '모두 (전체 신청자)';
+    var ruleDescs = (Array.isArray(cond.rules) ? cond.rules : []).map(function (r) {
+      if (r.source === 'group') {
+        var inner = Array.isArray(r.rules) && r.rules.length
+          ? r.rules.map(function (ir) { return ir.key; }).join(' ' + (r.key || 'OR') + ' ')
+          : String(r.value || r.key || '');
+        return '(' + inner + ') ' + (r.op === 'not_includes' ? '미포함' : '포함');
+      }
+      if (r.source === 'tag') {
+        return '[' + r.key + '] ' + (r.op === 'not_includes' ? '미포함' : '포함');
+      }
+      return r.key + ' ' + r.op + ' ' + (r.value !== undefined ? r.value : '');
+    });
+    if (cond.type === 'remaining_all') {
+      return ruleDescs.length ? ('나머지 모두 (' + ruleDescs.join(' ' + (cond.operator || 'AND') + ' ') + ')') : '나머지 모두';
+    }
+    return ruleDescs.join(' ' + (cond.operator || 'AND') + ' ') || '조건 충족 고객';
+  }
+
+  function v91NormalizeCondition(rawCond) {
+    if (!rawCond || typeof rawCond !== 'object') {
+      return { type: 'all', operator: 'AND', rules: [], summary_ko: '모두 (전체 신청자)' };
+    }
+    var type = String(rawCond.type || 'all').trim();
+    if (type !== 'all' && type !== 'remaining_all' && type !== 'filter') type = 'all';
+    var operator = String(rawCond.operator || 'AND').toUpperCase() === 'OR' ? 'OR' : 'AND';
+    var rules = Array.isArray(rawCond.rules) ? rawCond.rules.map(v91NormalizeConditionRule).filter(Boolean) : [];
+    var out = { type: type, operator: operator, rules: rules };
+    out.summary_ko = sanitizeText(rawCond.summary_ko || v91FormatConditionSummaryKo(out));
+    return out;
+  }
+
+  function v91ParseDatetimeParts(dtStr) {
+    var m = String(dtStr || '').trim().match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})(?:[T\s]+(\d{1,2}):(\d{2}))?/);
+    if (!m) return { y: 2027, mo: 1, d: 20, h: 20, mi: 0 };
+    return {
+      y: parseInt(m[1], 10) || 2027,
+      mo: Math.max(1, Math.min(12, parseInt(m[2], 10) || 1)),
+      d: Math.max(1, Math.min(31, parseInt(m[3], 10) || 1)),
+      h: m[4] !== undefined ? Math.max(0, Math.min(23, parseInt(m[4], 10) || 0)) : 20,
+      mi: m[5] !== undefined ? Math.max(0, Math.min(59, parseInt(m[5], 10) || 0)) : 0
+    };
+  }
+
+  function v91FormatUtcParts(dt) {
+    var p2 = function (n) { return String(n).padStart(2, '0'); };
+    return dt.getUTCFullYear() + '-' + p2(dt.getUTCMonth() + 1) + '-' + p2(dt.getUTCDate()) + ' ' + p2(dt.getUTCHours()) + ':' + p2(dt.getUTCMinutes());
+  }
+
+  function v91ShiftDatetime(baseDtStr, deltaDays, opts) {
+    opts = opts || {};
+    var p = v91ParseDatetimeParts(baseDtStr);
+    var ms = Date.UTC(p.y, p.mo - 1, p.d, p.h, p.mi, 0);
+    if (deltaDays) ms += Number(deltaDays) * 86400000;
+    if (opts.deltaMinutes) ms += Number(opts.deltaMinutes) * 60000;
+    var next = new Date(ms);
+    if (opts.overrideTime) {
+      var tm = String(opts.overrideTime).match(/^(\d{1,2}):(\d{2})$/);
+      if (tm) {
+        next.setUTCHours(Math.max(0, Math.min(23, parseInt(tm[1], 10) || 0)), Math.max(0, Math.min(59, parseInt(tm[2], 10) || 0)), 0, 0);
+      }
+    }
+    return v91FormatUtcParts(next);
+  }
+
+  function v91ParseTimeMinutes(timeStr) {
+    var m = String(timeStr || '').trim().match(/(\d{1,2}):(\d{2})/);
+    if (!m) return null;
+    var hh = parseInt(m[1], 10);
+    var mi = parseInt(m[2], 10);
+    if (!isFinite(hh) || !isFinite(mi) || hh < 0 || hh > 23 || mi < 0 || mi > 59) return null;
+    return hh * 60 + mi;
+  }
+
+  function v91ClampAdTime(timeStr) {
+    var mins = v91ParseTimeMinutes(timeStr);
+    if (mins === null) return { time: '10:00', repaired: false };
+    if (mins < 480) return { time: '09:00', repaired: true, reason: 'before_0800' };
+    if (mins > 1230) return { time: '19:30', repaired: true, reason: 'after_2030' };
+    var p2 = function (n) { return String(n).padStart(2, '0'); };
+    return { time: p2(Math.floor(mins / 60)) + ':' + p2(mins % 60), repaired: false };
+  }
+
+  function v91ExtractSheetVarKeys(text) {
+    var keys = [];
+    var s = String(text || '');
+    var re = /#\{@([^}]+)\}/g;
+    var m;
+    while ((m = re.exec(s)) !== null) {
+      var k = String(m[1] || '').trim();
+      if (k && keys.indexOf(k) === -1) keys.push(k);
+    }
+    return keys;
+  }
+
+  function v91SanitizeAlimtalkText(str, fallbackTopic) {
+    var s = stripAlimtalkPromoCopy(str, fallbackTopic);
+    if (!s) return '';
+    // 알림톡 정보성 준수 추가 정화 (할인·특가·쿠폰·프로모션·이벤트 등 광고 표현 제거)
+    s = s
+      .replace(/(?:초특가|파격\s*할인|타임세일|한정\s*특가|얼리버드\s*특가|특별\s*할인|할인\s*혜택|프로모션)/gi, '맞춤 안내')
+      .replace(/(?:할인\s*쿠폰|재방문\s*쿠폰|지인\s*소개\s*쿠폰|카톡\s*쿠폰|쿠폰|할인권)/gi, '전용 안내')
+      .replace(/\d+\s*(?:%|원|천원|만원)\s*할인/gi, '맞춤 구성 안내')
+      .replace(/\uBCF4\uB77C\uC0C9\s*/g, '')
+      .replace(/[ \t]{2,}/g, ' ')
+      .trim();
+    return sanitizeText(s);
+  }
+
+  function v91NormalizeButton(rawBtn, templateType) {
+    if (!rawBtn || typeof rawBtn !== 'object') return null;
+    var lbl = sanitizeText(rawBtn.label || rawBtn.name || '자세히 보기').trim() || '자세히 보기';
+    var rawLt = String(rawBtn.link_type || 'web_link').trim();
+    var linkType = 'web_link';
+    if (rawLt === 'youtube_app' || rawBtn.youtube_app === true) linkType = 'youtube_app';
+    else if (rawLt === 'kakao_coupon' || rawBtn.kakao_coupon === true) linkType = 'kakao_coupon';
+    else linkType = 'web_link';
+
+    return {
+      label: v91TrimChars(lbl, templateType === 'brand_carousel' ? 8 : 14),
+      link_type: linkType,
+      url: v91NormalizeUrl(rawBtn.url || rawBtn.button_url || V91_DEFAULT_FALLBACK_URL, 140),
+      button_actions: v91NormalizeActionsList(rawBtn.button_actions || rawBtn.actions || [])
+    };
+  }
+
+  function v91NormalizeCarouselCard(rawCard, idx, brandName, fallbackPool) {
+    var c = (rawCard && typeof rawCard === 'object') ? rawCard : {};
+    var poolItem = (Array.isArray(fallbackPool) && fallbackPool.length) ? fallbackPool[idx % fallbackPool.length] : null;
+    var imgUrl = c.image_url || c.image || c.image_base64 || (poolItem && poolItem.data_url) || null;
+    var headerRaw = sanitizeText(c.header || c.header_20chars || c.title || ((brandName || '맞춤') + ' 핵심 안내 ' + (idx + 1))).replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
+    var bodyRaw = sanitizeText(c.body || c.body_180chars || c.desc || '핵심 구성과 실제 사례를 한눈에 확인해 보세요.');
+    var promptKo = sanitizeText(c.prompt_ko || c.imagePrompt || '').trim() ||
+      ((brandName || '브랜드') + ' 카드 ' + (idx + 1) + ' — 밝고 신뢰감 있는 에디토리얼 4:3 장면, 텍스트 없음, 고해상도 실사 톤');
+
+    var rawBtns = Array.isArray(c.buttons) ? c.buttons : [];
+    if (!rawBtns.length && (c.button_8chars || c.button_name)) {
+      rawBtns = [{ label: c.button_8chars || c.button_name, link_type: 'web_link', url: c.button_url || V91_DEFAULT_FALLBACK_URL, button_actions: c.button_actions || [] }];
+    }
+    var buttons = rawBtns.map(function (b) { return v91NormalizeButton(b, 'brand_carousel'); }).filter(Boolean);
+    if (!buttons.length) {
+      buttons = [{ label: '자세히보기', link_type: 'web_link', url: V91_DEFAULT_FALLBACK_URL, button_actions: [] }];
+    }
+    return {
+      card_index: idx + 1,
+      image_url: imgUrl,
+      prompt_ko: promptKo,
+      header: headerRaw,
+      body: bodyRaw,
+      buttons: buttons
+    };
+  }
+
+  function v91NormalizeBranch(rawBr, priorityIdx, coreCtx, brandName) {
+    var b = (rawBr && typeof rawBr === 'object') ? rawBr : {};
+    var tplType = v91MapLegacyTemplateToAdmin(b.template_type || (Array.isArray(b.carousel_cards) && b.carousel_cards.length ? 'brand_carousel' : 'public_alimtalk'));
+    var rawMode = String(b.alimtalk_template_mode || (coreCtx && coreCtx.alimtalk_template_mode) || 'unset_draft').trim();
+    var alimMode = ALLOWED_ALIMTALK_TEMPLATE_MODES.indexOf(rawMode) !== -1 ? rawMode : 'unset_draft';
+
+    var rawMsg = (b.message && typeof b.message === 'object') ? b.message : {};
+    var title = sanitizeText(rawMsg.title || b.title || (b.variables && b.variables['콘텐츠 제목']) || (brandName + ' 안내')).trim();
+    var body = sanitizeText(rawMsg.body || b.body_text_400chars || b.template_body || (b.variables && b.variables['콘텐츠 소개']) || '').trim();
+    var imgUrl = rawMsg.image_url !== undefined ? rawMsg.image_url : (b.image_base64 || b.image_url || null);
+    var promptKo = sanitizeText(rawMsg.prompt_ko || (b.image_copy && b.image_copy.headline ? (brandName + ' ' + b.image_copy.headline + ' 고해상도 2:1 가로 비주얼, 텍스트 없음') : '')).trim();
+    var fallbacks = {};
+    var srcFb = (rawMsg.sheet_fallbacks && typeof rawMsg.sheet_fallbacks === 'object')
+      ? rawMsg.sheet_fallbacks
+      : ((b.sheet_fallback_strings && typeof b.sheet_fallback_strings === 'object') ? b.sheet_fallback_strings : {});
+    Object.keys(srcFb).forEach(function (k) {
+      fallbacks[k] = sanitizeText(srcFb[k]);
+    });
+    if (coreCtx && coreCtx.qualifying_question && coreCtx.qualifying_question.sheet_field) {
+      var sf = coreCtx.qualifying_question.sheet_field;
+      if (body.indexOf('#{@' + sf + '}') !== -1 && !fallbacks[sf]) {
+        fallbacks[sf] = trimFallbackText20(coreCtx.qualifying_question.fallback_text, '맞춤 안내');
+      }
+    }
+
+    var rawBtns = Array.isArray(rawMsg.buttons) ? rawMsg.buttons : (Array.isArray(b.buttons) ? b.buttons : []);
+    var buttons = rawBtns.map(function (bt) { return v91NormalizeButton(bt, tplType); }).filter(Boolean);
+
+    var rawPaste = (b.alimtalk_paste_spec && typeof b.alimtalk_paste_spec === 'object') ? b.alimtalk_paste_spec : {};
+    var alimPasteSpec = {
+      raw_template_text: sanitizeText(rawPaste.raw_template_text || body),
+      locked_constants: Array.isArray(rawPaste.locked_constants) ? rawPaste.locked_constants.map(sanitizeText).filter(Boolean) : [],
+      variable_map: (rawPaste.variable_map && typeof rawPaste.variable_map === 'object') ? sanitizeObject(rawPaste.variable_map) : Object.assign({}, b.variables || {})
+    };
+
+    var pool = (coreCtx && coreCtx.visual_assets && Array.isArray(coreCtx.visual_assets.carousel_recycle_pool))
+      ? coreCtx.visual_assets.carousel_recycle_pool
+      : [];
+    var rawCards = Array.isArray(b.carousel_cards) ? b.carousel_cards : (Array.isArray(b.cards_800x600) ? b.cards_800x600 : []);
+    var carouselCards = tplType === 'brand_carousel'
+      ? rawCards.map(function (card, ci) { return v91NormalizeCarouselCard(card, ci, brandName, pool); })
+      : [];
+
+    var cond = v91NormalizeCondition(b.condition || (b.condition_desc && !/^모두/.test(String(b.condition_desc))
+      ? { type: 'filter', operator: 'AND', rules: [], summary_ko: b.condition_desc }
+      : { type: 'all', operator: 'AND', rules: [] }));
+
+    return {
+      priority: Math.max(1, Math.min(5, Number(b.priority) || (priorityIdx + 1))),
+      condition: cond,
+      template_type: tplType,
+      alimtalk_template_mode: alimMode,
+      alimtalk_paste_spec: alimPasteSpec,
+      message: {
+        title: title,
+        body: body,
+        image_url: imgUrl,
+        prompt_ko: promptKo,
+        sheet_fallbacks: fallbacks,
+        buttons: buttons,
+        unsubscribe_footer_btn: !!(rawMsg.unsubscribe_footer_btn || b.unsubscribe_footer_btn)
+      },
+      carousel_cards: carouselCards,
+      intent_badge: sanitizeText(b.intent_badge || (tplType === 'brand_carousel' ? '🔥 맞춤 제안 캐러셀' : '💬 단계별 설득 안내')).trim()
+    };
+  }
+
+  function v91ParseTimingDaysAndTime(timingStr) {
+    var raw = String(timingStr || '').trim();
+    if (!raw || PARTNER_EDIT.isImmediateSeriesMessage({ timing: raw })) {
+      return { immediate: true, days: 0, time: '' };
+    }
+    var mDayTime = raw.match(/^AFTER_(\d+)_DAYS?_(\d{2})(\d{2})$/i);
+    if (mDayTime) {
+      return { immediate: false, days: Math.max(1, Math.min(30, parseInt(mDayTime[1], 10) || 1)), time: mDayTime[2] + ':' + mDayTime[3] };
+    }
+    var mDay = raw.match(/^AFTER_(\d+)_DAYS?$/i);
+    if (mDay) {
+      return { immediate: false, days: Math.max(1, Math.min(30, parseInt(mDay[1], 10) || 1)), time: '10:00' };
+    }
+    var mWeek = raw.match(/^AFTER_(\d+)_WEEKS?(?:_(\d{2})(\d{2}))?$/i);
+    if (mWeek) {
+      return { immediate: false, days: Math.max(1, Math.min(30, (parseInt(mWeek[1], 10) || 1) * 7)), time: mWeek[2] ? (mWeek[2] + ':' + mWeek[3]) : '10:00' };
+    }
+    var mMon = raw.match(/^AFTER_(\d+)_MONTHS?(?:_(\d{2})(\d{2}))?$/i);
+    if (mMon) {
+      return { immediate: false, days: 30, time: mMon[2] ? (mMon[2] + ':' + mMon[3]) : '10:00' };
+    }
+    return { immediate: false, days: 1, time: '10:00' };
+  }
+
+  function v91FormatLegacyTimingCode(slot) {
+    if (!slot || slot.delay_type === 'immediate' || slot.timing_base === 'after_apply') return 'IMMEDIATE';
+    var d = Math.max(1, Math.min(30, Number(slot.days_after) || 1));
+    var tClean = String(slot.send_time || '10:00').replace(':', '').slice(0, 4);
+    if (tClean.length !== 4) tClean = '1000';
+    return 'AFTER_' + d + (d === 1 ? '_DAY_' : '_DAYS_') + tClean;
+  }
+
+  /* ── [과제 1] 어드민 5탭 1:1 마스터 빌더 (buildAdmin5TabsMaster) ── */
+  CONSULT.buildAdmin5TabsMaster = function (coreCtxInput, partialTabs, legacyMaster) {
+    var master = (legacyMaster && typeof legacyMaster === 'object') ? legacyMaster : {};
+    var coreCtx = CONSULT.normalizeCampaignCoreContext(
+      coreCtxInput || master.campaign_core_context || (master.meta && master.meta.campaign_core_context) || {}
+    );
+    var p = (partialTabs && typeof partialTabs === 'object') ? partialTabs : {};
+    var brandName = sanitizeText(
+      (master.meta && master.meta.brand_name) ||
+      (master.partner_info && master.partner_info.channel_name) ||
+      (master.tab1_basic_settings && master.tab1_basic_settings.channel_name) ||
+      (coreCtx.core_offer && coreCtx.core_offer.name) ||
+      '맞춤 브랜드'
+    ).trim() || '맞춤 브랜드';
+
+    var vis = coreCtx.visual_assets || {};
+    var slotsVis = Array.isArray(vis.landing_slots) ? vis.landing_slots : [];
+    var slot1Img = (slotsVis[0] && slotsVis[0].data_url) || null;
+    var slot2Img = (slotsVis[1] && slotsVis[1].data_url) || null;
+    var slot3Img = (slotsVis[2] && slotsVis[2].data_url) || null;
+
+    // 1) admin_tab1_basic
+    var legT1 = master.tab1_basic_settings || {};
+    var legThumb = legT1.thumbnail_500x280 || {};
+    var inT1 = (p.admin_tab1_basic && typeof p.admin_tab1_basic === 'object') ? p.admin_tab1_basic : {};
+    var inThumb = (inT1.thumbnail && typeof inT1.thumbnail === 'object') ? inT1.thumbnail : {};
+    var rawTitle = inT1.title || legT1.title_30chars || (coreCtx.lead_magnet ? (brandName + ' ' + coreCtx.lead_magnet) : (brandName + ' 무료 신청'));
+    var adminTab1 = {
+      title: v91TrimChars(rawTitle, 30),
+      description: sanitizeText(inT1.description || legT1.description || (coreCtx.lead_magnet ? (coreCtx.lead_magnet + ' · 카카오 1초 무료 신청') : (brandName + ' 맞춤 무료 안내를 카카오톡으로 받아보세요.'))),
+      thumbnail: {
+        image_url: inThumb.image_url !== undefined ? inThumb.image_url : (legThumb.visual_image || slot1Img || null),
+        prompt_ko: sanitizeText(inThumb.prompt_ko || legThumb.prompt_ko || (brandName + ' ' + (coreCtx.lead_magnet || '대표 서비스') + ' 신뢰감 있는 16:9 가로형 고해상도 썸네일 장면, 텍스트 없음')),
+        aspect: '16:9',
+        spec: '500x280'
+      },
+      apply_btn_text: v91TrimChars(inT1.apply_btn_text || legT1.apply_btn_text || '무료 신청하기', 16) || '무료 신청하기',
+      cancel_btn_text: v91TrimChars(inT1.cancel_btn_text || legT1.cancel_btn_text || '신청 취소 / 수신거부', 20) || '신청 취소 / 수신거부',
+      show_apply_btn: inT1.show_apply_btn !== false,
+      show_top_bar: inT1.show_top_bar !== false,
+      form_only_mode: inT1.form_only_mode === true,
+      friendtalk_rescue: {
+        send_fail_alimtalk: !(inT1.friendtalk_rescue && inT1.friendtalk_rescue.send_fail_alimtalk === false),
+        retry_next_day_9am: !(inT1.friendtalk_rescue && inT1.friendtalk_rescue.retry_next_day_9am === false),
+        max_loops: Math.max(1, Math.min(2, Number((inT1.friendtalk_rescue && inT1.friendtalk_rescue.max_loops) || 2)))
+      },
+      marketing_consent: {
+        show_popup: inT1.marketing_consent && typeof inT1.marketing_consent.show_popup === 'boolean'
+          ? inT1.marketing_consent.show_popup
+          : (legT1.marketing_consent_popup !== false),
+        note: sanitizeText(
+          (inT1.marketing_consent && inT1.marketing_consent.note) ||
+          '브랜드메시지 M형(미친추 수신동의 고객 회수) 발송 기반 확보를 위해 마케팅 수신동의 팝업 ON 권장'
+        )
+      }
+    };
+
+    // 2) admin_tab2_content
+    var legT2 = master.tab2_landing_content || {};
+    var inT2 = (p.admin_tab2_content && typeof p.admin_tab2_content === 'object') ? p.admin_tab2_content : {};
+    var rawBlocks = Array.isArray(inT2.blocks) && inT2.blocks.length
+      ? inT2.blocks
+      : (Array.isArray(legT2.blocks_1000px) ? legT2.blocks_1000px : []);
+    var defaultBlocks = [
+      { step: 1, block_type: 'image_1000px', tag: v91TrimChars(brandName, 18), title: v91TrimChars(coreCtx.lead_magnet || adminTab1.title, 34), subtitle: sanitizeText(adminTab1.description), spec_1: '핵심 기준 정리', spec_2: '카카오 1초 간편 신청', spec_3: '즉시 맞춤 발송', image_url: slot1Img, prompt_ko: brandName + ' 메인 히어로 1000px 에디토리얼 장면, 깨끗한 자연광, 텍스트 없음', image_link_url: '' },
+      { step: 2, block_type: 'image_1000px', title: '이런 고민, 혼자 막막하셨죠?', items: [coreCtx.objections_top2[0] || '비용 대비 확실한 결과가 나올지 걱정이에요', coreCtx.objections_top2[1] || '바쁜 일정 속에 제대로 챙길 수 있을지 고민돼요', '내 상황에 딱 맞는 현실적인 기준부터 알고 싶어요'], bottom_quote: '핵심 기준만 먼저 확인하셔도 시행착오를 크게 줄일 수 있습니다.', image_url: null, prompt_ko: '', image_link_url: '' },
+      { step: 3, block_type: 'image_1000px', title: v91TrimChars((coreCtx.core_offer && coreCtx.core_offer.name) ? (coreCtx.core_offer.name + ' 핵심 구성') : (brandName + ' 3단계 핵심 솔루션'), 36), points: ['1편. 내 상황에 맞는 핵심 진단 기준 정리', '2편. 실제 고객 해결 사례와 검증된 진행 방식', '3편. 바로 적용 가능한 실행 체크리스트 안내'], image_url: slot2Img, prompt_ko: brandName + ' 실제 현장·서비스 진행 분위기 1000px 고해상도 실사, 텍스트 없음', image_link_url: '' },
+      { step: 4, block_type: 'image_1000px', title: brandName + '이 신뢰받는 이유', profile: { name: brandName, bio: sanitizeText((coreCtx.core_offer && coreCtx.core_offer.summary) || (brandName + ' 전담 팀이 처음부터 끝까지 책임 안내합니다.')), badges: ['검증된 실무 노하우', '맞춤 1:1 케어'], quote: '부담 없이 먼저 확인해 보시고 결정하셔도 충분합니다.' }, stat_highlight: '신청 즉시 카카오톡 맞춤 안내 발송', image_url: slot3Img, prompt_ko: slot3Img ? '' : (brandName + ' 정돈된 전문 공간과 분위기 1000px 인테리어 실사, 인물 없음, 텍스트 없음'), image_link_url: '' },
+      { step: 5, block_type: 'image_1000px', notice: sanitizeText((coreCtx.closing_trigger && coreCtx.closing_trigger.deadline_note) || '신청 즉시 카카오톡으로 안내가 발송됩니다.'), arrow_text: '아래 신청 버튼을 눌러 1초 만에 받아보세요', sum_method: '카카오톡 간편 신청', sum_benefit: v91TrimChars(coreCtx.lead_magnet || '맞춤 핵심 안내', 30), sum_timing: coreCtx.event_datetime ? coreCtx.event_datetime : '신청 즉시 자동 발송', image_url: null, prompt_ko: '', image_link_url: '' }
+    ];
+    var blocksSource = rawBlocks.length ? rawBlocks.slice(0, 5) : defaultBlocks;
+    var normalizedBlocks = blocksSource.map(function (b, idx) {
+      var step = Number(b.step) || (idx + 1);
+      var defB = defaultBlocks[Math.min(4, step - 1)] || defaultBlocks[0];
+      var bType = (b.block_type === 'youtube_shorts' || b.block_type === 'rich_text') ? b.block_type : 'image_1000px';
+      var mappedPhoto = step === 1 ? slot1Img : (step === 3 ? slot2Img : (step === 4 ? slot3Img : null));
+      var imgUrl = b.image_url !== undefined ? b.image_url : (b.visual_image || mappedPhoto || null);
+      var arrowClean = sanitizeText(b.arrow_text || defB.arrow_text || '').replace(/\uBCF4\uB77C\uC0C9\s*/g, '').trim();
+      var outB = Object.assign({}, defB, b, {
+        step: step,
+        block_type: bType,
+        width_px: 1000,
+        image_url: imgUrl,
+        prompt_ko: sanitizeText(b.prompt_ko || defB.prompt_ko || ''),
+        image_link_url: typeof b.image_link_url === 'string' ? b.image_link_url.trim() : ''
+      });
+      if (step === 5) outB.arrow_text = arrowClean || '아래 신청 버튼을 눌러 1초 만에 받아보세요';
+      return outB;
+    });
+    var ytAsset = (coreCtx.trust_assets || []).find(function (ta) { return ta && ta.type === 'youtube' && ta.url; });
+    var adminTab2 = {
+      bg_color: String(inT2.bg_color || legT2.bg_color || vis.secondary_color || '#F6F7F9'),
+      apply_bg_all: inT2.apply_bg_all !== false,
+      use_youtube_shorts_block: !!(inT2.use_youtube_shorts_block || legT2.use_shorts_landing),
+      youtube_shorts_url: String(inT2.youtube_shorts_url || legT2.shorts_youtube_url || (ytAsset ? ytAsset.url : '') || '').trim(),
+      blocks: normalizedBlocks
+    };
+
+    // 3) admin_tab3_form
+    var legT3Form = master.tab3_application_form || {};
+    var inT3 = (p.admin_tab3_form && typeof p.admin_tab3_form === 'object') ? p.admin_tab3_form : {};
+    var qq = coreCtx.qualifying_question || CONSULT.recommendQualifyingQuestion(coreCtx);
+    var stdTags = coreCtx.standard_tags || DEFAULT_STANDARD_TAGS;
+    var buildDefaultQualQuestion = function () {
+      var opts = (Array.isArray(qq.options) && qq.options.length ? qq.options : ['맞춤 진단 받기', '사례·비용 확인', '1:1 상담 방향 잡기']).slice(0, 4);
+      return {
+        id: 'q_qualify_1',
+        type: '객관식 선택',
+        required: true,
+        question_text: qq.question || '현재 가장 먼저 해결하고 싶은 고민은 무엇인가요?',
+        sheet_field: qq.sheet_field || 'my.고민유형',
+        sheet_var: qq.sheet_var || '#{@my.고민유형}',
+        fallback_text: trimFallbackText20(qq.fallback_text, '맞춤 안내'),
+        requires_save_first: true,
+        options: opts.map(function (optText, oi) {
+          return {
+            answer_text: sanitizeText(optText),
+            actions: [
+              { target: 'sheet', mode: 'attach', sheet_field: qq.sheet_field || 'my.고민유형', value_type: 'string', value: sanitizeText(optText) },
+              { target: 'tag', mode: 'attach', tag_name: oi === 0 ? stdTags.interest : (stdTags.interest + '_' + (oi + 1)) }
+            ]
+          };
+        })
+      };
+    };
+
+    var rawFormQs = Array.isArray(inT3.questions) && inT3.questions.length
+      ? inT3.questions
+      : (Array.isArray(legT3Form.questions) && legT3Form.questions.length ? legT3Form.questions : [buildDefaultQualQuestion()]);
+
+    var normFormQs = rawFormQs.map(function (q, qi) {
+      if (!q || typeof q !== 'object') return null;
+      var qType = v91MapLegacyQTypeToAdmin(q.type || q.field_type || (Array.isArray(q.options) && q.options.length ? '객관식 선택' : '단문형'));
+      var qText = sanitizeText(q.question_text || q.question || ('질문 ' + (qi + 1))).trim();
+      var item = {
+        id: String(q.id || ('q_' + (qi + 1))),
+        type: qType,
+        required: q.required !== false,
+        question_text: qText
+      };
+      if (qType === '객관식 선택') {
+        item.requires_save_first = true;
+        item.sheet_field = sanitizeText(q.sheet_field || (qi === 0 ? (qq.sheet_field || 'my.고민유형') : '')).trim();
+        item.sheet_var = item.sheet_field ? ('#{@' + item.sheet_field + '}') : '';
+        item.fallback_text = trimFallbackText20(q.fallback_text || (qi === 0 ? qq.fallback_text : ''), '맞춤 안내');
+        var rawOpts = Array.isArray(q.options) ? q.options : [];
+        item.options = rawOpts.map(function (op, oi) {
+          var ansText = (typeof op === 'object' && op) ? sanitizeText(op.answer_text || op.text || op.label || ('보기 ' + (oi + 1))) : sanitizeText(op);
+          var rawActs = (typeof op === 'object' && op) ? (op.actions || op.actions_after_save || []) : [];
+          var acts = v91NormalizeActionsList(rawActs);
+          if (!acts.length && item.sheet_field) {
+            acts.push({ target: 'sheet', mode: 'attach', sheet_field: item.sheet_field, value_type: 'string', value: ansText });
+            acts.push({ target: 'tag', mode: 'attach', tag_name: (typeof op === 'object' && op && op.tag) ? sanitizeText(op.tag) : (oi === 0 ? stdTags.interest : (stdTags.interest + '_' + (oi + 1))) });
+          }
+          return {
+            answer_text: ansText,
+            actions: acts.slice(0, 5)
+          };
+        }).filter(function (o) { return !!o.answer_text; });
+      }
+      return item;
+    }).filter(Boolean);
+
+    // needs_phone_call === true 일 때만 유선 해피콜 전화번호 문항 포함, false면 자동 제외!
+    if (coreCtx.needs_phone_call === true) {
+      var hasPhone = normFormQs.some(function (q) { return q.type === '전화번호'; });
+      if (!hasPhone) {
+        normFormQs.push({
+          id: 'q_phone_happycall',
+          type: '전화번호',
+          required: true,
+          question_text: '유선 해피콜 안내를 받으실 휴대폰 번호를 입력해 주세요'
+        });
+      }
+    } else {
+      normFormQs = normFormQs.filter(function (q) { return q.type !== '전화번호'; });
+    }
+
+    var adminTab3 = {
+      enabled: inT3.enabled !== false && legT3Form.is_active !== false,
+      form_title: sanitizeText(inT3.form_title || legT3Form.form_title || (adminTab1.title + ' 간편 신청')).trim(),
+      guide_text: v91EnsureFormGuideUrlSpacing(
+        inT3.guide_text || legT3Form.form_guide_text ||
+        '아래 질문에 1가지만 선택해 주시면 카카오 알림톡으로 맞춤 안내를 바로 보내드립니다.'
+      ),
+      needs_phone_call: coreCtx.needs_phone_call === true,
+      kakao_phone_auto_collect_note: coreCtx.needs_phone_call === true
+        ? '유선 해피콜 캠페인으로 전화번호 문항이 자동 포함되었습니다.'
+        : '카카오 로그인으로 전화번호가 자동 비노출 수집되므로 이탈 방지를 위해 별도 전화번호 문항을 제외했습니다.',
+      questions: normFormQs
+    };
+
+    // 4) admin_tab4_interval (1번 slots[0] = '바로 즉시' 통합!)
+    var legT3First = master.tab3_first_alimtalk || null;
+    var legT4 = master.tab4_interval_messages || {};
+    var legSeq = Array.isArray(legT4.sequence) ? legT4.sequence : [];
+    var inT4 = (p.admin_tab4_interval && typeof p.admin_tab4_interval === 'object') ? p.admin_tab4_interval : {};
+    var rawExDays = Array.isArray(inT4.exclude_weekdays) ? inT4.exclude_weekdays : (Array.isArray(legT4.exclude_days) ? legT4.exclude_days : []);
+    var excludeWeekdays = rawExDays.filter(function (d) { return V91_WEEKDAYS_KO.indexOf(d) !== -1; });
+
+    var buildImmediateDefaultSlot = function () {
+      var firstLeg = (legSeq[0] && PARTNER_EDIT.isImmediateSeriesMessage(legSeq[0])) ? legSeq[0] : null;
+      var firstLegBr = (firstLeg && Array.isArray(firstLeg.branches) && firstLeg.branches[0]) ? firstLeg.branches[0] : {};
+      var immBody = (legT3First && (legT3First.body || legT3First.message)) ||
+        firstLegBr.body_text_400chars ||
+        ('#{이름}님, ' + brandName + ' 신청이 정상 접수되었습니다.\n선택하신 ' + (qq.sheet_var || '#{@my.고민유형}') + ' 맞춤 안내를 아래 버튼에서 바로 확인해 주세요.');
+      var immBtns = (legT3First && legT3First.button_name)
+        ? [{ label: legT3First.button_name, link_type: 'web_link', url: legT3First.button_url || V91_DEFAULT_FALLBACK_URL, button_actions: [{ target: 'tag', mode: 'attach', tag_name: stdTags.interest }] }]
+        : (Array.isArray(firstLegBr.buttons) && firstLegBr.buttons.length ? firstLegBr.buttons : [{ label: '신청 안내 확인하기', link_type: 'web_link', url: V91_DEFAULT_FALLBACK_URL, button_actions: [{ target: 'tag', mode: 'attach', tag_name: stdTags.interest }] }]);
+      return {
+        slot_index: 1,
+        timing_base: 'after_apply',
+        delay_type: 'immediate',
+        label: '바로 즉시',
+        ignore_exclude_weekdays: true,
+        days_after: 0,
+        send_time: '',
+        branches: [v91NormalizeBranch({
+          priority: 1,
+          condition: { type: 'all', operator: 'AND', rules: [] },
+          template_type: 'public_alimtalk',
+          alimtalk_template_mode: coreCtx.alimtalk_template_mode || 'unset_draft',
+          message: {
+            title: (legT3First && legT3First.title) || (brandName + ' 신청 접수 확인'),
+            body: immBody,
+            image_url: null,
+            prompt_ko: '',
+            sheet_fallbacks: (qq.sheet_field ? (function () { var o = {}; o[qq.sheet_field] = trimFallbackText20(qq.fallback_text, '맞춤 안내'); return o; })() : {}),
+            buttons: immBtns,
+            unsubscribe_footer_btn: false
+          },
+          intent_badge: '🎯 신청 직후 자동 발송 · 클릭 시 [' + stdTags.interest + '] 태깅'
+        }, 0, coreCtx, brandName)]
+      };
+    };
+
+    var rawT4Slots = Array.isArray(inT4.slots) && inT4.slots.length ? inT4.slots : null;
+    var normT4Slots = [];
+    if (rawT4Slots) {
+      rawT4Slots.forEach(function (sl, idx) {
+        if (!sl || typeof sl !== 'object') return;
+        var isImm = idx === 0 || sl.delay_type === 'immediate' || sl.timing_base === 'after_apply';
+        var rawBrs = Array.isArray(sl.branches) && sl.branches.length ? sl.branches : [{}];
+        var branches = rawBrs.slice(0, 5).map(function (br, bi) { return v91NormalizeBranch(br, bi, coreCtx, brandName); });
+        if (isImm && normT4Slots.length === 0) {
+          normT4Slots.push({
+            slot_index: 1,
+            timing_base: 'after_apply',
+            delay_type: 'immediate',
+            label: '바로 즉시',
+            ignore_exclude_weekdays: true,
+            days_after: 0,
+            send_time: '',
+            branches: branches
+          });
+        } else {
+          var dAfter = Math.max(1, Math.min(30, Number(sl.days_after || sl.offset_days) || 1));
+          var sTime = String(sl.send_time || sl.send_time_24 || '10:00').trim();
+          normT4Slots.push({
+            slot_index: normT4Slots.length + 1,
+            timing_base: 'after_prev_slot',
+            delay_type: 'days_after',
+            label: sanitizeText(sl.label || ('바로 앞 메시지로부터 ' + dAfter + '일 뒤 ' + sTime)),
+            ignore_exclude_weekdays: false,
+            days_after: dAfter,
+            send_time: sTime,
+            branches: branches
+          });
+        }
+      });
+    } else if (legSeq.length > 0) {
+      legSeq.forEach(function (seqItem, idx) {
+        var parsedT = v91ParseTimingDaysAndTime(seqItem.timing);
+        var rawBrs = Array.isArray(seqItem.branches) && seqItem.branches.length ? seqItem.branches : [{}];
+        var branches = rawBrs.slice(0, 5).map(function (br, bi) {
+          var brIn = Object.assign({ template_type: seqItem.template_type || br.template_type }, br);
+          if (idx === 0 && parsedT.immediate && legT3First) {
+            brIn.message = Object.assign({}, brIn.message || {}, {
+              title: legT3First.title || (br.variables && br.variables['콘텐츠 제목']) || (brandName + ' 신청 접수 확인'),
+              body: legT3First.body || legT3First.message || br.body_text_400chars || ''
+            });
+            if (legT3First.button_name) {
+              brIn.buttons = [{ label: legT3First.button_name, link_type: 'web_link', url: legT3First.button_url || V91_DEFAULT_FALLBACK_URL, button_actions: [] }];
+            }
+          }
+          return v91NormalizeBranch(brIn, bi, coreCtx, brandName);
+        });
+        if (idx === 0 && parsedT.immediate) {
+          normT4Slots.push({
+            slot_index: 1,
+            timing_base: 'after_apply',
+            delay_type: 'immediate',
+            label: '바로 즉시',
+            ignore_exclude_weekdays: true,
+            days_after: 0,
+            send_time: '',
+            branches: branches
+          });
+        } else {
+          var dAfterLeg = Math.max(1, Math.min(30, Number(seqItem.offset_days || parsedT.days) || 1));
+          var sTimeLeg = String(seqItem.send_time_24 || parsedT.time || '10:00');
+          normT4Slots.push({
+            slot_index: normT4Slots.length + 1,
+            timing_base: 'after_prev_slot',
+            delay_type: 'days_after',
+            label: sanitizeText(seqItem.step_short_label || ('바로 앞 메시지로부터 ' + dAfterLeg + '일 뒤 ' + sTimeLeg)),
+            ignore_exclude_weekdays: false,
+            days_after: dAfterLeg,
+            send_time: sTimeLeg,
+            branches: branches
+          });
+        }
+      });
+    }
+
+    // slots[0]은 반드시 '바로 즉시' 통합 보장!
+    if (!normT4Slots.length || normT4Slots[0].delay_type !== 'immediate') {
+      normT4Slots.unshift(buildImmediateDefaultSlot());
+    }
+    normT4Slots.forEach(function (sl, idx) {
+      sl.slot_index = idx + 1;
+      if (idx === 0) {
+        sl.timing_base = 'after_apply';
+        sl.delay_type = 'immediate';
+        sl.label = '바로 즉시';
+        sl.ignore_exclude_weekdays = true;
+        sl.days_after = 0;
+        sl.send_time = '';
+      } else {
+        sl.timing_base = 'after_prev_slot';
+        sl.delay_type = 'days_after';
+        sl.ignore_exclude_weekdays = false;
+      }
+    });
+
+    var adminTab4 = {
+      enabled: inT4.enabled !== false && legT4.enabled !== false,
+      exclude_weekdays: excludeWeekdays,
+      slots: normT4Slots
+    };
+
+    // 5) admin_tab5_date
+    var legT5 = Array.isArray(master.tab5_date_messages) ? master.tab5_date_messages : [];
+    var inT5 = (p.admin_tab5_date && typeof p.admin_tab5_date === 'object') ? p.admin_tab5_date : {};
+    var rawT5Slots = Array.isArray(inT5.slots) ? inT5.slots : legT5;
+    var normT5Slots = rawT5Slots.map(function (sl, idx) {
+      if (!sl || typeof sl !== 'object') return null;
+      var rawBrs = Array.isArray(sl.branches) && sl.branches.length ? sl.branches : [{}];
+      var branches = rawBrs.slice(0, 5).map(function (br, bi) {
+        return v91NormalizeBranch(Object.assign({ template_type: sl.template_type || br.template_type }, br), bi, coreCtx, brandName);
+      });
+      var dtStr = String(sl.send_datetime || '').trim();
+      if (!/^\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}$/.test(dtStr)) {
+        var dtParts = v91ParseDatetimeParts(dtStr || coreCtx.event_datetime || '2027-01-20 10:00');
+        dtStr = v91FormatUtcParts(new Date(Date.UTC(dtParts.y, dtParts.mo - 1, dtParts.d, dtParts.h, dtParts.mi, 0)));
+      }
+      return {
+        slot_index: idx + 1,
+        send_datetime: dtStr,
+        label: sanitizeText(sl.label || sl.title || ('지정일 발송 #' + (idx + 1))),
+        is_night_event_post: !!sl.is_night_event_post,
+        branches: branches
+      };
+    }).filter(Boolean);
+
+    var adminTab5 = {
+      enabled: typeof inT5.enabled === 'boolean' ? inT5.enabled : normT5Slots.length > 0,
+      slots: normT5Slots
+    };
+
+    return sanitizeObject({
+      schema_version: 'admin-5tabs-v9.1',
+      admin_tab1_basic: adminTab1,
+      admin_tab2_content: adminTab2,
+      admin_tab3_form: adminTab3,
+      admin_tab4_interval: adminTab4,
+      admin_tab5_date: adminTab5
+    });
+  };
+
+  /* ── [과제 1-6] 레거시 5키 ⇄ admin_5tabs 양방향 무손실 동기화 어댑터 ── */
+  function v91ConvertAdminBranchToLegacy(br) {
+    var msg = br.message || {};
+    var legacyBtns = (Array.isArray(msg.buttons) ? msg.buttons : []).map(function (bt) {
+      return {
+        name: bt.label || '자세히 보기',
+        link_type: bt.link_type === 'kakao_coupon' ? 'KC' : 'WL',
+        youtube_app: bt.link_type === 'youtube_app',
+        kakao_coupon: bt.link_type === 'kakao_coupon',
+        url: bt.url || V91_DEFAULT_FALLBACK_URL,
+        button_actions: v91DeepClone(bt.button_actions || [])
+      };
+    });
+    var legacyCards = (Array.isArray(br.carousel_cards) ? br.carousel_cards : []).map(function (c, ci) {
+      var b0 = (Array.isArray(c.buttons) && c.buttons[0]) ? c.buttons[0] : null;
+      var b1 = (Array.isArray(c.buttons) && c.buttons[1]) ? c.buttons[1] : null;
+      return {
+        card_index: ci + 1,
+        header_20chars: c.header || '',
+        body_180chars: c.body || '',
+        button_8chars: b0 ? b0.label : '자세히보기',
+        button_url: b0 ? b0.url : V91_DEFAULT_FALLBACK_URL,
+        button2_8chars: b1 ? b1.label : '',
+        button2_url: b1 ? b1.url : '',
+        image: c.image_url || null,
+        prompt_ko: c.prompt_ko || '',
+        buttons: (Array.isArray(c.buttons) ? c.buttons : []).map(function (cb) {
+          return { name: cb.label, link_type: 'WL', url: cb.url, button_actions: v91DeepClone(cb.button_actions || []) };
+        })
+      };
+    });
+    var condSummary = (br.condition && br.condition.summary_ko) || v91FormatConditionSummaryKo(br.condition);
+    return {
+      priority: br.priority || 1,
+      condition_desc: condSummary,
+      condition: v91DeepClone(br.condition || { type: 'all', operator: 'AND', rules: [] }),
+      template_type: v91MapAdminTemplateToLegacy(br.template_type),
+      admin_template_type: br.template_type,
+      alimtalk_template_mode: br.alimtalk_template_mode || 'unset_draft',
+      template_id: TOSS_TEMPLATE_ID,
+      variables: Object.assign({
+        '콘텐츠 제목': msg.title || '',
+        '콘텐츠 소개': msg.body || ''
+      }, (br.alimtalk_paste_spec && br.alimtalk_paste_spec.variable_map) || {}),
+      sheet_fallback_strings: v91DeepClone(msg.sheet_fallbacks || {}),
+      image_ratio: '800x400',
+      image_copy: {
+        badge: br.intent_badge || '',
+        headline: v91TrimChars(msg.title || '', 30),
+        subtext: ''
+      },
+      image_base64: msg.image_url || null,
+      prompt_ko: msg.prompt_ko || '',
+      body_text_400chars: msg.body || '',
+      buttons: legacyBtns,
+      cards_800x600: legacyCards,
+      intent_badge: br.intent_badge || '',
+      unsubscribe_footer_btn: !!msg.unsubscribe_footer_btn
+    };
+  }
+
+  CONSULT.syncAdmin5TabsWithLegacyPayload = function (masterInput, opts) {
+    opts = opts || {};
+    var master = (masterInput && typeof masterInput === 'object') ? masterInput : {};
+    var coreCtx = CONSULT.normalizeCampaignCoreContext(
+      master.campaign_core_context || (master.meta && master.meta.campaign_core_context) || {}
+    );
+    master.campaign_core_context = coreCtx;
+    if (!master.meta || typeof master.meta !== 'object') master.meta = {};
+    master.meta.campaign_core_context = coreCtx;
+
+    var hasAdmin5 = !!(master.admin_5tabs && typeof master.admin_5tabs === 'object' && master.admin_5tabs.admin_tab4_interval);
+    var direction = opts.direction || (hasAdmin5 ? 'admin_to_legacy' : 'legacy_to_admin');
+
+    if (direction === 'legacy_to_admin') {
+      master.admin_5tabs = CONSULT.buildAdmin5TabsMaster(coreCtx, null, master);
+      return master;
+    }
+
+    // admin_to_legacy: admin_5tabs를 정규화한 뒤 레거시 5키로 양방향 미러링!
+    var a5 = CONSULT.buildAdmin5TabsMaster(coreCtx, master.admin_5tabs, master);
+    master.admin_5tabs = a5;
+
+    // 1) tab1_basic_settings & tab1_landing
+    var t1 = a5.admin_tab1_basic;
+    if (!master.tab1_basic_settings || typeof master.tab1_basic_settings !== 'object') master.tab1_basic_settings = {};
+    master.tab1_basic_settings.title_30chars = v91TrimChars(t1.title, 30);
+    master.tab1_basic_settings.description = t1.description;
+    master.tab1_basic_settings.apply_btn_text = t1.apply_btn_text;
+    master.tab1_basic_settings.cancel_btn_text = t1.cancel_btn_text;
+    master.tab1_basic_settings.show_apply_btn = t1.show_apply_btn !== false;
+    master.tab1_basic_settings.show_top_bar = t1.show_top_bar !== false;
+    master.tab1_basic_settings.form_only_mode = !!t1.form_only_mode;
+    master.tab1_basic_settings.failure_notice_alimtalk = !!(t1.friendtalk_rescue && t1.friendtalk_rescue.send_fail_alimtalk);
+    master.tab1_basic_settings.friendtalk_rescue_2times = !!(t1.friendtalk_rescue && t1.friendtalk_rescue.max_loops >= 2);
+    master.tab1_basic_settings.marketing_consent_popup = !!(t1.marketing_consent && t1.marketing_consent.show_popup);
+    if (!master.tab1_basic_settings.thumbnail_500x280) master.tab1_basic_settings.thumbnail_500x280 = {};
+    master.tab1_basic_settings.thumbnail_500x280.prompt_ko = t1.thumbnail.prompt_ko;
+    if (t1.thumbnail.image_url) {
+      master.tab1_basic_settings.thumbnail_500x280.visual_image = t1.thumbnail.image_url;
+      master.tab1_basic_settings.thumbnail_500x280.visual_source = 'partner_upload';
+    }
+    if (!master.tab1_landing || typeof master.tab1_landing !== 'object') master.tab1_landing = {};
+    master.tab1_landing.admin_title = master.tab1_basic_settings.title_30chars;
+
+    // 2) tab2_landing_content
+    var t2 = a5.admin_tab2_content;
+    if (!master.tab2_landing_content || typeof master.tab2_landing_content !== 'object') master.tab2_landing_content = {};
+    master.tab2_landing_content.bg_color = t2.bg_color;
+    master.tab2_landing_content.use_shorts_landing = !!t2.use_youtube_shorts_block;
+    master.tab2_landing_content.shorts_youtube_url = t2.youtube_shorts_url || '';
+    var existingBlocks = Array.isArray(master.tab2_landing_content.blocks_1000px) ? master.tab2_landing_content.blocks_1000px : [];
+    master.tab2_landing_content.blocks_1000px = t2.blocks.map(function (b, idx) {
+      var prev = existingBlocks[idx] || {};
+      var merged = Object.assign({}, prev, b, {
+        step: b.step || (idx + 1),
+        prompt_ko: b.prompt_ko || prev.prompt_ko || '',
+        visual_image: b.image_url !== undefined ? b.image_url : (prev.visual_image || null)
+      });
+      if (merged.visual_image) merged.visual_source = merged.visual_source || 'partner_upload';
+      return merged;
+    });
+
+    // 3) tab3_application_form
+    var t3f = a5.admin_tab3_form;
+    master.tab3_application_form = {
+      is_active: t3f.enabled !== false,
+      form_title: t3f.form_title,
+      form_guide_text: t3f.guide_text,
+      skip_custom_question: t3f.questions.length === 0,
+      questions: t3f.questions.map(function (q, qi) {
+        var outQ = {
+          id: q.id || ('q_' + (qi + 1)),
+          order: qi + 1,
+          type: v91MapAdminQTypeToLegacy(q.type),
+          admin_type: q.type,
+          required: q.required !== false,
+          question_text: q.question_text
+        };
+        if (q.type === '객관식 선택') {
+          outQ.requires_save_first = true;
+          outQ.sheet_field = q.sheet_field || '';
+          outQ.sheet_var = q.sheet_var || '';
+          outQ.fallback_text = q.fallback_text || '';
+          outQ.options = (Array.isArray(q.options) ? q.options : []).map(function (op) {
+            return {
+              answer_text: op.answer_text,
+              actions: v91DeepClone(op.actions || []),
+              actions_after_save: v91ConvertActionsToLegacyAfterSave(op.actions || [])
+            };
+          });
+        }
+        return outQ;
+      })
+    };
+
+    // 4) admin_tab4_interval.slots[0] ('바로 즉시') -> tab3_first_alimtalk & tab4_interval_messages.sequence[0]
+    var t4 = a5.admin_tab4_interval;
+    var immSlot = t4.slots[0];
+    var immBr = (immSlot && immSlot.branches && immSlot.branches[0]) ? immSlot.branches[0] : null;
+    var immBtn0 = (immBr && immBr.message && Array.isArray(immBr.message.buttons) && immBr.message.buttons[0]) ? immBr.message.buttons[0] : null;
+    master.tab3_first_alimtalk = {
+      template_id: TOSS_TEMPLATE_ID,
+      alimtalk_template_mode: (immBr && immBr.alimtalk_template_mode) || coreCtx.alimtalk_template_mode || 'unset_draft',
+      title: (immBr && immBr.message && immBr.message.title) || (t1.title + ' 신청 확인'),
+      body: (immBr && immBr.message && immBr.message.body) || '',
+      button_name: immBtn0 ? immBtn0.label : '자세히 보기',
+      button_url: immBtn0 ? immBtn0.url : V91_DEFAULT_FALLBACK_URL,
+      intent_badge: (immBr && immBr.intent_badge) || ''
+    };
+
+    var cumDays = 0;
+    var legacySeq = t4.slots.map(function (sl, sIdx) {
+      var isImm = sIdx === 0 || sl.delay_type === 'immediate';
+      var offDays = isImm ? 0 : Math.max(1, Number(sl.days_after) || 1);
+      cumDays = isImm ? 0 : (cumDays + offDays);
+      var legacyBrs = (Array.isArray(sl.branches) ? sl.branches : []).map(v91ConvertAdminBranchToLegacy);
+      var primaryTpl = (sl.branches && sl.branches[0]) ? v91MapAdminTemplateToLegacy(sl.branches[0].template_type) : 'ALIMTALK';
+      return {
+        step: sIdx + 1,
+        timing: v91FormatLegacyTimingCode(sl),
+        timing_base: sl.timing_base,
+        is_immediate: isImm,
+        offset_days: offDays,
+        cumulative_days: cumDays,
+        send_time_24: sl.send_time || '',
+        step_short_label: isImm ? '바로 즉시' : ('+' + cumDays + '일 뒤'),
+        timewarp_badge: isImm ? '신청 직후 즉시 발송' : sl.label,
+        template_type: primaryTpl,
+        template_id: TOSS_TEMPLATE_ID,
+        has_spotlight_branch: legacyBrs.length >= 2,
+        branch_pair: legacyBrs.length >= 2 ? legacyBrs.slice(0, 2) : null,
+        branches: legacyBrs
+      };
+    });
+    master.tab4_interval_messages = Object.assign({}, master.tab4_interval_messages || {}, {
+      enabled: t4.enabled !== false,
+      exclude_days: t4.exclude_weekdays.slice(),
+      sequence: legacySeq
+    });
+
+    // 5) admin_tab5_date -> tab5_date_messages & tab5_date_alimtalk
+    var t5 = a5.admin_tab5_date;
+    master.tab5_date_messages = (Array.isArray(t5.slots) ? t5.slots : []).map(function (sl, sIdx) {
+      var legacyBrs = (Array.isArray(sl.branches) ? sl.branches : []).map(v91ConvertAdminBranchToLegacy);
+      var primaryTpl = (sl.branches && sl.branches[0]) ? v91MapAdminTemplateToLegacy(sl.branches[0].template_type) : 'ALIMTALK';
+      var dtParts = String(sl.send_datetime || '').split(/\s+/);
+      return {
+        quick_single_mode: false,
+        slot_index: sIdx + 1,
+        stepOrder: sIdx + 1,
+        mode: 'ONCE',
+        send_date: dtParts[0] || '',
+        send_time: dtParts[1] || '10:00',
+        send_datetime: sl.send_datetime,
+        title: sl.label || ('지정일 발송 #' + (sIdx + 1)),
+        template_type: primaryTpl,
+        has_spotlight_branch: legacyBrs.length >= 2,
+        branch_pair: legacyBrs.length >= 2 ? legacyBrs.slice(0, 2) : null,
+        branches: legacyBrs
+      };
+    });
+    master.tab5_date_alimtalk = { enabled: t5.enabled && master.tab5_date_messages.length > 0 };
+
+    // tabs_5_drafts 호환 미러링
+    if (master.tabs_5_drafts && typeof master.tabs_5_drafts === 'object') {
+      if (!master.tabs_5_drafts.tab3_first_alimtalk) master.tabs_5_drafts.tab3_first_alimtalk = {};
+      master.tabs_5_drafts.tab3_first_alimtalk.draft_message = master.tab3_first_alimtalk.body;
+    }
+
+    return master;
+  };
+
+  /* ── [과제 4] 고마워톡 매뉴얼 하드 규격 자동 검증·교정기 (validateAndRepairSeriesCompliance) ── */
+  CONSULT.validateAndRepairSeriesCompliance = function (payload) {
+    var data = v91DeepClone(payload && typeof payload === 'object' ? payload : {});
+    var repairs = [];
+    var recordRepair = function (code, pathStr, detail) {
+      repairs.push({ code: code, path: pathStr, detail: sanitizeText(detail) });
+    };
+
+    var coreCtx = CONSULT.normalizeCampaignCoreContext(
+      data.campaign_core_context || (data.meta && data.meta.campaign_core_context) || {}
+    );
+    var defaultFallbackText = trimFallbackText20(
+      (coreCtx.qualifying_question && coreCtx.qualifying_question.fallback_text) || '맞춤 안내',
+      '맞춤 안내'
+    );
+    var brandName = sanitizeText(
+      (data.meta && data.meta.brand_name) ||
+      (data.partner_info && data.partner_info.channel_name) ||
+      '브랜드'
+    ).trim() || '브랜드';
+
+    // admin_5tabs가 없고 bare 5탭 객체(admin_tab1_basic 등) 또는 레거시만 들어온 경우 승격하여 동일 규칙으로 전수 검사
+    var isBareAdmin5 = !!(
+      !data.admin_5tabs &&
+      (data.admin_tab1_basic || data.admin_tab2_content || data.admin_tab3_form || data.admin_tab4_interval || data.admin_tab5_date)
+    );
+    if (isBareAdmin5) {
+      data.admin_5tabs = CONSULT.buildAdmin5TabsMaster(coreCtx, data, data);
+    } else if (!(data.admin_5tabs && typeof data.admin_5tabs === 'object')) {
+      data.admin_5tabs = CONSULT.buildAdmin5TabsMaster(coreCtx, null, data);
+    }
+    var a5 = data.admin_5tabs;
+
+    // 1) admin_tab1_basic.title <= 30자
+    if (a5.admin_tab1_basic) {
+      var origTitle = String(a5.admin_tab1_basic.title || '');
+      var trimmedTitle = v91TrimChars(origTitle, 30);
+      if (trimmedTitle !== origTitle) {
+        a5.admin_tab1_basic.title = trimmedTitle;
+        recordRepair('TITLE_30_TRIM', 'admin_tab1_basic.title', '타이틀을 30자 이내로 자동 트리밍했습니다.');
+      }
+    }
+
+    // 2) admin_tab3_form.guide_text URL 앞뒤 공백 1칸 강제 보장
+    if (a5.admin_tab3_form && typeof a5.admin_tab3_form.guide_text === 'string') {
+      var origGuide = a5.admin_tab3_form.guide_text;
+      var fixedGuide = v91EnsureFormGuideUrlSpacing(origGuide);
+      if (fixedGuide !== origGuide) {
+        a5.admin_tab3_form.guide_text = fixedGuide;
+        recordRepair('FORM_GUIDE_URL_SPACING', 'admin_tab3_form.guide_text', '신청폼 안내문 내 URL 앞뒤 공백 1칸을 보정했습니다.');
+      }
+    }
+
+    // 3) 탭 4(간격발송) & 탭 5(날짜발송) 슬롯·분기 전수 검사 및 자동 교정
+    var repairSlotList = function (slots, scopeName) {
+      if (!Array.isArray(slots)) return;
+      slots.forEach(function (sl, sIdx) {
+        if (!sl || typeof sl !== 'object') return;
+        var slotPath = scopeName + '.slots[' + sIdx + ']';
+        var branches = Array.isArray(sl.branches) ? sl.branches : [];
+        var hasAdBranch = branches.some(function (b) { return b && V91_AD_TEMPLATE_TYPES.indexOf(b.template_type) !== -1; });
+
+        // [규칙 1] 야간 발송 시간 가드 (08:00 ~ 20:30)
+        if (hasAdBranch && sl.delay_type !== 'immediate') {
+          if (scopeName === 'admin_tab4_interval' && sl.send_time) {
+            var clampedInt = v91ClampAdTime(sl.send_time);
+            if (clampedInt.repaired) {
+              recordRepair('NIGHT_TIME_GUARD', slotPath + '.send_time', sl.send_time + ' -> ' + clampedInt.time + ' (08:00~20:30 주간 안전 시각 보정)');
+              sl.send_time = clampedInt.time;
+            }
+          } else if (scopeName === 'admin_tab5_date' && sl.send_datetime) {
+            var dtParts = String(sl.send_datetime).split(/\s+/);
+            var datePart = dtParts[0] || '2027-01-20';
+            var timePart = dtParts[1] || '10:00';
+            var mins = v91ParseTimeMinutes(timePart);
+            if (mins !== null && (mins < 480 || mins > 1230)) {
+              if (sl.is_night_event_post) {
+                // 야간 라이브 종료 직후 슬롯은 반드시 알림톡만 허용!
+                branches.forEach(function (b, bi) {
+                  if (b && V91_AD_TEMPLATE_TYPES.indexOf(b.template_type) !== -1) {
+                    recordRepair('NIGHT_POST_EVENT_ALIMTALK', slotPath + '.branches[' + bi + '].template_type', b.template_type + ' -> public_alimtalk (야간 종료 직후 슬롯은 정보성 알림톡만 허용)');
+                    b.template_type = 'public_alimtalk';
+                    b.carousel_cards = [];
+                  }
+                });
+              } else {
+                var clampedDate = v91ClampAdTime(timePart);
+                recordRepair('NIGHT_TIME_GUARD', slotPath + '.send_datetime', sl.send_datetime + ' -> ' + datePart + ' ' + clampedDate.time + ' (08:00~20:30 주간 안전 시각 보정)');
+                sl.send_datetime = datePart + ' ' + clampedDate.time;
+              }
+            }
+          }
+        }
+
+        // 각 분기별 템플릿·버튼·글자수·시트 대체문자열·알림톡 금지어 전수 교정
+        branches.forEach(function (br, bIdx) {
+          if (!br || typeof br !== 'object') return;
+          var brPath = slotPath + '.branches[' + bIdx + ']';
+          var tpl = v91MapLegacyTemplateToAdmin(br.template_type);
+          br.template_type = tpl;
+          if (!br.message || typeof br.message !== 'object') br.message = { title: '', body: '', image_url: null, prompt_ko: '', sheet_fallbacks: {}, buttons: [] };
+          var msg = br.message;
+          if (!msg.sheet_fallbacks || typeof msg.sheet_fallbacks !== 'object') msg.sheet_fallbacks = {};
+          if (!Array.isArray(msg.buttons)) msg.buttons = [];
+
+          // [규칙 2] 템플릿별 버튼 옵션 하드 제약
+          msg.buttons.forEach(function (bt, bti) {
+            if (!bt || typeof bt !== 'object') return;
+            var origUrl = String(bt.url || '');
+            var fixedUrl = v91NormalizeUrl(origUrl, 140);
+            if (fixedUrl !== origUrl) {
+              bt.url = fixedUrl;
+              recordRepair('BUTTON_URL_NORM', brPath + '.message.buttons[' + bti + '].url', '버튼 URL을 http(s):// 및 140자 이내로 보정했습니다.');
+            }
+            if (bt.link_type === 'youtube_app' && tpl !== 'public_alimtalk' && tpl !== 'custom_alimtalk' && tpl !== 'free_friendtalk') {
+              bt.link_type = 'web_link';
+              recordRepair('YOUTUBE_APP_TEMPLATE_GUARD', brPath + '.message.buttons[' + bti + '].link_type', tpl + '에서는 youtube_app 불가 -> web_link 교정');
+            }
+            if (bt.link_type === 'kakao_coupon' && tpl !== 'free_friendtalk') {
+              bt.link_type = 'web_link';
+              recordRepair('KAKAO_COUPON_TEMPLATE_GUARD', brPath + '.message.buttons[' + bti + '].link_type', tpl + '에서는 kakao_coupon 불가 -> web_link 교정');
+            }
+            bt.button_actions = v91NormalizeActionsList(bt.button_actions || []);
+          });
+
+          // [규칙 3-A] 자유작성(free_friendtalk) 규격
+          if (tpl === 'free_friendtalk') {
+            var hasImg = !!(msg.image_url || (msg.prompt_ko && String(msg.prompt_ko).trim()));
+            var maxBodyLen = hasImg ? 400 : 1000;
+            var origBody = String(msg.body || '');
+            if (Array.from(origBody).length > maxBodyLen) {
+              msg.body = v91TrimChars(origBody, maxBodyLen);
+              recordRepair('FRIENDTALK_BODY_LIMIT', brPath + '.message.body', '자유작성 본문을 ' + maxBodyLen + '자 이내로 트리밍했습니다.');
+            }
+            if (msg.buttons.length > 5) {
+              msg.buttons = msg.buttons.slice(0, 5);
+              recordRepair('FRIENDTALK_BUTTON_MAX5', brPath + '.message.buttons', '자유작성 버튼을 최대 5개로 제한했습니다.');
+            }
+          }
+
+          // [규칙 3-B] 브랜드 캐러셀(brand_carousel) 규격: 2~6장, prompt_ko, header<=20 줄바꿈X, body<=180 줄바꿈<=10, 버튼 1~2개·<=8자·web_link
+          if (tpl === 'brand_carousel') {
+            var cards = Array.isArray(br.carousel_cards) ? br.carousel_cards : [];
+            if (cards.length < 2) {
+              var pool = (coreCtx.visual_assets && coreCtx.visual_assets.carousel_recycle_pool) || [];
+              while (cards.length < 2) {
+                cards.push(v91NormalizeCarouselCard({
+                  header: brandName + ' 핵심 안내 ' + (cards.length + 1),
+                  body: v91TrimChars(msg.body || '핵심 혜택과 실제 사례를 확인해 보세요.', 180),
+                  buttons: [{ label: '자세히보기', link_type: 'web_link', url: V91_DEFAULT_FALLBACK_URL, button_actions: [] }]
+                }, cards.length, brandName, pool));
+              }
+              recordRepair('CAROUSEL_MIN_2_CARDS', brPath + '.carousel_cards', '캐러셀 카드를 최소 2장으로 자동 보강했습니다.');
+            }
+            if (cards.length > 6) {
+              cards = cards.slice(0, 6);
+              recordRepair('CAROUSEL_MAX_6_CARDS', brPath + '.carousel_cards', '캐러셀 카드를 최대 6장으로 제한했습니다.');
+            }
+            br.carousel_cards = cards.map(function (card, ci) {
+              var cPath = brPath + '.carousel_cards[' + ci + ']';
+              card.card_index = ci + 1;
+              if (!card.prompt_ko || !String(card.prompt_ko).trim()) {
+                card.prompt_ko = brandName + ' 캐러셀 카드 ' + (ci + 1) + ' — 고해상도 4:3 밝은 실사 장면, 텍스트 없음';
+                recordRepair('CAROUSEL_PROMPT_KO_FILL', cPath + '.prompt_ko', '비어 있는 카드 prompt_ko를 자동 보충했습니다.');
+              }
+              // header <= 20자 & 줄바꿈 제거
+              var origHeader = String(card.header || '');
+              var cleanHeader = v91TrimChars(origHeader.replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(), 20);
+              if (!cleanHeader) cleanHeader = v91TrimChars(brandName + ' 안내 ' + (ci + 1), 20);
+              if (cleanHeader !== origHeader) {
+                card.header = cleanHeader;
+                recordRepair('CAROUSEL_HEADER_20', cPath + '.header', '캐러셀 헤더 줄바꿈 제거 및 20자 이내 보정');
+              }
+              // body <= 180자 & 줄바꿈 <= 10회
+              var origCBody = String(card.body || '');
+              var fixedCBody = v91TrimChars(v91ClampLineBreaks(origCBody, 10), 180);
+              if (fixedCBody !== origCBody) {
+                card.body = fixedCBody;
+                recordRepair('CAROUSEL_BODY_180', cPath + '.body', '캐러셀 본문 180자·줄바꿈 10회 이내 보정');
+              }
+              // 버튼 1~2개, label <= 8자, link_type === 'web_link' 고정
+              var cBtns = Array.isArray(card.buttons) ? card.buttons.filter(Boolean) : [];
+              if (!cBtns.length) {
+                cBtns = [{ label: '자세히보기', link_type: 'web_link', url: V91_DEFAULT_FALLBACK_URL, button_actions: [] }];
+                recordRepair('CAROUSEL_BTN_MIN1', cPath + '.buttons', '캐러셀 카드 기본 버튼 1개 추가');
+              } else if (cBtns.length > 2) {
+                cBtns = cBtns.slice(0, 2);
+                recordRepair('CAROUSEL_BTN_MAX2', cPath + '.buttons', '캐러셀 카드 버튼 최대 2개 제한');
+              }
+              card.buttons = cBtns.map(function (cb, cbi) {
+                var cbPath = cPath + '.buttons[' + cbi + ']';
+                if (cb.link_type !== 'web_link') {
+                  recordRepair('CAROUSEL_BTN_WEBLINK_ONLY', cbPath + '.link_type', cb.link_type + ' -> web_link (캐러셀 버튼은 web_link 고정)');
+                  cb.link_type = 'web_link';
+                }
+                var origCbLbl = String(cb.label || '');
+                var fixedCbLbl = v91TrimChars(origCbLbl, 8) || '자세히';
+                if (fixedCbLbl !== origCbLbl) {
+                  cb.label = fixedCbLbl;
+                  recordRepair('CAROUSEL_BTN_LABEL_8', cbPath + '.label', '캐러셀 버튼명 8자 이내 보정');
+                }
+                cb.url = v91NormalizeUrl(cb.url, 140);
+                cb.button_actions = v91NormalizeActionsList(cb.button_actions || []);
+                return cb;
+              });
+              return card;
+            });
+          }
+
+          // [규칙 4-A] 시트 치환 대체 문자열 (<= 20자) 자동 보충·트리밍
+          var textsToScan = [msg.title, msg.body];
+          if (br.alimtalk_paste_spec && br.alimtalk_paste_spec.raw_template_text) {
+            textsToScan.push(br.alimtalk_paste_spec.raw_template_text);
+          }
+          if (br.alimtalk_paste_spec && br.alimtalk_paste_spec.variable_map) {
+            Object.keys(br.alimtalk_paste_spec.variable_map).forEach(function (vk) {
+              textsToScan.push(String(br.alimtalk_paste_spec.variable_map[vk] || ''));
+            });
+          }
+          (br.carousel_cards || []).forEach(function (c) {
+            textsToScan.push(c.header, c.body);
+          });
+          var foundSheetKeys = v91ExtractSheetVarKeys(textsToScan.join('\n'));
+          foundSheetKeys.forEach(function (sk) {
+            var cur = msg.sheet_fallbacks[sk];
+            if (!cur || !String(cur).trim()) {
+              msg.sheet_fallbacks[sk] = defaultFallbackText;
+              recordRepair('SHEET_FALLBACK_FILL', brPath + '.message.sheet_fallbacks.' + sk, '누락된 시트 대체 문자열 자동 보충 (' + defaultFallbackText + ')');
+            }
+          });
+          Object.keys(msg.sheet_fallbacks).forEach(function (sk) {
+            var origFb = String(msg.sheet_fallbacks[sk] || '');
+            var fixedFb = trimFallbackText20(origFb, defaultFallbackText);
+            if (fixedFb !== origFb) {
+              msg.sheet_fallbacks[sk] = fixedFb;
+              recordRepair('SHEET_FALLBACK_20', brPath + '.message.sheet_fallbacks.' + sk, '시트 대체 문자열을 20자 이내로 보정했습니다.');
+            }
+          });
+
+          // [규칙 4-B] 알림톡(public_alimtalk / custom_alimtalk) 광고성 금지어 정보성 정화
+          if (tpl === 'public_alimtalk' || tpl === 'custom_alimtalk') {
+            var origATitle = String(msg.title || '');
+            var cleanATitle = v91SanitizeAlimtalkText(origATitle, brandName);
+            if (cleanATitle !== origATitle) {
+              msg.title = cleanATitle;
+              recordRepair('ALIMTALK_INFO_TITLE', brPath + '.message.title', '알림톡 제목의 광고성 표현을 정보성 문구로 정화했습니다.');
+            }
+            var origABody = String(msg.body || '');
+            var cleanABody = v91SanitizeAlimtalkText(origABody, brandName);
+            if (cleanABody !== origABody) {
+              msg.body = cleanABody;
+              recordRepair('ALIMTALK_INFO_BODY', brPath + '.message.body', '알림톡 본문의 광고성 표현을 정보성 문구로 정화했습니다.');
+            }
+            msg.buttons.forEach(function (bt, bti) {
+              var origBLbl = String(bt.label || '');
+              var cleanBLbl = v91TrimChars(v91SanitizeAlimtalkText(origBLbl, '안내 확인'), 14) || '상세 안내 확인';
+              if (cleanBLbl !== origBLbl) {
+                bt.label = cleanBLbl;
+                recordRepair('ALIMTALK_INFO_BTN', brPath + '.message.buttons[' + bti + '].label', '알림톡 버튼의 광고성 표현을 정보성 문구로 정화했습니다.');
+              }
+            });
+          }
+        });
+      });
+    };
+
+    if (a5.admin_tab4_interval) repairSlotList(a5.admin_tab4_interval.slots, 'admin_tab4_interval');
+    if (a5.admin_tab5_date) repairSlotList(a5.admin_tab5_date.slots, 'admin_tab5_date');
+
+    // 전역 금지어 정화 + 레거시 미러링 갱신
+    data = sanitizeObject(data);
+    CONSULT.syncAdmin5TabsWithLegacyPayload(data, { direction: 'admin_to_legacy' });
+    if (isBareAdmin5 && data.admin_5tabs) {
+      data.admin_tab1_basic = data.admin_5tabs.admin_tab1_basic;
+      data.admin_tab2_content = data.admin_5tabs.admin_tab2_content;
+      data.admin_tab3_form = data.admin_5tabs.admin_tab3_form;
+      data.admin_tab4_interval = data.admin_5tabs.admin_tab4_interval;
+      data.admin_tab5_date = data.admin_5tabs.admin_tab5_date;
+    }
+    var report = {
+      passed: true,
+      repair_count: repairs.length,
+      repairs: repairs
+    };
+    data.compliance_report = report;
+    if (!data.meta || typeof data.meta !== 'object') data.meta = {};
+    data.meta.compliance_report = report;
+    return data;
+  };
+
+  /* ── [과제 3] 4대 트랙 고전환 메시지 아키텍처 결정론적 빌더 ── */
+  CONSULT.buildDeterministicHighConvertingSeriesFallback = function (coreCtxInput, ctx) {
+    ctx = ctx || {};
+    var coreCtx = CONSULT.normalizeCampaignCoreContext(coreCtxInput || ctx.campaignCoreContext || {});
+    var brandName = sanitizeText(
+      ctx.brandName ||
+      (ctx.partner && (ctx.partner.businessName || ctx.partner.channel_name)) ||
+      (coreCtx.core_offer && coreCtx.core_offer.name) ||
+      '맞춤 브랜드'
+    ).trim() || '맞춤 브랜드';
+
+    var track = coreCtx.track_type || 'consult_visit';
+    var leadMagnet = sanitizeText(coreCtx.lead_magnet || '무료 핵심 가이드').trim();
+    var offerName = sanitizeText((coreCtx.core_offer && coreCtx.core_offer.name) || (brandName + ' 본 프로그램')).trim();
+    var offerPrice = sanitizeText((coreCtx.core_offer && coreCtx.core_offer.price_band) || '맞춤 견적').trim();
+    var qq = coreCtx.qualifying_question || CONSULT.recommendQualifyingQuestion(coreCtx);
+    var sheetField = qq.sheet_field || 'my.고민유형';
+    var sheetVar = qq.sheet_var || ('#{@' + sheetField + '}');
+    var sheetFb = trimFallbackText20(qq.fallback_text, '맞춤 안내');
+    var fbMap = {};
+    fbMap[sheetField] = sheetFb;
+
+    var obj1 = sanitizeText((coreCtx.objections_top2 && coreCtx.objections_top2[0]) || '비용 대비 확실한 효과가 나올지 고민돼요');
+    var obj2 = sanitizeText((coreCtx.objections_top2 && coreCtx.objections_top2[1]) || '시간이 부족해서 끝까지 따라갈 수 있을지 걱정돼요');
+    var closingLabel = sanitizeText((coreCtx.closing_trigger && coreCtx.closing_trigger.label) || '72시간 한정 특전');
+    var closingNote = sanitizeText((coreCtx.closing_trigger && coreCtx.closing_trigger.deadline_note) || '마감 전 신청 시 적용');
+    var tags = coreCtx.standard_tags || DEFAULT_STANDARD_TAGS;
+
+    var trustList = Array.isArray(coreCtx.trust_assets) ? coreCtx.trust_assets : [];
+    var ytAsset = trustList.find(function (t) { return t && t.type === 'youtube'; }) || null;
+    var blogAsset = trustList.find(function (t) { return t && t.type === 'review_blog'; }) || null;
+    var couponAsset = trustList.find(function (t) { return t && t.type === 'kakao_coupon'; }) || null;
+    var chatAsset = trustList.find(function (t) { return t && t.type === 'chat_consult'; }) || null;
+
+    var ytUrl = v91NormalizeUrl((ytAsset && ytAsset.url) || 'https://www.youtube.com/watch?v=gomawartalk', 140);
+    var blogUrl = v91NormalizeUrl((blogAsset && blogAsset.url) || 'https://gomawartalk.com/reviews', 140);
+    var couponUrl = v91NormalizeUrl((couponAsset && couponAsset.url) || 'https://gomawartalk.com/coupon', 140);
+    var chatUrl = v91NormalizeUrl((chatAsset && chatAsset.url) || 'https://gomawartalk.com/consult', 140);
+    var mainUrl = V91_DEFAULT_FALLBACK_URL;
+
+    var pool = (coreCtx.visual_assets && Array.isArray(coreCtx.visual_assets.carousel_recycle_pool))
+      ? coreCtx.visual_assets.carousel_recycle_pool
+      : [];
+    var poolImg = function (idx) { return (pool[idx] && pool[idx].data_url) ? pool[idx].data_url : null; };
+
+    var mkRule = function (key, op) { return { source: 'tag', key: key, op: op || 'includes' }; };
+    var mkOrGroup = function (tagKeys) {
+      return {
+        source: 'group',
+        key: 'OR',
+        op: 'includes',
+        value: tagKeys.join('|'),
+        rules: tagKeys.map(function (tk) { return mkRule(tk, 'includes'); })
+      };
+    };
+
+    var buildOfferCarouselCards = function (contextLabel, btnTagName) {
+      var act = btnTagName ? [{ target: 'tag', mode: 'attach', tag_name: btnTagName }] : [];
+      return [
+        {
+          card_index: 1,
+          image_url: poolImg(0),
+          prompt_ko: brandName + ' ' + contextLabel + ' 핵심 요약 4:3 밝은 에디토리얼 실사, 텍스트 없음',
+          header: v91TrimChars(contextLabel + ' 핵심 요약', 20),
+          body: v91TrimChars(sheetVar + ' 고민 해결을 위한 3가지 핵심 기준과 바로 적용할 실전 포인트를 정리했습니다.', 180),
+          buttons: [{ label: '핵심요약', link_type: 'web_link', url: mainUrl, button_actions: act }]
+        },
+        {
+          card_index: 2,
+          image_url: poolImg(1),
+          prompt_ko: brandName + ' ' + offerName + ' 구성 소개 4:3 프로페셔널 실사, 텍스트 없음',
+          header: v91TrimChars(offerName, 20),
+          body: v91TrimChars(offerName + ' (' + offerPrice + ') 핵심 커리큘럼과 1:1 전담 케어 구성을 확인해 보세요.', 180),
+          buttons: [{ label: '구성보기', link_type: 'web_link', url: mainUrl, button_actions: act }]
+        },
+        {
+          card_index: 3,
+          image_url: poolImg(2),
+          prompt_ko: brandName + ' 실제 고객 성공 사례와 만족 분위기 4:3 자연광 실사, 텍스트 없음',
+          header: '실제 고객 해결 사례',
+          body: v91TrimChars('비슷한 고민을 가졌던 분들이 ' + brandName + '과 함께 문제를 해결한 실제 변화 기록입니다.', 180),
+          buttons: [{ label: '후기확인', link_type: 'web_link', url: blogUrl, button_actions: act }]
+        },
+        {
+          card_index: 4,
+          image_url: poolImg(0),
+          prompt_ko: brandName + ' ' + closingLabel + ' 한정 혜택 4:3 모던 스튜디오 실사, 텍스트 없음',
+          header: v91TrimChars(closingLabel, 20),
+          body: v91TrimChars(closingNote + ' · 지금 신청 시 우선 안내 및 한정 혜택을 함께 받아보실 수 있습니다.', 180),
+          buttons: [{ label: '혜택신청', link_type: 'web_link', url: chatUrl, button_actions: act }]
+        }
+      ];
+    };
+
+    var adminTab4 = { enabled: true, exclude_weekdays: [], slots: [] };
+    var adminTab5 = { enabled: false, slots: [] };
+
+    if (track === 'webinar_event') {
+      // ── 트랙 1: 일정 지정 라이브·설명회형 ──
+      var evDt = coreCtx.event_datetime || normalizeEventDatetime('', 'webinar_event');
+      var dtD3 = v91ShiftDatetime(evDt, -3, { overrideTime: '10:00' });
+      var dtD1 = v91ShiftDatetime(evDt, -1, { overrideTime: '19:00' });
+      var dt1h = v91ShiftDatetime(evDt, 0, { deltaMinutes: -60 });
+      var dt5m = v91ShiftDatetime(evDt, 0, { deltaMinutes: -5 });
+      var dtNightPost = v91ShiftDatetime(evDt, 0, { deltaMinutes: 90 }); // 예: 20:00 시작 -> 21:30 종료 직후 야간
+      var dtNextMorning = v91ShiftDatetime(evDt, 1, { overrideTime: '09:00' });
+      var dtCloseD1 = v91ShiftDatetime(evDt, 2, { overrideTime: '14:00' });
+      var dtClose3h = v91ShiftDatetime(evDt, 3, { overrideTime: '18:00' });
+
+      // 탭 4: 1번 바로 즉시 (알림톡)
+      adminTab4.slots = [{
+        slot_index: 1,
+        timing_base: 'after_apply',
+        delay_type: 'immediate',
+        label: '바로 즉시',
+        ignore_exclude_weekdays: true,
+        days_after: 0,
+        send_time: '',
+        branches: [{
+          priority: 1,
+          condition: { type: 'all', operator: 'AND', rules: [] },
+          template_type: 'public_alimtalk',
+          alimtalk_template_mode: coreCtx.alimtalk_template_mode || 'unset_draft',
+          message: {
+            title: brandName + ' 라이브·설명회 신청 완료',
+            body: '#{이름}님, ' + brandName + ' 일정(' + evDt + ') 신청이 정상 완료되었습니다.\n선택하신 ' + sheetVar + ' 관련 핵심 사전 안내를 아래 버튼에서 먼저 확인해 주세요.',
+            image_url: null,
+            prompt_ko: '',
+            sheet_fallbacks: v91DeepClone(fbMap),
+            buttons: [{
+              label: '사전 안내 확인하기',
+              link_type: 'web_link',
+              url: mainUrl,
+              button_actions: [{ target: 'tag', mode: 'attach', tag_name: tags.interest }]
+            }],
+            unsubscribe_footer_btn: false
+          },
+          intent_badge: '🎯 일정 각인 + 사전 안내 클릭 시 [' + tags.interest + '] 자동 태깅'
+        }]
+      }];
+
+      // 탭 5: 전반전(4통) + 후반전(종료 후 72시간 4통)
+      adminTab5.enabled = true;
+      adminTab5.slots = [
+        // 전반전 1: D-3
+        {
+          slot_index: 1,
+          send_datetime: dtD3,
+          label: 'D-3 핵심 기준 미리보기',
+          branches: [{
+            priority: 1,
+            condition: { type: 'all', operator: 'AND', rules: [] },
+            template_type: 'public_alimtalk',
+            alimtalk_template_mode: coreCtx.alimtalk_template_mode || 'unset_draft',
+            message: {
+              title: 'D-3 라이브 핵심 기준 미리보기',
+              body: '#{이름}님, 3일 뒤(' + evDt + ') 진행되는 ' + brandName + ' 라이브에서 ' + sheetVar + ' 핵심 기준을 공개합니다.\n참석 전 미리 살펴보실 핵심 포인트를 안내드립니다.',
+              image_url: null,
+              prompt_ko: '',
+              sheet_fallbacks: v91DeepClone(fbMap),
+              buttons: [{
+                label: ytAsset ? '유튜브 미리보기' : '핵심 기준 보기',
+                link_type: ytAsset ? 'youtube_app' : 'web_link',
+                url: ytAsset ? ytUrl : mainUrl,
+                button_actions: [{ target: 'tag', mode: 'attach', tag_name: tags.interest }]
+              }],
+              unsubscribe_footer_btn: false
+            },
+            intent_badge: '✨ D-3 기대감 점화 및 노쇼 방지 미리보기'
+          }]
+        },
+        // 전반전 2: D-1
+        {
+          slot_index: 2,
+          send_datetime: dtD1,
+          label: 'D-1 실시간 참석 안내',
+          branches: [{
+            priority: 1,
+            condition: { type: 'all', operator: 'AND', rules: [] },
+            template_type: 'public_alimtalk',
+            alimtalk_template_mode: coreCtx.alimtalk_template_mode || 'unset_draft',
+            message: {
+              title: '내일 ' + brandName + ' 라이브 일정 안내',
+              body: '#{이름}님, 내일(' + evDt + ') 라이브가 진행됩니다.\n실시간 참석자께는 ' + leadMagnet + ' 자료와 Q&A 세션을 안내해 드리오니 일정을 꼭 체크해 주세요.',
+              image_url: null,
+              prompt_ko: '',
+              sheet_fallbacks: v91DeepClone(fbMap),
+              buttons: [{ label: '일정 및 준비물 확인', link_type: 'web_link', url: mainUrl, button_actions: [] }],
+              unsubscribe_footer_btn: false
+            },
+            intent_badge: '🔔 D-1 실시간 참석자 전용 자료 예고'
+          }]
+        },
+        // 전반전 3: 당일 1시간 전 (라이브입장 태깅)
+        {
+          slot_index: 3,
+          send_datetime: dt1h,
+          label: '당일 1시간 전 입장 링크',
+          branches: [{
+            priority: 1,
+            condition: { type: 'all', operator: 'AND', rules: [] },
+            template_type: 'public_alimtalk',
+            alimtalk_template_mode: coreCtx.alimtalk_template_mode || 'unset_draft',
+            message: {
+              title: '1시간 뒤 라이브 시작 안내',
+              body: '#{이름}님, 1시간 뒤(' + evDt + ') ' + brandName + ' 라이브가 시작됩니다.\n아래 입장 버튼을 눌러 접속 환경을 미리 확인해 주세요.',
+              image_url: null,
+              prompt_ko: '',
+              sheet_fallbacks: {},
+              buttons: [{
+                label: '라이브 입장하기',
+                link_type: ytAsset ? 'youtube_app' : 'web_link',
+                url: ytAsset ? ytUrl : mainUrl,
+                button_actions: [{ target: 'tag', mode: 'attach', tag_name: tags.attendance }]
+              }],
+              unsubscribe_footer_btn: false
+            },
+            intent_badge: '⚡ 1시간 전 알림 · 입장 클릭 시 [' + tags.attendance + '] 자동 출석체크'
+          }]
+        },
+        // 전반전 4: 당일 5분 전 (라이브입장 태깅)
+        {
+          slot_index: 4,
+          send_datetime: dt5m,
+          label: '당일 5분 전 즉시 입장',
+          branches: [{
+            priority: 1,
+            condition: { type: 'all', operator: 'AND', rules: [] },
+            template_type: 'public_alimtalk',
+            alimtalk_template_mode: coreCtx.alimtalk_template_mode || 'unset_draft',
+            message: {
+              title: '5분 뒤 라이브 입장 안내',
+              body: '#{이름}님, 잠시 후 5분 뒤 라이브가 시작됩니다.\n지금 바로 아래 버튼으로 입장해 주세요.',
+              image_url: null,
+              prompt_ko: '',
+              sheet_fallbacks: {},
+              buttons: [{
+                label: '지금 바로 입장',
+                link_type: ytAsset ? 'youtube_app' : 'web_link',
+                url: ytAsset ? ytUrl : mainUrl,
+                button_actions: [{ target: 'tag', mode: 'attach', tag_name: tags.attendance }]
+              }],
+              unsubscribe_footer_btn: false
+            },
+            intent_badge: '🚀 5분 전 직행 입장 · 클릭 시 [' + tags.attendance + '] 자동 태깅'
+          }]
+        },
+        // 후반전 1: 야간 라이브 종료 직후 (반드시 정보성 알림톡 + 라이브입장 포함 단독)
+        {
+          slot_index: 5,
+          send_datetime: dtNightPost,
+          label: '라이브 종료 직후 참석자 약속 자료 (야간 알림톡)',
+          is_night_event_post: true,
+          branches: [{
+            priority: 1,
+            condition: {
+              type: 'filter',
+              operator: 'AND',
+              rules: [mkRule(tags.attendance, 'includes')]
+            },
+            template_type: 'public_alimtalk',
+            alimtalk_template_mode: coreCtx.alimtalk_template_mode || 'unset_draft',
+            message: {
+              title: '라이브 참석 감사 및 약속 자료 전달',
+              body: '#{이름}님, 오늘 ' + brandName + ' 라이브에 끝까지 함께해 주셔서 감사합니다.\n방송 중 안내드린 ' + leadMagnet + ' 자료를 아래 버튼으로 바로 받아보실 수 있습니다.',
+              image_url: null,
+              prompt_ko: '',
+              sheet_fallbacks: {},
+              buttons: [{
+                label: '약속 자료 받기',
+                link_type: 'web_link',
+                url: mainUrl,
+                button_actions: [{ target: 'tag', mode: 'attach', tag_name: tags.hot_lead }]
+              }],
+              unsubscribe_footer_btn: false
+            },
+            intent_badge: '🌙 야간 안전 알림톡 · [' + tags.attendance + '] 참석자 단독 발송 (미참석자 제외)'
+          }]
+        },
+        // 후반전 2: 익일 09:00 (뜰채 2갈래: 1순위 브랜드 캐러셀 vs 2순위 미참석 다시보기 알림톡)
+        {
+          slot_index: 6,
+          send_datetime: dtNextMorning,
+          label: '익일 오전 09:00 참석·미참석 뜰채 분기',
+          branches: [
+            {
+              priority: 1,
+              condition: {
+                type: 'filter',
+                operator: 'AND',
+                rules: [mkRule(tags.attendance, 'includes'), mkRule(tags.paid_exclude, 'not_includes')]
+              },
+              template_type: 'brand_carousel',
+              alimtalk_template_mode: coreCtx.alimtalk_template_mode || 'unset_draft',
+              message: {
+                title: brandName + ' 72시간 특별 제안',
+                body: '#{이름}님, 어제 라이브에서 확인하신 ' + sheetVar + ' 해결 로드맵과 ' + offerName + ' 72시간 특전을 카드로 정리했습니다.',
+                image_url: poolImg(0),
+                prompt_ko: brandName + ' 72시간 특별 오퍼 캐러셀 대표 비주얼, 텍스트 없음',
+                sheet_fallbacks: v91DeepClone(fbMap),
+                buttons: [],
+                unsubscribe_footer_btn: false
+              },
+              carousel_cards: buildOfferCarouselCards('라이브 72시간 특전', tags.hot_lead),
+              intent_badge: '🔥 [' + tags.attendance + '] 미결제자 전용 4장 클로징 캐러셀 + [' + tags.hot_lead + '] 태깅'
+            },
+            {
+              priority: 2,
+              condition: {
+                type: 'remaining_all',
+                operator: 'AND',
+                rules: [mkRule(tags.paid_exclude, 'not_includes')]
+              },
+              template_type: 'public_alimtalk',
+              alimtalk_template_mode: coreCtx.alimtalk_template_mode || 'unset_draft',
+              message: {
+                title: '어제 라이브 핵심 요약 · 한정 다시보기 안내',
+                body: '#{이름}님, 어제 일정으로 라이브 참석이 어려우셨나요?\n신청하신 ' + sheetVar + ' 핵심 요약본과 한정 다시보기 링크를 안내해 드립니다.',
+                image_url: null,
+                prompt_ko: '',
+                sheet_fallbacks: v91DeepClone(fbMap),
+                buttons: [{
+                  label: '핵심 요약·다시보기',
+                  link_type: ytAsset ? 'youtube_app' : 'web_link',
+                  url: ytAsset ? ytUrl : mainUrl,
+                  button_actions: [{ target: 'tag', mode: 'attach', tag_name: tags.revival }]
+                }],
+                unsubscribe_footer_btn: false
+              },
+              intent_badge: '♻️ 미참석자 구제 알림톡 · 클릭 시 [' + tags.revival + '] 관심자 부활 선별'
+            }
+          ]
+        },
+        // 후반전 3: 마감 D-1 주간 (1순위 고관심 vs 2순위 참석OR다시보기 반론 해소)
+        {
+          slot_index: 7,
+          send_datetime: dtCloseD1,
+          label: '마감 D-1 주간 뜰채 분기 (고관심 vs 반론 제거)',
+          branches: [
+            {
+              priority: 1,
+              condition: {
+                type: 'filter',
+                operator: 'AND',
+                rules: [mkRule(tags.hot_lead, 'includes'), mkRule(tags.paid_exclude, 'not_includes')]
+              },
+              template_type: couponAsset ? 'free_friendtalk' : 'public_alimtalk',
+              alimtalk_template_mode: coreCtx.alimtalk_template_mode || 'unset_draft',
+              message: {
+                title: offerName + ' 마지막 궁금증 1:1 안내',
+                body: '#{이름}님, ' + offerName + ' 내용을 꼼꼼히 살펴봐 주셨네요!\n결정 전 마지막으로 궁금하신 부분이나 ' + (couponAsset ? '전용 쿠폰 혜택 적용' : '진행 일정 조율') + '을 1:1로 도와드릴게요.',
+                image_url: couponAsset ? poolImg(0) : null,
+                prompt_ko: couponAsset ? (brandName + ' 1:1 맞춤 상담 및 전용 혜택 2:1 가로 비주얼, 텍스트 없음') : '',
+                sheet_fallbacks: {},
+                buttons: [
+                  couponAsset
+                    ? { label: '전용 쿠폰 받기', link_type: 'kakao_coupon', url: couponUrl, button_actions: [] }
+                    : { label: '1:1 맞춤 문의하기', link_type: 'web_link', url: chatUrl, button_actions: [] }
+                ],
+                unsubscribe_footer_btn: false
+              },
+              intent_badge: '🎯 [' + tags.hot_lead + '] 미결제자 전용 막판 망설임 해소'
+            },
+            {
+              priority: 2,
+              condition: {
+                type: 'filter',
+                operator: 'AND',
+                rules: [
+                  mkOrGroup([tags.attendance, tags.revival]),
+                  mkRule(tags.hot_lead, 'not_includes'),
+                  mkRule(tags.paid_exclude, 'not_includes')
+                ]
+              },
+              template_type: 'public_alimtalk',
+              alimtalk_template_mode: coreCtx.alimtalk_template_mode || 'unset_draft',
+              message: {
+                title: '가장 많이 묻는 2가지 질문 답변 안내',
+                body: '#{이름}님, 많은 분들이 신청 전 아래 2가지를 가장 고민하십니다.\n1) ' + obj1 + '\n2) ' + obj2 + '\n실제 사례 기준으로 명쾌하게 정리한 답변을 확인해 보세요.',
+                image_url: null,
+                prompt_ko: '',
+                sheet_fallbacks: {},
+                buttons: [{
+                  label: '답변·사례 확인하기',
+                  link_type: 'web_link',
+                  url: blogUrl,
+                  button_actions: [{ target: 'tag', mode: 'attach', tag_name: tags.hot_lead }]
+                }],
+                unsubscribe_footer_btn: false
+              },
+              intent_badge: '🛡️ 참석·다시보기 관심자 반론 TOP 2 제거 (무관심자 자동 제외)'
+            }
+          ]
+        },
+        // 후반전 4: 마감 3시간 전 (주간 안전 시각, 살아있는 관심자 한정 + M형 옵션)
+        {
+          slot_index: 8,
+          send_datetime: dtClose3h,
+          label: '마감 3시간 전 최종 카운트다운',
+          branches: [
+            {
+              priority: 1,
+              condition: {
+                type: 'filter',
+                operator: 'AND',
+                rules: [
+                  mkOrGroup([tags.attendance, tags.revival]),
+                  mkRule(tags.paid_exclude, 'not_includes')
+                ]
+              },
+              template_type: 'public_alimtalk',
+              alimtalk_template_mode: coreCtx.alimtalk_template_mode || 'unset_draft',
+              message: {
+                title: offerName + ' 마감 3시간 전 안내',
+                body: '#{이름}님, 안내드린 ' + offerName + ' 신청 접수가 3시간 뒤 마감됩니다.\n' + sheetVar + ' 해결을 이번 기회에 시작하실 분들은 아래 링크에서 최종 일정을 확인해 주세요.',
+                image_url: null,
+                prompt_ko: '',
+                sheet_fallbacks: v91DeepClone(fbMap),
+                buttons: [{ label: '마감 전 최종 확인', link_type: 'web_link', url: chatUrl, button_actions: [] }],
+                unsubscribe_footer_btn: true
+              },
+              intent_badge: '⏰ (' + tags.attendance + ' OR ' + tags.revival + ') 미결제자 최종 마감 알림'
+            },
+            {
+              priority: 2,
+              condition: {
+                type: 'filter',
+                operator: 'AND',
+                rules: [
+                  mkOrGroup([tags.attendance, tags.revival]),
+                  mkRule(tags.paid_exclude, 'not_includes'),
+                  mkRule('수신동의', 'includes')
+                ]
+              },
+              template_type: 'brand_m_type',
+              alimtalk_template_mode: coreCtx.alimtalk_template_mode || 'unset_draft',
+              message: {
+                title: offerName + ' 마감 임박 안내',
+                body: '#{이름}님, ' + closingLabel + ' 접수가 곧 종료됩니다. 마케팅 수신동의 고객님께 마지막 신청 링크를 전해드립니다.',
+                image_url: poolImg(0),
+                prompt_ko: brandName + ' 마감 임박 브랜드 M형 2:1 가로형 비주얼, 텍스트 없음',
+                sheet_fallbacks: {},
+                buttons: [{ label: '지금 신청하기', link_type: 'web_link', url: chatUrl, button_actions: [] }],
+                unsubscribe_footer_btn: true
+              },
+              intent_badge: '📣 미친추 수신동의 고객 회수용 브랜드 M형 선택 슬롯'
+            }
+          ]
+        }
+      ];
+    } else if (track === 'consult_visit') {
+      // ── 트랙 2: 상시 1:1·방문 상담형 (간격발송 5통 + 오프라인 누수 방지 안전망) ──
+      adminTab4.slots = [
+        {
+          slot_index: 1,
+          timing_base: 'after_apply',
+          delay_type: 'immediate',
+          label: '바로 즉시',
+          ignore_exclude_weekdays: true,
+          days_after: 0,
+          send_time: '',
+          branches: [{
+            priority: 1,
+            condition: { type: 'all', operator: 'AND', rules: [] },
+            template_type: 'public_alimtalk',
+            alimtalk_template_mode: coreCtx.alimtalk_template_mode || 'unset_draft',
+            message: {
+              title: brandName + ' 무료 진단·안내 접수 완료',
+              body: '#{이름}님, ' + brandName + ' 신청이 정상 접수되었습니다.\n요청하신 ' + leadMagnet + ' 자료와 함께 방문·상담 전 체크포인트를 보내드립니다.',
+              image_url: null,
+              prompt_ko: '',
+              sheet_fallbacks: {},
+              buttons: [{
+                label: '상담 일정 확인',
+                link_type: 'web_link',
+                url: chatUrl,
+                button_actions: [{ target: 'tag', mode: 'attach', tag_name: tags.visit_intent }]
+              }],
+              unsubscribe_footer_btn: false
+            },
+            intent_badge: '🎯 클릭 시 [' + tags.visit_intent + '] 자동 태깅'
+          }]
+        },
+        {
+          slot_index: 2,
+          timing_base: 'after_prev_slot',
+          delay_type: 'days_after',
+          days_after: 1,
+          send_time: '10:00',
+          label: '바로 앞 메시지로부터 1일 뒤 10:00',
+          ignore_exclude_weekdays: false,
+          branches: [{
+            priority: 1,
+            condition: { type: 'all', operator: 'AND', rules: [] },
+            template_type: 'public_alimtalk',
+            alimtalk_template_mode: coreCtx.alimtalk_template_mode || 'unset_draft',
+            message: {
+              title: sheetVar + ' 맞춤 해결 기준 안내',
+              body: '#{이름}님, 신청하실 때 선택해 주신 [' + sheetVar + '] 고민은 많은 분들이 처음 방향 잡기에서 가장 어려워하십니다.\n시행착오 없이 확인하실 핵심 판단 기준을 정리해 드립니다.',
+              image_url: null,
+              prompt_ko: '',
+              sheet_fallbacks: v91DeepClone(fbMap),
+              buttons: [{
+                label: ytAsset ? '유튜브 기준 보기' : '해결 기준 보기',
+                link_type: ytAsset ? 'youtube_app' : 'web_link',
+                url: ytAsset ? ytUrl : mainUrl,
+                button_actions: [{ target: 'tag', mode: 'attach', tag_name: tags.interest }]
+              }],
+              unsubscribe_footer_btn: false
+            },
+            intent_badge: '💬 신청폼 [' + sheetVar + '] 호명 공감 + 해결 기준' + (ytAsset ? ' (유튜브 앱 직행)' : '')
+          }]
+        },
+        {
+          slot_index: 3,
+          timing_base: 'after_prev_slot',
+          delay_type: 'days_after',
+          days_after: 1,
+          send_time: '11:00',
+          label: '바로 앞 메시지로부터 1일 뒤 11:00',
+          ignore_exclude_weekdays: false,
+          branches: [{
+            priority: 1,
+            condition: { type: 'all', operator: 'AND', rules: [] },
+            template_type: 'public_alimtalk',
+            alimtalk_template_mode: coreCtx.alimtalk_template_mode || 'unset_draft',
+            message: {
+              title: brandName + ' 실제 고객 해결 사례 안내',
+              body: '#{이름}님, ' + sheetVar + ' 고민으로 ' + brandName + '을 찾으셨던 실제 고객님의 해결 과정과 결과를 정리해 보내드립니다.\n상담 전 실제 사례를 먼저 확인해 보세요.',
+              image_url: null,
+              prompt_ko: '',
+              sheet_fallbacks: v91DeepClone(fbMap),
+              buttons: [{
+                label: '실제 사례 확인',
+                link_type: 'web_link',
+                url: blogUrl,
+                button_actions: [{ target: 'tag', mode: 'attach', tag_name: tags.hot_lead }]
+              }],
+              unsubscribe_footer_btn: false
+            },
+            intent_badge: '🏆 100% 도달 정보성 사례 알림톡 · 클릭 시 [' + tags.hot_lead + '] 태깅'
+          }]
+        },
+        {
+          slot_index: 4,
+          timing_base: 'after_prev_slot',
+          delay_type: 'days_after',
+          days_after: 2,
+          send_time: '10:00',
+          label: '바로 앞 메시지로부터 2일 뒤 10:00',
+          ignore_exclude_weekdays: false,
+          branches: [
+            {
+              priority: 1,
+              condition: {
+                type: 'filter',
+                operator: 'AND',
+                rules: [
+                  mkOrGroup([tags.visit_intent, tags.manual_done, tags.hot_lead]),
+                  mkRule(tags.paid_exclude, 'not_includes')
+                ]
+              },
+              template_type: 'brand_carousel',
+              alimtalk_template_mode: coreCtx.alimtalk_template_mode || 'unset_draft',
+              message: {
+                title: brandName + ' 맞춤 제안 요약',
+                body: '#{이름}님께 딱 맞는 ' + offerName + ' 구성과 실제 후기, 초회 한정 혜택을 카드로 정리해 드립니다.',
+                image_url: poolImg(0),
+                prompt_ko: brandName + ' 1:1 상담 및 맞춤 프로그램 클로징 캐러셀 대표 비주얼, 텍스트 없음',
+                sheet_fallbacks: v91DeepClone(fbMap),
+                buttons: [],
+                unsubscribe_footer_btn: false
+              },
+              carousel_cards: buildOfferCarouselCards('1:1 맞춤 제안', tags.hot_lead),
+              intent_badge: '🔥 고관심·예약관심 고객 전용 클로징 캐러셀'
+            },
+            {
+              priority: 2,
+              condition: {
+                type: 'remaining_all',
+                operator: 'AND',
+                rules: [mkRule(tags.paid_exclude, 'not_includes')]
+              },
+              template_type: 'public_alimtalk',
+              alimtalk_template_mode: coreCtx.alimtalk_template_mode || 'unset_draft',
+              message: {
+                title: '상담·방문 전 자주 묻는 질문 안내',
+                body: '#{이름}님, 일정을 조율 중이시거나 아직 안내를 확인 전이신 분들을 위해 자주 묻는 2가지 답변을 정리했습니다.\n1) ' + obj1 + '\n2) ' + obj2 + '\n부담 없이 참고해 보시고 편한 시간에 문의해 주세요.',
+                image_url: null,
+                prompt_ko: '',
+                sheet_fallbacks: {},
+                buttons: [{
+                  label: '자주 묻는 질문',
+                  link_type: 'web_link',
+                  url: chatUrl,
+                  button_actions: [{ target: 'tag', mode: 'attach', tag_name: tags.visit_intent }]
+                }],
+                unsubscribe_footer_btn: false
+              },
+              intent_badge: '🛡️ 오프라인 예약자 배려 쿠션 화법 + 반론 TOP 2 해소'
+            }
+          ]
+        },
+        {
+          slot_index: 5,
+          timing_base: 'after_prev_slot',
+          delay_type: 'days_after',
+          days_after: 1,
+          send_time: '14:00',
+          label: '바로 앞 메시지로부터 1일 뒤 14:00',
+          ignore_exclude_weekdays: false,
+          branches: [{
+            priority: 1,
+            condition: {
+              type: 'filter',
+              operator: 'AND',
+              rules: [
+                mkOrGroup([tags.visit_intent, tags.manual_done, tags.hot_lead]),
+                mkRule(tags.paid_exclude, 'not_includes')
+              ]
+            },
+            template_type: 'public_alimtalk',
+            alimtalk_template_mode: coreCtx.alimtalk_template_mode || 'unset_draft',
+            message: {
+              title: '이번 주 1:1 상담 슬롯 마감 안내',
+              body: '#{이름}님, 이번 주 ' + brandName + ' 우선 상담 슬롯과 초회 안내 마감이 임박했습니다.\n일정 조율이 필요하시면 아래 버튼에서 편하게 남겨주세요.',
+              image_url: null,
+              prompt_ko: '',
+              sheet_fallbacks: {},
+              buttons: [{ label: '상담 일정 예약', link_type: 'web_link', url: chatUrl, button_actions: [] }],
+              unsubscribe_footer_btn: true
+            },
+            intent_badge: '⏰ 관심군 최종 슬롯 마감 + [소식 그만 받기] 안전밸브'
+          }]
+        }
+      ];
+    } else if (track === 'direct_offer') {
+      // ── 트랙 3: 상시 직결 판매형 (간격발송 5통) ──
+      adminTab4.slots = [
+        {
+          slot_index: 1,
+          timing_base: 'after_apply',
+          delay_type: 'immediate',
+          label: '바로 즉시',
+          ignore_exclude_weekdays: true,
+          days_after: 0,
+          send_time: '',
+          branches: [{
+            priority: 1,
+            condition: { type: 'all', operator: 'AND', rules: [] },
+            template_type: 'public_alimtalk',
+            alimtalk_template_mode: coreCtx.alimtalk_template_mode || 'unset_draft',
+            message: {
+              title: brandName + ' 무료 자료·안내 전달',
+              body: '#{이름}님, 신청하신 ' + leadMagnet + ' 자료를 바로 보내드립니다.\n아래 버튼을 눌러 즉시 확인해 보세요.',
+              image_url: null,
+              prompt_ko: '',
+              sheet_fallbacks: {},
+              buttons: [{
+                label: '무료 자료 확인',
+                link_type: 'web_link',
+                url: mainUrl,
+                button_actions: [{ target: 'tag', mode: 'attach', tag_name: tags.interest }]
+              }],
+              unsubscribe_footer_btn: false
+            },
+            intent_badge: '🎯 신청 즉시 자료 전달 + 클릭 시 [' + tags.interest + '] 태깅'
+          }]
+        },
+        {
+          slot_index: 2,
+          timing_base: 'after_prev_slot',
+          delay_type: 'days_after',
+          days_after: 1,
+          send_time: '10:00',
+          label: '바로 앞 메시지로부터 1일 뒤 10:00',
+          ignore_exclude_weekdays: false,
+          branches: [{
+            priority: 1,
+            condition: { type: 'all', operator: 'AND', rules: [] },
+            template_type: 'public_alimtalk',
+            alimtalk_template_mode: coreCtx.alimtalk_template_mode || 'unset_draft',
+            message: {
+              title: sheetVar + ' 맞춤 문제 진단 안내',
+              body: '#{이름}님, [' + sheetVar + '] 유형에서 가장 많이 놓치는 핵심 체크포인트를 진단해 드립니다.',
+              image_url: null,
+              prompt_ko: '',
+              sheet_fallbacks: v91DeepClone(fbMap),
+              buttons: [{
+                label: ytAsset ? '유튜브 진단 보기' : '맞춤 진단 보기',
+                link_type: ytAsset ? 'youtube_app' : 'web_link',
+                url: ytAsset ? ytUrl : mainUrl,
+                button_actions: [{ target: 'tag', mode: 'attach', tag_name: tags.interest }]
+              }],
+              unsubscribe_footer_btn: false
+            },
+            intent_badge: '💬 [' + sheetVar + '] 맞춤 문제 진단 알림톡'
+          }]
+        },
+        {
+          slot_index: 3,
+          timing_base: 'after_prev_slot',
+          delay_type: 'days_after',
+          days_after: 1,
+          send_time: '11:00',
+          label: '바로 앞 메시지로부터 1일 뒤 11:00',
+          ignore_exclude_weekdays: false,
+          branches: [{
+            priority: 1,
+            condition: { type: 'all', operator: 'AND', rules: [] },
+            template_type: 'public_alimtalk',
+            alimtalk_template_mode: coreCtx.alimtalk_template_mode || 'unset_draft',
+            message: {
+              title: offerName + ' 실전 활용 사례 안내',
+              body: '#{이름}님, ' + offerName + '을 먼저 이용하신 분들의 실제 활용 사례와 후기를 전해드립니다.',
+              image_url: null,
+              prompt_ko: '',
+              sheet_fallbacks: {},
+              buttons: [{
+                label: '실전 사례 보기',
+                link_type: 'web_link',
+                url: blogUrl,
+                button_actions: [{ target: 'tag', mode: 'attach', tag_name: tags.hot_lead }]
+              }],
+              unsubscribe_footer_btn: false
+            },
+            intent_badge: '🏆 실전 사례 100% 도달 + 클릭 시 [' + tags.hot_lead + '] 태깅'
+          }]
+        },
+        {
+          slot_index: 4,
+          timing_base: 'after_prev_slot',
+          delay_type: 'days_after',
+          days_after: 2,
+          send_time: '10:00',
+          label: '바로 앞 메시지로부터 2일 뒤 10:00',
+          ignore_exclude_weekdays: false,
+          branches: [
+            couponAsset
+              ? {
+                  priority: 1,
+                  condition: {
+                    type: 'filter',
+                    operator: 'AND',
+                    rules: [mkRule(tags.hot_lead, 'includes'), mkRule(tags.paid_exclude, 'not_includes')]
+                  },
+                  template_type: 'free_friendtalk',
+                  alimtalk_template_mode: coreCtx.alimtalk_template_mode || 'unset_draft',
+                  message: {
+                    title: offerName + ' 전용 쿠폰 혜택',
+                    body: '#{이름}님! ' + offerName + '에 관심을 보여주셔서 감사드리며, 바로 사용 가능한 카톡 전용 할인 쿠폰(' + closingLabel + ')을 보내드립니다.',
+                    image_url: poolImg(0),
+                    prompt_ko: brandName + ' ' + offerName + ' 전용 할인 쿠폰 2:1 가로형 실사 배너, 텍스트 없음',
+                    sheet_fallbacks: {},
+                    buttons: [{ label: '카톡 쿠폰 받기', link_type: 'kakao_coupon', url: couponUrl, button_actions: [] }],
+                    unsubscribe_footer_btn: false
+                  },
+                  intent_badge: '🎁 [' + tags.hot_lead + '] 전용 자유작성 + 카톡 쿠폰 직결'
+                }
+              : {
+                  priority: 1,
+                  condition: {
+                    type: 'filter',
+                    operator: 'AND',
+                    rules: [mkRule(tags.hot_lead, 'includes'), mkRule(tags.paid_exclude, 'not_includes')]
+                  },
+                  template_type: 'brand_carousel',
+                  alimtalk_template_mode: coreCtx.alimtalk_template_mode || 'unset_draft',
+                  message: {
+                    title: offerName + ' 핵심 구성·혜택',
+                    body: '#{이름}님을 위한 ' + offerName + ' 구성과 ' + closingLabel + ' 안내를 카드로 정리했습니다.',
+                    image_url: poolImg(0),
+                    prompt_ko: brandName + ' ' + offerName + ' 직결 판매 캐러셀 대표 비주얼, 텍스트 없음',
+                    sheet_fallbacks: v91DeepClone(fbMap),
+                    buttons: [],
+                    unsubscribe_footer_btn: false
+                  },
+                  carousel_cards: buildOfferCarouselCards(offerName, tags.hot_lead),
+                  intent_badge: '🔥 [' + tags.hot_lead + '] 미결제자 전용 클로징 캐러셀'
+                },
+            {
+              priority: 2,
+              condition: {
+                type: 'remaining_all',
+                operator: 'AND',
+                rules: [mkRule(tags.paid_exclude, 'not_includes')]
+              },
+              template_type: 'public_alimtalk',
+              alimtalk_template_mode: coreCtx.alimtalk_template_mode || 'unset_draft',
+              message: {
+                title: '구매 전 가장 많이 묻는 2가지 안내',
+                body: '#{이름}님, ' + offerName + ' 선택 전 많이 궁금해하시는 2가지를 정리했습니다.\n1) ' + obj1 + '\n2) ' + obj2 + '\n상세 기준을 확인해 보세요.',
+                image_url: null,
+                prompt_ko: '',
+                sheet_fallbacks: {},
+                buttons: [{ label: '상세 안내 확인', link_type: 'web_link', url: mainUrl, button_actions: [] }],
+                unsubscribe_footer_btn: false
+              },
+              intent_badge: '🛡️ 미결제 고객 반론 TOP 2 해소 알림톡'
+            }
+          ]
+        },
+        {
+          slot_index: 5,
+          timing_base: 'after_prev_slot',
+          delay_type: 'days_after',
+          days_after: 1,
+          send_time: '14:00',
+          label: '바로 앞 메시지로부터 1일 뒤 14:00',
+          ignore_exclude_weekdays: false,
+          branches: [{
+            priority: 1,
+            condition: {
+              type: 'filter',
+              operator: 'AND',
+              rules: [
+                mkOrGroup([tags.interest, tags.hot_lead]),
+                mkRule(tags.paid_exclude, 'not_includes')
+              ]
+            },
+            template_type: 'public_alimtalk',
+            alimtalk_template_mode: coreCtx.alimtalk_template_mode || 'unset_draft',
+            message: {
+              title: offerName + ' 안내 마감 임박',
+              body: '#{이름}님, ' + offerName + ' 신청 안내가 오늘 마감됩니다.\n필요하신 분은 아래 링크에서 마지막 구성을 확인해 주세요.',
+              image_url: null,
+              prompt_ko: '',
+              sheet_fallbacks: {},
+              buttons: [{ label: '마감 전 확인하기', link_type: 'web_link', url: mainUrl, button_actions: [] }],
+              unsubscribe_footer_btn: true
+            },
+            intent_badge: '⏰ 관심자 최종 마감 클로징 + 수신거부 안전밸브'
+          }]
+        }
+      ];
+    } else {
+      // ── 트랙 4: 비주력 사후관리·재방문·소개 트랙 (간격발송 심플 3통) ──
+      adminTab4.slots = [
+        {
+          slot_index: 1,
+          timing_base: 'after_apply',
+          delay_type: 'immediate',
+          label: '바로 즉시',
+          ignore_exclude_weekdays: true,
+          days_after: 0,
+          send_time: '',
+          branches: [{
+            priority: 1,
+            condition: { type: 'all', operator: 'AND', rules: [] },
+            template_type: 'public_alimtalk',
+            alimtalk_template_mode: coreCtx.alimtalk_template_mode || 'unset_draft',
+            message: {
+              title: brandName + ' 이용 감사 및 만족도 확인',
+              body: '#{이름}님, ' + brandName + '을 이용해 주셔서 진심으로 감사합니다.\n서비스는 만족스러우셨나요? 아래 버튼으로 1초 만에 의견을 남겨주시면 더 꼼꼼히 챙겨드리겠습니다.',
+              image_url: null,
+              prompt_ko: '',
+              sheet_fallbacks: {},
+              buttons: [{
+                label: '만족해요 확인하기',
+                link_type: 'web_link',
+                url: mainUrl,
+                button_actions: [{ target: 'tag', mode: 'attach', tag_name: '만족고객' }]
+              }],
+              unsubscribe_footer_btn: false
+            },
+            intent_badge: '💚 이용 감사 + 원탭 [만족고객] 자동 태깅'
+          }]
+        },
+        {
+          slot_index: 2,
+          timing_base: 'after_prev_slot',
+          delay_type: 'days_after',
+          days_after: 7,
+          send_time: '10:30',
+          label: '바로 앞 메시지로부터 7일 뒤 10:30',
+          ignore_exclude_weekdays: false,
+          branches: [{
+            priority: 1,
+            condition: { type: 'all', operator: 'AND', rules: [] },
+            template_type: 'public_alimtalk',
+            alimtalk_template_mode: coreCtx.alimtalk_template_mode || 'unset_draft',
+            message: {
+              title: brandName + ' 정기 점검·유지관리 안내',
+              body: '#{이름}님, 이용하신 지 일주일이 지나 ' + sheetVar + ' 관련 정기 점검 및 유지관리 꿀팁을 보내드립니다.\n불편하신 점이 있으면 언제든 편하게 문의해 주세요.',
+              image_url: null,
+              prompt_ko: '',
+              sheet_fallbacks: v91DeepClone(fbMap),
+              buttons: [{ label: '관리 꿀팁 확인', link_type: 'web_link', url: mainUrl, button_actions: [] }],
+              unsubscribe_footer_btn: false
+            },
+            intent_badge: '🛠️ 7일 뒤 업종 맞춤 정기 점검·유지관리 꿀팁'
+          }]
+        },
+        {
+          slot_index: 3,
+          timing_base: 'after_prev_slot',
+          delay_type: 'days_after',
+          days_after: 14,
+          send_time: '11:00',
+          label: '바로 앞 메시지로부터 14일 뒤 11:00',
+          ignore_exclude_weekdays: false,
+          branches: [{
+            priority: 1,
+            condition: { type: 'all', operator: 'AND', rules: [] },
+            template_type: 'free_friendtalk',
+            alimtalk_template_mode: coreCtx.alimtalk_template_mode || 'unset_draft',
+            message: {
+              title: brandName + ' 재방문·지인 소개 쿠폰',
+              body: '#{이름}님! ' + brandName + ' 단골 고객님께만 드리는 재이용 및 지인 소개 할인 쿠폰(' + closingLabel + ')을 준비했습니다.\n가족·지인분께 공유해 주셔도 함께 혜택을 받으실 수 있어요!',
+              image_url: poolImg(0),
+              prompt_ko: brandName + ' 단골 재방문 및 지인 소개 감사 쿠폰 2:1 가로형 밝은 실사 이미지, 텍스트 없음',
+              sheet_fallbacks: {},
+              buttons: [{
+                label: couponAsset ? '카톡 쿠폰 받기' : '소개 혜택 확인',
+                link_type: couponAsset ? 'kakao_coupon' : 'web_link',
+                url: couponAsset ? couponUrl : mainUrl,
+                button_actions: [{ target: 'tag', mode: 'attach', tag_name: tags.hot_lead }]
+              }],
+              unsubscribe_footer_btn: true
+            },
+            intent_badge: '🎁 14일 뒤 재방문·지인 소개 쿠폰 발송' + (couponAsset ? ' (카톡 쿠폰 링크)' : '')
+          }]
+        }
+      ];
+    }
+
+    var built = CONSULT.buildAdmin5TabsMaster(coreCtx, {
+      admin_tab4_interval: adminTab4,
+      admin_tab5_date: adminTab5
+    }, ctx.existingMaster || {
+      meta: { brand_name: brandName },
+      partner_info: { channel_name: brandName }
+    });
+    return built;
+  };
+
+  /* ── [과제 2-C] 비용/전략 요약 메타 계산기 (computeSeriesStrategyMeta) ── */
+  CONSULT.computeSeriesStrategyMeta = function (admin5Tabs, coreCtxInput) {
+    var a5 = (admin5Tabs && typeof admin5Tabs === 'object') ? admin5Tabs : {};
+    var coreCtx = CONSULT.normalizeCampaignCoreContext(coreCtxInput || {});
+    var slots = []
+      .concat((a5.admin_tab4_interval && Array.isArray(a5.admin_tab4_interval.slots)) ? a5.admin_tab4_interval.slots : [])
+      .concat((a5.admin_tab5_date && Array.isArray(a5.admin_tab5_date.slots)) ? a5.admin_tab5_date.slots : []);
+
+    var proCost = 0;
+    var starterCost = 0;
+    var alimtalkCount = 0;
+    var adMsgCount = 0;
+    var activeBranchCount = 0;
+
+    slots.forEach(function (sl) {
+      if (!sl || !Array.isArray(sl.branches) || !sl.branches.length) return;
+      var primary = sl.branches[0];
+      var tpl = primary.template_type || 'public_alimtalk';
+      if (tpl === 'public_alimtalk' || tpl === 'custom_alimtalk') {
+        alimtalkCount++;
+        proCost += V91_PRICING.PRO.alimtalk;
+        starterCost += V91_PRICING.STARTER.alimtalk;
+      } else if (tpl === 'brand_m_type') {
+        adMsgCount++;
+        proCost += V91_PRICING.PRO.brand_m_type;
+        starterCost += V91_PRICING.STARTER.brand_m_type;
+      } else {
+        adMsgCount++;
+        proCost += V91_PRICING.PRO.ad;
+        starterCost += V91_PRICING.STARTER.ad;
+      }
+      sl.branches.forEach(function (br) {
+        if (br && br.condition && br.condition.type !== 'all') activeBranchCount++;
+      });
+    });
+
+    var guideByTrack = {
+      consult_visit: "전화 예약·직접 방문 고객은 어드민 [명단 보기]에서 '상담완료' 태그를, 결제 완료 고객은 '결제완료' 태그를 붙여주세요",
+      webinar_event: "라이브 입장 링크 클릭 시 '라이브입장' 태그가 자동 부착되며, 결제 완료 고객은 어드민 [명단 보기]에서 '결제완료' 태그를 붙여주세요",
+      direct_offer: "결제 완료 고객은 어드민 [명단 보기]에서 '결제완료' 태그를 붙여주시면 이후 마감·클로징 메시지가 자동 제외됩니다",
+      care_referral: "서비스 이용 후 3통의 사후관리·소개 쿠폰이 자동 발송되며, 재이용·소개 완료 고객은 어드민 [명단 보기]에서 '결제완료' 태그로 관리해 주세요"
+    };
+
+    return {
+      pro_est_cost_krw_per_lead: Math.round(proCost * 10) / 10,
+      starter_est_cost_krw_per_lead: Math.round(starterCost * 10) / 10,
+      alimtalk_count: alimtalkCount,
+      ad_msg_count: adMsgCount,
+      ratio_label: '알림톡 ' + alimtalkCount + ' : 광고/브랜드 ' + adMsgCount,
+      active_branch_count: activeBranchCount,
+      operator_one_line_guide: guideByTrack[coreCtx.track_type] || guideByTrack.consult_visit
+    };
+  };
+
+  /* ── [과제 2-B] 앞단(탭 1~3) + 뒷단(탭 4~5) 전담 프롬프트 빌더 ── */
+  CONSULT.buildFrontEnginePrompt = function (coreCtxInput, ctx) {
+    ctx = ctx || {};
+    var coreCtx = CONSULT.normalizeCampaignCoreContext(coreCtxInput || {});
+    var brandName = sanitizeText(ctx.brandName || (coreCtx.core_offer && coreCtx.core_offer.name) || '맞춤 브랜드');
+    var sys = [
+      '당신은 고마워톡 앞단 랜딩·신청폼 전문 카피라이터(Engine 1)입니다.',
+      '반드시 JSON 객체만 출력하고, 금지어(' + TOSS_BANNED_LIT + ')와 색상 고정 단어(\uBCF4\uB77C\uC0C9)를 절대 쓰지 마세요.',
+      '이미지를 직접 생성하지 말고, 나노 바나나 한글 장면 프롬프트(prompt_ko)만 작성하세요.',
+      '규격:',
+      '- admin_tab1_basic.title은 30자 이내, apply_btn_text는 1줄 간결 문구',
+      '- admin_tab2_content.blocks는 1~5단 설득 구조, 일반 신청 캠페인은 image_link_url을 빈 문자열("")로 유지',
+      '- admin_tab3_form.guide_text에 URL 포함 시 앞뒤 공백 1칸 필수',
+      '- needs_phone_call이 true일 때만 전화번호 문항 포함, false면 전화번호 문항 제외',
+      '- 객관식 선택 질문은 requires_save_first: true와 각 보기별 최대 5개 actions(tag/sheet) 포함',
+      '출력 JSON 키: {"admin_tab1_basic":{...},"admin_tab2_content":{...},"admin_tab3_form":{...}}'
+    ].join('\n');
+    var usr = JSON.stringify({
+      brand_name: brandName,
+      confirmed_scan_summary: sanitizeText(ctx.confirmedScanSummary || ''),
+      campaign_core_context: {
+        track_type: coreCtx.track_type,
+        event_datetime: coreCtx.event_datetime,
+        needs_phone_call: coreCtx.needs_phone_call,
+        lead_magnet: coreCtx.lead_magnet,
+        core_offer: coreCtx.core_offer,
+        qualifying_question: coreCtx.qualifying_question,
+        objections_top2: coreCtx.objections_top2,
+        trust_assets: coreCtx.trust_assets,
+        closing_trigger: coreCtx.closing_trigger,
+        standard_tags: coreCtx.standard_tags
+      }
+    });
+    return { system: sys, user: usr };
+  };
+
+  CONSULT.buildBackEnginePrompt = function (coreCtxInput, ctx) {
+    ctx = ctx || {};
+    var coreCtx = CONSULT.normalizeCampaignCoreContext(coreCtxInput || {});
+    var brandName = sanitizeText(ctx.brandName || (coreCtx.core_offer && coreCtx.core_offer.name) || '맞춤 브랜드');
+    var sys = [
+      '당신은 고마워톡 뒷단 고전환 메시지 시리즈 클로징 전략가(Engine 2)입니다.',
+      '반드시 JSON 객체만 출력하고, 금지어(' + TOSS_BANNED_LIT + ')를 절대 쓰지 마세요.',
+      '이미지를 직접 생성하지 말고, 각 카드/메시지의 나노 바나나 한글 장면 프롬프트(prompt_ko)만 정교하게 작성하세요.',
+      '필수 규격:',
+      '- admin_tab4_interval.slots[0]은 반드시 신청 직후(timing_base:"after_apply", delay_type:"immediate", label:"바로 즉시") 통합',
+      '- admin_tab4_interval.slots[1..N]은 바로 앞 메시지로부터(timing_base:"after_prev_slot", days_after:1..30, send_time:"HH:mm")',
+      '- 각 슬롯 내부 branches는 1~5순위 뜰채 분기 + condition + template_type + message(sheet_fallbacks <= 20자) + intent_badge 포함',
+      '- 광고성/브랜드 메시지(free_friendtalk, brand_carousel, brand_m_type)는 반드시 08:00~20:30 주간 시각만 허용 (야간 라이브 종료 직후는 반드시 public_alimtalk + 라이브입장 단독)',
+      '- youtube_app은 알림톡·자유작성만 허용, kakao_coupon은 free_friendtalk만 허용, brand_carousel은 2~6장·header<=20자(줄바꿈X)·body<=180자·버튼1~2개(<=8자, web_link 고정)',
+      '- 트랙 공식: webinar_event(전반전 D-3/D-1/1h/5m 라이브입장 + 야간 종료직후 참석자 단독 알림톡 + 익일 09:00 캐러셀vs다시보기 + 마감 D-1 + 3h전), consult_visit(간격 5통 + 2순위 쿠션 화법 + 5번 수신거부), direct_offer(간격 5통), care_referral(심플 3통 만족도->7일점검->14일소개쿠폰)',
+      '출력 JSON 키: {"admin_tab4_interval":{...},"admin_tab5_date":{...}}'
+    ].join('\n');
+    var usr = JSON.stringify({
+      brand_name: brandName,
+      confirmed_scan_summary: sanitizeText(ctx.confirmedScanSummary || ''),
+      campaign_core_context: {
+        track_type: coreCtx.track_type,
+        event_datetime: coreCtx.event_datetime,
+        needs_phone_call: coreCtx.needs_phone_call,
+        lead_magnet: coreCtx.lead_magnet,
+        core_offer: coreCtx.core_offer,
+        qualifying_question: coreCtx.qualifying_question,
+        objections_top2: coreCtx.objections_top2,
+        trust_assets: coreCtx.trust_assets,
+        closing_trigger: coreCtx.closing_trigger,
+        standard_tags: coreCtx.standard_tags,
+        alimtalk_template_mode: coreCtx.alimtalk_template_mode
+      }
+    });
+    return { system: sys, user: usr };
+  };
+
+  /* ── [과제 2] 앞단(탭 1~3) + 뒷단(탭 4~5) 병렬 생성 파이프라인 (Promise.allSettled) ── */
+  CONSULT.generateHighConvertingCampaignParallel = function (ctx, opts) {
+    ctx = ctx || {};
+    opts = opts || {};
+
+    // Step A: 공통 핵심 맥락(campaign_core_context) 정규화·잠금 + 기본 마스터 토대 확보
+    var baseMaster = opts.existingMaster
+      ? v91DeepClone(opts.existingMaster)
+      : CONSULT.assembleCampaign(null, Object.assign({}, ctx, { skipV91AutoSync: true }));
+    var coreCtx = CONSULT.buildCampaignCoreContext(ctx, baseMaster);
+    baseMaster.campaign_core_context = coreCtx;
+    if (!baseMaster.meta || typeof baseMaster.meta !== 'object') baseMaster.meta = {};
+    baseMaster.meta.campaign_core_context = coreCtx;
+
+    var deterministic5Tabs = CONSULT.buildDeterministicHighConvertingSeriesFallback(coreCtx, Object.assign({}, ctx, { existingMaster: baseMaster }));
+    var frontPrompt = CONSULT.buildFrontEnginePrompt(coreCtx, ctx);
+    var backPrompt = CONSULT.buildBackEnginePrompt(coreCtx, ctx);
+
+    var customFrontCall = typeof opts.frontAiCall === 'function' ? opts.frontAiCall : null;
+    var customBackCall = typeof opts.backAiCall === 'function' ? opts.backAiCall : null;
+    var customCaller = typeof opts.aiCaller === 'function' ? opts.aiCaller : null;
+    var canCallLiveAi = !!(customFrontCall || customBackCall || customCaller || (CONSULT.hasAiAvailable(opts) && !isLiveAiBlockedForTest(opts)));
+
+    var invokeEngine = function (which, promptObj) {
+      if (which === 'front' && customFrontCall) return Promise.resolve().then(function () { return customFrontCall(promptObj, coreCtx); });
+      if (which === 'back' && customBackCall) return Promise.resolve().then(function () { return customBackCall(promptObj, coreCtx); });
+      if (customCaller) return Promise.resolve().then(function () { return customCaller(which, promptObj, coreCtx); });
+      if (!canCallLiveAi) return Promise.reject(new Error('SKIP_LIVE_AI_LOCAL_FALLBACK'));
+      return TOSS.callAI({
+        mode: opts.mode || ctx.mode,
+        proxyUrl: opts.proxyUrl || ctx.proxyUrl,
+        token: opts.token || ctx.token || '',
+        userToken: opts.userToken || opts.token || ctx.token || '',
+        kakao_user_id: opts.kakao_user_id || '',
+        deviceId: opts.deviceId || '',
+        tier: opts.tier || '',
+        chatPhase: which === 'front' ? 'v91_front_engine' : 'v91_back_engine',
+        system: promptObj.system,
+        user: promptObj.user,
+        temperature: which === 'front' ? 0.45 : 0.35,
+        maxOutputTokens: 2048,
+        thinkingBudget: 0,
+        signal: opts.signal || null,
+        forceLive: !!opts.forceLive,
+        allowLiveInLocal: !!opts.allowLiveInLocal
+      });
+    };
+
+    var parseEnginePayload = function (raw) {
+      if (!raw) return null;
+      if (typeof raw === 'object') return raw;
+      return extractJson(String(raw));
+    };
+
+    // Step B: 2개 전담 엔진 병렬 호출 (Promise.allSettled)
+    var pFront = canCallLiveAi ? invokeEngine('front', frontPrompt) : Promise.reject(new Error('LOCAL_FALLBACK'));
+    var pBack = canCallLiveAi ? invokeEngine('back', backPrompt) : Promise.reject(new Error('LOCAL_FALLBACK'));
+
+    return Promise.allSettled([pFront, pBack]).then(function (results) {
+      var frontRes = results[0];
+      var backRes = results[1];
+      var frontParsed = (frontRes.status === 'fulfilled') ? parseEnginePayload(frontRes.value) : null;
+      var backParsed = (backRes.status === 'fulfilled') ? parseEnginePayload(backRes.value) : null;
+
+      var hasValidFront = !!(frontParsed && (frontParsed.admin_tab1_basic || frontParsed.admin_tab2_content || frontParsed.admin_tab3_form));
+      var hasValidBack = !!(backParsed && (backParsed.admin_tab4_interval || backParsed.admin_tab5_date));
+
+      // Step C: 부분 실패 복원 폴백 병합
+      var mergedPartial = {
+        admin_tab1_basic: (hasValidFront && frontParsed.admin_tab1_basic)
+          ? Object.assign({}, deterministic5Tabs.admin_tab1_basic, frontParsed.admin_tab1_basic)
+          : deterministic5Tabs.admin_tab1_basic,
+        admin_tab2_content: (hasValidFront && frontParsed.admin_tab2_content)
+          ? Object.assign({}, deterministic5Tabs.admin_tab2_content, frontParsed.admin_tab2_content)
+          : deterministic5Tabs.admin_tab2_content,
+        admin_tab3_form: (hasValidFront && frontParsed.admin_tab3_form)
+          ? Object.assign({}, deterministic5Tabs.admin_tab3_form, frontParsed.admin_tab3_form)
+          : deterministic5Tabs.admin_tab3_form,
+        admin_tab4_interval: (hasValidBack && backParsed.admin_tab4_interval && Array.isArray(backParsed.admin_tab4_interval.slots) && backParsed.admin_tab4_interval.slots.length)
+          ? backParsed.admin_tab4_interval
+          : deterministic5Tabs.admin_tab4_interval,
+        admin_tab5_date: (hasValidBack && backParsed.admin_tab5_date && Array.isArray(backParsed.admin_tab5_date.slots))
+          ? backParsed.admin_tab5_date
+          : deterministic5Tabs.admin_tab5_date
+      };
+
+      baseMaster.admin_5tabs = CONSULT.buildAdmin5TabsMaster(coreCtx, mergedPartial, baseMaster);
+
+      // 매뉴얼 하드 규격 자동 검증·교정 + 레거시 양방향 미러링
+      var compliantMaster = CONSULT.validateAndRepairSeriesCompliance(baseMaster);
+
+      // 비용·전략 요약 메타 산출
+      var strategyMeta = CONSULT.computeSeriesStrategyMeta(compliantMaster.admin_5tabs, coreCtx);
+      compliantMaster.series_strategy_meta = strategyMeta;
+      compliantMaster.meta.series_strategy_meta = strategyMeta;
+      compliantMaster.meta.v91_engine_meta = {
+        pipeline: 'parallel_2engine_v9.1',
+        front_source: hasValidFront ? 'ai_front_engine' : 'deterministic_fallback',
+        back_source: hasValidBack ? 'ai_back_engine' : 'deterministic_fallback',
+        partial_fallback_used: (hasValidFront !== hasValidBack) || (!hasValidFront && !hasValidBack),
+        track_type: coreCtx.track_type
+      };
+      return compliantMaster;
+    });
+  };
+
   RagInterviewEngine.buildCampaignCoreContext = CONSULT.buildCampaignCoreContext;
   RagInterviewEngine.normalizeCampaignCoreContext = CONSULT.normalizeCampaignCoreContext;
   RagInterviewEngine.detectBusinessTrackProfile = CONSULT.detectBusinessTrackProfile;
   RagInterviewEngine.summarizeScannedReference = CONSULT.summarizeScannedReference;
   RagInterviewEngine.recommendQualifyingQuestion = CONSULT.recommendQualifyingQuestion;
+
+  // V9.1 Exports
+  RagInterviewEngine.buildAdmin5TabsMaster = CONSULT.buildAdmin5TabsMaster;
+  RagInterviewEngine.syncAdmin5TabsWithLegacyPayload = CONSULT.syncAdmin5TabsWithLegacyPayload;
+  RagInterviewEngine.validateAndRepairSeriesCompliance = CONSULT.validateAndRepairSeriesCompliance;
+  RagInterviewEngine.buildDeterministicHighConvertingSeriesFallback = CONSULT.buildDeterministicHighConvertingSeriesFallback;
+  RagInterviewEngine.computeSeriesStrategyMeta = CONSULT.computeSeriesStrategyMeta;
+  RagInterviewEngine.buildFrontEnginePrompt = CONSULT.buildFrontEnginePrompt;
+  RagInterviewEngine.buildBackEnginePrompt = CONSULT.buildBackEnginePrompt;
+  RagInterviewEngine.generateHighConvertingCampaignParallel = CONSULT.generateHighConvertingCampaignParallel;
+  RagInterviewEngine.ensureFormGuideUrlSpacing = v91EnsureFormGuideUrlSpacing;
 
   RagInterviewEngine.PartnerEdit = PARTNER_EDIT;
   global.GomawarPartnerEdit = PARTNER_EDIT;

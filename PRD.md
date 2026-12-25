@@ -2286,3 +2286,27 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
   5. **헤드리스 크롬 실측 테스트(`test_v90`) & 전 33개 회귀 스위트 100% 통과:**
      - `tests/test_v90_link_scan_summary_gate_and_persuasion_interview.js` 정적·VM·모바일(`390×780`) 헤드리스 크롬 CDP 실측 **23/23 PASS** 달성.
      - `git diff ea1c976 -- Sheet_ControlTower_Magnifier.gs Proposal.html` 0바이트, `.gs` 백틱 0건, 금지어 0건, 공개 API 키 0건, `gemini-3.8-flash` 유지, `test_v54`~`test_v90` 전 **33개 스위트 33 PASS / 0 FAIL** 달성.
+
+
+
+## Section 77 — V9.1 공사 2단계: 고마워톡 어드민 5탭 1:1 마스터 JSON(`admin_5tabs`) · 앞단·뒷단 병렬 AI 생성 엔진 · 4대 트랙 고전환 분기 시나리오 & 매뉴얼 규격 자동 검증기 (`engines/RagInterviewEngine.js` · `InterviewBot.html` · `LandingBuilder.html` · `tests/test_v91_admin5tabs_parallel_engine_and_compliance_guard.js`)
+- **동기화 일자:** 2026-12-25 (프론트·엔진 단독 패치: `Backend_Proxy.gs`, `Sheet_ControlTower_Magnifier.gs`, `Proposal.html` 3개 파일 `git diff 455c04e` 0바이트 무변경 잠금 엄수 · 조종석 UI 배지 `V9.1` 및 `&v=9.1` 캐시 버스터 동기화)
+- **핵심 구현 내역 (5대 과제 완결):**
+  1. **고마워톡 어드민 5탭 1:1 미러링 마스터 스키마(`admin_5tabs`) & 레거시 양방향 동기화 어댑터 (`engines/RagInterviewEngine.js`, `InterviewBot.html`, `LandingBuilder.html`):**
+     - `Consult.buildAdmin5TabsMaster()` / `Consult.syncAdmin5TabsWithLegacyPayload()` 구현 (`admin_to_legacy` · `legacy_to_admin` · `auto` 양방향 무손실 동기화).
+     - `admin_tab1_basic`: 30자 이내 `title`, `description`, `thumbnail`(`500x280`, `16:9`, `prompt_ko`), `apply_btn_text`/`cancel_btn_text`, 미친추 2회 구제 루프(`friendtalk_rescue: { send_fail_alimtalk: true, retry_next_day_9am: true, max_loops: 2 }`), 브랜드메시지 M형 기반 `marketing_consent`.
+     - `admin_tab2_content`: `bg_color`, `apply_bg_all`, 1~5단 1,000px 블록(`prompt_ko`·파트너 업로드 사진 매핑·유튜브 쇼츠 옵션·이탈 방지 `image_link_url: ''` 기본 비움).
+     - `admin_tab3_form`: URL 앞뒤 공백 1칸 자동 보정(`ensureFormGuideUrlSpacing`), `needs_phone_call === true`일 때만 유선 해피콜 `전화번호` 문항 자동 포함(`false` 시 카카오 로그인 자동 비노출 수집 안내와 함께 제외), `객관식 선택` 선저장 재오픈 플래그(`requires_save_first: true`) 및 보기당 최대 5개 액션(`tag`/`sheet`, `'add'`는 `'int'` 전용).
+     - `admin_tab4_interval` & `admin_tab5_date`: 독립 탭이던 신청 직후 첫 알림톡을 어드민과 동일하게 `admin_tab4_interval.slots[0]`(`timing_base: 'after_apply'`, `delay_type: 'immediate'`, `label: '바로 즉시'`, `ignore_exclude_weekdays: true`)으로 통합하고 레거시 `tab3_first_alimtalk` ⇄ `sequence[0]`과 양방향 동기화. 후속 슬롯(`slots[1..N]`)은 `timing_base: 'after_prev_slot'` 기준, 전 슬롯 공통 1~5순위 뜰채 분기(`branches`), `alimtalk_paste_spec`, `sheet_fallbacks`, `carousel_cards`(`prompt_ko`), `button_actions`, `intent_badge` 규격 통일.
+  2. **앞단(탭 1~3) + 뒷단(탭 4~5) 2-엔진 병렬 AI 생성 파이프라인 (`generateHighConvertingCampaignParallel`):**
+     - Step A(`campaign_core_context` 잠금) ➔ Step B(`buildFrontEnginePrompt` + `buildBackEnginePrompt` 기존 `Backend_Proxy.gs` Gemini 액션 재사용 `Promise.allSettled` 병렬 호출, 이미지 직접 생성 API 호출 금지) ➔ Step C(한쪽 실패 시 `buildDeterministicHighConvertingSeriesFallback` 부분 복원 폴백 + `computeSeriesStrategyMeta` 단가·비율·분기수·운영자 1줄 가이드 산출: Pro 알림톡 6.5원/광고 18.5원/M형 25원, Starter 8.5원/21.5원/25원).
+  3. **4대 트랙별 고전환 메시지 아키텍처 정밀 구현 (`buildDeterministicHighConvertingSeriesFallback` & Engine 2 프롬프트):**
+     - **`webinar_event`:** `바로 즉시` 알림톡(`관심` 태그) + `탭 5` 전반전(`D-3` ➔ `D-1` ➔ `당일 1시간 전` & `5분 전` 버튼 클릭 시 `라이브입장` 출석 태깅) + 후반전 72시간 골든타임(`야간 종료 직후` 정보성 알림톡·`라이브입장` 단독 ➔ `익일 09:00` 1순위 `brand_carousel` vs 2순위 `remaining_all`·`결제완료 미포함` 미참석 `다시보기` 알림톡 ➔ `마감 D-1` 1순위 `고관심` vs 2순위 `(라이브입장 OR 다시보기) AND 고관심 미포함 AND 결제완료 미포함` `objections_top2` 반론 제거 ➔ `마감 3시간 전` 살아있는 관심자 카운트다운 + M형 선택 슬롯).
+     - **`consult_visit`:** 간격발송 5통(`바로 즉시` `예약관심` ➔ `1일 뒤 10:00` `#{@my.고민유형}` 호명·유튜브 앱 직행 ➔ `1일 뒤 11:00` 사례 알림톡 `고관심` ➔ `2일 뒤 10:00` 1순위 `brand_carousel` vs 2순위 오프라인 예약자 배려 쿠션 화법 + 반론 해소 ➔ `1일 뒤 14:00` 마감 + `[소식 그만 받기]` 안전밸브) + `상담완료`/`결제완료` 수동 태깅 운영자 1줄 가이드.
+     - **`direct_offer`:** 간격발송 5통(무료 자료 `관심` ➔ 진단 ➔ 사례 `고관심` ➔ `brand_carousel` 또는 `kakao_coupon` `free_friendtalk` vs 반론 제거 ➔ 마감).
+     - **`care_referral`:** 비주력 업종 심플 3통(`바로 즉시` `만족고객` ➔ `7일 뒤 10:30` 정기 점검 꿀팁 ➔ `14일 뒤 11:00` `free_friendtalk` 재방문·지인 소개 쿠폰 및 `kakao_coupon` 링크 옵션).
+  4. **고마워톡 매뉴얼 하드 규격 자동 검증·교정기 (`validateAndRepairSeriesCompliance`):**
+     - 원본 불변 순수 함수로 전 탭 전수 검사·자동 교정: ① 광고·브랜드 메시지 야간(`08:00~20:30` 외) 주간 안전 시각 보정(야간 종료 직후 슬롯은 `public_alimtalk` 강제), ② `youtube_app`(알림톡·자유작성 전용) & `kakao_coupon`(`free_friendtalk` 전용) 버튼 제약, ③ 타이틀 `<=30자`·신청폼 URL 앞뒤 공백 1칸·자유작성 본문(`400/1,000자`)·버튼(`<=5개`, `URL<=140자`)·브랜드 캐러셀(`2~6장`, `prompt_ko`, `header<=20자` 줄바꿈 제거, `body<=180자` 줄바꿈 `<=10회`, 버튼 `1~2개`·`<=8자`·`web_link` 고정), ④ `#{@시트.필드}` 대체 문자열 `<=20자` 자동 보충·트리밍 및 알림톡 광고 금지어 정보성 정화.
+  5. **신규 실측 테스트(`test_v91`) & 전 34개 스위트 회귀 검증 100% 통과:**
+     - `tests/test_v91_admin5tabs_parallel_engine_and_compliance_guard.js` 정적·유닛·병렬 폴백·4대 트랙·규격 위반 교정·헤드리스 크롬 CDP(`390×780`, 4단계 미리보기 콘솔 에러 0건) **29/29 PASS** 달성.
+     - `git diff 455c04e -- Backend_Proxy.gs Sheet_ControlTower_Magnifier.gs Proposal.html` 0바이트, 금지어 0건, 공개 API 키 0건, `gemini-3.8-flash` 유지, `test_v54`~`test_v91` 전 **34개 스위트 34 PASS / 0 FAIL** 달성.

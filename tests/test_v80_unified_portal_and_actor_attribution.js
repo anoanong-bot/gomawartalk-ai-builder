@@ -258,7 +258,7 @@ async function run() {
   assert(!/AIzaSy[A-Za-z0-9_-]{20,}/.test(botHtml + propHtml + engSrc), '0 hardcoded Gemini API keys in public files');
   assert(!/gemini-(1\.5|2\.0|2\.5)(?!-[a-z0-9-]*image)/i.test(botHtml + lbHtml + propHtml + engSrc + gsSrc), '0 deprecated Gemini 1.5/2.0/2.5 text model references');
   assert(engSrc.includes('gemini-3.8-flash') && gsSrc.includes('gemini-3.8-flash'), 'Default Gemini model remains gemini-3.8-flash');
-  assert(lbHtml.includes('고마워톡 조종석 <small>V9.2</small>') && lbHtml.includes('🚀 V9.2 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'), 'LandingBuilder.html badge synced to V8.0');
+  assert(lbHtml.includes('고마워톡 조종석 <small>V9.3</small>') && lbHtml.includes('🚀 V9.3 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'), 'LandingBuilder.html badge synced to V8.0');
 
   let compileOk = true;
   try {

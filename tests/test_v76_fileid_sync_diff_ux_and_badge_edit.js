@@ -43,7 +43,7 @@ assert(!/`/.test(proxyGs) && !/`/.test(magGs), '0 backticks in Backend_Proxy.gs 
 assert(!/AIzaSy[A-Za-z0-9_-]{20,}/.test(botHtml), '0 hardcoded Gemini API keys in InterviewBot.html');
 assert(!/gemini-(?:1\.5|2\.0|2\.5)-/i.test(lbHtml) && !/gemini-(?:1\.5|2\.0|2\.5)-/i.test(botHtml) && !/gemini-(?:1\.5|2\.0|2\.5)-/i.test(ragJs),
   '0 deprecated Gemini 1.5/2.0/2.5 model references');
-assert(lbHtml.includes('고마워톡 조종석 <small>V9.2</small>') && lbHtml.includes('🚀 V9.2 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'),
+assert(lbHtml.includes('고마워톡 조종석 <small>V9.3</small>') && lbHtml.includes('🚀 V9.3 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'),
   'LandingBuilder.html top badge and secondary hint updated to V7.6');
 
 // Fix 3 CSS checks

@@ -2332,3 +2332,27 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
   5. **신규 모바일 헤드리스 크롬 실측 테스트(`test_v92`) & 전 35개 스위트 회귀 검증 100% 통과:**
      - `tests/test_v92_unified_timeline_path_switcher_and_carousel_inline_edit.js` **22/22 PASS** (유닛·경로 전환·`390×780` 모바일 가로 넘침 `docScrollW=390 <= 390` & 캐러셀 내부 스와이프 `1006 > 366` 실측·태그 액션 토스트·인라인 역매핑 편집·V8.9 레거시 자동 승격 콘솔 에러 0건).
      - `test_v54`~`test_v92` 전 **35개 스위트 35 PASS / 0 FAIL** 달성.
+
+
+
+## Section 79 — V9.3 공사 4단계(피날레): 조종석(`LandingBuilder.html`) 고마워톡 어드민 5탭 1:1 워크스테이션 개편 · 알림톡 3모드(`public_paste` `#{변수}` 자동추출·즐겨찾기 / Pro 로고형 / Pro 신규 신청형) · 친구톡·캐러셀 나노 바나나 `prompt_ko` 개별 이미지 슬롯 · 첫 20명용 원클릭 어드민 복붙 헬퍼 & AI 디렉터 브리핑 동기화 (`LandingBuilder.html` · `engines/RagInterviewEngine.js` · `InterviewBot.html` · `tests/test_v93_cockpit_admin5tabs_alimtalk_modes_and_copy_helper.js`)
+- **동기화 일자:** 2026-12-25 (`Backend_Proxy.gs` `git diff 455c04e` 0바이트 무변경 잠금 · `Sheet_ControlTower_Magnifier.gs` & `Proposal.html` `git diff ea1c976` 0바이트 무변경 잠금 · 조종석 UI 배지 `V9.3` 및 `&v=9.3` 캐시 버스터 동기화)
+- **핵심 구현 내역 (5대 과제 완결 — V9.0~V9.3 마스터 로드맵 4단계 전체 완료):**
+  1. **조종석(`LandingBuilder.html`) 고마워톡 어드민 5탭 1:1 미러링 워크스테이션 개편:**
+     - 상단 탭 바(`#tabbar`)를 실제 고마워톡 어드민 5대 탭 순서(`① 기본 설정 [admin_tab1_basic]` · `② 신청페이지 내용 [admin_tab2_content]` · `③ 신청폼 관리 [admin_tab3_form]` · `④ 간격발송 [admin_tab4_interval — 1번 바로 즉시 통합]` · `⑤ 날짜발송 [admin_tab5_date]`)로 1:1 대칭 개편하고 `admin_5tabs` ⇄ 레거시 5키 양방향 동기화(`syncStateToAdmin5` / `syncAdmin5ToState` / `syncAdmin5TabsWithLegacyPayload`) 실시간 연동.
+     - **탭 1(`admin_tab1_basic`):** 썸네일(16:9 · `500×280`) 미리보기·업로드·URL 교체·나노 바나나 한글 `prompt_ko` 편집/복사, 30자 제목 카운터, 상단바/버튼/폼 단독 옵션, **미친추 구제 & M형 수신동의 세팅 카드(`#admin-tab1-rescue-card`: 친구톡 실패 시 안내 알림톡 + 익일 09시 자동 재발송 최대 2회 루프 + 마케팅 수신동의 팝업)**.
+     - **탭 2(`admin_tab2_content`):** 기존 375px 실물 뷰·우측 3카드 통합 조종 패널·1,000px 고해상도 추출 100% 보존 + `#admin-tab2-extras-card`(배경색 설정, 유튜브/쇼츠 블록 옵션, 일반 신청 캠페인 외부 이미지 클릭 링크 비움 가이드, 1~5단 카피·파트너 실사 매핑·`prompt_ko` 개별 편집/복사/완성 이미지 교체).
+     - **탭 3(`admin_tab3_form`):** `needs_phone_call` 원탭 토글(ON 시 전화번호 질문 자동 추가 · OFF 시 카톡 자동 수집 생략), URL 앞뒤 공백 1칸 자동 보정 배지, **상단 고정 선저장 가이드 배지(`⚠️ 어드민 세팅 순서: 객관식 질문을 먼저 [저장]한 뒤 다시 열어야 보기별 태그·시트 액션을 등록할 수 있습니다`)**, 보기당 최대 5개 다중 액션(`태그` 붙이기/없애기 · `시트` 문자열/정수/날짜 붙이기/없애기/정수 전용 더하기) 편집기.
+     - **탭 4(`admin_tab4_interval`) & 탭 5(`admin_tab5_date`):** 탭 4 최상단 슬롯 #1에 `⚡ 바로 즉시(신청 직후 즉시 발송 · 제외 요일 설정 무시)` 통합(레거시 `tab3_first_alimtalk` 양방향 동기화), 슬롯 #2~#N은 제외 요일(`월~일`) + `바로 앞 메시지로부터 N일(1~30) 뒤 HH:mm`, 탭 5는 절대 일시 `YYYY-MM-DD HH:mm`, 양 탭 공통 광고성 `08:00~20:30` 자동 가드 및 1~5순위 뜰채 분기(`모두`/`나머지 모두`/`태그·시트·그룹 AND·OR`/`결제완료 미포함` 원탭 안전 필터) 제공.
+  2. **알림톡 3모드 워크스테이션 — 「공용 100종 붙여넣기 `#{변수}` 자동 추출·즐겨찾기」 & 「Pro 맞춤 2종」 (`engines/RagInterviewEngine.js`, `LandingBuilder.html`):**
+     - 순수 파서/매퍼/렌더러/검수 신청안 헬퍼 수출: `parsePublicAlimtalkTemplate`, `autoMapPublicAlimtalkVariables`, `renderMergedPublicAlimtalk`, `buildProCustomAlimtalkSubmissionDraft`, `getDefaultPublicAlimtalkFavorites`, `detectAlimtalkAdWarnings`.
+     - `unset_draft`(표준 원고) · `public_paste`(고정 상수 `locked_constants` 읽기 전용 잠금 + `#{변수명}` 순서별 자동 추출·초기 배분 + 실시간 합본 미리보기·광고 금지어 경고 + `localStorage` 키 `gmt_public_alimtalk_favorites_v1` 즐겨찾기 저장/재호출 & 추천 3종 프리셋) · `pro_logo_header`(800×400 로고 헤더 메모 + `⏳ 카카오 검수(통상 최대 3일) 대기 중에는 [공용 템플릿 붙여넣기]로 먼저 오픈 후 승인 완료 시 교체하세요` 배지) · `pro_custom_new`(광고 표현 자동 정화 + `[고정 상수 + #{변수} 분리안]` & `[검수 신청용 변수 예시값]` 자동 생성·원클릭 복사).
+  3. **자유작성 친구톡 & 브랜드 캐러셀(2~6장) 나노 바나나 `prompt_ko` 개별 이미지 슬롯 (`LandingBuilder.html`):**
+     - API 강제 이미지 생성 없이 각 자유작성 친구톡 및 캐러셀 카드(`1/N`~`N/N`)마다 이미지 미리보기·파트너 사진 풀 불러오기·`prompt_ko` 편집·`[🍌 프롬프트 복사]`·URL/로컬 파일 교체 슬롯 제공.
+     - 자유작성(`<=400자`/`<=1,000자`, 버튼 최대 5개 3종 링크·URL `<=140자`), 캐러셀(2~6장 추가/삭제/좌우 이동, 헤더 `<=20자` 줄바꿈 자동 제거, 본문 `<=180자` 줄바꿈 `<=10회`, 버튼 1~2개 `<=8자` **`web_link` 고정**), 전 템플릿 공통 `#{@시트.필드}` `<=20자` 대체 문자열 & 선저장 `button_actions` 편집기 완비.
+  4. **첫 20명용 `[✅ 어드민 세팅 체크리스트 · 원클릭 복붙 헬퍼]` & AI 디렉터 브리핑 V9.3 동기화 (`engines/RagInterviewEngine.js`, `LandingBuilder.html`):**
+     - `buildAdminSettingChecklist()` 및 `#lb-admin-copy-helper`로 브랜드 캐러셀 선등록 건수·신청폼 선저장 액션 건수·버튼 클릭 태그 액션 건수·미친추 2회 구제 루프·운영자 1줄 수동 태그 가이드(`operator_one_line_guide`)를 자동 집계·원클릭 복사 지원.
+     - `buildGeminiMasterBriefing()`에 `campaign_core_context` 전체 요약·현재 활성 어드민 탭 단일 JSON(`mode: "full"`)·매뉴얼 하드 규격·**이미지 생성 금지 가드**를 반영하고, `applyGeminiMasterCommand()`가 신규 `admin_tab1_basic`~`admin_tab5_date` 및 구형 `tab1_landing`~`tab5_date_alimtalk` 모두 자동 인식해 `validateAndRepairSeriesCompliance` + `syncAdmin5TabsWithLegacyPayload`를 즉시 수행하도록 업그레이드.
+  5. **헤드리스 크롬 실측 테스트(`test_v93`) & 전 36개 스위트 100% 통과:**
+     - `tests/test_v93_cockpit_admin5tabs_alimtalk_modes_and_copy_helper.js` **22/22 PASS** (정적 잠금·유닛·어드민 5탭 전환 & 구형 JSON 승격·`public_paste` 잠금/변수/즐겨찾기·Pro 2종·캐러셀 `prompt_ko`/규격 가드/대체문자열/버튼액션·체크리스트 복붙·AI 디렉터 브리핑 및 `mode:"full"` 규격 자동 교정·콘솔 에러 0건).
+     - `test_v54`~`test_v93` 전 **36개 스위트 36 PASS / 0 FAIL** 달성.

@@ -127,8 +127,8 @@ test('4) LandingBuilder post-scale sectionOffsets(docTop 기준) + InterviewBot 
 });
 
 test('5) 조종석 V6.9 배지 갱신, 금지어 0건, 공개 파일 API 키 노출 0건 확인', () => {
-  assert.ok(lbHtml.includes('<small>V9.2</small>'), '조종석 브랜드 배지가 V8.6여야 합니다');
-  assert.ok(lbHtml.includes('🚀 V9.2 375px 실물 미리보기'), '조종석 보조 안내가 V7.4여야 합니다');
+  assert.ok(lbHtml.includes('<small>V9.3</small>'), '조종석 브랜드 배지가 V8.6여야 합니다');
+  assert.ok(lbHtml.includes('🚀 V9.3 375px 실물 미리보기'), '조종석 보조 안내가 V7.4여야 합니다');
   const forbidden = '\uB274\uC2A4\uB808\uD130';
   assert.strictEqual(ibHtml.includes(forbidden), false, 'InterviewBot.html에 금지어가 없어야 합니다');
   assert.strictEqual(lbHtml.includes(forbidden), false, 'LandingBuilder.html에 금지어가 없어야 합니다');

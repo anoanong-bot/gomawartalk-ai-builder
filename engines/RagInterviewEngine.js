@@ -10794,9 +10794,12 @@
 
     var rawPaste = (b.alimtalk_paste_spec && typeof b.alimtalk_paste_spec === 'object') ? b.alimtalk_paste_spec : {};
     var alimPasteSpec = {
-      raw_template_text: sanitizeText(rawPaste.raw_template_text || body),
+      raw_template_text: sanitizeText(rawPaste.raw_template_text !== undefined ? rawPaste.raw_template_text : body),
       locked_constants: Array.isArray(rawPaste.locked_constants) ? rawPaste.locked_constants.map(sanitizeText).filter(Boolean) : [],
-      variable_map: (rawPaste.variable_map && typeof rawPaste.variable_map === 'object') ? sanitizeObject(rawPaste.variable_map) : Object.assign({}, b.variables || {})
+      variable_map: (rawPaste.variable_map && typeof rawPaste.variable_map === 'object') ? sanitizeObject(rawPaste.variable_map) : Object.assign({}, b.variables || {}),
+      favorite_name: sanitizeText(rawPaste.favorite_name || ''),
+      pro_logo_memo: sanitizeText(rawPaste.pro_logo_memo || ''),
+      pro_custom_draft: (rawPaste.pro_custom_draft && typeof rawPaste.pro_custom_draft === 'object') ? sanitizeObject(rawPaste.pro_custom_draft) : null
     };
 
     var pool = (coreCtx && coreCtx.visual_assets && Array.isArray(coreCtx.visual_assets.carousel_recycle_pool))
@@ -13455,6 +13458,410 @@
     };
   };
 
+  /* ═══════════════════════════════════════════════════════════════════════════
+   * V9.3 공사 4단계:
+   *  1) 공용 100종 알림톡 붙여넣기 #{변수} 자동 추출·고정상수 잠금 파서 (parsePublicAlimtalkTemplate)
+   *  2) 현재 슬롯 초안 -> 변수 지능 매핑기 (autoMapPublicAlimtalkVariables)
+   *  3) 실시간 합본 미리보기 & 광고 금지어 감지기 (renderMergedPublicAlimtalk)
+   *  4) Pro 신규 맞춤 알림톡 [고정 상수 + #{변수}] & [검수 예시값] 생성기 (buildProCustomAlimtalkSubmissionDraft)
+   *  5) 첫 20명 세팅용 어드민 수동 체크리스트 집계기 (buildAdminSettingChecklist)
+   * ═══════════════════════════════════════════════════════════════════════════ */
+  var V93_DEFAULT_PUBLIC_ALIMTALK_FAVORITES = [
+    {
+      id: 'preset_public_event_confirm',
+      name: '[공용] 특강·라이브 신청 확인',
+      raw_template_text: '안녕하세요 #{고객명}님,\n신청하신 #{특강명} 일시는 #{일시}입니다.\n사전 안내 및 입장 링크는 아래에서 확인해 주세요.\n안내 링크: #{안내링크}',
+      is_preset: true
+    },
+    {
+      id: 'preset_public_case_guide',
+      name: '[공용] 사례·가이드 자료 전달',
+      raw_template_text: '#{고객명}님, 요청하신 #{자료명} 자료를 보내드립니다.\n핵심 내용: #{핵심내용}\n자세한 내용은 아래 버튼에서 바로 확인해 주세요.',
+      is_preset: true
+    },
+    {
+      id: 'preset_public_consult_remind',
+      name: '[공용] 상담·방문 일정 리마인드',
+      raw_template_text: '안녕하세요 #{고객명}님,\n#{브랜드명} #{일정명} 안내드립니다.\n예정 일시: #{일시}\n준비 및 확인 사항: #{확인사항}',
+      is_preset: true
+    }
+  ];
+
+  var V93_ALIMTALK_AD_WARNING_WORDS = [
+    '할인', '특가', '쿠폰', '이벤트', '선착순', '무료 증정', '무료증정',
+    '마감 임박', '마감임박', '최저가', '프로모션', '파격', '세일', '사은품', '경품', '초특가'
+  ];
+
+  function v93DetectAlimtalkAdWarnings(text) {
+    var s = String(text || '');
+    var found = [];
+    if (/\uB274\uC2A4\uB808\uD130/.test(s)) found.push(TOSS_BANNED_LIT);
+    V93_ALIMTALK_AD_WARNING_WORDS.forEach(function (w) {
+      if (s.indexOf(w) !== -1 && found.indexOf(w) === -1) found.push(w);
+    });
+    return found;
+  }
+
+  CONSULT.getDefaultPublicAlimtalkFavorites = function () {
+    return v91DeepClone(V93_DEFAULT_PUBLIC_ALIMTALK_FAVORITES);
+  };
+
+  CONSULT.parsePublicAlimtalkTemplate = function (rawTemplateText) {
+    var raw = String(rawTemplateText == null ? '' : rawTemplateText).replace(/\r\n/g, '\n');
+    var segments = [];
+    var lockedConstants = [];
+    var variables = [];
+    var variableOccurrences = [];
+    var re = /#\{([^{}\r\n]+)\}/g;
+    var lastIdx = 0;
+    var m;
+
+    while ((m = re.exec(raw)) !== null) {
+      if (m.index > lastIdx) {
+        var constPart = raw.slice(lastIdx, m.index);
+        segments.push({ type: 'constant', text: constPart, locked: true });
+        lockedConstants.push(constPart);
+      }
+      var varName = String(m[1] || '').trim();
+      var token = m[0];
+      var isSheetVar = varName.charAt(0) === '@';
+      var isAutoKakao = varName === '이름';
+      segments.push({
+        type: 'variable',
+        name: varName,
+        token: token,
+        is_sheet_var: isSheetVar,
+        is_auto_kakao: isAutoKakao
+      });
+      variableOccurrences.push({ name: varName, token: token, index: m.index });
+      if (varName && variables.indexOf(varName) === -1) {
+        variables.push(varName);
+      }
+      lastIdx = m.index + token.length;
+    }
+
+    if (lastIdx < raw.length) {
+      var tailConst = raw.slice(lastIdx);
+      segments.push({ type: 'constant', text: tailConst, locked: true });
+      lockedConstants.push(tailConst);
+    }
+
+    return {
+      raw_template_text: raw,
+      segments: segments,
+      locked_constants: lockedConstants,
+      variables: variables,
+      variable_occurrences: variableOccurrences,
+      has_variables: variables.length > 0
+    };
+  };
+
+  CONSULT.autoMapPublicAlimtalkVariables = function (variableNames, slotDraftCtx) {
+    var names = Array.isArray(variableNames) ? variableNames : [];
+    var ctx = (slotDraftCtx && typeof slotDraftCtx === 'object') ? slotDraftCtx : {};
+    var coreCtx = ctx.coreContext ? CONSULT.normalizeCampaignCoreContext(ctx.coreContext) : null;
+    var brandName = sanitizeText(ctx.brandName || (coreCtx && coreCtx.core_offer && coreCtx.core_offer.name) || '브랜드').trim();
+    var title = sanitizeText(ctx.title || (coreCtx && coreCtx.lead_magnet) || (brandName + ' 안내')).trim();
+    var body = sanitizeText(ctx.body || '').trim();
+    var bodyOneLine = body.replace(/\s*\r?\n\s*/g, ' ').trim();
+    var datetimeStr = sanitizeText(ctx.sendDatetime || (coreCtx && coreCtx.event_datetime) || '신청 확인 후 안내').trim();
+    var btnUrl = sanitizeText(ctx.buttonUrl || V91_DEFAULT_FALLBACK_URL).trim();
+    var sheetVar = (coreCtx && coreCtx.qualifying_question && coreCtx.qualifying_question.sheet_var)
+      ? coreCtx.qualifying_question.sheet_var
+      : (ctx.sheetVar || '#{@my.고민유형}');
+
+    var out = {};
+    names.forEach(function (vn) {
+      var k = String(vn || '').trim();
+      if (!k) return;
+      if (ctx.existingValues && ctx.existingValues[k] !== undefined && String(ctx.existingValues[k]).trim() !== '') {
+        out[k] = String(ctx.existingValues[k]);
+        return;
+      }
+      if (k.charAt(0) === '@') {
+        out[k] = '#{' + k + '}';
+      } else if (/^(이름|고객명|성함|신청자명|회원명)$/.test(k) || /고객명|신청자/.test(k)) {
+        out[k] = '#{이름}';
+      } else if (/특강|행사|세미나|강의|자료명|가이드|제목|프로그램|캠페인|일정명/.test(k)) {
+        out[k] = v91TrimChars(title, 40);
+      } else if (/일시|날짜|시간|일정/.test(k)) {
+        out[k] = datetimeStr || '일정 안내 확인';
+      } else if (/링크|주소|url/i.test(k)) {
+        out[k] = btnUrl || V91_DEFAULT_FALLBACK_URL;
+      } else if (/브랜드|채널|상호|업체/.test(k)) {
+        out[k] = brandName;
+      } else if (/고민|유형|관심|주제|항목/.test(k)) {
+        out[k] = sheetVar;
+      } else if (/장소|위치/.test(k)) {
+        out[k] = '온라인 라이브 / 상세 안내 확인';
+      } else {
+        var cleanedSnippet = v91SanitizeAlimtalkText(bodyOneLine || title, title);
+        out[k] = v91TrimChars(cleanedSnippet, 60);
+      }
+    });
+    return out;
+  };
+
+  CONSULT.renderMergedPublicAlimtalk = function (rawTemplateText, variableValues) {
+    var parsed = CONSULT.parsePublicAlimtalkTemplate(rawTemplateText);
+    var vals = (variableValues && typeof variableValues === 'object') ? variableValues : {};
+    var missing = [];
+    var mergedParts = parsed.segments.map(function (seg) {
+      if (seg.type === 'constant') return seg.text;
+      var rawVal = Object.prototype.hasOwnProperty.call(vals, seg.name) ? vals[seg.name] : '';
+      var strVal = String(rawVal == null ? '' : rawVal);
+      if (!strVal.trim()) {
+        if (missing.indexOf(seg.name) === -1) missing.push(seg.name);
+        return seg.token;
+      }
+      return strVal;
+    });
+    var mergedText = mergedParts.join('');
+    var adWarnings = v93DetectAlimtalkAdWarnings(mergedText);
+    return {
+      merged_text: mergedText,
+      parsed: parsed,
+      locked_constants: parsed.locked_constants.slice(),
+      variables: parsed.variables.slice(),
+      missing_variables: missing,
+      ad_warnings: adWarnings,
+      has_ad_warning: adWarnings.length > 0,
+      char_count: Array.from(mergedText).length
+    };
+  };
+
+  CONSULT.buildProCustomAlimtalkSubmissionDraft = function (slotDraft, opts) {
+    opts = opts || {};
+    var draft = (slotDraft && typeof slotDraft === 'object') ? slotDraft : {};
+    var coreCtx = opts.coreContext ? CONSULT.normalizeCampaignCoreContext(opts.coreContext) : null;
+    var brandName = sanitizeText(opts.brandName || draft.brandName || '브랜드').trim() || '브랜드';
+    var rawTitle = sanitizeText(draft.title || (brandName + ' 신청 안내')).trim();
+    var rawBody = sanitizeText(draft.body || '').trim();
+    var cleanTitle = v91SanitizeAlimtalkText(rawTitle, brandName + ' 안내');
+    var cleanBody = v91SanitizeAlimtalkText(rawBody || (brandName + ' 신청 확인 및 맞춤 안내드립니다.'), brandName + ' 안내');
+    var buttons = Array.isArray(draft.buttons) ? draft.buttons : [];
+    var primaryBtn = buttons[0] || { label: '상세 안내 확인', url: V91_DEFAULT_FALLBACK_URL };
+    var cleanBtnLabel = v91TrimChars(v91SanitizeAlimtalkText(primaryBtn.label || '상세 안내 확인', '안내 확인'), 14) || '상세 안내 확인';
+    var cleanBtnUrl = v91NormalizeUrl(primaryBtn.url || V91_DEFAULT_FALLBACK_URL, 140);
+    var scheduleExample = sanitizeText(draft.sendDatetime || (coreCtx && coreCtx.event_datetime) || '2027-01-20 10:00').trim();
+    var sheetVar = (coreCtx && coreCtx.qualifying_question && coreCtx.qualifying_question.sheet_var) || '#{@my.고민유형}';
+    var sheetFb = (coreCtx && coreCtx.qualifying_question && coreCtx.qualifying_question.fallback_text) || '맞춤 안내';
+
+    // 고정 상수 구간 + #{변수} 분리 표준 검수 양식 자동 생성
+    var templateName = '[Pro 맞춤] ' + v91TrimChars(brandName + ' ' + cleanTitle, 28);
+    var templateSkeleton = [
+      '안녕하세요 #{이름}님,',
+      brandName + '에서 신청하신 #{안내제목} 관련 안내드립니다.',
+      '',
+      '■ 핵심 안내: #{핵심안내}',
+      '■ 확인 일정: #{일정안내}',
+      '',
+      '아래 버튼을 통해 상세 안내 내용을 확인해 주세요.'
+    ].join('\n');
+
+    var sanitizedSummary = v91TrimChars(cleanBody.replace(/#\{[^}]+\}/g, '').replace(/\s+/g, ' ').trim() || cleanTitle, 90);
+    var variableExamples = {
+      '이름': '홍길동',
+      '안내제목': v91TrimChars(cleanTitle, 30),
+      '핵심안내': sanitizedSummary || (sheetFb + ' 기준 핵심 요약 자료'),
+      '일정안내': scheduleExample
+    };
+
+    var removedAdWords = v93DetectAlimtalkAdWarnings(rawTitle + ' ' + rawBody);
+    var parsedSkeleton = CONSULT.parsePublicAlimtalkTemplate(templateSkeleton);
+
+    var copyLines = [
+      '[Pro 신규 맞춤 알림톡 검수 신청안]',
+      '- 템플릿명: ' + templateName,
+      '- 공개 범위: 일부채널 (Pro 전용 · 브랜드 로고 헤더 선택 가능)',
+      '- 광고성 정화 결과: ' + (removedAdWords.length ? ('감지된 광고 표현(' + removedAdWords.join(', ') + ') 정보성 자동 정화 완료') : '순수 정보성 적합'),
+      '',
+      '[1] 고정 상수 + #{변수} 분리 본문 (어드민 등록용)',
+      templateSkeleton,
+      '',
+      '[2] 카카오 검수 신청용 변수 예시값',
+      Object.keys(variableExamples).map(function (k) {
+        return '- #{' + k + '} : ' + variableExamples[k];
+      }).join('\n'),
+      '',
+      '[3] 버튼 구성 (웹링크)',
+      '- 버튼명: ' + cleanBtnLabel,
+      '- 연결 URL: ' + cleanBtnUrl,
+      '',
+      '[참고] 검수(통상 최대 3영업일) 대기 중에는 [공용 템플릿 붙여넣기]로 먼저 오픈 후 승인 완료 시 즉시 교체하세요.'
+    ];
+
+    return {
+      template_name: templateName,
+      template_skeleton: templateSkeleton,
+      locked_constants: parsedSkeleton.locked_constants,
+      variables: parsedSkeleton.variables,
+      variable_examples: variableExamples,
+      sanitized_title: cleanTitle,
+      sanitized_body: cleanBody,
+      removed_ad_words: removedAdWords,
+      button: { label: cleanBtnLabel, url: cleanBtnUrl },
+      sheet_var_hint: sheetVar,
+      copy_text: copyLines.join('\n')
+    };
+  };
+
+  CONSULT.buildAdminSettingChecklist = function (campaignOrAdmin5) {
+    var input = (campaignOrAdmin5 && typeof campaignOrAdmin5 === 'object') ? campaignOrAdmin5 : {};
+    var a5 = null;
+    var coreCtx = null;
+    if (input.admin_tab4_interval || input.admin_tab5_date) {
+      a5 = input;
+      coreCtx = CONSULT.normalizeCampaignCoreContext({});
+    } else if (input.admin_5tabs && typeof input.admin_5tabs === 'object') {
+      a5 = input.admin_5tabs;
+      coreCtx = CONSULT.normalizeCampaignCoreContext(input.campaign_core_context || (input.meta && input.meta.campaign_core_context) || {});
+    } else {
+      var cloned = v91DeepClone(input);
+      CONSULT.syncAdmin5TabsWithLegacyPayload(cloned, { direction: 'legacy_to_admin' });
+      a5 = cloned.admin_5tabs || {};
+      coreCtx = CONSULT.normalizeCampaignCoreContext(cloned.campaign_core_context || {});
+    }
+
+    var carouselSlots = [];
+    var buttonActionCount = 0;
+    var proReviewCount = 0;
+    var sheetFallbackCount = 0;
+
+    var scanSlots = function (slots, tabLabel) {
+      if (!Array.isArray(slots)) return;
+      slots.forEach(function (sl, sIdx) {
+        if (!sl || !Array.isArray(sl.branches)) return;
+        sl.branches.forEach(function (br, bIdx) {
+          if (!br) return;
+          if (br.template_type === 'brand_carousel') {
+            carouselSlots.push({
+              tab: tabLabel,
+              slotIndex: sIdx + 1,
+              branchPriority: br.priority || (bIdx + 1),
+              cardCount: Array.isArray(br.carousel_cards) ? br.carousel_cards.length : 0,
+              label: sl.label || (tabLabel + ' #' + (sIdx + 1))
+            });
+          }
+          if (br.alimtalk_template_mode === 'pro_logo_header' || br.alimtalk_template_mode === 'pro_custom_new') {
+            proReviewCount++;
+          }
+          if (br.message && br.message.sheet_fallbacks && typeof br.message.sheet_fallbacks === 'object') {
+            sheetFallbackCount += Object.keys(br.message.sheet_fallbacks).length;
+          }
+          var btns = (br.message && Array.isArray(br.message.buttons)) ? br.message.buttons : [];
+          btns.forEach(function (bt) {
+            if (bt && Array.isArray(bt.button_actions) && bt.button_actions.length) {
+              buttonActionCount += bt.button_actions.length;
+            }
+          });
+          if (Array.isArray(br.carousel_cards)) {
+            br.carousel_cards.forEach(function (c) {
+              if (c && Array.isArray(c.buttons)) {
+                c.buttons.forEach(function (bt) {
+                  if (bt && Array.isArray(bt.button_actions) && bt.button_actions.length) {
+                    buttonActionCount += bt.button_actions.length;
+                  }
+                });
+              }
+            });
+          }
+        });
+      });
+    };
+
+    if (a5.admin_tab4_interval) scanSlots(a5.admin_tab4_interval.slots, '탭 4 간격발송');
+    if (a5.admin_tab5_date && a5.admin_tab5_date.enabled !== false) scanSlots(a5.admin_tab5_date.slots, '탭 5 날짜발송');
+
+    // 신청폼 객관식 선저장 액션 집계
+    var formSaveFirstActionCount = 0;
+    var formQs = (a5.admin_tab3_form && Array.isArray(a5.admin_tab3_form.questions)) ? a5.admin_tab3_form.questions : [];
+    formQs.forEach(function (q) {
+      var qType = String((q && q.type) || '').trim();
+      var isMc = (qType === '객관식 선택' || qType === 'MULTIPLE_CHOICE' || qType === 'multiple_choice');
+      if (isMc && Array.isArray(q.options)) {
+        q.options.forEach(function (op) {
+          var acts = (op && Array.isArray(op.actions) && op.actions.length)
+            ? op.actions
+            : ((op && Array.isArray(op.actions_after_save)) ? op.actions_after_save : []);
+          formSaveFirstActionCount += acts.length;
+        });
+      }
+    });
+
+    var rescue = (a5.admin_tab1_basic && a5.admin_tab1_basic.friendtalk_rescue) || {
+      send_fail_alimtalk: true, retry_next_day_9am: true, max_loops: 2
+    };
+    var strategyMeta = (input.series_strategy_meta) || (input.meta && input.meta.series_strategy_meta) || CONSULT.computeSeriesStrategyMeta(a5, coreCtx);
+    var oneLineGuide = (strategyMeta && strategyMeta.operator_one_line_guide)
+      ? strategyMeta.operator_one_line_guide
+      : '결제 완료 고객에게 [결제완료] 태그만 수동 부착하면 후속 마감 메시지가 자동 중단됩니다.';
+
+    var items = [
+      {
+        id: 'brand_carousel_prereg',
+        required: carouselSlots.length > 0,
+        count: carouselSlots.length,
+        title: '브랜드 캐러셀 선등록 (' + carouselSlots.length + '건)',
+        detail: carouselSlots.length > 0
+          ? ('[템플릿 관리 > 브랜드 템플릿 관리]에서 캐러셀 ' + carouselSlots.length + '건(' + carouselSlots.map(function (c) { return c.label + ' ' + c.cardCount + '장'; }).join(', ') + ')을 먼저 등록한 뒤 탭 4·5에서 연결하세요.')
+          : '현재 캠페인에 브랜드 캐러셀 슬롯이 없습니다.'
+      },
+      {
+        id: 'form_save_first_actions',
+        required: formSaveFirstActionCount > 0,
+        count: formSaveFirstActionCount,
+        title: '신청폼 객관식 선저장 후 보기 액션 (' + formSaveFirstActionCount + '건)',
+        detail: '탭 3 신청폼에서 객관식 질문을 먼저 [저장]한 뒤 다시 열어 보기별 태그·시트 액션 ' + formSaveFirstActionCount + '건을 등록하세요.'
+      },
+      {
+        id: 'message_button_actions',
+        required: buttonActionCount > 0,
+        count: buttonActionCount,
+        title: '메시지 버튼 클릭 태그 액션 선저장 (' + buttonActionCount + '건)',
+        detail: '탭 4·5 각 메시지를 먼저 [저장]한 뒤 다시 열어 버튼 클릭 시 자동 태깅 액션 ' + buttonActionCount + '건을 연결하세요.'
+      },
+      {
+        id: 'tab1_friendtalk_rescue',
+        required: true,
+        count: rescue.max_loops || 2,
+        title: '탭 1 친구톡 실패 2회 자동 구제 루프 체크',
+        detail: (rescue.send_fail_alimtalk !== false && rescue.retry_next_day_9am !== false)
+          ? '미친추 고객 구제: [친구톡 실패 시 안내 알림톡 발송] + [익일 09시 자동 재발송(최대 ' + (rescue.max_loops || 2) + '회)] 체크 권장'
+          : '현재 구제 루프가 비활성화되어 있습니다. 도달률 확보를 위해 활성화를 권장합니다.'
+      },
+      {
+        id: 'operator_manual_tag_guide',
+        required: true,
+        count: 1,
+        title: '운영자 1줄 수동 태그 가이드',
+        detail: oneLineGuide
+      }
+    ];
+
+    if (proReviewCount > 0) {
+      items.push({
+        id: 'pro_alimtalk_review_swap',
+        required: true,
+        count: proReviewCount,
+        title: 'Pro 맞춤 알림톡 카카오 검수 대기 스왑 (' + proReviewCount + '건)',
+        detail: '검수(최대 3일) 대기 중에는 [공용 템플릿 붙여넣기]로 먼저 오픈한 뒤 승인 완료 시 교체하세요.'
+      });
+    }
+
+    return {
+      brand_carousel_count: carouselSlots.length,
+      carousel_slots: carouselSlots,
+      form_save_first_action_count: formSaveFirstActionCount,
+      button_action_count: buttonActionCount,
+      sheet_fallback_count: sheetFallbackCount,
+      pro_review_count: proReviewCount,
+      friendtalk_rescue_enabled: !!(rescue.send_fail_alimtalk !== false && rescue.retry_next_day_9am !== false),
+      operator_one_line_guide: oneLineGuide,
+      items: items
+    };
+  };
+
   RagInterviewEngine.buildCampaignCoreContext = CONSULT.buildCampaignCoreContext;
   RagInterviewEngine.normalizeCampaignCoreContext = CONSULT.normalizeCampaignCoreContext;
   RagInterviewEngine.detectBusinessTrackProfile = CONSULT.detectBusinessTrackProfile;
@@ -13477,6 +13884,15 @@
   RagInterviewEngine.evaluateTimelineForPersonaPath = CONSULT.evaluateTimelineForPersonaPath;
   RagInterviewEngine.updateUnifiedTimelineSlot = CONSULT.updateUnifiedTimelineSlot;
   RagInterviewEngine.sanitizeAlimtalkCopy = v91SanitizeAlimtalkText;
+
+  // V9.3 Exports
+  RagInterviewEngine.getDefaultPublicAlimtalkFavorites = CONSULT.getDefaultPublicAlimtalkFavorites;
+  RagInterviewEngine.parsePublicAlimtalkTemplate = CONSULT.parsePublicAlimtalkTemplate;
+  RagInterviewEngine.autoMapPublicAlimtalkVariables = CONSULT.autoMapPublicAlimtalkVariables;
+  RagInterviewEngine.renderMergedPublicAlimtalk = CONSULT.renderMergedPublicAlimtalk;
+  RagInterviewEngine.buildProCustomAlimtalkSubmissionDraft = CONSULT.buildProCustomAlimtalkSubmissionDraft;
+  RagInterviewEngine.buildAdminSettingChecklist = CONSULT.buildAdminSettingChecklist;
+  RagInterviewEngine.detectAlimtalkAdWarnings = v93DetectAlimtalkAdWarnings;
 
   RagInterviewEngine.PartnerEdit = PARTNER_EDIT;
   global.GomawarPartnerEdit = PARTNER_EDIT;

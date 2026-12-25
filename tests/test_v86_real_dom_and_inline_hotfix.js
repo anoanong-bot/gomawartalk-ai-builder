@@ -335,14 +335,14 @@ async function waitForCondition(cdp, expr, timeoutMs) {
   assert(!/AIza[0-9A-Za-z_-]{20,}/.test(botHtml), 'InterviewBot.html has 0 hardcoded Gemini API keys');
   assert(botHtml.includes('gemini-3.8-flash') && lbHtml.includes('gemini-3.8-flash'), 'Default AI model gemini-3.8-flash preserved');
   assert(
-    lbHtml.includes('고마워톡 조종석 <small>V9.1</small>') &&
-    lbHtml.includes('🚀 V9.1 375px 실물 미리보기'),
+    lbHtml.includes('고마워톡 조종석 <small>V9.2</small>') &&
+    lbHtml.includes('🚀 V9.2 375px 실물 미리보기'),
     'LandingBuilder.html cockpit version badge synced to V8.6'
   );
   assert(
-    botHtml.includes('LandingBuilder.html?embed=partner_preview&landingOnly=1&v=9.1') &&
-    botHtml.includes('LandingBuilder.html?embed=partner_preview&thumbOnly=1&v=9.1'),
-    'All InterviewBot.html preview iframe URLs carry &v=9.1 cache buster'
+    botHtml.includes('LandingBuilder.html?embed=partner_preview&landingOnly=1&v=9.2') &&
+    botHtml.includes('LandingBuilder.html?embed=partner_preview&thumbOnly=1&v=9.2'),
+    'All InterviewBot.html preview iframe URLs carry &v=9.2 cache buster'
   );
   assert(
     !/button[^>]*>\s*✓\s*수정\s*완료/.test(botHtml) &&
@@ -482,8 +482,8 @@ async function waitForCondition(cdp, expr, timeoutMs) {
       };
     })()`);
     assert(
-      mounted && mounted.stage === 'self-edit' && mounted.step === 'step1_inflow' && mounted.thumbSrc.includes('&v=9.1'),
-      'Mounted #stage-self-edit on Step ① with thumbOnly=1&v=9.1 iframe'
+      mounted && mounted.stage === 'self-edit' && mounted.step === 'step1_inflow' && mounted.thumbSrc.includes('&v=9.2'),
+      'Mounted #stage-self-edit on Step ① with thumbOnly=1&v=9.2 iframe'
     );
 
     // Wait for thumbOnly=1 iframe to finish rendering
@@ -690,7 +690,7 @@ async function waitForCondition(cdp, expr, timeoutMs) {
       };
     })()`);
     assert(
-      step2Result.src.includes('&v=9.1') &&
+      step2Result.src.includes('&v=9.2') &&
       step2Result.bodyHasEdit &&
       step2Result.keyCount >= 15 &&
       step2Result.photoLabelCount >= 3 &&

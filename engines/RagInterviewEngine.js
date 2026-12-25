@@ -12935,6 +12935,526 @@
     });
   };
 
+  /* ═══════════════════════════════════════════════════════════════════════════
+   * V9.2 공사 3단계:
+   *  1) 탭 4(바로 즉시 포함) + 탭 5 시간순 통합 타임라인 어셈블러 (buildUnifiedSeriesTimeline)
+   *  2) 2대 페르소나 경로 시뮬레이션 평가기 (evaluateTimelineForPersonaPath)
+   *  3) 원본 슬롯 정확 역매핑 인라인 업데이트 & 레거시 양방향 동기화 (updateUnifiedTimelineSlot)
+   * ═══════════════════════════════════════════════════════════════════════════ */
+  function v92FormatKoreanDateTime(dtStr) {
+    var p = v91ParseDatetimeParts(dtStr);
+    var dt = new Date(Date.UTC(p.y, p.mo - 1, p.d, p.h, p.mi, 0));
+    var wdays = ['일', '월', '화', '수', '목', '금', '토'];
+    var wd = wdays[dt.getUTCDay()];
+    var ampm = p.h < 12 ? '오전' : '오후';
+    var h12 = p.h % 12 === 0 ? 12 : (p.h % 12);
+    var p2 = function (n) { return String(n).padStart(2, '0'); };
+    return p.mo + '월 ' + p.d + '일(' + wd + ') ' + ampm + ' ' + p2(h12) + ':' + p2(p.mi);
+  }
+
+  function v92BuildDateSlotTimingPill(slot, coreCtx) {
+    var lbl = sanitizeText((slot && slot.label) || '').trim();
+    var p = v91ParseDatetimeParts((slot && slot.send_datetime) || '');
+    var p2 = function (n) { return String(n).padStart(2, '0'); };
+    var hhmm = p2(p.h) + ':' + p2(p.mi);
+    if (lbl) {
+      if (/^D-\d+/i.test(lbl)) {
+        var dCode = lbl.match(/^(D-\d+)/i)[1].toUpperCase();
+        return dCode + ' ' + hhmm;
+      }
+      if (/1시간\s*전/.test(lbl)) return '당일 1시간 전 (' + hhmm + ')';
+      if (/5분\s*전/.test(lbl)) return '당일 5분 전 (' + hhmm + ')';
+      if (/종료\s*직후/.test(lbl) || (slot && slot.is_night_event_post)) return '종료 직후 · ' + hhmm + ' (야간)';
+      if (/익일/.test(lbl)) return '익일 ' + hhmm;
+      if (/마감\s*D-1/i.test(lbl)) return '마감 D-1 ' + hhmm;
+      if (/마감\s*3시간\s*전/.test(lbl)) return '마감 3시간 전 (' + hhmm + ')';
+    }
+    return v92FormatKoreanDateTime((slot && slot.send_datetime) || '');
+  }
+
+  function v92EvaluateRule(rule, tagSet, sheetMap) {
+    if (!rule || typeof rule !== 'object') return true;
+    var src = String(rule.source || 'tag').toLowerCase();
+    var op = String(rule.op || 'includes');
+    if (src === 'group') {
+      var inner = Array.isArray(rule.rules) ? rule.rules : [];
+      var joinOr = String(rule.key || 'OR').toUpperCase() === 'OR';
+      var matched = inner.length === 0
+        ? true
+        : (joinOr
+          ? inner.some(function (ir) { return v92EvaluateRule(ir, tagSet, sheetMap); })
+          : inner.every(function (ir) { return v92EvaluateRule(ir, tagSet, sheetMap); }));
+      return op === 'not_includes' ? !matched : matched;
+    }
+    if (src === 'tag') {
+      var hasTag = tagSet.has(String(rule.key || '').trim());
+      return op === 'not_includes' ? !hasTag : hasTag;
+    }
+    if (src === 'sheet') {
+      var sVal = sheetMap && Object.prototype.hasOwnProperty.call(sheetMap, rule.key) ? sheetMap[rule.key] : '';
+      var cmpVal = rule.value !== undefined ? rule.value : '';
+      if (op === '=') return String(sVal) === String(cmpVal);
+      if (op === '!=') return String(sVal) !== String(cmpVal);
+      if (op === '>=') return Number(sVal) >= Number(cmpVal);
+      if (op === '<=') return Number(sVal) <= Number(cmpVal);
+      if (op === 'not_includes') return String(sVal).indexOf(String(cmpVal)) === -1;
+      return String(sVal).indexOf(String(cmpVal)) !== -1;
+    }
+    return true;
+  }
+
+  function v92EvaluateCondition(cond, tagSet, sheetMap) {
+    if (!cond || typeof cond !== 'object' || cond.type === 'all') return true;
+    var rules = Array.isArray(cond.rules) ? cond.rules : [];
+    if (!rules.length) return true;
+    var isOr = String(cond.operator || 'AND').toUpperCase() === 'OR';
+    return isOr
+      ? rules.some(function (r) { return v92EvaluateRule(r, tagSet, sheetMap); })
+      : rules.every(function (r) { return v92EvaluateRule(r, tagSet, sheetMap); });
+  }
+
+  function v92CollectAttachTagsFromBranch(branch) {
+    var out = [];
+    if (!branch || typeof branch !== 'object') return out;
+    var pushFromBtns = function (btns) {
+      if (!Array.isArray(btns)) return;
+      btns.forEach(function (bt) {
+        if (!bt || !Array.isArray(bt.button_actions)) return;
+        bt.button_actions.forEach(function (act) {
+          if (act && act.target === 'tag' && act.mode === 'attach' && act.tag_name) {
+            var tn = String(act.tag_name).trim();
+            if (tn && out.indexOf(tn) === -1) out.push(tn);
+          }
+        });
+      });
+    };
+    if (branch.message) pushFromBtns(branch.message.buttons);
+    if (Array.isArray(branch.carousel_cards)) {
+      branch.carousel_cards.forEach(function (card) {
+        if (card) pushFromBtns(card.buttons);
+      });
+    }
+    return out;
+  }
+
+  function v92BuildBranchBadgeText(branch, hasMultiBranch) {
+    if (!branch) return '발송 자동 제외';
+    var cond = branch.condition || { type: 'all', rules: [] };
+    var pri = Number(branch.priority) || 1;
+    if (!hasMultiBranch && cond.type === 'all') return '전체';
+    if (cond.type === 'all') return pri + '순위 · 전체';
+    var summary = String(cond.summary_ko || '');
+    var intent = String(branch.intent_badge || '');
+    if (cond.type === 'remaining_all') {
+      if (/미참석|다시보기|부활/.test(intent + ' ' + summary)) return pri + '순위 · 미참석 부활';
+      if (/쿠션|오프라인/.test(intent + ' ' + summary)) return pri + '순위 · 미확인·쿠션';
+      return pri + '순위 · 나머지 전체';
+    }
+    var rules = Array.isArray(cond.rules) ? cond.rules : [];
+    var flatKeys = [];
+    rules.forEach(function (r) {
+      if (!r) return;
+      if (r.source === 'tag' && r.op !== 'not_includes') flatKeys.push(r.key);
+      if (r.source === 'group' && Array.isArray(r.rules)) {
+        r.rules.forEach(function (ir) {
+          if (ir && ir.source === 'tag' && ir.op !== 'not_includes') flatKeys.push(ir.key);
+        });
+      }
+    });
+    if (flatKeys.indexOf('라이브입장') !== -1 && flatKeys.indexOf('다시보기') !== -1) return pri + '순위 · 참석·다시보기';
+    if (flatKeys.indexOf('라이브입장') !== -1) return pri + '순위 · 참석자';
+    if (flatKeys.indexOf('고관심') !== -1 && flatKeys.indexOf('예약관심') !== -1) return pri + '순위 · 예약·고관심';
+    if (flatKeys.indexOf('고관심') !== -1) return pri + '순위 · 고관심';
+    if (flatKeys.indexOf('예약관심') !== -1) return pri + '순위 · 예약관심';
+    if (flatKeys.indexOf('수신동의') !== -1) return pri + '순위 · 미친추 M형';
+    return pri + '순위 · 조건 충족';
+  }
+
+  /* ── [V9.2 과제 1-1] 탭 4(바로 즉시 포함) + 탭 5 시간순 통합 타임라인 어셈블러 ── */
+  CONSULT.buildUnifiedSeriesTimeline = function (campaignOrAdmin5, opts) {
+    opts = opts || {};
+    var input = (campaignOrAdmin5 && typeof campaignOrAdmin5 === 'object') ? campaignOrAdmin5 : {};
+    var a5 = null;
+    var coreCtx = null;
+
+    if (input.admin_tab4_interval || input.admin_tab5_date) {
+      a5 = v91DeepClone(input);
+      coreCtx = CONSULT.normalizeCampaignCoreContext(opts.coreContext || {});
+    } else if (input.admin_5tabs && input.admin_5tabs.admin_tab4_interval) {
+      a5 = v91DeepClone(input.admin_5tabs);
+      coreCtx = CONSULT.normalizeCampaignCoreContext(
+        opts.coreContext || input.campaign_core_context || (input.meta && input.meta.campaign_core_context) || {}
+      );
+    } else {
+      // 구형 V8.9 이하 레거시 페이로드 자동 승격
+      var clonedLegacy = v91DeepClone(input);
+      CONSULT.syncAdmin5TabsWithLegacyPayload(clonedLegacy, { direction: 'legacy_to_admin' });
+      a5 = clonedLegacy.admin_5tabs;
+      coreCtx = CONSULT.normalizeCampaignCoreContext(clonedLegacy.campaign_core_context || {});
+    }
+
+    var t4 = (a5 && a5.admin_tab4_interval) ? a5.admin_tab4_interval : { enabled: true, exclude_weekdays: [], slots: [] };
+    var t5 = (a5 && a5.admin_tab5_date) ? a5.admin_tab5_date : { enabled: false, slots: [] };
+    var t4Slots = Array.isArray(t4.slots) ? t4.slots : [];
+    var t5Slots = (t5.enabled !== false && Array.isArray(t5.slots)) ? t5.slots : [];
+
+    // 기준 신청 시각 산정 (지정일 발송이 있으면 가장 이른 발송일 4일 전 10:00 기준, 없으면 2027-01-10 10:00)
+    var baseApplyMs = Date.UTC(2027, 0, 10, 10, 0, 0);
+    if (opts.baseApplyDatetime) {
+      var bp = v91ParseDatetimeParts(opts.baseApplyDatetime);
+      baseApplyMs = Date.UTC(bp.y, bp.mo - 1, bp.d, bp.h, bp.mi, 0);
+    } else if (t5Slots.length > 0) {
+      var earliestT5 = Infinity;
+      t5Slots.forEach(function (sl) {
+        if (!sl || !sl.send_datetime) return;
+        var sp = v91ParseDatetimeParts(sl.send_datetime);
+        var ms = Date.UTC(sp.y, sp.mo - 1, sp.d, sp.h, sp.mi, 0);
+        if (ms < earliestT5) earliestT5 = ms;
+      });
+      if (isFinite(earliestT5)) {
+        baseApplyMs = earliestT5 - (4 * 86400000);
+      }
+    }
+
+    var exDays = Array.isArray(t4.exclude_weekdays) ? t4.exclude_weekdays.filter(Boolean) : [];
+    var exNoteCommon = exDays.length > 0 ? ('제외 요일(' + exDays.join('·') + ') 발송 건너뜀') : '';
+    var items = [];
+
+    // 1) 탭 4 (간격발송: 0번 '바로 즉시' + 1..N번 '바로 앞 메시지로부터' 누적 계산)
+    var cumDays = 0;
+    var prevMs = baseApplyMs;
+    t4Slots.forEach(function (sl, sIdx) {
+      if (!sl || typeof sl !== 'object') return;
+      var isImm = sIdx === 0 || sl.delay_type === 'immediate' || sl.timing_base === 'after_apply';
+      var branches = (Array.isArray(sl.branches) ? v91DeepClone(sl.branches) : []).sort(function (a, b) {
+        return (Number(a && a.priority) || 9) - (Number(b && b.priority) || 9);
+      });
+      var hasMulti = branches.length > 1 || branches.some(function (b) { return b && b.condition && b.condition.type !== 'all'; });
+
+      if (isImm && sIdx === 0) {
+        items.push({
+          timelineId: 'admin_tab4_interval:0',
+          sourceTab: 'admin_tab4_interval',
+          slotIndex: 0,
+          isImmediate: true,
+          isNightEventPost: false,
+          timingLabel: '바로 즉시',
+          slotLabel: sanitizeText(sl.label || '바로 즉시'),
+          sendDatetime: '',
+          sendTime: '신청 직후',
+          daysAfter: 0,
+          cumulativeDays: 0,
+          sortTimestampMs: -1,
+          excludeWeekdaysNote: exDays.length > 0 ? '즉시 발송 (요일 제외 미적용)' : '',
+          branches: branches,
+          hasMultiBranch: hasMulti
+        });
+      } else {
+        var dAfter = Math.max(1, Math.min(30, Number(sl.days_after) || 1));
+        cumDays += dAfter;
+        var sTime = String(sl.send_time || '10:00').trim();
+        var tMin = v91ParseTimeMinutes(sTime);
+        var hh = tMin !== null ? Math.floor(tMin / 60) : 10;
+        var mi = tMin !== null ? (tMin % 60) : 0;
+        var nextDt = new Date(prevMs + dAfter * 86400000);
+        nextDt.setUTCHours(hh, mi, 0, 0);
+        prevMs = nextDt.getTime();
+        var p2 = function (n) { return String(n).padStart(2, '0'); };
+        var hhmmStr = p2(hh) + ':' + p2(mi);
+
+        items.push({
+          timelineId: 'admin_tab4_interval:' + sIdx,
+          sourceTab: 'admin_tab4_interval',
+          slotIndex: sIdx,
+          isImmediate: false,
+          isNightEventPost: false,
+          timingLabel: '+' + cumDays + '일 뒤 ' + hhmmStr,
+          slotLabel: sanitizeText(sl.label || ('바로 앞 메시지로부터 ' + dAfter + '일 뒤 ' + hhmmStr)),
+          sendDatetime: v91FormatUtcParts(nextDt),
+          sendTime: hhmmStr,
+          daysAfter: dAfter,
+          cumulativeDays: cumDays,
+          sortTimestampMs: prevMs,
+          excludeWeekdaysNote: exNoteCommon,
+          branches: branches,
+          hasMultiBranch: hasMulti
+        });
+      }
+    });
+
+    // 2) 탭 5 (날짜발송: 절대 일시 send_datetime 기준)
+    t5Slots.forEach(function (sl, sIdx) {
+      if (!sl || typeof sl !== 'object') return;
+      var sp = v91ParseDatetimeParts(sl.send_datetime || '');
+      var slotMs = Date.UTC(sp.y, sp.mo - 1, sp.d, sp.h, sp.mi, 0);
+      var p2 = function (n) { return String(n).padStart(2, '0'); };
+      var hhmm = p2(sp.h) + ':' + p2(sp.mi);
+      var branches = (Array.isArray(sl.branches) ? v91DeepClone(sl.branches) : []).sort(function (a, b) {
+        return (Number(a && a.priority) || 9) - (Number(b && b.priority) || 9);
+      });
+      var hasMulti = branches.length > 1 || branches.some(function (b) { return b && b.condition && b.condition.type !== 'all'; });
+
+      items.push({
+        timelineId: 'admin_tab5_date:' + sIdx,
+        sourceTab: 'admin_tab5_date',
+        slotIndex: sIdx,
+        isImmediate: false,
+        isNightEventPost: !!sl.is_night_event_post,
+        timingLabel: v92BuildDateSlotTimingPill(sl, coreCtx),
+        koreanDatetime: v92FormatKoreanDateTime(sl.send_datetime || ''),
+        slotLabel: sanitizeText(sl.label || ('지정일 발송 #' + (sIdx + 1))),
+        sendDatetime: String(sl.send_datetime || ''),
+        sendTime: hhmm,
+        daysAfter: 0,
+        cumulativeDays: 0,
+        sortTimestampMs: slotMs,
+        excludeWeekdaysNote: '',
+        branches: branches,
+        hasMultiBranch: hasMulti
+      });
+    });
+
+    // 3) 기준 시각 대비 시간순 통합 정렬 (admin_tab4_interval.slots[0] '바로 즉시'는 항상 최상단 1번째 고정)
+    items.sort(function (a, b) {
+      var aPin = (a.sourceTab === 'admin_tab4_interval' && a.slotIndex === 0) ? 0 : 1;
+      var bPin = (b.sourceTab === 'admin_tab4_interval' && b.slotIndex === 0) ? 0 : 1;
+      if (aPin !== bPin) return aPin - bPin;
+      if (a.sortTimestampMs !== b.sortTimestampMs) return a.sortTimestampMs - b.sortTimestampMs;
+      if (a.sourceTab !== b.sourceTab) return a.sourceTab === 'admin_tab4_interval' ? -1 : 1;
+      return a.slotIndex - b.slotIndex;
+    });
+
+    items.forEach(function (it, idx) {
+      it.timelineIndex = idx;
+      it.displayStep = idx + 1;
+    });
+
+    return items;
+  };
+
+  /* ── [V9.2 과제 1-2] 2대 페르소나 경로 시뮬레이션 평가기 (hot_attended vs cold_missed) ── */
+  CONSULT.evaluateTimelineForPersonaPath = function (timelineOrCampaign, pathKey, opts) {
+    opts = opts || {};
+    var normalizedPath = (String(pathKey || '').trim() === 'cold_missed') ? 'cold_missed' : 'hot_attended';
+    var timeline = Array.isArray(timelineOrCampaign)
+      ? v91DeepClone(timelineOrCampaign)
+      : CONSULT.buildUnifiedSeriesTimeline(timelineOrCampaign, opts);
+
+    var activeTags = new Set();
+    if (Array.isArray(opts.initialTags)) {
+      opts.initialTags.forEach(function (t) {
+        var s = String(t || '').trim();
+        if (s) activeTags.add(s);
+      });
+    }
+    var sheetMap = (opts.sheetValues && typeof opts.sheetValues === 'object') ? Object.assign({}, opts.sheetValues) : {};
+    var EXCLUDED_AUTO_TAGS = ['결제완료', '상담완료', '수신거부'];
+
+    return timeline.map(function (item) {
+      var branches = (Array.isArray(item.branches) ? item.branches : []).slice().sort(function (a, b) {
+        return (Number(a && a.priority) || 9) - (Number(b && b.priority) || 9);
+      });
+      var tagsBefore = Array.from(activeTags);
+      var selectedBranch = null;
+
+      for (var i = 0; i < branches.length; i++) {
+        var br = branches[i];
+        if (!br) continue;
+        if (v92EvaluateCondition(br.condition, activeTags, sheetMap)) {
+          selectedBranch = v91DeepClone(br);
+          break;
+        }
+      }
+
+      var isSkipped = !selectedBranch;
+      var skippedReason = '';
+      var skippedBadgeText = '';
+
+      if (isSkipped) {
+        skippedReason = item.isNightEventPost
+          ? 'night_attended_only_excluded'
+          : 'unengaged_condition_excluded';
+        skippedBadgeText = '🔕 미참석·무관심 고객 발송 자동 제외 (야간 스팸·채널 차단 방지)';
+      } else if (normalizedPath === 'hot_attended') {
+        // 참석·고관심 페르소나는 안내·입장·사례 버튼을 순차 클릭하며 태그를 획득 (단, 결제완료/상담완료는 미획득 상태 유지)
+        var gained = v92CollectAttachTagsFromBranch(selectedBranch);
+        gained.forEach(function (tn) {
+          if (EXCLUDED_AUTO_TAGS.indexOf(tn) === -1) {
+            activeTags.add(tn);
+          }
+        });
+      }
+
+      return Object.assign({}, item, {
+        personaPath: normalizedPath,
+        simulatedTagsBefore: tagsBefore,
+        simulatedTagsAfter: Array.from(activeTags),
+        selectedBranch: selectedBranch,
+        selectedBranchPriority: selectedBranch ? (Number(selectedBranch.priority) || 1) : null,
+        branchBadgeText: isSkipped ? '발송 자동 제외' : v92BuildBranchBadgeText(selectedBranch, !!item.hasMultiBranch),
+        isSkippedForPath: isSkipped,
+        skippedReason: skippedReason,
+        skippedBadgeText: skippedBadgeText
+      });
+    });
+  };
+
+  /* ── [V9.2 과제 3-3] 원본 슬롯 정확 역매핑 인라인 업데이트 & 규격 교정·레거시 양방향 동기화 ── */
+  CONSULT.updateUnifiedTimelineSlot = function (campaignInput, coords, patch, opts) {
+    opts = opts || {};
+    var mutate = opts.mutate !== false;
+    var master = mutate
+      ? (campaignInput && typeof campaignInput === 'object' ? campaignInput : {})
+      : v91DeepClone(campaignInput && typeof campaignInput === 'object' ? campaignInput : {});
+
+    if (!master.admin_5tabs || !master.admin_5tabs.admin_tab4_interval) {
+      CONSULT.syncAdmin5TabsWithLegacyPayload(master, { direction: 'legacy_to_admin' });
+    }
+
+    var c = (coords && typeof coords === 'object') ? coords : {};
+    var p = (patch && typeof patch === 'object') ? patch : {};
+    var sourceTab = (c.sourceTab === 'admin_tab5_date') ? 'admin_tab5_date' : 'admin_tab4_interval';
+    var slotIndex = Math.max(0, Number(c.slotIndex) || 0);
+    var branchPriority = Number(c.branchPriority || c.priority) || 1;
+
+    var tabObj = master.admin_5tabs && master.admin_5tabs[sourceTab];
+    if (!tabObj || !Array.isArray(tabObj.slots) || !tabObj.slots[slotIndex]) {
+      return { ok: false, error: 'SLOT_NOT_FOUND', campaign: master };
+    }
+    var slot = tabObj.slots[slotIndex];
+    if (!Array.isArray(slot.branches) || !slot.branches.length) {
+      return { ok: false, error: 'BRANCH_NOT_FOUND', campaign: master };
+    }
+
+    var targetBranch = slot.branches.find(function (br) {
+      return br && Number(br.priority) === branchPriority;
+    }) || slot.branches[0];
+
+    var tpl = targetBranch.template_type || 'public_alimtalk';
+    var isAlimtalk = (tpl === 'public_alimtalk' || tpl === 'custom_alimtalk');
+
+    if (tpl === 'brand_carousel') {
+      if (Array.isArray(p.carousel_cards) && p.carousel_cards.length) {
+        targetBranch.carousel_cards = p.carousel_cards.slice(0, 6).map(function (cardIn, ci) {
+          var prevCard = (Array.isArray(targetBranch.carousel_cards) && targetBranch.carousel_cards[ci]) || {};
+          var headerClean = v91TrimChars(String(cardIn.header !== undefined ? cardIn.header : (prevCard.header || '')).replace(/[\r\n]+/g, ' '), 20);
+          var bodyClean = v91TrimChars(v91ClampLineBreaks(cardIn.body !== undefined ? cardIn.body : (prevCard.body || ''), 10), 180);
+          var srcBtns = Array.isArray(cardIn.buttons) ? cardIn.buttons : (Array.isArray(prevCard.buttons) ? prevCard.buttons : []);
+          var normBtns = srcBtns.slice(0, 2).map(function (bt, bi) {
+            var prevBt = (Array.isArray(prevCard.buttons) && prevCard.buttons[bi]) || {};
+            return {
+              label: v91TrimChars(bt && bt.label !== undefined ? bt.label : (prevBt.label || '자세히보기'), 8) || '자세히보기',
+              link_type: 'web_link',
+              url: v91NormalizeUrl((bt && bt.url) || prevBt.url || V91_DEFAULT_FALLBACK_URL, 140),
+              button_actions: v91NormalizeActionsList((bt && bt.button_actions) || prevBt.button_actions || [])
+            };
+          });
+          if (!normBtns.length) {
+            normBtns = [{ label: '자세히보기', link_type: 'web_link', url: V91_DEFAULT_FALLBACK_URL, button_actions: [] }];
+          }
+          return Object.assign({}, prevCard, {
+            card_index: ci + 1,
+            image_url: cardIn.image_url !== undefined ? cardIn.image_url : (prevCard.image_url || null),
+            prompt_ko: cardIn.prompt_ko !== undefined ? sanitizeText(cardIn.prompt_ko) : (prevCard.prompt_ko || ''),
+            header: headerClean,
+            body: bodyClean,
+            buttons: normBtns
+          });
+        });
+      } else if (typeof p.cardIndex === 'number' && Array.isArray(targetBranch.carousel_cards) && targetBranch.carousel_cards[p.cardIndex]) {
+        var ciSingle = p.cardIndex;
+        var prevC = targetBranch.carousel_cards[ciSingle];
+        if (p.header !== undefined) prevC.header = v91TrimChars(String(p.header).replace(/[\r\n]+/g, ' '), 20);
+        if (p.body !== undefined) prevC.body = v91TrimChars(v91ClampLineBreaks(p.body, 10), 180);
+        if (Array.isArray(p.buttons)) {
+          prevC.buttons = p.buttons.slice(0, 2).map(function (bt, bi) {
+            var pb = (Array.isArray(prevC.buttons) && prevC.buttons[bi]) || {};
+            return {
+              label: v91TrimChars(bt && bt.label !== undefined ? bt.label : (pb.label || '자세히보기'), 8) || '자세히보기',
+              link_type: 'web_link',
+              url: v91NormalizeUrl((bt && bt.url) || pb.url || V91_DEFAULT_FALLBACK_URL, 140),
+              button_actions: v91NormalizeActionsList((bt && bt.button_actions) || pb.button_actions || [])
+            };
+          });
+        }
+      }
+      if (p.title !== undefined && targetBranch.message) {
+        targetBranch.message.title = sanitizeText(p.title).trim();
+      }
+    } else {
+      if (!targetBranch.message || typeof targetBranch.message !== 'object') {
+        targetBranch.message = { title: '', body: '', image_url: null, prompt_ko: '', sheet_fallbacks: {}, buttons: [], unsubscribe_footer_btn: false };
+      }
+      if (p.title !== undefined) {
+        targetBranch.message.title = isAlimtalk
+          ? v91SanitizeAlimtalkText(p.title, '맞춤 안내')
+          : sanitizeText(p.title).trim();
+      }
+      if (p.body !== undefined) {
+        var nextBody = isAlimtalk
+          ? v91SanitizeAlimtalkText(p.body, '맞춤 안내')
+          : sanitizeText(p.body);
+        if (tpl === 'free_friendtalk') {
+          var hasVis = !!(targetBranch.message.image_url || targetBranch.message.prompt_ko);
+          nextBody = v91TrimChars(nextBody, hasVis ? 400 : 1000);
+        }
+        targetBranch.message.body = nextBody;
+        if (targetBranch.alimtalk_paste_spec && typeof targetBranch.alimtalk_paste_spec === 'object') {
+          targetBranch.alimtalk_paste_spec.raw_template_text = nextBody;
+        }
+      }
+      if (Array.isArray(p.buttons)) {
+        var prevBtns = Array.isArray(targetBranch.message.buttons) ? targetBranch.message.buttons : [];
+        targetBranch.message.buttons = p.buttons.slice(0, 5).map(function (bt, bi) {
+          var prevB = prevBtns[bi] || {};
+          return v91NormalizeButton({
+            label: bt && bt.label !== undefined ? bt.label : (prevB.label || '자세히 보기'),
+            link_type: (bt && bt.link_type) || prevB.link_type || 'web_link',
+            url: (bt && bt.url) || prevB.url || V91_DEFAULT_FALLBACK_URL,
+            button_actions: (bt && bt.button_actions) || prevB.button_actions || []
+          }, tpl);
+        }).filter(Boolean);
+      }
+      if (p.sheet_fallbacks && typeof p.sheet_fallbacks === 'object') {
+        var nextFb = Object.assign({}, targetBranch.message.sheet_fallbacks || {});
+        Object.keys(p.sheet_fallbacks).forEach(function (sfKey) {
+          nextFb[sfKey] = trimFallbackText20(p.sheet_fallbacks[sfKey], '맞춤 안내');
+        });
+        targetBranch.message.sheet_fallbacks = nextFb;
+      }
+      if (typeof p.unsubscribe_footer_btn === 'boolean') {
+        targetBranch.message.unsubscribe_footer_btn = p.unsubscribe_footer_btn;
+      }
+    }
+
+    if (p.intent_badge !== undefined) {
+      targetBranch.intent_badge = sanitizeText(p.intent_badge).trim();
+    }
+
+    // 매뉴얼 하드 규격 자동 검증·교정 + 레거시 5키(tab3_first_alimtalk / tab4 / tab5) 양방향 동기화
+    var repaired = CONSULT.validateAndRepairSeriesCompliance(master);
+    master.admin_5tabs = repaired.admin_5tabs;
+    master.compliance_report = repaired.compliance_report;
+    CONSULT.syncAdmin5TabsWithLegacyPayload(master, { direction: 'admin_to_legacy' });
+
+    var coreCtx = CONSULT.normalizeCampaignCoreContext(
+      master.campaign_core_context || (master.meta && master.meta.campaign_core_context) || {}
+    );
+    var sm = CONSULT.computeSeriesStrategyMeta(master.admin_5tabs, coreCtx);
+    master.series_strategy_meta = sm;
+    if (!master.meta || typeof master.meta !== 'object') master.meta = {};
+    master.meta.series_strategy_meta = sm;
+
+    return {
+      ok: true,
+      sourceTab: sourceTab,
+      slotIndex: slotIndex,
+      branchPriority: targetBranch.priority,
+      complianceReport: master.compliance_report,
+      campaign: master
+    };
+  };
+
   RagInterviewEngine.buildCampaignCoreContext = CONSULT.buildCampaignCoreContext;
   RagInterviewEngine.normalizeCampaignCoreContext = CONSULT.normalizeCampaignCoreContext;
   RagInterviewEngine.detectBusinessTrackProfile = CONSULT.detectBusinessTrackProfile;
@@ -12951,6 +13471,12 @@
   RagInterviewEngine.buildBackEnginePrompt = CONSULT.buildBackEnginePrompt;
   RagInterviewEngine.generateHighConvertingCampaignParallel = CONSULT.generateHighConvertingCampaignParallel;
   RagInterviewEngine.ensureFormGuideUrlSpacing = v91EnsureFormGuideUrlSpacing;
+
+  // V9.2 Exports
+  RagInterviewEngine.buildUnifiedSeriesTimeline = CONSULT.buildUnifiedSeriesTimeline;
+  RagInterviewEngine.evaluateTimelineForPersonaPath = CONSULT.evaluateTimelineForPersonaPath;
+  RagInterviewEngine.updateUnifiedTimelineSlot = CONSULT.updateUnifiedTimelineSlot;
+  RagInterviewEngine.sanitizeAlimtalkCopy = v91SanitizeAlimtalkText;
 
   RagInterviewEngine.PartnerEdit = PARTNER_EDIT;
   global.GomawarPartnerEdit = PARTNER_EDIT;

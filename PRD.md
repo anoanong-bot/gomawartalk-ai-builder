@@ -2310,3 +2310,25 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
   5. **신규 실측 테스트(`test_v91`) & 전 34개 스위트 회귀 검증 100% 통과:**
      - `tests/test_v91_admin5tabs_parallel_engine_and_compliance_guard.js` 정적·유닛·병렬 폴백·4대 트랙·규격 위반 교정·헤드리스 크롬 CDP(`390×780`, 4단계 미리보기 콘솔 에러 0건) **29/29 PASS** 달성.
      - `git diff 455c04e -- Backend_Proxy.gs Sheet_ControlTower_Magnifier.gs Proposal.html` 0바이트, 금지어 0건, 공개 API 키 0건, `gemini-3.8-flash` 유지, `test_v54`~`test_v91` 전 **34개 스위트 34 PASS / 0 FAIL** 달성.
+
+
+
+## Section 78 — V9.2 공사 3단계: 파트너 시안 `④ 메시지 시리즈` 시간순 통합 카톡방 타임라인 · `[참석·고관심] ↔ [미참석·관망]` 원탭 분기 체험 스위치 · 브랜드 캐러셀 스와이프 & 원본 슬롯 역매핑 인라인 편집기 (`engines/RagInterviewEngine.js` · `InterviewBot.html` · `LandingBuilder.html` · `tests/test_v92_unified_timeline_path_switcher_and_carousel_inline_edit.js`)
+- **동기화 일자:** 2026-12-25 (`Backend_Proxy.gs` `git diff 455c04e` 0바이트 무변경 잠금 · `Sheet_ControlTower_Magnifier.gs` & `Proposal.html` `git diff ea1c976` 0바이트 무변경 잠금 · 조종석 UI 배지 `V9.2` 및 `&v=9.2` 캐시 버스터 동기화)
+- **핵심 구현 내역 (5대 과제 완결):**
+  1. **`탭 4(바로 즉시 포함)` + `탭 5(날짜발송)` 시간순 통합 타임라인 어셈블러 및 분기 평가기 (`engines/RagInterviewEngine.js`):**
+     - `Consult.buildUnifiedSeriesTimeline()`: `admin_tab4_interval.slots`(0번 `바로 즉시` 최상단 1번째 고정 + 1..N번 `'바로 앞 메시지로부터'` 누적 일수/시각 계산)와 `admin_tab5_date.slots`(`send_datetime` 절대 일시)를 기준 신청 시각 대비 단일 시간순 스트림으로 정렬하고, 전 아이템에 원본 역매핑 좌표(`{ sourceTab, slotIndex, timingLabel, excludeWeekdaysNote }`) 보존.
+     - `Consult.evaluateTimelineForPersonaPath()`: 2대 페르소나 경로(`hot_attended`: 안내·입장·사례 버튼 순차 클릭 태그 획득·미결제 시뮬레이션 vs `cold_missed`: 초기 미태그 상태 시뮬레이션)로 각 슬롯의 1~5순위 뜰채 분기(`branches`)를 평가하고, `cold_missed`에서 어떤 분기에도 해당하지 않아 발송 제외되는 야간·마감 슬롯은 `{ isSkippedForPath: true, skippedBadgeText: '🔕 미참석·무관심 고객 발송 자동 제외 (야간 스팸·채널 차단 방지)' }` 안내 칩으로 명시.
+  2. **상단 전략·원가 요약 바 & 원탭 경로 스위치 & 4대 템플릿 리얼 카톡 UI (`InterviewBot.html`):**
+     - **`#ib-series-strategy-bar`:** `series_strategy_meta` 기반 트랙 배지(웨비나 72시간 클로징 / 1:1 상담 클로징 / 상시 직결 판매 / 사후관리·소개 3통), Pro 기준 1인당 예상 발송 원가·비율 필(`1명 풀코스 약 XX원 · 알림톡 X : 광고/브랜드 Y`), 1줄 운영 가이드(`operator_one_line_guide`) 표시.
+     - **`#ib-series-path-switcher`:** 채팅방 상단 고정형 2버튼 세그먼트 스위치(`[🔥 참석·고관심 고객 카톡]` `data-series-path="hot_attended"` ↔ `[👀 미참석·관망 고객 카톡]` `data-series-path="cold_missed"`)로 스크롤 튀김 없이 말풍선·분기 배지·`🔕` 발송 제외 칩 즉시 전환.
+     - **인터랙티브 버튼 태깅 체험 토스트 (`#ib-series-action-toast`):** 태그 액션 버튼 터치 시 페이지 이탈 없이 `⚡ 버튼 클릭 액션: [라이브입장] 태그 자동 부착 → 참석자 클로징 트랙 합류` 토스트 + 외부 원문 URL 확인 링크 병기.
+     - **4대 템플릿 리얼 렌더링:** ① 알림톡(`채널 추가 +` 미니 배지 · `#{@시트명.필드명}` 하이라이트 칩 & `<=20자` 대체 미리보기 · `▶️ 유튜브 앱 직행` 배지 · `[소식 그만 받기]` 하단 버튼), ② 자유작성 친구톡(`(광고)` · 실사/AI 비주얼 프리뷰 · `🎟️ 카톡 쿠폰` 배지 · 미친추 2회 구제 루프 칩), ③ 브랜드 캐러셀(2~6장 `max-width:100%; overflow-x:auto; scroll-snap-type:x mandatory` 내부 스와이프 · `1/N` 번호 배지 · 나노 바나나 `prompt_ko` 연출 프리뷰 · 헤더≤20/본문≤180/버튼≤8), ④ 브랜드메시지 M형(`(광고) 마케팅 수신동의 미친추 최종 회수` 배지).
+  3. **원본 슬롯 정확 역매핑 인라인 편집기 & 매뉴얼 글자 수 실시간 가드 (`InterviewBot.html`, `engines/RagInterviewEngine.js`):**
+     - `openSeriesSlotEditor()` / `saveSeriesSlotEditor()` / `Consult.updateUnifiedTimelineSlot()` 구현: 일반 말풍선(제목·본문 400/1,000자 실시간 카운터 · 알림톡 광고 금지어 실시간 안내/1클릭 정화 · 버튼명 · `#{@시트.필드}` 대체 문자열 `<=20자` 하드 카운터) 및 브랜드 캐러셀 카드별 탭 편집(`카드 1`~`카드 N`, 헤더 `maxlength="20"` 줄바꿈 즉시 제거 / 본문 `maxlength="180"` 줄바꿈 ≤10 / 버튼 `maxlength="8"`).
+     - 저장 시 `{ sourceTab, slotIndex, branchPriority }` 원본 좌표로 정확 역반영 후 `validateAndRepairSeriesCompliance` & `syncAdmin5TabsWithLegacyPayload` 자동 실행(`admin_tab4_interval.slots[0]` 수정 시 레거시 `tab3_first_alimtalk` 동시 갱신, `PE_PIN_STATE` 칩 바구니 & `isPartnerSelfEditDirty()` 완벽 동기화).
+  4. **하위 호환 폴백 보장 (V8.9 이하 구형 캠페인 JSON):**
+     - `admin_5tabs`가 없는 구형 캠페인 열람 시 `syncAdmin5TabsWithLegacyPayload(legacy_to_admin)` 자동 승격 + 단일 경로 안내 문구 표시로 콘솔 에러 0건 보장.
+  5. **신규 모바일 헤드리스 크롬 실측 테스트(`test_v92`) & 전 35개 스위트 회귀 검증 100% 통과:**
+     - `tests/test_v92_unified_timeline_path_switcher_and_carousel_inline_edit.js` **22/22 PASS** (유닛·경로 전환·`390×780` 모바일 가로 넘침 `docScrollW=390 <= 390` & 캐러셀 내부 스와이프 `1006 > 366` 실측·태그 액션 토스트·인라인 역매핑 편집·V8.9 레거시 자동 승격 콘솔 에러 0건).
+     - `test_v54`~`test_v92` 전 **35개 스위트 35 PASS / 0 FAIL** 달성.

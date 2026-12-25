@@ -4915,6 +4915,11 @@ function stateFromData(rawInput, keep) {
   if (d.campaign_core_context && typeof d.campaign_core_context === 'object') s.passthrough.campaign_core_context = clone(d.campaign_core_context);
   if (d.series_strategy_meta && typeof d.series_strategy_meta === 'object') s.passthrough.series_strategy_meta = clone(d.series_strategy_meta);
   const m = d.meta || {}, pi = d.partner_info || {}, ba = d.brand_assets || {};
+  const incomingHandoff = String(d.handoff_status || m.handoff_status || '').trim();
+  if (incomingHandoff) {
+    s.meta.handoff_status = incomingHandoff;
+    s.passthrough.handoff_status = incomingHandoff;
+  }
   s.meta.use_webzine = !!m.use_webzine; s.meta.webzine_base_url = m.webzine_base_url || s.meta.webzine_base_url; s.meta.industry_code = (d.industry_code || pi.industry_code || m.industry_code || '');
   s.meta.file_id = String(m.file_id || '').trim();
   s.meta.mode = m.mode || 'FULL_SET';
@@ -5404,7 +5409,7 @@ function toCampaignMaster() {
     source_platform: (S.platform && S.platform.source_platform) || 'NATIVE',
     credit_balance: (S.platform && S.platform.credit_balance !== undefined) ? S.platform.credit_balance : null,
     external_mapping: (S.platform && S.platform.external_mapping !== undefined) ? S.platform.external_mapping : null,
-    meta: { schema_version: '2.0', file_id: String(CURRENT_CLOUD_FILE_ID || CLOUD_SYNC_STATE.fileId || (S.meta && S.meta.file_id) || '').trim(), brand_name: S.partner.channel_name || S.meta.brand_name || '', campaign_id: ymd + '_' + (S.partner.channel_name || 'draft').replace(/\s+/g, '') + '_01',
+    meta: { schema_version: '2.0', file_id: String(CURRENT_CLOUD_FILE_ID || CLOUD_SYNC_STATE.fileId || (S.meta && S.meta.file_id) || '').trim(), handoff_status: String((S.meta && S.meta.handoff_status) || (S.passthrough && S.passthrough.handoff_status) || '').trim(), brand_name: S.partner.channel_name || S.meta.brand_name || '', campaign_id: ymd + '_' + (S.partner.channel_name || 'draft').replace(/\s+/g, '') + '_01',
             created_at: ts.toISOString(), mode: S.meta.mode || 'FULL_SET', quick_delivery_type: S.meta.quick_delivery_type || '', landing_style: normalizeLandingStyle(S.meta && S.meta.landing_style) || 'empathy_story', landing_style_source: (S.meta && S.meta.landing_style_source) || 'manual', use_webzine: !!S.meta.use_webzine, webzine_base_url: S.meta.webzine_base_url || '' },
     brand: { landing_style: normalizeLandingStyle(S.meta && S.meta.landing_style) || 'empathy_story', landing_style_source: (S.meta && S.meta.landing_style_source) || 'manual', _original_partner_logo: (S.brand && S.brand._original_partner_logo) || null },
     partner_info: { owner_name: S.partner.owner_name, phone: '', channel_name: S.partner.channel_name, channel_id_num: S.partner.channel_id_num,
@@ -5509,6 +5514,11 @@ function toCampaignMaster() {
     out.tab1_basic_settings.marketing_consent_popup = !(a1.marketing_consent && a1.marketing_consent.show_popup === false);
   }
   Object.keys(S.passthrough || {}).forEach(k => { out[k] = S.passthrough[k]; });
+  const resolvedHandoffStatus = String((S.meta && S.meta.handoff_status) || (S.passthrough && S.passthrough.handoff_status) || out.handoff_status || '').trim();
+  if (resolvedHandoffStatus) {
+    out.handoff_status = resolvedHandoffStatus;
+    if (out.meta) out.meta.handoff_status = resolvedHandoffStatus;
+  }
   syncStateToAdmin5(S);
   if (S.admin5) {
     out.admin_5tabs = clone(S.admin5);
@@ -10557,6 +10567,9 @@ function stageCockpitExpertReadyPreview(opts) {
   if (S && S.meta) {
     S.meta.handoff_status = 'expert_ready';
     S.meta.file_id = fid;
+  }
+  if (S && S.passthrough) {
+    S.passthrough.handoff_status = 'expert_ready';
   }
   try {
     if (window.RagInterviewEngine && typeof window.RagInterviewEngine.saveBridgeCampaign === 'function') {
@@ -16295,7 +16308,7 @@ function init() {
   renderQuickModeBanner(true);
   renderBillingDashboard();
 
-  window.LB = { state: () => { syncFromDom(); return S; }, qaMeta: () => ACTIVE_QA_META, paidList: () => PAID_INTAKE_LIST, toCampaignMaster, fixUrlSpacing, fixSheetVars, findBannedWords, loadPreset,
+  window.LB = { state: () => { syncFromDom(); return S; }, qaMeta: () => ACTIVE_QA_META, paidList: () => PAID_INTAKE_LIST, loadIntake, toCampaignMaster, fixUrlSpacing, fixSheetVars, findBannedWords, loadPreset,
                 openState: d => { S = stateFromData(d, null); renderAll(); probeHitlImagesDimensions(); renderExternalPlatformGuard(true); renderQuickModeBanner(true); if (S.brand && S.brand.logo) applyNormalizedPartnerLogo(S.brand.logo, S.brand.logo_auto_clean !== false); },
                 GOMAWARTALK_COCKPIT_SPEC_HEADER, TAB_SCOPE_MAP, SCOPE_TO_TAB_MAP, ADMIN_TAB_SCOPE_MAP, SCOPE_TO_ADMIN_TAB_MAP, TAB_BRIEF_BTN_LABEL, EDITORIAL_SVG_ICON_KEYS_24,
                 getCurrentAdminTab: () => currentAdminTab, getAdmin5State: () => ensureAdmin5State(S), syncStateToAdmin5, syncAdmin5ToState,

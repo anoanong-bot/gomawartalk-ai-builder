@@ -2871,25 +2871,52 @@
     var opts = (tokenOrOpts && typeof tokenOrOpts === 'object')
       ? tokenOrOpts
       : { partnerToken: String(tokenOrOpts || '') };
+    var m = (master && typeof master === 'object') ? master : {};
+    var pInfo = (m.partner_info && typeof m.partner_info === 'object') ? m.partner_info : {};
+    var mMeta = (m.meta && typeof m.meta === 'object') ? m.meta : {};
+    var t1Land = (m.tab1_landing && typeof m.tab1_landing === 'object') ? m.tab1_landing : {};
+    var t1Basic = (m.tab1_basic_settings && typeof m.tab1_basic_settings === 'object') ? m.tab1_basic_settings : {};
+    var a5Basic = (m.admin_5tabs && m.admin_5tabs.admin_tab1_basic && typeof m.admin_5tabs.admin_tab1_basic === 'object') ? m.admin_5tabs.admin_tab1_basic : {};
+    var resolvedKakaoId = String(opts.kakao_user_id || opts.kakaoId || pInfo.kakao_user_id || '').trim();
+    var resolvedName = String(opts.name || pInfo.owner_name || '').trim();
+    var resolvedNick = String(opts.kakaoNickname || opts.kakao_nickname || pInfo.kakao_nickname || pInfo.kakaoNickname || '').trim();
+    var resolvedPhone = String(opts.phone || pInfo.phone || '').trim();
+    var resolvedRole = String(opts.role || pInfo.role || '').trim();
+    var resolvedChannel = String(opts.channelName || opts.channel_name || pInfo.channel_name || mMeta.brand_name || t1Basic.channel_name || '').trim();
+    var resolvedTitle = String(opts.campaignTitle || t1Land.admin_title || t1Basic.title_30chars || a5Basic.title || mMeta.campaign_title || resolvedChannel || '').trim();
+    var resolvedIndustry = String(opts.industry || pInfo.sub_industry || pInfo.industry_label || pInfo.industry_code || mMeta.industry_code || '').trim();
+    var resolvedHandoff = String(opts.handoff_status || m.handoff_status || mMeta.handoff_status || '').trim();
     var payloadBody = {
       action: 'submit_campaign',
       partnerToken: opts.partnerToken || opts.userToken || '',
       userToken: opts.userToken || '',
-      kakao_user_id: opts.kakao_user_id || '',
-      name: opts.name || '',
-      phone: opts.phone || '',
+      kakao_user_id: resolvedKakaoId,
+      kakaoId: resolvedKakaoId,
+      name: resolvedName,
+      kakaoNickname: resolvedNick,
+      phone: resolvedPhone,
+      role: resolvedRole,
+      channelName: resolvedChannel,
+      campaignTitle: resolvedTitle,
+      industry: resolvedIndustry,
+      handoff_status: resolvedHandoff,
       adminBypass: !!opts.adminBypass,
       skip_image_gen: opts.skip_image_gen !== false,
       auth: {
-        kakao_user_id: opts.kakao_user_id || '',
-        name: opts.name || '',
-        phone: opts.phone || '',
+        kakao_user_id: resolvedKakaoId,
+        name: resolvedName,
+        kakaoNickname: resolvedNick,
+        phone: resolvedPhone,
+        role: resolvedRole,
         userToken: opts.userToken || '',
         adminBypass: !!opts.adminBypass
       },
       payload: master
     };
-    return TOSS.postProxy(proxyUrl, payloadBody, { allowErrorPayload: true });
+    return TOSS.postProxy(proxyUrl, payloadBody, {
+      allowErrorPayload: true,
+      timeoutMs: Number(opts.timeoutMs) || 48000
+    });
   };
 
   TOSS.verifyUserAndQuota = function (proxyUrl, payload, opts) {

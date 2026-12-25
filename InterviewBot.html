@@ -11556,8 +11556,10 @@ html.flag-hide-final-photo #stage4-photo-card,
 .ib-handoff-badge {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
   gap: 5px;
-  padding: 4px 12px;
+  padding: 5px 12px;
   border-radius: 999px;
   background: #ECFDF5;
   border: 1px solid #A7F3D0;
@@ -11565,7 +11567,61 @@ html.flag-hide-final-photo #stage4-photo-card,
   font-size: 12px;
   font-weight: 800;
   margin-bottom: 10px;
+  max-width: 100%;
+  box-sizing: border-box;
+  word-break: break-all;
 }
+.ib-handoff-receipt-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  font-weight: 800;
+  background: rgba(4, 120, 87, 0.1);
+  color: #065F46;
+  padding: 1px 6px;
+  border-radius: 6px;
+  word-break: break-all;
+}
+.ib-handoff-error-banner {
+  background: #FEF2F2;
+  border: 1.5px solid #FECACA;
+  border-radius: 12px;
+  padding: 12px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-sizing: border-box;
+  max-width: 100%;
+}
+.ib-handoff-error-banner[hidden] { display: none; }
+.ib-handoff-error-title {
+  font-size: 13px;
+  font-weight: 900;
+  color: #B91C1C;
+  line-height: 1.4;
+  word-break: keep-all;
+}
+.ib-handoff-error-msg {
+  font-size: 12px;
+  font-weight: 600;
+  color: #7F1D1D;
+  line-height: 1.45;
+  word-break: break-word;
+}
+.ib-handoff-retry-btn {
+  width: 100%;
+  min-height: 40px;
+  border-radius: 10px;
+  border: 1.5px solid #DC2626;
+  background: #DC2626;
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  padding: 8px 12px;
+}
+.ib-handoff-retry-btn:hover { background: #B91C1C; border-color: #B91C1C; }
+.ib-handoff-retry-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 .ib-handoff-title {
   margin: 0 0 8px;
   font-size: 19px;
@@ -33101,6 +33157,7 @@ function openV90PersuasionTurn(turnNum, opts) {
         '</div>' +
         visualReassuranceHtml +
       '</div>' +
+      '<div class="ib-handoff-error-banner" id="ib-turn-d-submit-error" role="alert" hidden></div>' +
       '<button type="button" class="ib-v90-btn-primary" id="btn-ib-turn-d-finish">✨ 전담 전문가에게 맞춤 제작 의뢰하기 →</button>' +
     '</div>';
 
@@ -33132,11 +33189,24 @@ function openV90PersuasionTurn(turnNum, opts) {
       };
     }
 
-    const readDataUrlFile = (file, cb) => {
+    const readDataUrlFile = (file, opts, cb) => {
       if (!file) return;
-      const fr = new FileReader();
-      fr.onload = () => { cb(String(fr.result || ''), file.name || 'image.png'); };
-      fr.readAsDataURL(file);
+      const o = opts || {};
+      const fallbackRead = () => {
+        const fr = new FileReader();
+        fr.onload = () => { cb(String(fr.result || ''), file.name || 'image.png'); };
+        fr.readAsDataURL(file);
+      };
+      if (typeof compressImageOnCanvas === 'function' && /^image\//.test(file.type || '')) {
+        compressImageOnCanvas(file, o.maxWidth || 1280, o.quality || 0.82, !!o.keepAlphaPng)
+          .then(res => {
+            if (res && res.dataUrl) cb(String(res.dataUrl), file.name || 'image.png');
+            else fallbackRead();
+          })
+          .catch(() => fallbackRead());
+        return;
+      }
+      fallbackRead();
     };
 
     const logoIn = $('#ib-v90-logo-input');
@@ -33144,7 +33214,7 @@ function openV90PersuasionTurn(turnNum, opts) {
       logoIn.onchange = () => {
         const f = logoIn.files && logoIn.files[0];
         if (!f) return;
-        readDataUrlFile(f, (dataUrl, fileName) => {
+        readDataUrlFile(f, { maxWidth: 640, quality: 0.86, keepAlphaPng: true }, (dataUrl, fileName) => {
           ST.brandAssets.logoBase64 = dataUrl;
           ST.brandAssets.logoMode = 'image';
           ST.brandAssets.logoName = fileName;
@@ -33165,7 +33235,7 @@ function openV90PersuasionTurn(turnNum, opts) {
         const idx = Number(pIn.getAttribute('data-v90-photo-idx'));
         const roleTag = pIn.getAttribute('data-v90-photo-tag') || '메인/배경';
         if (!f || isNaN(idx)) return;
-        readDataUrlFile(f, (dataUrl, fileName) => {
+        readDataUrlFile(f, { maxWidth: 1280, quality: 0.82, keepAlphaPng: false }, (dataUrl, fileName) => {
           ST.brandAssets.photos[idx] = dataUrl;
           ST.brandAssets.photoTags[idx] = roleTag;
           ST.brandAssets.photoMode = 'uploaded';
@@ -33293,7 +33363,19 @@ function buildV91GenerationContext(coreCtxOverride) {
     scheduledEnabled: ST.scheduledEnabled,
     scheduledSeries: Array.isArray(ST.scheduledSeries) ? ST.scheduledSeries.slice(0, 3) : [],
     pinnedConsultNotes: ST.pinnedConsultNotes.map(x => toCleanDisplayText(x, '')).filter(Boolean),
-    partner: Object.assign({}, ST.partnerInfo, { businessName: toCleanDisplayText(ST.brandName, ''), channel_name: toCleanDisplayText(ST.brandName, '') }),
+    partner: Object.assign({}, ST.partnerInfo, {
+      businessName: toCleanDisplayText(ST.brandName || ST.partnerInfo.businessName || (ST.user && ST.user.channelName), ''),
+      channel_name: toCleanDisplayText(ST.brandName || ST.partnerInfo.businessName || (ST.user && ST.user.channelName), ''),
+      owner_name: (ST.partnerInfo && ST.partnerInfo.ownerName) || (ST.user && ST.user.name) || '',
+      phone: (ST.partnerInfo && ST.partnerInfo.phone) || (ST.user && ST.user.phone) || '',
+      kakao_user_id: (ST.user && ST.user.kakao_user_id) || (ST.partnerInfo && ST.partnerInfo.kakao_user_id) || '',
+      kakao_nickname: (ST.user && ST.user.kakaoNickname) || (ST.partnerInfo && ST.partnerInfo.kakaoNickname) || '',
+      role: (ST.user && ST.user.role) || (ST.partnerInfo && ST.partnerInfo.role) || (ST.quota && ST.quota.role) || '마스터',
+      tier: normalizeTier((ST.quota && ST.quota.tier) || (ST.partnerInfo && ST.partnerInfo.tier)),
+      sub_industry: toCleanDisplayText(ST.subIndustry || (ST.phaseAConcept && ST.phaseAConcept.refinedCategory) || (ST.partnerInfo && ST.partnerInfo.sub_industry), ''),
+      industry_label: toCleanDisplayText(ST.subIndustry || (ST.phaseAConcept && ST.phaseAConcept.category6) || '', ''),
+      industry_code: toCleanDisplayText(ST.sectorId || (ST.partnerInfo && ST.partnerInfo.industry_code) || '', '')
+    }),
     brandAssets: {
       logoBase64: ST.brandAssets.logoBase64,
       colorThemeId: ST.brandAssets.colorThemeId,
@@ -33334,21 +33416,260 @@ async function generateV91CampaignParallel(opts) {
   return master;
 }
 
-function openExpertHandoffCompleteScreen(master) {
+const V94_LOCAL_SUBMIT_HISTORY_KEY = 'gmt_v94_local_submit_history';
+
+function saveV94SubmittedHistoryEntry(entry) {
+  if (!entry || !entry.fileId) return;
+  try {
+    if (typeof localStorage === 'undefined' || !localStorage) return;
+    let list = [];
+    try {
+      const raw = localStorage.getItem(V94_LOCAL_SUBMIT_HISTORY_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      if (Array.isArray(parsed)) list = parsed;
+    } catch (e) {}
+    list = list.filter(x => x && String(x.fileId) !== String(entry.fileId));
+    list.unshift(entry);
+    localStorage.setItem(V94_LOCAL_SUBMIT_HISTORY_KEY, JSON.stringify(list.slice(0, 20)));
+  } catch (e) {}
+}
+
+function clearV94ExpertSubmitError() {
+  const errBox = $('#ib-turn-d-submit-error');
+  if (errBox) {
+    errBox.hidden = true;
+    errBox.innerHTML = '';
+    errBox.removeAttribute('data-submit-error');
+  }
+}
+
+function showV94ExpertSubmitError(errorMessage, pendingMaster, pendingCoreCtx) {
+  ST.pendingV94Master = pendingMaster || ST.pendingV94Master || null;
+  ST.pendingV94CoreCtx = pendingCoreCtx || ST.pendingV94CoreCtx || null;
+  const msg = String(errorMessage || '서버에 캠페인을 등록하는 중 오류가 발생했습니다. 네트워크 상태를 확인하고 다시 시도해 주세요.').trim();
+  const errBox = $('#ib-turn-d-submit-error');
+  const finishBtn = $('#btn-ib-turn-d-finish');
+  if (finishBtn) finishBtn.disabled = false;
+  if (errBox) {
+    errBox.hidden = false;
+    errBox.setAttribute('data-submit-error', '1');
+    errBox.innerHTML =
+      '<div class="ib-handoff-error-title">⚠️ 관제탑 접수 등록에 실패했습니다</div>' +
+      '<div class="ib-handoff-error-msg">' + esc(msg) + '</div>' +
+      '<button type="button" class="ib-handoff-retry-btn" id="btn-ib-turn-d-retry">🔄 다시 접수 시도</button>';
+    const retryBtn = $('#btn-ib-turn-d-retry');
+    if (retryBtn) {
+      retryBtn.onclick = () => retryV94ExpertPendingSubmission();
+    }
+    try { errBox.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+  }
+  return { ok: false, error: msg };
+}
+
+function normalizeV94SubmissionPayload(master, coreCtx) {
+  const m = (master && typeof master === 'object') ? master : {};
+  const core = (coreCtx && typeof coreCtx === 'object') ? coreCtx : (m.campaign_core_context || ST.campaignCoreContext || buildCurrentCampaignCoreContext());
+  m.campaign_core_context = core;
+  m.handoff_status = 'expert_pending';
+  if (!m.meta || typeof m.meta !== 'object') m.meta = {};
+  m.meta.campaign_core_context = core;
+  m.meta.handoff_status = 'expert_pending';
+  m.meta.skip_image_gen = true;
+  m.meta.generation_mode = 'V94_EXPERT_HANDOFF_5TABS';
+  m.meta.auto_generate_visuals = false;
+
+  if (Engine && typeof Engine.syncAdmin5TabsWithLegacyPayload === 'function') {
+    Engine.syncAdmin5TabsWithLegacyPayload(m);
+  }
+
+  const channelName = String(
+    toCleanDisplayText(ST.brandName, '') ||
+    toCleanDisplayText(ST.partnerInfo && ST.partnerInfo.businessName, '') ||
+    toCleanDisplayText(ST.user && ST.user.channelName, '') ||
+    (m.partner_info && m.partner_info.channel_name) ||
+    m.meta.brand_name ||
+    (m.tab1_basic_settings && m.tab1_basic_settings.channel_name) ||
+    ''
+  ).trim();
+
+  const campaignTitle = String(
+    (m.admin_5tabs && m.admin_5tabs.admin_tab1_basic && m.admin_5tabs.admin_tab1_basic.title) ||
+    (m.tab1_landing && m.tab1_landing.admin_title) ||
+    (m.tab1_basic_settings && m.tab1_basic_settings.title_30chars) ||
+    (core.core_offer && core.core_offer.name) ||
+    channelName ||
+    '맞춤 캠페인'
+  ).trim();
+
+  const kakaoId = String(
+    (ST.user && ST.user.kakao_user_id) ||
+    (ST.partnerInfo && ST.partnerInfo.kakao_user_id) ||
+    (m.partner_info && m.partner_info.kakao_user_id) ||
+    ''
+  ).trim();
+
+  const ownerName = String(
+    (ST.partnerInfo && ST.partnerInfo.ownerName) ||
+    (ST.user && ST.user.name) ||
+    (m.partner_info && m.partner_info.owner_name) ||
+    '파트너님'
+  ).trim();
+
+  const kakaoNickname = String(
+    (ST.user && ST.user.kakaoNickname) ||
+    (ST.partnerInfo && ST.partnerInfo.kakaoNickname) ||
+    (m.partner_info && (m.partner_info.kakao_nickname || m.partner_info.kakaoNickname)) ||
+    ''
+  ).trim();
+
+  const phone = normalizeKakaoPhone(
+    (ST.partnerInfo && ST.partnerInfo.phone) ||
+    (ST.user && ST.user.phone) ||
+    (m.partner_info && m.partner_info.phone) ||
+    ''
+  );
+
+  const role = String(
+    (ST.user && ST.user.role) ||
+    (ST.partnerInfo && ST.partnerInfo.role) ||
+    (ST.quota && ST.quota.role) ||
+    (m.partner_info && m.partner_info.role) ||
+    '마스터'
+  ).trim();
+
+  const resolvedTier = normalizeTier(
+    (ST.quota && ST.quota.tier) ||
+    (ST.partnerInfo && ST.partnerInfo.tier) ||
+    (m.partner_info && m.partner_info.tier) ||
+    '가망고객'
+  );
+
+  const industry = String(
+    toCleanDisplayText(ST.subIndustry, '') ||
+    toCleanDisplayText(ST.phaseAConcept && (ST.phaseAConcept.refinedCategory || ST.phaseAConcept.category6), '') ||
+    toCleanDisplayText(ST.brainBriefing && ST.brainBriefing.category6, '') ||
+    (m.partner_info && (m.partner_info.sub_industry || m.partner_info.industry_label || m.partner_info.industry_code)) ||
+    toCleanDisplayText(ST.sectorId, '') ||
+    ''
+  ).trim();
+
+  if (!m.partner_info || typeof m.partner_info !== 'object') m.partner_info = {};
+  m.partner_info.owner_name = ownerName;
+  m.partner_info.phone = phone;
+  m.partner_info.kakao_user_id = kakaoId;
+  m.partner_info.kakao_nickname = kakaoNickname;
+  m.partner_info.channel_name = channelName || campaignTitle;
+  m.partner_info.role = role;
+  m.partner_info.tier = resolvedTier;
+  if (industry) {
+    m.partner_info.sub_industry = m.partner_info.sub_industry || industry;
+    m.partner_info.industry_label = m.partner_info.industry_label || industry;
+  }
+  if (ST.sectorId && !m.partner_info.industry_code) {
+    m.partner_info.industry_code = String(ST.sectorId);
+  }
+
+  m.meta.brand_name = channelName || campaignTitle;
+  m.meta.campaign_title = campaignTitle;
+  if (industry && !m.meta.industry_code) m.meta.industry_code = String(ST.sectorId || industry);
+
+  if (!m.tab1_landing || typeof m.tab1_landing !== 'object') m.tab1_landing = {};
+  m.tab1_landing.admin_title = m.tab1_landing.admin_title || campaignTitle;
+  if (!m.tab1_basic_settings || typeof m.tab1_basic_settings !== 'object') m.tab1_basic_settings = {};
+  m.tab1_basic_settings.channel_name = m.tab1_basic_settings.channel_name || channelName || campaignTitle;
+  m.tab1_basic_settings.title_30chars = m.tab1_basic_settings.title_30chars || campaignTitle;
+  if (m.admin_5tabs && m.admin_5tabs.admin_tab1_basic) {
+    m.admin_5tabs.admin_tab1_basic.title = m.admin_5tabs.admin_tab1_basic.title || campaignTitle;
+  }
+
+  // 클라우드 전송용 사본: 대용량 중복 base64 복사본만 정리하여 Apps Script 전송 한계/용량 초과 예방
+  const cloudMaster = JSON.parse(JSON.stringify(m));
+  const seenLargeImages = new Set();
+  const collectSeen = val => {
+    if (typeof val === 'string' && val.indexOf('data:image/') === 0 && val.length > 10000) {
+      seenLargeImages.add(val);
+    }
+  };
+  if (cloudMaster.brand_assets) {
+    collectSeen(cloudMaster.brand_assets.logo_base64);
+    if (Array.isArray(cloudMaster.brand_assets.photos)) {
+      cloudMaster.brand_assets.photos.forEach(collectSeen);
+    }
+  }
+  if (cloudMaster.tab2_landing_content && Array.isArray(cloudMaster.tab2_landing_content.blocks_1000px)) {
+    cloudMaster.tab2_landing_content.blocks_1000px.forEach(b => { if (b) collectSeen(b.visual_image); });
+  }
+  const stripDuplicateDraftImages = draftObj => {
+    if (!draftObj || typeof draftObj !== 'object' || !draftObj.tab1_landing) return;
+    ['must_use_images', 'reference_images'].forEach(listKey => {
+      const arr = draftObj.tab1_landing[listKey];
+      if (!Array.isArray(arr)) return;
+      draftObj.tab1_landing[listKey] = arr.map(item => {
+        if (!item || typeof item !== 'object') return item;
+        if (typeof item.dataUrl === 'string' && item.dataUrl.indexOf('data:image/') === 0 && item.dataUrl.length > 10000) {
+          if (seenLargeImages.has(item.dataUrl)) {
+            return Object.assign({}, item, { dataUrl: '', deduplicated_in_brand_assets: true });
+          }
+          seenLargeImages.add(item.dataUrl);
+        }
+        return item;
+      });
+    });
+  };
+  stripDuplicateDraftImages(cloudMaster.tabs_5_drafts);
+  if (cloudMaster.meta && cloudMaster.meta.hitl_draft_pack) {
+    stripDuplicateDraftImages(cloudMaster.meta.hitl_draft_pack.tabs_5_drafts);
+  }
+
+  return {
+    master: m,
+    cloudMaster,
+    metaSummary: {
+      campaignTitle,
+      channelName: channelName || campaignTitle,
+      kakaoId,
+      ownerName,
+      kakaoNickname,
+      phone,
+      role,
+      industry,
+      tier: resolvedTier,
+      handoff_status: 'expert_pending'
+    }
+  };
+}
+
+function openExpertHandoffCompleteScreen(master, cloudResult) {
   if (!master || typeof master !== 'object') return false;
   master.handoff_status = 'expert_pending';
   if (!master.meta || typeof master.meta !== 'object') master.meta = {};
   master.meta.handoff_status = 'expert_pending';
-  const fileId = String(master.meta.file_id || ST.selfEdit.fileId || ('expert_pending_' + Date.now()));
+  const isMockLocal = !!(cloudResult && cloudResult._mockLocal === true);
+  const fileId = String(
+    (cloudResult && cloudResult.fileId) ||
+    master.meta.file_id ||
+    ST.selfEdit.fileId ||
+    ('expert_pending_' + Date.now())
+  ).trim();
   master.meta.file_id = fileId;
+  ST.selfEdit.fileId = fileId;
+  ST.lastGeneratedCampaign = master;
+  if (cloudResult) ST.lastSubmitResult = cloudResult;
 
   const core = master.campaign_core_context || master.meta.campaign_core_context || ST.campaignCoreContext || {};
   const campTitle = String(
     (master.admin_5tabs && master.admin_5tabs.admin_tab1_basic && master.admin_5tabs.admin_tab1_basic.title) ||
+    (master.tab1_landing && master.tab1_landing.admin_title) ||
     (master.tab1_basic_settings && master.tab1_basic_settings.title_30chars) ||
     ST.brandName ||
     (core.core_offer && core.core_offer.name) ||
     '맞춤 캠페인'
+  ).trim();
+  const channelLabel = String(
+    (cloudResult && cloudResult.channelName) ||
+    (master.partner_info && master.partner_info.channel_name) ||
+    ST.brandName ||
+    campTitle
   ).trim();
   const trackLabelMap = {
     webinar_event: '📅 날짜 지정 라이브·설명회' + (core.event_datetime ? (' (' + core.event_datetime + ')') : ''),
@@ -33363,38 +33684,57 @@ function openExpertHandoffCompleteScreen(master) {
     core.core_offer && core.core_offer.price_band ? ('(' + core.core_offer.price_band + ')') : ''
   ].filter(Boolean).join(' ') || campTitle;
 
-  // 내 캠페인 허브 목록에 expert_pending 상태로 즉시 반영 (미완성 시안 조기 노출 차단)
+  // 내 캠페인 허브 목록 & 로컬 히스토리에 실제 fileId와 expert_pending 상태로 즉시 반영
   if (!Array.isArray(ST.hub.campaigns)) ST.hub.campaigns = [];
   const existingIdx = ST.hub.campaigns.findIndex(x => x && String(x.fileId) === fileId);
   const hubEntry = {
     fileId: fileId,
     title: campTitle,
-    channelName: ST.brandName || campTitle,
+    channelName: channelLabel,
     handoff_status: 'expert_pending',
     settingStatus: '전문가세팅중',
     settingConfirmed: false,
-    createdAt: new Date().toISOString()
+    driveUrl: (cloudResult && cloudResult.driveUrl) || '',
+    proposalUrl: (cloudResult && cloudResult.proposalUrl) || '',
+    createdAt: (cloudResult && cloudResult.createdAt) || new Date().toISOString()
   };
   if (existingIdx !== -1) ST.hub.campaigns[existingIdx] = Object.assign({}, ST.hub.campaigns[existingIdx], hubEntry);
   else ST.hub.campaigns.unshift(hubEntry);
+
+  saveV94SubmittedHistoryEntry({
+    fileId: fileId,
+    campaignTitle: campTitle,
+    channelName: channelLabel,
+    handoff_status: 'expert_pending',
+    cloudSaved: !isMockLocal,
+    driveUrl: hubEntry.driveUrl,
+    proposalUrl: hubEntry.proposalUrl,
+    createdAt: hubEntry.createdAt
+  });
 
   if ($('#quota-blocked-gate')) $('#quota-blocked-gate').hidden = true;
   if ($('#consult-app')) $('#consult-app').hidden = false;
   goStage('expert-handoff');
 
+  const receiptBadgeHtml = isMockLocal
+    ? '<span class="ib-handoff-badge" id="ib-handoff-receipt-badge">✅ 전문가 제작 의뢰 접수 완료 (테스트 · <code class="ib-handoff-receipt-code" id="ib-handoff-file-id">' + esc(fileId) + '</code>)</span>'
+    : '<span class="ib-handoff-badge" id="ib-handoff-receipt-badge">✅ 관제탑 등록 완료 · 접수번호: <code class="ib-handoff-receipt-code" id="ib-handoff-file-id">' + esc(fileId) + '</code></span>';
+
   const host = $('#ib-expert-handoff-complete');
   if (host) {
     host.setAttribute('data-handoff-status', 'expert_pending');
     host.setAttribute('data-campaign-id', fileId);
+    host.setAttribute('data-cloud-saved', isMockLocal ? 'mock' : '1');
     host.innerHTML =
       '<div class="ib-handoff-wrap">' +
         '<div class="ib-handoff-hero">' +
-          '<span class="ib-handoff-badge">✅ 전문가 제작 의뢰 접수 완료</span>' +
+          receiptBadgeHtml +
           '<h2 class="ib-handoff-title">맞춤 캠페인 제작 의뢰가 접수되었습니다!</h2>' +
           '<p class="ib-handoff-sub">인터뷰 내용과 전략 설계안이 전담 전문가 조종석으로 안전하게 전달되었습니다. 정밀 세팅 후 알림톡으로 체험 링크를 보내드릴게요.</p>' +
         '</div>' +
         '<div class="ib-handoff-summary-card">' +
           '<div class="ib-handoff-card-title">📋 접수된 캠페인 의뢰 요약</div>' +
+          '<div class="ib-handoff-kv-row"><span class="ib-handoff-kv-k">접수번호</span><span class="ib-handoff-kv-v"><code class="ib-handoff-receipt-code">' + esc(fileId) + '</code></span></div>' +
           '<div class="ib-handoff-kv-row"><span class="ib-handoff-kv-k">캠페인명</span><span class="ib-handoff-kv-v">' + esc(campTitle) + '</span></div>' +
           '<div class="ib-handoff-kv-row"><span class="ib-handoff-kv-k">세일즈 트랙·일정</span><span class="ib-handoff-kv-v">' + esc(trackSummary) + '</span></div>' +
           '<div class="ib-handoff-kv-row"><span class="ib-handoff-kv-k">① 무료 혜택</span><span class="ib-handoff-kv-v">' + esc(leadSummary) + '</span></div>' +
@@ -33437,29 +33777,194 @@ function openExpertHandoffCompleteScreen(master) {
   return true;
 }
 
-function finalizeV94ExpertPendingSubmission(master, coreCtx) {
-  master.campaign_core_context = coreCtx;
-  master.handoff_status = 'expert_pending';
-  if (!master.meta || typeof master.meta !== 'object') master.meta = {};
-  master.meta.campaign_core_context = coreCtx;
-  master.meta.handoff_status = 'expert_pending';
-  ST.lastGeneratedCampaign = master;
-  Engine.saveBridgeCampaign(master);
-  // 백엔드 프록시 연결 시 비동기 백그라운드 제출 (조종석·관제탑 시트 즉시 적재)
+async function finalizeV94ExpertPendingSubmission(master, coreCtx, opts) {
+  const o = opts || {};
+  clearV94ExpertSubmitError();
+
+  const normalized = normalizeV94SubmissionPayload(master, coreCtx);
+  const finalMaster = normalized.master;
+  const cloudMaster = normalized.cloudMaster;
+  const metaSummary = normalized.metaSummary;
+
+  ST.lastGeneratedCampaign = finalMaster;
+  ST.pendingV94Master = finalMaster;
+  ST.pendingV94CoreCtx = finalMaster.campaign_core_context;
+  Engine.saveBridgeCampaign(finalMaster);
+
   const proxyUrl = getProxyUrl();
-  if (proxyUrl && Toss && typeof Toss.submitCampaignToBackend === 'function' && !ST.isAdminBypass) {
-    Promise.resolve().then(() => Toss.submitCampaignToBackend(proxyUrl, {
-      payload: master,
-      handoff_status: 'expert_pending',
-      userToken: ST.userToken || '',
-      partnerToken: ST.partnerToken || ''
-    })).catch(() => {});
+  const isExplicitLocalMock = !!(
+    (typeof window !== 'undefined' && window.__GMT_MOCK_CLOUD_SUBMIT === true) ||
+    (ST.isAdminBypass && Engine && typeof Engine.isLiveAiBlockedForTest === 'function' && Engine.isLiveAiBlockedForTest() && !(typeof window !== 'undefined' && window.__GMT_FORCE_CLOUD_SUBMIT === true))
+  );
+
+  if (isExplicitLocalMock) {
+    const mockFileId = String((finalMaster.meta && finalMaster.meta.file_id) || ('expert_pending_' + Date.now())).trim();
+    finalMaster.meta.file_id = mockFileId;
+    ST.isSubmitting = false;
+    ST.isBusy = false;
+    ST.submitted = true;
+    ST.isSubmitted = true;
+    ST.pendingV94Master = null;
+    clearInterviewDraft();
+    openExpertHandoffCompleteScreen(finalMaster, { ok: true, fileId: mockFileId, _mockLocal: true });
+    return { ok: true, fileId: mockFileId, master: finalMaster, mockLocal: true };
   }
-  openExpertHandoffCompleteScreen(master);
-  return master;
+
+  if (!proxyUrl || !Toss || typeof Toss.submitCampaign !== 'function') {
+    ST.isSubmitting = false;
+    ST.isBusy = false;
+    hideLoadingOverlay(false);
+    return showV94ExpertSubmitError(
+      '백엔드 저장 주소(BACKEND_PROXY_URL) 또는 제출 모듈이 연결되지 않아 관제탑에 등록할 수 없습니다.',
+      finalMaster,
+      finalMaster.campaign_core_context
+    );
+  }
+
+  updateLoadingOverlayText('관제탑 시트에 안전하게 등록하고 있어요', {
+    motion: 'plane',
+    icon: '🚀',
+    pct: 78,
+    context: 'submit'
+  });
+
+  let cloudResult = null;
+  try {
+    cloudResult = await Toss.submitCampaign(proxyUrl, {
+      userToken: ST.userToken || ST.partnerToken || '',
+      partnerToken: ST.partnerToken || ST.userToken || '',
+      kakao_user_id: metaSummary.kakaoId,
+      kakaoId: metaSummary.kakaoId,
+      name: metaSummary.ownerName,
+      kakaoNickname: metaSummary.kakaoNickname,
+      phone: metaSummary.phone,
+      role: metaSummary.role,
+      channelName: metaSummary.channelName,
+      campaignTitle: metaSummary.campaignTitle,
+      industry: metaSummary.industry,
+      handoff_status: 'expert_pending',
+      adminBypass: !!ST.isAdminBypass,
+      skip_image_gen: true
+    }, cloudMaster);
+  } catch (netErr) {
+    if (netErr && netErr.data && netErr.data.quotaExceeded) {
+      cloudResult = netErr.data;
+    } else {
+      ST.isSubmitting = false;
+      ST.isBusy = false;
+      hideLoadingOverlay(false);
+      return showV94ExpertSubmitError(
+        (netErr && netErr.message) || '네트워크 통신 오류로 관제탑 등록에 실패했습니다. 잠시 후 다시 시도해 주세요.',
+        finalMaster,
+        finalMaster.campaign_core_context
+      );
+    }
+  }
+
+  // 서버단 한도 초과 차단 응답 처리
+  if (cloudResult && cloudResult.quotaExceeded) {
+    const blockedQuota = cloudResult.quota || Object.assign({}, ST.quota, {
+      tier: normalizeTier(cloudResult.tier || (ST.quota && ST.quota.tier)),
+      remaining: 0,
+      allowed: false,
+      message: cloudResult.error || ''
+    });
+    ST.quota = Object.assign({}, ST.quota, blockedQuota, { tier: normalizeTier(blockedQuota.tier) });
+    ST.isSubmitting = false;
+    ST.isBusy = false;
+    const finishBtn = $('#btn-ib-turn-d-finish');
+    if (finishBtn) finishBtn.disabled = false;
+    renderQuotaBadge();
+    showQuotaBlockedGate(ST.quota);
+    hideLoadingOverlay(false);
+    return { ok: false, quotaExceeded: true, quota: ST.quota };
+  }
+
+  // 가짜 성공 화면 차단: ok === true AND 유효한 fileId가 반드시 반환되어야만 접수 완료 화면으로 전환!
+  const returnedFileId = String((cloudResult && cloudResult.fileId) || '').trim();
+  if (!cloudResult || cloudResult.ok !== true || !returnedFileId) {
+    ST.isSubmitting = false;
+    ST.isBusy = false;
+    hideLoadingOverlay(false);
+    const errMsg = (cloudResult && (cloudResult.error || cloudResult.message)) ||
+      (cloudResult && cloudResult.ok === true && !returnedFileId
+        ? '서버에서 유효한 접수번호(fileId)를 반환하지 않았습니다. 다시 시도해 주세요.'
+        : '관제탑 시트 저장에 실패했습니다. 잠시 후 다시 시도해 주세요.');
+    return showV94ExpertSubmitError(errMsg, finalMaster, finalMaster.campaign_core_context);
+  }
+
+  // 저장 성공 확정: 반환된 실제 fileId 반영 및 쿼터·로컬 상태 동기화
+  finalMaster.meta.file_id = returnedFileId;
+  ST.lastGeneratedCampaign = finalMaster;
+  ST.lastSubmitResult = cloudResult;
+  ST.selfEdit.fileId = returnedFileId;
+  ST.pendingV94Master = null;
+  Engine.saveBridgeCampaign(finalMaster);
+
+  const resolvedTier = normalizeTier(
+    (cloudResult && cloudResult.tier) ||
+    (cloudResult && cloudResult.quota && cloudResult.quota.tier) ||
+    (ST.quota && ST.quota.tier) ||
+    '가망고객'
+  );
+  if (cloudResult && cloudResult.quota) {
+    ST.quota = Object.assign({}, ST.quota, cloudResult.quota, { tier: resolvedTier });
+  } else if (ST.quota && !isUnlimitedOperatorQuota(ST.quota)) {
+    const nextUsed = (Number(ST.quota.used) || 0) + 1;
+    const lim = Number(ST.quota.limit) || (resolvedTier === 'Pro' ? 10 : 2);
+    ST.quota.used = nextUsed;
+    ST.quota.remaining = Math.max(0, lim - nextUsed);
+    ST.quota.allowed = ST.quota.remaining > 0;
+  }
+  if (ST.partnerInfo) ST.partnerInfo.tier = resolvedTier;
+
+  updateLoadingOverlayText('관제탑 등록이 완료되었습니다!', { motion: 'plane', icon: '✅', pct: 100 });
+  hideLoadingOverlay(true);
+
+  ST.isSubmitting = false;
+  ST.isBusy = false;
+  ST.submitted = true;
+  ST.isSubmitted = true;
+  clearInterviewDraft();
+  renderQuotaBadge();
+  updateStickyCtaBar();
+
+  openExpertHandoffCompleteScreen(finalMaster, cloudResult);
+  return { ok: true, fileId: returnedFileId, cloudResult, master: finalMaster };
 }
 
-function completeV90PersuasionAndOpenPreview() {
+async function retryV94ExpertPendingSubmission() {
+  if (ST.isSubmitting) return null;
+  if (ST.pendingV94Master && typeof ST.pendingV94Master === 'object') {
+    ST.isSubmitting = true;
+    ST.isBusy = true;
+    const finishBtn = $('#btn-ib-turn-d-finish');
+    if (finishBtn) finishBtn.disabled = true;
+    const retryBtn = $('#btn-ib-turn-d-retry');
+    if (retryBtn) retryBtn.disabled = true;
+    showLoadingOverlay('관제탑 시트에 다시 등록을 시도하고 있어요', {
+      subject: ST.brandName || ST.subIndustry || '',
+      motion: 'plane',
+      context: 'submit',
+      startPct: 55
+    });
+    return finalizeV94ExpertPendingSubmission(
+      ST.pendingV94Master,
+      ST.pendingV94CoreCtx || ST.pendingV94Master.campaign_core_context || buildCurrentCampaignCoreContext(),
+      { isRetry: true }
+    );
+  }
+  return completeV90PersuasionAndOpenPreview();
+}
+
+async function completeV90PersuasionAndOpenPreview() {
+  if (ST.isSubmitting) return null;
+  ST.isSubmitting = true;
+  ST.isBusy = true;
+  clearV94ExpertSubmitError();
+  const finishBtn = $('#btn-ib-turn-d-finish');
+  if (finishBtn) finishBtn.disabled = true;
+
   const v = ensureV90State();
   v.persuasionDone = true;
   v.persuasionActive = false;
@@ -33497,7 +34002,7 @@ function completeV90PersuasionAndOpenPreview() {
     ST.answers[5] = buildScheduledSummaryString();
   }
 
-  // V9.4: 백그라운드에서 2-엔진 병렬 초안(admin_5tabs, handoff_status: 'expert_pending') 생성 후 전용 접수 완료 화면(#ib-expert-handoff-complete)으로 전환
+  // V9.4.1: 백그라운드 2-엔진 병렬 초안 생성 후 반드시 Backend_Proxy.gs(submit_campaign) 실제 저장·fileId 검증 후에만 접수 완료 화면 전환
   const canRunLiveParallel = !!(
     Consult &&
     typeof Consult.generateHighConvertingCampaignParallel === 'function' &&
@@ -33506,24 +34011,31 @@ function completeV90PersuasionAndOpenPreview() {
     !(Engine && typeof Engine.isLiveAiBlockedForTest === 'function' && Engine.isLiveAiBlockedForTest())
   );
 
-  if (canRunLiveParallel) {
+  const isExplicitLocalMock = !!(
+    (typeof window !== 'undefined' && window.__GMT_MOCK_CLOUD_SUBMIT === true) ||
+    (ST.isAdminBypass && Engine && typeof Engine.isLiveAiBlockedForTest === 'function' && Engine.isLiveAiBlockedForTest() && !(typeof window !== 'undefined' && window.__GMT_FORCE_CLOUD_SUBMIT === true))
+  );
+
+  if (canRunLiveParallel || !isExplicitLocalMock) {
     showLoadingOverlay('전담 전문가에게 전달할 맞춤 설계안을 정리하고 있어요', {
       subject: ST.brandName || ST.subIndustry || '',
       motion: 'pencil',
       context: 'submit',
       startPct: 24
     });
-    return generateV91CampaignParallel().then(master => {
-      hideLoadingOverlay(true);
-      return finalizeV94ExpertPendingSubmission(master, coreCtx);
-    }).catch(() => {
-      hideLoadingOverlay(false);
-      const fallbackMaster = enrichMasterPhotoPayload(Consult.assembleCampaign(null, buildV91GenerationContext(coreCtx)));
-      return finalizeV94ExpertPendingSubmission(fallbackMaster, coreCtx);
-    });
   }
 
-  const master = enrichMasterPhotoPayload(Consult.assembleCampaign(null, buildV91GenerationContext(coreCtx)));
+  let master = null;
+  if (canRunLiveParallel) {
+    try {
+      master = await generateV91CampaignParallel();
+    } catch (genErr) {
+      master = enrichMasterPhotoPayload(Consult.assembleCampaign(null, buildV91GenerationContext(coreCtx)));
+    }
+  } else {
+    master = enrichMasterPhotoPayload(Consult.assembleCampaign(null, buildV91GenerationContext(coreCtx)));
+  }
+
   return finalizeV94ExpertPendingSubmission(master, coreCtx);
 }
 
@@ -33542,6 +34054,9 @@ window.BOT = {
   buildV91GenerationContext,
   generateV91CampaignParallel,
   completeV90PersuasionAndOpenPreview,
+  finalizeV94ExpertPendingSubmission,
+  retryV94ExpertPendingSubmission,
+  normalizeV94SubmissionPayload,
   openGeneratedCampaignInSelfEdit,
   openExpertHandoffCompleteScreen,
   buildCleanAutoFillPhrase,
@@ -33960,7 +34475,19 @@ window.BOT = {
       scheduledEnabled: ST.scheduledEnabled,
       scheduledSeries: Array.isArray(ST.scheduledSeries) ? ST.scheduledSeries.slice(0, 3) : [],
       pinnedConsultNotes: ST.pinnedConsultNotes.map(x => toCleanDisplayText(x, '')).filter(Boolean),
-      partner: Object.assign({}, ST.partnerInfo, { businessName: toCleanDisplayText(ST.brandName, ''), channel_name: toCleanDisplayText(ST.brandName, '') }),
+      partner: Object.assign({}, ST.partnerInfo, {
+      businessName: toCleanDisplayText(ST.brandName || ST.partnerInfo.businessName || (ST.user && ST.user.channelName), ''),
+      channel_name: toCleanDisplayText(ST.brandName || ST.partnerInfo.businessName || (ST.user && ST.user.channelName), ''),
+      owner_name: (ST.partnerInfo && ST.partnerInfo.ownerName) || (ST.user && ST.user.name) || '',
+      phone: (ST.partnerInfo && ST.partnerInfo.phone) || (ST.user && ST.user.phone) || '',
+      kakao_user_id: (ST.user && ST.user.kakao_user_id) || (ST.partnerInfo && ST.partnerInfo.kakao_user_id) || '',
+      kakao_nickname: (ST.user && ST.user.kakaoNickname) || (ST.partnerInfo && ST.partnerInfo.kakaoNickname) || '',
+      role: (ST.user && ST.user.role) || (ST.partnerInfo && ST.partnerInfo.role) || (ST.quota && ST.quota.role) || '마스터',
+      tier: normalizeTier((ST.quota && ST.quota.tier) || (ST.partnerInfo && ST.partnerInfo.tier)),
+      sub_industry: toCleanDisplayText(ST.subIndustry || (ST.phaseAConcept && ST.phaseAConcept.refinedCategory) || (ST.partnerInfo && ST.partnerInfo.sub_industry), ''),
+      industry_label: toCleanDisplayText(ST.subIndustry || (ST.phaseAConcept && ST.phaseAConcept.category6) || '', ''),
+      industry_code: toCleanDisplayText(ST.sectorId || (ST.partnerInfo && ST.partnerInfo.industry_code) || '', '')
+    }),
       brandAssets: {
         logoBase64: ST.brandAssets.logoBase64,
         colorThemeId: ST.brandAssets.colorThemeId,

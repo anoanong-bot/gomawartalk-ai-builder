@@ -2383,3 +2383,22 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
   5. **헤드리스 크롬 실측 테스트(`test_v94`) & 전 37개 스위트 100% 통과:**
      - `tests/test_v94_ux_feedback6_expert_handoff_and_time_machine_sim.js` **24/24 PASS** (`390×780` 모바일 가로 넘침 0, 콘솔 에러 0).
      - `test_v54`~`test_v94` 전 **37개 스위트 37 PASS / 0 FAIL** 달성.
+
+---
+
+### 81. V9.4.1 역방향 동기화 — 4턴 완료 → 관제탑 시트 & Google Drive 실제 저장 직결 · 가짜 성공 화면 차단 · 조종석 `handoff_status` 왕복 정합성 (2026-12-25)
+
+- **배경 및 근본 원인:** V9.4 실서버 테스트에서 `AI토큰과금장부`에는 STEP 4 병렬 AI 생성(`chat`) 2건씩이 기록되었으나 `파트너캠페인관제탑`에는 0건이 저장되는 치명적 버그가 발생하였다. 추적 결과 `Backend_Proxy.gs`의 `submit_campaign` 수신 로직에는 결함이 없었으며(`git diff 455c04e` 0바이트 유지), `InterviewBot.html`의 `finalizeV94ExpertPendingSubmission`이 존재하지 않는 함수명(`Toss.submitCampaignToBackend`, `typeof === 'undefined'`)을 검사·호출하고, `Promise.resolve().then(...).catch(() => {})`로 응답 대기 없이 무음 삼킴 후 무조건 접수 완료 화면으로 넘어가는 4중 결함이 원인이었다.
+- **핵심 구현 내역 (`InterviewBot.html`, `engines/RagInterviewEngine.js`, `LandingBuilder.html`):**
+  1. **STEP 4 ➔ `Backend_Proxy.gs` `submit_campaign` 100% 직결 (`InterviewBot.html`, `engines/RagInterviewEngine.js`):**
+     - `finalizeV94ExpertPendingSubmission`을 `async/await` 기반으로 전환하고, `Toss.submitCampaign(proxyUrl, opts, cloudMaster)`(`action: "submit_campaign"`, 타임아웃 `48000ms`)를 실제로 호출한다.
+     - `normalizeV94SubmissionPayload` 및 `buildV91GenerationContext`에서 `kakao_user_id`/`kakaoId`, `channelName`, `campaignTitle`, `industry`, `name`, `kakaoNickname`, `phone`, `role`, `handoff_status: 'expert_pending'`, `admin_5tabs`, `campaign_core_context`, 레거시 5키(`tab1_basic_settings`~`tab5_date_messages`)를 빠짐없이 정규화한다.
+     - STEP 4 이미지 업로드를 `compressImageOnCanvas` 압축 경로로 통일하고, 클라우드 전송 사본(`cloudMaster`)에서 `tabs_5_drafts`·`hitl_draft_pack`의 대용량 중복 base64 복사본을 정리(`deduplicated_in_brand_assets: true`)하여 Apps Script 전송 용량 초과를 예방한다.
+  2. **접수번호(`fileId`) 배지 표기 & 가짜 성공 화면 원천 차단 (`InterviewBot.html`):**
+     - 백엔드 응답이 `ok === true`이고 유효한 비공백 `fileId`를 반환한 경우에만 `#stage-expert-handoff` / `#ib-expert-handoff-complete`로 전환하고, **`✅ 관제탑 등록 완료 · 접수번호: <fileId>`** 배지(`#ib-handoff-receipt-badge` / `#ib-handoff-file-id`)와 의뢰 요약의 접수번호 행을 노출하며, `ST.lastGeneratedCampaign.meta.file_id`·`ST.hub.campaigns`·로컬 히스토리(`gmt_v94_local_submit_history`)에 반영한다.
+     - 저장 실패(`ok !== true`), `fileId` 미반환, 네트워크/HTTP 오류 시 완료 화면 진입을 전면 차단하고 STEP 4 오류 배너(`#ib-turn-d-submit-error`)와 **`[🔄 다시 접수 시도]`**(`#btn-ib-turn-d-retry` → `retryV94ExpertPendingSubmission`, 추가 AI 호출 없이 생성 완료본 재전송)를 노출한다(명시적 로컬 테스트 목 모드만 예외 허용, 실서버 무음 성공 절대 금지).
+  3. **조종석(`LandingBuilder.html`) `fileId` 로드 ⇄ `?p=<fileId>&review=1` 정합성 보강:**
+     - `stateFromData`, `toCampaignMaster`, `stageCockpitExpertReadyPreview`가 `admin_5tabs`·`campaign_core_context`와 함께 `handoff_status` (`expert_pending` ⇄ `expert_ready`)를 손실 없이 복원·저장하도록 보강하고 `window.LB.loadIntake`를 노출하였다.
+  4. **네트워크 가로채기 헤드리스 크롬 CDP 테스트(`test_v941`) & 전 38개 스위트 0 FAIL 달성:**
+     - `tests/test_v941_control_tower_submit_and_handoff_integrity.js` **17/17 PASS**: 병렬 AI `chat`×2 직후 `submit_campaign` 실호출·페이로드 정합성, `TEST_FILE_ID_941` 배지·히스토리 반영, `SAVE_FAILED` / 빈 `fileId` / HTTP 500 차단 및 `[🔄 다시 접수 시도]` 무과금 복구, 조종석 `loadIntake`→`saveCockpitFinalToCloud`→크로스 디바이스 `?p=TEST_FILE_ID_941&review=1` 타임머신 시뮬레이터 로드 전 구간 0 FAIL 검증.
+     - `test_v54`~`test_v941` 전 **38개 스위트 38 PASS / 0 FAIL**, 잠금 파일(`Backend_Proxy.gs` vs `455c04e`, `Sheet_ControlTower_Magnifier.gs`·`Proposal.html` vs `ea1c976`) 0바이트 무변경 준수.

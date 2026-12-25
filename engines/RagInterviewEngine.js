@@ -2922,6 +2922,31 @@
     });
   };
 
+  TOSS.scanReferenceUrl = function (proxyUrl, url, opts) {
+    opts = opts || {};
+    var targetUrl = String(url || '').trim();
+    if (global && typeof global.__GMT_MOCK_LINK_SCAN === 'function') {
+      return Promise.resolve().then(function () {
+        return global.__GMT_MOCK_LINK_SCAN(targetUrl, opts);
+      });
+    }
+    if (global && global.__GMT_MOCK_LINK_SCAN && typeof global.__GMT_MOCK_LINK_SCAN === 'object') {
+      var mockMap = global.__GMT_MOCK_LINK_SCAN;
+      if (mockMap[targetUrl]) return Promise.resolve(JSON.parse(JSON.stringify(mockMap[targetUrl])));
+      if (mockMap['*']) return Promise.resolve(JSON.parse(JSON.stringify(mockMap['*'])));
+    }
+    return TOSS.postProxy(proxyUrl, {
+      action: 'scanReferenceUrl',
+      url: targetUrl,
+      userToken: opts.userToken || '',
+      partnerToken: opts.partnerToken || ''
+    }, {
+      allowErrorPayload: true,
+      timeoutMs: Number(opts.timeoutMs) || 18000,
+      signal: opts.signal || null
+    });
+  };
+
   TOSS.submitPartnerRevision = function (proxyUrl, payload, opts) {
     return TOSS.postProxy(proxyUrl, Object.assign({ action: 'submit_partner_revision' }, payload || {}), Object.assign({
       allowErrorPayload: true,
@@ -5851,6 +5876,49 @@
       tabs_5_drafts: tabs5Drafts
     };
 
+    // ★ V9.0 Step 0 공통 핵심 맥락 (campaign_core_context) 정규화 탑재 (기존 gmt-hitl-v5.2 100% 하위 호환 유지)
+    var coreContext = CONSULT.buildCampaignCoreContext(ctx, master);
+    master.campaign_core_context = coreContext;
+    master.meta.campaign_core_context = coreContext;
+    if (ctx.confirmedScanSummary) {
+      master.meta.confirmed_scan_summary = sanitizeText(String(ctx.confirmedScanSummary || '')).slice(0, 600);
+    }
+
+    // qualifying_question 및 needs_phone_call 신청폼 연동 (파트너가 폼 질문을 직접 작성·건너뛰기 하지 않은 경우 자동 보강)
+    if (master.tab3_form_questions && Array.isArray(master.tab3_form_questions.questions)) {
+      if (coreContext.qualifying_question && coreContext.qualifying_question.question && !q2Skipped && !master.tab3_form_questions.questions.length) {
+        master.tab3_form_questions.questions.push({
+          id: 'q_qualify_1',
+          type: 'RADIO',
+          required: true,
+          question_text: coreContext.qualifying_question.question,
+          sheet_field: coreContext.qualifying_question.sheet_field,
+          sheet_var: coreContext.qualifying_question.sheet_var,
+          fallback_text: coreContext.qualifying_question.fallback_text,
+          options: (coreContext.qualifying_question.options || []).map(function (optLabel, oIdx) {
+            return {
+              label: optLabel,
+              tag: oIdx === 0 ? coreContext.standard_tags.interest : (coreContext.standard_tags.interest + '_' + (oIdx + 1))
+            };
+          })
+        });
+      }
+      if (coreContext.needs_phone_call === true) {
+        var hasPhoneQ = master.tab3_form_questions.questions.some(function (q) {
+          return q && (String(q.type || '').toUpperCase() === 'PHONE' || /전화번호|연락처|해피콜/.test(String(q.question_text || '')));
+        });
+        if (!hasPhoneQ) {
+          master.tab3_form_questions.questions.push({
+            id: 'q_phone_happycall',
+            type: 'PHONE',
+            required: true,
+            question_text: '해피콜·전화 안내를 받으실 휴대폰 번호를 남겨주세요',
+            options: []
+          });
+        }
+      }
+    }
+
     return sanitizeObject(master);
   };
 
@@ -5898,6 +5966,23 @@
       '선택 분야: ' + (sec ? sec.title : '') + ' / 세부 업종: ' + (ctx.subIndustry || ''),
       '선택 운영 흐름: ' + (flow ? flow.title : '')
     ]);
+    if (ctx.campaignCoreContext || ctx.campaign_core_context) {
+      var normCoreForGen = CONSULT.normalizeCampaignCoreContext(ctx.campaignCoreContext || ctx.campaign_core_context);
+      genNotes.push('트랙 유형: ' + normCoreForGen.track_type + (normCoreForGen.event_datetime ? (' (' + normCoreForGen.event_datetime + ')') : ''));
+      if (normCoreForGen.lead_magnet) genNotes.push('무료 미끼 혜택: ' + normCoreForGen.lead_magnet);
+      if (normCoreForGen.core_offer && normCoreForGen.core_offer.name) {
+        genNotes.push('유료 본상품: ' + normCoreForGen.core_offer.name + (normCoreForGen.core_offer.price_band ? (' (' + normCoreForGen.core_offer.price_band + ')') : ''));
+      }
+      if (normCoreForGen.objections_top2 && normCoreForGen.objections_top2.length) {
+        genNotes.push('핵심 반론 TOP2: ' + normCoreForGen.objections_top2.join(' / '));
+      }
+      if (normCoreForGen.closing_trigger && normCoreForGen.closing_trigger.label) {
+        genNotes.push('마감 명분: ' + normCoreForGen.closing_trigger.label);
+      }
+    }
+    if (ctx.confirmedScanSummary) {
+      genNotes.push('확정 링크 3줄 요약: ' + sanitizeText(ctx.confirmedScanSummary).slice(0, 420));
+    }
     if (selectedStyleMeta) {
       genNotes.push('🎯 파트너 선택 랜딩 설득 스타일(brand.landing_style): ' + selectedStyleMeta.key + ' (' + selectedStyleMeta.label + ' — ' + selectedStyleMeta.ctaTone + ')');
     }
@@ -9774,6 +9859,523 @@
     if (cf) parts.push('세팅 확정: ' + cf);
     return parts.join(' · ');
   };
+
+  /* =========================================================================
+   * V9.0 Step 0 공통 핵심 맥락(campaign_core_context) 빌더 · 정규화 · 링크 요약 · 트랙 판별
+   * ========================================================================= */
+  var CORE_CONTEXT_TRACK_TYPES = ['webinar_event', 'consult_visit', 'direct_offer', 'care_referral'];
+  var ALLOWED_TRUST_ASSET_TYPES = ['youtube', 'review_blog', 'kakao_coupon', 'chat_consult'];
+  var ALLOWED_ALIMTALK_TEMPLATE_MODES = ['unset_draft', 'public_paste', 'pro_logo_header', 'pro_custom_new'];
+  var DEFAULT_STANDARD_TAGS = {
+    interest: '관심',
+    attendance: '라이브입장',
+    visit_intent: '예약관심',
+    manual_done: '상담완료',
+    revival: '다시보기',
+    hot_lead: '고관심',
+    paid_exclude: '결제완료'
+  };
+
+  var NON_CORE_CARE_RE = /(?:긴급\s*출동|열쇠|도어락|배관|누수|하수구|싱크대\s*막힘|보일러\s*수리|에어컨\s*(?:수리|청소)|세탁소|빨래방|이삿짐|용달|퀵서비스|견인|세차|철물점|편의점|분식|김밥|국밥|카페|커피숍|베이커리|빵집|반찬가게|정육점|동네\s*(?:매장|가게|식당|맛집|미용실)|네일샵|미용실|헤어샵|안경점|약국|꽃집)/i;
+  var WEBINAR_EVENT_RE = /(?:웨비나|라이브|설명회|특강|세미나|워크숍|원데이\s*클래스|공개\s*강의|무료\s*강의|오픈\s*세션|챌린지\s*모집|오프라인\s*모임)/i;
+  var DIRECT_OFFER_RE = /(?:직결\s*판매|바로\s*구매|쇼핑몰|스마트스토어|공동구매|사전예약\s*판매|패키지\s*구매|정기\s*구독|이커머스|전자책\s*판매|온라인\s*강의\s*바로\s*결제)/i;
+
+  function trimFallbackText20(raw, defaultFallback) {
+    var clean = sanitizeText(toCleanDisplayText(raw, '')).replace(/\s+/g, ' ').trim();
+    if (!clean) clean = sanitizeText(defaultFallback || '맞춤 안내').trim() || '맞춤 안내';
+    var chars = Array.from(clean);
+    if (chars.length > 20) {
+      clean = chars.slice(0, 20).join('').trim();
+    }
+    while (clean.length > 20) {
+      clean = clean.slice(0, clean.length - 1).trim();
+    }
+    return clean || '맞춤 안내';
+  }
+
+  function normalizeEventDatetime(raw, trackType) {
+    if (trackType !== 'webinar_event') return '';
+    var s = String(raw || '').trim();
+    if (s) {
+      var m = s.match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})(?:[T\s]+(\d{1,2}):(\d{2}))?/);
+      if (m) {
+        var yyyy = m[1];
+        var mo = String(Math.max(1, Math.min(12, parseInt(m[2], 10) || 1))).padStart(2, '0');
+        var dd = String(Math.max(1, Math.min(31, parseInt(m[3], 10) || 1))).padStart(2, '0');
+        var hh = m[4] !== undefined ? String(Math.max(0, Math.min(23, parseInt(m[4], 10) || 0))).padStart(2, '0') : '20';
+        var mi = m[5] !== undefined ? String(Math.max(0, Math.min(59, parseInt(m[5], 10) || 0))).padStart(2, '0') : '00';
+        return yyyy + '-' + mo + '-' + dd + ' ' + hh + ':' + mi;
+      }
+    }
+    var fallbackDate = (typeof CONSULT.defaultFutureDateStr === 'function')
+      ? CONSULT.defaultFutureDateStr(7)
+      : '2027-01-15';
+    return fallbackDate + ' 20:00';
+  }
+
+  CONSULT.detectBusinessTrackProfile = function (text, scanMeta) {
+    var combined = [
+      String(text || ''),
+      scanMeta && scanMeta.title ? scanMeta.title : '',
+      scanMeta && scanMeta.description ? scanMeta.description : '',
+      scanMeta && scanMeta.bodySnippet ? scanMeta.bodySnippet.slice(0, 600) : ''
+    ].filter(Boolean).join(' ');
+
+    if (NON_CORE_CARE_RE.test(combined)) {
+      return {
+        track_type: 'care_referral',
+        isNonCoreCare: true,
+        label: '이용 후 만족도 체크 → 정기 점검 → 지인 소개/재방문 쿠폰(3통) 트랙',
+        shortLabel: '사후관리·소개 3통 트랙',
+        diagnosisNote: '이 업종은 긴 설득 메시지보다 한 번 이용한 고객에게 만족도 체크 → 정기 점검 알림 → 지인 소개/재방문 쿠폰 3통을 자동 발송하는 편이 실제 매출에 훨씬 유리합니다.'
+      };
+    }
+    if (WEBINAR_EVENT_RE.test(combined)) {
+      return {
+        track_type: 'webinar_event',
+        isNonCoreCare: false,
+        label: '라이브/설명회 유도 후 72시간 클로징 트랙',
+        shortLabel: '날짜 지정 라이브·설명회',
+        diagnosisNote: '일정이 정해진 라이브·설명회는 신청 직후 안내와 행사 전 리마인드, 종료 직후 72시간 클로징 흐름이 전환율이 가장 높습니다.'
+      };
+    }
+    if (DIRECT_OFFER_RE.test(combined)) {
+      return {
+        track_type: 'direct_offer',
+        isNonCoreCare: false,
+        label: '혜택 경험 → 신뢰 증거 → 72시간 직결 구매 트랙',
+        shortLabel: '상시 직결 판매',
+        diagnosisNote: '무료 혜택이나 첫 경험 이후 5통의 신뢰·반론 해소 메시지로 바로 결제를 이끌어내는 구조가 적합합니다.'
+      };
+    }
+    return {
+      track_type: 'consult_visit',
+      isNonCoreCare: false,
+      label: '라이브/상담 유도 후 72시간 클로징 트랙',
+      shortLabel: '상시 1:1·방문 상담',
+      diagnosisNote: '고관여 업종은 앞단 무료 자료·진단으로 부담 없이 유입시킨 뒤 5통의 설득 메시지로 상담·방문과 본상품 결제를 연결하는 구조가 가장 효과적입니다.'
+    };
+  };
+
+  CONSULT.recommendQualifyingQuestion = function (topicOrCtx) {
+    var seed = '';
+    var trackType = 'consult_visit';
+    if (typeof topicOrCtx === 'string') {
+      seed = topicOrCtx;
+    } else if (topicOrCtx && typeof topicOrCtx === 'object') {
+      trackType = String(topicOrCtx.track_type || 'consult_visit');
+      seed = [
+        topicOrCtx.industryTopic,
+        topicOrCtx.subIndustry,
+        topicOrCtx.targetCustomer,
+        topicOrCtx.lead_magnet,
+        topicOrCtx.core_offer && topicOrCtx.core_offer.name
+      ].filter(Boolean).join(' ');
+    }
+    if (trackType === 'care_referral' || NON_CORE_CARE_RE.test(seed)) {
+      return {
+        question: '이번 이용 후 가장 도움이 되었던 부분이나 다음에 필요하신 관리가 있으신가요?',
+        options: ['정기 점검 알림 받기', '지인·가족 소개 혜택 받기', '다음 재방문 쿠폰 받기'],
+        sheet_field: 'my.고민유형',
+        sheet_var: '#{@my.고민유형}',
+        fallback_text: trimFallbackText20('정기 관리 안내')
+      };
+    }
+    if (/정책자금|지원사업|세무|법인|창업|컨설팅|소상공인/.test(seed)) {
+      return {
+        question: '현재 가장 먼저 해결하고 싶은 자금·사업 과제는 무엇인가요?',
+        options: ['올해 정책자금·지원금 자격 진단', '운전자금·시설자금 한도 확보', '세무·법인 전환 및 절세 전략', '초기 창업·사업계획서 준비'],
+        sheet_field: 'my.고민유형',
+        sheet_var: '#{@my.고민유형}',
+        fallback_text: trimFallbackText20('맞춤 자금 진단')
+      };
+    }
+    if (/병원|치과|한의원|피부|성형|다이어트|필라테스|PT|체형/.test(seed)) {
+      return {
+        question: '가장 우선으로 개선하고 싶은 부위나 고민은 무엇인가요?',
+        options: ['통증·체형 교정 및 회복', '집중 관리 프로그램 상담', '비용·기간 맞춤 견적 확인', '첫 방문 체험 먼저 받아보기'],
+        sheet_field: 'my.고민유형',
+        sheet_var: '#{@my.고민유형}',
+        fallback_text: trimFallbackText20('맞춤 케어 상담')
+      };
+    }
+    if (WEBINAR_EVENT_RE.test(seed) || trackType === 'webinar_event') {
+      return {
+        question: '이번 라이브·설명회에서 가장 기대하시는 핵심 주제는 무엇인가요?',
+        options: ['초보도 바로 따라하는 핵심 전략', '실제 성공 사례와 수익 구조', '우리 상황에 맞는 1:1 적용법', '전체 로드맵과 Q&A 확인'],
+        sheet_field: 'my.고민유형',
+        sheet_var: '#{@my.고민유형}',
+        fallback_text: trimFallbackText20('핵심 실전 전략')
+      };
+    }
+    return {
+      question: '현재 가장 먼저 해결하고 싶은 고민이나 관심 분야는 무엇인가요?',
+      options: ['내 상황에 맞는 맞춤 진단 받기', '실제 사례와 비용·구성 확인', '전문가 1:1 상담으로 방향 잡기', '무료 자료·혜택 먼저 살펴보기'],
+      sheet_field: 'my.고민유형',
+      sheet_var: '#{@my.고민유형}',
+      fallback_text: trimFallbackText20('맞춤 핵심 고민')
+    };
+  };
+
+  CONSULT.summarizeScannedReference = function (scanResult, opts) {
+    opts = opts || {};
+    var sr = (scanResult && typeof scanResult === 'object') ? scanResult : {};
+    var title = sanitizeText(sr.title || '').trim();
+    var author = sanitizeText(sr.author || '').trim();
+    var desc = sanitizeText(sr.description || '').trim();
+    var body = sanitizeText(sr.bodySnippet || '').slice(0, 2000).trim();
+    var mergedText = [title, desc, body].filter(Boolean).join(' ');
+    var trackInfo = CONSULT.detectBusinessTrackProfile(mergedText, sr);
+
+    var buildLocalSummary = function () {
+      var industryTopic = '';
+      if (title) {
+        industryTopic = tFirst(title.replace(/\s*[-|:·]\s*(?:네이버\s*블로그|YouTube|유튜브|공식).*$/i, '').trim(), 48);
+      } else if (desc) {
+        industryTopic = tFirst(desc, 48);
+      } else {
+        industryTopic = tFirst(body.split(/[\n.!?]/)[0] || '맞춤 비즈니스 캠페인', 48);
+      }
+      var targetCustomer = '';
+      var tMatch = mergedText.match(/([가-힣A-Za-z0-9\s]{3,28}(?:사업자|대표님|원장님|소상공인|직장인|학부모|예비\s*창업자|초보자|고객님|수강생|환자분|신혼부부|자영업자|프리랜서))/);
+      if (tMatch && tMatch[1]) {
+        targetCustomer = tFirst(tMatch[1].replace(/\s+/g, ' ').trim(), 44);
+      } else if (trackInfo.isNonCoreCare) {
+        targetCustomer = '이미 서비스를 한 번 이용한 기존·동네 고객';
+      } else if (desc && desc !== title) {
+        targetCustomer = tFirst(desc.split(/[\n.!?]/)[0] || '', 44);
+      } else {
+        targetCustomer = industryTopic + '에 관심 있는 핵심 잠재 고객';
+      }
+
+      var confirmedLines = [
+        '업종·주제: ' + industryTopic,
+        '주요 타깃: ' + targetCustomer,
+        '추천 트랙: ' + trackInfo.label
+      ];
+      if (author) confirmedLines.push('운영 채널: ' + tFirst(author, 30));
+
+      return {
+        sourceType: sr.sourceType || 'web',
+        normalizedUrl: sr.normalizedUrl || '',
+        industryTopic: sanitizeText(industryTopic),
+        targetCustomer: sanitizeText(targetCustomer),
+        recommendedTrack: trackInfo.track_type,
+        recommendedTrackLabel: trackInfo.label,
+        isNonCoreCare: trackInfo.isNonCoreCare,
+        diagnosisNote: trackInfo.diagnosisNote,
+        author: author,
+        confirmedScanSummary: sanitizeText(confirmedLines.join('\n'))
+      };
+    };
+
+    var localSummary = buildLocalSummary();
+    if (!CONSULT.hasAiAvailable(opts) || isLiveAiBlockedForTest(opts)) {
+      return Promise.resolve(localSummary);
+    }
+
+    var sys = [
+      '당신은 비즈니스 링크 텍스트(최대 2,000자)를 오독 없이 정확히 3줄로 압축하는 전략 브리퍼입니다.',
+      '없는 상품이나 과장된 타깃을 절대 지어내지 말고, 제공된 원문 팩트만 기반으로 아래 JSON만 출력하세요.',
+      '금지어(' + TOSS_BANNED_LIT + ') 절대 금지.',
+      'JSON: {"industryTopic":"파악한 업종·주제 1줄(40자이내)","targetCustomer":"주요 타깃 고객 1줄(40자이내)","recommendedTrack":"webinar_event|consult_visit|direct_offer|care_referral","recommendedTrackLabel":"추천 세일즈 트랙 1줄"}'
+    ].join('\n');
+    var usr = [
+      '출처 유형: ' + (sr.sourceType || 'web'),
+      '제목: ' + title,
+      '채널/작성자: ' + author,
+      '설명: ' + desc,
+      '본문 발췌(최대 2000자): ' + body
+    ].join('\n');
+
+    return Promise.resolve().then(function () {
+      return TOSS.callAI({
+        mode: opts.mode,
+        proxyUrl: opts.proxyUrl,
+        token: opts.token || opts.userToken || '',
+        userToken: opts.userToken || opts.token || '',
+        kakao_user_id: opts.kakao_user_id || '',
+        deviceId: opts.deviceId || '',
+        tier: opts.tier || '',
+        chatPhase: 'link_scan_summary',
+        system: sys,
+        user: usr,
+        temperature: 0.2,
+        maxOutputTokens: 512,
+        thinkingBudget: 0,
+        signal: opts.signal || null
+      });
+    }).then(function (raw) {
+      var parsed = extractJson(raw);
+      if (!parsed || typeof parsed !== 'object') return localSummary;
+      var nextTrack = CORE_CONTEXT_TRACK_TYPES.indexOf(parsed.recommendedTrack) !== -1
+        ? parsed.recommendedTrack
+        : localSummary.recommendedTrack;
+      var nextIndustry = sanitizeText(toCleanDisplayText(parsed.industryTopic, localSummary.industryTopic));
+      var nextTarget = sanitizeText(toCleanDisplayText(parsed.targetCustomer, localSummary.targetCustomer));
+      var nextTrackLabel = sanitizeText(toCleanDisplayText(parsed.recommendedTrackLabel, localSummary.recommendedTrackLabel));
+      var summaryLines = [
+        '업종·주제: ' + nextIndustry,
+        '주요 타깃: ' + nextTarget,
+        '추천 트랙: ' + nextTrackLabel
+      ];
+      if (author) summaryLines.push('운영 채널: ' + tFirst(author, 30));
+      return {
+        sourceType: sr.sourceType || 'web',
+        normalizedUrl: sr.normalizedUrl || '',
+        industryTopic: nextIndustry,
+        targetCustomer: nextTarget,
+        recommendedTrack: nextTrack,
+        recommendedTrackLabel: nextTrackLabel,
+        isNonCoreCare: nextTrack === 'care_referral',
+        diagnosisNote: trackInfo.diagnosisNote,
+        author: author,
+        confirmedScanSummary: sanitizeText(summaryLines.join('\n'))
+      };
+    }).catch(function () {
+      return localSummary;
+    });
+  };
+
+  CONSULT.normalizeCampaignCoreContext = function (raw, fallbackOpt) {
+    var src = (raw && typeof raw === 'object') ? raw : {};
+    var fb = (fallbackOpt && typeof fallbackOpt === 'object') ? fallbackOpt : {};
+
+    var rawTrack = String(src.track_type || fb.track_type || 'consult_visit').trim();
+    var trackType = CORE_CONTEXT_TRACK_TYPES.indexOf(rawTrack) !== -1 ? rawTrack : 'consult_visit';
+
+    var eventDatetime = normalizeEventDatetime(src.event_datetime || fb.event_datetime || '', trackType);
+    var needsPhoneCall = typeof src.needs_phone_call === 'boolean'
+      ? src.needs_phone_call
+      : (typeof fb.needs_phone_call === 'boolean' ? fb.needs_phone_call : false);
+
+    var leadMagnet = sanitizeText(toCleanDisplayText(src.lead_magnet || fb.lead_magnet, '')).slice(0, 140);
+    var rawOffer = (src.core_offer && typeof src.core_offer === 'object') ? src.core_offer : {};
+    var fbOffer = (fb.core_offer && typeof fb.core_offer === 'object') ? fb.core_offer : {};
+    var coreOffer = {
+      name: sanitizeText(toCleanDisplayText(rawOffer.name || fbOffer.name || (typeof src.core_offer === 'string' ? src.core_offer : ''), '')).slice(0, 100),
+      price_band: sanitizeText(toCleanDisplayText(rawOffer.price_band || fbOffer.price_band, '')).slice(0, 60),
+      summary: sanitizeText(toCleanDisplayText(rawOffer.summary || fbOffer.summary || rawOffer.name || fbOffer.name, '')).slice(0, 160)
+    };
+
+    var rawQual = (src.qualifying_question && typeof src.qualifying_question === 'object') ? src.qualifying_question : {};
+    var fbQual = (fb.qualifying_question && typeof fb.qualifying_question === 'object') ? fb.qualifying_question : CONSULT.recommendQualifyingQuestion({
+      track_type: trackType,
+      lead_magnet: leadMagnet,
+      core_offer: coreOffer
+    });
+    var sheetFieldRaw = String(rawQual.sheet_field || fbQual.sheet_field || 'my.고민유형').trim();
+    if (!sheetFieldRaw) sheetFieldRaw = 'my.고민유형';
+    if (!/^my\./i.test(sheetFieldRaw)) sheetFieldRaw = 'my.' + sheetFieldRaw.replace(/^[@#{}]+/, '');
+    var sheetVar = '#{@' + sheetFieldRaw + '}';
+    var qualOptsRaw = Array.isArray(rawQual.options) && rawQual.options.length ? rawQual.options : (Array.isArray(fbQual.options) ? fbQual.options : []);
+    var qualOptions = qualOptsRaw
+      .map(function (o) { return sanitizeText(toCleanDisplayText(o, '')).slice(0, 48); })
+      .filter(Boolean)
+      .slice(0, 4);
+    var qualifyingQuestion = {
+      question: sanitizeText(toCleanDisplayText(rawQual.question || fbQual.question, '현재 가장 먼저 해결하고 싶은 고민은 무엇인가요?')).slice(0, 120),
+      options: qualOptions,
+      sheet_field: sheetFieldRaw,
+      sheet_var: sheetVar,
+      fallback_text: trimFallbackText20(rawQual.fallback_text || fbQual.fallback_text || (qualOptions[0] || '맞춤 안내'), '맞춤 안내')
+    };
+
+    var rawObj = Array.isArray(src.objections_top2)
+      ? src.objections_top2
+      : (Array.isArray(fb.objections_top2) ? fb.objections_top2 : []);
+    var objectionsTop2 = [];
+    rawObj.forEach(function (item) {
+      var cleanItem = sanitizeText(toCleanDisplayText(item, '')).slice(0, 80);
+      if (cleanItem && objectionsTop2.indexOf(cleanItem) === -1 && objectionsTop2.length < 2) {
+        objectionsTop2.push(cleanItem);
+      }
+    });
+
+    var rawTrust = Array.isArray(src.trust_assets)
+      ? src.trust_assets
+      : (Array.isArray(fb.trust_assets) ? fb.trust_assets : []);
+    var trustAssets = rawTrust.map(function (ta) {
+      if (!ta || typeof ta !== 'object') return null;
+      var tType = String(ta.type || '').trim();
+      if (ALLOWED_TRUST_ASSET_TYPES.indexOf(tType) === -1) return null;
+      var defaultLabels = {
+        youtube: '유튜브 영상',
+        review_blog: '후기·사례 글',
+        kakao_coupon: '카톡 할인쿠폰',
+        chat_consult: '1:1 카톡 상담 유도'
+      };
+      return {
+        type: tType,
+        label: sanitizeText(toCleanDisplayText(ta.label, defaultLabels[tType] || tType)).slice(0, 60),
+        url: String(ta.url || '').trim().slice(0, 500)
+      };
+    }).filter(Boolean);
+
+    var rawClosing = (src.closing_trigger && typeof src.closing_trigger === 'object') ? src.closing_trigger : {};
+    var fbClosing = (fb.closing_trigger && typeof fb.closing_trigger === 'object') ? fb.closing_trigger : {};
+    var defaultClosingType = trackType === 'care_referral' ? 'referral_revisit_coupon' : 'earlybird_72h';
+    var defaultClosingLabel = trackType === 'care_referral' ? '지인 소개·재방문 특별 쿠폰' : '72시간 얼리버드 특가';
+    var closingTrigger = {
+      type: sanitizeText(toCleanDisplayText(rawClosing.type || fbClosing.type, defaultClosingType)).slice(0, 48),
+      label: sanitizeText(toCleanDisplayText(rawClosing.label || fbClosing.label, defaultClosingLabel)).slice(0, 80),
+      deadline_note: sanitizeText(toCleanDisplayText(rawClosing.deadline_note || fbClosing.deadline_note, trackType === 'care_referral' ? '이용 후 30일 이내 재방문·지인 소개 시 적용' : '신청 후 72시간 골든타임 한정 혜택')).slice(0, 120)
+    };
+
+    var rawTags = (src.standard_tags && typeof src.standard_tags === 'object') ? src.standard_tags : {};
+    var standardTags = {
+      interest: sanitizeText(toCleanDisplayText(rawTags.interest, DEFAULT_STANDARD_TAGS.interest)),
+      attendance: sanitizeText(toCleanDisplayText(rawTags.attendance, DEFAULT_STANDARD_TAGS.attendance)),
+      visit_intent: sanitizeText(toCleanDisplayText(rawTags.visit_intent, DEFAULT_STANDARD_TAGS.visit_intent)),
+      manual_done: sanitizeText(toCleanDisplayText(rawTags.manual_done, DEFAULT_STANDARD_TAGS.manual_done)),
+      revival: sanitizeText(toCleanDisplayText(rawTags.revival, DEFAULT_STANDARD_TAGS.revival)),
+      hot_lead: sanitizeText(toCleanDisplayText(rawTags.hot_lead, DEFAULT_STANDARD_TAGS.hot_lead)),
+      paid_exclude: sanitizeText(toCleanDisplayText(rawTags.paid_exclude, DEFAULT_STANDARD_TAGS.paid_exclude))
+    };
+
+    var rawVis = (src.visual_assets && typeof src.visual_assets === 'object')
+      ? src.visual_assets
+      : ((fb.visual_assets && typeof fb.visual_assets === 'object') ? fb.visual_assets : {});
+    var visualAssets = {
+      logo_mode: rawVis.logo_mode === 'image' || !!rawVis.logo_base64 ? 'image' : 'text_auto',
+      logo_base64: rawVis.logo_base64 || null,
+      primary_color: String(rawVis.primary_color || '#182232'),
+      secondary_color: String(rawVis.secondary_color || '#F6F7F9'),
+      photo_mode: rawVis.photo_mode === 'uploaded' ? 'uploaded' : 'ai_auto',
+      landing_slots: Array.isArray(rawVis.landing_slots) ? rawVis.landing_slots.slice(0, 5) : [],
+      carousel_recycle_pool: Array.isArray(rawVis.carousel_recycle_pool) ? rawVis.carousel_recycle_pool.slice(0, 6) : []
+    };
+
+    var rawMode = String(src.alimtalk_template_mode || fb.alimtalk_template_mode || 'unset_draft').trim();
+    var alimtalkTemplateMode = ALLOWED_ALIMTALK_TEMPLATE_MODES.indexOf(rawMode) !== -1 ? rawMode : 'unset_draft';
+
+    return sanitizeObject({
+      schema_version: 'v9.0',
+      track_type: trackType,
+      event_datetime: eventDatetime,
+      needs_phone_call: needsPhoneCall,
+      lead_magnet: leadMagnet,
+      core_offer: coreOffer,
+      qualifying_question: qualifyingQuestion,
+      objections_top2: objectionsTop2,
+      trust_assets: trustAssets,
+      closing_trigger: closingTrigger,
+      standard_tags: standardTags,
+      visual_assets: visualAssets,
+      alimtalk_template_mode: alimtalkTemplateMode
+    });
+  };
+
+  CONSULT.buildCampaignCoreContext = function (ctx, master) {
+    ctx = ctx || {};
+    master = master || {};
+    var inputCore = ctx.campaignCoreContext || ctx.campaign_core_context || (master.meta && master.meta.campaign_core_context) || {};
+    var ba = ctx.brandAssets || master.brand_assets || {};
+    var photos = Array.isArray(ba.photos)
+      ? ba.photos
+      : (Array.isArray(ba.partner_photos) ? ba.partner_photos : []);
+    var photoMeta = Array.isArray(ba.photoMeta)
+      ? ba.photoMeta
+      : (Array.isArray(ba.partner_photo_meta) ? ba.partner_photo_meta : []);
+    var photoTags = Array.isArray(ba.photoTags)
+      ? ba.photoTags
+      : (Array.isArray(ba.partner_photo_tags) ? ba.partner_photo_tags : []);
+    var blocks = (master.tab2_landing_content && Array.isArray(master.tab2_landing_content.blocks_1000px))
+      ? master.tab2_landing_content.blocks_1000px
+      : [];
+
+    var slotMapDefs = [
+      { slot: 1, section: 'hero_thumbnail', blockIdx: 0, defaultTag: '메인/배경' },
+      { slot: 2, section: 'solution_section3', blockIdx: 2, defaultTag: '매장/현장' },
+      { slot: 3, section: 'trust_section4', blockIdx: 3, defaultTag: '본인 프로필' }
+    ];
+    var landingSlots = slotMapDefs.map(function (def, i) {
+      var metaItem = photoMeta[i] || {};
+      var bItem = blocks[def.blockIdx] || {};
+      var imgUrl = photos[i] || bItem.visual_image || null;
+      return {
+        slot: def.slot,
+        section: def.section,
+        role_tag: sanitizeText(metaItem.roleTag || photoTags[i] || def.defaultTag),
+        caption: sanitizeText(metaItem.caption || ''),
+        has_image: !!imgUrl,
+        source: imgUrl ? 'partner_upload' : 'ai_auto',
+        data_url: imgUrl || null
+      };
+    });
+    var carouselRecyclePool = landingSlots
+      .filter(function (sl) { return sl.has_image && sl.data_url; })
+      .map(function (sl, idx) {
+        return {
+          index: idx + 1,
+          slot: sl.slot,
+          section: sl.section,
+          role_tag: sl.role_tag,
+          source: sl.source,
+          data_url: sl.data_url
+        };
+      });
+
+    var seedText = [
+      ctx.subIndustry,
+      ctx.customScenarioInput,
+      ctx.confirmedScanSummary,
+      ctx.answers && ctx.answers[1],
+      ctx.phaseAConcept && ctx.phaseAConcept.coreOffer
+    ].filter(Boolean).join(' ');
+    var detected = CONSULT.detectBusinessTrackProfile(seedText);
+    var A = ctx.answers || {};
+    var fallbackCore = {
+      track_type: detected.track_type,
+      event_datetime: (ctx.dateReservation && ctx.dateReservation.date)
+        ? (ctx.dateReservation.date + ' ' + (ctx.dateReservation.time24 || '20:00'))
+        : '',
+      needs_phone_call: false,
+      lead_magnet: toCleanDisplayText(A[3] || A[1] || (ctx.phaseAConcept && ctx.phaseAConcept.coreOffer), '무료 맞춤 안내 및 혜택'),
+      core_offer: {
+        name: toCleanDisplayText((ctx.phaseAConcept && ctx.phaseAConcept.coreOffer) || ctx.subIndustry || ctx.brandName, '맞춤 프리미엄 프로그램'),
+        price_band: detected.track_type === 'care_referral' ? '재방문·단골 쿠폰' : '상담 후 견적',
+        summary: toCleanDisplayText(ctx.conversionGoal || (ctx.phaseAConcept && ctx.phaseAConcept.conversionGoal), '')
+      },
+      qualifying_question: CONSULT.recommendQualifyingQuestion({
+        track_type: inputCore.track_type || detected.track_type,
+        industryTopic: ctx.subIndustry || '',
+        lead_magnet: inputCore.lead_magnet || A[1] || ''
+      }),
+      objections_top2: ['비용 대비 효과 걱정', '바빠서 못 따라갈까 봐'],
+      trust_assets: [],
+      closing_trigger: {
+        type: (inputCore.track_type || detected.track_type) === 'care_referral' ? 'referral_revisit_coupon' : 'earlybird_72h',
+        label: (inputCore.track_type || detected.track_type) === 'care_referral' ? '지인 소개·재방문 특별 쿠폰' : '72시간 얼리버드 특가',
+        deadline_note: (inputCore.track_type || detected.track_type) === 'care_referral' ? '이용 후 30일 이내 재방문·소개 시 적용' : '신청 후 72시간 골든타임 한정 혜택'
+      },
+      visual_assets: {
+        logo_mode: (ba.logoBase64 || ba.logo_base64) ? 'image' : 'text_auto',
+        logo_base64: ba.logoBase64 || ba.logo_base64 || null,
+        primary_color: ba.primaryColor || ba.primary_color || '#182232',
+        secondary_color: ba.secondaryColor || ba.secondary_color || '#F6F7F9',
+        photo_mode: carouselRecyclePool.length > 0 ? 'uploaded' : 'ai_auto',
+        landing_slots: landingSlots,
+        carousel_recycle_pool: carouselRecyclePool
+      },
+      alimtalk_template_mode: 'unset_draft'
+    };
+
+    var mergedInput = Object.assign({}, inputCore);
+    if (!mergedInput.visual_assets || !Array.isArray(mergedInput.visual_assets.landing_slots) || !mergedInput.visual_assets.landing_slots.length) {
+      mergedInput.visual_assets = fallbackCore.visual_assets;
+    } else {
+      mergedInput.visual_assets = Object.assign({}, fallbackCore.visual_assets, mergedInput.visual_assets);
+    }
+
+    return CONSULT.normalizeCampaignCoreContext(mergedInput, fallbackCore);
+  };
+
+  RagInterviewEngine.buildCampaignCoreContext = CONSULT.buildCampaignCoreContext;
+  RagInterviewEngine.normalizeCampaignCoreContext = CONSULT.normalizeCampaignCoreContext;
+  RagInterviewEngine.detectBusinessTrackProfile = CONSULT.detectBusinessTrackProfile;
+  RagInterviewEngine.summarizeScannedReference = CONSULT.summarizeScannedReference;
+  RagInterviewEngine.recommendQualifyingQuestion = CONSULT.recommendQualifyingQuestion;
 
   RagInterviewEngine.PartnerEdit = PARTNER_EDIT;
   global.GomawarPartnerEdit = PARTNER_EDIT;

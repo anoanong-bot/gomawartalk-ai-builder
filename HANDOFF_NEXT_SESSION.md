@@ -1,26 +1,26 @@
-# Handoff — V8.9 Completed (2026-12-25)
+# Handoff — V9.0 Phase 1 Completed (2026-12-25)
 
 ## [완료된 기능]
-- **V8.9 프론트엔드 단독 실기 UX 피드백 4건 정밀 개편 패치 완료** (`Backend_Proxy.gs`, `Sheet_ControlTower_Magnifier.gs`, `Proposal.html` 3개 파일 `git diff b505471` 0바이트 무변경 잠금 엄수 · 조종석 UI 배지 `V8.9` 및 `&v=8.9` 캐시 버스터 동기화):
-  1. **4단계 화살표 여정 표기 — `유입(썸네일) → 신청페이지 → 신청폼 → 메시지 시리즈` (`InterviewBot.html`):**
-     - 전 구간 4단계 명칭을 `유입(썸네일)`, `신청페이지`, `신청폼`, `메시지 시리즈`로 통일(`#pe-tab-select`의 `option.value` 하위 호환 유지).
-     - 상단 서랍(`#pe-top-chrome-drawer`) 내부 가로 화살표 스텝퍼(`#pe-flow-arrow-stepper`) 신설 + `유입(썸네일)` 최상단(`Y = 0px`) 슬림 화살표 바(`#pe-inflow-flow-bar`) 배치(`신청페이지`·`신청폼`·`메시지 시리즈`에서는 자동 숨김).
-     - 좌하단 플로팅 메뉴 버블(`#btn-pe-floating-menu-pill`)을 `☰ 1/4 유입(썸네일) ▾` ~ `☰ 4/4 메시지 시리즈 ▾`(운영자 모드 `🔒` 병기)로 고도화.
-  2. **`신청페이지` 스크롤 방향 연동 스마트 타이틀 바 (`InterviewBot.html`):**
-     - `step2_landing`에서 `.pe-unified-app-header`를 상단 오버레이(`position: absolute; top: 0; height: 48px; z-index: 35; transition: transform 0.22s;`) + `.pe-phone-scroll-viewport` `padding-top: 48px` 구조로 전환(리플로우 0).
-     - 아래로 스크롤(`deltaY > 6 && scrollTop > 48`) 시 `.is-scroll-hidden`(`translateY(-100%)`) 숨김, 위로 스크롤(`deltaY < -6`) 또는 최상단(`scrollTop <= 12`) 복귀, 프로그래매틱 스크롤 가드(`programmaticScrollUntil`) 및 `신청폼` 전환 시 자동 해제 적용.
-  3. **수정 토스트(`#pe-live-field-dock`) 원클릭 타겟 전환 + 자동 반영 & `[되돌리기]` 알림 + `변경 없음` 상태 명확화 (`InterviewBot.html`, `LandingBuilder.html`):**
-     - 진입 시점 문자열 `dockSessionInitialValue` 기준 실시간 상태 표시: 미변경 시 `수정 전` + 연회색 `변경 없음`(`.is-clean-noop`, 클릭 시 무칩 종료 + 1.5초 `"변경된 내용이 없습니다"` 안내), 1글자 변경 즉시 파란 `● 수정됨` + `적용` 활성화.
-     - 입력창 `blur` 스크롤 스냅백 제거 및 `pointerdown` 전환 가드(`switchingTargetUntil`) 적용으로 단 1회 클릭 즉시 타겟 전환(Clean 조용히 전환, Dirty 자동 반영 + 번호 칩 생성 + `#pe-auto-apply-snackbar` 3.5초 노출).
-     - 스낵바 `[되돌리기]`(`#btn-pe-auto-apply-undo`) 클릭 시 현재 열린 타겟 편집을 유지한 채 직전 항목의 DOM/iframe 값과 번호 칩만 원복; 빈 화면(`GMT_PARTNER_INLINE_BLANK_TAP`)·`↩ 체험 화면` 이탈 시에도 동일 정책 적용.
-  4. **`신청폼` 실제 고마워톡(`test II`) 반투명 딤 타이틀 바 & 모달 상단 전용 `✕` 바 정밀 고증 (`InterviewBot.html`):**
-     - 불투명 회색 헤더 제거 ➔ 원래 흰색 헤더(`#FFFFFF`, 원형 로고, `#0F172A` 브랜드명) + 반투명 블랙 딤(`::after rgba(0, 0, 0, 0.45)`) 오버레이 구현.
-     - 동일한 딤 배경 위 미세 라운드(`10px 10px 0 0`) 흰색 신청폼 시트 + 전용 닫기 바(`.pe-form-modal-topbar`, `44px`, `#FAFAFA`, 우측 단독 `#btn-pe-form-top-close` `✕`) + 아래 분리된 `21px` ExtraBold 폼 제목 레이아웃 고증.
-  5. **헤드리스 크롬 실측 테스트(`test_v89`) & 전 32개 회귀 스위트 100% 통과:**
-     - `tests/test_v89_arrow_flow_autohide_header_dirty_switch_and_form_dim.js` **15/15 PASS** (`390×780` 모바일 에뮬레이션 5대 항목 실측 검증).
-     - 잠금 3파일 `git diff b505471` 0바이트, 금지어 0건, 공개 API 키 0건, `test_v54`~`test_v89` 전 **32개 스위트 0 FAIL**, `PRD.md`(Section 75) 및 `HANDOFF_NEXT_SESSION.md` 동기화 완료.
+- **고전환 메시지 시리즈 마스터 로드맵 공사 1단계(V9.0) 완료** (`Sheet_ControlTower_Magnifier.gs`, `Proposal.html` 2개 파일 `git diff ea1c976` 0바이트 무변경 잠금 엄수 · 조종석 UI 배지 `V9.0` 및 `&v=9.0` 캐시 버스터 동기화):
+  1. **Step 0 표준 공통 핵심 맥락(`campaign_core_context`) 스키마 및 정규화 빌더 구축 (`engines/RagInterviewEngine.js`, `InterviewBot.html`):**
+     - `Consult.buildCampaignCoreContext()`, `Consult.normalizeCampaignCoreContext()`, `Consult.detectBusinessTrackProfile()`, `Consult.summarizeScannedReference()`, `Consult.recommendQualifyingQuestion()` 구현 및 기존 `gmt-hitl-v5.2` 페이로드 100% 하위 호환 직렬화(`master.campaign_core_context` 및 `master.meta.campaign_core_context`).
+     - 11대 필드 완비: `track_type`(`webinar_event`|`consult_visit`|`direct_offer`|`care_referral`), `event_datetime`, `needs_phone_call`, `lead_magnet`, `core_offer`, `qualifying_question`(`sheet_field: 'my.고민유형'`, `sheet_var: '#{@my.고민유형}'`, **`fallback_text <= 20자` 자동 트리밍**), `objections_top2`, `trust_assets`, `closing_trigger`, `standard_tags`(7종), `visual_assets`(로고·1/3/4단 사진 슬롯·`carousel_recycle_pool`), `alimtalk_template_mode`(`'unset_draft'`).
+  2. **경량 URL 스캔 액션(`scanReferenceUrl`) 및 SSRF·토큰·UTF-8 방어 (`Backend_Proxy.gs`):**
+     - 기존 액션 라우터·보안 가드·레이트 리밋·`version: "V8.3-0"`·`gemini-3.8-flash`·`test_v83` 검증 항목 무훼손 유지 + `scanReferenceUrl` 최소 범위 증축.
+     - `localhost`/사설 IP(`127.*`/`10.*`/`192.168.*`/`172.16~31.*`/`169.254.*`)/내부 도메인/`file://` `SSRF_BLOCKED` 엄격 차단, 네이버 블로그 모바일 URL 정규화(`m.blog.naver.com`), 유튜브 메타/더보기란 경량 추출, `MAX_SCAN_CHARS = 2000` 하드 캡, 80자 미만·인스타 로그인 벽·페치 실패 시 `isThinContent: true` 명시, 전 구간 `.getContentText("UTF-8")` 적용.
+  3. **오독 방지 「3줄 요약 브리핑 & 확인·수정 게이트」 및 원문 즉시 폐기 토큰 다이어트 (`InterviewBot.html`, `engines/RagInterviewEngine.js`):**
+     - `isThinContent: true` 시 허위 요약 카드 노출 차단 + 솔직한 1줄 보충 입력 UI(`#ib-thin-link-fallback`) 전환.
+     - 충분한 링크 추출 시 `#ib-link-summary-gate` 3줄 요약 카드 렌더링 및 승인 전 진행 잠금, `[✏️ 내용 일부 수정]` 인라인 보정, `[⭕ 맞아요, 이대로 진행]` 확정 즉시 2,000자 원문(`rawBodySnippet`)을 대화 히스토리·상태·로그에서 완전 폐기(5줄 이내 `confirmedScanSummary`만 유지).
+  4. **기존 로고·단별 사진 수집 보존 + 상단 실시간 조립 바(`#ib-strategy-assembly-bar`) + 「설득 탄약 4턴 보기 칩 통합 인터뷰」 & 4단계 미리보기 직결 (`InterviewBot.html`):**
+     - 상단 4단계 전략 조립 바(`1. 트랙·일정 → 2. 미끼↔본상품 → 3. 신청폼 분기 → 4. 72시간 클로징`) 실시간 반영.
+     - 턴 A(웨비나 일정 피커·상시 상담 해피콜 토글·비주력 업종 `care_referral` 사후관리·소개 3통 역제안) → 턴 B(무료 미끼↔본상품·가격대 + 추천 신청폼 1문항) → 턴 C(반론 TOP 2 + 4종 신뢰 자산) → 턴 D(72시간 마감 명분/재방문 쿠폰 + 브랜드 로고·단별 실사 사진 업로드) 완료 즉시 `유입(썸네일) → 신청페이지 → 신청폼 → 메시지 시리즈` 4단계 미리보기(`#stage-self-edit`) 직결 진입.
+  5. **헤드리스 크롬 실측 테스트(`test_v90`) & 전 33개 회귀 스위트 100% 통과:**
+     - `tests/test_v90_link_scan_summary_gate_and_persuasion_interview.js` **23/23 PASS** (VM SSRF/추출 검증 + `390×780` 모바일 헤드리스 크롬 CDP 4대 시나리오 실측).
+     - `test_v54`~`test_v90` 전 **33개 스위트 33 PASS / 0 FAIL**, 잠금 2파일 `git diff ea1c976` 0바이트, 금지어 0건, `.gs` 백틱 0건, 공개 API 키 0건, `PRD.md`(Section 76) 및 `HANDOFF_NEXT_SESSION.md` 동기화 완료.
 
 ## [다음 세션 체크리스트]
-- [ ] GitHub `Push origin` 배포 (V8.9 커밋 포함 반영)
-- [ ] 실제 스마트폰(Android Chrome / iOS Safari / 카카오톡 인앱) 실기에서 ① 4단계 화살표 스텝퍼 & 좌하단 `☰ N/4` 버블, ② `신청페이지` 스크롤 내림/올림 스마트 타이틀 바, ③ 수정 토스트 `변경 없음`/`● 수정됨` 및 1클릭 전환 + `[되돌리기]` 스낵바, ④ `신청폼` 반투명 딤 헤더 & 상단 전용 `✕` 바 최종 육안 검수
-- [ ] Google Apps Script 웹앱 편집기에 `Backend_Proxy.gs`(V8.3-0) 코드 반영 및 새 배포 업데이트 (`doGet?action=ping` → `version: "V8.3-0"` 확인)
+- [ ] **공사 2단계(V9.1):** `campaign_core_context` 기반 어드민 5탭(신청페이지·신청폼·알림톡·간격발송·날짜발송) 병렬 고전환 메시지 시리즈 생성 엔진 구현
+- [ ] **공사 3단계(V9.2):** 파트너 체험 화면 시뮬레이터의 `qualifying_question` 기반 시리즈 분기 체험 고도화
+- [ ] **공사 4단계(V9.3):** 조종석(`LandingBuilder.html`) 5탭 연동 & 알림톡 3모드(`public_paste` / `pro_logo_header` / `pro_custom_new`) 완성
+- [ ] Google Apps Script 웹앱 편집기에 `Backend_Proxy.gs`(V9.0 `scanReferenceUrl` 포함) 배포 업데이트 및 실서버 링크 스캔 동작 확인
+- [ ] GitHub `Push origin` 배포

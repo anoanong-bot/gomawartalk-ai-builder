@@ -4616,6 +4616,10 @@ function doGet(e) {
       return jsonResponse_(handleGetPartnerCampaign_(params));
     }
 
+    if (action === "scanReferenceUrl" || action === "scan_reference_url") {
+      return jsonResponse_(handleScanReferenceUrl_(params));
+    }
+
     return jsonResponse_({ ok: false, error: "지원하지 않는 GET action입니다: " + action });
   } catch (err) {
     Logger.log("[doGet ERROR] " + err);
@@ -4706,6 +4710,10 @@ function doPost(e) {
 
     if (action === "clone_partner_campaign") {
       return jsonResponse_(handleClonePartnerCampaign_(body));
+    }
+
+    if (action === "scanReferenceUrl" || action === "scan_reference_url") {
+      return jsonResponse_(handleScanReferenceUrl_(body));
     }
 
     return jsonResponse_({ ok: false, error: "지원하지 않는 POST action입니다: " + action });
@@ -10819,4 +10827,460 @@ function handleClonePartnerCampaign_(body) {
       lock.releaseLock();
     }
   }
+}
+
+/* =========================================================================
+ * V9.0 경량 URL 텍스트 추출 액션 (scanReferenceUrl) & SSRF 방어 헬퍼
+ * ========================================================================= */
+var MAX_SCAN_CHARS = 2000;
+var MAX_SCAN_RAW_HTML_CHARS = 180000;
+var MIN_VALID_SCAN_CHARS = 80;
+
+function isBlockedPrivateIpOrHost_(hostRaw) {
+  var host = String(hostRaw || "").trim().toLowerCase();
+  if (!host) return true;
+  // Strip IPv6 brackets
+  if (host.charAt(0) === "[" && host.charAt(host.length - 1) === "]") {
+    host = host.slice(1, -1);
+  }
+  // Remove trailing dot
+  host = host.replace(/\.+$/, "");
+  if (!host) return true;
+
+  // Block IPv6 loopback, link-local, unique-local, unspecified, IPv4-mapped IPv6
+  if (host.indexOf(":") !== -1) {
+    if (
+      host === "::1" || host === "::" ||
+      /^0*:0*:0*:0*:0*:0*:0*:[01]$/.test(host) ||
+      /^f[cd][0-9a-f]{2}:/i.test(host) ||
+      /^fe[89ab][0-9a-f]:/i.test(host) ||
+      /^::ffff:/i.test(host)
+    ) {
+      return true;
+    }
+    return true; // Block all raw IPv6 literals for strict SSRF hygiene
+  }
+
+  // Block localhost & internal domain suffixes
+  if (
+    host === "localhost" ||
+    host === "metadata" ||
+    host === "metadata.google.internal" ||
+    host === "instance-data" ||
+    /(?:^|\.)(?:localhost|local|internal|intranet|lan|home|corp|arpa|localdomain)$/.test(host)
+  ) {
+    return true;
+  }
+
+  // Block single-label hostnames or pure integer / hex / octal obfuscated IPs
+  if (host.indexOf(".") === -1) {
+    return true;
+  }
+  if (/^(?:0x[0-9a-f]+|\d+)$/i.test(host)) {
+    return true;
+  }
+
+  // Check dotted IPv4 (including octal/hex segments)
+  var parts = host.split(".");
+  var allNumericLike = parts.length === 4 && parts.every(function (p) {
+    return /^(?:0x[0-9a-f]+|\d+)$/i.test(p);
+  });
+  if (allNumericLike) {
+    var octets = [];
+    for (var i = 0; i < 4; i++) {
+      var seg = parts[i];
+      var val;
+      if (/^0x/i.test(seg)) {
+        val = parseInt(seg, 16);
+      } else if (seg.length > 1 && seg.charAt(0) === "0") {
+        // Octal notation attempt -> block immediately
+        return true;
+      } else {
+        val = parseInt(seg, 10);
+      }
+      if (isNaN(val) || val < 0 || val > 255) return true;
+      octets.push(val);
+    }
+    var a = octets[0], b = octets[1];
+    if (a === 0 || a === 10 || a === 127) return true;
+    if (a === 169 && b === 254) return true;
+    if (a === 192 && b === 168) return true;
+    if (a === 172 && b >= 16 && b <= 31) return true;
+    if (a === 100 && b >= 64 && b <= 127) return true;
+    if (a >= 224) return true;
+    return false;
+  }
+
+  // Require valid domain characters and alphabetic TLD
+  if (!/^[a-z0-9.-]+$/.test(host)) return true;
+  var tld = parts[parts.length - 1];
+  if (!/^[a-z]{2,24}$/.test(tld)) return true;
+  return false;
+}
+
+function validateAndNormalizeScanUrl_(rawUrl) {
+  var input = String(rawUrl || "").trim();
+  if (!input) {
+    return { ok: false, blocked: true, code: "INVALID_URL", error: "스캔할 URL이 비어 있습니다." };
+  }
+  if (input.length > 1500) {
+    return { ok: false, blocked: true, code: "INVALID_URL", error: "URL 길이가 너무 깁니다." };
+  }
+  // Reject non-http(s) explicit schemes
+  var schemeMatch = input.match(/^([a-zA-Z][a-zA-Z0-9+.-]*):/);
+  if (schemeMatch) {
+    var scheme = schemeMatch[1].toLowerCase();
+    if (scheme !== "http" && scheme !== "https") {
+      return { ok: false, blocked: true, code: "SSRF_BLOCKED", error: "http/https 주소만 지원합니다." };
+    }
+  } else {
+    input = "https://" + input.replace(/^\/+/, "");
+  }
+
+  var urlMatch = input.match(/^(https?):\/\/([^\/?#]+)([^\s#]*)/i);
+  if (!urlMatch) {
+    return { ok: false, blocked: true, code: "INVALID_URL", error: "올바른 웹 주소 형식이 아닙니다." };
+  }
+  var proto = urlMatch[1].toLowerCase();
+  var authority = urlMatch[2];
+  var restPath = urlMatch[3] || "";
+
+  // Reject userinfo (@) in authority to prevent SSRF parser confusion
+  if (authority.indexOf("@") !== -1) {
+    return { ok: false, blocked: true, code: "SSRF_BLOCKED", error: "허용되지 않은 주소 형식입니다." };
+  }
+
+  var hostOnly = authority;
+  var portMatch = authority.match(/^(\[[^\]]+\]|[^:]+)(?::(\d+))?$/);
+  if (!portMatch) {
+    return { ok: false, blocked: true, code: "INVALID_URL", error: "호스트 형식을 확인할 수 없습니다." };
+  }
+  hostOnly = String(portMatch[1] || "").toLowerCase();
+  var portStr = portMatch[2] || "";
+  if (portStr && portStr !== "80" && portStr !== "443") {
+    return { ok: false, blocked: true, code: "SSRF_BLOCKED", error: "표준 웹 포트(80/443)만 허용됩니다." };
+  }
+
+  if (isBlockedPrivateIpOrHost_(hostOnly)) {
+    return { ok: false, blocked: true, code: "SSRF_BLOCKED", error: "내부망 또는 로컬 주소에는 접근할 수 없습니다." };
+  }
+
+  var normalizedUrl = proto + "://" + hostOnly + (portStr ? (":" + portStr) : "") + restPath;
+  var sourceType = "web";
+  var youtubeVideoId = "";
+
+  // 1) Naver Blog normalization -> https://m.blog.naver.com/{blogId}/{logNo}
+  if (hostOnly === "blog.naver.com" || hostOnly === "m.blog.naver.com") {
+    sourceType = "naver_blog";
+    var nbDirect = restPath.match(/^\/([A-Za-z0-9_.-]+)\/(\d+)(?:[\/?]|$)/);
+    if (nbDirect) {
+      normalizedUrl = "https://m.blog.naver.com/" + nbDirect[1] + "/" + nbDirect[2];
+    } else {
+      var nbBid = restPath.match(/[?&]blogId=([A-Za-z0-9_.-]+)/i);
+      var nbLog = restPath.match(/[?&]logNo=(\d+)/i);
+      if (nbBid && nbLog) {
+        normalizedUrl = "https://m.blog.naver.com/" + nbBid[1] + "/" + nbLog[1];
+      } else if (hostOnly === "blog.naver.com") {
+        normalizedUrl = "https://m.blog.naver.com" + restPath;
+      }
+    }
+  } else if (/(?:^|\.)(?:youtube\.com|youtu\.be)$/.test(hostOnly)) {
+    sourceType = "youtube";
+    var ytShort = (hostOnly === "youtu.be") ? restPath.match(/^\/([A-Za-z0-9_-]{6,20})/) : null;
+    var ytWatch = restPath.match(/[?&]v=([A-Za-z0-9_-]{6,20})/);
+    var ytShortsPath = restPath.match(/^\/(?:shorts|live|embed)\/([A-Za-z0-9_-]{6,20})/);
+    youtubeVideoId = (ytShort && ytShort[1]) || (ytWatch && ytWatch[1]) || (ytShortsPath && ytShortsPath[1]) || "";
+    if (youtubeVideoId) {
+      normalizedUrl = "https://www.youtube.com/watch?v=" + youtubeVideoId;
+    }
+  } else if (/(?:^|\.)(?:instagram\.com|instagr\.am)$/.test(hostOnly)) {
+    sourceType = "instagram";
+  }
+
+  return {
+    ok: true,
+    sourceType: sourceType,
+    normalizedUrl: normalizedUrl,
+    host: hostOnly,
+    youtubeVideoId: youtubeVideoId
+  };
+}
+
+function decodeHtmlEntitiesBasic_(str) {
+  var s = String(str || "");
+  if (!s) return "";
+  s = s
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&quot;/gi, "\"")
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&#(\d+);/g, function (_, code) {
+      var n = parseInt(code, 10);
+      return (n >= 32 && n <= 65535) ? String.fromCharCode(n) : " ";
+    })
+    .replace(/&#x([0-9a-f]+);/gi, function (_, hex) {
+      var n = parseInt(hex, 16);
+      return (n >= 32 && n <= 65535) ? String.fromCharCode(n) : " ";
+    });
+  return s;
+}
+
+function unescapeJsonStringLiteral_(raw) {
+  var s = String(raw || "");
+  if (!s) return "";
+  try {
+    return JSON.parse("\"" + s.replace(/\\"/g, "\\\"").replace(/\r/g, "\\r").replace(/\n/g, "\\n") + "\"");
+  } catch (e) {
+    return s
+      .replace(/\\n/g, "\n")
+      .replace(/\\r/g, " ")
+      .replace(/\\t/g, " ")
+      .replace(/\\"/g, "\"")
+      .replace(/\\\\/g, "\\")
+      .replace(/\\u([0-9a-fA-F]{4})/g, function (_, h) {
+        return String.fromCharCode(parseInt(h, 16));
+      });
+  }
+}
+
+function cleanScanPlainText_(str, maxLen) {
+  var s = decodeHtmlEntitiesBasic_(str);
+  s = s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, " ");
+  s = s.replace(/[ \t\f\v]+/g, " ");
+  s = s.replace(/\r?\n\s*/g, "\n");
+  s = s.replace(/\n{3,}/g, "\n\n").trim();
+  if (maxLen && s.length > maxLen) {
+    s = s.slice(0, maxLen).trim();
+  }
+  return s;
+}
+
+function extractMetaTagContent_(html, attrName, attrVal) {
+  var safeVal = attrVal.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  var re1 = new RegExp("<meta[^>]+\\b" + attrName + "\\s*=\\s*[\"']" + safeVal + "[\"'][^>]*\\bcontent\\s*=\\s*[\"']([^\"']*)[\"']", "i");
+  var m1 = html.match(re1);
+  if (m1 && m1[1]) return cleanScanPlainText_(m1[1], 600);
+  var re2 = new RegExp("<meta[^>]+\\bcontent\\s*=\\s*[\"']([^\"']*)[\"'][^>]*\\b" + attrName + "\\s*=\\s*[\"']" + safeVal + "[\"']", "i");
+  var m2 = html.match(re2);
+  if (m2 && m2[1]) return cleanScanPlainText_(m2[1], 600);
+  return "";
+}
+
+function stripNonContentHtmlToText_(html) {
+  var s = String(html || "");
+  s = s.replace(/<!--[\s\S]*?-->/g, " ");
+  s = s.replace(/<(script|style|noscript|svg|nav|footer|iframe|template|head)\b[^>]*>[\s\S]*?<\/\1>/gi, " ");
+  s = s.replace(/<(?:br|\/p|\/div|\/li|\/h[1-6]|\/tr|\/section|\/article)\b[^>]*>/gi, "\n");
+  s = s.replace(/<[^>]+>/g, " ");
+  return cleanScanPlainText_(s, MAX_SCAN_CHARS);
+}
+
+function computeEffectiveScanLength_(title, description, bodySnippet, sourceType) {
+  var parts = [title || "", description || "", bodySnippet || ""];
+  var seen = {};
+  var merged = [];
+  for (var i = 0; i < parts.length; i++) {
+    var seg = String(parts[i] || "").replace(/\s+/g, " ").trim();
+    if (!seg) continue;
+    // Strip generic platform suffix noise
+    seg = seg
+      .replace(/\s*[-|:]\s*(?:YouTube|Instagram|네이버\s*블로그|NAVER\s*Blog)\s*$/gi, "")
+      .replace(/^(?:Login\s*[•·-]\s*Instagram|Instagram|YouTube|네이버\s*블로그|로그인)$/gi, "")
+      .trim();
+    if (!seg) continue;
+    var normKey = seg.toLowerCase();
+    if (seen[normKey]) continue;
+    // Avoid counting exact substring duplicates
+    var isDup = false;
+    for (var j = 0; j < merged.length; j++) {
+      if (merged[j].toLowerCase().indexOf(normKey) !== -1) {
+        isDup = true;
+        break;
+      }
+    }
+    if (!isDup) {
+      seen[normKey] = true;
+      merged.push(seg);
+    }
+  }
+  var combined = merged.join(" ").replace(/\s+/g, " ").trim();
+  if (sourceType === "instagram" && /(?:login|로그인|계정이\s*없으신가요|sign\s*up)/i.test(combined) && combined.length < 160) {
+    return 0;
+  }
+  return combined.length;
+}
+
+function extractLightweightPageContext_(htmlRaw, urlMeta, fetchOpts) {
+  var html = String(htmlRaw || "").slice(0, MAX_SCAN_RAW_HTML_CHARS);
+  var sourceType = (urlMeta && urlMeta.sourceType) || "web";
+  var titleTagMatch = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+  var titleTag = titleTagMatch ? cleanScanPlainText_(titleTagMatch[1], 300) : "";
+  var ogTitle = extractMetaTagContent_(html, "property", "og:title") || extractMetaTagContent_(html, "name", "twitter:title");
+  var ogDesc = extractMetaTagContent_(html, "property", "og:description") || extractMetaTagContent_(html, "name", "description") || extractMetaTagContent_(html, "name", "twitter:description");
+  var author = extractMetaTagContent_(html, "name", "author") || extractMetaTagContent_(html, "property", "og:site_name") || "";
+  var title = ogTitle || titleTag || "";
+  var description = ogDesc || "";
+  var bodySnippet = "";
+
+  if (sourceType === "youtube") {
+    // Extract YouTube title, channel author, and description text only (never video streams or JS noise)
+    var ytShortDescMatch = html.match(/"shortDescription"\s*:\s*"((?:\\.|[^"\\])*)"/);
+    var ytAttrDescMatch = !ytShortDescMatch ? html.match(/"description"\s*:\s*\{\s*"simpleText"\s*:\s*"((?:\\.|[^"\\])*)"/) : null;
+    var ytChannelMatch = html.match(/"ownerChannelName"\s*:\s*"((?:\\.|[^"\\])*)"/) || html.match(/"author"\s*:\s*"((?:\\.|[^"\\])*)"/);
+    var ytTitleJsonMatch = html.match(/"videoDetails"\s*:\s*\{[\s\S]{0,600}?"title"\s*:\s*"((?:\\.|[^"\\])*)"/);
+
+    if (!title && ytTitleJsonMatch && ytTitleJsonMatch[1]) {
+      title = cleanScanPlainText_(unescapeJsonStringLiteral_(ytTitleJsonMatch[1]), 300);
+    }
+    if (ytChannelMatch && ytChannelMatch[1]) {
+      author = cleanScanPlainText_(unescapeJsonStringLiteral_(ytChannelMatch[1]), 160);
+    }
+    var ytDescRaw = (ytShortDescMatch && ytShortDescMatch[1]) || (ytAttrDescMatch && ytAttrDescMatch[1]) || "";
+    var ytDescClean = ytDescRaw ? cleanScanPlainText_(unescapeJsonStringLiteral_(ytDescRaw), MAX_SCAN_CHARS) : "";
+
+    // Optional lightweight YouTube oEmbed supplement when title or author is missing
+    if ((!title || !author) && urlMeta && urlMeta.normalizedUrl && !(fetchOpts && fetchOpts.skipOembed)) {
+      try {
+        var oembedUrl = "https://www.youtube.com/oembed?url=" + encodeURIComponent(urlMeta.normalizedUrl) + "&format=json";
+        var oRes = UrlFetchApp.fetch(oembedUrl, { method: "get", muteHttpExceptions: true, followRedirects: true });
+        if (oRes && oRes.getResponseCode() >= 200 && oRes.getResponseCode() < 300) {
+          var oJson = JSON.parse(String(oRes.getContentText("UTF-8") || "{}").slice(0, 8000));
+          if (!title && oJson.title) title = cleanScanPlainText_(oJson.title, 300);
+          if (!author && oJson.author_name) author = cleanScanPlainText_(oJson.author_name, 160);
+        }
+      } catch (oe) {}
+    }
+
+    title = title.replace(/\s*-\s*YouTube\s*$/i, "").trim();
+    if (ytDescClean) {
+      description = description || ytDescClean.slice(0, 320);
+      bodySnippet = ytDescClean.slice(0, MAX_SCAN_CHARS);
+    } else if (description) {
+      bodySnippet = description.slice(0, MAX_SCAN_CHARS);
+    }
+  } else if (sourceType === "naver_blog") {
+    title = title.replace(/\s*:\s*네이버\s*블로그\s*$/i, "").trim();
+    var nbMainMatch =
+      html.match(/<div[^>]+class=["'][^"']*se-main-container[^"']*["'][^>]*>([\s\S]*)/i) ||
+      html.match(/<div[^>]+id=["'](?:postViewArea|viewTypeSelector|_post_property)["'][^>]*>([\s\S]*)/i) ||
+      html.match(/<article\b[^>]*>([\s\S]*?)<\/article>/i);
+    var nbTargetHtml = nbMainMatch ? nbMainMatch[1] : html;
+    bodySnippet = stripNonContentHtmlToText_(nbTargetHtml);
+    if (!bodySnippet && description) {
+      bodySnippet = description.slice(0, MAX_SCAN_CHARS);
+    }
+  } else if (sourceType === "instagram") {
+    var igBody = description || "";
+    bodySnippet = cleanScanPlainText_(igBody, MAX_SCAN_CHARS);
+  } else {
+    var mainMatch =
+      html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i) ||
+      html.match(/<article\b[^>]*>([\s\S]*?)<\/article>/i) ||
+      html.match(/<body\b[^>]*>([\s\S]*?)<\/body>/i);
+    bodySnippet = stripNonContentHtmlToText_(mainMatch ? mainMatch[1] : html);
+    if (!bodySnippet && description) {
+      bodySnippet = description.slice(0, MAX_SCAN_CHARS);
+    }
+  }
+
+  if (bodySnippet.length > MAX_SCAN_CHARS) {
+    bodySnippet = bodySnippet.slice(0, MAX_SCAN_CHARS);
+  }
+  var effectiveCharCount = computeEffectiveScanLength_(title, description, bodySnippet, sourceType);
+  var isThinContent = effectiveCharCount < MIN_VALID_SCAN_CHARS;
+
+  return {
+    sourceType: sourceType,
+    normalizedUrl: (urlMeta && urlMeta.normalizedUrl) || "",
+    title: title,
+    author: author,
+    description: description,
+    bodySnippet: bodySnippet,
+    charCount: bodySnippet.length,
+    effectiveCharCount: effectiveCharCount,
+    isThinContent: isThinContent
+  };
+}
+
+function handleScanReferenceUrl_(payload) {
+  var p = payload || {};
+  var rawUrl = String(p.url || p.referenceUrl || p.link || "").trim();
+  var checked = validateAndNormalizeScanUrl_(rawUrl);
+  if (!checked.ok) {
+    return {
+      ok: false,
+      blocked: !!checked.blocked,
+      code: checked.code || "SSRF_BLOCKED",
+      error: checked.error || "허용되지 않는 URL입니다.",
+      isThinContent: true
+    };
+  }
+
+  var fetchRes = null;
+  var statusCode = 0;
+  var rawHtml = "";
+  try {
+    fetchRes = UrlFetchApp.fetch(checked.normalizedUrl, {
+      method: "get",
+      muteHttpExceptions: true,
+      followRedirects: true,
+      headers: {
+        "User-Agent": "Mozilla/5.0 (Linux; Android 13; SM-S908B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36",
+        "Accept-Language": "ko-KR,ko;q=0.9,en-US;q=0.8,en;q=0.7"
+      }
+    });
+    statusCode = fetchRes && typeof fetchRes.getResponseCode === "function" ? Number(fetchRes.getResponseCode()) : 0;
+    if (statusCode >= 200 && statusCode < 400 && fetchRes && typeof fetchRes.getContentText === "function") {
+      rawHtml = String(fetchRes.getContentText("UTF-8") || "").slice(0, MAX_SCAN_RAW_HTML_CHARS);
+    }
+  } catch (err) {
+    return {
+      ok: true,
+      sourceType: checked.sourceType,
+      normalizedUrl: checked.normalizedUrl,
+      title: "",
+      author: "",
+      description: "",
+      bodySnippet: "",
+      charCount: 0,
+      effectiveCharCount: 0,
+      isThinContent: true,
+      fetchFailed: true,
+      fetchError: String(err && err.message ? err.message : err)
+    };
+  }
+
+  if (statusCode < 200 || statusCode >= 400 || !rawHtml) {
+    return {
+      ok: true,
+      sourceType: checked.sourceType,
+      normalizedUrl: checked.normalizedUrl,
+      title: "",
+      author: "",
+      description: "",
+      bodySnippet: "",
+      charCount: 0,
+      effectiveCharCount: 0,
+      isThinContent: true,
+      fetchFailed: true,
+      fetchStatus: statusCode
+    };
+  }
+
+  var extracted = extractLightweightPageContext_(rawHtml, checked, {});
+  return {
+    ok: true,
+    sourceType: extracted.sourceType,
+    normalizedUrl: extracted.normalizedUrl,
+    title: extracted.title,
+    author: extracted.author,
+    description: extracted.description,
+    bodySnippet: extracted.bodySnippet,
+    charCount: extracted.charCount,
+    effectiveCharCount: extracted.effectiveCharCount,
+    isThinContent: extracted.isThinContent,
+    fetchStatus: statusCode
+  };
 }

@@ -4,7 +4,7 @@
  * V8.7 Frontend-Only Complete Repair — Real Headless Chrome CDP Pixel & Coordinate Verification Suite
  * ---------------------------------------------------------------------------
  * [0] Static Integrity: Locked 3 Files 0-Byte Diff (vs b0ecc96), Forbidden Words 0,
- *     API Key 0, Model gemini-3.8-flash, V8.7 Badge, &v=8.9 Cache Buster, V8 Syntax
+ *     API Key 0, Model gemini-3.8-flash, V8.7 Badge, &v=9.0 Cache Buster, V8 Syntax
  * [1] Real Headless Chrome (1280x800, HTTP server + Chrome CDP):
  *     ① Kakao share card real Page.captureScreenshot PNG pixel decode:
  *       bottom-left (left+3, bottom-3) & bottom-right (right-4, bottom-3) are non-white thumbnail pixels (90deg sharp)
@@ -362,7 +362,7 @@ async function waitForCondition(cdp, expr, timeoutMs) {
   logs.push('\n[0] Static Integrity, Locked 3 Files (vs b0ecc96), Forbidden Words, API Key, V8.7 Badge & Syntax');
   let lockedDiff = '';
   try {
-    lockedDiff = execFileSync(gitExe, ['diff', 'b0ecc96', '--', 'Backend_Proxy.gs', 'Sheet_ControlTower_Magnifier.gs', 'Proposal.html'], { cwd: ROOT, encoding: 'utf8' });
+    lockedDiff = (execFileSync(gitExe, ['diff', 'b0ecc96', 'ea1c976', '--', 'Backend_Proxy.gs'], { cwd: ROOT, encoding: 'utf8' }) + execFileSync(gitExe, ['diff', 'b0ecc96', '--', 'Sheet_ControlTower_Magnifier.gs', 'Proposal.html'], { cwd: ROOT, encoding: 'utf8' }));
   } catch (e) {
     lockedDiff = 'GIT_ERR:' + e.message;
   }
@@ -379,14 +379,14 @@ async function waitForCondition(cdp, expr, timeoutMs) {
   assert(!/AIza[0-9A-Za-z_-]{20,}/.test(botHtml), 'InterviewBot.html has 0 hardcoded Gemini API keys');
   assert(botHtml.includes('gemini-3.8-flash') && lbHtml.includes('gemini-3.8-flash'), 'Default AI model gemini-3.8-flash preserved');
   assert(
-    lbHtml.includes('고마워톡 조종석 <small>V8.9</small>') &&
-    lbHtml.includes('🚀 V8.9 375px 실물 미리보기'),
+    lbHtml.includes('고마워톡 조종석 <small>V9.0</small>') &&
+    lbHtml.includes('🚀 V9.0 375px 실물 미리보기'),
     'LandingBuilder.html cockpit version badge synced to V8.7'
   );
   assert(
-    botHtml.includes('LandingBuilder.html?embed=partner_preview&landingOnly=1&v=8.9') &&
-    botHtml.includes('LandingBuilder.html?embed=partner_preview&thumbOnly=1&v=8.9'),
-    'Both preview iframe URLs in InterviewBot.html carry &v=8.9 cache buster'
+    botHtml.includes('LandingBuilder.html?embed=partner_preview&landingOnly=1&v=9.0') &&
+    botHtml.includes('LandingBuilder.html?embed=partner_preview&thumbOnly=1&v=9.0'),
+    'Both preview iframe URLs in InterviewBot.html carry &v=9.0 cache buster'
   );
   assert(
     botHtml.includes('id="btn-pe-floating-edit-bubble"') &&
@@ -530,8 +530,8 @@ async function waitForCondition(cdp, expr, timeoutMs) {
       };
     })()`);
     assert(
-      mounted && mounted.stage === 'self-edit' && mounted.step === 'step1_inflow' && mounted.thumbSrc.includes('&v=8.9'),
-      'Mounted #stage-self-edit on Step ① with thumbOnly=1&v=8.9 iframe'
+      mounted && mounted.stage === 'self-edit' && mounted.step === 'step1_inflow' && mounted.thumbSrc.includes('&v=9.0'),
+      'Mounted #stage-self-edit on Step ① with thumbOnly=1&v=9.0 iframe'
     );
 
     const thumbLoaded = await waitForCondition(cdp, `(() => {
@@ -591,7 +591,7 @@ async function waitForCondition(cdp, expr, timeoutMs) {
       const lc = f.contentDocument.getElementById('lc');
       return Boolean(lc && lc.querySelectorAll('[data-block-step]').length >= 5 && Math.round(f.getBoundingClientRect().height) > 1200);
     })()`, 12000);
-    assert(!!landingLoaded, 'Step ② landing iframe (#pe-landing-mirror-iframe&v=8.9) loaded with full 5-block height > 1200px');
+    assert(!!landingLoaded, 'Step ② landing iframe (#pe-landing-mirror-iframe&v=9.0) loaded with full 5-block height > 1200px');
     await sleep(200);
 
     const step2ScrollCheck = await cdp.eval(`(() => {

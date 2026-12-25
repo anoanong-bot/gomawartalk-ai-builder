@@ -2261,3 +2261,28 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
   5. **헤드리스 크롬 실측 테스트(`test_v89`) & 전 32개 회귀 스위트 100% 통과:**
      - `tests/test_v89_arrow_flow_autohide_header_dirty_switch_and_form_dim.js` 모바일 에뮬레이션(`390×780`) 실측 **15/15 PASS** (① 화살표 스텝퍼·유입 상단 바·`1/4..4/4` 버블 동기화, ② `scrollTop=0 -> 220 -> 140` 스마트 헤더 숨김/복귀, ③ `수정 전`/`변경 없음` 무칩 종료 및 Clean 1클릭 전환, ④ Dirty 1클릭 자동 반영·번호 칩 생성·`#pe-auto-apply-snackbar` `[되돌리기]` Key B 원복 + Key C 유지, ⑤ `신청폼` `#FFFFFF`+`::after rgba(0,0,0,0.45)` 딤 헤더·`10px` 라운드·`44px #FAFAFA` 전용 `✕` 상단 바·분리 제목 검증).
      - 잠금 3파일 `git diff b505471` 0바이트, 금지어 0건, 공개 API 키 0건, `test_v54`~`test_v89` 전 **32개 스위트 0 FAIL** 달성.
+
+
+
+## Section 76 — V9.0 공사 1단계: 경량 URL 스캔(`scanReferenceUrl`) · 오독 방지 3줄 요약 확인 게이트 · 설득 탄약 4턴 보기 칩 인터뷰 · Step 0 `campaign_core_context` 표준 스키마 (`Backend_Proxy.gs` · `engines/RagInterviewEngine.js` · `InterviewBot.html` · `LandingBuilder.html` · `tests/test_v90_link_scan_summary_gate_and_persuasion_interview.js`)
+- **동기화 일자:** 2026-12-25 (`Sheet_ControlTower_Magnifier.gs`, `Proposal.html` 2개 파일 `git diff ea1c976` 0바이트 무변경 잠금 엄수 · 조종석 UI 배지 `V9.0` 및 `&v=9.0` 캐시 버스터 동기화)
+- **핵심 구현 내역 (5대 과제 완결):**
+  1. **Step 0 표준 공통 핵심 맥락(`campaign_core_context`) 스키마 & 정규화 빌더 (`engines/RagInterviewEngine.js`, `InterviewBot.html`):**
+     - `Consult.buildCampaignCoreContext()` / `Consult.normalizeCampaignCoreContext()` 구현 및 기존 `gmt-hitl-v5.2` 페이로드와 100% 하위 호환 직렬화(`master.campaign_core_context` 및 `master.meta.campaign_core_context` 동시 탑재).
+     - 11대 표준 필드 정규화: `track_type`(`webinar_event`|`consult_visit`|`direct_offer`|`care_referral`), `event_datetime`(`YYYY-MM-DD HH:mm`, `webinar_event` 필수 / 그 외 `''`), `needs_phone_call`(`boolean`, 유선 해피콜 필요 시에만 신청폼 PHONE 문항 활성화), `lead_magnet`, `core_offer`(`{ name, price_band, summary }`), `qualifying_question`(`sheet_field: 'my.고민유형'`, `sheet_var: '#{@my.고민유형}'`, **`fallback_text <= 20자` 자동 트리밍 강제**), `objections_top2`(최대 2개), `trust_assets`(`youtube`|`review_blog`|`kakao_coupon`|`chat_consult`), `closing_trigger`(`{ type, label, deadline_note }`), `standard_tags`(7종 표준 태그), `visual_assets`(브랜드 로고 + 1·3·4단 실사 사진 슬롯 + `carousel_recycle_pool`), `alimtalk_template_mode`(`unset_draft`|`public_paste`|`pro_logo_header`|`pro_custom_new`, 초기 `'unset_draft'`).
+  2. **경량 URL 스캔 액션(`scanReferenceUrl`) 및 SSRF·토큰·UTF-8 방어 (`Backend_Proxy.gs`):**
+     - 기존 액션 라우터·보안 가드·레이트 리밋·`version: "V8.3-0"`·`gemini-3.8-flash`·`test_v83` 검증 항목 100% 무훼손 상태에서 `doPost`/`doGet`에 `action === "scanReferenceUrl"` 최소 범위 증축.
+     - **SSRF 가드(`validateAndNormalizeScanUrl_`, `isBlockedPrivateIpOrHost_`):** `http/https` 및 표준 포트(80/443)만 허용하고 `localhost`, `127.*`, `10.*`, `192.168.*`, `172.16~31.*`, `169.254.*`, `metadata.google.internal`, 내부 도메인, IPv6/8진/16진 우회, `file://` 등을 `code: "SSRF_BLOCKED"`로 즉시 차단(`UrlFetchApp.fetch` 호출 0회).
+     - **플랫폼별 경량 추출기(`extractLightweightPageContext_`):** 네이버 블로그 데스크톱 URL ➔ `https://m.blog.naver.com/{id}/{logNo}` 정규화 + `.se-main-container` 추출, 유튜브 영상 스트림 미읽기 원칙으로 제목·채널명·더보기란(`shortDescription`/oEmbed 보조)만 추출, 일반 웹 `<script>/<style>/<noscript>/<svg>/<nav>/<footer>` 제거 및 `.getContentText("UTF-8")` 강제.
+     - **토큰 하드 컷팅 & 부실 콘텐츠 판별:** `bodySnippet` 최대 `MAX_SCAN_CHARS = 2000`자 하드 컷팅, 중복 제거 유효 텍스트 `80자 미만`·인스타그램 로그인 벽·페치 실패 시 `isThinContent: true` 명시 반환.
+  3. **오독 방지 「3줄 요약 브리핑 & 확인·수정 게이트」 & 원문 즉시 폐기 토큰 다이어트 (`InterviewBot.html`, `engines/RagInterviewEngine.js`):**
+     - `isThinContent: true` 또는 페치 실패 시 허위 요약 카드 노출을 원천 차단하고, 제목 확인 범위까지만 솔직히 안내하는 `#ib-thin-link-fallback` 1줄 보충 입력 UI로 전환.
+     - 충분한 텍스트 추출 시 `#ib-link-summary-gate` 3줄 요약 카드(① 파악한 업종·주제 · ② 주요 타깃 고객 · ③ 추천 세일즈 트랙)를 렌더링하고, `[⭕ 맞아요, 이대로 진행]`(`#btn-ib-summary-confirm`) · `[✏️ 내용 일부 수정]`(`#btn-ib-summary-edit`) · `[🔄 링크 무시하고 직접 입력]`(`#btn-ib-summary-reset`) 중 선택 전까지 후속 진행 게이트를 잠금.
+     - 확정 클릭 즉시 2,000자 원문(`rawBodySnippet`)을 `ST.v90.linkScanResult`, `ST.phaseAHistory`, `ST.brainDumpText`, `ST.rawInterviewLog`에서 완전 폐기하고 5줄 이내 `confirmedScanSummary`만 유지.
+  4. **기존 로고·단별 사진 수집 보존 + 상단 실시간 조립 바(`#ib-strategy-assembly-bar`) + 「설득 탄약 4턴 보기 칩 인터뷰」 & 4단계 미리보기 직결 (`InterviewBot.html`):**
+     - 상단 `#ib-strategy-assembly-bar`(`1. 트랙·일정 → 2. 미끼↔본상품 → 3. 신청폼 분기 → 4. 72시간 클로징`) 실시간 진행 표시.
+     - 전문 용어 배제 원탭 4턴 인터뷰: **턴 A**(고관여 3트랙·날짜/시간 피커·해피콜 토글 vs 비주력 긴급출동·동네 매장 거절 없는 `care_referral` 사후관리·소개 3통 역제안) ➔ **턴 B**(무료 미끼 ↔ 유료 본상품·가격대 칩 + AI 추천 신청폼 1문항 채택/수정 및 `<= 20자` `fallback_text` 바인딩) ➔ **턴 C**(결제 직전 반론 TOP 2 + 4종 신뢰 자산 멀티 체크 및 선택 링크) ➔ **턴 D**(72시간 마감 명분/재방문 쿠폰 + 기존 브랜드 로고 & 1·3·4단 실사 사진 업로드 직결).
+     - 완료 즉시 `campaign_core_context`가 주입된 마스터 JSON을 생성해 `유입(썸네일) → 신청페이지 → 신청폼 → 메시지 시리즈` 4단계 미리보기(`#stage-self-edit`)로 무결점 진입.
+  5. **헤드리스 크롬 실측 테스트(`test_v90`) & 전 33개 회귀 스위트 100% 통과:**
+     - `tests/test_v90_link_scan_summary_gate_and_persuasion_interview.js` 정적·VM·모바일(`390×780`) 헤드리스 크롬 CDP 실측 **23/23 PASS** 달성.
+     - `git diff ea1c976 -- Sheet_ControlTower_Magnifier.gs Proposal.html` 0바이트, `.gs` 백틱 0건, 금지어 0건, 공개 API 키 0건, `gemini-3.8-flash` 유지, `test_v54`~`test_v90` 전 **33개 스위트 33 PASS / 0 FAIL** 달성.

@@ -732,7 +732,7 @@ async function run() {
   ];
   for (const g of gitCandidates) {
     try {
-      const diffOut = execFileSync(g, ['diff', 'be1b567', '--', 'Backend_Proxy.gs', 'Sheet_ControlTower_Magnifier.gs', 'Proposal.html'], { cwd: ROOT, encoding: 'utf8' });
+      const diffOut = (execFileSync(g, ['diff', 'be1b567', 'ea1c976', '--', 'Backend_Proxy.gs'], { cwd: ROOT, encoding: 'utf8' }) + execFileSync(g, ['diff', 'be1b567', '--', 'Sheet_ControlTower_Magnifier.gs', 'Proposal.html'], { cwd: ROOT, encoding: 'utf8' }));
       lockedDiffLen = diffOut.length;
       break;
     } catch (e) {}
@@ -746,8 +746,8 @@ async function run() {
     'Default AI model remains gemini-3.8-flash with 0 deprecated text models'
   );
   assert(
-    lbHtml.includes('고마워톡 조종석 <small>V8.9</small>') &&
-    lbHtml.includes('🚀 V8.9 375px 실물 미리보기'),
+    lbHtml.includes('고마워톡 조종석 <small>V9.0</small>') &&
+    lbHtml.includes('🚀 V9.0 375px 실물 미리보기'),
     'LandingBuilder.html cockpit version badge & hint synced to V8.5'
   );
   let syntaxOk = true;

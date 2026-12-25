@@ -656,11 +656,11 @@ async function run() {
   // [4] InterviewBot.html V8.1 4-Step Simulator & Pin-to-Edit UX
   // ──────────────────────────────────────────────────────────────────────────
   logs.push('\n[4] InterviewBot.html V8.1 4-Step Simulator & Real Mirror Bridge');
-  assert(botHtml.includes('value="step1_inflow">① 고객 유입 (썸네일·링크·QR)</option>') &&
-         botHtml.includes('value="step2_landing">② 신청페이지</option>') &&
-         botHtml.includes('value="step3_form" id="pe-opt-step3-form">③ 신청폼</option>') &&
-         botHtml.includes('value="step4_series">④ 메시지 시리즈</option>'),
-    'InterviewBot.html mounts all 4 customer journey steps inside #pe-tab-select (① ~ ④)');
+  assert(botHtml.includes('value="step1_inflow">유입(썸네일)</option>') &&
+         botHtml.includes('value="step2_landing">신청페이지</option>') &&
+         botHtml.includes('value="step3_form" id="pe-opt-step3-form">신청폼</option>') &&
+         botHtml.includes('value="step4_series">메시지 시리즈</option>'),
+    'InterviewBot.html mounts all 4 customer journey steps inside #pe-tab-select (유입(썸네일) → 메시지 시리즈)');
 
   // Check default Step 1 Inflow + Step 2 Landing mirror bridge on sbEdit
   assert(sbEdit.elMap['pe-step-inflow'].hidden === false && sbEdit.elMap['pe-edit-tab1'].hidden === true,
@@ -670,8 +670,8 @@ async function run() {
     'Step 2 (② 신청페이지) displays real mirror preview pane');
   assert(!botHtml.includes('id="pe-tab1-meta-summary"') && !botHtml.includes('class="pe-t1-meta-card"'),
     'V6.5 removes duplicate Tab 1 top summary metadata card for direct real preview');
-  assert(sbEdit.iframeEl.getAttribute('src') === 'LandingBuilder.html?embed=partner_preview&landingOnly=1&v=8.8',
-    'Step 2 Preview mounts LandingBuilder.html?embed=partner_preview&landingOnly=1&v=8.8 mirror iframe');
+  assert(sbEdit.iframeEl.getAttribute('src') === 'LandingBuilder.html?embed=partner_preview&landingOnly=1&v=8.9',
+    'Step 2 Preview mounts LandingBuilder.html?embed=partner_preview&landingOnly=1&v=8.9 mirror iframe');
 
   // Cross-origin READY/HEIGHT ignored by InterviewBot
   sbEdit.iframePosted.length = 0;

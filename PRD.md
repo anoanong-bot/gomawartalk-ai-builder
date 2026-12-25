@@ -2237,3 +2237,27 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
   3. **헤드리스 크롬 모바일 에뮬레이션 실측 테스트(`test_v88`) & 전 31개 스위트 100% 통과:**
      - `tests/test_v88_top_flush_fullscreen_and_mobile_keyboard_dock.js` 모바일 에뮬레이션(`390×780`, `mobile: true` ➔ 키보드 오픈 `390×410`) 실측 **16/16 PASS** (`②`·`③`·`④` `top=0px, left=0px, width=390px`, 오버레이 서랍 토글·자동 닫힘, 키보드 전 `bottom=780px <= 780`, 키보드 후 `bottom=410px <= 410` & `targetScreen=[206..264]px` & `gap=18.8px` & 실시간 타이핑 반영).
      - 잠금 3파일 `git diff 67b2c66` 0바이트, 금지어 0건, 공개 API 키 0건, `test_v54`~`test_v88` 전 **31개 스위트 0 FAIL** 달성.
+
+
+## Section 75 — V8.9 실기 UX 피드백 4건 정밀 개편 패치 (`InterviewBot.html` · `LandingBuilder.html` · `tests/test_v89_arrow_flow_autohide_header_dirty_switch_and_form_dim.js`)
+- **동기화 일자:** 2026-12-25 (프론트엔드 단독 UX 정밀 개편 패치: `Backend_Proxy.gs` · `Sheet_ControlTower_Magnifier.gs` · `Proposal.html` 3개 파일 `git diff b505471` 0바이트 무변경 잠금 엄수 · 조종석 UI 배지 `V8.9` 및 `&v=8.9` 캐시 버스터 동기화)
+- **핵심 구현 내역 (5대 과제 완결):**
+  1. **4단계 화살표 여정 표기 — `유입(썸네일) → 신청페이지 → 신청폼 → 메시지 시리즈` (`InterviewBot.html`):**
+     - 파트너 미리보기·수정 전 구간 4단계 명칭을 `유입(썸네일)` · `신청페이지` · `신청폼` · `메시지 시리즈`로 통일(`#pe-tab-select`의 `option.value`인 `step1_inflow`~`step4_series` 하위 호환 100% 보존, 0문항 시 `신청폼 (미사용 · 1초 접수)` 유지).
+     - 상단 오버레이 서랍(`#pe-top-chrome-drawer`) 내부에 가로 화살표 스텝퍼(`#pe-flow-arrow-stepper`: `[유입(썸네일)] → [신청페이지] → [신청폼] → [메시지 시리즈]`, 현재 단계 진한 활성 캡슐, 원탭 즉시 전환 + 서랍 자동 닫힘 + `#pe-tab-select` 양방향 동기화) 신설.
+     - 첫 단계 `유입(썸네일)` 최상단(`Y = 0px`, 가상 링크 바 바로 위)에 슬림 1줄 화살표 흐름 바(`#pe-inflow-flow-bar`) 배치(`신청페이지`·`신청폼`·`메시지 시리즈`에서는 `Y = 0px` 풀화면 유지를 위해 자동 숨김).
+     - 좌하단 플로팅 메뉴 버블(`#btn-pe-floating-menu-pill`) 텍스트를 `☰ 1/4 유입(썸네일) ▾` ~ `☰ 4/4 메시지 시리즈 ▾`(운영자 읽기 모드 시 `🔒` 병기)으로 고도화해 현재 진행 맥락을 상시 직관 표기.
+  2. **`신청페이지` 스크롤 방향 연동 스마트 타이틀 바 — 내리면 숨김 · 올리면 복귀 (`InterviewBot.html`):**
+     - `step2_landing` 활성 시 `.pe-unified-app-header`를 `#pe-unified-phone-frame` 상단 오버레이(`position: absolute; top: 0; left: 0; right: 0; height: 48px; z-index: 35; transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform;`)로 배치하고 `.pe-phone-scroll-viewport`에 `padding-top: 48px`을 적용해 리플로우·떨림을 원천 차단.
+     - `handlePhoneViewportSmartHeaderScroll()`: 아래로 스크롤(`deltaY > 6 && scrollTop > 48`) 시 `.is-scroll-hidden`(`transform: translateY(-100%)`)으로 헤더를 숨겨 본문이 `Y = 0px`까지 꽉 차게 노출, 위로 스크롤(`deltaY < -6`)하거나 최상단 부근(`scrollTop <= 12`) 도달 시 즉시 복귀.
+     - `alignTargetRightAboveToast()` 등 코드 기반 스크롤에는 `PE_SMART_HEADER_STATE.programmaticScrollUntil` 타임스탬프 가드를 적용해 헤더 토글 충돌 방지, `신청폼`(`step3_form`) 전환 시 `.is-scroll-hidden`을 항상 해제해 딤 타이틀 바 `Y = 0px` 고정 보장.
+  3. **수정 토스트(`#pe-live-field-dock`) 원클릭 타겟 전환 + 자동 반영 & `[되돌리기]` 알림 + `변경 없음` 상태 명확화 (`InterviewBot.html`, `LandingBuilder.html`):**
+     - 토스트 오픈 시 진입 시점 문자열 `dockSessionInitialValue` 기록: 미변경(`currentValue === dockSessionInitialValue`) 시 좌측 `#pe-dock-status-badge`를 중립 회색 **`수정 전`**, 우측 `#btn-pe-dock-apply`를 연회색 **`변경 없음`**(`.is-clean-noop`)으로 표기(클릭 시 가짜 칩 생성 없이 토스트 종료 + 1.5초 `"변경된 내용이 없습니다"` 안내); 1글자라도 달라지면 즉시 파란 **`● 수정됨`** / **`적용`**으로 전환(되돌리면 즉시 `수정 전`/`변경 없음` 복귀).
+     - 입력창 `blur` 시 이전 타겟으로 스크롤을 되돌리던 `scheduleVisualViewportRealign()` 호출 제거 및 `pointerdown` 타겟 전환 가드(`switchingTargetUntil`) 적용으로 Key A ➔ Key B 전환을 **단 1회 클릭**으로 완결(Clean 시 무확인 즉시 전환, Dirty 시 Key A 자동 반영·번호 칩 생성 + 직전 스냅샷 저장 + Key B 즉시 오픈·정렬).
+     - 자동 반영 직후 프레임 상단(`top: 54px; z-index: 80;`) 슬림 스낵바(`#pe-auto-apply-snackbar`)를 3.5초 노출(`✓ '{항목명}' 자동 반영됨` + **`[되돌리기]`**). `[되돌리기]` 클릭 시 현재 열려 있는 Key B 편집을 방해하지 않은 채 Key A의 DOM/iframe 값과 번호 칩만 직전 값(`prevValue`)으로 즉시 원복. 빈 화면(`GMT_PARTNER_INLINE_BLANK_TAP`/부모 빈 영역) 또는 `↩ 체험 화면` 이탈 시에도 동일하게 Clean 조용히 닫기 / Dirty 자동 반영 + `[되돌리기]` 스낵바 적용.
+  4. **`신청폼` 실제 고마워톡(`test II`) 반투명 딤 타이틀 바 & 모달 상단 전용 `✕` 바 정밀 고증 (`InterviewBot.html`):**
+     - `.pe-unified-app-header.is-form-dimmed`의 불투명 진회색(`#7A7E85`)·흰 글씨 반전을 폐지하고 원래 흰색 헤더(`#FFFFFF`, 원형 컬러 로고, `#0F172A` 브랜드명, 프로필 아이콘) 위에 반투명 블랙 딤 오버레이(`::after`, `rgba(0, 0, 0, 0.45)`, `z-index: 3`)를 덮어 자연스럽게 비치도록 구현.
+     - 바로 아래 `.pe-form-dim-stage.is-fullbleed-form`에 동일한 `rgba(0, 0, 0, 0.45)` 배경을 깔고 흰색 신청폼 시트에 미세 라운드(`border-radius: 10px 10px 0 0; overflow: hidden;`)를 적용, 폼 제목 옆 `✕`를 분리하여 최상단 전용 닫기 바(`.pe-form-modal-topbar`, `height: 44px; background: #FAFAFA;`) 우측 단독 `#btn-pe-form-top-close`(`✕`)와 아래 분리된 `21px` ExtraBold 폼 제목 ➔ 안내문 ➔ 빨간 `* 표시는 필수 질문임` ➔ 구분선 ➔ 라디오 문항 ➔ 약관 ➔ 하단 `취소`/`제출하기` 레이아웃 완성.
+  5. **헤드리스 크롬 실측 테스트(`test_v89`) & 전 32개 회귀 스위트 100% 통과:**
+     - `tests/test_v89_arrow_flow_autohide_header_dirty_switch_and_form_dim.js` 모바일 에뮬레이션(`390×780`) 실측 **15/15 PASS** (① 화살표 스텝퍼·유입 상단 바·`1/4..4/4` 버블 동기화, ② `scrollTop=0 -> 220 -> 140` 스마트 헤더 숨김/복귀, ③ `수정 전`/`변경 없음` 무칩 종료 및 Clean 1클릭 전환, ④ Dirty 1클릭 자동 반영·번호 칩 생성·`#pe-auto-apply-snackbar` `[되돌리기]` Key B 원복 + Key C 유지, ⑤ `신청폼` `#FFFFFF`+`::after rgba(0,0,0,0.45)` 딤 헤더·`10px` 라운드·`44px #FAFAFA` 전용 `✕` 상단 바·분리 제목 검증).
+     - 잠금 3파일 `git diff b505471` 0바이트, 금지어 0건, 공개 API 키 0건, `test_v54`~`test_v89` 전 **32개 스위트 0 FAIL** 달성.

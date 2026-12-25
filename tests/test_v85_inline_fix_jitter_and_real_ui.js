@@ -746,8 +746,8 @@ async function run() {
     'Default AI model remains gemini-3.8-flash with 0 deprecated text models'
   );
   assert(
-    lbHtml.includes('고마워톡 조종석 <small>V8.8</small>') &&
-    lbHtml.includes('🚀 V8.8 375px 실물 미리보기'),
+    lbHtml.includes('고마워톡 조종석 <small>V8.9</small>') &&
+    lbHtml.includes('🚀 V8.9 375px 실물 미리보기'),
     'LandingBuilder.html cockpit version badge & hint synced to V8.5'
   );
   let syntaxOk = true;
@@ -974,7 +974,7 @@ async function run() {
     bot.getEl('#pe-unified-app-header').classList.contains('is-form-dimmed') &&
     formHtml.includes('pe-form-dim-stage is-fullbleed-form') &&
     !formHtml.includes('pe-form-bg-preview') &&
-    formHtml.includes('id="btn-pe-form-close"') &&
+    formHtml.includes('id="btn-pe-form-top-close"') &&
     formHtml.includes('data-pe-key="form.form_title"') &&
     formHtml.includes('* 표시는 필수 질문임') &&
     formHtml.includes('class="pe-radio-circle"') &&
@@ -982,11 +982,11 @@ async function run() {
     formHtml.includes('모두 동의') &&
     formHtml.includes('개인정보 수집 및 이용동의') &&
     bot.getEl('#pe-form-sticky-foot').hidden === false,
-    'Step ③ renders dimmed top brand header + full-width 0-margin white form + circular radios + purple [필수] terms + sticky 취소/제출하기'
+    'Step ③ renders dimmed top brand header + rounded topbar form + circular radios + purple [필수] terms + sticky 취소/제출하기'
   );
   assert(
-    /\.pe-native-form-modal\s*\{[^}]*border-radius:\s*0;/s.test(botHtml) &&
-    /\.pe-native-form-title\s*\{[^}]*font-size:\s*20px;[^}]*font-weight:\s*800;/s.test(botHtml) &&
+    /\.pe-native-form-modal\s*\{[^}]*border-radius:\s*10px 10px 0 0;/s.test(botHtml) &&
+    /\.pe-native-form-title\s*\{[^}]*font-size:\s*21px;[^}]*font-weight:\s*800;/s.test(botHtml) &&
     /\.pe-native-form-req\s*\{[^}]*color:\s*#EF4444;/s.test(botHtml) &&
     /\.pe-native-q-opt\s*\{[^}]*border:\s*none;[^}]*background:\s*transparent;/s.test(botHtml) &&
     /\.pe-native-btn-cancel\s*\{[^}]*background:\s*#ECEEF2;/s.test(botHtml) &&

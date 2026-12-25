@@ -1,21 +1,26 @@
-# Handoff — V8.8 Completed (2026-12-24)
+# Handoff — V8.9 Completed (2026-12-25)
 
 ## [완료된 기능]
-- **V8.8 프론트엔드 단독 모바일 풀스크린·키보드 대응 패치 완료** (`Backend_Proxy.gs`, `Sheet_ControlTower_Magnifier.gs`, `Proposal.html` 3개 파일 `git diff 67b2c66` 0바이트 무변경 잠금 엄수 · 조종석 UI 배지 `V8.8` 동기화):
-  1. **인터넷 주소창 바로 아래(`top: 0px`) 풀화면 밀착 — `② 신청페이지` · `③ 신청폼` · `④ 메시지 시리즈` 공통 (`InterviewBot.html`, `LandingBuilder.html`):**
-     - 상단 4줄 크롬(`#kgm-chat-header`, `#pe-admin-preview-banner`, `#pe-team-actor-bar`, `#pe-top-control-bar`)을 수직 플렉스 흐름에서 분리해 `position: fixed; z-index: 90;` 오버레이 서랍(`#pe-top-chrome-drawer` + 반투명 딤 `#pe-top-chrome-backdrop`)으로 수납(기존 DOM ID·`hidden` 속성·이벤트 호환성 100% 유지).
-     - 좌하단 플로팅 단계·메뉴 버블(`#btn-pe-floating-menu-pill`: `☰ ② 신청페이지 ▾`, 운영자 모드 시 `🔒` 병기) 추가 — 클릭 시 서랍 오픈, 4단계 원탭 전환·`← 처음으로`·`↻ 처음부터`·작업 이력 조작 가능, 단계 선택/딤 터치 시 자동 닫힘.
-     - 모바일(`<= 768px`) '폰 안의 미니 폰 목업' 제거(`width: 100%; height: 100%; border-radius: 0; border: none;`), 수정 모드 빨간 베젤을 레이아웃 무축소 인셋 오버레이(`.pe-edit-red-bezel-overlay`, `z-index: 65`)로 구현.
-     - `② 신청페이지`(흰색 브랜드 바), `③ 신청폼`(회색 딤 브랜드 바), `④ 메시지 시리즈`(카카오톡 채팅방 헤더 `.pe-series-kk-head`, 타임라인 바를 채팅방 내부 채널추가 바 아래 슬림 서브바로 통합) 3개 화면 모두 `top=0px, left=0px, width=390px` 풀화면 밀착(`&v=8.8` 캐시 버스터 적용).
-  2. **모바일 가상 키보드 오픈 시 수정 토스트(`#pe-live-field-dock`) 가림 & 버튼 잘림 근본 해결 (`InterviewBot.html`):**
-     - `<meta name="viewport">` `interactive-widget=resizes-content` + `syncSelfEditVisualViewport()`로 `window.visualViewport`(`resize`·`scroll`)·`window.resize`·입력창 `focus`/`blur`(0ms + 80ms + 220ms + 380ms)마다 `#stage-self-edit`의 `top`/`height`를 가시 뷰포트에 실시간 동기화.
-     - `#pe-live-field-dock` 슬림 헤더형 개편(총 높이 ~127px): 상단 1줄 헤더 우측에 `[삭제]`·`[취소]`·`[적용]` 버튼 직결 배치로 버튼 잘림 0%, 입력창 `font-size: 16px !important`로 iOS 자동 줌 방지.
-     - `.pe-phone-scroll-viewport` 유연 수축(`flex: 1 1 0%; min-height: 60px;`, 240px 스크롤 여백을 `::after` 가상 요소로 분리) + `visualViewport` 높이 변화 시 `alignTargetRightAboveToast()` 자동 재실행으로 키보드 위 축소 화면(`390×410`)에서도 수정 타겟과 토스트 입력창·버튼이 동시에 또렷이 노출.
-  3. **모바일 에뮬레이션 헤드리스 크롬 실측 테스트(`test_v88`) & 전 31개 스위트 100% 통과:**
-     - `tests/test_v88_top_flush_fullscreen_and_mobile_keyboard_dock.js` **16/16 PASS** (`390×780` ➔ 키보드 `390×410` 실측: `top=0px`, `width=390px`, `dockBottom=410px <= 410`, `gap=18.8px`, 실시간 타이핑 반영).
-     - 잠금 3파일 `git diff 67b2c66` 0바이트, 금지어 0건, 공개 API 키 0건, `test_v54`~`test_v88` 전 **31개 스위트 0 FAIL**, `PRD.md`(Section 74) 및 `HANDOFF_NEXT_SESSION.md` 동기화 완료.
+- **V8.9 프론트엔드 단독 실기 UX 피드백 4건 정밀 개편 패치 완료** (`Backend_Proxy.gs`, `Sheet_ControlTower_Magnifier.gs`, `Proposal.html` 3개 파일 `git diff b505471` 0바이트 무변경 잠금 엄수 · 조종석 UI 배지 `V8.9` 및 `&v=8.9` 캐시 버스터 동기화):
+  1. **4단계 화살표 여정 표기 — `유입(썸네일) → 신청페이지 → 신청폼 → 메시지 시리즈` (`InterviewBot.html`):**
+     - 전 구간 4단계 명칭을 `유입(썸네일)`, `신청페이지`, `신청폼`, `메시지 시리즈`로 통일(`#pe-tab-select`의 `option.value` 하위 호환 유지).
+     - 상단 서랍(`#pe-top-chrome-drawer`) 내부 가로 화살표 스텝퍼(`#pe-flow-arrow-stepper`) 신설 + `유입(썸네일)` 최상단(`Y = 0px`) 슬림 화살표 바(`#pe-inflow-flow-bar`) 배치(`신청페이지`·`신청폼`·`메시지 시리즈`에서는 자동 숨김).
+     - 좌하단 플로팅 메뉴 버블(`#btn-pe-floating-menu-pill`)을 `☰ 1/4 유입(썸네일) ▾` ~ `☰ 4/4 메시지 시리즈 ▾`(운영자 모드 `🔒` 병기)로 고도화.
+  2. **`신청페이지` 스크롤 방향 연동 스마트 타이틀 바 (`InterviewBot.html`):**
+     - `step2_landing`에서 `.pe-unified-app-header`를 상단 오버레이(`position: absolute; top: 0; height: 48px; z-index: 35; transition: transform 0.22s;`) + `.pe-phone-scroll-viewport` `padding-top: 48px` 구조로 전환(리플로우 0).
+     - 아래로 스크롤(`deltaY > 6 && scrollTop > 48`) 시 `.is-scroll-hidden`(`translateY(-100%)`) 숨김, 위로 스크롤(`deltaY < -6`) 또는 최상단(`scrollTop <= 12`) 복귀, 프로그래매틱 스크롤 가드(`programmaticScrollUntil`) 및 `신청폼` 전환 시 자동 해제 적용.
+  3. **수정 토스트(`#pe-live-field-dock`) 원클릭 타겟 전환 + 자동 반영 & `[되돌리기]` 알림 + `변경 없음` 상태 명확화 (`InterviewBot.html`, `LandingBuilder.html`):**
+     - 진입 시점 문자열 `dockSessionInitialValue` 기준 실시간 상태 표시: 미변경 시 `수정 전` + 연회색 `변경 없음`(`.is-clean-noop`, 클릭 시 무칩 종료 + 1.5초 `"변경된 내용이 없습니다"` 안내), 1글자 변경 즉시 파란 `● 수정됨` + `적용` 활성화.
+     - 입력창 `blur` 스크롤 스냅백 제거 및 `pointerdown` 전환 가드(`switchingTargetUntil`) 적용으로 단 1회 클릭 즉시 타겟 전환(Clean 조용히 전환, Dirty 자동 반영 + 번호 칩 생성 + `#pe-auto-apply-snackbar` 3.5초 노출).
+     - 스낵바 `[되돌리기]`(`#btn-pe-auto-apply-undo`) 클릭 시 현재 열린 타겟 편집을 유지한 채 직전 항목의 DOM/iframe 값과 번호 칩만 원복; 빈 화면(`GMT_PARTNER_INLINE_BLANK_TAP`)·`↩ 체험 화면` 이탈 시에도 동일 정책 적용.
+  4. **`신청폼` 실제 고마워톡(`test II`) 반투명 딤 타이틀 바 & 모달 상단 전용 `✕` 바 정밀 고증 (`InterviewBot.html`):**
+     - 불투명 회색 헤더 제거 ➔ 원래 흰색 헤더(`#FFFFFF`, 원형 로고, `#0F172A` 브랜드명) + 반투명 블랙 딤(`::after rgba(0, 0, 0, 0.45)`) 오버레이 구현.
+     - 동일한 딤 배경 위 미세 라운드(`10px 10px 0 0`) 흰색 신청폼 시트 + 전용 닫기 바(`.pe-form-modal-topbar`, `44px`, `#FAFAFA`, 우측 단독 `#btn-pe-form-top-close` `✕`) + 아래 분리된 `21px` ExtraBold 폼 제목 레이아웃 고증.
+  5. **헤드리스 크롬 실측 테스트(`test_v89`) & 전 32개 회귀 스위트 100% 통과:**
+     - `tests/test_v89_arrow_flow_autohide_header_dirty_switch_and_form_dim.js` **15/15 PASS** (`390×780` 모바일 에뮬레이션 5대 항목 실측 검증).
+     - 잠금 3파일 `git diff b505471` 0바이트, 금지어 0건, 공개 API 키 0건, `test_v54`~`test_v89` 전 **32개 스위트 0 FAIL**, `PRD.md`(Section 75) 및 `HANDOFF_NEXT_SESSION.md` 동기화 완료.
 
 ## [다음 세션 체크리스트]
-- [ ] GitHub `Push origin` 배포 (V8.8 커밋 포함 반영)
-- [ ] 실제 스마트폰(Android Chrome / iOS Safari / 카카오톡 인앱) 실기에서 ① 주소창 바로 아래 `Y=0px` 풀화면(`② 신청페이지`·`③ 신청폼`·`④ 메시지 시리즈`), ② 좌하단 메뉴 버블(`☰`) 서랍 토글, ③ 가상 키보드 오픈 시 슬림 수정 토스트(`[취소]`/`[적용]`) + 수정 타겟 동시 노출 최종 육안 검수
+- [ ] GitHub `Push origin` 배포 (V8.9 커밋 포함 반영)
+- [ ] 실제 스마트폰(Android Chrome / iOS Safari / 카카오톡 인앱) 실기에서 ① 4단계 화살표 스텝퍼 & 좌하단 `☰ N/4` 버블, ② `신청페이지` 스크롤 내림/올림 스마트 타이틀 바, ③ 수정 토스트 `변경 없음`/`● 수정됨` 및 1클릭 전환 + `[되돌리기]` 스낵바, ④ `신청폼` 반투명 딤 헤더 & 상단 전용 `✕` 바 최종 육안 검수
 - [ ] Google Apps Script 웹앱 편집기에 `Backend_Proxy.gs`(V8.3-0) 코드 반영 및 새 배포 업데이트 (`doGet?action=ping` → `version: "V8.3-0"` 확인)

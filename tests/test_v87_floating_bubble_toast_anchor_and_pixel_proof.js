@@ -4,7 +4,7 @@
  * V8.7 Frontend-Only Complete Repair — Real Headless Chrome CDP Pixel & Coordinate Verification Suite
  * ---------------------------------------------------------------------------
  * [0] Static Integrity: Locked 3 Files 0-Byte Diff (vs b0ecc96), Forbidden Words 0,
- *     API Key 0, Model gemini-3.8-flash, V8.7 Badge, &v=8.8 Cache Buster, V8 Syntax
+ *     API Key 0, Model gemini-3.8-flash, V8.7 Badge, &v=8.9 Cache Buster, V8 Syntax
  * [1] Real Headless Chrome (1280x800, HTTP server + Chrome CDP):
  *     ① Kakao share card real Page.captureScreenshot PNG pixel decode:
  *       bottom-left (left+3, bottom-3) & bottom-right (right-4, bottom-3) are non-white thumbnail pixels (90deg sharp)
@@ -379,14 +379,14 @@ async function waitForCondition(cdp, expr, timeoutMs) {
   assert(!/AIza[0-9A-Za-z_-]{20,}/.test(botHtml), 'InterviewBot.html has 0 hardcoded Gemini API keys');
   assert(botHtml.includes('gemini-3.8-flash') && lbHtml.includes('gemini-3.8-flash'), 'Default AI model gemini-3.8-flash preserved');
   assert(
-    lbHtml.includes('고마워톡 조종석 <small>V8.8</small>') &&
-    lbHtml.includes('🚀 V8.8 375px 실물 미리보기'),
+    lbHtml.includes('고마워톡 조종석 <small>V8.9</small>') &&
+    lbHtml.includes('🚀 V8.9 375px 실물 미리보기'),
     'LandingBuilder.html cockpit version badge synced to V8.7'
   );
   assert(
-    botHtml.includes('LandingBuilder.html?embed=partner_preview&landingOnly=1&v=8.8') &&
-    botHtml.includes('LandingBuilder.html?embed=partner_preview&thumbOnly=1&v=8.8'),
-    'Both preview iframe URLs in InterviewBot.html carry &v=8.8 cache buster'
+    botHtml.includes('LandingBuilder.html?embed=partner_preview&landingOnly=1&v=8.9') &&
+    botHtml.includes('LandingBuilder.html?embed=partner_preview&thumbOnly=1&v=8.9'),
+    'Both preview iframe URLs in InterviewBot.html carry &v=8.9 cache buster'
   );
   assert(
     botHtml.includes('id="btn-pe-floating-edit-bubble"') &&
@@ -530,8 +530,8 @@ async function waitForCondition(cdp, expr, timeoutMs) {
       };
     })()`);
     assert(
-      mounted && mounted.stage === 'self-edit' && mounted.step === 'step1_inflow' && mounted.thumbSrc.includes('&v=8.8'),
-      'Mounted #stage-self-edit on Step ① with thumbOnly=1&v=8.8 iframe'
+      mounted && mounted.stage === 'self-edit' && mounted.step === 'step1_inflow' && mounted.thumbSrc.includes('&v=8.9'),
+      'Mounted #stage-self-edit on Step ① with thumbOnly=1&v=8.9 iframe'
     );
 
     const thumbLoaded = await waitForCondition(cdp, `(() => {
@@ -591,7 +591,7 @@ async function waitForCondition(cdp, expr, timeoutMs) {
       const lc = f.contentDocument.getElementById('lc');
       return Boolean(lc && lc.querySelectorAll('[data-block-step]').length >= 5 && Math.round(f.getBoundingClientRect().height) > 1200);
     })()`, 12000);
-    assert(!!landingLoaded, 'Step ② landing iframe (#pe-landing-mirror-iframe&v=8.8) loaded with full 5-block height > 1200px');
+    assert(!!landingLoaded, 'Step ② landing iframe (#pe-landing-mirror-iframe&v=8.9) loaded with full 5-block height > 1200px');
     await sleep(200);
 
     const step2ScrollCheck = await cdp.eval(`(() => {
@@ -795,6 +795,7 @@ async function waitForCondition(cdp, expr, timeoutMs) {
       const footR = formFoot.getBoundingClientRect();
       const vpR = vp.getBoundingClientRect();
       const hStyle = getComputedStyle(header);
+      const hAfterStyle = getComputedStyle(header, '::after');
       const mStyle = getComputedStyle(modal);
       return {
         kakaoSheetOpen,
@@ -802,6 +803,7 @@ async function waitForCondition(cdp, expr, timeoutMs) {
         headerVisible: !header.hidden,
         hasDimmedClass: header.classList.contains('is-form-dimmed'),
         headerBg: hStyle.backgroundColor,
+        headerAfterBg: hAfterStyle.backgroundColor,
         headerTop: Math.round(hR.top),
         headerBottom: Math.round(hR.bottom),
         modalTop: Math.round(mR.top),
@@ -824,18 +826,19 @@ async function waitForCondition(cdp, expr, timeoutMs) {
       formTransitionCheck.step === 'step3_form' &&
       formTransitionCheck.headerVisible &&
       formTransitionCheck.hasDimmedClass &&
-      formTransitionCheck.headerBg !== 'rgb(255, 255, 255)' &&
+      formTransitionCheck.headerBg === 'rgb(255, 255, 255)' &&
+      formTransitionCheck.headerAfterBg === 'rgba(0, 0, 0, 0.45)' &&
       headerTopDelta <= 1 &&
       headerToModalGap <= 1 &&
       formTransitionCheck.modalBg === 'rgb(255, 255, 255)' &&
-      formTransitionCheck.modalRadiusTL === '0px' &&
-      formTransitionCheck.modalRadiusTR === '0px' &&
+      formTransitionCheck.modalRadiusTL === '10px' &&
+      formTransitionCheck.modalRadiusTR === '10px' &&
       formTransitionCheck.modalWidthDelta <= 2 &&
       formTransitionCheck.footVisible &&
       footBottomDelta <= 2 &&
       formTransitionCheck.cancelLabel === '취소' &&
       formTransitionCheck.submitLabel === '제출하기',
-      'Check ⑤ (Step ③ Form Flush Top & Dimmed Header): headerTopDelta=' + headerTopDelta + 'px, header->modal gap=' + headerToModalGap + 'px, dimmedBg=' + formTransitionCheck.headerBg + ', fullWidthDelta=' + formTransitionCheck.modalWidthDelta + 'px, sticky [취소]/[제출하기] bottomDelta=' + footBottomDelta + 'px'
+      'Check ⑤ (Step ③ Form Flush Top & Dimmed Header): headerTopDelta=' + headerTopDelta + 'px, header->modal gap=' + headerToModalGap + 'px, dimmedAfter=' + formTransitionCheck.headerAfterBg + ', fullWidthDelta=' + formTransitionCheck.modalWidthDelta + 'px, sticky [취소]/[제출하기] bottomDelta=' + footBottomDelta + 'px'
     );
   } finally {
     if (cdp) cdp.close();

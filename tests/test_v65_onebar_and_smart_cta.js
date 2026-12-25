@@ -670,8 +670,8 @@ async function run() {
   }
   assert(compiled, 'InterviewBot.html, LandingBuilder.html & RagInterviewEngine.js compile cleanly in V8');
   assert(
-    lbHtml.includes('고마워톡 조종석 <small>V8.8</small>') &&
-    lbHtml.includes('V8.8 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'),
+    lbHtml.includes('고마워톡 조종석 <small>V8.9</small>') &&
+    lbHtml.includes('V8.9 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링'),
     'LandingBuilder.html updates cockpit version badge and secondary hint to V8.4'
   );
 
@@ -762,11 +762,11 @@ async function run() {
   logs.push('\n[2] V8.1 Sticky 1-Row Control Bar (#pe-top-control-bar): 4-Step Dropdown + [↻ 처음부터]');
   assert(
     /\.pe-top-control-bar\s*\{[^}]*flex:\s*0 0 auto;/s.test(botHtml) &&
-    botHtml.includes('value="step1_inflow">① 고객 유입 (썸네일·링크·QR)</option>') &&
-    botHtml.includes('value="step2_landing">② 신청페이지</option>') &&
-    botHtml.includes('value="step3_form" id="pe-opt-step3-form">③ 신청폼</option>') &&
-    botHtml.includes('value="step4_series">④ 메시지 시리즈</option>'),
-    '#pe-top-control-bar is fixed (flex: 0 0 auto) with all 4 V8.7 <select id="pe-tab-select"> options'
+    botHtml.includes('value="step1_inflow">유입(썸네일)</option>') &&
+    botHtml.includes('value="step2_landing">신청페이지</option>') &&
+    botHtml.includes('value="step3_form" id="pe-opt-step3-form">신청폼</option>') &&
+    botHtml.includes('value="step4_series">메시지 시리즈</option>'),
+    '#pe-top-control-bar is fixed (flex: 0 0 auto) with all 4 V8.9 <select id="pe-tab-select"> options'
   );
   assert(
     !botHtml.includes('id="pe-mode-switch"') &&

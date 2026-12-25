@@ -4,7 +4,7 @@
  * V8.8 Mobile Top-Flush Fullscreen & Virtual Keyboard Dock Verification Suite
  * ---------------------------------------------------------------------------
  * [0] Static Integrity: Locked 3 Files 0-Byte Diff (vs 67b2c66), Forbidden Words 0,
- *     API Key 0, Model gemini-3.8-flash, V8.8 Badge, &v=8.8 Cache Buster,
+ *     API Key 0, Model gemini-3.8-flash, V8.8 Badge, &v=8.9 Cache Buster,
  *     interactive-widget=resizes-content, V8 Syntax
  * [1] Real Headless Chrome CDP Mobile Emulation (390x780, mobile: true -> Keyboard 390x410):
  *     ① ② 신청페이지 (white brand bar), ③ 신청폼 (dimmed brand bar), ④ 메시지 시리즈 (KakaoTalk header):
@@ -299,11 +299,11 @@ const FORBIDDEN = '\uB274\uC2A4\uB808\uD130';
 assert(!botHtml.includes(FORBIDDEN) && !lbHtml.includes(FORBIDDEN), 'Forbidden word 0 occurrences across InterviewBot.html & LandingBuilder.html');
 assert(!/AIzaSy[0-9A-Za-z_-]{20,}/.test(botHtml), 'No hardcoded public Gemini API key in InterviewBot.html');
 assert(botHtml.includes('interactive-widget=resizes-content'), 'Viewport meta includes interactive-widget=resizes-content');
-assert(lbHtml.includes('고마워톡 조종석 <small>V8.8</small>') && lbHtml.includes('🚀 V8.8 375px 실물 미리보기'), 'LandingBuilder.html cockpit badge synchronized to V8.8');
+assert(lbHtml.includes('고마워톡 조종석 <small>V8.9</small>') && lbHtml.includes('🚀 V8.9 375px 실물 미리보기'), 'LandingBuilder.html cockpit badge synchronized to V8.8');
 assert(
-  botHtml.includes('LandingBuilder.html?embed=partner_preview&landingOnly=1&v=8.8') &&
-  botHtml.includes('LandingBuilder.html?embed=partner_preview&thumbOnly=1&v=8.8'),
-  'InterviewBot.html cache buster updated to &v=8.8 for both landingOnly & thumbOnly'
+  botHtml.includes('LandingBuilder.html?embed=partner_preview&landingOnly=1&v=8.9') &&
+  botHtml.includes('LandingBuilder.html?embed=partner_preview&thumbOnly=1&v=8.9'),
+  'InterviewBot.html cache buster updated to &v=8.9 for both landingOnly & thumbOnly'
 );
 assert(
   botHtml.includes('id="pe-top-chrome-drawer"') &&
@@ -494,7 +494,7 @@ async function runMobileCdpVerification() {
       const lc = f.contentDocument.getElementById('lc');
       return Boolean(lc && lc.querySelectorAll('[data-block-step]').length >= 5 && Math.round(f.getBoundingClientRect().height) > 1200);
     })()`, 12000);
-    assert(!!landingLoaded, 'Step ② landing iframe (&v=8.8) loaded in mobile 390x780 viewport');
+    assert(!!landingLoaded, 'Step ② landing iframe (&v=8.9) loaded in mobile 390x780 viewport');
     await sleep(200);
 
     // ── Check ①: Top-Flush Fullscreen (top <= 1, left === 0, width === 390) on Steps ②, ③, ④ ──
@@ -512,8 +512,8 @@ async function runMobileCdpVerification() {
       };
     })()`);
     assert(
-      step2TopFlush.top <= 1 && step2TopFlush.left === 0 && step2TopFlush.width === 390 && !step2TopFlush.pillHidden && step2TopFlush.pillText.includes('🔒') && step2TopFlush.pillText.includes('② 신청페이지'),
-      'Check ①-A (Step ② 신청페이지): white brand header flush at top=' + step2TopFlush.top + 'px, left=' + step2TopFlush.left + 'px, width=' + step2TopFlush.width + 'px; menu pill="' + step2TopFlush.pillText + '"'
+      step2TopFlush.top <= 1 && step2TopFlush.left === 0 && step2TopFlush.width === 390 && !step2TopFlush.pillHidden && step2TopFlush.pillText.includes('🔒') && step2TopFlush.pillText.includes('2/4 신청페이지'),
+      'Check ①-A (Step 2/4 신청페이지): white brand header flush at top=' + step2TopFlush.top + 'px, left=' + step2TopFlush.left + 'px, width=' + step2TopFlush.width + 'px; menu pill="' + step2TopFlush.pillText + '"'
     );
 
     const step3TopFlush = await cdp.eval(`(() => {

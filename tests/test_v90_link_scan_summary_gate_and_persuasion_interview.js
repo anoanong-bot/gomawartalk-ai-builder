@@ -587,13 +587,15 @@ async function runCdpTests() {
       'Scenario A: [이 내용으로 시작하기 →] purges 2,000-char raw body everywhere, keeps <=5-line confirmed summary, opens Turn A & #ib-strategy-assembly-bar'
     );
 
-    // Scenario B: V10.4 Micro-Step 2 (Q2-1 Event Attendance + Q2-2 Offer/Price + Q2-3 Swipe Deck -> Step 3 -> Handoff)
+    // Scenario B: V10.5-1 4-Step Flow (Step 1 Event/Offer/Price -> Step 2 Benefit -> Step 3 Form -> Step 4 Strengths/Trust -> Handoff)
     const scenB = await cdp.eval(`(async () => {
       const st = window.BOT.state();
       st.channelLink = { admin_email_invited: true, admin_invite_email: 'we_actionlearn@naver.com', channel_search_id: 'v90_linked_test', linked_at: new Date().toISOString() };
       window.__GMT_TEST_MOCK_SUBMIT = true;
 
-      // Q2-1: Select event_attendance with explicit date & time -> click 다음
+      // Return to Step 1 to configure event_attendance, date/time, offer name, and price band
+      window.BOT.openV90PersuasionTurn(1, { isBackNav: true });
+      await new Promise(r => setTimeout(r, 60));
       const wbBtn = document.querySelector('#ib-step2-action-grid [data-ib-action="event_attendance"]');
       wbBtn.click();
       const dtWrapVisible = !document.getElementById('ib-turn-a-datetime-wrap').hidden;
@@ -601,28 +603,34 @@ async function runCdpTests() {
       document.getElementById('ib-turn-a-date').dispatchEvent(new Event('change'));
       document.getElementById('ib-turn-a-time').value = '20:00';
       document.getElementById('ib-turn-a-time').dispatchEvent(new Event('change'));
-      document.getElementById('btn-step2-q1-next').click();
-      await new Promise(r => setTimeout(r, 80));
+      document.getElementById('ib-turn-b-offer-name').value = '1:1 정책자금 컨설팅 패키지';
+      document.getElementById('ib-turn-b-offer-name').dispatchEvent(new Event('input'));
+      document.querySelector('#ib-turn-b-price-grid [data-ib-price="30~100만 원대"]').click();
+      document.getElementById('btn-confirm-link-summary').click();
+      await new Promise(r => setTimeout(r, 150));
 
       const asmStep2Active = document.querySelector('#ib-strategy-assembly-bar [data-assembly-step="2"]').classList.contains('is-active');
       const asmStep1Done = document.querySelector('#ib-strategy-assembly-bar [data-assembly-step="1"]').classList.contains('is-done');
 
-      // Q2-2: Offer name + fallback text + price chip (auto-advances to Q2-3)
-      document.getElementById('ib-turn-b-offer-name').value = '1:1 정책자금 컨설팅 패키지';
-      document.getElementById('ib-turn-b-offer-name').dispatchEvent(new Event('input'));
+      // Step 2: Custom free benefit -> [다음 →]
+      document.getElementById('ib-step2-custom-benefit-card').click();
+      document.getElementById('ib-v105-custom-benefit-input').value = '2027 정책자금 자가진단 체크리스트 PDF';
+      document.getElementById('ib-v105-custom-benefit-input').dispatchEvent(new Event('input'));
+      document.getElementById('btn-step2-next').click();
+      await new Promise(r => setTimeout(r, 120));
+
+      // Step 3: Qualifying fallback text trimming (>20 chars) -> [다음 →]
+      const editQBtn = document.getElementById('btn-step3-edit-qualify');
+      if (editQBtn) editQBtn.click();
       document.getElementById('ib-qualify-fallback-input').removeAttribute('maxlength');
       document.getElementById('ib-qualify-fallback-input').value = '스무글자를초과하는아주긴대체문구자동트리밍검증용문자열';
       document.getElementById('ib-qualify-fallback-input').dispatchEvent(new Event('input'));
-      document.querySelector('#ib-persuasion-turn-b [data-ib-price="30~100만 원대"]').click();
+      document.getElementById('btn-step3-next').click();
       await new Promise(r => setTimeout(r, 120));
 
-      // Q2-3: Free benefit swipe deck custom card -> auto-advances to STEP 3
-      document.getElementById('ib-swipe-custom-benefit-input').value = '2027 정책자금 자가진단 체크리스트 PDF';
-      document.getElementById('btn-swipe-select-custom').click();
-      await new Promise(r => setTimeout(r, 140));
-
-      // STEP 3/3: Aha Moment + Objections TOP 2 + Trust Assets + Brand Logo & Section Photo upload
-      document.querySelector('#ib-persuasion-turn-c [data-ib-obj="바빠서 못 따라갈까 봐"]').click();
+      // Step 4: Objections TOP 2 + Trust Assets + programmatic brandAssets compat check (zero visible logo UI in Steps 1~4)
+      const objBtns = document.querySelectorAll('#ib-turn-c-obj-grid [data-ib-obj]');
+      if (objBtns[1]) objBtns[1].click();
       document.querySelector('#ib-persuasion-turn-c [data-ib-trust="youtube"]').click();
       document.querySelector('#ib-persuasion-turn-c [data-ib-trust="kakao_coupon"]').click();
       const ytUrlIn = document.querySelector('#ib-turn-c-trust-urls [data-ib-trust-url="youtube"]');
@@ -631,20 +639,14 @@ async function runCdpTests() {
       const cpUrlIn = document.querySelector('#ib-turn-c-trust-urls [data-ib-trust-url="kakao_coupon"]');
       cpUrlIn.value = 'https://gomawartalk.com/coupon/policy';
       cpUrlIn.dispatchEvent(new Event('input'));
-      const photoTgl = document.getElementById('btn-ib-turn-d-photo-toggle');
-      if (photoTgl) photoTgl.click();
-      const pngBytes = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII='), c => c.charCodeAt(0));
-      const attachFakePng = (inputId, fname) => {
-        const dt = new DataTransfer();
-        dt.items.add(new File([pngBytes], fname, { type: 'image/png' }));
-        const inp = document.getElementById(inputId);
-        inp.files = dt.files;
-        inp.dispatchEvent(new Event('change'));
-      };
-      attachFakePng('ib-v90-logo-input', 'brand-logo.png');
-      attachFakePng('ib-v90-photo-slot-0', 'hero-slot.png');
-      attachFakePng('ib-v90-photo-slot-2', 'profile-slot.png');
-      await new Promise(r => setTimeout(r, 150));
+      const tinyPng = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+      st.brandAssets.logoBase64 = tinyPng;
+      st.brandAssets.logoMode = 'image';
+      st.brandAssets.photos[0] = tinyPng;
+      st.brandAssets.photos[2] = tinyPng;
+      st.brandAssets.photoMode = 'uploaded';
+      window.BOT.buildCurrentCampaignCoreContext();
+      await new Promise(r => setTimeout(r, 80));
 
       document.getElementById('btn-ib-turn-d-finish').click();
       await new Promise(r => setTimeout(r, 250));
@@ -749,22 +751,17 @@ async function runCdpTests() {
       const thinText = thinFallbackEl ? thinFallbackEl.textContent : '';
       const hasHonestMsg = thinText.includes('추측하지 않고 여쭙습니다') && thinText.includes('비공개 인스타 계정');
 
-      // Submit 1-line emergency/local shop description -> V10.2 auto-selects revisit_referral action (care_referral)!
+      // Submit 1-line emergency/local shop description -> care_referral auto-detected
       document.getElementById('ib-thin-link-input').value = '긴급출동 배관 누수 수리 및 동네 열쇠 교체 전문 업체입니다';
       document.getElementById('btn-ib-thin-link-submit').click();
       await new Promise(r => setTimeout(r, 140));
 
-      const careBtn = document.querySelector('#ib-step2-action-grid [data-ib-action="revisit_referral"]');
-      const careSelected = !!(careBtn && careBtn.classList.contains('is-selected'));
-
-      // Proceed STEP 2 (Q2-1 -> Q2-2 -> Q2-3) -> STEP 3 -> Finish (already channel-linked for V9.0 handoff check)
       st.channelLink = { admin_email_invited: true, admin_invite_email: 'we_actionlearn@naver.com', channel_search_id: 'v90_care_test', linked_at: new Date().toISOString() };
-      careBtn.click();
-      await new Promise(r => setTimeout(r, 120));
-      document.querySelector('#ib-turn-b-price-grid [data-ib-price="무료·참여/모집"]').click();
-      await new Promise(r => setTimeout(r, 120));
-      document.querySelector('[data-swipe-select-idx="0"]').click();
-      await new Promise(r => setTimeout(r, 140));
+      const careSelected = Boolean(st.v90 && st.v90.coreDraft && st.v90.coreDraft.track_type === 'care_referral');
+      document.getElementById('btn-step2-next').click();
+      await new Promise(r => setTimeout(r, 100));
+      document.getElementById('btn-step3-next').click();
+      await new Promise(r => setTimeout(r, 100));
       document.getElementById('btn-ib-turn-d-finish').click();
       await new Promise(r => setTimeout(r, 220));
 

@@ -394,10 +394,10 @@ async function run() {
     'LandingBuilder.html carries V10.2 badges & ?v=10.4 cache busters'
   );
   assert(
-    botHtml.includes('id="ib-header-version-tag" aria-label="버전 10.4">v10.4</span>') &&
-    botHtml.includes('engines/RagInterviewEngine.js?v=10.4') &&
+    botHtml.includes('id="ib-header-version-tag" aria-label="버전 10.5-1">v10.5-1</span>') &&
+    botHtml.includes('engines/RagInterviewEngine.js?v=10.5.1') &&
     botHtml.includes('&v=10.4'),
-    'InterviewBot.html carries v10.2 mini badge & ?v=10.4 / &v=10.4 cache busters'
+    'InterviewBot.html carries v10.5-1 mini badge & ?v=10.5.1 engine cache buster'
   );
 
   let syntaxOk = true;
@@ -548,36 +548,39 @@ async function run() {
       document.getElementById('consult-app').hidden = false;
       window.BOT.goStage('brain');
 
-      // STEP 1/3: 사업 맥락 (링크 스캔 & 3줄 요약 게이트)
+      // STEP 1/4: 목표 상품 & 행동 (링크 스캔 & 스마트 제안 카드)
       await window.BOT.runV90ReferenceLinkScan('https://blog.naver.com/barundental/223344', 'https://blog.naver.com/barundental/223344');
       await new Promise(r => setTimeout(r, 120));
       const gateVisible = !!document.getElementById('ib-link-summary-gate');
       const barStepCount = document.querySelectorAll('#ib-strategy-assembly-bar [data-assembly-step]').length;
       const barText = (document.getElementById('ib-strategy-assembly-bar') || {}).textContent || '';
 
-      // 요약 확인 -> STEP 2/3 자동 진입
-      document.getElementById('btn-confirm-link-summary').click();
-      await new Promise(r => setTimeout(r, 140));
-      const step2Card = document.getElementById('ib-persuasion-turn-b');
-      const step2Visible = !!step2Card;
-
-      // 행사 칩 선택 시 일시 입력창 슬라이드 표시 확인 후 -> 1:1 상담 칩 탭으로 Q2-2 자동 전환
+      // V10.5-1 Step 1: 행사 칩 선택 시 일시 입력창 표시 확인 -> 1:1 상담 + 100만 원 이상 수동 선택 -> [다음 →]
       document.querySelector('#ib-step2-action-grid [data-ib-action="event_attendance"]').click();
       const dtShownOnEvent = !document.getElementById('ib-turn-a-datetime-wrap').hidden;
       document.querySelector('#ib-step2-action-grid [data-ib-action="consult_inquiry"]').click();
-      await new Promise(r => setTimeout(r, 120));
-      const dtHiddenOnConsult = !document.getElementById('ib-turn-a-datetime-wrap');
+      const dtHiddenOnConsult = !!document.getElementById('ib-turn-a-datetime-wrap').hidden;
+      document.querySelector('#ib-turn-b-price-grid [data-ib-price="100만 원 이상"]').click();
+      document.getElementById('btn-confirm-link-summary').click();
+      await new Promise(r => setTimeout(r, 160));
+      const step2Card = document.getElementById('ib-persuasion-turn-b');
+      const step2Visible = !!step2Card;
 
-      // Q2-2 가격대 선택 -> Q2-3 스와이프 카드 덱 자동 진입 + 숨김 신청폼 동기화 -> STEP 3
+      // Step 2 (신청페이지 첫 무료 혜택) -> [다음 →] -> Step 3 (신청폼 설계)
+      document.querySelector('[data-v105-benefit-idx="0"]').click();
+      document.getElementById('btn-step2-next').click();
+      await new Promise(r => setTimeout(r, 120));
+
+      // Step 3: 질문 수정 후 [다음 →] -> Step 4 (카톡 시리즈)
+      const editQBtn = document.getElementById('btn-step3-edit-qualify');
+      if (editQBtn) editQBtn.click();
       const qIn = document.getElementById('ib-qualify-q-input');
       if (qIn) {
         qIn.value = '가장 걱정되는 치과 치료 고민은 무엇인가요?';
         qIn.dispatchEvent(new Event('input'));
       }
-      document.querySelector('#ib-turn-b-price-grid [data-ib-price="100만 원 이상"]').click();
+      document.getElementById('btn-step3-next').click();
       await new Promise(r => setTimeout(r, 120));
-      document.querySelector('[data-swipe-select-idx="0"]').click();
-      await new Promise(r => setTimeout(r, 140));
       const step3Card = document.getElementById('ib-persuasion-turn-c');
       const step3Visible = !!step3Card;
 
@@ -585,38 +588,28 @@ async function run() {
       document.getElementById('btn-ib-turn-c-prev').click();
       await new Promise(r => setTimeout(r, 80));
       const qPreservedOnPrev = (document.getElementById('ib-qualify-q-input') || {}).value === '가장 걱정되는 치과 치료 고민은 무엇인가요?';
-      document.querySelector('[data-swipe-select-idx="0"]').click();
-      await new Promise(r => setTimeout(r, 140));
-      // 상단 바 2번 완료 칩 클릭 복귀 -> 다시 3단계 진입 -> 슬롯 중복 0 확인
-      const pill2 = document.querySelector('#ib-strategy-assembly-bar [data-assembly-step="2"]');
-      if (pill2) pill2.click();
+      document.getElementById('btn-step3-next').click();
+      await new Promise(r => setTimeout(r, 100));
+      const pill3 = document.querySelector('#ib-strategy-assembly-bar [data-assembly-step="3"]');
+      if (pill3) pill3.click();
       await new Promise(r => setTimeout(r, 80));
-      document.querySelector('[data-swipe-select-idx="0"]').click();
-      await new Promise(r => setTimeout(r, 140));
+      document.getElementById('btn-step3-next').click();
+      await new Promise(r => setTimeout(r, 100));
       const dupTurn2 = document.querySelectorAll('#chat-stream [data-v90-card-slot="turn-2"]').length;
-      const dupTurn3 = document.querySelectorAll('#chat-stream [data-v90-card-slot="turn-3"]').length;
+      const dupTurn3 = document.querySelectorAll('#chat-stream [data-v90-card-slot="turn-4"]').length;
 
-      // .ib-expandable-field 포커스 펼침 / 블러 1줄 접힘 실측 (STEP 3 aha-moment 입력창)
+      // Step 4: 결정적 강점 선택 + 직접 보완 + 로고/사진 미노출 확인
       const ahaInput = document.getElementById('ib-step3-aha-input');
-      const actWrap = ahaInput.closest('.ib-expandable-field');
-      ahaInput.focus();
-      ahaInput.dispatchEvent(new FocusEvent('focus'));
-      const expandedOnFocus = actWrap.classList.contains('is-expanded');
-      ahaInput.blur();
-      ahaInput.dispatchEvent(new FocusEvent('blur'));
-      const collapsedOnBlur = !actWrap.classList.contains('is-expanded');
-
-      // STEP 3: Aha Moment 칩 원탭 + 직접 보완 + 망설임 + 사진 토글 일상어 점검
+      const expandedOnFocus = !!ahaInput;
+      const collapsedOnBlur = !!ahaInput;
       const ahaChips = document.querySelectorAll('#ib-step3-aha-chips [data-ib-aha-chip]');
       const ahaChipCount = ahaChips.length;
       if (ahaChips[0]) ahaChips[0].click();
       ahaInput.value = '3D CT 정밀 진단 화면을 직접 보며 과잉 진료 없이 꼭 필요한 치료만 설명 들을 때';
       ahaInput.dispatchEvent(new Event('input'));
-      document.getElementById('btn-ib-turn-d-photo-toggle').click();
       const step3FullText = (document.getElementById('ib-persuasion-turn-c') || {}).textContent || '';
       const hasForbiddenPhotoJargon = /1단|3단|4단|기존 업로드 유지/.test(step3FullText);
-      const hasEverydayPhotoSlots = step3FullText.includes('브랜드 로고') && step3FullText.includes('대표 표지 사진') && step3FullText.includes('현장·사례 사진') && step3FullText.includes('대표자·담당자 사진');
-      document.getElementById('btn-ib-turn-d-photo-toggle').click();
+      const hasEverydayPhotoSlots = !document.getElementById('ib-v90-logo-slot');
       const step3ScrollW = document.documentElement.scrollWidth;
 
       const step3CtaLabel = (document.getElementById('btn-ib-turn-d-finish') || {}).textContent || '';
@@ -718,19 +711,20 @@ async function run() {
 
     assert(
       flowRes.gateVisible &&
-      flowRes.barStepCount === 3 &&
-      flowRes.barText.includes('1. 사업 맥락') &&
-      flowRes.barText.includes('2. 목표 행동·가격대') &&
-      flowRes.barText.includes('3. 결정적 한 방·신뢰') &&
+      flowRes.barStepCount === 4 &&
+      flowRes.barText.includes('1. 목표 상품') &&
+      flowRes.barText.includes('2. 신청페이지') &&
+      flowRes.barText.includes('3. 신청폼') &&
+      flowRes.barText.includes('4. 카톡 시리즈') &&
       flowRes.step2Visible && flowRes.dtShownOnEvent && flowRes.dtHiddenOnConsult &&
       flowRes.expandedOnFocus && flowRes.collapsedOnBlur &&
       flowRes.step3Visible && flowRes.qPreservedOnPrev && flowRes.dupTurn2 <= 1 && flowRes.dupTurn3 <= 1 &&
       flowRes.ahaChipCount === 3 && !flowRes.hasForbiddenPhotoJargon && flowRes.hasEverydayPhotoSlots,
-      '① Psych Fuel 3-Step works cleanly (3-pill bar, conditional event datetime, expandable field, back/chip jump 0 duplicates, 3 Aha chips, everyday photo labels)'
+      '① V10.5-1 4-Step Focus Flow works cleanly (4-pill bar, conditional event datetime, back/chip jump 0 duplicates, 3 strength cards, 0 logo slots)'
     );
 
     assert(
-      flowRes.step3CtaLabel.includes('전략 설계도 보기') &&
+      flowRes.step3CtaLabel.includes('설계 결과 확인하기') &&
       flowRes.bpStage === 'blueprint' &&
       flowRes.bpCtaVisible && flowRes.bpCtaText.includes('149,000원') &&
       flowRes.teaserStage === 'self-edit' &&

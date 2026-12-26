@@ -557,18 +557,20 @@ async function runSuite() {
 
       await window.BOT.runBrainDumpAnalysis('https://cooltip.kr/guide');
       await new Promise(r => setTimeout(r, 120));
+      // V10.5-1 Step 1 (action + price + [다음 →]) -> Step 2 -> Step 3 -> Step 4
+      document.querySelector('#ib-step2-action-grid [data-ib-action="consult_inquiry"]').click();
+      document.querySelector('#ib-turn-b-price-grid [data-ib-price="30~100만 원대"]').click();
       document.getElementById('btn-confirm-link-summary').click();
       await new Promise(r => setTimeout(r, 150));
 
-      // V10.4 STEP 2 micro-steps (Q2-1 -> Q2-2 -> Q2-3 -> Step 3)
-      document.querySelector('#ib-step2-action-grid [data-ib-action="consult_inquiry"]').click();
-      await new Promise(r => setTimeout(r, 180));
-      document.querySelector('#ib-turn-b-price-grid [data-ib-price="30~100만 원대"]').click();
-      await new Promise(r => setTimeout(r, 180));
-      document.querySelector('[data-swipe-select-idx="0"]').click();
-      await new Promise(r => setTimeout(r, 150));
+      // Step 2 (benefit + [다음 →]) -> Step 3 ([다음 →]) -> Step 4
+      document.querySelector('[data-v105-benefit-idx="0"]').click();
+      document.getElementById('btn-step2-next').click();
+      await new Promise(r => setTimeout(r, 120));
+      document.getElementById('btn-step3-next').click();
+      await new Promise(r => setTimeout(r, 120));
 
-      // V10.2 STEP 3/3 -> chat_consult
+      // Step 4 -> chat_consult
       document.querySelector('#ib-persuasion-turn-c [data-ib-trust="chat_consult"]').click();
       await new Promise(r => setTimeout(r, 80));
 
@@ -716,14 +718,15 @@ async function runSuite() {
       await new Promise(r => setTimeout(r, 80));
       await window.BOT.runBrainDumpAnalysis('https://failtest.kr');
       await new Promise(r => setTimeout(r, 120));
+      document.querySelector('#ib-step2-action-grid [data-ib-action="consult_inquiry"]').click();
+      document.querySelector('#ib-turn-b-price-grid [data-ib-price="30~100만 원대"]').click();
       document.getElementById('btn-confirm-link-summary').click();
       await new Promise(r => setTimeout(r, 150));
-      document.querySelector('#ib-step2-action-grid [data-ib-action="consult_inquiry"]').click();
-      await new Promise(r => setTimeout(r, 180));
-      document.querySelector('#ib-turn-b-price-grid [data-ib-price="30~100만 원대"]').click();
-      await new Promise(r => setTimeout(r, 180));
-      document.querySelector('[data-swipe-select-idx="0"]').click();
-      await new Promise(r => setTimeout(r, 150));
+      document.querySelector('[data-v105-benefit-idx="0"]').click();
+      document.getElementById('btn-step2-next').click();
+      await new Promise(r => setTimeout(r, 100));
+      document.getElementById('btn-step3-next').click();
+      await new Promise(r => setTimeout(r, 100));
       document.querySelector('#ib-persuasion-turn-c [data-ib-trust="chat_consult"]').click();
       await new Promise(r => setTimeout(r, 80));
 

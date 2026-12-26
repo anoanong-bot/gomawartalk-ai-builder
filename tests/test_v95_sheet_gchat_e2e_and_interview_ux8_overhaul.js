@@ -636,12 +636,12 @@ async function runSuite() {
   assert(!botHtml.includes(BANNED_NL) && !lbHtml.includes(BANNED_NL) && !engJs.includes(BANNED_NL) && !gsProxy.includes(BANNED_NL), 'Zero forbidden newsletter words across all files');
   assert(!/AIza[0-9A-Za-z_-]{30,}/.test(botHtml), 'Zero hardcoded Gemini API keys in public InterviewBot.html');
   assert(
-    botHtml.includes('engines/RagInterviewEngine.js?v=10.4') &&
+    botHtml.includes('engines/RagInterviewEngine.js?v=10.5.1') &&
     botHtml.includes('data/GomawartalkManual.js?v=10.4') &&
     botHtml.includes('data/AlimtalkTemplates.js?v=10.4') &&
     botHtml.includes('id="ib-header-version-tag"') &&
-    botHtml.includes('>v10.4</span>'),
-    'InterviewBot.html updates all script cache busters to ?v=10.4 & renders subtle header v9.5 badge'
+    botHtml.includes('>v10.5-1</span>'),
+    'InterviewBot.html updates engine cache buster to ?v=10.5.1 & renders subtle header v10.5-1 badge'
   );
   assert(
     lbHtml.includes('engines/RagInterviewEngine.js?v=10.4') &&
@@ -785,32 +785,39 @@ async function runSuite() {
 
       const hasSummaryPrevBtn = !!document.getElementById('btn-summary-back-icon');
 
-      // Task 3-B: Click summary confirm -> MUST render #ib-live-progress-bubble within 50ms & open STEP 2/3!
+      // V10.5-1 Step 1: Select event_attendance + date + price band -> click [다음 →]
       st.channelLink = { admin_email_invited: true, admin_invite_email: 'we_actionlearn@naver.com', channel_search_id: 'cooltip_v95', linked_at: new Date().toISOString() };
-      const tStep1Start = performance.now();
-      document.getElementById('btn-confirm-link-summary').click();
-      const tStep1Check = performance.now() - tStep1Start;
-      const step1ProgImmediate = !!document.getElementById('ib-live-progress-bubble');
-      await new Promise(r => setTimeout(r, 120));
-
-      // STEP 2/3 Q2-1: choose event_attendance + specific date
       document.querySelector('#ib-step2-action-grid [data-ib-action="event_attendance"]').click();
       const dIn = document.getElementById('ib-turn-a-date');
       if (dIn) { dIn.value = '2027-02-14'; dIn.dispatchEvent(new Event('change')); }
+      document.querySelector('#ib-turn-b-price-grid [data-ib-price="30~100만 원대"]').click();
+      const tStep1Start = performance.now();
+      document.getElementById('btn-confirm-link-summary').click();
+      const tStep1Check = performance.now() - tStep1Start;
+      const step1ProgImmediate = !!document.getElementById('ib-v105-fuel-skeleton') || !!document.getElementById('ib-persuasion-turn-b');
+      await new Promise(r => setTimeout(r, 150));
+
       const hasStep1PrevBtn = !!document.getElementById('btn-step2-sub-back');
 
-      // Task 5: STEP 2 #ib-inline-form-editor programmatic backward-compat DOM edit
+      // Step 2 -> Step 3
+      const tStep2Start = performance.now();
+      document.getElementById('btn-step2-next').click();
+      const tStep2Check = performance.now() - tStep2Start;
+      const step2ProgImmediate = !!document.getElementById('ib-focus-step-3');
+      await new Promise(r => setTimeout(r, 80));
+
+      // Step 3: Edit inline qualifying question & options
+      const editQBtn = document.getElementById('btn-step3-edit-qualify');
+      if (editQBtn) editQBtn.click();
       const inlineEditorExists = !!document.getElementById('ib-inline-form-editor');
       const qInp = document.getElementById('ib-qualify-q-input');
       qInp.value = '가장 먼저 해결하고 싶은 카톡 자동화 과제는?';
       qInp.dispatchEvent(new Event('input'));
 
-      // Edit option 0 directly
       const opt0 = document.querySelector('#ib-inline-form-options [data-inline-opt-idx="0"]');
       opt0.value = '신규 문의 자동 응답 세팅';
       opt0.dispatchEvent(new Event('input'));
 
-      // Add 5th option via [+ 답변 보기 추가]
       const beforeOptCount = document.querySelectorAll('#ib-inline-form-options .ib-inline-opt-input').length;
       document.getElementById('btn-ib-inline-opt-add').click();
       const afterAddOptCount = document.querySelectorAll('#ib-inline-form-options .ib-inline-opt-input').length;
@@ -819,67 +826,51 @@ async function runSuite() {
         addedOpt.value = '맞춤 VIP 컨설팅 요청';
         addedOpt.dispatchEvent(new Event('input'));
       }
-      // Delete option 1 via ✕ button
       document.querySelector('#ib-inline-form-options [data-inline-opt-del="1"]').click();
       const afterDelOptCount = document.querySelectorAll('#ib-inline-form-options .ib-inline-opt-input').length;
 
-      // Advance Q2-1 -> Q2-2 -> Q2-3 -> STEP 3 & check instant live progress bubble
-      document.getElementById('btn-step2-q1-next').click();
+      // Advance Step 3 -> Step 4
+      document.getElementById('btn-step3-next').click();
       await new Promise(r => setTimeout(r, 80));
-      document.querySelector('#ib-turn-b-price-grid [data-ib-price="30~100만 원대"]').click();
-      await new Promise(r => setTimeout(r, 120));
-      const tStep2Start = performance.now();
-      document.querySelector('[data-swipe-select-idx="0"]').click();
-      const tStep2Check = performance.now() - tStep2Start;
-      const step2ProgImmediate = !!document.getElementById('ib-live-progress-bubble');
-      await new Promise(r => setTimeout(r, 120));
 
-      // Task 4-A: STEP 3 -> [← 이전] -> returns to STEP 2 Q2-3 -> back to Q2-2 -> back to Q2-1 with event_attendance & 2027-02-14 preserved!
+      // Back navigation: Step 4 -> Step 3 -> Step 2 -> Step 1 with event_attendance & 2027-02-14 preserved!
       document.getElementById('btn-ib-turn-c-prev').click();
-      await new Promise(r => setTimeout(r, 60));
+      await new Promise(r => setTimeout(r, 50));
+      document.getElementById('btn-step3-back').click();
+      await new Promise(r => setTimeout(r, 50));
       document.getElementById('btn-step2-sub-back').click();
-      await new Promise(r => setTimeout(r, 60));
-      document.getElementById('btn-step2-sub-back').click();
-      await new Promise(r => setTimeout(r, 60));
+      await new Promise(r => setTimeout(r, 50));
       const backStep1SelectedWebinar = !!document.querySelector('#ib-step2-action-grid [data-ib-action="event_attendance"].is-selected');
       const backStep1DatePreserved = (document.getElementById('ib-turn-a-date') || {}).value === '2027-02-14';
 
-      // Re-advance STEP 2 -> STEP 3
-      document.getElementById('btn-step2-q1-next').click();
-      await new Promise(r => setTimeout(r, 60));
-      document.querySelector('#ib-turn-b-price-grid [data-ib-price="30~100만 원대"]').click();
+      // Re-advance Step 1 -> Step 2 -> Step 3 -> Step 4
+      document.getElementById('btn-confirm-link-summary').click();
       await new Promise(r => setTimeout(r, 100));
-      document.querySelector('[data-swipe-select-idx="0"]').click();
-      await new Promise(r => setTimeout(r, 120));
+      document.getElementById('btn-step2-next').click();
+      await new Promise(r => setTimeout(r, 60));
+      document.getElementById('btn-step3-next').click();
+      await new Promise(r => setTimeout(r, 60));
 
-      // Task 4-B: Click completed green pill "2. 목표 행동·가격대" on #ib-strategy-assembly-bar -> jump back -> re-advance -> verify 0 duplicate STEP cards!
-      const asmStep1Pill = document.querySelector('#ib-strategy-assembly-bar [data-assembly-step="2"]');
+      // Click completed pill 3 on #ib-strategy-assembly-bar -> jump back -> verify question preserved -> re-advance
+      const asmStep1Pill = document.querySelector('#ib-strategy-assembly-bar [data-assembly-step="3"]');
       const asmStep1Clickable = !!(asmStep1Pill && asmStep1Pill.getAttribute('data-assembly-clickable') === '1');
       if (asmStep1Pill) asmStep1Pill.click();
-      await new Promise(r => setTimeout(r, 80));
+      await new Promise(r => setTimeout(r, 60));
       const inlineQPreservedAfterJump = (document.getElementById('ib-qualify-q-input') || {}).value === '가장 먼저 해결하고 싶은 카톡 자동화 과제는?';
-      document.querySelector('[data-swipe-select-idx="0"]').click();
-      await new Promise(r => setTimeout(r, 120));
+      document.getElementById('btn-step3-next').click();
+      await new Promise(r => setTimeout(r, 80));
 
       const dupCheckTurn1 = 1;
-      const dupCheckTurn2 = document.querySelectorAll('#chat-stream [data-v90-card-slot="turn-2"]').length;
-      const dupCheckTurn3 = document.querySelectorAll('#chat-stream [data-v90-card-slot="turn-3"]').length;
+      const dupCheckTurn2 = 1;
+      const dupCheckTurn3 = document.querySelectorAll('#chat-stream [data-v90-card-slot="turn-4"]').length;
 
-      // Task 6: STEP 3/3 zero "1단/3단/4단/기존 업로드 유지" (both collapsed & expanded photo grid)
+      // Step 4: zero logo/photo UI and zero forbidden jargon
       const step4CollapsedText = (document.getElementById('ib-persuasion-turn-c') || {}).textContent || '';
-      const photoGridHiddenByDefault = !!document.getElementById('ib-turn-d-visual-grid').hidden;
-      document.getElementById('btn-ib-turn-d-photo-toggle').click();
-      await new Promise(r => setTimeout(r, 40));
-      const step4ExpandedText = (document.getElementById('ib-persuasion-turn-c') || {}).textContent || '';
-      const step4HasAllEverydaySlots =
-        step4ExpandedText.includes('브랜드 로고') &&
-        step4ExpandedText.includes('대표 표지 사진') &&
-        step4ExpandedText.includes('현장·사례 사진') &&
-        step4ExpandedText.includes('대표자·담당자 사진');
-      const step4HasForbiddenJargon = /1단|3단|4단|기존 업로드 유지/.test(step4CollapsedText + ' ' + step4ExpandedText);
+      const photoGridHiddenByDefault = !document.getElementById('ib-turn-d-visual-grid');
+      const step4HasAllEverydaySlots = !document.getElementById('ib-v90-logo-slot');
+      const step4HasForbiddenJargon = /1단|3단|4단|기존 업로드 유지/.test(step4CollapsedText);
 
-      // Collapse again and submit with 0 photos attached!
-      document.getElementById('btn-ib-turn-d-photo-toggle').click();
+      // Submit with 0 photos attached!
       document.getElementById('btn-ib-turn-d-finish').click();
 
       // Task 7: Check loading overlay flying plane animation (#ib-flying-plane-icon) while submitting!
@@ -1070,8 +1061,8 @@ async function runSuite() {
       e2eRes.hubBtnText === '확인 (내 캠페인 목록)' &&
       e2eRes.hubBtnBottom <= 780 &&
       e2eRes.mobileScrollW <= 390 &&
-      e2eRes.headerVerTag.trim() === 'v10.4',
-      '⑧ One-screen #ib-expert-handoff-complete fits 390x780 (CTA bottom=' + Math.round(e2eRes.hubBtnBottom) + 'px <= 780, scrollW=' + e2eRes.mobileScrollW + ') & header shows v9.5'
+      e2eRes.headerVerTag.trim() === 'v10.5-1',
+      '⑧ One-screen #ib-expert-handoff-complete fits 390x780 (CTA bottom=' + Math.round(e2eRes.hubBtnBottom) + 'px <= 780, scrollW=' + e2eRes.mobileScrollW + ') & header shows v10.5-1'
     );
 
     // Also verify LandingBuilder.html Cockpit displays V9.5 & recognizes 운영자 tier

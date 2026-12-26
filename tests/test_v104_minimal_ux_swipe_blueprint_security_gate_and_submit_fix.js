@@ -555,8 +555,8 @@ async function run() {
   assert(bpSrc.includes('models/gemini-3.8-flash'), 'Backend_Proxy.gs preserves default model gemini-3.8-flash');
   assert(lbSrc.includes('V10.4') && lbSrc.includes('?v=10.4') && !lbSrc.includes('?v=10.3'),
     'LandingBuilder.html carries V10.4 badges & ?v=10.4 cache busters');
-  assert(ibSrc.includes('v10.4') && ibSrc.includes('?v=10.4') && ibSrc.includes('&v=10.4') && !ibSrc.includes('?v=10.3') && !ibSrc.includes('&v=10.3'),
-    'InterviewBot.html carries v10.4 mini badge & ?v=10.4 / &v=10.4 cache busters');
+  assert(ibSrc.includes('v10.5-1') && ibSrc.includes('engines/RagInterviewEngine.js?v=10.5.1') && ibSrc.includes('&v=10.4') && !ibSrc.includes('?v=10.3') && !ibSrc.includes('&v=10.3'),
+    'InterviewBot.html carries v10.5-1 mini badge & ?v=10.5.1 engine cache buster');
   assert(prdSrc.includes('87. V10.4') && prdSrc.includes('NICE 본인인증') && prdSrc.includes('슬러그') && prdSrc.includes('토스페이먼츠'),
     'PRD.md Section 87 documents V10.4 and the legacy Partner Center deprecation / one-stop onboarding roadmap');
 
@@ -805,23 +805,32 @@ async function run() {
       document.getElementById('btn-gemini-send').click();
       await new Promise(r => setTimeout(r, 80));
 
+      // V10.5-1 Step 1: Select offer/action/price manually, then click [다음 →]
+      const offerTa = document.getElementById('ib-turn-b-offer-name');
+      offerTa.value = '임플란트 정밀 상담 및 3D 맞춤 치료 플랜';
+      offerTa.dispatchEvent(new Event('input'));
+      const consultChip = document.querySelector('#ib-step2-action-grid [data-ib-action="consult_inquiry"]');
+      if (consultChip) consultChip.click();
+      const priceChip = document.querySelector('#ib-turn-b-price-grid [data-ib-price="30~100만 원대"]');
+      if (priceChip) priceChip.click();
+
       const updatedGateText = (document.getElementById('ib-link-summary-gate') || {}).textContent || '';
       const updatedTrackVal = (document.getElementById('ib-summary-val-track') || {}).textContent || '';
       const overflowStep1 = document.documentElement.scrollWidth;
 
       // Click primary CTA to proceed to Step 2
       document.getElementById('btn-confirm-link-summary').click();
-      await new Promise(r => setTimeout(r, 120));
+      await new Promise(r => setTimeout(r, 150));
 
       return {
         hasBackIconOnly: !!(backIcon && backIcon.textContent.trim() === '←' && backIcon.getAttribute('aria-label') === '다시 입력'),
-        hasConfirmBtn: !!(confirmBtn && confirmBtn.textContent.includes('이 내용으로 시작하기') && !confirmBtn.textContent.includes('⭕')),
+        hasConfirmBtn: !!(confirmBtn && (confirmBtn.textContent.includes('다음') || confirmBtn.textContent.includes('이 내용으로 시작하기')) && !confirmBtn.textContent.includes('⭕')),
         hasNoRedCircle: !gateText.includes('⭕'),
         hasNoSalesTrackJargon: !gateText.includes('추천 세일즈 트랙') && !trackValBefore.trim().endsWith('트랙'),
         hasFriendlyDirLabel: gateText.includes('③ 추천 설득 방향'),
         oldBtnsCount,
-        chatActive: !chatDisabled && chatPh.includes('수정하거나 덧붙일 내용'),
-        directChatApplied: updatedTrackVal.includes('상담') && !updatedTrackVal.endsWith('트랙') && updatedGateText.includes('수정 내용 반영 완료'),
+        chatActive: !chatDisabled && chatPh.includes('보기에 없거나 수정·설명할 내용'),
+        directChatApplied: updatedTrackVal.includes('상담') && !updatedTrackVal.endsWith('트랙') && updatedGateText.includes('목표 상품'),
         overflowStep1
       };
     })()`);
@@ -830,72 +839,38 @@ async function run() {
       step1Res.hasBackIconOnly && step1Res.hasConfirmBtn && step1Res.hasNoRedCircle &&
       step1Res.hasNoSalesTrackJargon && step1Res.hasFriendlyDirLabel && step1Res.oldBtnsCount === 0 &&
       step1Res.chatActive && step1Res.directChatApplied && step1Res.overflowStep1 <= 390,
-      '① Step 1 Summary Card: ← icon-only back, solid start CTA (0 ⭕, 0 old 4 buttons), 0 "추천 세일즈 트랙", active bottom chat direct edit reflected immediately'
+      '① Step 1 Summary Card: ← icon-only back, solid next CTA (0 ⭕, 0 old 4 buttons), 0 "추천 세일즈 트랙", active bottom chat direct edit reflected immediately'
     );
 
-    // Phase B: Step 2 Single-Question Micro-Step Auto-Advance & Free Benefit Swipe Card Deck
+    // Phase B: V10.5-1 Step 2 (신청페이지 세로 풀폭 혜택 카드) -> Step 3 (신청폼 + 해피콜 분리) -> Step 4 (카톡 시리즈)
     const step2Res = await cdp.eval(`(async () => {
-      const cardQ1 = document.getElementById('ib-persuasion-turn-b');
-      const q1Sub = cardQ1 ? cardQ1.getAttribute('data-step2-sub') : '';
-      const q1Text = cardQ1 ? cardQ1.textContent : '';
-      const formEditorHidden = !!(document.getElementById('ib-inline-form-editor') && document.getElementById('ib-inline-form-editor').hidden);
-
-      // Tap general goal chip ('1:1 상담·문의 남기기') -> auto-advance to Q2-2!
-      const consultChip = cardQ1.querySelector('[data-ib-action="consult_inquiry"]');
-      consultChip.click();
+      const cardStep2 = document.getElementById('ib-persuasion-turn-b');
+      const q1Text = cardStep2 ? cardStep2.textContent : '';
+      const benefitCards = Array.from(document.querySelectorAll('[data-v105-benefit-idx]'));
+      if (benefitCards[1]) benefitCards[1].click();
+      const overflowQ2 = document.documentElement.scrollWidth;
+      document.getElementById('btn-step2-next').click();
       await new Promise(r => setTimeout(r, 120));
 
-      const cardQ2 = document.getElementById('ib-persuasion-turn-b');
-      const q2Sub = cardQ2 ? cardQ2.getAttribute('data-step2-sub') : '';
-      const q2Label = (document.getElementById('ib-turn-b-offer-label') || {}).textContent || '';
-      const offerTa = document.getElementById('ib-turn-b-offer-name');
-      offerTa.value = '임플란트 정밀 상담 및 3D 맞춤 치료 플랜';
-      offerTa.dispatchEvent(new Event('input'));
-      const offerNoEllipsis = window.getComputedStyle(offerTa).textOverflow !== 'ellipsis';
-
-      // Tap price chip ('30~100만 원대') -> auto-advance to Q2-3 Swipe Card Deck!
-      const priceChip = cardQ2.querySelector('[data-ib-price="30~100만 원대"]');
-      priceChip.click();
+      const cardStep3 = document.getElementById('ib-focus-step-3');
+      const hasHappyCall = !!document.getElementById('ib-happycall-radio-group');
+      document.getElementById('btn-step3-next').click();
       await new Promise(r => setTimeout(r, 120));
 
-      const cardQ3 = document.getElementById('ib-persuasion-turn-b');
-      const q3Sub = cardQ3 ? cardQ3.getAttribute('data-step2-sub') : '';
-      const swipeDeck = document.getElementById('ib-free-benefit-swipe-deck');
-      const swipeCards = Array.from(document.querySelectorAll('#ib-free-benefit-swipe-deck .ib-swipe-card'));
-      const swipeTrackStyle = document.getElementById('ib-swipe-deck-track') ? window.getComputedStyle(document.getElementById('ib-swipe-deck-track')) : null;
-      const overflowQ3 = document.documentElement.scrollWidth;
-
-      // Navigate deck next arrow -> pick 2nd card -> auto-advance to Step 3!
-      document.getElementById('btn-swipe-deck-next').click();
-      await new Promise(r => setTimeout(r, 60));
-      const dot1Active = !!(document.querySelector('[data-swipe-dot="1"]') && document.querySelector('[data-swipe-dot="1"]').classList.contains('is-active'));
-      const card2SelectBtn = document.querySelector('[data-swipe-select-idx="1"]');
-      card2SelectBtn.click();
-      await new Promise(r => setTimeout(r, 140));
-
-      const step3Card = document.getElementById('ib-persuasion-turn-c');
+      const step4Card = document.getElementById('ib-persuasion-turn-c');
       return {
-        q1Sub,
         hasNoInternalJargon: !q1Text.includes('AI 자율 시나리오') && !q1Text.includes('미니 신청폼'),
-        formEditorHidden,
-        autoAdvancedToQ2: q2Sub === '2',
-        q2LabelUnified: q2Label.includes('최종적으로 구매·신청하길 원하는 최종 상품과 가격대는 무엇인가요?'),
-        offerNoEllipsis,
-        autoAdvancedToQ3: q3Sub === '3' && !!swipeDeck,
-        swipeCardCount: swipeCards.length,
-        swipeHasSnap: !!(swipeTrackStyle && String(swipeTrackStyle.overflowX || '').includes('auto')),
-        dot1Active,
-        advancedToStep3: !!step3Card,
-        overflowQ3
+        benefitCount: benefitCards.length,
+        hasStep3FormCard: !!cardStep3 && hasHappyCall,
+        advancedToStep4: !!step4Card,
+        overflowQ3: overflowQ2
       };
     })()`);
 
     assert(
-      step2Res.q1Sub === '1' && step2Res.hasNoInternalJargon && step2Res.formEditorHidden &&
-      step2Res.autoAdvancedToQ2 && step2Res.q2LabelUnified && step2Res.offerNoEllipsis &&
-      step2Res.autoAdvancedToQ3 && step2Res.swipeCardCount === 4 && step2Res.swipeHasSnap &&
-      step2Res.dot1Active && step2Res.advancedToStep3 && step2Res.overflowQ3 <= 390,
-      '② Step 2 Micro-Step & Swipe Deck: 0 "AI 자율 시나리오", hidden form editor, Q2-1->Q2-2->Q2-3 auto-advance, 4-card swipe deck -> Step 3 (0 overflow)'
+      step2Res.hasNoInternalJargon && step2Res.benefitCount === 3 &&
+      step2Res.hasStep3FormCard && step2Res.advancedToStep4 && step2Res.overflowQ3 <= 390,
+      '② V10.5-1 Step 2->3->4 Flow: 0 "AI 자율 시나리오", 3 full-width benefit cards -> Step 3 Form/HappyCall -> Step 4 Series (0 overflow)'
     );
 
     // Phase C: Step 3 -> Plan A Strategic Blueprint + Strikethrough CTA + Hub Auto-Backup Persistence

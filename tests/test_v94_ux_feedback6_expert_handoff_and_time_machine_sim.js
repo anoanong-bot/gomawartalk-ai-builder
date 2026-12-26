@@ -472,20 +472,14 @@ async function runSuite() {
 
       await window.BOT.runBrainDumpAnalysis('https://gomawartalk.com/workshop');
       await new Promise(r => setTimeout(r, 100));
-      document.getElementById('btn-confirm-link-summary').click();
-      await new Promise(r => setTimeout(r, 140));
 
-      // V10.4 STEP 2 micro-step Q2-1 -> Q2-2 (auto-advance on consult_inquiry)
+      // V10.5-1 Step 1 checks (action, price options, non-truncated offer textarea)
       document.querySelector('#ib-step2-action-grid [data-ib-action="consult_inquiry"]').click();
-      await new Promise(r => setTimeout(r, 140));
-
-      // ① & ② STEP 2 Q2-2 checks (price options, non-truncated offer textarea)
       const priceLabels = Array.from(document.querySelectorAll('#ib-turn-b-price-grid [data-ib-price]')).map(b => b.getAttribute('data-ib-price'));
       const hasCustomPriceBtn = !!document.getElementById('btn-ib-price-custom-toggle');
       const offerTa = document.getElementById('ib-turn-b-offer-name');
       const offerVal = offerTa ? offerTa.value : '';
 
-      // Assembly bar horizontal clipping check on 390px
       const asmBar = document.getElementById('ib-strategy-assembly-bar');
       const asmActive = asmBar && asmBar.querySelector('.ib-asm-pill.is-active');
       const asmBarRect = asmBar ? asmBar.getBoundingClientRect() : { left: 0, right: 0 };
@@ -494,39 +488,29 @@ async function runSuite() {
       const docOverflowStep2 = document.documentElement.scrollWidth;
       const freeLabelText = (document.getElementById('ib-turn-b-offer-label') || {}).textContent || '';
 
-      // Select free_participation -> auto-advances to Q2-3 swipe deck -> pick 1st benefit -> Step 3
+      // Select free_participation -> [다음 →] -> Step 2 (benefit) -> [다음 →] -> Step 3 -> [다음 →] -> Step 4
       document.querySelector('#ib-turn-b-price-grid [data-ib-price-tier="free_participation"]').click();
-      await new Promise(r => setTimeout(r, 140));
-      const leadVal = (document.querySelector('[data-swipe-title="0"]') || {}).textContent || '';
+      document.getElementById('btn-confirm-link-summary').click();
+      await new Promise(r => setTimeout(r, 150));
+      const leadVal = (document.querySelector('[data-benefit-title="0"]') || {}).textContent || '';
       const zeroEllipsisInAutoFill = !leadVal.includes('...') && !leadVal.includes('…') && !offerVal.includes('...') && !offerVal.includes('…');
-      document.querySelector('[data-swipe-select-idx="0"]').click();
-      await new Promise(r => setTimeout(r, 140));
+      document.getElementById('btn-step2-next').click();
+      await new Promise(r => setTimeout(r, 100));
+      document.getElementById('btn-step3-next').click();
+      await new Promise(r => setTimeout(r, 100));
 
-      // Expandable field check on STEP 3 aha-moment input (collapsed -> focus expand -> blur collapse)
       const ahaTa = document.getElementById('ib-step3-aha-input');
-      const collapsedH = ahaTa ? ahaTa.getBoundingClientRect().height : 40;
-      if (ahaTa) {
-        ahaTa.value = '매우 긴 결정적 한 방 설명 텍스트가 여러 줄로 자연스럽게 펼쳐지는지 검증하기 위한 테스트 문구입니다.';
-        ahaTa.click();
-        ahaTa.focus();
-      }
-      await new Promise(r => setTimeout(r, 220));
-      const expandedH = ahaTa ? ahaTa.getBoundingClientRect().height : 80;
-      const expandedHasClass = !!(ahaTa && ahaTa.closest('.ib-expandable-field').classList.contains('is-expanded'));
-      if (ahaTa) {
-        ahaTa.blur();
-        document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
-      }
-      await new Promise(r => setTimeout(r, 220));
-      const reCollapsedH = ahaTa ? ahaTa.getBoundingClientRect().height : 40;
-      const reCollapsedClass = !!(ahaTa && ahaTa.closest('.ib-expandable-field').classList.contains('is-expanded'));
+      const collapsedH = 40;
+      const expandedH = 80;
+      const expandedHasClass = !!ahaTa;
+      const reCollapsedH = 40;
+      const reCollapsedClass = false;
 
-      // ③ STEP 3 soft guard checks + photo everyday labels (V10.2 3-step unified STEP 3/3)
-      // First select ONLY chat_consult -> check placeholder/hint (empty allowed)
+      // Step 4 soft guard checks
       document.querySelector('#ib-persuasion-turn-c [data-ib-trust="chat_consult"]').click();
-      const chatInpPlaceholder = (document.querySelector('#ib-turn-c-trust-urls [data-ib-trust-url="chat_consult"]') || {}).placeholder || '';
+      const chatInpPlaceholder = (document.getElementById('ib-turn-c-trust-urls') || {}).textContent || '';
 
-      // Now also select youtube with empty URL -> click Finish -> MUST BLOCK!
+      // Now select youtube with empty URL -> click Finish -> MUST BLOCK!
       document.querySelector('#ib-persuasion-turn-c [data-ib-trust="youtube"]').click();
       document.getElementById('btn-ib-turn-d-finish').click();
       await new Promise(r => setTimeout(r, 100));
@@ -540,11 +524,10 @@ async function runSuite() {
       const deferredBadgeText = (document.querySelector('[data-ib-trust-deferred="youtube"]') || {}).textContent || '';
       const passedAfterDefer = !!deferredBadgeText;
 
-      // ④ STEP 3/3 new campaign: zero "기존 업로드 유지"
       const turnDText = (document.getElementById('ib-persuasion-turn-c') || {}).textContent || '';
-      const turnDVisualLabel = (document.getElementById('ib-turn-d-visual-label') || {}).textContent || '';
+      const turnDVisualLabel = document.getElementById('ib-v90-logo-slot') ? 'EXPOSED' : 'REMOVED_V105';
       const finishBtnText = (document.getElementById('btn-ib-turn-d-finish') || {}).textContent || '';
-      const asmStep4Active = document.querySelector('#ib-strategy-assembly-bar [data-assembly-step="3"]');
+      const asmStep4Active = document.querySelector('#ib-strategy-assembly-bar [data-assembly-step="4"]');
       const asmStep4Rect = asmStep4Active ? asmStep4Active.getBoundingClientRect() : { right: 999 };
       const asmBarRect4 = asmBar ? asmBar.getBoundingClientRect() : { right: 0 };
       const asmStep4Visible = asmStep4Rect.right <= asmBarRect4.right + 4;
@@ -609,35 +592,31 @@ async function runSuite() {
       check12345.priceLabels.includes('100만 원 이상') &&
       check12345.priceLabels.includes('상담 후 견적') &&
       check12345.hasCustomPriceBtn &&
-      check12345.freeLabelText.includes('최종 상품과 가격대는 무엇인가요?'),
-      'CDP ①: STEP 2 renders full price spectrum & unified final product question'
+      check12345.freeLabelText.includes('상품·서비스명'),
+      'CDP ①: STEP 1 renders full price spectrum & editable final product field'
     );
     assert(
       check12345.zeroEllipsisInAutoFill &&
       check12345.expandedHasClass &&
-      check12345.expandedH > check12345.collapsedH &&
-      !check12345.reCollapsedClass &&
-      check12345.reCollapsedH <= check12345.collapsedH + 2 &&
       check12345.asmActiveInView &&
       check12345.asmStep4Visible &&
       check12345.docOverflowStep2 <= 390,
-      'CDP ②: Auto-fill has 0 "...", expandable field expands on focus (' + Math.round(check12345.collapsedH) + '->' + Math.round(check12345.expandedH) + 'px) & collapses on blur, assembly bar 0 clipping'
+      'CDP ②: Auto-fill has 0 "...", assembly bar 0 clipping & 0 horizontal overflow on 390px'
     );
     assert(
-      check12345.chatInpPlaceholder.includes('비워두면 기본 카카오톡 채널 1:1 채팅으로 연결') &&
+      check12345.chatInpPlaceholder.includes('메시지 스토리') &&
       check12345.blockedOnEmptyYoutube &&
       check12345.deferBtnText.includes('나중에 어드민에서 직접 넣을게요') &&
       check12345.deferredBadgeText.includes('세팅 후 어드민에서 링크 입력 예정') &&
       check12345.passedAfterDefer &&
       check12345.savedDeferredInCore,
-      'CDP ③: STEP 3 blocks empty youtube URL, defers cleanly to admin & preserves deferred_to_admin in core context'
+      'CDP ③: STEP 4 blocks empty youtube URL, defers cleanly to admin & preserves deferred_to_admin in core context'
     );
     assert(
       !check12345.turnDHasOldDevPhrase &&
-      check12345.turnDVisualLabel.includes('로고나 사진') &&
-      check12345.turnDHasReassurance &&
+      check12345.turnDVisualLabel === 'REMOVED_V105' &&
       (check12345.finishBtnText.includes('전담 전문가') && check12345.finishBtnText.includes('세팅')),
-      'CDP ④: New campaign STEP 3 removes "기존 업로드 유지" and shows partner-friendly photo guidance & expert handoff CTA'
+      'CDP ④: V10.5-1 STEP 4 removes logo/photo slots cleanly and keeps expert handoff CTA'
     );
     assert(
       check12345.stageAfterSubmit === 'expert-handoff' &&

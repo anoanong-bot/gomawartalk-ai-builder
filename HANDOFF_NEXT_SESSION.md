@@ -1,27 +1,28 @@
-# Handoff — V10.4 Minimal Step 1·2 UX & Free Benefit Swipe Deck · Plan A Strategic Blueprint & Security-Assured Event Gate · Submit/Hub/Webhook E2E Fix Completed (2026-12-26)
+# Handoff — V10.5-1 Intelligent Context Interview (Live Gemini Fuel) & Modern AI Full-Width Focus Canvas UX Completed (2026-12-26)
 
 ## [완료된 기능]
-- **고마워톡 V10.4 실서버 UX 전면 정제 · A안 전략 설계도 & 보안 안심 무료 이벤트 페이지 · 제출/허브/관제탑/구글챗 파이프라인 복구 완료 (`Sheet_ControlTower_Magnifier.gs` & `Proposal.html` `git diff ea1c976` 0바이트 무변경 잠금 · `.gs` 백틱 0건 · 금지어 및 호칭 금지어 0건 · 공개 API 키 0건 · `gemini-3.8-flash` 및 V8.3/V9.5/V10.1/V10.3 보안·락·일일 슬롯·결제 가드 100% 유지):**
-  1. **Step 1 「링크 분석 3줄 요약 카드」 미니멀 UI & 하단 채팅창 직접 수정 통합 (`InterviewBot.html`, `engines/RagInterviewEngine.js`):**
-     - 내부 용어 `'추천 세일즈 트랙'` 및 값 끝 `'... 트랙'`을 제거하고 파트너 친화적인 **`③ 추천 설득 방향`**(`formatFriendlyPersuasionDirection`)으로 정제.
-     - 기존 4개 중복 버튼·빨간 `⭕`을 전면 제거하고 좌측 원형 아이콘 뒤로가기 **`←`**(`#btn-summary-back-icon`, `aria-label="다시 입력"`) + 메인 솔리드 CTA **`이 내용으로 시작하기 →`**(`#btn-confirm-link-summary`)만 배치.
-     - 요약 카드 표시 중에도 하단 채팅 입력창 상시 활성화(플레이스홀더: `"수정하거나 덧붙일 내용이 있다면 여기에 바로 적어주세요"`) 및 입력·전송 시 `applyV90ChatDirectSummaryEdit`로 요약 카드 즉시 갱신.
-  2. **Step 2 원문항 자동 진행 & 무료 혜택 좌우 스와이프 카드 덱 (`InterviewBot.html`, `engines/RagInterviewEngine.js`):**
-     - `'AI 자율 시나리오'` 배지 및 `'& 미니 신청폼'` 문구 삭제, `#ib-inline-form-editor` 기본 숨김(AI·전문가 자동 설계 + DOM/API 하위 호환 유지).
-     - `renderStep2MicroStep(1|2|3)`로 한 화면 1질문(좌상단 **`←`** `#btn-step2-sub-back`): Q2-1 일반 행동 칩 탭 시 즉시 Q2-2 자동 전환(`특정 날짜 설명회·행사 참석`/`직접 입력` 시 추가 입력+`다음 →`), Q2-2 질문 톤 통일(`고객이 최종적으로 구매·신청하길 원하는 최종 상품과 가격대는 무엇인가요?`)·말줄임 없는 멀티라인 `#ib-turn-b-offer-name`·가격대 칩 탭 시 즉시 Q2-3 자동 전환, Q2-3 **`#ib-free-benefit-swipe-deck`**(`Consult.buildFreeBenefitRecommendations` 기반 AI 맞춤 3장 + 직접 다듬기 1장, `scroll-snap-type: x mandatory`, 화살표·점·인라인 다듬기·선택 시 즉시 STEP 3 전환).
-  3. **A안 확정: 미연동/무료 고객용 「1장 맞춤 전략 설계도 (`#ib-strategic-blueprint-view`)」 & 취소선 심플 CTA (`InterviewBot.html`, `engines/RagInterviewEngine.js`):**
-     - 미연동/무료 고객 Step 3 완료 시 `submit_campaign` 호출 0건 상태로 `#stage-blueprint` 렌더링(`Consult.buildStrategicBlueprintData`: 4단계 핵심 공식 배너, `aha_moment` 강조 카드, `#{@...}` 없는 3~5단계 설득 훅 타임라인, 전담 전문가 완성 안심 잠금 배지, 하단 고정 심플 CTA `#btn-open-free-event-page` `<span class="ib-cta-strike">149,000원</span> <strong>첫 전문가 세팅 무료 신청 →</strong>`).
-     - 채널이 이미 연동된 유료 멤버십(`membership_monthly`/`membership_annual`)은 즉시 패스트트랙(24~48h) 세팅 접수로 직결, 완료 링크(`?p=<fileId>&review=1` / `expert_ready`)에서만 완성된 신청페이지·신청폼·카톡 타임머신·세팅 확정 풀코스 노출.
-  4. **보안 안심형 「첫 전문가 세팅 무료 이벤트 안내 & 응모 페이지 (`#ib-kakao-channel-link-gate`)」 (`InterviewBot.html`):**
-     - 섹션 1(`🎁 첫 캠페인 웰컴 이벤트 (정가 149,000원 → 0원)` + 일일 슬롯 배지 + 전문가 완성 3대 항목), 섹션 2(`#ib-security-assurance-box`: 발송망 연결 이유 + 소유권 100% 유지·비밀번호 미요구 + `we_actionlearn@naver.com` 연동 즉시 관리자 권한 자동 해제), 섹션 3(Step 1 관리자 초대 복사/체크 + Step 2 검색용 아이디 `#inp-channel-search-id`·연락처 `#inp-applicant-phone`·응모 버튼 `#btn-submit-linked-expert-request`).
-  5. **제출 후 허브 증발 · 관제탑 미표시 · 구글챗 미발송 버그 근본 복구 (`InterviewBot.html`, `engines/RagInterviewEngine.js`, `Backend_Proxy.gs`):**
-     - 전략 설계도 생성 즉시 `localStorage`(`gmt_v104_local_blueprint_drafts`) 자동 백업 ➔ `← 처음으로` 이동 시에도 허브에 **`🎯 전략 설계 완료 · 무료 세팅 신청 대기`** 카드로 유지 및 원클릭 재오픈.
-     - 로그인 파트너 식별자(`partnerName`, 예: `쿨팁`)와 인터뷰 브랜드명(`brandName`) 분리 보존, `TOSS.submitCampaign` 전 필드(`partnerName`, `brandName`, `v10PlanTier`, `paidOrderId`, `channelSearchId`, `applicantPhone`) 무손실 전송, `handleSubmitCampaign_` 관제탑 기록(`결제·세팅요청`) 및 `welcome_daily_slot`·`fast_track` 전수 구글챗 웹훅 발송(브랜드명·검색용 아이디 포함), `handleListPartnerCampaigns_` `handoff_status`·`brandName`·`channelSearchId` 반환, 실패 시 가짜 완료 차단 및 `[🔄 다시 제출하기]` 표시.
-  6. **차기 파트너센터 흡수 로드맵 명문화 · 버전 동기화(`V10.4`) · 전 44개 스위트 44 PASS / 0 FAIL:**
-     - `PRD.md` Section 87에 V10.4 변경사항 및 **레거시 파트너센터 폐지 ➔ 인터뷰봇 원스톱 온보딩 흡수 방향(NICE 본인인증 · URL 슬러그 · 채널명 등록 · 토스페이먼츠 결제 일원화)** 공식 명문화.
-     - `LandingBuilder.html` `V10.4`, `InterviewBot.html` `v10.4`, 전 `?v=10.4`/`&v=10.4` 캐시 버스터 동기화, `tests/test_v104_minimal_ux_swipe_blueprint_security_gate_and_submit_fix.js` **22/22 PASS** + `test_v54`~`test_v104` 전 **44개 스위트 44 PASS / 0 FAIL** 달성.
+- **고마워톡 V10.5-1 앞단 인터뷰 두뇌(실시간 Gemini 맞춤 추론) 교체 & 모던 AI 풀폭 포커스 카드 UX 완료 (4개 파일 0바이트 무변경 잠금: `Sheet_ControlTower_Magnifier.gs`·`Proposal.html` vs `ea1c976` 0B, `LandingBuilder.html`·`Backend_Proxy.gs` vs `0236f05` 0B · 완성본 미러 뷰 `#stage-self-edit`/`?p=<fileId>&review=1` 무변형 · 금지어/호칭 금지어/공개 API 키/하드코딩 클리셰 0건 · `gemini-3.8-flash` 유지):**
+  1. **모던 AI 풀폭 포커스 캔버스 & `✓ 1줄 요약 바` 접힘 (`InterviewBot.html`):**
+     - 구식 좌측 아바타 열·이중 말풍선·가로 스와이프 덱(`#ib-free-benefit-swipe-deck`)·중첩 번호를 제거하고 `390×780` 모바일 좌우 `16px` 여백 풀폭 포커스 카드(실측 **`358px >= 345px`**, 가로 넘침 `0px`, 어절 세로 쪼개짐 `0건`)로 개편.
+     - 완료된 단계는 상단 `#ib-focus-completed-stack`의 1줄 요약 바(`✓ 1. 목표 상품: ... [수정]`)로 접히고 중앙엔 현재 질문 카드 1장만 집중 노출(`[수정]` / 좌상단 `←` 복귀).
+     - 상단 진행 바(`#ib-strategy-assembly-bar`)를 **`1. 목표 상품` → `2. 신청페이지` → `3. 신청폼` → `4. 카톡 시리즈`** 4단계로 재편하고, 하단 만능 채팅창을 전 단계 상시 활성화(`handleV105UniversalChatInput`).
+  2. **지능형 단계 1 (`🎯 1/4 · 목표 상품 & 행동`) — 비상품 콘텐츠 역질문 분기 vs 상업 링크 스마트 제안 (`engines/RagInterviewEngine.js`, `InterviewBot.html`):**
+     - `CONSULT.detectCommercialOfferPresence` + `CONSULT.summarizeScannedReference`로 `has_clear_commercial_offer` 정밀 판별.
+     - 비상품 콘텐츠(코미디·브이로그·일상 영상 등 `false`)는 상품명 복붙 없이 `#ib-step1-reverse-question-card`로 실제 안내·판매 목표를 먼저 역질문(빠른 방향 칩 4종 + 카드 입력/하단 채팅 입력 ➔ `resolveStep1ReverseOffer`).
+     - 상업 링크(`true`)는 3줄 요약 확인 + 말줄임 없는 전체 상품명 편집칸 + AI 사전 선택(`✓`) 행동·가격대 확인 후 `[다음 →]` 확정.
+  3. **전 단계 선택 인지(`✓`) 후 수동 `[다음 →]` 전진 (`InterviewBot.html`):**
+     - 모든 보기·칩·카드 탭 시 자동 화면 넘김 전면 금지; 파란 액티브 테두리·`✓` 체크만 켜지고 `[다음 →]` 클릭 시에만 전환.
+  4. **하드코딩 클리셰 0건 & 실시간 Gemini 프록시 1회 일괄 맞춤 연료 생성 (`engines/RagInterviewEngine.js`, `InterviewBot.html`):**
+     - 타 업종 고정 문구(`내 체형·취향`, `승인·매출 변화`, `내 사업·상황 숫자`, `첫 방문 고객 한정 1회 체험`) 전량 제거.
+     - 단계 1 `[다음 →]` 확정 직후 `loadContextualFuelAndOpenStep2` ➔ `CONSULT.generateContextualInterviewFuelOptions`(기존 `Backend_Proxy.gs` `action: 'chat'` / `gemini-3.8-flash` 무변경 재사용) 1회 호출로 단계 2·3·4 맞춤 보기를 일괄 생성(스켈레톤 `#ib-v105-fuel-skeleton` 표시, 이후 단계 2 → 3 → 4 즉시 전환) + 무클리셰 동적 폴백(`buildDynamicContextualInterviewFuelFallback`).
+  5. **결과물 중심 단계 2·3·4 UI 정립 — 해피콜 신청폼 분리 & 로고·사진 비노출 (`InterviewBot.html`):**
+     - **단계 2 (`📄 2/4 · 신청페이지 설계`):** Gemini 실시간 생성 무료 혜택 3개 세로 풀폭 카드 + 인라인 다듬기 + 직접 입력.
+     - **단계 3 (`📋 3/4 · 신청폼 설계`):** 영역 A(Gemini 고객 분류 질문 1개 채택/수정) + 영역 B(`📞 유선 전화 상담(해피콜) 연락처 수집 방식`: 이름·휴대폰 번호 추가 수집 조건 설명 + `카톡 자동 메시지만`[기본 `✓`] vs `직접 전화 상담(해피콜)` 2택 라디오 완전 이관).
+     - **단계 4 (`💬 4/4 · 카톡 시리즈 메시지 설계`):** Gemini 맞춤 결정적 강점 3개 + 망설임 4개(최대 2개) + 보유 신뢰 자료(소프트 가드 유지) + `[설계 결과 확인하기 →]`(`#stage-blueprint`). 단계 1~4 어디에도 로고·사진 업로드 슬롯 미노출.
+  6. **버전·테스트·문서 동기화 (`v10.5-1`, 전 45개 스위트 45 PASS / 0 FAIL):**
+     - `InterviewBot.html` 미니 배지 `v10.5-1` 및 `engines/RagInterviewEngine.js?v=10.5.1` 갱신, `PRD.md` Section 88 동기화.
+     - 신규 CDP(`390×780` 모바일) 실측 스위트 `tests/test_v105_1_intelligent_context_interview_and_fullwidth_ux.js` **51/51 PASS** + `test_v54`~`test_v105_1` 전 **45개 스위트 45 PASS / 0 FAIL** 달성.
 
 ## [다음 세션 체크리스트]
-- [ ] **Google Apps Script 실서버 재배포 (필수):** `Backend_Proxy.gs`에 V10.4(`partnerName`/`brandName`/`channelSearchId`/`applicantPhone` 분리 보존, `handleListPartnerCampaigns_` `handoff_status` 반환, 구글챗 웹훅 검색용 아이디·브랜드명 전수 발송, 비로그인 무료 이벤트 응모 허용)이 반영되었으므로 Apps Script 새 버전으로 웹앱 재배포 실행.
-- [ ] **GitHub `Push origin` 배포 & 모바일(`390×780`) 실서버 스모크 테스트:** Step 1 요약 카드 하단 채팅 직접 수정 ➔ Step 2 Q2-1/Q2-2 자동 전환 & Q2-3 무료 혜택 좌우 스와이프 ➔ Step 3 완료 후 A안 1장 전략 설계도 & `← 처음으로` 허브 임시저장 복원 ➔ 취소선 CTA ➔ 보안 안심 이벤트 페이지 응모 ➔ 관제탑 시트 행 + 구글챗 알림 + 허브 목록 유지 최종 점검.
-- [ ] **차기 마일스톤(레거시 파트너센터 흡수 1단계):** `PRD.md` Section 87 로드맵에 따라 NICE 본인인증 연동, 전용 URL 슬러그 중복 검증, 토스페이먼츠 가맹점 심사 완료 후 `PARTNER_BOT_CONFIG.tossClientKey` 및 서버 `confirm_toss_payment` 결제 승인 확장 착수.
+- [ ] **GitHub `Push origin` 배포 & 실서버 모바일(`390×780`) 스모크 테스트:** 코미디 유튜브 링크(비상품 역질문 분기 ➔ 하단 채팅창으로 실제 상품 입력) 및 상업 링크 양쪽 경로에서 1-Shot Gemini 맞춤 옵션 생성, 358px 풀폭 카드, 수동 `✓` → `[다음 →]` 전진, 단계 3 해피콜 분리, 단계 4 로고 미노출 및 설계도 전환 확인.
+- [ ] **V10.5-2 / V10.5-3 후속 시공:** 유료회원용 독립 5단계 비주얼(로고·사진) 카드 및 가망고객 신청 후 비주얼 첨부 전용 화면 분리(`V10.5-3`), 그리고 `PRD.md` Section 87 로드맵에 따른 NICE 본인인증·전용 URL 슬러그·토스페이먼츠 실결제 일원화 착수.

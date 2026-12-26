@@ -341,11 +341,11 @@ function extractInlineScripts(html) {
     'LandingBuilder.html carries V10.2 badges & ?v=10.4 cache busters'
   );
   assert(
-    botHtml.includes('id="ib-header-version-tag" aria-label="버전 10.4">v10.4</span>') &&
-    botHtml.includes('engines/RagInterviewEngine.js?v=10.4') &&
+    botHtml.includes('id="ib-header-version-tag" aria-label="버전 10.5-1">v10.5-1</span>') &&
+    botHtml.includes('engines/RagInterviewEngine.js?v=10.5.1') &&
     botHtml.includes('LandingBuilder.html?embed=partner_preview&landingOnly=1&v=10.4') &&
     botHtml.includes('LandingBuilder.html?embed=partner_preview&thumbOnly=1&v=10.4'),
-    'InterviewBot.html carries v10.2 mini badge & ?v=10.4 / &v=10.4 cache busters'
+    'InterviewBot.html carries v10.5-1 mini badge & ?v=10.5.1 engine cache buster'
   );
 
   let syntaxOk = true;

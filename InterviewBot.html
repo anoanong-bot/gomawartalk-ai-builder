@@ -11,7 +11,7 @@
 <!-- 고마워톡 로컬 지식 카트리지 & 5단계 컨설턴트 인터뷰 엔진 (file:// 더블클릭 100% 호환) -->
 <script src="data/GomawartalkManual.js?v=10.4"></script>
 <script src="data/AlimtalkTemplates.js?v=10.4"></script>
-<script src="engines/RagInterviewEngine.js?v=10.4"></script>
+<script src="engines/RagInterviewEngine.js?v=10.5.1"></script>
 
 <style>
 :root {
@@ -13178,6 +13178,400 @@ html.flag-hide-final-photo #stage4-photo-card,
   background: #2563EB;
 }
 
+/* ═══ V10.5-1: 모던 AI 풀폭 포커스 캔버스 · 완료 단계 1줄 요약 바 · 선택 인지(✓) 수동 전진 · 4단계 결과물 UX ═══ */
+#chat-stream.is-v105-focus-canvas {
+  padding: 12px 16px 124px !important;
+  gap: 10px !important;
+  background: #F4F6FA !important;
+  overflow-x: hidden !important;
+}
+#chat-stream.is-v105-focus-canvas > .chat-date-pill,
+#chat-stream.is-v105-focus-canvas > .chat-bot-group,
+#chat-stream.is-v105-focus-canvas > .chat-user-row {
+  display: none !important;
+}
+.ib-focus-completed-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.ib-focus-completed-stack:empty { display: none; }
+.ib-focus-summary-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: #FFFFFF;
+  border: 1px solid #DBEAFE;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+.ib-focus-summary-main {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #1E293B;
+  line-height: 1.35;
+}
+.ib-focus-summary-chk {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #DBEAFE;
+  color: #1D4ED8;
+  font-size: 11px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+.ib-focus-summary-text {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ib-focus-summary-edit {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid #CBD5E1;
+  background: #F8FAFC;
+  color: #1D4ED8;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  word-break: keep-all;
+}
+.ib-focus-summary-edit:hover { background: #EFF6FF; border-color: #93C5FD; }
+.ib-focus-card-host {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.ib-focus-card,
+#chat-stream.is-v105-focus-canvas .ib-v90-card {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin-top: 0;
+  padding: 16px;
+  border-radius: 18px;
+  border: 1.5px solid #DBEAFE;
+  background: #FFFFFF;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+.ib-focus-card button,
+.ib-focus-card span,
+#chat-stream.is-v105-focus-canvas .ib-v90-card button {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+.ib-focus-card .ib-v90-badge,
+.ib-focus-card .ib-v90-source-tag,
+.ib-focus-card .ib-choice-tag,
+.ib-focus-card .ib-choice-check-badge,
+#chat-stream.is-v105-focus-canvas .ib-v90-badge,
+#chat-stream.is-v105-focus-canvas .ib-v90-source-tag {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.ib-focus-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ib-focus-head-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.ib-focus-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 900;
+  color: #0F172A;
+  line-height: 1.44;
+  letter-spacing: -0.02em;
+  word-break: keep-all;
+}
+.ib-focus-sub {
+  margin: -4px 0 0;
+  font-size: 12.8px;
+  font-weight: 600;
+  color: #475569;
+  line-height: 1.48;
+  word-break: keep-all;
+}
+.ib-v105-section-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 2px;
+}
+.ib-v105-section-divider {
+  height: 1px;
+  background: #E2E8F0;
+  margin: 2px 0;
+}
+.ib-v105-content-banner {
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: #EFF6FF;
+  border: 1px solid #BFDBFE;
+  color: #1E3A8A;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+.ib-choice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  width: 100%;
+  box-sizing: border-box;
+}
+.ib-choice-card {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 13px 14px;
+  border-radius: 14px;
+  border: 1.5px solid #CBD5E1;
+  background: #FFFFFF;
+  color: #0F172A;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+  word-break: keep-all;
+}
+.ib-choice-card:hover {
+  border-color: #93C5FD;
+  background: #F8FBFF;
+}
+.ib-choice-card.is-selected {
+  border-color: #2563EB;
+  background: #EFF6FF;
+  box-shadow: 0 0 0 2.5px rgba(37, 99, 235, 0.16);
+}
+.ib-choice-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+.ib-choice-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #F1F5F9;
+  color: #334155;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.ib-choice-card.is-selected .ib-choice-tag {
+  background: #DBEAFE;
+  color: #1D4ED8;
+}
+.ib-choice-check-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 999px;
+  border: 1.5px solid #CBD5E1;
+  background: #FFFFFF;
+  color: transparent;
+  font-size: 12px;
+  font-weight: 900;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.ib-choice-card.is-selected .ib-choice-check-badge {
+  border-color: #2563EB;
+  background: #2563EB;
+  color: #FFFFFF;
+}
+.ib-choice-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: #0F172A;
+  line-height: 1.46;
+  word-break: keep-all;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+.ib-choice-sub {
+  font-size: 12.2px;
+  font-weight: 600;
+  color: #475569;
+  line-height: 1.46;
+  word-break: keep-all;
+}
+.ib-choice-refine-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 2px;
+}
+.ib-choice-refine-btn {
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid #CBD5E1;
+  background: #FFFFFF;
+  color: #475569;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ib-v90-chip {
+  word-break: keep-all;
+}
+.ib-v90-chip .ib-chip-chk {
+  display: none;
+  font-weight: 900;
+  color: #1D4ED8;
+  margin-right: 2px;
+  white-space: nowrap;
+}
+.ib-v90-chip.is-selected .ib-chip-chk {
+  display: inline;
+}
+.ib-v105-next-btn {
+  width: 100%;
+  min-height: 46px;
+  border: none;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #0F172A 0%, #1D4ED8 100%);
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 900;
+  cursor: pointer;
+  padding: 11px 16px;
+  box-shadow: 0 8px 18px rgba(29, 78, 216, 0.22);
+  word-break: keep-all;
+  white-space: nowrap;
+}
+.ib-v105-next-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+.ib-v105-skeleton-card {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 20px 16px;
+  border-radius: 18px;
+  background: #FFFFFF;
+  border: 1.5px solid #BFDBFE;
+  box-shadow: 0 8px 24px rgba(37, 99, 235, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ib-v105-skel-title {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #1E3A8A;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+.ib-v105-skel-bar {
+  height: 14px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #E2E8F0 25%, #F1F5F9 50%, #E2E8F0 75%);
+  background-size: 200% 100%;
+  animation: ibSkelShimmer 1.3s ease-in-out infinite;
+}
+.ib-v105-skel-bar.is-lg { height: 54px; border-radius: 12px; }
+@keyframes ibSkelShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+.ib-v105-happycall-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 14px;
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+}
+.ib-v105-happycall-title {
+  font-size: 13.5px;
+  font-weight: 900;
+  color: #0F172A;
+  line-height: 1.4;
+  word-break: keep-all;
+}
+.ib-v105-happycall-desc {
+  font-size: 12.2px;
+  font-weight: 700;
+  color: #334155;
+  line-height: 1.48;
+  word-break: keep-all;
+}
+.ib-v105-qualify-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ib-v105-qualify-opt-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.ib-v105-qualify-opt-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #334155;
+  word-break: keep-all;
+}
+
 /* A안 1장 맞춤 전략 설계도 (#stage-blueprint / #ib-strategic-blueprint-view) */
 #stage-blueprint {
   padding: 0;
@@ -13720,7 +14114,7 @@ html.flag-hide-final-photo #stage4-photo-card,
         <button type="button" class="btn-header-back is-placeholder" id="btn-header-back" aria-label="처음으로 돌아가기">← 처음으로</button>
         <div class="hdr-title-wrap">
           <div class="hdr-unified-title" id="hdr-unified-title">고마워톡</div>
-          <span class="hdr-ver-tag" id="ib-header-version-tag" aria-label="버전 10.4">v10.4</span>
+          <span class="hdr-ver-tag" id="ib-header-version-tag" aria-label="버전 10.5-1">v10.5-1</span>
         </div>
         <div class="hdr-process-nav" id="hdr-process-nav" aria-label="캠페인 진행 단계" hidden>
           <span class="hdr-proc-pill is-active" id="hdr-proc-step0">① 소개</span>
@@ -16352,6 +16746,7 @@ function resetInMemorySessionAndDraftState() {
     $('#ib-strategy-assembly-bar').hidden = true;
     $('#ib-strategy-assembly-bar').innerHTML = '';
   }
+  if ($('#chat-stream')) $('#chat-stream').classList.remove('is-v105-focus-canvas');
   ST.followUpEnabled = true;
   ST.followUpSeries = [];
   ST.q4OpenEditIdx = -1;
@@ -18409,6 +18804,7 @@ function resetConsultFlow(opts) {
     $('#ib-strategy-assembly-bar').hidden = true;
     $('#ib-strategy-assembly-bar').innerHTML = '';
   }
+  if ($('#chat-stream')) $('#chat-stream').classList.remove('is-v105-focus-canvas');
   cancelActiveChatSequence();
   ST.chatInitialized = false;
   ST.prefilledQMap = { 1: false, 2: false, 3: false, 4: false, 5: false };
@@ -22196,18 +22592,27 @@ async function runBrainDumpAnalysis(overrideText) {  // ★ V4.9.1 동기식 전
     if (brandRes.handled) return null;
   }
 
-  // ★ V10.4 과제 1: 3줄 요약 카드가 떠 있는 상태에서 하단 채팅창으로 수정·덧붙일 내용을 전송하면 즉시 요약 카드에 반영!
-  if (ST.v90 && ST.v90.linkSummaryGateLocked) {
+  // ★ V10.5-1 과제 1·2: 단계 1~4 어디서든 하단 만능 채팅 입력창을 통해 자연어 입력·수정 즉시 반영!
+  if (ST.v90 && (ST.v90.step1ReverseMode || ST.v90.linkSummaryGateLocked || ST.v90.persuasionActive)) {
     const newUrlInChat = extractFirstReferenceUrl(rawInput);
-    if (newUrlInChat) {
+    if (newUrlInChat && !ST.v90.persuasionActive) {
       ST.v90.linkSummaryGateLocked = false;
+      ST.v90.step1ReverseMode = false;
       return runV90ReferenceLinkScan(newUrlInChat, rawInput);
     }
     if (ta && overrideText === undefined) {
       ta.value = '';
       syncGeminiChatBarHeight(ta, $('#gemini-chat-bar'), $('#btn-gemini-send'));
     }
-    return applyV90ChatDirectSummaryEdit(rawInput);
+    if (ST.v90.step1ReverseMode) {
+      return resolveStep1ReverseOffer(rawInput, { fromChat: true });
+    }
+    if (ST.v90.linkSummaryGateLocked) {
+      return applyV90ChatDirectSummaryEdit(rawInput);
+    }
+    if (ST.v90.persuasionActive) {
+      return handleV105UniversalChatInput(rawInput);
+    }
   }
 
   // ★ V9.0 과제 3: 부실·잠김 링크 1줄 직접 보충 답변 수신 시 바로 설득 4턴 진입
@@ -33979,8 +34384,14 @@ const V90_OBJECTION_CHIPS = [
 const V90_TRUST_ASSET_CHIPS = [
   { type: 'youtube', icon: '▶️', label: '유튜브 영상', requiresLink: true, placeholder: 'https://youtu.be/... (영상 링크 입력)' },
   { type: 'review_blog', icon: '📝', label: '후기·사례 글', requiresLink: true, placeholder: 'https://blog.naver.com/... (후기·사례 링크 입력)' },
-  { type: 'kakao_coupon', icon: '🎟️', label: '카톡 할인쿠폰', requiresLink: true, placeholder: '카카오톡 쿠폰 링크 입력' },
-  { type: 'chat_consult', icon: '💬', label: '1:1 카톡 상담 유도', requiresLink: false, placeholder: '별도 상담 링크 입력 (비워두면 기본 카카오톡 채널 1:1 채팅으로 연결)' }
+  { type: 'kakao_coupon', icon: '🎟️', label: '할인·혜택 쿠폰', requiresLink: true, placeholder: '할인·혜택 쿠폰 링크 입력' },
+  { type: 'chat_consult', icon: '💬', label: '없음 · 메시지 내용으로만 설득', requiresLink: false, placeholder: '' }
+];
+const V105_REVERSE_DIRECTION_CHIPS = [
+  { id: 'course_program', actionId: 'direct_purchase', icon: '🎓', label: '강의·프로그램 판매', priceBand: '30~100만 원대' },
+  { id: 'consult_inquiry', actionId: 'consult_inquiry', icon: '💬', label: '1:1 상담·문의 유치', priceBand: '상담 후 견적' },
+  { id: 'own_brand_product', actionId: 'direct_purchase', icon: '🛍️', label: '자체 상품·브랜드 판매', priceBand: '10~30만 원대' },
+  { id: 'free_subscription', actionId: 'direct_purchase', icon: '🔔', label: '무료 구독·소식 알림 모집', priceBand: '무료·참여/모집' }
 ];
 const V90_CLOSING_TRIGGER_CHIPS = [
   { type: 'earlybird_72h', icon: '🔥', label: '72시간 얼리버드 특가', deadline_note: '신청 후 72시간 골든타임 한정 특가 적용' },
@@ -34124,6 +34535,14 @@ function createInitialV90State() {
     linkThinFallbackActive: false,
     linkThinDetectedTitle: '',
     confirmedScanSummary: '',
+    step1ReverseMode: false,
+    step1ReverseDirId: '',
+    step1Confirmed: false,
+    step2Confirmed: false,
+    step3Confirmed: false,
+    contextualFuel: null,
+    contextualFuelKey: '',
+    contextualFuelLoading: false,
     persuasionActive: false,
     persuasionTurn: 0,
     maxReachedTurn: 0,
@@ -34251,10 +34670,24 @@ function showLiveProgressBubble(stagesOrText, opts) {
   return $('#ib-live-progress-bubble');
 }
 
+function setChatStreamFocusMode(enabled) {
+  const cs = $('#chat-stream');
+  if (!cs) return;
+  cs.classList.toggle('is-v105-focus-canvas', !!enabled);
+}
+
 function removeV90CardSlot(slotName) {
   const cs = $('#chat-stream');
   if (!cs || !slotName) return;
   $$('[data-v90-card-slot="' + slotName + '"]', cs).forEach(el => {
+    if (el && el.parentNode) el.parentNode.removeChild(el);
+  });
+}
+
+function removeAllV90CardSlots() {
+  const cs = $('#chat-stream');
+  if (!cs) return;
+  $$('[data-v90-card-slot]', cs).forEach(el => {
     if (el && el.parentNode) el.parentNode.removeChild(el);
   });
 }
@@ -34264,48 +34697,100 @@ function removeV90CardSlotsFrom(fromTurnNum) {
   for (let i = start; i <= 4; i++) {
     removeV90CardSlot('turn-' + i);
   }
+  removeV90CardSlot('fuel-loading');
 }
 
-function mountV90CardInChatStream(slotName, cardHtml) {
+function renderCompletedFocusSummaryStack(activeStepNum) {
+  const cs = $('#chat-stream');
+  if (!cs) return;
+  const v = ensureV90State();
+  const cd = v.coreDraft || {};
+  let stackEl = $('#ib-focus-completed-stack');
+  if (!stackEl) {
+    stackEl = document.createElement('div');
+    stackEl.id = 'ib-focus-completed-stack';
+    stackEl.className = 'ib-focus-completed-stack';
+    cs.insertBefore(stackEl, cs.firstChild);
+  }
+  const activeN = Number(activeStepNum) || 1;
+  const rows = [];
+  if (activeN > 1 && (v.step1Confirmed || (cd.core_offer && cd.core_offer.name))) {
+    const offerName = (cd.core_offer && cd.core_offer.name) || '목표 상품';
+    const priceTxt = (cd.core_offer && cd.core_offer.price_band) || '';
+    rows.push({
+      step: 1,
+      label: '1. 목표 상품: ' + offerName + (priceTxt ? (' · ' + priceTxt) : '')
+    });
+  }
+  if (activeN > 2 && (v.step2Confirmed || cd.lead_magnet)) {
+    rows.push({
+      step: 2,
+      label: '2. 신청페이지: ' + (cd.lead_magnet || '첫 무료 혜택')
+    });
+  }
+  if (activeN > 3 && v.step3Confirmed) {
+    const phoneTxt = cd.needs_phone_call ? '전화 상담(해피콜) 포함' : '카톡 자동 메시지만';
+    rows.push({
+      step: 3,
+      label: '3. 신청폼: 맞춤 분류 질문 · ' + phoneTxt
+    });
+  }
+  stackEl.innerHTML = rows.map(r =>
+    '<div class="ib-focus-summary-bar" data-summary-step="' + r.step + '">' +
+      '<div class="ib-focus-summary-main">' +
+        '<span class="ib-focus-summary-chk" aria-hidden="true">✓</span>' +
+        '<span class="ib-focus-summary-text">' + esc(r.label) + '</span>' +
+      '</div>' +
+      '<button type="button" class="ib-focus-summary-edit" data-summary-edit-step="' + r.step + '">수정</button>' +
+    '</div>'
+  ).join('');
+  $$('[data-summary-edit-step]', stackEl).forEach(btn => {
+    btn.onclick = () => {
+      if (ST.isSubmitting) return;
+      const targetStep = Number(btn.getAttribute('data-summary-edit-step'));
+      if (!targetStep) return;
+      captureCurrentV90TurnDraft();
+      openV90PersuasionTurn(targetStep, { isBackNav: true, withLiveTransition: false });
+    };
+  });
+}
+
+function mountV90CardInChatStream(slotName, cardHtml, opts) {
+  opts = opts || {};
   const cs = $('#chat-stream');
   if (!cs) return null;
   clearLiveProgressBubble();
-  if (slotName) removeV90CardSlot(slotName);
-  ensureChatDateCapsule();
-  const grp = document.createElement('div');
-  grp.className = 'chat-bot-group';
-  if (slotName) grp.setAttribute('data-v90-card-slot', slotName);
-  grp.innerHTML =
-    '<div class="chat-bot-avatar" aria-hidden="true">' + getManagerAvatarSvg(36) + '</div>' +
-    '<div class="chat-bot-col">' +
-      '<div class="chat-bot-name">고마워</div>' +
-      '<div class="chat-bubble-line">' +
-        '<div class="chat-bot-bubble is-summary-card">' + cardHtml + '</div>' +
-        '<span class="chat-time">' + esc(formatKoreanTimeNow()) + '</span>' +
-      '</div>' +
-    '</div>';
-  cs.appendChild(grp);
+  setChatStreamFocusMode(true);
+  removeAllV90CardSlots();
+  const v = ensureV90State();
+  const activeStep = Number(opts.activeStep) || (slotName === 'summary-gate' ? 1 : (Number(v.persuasionTurn) || 1));
+  renderCompletedFocusSummaryStack(activeStep);
+
+  const host = document.createElement('div');
+  host.className = 'ib-focus-card-host';
+  if (slotName) host.setAttribute('data-v90-card-slot', slotName);
+  host.setAttribute('data-focus-active-step', String(activeStep));
+  host.innerHTML = cardHtml;
+  cs.appendChild(host);
   try {
-    if (typeof grp.scrollIntoView === 'function') {
-      grp.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    } else {
-      scrollChatToBottom();
-    }
-  } catch (e) {
-    scrollChatToBottom();
-  }
-  return grp;
+    cs.scrollTop = 0;
+  } catch (e) {}
+  return host;
 }
 
 function captureCurrentV90TurnDraft() {
   const v = ensureV90State();
   const cd = v.coreDraft;
   const curTurn = Number(v.persuasionTurn) || 0;
-  if (curTurn === 2) {
+  if (curTurn <= 1) {
+    const offerEl = $('#ib-turn-b-offer-name');
+    if (offerEl && offerEl.value.trim()) {
+      cd.core_offer = Object.assign({}, cd.core_offer || {}, { name: offerEl.value.trim() });
+    }
     const actIn = $('#ib-step2-action-input');
-    if (actIn && actIn.value.trim()) {
+    if (actIn && !actIn.closest('[hidden]') && actIn.value.trim()) {
       cd.desired_customer_action_label = actIn.value.trim();
-      if (!cd.desired_customer_action) cd.desired_customer_action = actIn.value.trim();
+      cd.desired_customer_action = actIn.value.trim();
     }
     const dIn = $('#ib-turn-a-date');
     const tIn = $('#ib-turn-a-time');
@@ -34315,14 +34800,8 @@ function captureCurrentV90TurnDraft() {
     } else if (cd.desired_customer_action !== 'event_attendance') {
       cd.event_datetime = '';
     }
-    const lmEl = $('#ib-turn-b-lead-magnet');
-    const ofEl = $('#ib-turn-b-offer-name');
     const cpEl = $('#ib-turn-b-price-custom');
-    if (lmEl && lmEl.value.trim()) cd.lead_magnet = lmEl.value.trim();
-    if (ofEl && ofEl.value.trim()) {
-      cd.core_offer = Object.assign({}, cd.core_offer || {}, { name: ofEl.value.trim() });
-    }
-    if (cpEl && !cpEl.hidden && cpEl.value.trim()) {
+    if (cpEl && !cpEl.closest('[hidden]') && cpEl.value.trim()) {
       const cv = cpEl.value.trim();
       const tier = (Engine && typeof Engine.resolveOfferPriceTier === 'function')
         ? Engine.resolveOfferPriceTier(cv, cd.track_type)
@@ -34332,6 +34811,15 @@ function captureCurrentV90TurnDraft() {
     if (cd.core_offer && cd.core_offer.name) {
       cd.core_offer.summary = cd.core_offer.name + (cd.core_offer.price_band ? (' (' + cd.core_offer.price_band + ')') : '');
     }
+  } else if (curTurn === 2) {
+    const lmEl = $('#ib-turn-b-lead-magnet');
+    const customBenefitEl = $('#ib-v105-custom-benefit-input');
+    if (customBenefitEl && !customBenefitEl.closest('[hidden]') && customBenefitEl.value.trim()) {
+      cd.lead_magnet = customBenefitEl.value.trim();
+    } else if (lmEl && lmEl.value.trim()) {
+      cd.lead_magnet = lmEl.value.trim();
+    }
+  } else if (curTurn === 3) {
     const qEl = $('#ib-qualify-q-input');
     const fbEl = $('#ib-qualify-fallback-input');
     const optInputs = $$('#ib-inline-form-options .ib-inline-opt-input');
@@ -34345,14 +34833,14 @@ function captureCurrentV90TurnDraft() {
         : 'my.고민유형';
       const fbRaw = (fbEl && fbEl.value.trim()) || prevQ.fallback_text || '맞춤 안내';
       cd.qualifying_question = {
-        question: (qEl && qEl.value.trim()) || prevQ.question || '현재 가장 먼저 해결하고 싶은 고민이나 관심 분야는 무엇인가요?',
-        options: opts.length >= 2 ? opts : (prevQ.options || ['내 상황에 맞는 맞춤 진단 받기', '실제 사례와 비용·구성 확인']),
+        question: (qEl && qEl.value.trim()) || prevQ.question || '현재 가장 먼저 확인하고 싶은 부분은 무엇인가요?',
+        options: opts.length >= 2 ? opts : (prevQ.options || ['핵심 구성 확인', '내 상황에 맞는지 확인']),
         sheet_field: normField,
         sheet_var: '#{@' + normField + '}',
         fallback_text: Array.from(fbRaw).slice(0, 20).join('')
       };
     }
-  } else if (curTurn === 3) {
+  } else if (curTurn === 4) {
     const ahaIn = $('#ib-step3-aha-input');
     if (ahaIn) {
       cd.aha_moment = String(ahaIn.value || '').trim();
@@ -34392,35 +34880,40 @@ function renderStrategyAssemblyBar() {
   if (!bar) return;
   const v = ensureV90State();
   const isInterviewWorkspace = (ST.stage === 'brain' || ST.stage === 3);
-  const shouldShow = isInterviewWorkspace && (v.persuasionActive || v.persuasionDone || v.linkSummaryGateLocked || !!v.confirmedScanSummary);
+  const shouldShow = isInterviewWorkspace && (v.persuasionActive || v.persuasionDone || v.linkSummaryGateLocked || v.step1ReverseMode || !!v.confirmedScanSummary);
   bar.hidden = !shouldShow;
   if (!shouldShow) {
     bar.innerHTML = '';
     return;
   }
-  const t = Number(v.persuasionTurn) || 0;
-  const maxReached = Math.max(Number(v.maxReachedTurn) || 0, t);
+  const t = Number(v.persuasionTurn) || 1;
+  const maxReached = Math.max(Number(v.maxReachedTurn) || 1, t);
   const doneAll = !!v.persuasionDone;
-  const cd = v.coreDraft || {};
-  const step1Done = doneAll || t >= 2 || (!!v.confirmedScanSummary && !v.linkSummaryGateLocked);
+  const activeStep = doneAll ? 5 : ((v.linkSummaryGateLocked || v.step1ReverseMode) ? 1 : Math.max(1, Math.min(4, t)));
   const steps = [
     {
       num: 1,
-      title: '1. 사업 맥락',
-      done: step1Done && t !== 1,
-      active: !doneAll && (t <= 1 || !!v.linkSummaryGateLocked)
+      title: '1. 목표 상품',
+      done: doneAll || (v.step1Confirmed && activeStep !== 1) || activeStep > 1,
+      active: !doneAll && activeStep === 1
     },
     {
       num: 2,
-      title: '2. 목표 행동·가격대',
-      done: doneAll || t > 2 || (maxReached >= 2 && t !== 2 && !!(cd.desired_customer_action || cd.desired_customer_action_label)),
-      active: !doneAll && t === 2 && !v.linkSummaryGateLocked
+      title: '2. 신청페이지',
+      done: doneAll || (v.step2Confirmed && activeStep !== 2) || activeStep > 2,
+      active: !doneAll && activeStep === 2
     },
     {
       num: 3,
-      title: '3. 결정적 한 방·신뢰',
-      done: doneAll || (maxReached >= 3 && t !== 3 && !!(cd.aha_moment || (Array.isArray(cd.objections_top2) && cd.objections_top2.length > 0))),
-      active: !doneAll && t === 3 && !v.linkSummaryGateLocked
+      title: '3. 신청폼',
+      done: doneAll || (v.step3Confirmed && activeStep !== 3) || activeStep > 3,
+      active: !doneAll && activeStep === 3
+    },
+    {
+      num: 4,
+      title: '4. 카톡 시리즈',
+      done: doneAll || (maxReached >= 4 && activeStep !== 4),
+      active: !doneAll && activeStep === 4
     }
   ];
   bar.innerHTML = steps.map((st, idx) =>
@@ -34430,18 +34923,12 @@ function renderStrategyAssemblyBar() {
     (idx < steps.length - 1 ? '<span class="ib-asm-arr" aria-hidden="true">→</span>' : '')
   ).join('');
 
-  // V10.2: 완료된 초록색 스텝 칩 클릭 시 해당 STEP(1: 사업 맥락 요약 게이트 / 2: 목표 행동·가격대 / 3: 결정적 한 방·신뢰)으로 즉시 복귀
   $$('[data-assembly-clickable="1"]', bar).forEach(pill => {
     pill.onclick = () => {
       if (ST.isSubmitting) return;
       const targetStep = Number(pill.getAttribute('data-assembly-step'));
       if (!targetStep) return;
       captureCurrentV90TurnDraft();
-      if (targetStep === 1) {
-        reopenV90LinkSummaryGateFromBack();
-        return;
-      }
-      if (targetStep === Number(v.persuasionTurn)) return;
       openV90PersuasionTurn(targetStep, { isBackNav: true, withLiveTransition: false });
     };
   });
@@ -34561,24 +35048,21 @@ function renderV90ThinLinkFallbackCard(scanRes, rawUrl) {
       '</div>';
   }
 
-  appendBotChatSequence([{ html: cardHtml, className: 'is-summary-card' }], { instant: true }).then(() => {
-    const submitBtn = $('#btn-ib-thin-link-submit');
-    const inp = $('#ib-thin-link-input');
-    if (submitBtn) {
-      submitBtn.onclick = () => {
-        const val = inp ? String(inp.value || '').trim() : '';
-        if (val.length < 3) {
-          showBotToast('어떤 고객에게 무엇을 안내·판매하시는지 한 줄로 입력해 주세요.');
-          if (inp) inp.focus();
-          return;
-        }
-        handleV90ThinFallbackSubmit(val);
-      };
-    }
-    renderBottomSheetPhaseAInput('input');
-    revealBottomSheet(true);
-    scrollChatToBottom();
-  });
+  mountV90CardInChatStream('thin-fallback', cardHtml, { activeStep: 1 });
+  const submitBtn = $('#btn-ib-thin-link-submit');
+  const inp = $('#ib-thin-link-input');
+  if (submitBtn) {
+    submitBtn.onclick = () => {
+      const val = inp ? String(inp.value || '').trim() : '';
+      if (val.length < 3) {
+        showBotToast('어떤 고객에게 무엇을 안내·판매하시는지 한 줄로 입력해 주세요.');
+        if (inp) inp.focus();
+        return;
+      }
+      handleV90ThinFallbackSubmit(val);
+    };
+  }
+  renderBottomSheetUniversalInterviewChat('보기에 없거나 수정·설명할 내용을 여기에 편하게 적어주세요');
 }
 
 function handleV90ThinFallbackSubmit(oneLineText) {
@@ -34624,11 +35108,13 @@ function handleV90ThinFallbackSubmit(oneLineText) {
     industryTopic: mergedTopic,
     targetCustomer: resolvedTarget,
     recommendedTrack: trackProfile.track_type,
-    recommendedTrackLabel: trackProfile.label,
+    recommendedTrackLabel: formatFriendlyPersuasionDirection(trackProfile.label),
     isNonCoreCare: !!trackProfile.isNonCoreCare,
     diagnosisNote: trackProfile.diagnosisNote || '',
     author: ytAuthor,
     videoTitle: ytTitle,
+    has_clear_commercial_offer: true,
+    detectedOfferName: mergedTopic,
     confirmedScanSummary: v.confirmedScanSummary
   };
   if (ytAuthor && !ST.brandName) {
@@ -34643,24 +35129,31 @@ function handleV90ThinFallbackSubmit(oneLineText) {
     coreOffer: mergedTopic
   });
   v.coreDraft.track_type = trackProfile.track_type;
-
-  if (isYtMerged) {
-    const mergedReceiptHtml =
-      '<div class="ib-v90-card is-summary-gate" id="ib-yt-merged-summary" data-yt-merged-summary="1">' +
-        '<div class="ib-v90-card-head">' +
-          '<span class="ib-v90-badge">✅ 영상 + 1줄 요약 반영 완료</span>' +
-          '<span class="ib-v90-source-tag">' + esc(ytAuthor || '유튜브') + '</span>' +
-        '</div>' +
-        '<div class="ib-v90-summary-list">' +
-          '<div class="ib-v90-summary-row"><div class="ib-v90-summary-lbl">① 파악한 업종·주제</div><div class="ib-v90-summary-val">' + esc(mergedTopic) + '</div></div>' +
-          '<div class="ib-v90-summary-row"><div class="ib-v90-summary-lbl">② 주요 타깃 고객</div><div class="ib-v90-summary-val">' + esc(resolvedTarget) + '</div></div>' +
-          '<div class="ib-v90-summary-row"><div class="ib-v90-summary-lbl">③ 추천 설득 방향</div><div class="ib-v90-summary-val">' + esc(formatFriendlyPersuasionDirection(trackProfile.label)) + '</div></div>' +
-        '</div>' +
-      '</div>';
-    mountV90CardInChatStream('summary-gate', mergedReceiptHtml);
-  }
+  v.coreDraft.desired_customer_action = trackProfile.isNonCoreCare
+    ? 'revisit_referral'
+    : (trackProfile.track_type === 'webinar_event' ? 'event_attendance' : (trackProfile.track_type === 'direct_offer' ? 'direct_purchase' : 'consult_inquiry'));
+  v.coreDraft.core_offer = Object.assign({}, v.coreDraft.core_offer || {}, {
+    name: mergedTopic,
+    price_band: (v.coreDraft.core_offer && v.coreDraft.core_offer.price_band) || (trackProfile.isNonCoreCare ? '무료·참여/모집' : '30~100만 원대')
+  });
+  v.step1Confirmed = true;
 
   openV90PersuasionTurn(2);
+  if (isYtMerged) {
+    const stackEl = $('#ib-focus-completed-stack');
+    if (stackEl) {
+      const mergedRec = document.createElement('div');
+      mergedRec.id = 'ib-yt-merged-summary';
+      mergedRec.setAttribute('data-yt-merged-summary', '1');
+      mergedRec.className = 'ib-focus-summary-bar';
+      mergedRec.innerHTML =
+        '<div class="ib-focus-summary-main">' +
+          '<span class="ib-focus-summary-chk" aria-hidden="true">✓</span>' +
+          '<span class="ib-focus-summary-text">영상 + 1줄 요약 (' + esc(ytAuthor || '유튜브') + '): ' + esc(mergedTopic) + ' · ' + esc(resolvedTarget) + '</span>' +
+        '</div>';
+      stackEl.insertBefore(mergedRec, stackEl.firstChild);
+    }
+  }
   return v.linkSummaryPending;
 }
 
@@ -34670,25 +35163,258 @@ function formatFriendlyPersuasionDirection(raw) {
   return s.replace(/\s*세일즈\s*트랙\s*$/g, '').replace(/\s*트랙\s*$/g, '').trim() || '맞춤 신뢰 누적 및 자연스러운 신청 유도';
 }
 
-function renderBottomSheetSummaryDirectEdit() {
+function renderBottomSheetUniversalInterviewChat(customPlaceholder) {
   const sh = $('#bottom-action-sheet');
   if (!sh) return;
   sh.classList.add('is-gemini-dock');
-  sh.innerHTML = buildGeminiChatBarHtml('수정하거나 덧붙일 내용이 있다면 여기에 바로 적어주세요', { locked: false });
+  sh.innerHTML = buildGeminiChatBarHtml(
+    customPlaceholder || '보기에 없거나 수정·설명할 내용을 여기에 편하게 적어주세요',
+    { locked: false }
+  );
   bindGeminiChatBarEvents({ syncBrainDumpText: false });
   revealBottomSheet(true);
 }
 
+function renderBottomSheetSummaryDirectEdit() {
+  renderBottomSheetUniversalInterviewChat('보기에 없거나 수정·설명할 내용을 여기에 편하게 적어주세요');
+}
+
+function ensureV105Step1Defaults(sumObj) {
+  const s = sumObj || {};
+  const v = ensureV90State();
+  const cd = v.coreDraft;
+  const hasOffer = s.has_clear_commercial_offer !== false;
+  if (hasOffer && !(cd.core_offer && cd.core_offer.name)) {
+    const cleanOffer = buildCleanAutoFillPhrase(s.detectedOfferName || s.industryTopic || ST.subIndustry, '', '맞춤 상품·서비스');
+    cd.core_offer = Object.assign({ name: '', price_band: '', price_tier: '', summary: '' }, cd.core_offer || {}, {
+      name: cleanOffer
+    });
+  }
+  if (!cd.desired_customer_action) {
+    let recAct = s.recommendedAction || '';
+    if (!recAct) {
+      if (s.recommendedTrack === 'webinar_event') recAct = 'event_attendance';
+      else if (s.recommendedTrack === 'care_referral' || s.isNonCoreCare) recAct = 'revisit_referral';
+      else if (s.recommendedTrack === 'direct_offer') recAct = 'direct_purchase';
+      else recAct = 'consult_inquiry';
+    }
+    const matchedAct = V102_DESIRED_ACTION_CHIPS.find(c => c.id === recAct) || V102_DESIRED_ACTION_CHIPS[0];
+    cd.desired_customer_action = matchedAct.id;
+    cd.desired_customer_action_label = matchedAct.label;
+  }
+  if (!(cd.core_offer && cd.core_offer.price_band)) {
+    const recPrice = s.recommendedPriceBand || (s.isNonCoreCare ? '1~10만 원대' : '30~100만 원대');
+    const tier = (Engine && typeof Engine.resolveOfferPriceTier === 'function')
+      ? Engine.resolveOfferPriceTier(recPrice, s.recommendedTrack || cd.track_type)
+      : 'high_ticket_30_100m';
+    cd.core_offer = Object.assign({ name: '', price_band: '', price_tier: '', summary: '' }, cd.core_offer || {}, {
+      price_band: recPrice,
+      price_tier: tier
+    });
+  }
+}
+
+/* ── [V10.5-1 과제 2 분기 A] 비상품 콘텐츠(코미디·일상·정보 영상 등) 지능형 역질문 카드 ── */
+function renderStep1NonCommercialReverseCard(sumObj) {
+  const s = sumObj || {};
+  const v = ensureV90State();
+  const cd = v.coreDraft;
+  v.step1ReverseMode = true;
+  v.linkSummaryGateLocked = true;
+  v.persuasionActive = false;
+  v.persuasionTurn = 1;
+  v.maxReachedTurn = Math.max(Number(v.maxReachedTurn) || 1, 1);
+  // 비상품 콘텐츠 주제를 최종 유료 상품명에 절대 자동 복붙하지 않음
+  if (cd.core_offer && cd.core_offer.name === s.industryTopic) {
+    cd.core_offer.name = '';
+  }
+  const srcMap = { naver_blog: '네이버 블로그', youtube: '유튜브', web: '웹페이지', instagram: '인스타그램' };
+  const srcLabel = srcMap[s.sourceType] || '참고 링크';
+  const topicText = s.industryTopic || '흥미로운 콘텐츠';
+  const pickedDirId = v.step1ReverseDirId || '';
+  const currentOfferVal = String((cd.core_offer && cd.core_offer.name) || '').trim();
+
+  const cardHtml =
+    '<div class="ib-v90-card ib-focus-card is-summary-gate" id="ib-step1-reverse-question-card" data-step="1" data-commercial-branch="non_commercial" data-gate-locked="1">' +
+      '<div class="ib-focus-head">' +
+        '<div class="ib-focus-head-left">' +
+          '<button type="button" class="ib-v104-icon-back-btn is-sm" id="btn-summary-back-icon" aria-label="다시 입력" title="다시 입력">←</button>' +
+          '<span class="ib-v90-badge">🎯 1/4 · 목표 상품 &amp; 행동</span>' +
+        '</div>' +
+        '<span class="ib-v90-source-tag">' + esc(srcLabel) + '</span>' +
+      '</div>' +
+      '<div class="ib-v105-content-banner" id="ib-reverse-detected-summary">' +
+        '링크를 분석해 보니 <strong>' + esc(topicText) + '</strong> 콘텐츠네요!' +
+      '</div>' +
+      '<h3 class="ib-focus-title">이 콘텐츠를 본 사람들에게 최종적으로 안내하거나 판매하고 싶은 상품·서비스(또는 모집 목표)가 무엇인가요?</h3>' +
+      '<p class="ib-focus-sub">아래 빠른 방향을 고르시거나, 카드 입력칸·하단 채팅창에 실제 연결할 상품·목표를 편하게 적어주세요.</p>' +
+      '<div class="ib-v90-chip-grid" id="ib-reverse-direction-grid">' +
+        V105_REVERSE_DIRECTION_CHIPS.map(dc =>
+          '<button type="button" class="ib-v90-chip' + (pickedDirId === dc.id ? ' is-selected' : '') + '" data-reverse-dir="' + esc(dc.id) + '">' +
+            '<span class="ib-chip-chk" aria-hidden="true">✓</span>' +
+            dc.icon + ' ' + esc(dc.label) +
+          '</button>'
+        ).join('') +
+      '</div>' +
+      '<div class="ib-v105-section-block">' +
+        '<label class="ib-v90-field-lbl" for="ib-step1-reverse-offer-input">연결할 상품·서비스 또는 모집 목표</label>' +
+        '<input type="text" class="ib-v90-input" id="ib-step1-reverse-offer-input" value="' + esc(currentOfferVal) + '" placeholder="예: 초등 사고력 수학 온라인 특강 / Y2K 굿즈 스마트스토어">' +
+      '</div>' +
+      '<button type="button" class="ib-v105-next-btn" id="btn-step1-reverse-confirm"' + (currentOfferVal ? '' : ' disabled') + '>이 상품·목표로 가격대·행동 확인하기 →</button>' +
+    '</div>';
+
+  mountV90CardInChatStream('summary-gate', cardHtml, { activeStep: 1 });
+  renderStrategyAssemblyBar();
+  renderBottomSheetUniversalInterviewChat('보기에 없거나 수정·설명할 내용을 여기에 편하게 적어주세요');
+
+  const card = $('#ib-step1-reverse-question-card');
+  if (!card) return;
+  const backBtn = $('#btn-summary-back-icon');
+  const inpEl = $('#ib-step1-reverse-offer-input');
+  const confirmBtn = $('#btn-step1-reverse-confirm');
+
+  if (backBtn) backBtn.onclick = () => resetV90LinkSummary();
+
+  const syncConfirmBtnState = () => {
+    const hasText = !!(inpEl && String(inpEl.value || '').trim().length >= 2);
+    if (confirmBtn) confirmBtn.disabled = !hasText;
+  };
+
+  $$('[data-reverse-dir]', card).forEach(btn => {
+    btn.onclick = () => {
+      const dirId = btn.getAttribute('data-reverse-dir');
+      v.step1ReverseDirId = dirId;
+      const meta = V105_REVERSE_DIRECTION_CHIPS.find(x => x.id === dirId);
+      $$('[data-reverse-dir]', card).forEach(b => b.classList.toggle('is-selected', b === btn));
+      if (meta) {
+        const actChip = V102_DESIRED_ACTION_CHIPS.find(c => c.id === meta.actionId);
+        cd.desired_customer_action = meta.actionId;
+        cd.desired_customer_action_label = actChip ? actChip.label : meta.label;
+        const tier = (Engine && typeof Engine.resolveOfferPriceTier === 'function')
+          ? Engine.resolveOfferPriceTier(meta.priceBand, cd.track_type)
+          : '';
+        cd.core_offer = Object.assign({}, cd.core_offer || {}, {
+          price_band: meta.priceBand,
+          price_tier: tier
+        });
+      }
+      if (inpEl) inpEl.focus();
+      syncConfirmBtnState();
+    };
+  });
+
+  if (inpEl) {
+    inpEl.oninput = () => syncConfirmBtnState();
+  }
+  if (confirmBtn) {
+    confirmBtn.onclick = () => {
+      const val = inpEl ? String(inpEl.value || '').trim() : '';
+      if (val.length < 2) {
+        showBotToast('안내하거나 판매하실 상품·서비스 또는 모집 목표를 입력해 주세요.');
+        if (inpEl) inpEl.focus();
+        return;
+      }
+      resolveStep1ReverseOffer(val, { fromChat: false });
+    };
+  }
+}
+
+function resolveStep1ReverseOffer(rawOfferText, opts) {
+  opts = opts || {};
+  const v = ensureV90State();
+  const cd = v.coreDraft;
+  const offerText = String(rawOfferText || '').trim();
+  if (!offerText) return null;
+
+  if (!v.linkSummaryPending) {
+    v.linkSummaryPending = {
+      sourceType: 'web',
+      industryTopic: offerText,
+      targetCustomer: offerText + '에 관심 있는 고객',
+      recommendedTrack: 'consult_visit',
+      recommendedTrackLabel: '맞춤 신뢰 누적 및 자연스러운 신청 유도',
+      has_clear_commercial_offer: true
+    };
+  }
+
+  const s = v.linkSummaryPending;
+  const dirMeta = V105_REVERSE_DIRECTION_CHIPS.find(x => x.id === v.step1ReverseDirId) || null;
+  let inferredAction = (dirMeta && dirMeta.actionId) || cd.desired_customer_action || 'direct_purchase';
+  let inferredPrice = (dirMeta && dirMeta.priceBand) || (cd.core_offer && cd.core_offer.price_band) || '30~100만 원대';
+  if (/무료|구독|소식|알림|모집/.test(offerText)) {
+    inferredPrice = '무료·참여/모집';
+  } else if (/1\s*:\s*1|상담|문의|코칭|진단/.test(offerText)) {
+    inferredAction = 'consult_inquiry';
+    if (!dirMeta) inferredPrice = '상담 후 견적';
+  } else if (/설명회|특강|라이브|웨비나|세미나/.test(offerText)) {
+    inferredAction = 'event_attendance';
+  } else if (/매장|방문|예약|지점/.test(offerText)) {
+    inferredAction = 'store_visit';
+  }
+  const matchedAct = V102_DESIRED_ACTION_CHIPS.find(c => c.id === inferredAction) || V102_DESIRED_ACTION_CHIPS[0];
+  cd.desired_customer_action = matchedAct.id;
+  cd.desired_customer_action_label = matchedAct.label;
+  const tier = (Engine && typeof Engine.resolveOfferPriceTier === 'function')
+    ? Engine.resolveOfferPriceTier(inferredPrice, cd.track_type)
+    : 'high_ticket_30_100m';
+  cd.core_offer = {
+    name: offerText,
+    price_band: inferredPrice,
+    price_tier: tier,
+    summary: offerText + ' (' + inferredPrice + ')'
+  };
+
+  s.has_clear_commercial_offer = true;
+  s.detectedOfferName = offerText;
+  s.recommendedAction = matchedAct.id;
+  s.recommendedPriceBand = inferredPrice;
+  s.resolvedCommercialOffer = offerText;
+  s.confirmedScanSummary = [
+    '업종·주제: ' + s.industryTopic,
+    '연결 상품·목표: ' + offerText,
+    '주요 타깃: ' + (s.targetCustomer || (offerText + ' 관심 고객')),
+    '추천 설득 방향: ' + formatFriendlyPersuasionDirection(s.recommendedTrackLabel || '')
+  ].join('\n');
+
+  v.step1ReverseMode = false;
+  v.linkSummaryGateLocked = true;
+  renderStep1CommercialOfferCard(s);
+  showBotToast('연결할 상품을 반영했어요! 행동과 가격대를 확인한 뒤 [다음 →]을 눌러주세요.');
+  return s;
+}
+
+/* ── [V10.5-1 과제 2 분기 B] 상업 링크(또는 목표 입력 완료) 스마트 제안 & 수동 확인 카드 ── */
 function buildV90LinkSummaryGateInnerHtml(sumObj) {
   const s = sumObj || {};
   const v = ensureV90State();
+  const cd = v.coreDraft;
+  ensureV105Step1Defaults(s);
+
   const srcMap = { naver_blog: '네이버 블로그', youtube: '유튜브', web: '웹페이지', instagram: '인스타그램' };
   const srcLabel = srcMap[s.sourceType] || '참고 링크';
   const cleanDir = formatFriendlyPersuasionDirection(s.recommendedTrackLabel || '');
-  const badgeText = s._editedByChat ? '✨ 수정 내용 반영 완료' : '🔍 링크 분석 3줄 요약 확인';
+  const offerName = (cd.core_offer && cd.core_offer.name) || s.detectedOfferName || s.industryTopic || '';
+  const priceOptions = V94_PRICE_BAND_OPTIONS.slice();
+  const initPrice = (cd.core_offer && cd.core_offer.price_band) || '30~100만 원대';
+  const initTier = (cd.core_offer && cd.core_offer.price_tier) || '';
+  const isCustomPrice = !!initPrice && !priceOptions.some(po => po.label === initPrice);
+
+  const matchedAct = V102_DESIRED_ACTION_CHIPS.find(c => c.id === cd.desired_customer_action);
+  const isCustomAct = !matchedAct && !!cd.desired_customer_action;
+  const isEventAct = cd.desired_customer_action === 'event_attendance';
+  const defaultDate = (Consult && typeof Consult.defaultFutureDateStr === 'function')
+    ? Consult.defaultFutureDateStr(7)
+    : '2027-01-15';
+  const dtParts = String(cd.event_datetime || '').split(' ');
+  const initDate = dtParts[0] || defaultDate;
+  const initTime = dtParts[1] || '20:00';
+
   return (
-    '<div class="ib-v90-card-head">' +
-      '<span class="ib-v90-badge' + (s.isNonCoreCare ? ' is-care' : '') + '">' + badgeText + '</span>' +
+    '<div class="ib-focus-head">' +
+      '<div class="ib-focus-head-left">' +
+        '<button type="button" class="ib-v104-icon-back-btn is-sm" id="btn-summary-back-icon" aria-label="다시 입력" title="다시 입력">←</button>' +
+        '<span class="ib-v90-badge' + (s.isNonCoreCare ? ' is-care' : '') + '">🎯 1/4 · 목표 상품 &amp; 행동</span>' +
+      '</div>' +
       '<span class="ib-v90-source-tag">' + esc(srcLabel) + '</span>' +
     '</div>' +
     '<div class="ib-v90-summary-list">' +
@@ -34711,25 +35437,180 @@ function buildV90LinkSummaryGateInnerHtml(sumObj) {
       '<input type="text" class="ib-v90-input" id="ib-summary-edit-note" placeholder="보정 내용 입력">' +
       '<button type="button" class="ib-v90-btn-primary" id="btn-ib-summary-edit-apply">반영</button>' +
     '</div>' +
-    '<div class="ib-v104-summary-bar">' +
-      '<button type="button" class="ib-v104-icon-back-btn" id="btn-summary-back-icon" aria-label="다시 입력" title="다시 입력">←</button>' +
-      '<button type="button" class="ib-v90-btn-primary" id="btn-confirm-link-summary">이 내용으로 시작하기 →</button>' +
+    '<div class="ib-v105-section-divider"></div>' +
+    '<div class="ib-v105-section-block">' +
+      '<label class="ib-v90-field-lbl" id="ib-turn-b-offer-label" for="ib-turn-b-offer-name">최종 판매·모집 상품·서비스명 (직접 수정 가능)</label>' +
+      '<textarea class="ib-step2-offer-textarea" id="ib-turn-b-offer-name" rows="2" placeholder="예: 초등 사고력 수학 온라인 특강 / 1:1 정책자금 컨설팅">' + esc(offerName) + '</textarea>' +
     '</div>' +
-    '<div class="ib-v104-chat-hint-line">수정할 내용이 있으면 아래 채팅창에 바로 적어주세요</div>'
+    '<div class="ib-v105-section-block">' +
+      '<span class="ib-v90-field-lbl">추천 최종 행동 (선택 후 아래 [다음 →]을 눌러주세요)</span>' +
+      '<div class="ib-v90-chip-grid" id="ib-step2-action-grid">' +
+        V102_DESIRED_ACTION_CHIPS.map(ac =>
+          '<button type="button" class="ib-v90-chip' + (cd.desired_customer_action === ac.id ? ' is-selected' : '') + '" data-ib-action="' + esc(ac.id) + '" data-ib-action-label="' + esc(ac.label) + '">' +
+            '<span class="ib-chip-chk" aria-hidden="true">✓</span>' +
+            ac.icon + ' ' + esc(ac.label) +
+          '</button>'
+        ).join('') +
+        '<button type="button" class="ib-v90-chip' + (isCustomAct ? ' is-selected' : '') + '" id="btn-ib-action-custom-toggle" data-ib-action="custom">' +
+          '<span class="ib-chip-chk" aria-hidden="true">✓</span>✏️ 직접 입력' +
+        '</button>' +
+      '</div>' +
+      '<div id="ib-step2-action-custom-wrap" style="margin-top:6px"' + (isCustomAct ? '' : ' hidden') + '>' +
+        '<input type="text" class="ib-v90-input" id="ib-step2-action-input" value="' + esc(isCustomAct ? (cd.desired_customer_action_label || '') : '') + '" placeholder="예: 무료 체험 후 1:1 멤버십 등록">' +
+      '</div>' +
+      '<div class="ib-v90-subpanel" id="ib-turn-a-datetime-wrap" style="margin-top:6px"' + (isEventAct ? '' : ' hidden') + '>' +
+        '<span class="ib-v90-field-lbl">📅 설명회·행사 진행 날짜와 시간을 선택해 주세요</span>' +
+        '<div class="ib-v90-dt-row">' +
+          '<input type="date" class="ib-v90-input" id="ib-turn-a-date" value="' + esc(initDate) + '">' +
+          '<input type="time" class="ib-v90-input" id="ib-turn-a-time" value="' + esc(initTime) + '">' +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="ib-v105-section-block">' +
+      '<span class="ib-v90-field-lbl">예상 가격대</span>' +
+      '<div class="ib-v90-chip-grid" id="ib-turn-b-price-grid">' +
+        priceOptions.map(po =>
+          '<button type="button" class="ib-v90-chip' + (!isCustomPrice && (initPrice === po.label || initTier === po.tier) ? ' is-selected' : '') + '" data-ib-price="' + esc(po.label) + '" data-ib-price-tier="' + esc(po.tier) + '">' +
+            '<span class="ib-chip-chk" aria-hidden="true">✓</span>' +
+            esc(po.label) +
+          '</button>'
+        ).join('') +
+        '<button type="button" class="ib-v90-chip' + (isCustomPrice ? ' is-selected' : '') + '" id="btn-ib-price-custom-toggle">' +
+          '<span class="ib-chip-chk" aria-hidden="true">✓</span>✏️ 직접 입력' +
+        '</button>' +
+      '</div>' +
+      '<div id="ib-step2-price-custom-wrap" style="margin-top:6px"' + (isCustomPrice ? '' : ' hidden') + '>' +
+        '<input type="text" class="ib-v90-input" id="ib-turn-b-price-custom" value="' + (isCustomPrice ? esc(initPrice) : '') + '" placeholder="예: 월 4만 9천 원 구독 / 25만 원 패키지">' +
+      '</div>' +
+    '</div>' +
+    '<button type="button" class="ib-v105-next-btn" id="btn-confirm-link-summary">다음 →</button>'
   );
 }
 
 function bindV90LinkSummaryGateEvents() {
+  const v = ensureV90State();
+  const cd = v.coreDraft;
+  const card = $('#ib-link-summary-gate');
+  if (!card) return;
+
   const backIconBtn = $('#btn-summary-back-icon');
   const confirmBtn = $('#btn-confirm-link-summary');
   const applyEditBtn = $('#btn-ib-summary-edit-apply');
+  const offerEl = $('#ib-turn-b-offer-name');
+  const dtWrap = $('#ib-turn-a-datetime-wrap');
+  const dIn = $('#ib-turn-a-date');
+  const tIn = $('#ib-turn-a-time');
+  const customActWrap = $('#ib-step2-action-custom-wrap');
+  const customActIn = $('#ib-step2-action-input');
+  const customPriceBtn = $('#btn-ib-price-custom-toggle');
+  const customPriceWrap = $('#ib-step2-price-custom-wrap');
+  const customPriceIn = $('#ib-turn-b-price-custom');
 
   if (backIconBtn) {
     backIconBtn.onclick = () => resetV90LinkSummary();
   }
+  if (offerEl) {
+    const resizeOffer = () => {
+      offerEl.style.height = 'auto';
+      offerEl.style.height = Math.max(58, offerEl.scrollHeight + 4) + 'px';
+    };
+    resizeOffer();
+    offerEl.oninput = () => {
+      resizeOffer();
+      cd.core_offer = Object.assign({}, cd.core_offer || {}, { name: String(offerEl.value || '').trim() });
+    };
+  }
+
+  // V10.5-1 과제 3: 모든 보기·칩 탭 시 선택 인지(✓)만 켜고 절대 자동 화면 넘김 금지!
+  $$('[data-ib-action]', card).forEach(btn => {
+    btn.onclick = () => {
+      const aId = btn.getAttribute('data-ib-action');
+      const aLbl = btn.getAttribute('data-ib-action-label') || '';
+      $$('[data-ib-action]', card).forEach(b => b.classList.toggle('is-selected', b === btn));
+      if (aId === 'event_attendance') {
+        cd.desired_customer_action = aId;
+        cd.desired_customer_action_label = aLbl;
+        if (dtWrap) dtWrap.hidden = false;
+        if (customActWrap) customActWrap.hidden = true;
+        cd.event_datetime = ((dIn && dIn.value) || '2027-01-15') + ' ' + ((tIn && tIn.value) || '20:00');
+      } else if (aId === 'custom') {
+        if (dtWrap) dtWrap.hidden = true;
+        if (customActWrap) customActWrap.hidden = false;
+        cd.event_datetime = '';
+        if (customActIn) customActIn.focus();
+      } else {
+        cd.desired_customer_action = aId;
+        cd.desired_customer_action_label = aLbl;
+        cd.event_datetime = '';
+        if (dtWrap) dtWrap.hidden = true;
+        if (customActWrap) customActWrap.hidden = true;
+      }
+      if (Consult && typeof Consult.inferOptimalScenarioStrategyFromFuel === 'function') {
+        const inf = Consult.inferOptimalScenarioStrategyFromFuel(cd);
+        cd.track_type = inf.recommended_track_type;
+        cd.inferred_scenario_strategy = inf;
+      }
+    };
+  });
+  if (dIn) dIn.onchange = () => { cd.event_datetime = (dIn.value || '') + ' ' + ((tIn && tIn.value) || '20:00'); };
+  if (tIn) tIn.onchange = () => { cd.event_datetime = ((dIn && dIn.value) || '') + ' ' + (tIn.value || '20:00'); };
+  if (customActIn) {
+    customActIn.oninput = () => {
+      const val = String(customActIn.value || '').trim();
+      cd.desired_customer_action = val || 'custom';
+      cd.desired_customer_action_label = val;
+    };
+  }
+
+  $$('[data-ib-price]', card).forEach(btn => {
+    btn.onclick = () => {
+      const val = btn.getAttribute('data-ib-price');
+      const tier = btn.getAttribute('data-ib-price-tier') || ((Engine && typeof Engine.resolveOfferPriceTier === 'function') ? Engine.resolveOfferPriceTier(val, cd.track_type) : '');
+      const curName = (offerEl && String(offerEl.value || '').trim()) || (cd.core_offer && cd.core_offer.name) || '';
+      cd.core_offer = { name: curName, price_band: val, price_tier: tier, summary: curName + ' (' + val + ')' };
+      $$('[data-ib-price]', card).forEach(b => b.classList.toggle('is-selected', b === btn));
+      if (customPriceWrap) customPriceWrap.hidden = true;
+      if (customPriceBtn) customPriceBtn.classList.remove('is-selected');
+    };
+  });
+  if (customPriceBtn && customPriceWrap && customPriceIn) {
+    customPriceBtn.onclick = () => {
+      customPriceWrap.hidden = !customPriceWrap.hidden;
+      customPriceBtn.classList.toggle('is-selected', !customPriceWrap.hidden);
+      if (!customPriceWrap.hidden) {
+        $$('[data-ib-price]', card).forEach(b => b.classList.remove('is-selected'));
+        customPriceIn.focus();
+      }
+    };
+    customPriceIn.oninput = () => {
+      const cv = String(customPriceIn.value || '').trim();
+      if (cv) {
+        const tier = (Engine && typeof Engine.resolveOfferPriceTier === 'function') ? Engine.resolveOfferPriceTier(cv, cd.track_type) : 'custom_direct';
+        cd.core_offer = Object.assign({}, cd.core_offer || {}, { price_band: cv, price_tier: tier });
+      }
+    };
+  }
+
   if (confirmBtn) {
     confirmBtn.onclick = () => {
       if (confirmBtn.disabled) return;
+      const curOffer = (offerEl && String(offerEl.value || '').trim()) || (cd.core_offer && cd.core_offer.name) || '';
+      if (!curOffer) {
+        showBotToast('최종 판매·모집 상품·서비스명을 입력해 주세요.');
+        if (offerEl) offerEl.focus();
+        return;
+      }
+      if (customActWrap && !customActWrap.hidden && customActIn && !customActIn.value.trim()) {
+        showBotToast('고객에게 유도할 최종 행동을 입력해 주세요.');
+        customActIn.focus();
+        return;
+      }
+      if (customPriceWrap && !customPriceWrap.hidden && customPriceIn && !customPriceIn.value.trim()) {
+        showBotToast('예상 가격대를 입력하거나 위 가격대 보기를 골라주세요.');
+        customPriceIn.focus();
+        return;
+      }
+      captureCurrentV90TurnDraft();
       confirmBtn.disabled = true;
       confirmBtn.classList.add('is-btn-loading');
       confirmV90LinkSummary();
@@ -34740,29 +35621,52 @@ function bindV90LinkSummaryGateEvents() {
   }
 }
 
+function renderStep1CommercialOfferCard(sumObj) {
+  const v = ensureV90State();
+  v.step1ReverseMode = false;
+  v.linkSummaryGateLocked = true;
+  v.persuasionActive = false;
+  v.persuasionTurn = 1;
+  v.maxReachedTurn = Math.max(Number(v.maxReachedTurn) || 1, 1);
+  const gateHtml =
+    '<div class="ib-v90-card ib-focus-card is-summary-gate" id="ib-link-summary-gate" data-step="1" data-commercial-branch="commercial" data-gate-locked="1">' +
+      buildV90LinkSummaryGateInnerHtml(sumObj) +
+    '</div>';
+  mountV90CardInChatStream('summary-gate', gateHtml, { activeStep: 1 });
+  bindV90LinkSummaryGateEvents();
+  renderStrategyAssemblyBar();
+  renderBottomSheetUniversalInterviewChat('보기에 없거나 수정·설명할 내용을 여기에 편하게 적어주세요');
+}
+
 function applyV90ChatDirectSummaryEdit(userText) {
   const v = ensureV90State();
   const note = String(userText || '').trim();
   if (!v.linkSummaryPending || !note) return null;
 
-  appendUserChatBubble(note);
-
   if (/1\s*:\s*1|방문\s*상담|상담\s*유도|상담이야/.test(note)) {
     v.linkSummaryPending.recommendedTrack = 'consult_visit';
     v.linkSummaryPending.recommendedTrackLabel = '상시 1:1·방문 상담 유도 후 72시간 클로징';
     v.linkSummaryPending.isNonCoreCare = false;
+    v.coreDraft.desired_customer_action = 'consult_inquiry';
+    v.coreDraft.desired_customer_action_label = '1:1 상담·문의 남기기';
   } else if (/라이브|웨비나|설명회|특강/.test(note)) {
     v.linkSummaryPending.recommendedTrack = 'webinar_event';
     v.linkSummaryPending.recommendedTrackLabel = '라이브/설명회 유도 후 72시간 클로징';
     v.linkSummaryPending.isNonCoreCare = false;
+    v.coreDraft.desired_customer_action = 'event_attendance';
+    v.coreDraft.desired_customer_action_label = '특정 날짜 설명회·행사 참석';
   } else if (/바로\s*판매|직결|구매/.test(note)) {
     v.linkSummaryPending.recommendedTrack = 'direct_offer';
     v.linkSummaryPending.recommendedTrackLabel = '혜택 경험 → 신뢰 증거 → 72시간 직결 구매';
     v.linkSummaryPending.isNonCoreCare = false;
+    v.coreDraft.desired_customer_action = 'direct_purchase';
+    v.coreDraft.desired_customer_action_label = '상품·프로그램 바로 신청';
   } else if (/사후\s*관리|재방문|소개|동네\s*매장|긴급/.test(note)) {
     v.linkSummaryPending.recommendedTrack = 'care_referral';
     v.linkSummaryPending.recommendedTrackLabel = '이용 후 만족도 체크 → 정기 점검 → 지인 소개·재방문 쿠폰';
     v.linkSummaryPending.isNonCoreCare = true;
+    v.coreDraft.desired_customer_action = 'revisit_referral';
+    v.coreDraft.desired_customer_action_label = '기존 고객 재방문·지인 소개';
   }
 
   if (/타깃|대상|고객은|고객이|대상은/.test(note)) {
@@ -34771,6 +35675,9 @@ function applyV90ChatDirectSummaryEdit(userText) {
   } else {
     const baseTopic = String(v.linkSummaryPending.industryTopic || '').replace(/\s*\([^)]*\)\s*$/, '').trim();
     v.linkSummaryPending.industryTopic = shortLine(baseTopic ? (baseTopic + ' · ' + note) : note, 58);
+    if (!v.coreDraft.core_offer || !v.coreDraft.core_offer.name || v.coreDraft.core_offer.name === baseTopic) {
+      v.coreDraft.core_offer = Object.assign({}, v.coreDraft.core_offer || {}, { name: shortLine(note, 48) });
+    }
   }
 
   v.linkSummaryPending.recommendedTrackLabel = formatFriendlyPersuasionDirection(v.linkSummaryPending.recommendedTrackLabel);
@@ -34787,10 +35694,55 @@ function applyV90ChatDirectSummaryEdit(userText) {
     gateCard.innerHTML = buildV90LinkSummaryGateInnerHtml(v.linkSummaryPending);
     bindV90LinkSummaryGateEvents();
   }
-  renderBottomSheetSummaryDirectEdit();
-  showBotToast('말씀하신 내용을 3줄 요약에 바로 반영했어요!');
-  scrollChatToBottom();
+  renderBottomSheetUniversalInterviewChat('보기에 없거나 수정·설명할 내용을 여기에 편하게 적어주세요');
+  showBotToast('말씀하신 내용을 1단계 설계에 바로 반영했어요!');
   return v.linkSummaryPending;
+}
+
+function handleV105UniversalChatInput(userText) {
+  const v = ensureV90State();
+  const cd = v.coreDraft;
+  const note = String(userText || '').trim();
+  if (!note) return null;
+  const turn = Number(v.persuasionTurn) || 2;
+
+  if (turn === 2) {
+    cd.lead_magnet = note;
+    v.step2CustomSelected = true;
+    renderStep2LandingBenefitCard();
+    showBotToast('말씀하신 내용을 신청페이지 첫 무료 혜택으로 반영했어요! 확인 후 [다음 →]을 눌러주세요.');
+    return { step: 2, lead_magnet: note };
+  }
+  if (turn === 3) {
+    if (/해피콜|전화\s*상담|유선\s*전화|전화번호\s*받/.test(note)) {
+      cd.needs_phone_call = !/안\s*할|안할|생략|카톡만|필요\s*없/.test(note);
+      renderStep3FormAndHappyCallCard();
+      showBotToast(cd.needs_phone_call ? '전화 상담(해피콜) 수집으로 선택했어요!' : '카톡 자동 메시지만 발송으로 선택했어요!');
+      return { step: 3, needs_phone_call: cd.needs_phone_call };
+    }
+    cd.qualifying_question = Object.assign({
+      options: ['핵심 구성 확인', '내 상황에 맞는지 확인', '실제 사례 보기'],
+      sheet_field: 'my.고민유형',
+      sheet_var: '#{@my.고민유형}',
+      fallback_text: '맞춤 안내'
+    }, cd.qualifying_question || {}, { question: note });
+    renderStep3FormAndHappyCallCard();
+    showBotToast('신청폼 맞춤 질문을 반영했어요! 확인 후 [다음 →]을 눌러주세요.');
+    return { step: 3, question: note };
+  }
+  if (turn === 4) {
+    cd.aha_moment = note;
+    const ahaIn = $('#ib-step3-aha-input');
+    if (ahaIn) ahaIn.value = note;
+    const card = $('#ib-persuasion-turn-c');
+    if (card) {
+      $$('[data-ib-aha-chip]', card).forEach(b => b.classList.remove('is-selected'));
+    }
+    buildCurrentCampaignCoreContext();
+    showBotToast('카톡 시리즈 핵심 강점으로 반영했어요! 확인 후 [설계 결과 확인하기 →]를 눌러주세요.');
+    return { step: 4, aha_moment: note };
+  }
+  return null;
 }
 
 function applyV90LinkSummaryEdit() {
@@ -34841,19 +35793,136 @@ function applyV90LinkSummaryEdit() {
     gateCard.innerHTML = buildV90LinkSummaryGateInnerHtml(v.linkSummaryPending);
     bindV90LinkSummaryGateEvents();
   }
-  showBotToast('요약 내용이 보정되었어요. 확인 후 [이 내용으로 시작하기]를 눌러주세요.');
+  showBotToast('요약 내용이 보정되었어요. 확인 후 [다음 →]을 눌러주세요.');
+}
+
+/* ── [V10.5-1 과제 4] 단계 1 확정 직후 실시간 Gemini 프록시 1회 일괄 생성 (단계 2·3·4 맞춤 연료) ── */
+async function loadContextualFuelAndOpenStep2(opts) {
+  opts = opts || {};
+  const v = ensureV90State();
+  const cd = v.coreDraft;
+  const sPending = v.linkSummaryPending || {};
+  const offerName = String((cd.core_offer && cd.core_offer.name) || sPending.detectedOfferName || sPending.industryTopic || ST.subIndustry || '맞춤 상품').trim();
+  const targetCustomer = String(sPending.targetCustomer || (ST.phaseAConcept && ST.phaseAConcept.targetAudience) || '').trim();
+  const priceBand = String((cd.core_offer && cd.core_offer.price_band) || '').trim();
+  const actionId = String(cd.desired_customer_action || '').trim();
+  const actionLabel = String(cd.desired_customer_action_label || '').trim();
+
+  const fuelKey = [offerName, targetCustomer, actionId, priceBand].join('|');
+  if (!opts.forceRefresh && v.contextualFuel && v.contextualFuelKey === fuelKey) {
+    openV90PersuasionTurn(2, { withLiveTransition: false });
+    return v.contextualFuel;
+  }
+
+  v.persuasionActive = true;
+  v.persuasionTurn = 2;
+  v.maxReachedTurn = Math.max(Number(v.maxReachedTurn) || 2, 2);
+  v.contextualFuelLoading = true;
+  renderStrategyAssemblyBar();
+
+  const skelHtml =
+    '<div class="ib-v105-skeleton-card" id="ib-v105-fuel-skeleton" role="status" aria-live="polite">' +
+      '<div class="ib-v105-skel-title">✨ 방금 알려주신 <strong>' + esc(offerName) + '</strong>에 맞춰 신청페이지 혜택과 카톡 설득 포인트를 설계하고 있어요...</div>' +
+      '<div class="ib-v105-skel-bar" style="width:72%"></div>' +
+      '<div class="ib-v105-skel-bar is-lg"></div>' +
+      '<div class="ib-v105-skel-bar is-lg"></div>' +
+      '<div class="ib-v105-skel-bar" style="width:54%"></div>' +
+    '</div>';
+  mountV90CardInChatStream('fuel-loading', skelHtml, { activeStep: 2 });
+  renderBottomSheetUniversalInterviewChat('보기에 없거나 수정·설명할 내용을 여기에 편하게 적어주세요');
+
+  const fuelCtx = {
+    coreOfferName: offerName,
+    industryTopic: sPending.industryTopic || ST.subIndustry || offerName,
+    targetCustomer: targetCustomer,
+    desired_customer_action: actionId,
+    desired_customer_action_label: actionLabel,
+    priceBand: priceBand,
+    confirmedScanSummary: v.confirmedScanSummary || '',
+    brandName: ST.brandName || ''
+  };
+
+  let generatedFuel = null;
+  try {
+    if (Consult && typeof Consult.generateContextualInterviewFuelOptions === 'function') {
+      generatedFuel = await Consult.generateContextualInterviewFuelOptions(fuelCtx, {
+        mode: getAiMode(),
+        proxyUrl: getProxyUrl(),
+        token: ST.partnerToken || ST.userToken,
+        userToken: ST.userToken || ST.partnerToken,
+        kakao_user_id: (ST.user && ST.user.kakao_user_id) || '',
+        deviceId: getDeviceId(),
+        tier: (ST.quota && ST.quota.tier) || '가망고객',
+        allowLiveInLocal: !!(typeof window !== 'undefined' && window.__GMT_ALLOW_LIVE_LOCAL === true)
+      });
+    }
+  } catch (e) {}
+
+  if (!generatedFuel || typeof generatedFuel !== 'object') {
+    generatedFuel = (Consult && typeof Consult.buildDynamicContextualInterviewFuelFallback === 'function')
+      ? Consult.buildDynamicContextualInterviewFuelFallback(fuelCtx)
+      : {
+          source: 'dynamic_fallback',
+          step2_free_benefits: [
+            { id: 'fb1', tag: '추천 1 · 핵심 체크 가이드', title: offerName + ' 시작 전 꼭 확인하는 핵심 기준 가이드', reason: '결정 전 꼭 필요한 기준을 무료로 제공해 첫 카톡 신청 장벽을 낮춥니다.' },
+            { id: 'fb2', tag: '추천 2 · 맞춤 비교표', title: offerName + ' 내 상황에 맞는 선택 기준 비교표', reason: '가볍게 내 상황을 점검하려는 고객의 신청 전환율을 높입니다.' },
+            { id: 'fb3', tag: '추천 3 · 실제 후기·미리보기', title: offerName + ' 실제 참여 후기 및 핵심 미리보기 자료', reason: '신청 전 실제 분위기와 후기를 확인하고 싶은 고객에게 효과적입니다.' }
+          ],
+          step3_form_question: {
+            question: offerName + '에서 지금 가장 먼저 확인하고 싶은 부분은 무엇인가요?',
+            options: [offerName + ' 핵심 구성과 진행 방식', '내 상황에 잘 맞는지 확인하기', '실제 후기와 변화 사례 보기', '비용·일정 안내 받기'],
+            sheet_field: 'my.고민유형',
+            sheet_var: '#{@my.고민유형}',
+            fallback_text: '맞춤 안내'
+          },
+          step4_core_strengths: [
+            { title: offerName + '만의 체계적인 진행 기준과 투명한 구성', sub: '실제 진행 흐름을 명확히 보여줄 때 고객의 신뢰가 열립니다.' },
+            { title: '고객 눈높이에 맞춘 꼼꼼한 설명과 실제 만족 후기', sub: '비슷한 고민을 가진 분들의 솔직한 후기가 확신을 줍니다.' },
+            { title: offerName + ' 신청 전·후 끝까지 챙기는 세심한 케어', sub: '시작부터 완료 후까지 믿고 맡길 수 있다는 인상을 남깁니다.' }
+          ],
+          step4_hesitations: [
+            offerName + ' 비용 대비 기대한 만큼 만족할지 걱정',
+            '시간을 내서 꾸준히 참여할 수 있을지 고민',
+            '처음 접하는 입장에서 잘 맞을지 의심',
+            '다른 대안과 어떤 차이가 있는지 고민'
+          ]
+        };
+  }
+
+  v.contextualFuelLoading = false;
+  v.contextualFuel = generatedFuel;
+  v.contextualFuelKey = fuelKey;
+
+  if (generatedFuel.step3_form_question && generatedFuel.step3_form_question.question) {
+    cd.qualifying_question = Object.assign({
+      sheet_field: 'my.고민유형',
+      sheet_var: '#{@my.고민유형}',
+      fallback_text: '맞춤 안내'
+    }, generatedFuel.step3_form_question);
+  }
+  if (!cd.lead_magnet && Array.isArray(generatedFuel.step2_free_benefits) && generatedFuel.step2_free_benefits[0]) {
+    cd.lead_magnet = generatedFuel.step2_free_benefits[0].title;
+  }
+  if ((!Array.isArray(cd.objections_top2) || !cd.objections_top2.length) && Array.isArray(generatedFuel.step4_hesitations) && generatedFuel.step4_hesitations[0]) {
+    cd.objections_top2 = [generatedFuel.step4_hesitations[0]];
+  }
+
+  openV90PersuasionTurn(2, { withLiveTransition: false });
+  return generatedFuel;
 }
 
 function confirmV90LinkSummary() {
   const v = ensureV90State();
+  const cd = v.coreDraft;
   const s = v.linkSummaryPending;
   if (!s) return null;
 
+  captureCurrentV90TurnDraft();
   const cleanDir = formatFriendlyPersuasionDirection(s.recommendedTrackLabel || '');
-  // ★ V9.0 과제 3 토큰 다이어트: 확정 즉시 2,000자 원문(rawBodySnippet) 완전 폐기!
-  //   5줄 이내 압축 요약(confirmedScanSummary)만 후속 턴 및 생성 엔진에 전달
+  const offerFinal = String((cd.core_offer && cd.core_offer.name) || s.detectedOfferName || s.industryTopic || '').trim();
   const compressedLines = [
     '업종·주제: ' + String(s.industryTopic || '').trim(),
+    '최종 상품: ' + offerFinal,
     '주요 타깃: ' + String(s.targetCustomer || '').trim(),
     '추천 설득 방향: ' + cleanDir
   ];
@@ -34868,13 +35937,12 @@ function confirmV90LinkSummary() {
     v.linkScanResult.purgedRawBody = true;
   }
 
-  // LLM 대화 히스토리·원문 로그에서도 2,000자 원문이 절대 남지 않도록 정화 후 압축 요약만 유지
   ST.phaseAHistory = (Array.isArray(ST.phaseAHistory) ? ST.phaseAHistory : []).filter(h => {
     if (!h || !h.text) return false;
     if (rawBodyToPurge && rawBodyToPurge.length > 60 && String(h.text).indexOf(rawBodyToPurge.slice(0, 60)) !== -1) return false;
     return true;
   });
-  ST.phaseAHistory.push({ role: 'assistant', text: '[확정 3줄 요약]\n' + compressedSummary });
+  ST.phaseAHistory.push({ role: 'assistant', text: '[확정 요약]\n' + compressedSummary });
 
   ST.rawInterviewLog = (Array.isArray(ST.rawInterviewLog) ? ST.rawInterviewLog : []).map(entry => {
     if (!entry || !entry.text) return entry;
@@ -34886,9 +35954,10 @@ function confirmV90LinkSummary() {
   ST.brainDumpText = compressedSummary;
   v.linkSummaryGateLocked = false;
   v.linkSummaryEditing = false;
+  v.step1ReverseMode = false;
+  v.step1Confirmed = true;
 
-  // 요약 확정 결과 반영
-  ST.subIndustry = shortLine(s.industryTopic || ST.subIndustry || '맞춤 캠페인', 20);
+  ST.subIndustry = shortLine(offerFinal || s.industryTopic || ST.subIndustry || '맞춤 캠페인', 20);
   if (!ST.brandName && s.author) {
     ST.brandName = shortLine(s.author, 20);
     ST.partnerInfo.businessName = ST.brandName;
@@ -34896,48 +35965,41 @@ function confirmV90LinkSummary() {
   ST.phaseAConcept = Object.assign({}, ST.phaseAConcept || {}, {
     refinedCategory: ST.subIndustry,
     targetAudience: s.targetCustomer || '',
-    coreOffer: s.industryTopic || ''
+    coreOffer: offerFinal || s.industryTopic || ''
   });
   ST.brainBriefing = Consult.localAnalyzeBrainDump(compressedSummary, {
     subIndustry: ST.subIndustry,
     sectorId: ST.sectorId
   });
-  v.coreDraft.track_type = s.recommendedTrack || 'consult_visit';
-  v.coreDraft.lead_magnet = v.coreDraft.lead_magnet || (s.isNonCoreCare
-    ? '이용 만족도 체크 및 재방문·소개 감사 혜택'
-    : buildCleanAutoFillPhrase(s.industryTopic, '무료 핵심 가이드·진단', '맞춤'));
-  v.coreDraft.core_offer = Object.assign({ name: '', price_band: '', price_tier: '', summary: '' }, v.coreDraft.core_offer || {}, {
-    name: (v.coreDraft.core_offer && v.coreDraft.core_offer.name) || buildCleanAutoFillPhrase(s.industryTopic, '', '맞춤 본 프로그램')
-  });
-
-  // 카드 버튼 완료 처리
-  const gateCard = $('#ib-link-summary-gate');
-  if (gateCard) {
-    $$('button', gateCard).forEach(b => { b.disabled = true; });
+  ensureV105Step1Defaults(s);
+  if (offerFinal) {
+    cd.core_offer = Object.assign({}, cd.core_offer || {}, {
+      name: offerFinal,
+      summary: offerFinal + ((cd.core_offer && cd.core_offer.price_band) ? (' (' + cd.core_offer.price_band + ')') : '')
+    });
   }
-  appendUserChatBubble('이 내용으로 시작할게요');
-  openV90PersuasionTurn(2, { withLiveTransition: true, subStep: 1 });
+  // 단계 1이 새로 확정되면 단계 2 무료 혜택 기본값을 새 상품 맞춤 연료로 채우도록 초기화(사용자가 수동 수정 전)
+  if (!v.step2Confirmed) {
+    cd.lead_magnet = '';
+  }
+
+  loadContextualFuelAndOpenStep2();
   return { confirmedScanSummary: compressedSummary, purged: true };
 }
 
 function reopenV90LinkSummaryGateFromBack() {
   const v = ensureV90State();
-  removeV90CardSlotsFrom(1);
   v.persuasionActive = false;
-  v.persuasionTurn = 0;
+  v.persuasionTurn = 1;
   if (v.linkSummaryPending) {
-    v.linkSummaryGateLocked = true;
-    v.linkSummaryEditing = false;
-    const gateHtml =
-      '<div class="ib-v90-card is-summary-gate" id="ib-link-summary-gate" data-gate-locked="1">' +
-        buildV90LinkSummaryGateInnerHtml(v.linkSummaryPending) +
-      '</div>';
-    mountV90CardInChatStream('summary-gate', gateHtml);
-    bindV90LinkSummaryGateEvents();
-    renderBottomSheetSummaryDirectEdit();
-    renderStrategyAssemblyBar();
+    if (v.linkSummaryPending.has_clear_commercial_offer === false && !(v.coreDraft && v.coreDraft.core_offer && v.coreDraft.core_offer.name)) {
+      renderStep1NonCommercialReverseCard(v.linkSummaryPending);
+    } else {
+      renderStep1CommercialOfferCard(v.linkSummaryPending);
+    }
     return true;
   }
+  setChatStreamFocusMode(false);
   renderStrategyAssemblyBar();
   renderBottomSheetPhaseAInput('input');
   revealBottomSheet(true);
@@ -34954,11 +36016,19 @@ function resetV90LinkSummary() {
   v.linkSummaryGateLocked = false;
   v.linkSummaryEditing = false;
   v.linkThinFallbackActive = false;
+  v.step1ReverseMode = false;
+  v.step1Confirmed = false;
+  v.step2Confirmed = false;
+  v.step3Confirmed = false;
+  v.contextualFuel = null;
+  v.contextualFuelKey = '';
   v.confirmedScanSummary = '';
   v.persuasionActive = false;
   v.persuasionTurn = 0;
-  removeV90CardSlot('summary-gate');
-  removeV90CardSlotsFrom(1);
+  removeAllV90CardSlots();
+  const stackEl = $('#ib-focus-completed-stack');
+  if (stackEl) stackEl.innerHTML = '';
+  setChatStreamFocusMode(false);
   appendUserChatBubble('🔄 링크·소개를 다시 입력할게요');
   appendBotChatSequence([
     '알겠습니다! 링크 내용은 비워두었어요. 운영 중인 블로그·유튜브·홈페이지 링크를 붙여넣으시거나, 어떤 고객에게 무엇을 안내·판매하시는지 1~2줄로 편하게 적어주세요.'
@@ -34982,14 +36052,24 @@ async function runV90ReferenceLinkScan(detectedUrl, rawInput) {
   ST.phaseAHasSubmitted = true;
   v.linkScanRawUrl = detectedUrl;
   v.linkThinFallbackActive = false;
+  v.step1ReverseMode = false;
+  v.step1Confirmed = false;
+  v.step2Confirmed = false;
+  v.step3Confirmed = false;
+  v.contextualFuel = null;
+  v.contextualFuelKey = '';
+  v.coreDraft.core_offer = { name: '', price_band: '', price_tier: '', summary: '' };
+  v.coreDraft.lead_magnet = '';
+  v.coreDraft.desired_customer_action = '';
+  v.coreDraft.desired_customer_action_label = '';
+
   appendUserChatBubble(rawInput || detectedUrl);
   hideBottomSheet();
 
-  // V9.5 과제 3: URL 전송 즉시(0~16ms 이내) 실시간 진행 상태 말풍선(#ib-live-progress-bubble) 표시 (5초 먹통 제거)
   showLiveProgressBubble([
     '🔍 보내주신 링크 페이지를 열고 있어요...',
     '📖 핵심 서비스와 고객 정보를 읽고 있어요...',
-    '✨ 3줄 요약 카드를 정리하고 있어요...'
+    '✨ 맞춤 1단계 설계를 정리하고 있어요...'
   ], { initialPct: 25, intervalMs: 1300 });
 
   try {
@@ -35013,12 +36093,12 @@ async function runV90ReferenceLinkScan(detectedUrl, rawInput) {
       userToken: ST.userToken || ST.partnerToken,
       kakao_user_id: (ST.user && ST.user.kakao_user_id) || '',
       deviceId: getDeviceId(),
-      tier: (ST.quota && ST.quota.tier) || '가망고객'
+      tier: (ST.quota && ST.quota.tier) || '가망고객',
+      allowLiveInLocal: !!(typeof window !== 'undefined' && window.__GMT_ALLOW_LIVE_LOCAL === true)
     });
 
-    updateLiveProgressBubble('✨ 3줄 요약 카드를 정리하고 있어요...', 92);
+    updateLiveProgressBubble('✨ 맞춤 1단계 설계를 정리하고 있어요...', 92);
 
-    // 원문은 확인 버튼 클릭 즉시 폐기하기 위해 임시 슬롯에만 보관 (LLM 대화 히스토리에는 넣지 않음!)
     v.linkScanResult = {
       sourceType: scanRes.sourceType || 'web',
       normalizedUrl: scanRes.normalizedUrl || detectedUrl,
@@ -35030,20 +36110,14 @@ async function runV90ReferenceLinkScan(detectedUrl, rawInput) {
       rawBodySnippet: String(scanRes.bodySnippet || '').slice(0, 2000)
     };
     v.linkSummaryPending = summaryObj;
-    v.linkSummaryGateLocked = true;
     v.linkSummaryEditing = false;
 
-    const gateHtml =
-      '<div class="ib-v90-card is-summary-gate" id="ib-link-summary-gate" data-gate-locked="1">' +
-        buildV90LinkSummaryGateInnerHtml(summaryObj) +
-      '</div>';
-
-    mountV90CardInChatStream('summary-gate', gateHtml);
-    bindV90LinkSummaryGateEvents();
-    renderStrategyAssemblyBar();
-
-    // V10.4 과제 1: 요약 카드가 떠 있는 상태에서도 하단 채팅 입력창 상시 활성화 (직접 수정·보충 즉시 반영)
-    renderBottomSheetSummaryDirectEdit();
+    // ★ V10.5-1 과제 2: 비상품 콘텐츠(코미디·일상·정보 영상) vs 상업 오퍼 명확 링크 자동 분기!
+    if (summaryObj && summaryObj.has_clear_commercial_offer === false) {
+      renderStep1NonCommercialReverseCard(summaryObj);
+    } else {
+      renderStep1CommercialOfferCard(summaryObj);
+    }
     return { ok: true, isThinContent: false, summary: summaryObj };
   } catch (err) {
     clearLiveProgressBubble();
@@ -35054,237 +36128,549 @@ async function runV90ReferenceLinkScan(detectedUrl, rawInput) {
   }
 }
 
-function openV90PersuasionTurn(turnNum, opts) {
-  opts = opts || {};
+function getEffectiveV105Fuel() {
+  const v = ensureV90State();
+  if (v.contextualFuel && typeof v.contextualFuel === 'object') {
+    return v.contextualFuel;
+  }
+  const cd = v.coreDraft || {};
+  const sPending = v.linkSummaryPending || {};
+  const fallbackCtx = {
+    coreOfferName: (cd.core_offer && cd.core_offer.name) || sPending.detectedOfferName || ST.subIndustry || '',
+    industryTopic: sPending.industryTopic || ST.subIndustry || '',
+    targetCustomer: sPending.targetCustomer || '',
+    desired_customer_action: cd.desired_customer_action || '',
+    priceBand: (cd.core_offer && cd.core_offer.price_band) || '',
+    confirmedScanSummary: v.confirmedScanSummary || ''
+  };
+  const fb = (Consult && typeof Consult.buildDynamicContextualInterviewFuelFallback === 'function')
+    ? Consult.buildDynamicContextualInterviewFuelFallback(fallbackCtx)
+    : {
+        source: 'dynamic_fallback',
+        step2_free_benefits: [],
+        step3_form_question: { question: '현재 가장 먼저 확인하고 싶은 부분은 무엇인가요?', options: ['핵심 구성 확인', '내 상황에 맞는지 확인', '실제 후기 보기'], sheet_field: 'my.고민유형', sheet_var: '#{@my.고민유형}', fallback_text: '맞춤 안내' },
+        step4_core_strengths: [],
+        step4_hesitations: V90_OBJECTION_CHIPS.map(x => x.label)
+      };
+  v.contextualFuel = fb;
+  return fb;
+}
+
+/* ── [V10.5-1 과제 5-1] 단계 2 (📄 2/4 · 신청페이지 설계 — 첫 무료 혜택 세로 풀폭 선택) ── */
+function renderStep2LandingBenefitCard() {
   const v = ensureV90State();
   const cd = v.coreDraft;
-  const rawN = Number(turnNum) || 2;
-
-  if (rawN === 1 && opts.isBackNav === true) {
-    reopenV90LinkSummaryGateFromBack();
-    return;
-  }
-  const n = rawN <= 2 ? 2 : 3;
-
-  if (LIVE_PROG_CTRL.transitionTimer) {
-    clearTimeout(LIVE_PROG_CTRL.transitionTimer);
-    LIVE_PROG_CTRL.transitionTimer = null;
-  }
-
-  // V9.5/V10.4: 버튼 클릭 단계 전환 시 즉시(0ms) 실시간 진행 버블(#ib-live-progress-bubble) 표시
-  if (opts.withLiveTransition === true) {
-    const labelMap = {
-      2: '✨ 다음 맞춤 질문을 준비하고 있어요...',
-      3: '✨ 결정적 한 방과 신뢰 자료 질문을 준비하고 있어요...'
-    };
-    showLiveProgressBubble([labelMap[n] || '✨ 맞춤 질문을 준비하고 있어요...'], { initialPct: 48 });
-    const beatMs = (typeof window !== 'undefined' && window.__GMT_FAST_CHAT === true) ? 20 : 65;
-    LIVE_PROG_CTRL.transitionTimer = setTimeout(() => {
-      LIVE_PROG_CTRL.transitionTimer = null;
-      openV90PersuasionTurn(n, Object.assign({}, opts, { withLiveTransition: false }));
-    }, beatMs);
-    return;
-  }
-
   v.persuasionActive = true;
-  v.persuasionTurn = n;
-  v.maxReachedTurn = Math.max(Number(v.maxReachedTurn) || 0, n);
+  v.persuasionTurn = 2;
+  v.maxReachedTurn = Math.max(Number(v.maxReachedTurn) || 2, 2);
   v.persuasionDone = false;
   if (ST.stage !== 'brain') goStage('brain');
 
-  removeV90CardSlotsFrom(n);
-  renderStrategyAssemblyBar();
+  const fuel = getEffectiveV105Fuel();
+  const benefits = Array.isArray(fuel.step2_free_benefits) && fuel.step2_free_benefits.length
+    ? fuel.step2_free_benefits.slice(0, 3)
+    : (Consult.buildDynamicContextualInterviewFuelFallback({ coreOfferName: (cd.core_offer && cd.core_offer.name) || '' }).step2_free_benefits);
 
-  const sPending = v.linkSummaryPending || {};
-  const rawSeedTopic = sPending.industryTopic || ST.subIndustry || '';
-
-  // ── STEP 2/3 · V10.4 원문항 자동 진행 (Q2-1 목표 행동 -> Q2-2 최종 상품·가격대 -> Q2-3 무료 혜택 좌우 스와이프 카드 덱) ──
-  if (n === 2) {
-    const defaultDate = (Consult && typeof Consult.defaultFutureDateStr === 'function')
-      ? Consult.defaultFutureDateStr(7)
-      : '2027-01-15';
-    const dtParts = String(cd.event_datetime || '').split(' ');
-    const initDate = dtParts[0] || defaultDate;
-    const initTime = dtParts[1] || '20:00';
-
-    if (!cd.desired_customer_action) {
-      if (cd.track_type === 'webinar_event') cd.desired_customer_action = 'event_attendance';
-      else if (cd.track_type === 'care_referral' || sPending.isNonCoreCare) cd.desired_customer_action = 'revisit_referral';
-      else if (cd.track_type === 'direct_offer') cd.desired_customer_action = 'direct_purchase';
-      else cd.desired_customer_action = 'consult_inquiry';
-    }
-    const matchedActionChip = V102_DESIRED_ACTION_CHIPS.find(c => c.id === cd.desired_customer_action);
-    const initActionLabel = cd.desired_customer_action_label || (matchedActionChip ? matchedActionChip.label : cd.desired_customer_action);
-    cd.desired_customer_action_label = initActionLabel;
-
-    if (cd.desired_customer_action === 'event_attendance' && !cd.event_datetime) {
-      cd.event_datetime = initDate + ' ' + initTime;
-    }
-
-    const recQ = cd.qualifying_question || Consult.recommendQualifyingQuestion({
-      track_type: matchedActionChip ? matchedActionChip.trackFallback : (cd.track_type || 'consult_visit'),
-      industryTopic: rawSeedTopic,
-      lead_magnet: cd.lead_magnet || ''
-    });
-    const initOpts = (Array.isArray(recQ.options) && recQ.options.length >= 2)
-      ? recQ.options.slice(0, 5)
-      : ['내 상황에 맞는 맞춤 진단 받기', '실제 사례와 비용·구성 확인', '전문가 1:1 상담으로 방향 잡기', '무료 자료·혜택 먼저 살펴보기'];
-    const normField = (Engine && typeof Engine.normalizeSheetField === 'function')
-      ? Engine.normalizeSheetField(recQ.sheet_field || 'my.고민유형')
-      : 'my.고민유형';
-    cd.qualifying_question = {
-      question: recQ.question || '현재 가장 먼저 해결하고 싶은 고민이나 관심 분야는 무엇인가요?',
-      options: initOpts.slice(),
-      sheet_field: normField,
-      sheet_var: '#{@' + normField + '}',
-      fallback_text: recQ.fallback_text || '맞춤 안내'
-    };
-
-    const isCareAction = cd.desired_customer_action === 'revisit_referral';
-    const initLead = cd.lead_magnet || (isCareAction
-      ? '이용 만족도 체크 및 정기 점검 알림'
-      : buildCleanAutoFillPhrase(rawSeedTopic, '무료 핵심 가이드·진단', '맞춤'));
-    const initOfferName = (cd.core_offer && cd.core_offer.name) || (isCareAction
-      ? '정기 점검·재방문 단골 이용'
-      : buildCleanAutoFillPhrase(rawSeedTopic, '맞춤 본 프로그램', '프리미엄'));
-    const priceOptions = V94_PRICE_BAND_OPTIONS.slice();
-    const initPrice = (cd.core_offer && cd.core_offer.price_band) || '30~100만 원대';
-    const initTier = (Engine && typeof Engine.resolveOfferPriceTier === 'function')
-      ? Engine.resolveOfferPriceTier((cd.core_offer && cd.core_offer.price_tier) || initPrice, matchedActionChip ? matchedActionChip.trackFallback : 'consult_visit')
-      : 'high_ticket_30_100m';
-    cd.lead_magnet = initLead;
-    cd.core_offer = { name: initOfferName, price_band: initPrice, price_tier: initTier, summary: initOfferName + ' (' + initPrice + ')' };
-
-    const startSub = Number(opts.subStep) || (opts.isBackNav ? 3 : 1);
-    renderStep2MicroStep(startSub, { initDate, initTime, rawSeedTopic, priceOptions });
-    return;
+  const curLead = String(cd.lead_magnet || '').trim();
+  let selectedIdx = benefits.findIndex(b => b && b.title === curLead);
+  let isCustomPicked = !!v.step2CustomSelected || (!!curLead && selectedIdx === -1);
+  if (selectedIdx === -1 && !isCustomPicked && benefits[0]) {
+    selectedIdx = 0;
+    cd.lead_magnet = benefits[0].title;
   }
 
-  // ── STEP 3/3 · 결정적 한 방 (aha_moment) & 고객 망설임·신뢰 자료·선택 사진 ──
+  const cardHtml =
+    '<div class="ib-v90-card ib-focus-card" id="ib-persuasion-turn-b" data-step="2" data-turn="2">' +
+      '<div class="ib-focus-head">' +
+        '<div class="ib-focus-head-left">' +
+          '<button type="button" class="ib-v104-icon-back-btn is-sm" id="btn-step2-sub-back" aria-label="이전 단계" title="이전 단계">←</button>' +
+          '<span class="ib-v90-badge">📄 2/4 · 신청페이지 설계</span>' +
+        '</div>' +
+        '<span class="ib-v90-source-tag">' + (fuel.source === 'gemini_live' ? 'AI 맞춤 설계' : '맞춤 추천') + '</span>' +
+      '</div>' +
+      '<h3 class="ib-focus-title">신청페이지에서 고객이 카톡을 남기게 만들 \'첫 무료 혜택\'을 골라주세요</h3>' +
+      '<p class="ib-focus-sub">처음부터 유료 결제를 요구하는 대신, 가벼운 무료 혜택으로 신청을 받아야 전환율이 올라갑니다.</p>' +
+      '<div class="ib-choice-list" id="ib-step2-benefit-list">' +
+        benefits.map((bf, idx) => {
+          const isSel = !isCustomPicked && selectedIdx === idx;
+          return '<div class="ib-choice-card' + (isSel ? ' is-selected' : '') + '" role="button" tabindex="0" data-v105-benefit-idx="' + idx + '" aria-pressed="' + (isSel ? 'true' : 'false') + '">' +
+            '<div class="ib-choice-card-top">' +
+              '<span class="ib-choice-tag">' + esc(bf.tag || ('추천 ' + (idx + 1))) + '</span>' +
+              '<span class="ib-choice-check-badge" aria-hidden="true">✓</span>' +
+            '</div>' +
+            '<div class="ib-choice-title" data-benefit-title="' + idx + '">' + esc(bf.title || '') + '</div>' +
+            '<textarea class="ib-swipe-card-refine-input" data-benefit-refine-input="' + idx + '" rows="2" hidden>' + esc(bf.title || '') + '</textarea>' +
+            '<div class="ib-choice-sub">💡 ' + esc(bf.reason || bf.conversionPoint || '') + '</div>' +
+            '<div class="ib-choice-refine-row">' +
+              '<button type="button" class="ib-choice-refine-btn" data-benefit-refine-toggle="' + idx + '">✏️ 문구 다듬기</button>' +
+            '</div>' +
+          '</div>';
+        }).join('') +
+        '<div class="ib-choice-card' + (isCustomPicked ? ' is-selected' : '') + '" role="button" tabindex="0" id="ib-step2-custom-benefit-card" data-v105-benefit-custom="1" aria-pressed="' + (isCustomPicked ? 'true' : 'false') + '">' +
+          '<div class="ib-choice-card-top">' +
+            '<span class="ib-choice-tag">✏️ 직접 입력</span>' +
+            '<span class="ib-choice-check-badge" aria-hidden="true">✓</span>' +
+          '</div>' +
+          '<div class="ib-choice-title">우리만의 첫 무료 혜택을 직접 적어볼게요</div>' +
+          '<div id="ib-v105-custom-benefit-wrap"' + (isCustomPicked ? '' : ' hidden') + '>' +
+            '<textarea class="ib-swipe-card-refine-input" id="ib-v105-custom-benefit-input" rows="2" placeholder="예: 무료 레벨 테스트 및 맞춤 학습 로드맵 제공">' + esc(isCustomPicked ? curLead : '') + '</textarea>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      '<input type="hidden" id="ib-turn-b-lead-magnet" value="' + esc(cd.lead_magnet || '') + '">' +
+      '<button type="button" class="ib-v105-next-btn" id="btn-step2-next">다음 →</button>' +
+    '</div>';
+
+  mountV90CardInChatStream('turn-2', cardHtml, { activeStep: 2 });
+  renderStrategyAssemblyBar();
+  renderBottomSheetUniversalInterviewChat('보기에 없거나 수정·설명할 내용을 여기에 편하게 적어주세요');
+
+  const card = $('#ib-persuasion-turn-b');
+  if (!card) return;
+  const hiddenLead = $('#ib-turn-b-lead-magnet');
+  const customCard = $('#ib-step2-custom-benefit-card');
+  const customWrap = $('#ib-v105-custom-benefit-wrap');
+  const customInput = $('#ib-v105-custom-benefit-input');
+  const nextBtn = $('#btn-step2-next');
+
+  const updateSelectedVisual = (pickedIdx, isCustom) => {
+    v.step2CustomSelected = !!isCustom;
+    $$('[data-v105-benefit-idx]', card).forEach(el => {
+      const i = Number(el.getAttribute('data-v105-benefit-idx'));
+      const active = !isCustom && i === pickedIdx;
+      el.classList.toggle('is-selected', active);
+      el.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    if (customCard) {
+      customCard.classList.toggle('is-selected', !!isCustom);
+      customCard.setAttribute('aria-pressed', isCustom ? 'true' : 'false');
+    }
+    if (customWrap) customWrap.hidden = !isCustom;
+  };
+
+  $$('[data-v105-benefit-idx]', card).forEach(el => {
+    const pick = (e) => {
+      if (e && e.target && (e.target.closest('[data-benefit-refine-toggle]') || e.target.closest('[data-benefit-refine-input]'))) return;
+      const idx = Number(el.getAttribute('data-v105-benefit-idx'));
+      const refineIn = card.querySelector('[data-benefit-refine-input="' + idx + '"]');
+      const titleEl = card.querySelector('[data-benefit-title="' + idx + '"]');
+      const chosenVal = (refineIn && refineIn.value.trim()) || (titleEl && titleEl.textContent.trim()) || (benefits[idx] && benefits[idx].title) || '';
+      cd.lead_magnet = chosenVal;
+      if (hiddenLead) hiddenLead.value = chosenVal;
+      updateSelectedVisual(idx, false);
+    };
+    el.onclick = pick;
+    el.onkeydown = e => { if (e && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(e); } };
+  });
+
+  $$('[data-benefit-refine-toggle]', card).forEach(btn => {
+    btn.onclick = (e) => {
+      if (e) e.stopPropagation();
+      const idx = Number(btn.getAttribute('data-benefit-refine-toggle'));
+      const titleEl = card.querySelector('[data-benefit-title="' + idx + '"]');
+      const inpEl = card.querySelector('[data-benefit-refine-input="' + idx + '"]');
+      if (!inpEl) return;
+      const opening = inpEl.hidden;
+      inpEl.hidden = !opening;
+      if (titleEl) titleEl.hidden = opening;
+      btn.textContent = opening ? '✓ 수정 완료' : '✏️ 문구 다듬기';
+      updateSelectedVisual(idx, false);
+      if (opening) {
+        inpEl.focus();
+      } else if (inpEl.value.trim()) {
+        const nextVal = inpEl.value.trim();
+        if (titleEl) titleEl.textContent = nextVal;
+        if (benefits[idx]) benefits[idx].title = nextVal;
+        cd.lead_magnet = nextVal;
+        if (hiddenLead) hiddenLead.value = nextVal;
+      }
+    };
+  });
+  $$('[data-benefit-refine-input]', card).forEach(inp => {
+    inp.onclick = e => { if (e) e.stopPropagation(); };
+    inp.oninput = () => {
+      const idx = Number(inp.getAttribute('data-benefit-refine-input'));
+      const val = inp.value.trim();
+      if (val) {
+        cd.lead_magnet = val;
+        if (hiddenLead) hiddenLead.value = val;
+        if (benefits[idx]) benefits[idx].title = val;
+      }
+    };
+  });
+
+  if (customCard) {
+    customCard.onclick = (e) => {
+      if (e && e.target && e.target.closest('#ib-v105-custom-benefit-input')) return;
+      updateSelectedVisual(-1, true);
+      if (customInput) customInput.focus();
+    };
+  }
+  if (customInput) {
+    customInput.onclick = e => { if (e) e.stopPropagation(); };
+    customInput.oninput = () => {
+      const val = String(customInput.value || '').trim();
+      cd.lead_magnet = val;
+      if (hiddenLead) hiddenLead.value = val;
+    };
+  }
+
+  const backBtn = $('#btn-step2-sub-back');
+  if (backBtn) {
+    backBtn.onclick = () => {
+      captureCurrentV90TurnDraft();
+      openV90PersuasionTurn(1, { isBackNav: true, withLiveTransition: false });
+    };
+  }
+  if (nextBtn) {
+    nextBtn.onclick = () => {
+      captureCurrentV90TurnDraft();
+      const finalBenefit = String(cd.lead_magnet || '').trim();
+      if (!finalBenefit) {
+        showBotToast('신청페이지에서 제공할 첫 무료 혜택을 선택하거나 입력해 주세요.');
+        return;
+      }
+      v.step2Confirmed = true;
+      openV90PersuasionTurn(3, { withLiveTransition: false });
+    };
+  }
+}
+
+/* ── [V10.5-1 과제 5-2] 단계 3 (📋 3/4 · 신청폼 설계 — 맞춤 질문 1개 + 해피콜 연락처 수집 분리) ── */
+function renderStep3FormAndHappyCallCard() {
+  const v = ensureV90State();
+  const cd = v.coreDraft;
+  v.persuasionActive = true;
+  v.persuasionTurn = 3;
+  v.maxReachedTurn = Math.max(Number(v.maxReachedTurn) || 3, 3);
+  v.persuasionDone = false;
+  if (ST.stage !== 'brain') goStage('brain');
+
+  const fuel = getEffectiveV105Fuel();
+  const defaultQ = (fuel && fuel.step3_form_question && fuel.step3_form_question.question)
+    ? fuel.step3_form_question
+    : {
+        question: '현재 가장 먼저 확인하고 싶은 부분은 무엇인가요?',
+        options: ['핵심 구성과 진행 방식', '내 상황에 맞는지 확인하기', '실제 참여 후기와 변화 사례', '비용·일정 안내 받기'],
+        sheet_field: 'my.고민유형',
+        sheet_var: '#{@my.고민유형}',
+        fallback_text: '맞춤 안내'
+      };
+  if (!cd.qualifying_question || !cd.qualifying_question.question) {
+    cd.qualifying_question = Object.assign({
+      sheet_field: 'my.고민유형',
+      sheet_var: '#{@my.고민유형}',
+      fallback_text: '맞춤 안내'
+    }, defaultQ);
+  }
+  let inlineOptions = (Array.isArray(cd.qualifying_question.options) && cd.qualifying_question.options.length >= 2)
+    ? cd.qualifying_question.options.slice(0, 5)
+    : defaultQ.options.slice(0, 4);
+  const needsCall = !!cd.needs_phone_call;
+
+  const cardHtml =
+    '<div class="ib-v90-card ib-focus-card" id="ib-focus-step-3" data-step="3" data-turn="3">' +
+      '<div class="ib-focus-head">' +
+        '<div class="ib-focus-head-left">' +
+          '<button type="button" class="ib-v104-icon-back-btn is-sm" id="btn-step3-back" aria-label="이전 단계" title="이전 단계">←</button>' +
+          '<span class="ib-v90-badge">📋 3/4 · 신청폼 설계</span>' +
+        '</div>' +
+        '<span class="ib-v90-source-tag">고객 분류 · 연락처</span>' +
+      '</div>' +
+      '<div class="ib-v105-section-block">' +
+        '<h3 class="ib-focus-title">신청폼에서 고객을 분류할 맞춤 질문 1개를 확인해 주세요</h3>' +
+        '<p class="ib-focus-sub">신청폼에서 고객 상황을 1가지만 물어보면 이후 카톡 메시지가 고객 맞춤형으로 발송됩니다.</p>' +
+        '<div class="ib-choice-card is-selected" id="ib-step3-qualify-card" role="button" tabindex="0" aria-pressed="true">' +
+          '<div class="ib-choice-card-top">' +
+            '<span class="ib-choice-tag">AI 추천 분류 질문</span>' +
+            '<span class="ib-choice-check-badge" aria-hidden="true">✓</span>' +
+          '</div>' +
+          '<div class="ib-choice-title" id="ib-step3-qualify-q-display">Q. ' + esc(cd.qualifying_question.question) + '</div>' +
+          '<div class="ib-v105-qualify-opt-list" id="ib-step3-qualify-opts-preview">' +
+            inlineOptions.map(opt =>
+              '<div class="ib-v105-qualify-opt-item"><span>○</span><span>' + esc(opt) + '</span></div>'
+            ).join('') +
+          '</div>' +
+          '<div class="ib-choice-refine-row">' +
+            '<button type="button" class="ib-choice-refine-btn" id="btn-step3-edit-qualify">✏️ 질문·보기 수정</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="ib-inline-form-editor" id="ib-inline-form-editor" hidden>' +
+          '<div class="ib-inline-form-head">📋 신청폼 맞춤 질문 수정</div>' +
+          '<div class="ib-inline-q-row">' +
+            '<span class="ib-inline-q-badge">Q.</span>' +
+            '<input type="text" class="ib-v90-input ib-inline-q-input" id="ib-qualify-q-input" value="' + esc(cd.qualifying_question.question) + '" aria-label="고객 신청폼 질문">' +
+          '</div>' +
+          '<div class="ib-inline-opts-list" id="ib-inline-form-options"></div>' +
+          '<button type="button" class="ib-inline-opt-add" id="btn-ib-inline-opt-add">+ 답변 보기 추가</button>' +
+          '<div class="ib-inline-fallback-row">' +
+            '<label for="ib-qualify-fallback-input">미선택 시 기본 문구</label>' +
+            '<input type="text" class="ib-v90-input" id="ib-qualify-fallback-input" maxlength="20" value="' + esc(cd.qualifying_question.fallback_text || '맞춤 안내') + '">' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="ib-v105-section-divider"></div>' +
+      '<div class="ib-v105-happycall-box" id="ib-happycall-section">' +
+        '<div class="ib-v105-happycall-title">📞 유선 전화 상담(해피콜) 연락처 수집 방식</div>' +
+        '<div class="ib-v105-happycall-desc">직접 전화를 걸어 상담하실 경우에만 신청폼에서 이름과 휴대폰 번호를 추가로 입력받습니다.</div>' +
+        '<div class="ib-choice-list" id="ib-happycall-radio-group" role="radiogroup" aria-label="유선 전화 상담(해피콜) 연락처 수집 방식">' +
+          '<button type="button" class="ib-choice-card' + (!needsCall ? ' is-selected' : '') + '" id="btn-happycall-kakao-only" data-happycall-mode="kakao_only" role="radio" aria-checked="' + (!needsCall ? 'true' : 'false') + '">' +
+            '<div class="ib-choice-card-top">' +
+              '<span class="ib-choice-title">💬 카톡 자동 메시지만 보낼게요</span>' +
+              '<span class="ib-choice-check-badge" aria-hidden="true">✓</span>' +
+            '</div>' +
+            '<div class="ib-choice-sub">별도 전화번호 입력칸을 생략해 신청 이탈을 줄입니다 (카카오 연동으로 메시지는 자동 발송)</div>' +
+          '</button>' +
+          '<button type="button" class="ib-choice-card' + (needsCall ? ' is-selected' : '') + '" id="btn-happycall-phone-yes" data-happycall-mode="happycall_phone" role="radio" aria-checked="' + (needsCall ? 'true' : 'false') + '">' +
+            '<div class="ib-choice-card-top">' +
+              '<span class="ib-choice-title">📞 직접 전화 상담(해피콜)도 할게요</span>' +
+              '<span class="ib-choice-check-badge" aria-hidden="true">✓</span>' +
+            '</div>' +
+            '<div class="ib-choice-sub">신청폼에서 고객의 이름과 휴대폰 번호를 별도로 수집합니다</div>' +
+          '</button>' +
+        '</div>' +
+      '</div>' +
+      '<button type="button" class="ib-v105-next-btn" id="btn-step3-next">다음 →</button>' +
+    '</div>';
+
+  mountV90CardInChatStream('turn-3', cardHtml, { activeStep: 3 });
+  renderStrategyAssemblyBar();
+  renderBottomSheetUniversalInterviewChat('보기에 없거나 수정·설명할 내용을 여기에 편하게 적어주세요');
+
+  const card = $('#ib-focus-step-3');
+  if (!card) return;
+
+  const syncInlineFormToDraft = () => {
+    const qVal = ($('#ib-qualify-q-input') && $('#ib-qualify-q-input').value.trim()) || cd.qualifying_question.question;
+    const fbRaw = ($('#ib-qualify-fallback-input') && $('#ib-qualify-fallback-input').value.trim()) || cd.qualifying_question.fallback_text || '맞춤 안내';
+    const cleanOpts = inlineOptions.map(x => String(x || '').trim()).filter(Boolean).slice(0, 5);
+    const nf = (Engine && typeof Engine.normalizeSheetField === 'function')
+      ? Engine.normalizeSheetField((cd.qualifying_question && cd.qualifying_question.sheet_field) || 'my.고민유형')
+      : 'my.고민유형';
+    cd.qualifying_question = {
+      question: qVal,
+      options: cleanOpts.length >= 2 ? cleanOpts : defaultQ.options.slice(0, 4),
+      sheet_field: nf,
+      sheet_var: '#{@' + nf + '}',
+      fallback_text: Array.from(fbRaw).slice(0, 20).join('')
+    };
+    const dispQ = $('#ib-step3-qualify-q-display');
+    if (dispQ) dispQ.textContent = 'Q. ' + cd.qualifying_question.question;
+    const prevWrap = $('#ib-step3-qualify-opts-preview');
+    if (prevWrap) {
+      prevWrap.innerHTML = cd.qualifying_question.options.map(opt =>
+        '<div class="ib-v105-qualify-opt-item"><span>○</span><span>' + esc(opt) + '</span></div>'
+      ).join('');
+    }
+    buildCurrentCampaignCoreContext();
+  };
+
+  const renderInlineOptionsList = () => {
+    const listEl = $('#ib-inline-form-options');
+    const addBtn = $('#btn-ib-inline-opt-add');
+    if (!listEl) return;
+    const canDelete = inlineOptions.length > 2;
+    listEl.innerHTML = inlineOptions.map((optTxt, idx) =>
+      '<div class="ib-inline-opt-row" data-inline-opt-row="' + idx + '">' +
+        '<span class="ib-inline-radio" aria-hidden="true">○</span>' +
+        '<input type="text" class="ib-v90-input ib-inline-opt-input" data-inline-opt-idx="' + idx + '" value="' + esc(optTxt) + '" placeholder="보기 ' + (idx + 1) + ' 입력">' +
+        '<button type="button" class="ib-inline-opt-del" data-inline-opt-del="' + idx + '" aria-label="보기 ' + (idx + 1) + ' 삭제"' + (canDelete ? '' : ' disabled') + '>✕</button>' +
+      '</div>'
+    ).join('');
+    $$('.ib-inline-opt-input', listEl).forEach(inp => {
+      inp.oninput = () => {
+        const i = Number(inp.getAttribute('data-inline-opt-idx'));
+        if (!isNaN(i) && i >= 0 && i < inlineOptions.length) {
+          inlineOptions[i] = inp.value;
+          syncInlineFormToDraft();
+        }
+      };
+    });
+    $$('.ib-inline-opt-del', listEl).forEach(delBtn => {
+      delBtn.onclick = () => {
+        if (inlineOptions.length <= 2) return;
+        const i = Number(delBtn.getAttribute('data-inline-opt-del'));
+        if (!isNaN(i) && i >= 0 && i < inlineOptions.length) {
+          inlineOptions.splice(i, 1);
+          renderInlineOptionsList();
+          syncInlineFormToDraft();
+        }
+      };
+    });
+    if (addBtn) {
+      addBtn.disabled = inlineOptions.length >= 5;
+      addBtn.hidden = inlineOptions.length >= 5;
+    }
+  };
+  renderInlineOptionsList();
+
+  const editToggleBtn = $('#btn-step3-edit-qualify');
+  const editorBox = $('#ib-inline-form-editor');
+  if (editToggleBtn && editorBox) {
+    editToggleBtn.onclick = (e) => {
+      if (e) e.stopPropagation();
+      const opening = editorBox.hidden;
+      editorBox.hidden = !opening;
+      editToggleBtn.textContent = opening ? '✓ 수정 닫기' : '✏️ 질문·보기 수정';
+      if (opening && $('#ib-qualify-q-input')) $('#ib-qualify-q-input').focus();
+    };
+  }
+  if ($('#ib-qualify-q-input')) $('#ib-qualify-q-input').oninput = () => syncInlineFormToDraft();
+  if ($('#ib-qualify-fallback-input')) $('#ib-qualify-fallback-input').oninput = () => syncInlineFormToDraft();
+  if ($('#btn-ib-inline-opt-add')) {
+    $('#btn-ib-inline-opt-add').onclick = () => {
+      if (inlineOptions.length >= 5) return;
+      inlineOptions.push('새 답변 보기 ' + (inlineOptions.length + 1));
+      renderInlineOptionsList();
+      syncInlineFormToDraft();
+    };
+  }
+
+  // 영역 B: 해피콜 2택 라디오 (선택 인지 ✓만 갱신, 절대 자동 넘김 금지!)
+  $$('[data-happycall-mode]', card).forEach(btn => {
+    btn.onclick = () => {
+      const mode = btn.getAttribute('data-happycall-mode');
+      cd.needs_phone_call = (mode === 'happycall_phone');
+      $$('[data-happycall-mode]', card).forEach(b => {
+        const active = (b === btn);
+        b.classList.toggle('is-selected', active);
+        b.setAttribute('aria-checked', active ? 'true' : 'false');
+      });
+      buildCurrentCampaignCoreContext();
+    };
+  });
+
+  const backBtn = $('#btn-step3-back');
+  if (backBtn) {
+    backBtn.onclick = () => {
+      captureCurrentV90TurnDraft();
+      openV90PersuasionTurn(2, { isBackNav: true, withLiveTransition: false });
+    };
+  }
+  const nextBtn = $('#btn-step3-next');
+  if (nextBtn) {
+    nextBtn.onclick = () => {
+      syncInlineFormToDraft();
+      captureCurrentV90TurnDraft();
+      v.step3Confirmed = true;
+      openV90PersuasionTurn(4, { withLiveTransition: false });
+    };
+  }
+}
+
+/* ── [V10.5-1 과제 5-3] 단계 4 (💬 4/4 · 카톡 시리즈 메시지 설계 — 로고·사진 미노출) ── */
+function renderStep4KakaoSeriesCard() {
+  const v = ensureV90State();
+  const cd = v.coreDraft;
+  v.persuasionActive = true;
+  v.persuasionTurn = 4;
+  v.maxReachedTurn = Math.max(Number(v.maxReachedTurn) || 4, 4);
+  v.persuasionDone = false;
+  if (ST.stage !== 'brain') goStage('brain');
+
+  const fuel = getEffectiveV105Fuel();
+  const strengthList = (Array.isArray(fuel.step4_core_strengths) && fuel.step4_core_strengths.length)
+    ? fuel.step4_core_strengths.slice(0, 3)
+    : (Consult.buildDynamicContextualInterviewFuelFallback({ coreOfferName: (cd.core_offer && cd.core_offer.name) || '' }).step4_core_strengths);
+  const hesitationList = (Array.isArray(fuel.step4_hesitations) && fuel.step4_hesitations.length)
+    ? fuel.step4_hesitations.slice(0, 4)
+    : V90_OBJECTION_CHIPS.map(x => x.label);
+
   if (!Array.isArray(cd.objections_top2) || !cd.objections_top2.length) {
-    cd.objections_top2 = ['비용 대비 효과 걱정'];
+    cd.objections_top2 = hesitationList[0] ? [hesitationList[0]] : ['비용 대비 효과 걱정'];
   }
   if (!Array.isArray(cd.trust_assets)) cd.trust_assets = [];
 
-  const ahaSuggestions = (Consult && typeof Consult.buildAhaMomentSuggestions === 'function')
-    ? Consult.buildAhaMomentSuggestions({
-        industryTopic: rawSeedTopic,
-        brandName: ST.brandName || '',
-        desired_customer_action: cd.desired_customer_action || '',
-        confirmedScanSummary: v.confirmedScanSummary || ''
-      })
-    : [
-        '막연한 설명 대신 실제 비포·애프터 사례와 검증된 수치 기준을 눈으로 직접 확인할 때',
-        '내 상황에 딱 맞는 1:1 진단 결과와 시행착오를 줄이는 핵심 비결을 들을 때',
-        '처음부터 끝까지 투명한 진행 과정과 책임 있는 사후 관리 약속을 체감할 때'
-      ];
+  const initAha = String(cd.aha_moment || (strengthList[0] && strengthList[0].title) || '').trim();
+  if (!cd.aha_moment && initAha) cd.aha_moment = initAha;
+  const existingCustomObj = cd.objections_top2.find(o => o && hesitationList.indexOf(o) === -1) || '';
 
-  const initAha = String(cd.aha_moment || '').trim();
-  const presetObjLabels = V90_OBJECTION_CHIPS.map(c => c.label);
-  const existingCustomObj = cd.objections_top2.find(o => o && presetObjLabels.indexOf(o) === -1) || '';
-
-  const hasLogo = !!(ST.brandAssets && ST.brandAssets.logoBase64);
-  const existingPhotosCount = (ST.brandAssets && Array.isArray(ST.brandAssets.photos))
-    ? ST.brandAssets.photos.filter(Boolean).length
-    : 0;
-  const hasExistingVisualUploads = hasLogo || existingPhotosCount > 0;
-  const pSlots = [
-    { idx: 0, icon: '🌟', label: '대표 표지 사진', sub: '신청페이지 첫 화면', roleTag: '메인/배경' },
-    { idx: 1, icon: '📸', label: '현장·사례 사진', sub: '활동·매장·후기 사진', roleTag: '매장/현장' },
-    { idx: 2, icon: '👤', label: '대표자·담당자 사진', sub: '프로필 소개 사진', roleTag: '본인 프로필' }
-  ];
-
-  const curV10TierStep3 = (typeof resolveCurrentV10PlanTier === 'function') ? resolveCurrentV10PlanTier() : 'general';
-  const isLinkedPaidStep3 = isKakaoChannelLinked() || ((curV10TierStep3 === 'membership_monthly' || curV10TierStep3 === 'membership_annual') && !!(ST.user && ST.user.channelLinked));
-  const finishCtaLabel = isLinkedPaidStep3
+  const curV10TierStep4 = (typeof resolveCurrentV10PlanTier === 'function') ? resolveCurrentV10PlanTier() : 'general';
+  const isLinkedPaidStep4 = isKakaoChannelLinked() || ((curV10TierStep4 === 'membership_monthly' || curV10TierStep4 === 'membership_annual') && !!(ST.user && ST.user.channelLinked));
+  const finishCtaLabel = isLinkedPaidStep4
     ? '⚡ 전담 전문가 패스트트랙(24~48h) 세팅 접수 →'
-    : '✨ 내 맞춤 자동 매출 전략 설계도 보기 →';
+    : '설계 결과 확인하기 →';
 
   const cardHtml =
-    '<div class="ib-v90-card" id="ib-persuasion-turn-c" data-turn="3">' +
-      '<div class="ib-v90-card-head">' +
-        '<span class="ib-v90-badge">STEP 3/3 · 결정적 한 방 &amp; 신뢰 자료</span>' +
+    '<div class="ib-v90-card ib-focus-card" id="ib-persuasion-turn-c" data-step="4" data-turn="4">' +
+      '<div class="ib-focus-head">' +
+        '<div class="ib-focus-head-left">' +
+          '<button type="button" class="ib-v104-icon-back-btn is-sm" id="btn-ib-turn-c-prev" aria-label="이전 단계" title="이전 단계">←</button>' +
+          '<span class="ib-v90-badge">💬 4/4 · 카톡 시리즈 메시지 설계</span>' +
+        '</div>' +
         '<span class="ib-v90-source-tag">마지막 단계</span>' +
       '</div>' +
-      '<div>' +
-        '<label class="ib-v90-field-lbl" for="ib-step3-aha-input">① 고객이 파트너님 이야기를 듣거나 서비스를 접했을 때 "아, 여긴 진짜 다르네!" 하고 마음이 확 열리는 결정적 순간(증거·비결)은 무엇인가요?</label>' +
-        '<div class="ib-aha-chip-list" id="ib-step3-aha-chips">' +
-          ahaSuggestions.map((sg, si) =>
-            '<button type="button" class="ib-aha-chip' + (initAha === sg ? ' is-selected' : '') + '" data-ib-aha-chip="' + si + '">' +
-              '💡 ' + esc(sg) +
+      '<div class="ib-v105-section-block">' +
+        '<h3 class="ib-focus-title">신청 후 자동 발송될 카톡 시리즈에 꼭 담을 \'결정적 강점\'을 골라주세요</h3>' +
+        '<div class="ib-choice-list" id="ib-step3-aha-chips">' +
+          strengthList.map((sg, si) => {
+            const titleText = typeof sg === 'string' ? sg : (sg.title || '');
+            const subText = typeof sg === 'string' ? '' : (sg.sub || '');
+            const isSel = initAha === titleText;
+            return '<button type="button" class="ib-choice-card' + (isSel ? ' is-selected' : '') + '" data-ib-aha-chip="' + si + '" aria-pressed="' + (isSel ? 'true' : 'false') + '">' +
+              '<div class="ib-choice-card-top">' +
+                '<span class="ib-choice-title">' + esc(titleText) + '</span>' +
+                '<span class="ib-choice-check-badge" aria-hidden="true">✓</span>' +
+              '</div>' +
+              (subText ? '<div class="ib-choice-sub">' + esc(subText) + '</div>' : '') +
+            '</button>';
+          }).join('') +
+        '</div>' +
+        '<textarea class="ib-step2-offer-textarea" id="ib-step3-aha-input" rows="2" placeholder="위 강점을 선택하거나 우리만의 결정적 강점·증거를 직접 적어주세요">' + esc(initAha) + '</textarea>' +
+      '</div>' +
+      '<div class="ib-v105-section-divider"></div>' +
+      '<div class="ib-v105-section-block">' +
+        '<span class="ib-v90-field-lbl">고객이 실제로 망설이는 이유 (최대 2개 선택)</span>' +
+        '<div class="ib-v90-chip-grid" id="ib-turn-c-obj-grid">' +
+          hesitationList.map(hLabel =>
+            '<button type="button" class="ib-v90-chip' + (cd.objections_top2.indexOf(hLabel) !== -1 ? ' is-selected' : '') + '" data-ib-obj="' + esc(hLabel) + '">' +
+              '<span class="ib-chip-chk" aria-hidden="true">✓</span>' +
+              esc(hLabel) +
             '</button>'
           ).join('') +
+          '<button type="button" class="ib-v90-chip' + (existingCustomObj ? ' is-selected' : '') + '" id="btn-ib-obj-custom-toggle">' +
+            '<span class="ib-chip-chk" aria-hidden="true">✓</span>✏️ 직접 입력' +
+          '</button>' +
         '</div>' +
-        '<div class="ib-expandable-field" data-expandable="aha-moment">' +
-          '<textarea class="ib-v90-input ib-expandable-textarea" id="ib-step3-aha-input" rows="1" placeholder="위 추천을 누르거나, 우리만의 결정적 증거·비결을 편하게 적어주세요">' + esc(initAha) + '</textarea>' +
-          '<span class="ib-expandable-caret" aria-hidden="true">▾</span>' +
-        '</div>' +
+        '<input type="text" class="ib-v90-input" id="ib-turn-c-obj-custom" value="' + esc(existingCustomObj) + '" placeholder="직접 입력할 고객 망설임 1줄"' + (existingCustomObj ? '' : ' hidden') + '>' +
       '</div>' +
-      '<div>' +
-        '<span class="ib-v90-field-lbl">② 고객이 가장 망설이는 이유 TOP 2 &amp; 보여줄 신뢰 자료</span>' +
-        '<div class="ib-v90-chip-grid" id="ib-turn-c-obj-grid">' +
-          V90_OBJECTION_CHIPS.map(ch =>
-            '<button type="button" class="ib-v90-chip' + (cd.objections_top2.indexOf(ch.label) !== -1 ? ' is-selected' : '') + '" data-ib-obj="' + esc(ch.label) + '">' + ch.icon + ' ' + esc(ch.label) + '</button>'
-          ).join('') +
-          '<button type="button" class="ib-v90-chip' + (existingCustomObj ? ' is-selected' : '') + '" id="btn-ib-obj-custom-toggle">✏️ 직접 입력</button>' +
-        '</div>' +
-        '<input type="text" class="ib-v90-input" id="ib-turn-c-obj-custom" value="' + esc(existingCustomObj) + '" placeholder="직접 입력할 고객 고민 1줄" style="margin-top:7px"' + (existingCustomObj ? '' : ' hidden') + '>' +
-        '<div class="ib-v90-chip-grid" id="ib-turn-c-trust-grid" style="margin-top:8px">' +
+      '<div class="ib-v105-section-block">' +
+        '<span class="ib-v90-field-lbl">메시지에 함께 보여줄 보유 신뢰 자료</span>' +
+        '<div class="ib-v90-chip-grid" id="ib-turn-c-trust-grid">' +
           V90_TRUST_ASSET_CHIPS.map(ta => {
             const active = cd.trust_assets.some(x => x && x.type === ta.type);
-            return '<button type="button" class="ib-v90-chip' + (active ? ' is-selected' : '') + '" data-ib-trust="' + esc(ta.type) + '">' + ta.icon + ' ' + esc(ta.label) + '</button>';
+            return '<button type="button" class="ib-v90-chip' + (active ? ' is-selected' : '') + '" data-ib-trust="' + esc(ta.type) + '">' +
+              '<span class="ib-chip-chk" aria-hidden="true">✓</span>' +
+              ta.icon + ' ' + esc(ta.label) +
+            '</button>';
           }).join('') +
         '</div>' +
-        '<div id="ib-turn-c-trust-urls" style="display:flex;flex-direction:column;gap:6px;margin-top:8px"></div>' +
-      '</div>' +
-      '<div id="ib-turn-d-visual-box" class="ib-v90-subpanel">' +
-        '<span class="ib-v90-field-lbl" id="ib-turn-d-visual-label">③ 넣을 로고나 사진이 있으신가요? (선택 · 없어도 바로 제작 가능)</span>' +
-        '<div class="ib-photo-reassure-top" id="ib-turn-d-photo-reassurance">' +
-          '✨ 지금 사진이 없으셔도 그냥 진행하시면 전담 전문가가 업종에 맞는 고화질 이미지를 직접 제작해 넣어드립니다.' +
-        '</div>' +
-        '<button type="button" class="ib-photo-toggle-btn" id="btn-ib-turn-d-photo-toggle" aria-expanded="' + (hasExistingVisualUploads ? 'true' : 'false') + '">' +
-          '<span>📷 내 로고·사진 직접 첨부하기 (선택)</span>' +
-          '<span id="ib-turn-d-photo-toggle-arrow">' + (hasExistingVisualUploads ? '▴' : '▾') + '</span>' +
-        '</button>' +
-        '<div class="ib-v90-visual-grid" id="ib-turn-d-visual-grid"' + (hasExistingVisualUploads ? '' : ' hidden') + '>' +
-          '<label class="ib-v90-visual-slot' + (hasLogo ? ' is-filled' : '') + '" id="ib-v90-logo-slot">' +
-            (hasLogo ? '<img src="' + esc(ST.brandAssets.logoBase64) + '" alt="브랜드 로고">' : '<span style="font-size:18px">🏷️</span>') +
-            '<span class="ib-v90-visual-slot-title">' + (hasLogo ? '✅ 브랜드 로고' : '브랜드 로고') + '</span>' +
-            '<span class="ib-v90-visual-slot-sub">상단 로고 이미지</span>' +
-            '<input type="file" accept="image/*" id="ib-v90-logo-input">' +
-          '</label>' +
-          pSlots.map(ps => {
-            const pSrc = ST.brandAssets && ST.brandAssets.photos ? ST.brandAssets.photos[ps.idx] : null;
-            return '<label class="ib-v90-visual-slot' + (pSrc ? ' is-filled' : '') + '" data-v90-photo-slot="' + ps.idx + '">' +
-              (pSrc ? '<img src="' + esc(pSrc) + '" alt="' + esc(ps.label) + '">' : '<span style="font-size:18px">' + ps.icon + '</span>') +
-              '<span class="ib-v90-visual-slot-title">' + (pSrc ? ('✅ ' + esc(ps.label)) : esc(ps.label)) + '</span>' +
-              '<span class="ib-v90-visual-slot-sub">' + esc(ps.sub) + '</span>' +
-              '<input type="file" accept="image/*" id="ib-v90-photo-slot-' + ps.idx + '" data-v90-photo-idx="' + ps.idx + '" data-v90-photo-tag="' + esc(ps.roleTag) + '">' +
-            '</label>';
-          }).join('') +
-        '</div>' +
+        '<div id="ib-turn-c-trust-urls" style="display:flex;flex-direction:column;gap:6px;margin-top:6px"></div>' +
       '</div>' +
       '<div class="ib-handoff-error-banner" id="ib-turn-d-submit-error" role="alert" hidden></div>' +
-      '<div class="ib-v90-step-actions">' +
-        '<button type="button" class="ib-v90-btn-prev" id="btn-ib-turn-c-prev">← 이전</button>' +
-        '<button type="button" class="ib-v90-btn-primary" id="btn-ib-turn-d-finish" data-v102-cta-mode="' + (isLinkedPaidStep3 ? 'direct_submit' : 'strategic_blueprint') + '">' + esc(finishCtaLabel) + '</button>' +
-      '</div>' +
+      '<button type="button" class="ib-v105-next-btn" id="btn-ib-turn-d-finish" data-v102-cta-mode="' + (isLinkedPaidStep4 ? 'direct_submit' : 'strategic_blueprint') + '">' + esc(finishCtaLabel) + '</button>' +
     '</div>';
 
-  mountV90CardInChatStream('turn-3', cardHtml);
-  hideBottomSheet();
+  mountV90CardInChatStream('turn-4', cardHtml, { activeStep: 4 });
+  renderStrategyAssemblyBar();
+  renderBottomSheetUniversalInterviewChat('보기에 없거나 수정·설명할 내용을 여기에 편하게 적어주세요');
+
   const card = $('#ib-persuasion-turn-c');
   if (!card) return;
-  bindExpandableFieldEvents(card);
 
   const ahaInput = $('#ib-step3-aha-input');
   $$('[data-ib-aha-chip]', card).forEach(chipBtn => {
     chipBtn.onclick = () => {
       const idx = Number(chipBtn.getAttribute('data-ib-aha-chip'));
-      const val = ahaSuggestions[idx] || '';
+      const item = strengthList[idx];
+      const val = typeof item === 'string' ? item : ((item && item.title) || '');
       cd.aha_moment = val;
       if (ahaInput) ahaInput.value = val;
-      $$('[data-ib-aha-chip]', card).forEach(b => b.classList.toggle('is-selected', b === chipBtn));
+      $$('[data-ib-aha-chip]', card).forEach(b => {
+        const active = b === chipBtn;
+        b.classList.toggle('is-selected', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
       buildCurrentCampaignCoreContext();
     };
   });
@@ -35293,7 +36679,11 @@ function openV90PersuasionTurn(turnNum, opts) {
       cd.aha_moment = String(ahaInput.value || '').trim();
       $$('[data-ib-aha-chip]', card).forEach(b => {
         const idx = Number(b.getAttribute('data-ib-aha-chip'));
-        b.classList.toggle('is-selected', ahaSuggestions[idx] === cd.aha_moment);
+        const item = strengthList[idx];
+        const tVal = typeof item === 'string' ? item : ((item && item.title) || '');
+        const active = tVal === cd.aha_moment;
+        b.classList.toggle('is-selected', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
       });
     };
   }
@@ -35332,14 +36722,14 @@ function openV90PersuasionTurn(turnNum, opts) {
     if (!wrap) return;
     wrap.innerHTML = cd.trust_assets.map(item => {
       const meta = V90_TRUST_ASSET_CHIPS.find(x => x.type === item.type) || {};
-      const isChat = item.type === 'chat_consult';
-      const isDeferred = !isChat && !!item.deferred_to_admin && !String(item.url || '').trim();
-      const showWarn = !isChat && !!trustGuardWarnMap[item.type] && !String(item.url || '').trim() && !isDeferred;
+      const isNoAsset = item.type === 'chat_consult';
+      if (isNoAsset) {
+        return '<div class="ib-trust-chat-hint">💬 별도 링크 없이 메시지 스토리와 강점만으로 설득 흐름을 구성합니다.</div>';
+      }
+      const isDeferred = !!item.deferred_to_admin && !String(item.url || '').trim();
+      const showWarn = !!trustGuardWarnMap[item.type] && !String(item.url || '').trim() && !isDeferred;
       return '<div class="ib-trust-url-row' + (showWarn ? ' is-link-guard-warn' : '') + '" data-ib-trust-row="' + esc(item.type) + '">' +
-        '<input type="text" class="ib-v90-input" data-ib-trust-url="' + esc(item.type) + '" value="' + esc(item.url || '') + '" placeholder="' + esc(isChat ? (meta.placeholder || '별도 상담 링크 입력 (비워두면 기본 카카오톡 채널 1:1 채팅으로 연결)') : ((meta.icon || '') + ' ' + (meta.label || item.label) + ' 링크: ' + (meta.placeholder || ''))) + '">' +
-        (isChat
-          ? '<div class="ib-trust-chat-hint">💬 별도 링크를 비워두시면 연결된 기본 카카오톡 채널 1:1 채팅으로 자동 안내돼요.</div>'
-          : '') +
+        '<input type="text" class="ib-v90-input" data-ib-trust-url="' + esc(item.type) + '" value="' + esc(item.url || '') + '" placeholder="' + esc((meta.icon || '') + ' ' + (meta.label || item.label) + ' 링크: ' + (meta.placeholder || '')) + '">' +
         (isDeferred
           ? '<div class="ib-trust-deferred-badge" data-ib-trust-deferred="' + esc(item.type) + '"><span>⏳ 세팅 후 어드민에서 링크 입력 예정</span><button type="button" class="ib-trust-defer-btn" data-ib-trust-undefer="' + esc(item.type) + '" style="padding:2px 7px;font-size:10.5px">직접 입력</button></div>'
           : '') +
@@ -35394,107 +36784,39 @@ function openV90PersuasionTurn(turnNum, opts) {
     });
   };
   renderTrustUrlInputs();
+
   $$('[data-ib-trust]', card).forEach(btn => {
     btn.onclick = () => {
       const tType = btn.getAttribute('data-ib-trust');
       const meta = V90_TRUST_ASSET_CHIPS.find(x => x.type === tType);
       const idx = cd.trust_assets.findIndex(x => x && x.type === tType);
-      if (idx !== -1) {
-        cd.trust_assets.splice(idx, 1);
+      if (tType === 'chat_consult') {
+        if (idx !== -1) {
+          cd.trust_assets.splice(idx, 1);
+        } else {
+          cd.trust_assets = [{ type: 'chat_consult', label: meta ? meta.label : '없음 · 메시지 내용으로만 설득', url: '', deferred_to_admin: false }];
+        }
+        $$('[data-ib-trust]', card).forEach(b => {
+          const bt = b.getAttribute('data-ib-trust');
+          b.classList.toggle('is-selected', cd.trust_assets.some(x => x && x.type === bt));
+        });
+        renderTrustUrlInputs();
+        return;
+      }
+      // 링크형 자산 선택 시 '없음' 해제
+      cd.trust_assets = cd.trust_assets.filter(x => x && x.type !== 'chat_consult');
+      const existIdx = cd.trust_assets.findIndex(x => x && x.type === tType);
+      if (existIdx !== -1) {
+        cd.trust_assets.splice(existIdx, 1);
         delete trustGuardWarnMap[tType];
       } else {
         cd.trust_assets.push({ type: tType, label: meta ? meta.label : tType, url: '', deferred_to_admin: false });
       }
-      btn.classList.toggle('is-selected', idx === -1);
+      $$('[data-ib-trust]', card).forEach(b => {
+        const bt = b.getAttribute('data-ib-trust');
+        b.classList.toggle('is-selected', cd.trust_assets.some(x => x && x.type === bt));
+      });
       renderTrustUrlInputs();
-    };
-  });
-
-  const photoToggleBtn = $('#btn-ib-turn-d-photo-toggle');
-  const photoGridEl = $('#ib-turn-d-visual-grid');
-  const photoArrowEl = $('#ib-turn-d-photo-toggle-arrow');
-  if (photoToggleBtn && photoGridEl) {
-    photoToggleBtn.onclick = () => {
-      const nextOpen = !!photoGridEl.hidden;
-      photoGridEl.hidden = !nextOpen;
-      photoToggleBtn.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
-      if (photoArrowEl) photoArrowEl.textContent = nextOpen ? '▴' : '▾';
-    };
-  }
-
-  const readDataUrlFile = (file, optsFile, cb) => {
-    if (!file) return;
-    const o = optsFile || {};
-    const fallbackRead = () => {
-      const fr = new FileReader();
-      fr.onload = () => { cb(String(fr.result || ''), file.name || 'image.png'); };
-      fr.readAsDataURL(file);
-    };
-    if (typeof compressImageOnCanvas === 'function' && /^image\//.test(file.type || '')) {
-      compressImageOnCanvas(file, o.maxWidth || 1280, o.quality || 0.82, !!o.keepAlphaPng)
-        .then(res => {
-          if (res && res.dataUrl) cb(String(res.dataUrl), file.name || 'image.png');
-          else fallbackRead();
-        })
-        .catch(() => fallbackRead());
-      return;
-    }
-    fallbackRead();
-  };
-
-  const logoIn = $('#ib-v90-logo-input');
-  if (logoIn) {
-    logoIn.onchange = () => {
-      const f = logoIn.files && logoIn.files[0];
-      if (!f) return;
-      readDataUrlFile(f, { maxWidth: 640, quality: 0.86, keepAlphaPng: true }, (dataUrl, fileName) => {
-        ST.brandAssets.logoBase64 = dataUrl;
-        ST.brandAssets.logoMode = 'image';
-        ST.brandAssets.logoName = fileName;
-        const slotEl = $('#ib-v90-logo-slot');
-        if (slotEl) {
-          slotEl.classList.add('is-filled');
-          const sp = slotEl.querySelector('.ib-v90-visual-slot-title');
-          if (sp) sp.textContent = '✅ 브랜드 로고';
-        }
-        buildCurrentCampaignCoreContext();
-      });
-    };
-  }
-
-  $$('[data-v90-photo-idx]', card).forEach(pIn => {
-    pIn.onchange = () => {
-      const f = pIn.files && pIn.files[0];
-      const idx = Number(pIn.getAttribute('data-v90-photo-idx'));
-      const roleTag = pIn.getAttribute('data-v90-photo-tag') || '메인/배경';
-      if (!f || isNaN(idx)) return;
-      readDataUrlFile(f, { maxWidth: 1280, quality: 0.82, keepAlphaPng: false }, (dataUrl, fileName) => {
-        ST.brandAssets.photos[idx] = dataUrl;
-        ST.brandAssets.photoTags[idx] = roleTag;
-        ST.brandAssets.photoMode = 'uploaded';
-        if (!ST.tabs5Drafts) ST.tabs5Drafts = createEmptyTabs5Drafts();
-        const td1 = ST.tabs5Drafts.tab1_landing;
-        if (!Array.isArray(td1.must_use_images)) td1.must_use_images = [];
-        td1.must_use_images = td1.must_use_images.filter(x => x && x.id !== ('v90_slot_' + idx));
-        td1.must_use_images.push({
-          id: 'v90_slot_' + idx,
-          dataUrl: dataUrl,
-          usage: 'must_use',
-          role: roleTag === '본인 프로필' ? 'profile' : '',
-          roleTag: roleTag,
-          caption: '',
-          fileName: fileName,
-          kb: Math.max(1, Math.round(dataUrl.length * 0.75 / 1024))
-        });
-        syncLandingPhotosToBrandAssets({ fromLanding: true });
-        const slotEl = card.querySelector('[data-v90-photo-slot="' + idx + '"]');
-        if (slotEl) {
-          slotEl.classList.add('is-filled');
-          const sp = slotEl.querySelector('.ib-v90-visual-slot-title');
-          if (sp) sp.textContent = '✅ ' + (pSlots[idx] ? pSlots[idx].label : '사진 첨부됨');
-        }
-        buildCurrentCampaignCoreContext();
-      });
     };
   });
 
@@ -35502,14 +36824,13 @@ function openV90PersuasionTurn(turnNum, opts) {
   if (prevBtn) {
     prevBtn.onclick = () => {
       captureCurrentV90TurnDraft();
-      openV90PersuasionTurn(2, { isBackNav: true, subStep: 3, withLiveTransition: false });
+      openV90PersuasionTurn(3, { isBackNav: true, withLiveTransition: false });
     };
   }
   const finishBtn = $('#btn-ib-turn-d-finish');
   if (finishBtn) {
     finishBtn.onclick = () => {
       if (finishBtn.disabled) return;
-      // 빈 신뢰 자료 링크 소프트 가드 유지
       const missingItems = cd.trust_assets.filter(item => {
         if (!item || item.type === 'chat_consult') return false;
         return !String(item.url || '').trim() && !item.deferred_to_admin;
@@ -35526,530 +36847,44 @@ function openV90PersuasionTurn(turnNum, opts) {
         return;
       }
       captureCurrentV90TurnDraft();
-      if (!cd.objections_top2.length) cd.objections_top2 = ['비용 대비 효과 걱정'];
+      if (!cd.objections_top2.length) cd.objections_top2 = [hesitationList[0] || '비용 대비 효과 걱정'];
       completeV90PersuasionAndOpenPreview();
     };
   }
 }
 
-/* ── [V10.4 과제 2] STEP 2 1문항씩 원탭 자동 전환 & 무료 혜택 좌우 스와이프 카드 덱 ── */
-function renderStep2MicroStep(subStep, ctxOpt) {
-  const v = ensureV90State();
-  const cd = v.coreDraft;
-  const sub = Math.max(1, Math.min(3, Number(subStep) || 1));
-  v.step2SubStep = sub;
-  const c = ctxOpt || {};
-  const sPending = v.linkSummaryPending || {};
-  const rawSeedTopic = c.rawSeedTopic || sPending.industryTopic || ST.subIndustry || '';
-  const defaultDate = (Consult && typeof Consult.defaultFutureDateStr === 'function')
-    ? Consult.defaultFutureDateStr(7)
-    : '2027-01-15';
-  const dtParts = String(cd.event_datetime || '').split(' ');
-  const initDate = c.initDate || dtParts[0] || defaultDate;
-  const initTime = c.initTime || dtParts[1] || '20:00';
-  const priceOptions = Array.isArray(c.priceOptions) ? c.priceOptions : V94_PRICE_BAND_OPTIONS.slice();
+function openV90PersuasionTurn(turnNum, opts) {
+  opts = opts || {};
+  const n = Math.max(1, Math.min(4, Number(turnNum) || 2));
 
-  const matchedActionChip = V102_DESIRED_ACTION_CHIPS.find(ch => ch.id === cd.desired_customer_action);
-  const isCustomActionInit = !matchedActionChip && !!cd.desired_customer_action;
-  const isEventAction = cd.desired_customer_action === 'event_attendance';
-  const initActionLabel = cd.desired_customer_action_label || (matchedActionChip ? matchedActionChip.label : '');
-  const initOfferName = (cd.core_offer && cd.core_offer.name) || buildCleanAutoFillPhrase(rawSeedTopic, '맞춤 본 프로그램', '프리미엄');
-  const initPrice = (cd.core_offer && cd.core_offer.price_band) || '30~100만 원대';
-  const initTier = (cd.core_offer && cd.core_offer.price_tier) || 'high_ticket_30_100m';
-  const isCustomPriceInit = !priceOptions.some(po => po.label === initPrice);
-  const initLead = cd.lead_magnet || buildCleanAutoFillPhrase(rawSeedTopic, '무료 핵심 가이드·진단', '맞춤');
-
-  const inlineFormHiddenHtml =
-    '<div class="ib-inline-form-editor" id="ib-inline-form-editor" hidden>' +
-      '<div class="ib-inline-form-head">📋 고객 신청폼 맞춤 질문</div>' +
-      '<div class="ib-inline-q-row">' +
-        '<span class="ib-inline-q-badge">Q.</span>' +
-        '<input type="text" class="ib-v90-input ib-inline-q-input" id="ib-qualify-q-input" value="' + esc((cd.qualifying_question && cd.qualifying_question.question) || '') + '" aria-label="고객 신청폼 질문">' +
-      '</div>' +
-      '<div class="ib-inline-opts-list" id="ib-inline-form-options"></div>' +
-      '<button type="button" class="ib-inline-opt-add" id="btn-ib-inline-opt-add">+ 답변 보기 추가</button>' +
-      '<div class="ib-inline-fallback-row">' +
-        '<label for="ib-qualify-fallback-input">미선택 시 기본 문구</label>' +
-        '<input type="text" class="ib-v90-input" id="ib-qualify-fallback-input" maxlength="20" value="' + esc((cd.qualifying_question && cd.qualifying_question.fallback_text) || '맞춤 안내') + '">' +
-      '</div>' +
-    '</div>';
-
-  let bodyHtml = '';
-  if (sub === 1) {
-    bodyHtml =
-      '<div class="ib-step2-q-title">고객이 최종적으로 해주길 원하는 행동은 무엇인가요?</div>' +
-      '<div class="ib-v90-chip-grid" id="ib-step2-action-grid">' +
-        V102_DESIRED_ACTION_CHIPS.map(ac =>
-          '<button type="button" class="ib-v90-chip' + (cd.desired_customer_action === ac.id ? ' is-selected' : '') + '" data-ib-action="' + esc(ac.id) + '" data-ib-action-label="' + esc(ac.label) + '">' + ac.icon + ' ' + esc(ac.label) + '</button>'
-        ).join('') +
-        '<button type="button" class="ib-v90-chip' + (isCustomActionInit ? ' is-selected' : '') + '" id="btn-ib-action-custom-toggle" data-ib-action="custom">✏️ 직접 입력</button>' +
-      '</div>' +
-      '<div id="ib-step2-action-custom-wrap" style="margin-top:8px"' + (isCustomActionInit ? '' : ' hidden') + '>' +
-        '<input type="text" class="ib-v90-input" id="ib-step2-action-input" value="' + esc(isCustomActionInit ? initActionLabel : '') + '" placeholder="예: 무료 체험 후 1:1 멤버십 등록">' +
-      '</div>' +
-      '<div class="ib-v90-subpanel" id="ib-turn-a-datetime-wrap" style="margin-top:8px"' + (isEventAction ? '' : ' hidden') + '>' +
-        '<span class="ib-v90-field-lbl">📅 설명회·행사 진행 날짜와 시간을 선택해 주세요</span>' +
-        '<div class="ib-v90-dt-row">' +
-          '<input type="date" class="ib-v90-input" id="ib-turn-a-date" value="' + esc(initDate) + '">' +
-          '<input type="time" class="ib-v90-input" id="ib-turn-a-time" value="' + esc(initTime) + '">' +
-        '</div>' +
-      '</div>' +
-      '<div id="ib-step2-q1-next-wrap" style="margin-top:8px"' + ((isEventAction || isCustomActionInit) ? '' : ' hidden') + '>' +
-        '<button type="button" class="ib-v90-btn-primary" id="btn-step2-q1-next">다음 →</button>' +
-      '</div>';
-  } else if (sub === 2) {
-    bodyHtml =
-      '<label class="ib-step2-q-title" id="ib-turn-b-offer-label" for="ib-turn-b-offer-name" style="display:block">고객이 최종적으로 구매·신청하길 원하는 최종 상품과 가격대는 무엇인가요?</label>' +
-      '<textarea class="ib-step2-offer-textarea" id="ib-turn-b-offer-name" rows="2" placeholder="예: 1:1 정책자금 심화 컨설팅 / 임플란트 정밀 상담">' + esc(initOfferName) + '</textarea>' +
-      '<div class="ib-v90-chip-grid" id="ib-turn-b-price-grid" style="margin-top:8px">' +
-        priceOptions.map(po =>
-          '<button type="button" class="ib-v90-chip' + (!isCustomPriceInit && (initPrice === po.label || initTier === po.tier) ? ' is-selected' : '') + '" data-ib-price="' + esc(po.label) + '" data-ib-price-tier="' + esc(po.tier) + '">' + esc(po.label) + '</button>'
-        ).join('') +
-        '<button type="button" class="ib-v90-chip' + (isCustomPriceInit ? ' is-selected' : '') + '" id="btn-ib-price-custom-toggle">✏️ 직접 입력</button>' +
-      '</div>' +
-      '<div id="ib-step2-price-custom-wrap" style="margin-top:8px"' + (isCustomPriceInit ? '' : ' hidden') + '>' +
-        '<input type="text" class="ib-v90-input" id="ib-turn-b-price-custom" value="' + (isCustomPriceInit ? esc(initPrice) : '') + '" placeholder="예: 월 4만 9천 원 구독 / 25만 원 패키지">' +
-        '<button type="button" class="ib-v90-btn-primary" id="btn-step2-q2-next" style="margin-top:8px">다음 →</button>' +
-      '</div>' +
-      '<button type="button" class="ib-step2-phone-toggle-row' + (cd.needs_phone_call ? ' is-selected' : '') + '" id="ib-turn-a-phone-toggle" aria-pressed="' + (cd.needs_phone_call ? 'true' : 'false') + '">' +
-        '<span>📞 직접 유선 전화 통화(해피콜)도 필요해요</span>' +
-        '<span>' + (cd.needs_phone_call ? '✅ 켜짐' : '선택') + '</span>' +
-      '</button>';
-  } else {
-    const recCards = (Consult && typeof Consult.buildFreeBenefitRecommendations === 'function')
-      ? Consult.buildFreeBenefitRecommendations({
-          industryTopic: rawSeedTopic,
-          coreOfferName: (cd.core_offer && cd.core_offer.name) || '',
-          desired_customer_action: cd.desired_customer_action || '',
-          confirmedScanSummary: v.confirmedScanSummary || ''
-        })
-      : [
-          { id: 'fb1', tag: '추천 1 · 체크리스트형', title: '실패 없이 고르는 핵심 기준 체크리스트 PDF', conversionPoint: '복잡한 선택 기준을 한 장으로 정리해 첫 신청률을 높입니다.' },
-          { id: 'fb2', tag: '추천 2 · 1:1 무료 진단형', title: '내 상황에 꼭 맞는 무료 사전 진단 리포트', conversionPoint: '맞춤 해답을 기대하게 만들어 진성 고객을 선별합니다.' },
-          { id: 'fb3', tag: '추천 3 · 실제 사례팩형', title: '실제 고객 변화 사례집 및 첫 신청 우대 혜택', conversionPoint: '검증된 사례로 망설임을 줄여 전환을 앞당깁니다.' }
-        ];
-    v.step2FreeBenefitCards = recCards;
-    const totalDeckCards = recCards.length + 1;
-    bodyHtml =
-      '<div class="ib-step2-q-title">첫 신청 시 고객의 마음을 열 \'무료 혜택(미끼)\'을 좌우로 넘겨 골라보세요</div>' +
-      '<div class="ib-swipe-deck-wrap" id="ib-free-benefit-swipe-deck" data-deck-count="' + totalDeckCards + '">' +
-        '<div class="ib-swipe-deck-track" id="ib-swipe-deck-track">' +
-          recCards.map((rc, idx) =>
-            '<article class="ib-swipe-card" data-swipe-card-idx="' + idx + '" data-swipe-card-id="' + esc(rc.id) + '">' +
-              '<span class="ib-swipe-card-tag">' + esc(rc.tag) + '</span>' +
-              '<div class="ib-swipe-card-title" data-swipe-title="' + idx + '">' + esc(rc.title) + '</div>' +
-              '<textarea class="ib-swipe-card-refine-input" data-swipe-refine-input="' + idx + '" rows="2" hidden>' + esc(rc.title) + '</textarea>' +
-              '<div class="ib-swipe-card-reason">💡 ' + esc(rc.conversionPoint) + '</div>' +
-              '<div class="ib-swipe-card-actions">' +
-                '<button type="button" class="ib-swipe-refine-btn" data-swipe-refine-toggle="' + idx + '">✏️ 다듬기</button>' +
-                '<button type="button" class="ib-swipe-select-btn" data-swipe-select-idx="' + idx + '">이 혜택으로 선택 →</button>' +
-              '</div>' +
-            '</article>'
-          ).join('') +
-          '<article class="ib-swipe-card is-custom-card" data-swipe-card-idx="' + recCards.length + '" data-swipe-card-id="custom">' +
-            '<span class="ib-swipe-card-tag">✏️ 직접 다듬기</span>' +
-            '<div class="ib-swipe-card-title">우리 브랜드만의 무료 혜택을 직접 적어보세요</div>' +
-            '<textarea class="ib-swipe-card-refine-input" id="ib-swipe-custom-benefit-input" rows="2" placeholder="예: 첫 방문 고객 한정 1:1 정밀 진단 리포트 무료 증정">' + esc(initLead) + '</textarea>' +
-            '<div class="ib-swipe-card-reason">💡 고객이 3초 만에 "이건 꼭 받아야겠다" 느끼는 구체적인 이름일수록 신청률이 높아집니다.</div>' +
-            '<div class="ib-swipe-card-actions">' +
-              '<button type="button" class="ib-swipe-select-btn" id="btn-swipe-select-custom">이 혜택으로 선택 →</button>' +
-            '</div>' +
-          '</article>' +
-        '</div>' +
-        '<div class="ib-swipe-nav-row">' +
-          '<button type="button" class="ib-swipe-arrow-btn" id="btn-swipe-deck-prev" aria-label="이전 혜택 카드">‹</button>' +
-          '<div class="ib-swipe-dots" id="ib-swipe-deck-dots">' +
-            Array.from({ length: totalDeckCards }).map((_, di) =>
-              '<button type="button" class="ib-swipe-dot' + (di === 0 ? ' is-active' : '') + '" data-swipe-dot="' + di + '" aria-label="' + (di + 1) + '번 혜택 카드"></button>'
-            ).join('') +
-          '</div>' +
-          '<button type="button" class="ib-swipe-arrow-btn" id="btn-swipe-deck-next" aria-label="다음 혜택 카드">›</button>' +
-        '</div>' +
-      '</div>' +
-      '<input type="hidden" id="ib-turn-b-lead-magnet" value="' + esc(initLead) + '">';
+  if (LIVE_PROG_CTRL.transitionTimer) {
+    clearTimeout(LIVE_PROG_CTRL.transitionTimer);
+    LIVE_PROG_CTRL.transitionTimer = null;
   }
 
-  const cardHtml =
-    '<div class="ib-v90-card" id="ib-persuasion-turn-b" data-turn="2" data-step2-sub="' + sub + '">' +
-      '<div class="ib-step2-micro-head">' +
-        '<div class="ib-step2-micro-head-left">' +
-          '<button type="button" class="ib-v104-icon-back-btn is-sm" id="btn-step2-sub-back" aria-label="이전 질문" title="이전 질문">←</button>' +
-          '<span class="ib-v90-badge">STEP 2/3 · 목표 행동·가격대</span>' +
-        '</div>' +
-        '<span class="ib-step2-sub-pill">' + sub + ' / 3</span>' +
-      '</div>' +
-      bodyHtml +
-      inlineFormHiddenHtml +
-    '</div>';
-
-  mountV90CardInChatStream('turn-2', cardHtml);
-  hideBottomSheet();
-  const card = $('#ib-persuasion-turn-b');
-  if (!card) return;
-
-  // 숨김 미니 신청폼 동기화(AI 자동 설계 + 하위 호환 유지)
-  let inlineOptions = (cd.qualifying_question && Array.isArray(cd.qualifying_question.options))
-    ? cd.qualifying_question.options.slice(0, 5)
-    : ['내 상황에 맞는 맞춤 진단 받기', '실제 사례와 비용·구성 확인'];
-  if (inlineOptions.length < 2) {
-    inlineOptions = ['내 상황에 맞는 맞춤 진단 받기', '실제 사례와 비용·구성 확인'];
-  }
-  const syncInlineFormToDraft = () => {
-    const qVal = ($('#ib-qualify-q-input') && $('#ib-qualify-q-input').value.trim()) || (cd.qualifying_question && cd.qualifying_question.question) || '현재 가장 먼저 해결하고 싶은 고민이나 관심 분야는 무엇인가요?';
-    const fbRaw = ($('#ib-qualify-fallback-input') && $('#ib-qualify-fallback-input').value.trim()) || (cd.qualifying_question && cd.qualifying_question.fallback_text) || '맞춤 안내';
-    const cleanOpts = inlineOptions.map(x => String(x || '').trim()).filter(Boolean).slice(0, 5);
-    const nf = (Engine && typeof Engine.normalizeSheetField === 'function')
-      ? Engine.normalizeSheetField((cd.qualifying_question && cd.qualifying_question.sheet_field) || 'my.고민유형')
-      : 'my.고민유형';
-    cd.qualifying_question = {
-      question: qVal,
-      options: cleanOpts.length >= 2 ? cleanOpts : ['내 상황에 맞는 맞춤 진단 받기', '실제 사례와 비용·구성 확인'],
-      sheet_field: nf,
-      sheet_var: '#{@' + nf + '}',
-      fallback_text: Array.from(fbRaw).slice(0, 20).join('')
-    };
-    buildCurrentCampaignCoreContext();
-  };
-  const renderInlineOptionsList = () => {
-    const listEl = $('#ib-inline-form-options');
-    const addBtn = $('#btn-ib-inline-opt-add');
-    if (!listEl) return;
-    const canDelete = inlineOptions.length > 2;
-    listEl.innerHTML = inlineOptions.map((optTxt, idx) =>
-      '<div class="ib-inline-opt-row" data-inline-opt-row="' + idx + '">' +
-        '<span class="ib-inline-radio" aria-hidden="true">○</span>' +
-        '<input type="text" class="ib-v90-input ib-inline-opt-input" data-inline-opt-idx="' + idx + '" value="' + esc(optTxt) + '" placeholder="보기 ' + (idx + 1) + ' 입력">' +
-        '<button type="button" class="ib-inline-opt-del" data-inline-opt-del="' + idx + '" aria-label="보기 ' + (idx + 1) + ' 삭제"' + (canDelete ? '' : ' disabled') + '>✕</button>' +
-      '</div>'
-    ).join('');
-    $$('.ib-inline-opt-input', listEl).forEach(inp => {
-      inp.oninput = () => {
-        const i = Number(inp.getAttribute('data-inline-opt-idx'));
-        if (!isNaN(i) && i >= 0 && i < inlineOptions.length) {
-          inlineOptions[i] = inp.value;
-          syncInlineFormToDraft();
-        }
-      };
-    });
-    $$('.ib-inline-opt-del', listEl).forEach(delBtn => {
-      delBtn.onclick = () => {
-        if (inlineOptions.length <= 2) return;
-        const i = Number(delBtn.getAttribute('data-inline-opt-del'));
-        if (!isNaN(i) && i >= 0 && i < inlineOptions.length) {
-          inlineOptions.splice(i, 1);
-          renderInlineOptionsList();
-          syncInlineFormToDraft();
-        }
-      };
-    });
-    if (addBtn) {
-      addBtn.disabled = inlineOptions.length >= 5;
-      addBtn.hidden = inlineOptions.length >= 5;
-    }
-  };
-  renderInlineOptionsList();
-  if ($('#ib-qualify-q-input')) $('#ib-qualify-q-input').oninput = () => syncInlineFormToDraft();
-  if ($('#ib-qualify-fallback-input')) $('#ib-qualify-fallback-input').oninput = () => syncInlineFormToDraft();
-  if ($('#btn-ib-inline-opt-add')) {
-    $('#btn-ib-inline-opt-add').onclick = () => {
-      if (inlineOptions.length >= 5) return;
-      inlineOptions.push('새 답변 보기 ' + (inlineOptions.length + 1));
-      renderInlineOptionsList();
-      syncInlineFormToDraft();
-    };
-  }
-
-  // 좌상단 ← 아이콘 뒤로가기
-  const subBackBtn = $('#btn-step2-sub-back');
-  if (subBackBtn) {
-    subBackBtn.onclick = () => {
-      captureCurrentV90TurnDraft();
-      if (sub === 1) {
-        reopenV90LinkSummaryGateFromBack();
-      } else {
-        renderStep2MicroStep(sub - 1, { initDate, initTime, rawSeedTopic, priceOptions });
-      }
-    };
-  }
-
-  const autoDelay = (typeof window !== 'undefined' && window.__GMT_FAST_CHAT === true) ? 20 : 140;
-
-  if (sub === 1) {
-    const dtWrap = $('#ib-turn-a-datetime-wrap');
-    const customWrap = $('#ib-step2-action-custom-wrap');
-    const customIn = $('#ib-step2-action-input');
-    const nextWrap = $('#ib-step2-q1-next-wrap');
-    const nextBtn = $('#btn-step2-q1-next');
-    const dIn = $('#ib-turn-a-date');
-    const tIn = $('#ib-turn-a-time');
-
-    const applyActionStrategy = () => {
-      if (Consult && typeof Consult.inferOptimalScenarioStrategyFromFuel === 'function') {
-        const inf = Consult.inferOptimalScenarioStrategyFromFuel(cd);
-        cd.track_type = inf.recommended_track_type;
-        cd.inferred_scenario_strategy = inf;
-      }
-      renderStrategyAssemblyBar();
-    };
-
-    $$('[data-ib-action]', card).forEach(btn => {
-      btn.onclick = () => {
-        const aId = btn.getAttribute('data-ib-action');
-        const aLbl = btn.getAttribute('data-ib-action-label') || '';
-        $$('[data-ib-action]', card).forEach(b => b.classList.toggle('is-selected', b === btn));
-        if (aId === 'event_attendance') {
-          cd.desired_customer_action = aId;
-          cd.desired_customer_action_label = aLbl;
-          if (dtWrap) dtWrap.hidden = false;
-          if (customWrap) customWrap.hidden = true;
-          if (nextWrap) nextWrap.hidden = false;
-          cd.event_datetime = ((dIn && dIn.value) || initDate) + ' ' + ((tIn && tIn.value) || initTime);
-          applyActionStrategy();
-          return;
-        }
-        if (aId === 'custom') {
-          if (dtWrap) dtWrap.hidden = true;
-          if (customWrap) customWrap.hidden = false;
-          if (nextWrap) nextWrap.hidden = false;
-          cd.event_datetime = '';
-          if (customIn) customIn.focus();
-          return;
-        }
-        // 일반 행동 칩: 선택 피드백 후 즉시 Q2-2 자동 전환!
-        cd.desired_customer_action = aId;
-        cd.desired_customer_action_label = aLbl;
-        cd.event_datetime = '';
-        if (dtWrap) dtWrap.hidden = true;
-        if (customWrap) customWrap.hidden = true;
-        if (nextWrap) nextWrap.hidden = true;
-        applyActionStrategy();
-        setTimeout(() => {
-          renderStep2MicroStep(2, { initDate, initTime, rawSeedTopic, priceOptions });
-        }, autoDelay);
-      };
-    });
-    if (dIn) dIn.onchange = () => { cd.event_datetime = (dIn.value || initDate) + ' ' + ((tIn && tIn.value) || initTime); };
-    if (tIn) tIn.onchange = () => { cd.event_datetime = ((dIn && dIn.value) || initDate) + ' ' + (tIn.value || initTime); };
-    if (customIn) {
-      customIn.oninput = () => {
-        const val = String(customIn.value || '').trim();
-        cd.desired_customer_action = val || 'custom';
-        cd.desired_customer_action_label = val;
-      };
-    }
-    if (nextBtn) {
-      nextBtn.onclick = () => {
-        if (customWrap && !customWrap.hidden && customIn) {
-          const val = String(customIn.value || '').trim();
-          if (!val) {
-            showBotToast('고객에게 유도할 최종 행동을 입력해 주세요.');
-            customIn.focus();
-            return;
-          }
-          cd.desired_customer_action = val;
-          cd.desired_customer_action_label = val;
-        }
-        if (dtWrap && !dtWrap.hidden) {
-          cd.event_datetime = ((dIn && dIn.value) || initDate) + ' ' + ((tIn && tIn.value) || initTime);
-        }
-        applyActionStrategy();
-        renderStep2MicroStep(2, { initDate, initTime, rawSeedTopic, priceOptions });
-      };
-    }
+  if (n === 1) {
+    reopenV90LinkSummaryGateFromBack();
     return;
   }
-
-  if (sub === 2) {
-    const offerEl = $('#ib-turn-b-offer-name');
-    const autoResizeOffer = () => {
-      if (!offerEl) return;
-      offerEl.style.height = 'auto';
-      offerEl.style.height = Math.max(58, offerEl.scrollHeight + 4) + 'px';
-    };
-    if (offerEl) {
-      autoResizeOffer();
-      offerEl.oninput = () => {
-        autoResizeOffer();
-        const nv = String(offerEl.value || '').trim();
-        cd.core_offer = Object.assign({}, cd.core_offer || {}, { name: nv });
-      };
-    }
-    const phBtn = $('#ib-turn-a-phone-toggle');
-    if (phBtn) {
-      phBtn.onclick = () => {
-        cd.needs_phone_call = !cd.needs_phone_call;
-        phBtn.classList.toggle('is-selected', cd.needs_phone_call);
-        phBtn.setAttribute('aria-pressed', cd.needs_phone_call ? 'true' : 'false');
-        const rightSpan = phBtn.querySelector('span:last-child');
-        if (rightSpan) rightSpan.textContent = cd.needs_phone_call ? '✅ 켜짐' : '선택';
-      };
-    }
-    const customPriceBtn = $('#btn-ib-price-custom-toggle');
-    const customPriceWrap = $('#ib-step2-price-custom-wrap');
-    const customPriceIn = $('#ib-turn-b-price-custom');
-    const q2NextBtn = $('#btn-step2-q2-next');
-
-    $$('[data-ib-price]', card).forEach(btn => {
-      btn.onclick = () => {
-        const val = btn.getAttribute('data-ib-price');
-        const tier = btn.getAttribute('data-ib-price-tier') || ((Engine && typeof Engine.resolveOfferPriceTier === 'function') ? Engine.resolveOfferPriceTier(val, cd.track_type) : '');
-        const currentOfferName = (offerEl && String(offerEl.value || '').trim()) || (cd.core_offer && cd.core_offer.name) || initOfferName;
-        cd.core_offer = {
-          name: currentOfferName,
-          price_band: val,
-          price_tier: tier,
-          summary: currentOfferName + ' (' + val + ')'
-        };
-        $$('[data-ib-price]', card).forEach(b => b.classList.toggle('is-selected', b === btn));
-        if (customPriceWrap) customPriceWrap.hidden = true;
-        if (customPriceBtn) customPriceBtn.classList.remove('is-selected');
-        // 가격대 칩 탭 시 즉시 Q2-3(무료 혜택 스와이프 카드 덱)으로 자동 전환!
-        setTimeout(() => {
-          renderStep2MicroStep(3, { initDate, initTime, rawSeedTopic, priceOptions });
-        }, autoDelay);
-      };
-    });
-    if (customPriceBtn && customPriceWrap && customPriceIn) {
-      customPriceBtn.onclick = () => {
-        customPriceWrap.hidden = !customPriceWrap.hidden;
-        customPriceBtn.classList.toggle('is-selected', !customPriceWrap.hidden);
-        if (!customPriceWrap.hidden) {
-          $$('[data-ib-price]', card).forEach(b => b.classList.remove('is-selected'));
-          customPriceIn.focus();
-        }
-      };
-      customPriceIn.oninput = () => {
-        const cv = String(customPriceIn.value || '').trim();
-        if (cv) {
-          const tier = (Engine && typeof Engine.resolveOfferPriceTier === 'function') ? Engine.resolveOfferPriceTier(cv, cd.track_type) : 'custom_direct';
-          cd.core_offer = Object.assign({}, cd.core_offer || {}, { price_band: cv, price_tier: tier });
-        }
-      };
-    }
-    if (q2NextBtn) {
-      q2NextBtn.onclick = () => {
-        const currentOfferName = (offerEl && String(offerEl.value || '').trim()) || initOfferName;
-        const cv = customPriceIn ? String(customPriceIn.value || '').trim() : '';
-        if (!cv) {
-          showBotToast('가격대를 입력하거나 위 가격대 칩을 골라주세요.');
-          if (customPriceIn) customPriceIn.focus();
-          return;
-        }
-        const tier = (Engine && typeof Engine.resolveOfferPriceTier === 'function') ? Engine.resolveOfferPriceTier(cv, cd.track_type) : 'custom_direct';
-        cd.core_offer = { name: currentOfferName, price_band: cv, price_tier: tier, summary: currentOfferName + ' (' + cv + ')' };
-        renderStep2MicroStep(3, { initDate, initTime, rawSeedTopic, priceOptions });
-      };
-    }
+  if (n === 2) {
+    renderStep2LandingBenefitCard();
     return;
   }
-
-  // Q2-3: 무료 혜택 좌우 스와이프 카드 덱 이벤트 바인딩
-  const trackEl = $('#ib-swipe-deck-track');
-  const cards = $$('.ib-swipe-card', card);
-  const dots = $$('[data-swipe-dot]', card);
-  const prevArr = $('#btn-swipe-deck-prev');
-  const nextArr = $('#btn-swipe-deck-next');
-  const hiddenLead = $('#ib-turn-b-lead-magnet');
-  let activeDeckIdx = 0;
-
-  const syncDeckNavUi = (idx) => {
-    activeDeckIdx = Math.max(0, Math.min(cards.length - 1, idx));
-    dots.forEach((d, i) => d.classList.toggle('is-active', i === activeDeckIdx));
-    if (prevArr) prevArr.disabled = activeDeckIdx <= 0;
-    if (nextArr) nextArr.disabled = activeDeckIdx >= cards.length - 1;
-  };
-  const scrollToDeckCard = (idx) => {
-    const targetIdx = Math.max(0, Math.min(cards.length - 1, idx));
-    syncDeckNavUi(targetIdx);
-    const targetCard = cards[targetIdx];
-    if (trackEl && targetCard) {
-      const leftPos = Math.max(0, targetCard.offsetLeft - 8);
-      if (typeof trackEl.scrollTo === 'function') {
-        try { trackEl.scrollTo({ left: leftPos, behavior: 'smooth' }); } catch (e) { trackEl.scrollLeft = leftPos; }
-      } else {
-        trackEl.scrollLeft = leftPos;
-      }
-    }
-  };
-
-  syncDeckNavUi(0);
-  if (prevArr) prevArr.onclick = () => scrollToDeckCard(activeDeckIdx - 1);
-  if (nextArr) nextArr.onclick = () => scrollToDeckCard(activeDeckIdx + 1);
-  dots.forEach(d => {
-    d.onclick = () => scrollToDeckCard(Number(d.getAttribute('data-swipe-dot')) || 0);
-  });
-  if (trackEl) {
-    trackEl.addEventListener('scroll', () => {
-      if (!cards.length) return;
-      const center = trackEl.scrollLeft + (trackEl.clientWidth / 2);
-      let closest = 0;
-      let bestDist = Infinity;
-      cards.forEach((cEl, i) => {
-        const cCenter = cEl.offsetLeft + (cEl.offsetWidth / 2);
-        const dist = Math.abs(cCenter - center);
-        if (dist < bestDist) { bestDist = dist; closest = i; }
-      });
-      syncDeckNavUi(closest);
-    }, { passive: true });
+  if (n === 3) {
+    renderStep3FormAndHappyCallCard();
+    return;
   }
+  renderStep4KakaoSeriesCard();
+}
 
-  $$('[data-swipe-refine-toggle]', card).forEach(btn => {
-    btn.onclick = () => {
-      const idx = btn.getAttribute('data-swipe-refine-toggle');
-      const titleEl = card.querySelector('[data-swipe-title="' + idx + '"]');
-      const inpEl = card.querySelector('[data-swipe-refine-input="' + idx + '"]');
-      if (!inpEl) return;
-      const opening = inpEl.hidden;
-      inpEl.hidden = !opening;
-      if (titleEl) titleEl.hidden = opening;
-      btn.textContent = opening ? '✓ 완료' : '✏️ 다듬기';
-      if (opening) {
-        inpEl.focus();
-      } else if (titleEl && inpEl.value.trim()) {
-        titleEl.textContent = inpEl.value.trim();
-      }
-    };
-  });
-
-  const commitBenefitAndGoStep3 = (benefitText, pickedCardEl) => {
-    const cleanText = String(benefitText || '').trim();
-    if (!cleanText) {
-      showBotToast('무료 혜택 문구를 입력해 주세요.');
-      return;
-    }
-    cd.lead_magnet = cleanText;
-    if (hiddenLead) hiddenLead.value = cleanText;
-    if (pickedCardEl) {
-      cards.forEach(cEl => cEl.classList.toggle('is-picked', cEl === pickedCardEl));
-    }
-    syncInlineFormToDraft();
-    captureCurrentV90TurnDraft();
-    openV90PersuasionTurn(3, { withLiveTransition: true });
-  };
-
-  $$('[data-swipe-select-idx]', card).forEach(btn => {
-    btn.onclick = () => {
-      const idx = Number(btn.getAttribute('data-swipe-select-idx'));
-      const inpEl = card.querySelector('[data-swipe-refine-input="' + idx + '"]');
-      const titleEl = card.querySelector('[data-swipe-title="' + idx + '"]');
-      const val = (inpEl && inpEl.value.trim()) || (titleEl && titleEl.textContent.trim()) || initLead;
-      commitBenefitAndGoStep3(val, btn.closest('.ib-swipe-card'));
-    };
-  });
-
-  const customSelectBtn = $('#btn-swipe-select-custom');
-  if (customSelectBtn) {
-    customSelectBtn.onclick = () => {
-      const customInp = $('#ib-swipe-custom-benefit-input');
-      const val = customInp ? String(customInp.value || '').trim() : '';
-      if (!val) {
-        showBotToast('고객에게 제공할 무료 혜택을 입력해 주세요.');
-        if (customInp) customInp.focus();
-        return;
-      }
-      commitBenefitAndGoStep3(val, customSelectBtn.closest('.ib-swipe-card'));
-    };
+/* ── 하위 호환 래퍼 (구 3단계 서브스텝 호출 시 새 4단계로 안전 매핑) ── */
+function renderStep2MicroStep(subStep) {
+  const sub = Number(subStep) || 1;
+  if (sub <= 2) {
+    openV90PersuasionTurn(1, { isBackNav: true });
+    return;
   }
+  openV90PersuasionTurn(2);
 }
 
 /* ── [V10.4 과제 3 & 5] 로컬 전략 설계도 자동 임시저장(증발 방지) & A안 1장 맞춤 전략 설계도 뷰 ── */
@@ -37958,6 +38793,16 @@ async function executeMembershipCheckoutProceed() {
 
 /* ═══════════════ 외부/자동화 테스트 호환 인터페이스 (window.BOT) ═══════════════ */
 window.BOT = {
+  setChatStreamFocusMode,
+  renderCompletedFocusSummaryStack,
+  renderStep1NonCommercialReverseCard,
+  resolveStep1ReverseOffer,
+  renderStep1CommercialOfferCard,
+  loadContextualFuelAndOpenStep2,
+  renderStep2LandingBenefitCard,
+  renderStep3FormAndHappyCallCard,
+  renderStep4KakaoSeriesCard,
+  handleV105UniversalChatInput,
   formatFriendlyPersuasionDirection,
   applyV90ChatDirectSummaryEdit,
   renderStep2MicroStep,

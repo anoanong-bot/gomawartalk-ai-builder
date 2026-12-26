@@ -2583,3 +2583,32 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
   7. **버전 동기화(`V10.4`) · 신규 실측 테스트(`test_v104`) · 전 44개 스위트 0 FAIL 달성:**
      - `LandingBuilder.html` `V10.4`, `InterviewBot.html` `v10.4`, 전 로컬 캐시 버스터 `?v=10.4` / `&v=10.4` 동기화.
      - `tests/test_v104_minimal_ux_swipe_blueprint_security_gate_and_submit_fix.js` + `test_v54`~`test_v104` 전 **44개 스위트 44 PASS / 0 FAIL** 달성.
+
+
+---
+
+### 88. V10.5-1 역방향 동기화 — 인터뷰 두뇌(실시간 Gemini 맞춤 추론) 교체 & 모던 AI 풀폭 포커스 카드 UX · 비상품 콘텐츠 지능형 역질문 · 결과물 기준 4단계(`목표 상품 → 신청페이지 → 신청폼(해피콜 분리) → 카톡 시리즈`) 정립 (2026-12-26)
+
+- **배경:** 기존 인터뷰 화면(`#stage-chat`)의 ① 좌측 아바타 열·이중 말풍선으로 인한 `390px` 모바일 가로 폭 잠식 및 어절 세로 쪼개짐(`선/택`), ② 코미디·일상 영상 주제를 최종 유료 상품명으로 자동 복붙하는 저지능 흐름, ③ 보기 탭 즉시 화면이 넘어가 버리는 자동 전진 혼란, ④ `'내 체형·취향'`, `'승인·매출 변화'`, `'내 사업·상황 숫자'` 등 타 업종 하드코딩 클리셰 오염을 근본 해결하였다. (`Sheet_ControlTower_Magnifier.gs`·`Proposal.html` `git diff ea1c976` **0바이트** 잠금 · `LandingBuilder.html`·`Backend_Proxy.gs` `git diff 0236f05` **0바이트** 잠금 엄수 · 완성본 미러 뷰 `#stage-self-edit`/`?p=<fileId>&review=1` 무변형 · 금지어/호칭 금지어/공개 API 키 0건 · `gemini-3.8-flash` 유지)
+- **핵심 구현 내역 (`InterviewBot.html`, `engines/RagInterviewEngine.js`):**
+  1. **모던 AI 풀폭 포커스 캔버스 & 완료 단계 `✓ 1줄 요약 바` 접힘 (`InterviewBot.html`):**
+     - 인터뷰 활성 시 `#chat-stream.is-v105-focus-canvas` 적용: 구식 좌측 아바타 열·바깥 말풍선 테두리·가로 스와이프 덱(`#ib-free-benefit-swipe-deck`)·중첩 번호(`STEP 2/3` 내 `1/3~3/3`)를 제거하고, `390px` 모바일 기준 좌우 `16px` 여백만 둔 **단일 풀폭 포커스 카드(실측 `358px >= 345px`, 가로 넘침 `0px`)**로 렌더링.
+     - 모든 버튼·배지·선택 카드에 `word-break: keep-all`, 짧은 배지에 `white-space: nowrap`을 강제하여 어절 내 세로 글자 쪼개짐 `0건` 달성.
+     - 완료된 단계는 활성 카드 바로 위 `#ib-focus-completed-stack`의 슬림한 **1줄 요약 바(`✓ 1. 목표 상품: ... [수정]`)**로 접어 노출하고 중앙에는 현재 답할 질문 카드 딱 1장만 배치. `[수정]` 또는 좌상단 원형 **`←`** 버튼으로 즉시 이전 단계 수정 복귀 지원.
+     - 상단 4단계 진행 바(`#ib-strategy-assembly-bar`)를 **`1. 목표 상품` → `2. 신청페이지` → `3. 신청폼` → `4. 카톡 시리즈`**로 재편하고, 하단 만능 채팅 입력창(`"보기에 없거나 수정·설명할 내용을 여기에 편하게 적어주세요"`)을 전 단계 상시 활성화하여 자연어 입력·수정을 현재 단계에 즉시 반영(`handleV105UniversalChatInput`).
+  2. **지능형 단계 1 (`🎯 1/4 · 목표 상품 & 행동`) — 비상품 콘텐츠 역질문 분기 vs 상업 링크 스마트 제안 (`engines/RagInterviewEngine.js`, `InterviewBot.html`):**
+     - `CONSULT.detectCommercialOfferPresence` 및 `CONSULT.summarizeScannedReference` 확장으로 링크 내 실제 판매·모집 오퍼 유무(`has_clear_commercial_offer: true | false`) 정밀 판별.
+     - **분기 A (`has_clear_commercial_offer === false`, 예: 코미디·브이로그·일상·예능 영상):** 영상 주제를 `core_offer.name`에 복붙하지 않고 `#ib-step1-reverse-question-card`를 먼저 표시(`"링크를 분석해 보니 [파악한 주제] 콘텐츠네요!"` + `"이 콘텐츠를 본 사람들에게 최종적으로 안내하거나 판매하고 싶은 상품·서비스(또는 모집 목표)가 무엇인가요?"` + 4대 빠른 방향 칩 + 카드 입력칸/하단 채팅창 입력 ➔ `resolveStep1ReverseOffer`로 실제 비즈니스 목표 확정 후 분기 B 가격대·행동 확인으로 전환).
+     - **분기 B (`has_clear_commercial_offer === true`):** 3줄 요약 확인 + 말줄임 없는 전체 편집 가능 최종 상품·서비스명(`#ib-turn-b-offer-name`) + 스마트 사전 선택(`✓`)된 최종 행동·예상 가격대 제안 후 `[다음 →]` 확정.
+  3. **전 단계 「선택 인지(`✓`) 후 수동 `[다음 →]` 이동」 원칙 확립 (`InterviewBot.html`):**
+     - 모든 객관식 칩·카드의 탭 즉시 자동 화면 넘김(Auto-advance)을 전면 금지. 탭 시 파란 액티브 테두리·배경과 선명한 **`✓`** 체크만 켜지고, 파트너가 눈으로 확인 후 하단 솔리드 **`[다음 →]`** 버튼을 누를 때만 다음 단계로 전환(`특정 날짜 설명회·행사 참석` 선택 시에만 날짜·시간 입력칸 전개).
+  4. **하드코딩 클리셰 전량 삭제 & 단계 1 확정 직후 실시간 Gemini 프록시 1회 일괄 생성 (`engines/RagInterviewEngine.js`, `InterviewBot.html`):**
+     - `RagInterviewEngine.js`·`InterviewBot.html` 내 타 업종 하드코딩 클리셰(`내 체형·취향`, `승인·매출 변화`, `내 사업·상황 숫자`, `첫 방문 고객 한정 1회 체험`) 전량 제거.
+     - 단계 1 `[다음 →]` 확정 순간 `loadContextualFuelAndOpenStep2` ➔ `CONSULT.generateContextualInterviewFuelOptions`(기존 `Backend_Proxy.gs` `action: 'chat'` / `gemini-3.8-flash` 무변경 재사용) 1회 호출로 `step2_free_benefits`(3개)·`step3_form_question`(1개)·`step4_core_strengths`(3개)·`step4_hesitations`(4개)를 실시간 일괄 생성(생성 중 스켈레톤 `#ib-v105-fuel-skeleton` 표시, 이후 단계 2 → 3 → 4는 추가 대기 없이 즉시 전환). 오프라인/단위 테스트 폴백(`buildDynamicContextualInterviewFuelFallback`)도 파트너의 실제 상품명·타깃 단어만 조합하여 클리셰 0건 보장.
+  5. **결과물 중심 단계 2·3·4 UI 정립 — 신청폼 해피콜 독립 배치 & 로고·사진 미노출 (`InterviewBot.html`):**
+     - **단계 2 (`📄 2/4 · 신청페이지 설계`):** Gemini 실시간 생성 맞춤 첫 무료 혜택 3개를 말줄임 없는 세로 풀폭 선택 카드로 제공(인라인 문구 다듬기 + 직접 입력 카드 + 수동 `[다음 →]`).
+     - **단계 3 (`📋 3/4 · 신청폼 설계`):** 영역 A(Gemini 고객 분류 맞춤 질문 1개 채택/인라인 수정) + 영역 B(`📞 유선 전화 상담(해피콜) 연락처 수집 방식`: *"직접 전화를 걸어 상담하실 경우에만 신청폼에서 이름과 휴대폰 번호를 추가로 입력받습니다."* + `💬 카톡 자동 메시지만 보낼게요`[기본 `✓`] vs `📞 직접 전화 상담(해피콜)도 할게요` 2택 세로 라디오 카드 완전 이관).
+     - **단계 4 (`💬 4/4 · 카톡 시리즈 메시지 설계`):** Gemini 맞춤 결정적 강점 3개 + 맞춤 망설임 4개(최대 2개) + 보유 신뢰 자료(`유튜브 영상`, `후기·사례 글`, `할인·혜택 쿠폰`, `없음 · 메시지 내용으로만 설득`, `나중에 어드민에서 직접 넣을게요` 소프트 가드 유지) + **`[설계 결과 확인하기 →]`**(`#stage-blueprint` 직결). 단계 1~4 전 구간에서 로고·사진 업로드 UI 완전 비노출(`V10.5-3` 전용 화면 분리 대비, 상태/함수 하위 호환만 유지).
+  6. **미니 배지(`v10.5-1`) · 엔진 캐시 버스터(`?v=10.5.1`) · 전 45개 스위트 45 PASS / 0 FAIL:**
+     - `LandingBuilder.html`(`V10.4`)·`Backend_Proxy.gs`·`Sheet_ControlTower_Magnifier.gs`·`Proposal.html` 4개 파일 **0바이트 무변경 잠금** 유지, `InterviewBot.html` 미니 배지 `v10.5-1` 및 `engines/RagInterviewEngine.js?v=10.5.1` 갱신.
+     - 신규 헤드리스 크롬 CDP(`390×780` 모바일) 실측 스위트 `tests/test_v105_1_intelligent_context_interview_and_fullwidth_ux.js` **51/51 PASS** + `test_v54`~`test_v105_1` 전 **45개 스위트 45 PASS / 0 FAIL** 달성.

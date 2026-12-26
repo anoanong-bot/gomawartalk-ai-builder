@@ -613,9 +613,9 @@ async function runCdpTests() {
       const asmStep1Done = document.querySelector('#ib-strategy-assembly-bar [data-assembly-step="1"]').classList.contains('is-done');
 
       // Step 2: Custom free benefit -> [다음 →]
-      document.getElementById('ib-step2-custom-benefit-card').click();
-      document.getElementById('ib-v105-custom-benefit-input').value = '2027 정책자금 자가진단 체크리스트 PDF';
-      document.getElementById('ib-v105-custom-benefit-input').dispatchEvent(new Event('input'));
+      document.getElementById('ib-step2-mode-custom').click();
+      document.getElementById('ib-step2-benefit-input').value = '2027 정책자금 자가진단 체크리스트 PDF';
+      document.getElementById('ib-step2-benefit-input').dispatchEvent(new Event('input'));
       document.getElementById('btn-step2-next').click();
       await new Promise(r => setTimeout(r, 120));
 
@@ -758,6 +758,7 @@ async function runCdpTests() {
 
       st.channelLink = { admin_email_invited: true, admin_invite_email: 'we_actionlearn@naver.com', channel_search_id: 'v90_care_test', linked_at: new Date().toISOString() };
       const careSelected = Boolean(st.v90 && st.v90.coreDraft && st.v90.coreDraft.track_type === 'care_referral');
+      document.getElementById('ib-step2-mode-none').click();
       document.getElementById('btn-step2-next').click();
       await new Promise(r => setTimeout(r, 100));
       document.getElementById('btn-step3-next').click();

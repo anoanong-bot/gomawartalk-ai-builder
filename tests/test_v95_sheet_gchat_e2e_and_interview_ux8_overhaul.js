@@ -636,12 +636,12 @@ async function runSuite() {
   assert(!botHtml.includes(BANNED_NL) && !lbHtml.includes(BANNED_NL) && !engJs.includes(BANNED_NL) && !gsProxy.includes(BANNED_NL), 'Zero forbidden newsletter words across all files');
   assert(!/AIza[0-9A-Za-z_-]{30,}/.test(botHtml), 'Zero hardcoded Gemini API keys in public InterviewBot.html');
   assert(
-    botHtml.includes('engines/RagInterviewEngine.js?v=10.5.1') &&
+    botHtml.includes('engines/RagInterviewEngine.js?v=10.5.2') &&
     botHtml.includes('data/GomawartalkManual.js?v=10.4') &&
     botHtml.includes('data/AlimtalkTemplates.js?v=10.4') &&
     botHtml.includes('id="ib-header-version-tag"') &&
-    botHtml.includes('>v10.5-1</span>'),
-    'InterviewBot.html updates engine cache buster to ?v=10.5.1 & renders subtle header v10.5-1 badge'
+    botHtml.includes('>v10.5-2</span>'),
+    'InterviewBot.html updates engine cache buster to ?v=10.5.2 & renders subtle header v10.5-2 badge'
   );
   assert(
     lbHtml.includes('engines/RagInterviewEngine.js?v=10.4') &&
@@ -785,7 +785,8 @@ async function runSuite() {
 
       const hasSummaryPrevBtn = !!document.getElementById('btn-summary-back-icon');
 
-      // V10.5-1 Step 1: Select event_attendance + date + price band -> click [다음 →]
+      // V10.5-2 Step 1: Select event_attendance + date + price band -> click [다음 →]
+      st.operatorViewMode = 'paid';
       st.channelLink = { admin_email_invited: true, admin_invite_email: 'we_actionlearn@naver.com', channel_search_id: 'cooltip_v95', linked_at: new Date().toISOString() };
       document.querySelector('#ib-step2-action-grid [data-ib-action="event_attendance"]').click();
       const dIn = document.getElementById('ib-turn-a-date');
@@ -800,6 +801,7 @@ async function runSuite() {
       const hasStep1PrevBtn = !!document.getElementById('btn-step2-sub-back');
 
       // Step 2 -> Step 3
+      document.getElementById('ib-step2-mode-none').click();
       const tStep2Start = performance.now();
       document.getElementById('btn-step2-next').click();
       const tStep2Check = performance.now() - tStep2Start;
@@ -1061,8 +1063,8 @@ async function runSuite() {
       e2eRes.hubBtnText === '확인 (내 캠페인 목록)' &&
       e2eRes.hubBtnBottom <= 780 &&
       e2eRes.mobileScrollW <= 390 &&
-      e2eRes.headerVerTag.trim() === 'v10.5-1',
-      '⑧ One-screen #ib-expert-handoff-complete fits 390x780 (CTA bottom=' + Math.round(e2eRes.hubBtnBottom) + 'px <= 780, scrollW=' + e2eRes.mobileScrollW + ') & header shows v10.5-1'
+      e2eRes.headerVerTag.trim() === 'v10.5-2',
+      '⑧ One-screen #ib-expert-handoff-complete fits 390x780 (CTA bottom=' + Math.round(e2eRes.hubBtnBottom) + 'px <= 780, scrollW=' + e2eRes.mobileScrollW + ') & header shows v10.5-2'
     );
 
     // Also verify LandingBuilder.html Cockpit displays V9.5 & recognizes 운영자 tier

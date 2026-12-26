@@ -340,11 +340,11 @@ function createStaticServer(rootDir) {
     'LandingBuilder.html carries V9.6 badges & ?v=10.4 cache busters'
   );
   assert(
-    botHtml.includes('id="ib-header-version-tag" aria-label="버전 10.5-1">v10.5-1</span>') &&
-    botHtml.includes('engines/RagInterviewEngine.js?v=10.5.1') &&
+    botHtml.includes('id="ib-header-version-tag" aria-label="버전 10.5-2">v10.5-2</span>') &&
+    botHtml.includes('engines/RagInterviewEngine.js?v=10.5.2') &&
     botHtml.includes('LandingBuilder.html?embed=partner_preview&landingOnly=1&v=10.4') &&
     botHtml.includes('LandingBuilder.html?embed=partner_preview&thumbOnly=1&v=10.4'),
-    'InterviewBot.html carries v10.5-1 mini badge & ?v=10.5.1 engine cache buster'
+    'InterviewBot.html carries v10.5-2 mini badge & ?v=10.5.2 engine cache buster'
   );
 
   let syntaxOk = true;
@@ -731,7 +731,7 @@ function createStaticServer(rootDir) {
       };
     })()`);
 
-    assert(ytUiRes.verText === 'v10.5-1', 'InterviewBot.html mobile header displays mini badge v10.5-1');
+    assert(ytUiRes.verText === 'v10.5-2', 'InterviewBot.html mobile header displays mini badge v10.5-2');
     assert(
       ytUiRes.hasSmartChannelAndTitle,
       'InterviewBot.html renders smart YouTube confirmation with real [channel] + 「video title」 and zero "제목(YouTube)"'

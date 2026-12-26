@@ -394,10 +394,10 @@ async function run() {
     'LandingBuilder.html carries V10.2 badges & ?v=10.4 cache busters'
   );
   assert(
-    botHtml.includes('id="ib-header-version-tag" aria-label="버전 10.5-1">v10.5-1</span>') &&
-    botHtml.includes('engines/RagInterviewEngine.js?v=10.5.1') &&
+    botHtml.includes('id="ib-header-version-tag" aria-label="버전 10.5-2">v10.5-2</span>') &&
+    botHtml.includes('engines/RagInterviewEngine.js?v=10.5.2') &&
     botHtml.includes('&v=10.4'),
-    'InterviewBot.html carries v10.5-1 mini badge & ?v=10.5.1 engine cache buster'
+    'InterviewBot.html carries v10.5-2 mini badge & ?v=10.5.2 engine cache buster'
   );
 
   let syntaxOk = true;
@@ -567,7 +567,8 @@ async function run() {
       const step2Visible = !!step2Card;
 
       // Step 2 (신청페이지 첫 무료 혜택) -> [다음 →] -> Step 3 (신청폼 설계)
-      document.querySelector('[data-v105-benefit-idx="0"]').click();
+      document.getElementById('btn-step2-hint-toggle').click();
+      document.querySelector('[data-step2-hint-idx="0"]').click();
       document.getElementById('btn-step2-next').click();
       await new Promise(r => setTimeout(r, 120));
 

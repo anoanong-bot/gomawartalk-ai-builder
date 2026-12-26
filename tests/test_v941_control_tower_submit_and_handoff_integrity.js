@@ -564,7 +564,8 @@ async function runSuite() {
       await new Promise(r => setTimeout(r, 150));
 
       // Step 2 (benefit + [다음 →]) -> Step 3 ([다음 →]) -> Step 4
-      document.querySelector('[data-v105-benefit-idx="0"]').click();
+      document.getElementById('btn-step2-hint-toggle').click();
+      document.querySelector('[data-step2-hint-idx="0"]').click();
       document.getElementById('btn-step2-next').click();
       await new Promise(r => setTimeout(r, 120));
       document.getElementById('btn-step3-next').click();
@@ -722,7 +723,8 @@ async function runSuite() {
       document.querySelector('#ib-turn-b-price-grid [data-ib-price="30~100만 원대"]').click();
       document.getElementById('btn-confirm-link-summary').click();
       await new Promise(r => setTimeout(r, 150));
-      document.querySelector('[data-v105-benefit-idx="0"]').click();
+      document.getElementById('btn-step2-hint-toggle').click();
+      document.querySelector('[data-step2-hint-idx="0"]').click();
       document.getElementById('btn-step2-next').click();
       await new Promise(r => setTimeout(r, 100));
       document.getElementById('btn-step3-next').click();

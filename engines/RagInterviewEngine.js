@@ -10401,7 +10401,14 @@
       ? src.needs_phone_call
       : (typeof fb.needs_phone_call === 'boolean' ? fb.needs_phone_call : false);
 
-    var leadMagnet = sanitizeText(toCleanDisplayText(src.lead_magnet || fb.lead_magnet, '')).slice(0, 140);
+    var leadMagnetModeRaw = String(src.lead_magnet_mode || fb.lead_magnet_mode || '').trim();
+    var noExtraLeadMagnet = (src.no_extra_lead_magnet === true) ||
+      (leadMagnetModeRaw === 'direct_apply') ||
+      (src.no_extra_lead_magnet !== false && leadMagnetModeRaw !== 'free_benefit' && fb.no_extra_lead_magnet === true);
+    var leadMagnetMode = noExtraLeadMagnet ? 'direct_apply' : 'free_benefit';
+    var leadMagnet = noExtraLeadMagnet
+      ? sanitizeText(toCleanDisplayText(src.lead_magnet || '', '')).slice(0, 140)
+      : sanitizeText(toCleanDisplayText(src.lead_magnet || fb.lead_magnet, '')).slice(0, 140);
     var rawOffer = (src.core_offer && typeof src.core_offer === 'object') ? src.core_offer : {};
     var fbOffer = (fb.core_offer && typeof fb.core_offer === 'object') ? fb.core_offer : {};
     var resolvedPriceBand = sanitizeText(toCleanDisplayText(rawOffer.price_band || fbOffer.price_band, '')).slice(0, 60);
@@ -10573,6 +10580,8 @@
       aha_moment: ahaMoment,
       scenario_driver_mode: scenarioDriverMode,
       lead_magnet: leadMagnet,
+      lead_magnet_mode: leadMagnetMode,
+      no_extra_lead_magnet: noExtraLeadMagnet,
       core_offer: coreOffer,
       qualifying_question: qualifyingQuestion,
       objections_top2: objectionsTop2,
@@ -16954,16 +16963,190 @@
     return '💡 왜 지금일까요? 고객 심리 흐름에 맞춰 신뢰를 차곡차곡 쌓고 자연스럽게 다음 단계로 안내하는 최적 타이밍입니다.';
   };
 
-  /* ── [V10.5-1 과제 4] 하드코딩 클리셰 0건 동적 폴백 & 실시간 Gemini 맞춤 인터뷰 연료 1회 일괄 생성기 ── */
+  /* ── [V10.5-2 과제 2] 핵심 주제 명사구 정제기 & 무절단 완결 한국어 카피 유틸 ── */
+  var V105_DANGLING_TAIL_RE = /^(?:및|또는|그리고|과|와|의|을|를|은|는|이|가|에|에서|으로|로|부터|까지|대한|위한|통한|하는|되는|있는|없는|바로|가장|따라|잘|더|꼭|너무|정말|매우|좀|그냥|만드는|알려주는|다루는|가르쳐주는|소개하는|해드립니다|드립니다|합니다|해요|됩니다|입니다|있을지|없을지|될지|할지|인지|wi|[a-zA-Z]{1,2})$/i;
+
+  function ensureCompleteKoreanCopy(rawText, maxChars, fallback) {
+    var limit = Math.max(8, Number(maxChars) || 48);
+    var fb = sanitizeText(toCleanDisplayText(fallback, '')).trim();
+    var s = sanitizeText(toCleanDisplayText(rawText, ''))
+      .replace(/#\{@[^}]+\}/g, '')
+      .replace(/#\{[^}]+\}/g, '')
+      .replace(/[\r\n]+/g, ' ')
+      .replace(/\.{2,}|…+/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!s) return fb;
+
+    var stripDanglingWords = function (text) {
+      var cur = String(text || '').replace(/[\s,·|—:\-/(\[]+$/, '').trim();
+      var words = cur.split(/\s+/).filter(Boolean);
+      while (words.length > 1 && V105_DANGLING_TAIL_RE.test(words[words.length - 1].replace(/[.!?'"”’)\]]+$/g, ''))) {
+        words.pop();
+      }
+      cur = words.join(' ').replace(/[\s,·|—:\-/(\[]+$/, '').trim();
+      if ((cur.match(/\(/g) || []).length > (cur.match(/\)/g) || []).length) {
+        cur = cur.replace(/\([^)]*$/, '').trim();
+      }
+      return cur;
+    };
+
+    if (Array.from(s).length <= limit) {
+      return stripDanglingWords(s) || fb;
+    }
+
+    // 1) 문장 경계가 있으면 첫 완결 문장 우선
+    var sentParts = s.split(/(?<=[.!?])\s+/).filter(Boolean);
+    if (sentParts.length > 1 && Array.from(sentParts[0]).length <= limit && Array.from(sentParts[0]).length >= 8) {
+      return stripDanglingWords(sentParts[0]) || fb;
+    }
+
+    // 2) 공백(어절) 단위로만 안전 축약 — 단어 중간 .slice() 절대 금지!
+    var tokens = s.split(/\s+/).filter(Boolean);
+    var outTokens = [];
+    var curLen = 0;
+    for (var i = 0; i < tokens.length; i++) {
+      var tk = tokens[i];
+      var addLen = (outTokens.length ? 1 : 0) + Array.from(tk).length;
+      if (outTokens.length > 0 && (curLen + addLen) > limit) break;
+      if (outTokens.length === 0 && addLen > limit) {
+        outTokens.push(tk);
+        break;
+      }
+      outTokens.push(tk);
+      curLen += addLen;
+    }
+    var joined = stripDanglingWords(outTokens.join(' '));
+    return joined || fb || s;
+  }
+
+  function extractConciseTopicNoun(rawText, fallback) {
+    var fb = sanitizeText(toCleanDisplayText(fallback, '우리 서비스')).trim() || '우리 서비스';
+    var s = sanitizeText(toCleanDisplayText(rawText, ''))
+      .replace(/[\r\n]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!s) return fb;
+
+    // 영문-한글 혼용 대표 표현 자연화 (예: wiki를 만드는 방법을 알려주는 강의 -> 위키 제작 강의)
+    s = s.replace(/\bwiki\b/gi, '위키');
+    s = s.replace(/\bnotion\b/gi, '노션');
+    s = s.replace(/\bblog\b/gi, '블로그');
+
+    // 장황한 관형절·서술어 패턴을 간결한 명사구로 정제
+    s = s
+      .replace(/(?:을|를)\s*만드는\s*방법(?:을|이)?\s*(?:알려\s*주는|가르쳐\s*주는|다루는|소개하는|설명하는)?/g, ' 제작 ')
+      .replace(/(?:을|를)\s*만드는\s*법(?:을|이)?\s*(?:알려\s*주는|가르쳐\s*주는|다루는|소개하는)?/g, ' 제작 ')
+      .replace(/(?:을|를)\s*(?:구축|제작|설계|개설)하는\s*(?:방법|법)(?:을|이)?\s*(?:알려\s*주는|가르쳐\s*주는|다루는|소개하는)?/g, ' 구축 ')
+      .replace(/(?:을|를)\s*(?:운영|활용|사용|시작|관리|작성)하는\s*(?:방법|법)(?:을|이)?\s*(?:알려\s*주는|가르쳐\s*주는|다루는|소개하는)?/g, ' 활용 ')
+      .replace(/(?:하는|되는|배우는)\s*방법(?:을|이)?\s*(?:알려\s*주는|가르쳐\s*주는|다루는|소개하는)?/g, ' 실전 ')
+      .replace(/(?:을|를)\s*알려\s*주는/g, ' ')
+      .replace(/(?:을|를)\s*가르쳐\s*주는/g, ' ')
+      .replace(/(?:을|를)\s*다루는/g, ' ')
+      .replace(/(?:을|를)\s*위한\s*/g, ' ')
+      .replace(/(?:에|에게)\s*대한\s*/g, ' ')
+      .replace(/(?:을|를)\s*대행\s*해\s*드립니다/g, ' 대행')
+      .replace(/(?:대행\s*)?(?:해\s*드립니다|해드립니다|드립니다|알려드립니다|제공합니다|진행합니다|운영합니다|도와드립니다|해드려요|알려드려요|합니다|해요|됩니다|입니다)\s*[.!?]*$/g, '')
+      .replace(/(?:걱정됩니다|고민입니다|궁금합니다|어렵습니다|힘듭니다|부담됩니다)\s*[.!?]*$/g, '')
+      .replace(/^(?:초보(?:자)?|입문자|누구나|쉽고\s*빠르게|하루\s*만에|완전\s*초보)\s+(?=[가-힣A-Za-z0-9]{2,}\s+[가-힣A-Za-z0-9]{2,})/g, '')
+      .replace(/[.!?…~]+$/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    // 불용어/조사 어절 제거 및 어절 단위 길이 정리 (단어 중간 절단 절대 금지)
+    var rawWords = s.split(/\s+/).filter(Boolean);
+    var cleanedWords = [];
+    for (var i = 0; i < rawWords.length; i++) {
+      var w = rawWords[i].replace(/^[,·/'"“‘(\[]+|[,·/'"”’)\]]+$/g, '').trim();
+      if (!w) continue;
+      if (V105_DANGLING_TAIL_RE.test(w)) continue;
+      // 끝 조사 제거 (길이가 3자 이상인 명사+조사만 안전 정리)
+      if (Array.from(w).length >= 3 && /(?:을|를|은|는|이|가)$/.test(w) && !/(?:강의|관리|요리|수리|대리|세무|노무|기장|코칭|컨설팅|클래스|프로그램|서비스|특강|세미나|설명회|상담|체험|교육|학원|병원|클리닉|매장|카페|식당|스토어|브랜드|위키)$/.test(w)) {
+        w = w.replace(/(?:을|를)$/, '');
+      }
+      if (w && cleanedWords.indexOf(w) === -1) {
+        cleanedWords.push(w);
+      }
+    }
+
+    if (!cleanedWords.length) return fb;
+
+    // 최대 3~4어절, 공백 포함 16자 이내의 핵심 명사구로 정리 (초과 시 앞 수식어/불필요 어절 정리, 어절 중간 절단 없음)
+    var candidate = cleanedWords.join(' ');
+    if (Array.from(candidate).length > 16 && cleanedWords.length > 3) {
+      // 앞 핵심 2~3어절 + 마지막 핵심 명사 보존 시도
+      var head = cleanedWords.slice(0, 2);
+      var tail = cleanedWords[cleanedWords.length - 1];
+      var combo = (head.indexOf(tail) === -1) ? head.concat([tail]).join(' ') : head.join(' ');
+      if (Array.from(combo).length <= 16) {
+        candidate = combo;
+      } else {
+        candidate = cleanedWords.slice(0, 3).join(' ');
+      }
+    }
+    if (Array.from(candidate).length > 18 && cleanedWords.length > 2) {
+      var trimmed = [];
+      var len = 0;
+      for (var k = 0; k < cleanedWords.length; k++) {
+        var wk = cleanedWords[k];
+        var nextLen = (trimmed.length ? 1 : 0) + Array.from(wk).length;
+        if (trimmed.length > 0 && (len + nextLen) > 16) break;
+        trimmed.push(wk);
+        len += nextLen;
+      }
+      candidate = trimmed.join(' ');
+    }
+
+    return ensureCompleteKoreanCopy(candidate, 18, fb);
+  }
+
+  function extractConciseHesitationNoun(rawHesitation, fallback) {
+    var fb = sanitizeText(toCleanDisplayText(fallback, '시작 전 막연한 우려')).trim();
+    var s = sanitizeText(toCleanDisplayText(rawHesitation, ''))
+      .replace(/[\r\n]+/g, ' ')
+      .replace(/[.!?…~]+$/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!s) return fb;
+
+    if (/컴퓨터|IT|기술|코딩|기계|초보|잘\s*몰라|따라갈|따라\s*갈/.test(s)) {
+      return '기초 지식 부족에 대한 부담';
+    }
+    if (/비용|가격|수강료|비싸|돈|결제/.test(s)) {
+      return '비용 대비 효과에 대한 고민';
+    }
+    if (/시간|바빠|바쁜|꾸준히|완강|병행/.test(s)) {
+      return '시간 부족과 꾸준한 참여 부담';
+    }
+    if (/효과|결과|성과|믿을|신뢰|의심|진짜/.test(s)) {
+      return '실제 성과와 신뢰에 대한 의문';
+    }
+    if (/나에게|맞을지|수준|난이도|초급|심화/.test(s)) {
+      return '내 상황·수준 적합성 고민';
+    }
+
+    s = s
+      .replace(/\s*(?:걱정됩니다|고민입니다|불안합니다|의심됩니다|부담됩니다|어렵습니다|힘듭니다|걱정돼요|고민돼요|걱정이에요|고민이에요|걱정|고민|의심|우려|부담)\s*$/g, '')
+      .replace(/\s*(?:할지|될지|있을지|없을지|맞을지|괜찮을지)\s*$/g, '')
+      .trim();
+    var concise = ensureCompleteKoreanCopy(s, 16, '');
+    return concise ? (concise + ' 우려') : fb;
+  }
+
+  /* ── [V10.5-1/V10.5-2 과제 2·4] 하드코딩 클리셰 0건 동적 폴백 & 실시간 Gemini 맞춤 인터뷰 연료 1회 일괄 생성기 ── */
   var V105_CLICHE_BLOCK_RE = new RegExp('(?:\\uB0B4\\s*\\uCCB4\\uD615\\u00B7\\uCDE8\\uD5A5|\\uC2B9\\uC778\\u00B7\\uB9E4\\uCD9C\\s*\\uBCC0\\uD654|\\uB0B4\\s*\\uC0AC\\uC5C5\\u00B7\\uC0C1\\uD669\\s*\\uC22B\\uC790|\\uCCAB\\s*\\uBC29\\uBB38\\s*\\uACE0\\uAC1D\\s*\\uD55C\\uC815\\s*1\\uD68C\\s*\\uCCB4\\uD5D8)', 'i');
 
-  function sanitizeV105FuelText(raw, fallback) {
+  function sanitizeV105FuelText(raw, fallback, maxChars) {
     var s = sanitizeText(toCleanDisplayText(raw, '')).replace(/\uB300\uD45C\uB2D8|\uC0AC\uC7A5\uB2D8/g, '파트너').trim();
     if (!s || V105_CLICHE_BLOCK_RE.test(s)) {
       return sanitizeText(fallback || '').trim();
     }
-    return s;
+    return maxChars ? ensureCompleteKoreanCopy(s, maxChars, fallback || s) : s;
   }
+
+  CONSULT.extractConciseTopicNoun = extractConciseTopicNoun;
+  CONSULT.extractConciseHesitationNoun = extractConciseHesitationNoun;
+  CONSULT.ensureCompleteKoreanCopy = ensureCompleteKoreanCopy;
 
   CONSULT.buildDynamicContextualInterviewFuelFallback = function (ctx) {
     ctx = ctx || {};
@@ -16985,14 +17168,8 @@
       ''
     )).trim();
 
-    var primaryName = v94CleanCompleteKoreanPhrase(offerRaw || topicRaw, '우리 서비스');
-    var shortName = Array.from(primaryName).length > 22
-      ? Array.from(primaryName).slice(0, 22).join('').trim()
-      : primaryName;
-    var targetLabel = targetRaw ? v94CleanCompleteKoreanPhrase(targetRaw, '관심 고객') : (shortName + ' 관심 고객');
-    var shortTarget = Array.from(targetLabel).length > 20
-      ? Array.from(targetLabel).slice(0, 20).join('').trim()
-      : targetLabel;
+    var topicNoun = extractConciseTopicNoun(offerRaw || topicRaw, '우리 서비스');
+    var targetNoun = targetRaw ? extractConciseTopicNoun(targetRaw, '관심 고객') : '관심 고객';
 
     var isRevisit = actionRaw === 'revisit_referral';
     var isEvent = actionRaw === 'event_attendance';
@@ -17001,111 +17178,112 @@
       ? [
           {
             id: 'dyn_benefit_1',
-            tag: '추천 1 · 재방문 감사 혜택',
-            title: shortName + ' 기존 이용 고객 전용 감사 우대 안내',
-            reason: '이미 경험해 본 고객에게 부담 없는 재이용 명분을 드려 자연스럽게 다시 찾게 만듭니다.',
-            conversionPoint: '이미 경험해 본 고객에게 부담 없는 재이용 명분을 드려 자연스럽게 다시 찾게 만듭니다.'
+            tag: '재방문 혜택',
+            title: ensureCompleteKoreanCopy(topicNoun + ' 기존 고객 감사 우대권', 26, '기존 고객 감사 우대권'),
+            reason: '이미 경험한 고객에게 자연스러운 재방문 명분을 제공합니다.',
+            conversionPoint: '이미 경험한 고객에게 자연스러운 재방문 명분을 제공합니다.'
           },
           {
             id: 'dyn_benefit_2',
-            tag: '추천 2 · 지인 동반 혜택',
-            title: shortName + ' 지인과 함께 받을 수 있는 감사 쿠폰팩',
-            reason: '혼자만 받기보다 주변 지인과 나누는 구조가 자발적인 소개 신청으로 이어집니다.',
-            conversionPoint: '혼자만 받기보다 주변 지인과 나누는 구조가 자발적인 소개 신청으로 이어집니다.'
+            tag: '지인 소개',
+            title: ensureCompleteKoreanCopy(topicNoun + ' 지인 동반 감사 쿠폰팩', 26, '지인 동반 감사 쿠폰팩'),
+            reason: '지인과 함께 나누는 혜택이 자발적 소개로 이어집니다.',
+            conversionPoint: '지인과 함께 나누는 혜택이 자발적 소개로 이어집니다.'
           },
           {
             id: 'dyn_benefit_3',
-            tag: '추천 3 · 사후 활용 가이드',
-            title: shortName + ' 이용 후 만족도를 높이는 핵심 활용 가이드',
-            reason: '세심한 사후 안내만으로도 브랜드 신뢰가 깊어져 다음 재신청으로 연결됩니다.',
-            conversionPoint: '세심한 사후 안내만으로도 브랜드 신뢰가 깊어져 다음 재신청으로 연결됩니다.'
+            tag: '활용 가이드',
+            title: ensureCompleteKoreanCopy(topicNoun + ' 사후 핵심 활용 가이드', 26, '사후 핵심 활용 가이드'),
+            reason: '세심한 사후 안내로 브랜드 신뢰와 재이용률을 높입니다.',
+            conversionPoint: '세심한 사후 안내로 브랜드 신뢰와 재이용률을 높입니다.'
           }
         ]
       : isEvent
       ? [
           {
             id: 'dyn_benefit_1',
-            tag: '추천 1 · 사전 핵심 요약집',
-            title: shortName + ' 참석 전 꼭 미리 보는 핵심 요약 가이드',
-            reason: '행사 전 미리 받아보는 요약 자료가 기대감을 높여 신청률과 실제 참석률을 함께 끌어올립니다.',
-            conversionPoint: '행사 전 미리 받아보는 요약 자료가 기대감을 높여 신청률과 실제 참석률을 함께 끌어올립니다.'
+            tag: '사전 요약본',
+            title: ensureCompleteKoreanCopy(topicNoun + ' 사전 핵심 요약집', 26, '사전 핵심 요약집'),
+            reason: '미리 받아보는 요약 자료가 기대감과 참석률을 함께 높입니다.',
+            conversionPoint: '미리 받아보는 요약 자료가 기대감과 참석률을 함께 높입니다.'
           },
           {
             id: 'dyn_benefit_2',
-            tag: '추천 2 · 사전 질문 우선 답변권',
-            title: shortName + ' 사전 신청자 전용 1:1 핵심 질문 우선 답변권',
-            reason: '내 고민을 직접 다뤄준다는 확신이 생기면 바쁜 일정에도 신청 버튼을 누르게 됩니다.',
-            conversionPoint: '내 고민을 직접 다뤄준다는 확신이 생기면 바쁜 일정에도 신청 버튼을 누르게 됩니다.'
+            tag: '우선 답변권',
+            title: ensureCompleteKoreanCopy(topicNoun + ' 사전 질문 우선 답변권', 26, '사전 질문 우선 답변권'),
+            reason: '내 고민을 직접 다뤄준다는 확신이 신청을 이끌어냅니다.',
+            conversionPoint: '내 고민을 직접 다뤄준다는 확신이 신청을 이끌어냅니다.'
           },
           {
             id: 'dyn_benefit_3',
-            tag: '추천 3 · 핵심 체크 시트',
-            title: shortName + ' 현장에서 바로 따라 쓰는 실전 체크 시트',
-            reason: '참석만 해도 바로 써먹을 도구를 얻는다는 실용적 이득이 첫 카톡 신청을 쉽게 만듭니다.',
-            conversionPoint: '참석만 해도 바로 써먹을 도구를 얻는다는 실용적 이득이 첫 카톡 신청을 쉽게 만듭니다.'
+            tag: '실전 시트',
+            title: ensureCompleteKoreanCopy(topicNoun + ' 실전 따라하기 체크표', 26, '실전 따라하기 체크표'),
+            reason: '바로 써먹을 실용적 자료가 신청 장벽을 낮춥니다.',
+            conversionPoint: '바로 써먹을 실용적 자료가 신청 장벽을 낮춥니다.'
           }
         ]
       : [
           {
             id: 'dyn_benefit_1',
-            tag: '추천 1 · 핵심 체크 가이드',
-            title: shortName + ' 시작 전 꼭 확인해야 할 핵심 기준 가이드',
-            reason: shortTarget + '이(가) 결정 전 가장 궁금해하는 기준을 한눈에 정리해 첫 신청 장벽을 낮춥니다.',
-            conversionPoint: shortTarget + '이(가) 결정 전 가장 궁금해하는 기준을 한눈에 정리해 첫 신청 장벽을 낮춥니다.'
+            tag: '핵심 가이드',
+            title: ensureCompleteKoreanCopy(topicNoun + ' 시작 전 핵심 체크표', 26, '시작 전 핵심 체크표'),
+            reason: '결정 전 꼭 궁금한 기준을 정리해 첫 신청 장벽을 낮춥니다.',
+            conversionPoint: '결정 전 꼭 궁금한 기준을 정리해 첫 신청 장벽을 낮춥니다.'
           },
           {
             id: 'dyn_benefit_2',
-            tag: '추천 2 · 맞춤 방향 비교표',
-            title: shortName + ' 내 상황에 딱 맞는 선택 기준 한눈에 비교표',
-            reason: '나에게 잘 맞는지 가볍게 먼저 확인하려는 고객의 카톡 신청을 자연스럽게 이끌어냅니다.',
-            conversionPoint: '나에게 잘 맞는지 가볍게 먼저 확인하려는 고객의 카톡 신청을 자연스럽게 이끌어냅니다.'
+            tag: '맞춤 비교표',
+            title: ensureCompleteKoreanCopy(topicNoun + ' 내 상황 맞춤 비교표', 26, '내 상황 맞춤 비교표'),
+            reason: '나에게 맞는지 가볍게 확인하려는 고객의 신청을 유도합니다.',
+            conversionPoint: '나에게 맞는지 가볍게 확인하려는 고객의 신청을 유도합니다.'
           },
           {
             id: 'dyn_benefit_3',
-            tag: '추천 3 · 실제 후기·미리보기',
-            title: shortName + ' 실제 참여·이용 후기 및 핵심 미리보기 자료',
-            reason: '신청 전 실제 경험과 진행 분위기를 미리 확인하고 싶은 고객의 신뢰를 빠르게 얻습니다.',
-            conversionPoint: '신청 전 실제 경험과 진행 분위기를 미리 확인하고 싶은 고객의 신뢰를 빠르게 얻습니다.'
+            tag: '미리보기',
+            title: ensureCompleteKoreanCopy(topicNoun + ' 실제 후기·미리보기', 26, '실제 후기·미리보기'),
+            reason: '진행 분위기와 후기를 먼저 확인시켜 신뢰를 빠르게 얻습니다.',
+            conversionPoint: '진행 분위기와 후기를 먼저 확인시켜 신뢰를 빠르게 얻습니다.'
           }
         ];
 
     var step3Question = {
-      question: shortName + '에서 지금 가장 먼저 확인하고 싶은 부분은 무엇인가요?',
+      question: ensureCompleteKoreanCopy(topicNoun + '에서 지금 가장 먼저 확인하고 싶은 부분은 무엇인가요?', 46, '지금 가장 먼저 확인하고 싶은 부분은 무엇인가요?'),
       options: [
-        shortName + ' 핵심 구성과 진행 방식',
+        ensureCompleteKoreanCopy(topicNoun + ' 핵심 구성과 진행 방식', 28, '핵심 구성과 진행 방식'),
         '내 상황에 잘 맞는지 먼저 확인하기',
         '실제 참여 후기와 변화 사례 살펴보기',
-        priceRaw ? (priceRaw + ' 기준 비용·혜택 안내 받기') : '비용·일정 및 맞춤 혜택 안내 받기'
+        priceRaw ? ensureCompleteKoreanCopy(priceRaw + ' 기준 비용·혜택 안내', 28, '비용·일정 및 맞춤 혜택 안내') : '비용·일정 및 맞춤 혜택 안내'
       ],
       sheet_field: 'my.고민유형',
       sheet_var: '#{@my.고민유형}',
-      fallback_text: trimFallbackText20(shortName + ' 맞춤 안내')
+      fallback_text: trimFallbackText20(topicNoun + ' 맞춤 안내')
     };
 
     var step4Strengths = [
       {
-        title: shortName + '만의 체계적인 진행 기준과 투명한 구성',
+        title: ensureCompleteKoreanCopy(topicNoun + '만의 투명한 진행 기준', 26, '투명한 진행 기준과 체계적 구성'),
         sub: '막연한 홍보 대신 실제 진행 흐름과 기준을 투명하게 보여줄 때 고객의 마음이 열립니다.'
       },
       {
-        title: shortTarget + ' 눈높이에 맞춘 꼼꼼한 설명과 실제 만족 후기',
+        title: ensureCompleteKoreanCopy(targetNoun + ' 눈높이 설명과 실제 후기', 26, '눈높이 맞춤 설명과 실제 만족 후기'),
         sub: '비슷한 고민을 가진 분들의 솔직한 경험과 변화 사례가 가장 강력한 설득 증거가 됩니다.'
       },
       {
-        title: shortName + ' 신청 전·후 놓치기 쉬운 부분을 끝까지 챙기는 케어',
+        title: ensureCompleteKoreanCopy(topicNoun + ' 신청 전·후 밀착 케어', 26, '신청 전·후 끝까지 챙기는 밀착 케어'),
         sub: '시작 전 궁금증부터 완료 후 관리까지 책임감 있게 챙겨준다는 신뢰를 각인시킵니다.'
       }
     ];
 
     var step4Hesitations = [
-      shortName + ' 비용 대비 기대한 만큼 만족할지 걱정',
+      '비용 대비 기대한 만큼 만족할지 걱정',
       '시간을 내서 꾸준히 참여·활용할 수 있을지 고민',
-      '처음 접하는 입장에서 나에게 잘 맞을지 의심',
+      '초보자도 어렵지 않게 잘 따라갈 수 있을지 우려',
       '다른 대안과 비교했을 때 어떤 차이가 있는지 고민'
     ];
 
     return sanitizeObject({
       source: 'dynamic_fallback',
+      topicNoun: topicNoun,
       step2_free_benefits: step2Benefits,
       step3_form_question: step3Question,
       step4_core_strengths: step4Strengths,
@@ -17124,6 +17302,7 @@
     }
 
     var offerName = sanitizeText(toCleanDisplayText(ctx.coreOfferName || (ctx.core_offer && ctx.core_offer.name) || '', '')).trim();
+    var topicNoun = extractConciseTopicNoun(offerName || ctx.industryTopic || ctx.subIndustry || '', '맞춤 서비스');
     var topic = sanitizeText(toCleanDisplayText(ctx.industryTopic || ctx.subIndustry || '', '')).trim();
     var target = sanitizeText(toCleanDisplayText(ctx.targetCustomer || '', '')).trim();
     var actionLabel = sanitizeText(toCleanDisplayText(ctx.desired_customer_action_label || ctx.desired_customer_action || '', '')).trim();
@@ -17131,19 +17310,21 @@
     var summaryText = sanitizeText(toCleanDisplayText(ctx.confirmedScanSummary || '', '')).trim();
 
     var sys = [
-      '당신은 카카오톡 자동 설득 캠페인 인터뷰를 설계하는 시니어 전략 기획자입니다.',
-      '파트너가 확정한 최종 상품·서비스, 타깃 고객, 목표 행동, 가격대, 링크 요약을 읽고 단계 2(신청페이지 첫 무료 혜택), 단계 3(신청폼 고객 분류 질문), 단계 4(카톡 시리즈 핵심 강점·고객 망설임)를 JSON으로 한 번에 생성하세요.',
+      '당신은 카카오톡 자동 설득 캠페인 인터뷰를 설계하는 시니어 카피라이터 겸 전략 기획자입니다.',
+      '파트너가 확정한 최종 상품·서비스, 타깃 고객, 목표 행동, 가격대, 링크 요약을 읽고 단계 2(신청페이지 무료 혜택 아이디어 힌트 3개), 단계 3(신청폼 고객 분류 질문 1개), 단계 4(카톡 시리즈 강점 힌트 3개·고객 망설임 4개)를 JSON으로 한 번에 생성하세요.',
       '절대 규칙:',
-      '1. 반드시 파트너의 실제 업종·상품·타깃 단어만 사용하고, 타 업종 범용 B2B 마케팅·체형·컨설팅·오프라인 체험권 클리셰 문구를 절대 쓰지 마세요.',
-      '2. 금지어(' + TOSS_BANNED_LIT + ', \uB300\uD45C\uB2D8, \uC0AC\uC7A5\uB2D8)를 절대 사용하지 마세요.',
-      '3. 말줄임표("...")를 쓰지 말고 완결된 자연스러운 한국어 문장으로 작성하세요.',
-      '4. 오직 아래 JSON 스키마만 출력하세요:',
-      '{"step2_free_benefits":[{"tag":"짧은 유형 라벨","title":"구체적 첫 무료 혜택 제목","reason":"고객이 카톡을 남기고 싶어지는 이유 1줄"}],"step3_form_question":{"question":"신청폼 고객 분류용 객관식 질문 1개","options":["보기1","보기2","보기3","보기4"],"fallback_text":"10자이내 기본값"},"step4_core_strengths":[{"title":"카톡 시리즈에 담을 결정적 강점·증거 1줄","sub":"고객이 납득하는 구체적 이유 1줄"}],"step4_hesitations":["실제 망설임1","실제 망설임2","실제 망설임3","실제 망설임4"]}'
+      '1. 파트너가 입력한 긴 문장을 그대로 복사해 뒤에 단어를 덧붙이지 말 것(예: "wiki를 만드는 방법을 알려주는 강의 현장에서..." 같은 어색한 결합 금지). 반드시 핵심 주제를 소화하여 카피라이터가 쓴 것처럼 자연스럽고 완결된 짧은 한국어 제목(공백 포함 14~24자 이내)으로만 작성할 것.',
+      '2. 반드시 파트너의 실제 업종·상품·타깃 맥락만 반영하고, 타 업종 범용 B2B 마케팅·체형·컨설팅·오프라인 체험권 클리셰 문구를 절대 쓰지 마세요.',
+      '3. 금지어(' + TOSS_BANNED_LIT + ', \uB300\uD45C\uB2D8, \uC0AC\uC7A5\uB2D8)를 절대 사용하지 마세요.',
+      '4. 말줄임표("...")나 단어 중간 잘림 없이 완결된 한국어 문장으로 작성하세요.',
+      '5. 오직 아래 JSON 스키마만 출력하세요:',
+      '{"step2_free_benefits":[{"tag":"짧은 유형","title":"공백 포함 14~24자 완결 무료 혜택 제목","reason":"짧은 이유 1줄"}],"step3_form_question":{"question":"신청폼 고객 분류용 객관식 질문 1개","options":["보기1","보기2","보기3","보기4"],"fallback_text":"10자이내 기본값"},"step4_core_strengths":[{"title":"공백 포함 14~24자 완결 강점 제목","sub":"짧은 이유 1줄"}],"step4_hesitations":["짧은 망설임1","짧은 망설임2","짧은 망설임3","짧은 망설임4"]}'
     ].join('\n');
 
     var usr = [
-      '최종 상품·서비스명: ' + (offerName || topic || '맞춤 서비스'),
-      '파악한 업종·주제: ' + (topic || offerName || ''),
+      '핵심 주제 명사구: ' + topicNoun,
+      '최종 상품·서비스 원문: ' + (offerName || topic || '맞춤 서비스'),
+      '파악한 업종·주제: ' + (topic || topicNoun || ''),
       '주요 타깃 고객: ' + (target || '관심 고객'),
       '원하는 최종 행동: ' + (actionLabel || '상담·신청'),
       '예상 가격대: ' + (priceBand || '상담 후 견적'),
@@ -17178,9 +17359,9 @@
       for (var bi = 0; bi < 3; bi++) {
         var fbB = fallbackFuel.step2_free_benefits[bi];
         var rb = rawBenefits[bi] || {};
-        var bTitle = sanitizeV105FuelText(rb.title, fbB.title);
-        var bReason = sanitizeV105FuelText(rb.reason || rb.conversionPoint, fbB.reason);
-        var bTag = sanitizeV105FuelText(rb.tag, fbB.tag);
+        var bTitle = sanitizeV105FuelText(rb.title, fbB.title, 48);
+        var bReason = sanitizeV105FuelText(rb.reason || rb.conversionPoint, fbB.reason, 84);
+        var bTag = sanitizeV105FuelText(rb.tag, fbB.tag, 18);
         benefits.push({
           id: 'gemini_benefit_' + (bi + 1),
           tag: bTag,
@@ -17192,10 +17373,10 @@
 
       var rq = (parsed.step3_form_question && typeof parsed.step3_form_question === 'object') ? parsed.step3_form_question : {};
       var rqOpts = Array.isArray(rq.options)
-        ? rq.options.map(function (o) { return sanitizeV105FuelText(o, ''); }).filter(Boolean).slice(0, 4)
+        ? rq.options.map(function (o) { return sanitizeV105FuelText(o, '', 36); }).filter(Boolean).slice(0, 4)
         : [];
       var formQuestion = {
-        question: sanitizeV105FuelText(rq.question, fallbackFuel.step3_form_question.question),
+        question: sanitizeV105FuelText(rq.question, fallbackFuel.step3_form_question.question, 64),
         options: rqOpts.length >= 3 ? rqOpts : fallbackFuel.step3_form_question.options.slice(),
         sheet_field: 'my.고민유형',
         sheet_var: '#{@my.고민유형}',
@@ -17208,14 +17389,14 @@
         var fbS = fallbackFuel.step4_core_strengths[si];
         var rs = rawStrs[si] || {};
         strengths.push({
-          title: sanitizeV105FuelText(typeof rs === 'string' ? rs : rs.title, fbS.title),
-          sub: sanitizeV105FuelText(typeof rs === 'string' ? fbS.sub : (rs.sub || rs.reason), fbS.sub)
+          title: sanitizeV105FuelText(typeof rs === 'string' ? rs : rs.title, fbS.title, 52),
+          sub: sanitizeV105FuelText(typeof rs === 'string' ? fbS.sub : (rs.sub || rs.reason), fbS.sub, 84)
         });
       }
 
       var rawHes = Array.isArray(parsed.step4_hesitations) ? parsed.step4_hesitations : [];
       var hesitations = rawHes
-        .map(function (h) { return sanitizeV105FuelText(h, ''); })
+        .map(function (h) { return sanitizeV105FuelText(h, '', 42); })
         .filter(Boolean)
         .slice(0, 4);
       while (hesitations.length < 4) {
@@ -17224,6 +17405,7 @@
 
       return sanitizeObject({
         source: 'gemini_live',
+        topicNoun: topicNoun,
         step2_free_benefits: benefits,
         step3_form_question: formQuestion,
         step4_core_strengths: strengths,
@@ -17234,7 +17416,7 @@
     });
   };
 
-  /* ── [V10.4 하위 호환 & V10.5-1 정화] 업종·상품 맞춤 무료 혜택 3선 추천기 (하드코딩 클리셰 0건) ── */
+  /* ── [V10.4 하위 호환 & V10.5-1/V10.5-2 정화] 업종·상품 맞춤 무료 혜택 3선 추천기 (하드코딩 클리셰 0건) ── */
   CONSULT.buildFreeBenefitRecommendations = function (ctx) {
     var fuel = CONSULT.buildDynamicContextualInterviewFuelFallback(ctx || {});
     return sanitizeObject(fuel.step2_free_benefits || []);
@@ -17249,121 +17431,251 @@
       (c.meta && c.meta.brand_name) || (c.partner_info && c.partner_info.channel_name) || '',
       '우리 브랜드'
     )).trim();
-    var leadMagnet = sanitizeText(toCleanDisplayText(
-      core.lead_magnet || (c.tab1_landing && c.tab1_landing.admin_title) || '',
-      '맞춤 무료 핵심 가이드·진단'
-    )).trim();
-    var coreOfferName = sanitizeText(toCleanDisplayText(
+    var coreOfferRaw = sanitizeText(toCleanDisplayText(
       (core.core_offer && core.core_offer.name) || (c.meta && c.meta.campaign_title) || '',
-      '핵심 본 상품·상담'
+      '핵심 프로그램'
     )).trim();
+    var topicNoun = extractConciseTopicNoun(coreOfferRaw || brandName, '우리 서비스');
     var priceBand = sanitizeText(toCleanDisplayText(
       (core.core_offer && core.core_offer.price_band) || '',
       '맞춤 안내'
     )).trim();
-    var ahaMoment = sanitizeText(toCleanDisplayText(core.aha_moment || '', '')).trim();
+    var noExtraLeadMagnet = (core.no_extra_lead_magnet === true) || (core.lead_magnet_mode === 'direct_apply');
+    var leadMagnetMode = noExtraLeadMagnet ? 'direct_apply' : 'free_benefit';
+    var leadMagnetRaw = sanitizeText(toCleanDisplayText(
+      core.lead_magnet || (noExtraLeadMagnet ? '' : (c.tab1_landing && c.tab1_landing.admin_title)) || '',
+      noExtraLeadMagnet ? '' : (topicNoun + ' 핵심 가이드')
+    )).trim();
+    var leadMagnetClean = noExtraLeadMagnet
+      ? (topicNoun + ' 바로 신청·예약')
+      : ensureCompleteKoreanCopy(leadMagnetRaw, 32, topicNoun + ' 무료 혜택');
+
+    var ahaRaw = sanitizeText(toCleanDisplayText(core.aha_moment || '', '')).trim();
+    var ahaClean = ahaRaw ? ensureCompleteKoreanCopy(ahaRaw, 54, '') : '';
     var qualifyQ = (core.qualifying_question && core.qualifying_question.question)
-      ? sanitizeText(String(core.qualifying_question.question)).trim()
+      ? ensureCompleteKoreanCopy(core.qualifying_question.question, 48, '고객 관심사·고민 유형 자동 분류')
       : '고객 핵심 관심사·고민 유형 자동 분류';
     var objections = Array.isArray(core.objections_top2)
       ? core.objections_top2.map(function (o) { return sanitizeText(o).trim(); }).filter(Boolean)
       : [];
+    var primaryHesitationNoun = objections[0] ? extractConciseHesitationNoun(objections[0], '시작 전 막연한 우려') : '';
 
-    var econ = CONSULT.calculateV10MembershipEconomics(c.admin_5tabs || c, core, 100);
-    var timeline = CONSULT.buildUnifiedSeriesTimeline(c.admin_5tabs || c, { coreContext: core });
-    var rawSteps = (timeline && Array.isArray(timeline.items) && timeline.items.length) ? timeline.items : [];
+    var desiredAction = String(core.desired_customer_action || '').trim();
+    var trackType = String(core.track_type || '').trim();
+    var goalType = 'consultation';
+    if (desiredAction === 'event_attendance' || trackType === 'webinar_event') {
+      goalType = 'live_event';
+    } else if (desiredAction === 'store_visit' || desiredAction === 'revisit_referral' || trackType === 'care_referral') {
+      goalType = 'visit_retention';
+    } else if (desiredAction === 'direct_purchase' || trackType === 'direct_offer') {
+      goalType = 'direct_offer';
+    }
 
-    var stripVars = function (txt) {
-      return sanitizeText(String(txt || ''))
-        .replace(/#\{@[^}]+\}/g, '내 맞춤 관심사')
-        .replace(/#\{[^}]+\}/g, '고객님')
-        .replace(/\s+/g, ' ')
-        .trim();
+    var goalLabelMap = {
+      live_event: '라이브·설명회·특강형',
+      consultation: '1:1 상담·문의형',
+      direct_offer: '강의·상품 판매형',
+      visit_retention: '매장 방문·재방문형'
+    };
+    var headlineMap = {
+      live_event: topicNoun + ' 참석률을 끌어올리고 72시간 내 결제로 이어가는 자동 분기 설계도',
+      consultation: topicNoun + ' 문의를 고관심 고객으로 선별해 72시간 내 계약하는 자동 분기 설계도',
+      direct_offer: topicNoun + ' 관심 고객을 자동 분류해 72시간 골든타임에 결제시키는 설득 설계도',
+      visit_retention: topicNoun + ' 예약 방문부터 재방문·소개까지 자동으로 이어가는 단골 분기 설계도'
     };
 
-    var strategyTags = [
-      '즉각 가치 제공 · 첫 신뢰 형성',
-      '결정적 한 방 · 핵심 공감 각인',
-      '신뢰 증거 · 망설임 선제 해소',
-      '자연스러운 행동·상담 제안',
-      '골든타임 리마인드 · 전환 완성'
-    ];
-
-    var hookSteps = [];
-    for (var i = 0; i < Math.min(5, rawSteps.length); i++) {
-      var item = rawSteps[i] || {};
-      var br = (Array.isArray(item.branches) && item.branches[0]) ? item.branches[0] : {};
-      var timingText = stripVars(item.timingLabel || (i === 0 ? '신청 직후' : ('+' + i + '일 차')));
-      var cleanTitle = stripVars(br.title || br.header || item.slotLabel || '');
-      if (!cleanTitle || cleanTitle.length < 4) {
-        if (i === 0) cleanTitle = leadMagnet + ' 즉시 전달 및 첫 인상 신뢰 각인';
-        else if (i === 1) cleanTitle = (ahaMoment ? v91TrimChars(ahaMoment, 40) : '핵심 차별점과 해결 기준 공개');
-        else if (i === 2) cleanTitle = (objections[0] ? ('"' + objections[0] + '" 고민을 덜어주는 실제 검증 사례') : '실제 고객 변화 사례와 투명한 진행 기준');
-        else cleanTitle = coreOfferName + ' 부담 없는 다음 단계 안내';
-      }
-      var rationale = stripVars(item.ai_rationale || item.why_this_timing || br.ai_rationale || '');
-      if (!rationale) {
-        rationale = strategyTags[Math.min(i, strategyTags.length - 1)];
-      } else {
-        rationale = rationale.replace(/^💡\s*왜 지금일까요\?\s*/, '').trim();
-        rationale = v91TrimChars(rationale, 58);
-      }
-      hookSteps.push({
-        stepNum: i + 1,
-        timing: timingText,
-        strategyTag: strategyTags[Math.min(i, strategyTags.length - 1)],
-        hookTitle: v91TrimChars(cleanTitle, 52),
-        psychReason: rationale
-      });
-    }
-
-    if (hookSteps.length < 3) {
-      hookSteps = [
-        {
-          stepNum: 1,
-          timing: '신청 직후',
-          strategyTag: strategyTags[0],
-          hookTitle: v91TrimChars(leadMagnet + ' 즉시 도착 및 환영 안내', 52),
-          psychReason: '기대감이 가장 높은 신청 직후 0초에 약속한 혜택을 전달해 신뢰를 엽니다.'
-        },
-        {
-          stepNum: 2,
-          timing: '1일 차',
-          strategyTag: strategyTags[1],
-          hookTitle: v91TrimChars(ahaMoment || (brandName + '만의 결정적 해결 기준과 차별점'), 52),
-          psychReason: '파트너 고유의 결정적 한 방을 짚어주어 단순 비교 고객을 팬으로 바꿉니다.'
-        },
-        {
-          stepNum: 3,
-          timing: '3일 차',
-          strategyTag: strategyTags[2],
-          hookTitle: v91TrimChars((objections[0] ? (objections[0] + ' 해소 실제 사례 및 ') : '') + coreOfferName + ' 맞춤 제안', 52),
-          psychReason: '결정 직전 망설임을 사례로 덜어내고 자연스럽게 최종 행동으로 연결합니다.'
-        }
-      ];
-    }
-
-    var msgCount = Math.max(hookSteps.length, Number(econ.total_messages) || hookSteps.length);
+    var econ = CONSULT.calculateV10MembershipEconomics(c.admin_5tabs || c, core, 100);
     var costPerLead = Math.round(Number(econ.membership_cost_per_lead_krw) || 75);
     var generalCostPerLead = Math.round(Number(econ.general_cost_per_lead_krw) || 149);
+    var msgCount = Math.max(5, Number(econ.total_messages) || 5);
+
+    var phase1 = goalType === 'live_event'
+      ? {
+          badge: 'Phase 1 · 사전 예열 & 노쇼 방어',
+          title: '신청부터 시작 10분 전까지 참석률 극대화',
+          steps: [
+            {
+              timing: '신청 직후',
+              title: noExtraLeadMagnet
+                ? (topicNoun + ' 참가 접수 확정 & 관심사 자동 분류')
+                : (leadMagnetClean + ' 즉시 전달 & 관심사 자동 분류'),
+              detail: noExtraLeadMagnet
+                ? '신청 즉시 참가 확정을 안내하고 고객 고민 유형을 자동 기록합니다.'
+                : '약속한 무료 혜택을 0초 만에 전달하고 고객 관심사를 자동 태깅합니다.'
+            },
+            {
+              timing: 'D-1 (하루 전)',
+              title: '핵심 미리보기 & 우리만의 강점 예열',
+              detail: ahaClean || (topicNoun + '에서만 얻어갈 핵심 인사이트와 차별점을 미리 각인합니다.')
+            },
+            {
+              timing: '당일 1시간 · 10분 전',
+              title: '입장 링크 연속 독려로 노쇼 완벽 방어',
+              detail: '바쁜 일정에 잊지 않도록 시작 직전 입장 링크를 자동 발송해 실제 참석률을 높입니다.'
+            }
+          ]
+        }
+      : {
+          badge: 'Phase 1 · 초기 신뢰 각인 & 반응 유도',
+          title: '신청 직후 0초 응대부터 핵심 강점 각인까지',
+          steps: [
+            {
+              timing: '신청 직후 (0초)',
+              title: noExtraLeadMagnet
+                ? (topicNoun + ' 신청 접수 확정 & 고민 유형 자동 태깅')
+                : (leadMagnetClean + ' 즉시 전달 & 고민 유형 자동 태깅'),
+              detail: noExtraLeadMagnet
+                ? '신청이 접수되자마자 진행 안내를 보내고 고객 상황별 맞춤 태그를 자동 분류합니다.'
+                : '기대감이 가장 높은 순간 약속한 혜택을 즉시 전달하고 고객 관심사를 자동 분류합니다.'
+            },
+            {
+              timing: '+1일 차',
+              title: '우리만의 결정적 강점·사례로 초기 신뢰 각인',
+              detail: ahaClean || (topicNoun + '의 투명한 진행 기준과 실제 고객 변화 사례를 선명하게 보여줍니다.')
+            },
+            {
+              timing: '+2일 차',
+              title: goalType === 'visit_retention'
+                ? '방문 혜택·예약 안내로 실제 발걸음 유도'
+                : '핵심 안내·사례 클릭 반응 유도',
+              detail: '단순 조회 고객 중 실제 예약·상담 의사가 높은 고관심 고객을 자동으로 가려냅니다.'
+            }
+          ]
+        };
+
+    var branchCore = goalType === 'live_event'
+      ? {
+          badge: '⚡ 고마워톡 뜰채 자동 분기',
+          title: '라이브 실제 참석 여부 자동 체크',
+          subtitle: '참석자와 미참석자를 자동으로 분리해 상황에 딱 맞는 2갈래 후속 설득을 실행합니다.',
+          trackALabel: '참석자',
+          trackBLabel: '미참석자'
+        }
+      : {
+          badge: '⚡ 고마워톡 뜰채 자동 분기',
+          title: '핵심 안내 클릭·예약 반응 자동 체크',
+          subtitle: '링크 클릭·예약 반응 여부에 따라 고관심 고객과 미열람 관망 고객을 자동 분리합니다.',
+          trackALabel: '고관심 반응 고객',
+          trackBLabel: '미열람·관망 고객'
+        };
+
+    var hesitationStepTitle = primaryHesitationNoun
+      ? (primaryHesitationNoun + ' 선제 해소 & 검증 근거 제시')
+      : '고객 핵심 망설임 선제 해소 & 검증 사례 제시';
+
+    var trackA = {
+      key: 'track_a',
+      badge: goalType === 'live_event' ? '🟢 트랙 A · 참석자' : '🟢 트랙 A · 고관심 반응 고객',
+      title: '72시간 골든타임 결제 클로징',
+      steps: [
+        {
+          timing: '직후',
+          title: '핵심 요약 + 72시간 한정 본 과정 특별 혜택 오픈',
+          detail: topicNoun + ' 핵심 요점과 함께 72시간 한정으로 열리는 특별 혜택을 안내합니다.'
+        },
+        {
+          timing: '+24~48시간',
+          title: hesitationStepTitle,
+          detail: '결정을 망설이게 만드는 대표 우려를 실제 사례와 명확한 기준으로 덜어냅니다.'
+        },
+        {
+          timing: '72시간 마감 전',
+          title: '혜택 종료 리마인드로 최종 결제·계약 확정',
+          detail: '마감 직전 마지막 알림으로 결단을 이끌어냅니다. (결제 완료자는 자동 발송 제외)'
+        }
+      ]
+    };
+
+    var trackB = {
+      key: 'track_b',
+      badge: goalType === 'live_event' ? '🟠 트랙 B · 미참석자' : '🟠 트랙 B · 미열람 관망 고객',
+      title: '부담 없는 재점화 & 고관심 구제',
+      steps: [
+        {
+          timing: '재점화 1회차',
+          title: goalType === 'live_event'
+            ? '핵심 요약 하이라이트 & 재참여 기회 안내'
+            : '핵심 요약 하이라이트 & 가벼운 재상담 안내',
+          detail: '결제 압박 대신 핵심 요약본을 부담 없이 건네 다시 관심을 열어봅니다.'
+        },
+        {
+          timing: '반응 선별 전환',
+          title: '요약본 클릭 반응 고객만 자동 선별해 맞춤 제안',
+          detail: '요약본을 클릭한 고객만 고관심으로 자동 분류해 맞춤 제안으로 패자부활 전환합니다.'
+        }
+      ]
+    };
+
+    var previewGreeting = goalType === 'live_event'
+      ? ('[' + brandName + '] ' + topicNoun + ' 함께해 주셔서 감사합니다.')
+      : ('[' + brandName + '] ' + topicNoun + ' 관심 가져주셔서 감사합니다.');
+    var previewMid = primaryHesitationNoun
+      ? (primaryHesitationNoun + ' 때문에 망설이셨다면, 실제 참여 사례와 단계별 안내를 먼저 확인해 보세요.')
+      : (ahaClean ? ('핵심 포인트: ' + ahaClean) : (topicNoun + '의 실제 진행 기준과 고객 변화 사례를 한눈에 정리해 두었습니다.'));
+    var previewClose = goalType === 'live_event'
+      ? '참석자 전용 72시간 한정 혜택은 마감 전까지 아래 버튼에서 바로 확인하실 수 있습니다.'
+      : '지금 확인하시는 분께 드리는 72시간 한정 맞춤 안내 혜택을 아래 버튼에서 살펴보세요.';
+
+    var kakaoPreview = {
+      senderName: brandName,
+      badge: goalType === 'live_event' ? '72시간 클로징 카톡 미리보기' : '핵심 설득 카톡 미리보기',
+      header: topicNoun + ' 핵심 안내',
+      body: [previewGreeting, previewMid, previewClose].join('\n\n'),
+      buttonLabel: goalType === 'live_event'
+        ? '72시간 한정 혜택 확인하기'
+        : (goalType === 'consultation' ? '맞춤 상담 일정 확인하기' : '상세 안내 바로 확인하기')
+    };
+
+    var expertChecklist = [
+      '맞춤 신청페이지 & 디자인 제작',
+      '참석·반응 자동 분기 폼 & 메시지 세팅',
+      '카카오 알림톡 심사 통과 검수 완료'
+    ];
+
+    var timelineHooks = phase1.steps.map(function (st, idx) {
+      return {
+        stepNum: idx + 1,
+        timing: st.timing,
+        strategyTag: phase1.badge,
+        hookTitle: st.title,
+        psychReason: st.detail
+      };
+    }).concat(trackA.steps.map(function (st, idx) {
+      return {
+        stepNum: phase1.steps.length + idx + 1,
+        timing: st.timing,
+        strategyTag: trackA.title,
+        hookTitle: st.title,
+        psychReason: st.detail
+      };
+    }));
 
     return sanitizeObject({
       brandName: brandName,
-      leadMagnet: leadMagnet,
-      qualifyingLabel: v91TrimChars(qualifyQ, 44),
-      coreOfferName: coreOfferName,
+      topicNoun: topicNoun,
+      coreOfferName: coreOfferRaw,
       priceBand: priceBand,
-      ahaMoment: ahaMoment,
+      goalType: goalType,
+      goalLabel: goalLabelMap[goalType] || '맞춤 자동 분기형',
+      leadMagnetMode: leadMagnetMode,
+      noExtraLeadMagnet: noExtraLeadMagnet,
+      leadMagnet: leadMagnetClean,
+      qualifyingLabel: qualifyQ,
+      ahaMoment: ahaClean,
+      headline: headlineMap[goalType] || (topicNoun + ' 자동 분기 & 72시간 클로징 설계도'),
+      economicsBadgeText: '1인 풀코스 발송비 약 ' + costPerLead + '원 · 미친추 고객 알림톡 자동 구제 포함',
       messageCount: msgCount,
       costPerLeadKrw: costPerLead,
       generalCostPerLeadKrw: generalCostPerLead,
-      formulaNodes: [
-        { step: 1, icon: '🎁', label: '무료 혜택 신청 유입', value: v91TrimChars(leadMagnet, 32) },
-        { step: 2, icon: '🎯', label: '관심사 자동 분류', value: v91TrimChars(qualifyQ, 30) },
-        { step: 3, icon: '💬', label: msgCount + '통의 카톡 자동 설득', value: '1인 약 ' + costPerLead + '원 (멤버십 실비)' },
-        { step: 4, icon: '🏆', label: '최종 상품 전환', value: v91TrimChars(coreOfferName + (priceBand ? (' · ' + priceBand) : ''), 34) }
-      ],
-      timelineHooks: hookSteps,
+      phase1: phase1,
+      branchCore: branchCore,
+      phase2: {
+        trackA: trackA,
+        trackB: trackB
+      },
+      kakaoPreview: kakaoPreview,
+      expertChecklist: expertChecklist,
+      timelineHooks: timelineHooks,
       economics: econ
     });
   };
@@ -17385,10 +17697,13 @@
   RagInterviewEngine.buildFreeBenefitRecommendations = CONSULT.buildFreeBenefitRecommendations;
   RagInterviewEngine.buildStrategicBlueprintData = CONSULT.buildStrategicBlueprintData;
 
-  // V10.5-1 Exports
+  // V10.5-1 / V10.5-2 Exports
   RagInterviewEngine.detectCommercialOfferPresence = CONSULT.detectCommercialOfferPresence;
   RagInterviewEngine.buildDynamicContextualInterviewFuelFallback = CONSULT.buildDynamicContextualInterviewFuelFallback;
   RagInterviewEngine.generateContextualInterviewFuelOptions = CONSULT.generateContextualInterviewFuelOptions;
+  RagInterviewEngine.extractConciseTopicNoun = CONSULT.extractConciseTopicNoun;
+  RagInterviewEngine.extractConciseHesitationNoun = CONSULT.extractConciseHesitationNoun;
+  RagInterviewEngine.ensureCompleteKoreanCopy = CONSULT.ensureCompleteKoreanCopy;
 
   RagInterviewEngine.PartnerEdit = PARTNER_EDIT;
   global.GomawarPartnerEdit = PARTNER_EDIT;

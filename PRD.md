@@ -2612,3 +2612,30 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
   6. **미니 배지(`v10.5-1`) · 엔진 캐시 버스터(`?v=10.5.1`) · 전 45개 스위트 45 PASS / 0 FAIL:**
      - `LandingBuilder.html`(`V10.4`)·`Backend_Proxy.gs`·`Sheet_ControlTower_Magnifier.gs`·`Proposal.html` 4개 파일 **0바이트 무변경 잠금** 유지, `InterviewBot.html` 미니 배지 `v10.5-1` 및 `engines/RagInterviewEngine.js?v=10.5.1` 갱신.
      - 신규 헤드리스 크롬 CDP(`390×780` 모바일) 실측 스위트 `tests/test_v105_1_intelligent_context_interview_and_fullwidth_ux.js` **51/51 PASS** + `test_v54`~`test_v105_1` 전 **45개 스위트 45 PASS / 0 FAIL** 달성.
+
+
+---
+
+### 89. V10.5-2 역방향 동기화 — 심플 직접입력·무혜택 패스·제목형 힌트 아코디언 UX · AI 문장 품질/무절단 교정 · 단계별 상단 스크롤 고정 · 참석/반응 자동 분기 & 72시간 클로징 설계도 · PC 분할 화면 CTA 중앙 정렬 복구 (2026-12-26)
+
+- **배경:** V10.5-1 실서버 1차 검수에서 확인된 4대 핵심 결함(① 2·4단계 텍스트 과잉 및 AI 추천 카드 강요, ② 서술형 입력 구절 기계적 결합 및 `.slice()` 단어 중간 절단, ③ 단계 전환 시 비동기 `scrollChatToBottom`으로 스크롤이 하단으로 밀려 첫 질문을 놓치는 버그, ④ 입력값만 복붙하던 빈약한 4칸 요약표 및 PC 분할 화면 하단 CTA 중앙 이탈)을 `InterviewBot.html`과 `engines/RagInterviewEngine.js` 범위에서 정밀 교정(4개 잠금 파일 0바이트 무변경 유지).
+- **핵심 구현 내역:**
+  1. **단계 2·3·4 군더더기 제거 ➔ 「직접 입력 기본 + 무혜택 패스 + 제목형 힌트 아코디언」 (`InterviewBot.html`):**
+     - 전 단계에서 `'AI 맞춤 설계'`, `'마지막 단계'`, `'AI 추천'`, `'고객이 카톡을 남기게 만들'` 및 훈계성 장문 설명을 전량 삭제.
+     - **단계 2 (`📄 2/4 · 신청페이지`):** 기본 선택(`✓`) **`✏️ 우리만의 첫 무료 혜택 직접 적기`**(`#ib-step2-mode-custom` + 자동 높이 `#ib-step2-benefit-input`)와 원탭 패스 **`⚡ 별도 무료 혜택 없이 바로 신청·예약 받기`**(`#ib-step2-mode-none`, `lead_magnet_mode = 'direct_apply'` / `no_extra_lead_magnet = true`) 2가지 기본 카드만 노출. 하단 기본 닫힘 아코디언 **`💡 아이디어 힌트가 필요하신가요?`**(`#ib-step2-hint-accordion`) 클릭 시에만 간결한 제목 3개가 열리며 탭 시 위 입력칸에 자동 채워지고 `✓` 활성화(자동 넘김 없음).
+     - **단계 3 (`📋 3/4 · 신청폼`):** **`① 신청폼 맞춤 질문 (클릭 한 번으로 고객 관심사 분류)`** + **`② 전화 상담(해피콜)용 이름·휴대폰 번호 별도 수집 여부`** 2택 라디오만 군더더기 없이 노출.
+     - **단계 4 (`💬 4/4 · 카톡 시리즈`):** **`✏️ 우리만의 강점·신뢰 근거 직접 적기`**(`#ib-step3-aha-input`)를 기본으로 두고 바로 아래 기본 닫힘 아코디언 **`💡 아이디어 힌트가 필요하신가요?`**(`#ib-step4-hint-accordion`, 제목 3개, 탭 시 자동 입력) 배치. 망설임(최대 2개)·신뢰 자료(선택) 콤팩트 칩 및 소프트 링크 가드 유지.
+  2. **어색한 문장 짜깁기 및 `.slice()` 단어 중간 절단 근본 제거 (`engines/RagInterviewEngine.js`):**
+     - **`extractConciseTopicNoun(rawText)`**, **`extractConciseHesitationNoun(rawHesitation)`**, **`ensureCompleteKoreanCopy(rawText, maxChars, fallback)`** 구현·적용: `"wiki를 만드는 방법을 알려주는 강의"` → `"위키 제작 강의"`, `"초보 유튜버를 위한 세무 기장 대행 해드립니다"` → `"유튜버 세무 기장"`, `"컴퓨터나 IT 지식을 잘 몰라도 강의를 따라갈 수 있을지 걱정됩니다."` → `"기초 지식 부족에 대한 부담"`으로 정제하여 기계적 결합(`"현장에서..."`, `"걱정됩니다. 해소"`)과 단어 중간 `.slice()` 절단(`"및 wi"`, `"가장 답답"`, `"바로 따라"`)을 0건으로 원천 차단.
+     - `generateContextualInterviewFuelOptions` 프롬프트에 원문 문장 복사 결합 금지 및 카피라이터급 자연스러운 완결 단문 제목(공백 포함 14~24자 이내) 생성 규칙을 강제.
+     - `normalizeCampaignCoreContext`에 `lead_magnet_mode`(`'direct_apply' | 'free_benefit'`) 및 `no_extra_lead_magnet` 무손실 보존 추가.
+  3. **단계 전환 시 「첫 번째 질문 상단 스크롤 고정 (`scrollTop = 0`)」 (`InterviewBot.html`):**
+     - `isV105FocusCardActive()` 가드로 포커스 인터뷰(Step 1~4) 및 `#stage-blueprint` 구간에서 `scrollChatToBottom()` 및 `goStage` 비동기 `requestAnimationFrame` 하단 스크롤을 원천 차단하고, `resetActiveStageScrollTop()`으로 전환 직후 즉시 `scrollTop = 0` 고정(`focus({ preventScroll: true })` 적용).
+     - 활성 질문 카드를 `#chat-stream` 최상단에 고정 배치하고 완료 요약 스택(`#ib-focus-completed-stack`)을 카드 하단으로 정돈하여 모바일 `390×780` 전 단계에서 첫 질문/헤드라인이 상단 가시 영역(`0 <= top <= 220px`)에 정위치하도록 보장.
+  4. **참석·반응 자동 분기 & 72시간 클로징 전략 설계도 + PC 분할 화면 CTA 중앙 정렬 복구 + 운영자 시선 전환 (`engines/RagInterviewEngine.js`, `InterviewBot.html`):**
+     - 기존 4칸 복붙 요약 그리드(`#ib-bp-formula-banner`)·노란 박스·행정 안내문을 폐기하고, 목표 유형(`live_event` / `consultation` / `direct_offer` / `visit_retention`)과 무료 혜택 유무(`direct_apply` vs `free_benefit`)에 맞춘 **[Phase 1] 사전 예열·노쇼 방어 ➔ [분기 코어] ⚡ 고마워톡 뜰채 자동 분기(참석 여부 / 클릭·예약 반응 자동 체크) ➔ [Phase 2] 🟢 트랙 A (참석자·고관심 72시간 골든타임 결제 클로징) vs 🟠 트랙 B (미참석자·관망 고객 부담 없는 재점화 & 패자부활 구제) + 1컷 카톡 미리보기(`#{@...}` 0건) + 전담 전문가 세팅 포함 3줄 체크리스트**로 전면 교체(`우상단 자동 임시저장됨` 미니 배지).
+     - `.ib-bp-sticky-cta-bar`를 브라우저 전체 `position: fixed; left: 50%`에서 우측 `#ib-strategic-blueprint-view` 내부 **`position: sticky; bottom: 0; width: 100%`** 구조로 교체(및 PC `#mobile-shell .ib-chgate-backdrop { position: absolute; }`)하여 `1280×800` PC 분할 화면과 `390×780` 모바일 모두에서 CTA 가로 중심점 오차 **`0px`**(`<= 4px`) 달성.
+     - 운영자(`쿨팁`) 헤더에 시선 전환 토글(`#ib-operator-view-toggle`: `👀 가망고객 화면`[기본값, 설계도 직행] / `👑 유료회원 화면`) 추가.
+  5. **버전 배지(`v10.5-2`) · 엔진 쿼리(`?v=10.5.2`) · 신규 실측 테스트(`test_v105_2`) · 전 46개 스위트 46 PASS / 0 FAIL:**
+     - 4개 잠금 파일(`Sheet_ControlTower_Magnifier.gs`, `Proposal.html`, `LandingBuilder.html`, `Backend_Proxy.gs`) 0바이트 무변경 유지.
+     - 신규 모바일(`390×780`) + PC 분할 화면(`1280×800`) 양쪽 헤드리스 크롬 CDP 스위트 `tests/test_v105_2_lean_accordion_scroll_top_and_branching_blueprint.js` **33/33 PASS** + `test_v54`~`test_v105_2` 전 **46개 스위트 46 PASS / 0 FAIL** 달성.

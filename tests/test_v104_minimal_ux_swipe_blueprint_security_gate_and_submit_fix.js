@@ -555,8 +555,8 @@ async function run() {
   assert(bpSrc.includes('models/gemini-3.8-flash'), 'Backend_Proxy.gs preserves default model gemini-3.8-flash');
   assert(lbSrc.includes('V10.4') && lbSrc.includes('?v=10.4') && !lbSrc.includes('?v=10.3'),
     'LandingBuilder.html carries V10.4 badges & ?v=10.4 cache busters');
-  assert(ibSrc.includes('v10.5-1') && ibSrc.includes('engines/RagInterviewEngine.js?v=10.5.1') && ibSrc.includes('&v=10.4') && !ibSrc.includes('?v=10.3') && !ibSrc.includes('&v=10.3'),
-    'InterviewBot.html carries v10.5-1 mini badge & ?v=10.5.1 engine cache buster');
+  assert(ibSrc.includes('v10.5-2') && ibSrc.includes('engines/RagInterviewEngine.js?v=10.5.2') && ibSrc.includes('&v=10.4') && !ibSrc.includes('?v=10.3') && !ibSrc.includes('&v=10.3'),
+    'InterviewBot.html carries v10.5-2 mini badge & ?v=10.5.2 engine cache buster');
   assert(prdSrc.includes('87. V10.4') && prdSrc.includes('NICE 본인인증') && prdSrc.includes('슬러그') && prdSrc.includes('토스페이먼츠'),
     'PRD.md Section 87 documents V10.4 and the legacy Partner Center deprecation / one-stop onboarding roadmap');
 
@@ -613,11 +613,14 @@ async function run() {
   });
   const bpData = Engine.buildStrategicBlueprintData(sampleMaster, sampleCore);
   assert(
-    bpData && Array.isArray(bpData.formulaNodes) && bpData.formulaNodes.length === 4 &&
-    Array.isArray(bpData.timelineHooks) && bpData.timelineHooks.length >= 3 && bpData.timelineHooks.length <= 5 &&
+    bpData && bpData.phase1 && Array.isArray(bpData.phase1.steps) && bpData.phase1.steps.length >= 2 &&
+    bpData.branchCore && bpData.branchCore.title &&
+    bpData.phase2 && bpData.phase2.trackA && bpData.phase2.trackB &&
+    bpData.kakaoPreview && !bpData.kakaoPreview.body.includes('#{@') &&
+    Array.isArray(bpData.timelineHooks) && bpData.timelineHooks.length >= 3 &&
     bpData.timelineHooks.every(h => h.timing && h.hookTitle && !h.hookTitle.includes('#{@')) &&
     bpData.costPerLeadKrw > 0,
-    'buildStrategicBlueprintData builds 4 formula nodes + 3~5 clean hook timeline items with zero #{@...} variable tokens'
+    'buildStrategicBlueprintData builds Phase 1 + Branch Core + Track A/B + clean Kakao preview with zero #{@...} variable tokens'
   );
 
   // ── [2] Real Node VM E2E (Backend_Proxy.gs: PartnerName != BrandName + Sheet + Google Chat + Hub Reload) ──
@@ -842,11 +845,12 @@ async function run() {
       '① Step 1 Summary Card: ← icon-only back, solid next CTA (0 ⭕, 0 old 4 buttons), 0 "추천 세일즈 트랙", active bottom chat direct edit reflected immediately'
     );
 
-    // Phase B: V10.5-1 Step 2 (신청페이지 세로 풀폭 혜택 카드) -> Step 3 (신청폼 + 해피콜 분리) -> Step 4 (카톡 시리즈)
+    // Phase B: V10.5-2 Step 2 (직접입력 + 무혜택 패스 + 3개 힌트 아코디언) -> Step 3 (신청폼 + 해피콜 분리) -> Step 4 (카톡 시리즈)
     const step2Res = await cdp.eval(`(async () => {
       const cardStep2 = document.getElementById('ib-persuasion-turn-b');
       const q1Text = cardStep2 ? cardStep2.textContent : '';
-      const benefitCards = Array.from(document.querySelectorAll('[data-v105-benefit-idx]'));
+      document.getElementById('btn-step2-hint-toggle').click();
+      const benefitCards = Array.from(document.querySelectorAll('[data-step2-hint-idx]'));
       if (benefitCards[1]) benefitCards[1].click();
       const overflowQ2 = document.documentElement.scrollWidth;
       document.getElementById('btn-step2-next').click();
@@ -910,7 +914,7 @@ async function run() {
         bpVisible: !!(bpStage && !bpStage.hidden && bpView),
         selfEditHidden,
         noRawVars: !bpText.includes('#{@'),
-        hasFormulaAndLock: bpText.includes('무료 혜택 신청 유입') && bpText.includes('전담 전문가가 직접 완성해 보내드립니다'),
+        hasFormulaAndLock: bpText.includes('뜰채 자동 분기') && bpText.includes('72시간') && bpText.includes('전담 전문가 무료 세팅 포함 내역'),
         hookCount: hookItems.length,
         hasStrikeCta: !!(strikeEl && strikeEl.textContent.includes('149,000원') && ctaBtn.textContent.includes('첫 전문가 세팅 무료 신청')),
         hubStageVisible,

@@ -243,10 +243,10 @@ async function run() {
     'Zero honoree forbidden terms in InterviewBot.html');
   assert(!/AIzaSy[A-Za-z0-9_-]{20,}/.test(ibSrc) && !/AIzaSy[A-Za-z0-9_-]{20,}/.test(engSrc),
     'Zero hardcoded Gemini API keys in InterviewBot.html or RagInterviewEngine.js');
-  assert(ibSrc.includes('id="ib-header-version-tag" aria-label="버전 10.5-1">v10.5-1</span>'),
-    'InterviewBot.html mini version badge updated to v10.5-1');
-  assert(ibSrc.includes('engines/RagInterviewEngine.js?v=10.5.1'),
-    'InterviewBot.html loads engines/RagInterviewEngine.js?v=10.5.1');
+  assert(ibSrc.includes('id="ib-header-version-tag" aria-label="버전 10.5-2">v10.5-2</span>'),
+    'InterviewBot.html mini version badge updated to v10.5-2');
+  assert(ibSrc.includes('engines/RagInterviewEngine.js?v=10.5.2'),
+    'InterviewBot.html loads engines/RagInterviewEngine.js?v=10.5.2');
   assert(lbSrc.includes('<small>V10.4</small>'),
     'LandingBuilder.html remains locked at V10.4');
 
@@ -566,7 +566,7 @@ async function run() {
         viewportW: window.innerWidth
       };
     `);
-    assert(initInfo.verTag === 'v10.5-1', 'Mobile 390x780 header version tag renders v10.5-1 (got: ' + initInfo.verTag + ')');
+    assert(initInfo.verTag === 'v10.5-2', 'Mobile 390x780 header version tag renders v10.5-2 (got: ' + initInfo.verTag + ')');
     assert(initInfo.viewportW === 390, 'Viewport width verified at 390px');
 
     // ── ③ Non-Commercial YouTube Comedy Scan -> Intelligent Reverse-Question Card ──
@@ -672,12 +672,13 @@ async function run() {
       const rect = card2 ? card2.getBoundingClientRect() : null;
       const summaryBars = Array.from(document.querySelectorAll('#ib-focus-completed-stack .ib-focus-summary-bar')).map(b => b.textContent.trim());
       const hasSwipeDeck = !!document.getElementById('ib-free-benefit-swipe-deck');
-      const benefitCards = Array.from(document.querySelectorAll('[data-v105-benefit-idx]'));
-      // Tap 2nd benefit card and verify ZERO auto-advance!
+      document.getElementById('btn-step2-hint-toggle').click();
+      const benefitCards = Array.from(document.querySelectorAll('[data-step2-hint-idx]'));
+      // Tap 2nd benefit hint row and verify ZERO auto-advance!
       if (benefitCards[1]) benefitCards[1].click();
       await new Promise(r => setTimeout(r, 180));
       const stillOnStep2AfterTap = !!document.getElementById('ib-persuasion-turn-b') && !document.getElementById('ib-focus-step-3');
-      const secondCardSelected = Boolean(benefitCards[1] && benefitCards[1].classList.contains('is-selected'));
+      const secondCardSelected = Boolean(benefitCards[1] && benefitCards[1].classList.contains('is-applied'));
       const happyCallInStep2 = !!document.getElementById('ib-happycall-radio-group') || !!document.getElementById('ib-turn-a-phone-toggle');
       const visibleLogoOrFile = Array.from(document.querySelectorAll('#chat-stream input[type="file"], #chat-stream #ib-v90-logo-slot')).filter(el => el.offsetParent !== null);
       const cardText = card2 ? card2.textContent : '';
@@ -759,7 +760,7 @@ async function run() {
         cardWidth: rect ? Math.round(rect.width) : 0,
         summaryBars,
         hasHappyCallBox: !!happyCallBox,
-        happyCallDescOk: Boolean(happyCallBox && happyCallBox.textContent.includes('직접 전화를 걸어 상담하실 경우에만 신청폼에서 이름과 휴대폰 번호를 추가로 입력받습니다')),
+        happyCallDescOk: Boolean(happyCallBox && happyCallBox.textContent.includes('신청폼에서 이름과 번호를 별도 수집합니다')),
         defaultKakaoSelected,
         stillOnStep3AfterHappyCallTap,
         phoneYesSelected,
@@ -800,11 +801,12 @@ async function run() {
       const visibleLogoOrFile = Array.from(document.querySelectorAll('#chat-stream input[type="file"], #chat-stream #ib-v90-logo-slot, #chat-stream [data-v90-photo-slot], #chat-stream #ib-turn-d-visual-box')).filter(el => el.offsetParent !== null);
       const cardText = card4 ? card4.textContent : '';
 
-      // Tap 2nd strength card -> verify ✓ without auto-advance
+      // Open Step 4 hint accordion & tap 2nd strength hint -> verify applied without auto-advance
+      document.getElementById('btn-step4-hint-toggle').click();
       if (strengthCards[1]) strengthCards[1].click();
       await new Promise(r => setTimeout(r, 140));
       const stillOnStep4AfterTap = !!document.getElementById('ib-persuasion-turn-c');
-      const secondStrengthSelected = Boolean(strengthCards[1] && strengthCards[1].classList.contains('is-selected'));
+      const secondStrengthSelected = Boolean(strengthCards[1] && strengthCards[1].classList.contains('is-applied'));
 
       // Check circular ← back button from Step 4 -> Step 3 -> back to Step 4
       document.getElementById('btn-ib-turn-c-prev').click();

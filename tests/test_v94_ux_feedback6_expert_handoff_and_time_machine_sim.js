@@ -492,7 +492,10 @@ async function runSuite() {
       document.querySelector('#ib-turn-b-price-grid [data-ib-price-tier="free_participation"]').click();
       document.getElementById('btn-confirm-link-summary').click();
       await new Promise(r => setTimeout(r, 150));
-      const leadVal = (document.querySelector('[data-benefit-title="0"]') || {}).textContent || '';
+      document.getElementById('btn-step2-hint-toggle').click();
+      const firstHintBtn = document.querySelector('#ib-step2-hint-panel [data-step2-hint-idx="0"]');
+      const leadVal = firstHintBtn ? firstHintBtn.textContent.trim() : '';
+      if (firstHintBtn) firstHintBtn.click();
       const zeroEllipsisInAutoFill = !leadVal.includes('...') && !leadVal.includes('…') && !offerVal.includes('...') && !offerVal.includes('…');
       document.getElementById('btn-step2-next').click();
       await new Promise(r => setTimeout(r, 100));

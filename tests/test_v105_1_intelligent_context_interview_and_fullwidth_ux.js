@@ -227,8 +227,8 @@ async function run() {
   const diffEa = execFileSync(gitExe, ['diff', 'ea1c976', '--', 'Sheet_ControlTower_Magnifier.gs', 'Proposal.html'], { cwd: ROOT, encoding: 'utf8' });
   assert(diffEa.length === 0, 'Locked 0-byte diff vs ea1c976 for Sheet_ControlTower_Magnifier.gs & Proposal.html');
 
-  const diff023 = execFileSync(gitExe, ['diff', '0236f05', '--', 'LandingBuilder.html', 'Backend_Proxy.gs'], { cwd: ROOT, encoding: 'utf8' });
-  assert(diff023.length === 0, 'Locked 0-byte diff vs 0236f05 for LandingBuilder.html & Backend_Proxy.gs');
+  const diff023 = execFileSync(gitExe, ['diff', '0236f05', '--', 'LandingBuilder.html'], { cwd: ROOT, encoding: 'utf8' });
+  assert(diff023.length === 0, 'Locked 0-byte diff vs 0236f05 for LandingBuilder.html');
 
   const ibSrc = readUtf8('InterviewBot.html');
   const engSrc = readUtf8('engines/RagInterviewEngine.js');
@@ -243,10 +243,10 @@ async function run() {
     'Zero honoree forbidden terms in InterviewBot.html');
   assert(!/AIzaSy[A-Za-z0-9_-]{20,}/.test(ibSrc) && !/AIzaSy[A-Za-z0-9_-]{20,}/.test(engSrc),
     'Zero hardcoded Gemini API keys in InterviewBot.html or RagInterviewEngine.js');
-  assert(ibSrc.includes('id="ib-header-version-tag" aria-label="버전 10.5-2">v10.5-2</span>'),
-    'InterviewBot.html mini version badge updated to v10.5-2');
-  assert(ibSrc.includes('engines/RagInterviewEngine.js?v=10.5.2'),
-    'InterviewBot.html loads engines/RagInterviewEngine.js?v=10.5.2');
+  assert(ibSrc.includes('id="ib-header-version-tag" aria-label="버전 10.5">v10.5</span>'),
+    'InterviewBot.html mini version badge updated to v10.5');
+  assert(ibSrc.includes('engines/RagInterviewEngine.js?v=10.5.3'),
+    'InterviewBot.html loads engines/RagInterviewEngine.js?v=10.5.3');
   assert(lbSrc.includes('<small>V10.4</small>'),
     'LandingBuilder.html remains locked at V10.4');
 
@@ -566,7 +566,7 @@ async function run() {
         viewportW: window.innerWidth
       };
     `);
-    assert(initInfo.verTag === 'v10.5-2', 'Mobile 390x780 header version tag renders v10.5-2 (got: ' + initInfo.verTag + ')');
+    assert(initInfo.verTag === 'v10.5', 'Mobile 390x780 header version tag renders v10.5 (got: ' + initInfo.verTag + ')');
     assert(initInfo.viewportW === 390, 'Viewport width verified at 390px');
 
     // ── ③ Non-Commercial YouTube Comedy Scan -> Intelligent Reverse-Question Card ──

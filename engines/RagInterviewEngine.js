@@ -2867,6 +2867,53 @@
       });
   };
 
+  TOSS._lastWarmupAtByUrl = TOSS._lastWarmupAtByUrl || {};
+
+  TOSS.warmupProxy = function (proxyUrl, opts) {
+    opts = opts || {};
+    var u = String(proxyUrl || '').trim();
+    if (!u || typeof fetch !== 'function') return Promise.resolve({ ok: false, skipped: true });
+    var now = Date.now();
+    var minGapMs = Number(opts.minGapMs) || 45000;
+    if (!opts.force && TOSS._lastWarmupAtByUrl[u] && (now - TOSS._lastWarmupAtByUrl[u]) < minGapMs) {
+      return Promise.resolve({ ok: true, cached: true });
+    }
+    TOSS._lastWarmupAtByUrl[u] = now;
+    return TOSS.postProxy(u, { action: 'get_daily_slot_status', warmup: true }, {
+      allowErrorPayload: true,
+      timeoutMs: Number(opts.timeoutMs) || 12000
+    }).catch(function () {
+      return { ok: false, warmupError: true };
+    });
+  };
+
+  function isRetryableSubmitFailure_(err, data) {
+    if (data && typeof data === 'object') {
+      if (data.quotaExceeded || data.errorCode === 'DAILY_FREE_SLOT_CLOSED' || data.code === 'PHONE_REQUIRED' || data.code === 'UNAUTHORIZED') {
+        return false;
+      }
+      if (data.code === 'SERVER_BUSY' || data.serverBusy === true) {
+        return true;
+      }
+      return false;
+    }
+    if (!err) return false;
+    if (err.data && (err.data.quotaExceeded || err.data.errorCode === 'DAILY_FREE_SLOT_CLOSED' || err.data.code === 'PHONE_REQUIRED' || err.data.code === 'UNAUTHORIZED')) {
+      return false;
+    }
+    var msg = String(err.message || err || '');
+    var code = String(err.code || err.name || '');
+    if (/HTTP\s*4\d\d/i.test(msg)) return false;
+    if (code === 'AbortError' || code === 'REQUEST_TIMEOUT' || code === 'LOCAL_TEST_GUARD') {
+      return code !== 'LOCAL_TEST_GUARD';
+    }
+    if (/HTTP\s*5\d\d|timeout|network|failed to fetch|load failed|unexpected token|json|server_busy/i.test(msg)) {
+      return true;
+    }
+    if (err.name === 'TypeError' || err.name === 'SyntaxError') return true;
+    return false;
+  }
+
   TOSS.submitCampaign = function (proxyUrl, tokenOrOpts, master) {
     var opts = (tokenOrOpts && typeof tokenOrOpts === 'object')
       ? tokenOrOpts
@@ -2892,6 +2939,21 @@
     var resolvedHandoff = String(opts.handoff_status || m.handoff_status || mMeta.handoff_status || '').trim();
     var resolvedV10Tier = String(opts.v10PlanTier || opts.v10_plan_tier || m.v10PlanTier || mMeta.v10PlanTier || '').trim();
     var resolvedPaidOrderId = String(opts.paidOrderId || opts.paid_order_id || m.paidOrderId || mMeta.paidOrderId || '').trim();
+    var resolvedQueueLane = String(opts.queueLane || opts.queue_lane || m.queueLane || mMeta.queueLane || '').trim();
+    var resolvedExistingFileId = String(opts.existingFileId || opts.fileId || mMeta.existing_file_id || '').trim();
+    var resolvedClientDraftId = String(
+      opts.clientDraftId || opts.client_draft_id ||
+      m.clientDraftId || mMeta.clientDraftId ||
+      (m._SYS_META && m._SYS_META.clientDraftId) ||
+      ('draft_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8))
+    ).trim();
+    if (m && typeof m === 'object') {
+      m.clientDraftId = resolvedClientDraftId;
+      if (!m.meta || typeof m.meta !== 'object') m.meta = {};
+      m.meta.clientDraftId = resolvedClientDraftId;
+      if (!m._SYS_META || typeof m._SYS_META !== 'object') m._SYS_META = {};
+      m._SYS_META.clientDraftId = resolvedClientDraftId;
+    }
     var resolvedSearchId = String(
       opts.channelSearchId || opts.channel_search_id ||
       (m.campaign_core_context && m.campaign_core_context.kakao_channel_link && m.campaign_core_context.kakao_channel_link.channel_search_id) ||
@@ -2901,6 +2963,7 @@
     var resolvedApplicantPhone = String(opts.applicantPhone || opts.applicant_phone || '').trim();
     var payloadBody = {
       action: 'submit_campaign',
+      clientDraftId: resolvedClientDraftId,
       partnerToken: opts.partnerToken || opts.userToken || resolvedSessionToken,
       userToken: opts.userToken || resolvedSessionToken,
       sessionToken: resolvedSessionToken,
@@ -2939,9 +3002,61 @@
       },
       payload: master
     };
-    return TOSS.postProxy(proxyUrl, payloadBody, {
-      allowErrorPayload: true,
-      timeoutMs: Number(opts.timeoutMs) || 48000
+    if (resolvedQueueLane) payloadBody.queueLane = resolvedQueueLane;
+    if (resolvedExistingFileId) {
+      payloadBody.fileId = resolvedExistingFileId;
+      payloadBody.existingFileId = resolvedExistingFileId;
+    }
+    if (opts.visualAssetUpdate === true || opts.mergeVisualAssets === true) {
+      payloadBody.visualAssetUpdate = true;
+      payloadBody.mergeVisualAssets = true;
+    }
+    if (typeof opts.visualAssetCount === 'number' && Number.isFinite(opts.visualAssetCount)) {
+      payloadBody.visualAssetCount = Math.max(0, Math.floor(opts.visualAssetCount));
+    }
+    if (opts.skipGoogleChatAlert === true) {
+      payloadBody.skipGoogleChatAlert = true;
+    }
+
+    var timeoutMs = Number(opts.timeoutMs) || 35000;
+    var retryDelayMs = (opts.retryDelayMs !== undefined && Number.isFinite(Number(opts.retryDelayMs)))
+      ? Math.max(0, Number(opts.retryDelayMs))
+      : 1200;
+    var allowAutoRetry = opts.disableAutoRetry !== true;
+
+    function executeOnce() {
+      return TOSS.postProxy(proxyUrl, payloadBody, {
+        allowErrorPayload: true,
+        timeoutMs: timeoutMs
+      });
+    }
+
+    return executeOnce().then(function (res) {
+      if (allowAutoRetry && isRetryableSubmitFailure_(null, res)) {
+        if (typeof opts.onAutoRetry === 'function') {
+          try { opts.onAutoRetry({ attempt: 1, reason: (res && (res.code || res.error)) || 'SERVER_BUSY', clientDraftId: resolvedClientDraftId }); } catch (eCb1) {}
+        }
+        return new Promise(function (resolve) { setTimeout(resolve, retryDelayMs); }).then(function () {
+          return executeOnce().then(function (retryRes) {
+            if (retryRes && typeof retryRes === 'object') retryRes._autoRetried = true;
+            return retryRes;
+          });
+        });
+      }
+      return res;
+    }).catch(function (err) {
+      if (!allowAutoRetry || !isRetryableSubmitFailure_(err, null)) {
+        throw err;
+      }
+      if (typeof opts.onAutoRetry === 'function') {
+        try { opts.onAutoRetry({ attempt: 1, error: err, reason: (err && (err.code || err.message)) || 'NETWORK_ERROR', clientDraftId: resolvedClientDraftId }); } catch (eCb2) {}
+      }
+      return new Promise(function (resolve) { setTimeout(resolve, retryDelayMs); }).then(function () {
+        return executeOnce().then(function (retryRes) {
+          if (retryRes && typeof retryRes === 'object') retryRes._autoRetried = true;
+          return retryRes;
+        });
+      });
     });
   };
 
@@ -11333,11 +11448,23 @@
     var inT1 = (p.admin_tab1_basic && typeof p.admin_tab1_basic === 'object') ? p.admin_tab1_basic : {};
     var inThumb = (inT1.thumbnail && typeof inT1.thumbnail === 'object') ? inT1.thumbnail : {};
     var rawTitle = inT1.title || legT1.title_30chars || (coreCtx.lead_magnet ? (brandName + ' ' + coreCtx.lead_magnet) : (brandName + ' 무료 신청'));
+    var logoExplicitlyCleared = !!(
+      (master.brand_assets && master.brand_assets.logo_base64 === null) ||
+      (master.brand && master.brand.logo === null)
+    );
+    var resolvedBrandLogoUrl = logoExplicitlyCleared ? '' : String(
+      inT1.brand_logo_url ||
+      (master.brand && (master.brand.logo_url || master.brand.logo)) ||
+      (master.brand_assets && master.brand_assets.logo_base64) ||
+      coreCtx.brand_logo_url || ''
+    ).trim();
     var adminTab1 = {
       title: v91TrimChars(rawTitle, 30),
       description: sanitizeText(inT1.description || legT1.description || (coreCtx.lead_magnet ? (coreCtx.lead_magnet + ' · 카카오 1초 무료 신청') : (brandName + ' 맞춤 무료 안내를 카카오톡으로 받아보세요.'))),
+      brand_logo_url: resolvedBrandLogoUrl,
       thumbnail: {
         image_url: inThumb.image_url !== undefined ? inThumb.image_url : (legThumb.visual_image || slot1Img || null),
+        source: inThumb.source || legThumb.visual_source || '',
         prompt_ko: sanitizeText(inThumb.prompt_ko || legThumb.prompt_ko || (brandName + ' ' + (coreCtx.lead_magnet || '대표 서비스') + ' 신뢰감 있는 16:9 가로형 고해상도 썸네일 장면, 텍스트 없음')),
         aspect: '16:9',
         spec: '500x280'
@@ -11797,7 +11924,22 @@
     master.tab1_basic_settings.thumbnail_500x280.prompt_ko = t1.thumbnail.prompt_ko;
     if (t1.thumbnail.image_url) {
       master.tab1_basic_settings.thumbnail_500x280.visual_image = t1.thumbnail.image_url;
-      master.tab1_basic_settings.thumbnail_500x280.visual_source = 'partner_upload';
+      master.tab1_basic_settings.thumbnail_500x280.visual_source = t1.thumbnail.source || master.tab1_basic_settings.thumbnail_500x280.visual_source || 'partner_upload';
+      if (master.tab1_basic_settings.thumbnail_500x280.visual_source === 'must_use') {
+        master.tab1_basic_settings.thumbnail_500x280.must_use_protected = true;
+      }
+    }
+    var logoClearedInMaster = !!(
+      (master.brand_assets && master.brand_assets.logo_base64 === null) ||
+      (master.brand && master.brand.logo === null)
+    );
+    if (t1.brand_logo_url && !logoClearedInMaster) {
+      if (!master.brand || typeof master.brand !== 'object') master.brand = {};
+      master.brand.logo_url = t1.brand_logo_url;
+      if (!master.brand.logo) master.brand.logo = t1.brand_logo_url;
+      if (!master.brand_assets || typeof master.brand_assets !== 'object') master.brand_assets = {};
+      if (!master.brand_assets.logo_base64) master.brand_assets.logo_base64 = t1.brand_logo_url;
+      master.campaign_core_context.brand_logo_url = t1.brand_logo_url;
     }
     if (!master.tab1_landing || typeof master.tab1_landing !== 'object') master.tab1_landing = {};
     master.tab1_landing.admin_title = master.tab1_basic_settings.title_30chars;
@@ -11816,7 +11958,10 @@
         prompt_ko: b.prompt_ko || prev.prompt_ko || '',
         visual_image: b.image_url !== undefined ? b.image_url : (prev.visual_image || null)
       });
-      if (merged.visual_image) merged.visual_source = merged.visual_source || 'partner_upload';
+      if (merged.visual_image) {
+        merged.visual_source = (b.visual && b.visual.source) || b.visual_source || prev.visual_source || 'partner_upload';
+        if (merged.visual_source === 'must_use') merged.must_use_protected = true;
+      }
       return merged;
     });
 
@@ -17680,6 +17825,258 @@
     });
   };
 
+  /* ───────────────────────────────────────────────────────────────────────────
+   * [V10.5-3 과제 4] 4슬롯 로고·사진 비주얼 자산 ➔ 조종석(LandingBuilder.html 무변경) 기존 스키마 정밀 매핑
+   *   1) brand_logo    -> brand.logo_url, brand.logo, brand_assets.logo_base64, admin_tab1_basic.brand_logo_url,
+   *                       campaign_core_context.brand_logo_url, pro_logo_header 로고 참조 필드
+   *   2) hero_cover    -> must_use[slot_role='hero_cover'], tab1_basic_settings.thumbnail_500x280,
+   *                       admin_tab2_content.blocks[0] / tab2_landing_content.blocks_1000px[0] / tab1_landing.hero.visual
+   *   3) field_case    -> must_use[slot_role='field_case'],
+   *                       admin_tab2_content.blocks[2] / tab2_landing_content.blocks_1000px[2] / tab1_landing.section3_solution.visual
+   *   4) profile_photo -> must_use[slot_role='profile_photo'],
+   *                       admin_tab2_content.blocks[3] / tab2_landing_content.blocks_1000px[3] (profile_card) /
+   *                       tab1_landing.section4_trust.visual & section4_trust.profile.image_url
+   * ─────────────────────────────────────────────────────────────────────────── */
+  CONSULT.applyVisualAssetsToMasterPayload = function (masterInput, visualSlotsInput) {
+    var master = (masterInput && typeof masterInput === 'object') ? masterInput : {};
+    var raw = (visualSlotsInput && typeof visualSlotsInput === 'object') ? visualSlotsInput : {};
+
+    function normalizeSlotItem(entry, slotKey, defaultLabel, defaultRoleTag, defaultRole) {
+      if (!entry) return null;
+      var url = typeof entry === 'string'
+        ? entry.trim()
+        : String(entry.dataUrl || entry.data_url || entry.image_url || entry.src || '').trim();
+      if (!url) return null;
+      var w = Number(entry.width || entry.w || 0) || 0;
+      var h = Number(entry.height || entry.h || 0) || 0;
+      var ori = String(entry.orientation || (w > 0 && h > 0 ? (w / h < 0.92 ? 'portrait' : (w / h > 1.12 ? 'landscape' : 'square')) : (slotKey === 'profile_photo' ? 'portrait' : 'landscape')));
+      return {
+        id: String(entry.id || ('v105_' + slotKey)),
+        slot_role: slotKey,
+        role: defaultRole || slotKey,
+        roleTag: String(entry.roleTag || defaultRoleTag),
+        label: String(entry.label || defaultLabel),
+        usage: 'must_use',
+        data_url: url,
+        image_url: url,
+        dataUrl: url,
+        src: url,
+        width: w,
+        height: h,
+        orientation: ori,
+        kb: Number(entry.kb || 0) || Math.max(1, Math.round((url.length * 0.75) / 1024)),
+        fileName: String(entry.fileName || (slotKey + '.jpg'))
+      };
+    }
+
+    var logoItem = normalizeSlotItem(raw.brand_logo || raw.logo, 'brand_logo', '브랜드 로고', '브랜드 로고', 'logo');
+    var heroItem = normalizeSlotItem(raw.hero_cover || raw.hero, 'hero_cover', '대표 표지 사진', '대표 표지', 'hero');
+    var fieldItem = normalizeSlotItem(raw.field_case || raw.field, 'field_case', '현장·사례 사진', '현장/사례', 'field');
+    var profileItem = normalizeSlotItem(raw.profile_photo || raw.profile, 'profile_photo', '대표자·담당자 사진', '본인 프로필', 'profile');
+
+    var activeCount = [logoItem, heroItem, fieldItem, profileItem].filter(Boolean).length;
+    if (!master.meta || typeof master.meta !== 'object') master.meta = {};
+    if (!master.brand || typeof master.brand !== 'object') master.brand = {};
+    if (!master.brand_assets || typeof master.brand_assets !== 'object') master.brand_assets = {};
+    if (!master.campaign_core_context || typeof master.campaign_core_context !== 'object') {
+      master.campaign_core_context = master.meta.campaign_core_context || {};
+    }
+    master.meta.campaign_core_context = master.campaign_core_context;
+    master.meta.visual_asset_count = activeCount;
+    master.meta.visual_assets_meta = {
+      has_brand_logo: !!logoItem,
+      has_hero_cover: !!heroItem,
+      has_field_case: !!fieldItem,
+      has_profile_photo: !!profileItem,
+      count: activeCount
+    };
+    master.campaign_core_context.visual_assets_meta = Object.assign({}, master.meta.visual_assets_meta);
+
+    // 1) brand_logo 매핑
+    if (logoItem) {
+      var logoUrl = logoItem.image_url;
+      master.brand.logo_url = logoUrl;
+      master.brand.logo = logoUrl;
+      master.brand._original_partner_logo = logoUrl;
+      master.brand_assets.logo_base64 = logoUrl;
+      master.brand_assets._original_partner_logo = logoUrl;
+      master.campaign_core_context.brand_logo_url = logoUrl;
+      if (master.admin_5tabs && master.admin_5tabs.admin_tab1_basic) {
+        master.admin_5tabs.admin_tab1_basic.brand_logo_url = logoUrl;
+      }
+      // 알림톡 pro_logo_header 로고 참조 필드 동기화
+      var stampProLogoRef = function (slotsArr) {
+        if (!Array.isArray(slotsArr)) return;
+        slotsArr.forEach(function (sl) {
+          if (!sl || !Array.isArray(sl.branches)) return;
+          sl.branches.forEach(function (br) {
+            if (!br || typeof br !== 'object') return;
+            var tplType = String(br.template_type || '').toUpperCase();
+            var tplMode = String(br.alimtalk_template_mode || '');
+            if (tplMode === 'pro_logo_header' || tplType === 'ALIMTALK' || tplType.indexOf('알림톡') !== -1) {
+              if (!br.paste_spec || typeof br.paste_spec !== 'object') br.paste_spec = {};
+              br.paste_spec.brand_logo_url = logoUrl;
+              br.pro_logo_url = logoUrl;
+            }
+          });
+        });
+      };
+      if (master.admin_5tabs && master.admin_5tabs.admin_tab4_interval) {
+        stampProLogoRef(master.admin_5tabs.admin_tab4_interval.slots);
+      }
+      if (master.admin_5tabs && master.admin_5tabs.admin_tab5_date) {
+        stampProLogoRef(master.admin_5tabs.admin_tab5_date.slots);
+      }
+      if (master.tab3_first_alimtalk && typeof master.tab3_first_alimtalk === 'object') {
+        master.tab3_first_alimtalk.pro_logo_url = logoUrl;
+      }
+    }
+
+    // 2) must_use 배열 및 tabs_5_drafts.tab1_landing.must_use_images 구성
+    //    LandingBuilder.html applyMustUseImageToState 배치 순서와 100% 일치: hero_cover -> slot 1, field_case -> slot 3, profile_photo -> slot 4 (profile_card)
+    var photoMustList = [heroItem, fieldItem, profileItem].filter(Boolean);
+    master.must_use = photoMustList.map(function (it) {
+      return {
+        id: it.id,
+        slot_role: it.slot_role,
+        role: it.role,
+        roleTag: it.roleTag,
+        label: it.label,
+        data_url: it.data_url,
+        image_url: it.image_url,
+        dataUrl: it.dataUrl,
+        src: it.src,
+        width: it.width,
+        height: it.height,
+        orientation: it.orientation,
+        kb: it.kb,
+        fileName: it.fileName,
+        usage: 'must_use'
+      };
+    });
+
+    if (photoMustList.length > 0) {
+      if (!master.tabs_5_drafts || typeof master.tabs_5_drafts !== 'object') master.tabs_5_drafts = {};
+      if (!master.tabs_5_drafts.tab1_landing || typeof master.tabs_5_drafts.tab1_landing !== 'object') {
+        master.tabs_5_drafts.tab1_landing = {};
+      }
+      master.tabs_5_drafts.tab1_landing.must_use_images = master.must_use.map(function (x) { return Object.assign({}, x); });
+      if (profileItem) master.tabs_5_drafts.tab1_landing.profile_photo_mode = 'upload';
+
+      if (master.meta.hitl_draft_pack && typeof master.meta.hitl_draft_pack === 'object') {
+        if (!master.meta.hitl_draft_pack.tabs_5_drafts) master.meta.hitl_draft_pack.tabs_5_drafts = {};
+        if (!master.meta.hitl_draft_pack.tabs_5_drafts.tab1_landing) master.meta.hitl_draft_pack.tabs_5_drafts.tab1_landing = {};
+        master.meta.hitl_draft_pack.tabs_5_drafts.tab1_landing.must_use_images = master.must_use.map(function (x) { return Object.assign({}, x); });
+      }
+
+      master.brand_assets.photo_mode = 'uploaded';
+      master.brand_assets.partner_photos = photoMustList.map(function (x) { return x.image_url; });
+      master.brand_assets.partner_photo_tags = photoMustList.map(function (x) { return x.roleTag; });
+      master.brand_assets.partner_photo_meta = photoMustList.map(function (x, idx) {
+        return { slot: idx + 1, id: x.id, slot_role: x.slot_role, role: x.role, roleTag: x.roleTag, label: x.label, fileName: x.fileName, kb: x.kb };
+      });
+    }
+
+    // 3) admin_tab2_content + 레거시 tab1_basic_settings / tab2_landing_content / tab1_landing 정밀 매핑
+    if (!master.tab1_basic_settings || typeof master.tab1_basic_settings !== 'object') master.tab1_basic_settings = {};
+    if (!master.tab1_basic_settings.thumbnail_500x280 || typeof master.tab1_basic_settings.thumbnail_500x280 !== 'object') {
+      master.tab1_basic_settings.thumbnail_500x280 = {};
+    }
+    if (!master.tab1_landing || typeof master.tab1_landing !== 'object') master.tab1_landing = {};
+    if (!master.tab2_landing_content || typeof master.tab2_landing_content !== 'object') master.tab2_landing_content = {};
+    var legBlocks = Array.isArray(master.tab2_landing_content.blocks_1000px) ? master.tab2_landing_content.blocks_1000px : [];
+    var a5Blocks = (master.admin_5tabs && master.admin_5tabs.admin_tab2_content && Array.isArray(master.admin_5tabs.admin_tab2_content.blocks))
+      ? master.admin_5tabs.admin_tab2_content.blocks
+      : [];
+
+    function bindBlockVisual(blockObj, item, extra) {
+      if (!blockObj || !item) return;
+      blockObj.show_visual = true;
+      blockObj.visual_image = item.image_url;
+      blockObj.image_url = item.image_url;
+      blockObj.visual_source = 'must_use';
+      blockObj.must_use_protected = true;
+      blockObj.visual = Object.assign({}, blockObj.visual || {}, {
+        show: true,
+        source: 'must_use',
+        slot_role: item.slot_role,
+        image_url: item.image_url,
+        image: item.image_url
+      });
+      if (extra && typeof extra === 'object') {
+        Object.keys(extra).forEach(function (ek) { blockObj[ek] = extra[ek]; });
+      }
+    }
+
+    // hero_cover -> 1단 히어로 & 썸네일
+    if (heroItem) {
+      master.tab1_basic_settings.thumbnail_500x280.show_visual = true;
+      master.tab1_basic_settings.thumbnail_500x280.visual_image = heroItem.image_url;
+      master.tab1_basic_settings.thumbnail_500x280.visual_source = 'must_use';
+      master.tab1_basic_settings.thumbnail_500x280.must_use_protected = true;
+      if (master.admin_5tabs && master.admin_5tabs.admin_tab1_basic) {
+        if (!master.admin_5tabs.admin_tab1_basic.thumbnail) master.admin_5tabs.admin_tab1_basic.thumbnail = {};
+        master.admin_5tabs.admin_tab1_basic.thumbnail.image_url = heroItem.image_url;
+        master.admin_5tabs.admin_tab1_basic.thumbnail.source = 'must_use';
+      }
+      bindBlockVisual(legBlocks[0], heroItem);
+      bindBlockVisual(a5Blocks[0], heroItem);
+      if (!master.tab1_landing.hero || typeof master.tab1_landing.hero !== 'object') master.tab1_landing.hero = {};
+      master.tab1_landing.hero.visual = {
+        show: true,
+        source: 'must_use',
+        slot_role: 'hero_cover',
+        image_url: heroItem.image_url,
+        image: heroItem.image_url
+      };
+    }
+
+    // field_case -> 3단 현장/사례
+    if (fieldItem) {
+      bindBlockVisual(legBlocks[2], fieldItem);
+      bindBlockVisual(a5Blocks[2], fieldItem);
+      if (!master.tab1_landing.section3_solution || typeof master.tab1_landing.section3_solution !== 'object') {
+        master.tab1_landing.section3_solution = {};
+      }
+      master.tab1_landing.section3_solution.visual = {
+        show: true,
+        source: 'must_use',
+        slot_role: 'field_case',
+        image_url: fieldItem.image_url,
+        image: fieldItem.image_url
+      };
+    }
+
+    // profile_photo -> 4단 신뢰 프로필 (profile_card)
+    if (profileItem) {
+      master.brand_assets.profile_photo_mode = 'upload';
+      bindBlockVisual(legBlocks[3], profileItem, { role: 'profile', layout: 'profile_card', no_people: false });
+      bindBlockVisual(a5Blocks[3], profileItem, { role: 'profile', layout: 'profile_card', no_people: false });
+      if (!master.tab1_landing.section4_trust || typeof master.tab1_landing.section4_trust !== 'object') {
+        master.tab1_landing.section4_trust = {};
+      }
+      master.tab1_landing.section4_trust.visual = {
+        show: true,
+        source: 'must_use',
+        slot_role: 'profile_photo',
+        role: 'profile',
+        image: profileItem.image_url,
+        image_url: profileItem.image_url,
+        no_people: false,
+        prompt_ko: ''
+      };
+      if (!master.tab1_landing.section4_trust.profile || typeof master.tab1_landing.section4_trust.profile !== 'object') {
+        master.tab1_landing.section4_trust.profile = {};
+      }
+      master.tab1_landing.section4_trust.profile.image_url = profileItem.image_url;
+      if (a5Blocks[3] && a5Blocks[3].profile && typeof a5Blocks[3].profile === 'object') {
+        a5Blocks[3].profile.image_url = profileItem.image_url;
+      }
+    }
+
+    return master;
+  };
+
   // V10.2 Exports
   RagInterviewEngine.inferOptimalScenarioStrategyFromFuel = CONSULT.inferOptimalScenarioStrategyFromFuel;
   RagInterviewEngine.buildAhaMomentSuggestions = CONSULT.buildAhaMomentSuggestions;
@@ -17697,13 +18094,14 @@
   RagInterviewEngine.buildFreeBenefitRecommendations = CONSULT.buildFreeBenefitRecommendations;
   RagInterviewEngine.buildStrategicBlueprintData = CONSULT.buildStrategicBlueprintData;
 
-  // V10.5-1 / V10.5-2 Exports
+  // V10.5-1 / V10.5-2 / V10.5-3 Exports
   RagInterviewEngine.detectCommercialOfferPresence = CONSULT.detectCommercialOfferPresence;
   RagInterviewEngine.buildDynamicContextualInterviewFuelFallback = CONSULT.buildDynamicContextualInterviewFuelFallback;
   RagInterviewEngine.generateContextualInterviewFuelOptions = CONSULT.generateContextualInterviewFuelOptions;
   RagInterviewEngine.extractConciseTopicNoun = CONSULT.extractConciseTopicNoun;
   RagInterviewEngine.extractConciseHesitationNoun = CONSULT.extractConciseHesitationNoun;
   RagInterviewEngine.ensureCompleteKoreanCopy = CONSULT.ensureCompleteKoreanCopy;
+  RagInterviewEngine.applyVisualAssetsToMasterPayload = CONSULT.applyVisualAssetsToMasterPayload;
 
   RagInterviewEngine.PartnerEdit = PARTNER_EDIT;
   global.GomawarPartnerEdit = PARTNER_EDIT;

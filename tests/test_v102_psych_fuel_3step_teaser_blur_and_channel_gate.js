@@ -394,10 +394,10 @@ async function run() {
     'LandingBuilder.html carries V10.2 badges & ?v=10.4 cache busters'
   );
   assert(
-    botHtml.includes('id="ib-header-version-tag" aria-label="버전 10.5-2">v10.5-2</span>') &&
-    botHtml.includes('engines/RagInterviewEngine.js?v=10.5.2') &&
+    botHtml.includes('id="ib-header-version-tag" aria-label="버전 10.5">v10.5</span>') &&
+    botHtml.includes('engines/RagInterviewEngine.js?v=10.5.3') &&
     botHtml.includes('&v=10.4'),
-    'InterviewBot.html carries v10.5-2 mini badge & ?v=10.5.2 engine cache buster'
+    'InterviewBot.html carries v10.5 mini badge & ?v=10.5.3 engine cache buster'
   );
 
   let syntaxOk = true;

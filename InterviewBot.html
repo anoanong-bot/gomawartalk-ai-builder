@@ -11,7 +11,7 @@
 <!-- 고마워톡 로컬 지식 카트리지 & 5단계 컨설턴트 인터뷰 엔진 (file:// 더블클릭 100% 호환) -->
 <script src="data/GomawartalkManual.js?v=10.4"></script>
 <script src="data/AlimtalkTemplates.js?v=10.4"></script>
-<script src="engines/RagInterviewEngine.js?v=10.5.2"></script>
+<script src="engines/RagInterviewEngine.js?v=10.5.3"></script>
 
 <style>
 :root {
@@ -12205,19 +12205,19 @@ html.flag-hide-final-photo #stage4-photo-card,
   background: #FFFFFF;
   border: 1.5px solid #E2E8F0;
   border-radius: 20px;
-  padding: 22px 18px 18px;
+  padding: 16px 15px 15px;
   text-align: center;
   box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 9px;
   box-sizing: border-box;
 }
 .ib-handoff-done-icon {
-  width: 56px;
-  height: 56px;
-  border-radius: 18px;
+  width: 46px;
+  height: 46px;
+  border-radius: 15px;
   background: linear-gradient(135deg, #EFF6FF 0%, #ECFDF5 100%);
   border: 1.5px solid #BFDBFE;
   display: flex;
@@ -14200,6 +14200,263 @@ html.flag-hide-final-photo #stage4-photo-card,
   font-weight: 800;
   cursor: pointer;
 }
+/* V10.5-3: 유료회원 독립 Step 5 (#ib-focus-step5-visuals) · 응모 후 선택 비주얼 카드 · 4슬롯 업로더 모달 · 허브 비주얼 버튼 */
+.ib-v105-reuse-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: #EFF6FF;
+  border: 1px solid #BFDBFE;
+  margin-bottom: 10px;
+}
+.ib-v105-reuse-btn {
+  width: 100%;
+  border: 1px solid #93C5FD;
+  background: #FFFFFF;
+  color: #1D4ED8;
+  font-size: 12.5px;
+  font-weight: 800;
+  padding: 9px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.ib-v105-reuse-btn:hover { background: #DBEAFE; }
+.ib-v105-visual-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  width: 100%;
+}
+.ib-v105-visual-slot {
+  position: relative;
+  border: 1.5px dashed #CBD5E1;
+  border-radius: 14px;
+  background: #F8FAFC;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+  transition: border-color .15s, background .15s;
+}
+.ib-v105-visual-slot.has-img {
+  border-style: solid;
+  border-color: #2563EB;
+  background: #FFFFFF;
+}
+.ib-v105-slot-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+.ib-v105-slot-title {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #0F172A;
+  line-height: 1.25;
+}
+.ib-v105-slot-kb {
+  font-size: 10px;
+  font-weight: 700;
+  color: #2563EB;
+  background: #EFF6FF;
+  padding: 2px 5px;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+.ib-v105-slot-desc {
+  font-size: 11px;
+  color: #64748B;
+  line-height: 1.35;
+}
+.ib-v105-slot-preview {
+  width: 100%;
+  height: 82px;
+  border-radius: 10px;
+  background: #F1F5F9;
+  border: 1px solid #E2E8F0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  cursor: pointer;
+}
+.ib-v105-slot-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.ib-v105-visual-slot[data-visual-slot="brand_logo"] .ib-v105-slot-preview img {
+  object-fit: contain;
+  padding: 6px;
+  background: #FFFFFF;
+}
+.ib-v105-slot-placeholder {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #475569;
+  text-align: center;
+  padding: 0 6px;
+}
+.ib-v105-slot-actions {
+  display: flex;
+  gap: 5px;
+}
+.ib-v105-slot-btn {
+  flex: 1;
+  border: 1px solid #CBD5E1;
+  background: #FFFFFF;
+  color: #334155;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 6px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.ib-v105-slot-btn.is-primary {
+  border-color: #93C5FD;
+  background: #EFF6FF;
+  color: #1D4ED8;
+}
+.ib-v105-slot-btn.is-danger {
+  border-color: #FECACA;
+  background: #FEF2F2;
+  color: #DC2626;
+}
+.ib-v105-step5-skip-btn {
+  width: 100%;
+  margin-top: 7px;
+  border: 1px solid #CBD5E1;
+  background: #FFFFFF;
+  color: #475569;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 11px 14px;
+  border-radius: 12px;
+  cursor: pointer;
+}
+.ib-v105-step5-skip-btn:hover { background: #F8FAFC; }
+.ib-post-submit-visual-card {
+  width: 100%;
+  background: linear-gradient(135deg, #EFF6FF 0%, #F8FAFC 100%);
+  border: 1px solid #BFDBFE;
+  border-radius: 13px;
+  padding: 10px 12px;
+  text-align: left;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.ib-post-visual-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.ib-post-visual-title {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #1E3A8A;
+}
+.ib-post-visual-done-badge {
+  font-size: 11px;
+  font-weight: 800;
+  color: #047857;
+  background: #D1FAE5;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.ib-post-visual-btn {
+  width: 100%;
+  border: 1px solid #2563EB;
+  background: #FFFFFF;
+  color: #1D4ED8;
+  font-size: 12.5px;
+  font-weight: 800;
+  padding: 8px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.ib-post-visual-btn:hover { background: #DBEAFE; }
+.ib-visual-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1250;
+  background: rgba(15, 23, 42, 0.56);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  box-sizing: border-box;
+}
+.ib-visual-modal-backdrop[hidden] { display: none !important; }
+#mobile-shell .ib-visual-modal-backdrop { position: absolute; }
+.ib-visual-modal-sheet {
+  width: 100%;
+  max-width: 440px;
+  max-height: 90%;
+  overflow-y: auto;
+  background: #FFFFFF;
+  border-radius: 20px;
+  padding: 16px;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ib-visual-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.ib-visual-modal-title {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 900;
+  color: #0F172A;
+  line-height: 1.35;
+}
+.ib-visual-modal-sub {
+  margin: 3px 0 0;
+  font-size: 12px;
+  color: #64748B;
+}
+.ib-visual-modal-save-btn {
+  width: 100%;
+  border: none;
+  background: #2563EB;
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 800;
+  padding: 12px 14px;
+  border-radius: 12px;
+  cursor: pointer;
+}
+.ib-visual-modal-save-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.btn-hub-manage-visuals {
+  border: 1px solid #93C5FD;
+  background: #EFF6FF;
+  color: #1D4ED8;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 6px 10px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+.btn-hub-manage-visuals:hover { background: #DBEAFE; }
 </style>
 </head>
 <body>
@@ -14439,7 +14696,7 @@ html.flag-hide-final-photo #stage4-photo-card,
         <button type="button" class="btn-header-back is-placeholder" id="btn-header-back" aria-label="처음으로 돌아가기">← 처음으로</button>
         <div class="hdr-title-wrap">
           <div class="hdr-unified-title" id="hdr-unified-title">고마워톡</div>
-          <span class="hdr-ver-tag" id="ib-header-version-tag" aria-label="버전 10.5-2">v10.5-2</span>
+          <span class="hdr-ver-tag" id="ib-header-version-tag" aria-label="버전 10.5">v10.5</span>
         </div>
         <div class="hdr-process-nav" id="hdr-process-nav" aria-label="캠페인 진행 단계" hidden>
           <span class="hdr-proc-pill is-active" id="hdr-proc-step0">① 소개</span>
@@ -14878,6 +15135,23 @@ html.flag-hide-final-photo #stage4-photo-card,
             <div class="ib-waitlist-saved-confirm" id="ib-waitlist-saved-confirm" hidden></div>
           </div>
           <button type="button" class="ib-chgate-submit-btn" id="btn-submit-linked-expert-request">무료 전문가 세팅 응모 완료하기 →</button>
+        </div>
+      </div>
+
+      <!-- V10.5-3 로고·사진 4슬롯 추가/변경 공용 업로더 모달 (#ib-visual-asset-uploader-modal) -->
+      <div class="ib-visual-modal-backdrop" id="ib-visual-asset-uploader-modal" role="dialog" aria-modal="true" aria-labelledby="ib-visual-modal-title" hidden>
+        <div class="ib-visual-modal-sheet">
+          <div class="ib-visual-modal-head">
+            <div>
+              <h3 class="ib-visual-modal-title" id="ib-visual-modal-title">📸 신청페이지·메시지용 로고·사진 등록</h3>
+              <p class="ib-visual-modal-sub" id="ib-visual-modal-sub">올려주신 이미지는 자동 경량 최적화되어 접수된 캠페인에 바로 반영됩니다.</p>
+            </div>
+            <button type="button" class="pe-sheet-close" id="btn-ib-visual-modal-close" aria-label="로고·사진 모달 닫기">✕</button>
+          </div>
+          <div id="ib-visual-modal-reuse-wrap" hidden></div>
+          <div class="ib-v105-visual-grid" id="ib-visual-modal-slots-grid"></div>
+          <div class="ib-chgate-error" id="ib-visual-modal-error" role="alert" hidden></div>
+          <button type="button" class="ib-visual-modal-save-btn" id="btn-save-visual-assets-to-campaign">이 캠페인에 로고·사진 저장하기</button>
         </div>
       </div>
 
@@ -15379,7 +15653,7 @@ html.flag-hide-final-photo #stage4-photo-card,
 </div>
 
 <!-- ═════════ V3.0 단일 아이콘 모션 로딩 오버레이 (연필 드로잉 / 종이비행기 전송) ═════════ -->
-<div class="global-loading-overlay" id="global-loading-overlay" role="dialog" aria-modal="true" aria-live="polite" hidden>
+<div class="global-loading-overlay" id="global-loading-overlay" data-handoff-loading-modal="1" role="dialog" aria-modal="true" aria-live="polite" hidden>
   <div class="loading-card">
     <button type="button" class="loading-cancel-btn" id="btn-loading-cancel" aria-label="닫기"><svg viewBox="0 0 14 14" width="14" height="14" fill="none" aria-hidden="true"><path d="M3 3L11 11M11 3L3 11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     <div class="loading-spinner-wrap" aria-hidden="true">
@@ -15887,6 +16161,11 @@ const ST = {
     }
   },
   operatorViewMode: 'lead',
+  activeClientDraftId: '',
+  prebuiltSubmissionSeed: null,
+  v105VisualSlots: { brand_logo: null, hero_cover: null, field_case: null, profile_photo: null },
+  visualModalTargetFileId: '',
+  visualModalSource: '',
   isUnlinkedTeaserMode: false,
   isEmbedMode: false,
   channelLink: {
@@ -16105,10 +16384,13 @@ function setOperatorViewMode(mode) {
   ST.operatorViewMode = (mode === 'paid') ? 'paid' : 'lead';
   syncOperatorViewToggle();
   const v = ST.v90 || {};
-  if (ST.stage === 'brain' && Number(v.persuasionTurn) === 4) {
+  renderStrategyAssemblyBar();
+  if (ST.stage === 'brain' && Number(v.persuasionTurn) === 5 && ST.operatorViewMode !== 'paid') {
+    renderStep4KakaoSeriesCard();
+  } else if (ST.stage === 'brain' && Number(v.persuasionTurn) === 4) {
     renderStep4KakaoSeriesCard();
   }
-  showBotToast(ST.operatorViewMode === 'paid' ? '👑 유료회원 화면으로 전환했어요.' : '👀 가망고객 화면(설계도 직행)으로 전환했어요.');
+  showBotToast(ST.operatorViewMode === 'paid' ? '👑 유료회원 화면(5단계 로고·사진 포함)으로 전환했어요.' : '👀 가망고객 화면(설계도 직행)으로 전환했어요.');
   return ST.operatorViewMode;
 }
 
@@ -16500,6 +16782,14 @@ function buildLoadingEchoSteps(opts) {
     if (line && items.indexOf(line) === -1) items.push(line);
   };
 
+  // V10.5-3 과제 1: 제출 컨텍스트는 가짜 예약 일시 대신 정직한 실제 진행 체크리스트 고정
+  if (ctx === 'submit') {
+    return [
+      '인터뷰 전략 설계 데이터 패키징',
+      '파트너 관제탑 등록 및 전담 전문가 알림 전송'
+    ];
+  }
+
   if (ctx === 'flows') {
     if (brandKw) pushUnique("상호명 · '" + brandKw + "' 입력 완료");
     if (secKw && secKw !== subKw) pushUnique("선택 분야 · '" + secKw + "' 확인 완료");
@@ -16546,10 +16836,30 @@ function buildLoadingEchoSteps(opts) {
     const k5 = dtLabel || extractLoadingEchoKeyword(ans[5], 14, false);
     if (k5) pushUnique("예약 발송 · '" + k5 + "' 일정 등록");
   }
-  if ((ctx === 'summary' || ctx === 'submit') && colorLabel && (ba.isCustomColor || ba.colorThemeId)) {
-    pushUnique("브랜드 컬러 · '" + colorLabel + "' 적용");
+  if (ctx === 'summary' || ctx === 'submit') {
+    if (colorLabel && (ba.isCustomColor || ba.colorThemeId)) {
+      pushUnique("브랜드 컬러 · '" + colorLabel + "' 적용");
+    }
   }
   return items;
+}
+
+function setLoadingSubmitRetryStatus(isRetrying) {
+  const overlay = $('#global-loading-overlay');
+  const activeText = $('#loading-echo-active-text');
+  const doneText = $('#loading-echo-done-text');
+  const vp = $('#loading-echo-viewport');
+  const subEl = $('#loading-sub');
+  if (overlay) {
+    if (isRetrying) overlay.setAttribute('data-auto-retrying', '1');
+    else overlay.removeAttribute('data-auto-retrying');
+  }
+  if (isRetrying) {
+    if (vp) vp.hidden = false;
+    if (subEl) subEl.hidden = true;
+    if (doneText) doneText.textContent = '인터뷰 전략 설계 데이터 패키징';
+    if (activeText) activeText.textContent = '서버 응답 지연으로 안전 재전송 중...';
+  }
 }
 
 function renderLoadingEchoAtProgress(pct) {
@@ -16584,8 +16894,12 @@ function renderLoadingEchoAtProgress(pct) {
   if (idx === LOADING_CTRL.echoIdx) return;
   LOADING_CTRL.echoIdx = idx;
 
-  const doneStr = idx > 0 ? steps[idx - 1] : '입력하신 내용 확인 완료';
-  const activeStr = steps[idx] || steps[steps.length - 1];
+  const doneStr = (LOADING_CTRL.context === 'submit')
+    ? (steps[0] || '인터뷰 전략 설계 데이터 패키징')
+    : (idx > 0 ? steps[idx - 1] : '입력하신 내용 확인 완료');
+  const activeStr = (LOADING_CTRL.context === 'submit')
+    ? (steps[1] || '파트너 관제탑 등록 및 전담 전문가 알림 전송')
+    : (steps[idx] || steps[steps.length - 1]);
   if (doneText) doneText.textContent = doneStr;
   if (activeText) activeText.textContent = activeStr;
 
@@ -16713,21 +17027,47 @@ function showLoadingOverlay(title, opts) {
     stageEl.dataset.motion = (opts.motion === 'plane' || opts.icon === '🚀' || opts.context === 'submit') ? 'plane' : 'pencil';
   }
 
+  LOADING_CTRL.context = opts.context || '';
   LOADING_CTRL.echoSteps = buildLoadingEchoSteps(opts);
   LOADING_CTRL.echoIdx = -1;
   LOADING_CTRL.active = true;
-  setLoadingProgress(Number(opts.startPct) || 12);
+  if (overlay) overlay.removeAttribute('data-auto-retrying');
+  const initPct = (opts.context === 'submit')
+    ? (typeof opts.startPct === 'number' ? Math.max(15, Math.min(45, opts.startPct)) : 15)
+    : (Number(opts.startPct) || 12);
+  setLoadingProgress(initPct);
   overlay.hidden = false;
   syncFloatingWidgetVisibility();
 
-  // 0% -> 92%까지 부드럽게 차오르는 실시간 진행 게이지 + 2줄 리마인드 롤링 동기화
-  LOADING_CTRL.timer = setInterval(() => {
-    if (!LOADING_CTRL.active) return;
-    const cur = LOADING_CTRL.pct;
-    if (cur >= 92) return;
-    const step = cur < 45 ? 7 : (cur < 75 ? 4 : 1.8);
-    setLoadingProgress(Math.min(92, cur + step));
-  }, 240);
+  // V10.5-3: 제출 모달은 15% → 45% → 72% → 86% → 95% 부드러운 감속 곡선 적용 (2~3초 만에 92% 고정 병목 제거)
+  if (opts.context === 'submit') {
+    const startTs = Date.now();
+    LOADING_CTRL.timer = setInterval(() => {
+      if (!LOADING_CTRL.active) return;
+      const elapsed = Date.now() - startTs;
+      let target = 15;
+      if (elapsed < 900) {
+        target = 15 + (30 * (elapsed / 900));
+      } else if (elapsed < 2600) {
+        target = 45 + (27 * ((elapsed - 900) / 1700));
+      } else if (elapsed < 5600) {
+        target = 72 + (14 * ((elapsed - 2600) / 3000));
+      } else {
+        target = Math.min(95, 86 + (9 * ((elapsed - 5600) / 9000)));
+      }
+      if (target > LOADING_CTRL.pct) {
+        setLoadingProgress(Math.min(95, target));
+      }
+    }, 220);
+  } else {
+    LOADING_CTRL.timer = setInterval(() => {
+      if (!LOADING_CTRL.active) return;
+      const cur = LOADING_CTRL.pct;
+      if (cur >= 92) return;
+      const step = cur < 45 ? 7 : (cur < 75 ? 4 : 1.8);
+      setLoadingProgress(Math.min(92, cur + step));
+    }, 240);
+  }
 }
 
 function hideLoadingOverlay(snapComplete) {
@@ -17155,6 +17495,9 @@ function resetInMemorySessionAndDraftState() {
   ST.pinnedConsultNotes = [];
   ST.summary = null;
   ST.lastGeneratedCampaign = null;
+  ST.activeClientDraftId = '';
+  ST.prebuiltSubmissionSeed = null;
+  ST.v105VisualSlots = { brand_logo: null, hero_cover: null, field_case: null, profile_photo: null };
   ST.summaryOpenIdx = 0;
   ST.summaryEditIdx = 0;
   ST.brandAssets = {
@@ -19222,6 +19565,9 @@ function resetConsultFlow(opts) {
   ST.notes = [];
   ST.summary = null;
   ST.lastGeneratedCampaign = null;
+  ST.activeClientDraftId = '';
+  ST.prebuiltSubmissionSeed = null;
+  ST.v105VisualSlots = { brand_logo: null, hero_cover: null, field_case: null, profile_photo: null };
   ST.brandAssets = {
     logoBase64: null, logoMode: 'text_auto', logoName: '', logoDominantHex: '', logoPalette: [],
     colorThemeId: '', colorThemeLabel: '', primaryColor: '#182232', secondaryColor: '#F6F7F9',
@@ -26492,6 +26838,14 @@ async function fetchPartnerCampaignHub(opts) {
         handleAuthInvalidRevocation();
         return res || { ok: false, authInvalid: true };
       }
+      const fallbackLocal = (typeof mergeLocalDraftsIntoHubCampaigns === 'function')
+        ? mergeLocalDraftsIntoHubCampaigns(ST.hub.campaigns || [])
+        : (ST.hub.campaigns || []);
+      if (fallbackLocal.length > 0) {
+        ST.hub.campaigns = fallbackLocal;
+        renderCampaignHub();
+        return res || { ok: false, localFallback: true };
+      }
       if ($('#hub-card-list')) {
         $('#hub-card-list').innerHTML = '<div class="hub-empty">캠페인 목록을 불러오지 못했습니다.<br>' + esc((res && res.error) || '잠시 후 다시 시도해 주세요.') + '</div>';
       }
@@ -26640,6 +26994,13 @@ function buildHubAccordionRowHtml(c, isProTeam) {
 
   const isBlueprintPending = String(c.handoff_status || (c.meta && c.meta.handoff_status) || '').trim() === 'blueprint_pending' || String(c.settingStatus || '').trim() === '전략설계완료';
   const isExpertPending = !isBlueprintPending && (String(c.handoff_status || (c.meta && c.meta.handoff_status) || '').trim() === 'expert_pending' || String(c.settingStatus || '').trim() === '전문가세팅중');
+  const isSettingRequested = !isBlueprintPending && String(c.settingStatus || '').trim() === '결제·세팅요청';
+  const visualCount = Math.max(0, Number(c.visualAssetCount || (c.meta && c.meta.visual_asset_count) || 0) || 0);
+  const showVisualManageBtn = !isBlueprintPending && !!fid && (isExpertPending || isSettingRequested);
+  const visualBtnPrefix = isExpertPending ? '📸 ' : '';
+  const manageVisualBtnHtml = showVisualManageBtn
+    ? ('<button type="button" class="btn-hub-manage-visuals" data-hub-manage-visuals="' + esc(fid) + '">' + visualBtnPrefix + (visualCount > 0 ? ('로고·사진 변경 (' + visualCount + ')') : '로고·사진 등록') + '</button>')
+    : '';
 
   return '<article class="hub-row' + (isOpen ? ' is-open' : '') + (isExpertPending ? ' is-expert-pending' : '') + (isBlueprintPending ? ' is-blueprint-pending' : '') + '" data-hub-file="' + esc(fid) + '" data-handoff-status="' + esc(isBlueprintPending ? 'blueprint_pending' : (isExpertPending ? 'expert_pending' : (c.handoff_status || ''))) + '">' +
     '<button type="button" class="hub-row-trigger" data-hub-toggle="' + esc(fid) + '" aria-expanded="' + (isOpen ? 'true' : 'false') + '">' +
@@ -26659,6 +27020,7 @@ function buildHubAccordionRowHtml(c, isProTeam) {
           : (isExpertPending
               ? '<span class="hub-pending-pill">🛠️ 전문가 세팅 중</span>'
               : '<button type="button" class="hub-btn-edit" data-hub-edit="' + esc(fid) + '">수정하기</button>')) +
+        manageVisualBtnHtml +
         (isBlueprintPending ? '' : '<button type="button" class="hub-btn-clone" data-hub-clone="' + esc(fid) + '">복사해 새로 만들기</button>') +
       '</div>' +
     '</div>' +
@@ -34150,6 +34512,13 @@ if ($('#btn-hub-new-campaign')) $('#btn-hub-new-campaign').onclick = () => start
 if ($('#btn-hub-toggle-past')) $('#btn-hub-toggle-past').onclick = () => toggleHubPastCampaigns();
 
 function handleHubListContainerClick(e) {
+  const manageVisualBtn = e.target && e.target.closest && e.target.closest('[data-hub-manage-visuals]');
+  if (manageVisualBtn) {
+    if (typeof openVisualAssetUploaderModal === 'function') {
+      openVisualAssetUploaderModal({ fileId: manageVisualBtn.dataset.hubManageVisuals, source: 'hub' });
+    }
+    return;
+  }
   const resumeBpBtn = e.target && e.target.closest && e.target.closest('[data-hub-resume-blueprint]');
   if (resumeBpBtn) {
     if (typeof resumeBlueprintFromHubDraft === 'function') {
@@ -35310,6 +35679,17 @@ function extractFirstReferenceUrl(text) {
   return m[0].replace(/[.,!?)}\]"'〉》」』]+$/g, '').trim();
 }
 
+function isPaidMemberVisualStepFlow() {
+  const isOp = isUnlimitedOperatorQuota(ST.quota);
+  if (isOp) {
+    return ST.operatorViewMode === 'paid';
+  }
+  const curV10Tier = (typeof resolveCurrentV10PlanTier === 'function') ? resolveCurrentV10PlanTier() : 'general';
+  const isPaidMembership = (curV10Tier === 'membership_monthly' || curV10Tier === 'membership_annual');
+  const hasChannelLink = isKakaoChannelLinked() || !!(ST.user && ST.user.channelLinked);
+  return isPaidMembership && hasChannelLink;
+}
+
 function renderStrategyAssemblyBar() {
   const bar = $('#ib-strategy-assembly-bar');
   if (!bar) return;
@@ -35321,10 +35701,12 @@ function renderStrategyAssemblyBar() {
     bar.innerHTML = '';
     return;
   }
+  const isPaid5Step = isPaidMemberVisualStepFlow();
+  const totalSteps = isPaid5Step ? 5 : 4;
   const t = Number(v.persuasionTurn) || 1;
   const maxReached = Math.max(Number(v.maxReachedTurn) || 1, t);
   const doneAll = !!v.persuasionDone;
-  const activeStep = doneAll ? 5 : ((v.linkSummaryGateLocked || v.step1ReverseMode) ? 1 : Math.max(1, Math.min(4, t)));
+  const activeStep = doneAll ? (totalSteps + 1) : ((v.linkSummaryGateLocked || v.step1ReverseMode) ? 1 : Math.max(1, Math.min(totalSteps, t)));
   const steps = [
     {
       num: 1,
@@ -35347,10 +35729,18 @@ function renderStrategyAssemblyBar() {
     {
       num: 4,
       title: '4. 카톡 시리즈',
-      done: doneAll || (maxReached >= 4 && activeStep !== 4),
+      done: doneAll || (maxReached >= 4 && activeStep !== 4) || activeStep > 4,
       active: !doneAll && activeStep === 4
     }
   ];
+  if (isPaid5Step) {
+    steps.push({
+      num: 5,
+      title: '5. 로고·사진',
+      done: doneAll || (maxReached >= 5 && activeStep !== 5),
+      active: !doneAll && activeStep === 5
+    });
+  }
   bar.innerHTML = steps.map((st, idx) =>
     '<button type="button" class="ib-asm-pill' + (st.active ? ' is-active' : (st.done ? ' is-done' : '')) + '" data-assembly-step="' + st.num + '"' + (st.done && !st.active ? ' data-assembly-clickable="1" title="' + esc(st.title) + ' 수정하기"' : ' disabled') + '>' +
       (st.done && !st.active ? '✓ ' : '') + esc(st.title) +
@@ -37046,22 +37436,22 @@ function renderStep4KakaoSeriesCard() {
   const initAha = String(cd.aha_moment || '').trim();
   const existingCustomObj = cd.objections_top2.find(o => o && hesitationList.indexOf(o) === -1) || '';
 
+  const isPaid5Step = isPaidMemberVisualStepFlow();
   const curV10TierStep4 = (typeof resolveCurrentV10PlanTier === 'function') ? resolveCurrentV10PlanTier() : 'general';
   const isOpLeadView = isUnlimitedOperatorQuota(ST.quota) && ST.operatorViewMode !== 'paid';
-  const isOpPaidView = isUnlimitedOperatorQuota(ST.quota) && ST.operatorViewMode === 'paid';
-  const isLinkedPaidStep4 = isOpLeadView
+  const isLinkedDirectStep4 = isOpLeadView
     ? false
-    : (isOpPaidView || isKakaoChannelLinked() || ((curV10TierStep4 === 'membership_monthly' || curV10TierStep4 === 'membership_annual') && !!(ST.user && ST.user.channelLinked)));
-  const finishCtaLabel = isLinkedPaidStep4
-    ? '⚡ 전담 전문가 패스트트랙(24~48h) 세팅 접수 →'
-    : '설계 결과 확인하기 →';
+    : (isPaid5Step || isKakaoChannelLinked() || ((curV10TierStep4 === 'membership_monthly' || curV10TierStep4 === 'membership_annual') && !!(ST.user && ST.user.channelLinked)));
+  const finishCtaLabel = isPaid5Step
+    ? '다음: 로고·사진 등록 →'
+    : (isLinkedDirectStep4 ? '⚡ 전담 전문가 패스트트랙(24~48h) 세팅 접수 →' : '설계 결과 확인하기 →');
 
   const cardHtml =
     '<div class="ib-v90-card ib-focus-card" id="ib-persuasion-turn-c" data-step="4" data-turn="4">' +
       '<div class="ib-focus-head">' +
         '<div class="ib-focus-head-left">' +
           '<button type="button" class="ib-v104-icon-back-btn is-sm" id="btn-ib-turn-c-prev" aria-label="이전 단계" title="이전 단계">←</button>' +
-          '<span class="ib-v90-badge">💬 4/4 · 카톡 시리즈</span>' +
+          '<span class="ib-v90-badge">💬 4/' + (isPaid5Step ? '5' : '4') + ' · 카톡 시리즈</span>' +
         '</div>' +
       '</div>' +
       '<div class="ib-v105-section-block">' +
@@ -37122,7 +37512,7 @@ function renderStep4KakaoSeriesCard() {
         '<div id="ib-turn-c-trust-urls" style="display:flex;flex-direction:column;gap:6px;margin-top:6px"></div>' +
       '</div>' +
       '<div class="ib-handoff-error-banner" id="ib-turn-d-submit-error" role="alert" hidden></div>' +
-      '<button type="button" class="ib-v105-next-btn" id="btn-ib-turn-d-finish" data-v102-cta-mode="' + (isLinkedPaidStep4 ? 'direct_submit' : 'strategic_blueprint') + '">' + esc(finishCtaLabel) + '</button>' +
+      '<button type="button" class="ib-v105-next-btn" id="btn-ib-turn-d-finish" data-v102-cta-mode="' + (isPaid5Step ? 'paid_step5_visuals' : (isLinkedDirectStep4 ? 'direct_submit' : 'strategic_blueprint')) + '">' + esc(finishCtaLabel) + '</button>' +
     '</div>';
 
   mountV90CardInChatStream('turn-4', cardHtml, { activeStep: 4 });
@@ -37351,14 +37741,643 @@ function renderStep4KakaoSeriesCard() {
       }
       captureCurrentV90TurnDraft();
       if (!cd.objections_top2.length) cd.objections_top2 = [hesitationList[0] || '비용 대비 효과 걱정'];
-      completeV90PersuasionAndOpenPreview();
+      if (isPaidMemberVisualStepFlow()) {
+        openV90PersuasionTurn(5, { withLiveTransition: false });
+      } else {
+        completeV90PersuasionAndOpenPreview();
+      }
     };
   }
 }
 
+/* ═══════════════════════════════════════════════════════════════════════════
+ * [V10.5-3 과제 1·2·3·4] 사전 워밍업 · 백그라운드 시드 선조립 · 4슬롯 경량 압축 업로더
+ *   · 유료회원 독립 Step 5 (#ib-focus-step5-visuals) + 이전 로고·프로필 1클릭 재사용
+ *   · 가망고객 응모 완료 직후 & 허브 공용 4슬롯 모달 (#ib-visual-asset-uploader-modal)
+ * ═══════════════════════════════════════════════════════════════════════════ */
+const V105_SAVED_VISUAL_CACHE_KEY = 'gmt_v105_saved_visual_assets_v1';
+const V105_VISUAL_SLOTS_SPEC = [
+  { key: 'brand_logo', icon: '🏷️', title: '브랜드 로고', desc: '신청페이지 상단 및 로고형 알림톡 헤더', maxDim: 600, preferPng: true },
+  { key: 'hero_cover', icon: '🌟', title: '대표 표지 사진', desc: '신청페이지 첫 화면 메인 이미지', maxDim: 1200, preferPng: false },
+  { key: 'field_case', icon: '📸', title: '현장·사례 사진', desc: '서비스 과정이나 실제 사례 사진', maxDim: 1200, preferPng: false },
+  { key: 'profile_photo', icon: '👤', title: '대표자·담당자 사진', desc: '신뢰를 주는 프로필 사진', maxDim: 1200, preferPng: false }
+];
+
+function ensureActiveClientDraftId() {
+  if (!ST.activeClientDraftId) {
+    ST.activeClientDraftId = 'draft_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+  }
+  return ST.activeClientDraftId;
+}
+
+function warmupAppsScriptProxy(forceOpt) {
+  const proxyUrl = getProxyUrl();
+  if (!proxyUrl || !Toss || typeof Toss.warmupProxy !== 'function') return Promise.resolve({ ok: false, skipped: true });
+  return Toss.warmupProxy(proxyUrl, { force: !!forceOpt }).catch(() => ({ ok: false }));
+}
+
+function prebuildSubmissionSeedPayload(coreCtxOverride) {
+  const coreCtx = (coreCtxOverride && typeof coreCtxOverride === 'object')
+    ? coreCtxOverride
+    : buildCurrentCampaignCoreContext();
+  ST.campaignCoreContext = coreCtx;
+  const draftId = ensureActiveClientDraftId();
+  const ctx = buildV91GenerationContext(coreCtx);
+  const seed = enrichMasterPhotoPayload(Consult.assembleCampaign(null, ctx));
+  seed.campaign_core_context = coreCtx;
+  if (!seed.meta || typeof seed.meta !== 'object') seed.meta = {};
+  seed.meta.campaign_core_context = coreCtx;
+  seed.meta.clientDraftId = draftId;
+  seed.clientDraftId = draftId;
+  if (!seed._SYS_META || typeof seed._SYS_META !== 'object') seed._SYS_META = {};
+  seed._SYS_META.clientDraftId = draftId;
+  if (Consult && typeof Consult.applyVisualAssetsToMasterPayload === 'function') {
+    Consult.applyVisualAssetsToMasterPayload(seed, ST.v105VisualSlots);
+  }
+  if (Engine && typeof Engine.syncAdmin5TabsWithLegacyPayload === 'function') {
+    Engine.syncAdmin5TabsWithLegacyPayload(seed);
+  }
+  if (Consult && typeof Consult.applyVisualAssetsToMasterPayload === 'function') {
+    Consult.applyVisualAssetsToMasterPayload(seed, ST.v105VisualSlots);
+  }
+  ST.prebuiltSubmissionSeed = seed;
+  return seed;
+}
+
+function readReusablePrevVisualAssets() {
+  try {
+    if (typeof localStorage === 'undefined' || !localStorage) return null;
+    const raw = localStorage.getItem(V105_SAVED_VISUAL_CACHE_KEY);
+    const parsed = raw ? JSON.parse(raw) : null;
+    if (parsed && (parsed.brand_logo || parsed.profile_photo)) {
+      return {
+        brand_logo: parsed.brand_logo || null,
+        profile_photo: parsed.profile_photo || null,
+        savedAt: parsed.savedAt || ''
+      };
+    }
+  } catch (e) {}
+  try {
+    const hist = loadV94LocalSubmittedHistory();
+    for (let i = 0; i < hist.length; i++) {
+      const va = hist[i] && hist[i].visualAssets;
+      if (va && (va.brand_logo || va.profile_photo)) {
+        return {
+          brand_logo: va.brand_logo || null,
+          profile_photo: va.profile_photo || null,
+          savedAt: hist[i].createdAt || ''
+        };
+      }
+    }
+  } catch (e2) {}
+  return null;
+}
+
+function saveReusablePrevVisualAssets(slotsObj) {
+  const s = (slotsObj && typeof slotsObj === 'object') ? slotsObj : (ST.v105VisualSlots || {});
+  if (!s.brand_logo && !s.profile_photo) return;
+  try {
+    if (typeof localStorage === 'undefined' || !localStorage) return;
+    const prev = readReusablePrevVisualAssets() || {};
+    const next = {
+      brand_logo: s.brand_logo || prev.brand_logo || null,
+      profile_photo: s.profile_photo || prev.profile_photo || null,
+      savedAt: new Date().toISOString()
+    };
+    localStorage.setItem(V105_SAVED_VISUAL_CACHE_KEY, JSON.stringify(next));
+  } catch (e) {}
+}
+
+function countActiveVisualSlots(slotsObj) {
+  const s = (slotsObj && typeof slotsObj === 'object') ? slotsObj : (ST.v105VisualSlots || {});
+  return V105_VISUAL_SLOTS_SPEC.reduce((acc, spec) => acc + (s[spec.key] && s[spec.key].dataUrl ? 1 : 0), 0);
+}
+
+function compressVisualSlotImage(fileOrDataUrl, slotKey) {
+  const spec = V105_VISUAL_SLOTS_SPEC.find(x => x.key === slotKey) || { key: slotKey, maxDim: 1200, preferPng: false };
+  const isLogo = spec.key === 'brand_logo' || spec.preferPng === true;
+  const maxDimInit = isLogo ? 600 : 1200;
+  const MAX_KB = 300;
+  const fileName = (fileOrDataUrl && typeof fileOrDataUrl === 'object' && fileOrDataUrl.name)
+    ? String(fileOrDataUrl.name)
+    : (slotKey + (isLogo ? '.png' : '.jpg'));
+
+  const readSourceDataUrl = () => new Promise((resolve, reject) => {
+    if (typeof fileOrDataUrl === 'string' && fileOrDataUrl.indexOf('data:image/') === 0) {
+      resolve(fileOrDataUrl);
+      return;
+    }
+    if (typeof FileReader === 'function' && fileOrDataUrl) {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ''));
+      reader.onerror = () => reject(new Error('이미지 파일을 읽지 못했어요.'));
+      reader.readAsDataURL(fileOrDataUrl);
+      return;
+    }
+    reject(new Error('지원되지 않는 이미지 형식입니다.'));
+  });
+
+  return readSourceDataUrl().then(srcUrl => new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const natW = img.naturalWidth || img.width || 1;
+        const natH = img.naturalHeight || img.height || 1;
+        let maxDim = maxDimInit;
+        let quality = 0.82;
+        let outUrl = srcUrl;
+        let outW = natW;
+        let outH = natH;
+        const mimePref = isLogo ? 'image/png' : 'image/jpeg';
+
+        for (let attempt = 0; attempt < 4; attempt++) {
+          const scale = Math.min(1, maxDim / Math.max(natW, natH));
+          outW = Math.max(1, Math.round(natW * scale));
+          outH = Math.max(1, Math.round(natH * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = outW;
+          canvas.height = outH;
+          const ctx2d = canvas.getContext('2d');
+          if (!ctx2d) break;
+          if (!isLogo) {
+            ctx2d.fillStyle = '#FFFFFF';
+            ctx2d.fillRect(0, 0, outW, outH);
+          }
+          ctx2d.drawImage(img, 0, 0, outW, outH);
+          const candidate = isLogo
+            ? canvas.toDataURL('image/png')
+            : canvas.toDataURL('image/jpeg', quality);
+          outUrl = candidate;
+          const approxKb = Math.round((candidate.length * 0.75) / 1024);
+          if (approxKb <= MAX_KB) break;
+          if (isLogo) {
+            maxDim = Math.max(240, Math.round(maxDim * 0.75));
+          } else {
+            quality = Math.max(0.55, quality - 0.12);
+            if (attempt >= 2) maxDim = Math.max(640, Math.round(maxDim * 0.8));
+          }
+        }
+        const finalKb = Math.max(1, Math.round((outUrl.length * 0.75) / 1024));
+        const ori = (outW / outH) < 0.92 ? 'portrait' : ((outW / outH) > 1.12 ? 'landscape' : 'square');
+        resolve({
+          slot_role: slotKey,
+          dataUrl: outUrl,
+          data_url: outUrl,
+          image_url: outUrl,
+          width: outW,
+          height: outH,
+          orientation: ori,
+          kb: finalKb,
+          mime: mimePref,
+          fileName: fileName
+        });
+      } catch (eCanvas) {
+        const kbFallback = Math.max(1, Math.round((srcUrl.length * 0.75) / 1024));
+        resolve({
+          slot_role: slotKey,
+          dataUrl: srcUrl,
+          data_url: srcUrl,
+          image_url: srcUrl,
+          width: img.naturalWidth || 0,
+          height: img.naturalHeight || 0,
+          orientation: slotKey === 'profile_photo' ? 'portrait' : 'landscape',
+          kb: kbFallback,
+          mime: isLogo ? 'image/png' : 'image/jpeg',
+          fileName: fileName
+        });
+      }
+    };
+    img.onerror = () => {
+      const kbFallback = Math.max(1, Math.round((srcUrl.length * 0.75) / 1024));
+      resolve({
+        slot_role: slotKey,
+        dataUrl: srcUrl,
+        data_url: srcUrl,
+        image_url: srcUrl,
+        width: 0,
+        height: 0,
+        orientation: slotKey === 'profile_photo' ? 'portrait' : 'landscape',
+        kb: kbFallback,
+        mime: isLogo ? 'image/png' : 'image/jpeg',
+        fileName: fileName
+      });
+    };
+    img.src = srcUrl;
+  }));
+}
+
+function buildVisualSlotsGridHtml(slotsObj, idPrefix) {
+  const s = (slotsObj && typeof slotsObj === 'object') ? slotsObj : {};
+  return V105_VISUAL_SLOTS_SPEC.map(spec => {
+    const item = s[spec.key];
+    const hasImg = !!(item && item.dataUrl);
+    return (
+      '<div class="ib-v105-visual-slot' + (hasImg ? ' has-img' : '') + '" data-visual-slot="' + esc(spec.key) + '">' +
+        '<div class="ib-v105-slot-head">' +
+          '<span class="ib-v105-slot-title">' + spec.icon + ' ' + esc(spec.title) + '</span>' +
+          (hasImg ? ('<span class="ib-v105-slot-kb">' + esc(item.kb || 1) + 'KB</span>') : '') +
+        '</div>' +
+        '<div class="ib-v105-slot-desc">' + esc(spec.desc) + '</div>' +
+        '<div class="ib-v105-slot-preview" data-visual-pick="' + esc(spec.key) + '" role="button" tabindex="0">' +
+          (hasImg
+            ? ('<img src="' + esc(item.dataUrl) + '" alt="' + esc(spec.title) + ' 미리보기">')
+            : '<span class="ib-v105-slot-placeholder">+ 이미지 선택</span>') +
+        '</div>' +
+        '<input type="file" accept="image/*" id="' + esc(idPrefix + '-file-' + spec.key) + '" data-visual-file-input="' + esc(spec.key) + '" hidden>' +
+        '<div class="ib-v105-slot-actions">' +
+          '<button type="button" class="ib-v105-slot-btn is-primary" data-visual-pick="' + esc(spec.key) + '">' + (hasImg ? '교체' : '사진 올리기') + '</button>' +
+          (hasImg ? ('<button type="button" class="ib-v105-slot-btn is-danger" data-visual-remove="' + esc(spec.key) + '">삭제</button>') : '') +
+        '</div>' +
+      '</div>'
+    );
+  }).join('');
+}
+
+function bindVisualSlotsGridEvents(containerEl, slotsObj, onChanged) {
+  if (!containerEl) return;
+  $$('[data-visual-pick]', containerEl).forEach(el => {
+    el.onclick = () => {
+      const key = el.getAttribute('data-visual-pick');
+      const inp = containerEl.querySelector('[data-visual-file-input="' + key + '"]');
+      if (inp) inp.click();
+    };
+  });
+  $$('[data-visual-remove]', containerEl).forEach(btn => {
+    btn.onclick = () => {
+      const key = btn.getAttribute('data-visual-remove');
+      slotsObj[key] = null;
+      if (typeof onChanged === 'function') onChanged();
+    };
+  });
+  $$('[data-visual-file-input]', containerEl).forEach(inp => {
+    inp.onchange = async () => {
+      const key = inp.getAttribute('data-visual-file-input');
+      const file = inp.files && inp.files[0];
+      if (!file) return;
+      try {
+        const compressed = await compressVisualSlotImage(file, key);
+        slotsObj[key] = compressed;
+        if (key === 'brand_logo' || key === 'profile_photo') {
+          saveReusablePrevVisualAssets(slotsObj);
+        }
+        if (typeof onChanged === 'function') onChanged();
+      } catch (err) {
+        showBotToast('이미지 처리 중 오류가 발생했습니다. 다른 파일로 시도해 주세요.');
+      }
+      inp.value = '';
+    };
+  });
+}
+
+function reusePrevVisualAssets(targetSlotsObj) {
+  const prev = readReusablePrevVisualAssets();
+  if (!prev) {
+    showBotToast('불러올 이전 캠페인 로고·프로필이 아직 없어요.');
+    return false;
+  }
+  const dest = (targetSlotsObj && typeof targetSlotsObj === 'object') ? targetSlotsObj : ST.v105VisualSlots;
+  let loadedCount = 0;
+  if (prev.brand_logo && prev.brand_logo.dataUrl) {
+    dest.brand_logo = Object.assign({}, prev.brand_logo);
+    loadedCount++;
+  }
+  if (prev.profile_photo && prev.profile_photo.dataUrl) {
+    dest.profile_photo = Object.assign({}, prev.profile_photo);
+    loadedCount++;
+  }
+  if (loadedCount > 0) {
+    showBotToast('이전 캠페인의 로고·프로필을 불러왔어요.');
+    return true;
+  }
+  return false;
+}
+
+/* ── [V10.5-3 과제 2] 유료 고객 독립 Step 5 (🖼️ 5/5 · 신청페이지·메시지용 로고·사진) ── */
+function renderStep5VisualUploadCard() {
+  const v = ensureV90State();
+  v.persuasionActive = true;
+  v.persuasionTurn = 5;
+  v.maxReachedTurn = Math.max(Number(v.maxReachedTurn) || 5, 5);
+  v.persuasionDone = false;
+  if (ST.stage !== 'brain') goStage('brain');
+
+  // Step 5 진입 즉시 Apps Script 사전 워밍업 + 시드 페이로드 백그라운드 선조립
+  warmupAppsScriptProxy();
+  try { prebuildSubmissionSeedPayload(); } catch (ePre) {}
+
+  const prevReusable = readReusablePrevVisualAssets();
+  const hasPrevReusable = !!(prevReusable && (prevReusable.brand_logo || prevReusable.profile_photo));
+
+  const cardHtml =
+    '<div class="ib-v90-card ib-focus-card" id="ib-focus-step5-visuals" data-step="5" data-turn="5">' +
+      '<div class="ib-focus-head">' +
+        '<div class="ib-focus-head-left">' +
+          '<button type="button" class="ib-v104-icon-back-btn is-sm" id="btn-step5-back" aria-label="이전 단계" title="이전 단계">←</button>' +
+          '<span class="ib-v90-badge">🖼️ 5/5 · 신청페이지·메시지용 로고·사진</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="ib-v105-section-block">' +
+        '<h3 class="ib-focus-title">전문가가 신청페이지와 카톡 메시지에 반영할 로고·사진을 올려주세요</h3>' +
+        (hasPrevReusable
+          ? ('<div class="ib-v105-reuse-bar">' +
+              '<button type="button" class="ib-v105-reuse-btn" id="btn-reuse-prev-visual-assets">🔄 이전 캠페인 로고·프로필 불러오기</button>' +
+            '</div>')
+          : '') +
+        '<div class="ib-v105-visual-grid" id="ib-step5-visual-grid">' +
+          buildVisualSlotsGridHtml(ST.v105VisualSlots, 'ib-step5') +
+        '</div>' +
+      '</div>' +
+      '<div class="ib-handoff-error-banner" id="ib-turn-d-submit-error" role="alert" hidden></div>' +
+      '<button type="button" class="ib-v105-next-btn" id="btn-submit-paid-fasttrack">⚡ 전문가 패스트트랙 세팅 의뢰하기 →</button>' +
+      '<button type="button" class="ib-v105-step5-skip-btn" id="btn-skip-photos-paid-fasttrack">사진은 나중에 올리고 먼저 세팅 의뢰하기</button>' +
+    '</div>';
+
+  mountV90CardInChatStream('turn-5', cardHtml, { activeStep: 5 });
+  renderStrategyAssemblyBar();
+  renderBottomSheetUniversalInterviewChat('로고나 사진에 관해 전문가에게 전할 메모가 있으면 적어주세요');
+  resetActiveStageScrollTop();
+
+  const card = $('#ib-focus-step5-visuals');
+  if (!card) return;
+
+  const gridEl = $('#ib-step5-visual-grid', card);
+  const refreshGrid = () => {
+    if (!gridEl) return;
+    gridEl.innerHTML = buildVisualSlotsGridHtml(ST.v105VisualSlots, 'ib-step5');
+    bindVisualSlotsGridEvents(gridEl, ST.v105VisualSlots, refreshGrid);
+  };
+  bindVisualSlotsGridEvents(gridEl, ST.v105VisualSlots, refreshGrid);
+
+  const reuseBtn = $('#btn-reuse-prev-visual-assets', card);
+  if (reuseBtn) {
+    reuseBtn.onclick = () => {
+      if (reusePrevVisualAssets(ST.v105VisualSlots)) {
+        refreshGrid();
+      }
+    };
+  }
+
+  const backBtn = $('#btn-step5-back', card);
+  if (backBtn) {
+    backBtn.onclick = () => {
+      openV90PersuasionTurn(4, { isBackNav: true, withLiveTransition: false });
+    };
+  }
+
+  const submitPaidBtn = $('#btn-submit-paid-fasttrack', card);
+  if (submitPaidBtn) {
+    submitPaidBtn.onclick = () => {
+      if (ST.isSubmitting) return;
+      saveReusablePrevVisualAssets(ST.v105VisualSlots);
+      completeV90PersuasionAndOpenPreview({ forceDirectSubmit: true, queueLane: 'fast_track' });
+    };
+  }
+
+  const skipPaidBtn = $('#btn-skip-photos-paid-fasttrack', card);
+  if (skipPaidBtn) {
+    skipPaidBtn.onclick = () => {
+      if (ST.isSubmitting) return;
+      completeV90PersuasionAndOpenPreview({ forceDirectSubmit: true, queueLane: 'fast_track', skipVisuals: true });
+    };
+  }
+}
+
+/* ── [V10.5-3 과제 3] 응모 완료 직후 & 허브 공용 4슬롯 로고·사진 모달 (#ib-visual-asset-uploader-modal) ── */
+let V105_MODAL_SLOTS_DRAFT = { brand_logo: null, hero_cover: null, field_case: null, profile_photo: null };
+
+function updateLocalHistoryVisualInfo(fileId, visualSlots, count) {
+  const fid = String(fileId || '').trim();
+  if (!fid) return;
+  try {
+    if (Array.isArray(ST.hub.campaigns)) {
+      ST.hub.campaigns.forEach(c => {
+        if (c && String(c.fileId) === fid) {
+          c.visualAssetCount = count;
+          c.visualAssets = Object.assign({}, visualSlots);
+        }
+      });
+    }
+    if (typeof localStorage !== 'undefined' && localStorage) {
+      const list = loadV94LocalSubmittedHistory();
+      let updated = false;
+      list.forEach(h => {
+        if (h && String(h.fileId) === fid) {
+          h.visualAssetCount = count;
+          h.visualAssets = Object.assign({}, visualSlots);
+          updated = true;
+        }
+      });
+      if (updated) {
+        localStorage.setItem(V94_LOCAL_SUBMIT_HISTORY_KEY, JSON.stringify(list.slice(0, 20)));
+      }
+    }
+  } catch (e) {}
+}
+
+function openVisualAssetUploaderModal(opts) {
+  const o = opts || {};
+  const targetFileId = String(o.fileId || ST.selfEdit.fileId || (ST.lastSubmitResult && ST.lastSubmitResult.fileId) || '').trim();
+  const modal = $('#ib-visual-asset-uploader-modal');
+  if (!modal) return false;
+  ST.visualModalTargetFileId = targetFileId;
+  ST.visualModalSource = String(o.source || 'post_submit');
+
+  // 기존 캠페인에 저장된 슬롯이 있으면 불러오기
+  const histMatch = loadV94LocalSubmittedHistory().find(h => h && String(h.fileId) === targetFileId);
+  const srcSlots = (histMatch && histMatch.visualAssets)
+    ? histMatch.visualAssets
+    : (ST.v105VisualSlots || {});
+  V105_MODAL_SLOTS_DRAFT = {
+    brand_logo: srcSlots.brand_logo ? Object.assign({}, srcSlots.brand_logo) : null,
+    hero_cover: srcSlots.hero_cover ? Object.assign({}, srcSlots.hero_cover) : null,
+    field_case: srcSlots.field_case ? Object.assign({}, srcSlots.field_case) : null,
+    profile_photo: srcSlots.profile_photo ? Object.assign({}, srcSlots.profile_photo) : null
+  };
+
+  const errEl = $('#ib-visual-modal-error');
+  if (errEl) { errEl.hidden = true; errEl.textContent = ''; }
+  const saveBtn = $('#btn-save-visual-assets-to-campaign');
+  if (saveBtn) {
+    saveBtn.disabled = false;
+    saveBtn.textContent = '이 캠페인에 로고·사진 저장하기';
+  }
+
+  const reuseWrap = $('#ib-visual-modal-reuse-wrap');
+  const prevReusable = readReusablePrevVisualAssets();
+  if (reuseWrap) {
+    if (prevReusable && (prevReusable.brand_logo || prevReusable.profile_photo)) {
+      reuseWrap.hidden = false;
+      reuseWrap.innerHTML = '<button type="button" class="ib-v105-reuse-btn" id="btn-modal-reuse-prev-visuals">🔄 이전 캠페인 로고·프로필 불러오기</button>';
+      const mReuseBtn = $('#btn-modal-reuse-prev-visuals', reuseWrap);
+      if (mReuseBtn) {
+        mReuseBtn.onclick = () => {
+          if (reusePrevVisualAssets(V105_MODAL_SLOTS_DRAFT)) renderModalVisualGrid();
+        };
+      }
+    } else {
+      reuseWrap.hidden = true;
+      reuseWrap.innerHTML = '';
+    }
+  }
+
+  const gridEl = $('#ib-visual-modal-slots-grid');
+  function renderModalVisualGrid() {
+    if (!gridEl) return;
+    gridEl.innerHTML = buildVisualSlotsGridHtml(V105_MODAL_SLOTS_DRAFT, 'ib-vmodal');
+    bindVisualSlotsGridEvents(gridEl, V105_MODAL_SLOTS_DRAFT, renderModalVisualGrid);
+  }
+  renderModalVisualGrid();
+
+  const closeBtn = $('#btn-ib-visual-modal-close');
+  if (closeBtn) closeBtn.onclick = () => closeVisualAssetUploaderModal();
+  if (saveBtn) saveBtn.onclick = () => saveVisualAssetsToCampaign();
+
+  modal.hidden = false;
+  return true;
+}
+
+function closeVisualAssetUploaderModal() {
+  const modal = $('#ib-visual-asset-uploader-modal');
+  if (modal) modal.hidden = true;
+  return true;
+}
+
+async function saveVisualAssetsToCampaign() {
+  const targetFileId = String(ST.visualModalTargetFileId || '').trim();
+  const errEl = $('#ib-visual-modal-error');
+  const saveBtn = $('#btn-save-visual-assets-to-campaign');
+  const assetCount = countActiveVisualSlots(V105_MODAL_SLOTS_DRAFT);
+
+  if (assetCount <= 0) {
+    if (errEl) {
+      errEl.hidden = false;
+      errEl.textContent = '⚠️ 로고나 사진을 1장 이상 선택한 뒤 저장해 주세요.';
+    }
+    return { ok: false, reason: 'NO_ASSETS' };
+  }
+  if (!targetFileId) {
+    if (errEl) {
+      errEl.hidden = false;
+      errEl.textContent = '⚠️ 대상 캠페인 접수번호(fileId)를 찾을 수 없습니다.';
+    }
+    return { ok: false, reason: 'NO_FILE_ID' };
+  }
+  if (errEl) { errEl.hidden = true; errEl.textContent = ''; }
+  if (saveBtn) {
+    saveBtn.disabled = true;
+    saveBtn.textContent = '로고·사진 저장 중...';
+  }
+
+  ST.v105VisualSlots = {
+    brand_logo: V105_MODAL_SLOTS_DRAFT.brand_logo ? Object.assign({}, V105_MODAL_SLOTS_DRAFT.brand_logo) : null,
+    hero_cover: V105_MODAL_SLOTS_DRAFT.hero_cover ? Object.assign({}, V105_MODAL_SLOTS_DRAFT.hero_cover) : null,
+    field_case: V105_MODAL_SLOTS_DRAFT.field_case ? Object.assign({}, V105_MODAL_SLOTS_DRAFT.field_case) : null,
+    profile_photo: V105_MODAL_SLOTS_DRAFT.profile_photo ? Object.assign({}, V105_MODAL_SLOTS_DRAFT.profile_photo) : null
+  };
+  saveReusablePrevVisualAssets(ST.v105VisualSlots);
+
+  let baseMaster = (ST.lastGeneratedCampaign && ST.lastGeneratedCampaign.meta && String(ST.lastGeneratedCampaign.meta.file_id || '') === targetFileId)
+    ? JSON.parse(JSON.stringify(ST.lastGeneratedCampaign))
+    : prebuildSubmissionSeedPayload();
+  if (!baseMaster.meta || typeof baseMaster.meta !== 'object') baseMaster.meta = {};
+  baseMaster.meta.file_id = targetFileId;
+  baseMaster.meta.visual_asset_update = true;
+  if (Consult && typeof Consult.applyVisualAssetsToMasterPayload === 'function') {
+    Consult.applyVisualAssetsToMasterPayload(baseMaster, ST.v105VisualSlots);
+  }
+  const normalized = normalizeV94SubmissionPayload(baseMaster, baseMaster.campaign_core_context || buildCurrentCampaignCoreContext());
+  const finalMaster = normalized.master;
+  const cloudMaster = normalized.cloudMaster;
+  const metaSummary = normalized.metaSummary;
+  finalMaster.meta.file_id = targetFileId;
+  cloudMaster.meta.file_id = targetFileId;
+
+  const isExplicitLocalMock = !!(typeof window !== 'undefined' && window.__GMT_TEST_MOCK_SUBMIT === true);
+  const proxyUrl = getProxyUrl();
+
+  let cloudRes = { ok: true, fileId: targetFileId, visualMerged: true, visualAssetCount: assetCount };
+  if (!isExplicitLocalMock && proxyUrl && Toss && typeof Toss.submitCampaign === 'function') {
+    try {
+      cloudRes = await Toss.submitCampaign(proxyUrl, {
+        fileId: targetFileId,
+        existingFileId: targetFileId,
+        visualAssetUpdate: true,
+        mergeVisualAssets: true,
+        visualAssetCount: assetCount,
+        skipGoogleChatAlert: true,
+        userToken: metaSummary.sessionToken || ST.userToken || ST.partnerToken || '',
+        partnerToken: ST.partnerToken || metaSummary.sessionToken || ST.userToken || '',
+        sessionToken: metaSummary.sessionToken || ST.userToken || '',
+        kakao_user_id: metaSummary.kakaoId,
+        kakaoId: metaSummary.kakaoId,
+        name: metaSummary.ownerName,
+        kakaoNickname: metaSummary.kakaoNickname,
+        phone: metaSummary.phone,
+        applicantPhone: metaSummary.applicantPhone,
+        role: metaSummary.role,
+        plan: metaSummary.plan,
+        tier: metaSummary.tier,
+        v10PlanTier: (typeof resolveCurrentV10PlanTier === 'function') ? resolveCurrentV10PlanTier() : 'general',
+        partnerName: metaSummary.partnerName,
+        channelName: metaSummary.channelName,
+        brandName: metaSummary.brandName,
+        channelSearchId: metaSummary.channelSearchId || (ST.channelLink && ST.channelLink.channel_search_id) || '',
+        campaignTitle: metaSummary.campaignTitle,
+        industry: metaSummary.industry,
+        handoff_status: 'expert_pending',
+        adminBypass: !!ST.isAdminBypass,
+        skip_image_gen: true
+      }, cloudMaster);
+    } catch (netErr) {
+      if (errEl) {
+        errEl.hidden = false;
+        errEl.textContent = '⚠️ ' + ((netErr && netErr.message) || '로고·사진 저장 중 네트워크 오류가 발생했습니다.');
+      }
+      if (saveBtn) {
+        saveBtn.disabled = false;
+        saveBtn.textContent = '이 캠페인에 로고·사진 저장하기';
+      }
+      return { ok: false, error: (netErr && netErr.message) || 'NETWORK_ERROR' };
+    }
+  }
+
+  if (!cloudRes || cloudRes.ok !== true) {
+    if (errEl) {
+      errEl.hidden = false;
+      errEl.textContent = '⚠️ ' + ((cloudRes && (cloudRes.error || cloudRes.message)) || '로고·사진 저장에 실패했습니다.');
+    }
+    if (saveBtn) {
+      saveBtn.disabled = false;
+      saveBtn.textContent = '이 캠페인에 로고·사진 저장하기';
+    }
+    return { ok: false, error: (cloudRes && cloudRes.error) || 'SAVE_FAILED' };
+  }
+
+  ST.lastGeneratedCampaign = finalMaster;
+  Engine.saveBridgeCampaign(finalMaster);
+  updateLocalHistoryVisualInfo(targetFileId, ST.v105VisualSlots, assetCount);
+
+  const badgeEl = $('#ib-post-submit-visual-badge');
+  if (badgeEl) {
+    badgeEl.hidden = false;
+    badgeEl.textContent = '✓ 로고·사진 ' + assetCount + '장 전달 완료';
+  }
+  const openPostBtn = $('#btn-open-post-submit-visual-modal');
+  if (openPostBtn) {
+    openPostBtn.textContent = '로고·사진 추가·변경하기 (' + assetCount + '장)';
+  }
+  if (ST.stage === 'hub') {
+    renderCampaignHub();
+  }
+  closeVisualAssetUploaderModal();
+  showBotToast('✅ 로고·사진 ' + assetCount + '장을 이 캠페인에 안전하게 저장했어요!');
+  return { ok: true, fileId: targetFileId, visualAssetCount: assetCount, cloudResult: cloudRes, master: finalMaster };
+}
+
 function openV90PersuasionTurn(turnNum, opts) {
   opts = opts || {};
-  const n = Math.max(1, Math.min(4, Number(turnNum) || 2));
+  const maxTurn = isPaidMemberVisualStepFlow() ? 5 : 4;
+  const n = Math.max(1, Math.min(maxTurn, Number(turnNum) || 2));
 
   if (LIVE_PROG_CTRL.transitionTimer) {
     clearTimeout(LIVE_PROG_CTRL.transitionTimer);
@@ -37375,6 +38394,10 @@ function openV90PersuasionTurn(turnNum, opts) {
   }
   if (n === 3) {
     renderStep3FormAndHappyCallCard();
+    return;
+  }
+  if (n === 5 && isPaidMemberVisualStepFlow()) {
+    renderStep5VisualUploadCard();
     return;
   }
   renderStep4KakaoSeriesCard();
@@ -37535,6 +38558,7 @@ function mergeLocalDraftsIntoHubCampaigns(serverItems) {
       displayStatus: '전문가 세팅 중',
       driveUrl: sub.driveUrl || '',
       proposalUrl: sub.proposalUrl || '',
+      visualAssetCount: Number(sub.visualAssetCount || 0) || 0,
       createdAt: sub.createdAt || ''
     });
   });
@@ -37569,6 +38593,13 @@ function openStrategicBlueprintView(master, opts) {
   ST.lastGeneratedCampaign = master;
   ST.pendingV94Master = master;
   ST.pendingV94CoreCtx = coreCtx;
+
+  // V10.5-3 과제 1: 설계도 진입 즉시 백그라운드 Apps Script 사전 워밍업 + 시드 페이로드 선조립 준비
+  warmupAppsScriptProxy();
+  try {
+    ensureActiveClientDraftId();
+    ST.prebuiltSubmissionSeed = master;
+  } catch (eSeed) {}
 
   if (!o.skipResave) {
     saveV104LocalBlueprintDraft(master, coreCtx);
@@ -37810,6 +38841,11 @@ function openKakaoChannelLinkGate(opts) {
   const submitBtn = $('#btn-submit-linked-expert-request');
   if (submitBtn) submitBtn.disabled = false;
   modal.hidden = false;
+  // V10.5-3 과제 1: 채널 게이트 진입 시에도 Apps Script 워밍업 + 시드 선조립 보장
+  warmupAppsScriptProxy();
+  if (!ST.prebuiltSubmissionSeed && !ST.pendingV94Master) {
+    try { prebuildSubmissionSeedPayload(); } catch (ePreGate) {}
+  }
   if (o.slotStatus && typeof renderDailySlotBadgeAndPanel === 'function') {
     renderDailySlotBadgeAndPanel(o.slotStatus);
   } else if (typeof refreshDailyFreeSlotStatus === 'function') {
@@ -37934,19 +38970,21 @@ async function submitLinkedExpertRequest() {
     motion: 'plane',
     icon: '🚀',
     context: 'submit',
-    startPct: 36
+    startPct: 15
   });
 
-  // 맛보기/설계도 단계에서 이미 생성된 시안(master)이 있으면 중복 AI 과금/재호출 없이 그대로 제출!
-  let master = ST.pendingV94Master || ST.lastGeneratedCampaign || (ST.selfEdit && ST.selfEdit.campaign) || null;
+  // V10.5-3 과제 1: 제출 클릭 시 동기 LLM(TOSS.callAI) 호출 0건 — 백그라운드 선조립 시드 페이로드 즉시 사용!
+  let master = ST.prebuiltSubmissionSeed || ST.pendingV94Master || ST.lastGeneratedCampaign || (ST.selfEdit && ST.selfEdit.campaign) || null;
   if (!master || typeof master !== 'object') {
-    master = enrichMasterPhotoPayload(Consult.assembleCampaign(null, buildV91GenerationContext(coreCtx)));
+    master = prebuildSubmissionSeedPayload(coreCtx);
   }
   master.campaign_core_context = coreCtx;
   if (!master.meta || typeof master.meta !== 'object') master.meta = {};
   master.meta.campaign_core_context = coreCtx;
   master.handoff_status = 'expert_pending';
   master.meta.handoff_status = 'expert_pending';
+  master.meta.clientDraftId = ensureActiveClientDraftId();
+  master.clientDraftId = master.meta.clientDraftId;
 
   const res = await finalizeV94ExpertPendingSubmission(master, coreCtx, {
     fromChannelLinkGate: true,
@@ -38221,6 +39259,10 @@ function normalizeV94SubmissionPayload(master, coreCtx) {
   if (Engine && typeof Engine.syncAdmin5TabsWithLegacyPayload === 'function') {
     Engine.syncAdmin5TabsWithLegacyPayload(m);
   }
+  // V10.5-3 과제 4: 4슬롯 로고·사진 비주얼 자산이 있으면 조종석 호환 필드에 정밀 매핑!
+  if (Consult && typeof Consult.applyVisualAssetsToMasterPayload === 'function' && countActiveVisualSlots(ST.v105VisualSlots) > 0) {
+    Consult.applyVisualAssetsToMasterPayload(m, ST.v105VisualSlots);
+  }
 
   // V10.4 과제 5: 로그인 세션의 파트너/채널 식별자(partnerName)와 인터뷰 브랜드명(brandName) 분리 보존
   const sessionPartnerName = String(
@@ -38406,6 +39448,8 @@ function normalizeV94SubmissionPayload(master, coreCtx) {
       if (!Array.isArray(arr)) return;
       draftObj.tab1_landing[listKey] = arr.map(item => {
         if (!item || typeof item !== 'object') return item;
+        // V10.5-3 4슬롯 압축 이미지는 조종석 must_use_images에서 즉시 로드되도록 보존하고, 레거시 대용량 중복 사본만 경량 중복 제거
+        if (item.slot_role) return item;
         if (typeof item.dataUrl === 'string' && item.dataUrl.indexOf('data:image/') === 0 && item.dataUrl.length > 10000) {
           if (seenLargeImages.has(item.dataUrl)) {
             return Object.assign({}, item, { dataUrl: '', deduplicated_in_brand_assets: true });
@@ -38494,6 +39538,11 @@ function openExpertHandoffCompleteScreen(master, cloudResult) {
   // 내 캠페인 허브 목록 & 로컬 히스토리에 실제 fileId와 expert_pending 상태로 즉시 반영
   if (!Array.isArray(ST.hub.campaigns)) ST.hub.campaigns = [];
   const existingIdx = ST.hub.campaigns.findIndex(x => x && String(x.fileId) === fileId);
+  const activeVisualCount = Math.max(
+    Number((cloudResult && cloudResult.visualAssetCount) || 0) || 0,
+    Number((master.meta && master.meta.visual_asset_count) || 0) || 0,
+    countActiveVisualSlots(ST.v105VisualSlots)
+  );
   const hubEntry = {
     fileId: fileId,
     title: campTitle,
@@ -38502,6 +39551,7 @@ function openExpertHandoffCompleteScreen(master, cloudResult) {
     handoff_status: 'expert_pending',
     settingStatus: '전문가세팅중',
     settingConfirmed: false,
+    visualAssetCount: activeVisualCount,
     driveUrl: (cloudResult && cloudResult.driveUrl) || '',
     proposalUrl: (cloudResult && cloudResult.proposalUrl) || '',
     createdAt: (cloudResult && cloudResult.createdAt) || new Date().toISOString()
@@ -38516,6 +39566,8 @@ function openExpertHandoffCompleteScreen(master, cloudResult) {
     channelName: channelLabel,
     handoff_status: 'expert_pending',
     cloudSaved: !isMockLocal,
+    visualAssetCount: activeVisualCount,
+    visualAssets: activeVisualCount > 0 ? Object.assign({}, ST.v105VisualSlots) : null,
     driveUrl: hubEntry.driveUrl,
     proposalUrl: hubEntry.proposalUrl,
     createdAt: hubEntry.createdAt
@@ -38569,9 +39621,23 @@ function openExpertHandoffCompleteScreen(master, cloudResult) {
               '<span class="ib-handoff-compact-v" id="ib-handoff-receipt-badge">✅ <code class="ib-handoff-receipt-code" id="ib-handoff-file-id">' + esc(fileId) + '</code></span>' +
             '</div>' +
           '</div>' +
+          '<div class="ib-post-submit-visual-card" id="ib-post-submit-visual-card">' +
+            '<div class="ib-post-visual-top">' +
+              '<span class="ib-post-visual-title">📸 세팅 완성도를 높이는 로고·사진 등록 (선택)</span>' +
+              '<span class="ib-post-visual-done-badge" id="ib-post-submit-visual-badge"' + (activeVisualCount > 0 ? '' : ' hidden') + '>' + (activeVisualCount > 0 ? ('✓ 로고·사진 ' + activeVisualCount + '장 전달 완료') : '') + '</span>' +
+            '</div>' +
+            '<button type="button" class="ib-post-visual-btn" id="btn-open-post-submit-visual-modal">' + (activeVisualCount > 0 ? ('로고·사진 추가·변경하기 (' + activeVisualCount + '장)') : '로고·사진 지금 올리기') + '</button>' +
+          '</div>' +
           '<button type="button" class="ib-v90-btn-primary" id="btn-handoff-to-hub">확인 (내 캠페인 목록)</button>' +
         '</div>' +
       '</div>';
+
+    const postVisualBtn = $('#btn-open-post-submit-visual-modal');
+    if (postVisualBtn) {
+      postVisualBtn.onclick = () => {
+        openVisualAssetUploaderModal({ fileId: fileId, source: 'post_submit' });
+      };
+    }
 
     const hubBtn = $('#btn-handoff-to-hub');
     if (hubBtn) {
@@ -38632,30 +39698,55 @@ async function finalizeV94ExpertPendingSubmission(master, coreCtx, opts) {
   updateLoadingOverlayText('전담 전문가에게 전달 중이에요', {
     motion: 'plane',
     icon: '🚀',
-    pct: 78,
     context: 'submit'
   });
 
   const activeV10PlanTier = (typeof resolveCurrentV10PlanTier === 'function') ? resolveCurrentV10PlanTier() : 'general';
   const activePaidOrderId = String((o && o.paidOrderId) || ST.paidOrderId || '').trim();
+  const activeClientDraftId = String(
+    (o && o.clientDraftId) ||
+    (finalMaster.meta && finalMaster.meta.clientDraftId) ||
+    ensureActiveClientDraftId()
+  ).trim();
+  const activeQueueLane = String((o && o.queueLane) || '').trim();
+  finalMaster.clientDraftId = activeClientDraftId;
+  if (!finalMaster.meta) finalMaster.meta = {};
+  finalMaster.meta.clientDraftId = activeClientDraftId;
+  if (!finalMaster._SYS_META || typeof finalMaster._SYS_META !== 'object') finalMaster._SYS_META = {};
+  finalMaster._SYS_META.clientDraftId = activeClientDraftId;
+  cloudMaster.clientDraftId = activeClientDraftId;
+  if (!cloudMaster.meta) cloudMaster.meta = {};
+  cloudMaster.meta.clientDraftId = activeClientDraftId;
+  if (!cloudMaster._SYS_META || typeof cloudMaster._SYS_META !== 'object') cloudMaster._SYS_META = {};
+  cloudMaster._SYS_META.clientDraftId = activeClientDraftId;
+  if (activeQueueLane) {
+    finalMaster.queueLane = activeQueueLane;
+    finalMaster.meta.queueLane = activeQueueLane;
+    cloudMaster.queueLane = activeQueueLane;
+    cloudMaster.meta.queueLane = activeQueueLane;
+  }
   if (activePaidOrderId) {
     finalMaster.paidOrderId = activePaidOrderId;
-    if (!finalMaster.meta) finalMaster.meta = {};
     finalMaster.meta.paidOrderId = activePaidOrderId;
     cloudMaster.paidOrderId = activePaidOrderId;
-    if (!cloudMaster.meta) cloudMaster.meta = {};
     cloudMaster.meta.paidOrderId = activePaidOrderId;
   }
   finalMaster.v10PlanTier = activeV10PlanTier;
-  if (!finalMaster.meta) finalMaster.meta = {};
   finalMaster.meta.v10PlanTier = activeV10PlanTier;
   cloudMaster.v10PlanTier = activeV10PlanTier;
-  if (!cloudMaster.meta) cloudMaster.meta = {};
   cloudMaster.meta.v10PlanTier = activeV10PlanTier;
 
   let cloudResult = null;
   try {
     cloudResult = await Toss.submitCampaign(proxyUrl, {
+      clientDraftId: activeClientDraftId,
+      queueLane: activeQueueLane,
+      visualAssetCount: countActiveVisualSlots(ST.v105VisualSlots),
+      timeoutMs: (o && o.timeoutMs) || 35000,
+      retryDelayMs: (o && o.retryDelayMs !== undefined) ? o.retryDelayMs : 1200,
+      onAutoRetry: () => {
+        setLoadingSubmitRetryStatus(true);
+      },
       userToken: metaSummary.sessionToken || ST.userToken || ST.partnerToken || '',
       partnerToken: ST.partnerToken || metaSummary.sessionToken || ST.userToken || '',
       sessionToken: metaSummary.sessionToken || ST.userToken || '',
@@ -38753,6 +39844,8 @@ async function finalizeV94ExpertPendingSubmission(master, coreCtx, opts) {
   ST.lastSubmitResult = cloudResult;
   ST.selfEdit.fileId = returnedFileId;
   ST.pendingV94Master = null;
+  ST.prebuiltSubmissionSeed = null;
+  ST.activeClientDraftId = '';
   Engine.saveBridgeCampaign(finalMaster);
 
   const resolvedTier = normalizeTier(
@@ -38828,6 +39921,9 @@ async function completeV90PersuasionAndOpenPreview(opts) {
   const coreCtx = buildCurrentCampaignCoreContext();
   ST.campaignCoreContext = coreCtx;
   ST.lastGeneratedCampaign = null;
+  if (options.skipVisuals === true) {
+    ST.v105VisualSlots = { brand_logo: null, hero_cover: null, field_case: null, profile_photo: null };
+  }
 
   // 기존 5대 답변 & 시리즈 데이터와 무손실 동기화
   ST.answers[1] = ST.answers[1] || [coreCtx.lead_magnet, coreCtx.core_offer && coreCtx.core_offer.name].filter(Boolean).join(' · ');
@@ -38857,42 +39953,15 @@ async function completeV90PersuasionAndOpenPreview(opts) {
     ST.answers[5] = buildScheduledSummaryString();
   }
 
-  const canRunLiveParallel = !!(
-    Consult &&
-    typeof Consult.generateHighConvertingCampaignParallel === 'function' &&
-    typeof Consult.hasAiAvailable === 'function' &&
-    Consult.hasAiAvailable({ mode: getAiMode(), proxyUrl: getProxyUrl() }) &&
-    !(Engine && typeof Engine.isLiveAiBlockedForTest === 'function' && Engine.isLiveAiBlockedForTest())
-  );
-
-  // V10.4/V10.5-2: 미연동/무료 고객 및 운영자 가망고객 시선(기본)은 참석·반응 분기 72h 클로징 전략 설계도로 직행!
-  // 이미 채널이 연동된 유료 멤버십(membership_monthly/membership_annual) 또는 운영자 유료회원 시선 / 명시적 forceDirectSubmit은 즉시 패스트트랙 세팅 접수!
+  // V10.5-3 과제 1: 설계도 진입 및 최종 제출 단계에서 느린 동기 LLM(TOSS.callAI) 호출 완전 제거!
+  // 결정론적 시드 페이로드를 즉시 선조립하여 초고속으로 화면 전환 및 submit_campaign 전송
   const curV10TierDone = (typeof resolveCurrentV10PlanTier === 'function') ? resolveCurrentV10PlanTier() : 'general';
   const isOpLeadViewDone = isUnlimitedOperatorQuota(ST.quota) && ST.operatorViewMode !== 'paid';
   const isOpPaidViewDone = isUnlimitedOperatorQuota(ST.quota) && ST.operatorViewMode === 'paid';
   const isAlreadyLinkedPaidMember = !isOpLeadViewDone && (isOpPaidViewDone || ((curV10TierDone === 'membership_monthly' || curV10TierDone === 'membership_annual') && (isKakaoChannelLinked() || !!(ST.user && ST.user.channelLinked))));
   const shouldOpenStrategicBlueprint = (isOpLeadViewDone || (!isKakaoChannelLinked() && !isAlreadyLinkedPaidMember)) && options.forceDirectSubmit !== true;
   if (shouldOpenStrategicBlueprint) {
-    if (canRunLiveParallel) {
-      showLoadingOverlay('맞춤 자동 매출 전략 설계도를 정리 중이에요', {
-        subject: ST.brandName || ST.subIndustry || '',
-        motion: 'plane',
-        icon: '🎯',
-        context: 'submit',
-        startPct: 28
-      });
-    }
-    let bpMaster = null;
-    if (canRunLiveParallel) {
-      try {
-        bpMaster = await generateV91CampaignParallel();
-      } catch (genErr) {
-        bpMaster = enrichMasterPhotoPayload(Consult.assembleCampaign(null, buildV91GenerationContext(coreCtx)));
-      }
-      hideLoadingOverlay(true);
-    } else {
-      bpMaster = enrichMasterPhotoPayload(Consult.assembleCampaign(null, buildV91GenerationContext(coreCtx)));
-    }
+    const bpMaster = prebuildSubmissionSeedPayload(coreCtx);
     bpMaster.campaign_core_context = coreCtx;
     if (!bpMaster.meta || typeof bpMaster.meta !== 'object') bpMaster.meta = {};
     bpMaster.meta.campaign_core_context = coreCtx;
@@ -38906,33 +39975,26 @@ async function completeV90PersuasionAndOpenPreview(opts) {
     return { ok: true, mode: 'strategic_blueprint', master: bpMaster };
   }
 
-  // 이미 채널 연동이 완료되었거나 명시적 즉시 의뢰 모드: 바로 관제탑(submit_campaign)으로 직결
+  // 이미 채널 연동이 완료되었거나 유료 패스트트랙 / 명시적 즉시 의뢰 모드: 동기 LLM 호출 0건으로 바로 관제탑(submit_campaign) 직결!
   const isExplicitLocalMock = !!(
     typeof window !== 'undefined' && window.__GMT_TEST_MOCK_SUBMIT === true
   );
 
-  if (canRunLiveParallel || !isExplicitLocalMock) {
+  if (!isExplicitLocalMock) {
     showLoadingOverlay('전담 전문가에게 전달 중이에요', {
       subject: ST.brandName || ST.subIndustry || '',
       motion: 'plane',
       icon: '🚀',
       context: 'submit',
-      startPct: 24
+      startPct: 15
     });
   }
 
-  let master = null;
-  if (canRunLiveParallel) {
-    try {
-      master = await generateV91CampaignParallel();
-    } catch (genErr) {
-      master = enrichMasterPhotoPayload(Consult.assembleCampaign(null, buildV91GenerationContext(coreCtx)));
-    }
-  } else {
-    master = enrichMasterPhotoPayload(Consult.assembleCampaign(null, buildV91GenerationContext(coreCtx)));
-  }
-
-  return finalizeV94ExpertPendingSubmission(master, coreCtx);
+  const master = prebuildSubmissionSeedPayload(coreCtx);
+  return finalizeV94ExpertPendingSubmission(master, coreCtx, {
+    queueLane: options.queueLane || (isAlreadyLinkedPaidMember ? 'fast_track' : ''),
+    paidOrderId: options.paidOrderId || ''
+  });
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -39798,6 +40860,15 @@ window.BOT = {
   renderStage5SummaryCard,
   setOperatorViewMode,
   syncOperatorViewToggle,
+  isPaidMemberVisualStepFlow,
+  prebuildSubmissionSeedPayload,
+  warmupAppsScriptProxy,
+  compressVisualSlotImage,
+  renderStep5VisualUploadCard,
+  reusePrevVisualAssets,
+  openVisualAssetUploaderModal,
+  closeVisualAssetUploaderModal,
+  saveVisualAssetsToCampaign,
   resetActiveStageScrollTop,
   renderStage4BrandAssets,
   parseHexColorInput,

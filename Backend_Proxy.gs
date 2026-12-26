@@ -1595,6 +1595,10 @@ function parseControlRow_(rowArr, schema, rowNum) {
     brandName: cellToCleanString_(meta.brandName || ""),
     channelSearchId: cellToCleanString_(meta.channelSearchId || ""),
     applicantPhone: cellToCleanString_(meta.applicantPhone || ""),
+    clientDraftId: cellToCleanString_(meta.clientDraftId || ""),
+    visualAssetCount: (typeof meta.visualAssetCount === "number" && Number.isFinite(meta.visualAssetCount))
+      ? Math.max(0, Math.floor(meta.visualAssetCount))
+      : 0,
     rawMeta: meta,
     _rawKakaoNicknameCell: cellToCleanString_(m.kakaoNickname !== -1 ? readCellByMap_(rowArr, m.kakaoNickname) : "")
   };
@@ -1709,6 +1713,12 @@ function buildSysMetaJson_(rec) {
   }
   if (rec.applicantPhone) {
     metaObj.applicantPhone = String(rec.applicantPhone).slice(0, 40);
+  }
+  if (rec.clientDraftId) {
+    metaObj.clientDraftId = String(rec.clientDraftId).slice(0, 100);
+  }
+  if (typeof rec.visualAssetCount === "number" && Number.isFinite(rec.visualAssetCount) && rec.visualAssetCount > 0) {
+    metaObj.visualAssetCount = Math.max(0, Math.floor(rec.visualAssetCount));
   }
   if (typeof rec.legacyMonthlyBonus === "number" && Number.isFinite(rec.legacyMonthlyBonus)) {
     metaObj.legacyMonthlyBonus = Math.max(0, Math.floor(rec.legacyMonthlyBonus));
@@ -6598,6 +6608,170 @@ function formatTrackSummaryForAlert_(coreCtx, fallbackText) {
   return parts.length ? parts.join(" / ") : (fallbackText || "-");
 }
 
+function countVisualAssetsInPayloadServer_(payload) {
+  if (!payload || typeof payload !== "object") return 0;
+  var meta = (payload.meta && typeof payload.meta === "object") ? payload.meta : {};
+  if (typeof meta.visual_asset_count === "number" && Number.isFinite(meta.visual_asset_count) && meta.visual_asset_count >= 0) {
+    return Math.floor(meta.visual_asset_count);
+  }
+  var count = 0;
+  var hasLogo = !!(
+    (payload.brand && (payload.brand.logo_url || payload.brand.logo)) ||
+    (payload.brand_assets && payload.brand_assets.logo_base64)
+  );
+  if (hasLogo) count += 1;
+  var mustList = Array.isArray(payload.must_use)
+    ? payload.must_use
+    : ((payload.tabs_5_drafts && payload.tabs_5_drafts.tab1_landing && Array.isArray(payload.tabs_5_drafts.tab1_landing.must_use_images))
+      ? payload.tabs_5_drafts.tab1_landing.must_use_images
+      : []);
+  for (var i = 0; i < mustList.length; i++) {
+    var it = mustList[i];
+    if (it && (it.data_url || it.image_url || it.dataUrl || it.src)) {
+      count += 1;
+    }
+  }
+  return count;
+}
+
+function mergeVisualAssetsIntoCampaignJsonServer_(existingObj, incomingObj, fileId, tsShort) {
+  var base = (existingObj && typeof existingObj === "object") ? existingObj : {};
+  var inc = (incomingObj && typeof incomingObj === "object") ? incomingObj : {};
+  if (!base.meta || typeof base.meta !== "object") base.meta = {};
+  base.meta.file_id = fileId;
+  base.meta.cloud_saved_at = tsShort;
+  base.meta.visual_assets_updated_at = tsShort;
+  if (inc.meta && typeof inc.meta === "object") {
+    if (inc.meta.visual_asset_count !== undefined) base.meta.visual_asset_count = inc.meta.visual_asset_count;
+    if (inc.meta.visual_assets_meta) base.meta.visual_assets_meta = inc.meta.visual_assets_meta;
+    if (inc.meta.clientDraftId) base.meta.clientDraftId = inc.meta.clientDraftId;
+  }
+  if (inc.brand && typeof inc.brand === "object") {
+    base.brand = base.brand && typeof base.brand === "object" ? base.brand : {};
+    var bKeys = Object.keys(inc.brand);
+    for (var bi = 0; bi < bKeys.length; bi++) {
+      base.brand[bKeys[bi]] = inc.brand[bKeys[bi]];
+    }
+  }
+  if (inc.brand_assets && typeof inc.brand_assets === "object") {
+    base.brand_assets = base.brand_assets && typeof base.brand_assets === "object" ? base.brand_assets : {};
+    var baKeys = Object.keys(inc.brand_assets);
+    for (var bai = 0; bai < baKeys.length; bai++) {
+      base.brand_assets[baKeys[bai]] = inc.brand_assets[baKeys[bai]];
+    }
+  }
+  if (Array.isArray(inc.must_use)) {
+    base.must_use = inc.must_use;
+  }
+  if (inc.tabs_5_drafts && inc.tabs_5_drafts.tab1_landing) {
+    if (!base.tabs_5_drafts || typeof base.tabs_5_drafts !== "object") base.tabs_5_drafts = {};
+    if (!base.tabs_5_drafts.tab1_landing || typeof base.tabs_5_drafts.tab1_landing !== "object") base.tabs_5_drafts.tab1_landing = {};
+    if (Array.isArray(inc.tabs_5_drafts.tab1_landing.must_use_images)) {
+      base.tabs_5_drafts.tab1_landing.must_use_images = inc.tabs_5_drafts.tab1_landing.must_use_images;
+    }
+    if (inc.tabs_5_drafts.tab1_landing.profile_photo_mode) {
+      base.tabs_5_drafts.tab1_landing.profile_photo_mode = inc.tabs_5_drafts.tab1_landing.profile_photo_mode;
+    }
+  }
+  if (inc.tab1_basic_settings && inc.tab1_basic_settings.thumbnail_500x280) {
+    if (!base.tab1_basic_settings || typeof base.tab1_basic_settings !== "object") base.tab1_basic_settings = {};
+    if (!base.tab1_basic_settings.thumbnail_500x280 || typeof base.tab1_basic_settings.thumbnail_500x280 !== "object") {
+      base.tab1_basic_settings.thumbnail_500x280 = {};
+    }
+    var incTh = inc.tab1_basic_settings.thumbnail_500x280;
+    var thKeys = ["visual_image", "visual_source", "must_use_protected", "show_visual", "image_url"];
+    for (var ti = 0; ti < thKeys.length; ti++) {
+      if (incTh[thKeys[ti]] !== undefined) base.tab1_basic_settings.thumbnail_500x280[thKeys[ti]] = incTh[thKeys[ti]];
+    }
+  }
+  if (inc.tab1_landing && typeof inc.tab1_landing === "object") {
+    if (!base.tab1_landing || typeof base.tab1_landing !== "object") base.tab1_landing = {};
+    if (inc.tab1_landing.hero && inc.tab1_landing.hero.visual) {
+      if (!base.tab1_landing.hero || typeof base.tab1_landing.hero !== "object") base.tab1_landing.hero = {};
+      base.tab1_landing.hero.visual = inc.tab1_landing.hero.visual;
+    }
+    if (inc.tab1_landing.section3_solution && inc.tab1_landing.section3_solution.visual) {
+      if (!base.tab1_landing.section3_solution || typeof base.tab1_landing.section3_solution !== "object") base.tab1_landing.section3_solution = {};
+      base.tab1_landing.section3_solution.visual = inc.tab1_landing.section3_solution.visual;
+    }
+    if (inc.tab1_landing.section4_trust && typeof inc.tab1_landing.section4_trust === "object") {
+      if (!base.tab1_landing.section4_trust || typeof base.tab1_landing.section4_trust !== "object") base.tab1_landing.section4_trust = {};
+      if (inc.tab1_landing.section4_trust.visual) base.tab1_landing.section4_trust.visual = inc.tab1_landing.section4_trust.visual;
+      if (inc.tab1_landing.section4_trust.profile) {
+        if (!base.tab1_landing.section4_trust.profile || typeof base.tab1_landing.section4_trust.profile !== "object") {
+          base.tab1_landing.section4_trust.profile = {};
+        }
+        if (inc.tab1_landing.section4_trust.profile.image_url !== undefined) {
+          base.tab1_landing.section4_trust.profile.image_url = inc.tab1_landing.section4_trust.profile.image_url;
+        }
+      }
+    }
+  }
+  if (inc.tab2_landing_content && Array.isArray(inc.tab2_landing_content.blocks_1000px)) {
+    if (!base.tab2_landing_content || typeof base.tab2_landing_content !== "object") base.tab2_landing_content = {};
+    if (!Array.isArray(base.tab2_landing_content.blocks_1000px) || !base.tab2_landing_content.blocks_1000px.length) {
+      base.tab2_landing_content.blocks_1000px = inc.tab2_landing_content.blocks_1000px;
+    } else {
+      for (var k = 0; k < inc.tab2_landing_content.blocks_1000px.length; k++) {
+        var ib = inc.tab2_landing_content.blocks_1000px[k];
+        var bb = base.tab2_landing_content.blocks_1000px[k];
+        if (!ib || !bb) continue;
+        if (ib.visual_image !== undefined) bb.visual_image = ib.visual_image;
+        if (ib.visual_source !== undefined) bb.visual_source = ib.visual_source;
+        if (ib.must_use_protected !== undefined) bb.must_use_protected = ib.must_use_protected;
+        if (ib.image_url !== undefined) bb.image_url = ib.image_url;
+        if (ib.visual !== undefined) bb.visual = ib.visual;
+        if (ib.layout) bb.layout = ib.layout;
+        if (ib.role !== undefined) bb.role = ib.role;
+        if (ib.no_people !== undefined) bb.no_people = ib.no_people;
+      }
+    }
+  }
+  if (inc.admin_5tabs && typeof inc.admin_5tabs === "object") {
+    if (!base.admin_5tabs || typeof base.admin_5tabs !== "object") {
+      base.admin_5tabs = inc.admin_5tabs;
+    } else {
+      if (inc.admin_5tabs.admin_tab1_basic && base.admin_5tabs.admin_tab1_basic) {
+        if (inc.admin_5tabs.admin_tab1_basic.brand_logo_url !== undefined) {
+          base.admin_5tabs.admin_tab1_basic.brand_logo_url = inc.admin_5tabs.admin_tab1_basic.brand_logo_url;
+        }
+        if (inc.admin_5tabs.admin_tab1_basic.thumbnail && inc.admin_5tabs.admin_tab1_basic.thumbnail.image_url !== undefined) {
+          if (!base.admin_5tabs.admin_tab1_basic.thumbnail) base.admin_5tabs.admin_tab1_basic.thumbnail = {};
+          base.admin_5tabs.admin_tab1_basic.thumbnail.image_url = inc.admin_5tabs.admin_tab1_basic.thumbnail.image_url;
+          if (inc.admin_5tabs.admin_tab1_basic.thumbnail.source !== undefined) {
+            base.admin_5tabs.admin_tab1_basic.thumbnail.source = inc.admin_5tabs.admin_tab1_basic.thumbnail.source;
+          }
+        }
+      }
+      if (inc.admin_5tabs.admin_tab2_content && Array.isArray(inc.admin_5tabs.admin_tab2_content.blocks) &&
+          base.admin_5tabs.admin_tab2_content && Array.isArray(base.admin_5tabs.admin_tab2_content.blocks)) {
+        for (var ai = 0; ai < inc.admin_5tabs.admin_tab2_content.blocks.length; ai++) {
+          var aib = inc.admin_5tabs.admin_tab2_content.blocks[ai];
+          var abb = base.admin_5tabs.admin_tab2_content.blocks[ai];
+          if (!aib || !abb) continue;
+          if (aib.image_url !== undefined) abb.image_url = aib.image_url;
+          if (aib.visual_image !== undefined) abb.visual_image = aib.visual_image;
+          if (aib.visual_source !== undefined) abb.visual_source = aib.visual_source;
+          if (aib.visual !== undefined) abb.visual = aib.visual;
+          if (aib.must_use_protected !== undefined) abb.must_use_protected = aib.must_use_protected;
+          if (aib.layout) abb.layout = aib.layout;
+        }
+      }
+    }
+  }
+  if (inc.campaign_core_context && typeof inc.campaign_core_context === "object") {
+    if (!base.campaign_core_context || typeof base.campaign_core_context !== "object") base.campaign_core_context = {};
+    if (inc.campaign_core_context.brand_logo_url !== undefined) {
+      base.campaign_core_context.brand_logo_url = inc.campaign_core_context.brand_logo_url;
+    }
+    if (inc.campaign_core_context.visual_assets_meta) {
+      base.campaign_core_context.visual_assets_meta = inc.campaign_core_context.visual_assets_meta;
+    }
+    base.meta.campaign_core_context = base.campaign_core_context;
+  }
+  return base;
+}
+
 function handleSubmitCampaign_(body, internalOpts) {
   var req = body || {};
   var payload = req.payload ? req.payload : req;
@@ -6698,7 +6872,23 @@ function handleSubmitCampaign_(body, internalOpts) {
   var queueLane = "standard";
   var paidOrderId = cellToCleanString_(req.paidOrderId || req.paid_order_id || payload.paidOrderId || meta.paidOrderId || "");
   var existingFileId = cellToCleanString_(req.fileId || req.existingFileId || payload.existingFileId || meta.existing_file_id || "");
+  var clientDraftId = cellToCleanString_(
+    req.clientDraftId || req.client_draft_id ||
+    payload.clientDraftId || payload.client_draft_id ||
+    (payload._SYS_META && payload._SYS_META.clientDraftId) ||
+    meta.clientDraftId || meta.client_draft_id || ""
+  );
+  var isVisualAssetUpdate = !!(
+    req.visualAssetUpdate === true ||
+    req.updateVisualAssetsOnly === true ||
+    req.mergeVisualAssets === true ||
+    meta.visual_asset_update === true
+  );
+  var incomingVisualCount = (typeof req.visualAssetCount === "number" && Number.isFinite(req.visualAssetCount))
+    ? Math.max(0, Math.floor(req.visualAssetCount))
+    : countVisualAssetsInPayloadServer_(payload);
   var dailySlotResult = null;
+  var todayDateKey = getCurrentDateKey_();
 
   try {
     var sheet = getOrInitControlSheet_();
@@ -6717,6 +6907,116 @@ function handleSubmitCampaign_(body, internalOpts) {
     var profileRec = (lookup && lookup.latestProfileRecord) ? lookup.latestProfileRecord : null;
     var emptySlotRec = (lookup && lookup.openEmptyFileRecord) ? lookup.openEmptyFileRecord : null;
     var emptySlotRowNum = (lookup && lookup.openEmptyFileRowNumber > 0) ? lookup.openEmptyFileRowNumber : -1;
+
+    // [V10.5-3] 기존 fileId 비주얼 자산 병합 업데이트 또는 당일 동일 clientDraftId 멱등성 가드 (중복 행 / 무료 슬롯 중복 차감 원천 차단)
+    var matchedExistingFound = null;
+    var matchedByClientDraft = false;
+    if (sheet && schema) {
+      if (existingFileId) {
+        matchedExistingFound = findCampaignRecordByFileId_(ss, sheet, existingFileId);
+      } else if (clientDraftId && !req.isCloneSubmit) {
+        var controlListIdem = readAllControlRecords_(sheet, schema, "CONTROL").records;
+        for (var ci = 0; ci < controlListIdem.length; ci++) {
+          var candRec = controlListIdem[ci];
+          if (!candRec || !candRec.fileId || candRec.clientDraftId !== clientDraftId) continue;
+          var candDatePrefix = String(candRec.originalCreatedAt || candRec.createdAt || "").slice(0, 10);
+          if (!candDatePrefix || candDatePrefix === todayDateKey) {
+            matchedExistingFound = { sheet: sheet, schema: schema, record: candRec };
+            matchedByClientDraft = true;
+            break;
+          }
+        }
+      }
+    }
+
+    if (matchedExistingFound && matchedExistingFound.record && matchedExistingFound.record.fileId) {
+      var existRec = matchedExistingFound.record;
+      var existSheet = matchedExistingFound.sheet;
+      var existSchema = matchedExistingFound.schema;
+      var matchedFid = String(existRec.fileId || "").trim();
+      var mergedDriveUrl = existRec.driveLink || ("https://drive.google.com/file/d/" + matchedFid + "/view");
+      var mergedProposalUrl = existRec.proposalUrl || buildProposalUrl_(matchedFid);
+
+      try {
+        var existDriveFile = DriveApp.getFileById(matchedFid);
+        if (existDriveFile) {
+          var existingJsonObj = null;
+          try {
+            var rawExistStr = existDriveFile.getBlob().getDataAsString();
+            if (rawExistStr) existingJsonObj = JSON.parse(rawExistStr);
+          } catch (parseExistErr) {
+            existingJsonObj = null;
+          }
+          var nextJsonObj = null;
+          if (isVisualAssetUpdate && existingJsonObj) {
+            nextJsonObj = mergeVisualAssetsIntoCampaignJsonServer_(existingJsonObj, payload, matchedFid, tsShort);
+          } else {
+            nextJsonObj = payload;
+            if (!nextJsonObj.meta || typeof nextJsonObj.meta !== "object") nextJsonObj.meta = {};
+            nextJsonObj.meta.file_id = matchedFid;
+            nextJsonObj.meta.cloud_saved_at = tsShort;
+            if (clientDraftId) {
+              nextJsonObj.meta.clientDraftId = clientDraftId;
+              if (!nextJsonObj._SYS_META || typeof nextJsonObj._SYS_META !== "object") nextJsonObj._SYS_META = {};
+              nextJsonObj._SYS_META.clientDraftId = clientDraftId;
+            }
+            if (existingJsonObj && Array.isArray(existingJsonObj.actor_history) && !Array.isArray(nextJsonObj.actor_history)) {
+              nextJsonObj.actor_history = existingJsonObj.actor_history;
+            }
+          }
+          existDriveFile.setContent(JSON.stringify(nextJsonObj, null, 2));
+          if (typeof existDriveFile.getUrl === "function") {
+            mergedDriveUrl = existDriveFile.getUrl() || mergedDriveUrl;
+          }
+        }
+      } catch (driveUpdateErr) {
+        Logger.log("[handleSubmitCampaign_ Existing File Update Warning] fileId=" + matchedFid + " / " + driveUpdateErr);
+      }
+
+      existRec.cloudSavedAt = tsShort;
+      if (clientDraftId) existRec.clientDraftId = clientDraftId;
+      if (isVisualAssetUpdate || incomingVisualCount > 0) {
+        existRec.visualAssetCount = incomingVisualCount;
+      }
+      var idemLog = isVisualAssetUpdate
+        ? ("로고·사진 비주얼 자산 병합 반영 (" + incomingVisualCount + "장 / fileId:" + matchedFid + ")")
+        : ("중복 제출 멱등 갱신 완료 (clientDraftId:" + clientDraftId + " / fileId:" + matchedFid + ")");
+      existRec.statusLog = appendLogEntry_(existRec.statusLog, idemLog);
+      if (existSheet && existSchema && existRec.rowNum > 0) {
+        existSheet.getRange(existRec.rowNum, 1, 1, existSchema.colCount).setValues([serializeControlRow_(existRec, existSchema)]);
+        enforceCompactControlTowerRow_(existSheet, existRec.rowNum);
+      }
+
+      var curDailyStatus = getDailyFreeConciergeSlotStatus_();
+      var existTier = existRec.plan || TIER_STARTER;
+      return {
+        ok: true,
+        fileId: matchedFid,
+        fileName: existRec.campaignTitle || matchedFid,
+        driveUrl: mergedDriveUrl,
+        proposalUrl: mergedProposalUrl,
+        createdAt: existRec.createdAt || tsDisplay,
+        updatedAt: tsDisplay,
+        tier: existTier,
+        plan: formatPlanDisplay_(existTier),
+        v10PlanTier: existRec.v10PlanTier || "general",
+        queueLane: existRec.queueLane || "welcome_daily_slot",
+        paidOrderId: existRec.paidOrderId || paidOrderId,
+        dailySlot: curDailyStatus,
+        role: existRec.role || ROLE_MASTER,
+        partnerName: existRec.partnerName || existRec.channelName || reqPartnerName,
+        channelName: existRec.channelName || reqChannelName,
+        brandName: existRec.brandName || existRec.channelName || reqBrandName,
+        channelSearchId: existRec.channelSearchId || reqChannelSearchId,
+        settingStatus: existRec.settingStatus || CONFIRM_REQUESTED,
+        handoff_status: existRec.handoffStatus || handoffStatus || "expert_pending",
+        idempotentReused: matchedByClientDraft,
+        visualMerged: isVisualAssetUpdate,
+        visualAssetCount: existRec.visualAssetCount || incomingVisualCount,
+        webhookNotified: false,
+        isPaid: isPaidTier_(existTier)
+      };
+    }
 
     var currentTotalUsed = lookup ? lookup.maxTotalUsed : 0;
     var currentMonthlyUsed = lookup ? lookup.latestMonthlyUsed : 0;
@@ -6871,6 +7171,12 @@ function handleSubmitCampaign_(body, internalOpts) {
       changedCount: 0
     });
     appendActorHistoryToCampaignJson_(payload, submitActorEntry, null);
+    if (clientDraftId) {
+      if (!payload.meta || typeof payload.meta !== "object") payload.meta = {};
+      payload.meta.clientDraftId = clientDraftId;
+      if (!payload._SYS_META || typeof payload._SYS_META !== "object") payload._SYS_META = {};
+      payload._SYS_META.clientDraftId = clientDraftId;
+    }
     var jsonStr = JSON.stringify(payload, null, 2);
     savedFile = folder.createFile(fileName, jsonStr, MimeType.PLAIN_TEXT);
     var fileId = savedFile.getId();
@@ -7003,6 +7309,8 @@ function handleSubmitCampaign_(body, internalOpts) {
         targetRec.brandName = reqBrandName || reqChannelName || resolvedChannelName;
         targetRec.channelSearchId = reqChannelSearchId;
         targetRec.applicantPhone = reqApplicantPhone || targetRec.phone;
+        targetRec.clientDraftId = clientDraftId;
+        targetRec.visualAssetCount = incomingVisualCount;
         var rawNextSettingStatus = (handoffStatus === "expert_pending")
           ? CONFIRM_REQUESTED
           : ((req.forceDraftReviewStatus === true || isPaidTier_(userTier)) ? CONFIRM_DRAFT_REVIEW : CONFIRM_UNCHECKED);
@@ -10317,6 +10625,7 @@ function handleListPartnerCampaigns_(req) {
       handoff_status: r.handoffStatus || "",
       v10PlanTier: r.v10PlanTier || "",
       queueLane: r.queueLane || "",
+      visualAssetCount: r.visualAssetCount || 0,
       industry: r.industry || "",
       authorName: authorName,
       authorRole: (resolvedCardActors.createdBy && resolvedCardActors.createdBy.actorRole) || authorRole,

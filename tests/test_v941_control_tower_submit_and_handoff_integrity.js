@@ -612,10 +612,9 @@ async function runSuite() {
     const firstPayload = firstSubmit ? firstSubmit.payload : null;
 
     assert(
-      chatCallsA.length === 2 &&
-      submitCallsA.length === 1 &&
-      submitCallsA[0].ts >= chatCallsA[chatCallsA.length - 1].ts,
-      'CDP ①-A: Parallel AI chat called 2x followed immediately by real Backend_Proxy POST action="submit_campaign" (step4_chats=' + chatCallsA.length + ', submits=' + submitCallsA.length + ')'
+      chatCallsA.length === 0 &&
+      submitCallsA.length === 1,
+      'CDP ①-A: Non-blocking V10.5-3 submit triggers 0 synchronous AI chat calls and immediately posts Backend_Proxy action="submit_campaign" (step4_chats=' + chatCallsA.length + ', submits=' + submitCallsA.length + ')'
     );
 
     const hasAllAdmin5 = !!(

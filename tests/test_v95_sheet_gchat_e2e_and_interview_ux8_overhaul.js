@@ -636,12 +636,12 @@ async function runSuite() {
   assert(!botHtml.includes(BANNED_NL) && !lbHtml.includes(BANNED_NL) && !engJs.includes(BANNED_NL) && !gsProxy.includes(BANNED_NL), 'Zero forbidden newsletter words across all files');
   assert(!/AIza[0-9A-Za-z_-]{30,}/.test(botHtml), 'Zero hardcoded Gemini API keys in public InterviewBot.html');
   assert(
-    botHtml.includes('engines/RagInterviewEngine.js?v=10.5.2') &&
+    botHtml.includes('engines/RagInterviewEngine.js?v=10.5.3') &&
     botHtml.includes('data/GomawartalkManual.js?v=10.4') &&
     botHtml.includes('data/AlimtalkTemplates.js?v=10.4') &&
     botHtml.includes('id="ib-header-version-tag"') &&
-    botHtml.includes('>v10.5-2</span>'),
-    'InterviewBot.html updates engine cache buster to ?v=10.5.2 & renders subtle header v10.5-2 badge'
+    botHtml.includes('>v10.5</span>'),
+    'InterviewBot.html updates engine cache buster to ?v=10.5.3 & renders subtle header v10.5 badge'
   );
   assert(
     lbHtml.includes('engines/RagInterviewEngine.js?v=10.4') &&
@@ -872,8 +872,11 @@ async function runSuite() {
       const step4HasAllEverydaySlots = !document.getElementById('ib-v90-logo-slot');
       const step4HasForbiddenJargon = /1단|3단|4단|기존 업로드 유지/.test(step4CollapsedText);
 
-      // Submit with 0 photos attached!
+      // Submit with 0 photos attached! (V10.5-3 paid mode opens Step 5 visual card -> click skip-photos button)
       document.getElementById('btn-ib-turn-d-finish').click();
+      await new Promise(r => setTimeout(r, 80));
+      const skipPhotosBtn = document.getElementById('btn-skip-photos-paid-fasttrack');
+      if (skipPhotosBtn) skipPhotosBtn.click();
 
       // Task 7: Check loading overlay flying plane animation (#ib-flying-plane-icon) while submitting!
       await new Promise(r => setTimeout(r, 60));
@@ -1063,8 +1066,8 @@ async function runSuite() {
       e2eRes.hubBtnText === '확인 (내 캠페인 목록)' &&
       e2eRes.hubBtnBottom <= 780 &&
       e2eRes.mobileScrollW <= 390 &&
-      e2eRes.headerVerTag.trim() === 'v10.5-2',
-      '⑧ One-screen #ib-expert-handoff-complete fits 390x780 (CTA bottom=' + Math.round(e2eRes.hubBtnBottom) + 'px <= 780, scrollW=' + e2eRes.mobileScrollW + ') & header shows v10.5-2'
+      e2eRes.headerVerTag.trim() === 'v10.5',
+      '⑧ One-screen #ib-expert-handoff-complete fits 390x780 (CTA bottom=' + Math.round(e2eRes.hubBtnBottom) + 'px <= 780, scrollW=' + e2eRes.mobileScrollW + ') & header shows v10.5'
     );
 
     // Also verify LandingBuilder.html Cockpit displays V9.5 & recognizes 운영자 tier

@@ -555,7 +555,7 @@ async function run() {
   assert(bpSrc.includes('models/gemini-3.8-flash'), 'Backend_Proxy.gs preserves default model gemini-3.8-flash');
   assert(lbSrc.includes('V10.4') && lbSrc.includes('?v=10.4') && !lbSrc.includes('?v=10.3'),
     'LandingBuilder.html carries V10.4 badges & ?v=10.4 cache busters');
-  assert(ibSrc.includes('>v10.5</span>') && ibSrc.includes('engines/RagInterviewEngine.js?v=10.5.3') && ibSrc.includes('&v=10.4') && !ibSrc.includes('?v=10.3') && !ibSrc.includes('&v=10.3'),
+  assert(ibSrc.includes('>v10.5.1</span>') && ibSrc.includes('engines/RagInterviewEngine.js?v=10.5.4') && ibSrc.includes('&v=10.4') && !ibSrc.includes('?v=10.3') && !ibSrc.includes('&v=10.3'),
     'InterviewBot.html carries v10.5 mini badge & ?v=10.5.3 engine cache buster');
   assert(prdSrc.includes('87. V10.4') && prdSrc.includes('NICE 본인인증') && prdSrc.includes('슬러그') && prdSrc.includes('토스페이먼츠'),
     'PRD.md Section 87 documents V10.4 and the legacy Partner Center deprecation / one-stop onboarding roadmap');

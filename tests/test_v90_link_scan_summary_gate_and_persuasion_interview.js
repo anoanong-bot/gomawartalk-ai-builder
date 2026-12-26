@@ -535,7 +535,7 @@ async function runCdpTests() {
       await new Promise(r => setTimeout(r, 120));
 
       // Submit blog link
-      await window.BOT.runBrainDumpAnalysis('https://blog.naver.com/policybiz/999');
+      await window.BOT.handleV105InitialCampaignInput('https://blog.naver.com/policybiz/999');
       await new Promise(r => setTimeout(r, 120));
 
       const gateEl = document.getElementById('ib-link-summary-gate');
@@ -543,7 +543,7 @@ async function runCdpTests() {
       const lockedBeforeConfirm = !!st.v90.linkSummaryGateLocked;
 
       // V10.4: Bottom chat directly refines summary card without leaving Step 1
-      await window.BOT.runBrainDumpAnalysis('2027 소상공인 정책자금 라이브 특강으로 진행할게요');
+      await window.BOT.handleV105InitialCampaignInput('2027 소상공인 정책자금 라이브 특강으로 진행할게요');
       const turnAWhileLocked = !!document.getElementById('ib-persuasion-turn-b');
 
       // Direct chat edit updates summary immediately
@@ -743,7 +743,7 @@ async function runCdpTests() {
       await new Promise(r => setTimeout(r, 100));
 
       // Submit locked Instagram URL -> isThinContent: true
-      await window.BOT.runBrainDumpAnalysis('https://www.instagram.com/p/LOCKED123/');
+      await window.BOT.handleV105InitialCampaignInput('https://www.instagram.com/p/LOCKED123/');
       await new Promise(r => setTimeout(r, 120));
 
       const fakeGateShown = !!document.getElementById('ib-link-summary-gate');

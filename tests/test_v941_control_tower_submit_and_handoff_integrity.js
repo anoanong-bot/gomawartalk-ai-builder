@@ -555,7 +555,7 @@ async function runSuite() {
       window.BOT.openPhaseABrainStage(true);
       await new Promise(r => setTimeout(r, 80));
 
-      await window.BOT.runBrainDumpAnalysis('https://cooltip.kr/guide');
+      await window.BOT.handleV105InitialCampaignInput('https://cooltip.kr/guide');
       await new Promise(r => setTimeout(r, 120));
       // V10.5-1 Step 1 (action + price + [다음 →]) -> Step 2 -> Step 3 -> Step 4
       document.querySelector('#ib-step2-action-grid [data-ib-action="consult_inquiry"]').click();
@@ -716,7 +716,7 @@ async function runSuite() {
       document.getElementById('consult-app').hidden = false;
       window.BOT.openPhaseABrainStage(true);
       await new Promise(r => setTimeout(r, 80));
-      await window.BOT.runBrainDumpAnalysis('https://failtest.kr');
+      await window.BOT.handleV105InitialCampaignInput('https://failtest.kr');
       await new Promise(r => setTimeout(r, 120));
       document.querySelector('#ib-step2-action-grid [data-ib-action="consult_inquiry"]').click();
       document.querySelector('#ib-turn-b-price-grid [data-ib-price="30~100만 원대"]').click();

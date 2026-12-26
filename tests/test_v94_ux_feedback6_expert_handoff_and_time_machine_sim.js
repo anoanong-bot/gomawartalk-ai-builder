@@ -470,7 +470,7 @@ async function runSuite() {
       window.BOT.openPhaseABrainStage(true);
       await new Promise(r => setTimeout(r, 100));
 
-      await window.BOT.runBrainDumpAnalysis('https://gomawartalk.com/workshop');
+      await window.BOT.handleV105InitialCampaignInput('https://gomawartalk.com/workshop');
       await new Promise(r => setTimeout(r, 100));
 
       // V10.5-1 Step 1 checks (action, price options, non-truncated offer textarea)

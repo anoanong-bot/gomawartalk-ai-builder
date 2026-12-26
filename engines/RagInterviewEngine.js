@@ -10203,7 +10203,7 @@
 
   /* ── [V10.5-1 과제 2] 링크 스캔 결과 상업 오퍼 유무 정밀 판별 (비상품 콘텐츠 vs 판매 상품·서비스) ── */
   var V105_NON_COMMERCIAL_CONTENT_RE = /(?:코미디|개그|예능|유머|패러디|브이로그|vlog|일상\s*(?:영상|브이로그|기록|공유)|추억|감성\s*(?:코미디|영상|브이로그)|리액션|먹방|쇼츠|shorts|밈|meme|웃긴|레전드|썰\s*풀|플레이리스트|asmr|게임\s*(?:실황|방송)|댓글\s*참여|채널\s*구독|입소문\s*확산|구독과\s*좋아요)/i;
-  var V105_EXPLICIT_COMMERCIAL_OFFER_RE = /(?:수강\s*신청|강의\s*(?:신청|모집|구매|등록)|특강\s*(?:신청|모집|안내)|설명회\s*(?:신청|모집)|컨설팅\s*(?:신청|문의|상담)|무료\s*진단|1\s*:\s*1\s*상담|상담\s*(?:신청|예약|문의)|방문\s*예약|예약\s*문의|진료\s*예약|시술\s*(?:예약|안내|이벤트)|구매\s*하기|판매\s*(?:중|가격|안내)|결제|견적\s*(?:문의|상담)|스마트스토어|쇼핑몰|브랜드\s*스토어|회원권|체험권|클래스\s*(?:모집|신청|등록)|프로그램\s*(?:모집|신청|등록)|패키지\s*(?:할인|구매|안내)|정기\s*배송|구독\s*플랜|매장\s*(?:방문|예약)|오프라인\s*매장|\d+\s*만\s*원)/i;
+  var V105_EXPLICIT_COMMERCIAL_OFFER_RE = /(?:수강\s*신청|강의\s*(?:신청|모집|구매|등록)|특강\s*(?:신청|모집|안내)|설명회\s*(?:신청|모집)|컨설팅\s*(?:신청|문의|상담)|무료\s*진단|1\s*:\s*1\s*상담|정밀\s*상담|상담\s*(?:신청|예약|문의)|방문\s*예약|체험\s*방문|사전\s*예약|예약\s*(?:주문|문의)|선물\s*세트|단골\s*재구매|재구매|진료\s*예약|시술\s*(?:예약|안내|이벤트)|구매\s*하기|판매\s*(?:중|가격|안내)|결제|견적\s*(?:문의|상담)|스마트스토어|쇼핑몰|브랜드\s*스토어|회원권|체험권|정규\s*등록|클래스\s*(?:모집|신청|등록)|프로그램\s*(?:모집|신청|등록)|패키지\s*(?:할인|구매|안내)|정기\s*배송|구독\s*플랜|매장\s*(?:방문|예약)|오프라인\s*매장|\d+\s*만\s*원)/i;
 
   CONSULT.detectCommercialOfferPresence = function (scanResult, summaryObj) {
     var sr = (scanResult && typeof scanResult === 'object') ? scanResult : {};
@@ -10235,10 +10235,13 @@
     if (WEBINAR_EVENT_RE.test(combined) && hasClearCommercialOffer) {
       recommendedAction = 'event_attendance';
       recommendedPriceBand = '무료·참여/모집';
+    } else if (/사전\s*예약|선물\s*세트|예약\s*주문|산지\s*직송|가정용|재구매/.test(combined) && hasClearCommercialOffer) {
+      recommendedAction = 'direct_purchase';
+      recommendedPriceBand = '1~10만 원대';
     } else if (NON_CORE_CARE_RE.test(combined) && hasClearCommercialOffer) {
       recommendedAction = 'revisit_referral';
       recommendedPriceBand = '1~10만 원대';
-    } else if (/매장|지점|방문|오프라인|치과|병원|한의원|피부과|클리닉|필라테스|스튜디오|공방|미용|카페/.test(combined) && hasClearCommercialOffer) {
+    } else if (/매장|지점|방문|오프라인|치과|병원|한의원|피부과|클리닉|필라테스|스튜디오|공방|미용|카페|PT|체형\s*교정/.test(combined) && hasClearCommercialOffer) {
       recommendedAction = 'store_visit';
       recommendedPriceBand = '10~30만 원대';
     } else if (DIRECT_OFFER_RE.test(combined) && hasClearCommercialOffer) {
@@ -10249,7 +10252,7 @@
       recommendedPriceBand = '30~100만 원대';
     }
 
-    if (/무료|참여\s*모집/.test(combined) && hasClearCommercialOffer && !/\d+\s*만\s*원/.test(combined)) {
+    if (/무료|참여\s*모집/.test(combined) && hasClearCommercialOffer && !/\d+\s*만\s*원|정규\s*등록|1\s*:\s*1\s*정밀\s*상담/.test(combined)) {
       recommendedPriceBand = '무료·참여/모집';
     } else if (/100\s*만\s*원\s*이상|고액|프리미엄\s*컨설팅|임플란트|법인/.test(combined) && hasClearCommercialOffer) {
       recommendedPriceBand = '100만 원 이상';
@@ -10262,8 +10265,8 @@
       recommended_action: recommendedAction,
       recommended_price_band: recommendedPriceBand,
       reason: hasClearCommercialOffer
-        ? '링크에서 실제 안내·판매 중인 상품 또는 상담·모집 오퍼가 확인되었습니다.'
-        : '링크가 정보·예능·일상 중심 콘텐츠로 파악되어 최종 판매·모집 목표를 먼저 확인합니다.'
+        ? '입력 내용에서 실제 안내·판매 중인 상품 또는 상담·모집 오퍼가 확인되었습니다.'
+        : '내용이 정보·예능·일상 중심으로 파악되어 최종 판매·모집 목표를 먼저 확인합니다.'
     });
   };
 
@@ -10279,16 +10282,29 @@
 
     var buildLocalSummary = function () {
       var industryTopic = '';
+      var cleanDirectLead = function (rawStr) {
+        return String(rawStr || '')
+          .replace(/^[^\s가-힣A-Za-z0-9]{1,3}\s+/, '')
+          .replace(/(?:고객에게|분들께|대상으로)\s*/g, '')
+          .replace(/\s*(?:받고|받으며|알리고|만들고|이어지게\s*하고|연결하고)\s*싶(?:어요|습니다|다)\.?$/g, '')
+          .replace(/\s*(?:하고\s*싶(?:어요|습니다|다)|원합니다|원해요)\.?$/g, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+      };
       if (title) {
-        industryTopic = v94CleanCompleteKoreanPhrase(title.replace(/\s*[-|:·]\s*(?:네이버\s*블로그|YouTube|유튜브|공식).*$/i, '').trim(), '맞춤 비즈니스 캠페인');
+        industryTopic = v94CleanCompleteKoreanPhrase(
+          cleanDirectLead(title.replace(/\s*[-|:·]\s*(?:네이버\s*블로그|YouTube|유튜브|공식).*$/i, '').trim()),
+          '맞춤 비즈니스 캠페인'
+        );
       } else if (desc) {
-        industryTopic = v94CleanCompleteKoreanPhrase(desc, '맞춤 비즈니스 캠페인');
+        industryTopic = v94CleanCompleteKoreanPhrase(cleanDirectLead(desc), '맞춤 비즈니스 캠페인');
       } else {
-        industryTopic = v94CleanCompleteKoreanPhrase(body.split(/[\n.!?]/)[0] || '맞춤 비즈니스 캠페인', '맞춤 비즈니스 캠페인');
+        var firstSentence = cleanDirectLead(body.split(/[\n.!?]/)[0] || '');
+        industryTopic = v94CleanCompleteKoreanPhrase(firstSentence || '맞춤 비즈니스 캠페인', '맞춤 비즈니스 캠페인');
       }
       var targetCustomer = '';
-      var tMatch = mergedText.match(/([가-힣A-Za-z0-9\s]{3,28}(?:사업자|대표님|원장님|소상공인|직장인|학부모|예비\s*창업자|초보자|고객님|수강생|환자분|신혼부부|자영업자|프리랜서|시청자|대중))/);
-      if (tMatch && tMatch[1]) {
+      var tMatch = mergedText.match(/([가-힣A-Za-z0-9\s]{2,28}(?:사업자|대표님|원장님|소상공인|직장인|학부모|부모님|예비\s*창업자|초보자|고객님|수강생|환자분|신혼부부|자영업자|프리랜서|시청자|대중|단골\s*고객|고객))/);
+      if (tMatch && tMatch[1] && tMatch[1].trim().length >= 3) {
         targetCustomer = tFirst(tMatch[1].replace(/\s+/g, ' ').trim(), 44);
       } else if (trackInfo.isNonCoreCare) {
         targetCustomer = '이미 서비스를 한 번 이용한 기존·동네 고객';

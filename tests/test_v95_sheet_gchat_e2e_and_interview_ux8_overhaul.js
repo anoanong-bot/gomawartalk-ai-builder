@@ -636,11 +636,11 @@ async function runSuite() {
   assert(!botHtml.includes(BANNED_NL) && !lbHtml.includes(BANNED_NL) && !engJs.includes(BANNED_NL) && !gsProxy.includes(BANNED_NL), 'Zero forbidden newsletter words across all files');
   assert(!/AIza[0-9A-Za-z_-]{30,}/.test(botHtml), 'Zero hardcoded Gemini API keys in public InterviewBot.html');
   assert(
-    botHtml.includes('engines/RagInterviewEngine.js?v=10.5.3') &&
+    botHtml.includes('engines/RagInterviewEngine.js?v=10.5.4') &&
     botHtml.includes('data/GomawartalkManual.js?v=10.4') &&
     botHtml.includes('data/AlimtalkTemplates.js?v=10.4') &&
     botHtml.includes('id="ib-header-version-tag"') &&
-    botHtml.includes('>v10.5</span>'),
+    botHtml.includes('>v10.5.1</span>'),
     'InterviewBot.html updates engine cache buster to ?v=10.5.3 & renders subtle header v10.5 badge'
   );
   assert(
@@ -773,7 +773,7 @@ async function runSuite() {
 
       // Task 3-A: Send URL -> MUST render #ib-live-progress-bubble within 50ms!
       const tUrlStart = performance.now();
-      const scanPromise = window.BOT.runBrainDumpAnalysis('https://gomawartalk.com/cooltip');
+      const scanPromise = window.BOT.handleV105InitialCampaignInput('https://gomawartalk.com/cooltip');
       await new Promise(r => setTimeout(r, 10));
       const tUrlCheck = performance.now() - tUrlStart;
       const urlProgBubble = document.getElementById('ib-live-progress-bubble');
@@ -1066,7 +1066,7 @@ async function runSuite() {
       e2eRes.hubBtnText === '확인 (내 캠페인 목록)' &&
       e2eRes.hubBtnBottom <= 780 &&
       e2eRes.mobileScrollW <= 390 &&
-      e2eRes.headerVerTag.trim() === 'v10.5',
+      e2eRes.headerVerTag.trim() === 'v10.5.1',
       '⑧ One-screen #ib-expert-handoff-complete fits 390x780 (CTA bottom=' + Math.round(e2eRes.hubBtnBottom) + 'px <= 780, scrollW=' + e2eRes.mobileScrollW + ') & header shows v10.5'
     );
 

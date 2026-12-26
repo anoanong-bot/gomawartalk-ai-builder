@@ -627,8 +627,8 @@ async function run() {
     'LandingBuilder.html carries V10.4 badges & ?v=10.4 cache busters'
   );
   assert(
-    botHtml.includes('id="ib-header-version-tag" aria-label="버전 10.5">v10.5</span>') &&
-    botHtml.includes('engines/RagInterviewEngine.js?v=10.5.3') &&
+    botHtml.includes('id="ib-header-version-tag" aria-label="버전 10.5.1">v10.5.1</span>') &&
+    botHtml.includes('engines/RagInterviewEngine.js?v=10.5.4') &&
     botHtml.includes('LandingBuilder.html?embed=partner_preview&landingOnly=1&v=10.4') &&
     botHtml.includes('LandingBuilder.html?embed=partner_preview&thumbOnly=1&v=10.4'),
     'InterviewBot.html carries v10.5 mini badge & ?v=10.5.3 engine cache buster'
@@ -1029,7 +1029,7 @@ async function run() {
       };
     })()`);
 
-    assert(botSimRes.verTag === 'v10.5', '④ Mobile InterviewBot.html displays mini badge v10.5');
+    assert(botSimRes.verTag === 'v10.5.1', '④ Mobile InterviewBot.html displays mini badge v10.5');
     assert(
       botSimRes.adapterBlockGen && botSimRes.adapterBlockGen.errorCode === 'ANNUAL_MEMBERSHIP_REQUIRED' &&
       botSimRes.adapterBlockMon && botSimRes.adapterBlockMon.errorCode === 'ANNUAL_MEMBERSHIP_REQUIRED',

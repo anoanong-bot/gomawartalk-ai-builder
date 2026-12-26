@@ -481,10 +481,10 @@ async function run() {
     'Zero honoree forbidden terms in InterviewBot.html');
   assert(!/AIzaSy[A-Za-z0-9_-]{20,}/.test(ibSrc) && !/AIzaSy[A-Za-z0-9_-]{20,}/.test(engSrc),
     'Zero hardcoded Gemini API keys in InterviewBot.html or RagInterviewEngine.js');
-  assert(ibSrc.includes('id="ib-header-version-tag" aria-label="버전 10.5">v10.5</span>'),
+  assert(ibSrc.includes('id="ib-header-version-tag" aria-label="버전 10.5.1">v10.5.1</span>'),
     'InterviewBot.html mini version badge updated to v10.5');
-  assert(ibSrc.includes('engines/RagInterviewEngine.js?v=10.5.3'),
-    'InterviewBot.html loads engines/RagInterviewEngine.js?v=10.5.3');
+  assert(ibSrc.includes('engines/RagInterviewEngine.js?v=10.5.4'),
+    'InterviewBot.html loads engines/RagInterviewEngine.js?v=10.5.4');
   assert(lbSrc.includes('<small>V10.4</small>'),
     'LandingBuilder.html remains 0-byte locked at V10.4');
 
@@ -786,7 +786,7 @@ async function run() {
       };
     })()`);
 
-    assert(prospectSetup.verTag === 'v10.5', 'Header renders official v10.5 badge (got: ' + prospectSetup.verTag + ')');
+    assert(prospectSetup.verTag === 'v10.5.1', 'Header renders official v10.5 badge (got: ' + prospectSetup.verTag + ')');
     assert(prospectSetup.noPhotoBeforeSubmit && prospectSetup.stageBp === 'blueprint' && prospectSetup.prebuiltReady,
       'Prospect flow reaches #stage-blueprint with 0 pre-submit photo hurdle and prebuilt submission seed ready');
 

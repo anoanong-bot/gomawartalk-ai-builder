@@ -243,10 +243,10 @@ async function run() {
     'Zero honoree forbidden terms in InterviewBot.html');
   assert(!/AIzaSy[A-Za-z0-9_-]{20,}/.test(ibSrc) && !/AIzaSy[A-Za-z0-9_-]{20,}/.test(engSrc),
     'Zero hardcoded Gemini API keys in InterviewBot.html or RagInterviewEngine.js');
-  assert(ibSrc.includes('id="ib-header-version-tag" aria-label="버전 10.5">v10.5</span>'),
+  assert(ibSrc.includes('id="ib-header-version-tag" aria-label="버전 10.5.1">v10.5.1</span>'),
     'InterviewBot.html mini version badge updated to v10.5');
-  assert(ibSrc.includes('engines/RagInterviewEngine.js?v=10.5.3'),
-    'InterviewBot.html loads engines/RagInterviewEngine.js?v=10.5.3');
+  assert(ibSrc.includes('engines/RagInterviewEngine.js?v=10.5.4'),
+    'InterviewBot.html loads engines/RagInterviewEngine.js?v=10.5.4');
   assert(lbSrc.includes('<small>V10.4</small>'),
     'LandingBuilder.html remains locked at V10.4');
 
@@ -566,7 +566,7 @@ async function run() {
         viewportW: window.innerWidth
       };
     `);
-    assert(initInfo.verTag === 'v10.5', 'Mobile 390x780 header version tag renders v10.5 (got: ' + initInfo.verTag + ')');
+    assert(initInfo.verTag === 'v10.5.1', 'Mobile 390x780 header version tag renders v10.5 (got: ' + initInfo.verTag + ')');
     assert(initInfo.viewportW === 390, 'Viewport width verified at 390px');
 
     // ── ③ Non-Commercial YouTube Comedy Scan -> Intelligent Reverse-Question Card ──

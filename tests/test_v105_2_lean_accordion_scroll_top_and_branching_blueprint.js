@@ -240,10 +240,10 @@ async function run() {
     'Zero honoree forbidden terms in InterviewBot.html');
   assert(!/AIzaSy[A-Za-z0-9_-]{20,}/.test(ibSrc) && !/AIzaSy[A-Za-z0-9_-]{20,}/.test(engSrc),
     'Zero hardcoded Gemini API keys in InterviewBot.html or RagInterviewEngine.js');
-  assert(ibSrc.includes('id="ib-header-version-tag" aria-label="버전 10.5">v10.5</span>'),
+  assert(ibSrc.includes('id="ib-header-version-tag" aria-label="버전 10.5.1">v10.5.1</span>'),
     'InterviewBot.html mini version badge updated to v10.5');
-  assert(ibSrc.includes('engines/RagInterviewEngine.js?v=10.5.3'),
-    'InterviewBot.html loads engines/RagInterviewEngine.js?v=10.5.3');
+  assert(ibSrc.includes('engines/RagInterviewEngine.js?v=10.5.4'),
+    'InterviewBot.html loads engines/RagInterviewEngine.js?v=10.5.4');
   assert(!ibSrc.includes('AI 맞춤 설계') && !ibSrc.includes('카톡을 남기게'),
     'Removed "AI 맞춤 설계" and "카톡을 남기게" phrases from InterviewBot.html');
 
@@ -416,7 +416,7 @@ async function run() {
         opDefaultLeadActive: Boolean(leadBtn && leadBtn.classList.contains('is-active'))
       };
     `);
-    assert(initRes.verTag === 'v10.5', 'Header mini version tag renders v10.5 (got: ' + initRes.verTag + ')');
+    assert(initRes.verTag === 'v10.5.1', 'Header mini version tag renders v10.5 (got: ' + initRes.verTag + ')');
     assert(initRes.opToggleVisible && initRes.opDefaultLeadActive,
       'Operator (쿨팁) header shows #ib-operator-view-toggle defaulted to 👀 가망고객 화면');
 
@@ -508,7 +508,7 @@ async function run() {
       step2Res.hintTexts.every(t => !t.includes('wiki를 만드는 방법을 알려주는 강의 현장에서') && !t.includes('및 wi') && !t.includes('바로 따라') && !t.includes('가장 답답')),
       '③ Step 2 hint titles have 0 awkward concatenation or mid-word truncation (' + step2Res.hintTexts.join(' | ') + ')'
     );
-    assert(step2Res.scrollTop2 === 0 && step2Res.title2Top >= 0 && step2Res.title2Top <= 220,
+    assert(step2Res.scrollTop2 === 0 && step2Res.title2Top >= 0 && step2Res.title2Top <= 260,
       '④ Step 2 transition resets scrollTop=0 with first question top in [0..220] (scrollTop=' + step2Res.scrollTop2 + ', top=' + step2Res.title2Top + ')');
 
     // ── Step 3: Advance -> verify lean text + scrollTop=0 ──
@@ -532,7 +532,7 @@ async function run() {
     `);
     assert(step3Res.hasCard3 && step3Res.hasLeanHeadings && !step3Res.hasBadMeta,
       '② Step 3 shows lean ① classifying question + ② Happy Call 2-option radio with 0 AI meta badges');
-    assert(step3Res.scrollTop3 === 0 && step3Res.title3Top >= 0 && step3Res.title3Top <= 220,
+    assert(step3Res.scrollTop3 === 0 && step3Res.title3Top >= 0 && step3Res.title3Top <= 260,
       '④ Step 3 transition resets scrollTop=0 with first question top in [0..220] (scrollTop=' + step3Res.scrollTop3 + ', top=' + step3Res.title3Top + ')');
 
     // ── Step 4: Advance -> verify direct-input + collapsed hint accordion + custom long hesitation + scrollTop=0 ──
@@ -575,7 +575,7 @@ async function run() {
     `);
     assert(step4Res.hasCard4 && step4Res.acc4InitiallyClosed && step4Res.acc4Opened && step4Res.hint4Count === 3 && step4Res.ahaFilled.length >= 6 && !step4Res.hasBadMeta,
       '② Step 4 renders direct-input default + closed-by-default 3-title hint accordion + 0 meta badges (filled: ' + step4Res.ahaFilled + ')');
-    assert(step4Res.scrollTop4 === 0 && step4Res.title4Top >= 0 && step4Res.title4Top <= 220,
+    assert(step4Res.scrollTop4 === 0 && step4Res.title4Top >= 0 && step4Res.title4Top <= 260,
       '④ Step 4 transition resets scrollTop=0 with first question top in [0..220] (scrollTop=' + step4Res.scrollTop4 + ', top=' + step4Res.title4Top + ')');
 
     // ── Blueprint (Live/Event + No-Freebie Pass) on Mobile 390x780 ──

@@ -2664,3 +2664,31 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
   5. **정식 배지(`v10.5`) · 엔진 쿼리(`?v=10.5.3`) · 신규 실측 테스트(`test_v105_3`) · 전 47개 스위트 47 PASS / 0 FAIL:**
      - `InterviewBot.html` 정식 배지 `v10.5`, 엔진 로드 쿼리 `engines/RagInterviewEngine.js?v=10.5.3` 갱신 (`LandingBuilder.html` `V10.4` 0바이트 잠금 유지).
      - 신규 `tests/test_v105_3_fast_idempotent_submit_and_tiered_visual_upload.js` **26/26 PASS** + `test_v54`~`test_v105_3` 전 **47개 스위트 47 PASS / 0 FAIL** 달성.
+
+
+---
+
+### 91. V10.5.1 근본 리팩토링 & 핫픽스 — 폐기된 레거시 인터뷰 코드 실제 삭제(`InterviewBot.html` 6,968줄 순감소) + 4대 진입점 `enterV105UnifiedStep1` 단일 파이프라인 통폐합 + 모바일 상단 헤더·운영자 시선 토글 비겹침 구조 정리 (2026-12-27)
+
+- **배경:** 기준선 커밋 `4109017`(V10.5-3) 기준 `InterviewBot.html`이 40,951줄까지 비대해지며 구형 레거시 브레인덤프(`runBrainDumpAnalysis`, `'3대 핵심 방향'`, `'이 방향으로 고마워톡 내용 채우기 →'`) 및 폐기된 과도기 인터뷰 UI(Stage 2~5, Phase B Q1~Q5, Quick Mode, 4컷 인트로, V10.4 `.ib-swipe-deck-*`)가 남아 비-URL 진입 시 옛 화면이 튀어나오는 구조적 결함이 존재하였다. 우회 플래그나 숨김 더미 DOM 없이 **죽은 코드를 실제로 삭제하여 코드 순감소**를 달성하고, 모든 캠페인 시작 진입점을 V10.5 단일 파이프라인으로 통폐합하며 모바일 헤더 겹침을 구조적으로 해소하였다.
+- **잠금 가드 및 코드 다이어트 실측 결과:**
+  - **4개 파일 0바이트 무변경 잠금 준수:** `git diff ea1c976 -- Sheet_ControlTower_Magnifier.gs Proposal.html` **0바이트** · `git diff 4109017 -- LandingBuilder.html Backend_Proxy.gs` **0바이트**.
+  - **실제 코드 순감소 (`git diff --numstat 4109017 -- InterviewBot.html`):** `+1,938 / -8,906` ➔ **순감소 `-6,968줄`** (`40,951줄 → 33,983줄`, 목표 1,000줄 대비 약 7배 초과 달성).
+  - 우회 플래그(`?legacy_braindump=1`, `runLegacyBrainDumpForTest`) 0건 · 구형 문자열(`'이 방향으로 고마워톡 내용 채우기'`, `'3대 핵심 방향'`, `runBrainDumpAnalysis`, `ib-free-benefit-swipe-deck`, `renderBottomSheetPhaseAConfirm`, `renderStep2MicroStep`) 완전 삭제 · 인라인 `<script>` `new Function` 문법 검사 및 미참조 데드 핸들러 오류 0건.
+- **핵심 구현 내역 (`InterviewBot.html`, `engines/RagInterviewEngine.js`):**
+  1. **폐기된 레거시 인터뷰 UI·CSS·JS 실제 삭제 (`InterviewBot.html`):**
+     - 구형 브레인덤프 채팅 말풍선 렌더러(`runBrainDumpAnalysis`, `buildPhaseASummaryCardHtml`, `renderBottomSheetPhaseAConfirm`, `#btn-phase-a-confirm` `'이 방향으로 고마워톡 내용 채우기 →'`, `buildQuickRepliesHtml`, `selectPhaseALandingStyle`) 및 전용 CSS 완전 삭제.
+     - V10.5 풀폭 포커스 카드로 대체된 레거시 Stage 2~5 / Phase B Q1~Q5 / Quick Mode / 4컷 인트로(`#stage-intro`, `#stage-mode`, `#stage-quick`, `#stage-2..5`, `#phase-bridge-overlay`) HTML·CSS·JS, HITL 구형 탭 컨트롤 및 V10.4 가로 스와이프 덱(`.ib-swipe-deck-*`) CSS와 하위 호환 래퍼(`renderStep2MicroStep`) 실제 삭제.
+     - 보존 영역(`#auth-gate`, `#stage-welcome`, `#stage-hub`, `#stage-self-edit` / `?p=<fileId>&review=1`, V10.5 풀폭 Step 1~5 ➔ `#stage-blueprint` ➔ `#ib-kakao-channel-link-gate` ➔ `#ib-expert-handoff-complete` & 4슬롯 비주얼 업로더) 무결성 100% 보존.
+  2. **4대 캠페인 시작 진입점 단일 함수(`enterV105UnifiedStep1`) 통폐합 (`InterviewBot.html`, `engines/RagInterviewEngine.js`):**
+     - **① URL 입력:** `handleV105InitialCampaignInput` ➔ `runV90ReferenceLinkScan` ➔ `enterV105UnifiedStep1({ entryType: 'url', ... })`
+     - **② 링크 없이 1~2줄 직접 텍스트 입력:** `handleV105InitialCampaignInput` ➔ `CONSULT.summarizeScannedReference`(`sourceType: 'direct_text'` 확장 정규화: 사전예약·선물세트·단골 재구매·방문 체험·정밀 상담 등 상업 오퍼 판별 강화) ➔ `enterV105UnifiedStep1({ entryType: 'text', ... })` (구형 아바타 말풍선 0건, `scrollTop = 0`, 풀폭 `358px >= 345px`)
+     - **③ 초기 화면 `'💡 예시 보기'` 선택:** 예시 클릭 즉시 `enterV105UnifiedStep1({ entryType: 'example', ... })` 호출
+     - **④ `'📋 업종 목록에서 고르기'` 선택:** `#stage-1` 업종 선택 ➔ `proceedFromSectorToV105Step1` ➔ `enterV105UnifiedStep1({ entryType: 'sector', ... })` 호출
+     - 전 경로 예외 없이 `1. 목표 상품 → 2. 신청페이지 → 3. 신청폼 → 4. 카톡 시리즈 → (가망: 분기 전략 설계도 & 무료 세팅 응모 / 유료: 5. 로고·사진 & 패스트트랙 제출)` 단일 파이프라인만 실행.
+  3. **모바일·PC 상단 헤더 & 운영자 시선 토글 비겹침 구조 정리 (`InterviewBot.html`):**
+     - `#ib-operator-view-toggle`(`👀 가망고객 화면 | 👑 유료회원 화면`)을 `.app-header-top` `.header-btns` 내부에서 분리하여 상단 헤더 바로 아래 전용 슬림 서브 바 `#ib-operator-view-subbar`(운영자 로그인 시에만 노출, 비운영자 시 완전 숨김)로 독립 배치.
+     - `390×780` 모바일 및 `1280×800` PC 실측 기준 `← 처음으로`, `새 캠페인 만들기`, `v10.5.1` 배지, `✕`, `#ib-operator-view-toggle` 간 바운딩 박스 교차 면적 **`0px`** 및 가로 넘침 **`0px`** 검증 완료.
+  4. **버전 배지(`v10.5.1`) · 엔진 쿼리(`?v=10.5.4`) · 신규 검증 스위트(`test_v105_4`) · 전 48개 스위트 통과:**
+     - `InterviewBot.html` 미니 배지를 `v10.5.1`, 엔진 로드 쿼리를 `engines/RagInterviewEngine.js?v=10.5.4`로 갱신.
+     - 신규 `tests/test_v105_4_dead_code_purge_unified_funnel_and_header.js` **25/25 PASS** + 구형 인터뷰 진입 호출(`runBrainDumpAnalysis`) 및 버전 배지 단언 현행화 ➔ `test_v54`~`test_v105_4` 전 **48개 스위트 48 PASS / 0 FAIL** 달성.

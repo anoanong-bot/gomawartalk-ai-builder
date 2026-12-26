@@ -9,9 +9,9 @@
 <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js" crossorigin="anonymous"></script>
 
 <!-- 고마워톡 로컬 지식 카트리지 & 5단계 컨설턴트 인터뷰 엔진 (file:// 더블클릭 100% 호환) -->
-<script src="data/GomawartalkManual.js?v=10.2"></script>
-<script src="data/AlimtalkTemplates.js?v=10.2"></script>
-<script src="engines/RagInterviewEngine.js?v=10.2"></script>
+<script src="data/GomawartalkManual.js?v=10.3"></script>
+<script src="data/AlimtalkTemplates.js?v=10.3"></script>
+<script src="engines/RagInterviewEngine.js?v=10.3"></script>
 
 <style>
 :root {
@@ -12492,6 +12492,392 @@ html.flag-hide-final-photo #stage4-photo-card,
 .ib-v90-visual-slot img { width: 42px; height: 42px; object-fit: cover; border-radius: 8px; border: 1px solid #E2E8F0; }
 .ib-v90-visual-slot span { font-size: 11.5px; font-weight: 700; color: #334155; line-height: 1.3; }
 .ib-v90-visual-slot input[type="file"] { display: none; }
+/* ═══ V10.3: 코스트코형 등급 배지 · 일일 무료 슬롯 캡 · 타임머신 AI 심리 해설 & ROAS 카드 · 토스페이먼츠 멤버십 체크아웃 모달 ═══ */
+.hub-v10-tier-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #EFF6FF, #EEF2FF);
+  border: 1px solid #BFDBFE;
+  color: #1E3A8A;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.hub-v10-tier-pill.is-membership {
+  background: linear-gradient(135deg, #FEF3C7, #FDE68A);
+  border-color: #F59E0B;
+  color: #78350F;
+}
+.hub-v10-tier-pill.is-operator {
+  background: linear-gradient(135deg, #0F172A, #1E293B);
+  border-color: #334155;
+  color: #F8FAFC;
+}
+.ib-daily-slot-badge {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0 0 10px;
+  padding: 8px 11px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #FFF7ED, #FEF3C7);
+  border: 1px solid #FDBA74;
+  color: #9A3412;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.4;
+  word-break: keep-all;
+}
+.ib-daily-slot-badge.is-closed {
+  background: linear-gradient(135deg, #FEF2F2, #FEE2E2);
+  border-color: #FCA5A5;
+  color: #991B1B;
+}
+.ib-daily-slot-closed-panel {
+  margin: 10px 0 0;
+  padding: 13px 12px;
+  border-radius: 13px;
+  background: linear-gradient(180deg, #FFFBEB, #FFFFFF);
+  border: 1.5px solid #F59E0B;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  box-sizing: border-box;
+  width: 100%;
+}
+.ib-daily-slot-closed-panel[hidden] { display: none !important; }
+.ib-slot-closed-title {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 900;
+  color: #78350F;
+  line-height: 1.4;
+  word-break: keep-all;
+}
+.ib-slot-closed-desc {
+  margin: 0;
+  font-size: 12px;
+  color: #475569;
+  line-height: 1.48;
+  word-break: keep-all;
+}
+.ib-slot-closed-fasttrack-btn {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 12px;
+  border: none;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #1E3A8A, #2563EB);
+  color: #FFFFFF;
+  font-size: 12.5px;
+  font-weight: 900;
+  line-height: 1.35;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.24);
+  word-break: keep-all;
+}
+.ib-slot-closed-waitlist-btn {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1.5px solid #CBD5E1;
+  border-radius: 11px;
+  background: #FFFFFF;
+  color: #1E293B;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.35;
+  cursor: pointer;
+  word-break: keep-all;
+}
+.ib-waitlist-saved-confirm {
+  padding: 9px 10px;
+  border-radius: 10px;
+  background: #ECFDF5;
+  border: 1px solid #6EE7B7;
+  color: #065F46;
+  font-size: 11.8px;
+  font-weight: 800;
+  line-height: 1.45;
+  word-break: keep-all;
+}
+.ib-sim-ai-rationale {
+  margin: 6px 0 2px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(59, 130, 246, 0.24);
+  color: #1E3A8A;
+  font-size: 11.3px;
+  font-weight: 700;
+  line-height: 1.42;
+  word-break: keep-all;
+  box-sizing: border-box;
+  max-width: 100%;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+.ib-sim-roas-card {
+  margin: 12px 0 6px;
+  padding: 14px 13px;
+  border-radius: 15px;
+  background: linear-gradient(160deg, #0F172A 0%, #1E293B 100%);
+  border: 1px solid rgba(250, 204, 21, 0.35);
+  color: #F8FAFC;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.18);
+}
+.ib-sim-roas-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.ib-sim-roas-card-title {
+  font-size: 13px;
+  font-weight: 900;
+  color: #FDE68A;
+  letter-spacing: -0.02em;
+}
+.ib-sim-roas-card-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(250, 204, 21, 0.18);
+  border: 1px solid rgba(250, 204, 21, 0.4);
+  color: #FEF08A;
+  font-size: 10.5px;
+  font-weight: 800;
+}
+.ib-sim-roas-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  width: 100%;
+  box-sizing: border-box;
+}
+.ib-sim-roas-box {
+  padding: 9px 10px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-sizing: border-box;
+  min-width: 0;
+}
+.ib-sim-roas-box.is-highlight {
+  background: rgba(37, 99, 235, 0.25);
+  border-color: rgba(96, 165, 250, 0.55);
+}
+.ib-sim-roas-k {
+  font-size: 10.5px;
+  color: #CBD5E1;
+  font-weight: 700;
+  margin-bottom: 3px;
+}
+.ib-sim-roas-v {
+  font-size: 13px;
+  font-weight: 900;
+  color: #FFFFFF;
+  line-height: 1.3;
+  word-break: keep-all;
+}
+.ib-sim-roas-sub {
+  font-size: 10.5px;
+  color: #94A3B8;
+  margin-top: 2px;
+  word-break: keep-all;
+}
+.ib-sim-roas-line {
+  font-size: 11.5px;
+  color: #E2E8F0;
+  line-height: 1.48;
+  word-break: keep-all;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+}
+.ib-sim-roas-perk {
+  font-size: 11.2px;
+  color: #BFDBFE;
+  line-height: 1.45;
+  word-break: keep-all;
+}
+.ib-sim-roas-cta {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px 12px;
+  border: none;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #F59E0B, #D97706);
+  color: #FFFFFF;
+  font-size: 12.5px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 5px 14px rgba(217, 119, 6, 0.32);
+  word-break: keep-all;
+}
+.ib-checkout-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1220;
+  background: rgba(15, 23, 42, 0.62);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 12px;
+  box-sizing: border-box;
+}
+.ib-checkout-backdrop[hidden] { display: none !important; }
+.ib-checkout-sheet {
+  width: 100%;
+  max-width: 420px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #FFFFFF;
+  border-radius: 20px;
+  padding: 16px 15px 18px;
+  box-sizing: border-box;
+  box-shadow: 0 24px 48px rgba(15, 23, 42, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.ib-checkout-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ib-checkout-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 900;
+  color: #0F172A;
+  line-height: 1.35;
+  word-break: keep-all;
+}
+.ib-checkout-subtitle {
+  margin: 3px 0 0;
+  font-size: 11.8px;
+  color: #475569;
+  line-height: 1.45;
+  word-break: keep-all;
+}
+.ib-checkout-sku-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+.ib-checkout-sku-card {
+  width: 100%;
+  box-sizing: border-box;
+  text-align: left;
+  padding: 11px 12px;
+  border-radius: 13px;
+  border: 1.5px solid #E2E8F0;
+  background: #FFFFFF;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+.ib-checkout-sku-card.is-selected {
+  border-color: #2563EB;
+  background: #EFF6FF;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14);
+}
+.ib-checkout-sku-card.is-locked {
+  background: #F8FAFC;
+  border-style: dashed;
+  border-color: #CBD5E1;
+  opacity: 0.92;
+}
+.ib-checkout-sku-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.ib-checkout-sku-name {
+  font-size: 13px;
+  font-weight: 900;
+  color: #0F172A;
+  word-break: keep-all;
+}
+.ib-checkout-sku-badge {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #FEF3C7;
+  color: #92400E;
+}
+.ib-checkout-sku-card.is-locked .ib-checkout-sku-badge {
+  background: #E2E8F0;
+  color: #475569;
+}
+.ib-checkout-sku-price {
+  font-size: 13.5px;
+  font-weight: 900;
+  color: #1D4ED8;
+}
+.ib-checkout-sku-desc {
+  font-size: 11.4px;
+  color: #475569;
+  line-height: 1.42;
+  word-break: keep-all;
+}
+.ib-checkout-status-box {
+  padding: 10px 11px;
+  border-radius: 11px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.45;
+  word-break: keep-all;
+}
+.ib-checkout-status-box.is-warn {
+  background: #FEF2F2;
+  border: 1px solid #FCA5A5;
+  color: #991B1B;
+}
+.ib-checkout-status-box.is-ok {
+  background: #ECFDF5;
+  border: 1px solid #6EE7B7;
+  color: #065F46;
+}
+.ib-checkout-proceed-btn {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px 14px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #2563EB, #1D4ED8);
+  color: #FFFFFF;
+  font-size: 13.5px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgba(37, 99, 235, 0.25);
+}
+.ib-checkout-proceed-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
 </style>
 </head>
 <body>
@@ -12546,7 +12932,7 @@ html.flag-hide-final-photo #stage4-photo-card,
         <div class="rex-avatar-wrap gomawar-anim-logo" id="rex-intro-avatar" role="button" tabindex="0" aria-label="고마워 인사 다시 보기">
           <div class="gomawar-anim-stage" aria-hidden="true">
             <div class="gomawar-anim-hand">
-              <img src="assets/gomawar-hand-only.png?v=10.2" alt="고마워톡 전담 매니저 고마워" class="gomawar-hand-img" width="80" height="80">
+              <img src="assets/gomawar-hand-only.png?v=10.3" alt="고마워톡 전담 매니저 고마워" class="gomawar-hand-img" width="80" height="80">
               <svg class="gomawar-wink-overlay" viewBox="0 0 256 256" fill="none" aria-hidden="true">
                 <ellipse cx="149.6" cy="152" rx="10.2" ry="9.4" fill="#FFFFFF"/>
                 <path d="M140.4 154.6 Q149.6 143.6 158.8 154.6" stroke="#314064" stroke-width="7.8" stroke-linecap="round" fill="none"/>
@@ -12731,7 +13117,7 @@ html.flag-hide-final-photo #stage4-photo-card,
         <button type="button" class="btn-header-back is-placeholder" id="btn-header-back" aria-label="처음으로 돌아가기">← 처음으로</button>
         <div class="hdr-title-wrap">
           <div class="hdr-unified-title" id="hdr-unified-title">고마워톡</div>
-          <span class="hdr-ver-tag" id="ib-header-version-tag" aria-label="버전 10.2">v10.2</span>
+          <span class="hdr-ver-tag" id="ib-header-version-tag" aria-label="버전 10.3">v10.3</span>
         </div>
         <div class="hdr-process-nav" id="hdr-process-nav" aria-label="캠페인 진행 단계" hidden>
           <span class="hdr-proc-pill is-active" id="hdr-proc-step0">① 소개</span>
@@ -12828,6 +13214,7 @@ html.flag-hide-final-photo #stage4-photo-card,
           <div class="hub-meta-bar" id="hub-meta-bar">
             <span class="hub-team-pill" id="hub-team-pill" hidden>PRO 팀 공유</span>
             <span class="hub-quota-pill" id="hub-quota-pill" hidden></span>
+            <button type="button" class="hub-v10-tier-pill" id="hub-v10-tier-pill" hidden>일반 회원 (월 0원)</button>
           </div>
           <button type="button" class="hub-new-btn" id="btn-hub-new-campaign">+ 새 캠페인 만들기</button>
         </div>
@@ -13103,6 +13490,10 @@ html.flag-hide-final-photo #stage4-photo-card,
             <span class="ib-chgate-reward-badge">🎁 카톡 채널 연동 웰컴 선물</span>
             <button type="button" class="pe-sheet-close" id="btn-ib-chgate-close" aria-label="연동 게이트 닫기">✕</button>
           </div>
+          <div class="ib-daily-slot-badge" id="ib-daily-free-slot-badge" role="status" aria-live="polite">
+            <span id="ib-daily-free-slot-text">🔥 오늘 남은 무료 전문가 세팅 슬롯: 3/3건</span>
+            <span style="font-size:11px;opacity:0.85">매일 09시 오픈</span>
+          </div>
           <h3 class="ib-chgate-title" id="ib-chgate-title">관리자 초대와 검색용 아이디만 입력하시면 첫 AI 전문가 맞춤 세팅(149,000원 상당)을 0원에 완성해 드립니다.</h3>
           <p class="ib-chgate-biz-note">※ 알림톡·브랜드메시지 발송을 위해 카카오톡 채널 '비즈니스 채널 인증(사업자)'이 필요합니다.</p>
 
@@ -13132,7 +13523,30 @@ html.flag-hide-final-photo #stage4-photo-card,
           </div>
 
           <div class="ib-chgate-error" id="ib-channel-gate-error" role="alert" hidden></div>
+          <div class="ib-daily-slot-closed-panel" id="ib-daily-slot-closed-panel" hidden>
+            <h4 class="ib-slot-closed-title">⏰ 오늘의 무료 전문가 세팅 슬롯이 모두 마감되었어요</h4>
+            <p class="ib-slot-closed-desc">방금 작성하신 시나리오와 채널 연동 정보는 그대로 보관 중입니다. 대기 없이 바로 세팅받거나 내일 오전 9시 오픈 알림을 저장해 두세요.</p>
+            <button type="button" class="ib-slot-closed-fasttrack-btn" id="btn-fasttrack-upgrade-now">👑 멤버십 패스트트랙으로 대기 없이 지금 바로 의뢰하기</button>
+            <button type="button" class="ib-slot-closed-waitlist-btn" id="btn-save-nextday-waitlist">🔔 내일 오전 9시 무료 슬롯 오픈 대기 저장하기</button>
+            <div class="ib-waitlist-saved-confirm" id="ib-waitlist-saved-confirm" hidden></div>
+          </div>
           <button type="button" class="ib-chgate-submit-btn" id="btn-submit-linked-expert-request">✨ 연동 완료 · 무료 전문가 맞춤 세팅 의뢰하기 →</button>
+        </div>
+      </div>
+
+      <!-- V10.3 토스페이먼츠 표준 결제 & 멤버십 체크아웃 모달 (#ib-membership-checkout-modal) -->
+      <div class="ib-checkout-backdrop" id="ib-membership-checkout-modal" role="dialog" aria-modal="true" aria-labelledby="ib-checkout-modal-title" hidden>
+        <div class="ib-checkout-sheet">
+          <div class="ib-checkout-head">
+            <div>
+              <h3 class="ib-checkout-title" id="ib-checkout-modal-title">👑 고마워톡 멤버십 · 패스트트랙</h3>
+              <p class="ib-checkout-subtitle" id="ib-checkout-modal-sub">알림톡 6.5원 · 친구톡/캐러셀 18.5원 · M형 25원 최저 실비 발송 + 24~48시간 우선 세팅</p>
+            </div>
+            <button type="button" class="pe-sheet-close" id="btn-ib-checkout-close" aria-label="결제 모달 닫기">✕</button>
+          </div>
+          <div class="ib-checkout-sku-list" id="ib-checkout-sku-list"></div>
+          <div class="ib-checkout-status-box" id="ib-checkout-status-box" hidden></div>
+          <button type="button" class="ib-checkout-proceed-btn" id="btn-checkout-proceed">👑 선택한 플랜으로 패스트트랙 진행하기</button>
         </div>
       </div>
 
@@ -13600,7 +14014,7 @@ html.flag-hide-final-photo #stage4-photo-card,
     <div class="phase-bridge-logo gomawar-anim-logo" id="phase-bridge-logo" aria-hidden="true">
       <div class="gomawar-anim-stage">
         <div class="gomawar-anim-hand">
-          <img src="assets/gomawar-hand-only.png?v=10.2" alt="고마워" class="gomawar-hand-img" width="64" height="64">
+          <img src="assets/gomawar-hand-only.png?v=10.3" alt="고마워" class="gomawar-hand-img" width="64" height="64">
           <svg class="gomawar-wink-overlay" viewBox="0 0 256 256" fill="none" aria-hidden="true">
             <ellipse cx="149.6" cy="152" rx="10.2" ry="9.4" fill="#FFFFFF"/>
             <path d="M140.4 154.6 Q149.6 143.6 158.8 154.6" stroke="#314064" stroke-width="7.8" stroke-linecap="round" fill="none"/>
@@ -13679,7 +14093,7 @@ html.flag-hide-final-photo #stage4-photo-card,
     <div class="kakao-auth-logo gomawar-anim-logo is-greeting-loop" id="kakao-auth-logo" aria-hidden="true">
       <div class="gomawar-anim-stage">
         <div class="gomawar-anim-hand">
-          <img src="assets/gomawar-hand-only.png?v=10.2" alt="고마워" class="gomawar-hand-img" width="72" height="72">
+          <img src="assets/gomawar-hand-only.png?v=10.3" alt="고마워" class="gomawar-hand-img" width="72" height="72">
           <svg class="gomawar-wink-overlay" viewBox="0 0 256 256" fill="none" aria-hidden="true">
             <ellipse cx="149.6" cy="152" rx="10.2" ry="9.4" fill="#FFFFFF"/>
             <path d="M140.4 154.6 Q149.6 143.6 158.8 154.6" stroke="#314064" stroke-width="7.8" stroke-linecap="round" fill="none"/>
@@ -13838,7 +14252,8 @@ html.flag-hide-final-photo #stage4-photo-card,
 const PARTNER_BOT_CONFIG = {
   KAKAO_REST_API_KEY: '17227991c476d2ae9519c9c5b9436ab6',
   BACKEND_PROXY_URL: 'https://script.google.com/macros/s/AKfycbz-XDsBzinTqayvknhpCbCvHDFUC86exY9rs6AuxUGWFGg-NPiLET5QiekTHL1XuY9Tlw/exec',
-  UPGRADE_INQUIRY_URL: 'https://gomawartalk.com'
+  UPGRADE_INQUIRY_URL: 'https://gomawartalk.com',
+  tossClientKey: ''
 };
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -24865,6 +25280,7 @@ function syncHubMetaBar() {
   const metaBar = $('#hub-meta-bar');
   const teamPill = $('#hub-team-pill');
   const quotaPill = $('#hub-quota-pill');
+  const v10TierPill = $('#hub-v10-tier-pill');
   const qCounts = resolveHubQuotaCounts(ST.quota);
   const isOperator = !!(qCounts && qCounts.isUnlimited) || isUnlimitedOperatorQuota(ST.quota);
   const tier = isOperator ? 'OPERATOR' : normalizeTier((ST.quota && ST.quota.tier) || (ST.partnerInfo && ST.partnerInfo.tier) || '');
@@ -24909,10 +25325,29 @@ function syncHubMetaBar() {
     }
   }
 
+  if (v10TierPill) {
+    const v10Tier = (typeof resolveCurrentV10PlanTier === 'function')
+      ? resolveCurrentV10PlanTier()
+      : (isOperator ? 'operator' : (tier === 'Pro' ? 'membership_monthly' : 'general'));
+    const label = v10Tier === 'operator'
+      ? '🛡️ 운영자 · 무제한'
+      : (v10Tier === 'membership_annual'
+        ? '👑 고마워톡 멤버십 (연간)'
+        : (v10Tier === 'membership_monthly' ? '👑 고마워톡 멤버십' : '일반 회원 (월 0원)'));
+    v10TierPill.textContent = label;
+    v10TierPill.setAttribute('data-v10-tier', v10Tier);
+    if (v10TierPill.classList) {
+      v10TierPill.classList.toggle('is-operator', v10Tier === 'operator');
+      v10TierPill.classList.toggle('is-membership', v10Tier === 'membership_monthly' || v10Tier === 'membership_annual');
+    }
+    v10TierPill.hidden = false;
+  }
+
   if (metaBar) {
     const teamHidden = !teamPill || !!teamPill.hidden;
     const quotaHidden = !quotaPill || !!quotaPill.hidden;
-    metaBar.hidden = (teamHidden && quotaHidden);
+    const v10Hidden = !v10TierPill || !!v10TierPill.hidden;
+    metaBar.hidden = (teamHidden && quotaHidden && v10Hidden);
   }
   return qCounts;
 }
@@ -25335,7 +25770,7 @@ function formatPartnerTimingLabel(timingRaw, scope, idx) {
 function ensurePartnerPreviewIframeMounted() {
   const iframe = $('#pe-landing-mirror-iframe');
   if (!iframe) return null;
-  const targetSrc = 'LandingBuilder.html?embed=partner_preview&landingOnly=1&v=10.2';
+  const targetSrc = 'LandingBuilder.html?embed=partner_preview&landingOnly=1&v=10.3';
   const curSrc = iframe.getAttribute('src') || '';
   if (!iframe._peLoadBound) {
     iframe._peLoadBound = true;
@@ -25345,7 +25780,7 @@ function ensurePartnerPreviewIframeMounted() {
       sendInlineEditMode();
     };
   }
-  if (!curSrc || curSrc.indexOf('embed=partner_preview') === -1 || curSrc.indexOf('v=10.2') === -1) {
+  if (!curSrc || curSrc.indexOf('embed=partner_preview') === -1 || curSrc.indexOf('v=10.3') === -1) {
     ST.selfEdit.mirrorReady = false;
     iframe.setAttribute('src', targetSrc);
   }
@@ -26815,13 +27250,13 @@ function renderPartnerStepInflow(liveCampaign) {
     btn.setAttribute('aria-selected', on ? 'true' : 'false');
   });
 
-  // 조종석 실제 500×280 #thumb 미러링 iframe 마크업 (V10.2 캐시 버스터 &v=10.2 · 미연동 맛보기 모드에서는 고급 블러 잠금 카드 노출)
+  // 조종석 실제 500×280 #thumb 미러링 iframe 마크업 (V10.3 캐시 버스터 &v=10.3 · 미연동 맛보기 모드에서는 고급 블러 잠금 카드 노출)
   const thumbMirrorHtml = ST.isUnlinkedTeaserMode
     ? ('<div class="pe-thumb-mirror-box" data-thumb-mirror="1" data-teaser-blur="1">' +
         buildExpertBlurLockCardHtml({ slot: 'thumbnail', compact: true }) +
       '</div>')
     : ('<div class="pe-thumb-mirror-box" data-thumb-mirror="1">' +
-        '<iframe id="pe-thumb-mirror-iframe" class="pe-thumb-mirror-iframe" src="LandingBuilder.html?embed=partner_preview&thumbOnly=1&v=10.2" scrolling="no" title="조종석 실물 썸네일 미리보기"></iframe>' +
+        '<iframe id="pe-thumb-mirror-iframe" class="pe-thumb-mirror-iframe" src="LandingBuilder.html?embed=partner_preview&thumbOnly=1&v=10.3" scrolling="no" title="조종석 실물 썸네일 미리보기"></iframe>' +
       '</div>');
 
   const prevCh = stage.dataset ? stage.dataset.renderedChannel : '';
@@ -28270,9 +28705,24 @@ function buildUnifiedTimelineSlotHtml(item, idx, campaign, brandName, brandMeta,
       '</div>';
   }
 
+  const coreCtxForRationale = (campaign && (campaign.campaign_core_context || (campaign.meta && campaign.meta.campaign_core_context))) || {};
+  const rawRationale = String(
+    br.ai_rationale || br.why_this_timing || item.ai_rationale || item.why_this_timing || ''
+  ).trim();
+  const aiRationaleText = rawRationale
+    ? (rawRationale.indexOf('💡') === 0 ? rawRationale : ('💡 ' + rawRationale))
+    : ((Engine && typeof Engine.buildSlotAiRationale === 'function')
+        ? Engine.buildSlotAiRationale(item, br, idx, coreCtxForRationale)
+        : '💡 왜 지금일까요? 고객 심리 흐름에 맞춰 신뢰를 쌓고 자연스럽게 다음 행동으로 이끄는 타이밍입니다.');
+  const rationaleChipHtml =
+    '<div class="ib-sim-ai-rationale" data-timeline-idx="' + idx + '" data-template-type="' + esc(tpl) + '">' +
+      esc(aiRationaleText) +
+    '</div>';
+
   return '<div class="ib-series-slot-wrap' + arriveCls + '" data-timeline-idx="' + idx + '" data-source-tab="' + esc(sourceTab) + '" data-slot-index="' + slotIdx + '" data-branch-priority="' + pri + '" data-template-type="' + esc(tpl) + '">' +
     metaHeadHtml +
     bubbleHtml +
+    rationaleChipHtml +
   '</div>';
 }
 
@@ -28804,6 +29254,9 @@ function renderPartnerStepSeries(liveCampaign, renderOpts) {
           '</div>'
         );
       }
+      if (simCursor >= totalSlots - 1 && !isWaitingForBranch && typeof buildSimRoasMembershipCardHtml === 'function') {
+        parts.push(buildSimRoasMembershipCardHtml(c, coreCtx, { isPrimaryId: true, location: 'chatroom' }));
+      }
       stageBodyHtml = parts.join('');
     } else {
       // V9.4 [📋 전체 한눈에] 모드: 전체 타임라인 일괄 열람 & 인라인 수정
@@ -28813,6 +29266,7 @@ function renderPartnerStepSeries(liveCampaign, renderOpts) {
           showEditBtn: true
         })
       ).join('') +
+      (typeof buildSimRoasMembershipCardHtml === 'function' ? buildSimRoasMembershipCardHtml(c, coreCtx, { isPrimaryId: true, location: 'chatroom' }) : '') +
       '<button type="button" class="pe-series-rescue-btn" id="btn-pe-series-rescue-btn">🛡️ 채널 추가 안 한 고객은 어떻게 받나요?</button>';
     }
   } else if (stg === 'instant' || stg === 'unified') {
@@ -28927,7 +29381,10 @@ function renderPartnerStepSeries(liveCampaign, renderOpts) {
       '</div>')
     : '';
 
-  // [📊 설계 요약] 바텀시트/드로어 (원가 배지·운영자 수동 태그 안내·경로 전환·탭 필터를 채팅방에서 걷어내 깔끔히 수납)
+  // [📊 설계 요약] 바텀시트/드로어 (원가 배지·운영자 수동 태그 안내·경로 전환·탭 필터 + V10.3 ROAS·멤버십 절감 리포트 카드)
+  const drawerRoasCardHtml = (typeof buildSimRoasMembershipCardHtml === 'function')
+    ? buildSimRoasMembershipCardHtml(c, coreCtx, { isPrimaryId: false, location: 'drawer' })
+    : '';
   const summaryDrawerHtml =
     '<div class="ib-summary-drawer-backdrop" id="ib-series-summary-sheet"' + (PE_SIM_STATE.summaryDrawerOpen ? '' : ' hidden') + '>' +
       '<div class="ib-summary-drawer-sheet" role="dialog" aria-label="메시지 시리즈 설계 요약">' +
@@ -28936,6 +29393,7 @@ function renderPartnerStepSeries(liveCampaign, renderOpts) {
           '<button type="button" class="pe-sheet-close" id="btn-ib-summary-drawer-close" aria-label="설계 요약 닫기">✕</button>' +
         '</div>' +
         strategyBarHtml +
+        drawerRoasCardHtml +
         pathSwitcherHtml +
         '<div class="pe-series-timeline-bar" id="pe-series-timeline-bar">' +
           '<div class="pe-series-stages" role="tablist" aria-label="메시지 시리즈 단계">' +
@@ -29056,6 +29514,13 @@ function renderPartnerStepSeries(liveCampaign, renderOpts) {
   if ($('#btn-ib-action-toast-close')) {
     $('#btn-ib-action-toast-close').onclick = () => hideSeriesButtonActionToast();
   }
+  $$('[data-open-membership-modal]', box).forEach(btn => {
+    btn.onclick = () => {
+      if (typeof openMembershipCheckoutModal === 'function') {
+        openMembershipCheckoutModal({ source: btn.dataset.openMembershipModal || 'simulator', defaultSku: 'membership_annual' });
+      }
+    };
+  });
 
   const chatEl = $('#pe-series-chatroom');
   if (chatEl && chatEl.addEventListener) {
@@ -32692,6 +33157,24 @@ if ($('#btn-open-channel-link-gate')) $('#btn-open-channel-link-gate').onclick =
 if ($('#btn-ib-chgate-close')) $('#btn-ib-chgate-close').onclick = () => closeKakaoChannelLinkGate();
 if ($('#btn-copy-gmt-admin-email')) $('#btn-copy-gmt-admin-email').onclick = () => copyGmtAdminEmail();
 if ($('#btn-submit-linked-expert-request')) $('#btn-submit-linked-expert-request').onclick = () => submitLinkedExpertRequest();
+if ($('#btn-fasttrack-upgrade-now')) {
+  $('#btn-fasttrack-upgrade-now').onclick = () => openMembershipCheckoutModal({ source: 'daily_slot_closed', defaultSku: 'membership_annual', autoResumeSubmit: true });
+}
+if ($('#btn-save-nextday-waitlist')) {
+  $('#btn-save-nextday-waitlist').onclick = () => saveNextDayWaitlistSlot();
+}
+if ($('#btn-ib-checkout-close')) $('#btn-ib-checkout-close').onclick = () => closeMembershipCheckoutModal();
+if ($('#ib-membership-checkout-modal')) {
+  $('#ib-membership-checkout-modal').addEventListener('click', e => {
+    if (e && e.target === $('#ib-membership-checkout-modal')) closeMembershipCheckoutModal();
+  });
+}
+if ($('#btn-checkout-proceed')) {
+  $('#btn-checkout-proceed').onclick = () => executeMembershipCheckoutProceed();
+}
+if ($('#hub-v10-tier-pill')) {
+  $('#hub-v10-tier-pill').onclick = () => openMembershipCheckoutModal({ source: 'hub_tier_pill', defaultSku: 'membership_annual' });
+}
 if ($('#ib-kakao-channel-link-gate')) {
   $('#ib-kakao-channel-link-gate').addEventListener('click', e => {
     if (e && e.target === $('#ib-kakao-channel-link-gate')) closeKakaoChannelLinkGate();
@@ -34692,7 +35175,8 @@ function openUnlinkedTeaserTimeMachine(master) {
   return true;
 }
 
-function openKakaoChannelLinkGate() {
+function openKakaoChannelLinkGate(opts) {
+  const o = opts || {};
   const modal = $('#ib-kakao-channel-link-gate');
   if (!modal) return false;
   const errEl = $('#ib-channel-gate-error');
@@ -34704,6 +35188,11 @@ function openKakaoChannelLinkGate() {
   const submitBtn = $('#btn-submit-linked-expert-request');
   if (submitBtn) submitBtn.disabled = false;
   modal.hidden = false;
+  if (o.slotStatus && typeof renderDailySlotBadgeAndPanel === 'function') {
+    renderDailySlotBadgeAndPanel(o.slotStatus);
+  } else if (typeof refreshDailyFreeSlotStatus === 'function') {
+    refreshDailyFreeSlotStatus();
+  }
   return true;
 }
 
@@ -35461,6 +35950,23 @@ async function finalizeV94ExpertPendingSubmission(master, coreCtx, opts) {
     context: 'submit'
   });
 
+  const activeV10PlanTier = (typeof resolveCurrentV10PlanTier === 'function') ? resolveCurrentV10PlanTier() : 'general';
+  const activePaidOrderId = String((o && o.paidOrderId) || ST.paidOrderId || '').trim();
+  if (activePaidOrderId) {
+    finalMaster.paidOrderId = activePaidOrderId;
+    if (!finalMaster.meta) finalMaster.meta = {};
+    finalMaster.meta.paidOrderId = activePaidOrderId;
+    cloudMaster.paidOrderId = activePaidOrderId;
+    if (!cloudMaster.meta) cloudMaster.meta = {};
+    cloudMaster.meta.paidOrderId = activePaidOrderId;
+  }
+  finalMaster.v10PlanTier = activeV10PlanTier;
+  if (!finalMaster.meta) finalMaster.meta = {};
+  finalMaster.meta.v10PlanTier = activeV10PlanTier;
+  cloudMaster.v10PlanTier = activeV10PlanTier;
+  if (!cloudMaster.meta) cloudMaster.meta = {};
+  cloudMaster.meta.v10PlanTier = activeV10PlanTier;
+
   let cloudResult = null;
   try {
     cloudResult = await Toss.submitCampaign(proxyUrl, {
@@ -35475,6 +35981,8 @@ async function finalizeV94ExpertPendingSubmission(master, coreCtx, opts) {
       role: metaSummary.role,
       plan: metaSummary.plan,
       tier: metaSummary.tier,
+      v10PlanTier: activeV10PlanTier,
+      paidOrderId: activePaidOrderId,
       channelName: metaSummary.channelName,
       campaignTitle: metaSummary.campaignTitle,
       industry: metaSummary.industry,
@@ -35483,7 +35991,7 @@ async function finalizeV94ExpertPendingSubmission(master, coreCtx, opts) {
       skip_image_gen: true
     }, cloudMaster);
   } catch (netErr) {
-    if (netErr && netErr.data && netErr.data.quotaExceeded) {
+    if (netErr && netErr.data && (netErr.data.quotaExceeded || netErr.data.errorCode === 'DAILY_FREE_SLOT_CLOSED')) {
       cloudResult = netErr.data;
     } else {
       ST.isSubmitting = false;
@@ -35495,6 +36003,25 @@ async function finalizeV94ExpertPendingSubmission(master, coreCtx, opts) {
         finalMaster.campaign_core_context
       );
     }
+  }
+
+  // [V10.3] 일일 무료 전문가 세팅 슬롯 마감 응답 처리 — 작성 시나리오·연동 정보 무손실 보존 + 패스트트랙/익일 대기 패널 즉시 오픈
+  if (cloudResult && cloudResult.errorCode === 'DAILY_FREE_SLOT_CLOSED') {
+    ST.isSubmitting = false;
+    ST.isBusy = false;
+    ST.pendingV94Master = finalMaster;
+    ST.pendingV94CoreCtx = finalMaster.campaign_core_context;
+    hideLoadingOverlay(false);
+    const closedStatus = {
+      ok: true,
+      dateKst: cloudResult.dateKst || '',
+      limit: Number(cloudResult.limit) || 3,
+      used: Number(cloudResult.used) || (Number(cloudResult.limit) || 3),
+      remaining: 0,
+      isClosed: true
+    };
+    openKakaoChannelLinkGate({ slotStatus: closedStatus });
+    return Object.assign({ ok: false, errorCode: 'DAILY_FREE_SLOT_CLOSED' }, closedStatus);
   }
 
   // 서버단 한도 초과 차단 응답 처리
@@ -35712,8 +36239,445 @@ async function completeV90PersuasionAndOpenPreview(opts) {
   return finalizeV94ExpertPendingSubmission(master, coreCtx);
 }
 
+/* ═══════════════════════════════════════════════════════════════════════════
+ * [V10.3] 코스트코형 등급 판별 · 일일 무료 슬롯 배지/마감 패널 · 타임머신 ROAS 절감 카드
+ *         토스페이먼츠 표준 결제 어댑터 (window.GmtPaymentAdapter) & 멤버십 체크아웃 모달
+ * ═══════════════════════════════════════════════════════════════════════════ */
+const V103_CHECKOUT_STATE = {
+  selectedSku: 'membership_annual',
+  source: 'simulator',
+  autoResumeSubmit: false,
+  busy: false
+};
+
+function resolveCurrentV10PlanTier() {
+  if (ST.v10PlanTier && (ST.v10PlanTier === 'general' || ST.v10PlanTier === 'membership_monthly' || ST.v10PlanTier === 'membership_annual' || ST.v10PlanTier === 'operator')) {
+    return ST.v10PlanTier;
+  }
+  if (isUnlimitedOperatorQuota(ST.quota)) return 'operator';
+  if (Engine && typeof Engine.resolveV10PlanTier === 'function') {
+    return Engine.resolveV10PlanTier({
+      v10PlanTier: (ST.quota && ST.quota.v10PlanTier) || (ST.user && ST.user.v10PlanTier) || '',
+      tier: (ST.quota && ST.quota.tier) || (ST.partnerInfo && ST.partnerInfo.tier) || (ST.user && ST.user.tier) || '',
+      plan: (ST.quota && ST.quota.plan) || (ST.user && ST.user.plan) || ''
+    });
+  }
+  const t = normalizeTier((ST.quota && ST.quota.tier) || (ST.partnerInfo && ST.partnerInfo.tier) || '');
+  if (t === 'OPERATOR') return 'operator';
+  if (t === 'Pro') return 'membership_monthly';
+  return 'general';
+}
+
+function buildSimRoasMembershipCardHtml(campaign, coreCtxInput, opts) {
+  const o = opts || {};
+  const c = (campaign && typeof campaign === 'object') ? campaign : {};
+  const coreCtx = coreCtxInput || c.campaign_core_context || (c.meta && c.meta.campaign_core_context) || {};
+  const econ = (Engine && typeof Engine.calculateV10MembershipEconomics === 'function')
+    ? Engine.calculateV10MembershipEconomics(c.admin_5tabs || c, coreCtx, 100)
+    : null;
+  if (!econ) return '';
+
+  const memPerLead = Number(econ.membership_cost_per_lead_krw || 0).toFixed(1).replace(/\.0$/, '');
+  const genPerLead = Number(econ.general_cost_per_lead_krw || 0).toFixed(1).replace(/\.0$/, '');
+  const breakevenLeads = Number(econ.breakeven_monthly_leads || 0);
+  const annualSendSave = Number(econ.annual_send_savings_krw || 0).toLocaleString();
+  const roas = econ.roas_summary || {};
+  const roasHighlight = roas.is_free_track
+    ? ('도달 ' + (roas.est_reach_rate_pct || 96) + '% · 예상 참석 ' + (roas.est_attendance_rate_pct || 55) + '% (참석자 1인당 약 ' + Number(roas.cost_per_attendee_krw || 0).toLocaleString() + '원)')
+    : ('100명 기준 예상 매출 ' + Number(roas.sample_revenue_per_100_krw || 0).toLocaleString() + '원 · 예상 ROAS ' + Number(roas.sample_roas_pct || 0).toLocaleString() + '%');
+
+  const cardIdAttr = o.isPrimaryId ? ' id="ib-sim-roas-membership-card"' : '';
+  const btnIdAttr = o.isPrimaryId ? ' id="btn-open-membership-modal-from-sim"' : '';
+
+  return (
+    '<div class="ib-sim-roas-card"' + cardIdAttr + ' data-roas-card-loc="' + esc(o.location || 'chatroom') + '" data-breakeven-leads="' + breakevenLeads + '">' +
+      '<div class="ib-sim-roas-card-head">' +
+        '<span class="ib-sim-roas-card-title">📊 ROAS · 코스트코형 멤버십 절감 리포트</span>' +
+        '<span class="ib-sim-roas-card-pill">최대 ' + esc(econ.savings_pct || 0) + '% 발송비 절감</span>' +
+      '</div>' +
+      '<div class="ib-sim-roas-grid">' +
+        '<div class="ib-sim-roas-box is-highlight">' +
+          '<div class="ib-sim-roas-k">👑 멤버십 1인 풀코스</div>' +
+          '<div class="ib-sim-roas-v">약 ' + esc(memPerLead) + '원</div>' +
+          '<div class="ib-sim-roas-sub">6.5 / 18.5 / 25원 최저 실비</div>' +
+        '</div>' +
+        '<div class="ib-sim-roas-box">' +
+          '<div class="ib-sim-roas-k">⚪ 일반 회원 1인 풀코스</div>' +
+          '<div class="ib-sim-roas-v">약 ' + esc(genPerLead) + '원</div>' +
+          '<div class="ib-sim-roas-sub">12 / 35 / 55원 일반 단가</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="ib-sim-roas-line">' +
+        '<div><strong>⚖️ 멤버십 손익분기:</strong> 월 약 <strong>' + breakevenLeads.toLocaleString() + '명</strong> 유입 시 월 29,000원 본전 (월 100명 기준 연간 발송비 <strong>' + annualSendSave + '원</strong> 절감)</div>' +
+        '<div style="margin-top:4px"><strong>📈 ' + esc(roas.metric_label || '예상 ROAS') + ':</strong> ' + esc(roasHighlight) + '</div>' +
+      '</div>' +
+      '<div class="ib-sim-roas-perk">' +
+        '<div>• 추가 전문가 세팅: <strong>일반 149,000원</strong> vs <strong>연간 멤버십 전용 59,000원</strong></div>' +
+        '<div style="margin-top:3px">• 🎯 우리 브랜드만의 가챠(뽑기)·쿠폰함·실시간 견적 계산기 맞춤 제작(멤버십 우대)</div>' +
+      '</div>' +
+      '<button type="button" class="ib-sim-roas-cta"' + btnIdAttr + ' data-open-membership-modal="' + esc(o.location || 'simulator') + '">👑 고마워톡 멤버십 혜택 · 패스트트랙 보기</button>' +
+    '</div>'
+  );
+}
+
+function renderDailySlotBadgeAndPanel(slotStatus) {
+  const s = (slotStatus && typeof slotStatus === 'object') ? slotStatus : { limit: 3, used: 0, remaining: 3, isClosed: false };
+  ST.dailySlotStatus = Object.assign({}, s);
+  const badge = $('#ib-daily-free-slot-badge');
+  const textEl = $('#ib-daily-free-slot-text');
+  const closedPanel = $('#ib-daily-slot-closed-panel');
+  const submitBtn = $('#btn-submit-linked-expert-request');
+  const v10Tier = resolveCurrentV10PlanTier();
+  const hasFastTrack = (v10Tier === 'membership_monthly' || v10Tier === 'membership_annual' || v10Tier === 'operator' || !!ST.paidOrderId);
+
+  const lim = Math.max(1, Number(s.limit) || 3);
+  const rem = Math.max(0, Number.isFinite(Number(s.remaining)) ? Number(s.remaining) : Math.max(0, lim - (Number(s.used) || 0)));
+  const isClosed = !!(s.isClosed === true || rem <= 0);
+
+  if (badge) {
+    badge.classList.toggle('is-closed', isClosed && !hasFastTrack);
+    badge.setAttribute('data-slot-remaining', String(rem));
+    badge.setAttribute('data-slot-limit', String(lim));
+    badge.setAttribute('data-slot-closed', isClosed ? '1' : '0');
+  }
+  if (textEl) {
+    if (hasFastTrack) {
+      textEl.textContent = '⚡ 패스트트랙 적용 중 — 일일 슬롯 대기 없이 24~48시간 우선 세팅';
+    } else if (isClosed) {
+      textEl.textContent = '🔒 오늘의 무료 전문가 세팅 슬롯 마감 (0/' + lim + '건)';
+    } else {
+      textEl.textContent = '🔥 오늘 남은 무료 전문가 세팅 슬롯: ' + rem + '/' + lim + '건';
+    }
+  }
+  if (closedPanel) {
+    closedPanel.hidden = !(isClosed && !hasFastTrack);
+  }
+  if (submitBtn) {
+    if (hasFastTrack) {
+      submitBtn.textContent = '⚡ 연동 완료 · 패스트트랙 우선 세팅 의뢰하기 →';
+      submitBtn.hidden = false;
+    } else if (isClosed) {
+      submitBtn.hidden = true;
+    } else {
+      submitBtn.textContent = '✨ 연동 완료 · 무료 전문가 맞춤 세팅 의뢰하기 →';
+      submitBtn.hidden = false;
+    }
+  }
+  return s;
+}
+
+async function refreshDailyFreeSlotStatus(opts) {
+  const o = opts || {};
+  const proxyUrl = getProxyUrl();
+  if (!proxyUrl || typeof fetch !== 'function' || o.offlineFallback) {
+    return renderDailySlotBadgeAndPanel(ST.dailySlotStatus || { limit: 3, used: 0, remaining: 3, isClosed: false });
+  }
+  try {
+    const resp = await fetch(proxyUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'get_daily_slot_status' })
+    });
+    const data = await resp.json();
+    if (data && data.ok) {
+      return renderDailySlotBadgeAndPanel(data);
+    }
+  } catch (e) {}
+  return renderDailySlotBadgeAndPanel(ST.dailySlotStatus || { limit: 3, used: 0, remaining: 3, isClosed: false });
+}
+
+function saveNextDayWaitlistSlot() {
+  const inp = $('#inp-channel-search-id');
+  const searchId = String((inp && inp.value) || (ST.channelLink && ST.channelLink.channel_search_id) || '').trim();
+  const entry = {
+    savedAt: new Date().toISOString(),
+    brandName: ST.brandName || (ST.partnerInfo && ST.partnerInfo.businessName) || '',
+    channel_search_id: searchId,
+    slotOpenAt: '내일 오전 09:00 (KST)',
+    hasPendingScenario: !!(ST.pendingV94Master || ST.lastGeneratedCampaign)
+  };
+  try {
+    localStorage.setItem('gmt_v103_nextday_waitlist', JSON.stringify(entry));
+  } catch (e) {}
+  ST.nextDayWaitlistSaved = entry;
+  const conf = $('#ib-waitlist-saved-confirm');
+  if (conf) {
+    conf.hidden = false;
+    conf.textContent = '✅ 내일 오전 9시 무료 슬롯 오픈 대기가 저장되었습니다! 작성하신 시나리오' + (searchId ? (' 및 채널(' + searchId + ')') : '') + '는 그대로 유지됩니다.';
+  }
+  showBotToast('🔔 내일 오전 9시 무료 슬롯 오픈 대기로 안전하게 저장했어요.');
+  return entry;
+}
+
+/* ── 토스페이먼츠 표준 결제 어댑터 (window.GmtPaymentAdapter) ── */
+const GmtPaymentAdapter = {
+  getSkuCatalog: function () {
+    const spec = (Engine && Engine.GMT_V10_PRICING_SPEC) || (typeof window !== 'undefined' && window.GMT_V10_PRICING_SPEC) || null;
+    return (spec && spec.skus) ? JSON.parse(JSON.stringify(spec.skus)) : {};
+  },
+  getCurrentV10PlanTier: function () {
+    return resolveCurrentV10PlanTier();
+  },
+  validateSkuEligibility: function (sku, currentTierOpt) {
+    const curTier = currentTierOpt || resolveCurrentV10PlanTier();
+    if (Engine && typeof Engine.validateV10SkuEligibility === 'function') {
+      return Engine.validateV10SkuEligibility(sku, curTier);
+    }
+    return { ok: false, errorCode: 'ENGINE_UNAVAILABLE', message: '가격 엔진을 불러올 수 없습니다.' };
+  },
+  prepareOrder: async function (sku, context) {
+    const ctx = (context && typeof context === 'object') ? context : {};
+    const curTier = ctx.currentV10PlanTier || resolveCurrentV10PlanTier();
+    const guard = GmtPaymentAdapter.validateSkuEligibility(sku, curTier);
+    if (!guard.ok) {
+      return guard;
+    }
+    const proxyUrl = ctx.proxyUrl || getProxyUrl();
+    const reqBody = {
+      action: 'prepare_payment_order',
+      sku: sku,
+      currentV10PlanTier: curTier,
+      v10PlanTier: curTier,
+      tier: (ST.quota && ST.quota.tier) || (ST.partnerInfo && ST.partnerInfo.tier) || '',
+      kakao_user_id: (ST.user && ST.user.kakao_user_id) || (ST.partnerInfo && ST.partnerInfo.kakao_user_id) || '',
+      userToken: ST.userToken || ST.partnerToken || '',
+      customerName: ctx.customerName || (ST.partnerInfo && ST.partnerInfo.ownerName) || (ST.user && ST.user.name) || '파트너님',
+      phone: ctx.phone || (ST.partnerInfo && ST.partnerInfo.phone) || (ST.user && ST.user.phone) || '',
+      channelName: ctx.channelName || ST.brandName || (ST.partnerInfo && ST.partnerInfo.businessName) || ''
+    };
+
+    if (proxyUrl && typeof fetch === 'function') {
+      const resp = await fetch(proxyUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(reqBody)
+      });
+      const data = await resp.json();
+      return data;
+    }
+
+    const localOid = 'GMT_ORD_' + Date.now() + '_' + Math.floor(100000 + Math.random() * 900000);
+    return {
+      ok: true,
+      orderId: localOid,
+      sku: sku,
+      amount: guard.spec.amount,
+      orderName: guard.spec.orderName,
+      grantsTier: guard.spec.grantsTier || '',
+      currentV10PlanTier: curTier,
+      localFallback: true
+    };
+  },
+  startCheckout: async function (sku, context) {
+    const ctx = (context && typeof context === 'object') ? context : {};
+    const orderRes = await GmtPaymentAdapter.prepareOrder(sku, ctx);
+    if (!orderRes || !orderRes.ok) {
+      return orderRes || { ok: false, errorCode: 'ORDER_PREPARE_FAILED', message: '주문 준비에 실패했습니다.' };
+    }
+
+    const baseHref = (typeof window !== 'undefined' && window.location && window.location.origin && window.location.origin !== 'null')
+      ? (window.location.origin + window.location.pathname)
+      : 'https://gomawartalk.com/checkout';
+    const tossParams = {
+      amount: Number(orderRes.amount),
+      orderId: String(orderRes.orderId),
+      orderName: String(orderRes.orderName),
+      customerName: String(ctx.customerName || orderRes.customerName || (ST.partnerInfo && ST.partnerInfo.ownerName) || '파트너님'),
+      successUrl: ctx.successUrl || (baseHref + '?tossResult=success&sku=' + encodeURIComponent(sku) + '&orderId=' + encodeURIComponent(orderRes.orderId)),
+      failUrl: ctx.failUrl || (baseHref + '?tossResult=fail&sku=' + encodeURIComponent(sku))
+    };
+
+    const clientKey = String((ctx.tossClientKey || (PARTNER_BOT_CONFIG && PARTNER_BOT_CONFIG.tossClientKey) || '')).trim();
+    if (clientKey && typeof window !== 'undefined' && typeof window.TossPayments === 'function') {
+      const tossSdk = window.TossPayments(clientKey);
+      const sdkRes = await tossSdk.requestPayment('카드', tossParams);
+      return {
+        ok: true,
+        mode: 'toss_payments_sdk',
+        orderId: orderRes.orderId,
+        amount: orderRes.amount,
+        orderName: orderRes.orderName,
+        grantsTier: orderRes.grantsTier || '',
+        tossParams: tossParams,
+        sdkResult: sdkRes
+      };
+    }
+
+    ST.paidOrderId = orderRes.orderId;
+    if (orderRes.grantsTier) {
+      ST.v10PlanTier = orderRes.grantsTier;
+      if (ST.quota && typeof ST.quota === 'object') {
+        ST.quota.v10PlanTier = orderRes.grantsTier;
+      }
+      if (typeof syncHubMetaBar === 'function') syncHubMetaBar();
+    }
+    return {
+      ok: true,
+      mode: 'pre_order_fast_track',
+      orderId: orderRes.orderId,
+      amount: orderRes.amount,
+      orderName: orderRes.orderName,
+      grantsTier: orderRes.grantsTier || '',
+      tossParams: tossParams
+    };
+  }
+};
+if (typeof window !== 'undefined') {
+  window.GmtPaymentAdapter = GmtPaymentAdapter;
+}
+
+function renderMembershipCheckoutSkus() {
+  const host = $('#ib-checkout-sku-list');
+  const statusEl = $('#ib-checkout-status-box');
+  const proceedBtn = $('#btn-checkout-proceed');
+  if (!host) return;
+  const catalog = GmtPaymentAdapter.getSkuCatalog();
+  const curTier = resolveCurrentV10PlanTier();
+  const isAnnualMember = (curTier === 'membership_annual' || curTier === 'operator');
+  const skuOrder = [
+    'membership_annual',
+    'membership_monthly',
+    'annual_plus_concierge_bundle',
+    'concierge_single_general',
+    'concierge_single_annual_member'
+  ];
+
+  host.innerHTML = skuOrder.map(skuKey => {
+    const item = catalog[skuKey];
+    if (!item) return '';
+    const isLocked = !!(item.requiresAnnualMembership && !isAnnualMember);
+    const isSelected = (V103_CHECKOUT_STATE.selectedSku === skuKey);
+    return (
+      '<button type="button" class="ib-checkout-sku-card' + (isSelected ? ' is-selected' : '') + (isLocked ? ' is-locked' : '') + '" data-checkout-sku="' + esc(skuKey) + '" data-sku-locked="' + (isLocked ? '1' : '0') + '">' +
+        '<div class="ib-checkout-sku-top">' +
+          '<span class="ib-checkout-sku-name">' + (isLocked ? '🔒 ' : '') + esc(item.shortTitle) + '</span>' +
+          '<span class="ib-checkout-sku-badge">' + esc(isLocked ? '연간 멤버십 보유 시 해금' : item.badge) + '</span>' +
+        '</div>' +
+        '<div class="ib-checkout-sku-price">' + esc(item.priceLabel) + '</div>' +
+        '<div class="ib-checkout-sku-desc">' + esc(item.summary) + '</div>' +
+      '</button>'
+    );
+  }).join('');
+
+  $$('[data-checkout-sku]', host).forEach(btn => {
+    btn.onclick = () => {
+      const skuKey = btn.dataset.checkoutSku;
+      const check = GmtPaymentAdapter.validateSkuEligibility(skuKey, curTier);
+      V103_CHECKOUT_STATE.selectedSku = skuKey;
+      renderMembershipCheckoutSkus();
+      if (!check.ok && statusEl) {
+        statusEl.hidden = false;
+        statusEl.className = 'ib-checkout-status-box is-warn';
+        statusEl.textContent = '🔒 ' + check.message;
+      } else if (statusEl) {
+        statusEl.hidden = true;
+        statusEl.textContent = '';
+      }
+    };
+  });
+
+  if (proceedBtn) {
+    const curCheck = GmtPaymentAdapter.validateSkuEligibility(V103_CHECKOUT_STATE.selectedSku, curTier);
+    const curItem = catalog[V103_CHECKOUT_STATE.selectedSku];
+    proceedBtn.disabled = V103_CHECKOUT_STATE.busy || !curCheck.ok;
+    proceedBtn.textContent = !curCheck.ok
+      ? '🔒 연간 멤버십 전용 특혜 (연간 패키지 또는 단건 정가 선택)'
+      : ('👑 ' + (curItem ? (curItem.shortTitle + ' (' + Number(curItem.amount).toLocaleString() + '원)') : '선택한 플랜') + ' 패스트트랙 신청하기');
+  }
+}
+
+function openMembershipCheckoutModal(opts) {
+  const o = opts || {};
+  V103_CHECKOUT_STATE.selectedSku = o.defaultSku || 'membership_annual';
+  V103_CHECKOUT_STATE.source = o.source || 'simulator';
+  V103_CHECKOUT_STATE.autoResumeSubmit = !!o.autoResumeSubmit;
+  V103_CHECKOUT_STATE.busy = false;
+  const modal = $('#ib-membership-checkout-modal');
+  const statusEl = $('#ib-checkout-status-box');
+  if (statusEl) { statusEl.hidden = true; statusEl.textContent = ''; }
+  renderMembershipCheckoutSkus();
+  if (modal) modal.hidden = false;
+  return true;
+}
+
+function closeMembershipCheckoutModal() {
+  const modal = $('#ib-membership-checkout-modal');
+  if (modal) modal.hidden = true;
+  return true;
+}
+
+async function executeMembershipCheckoutProceed() {
+  if (V103_CHECKOUT_STATE.busy) return null;
+  const statusEl = $('#ib-checkout-status-box');
+  const sku = V103_CHECKOUT_STATE.selectedSku || 'membership_annual';
+  const curTier = resolveCurrentV10PlanTier();
+  const guard = GmtPaymentAdapter.validateSkuEligibility(sku, curTier);
+  if (!guard.ok) {
+    if (statusEl) {
+      statusEl.hidden = false;
+      statusEl.className = 'ib-checkout-status-box is-warn';
+      statusEl.textContent = '🔒 ' + guard.message;
+    }
+    return guard;
+  }
+
+  V103_CHECKOUT_STATE.busy = true;
+  renderMembershipCheckoutSkus();
+  try {
+    const res = await GmtPaymentAdapter.startCheckout(sku, {
+      currentV10PlanTier: curTier,
+      autoResumeSubmit: V103_CHECKOUT_STATE.autoResumeSubmit
+    });
+    V103_CHECKOUT_STATE.busy = false;
+    if (!res || !res.ok) {
+      if (statusEl) {
+        statusEl.hidden = false;
+        statusEl.className = 'ib-checkout-status-box is-warn';
+        statusEl.textContent = '⚠️ ' + ((res && res.message) || '결제 주문을 준비하지 못했습니다.');
+      }
+      renderMembershipCheckoutSkus();
+      return res;
+    }
+
+    if (statusEl) {
+      statusEl.hidden = false;
+      statusEl.className = 'ib-checkout-status-box is-ok';
+      statusEl.textContent = '✅ 패스트트랙 주문 접수 완료 (' + res.orderId + ' · ' + Number(res.amount).toLocaleString() + '원) — 24~48시간 우선 처리가 적용되었습니다.';
+    }
+    showBotToast('👑 패스트트랙 주문(' + res.orderId + ')이 접수되었습니다!');
+    if (typeof renderDailySlotBadgeAndPanel === 'function') {
+      renderDailySlotBadgeAndPanel(ST.dailySlotStatus || { limit: 3, used: 3, remaining: 0, isClosed: true });
+    }
+    renderMembershipCheckoutSkus();
+
+    if (V103_CHECKOUT_STATE.autoResumeSubmit && ST.channelLink && ST.channelLink.channel_search_id && ST.channelLink.admin_email_invited) {
+      closeMembershipCheckoutModal();
+      await submitLinkedExpertRequest();
+    }
+    return res;
+  } catch (err) {
+    V103_CHECKOUT_STATE.busy = false;
+    if (statusEl) {
+      statusEl.hidden = false;
+      statusEl.className = 'ib-checkout-status-box is-warn';
+      statusEl.textContent = '⚠️ 결제 준비 중 오류가 발생했습니다: ' + String((err && err.message) || err);
+    }
+    renderMembershipCheckoutSkus();
+    return { ok: false, error: String((err && err.message) || err) };
+  }
+}
+
 /* ═══════════════ 외부/자동화 테스트 호환 인터페이스 (window.BOT) ═══════════════ */
 window.BOT = {
+  resolveCurrentV10PlanTier,
+  buildSimRoasMembershipCardHtml,
+  renderDailySlotBadgeAndPanel,
+  refreshDailyFreeSlotStatus,
+  saveNextDayWaitlistSlot,
+  openMembershipCheckoutModal,
+  closeMembershipCheckoutModal,
+  executeMembershipCheckoutProceed,
+  GmtPaymentAdapter,
   isEmbedHostMode,
   emitEmbedBridgeEvent,
   isKakaoChannelLinked,

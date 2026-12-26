@@ -99,6 +99,48 @@ var DEFAULT_DAILY_FREE_LIMIT_KRW = 3000;
 var DAILY_FREE_CHAT_LIMIT = 6;
 var MAX_THINKING_BUDGET = 512;
 
+// V10.3 일일 무료 전문가 세팅 슬롯 캡(Daily Cap) & 토스페이먼츠 표준 주문 카탈로그
+var DAILY_FREE_CONCIERGE_LIMIT_DEFAULT = 3;
+var DAILY_FREE_CONCIERGE_PROP_KEY = "GMT_V103_DAILY_FREE_CONCIERGE_SLOTS";
+var V103_PAYMENT_ORDERS_PROP_KEY = "GMT_V103_PAYMENT_ORDERS";
+var V103_PAYMENT_SKU_CATALOG = {
+  membership_annual: {
+    sku: "membership_annual",
+    amount: 290000,
+    orderName: "고마워톡 연간 멤버십 (2개월 무료 · 최저 실비 발송 · 패스트트랙 · 추가세팅 59,000원 해금)",
+    grantsTier: "membership_annual",
+    requiresAnnualMembership: false
+  },
+  membership_monthly: {
+    sku: "membership_monthly",
+    amount: 29000,
+    orderName: "고마워톡 월간 멤버십 (최저 실비 발송 · 패스트트랙)",
+    grantsTier: "membership_monthly",
+    requiresAnnualMembership: false
+  },
+  concierge_single_general: {
+    sku: "concierge_single_general",
+    amount: 149000,
+    orderName: "고마워톡 전문가 맞춤 캠페인 추가 세팅 (일반/월간 회원 정가)",
+    grantsTier: "",
+    requiresAnnualMembership: false
+  },
+  concierge_single_annual_member: {
+    sku: "concierge_single_annual_member",
+    amount: 59000,
+    orderName: "고마워톡 연간 멤버십 전용 전문가 추가 세팅 (특혜가)",
+    grantsTier: "",
+    requiresAnnualMembership: true
+  },
+  annual_plus_concierge_bundle: {
+    sku: "annual_plus_concierge_bundle",
+    amount: 349000,
+    orderName: "고마워톡 연간 멤버십 + 전문가 추가 세팅 1건 동시 패키지",
+    grantsTier: "membership_annual",
+    requiresAnnualMembership: false
+  }
+};
+
 var BILLING_HEADERS_V45 = [
   "기록일시",
   "회계트랙",
@@ -401,9 +443,147 @@ function isAdminOperator_(callerAuth, lookupOpt) {
 function normalizeTier_(raw) {
   var s = String(raw === null || raw === undefined ? "" : raw).trim().toLowerCase();
   if (isAdminPlanLabel_(s)) return TIER_OPERATOR;
-  if (s === "pro" || s.indexOf("pro(") === 0 || s.indexOf("pro/") === 0 || s.indexOf("pro ") === 0) return TIER_PRO;
-  if (s === "starter") return TIER_STARTER;
+  if (s === "pro" || s.indexOf("pro(") === 0 || s.indexOf("pro/") === 0 || s.indexOf("pro ") === 0 || s === "membership_monthly" || s === "membership_annual" || s.indexOf("멤버십") !== -1) return TIER_PRO;
+  if (s === "starter" || s === "general" || s === "일반 회원" || s === "일반회원") return TIER_STARTER;
   return TIER_LEAD;
+}
+
+function normalizeV10PlanTier_(rawV10, sheetTier, isOpFlag) {
+  if (isOpFlag === true || normalizeTier_(sheetTier) === TIER_OPERATOR) return "operator";
+  var s = String(rawV10 === null || rawV10 === undefined ? "" : rawV10).trim().toLowerCase();
+  if (s === "operator" || s.indexOf("운영자") !== -1 || s.indexOf("admin") !== -1) return "operator";
+  if (s === "membership_annual" || s.indexOf("연간") !== -1 || s.indexOf("annual") !== -1) return "membership_annual";
+  if (s === "membership_monthly" || s.indexOf("월간") !== -1 || s.indexOf("monthly") !== -1) return "membership_monthly";
+  if (s === "general" || s.indexOf("일반") !== -1) return "general";
+  var st = normalizeTier_(sheetTier);
+  if (st === TIER_PRO) return "membership_monthly";
+  return "general";
+}
+
+function getDailyFreeConciergeLimit_() {
+  var raw = getProp_("DAILY_FREE_CONCIERGE_LIMIT", "");
+  var n = parseInt(raw, 10);
+  return (isFinite(n) && n > 0) ? n : DAILY_FREE_CONCIERGE_LIMIT_DEFAULT;
+}
+
+function readDailyFreeConciergeStore_() {
+  var raw = getProp_(DAILY_FREE_CONCIERGE_PROP_KEY, "");
+  if (!raw) return {};
+  try {
+    var parsed = JSON.parse(raw);
+    return (parsed && typeof parsed === "object") ? parsed : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function getDailyFreeConciergeSlotStatus_(dateKeyOpt) {
+  var dateKst = cellToCleanString_(dateKeyOpt || "") || getCurrentDateKey_();
+  var limit = getDailyFreeConciergeLimit_();
+  var store = readDailyFreeConciergeStore_();
+  var used = Math.max(0, parseInt(store[dateKst], 10) || 0);
+  var remaining = Math.max(0, limit - used);
+  return {
+    ok: true,
+    dateKst: dateKst,
+    limit: limit,
+    used: used,
+    remaining: remaining,
+    isClosed: remaining <= 0
+  };
+}
+
+function consumeDailyFreeConciergeSlot_(dateKeyOpt) {
+  var dateKst = cellToCleanString_(dateKeyOpt || "") || getCurrentDateKey_();
+  var limit = getDailyFreeConciergeLimit_();
+  var store = readDailyFreeConciergeStore_();
+  var used = Math.max(0, parseInt(store[dateKst], 10) || 0);
+  if (used >= limit) {
+    return {
+      ok: false,
+      errorCode: "DAILY_FREE_SLOT_CLOSED",
+      dateKst: dateKst,
+      limit: limit,
+      used: used,
+      remaining: 0,
+      isClosed: true,
+      message: "오늘의 무료 전문가 세팅 슬롯이 마감되었습니다."
+    };
+  }
+  var nextUsed = used + 1;
+  store[dateKst] = nextUsed;
+  var keys = Object.keys(store).sort();
+  if (keys.length > 7) {
+    for (var i = 0; i < keys.length - 7; i++) {
+      delete store[keys[i]];
+    }
+  }
+  setProp_(DAILY_FREE_CONCIERGE_PROP_KEY, JSON.stringify(store));
+  var nextRem = Math.max(0, limit - nextUsed);
+  return {
+    ok: true,
+    dateKst: dateKst,
+    limit: limit,
+    used: nextUsed,
+    remaining: nextRem,
+    isClosed: nextRem <= 0
+  };
+}
+
+function readV103PaymentOrdersStore_() {
+  var raw = getProp_(V103_PAYMENT_ORDERS_PROP_KEY, "");
+  if (!raw) return {};
+  try {
+    var parsed = JSON.parse(raw);
+    return (parsed && typeof parsed === "object") ? parsed : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function saveV103PaymentOrderRecord_(orderRec) {
+  if (!orderRec || !orderRec.orderId) return;
+  var store = readV103PaymentOrdersStore_();
+  store[orderRec.orderId] = orderRec;
+  var keys = Object.keys(store);
+  if (keys.length > 50) {
+    keys.sort();
+    for (var i = 0; i < keys.length - 50; i++) {
+      delete store[keys[i]];
+    }
+  }
+  setProp_(V103_PAYMENT_ORDERS_PROP_KEY, JSON.stringify(store));
+}
+
+function findV103PaymentOrderRecord_(orderId) {
+  var oid = cellToCleanString_(orderId || "");
+  if (!oid) return null;
+  var store = readV103PaymentOrdersStore_();
+  return store[oid] || null;
+}
+
+function appendV10NoteTags_(existingNote, v10PlanTier, queueLane, paidOrderId) {
+  var note = String(existingNote || "").trim();
+  var tags = [];
+  if (v10PlanTier === "membership_annual") {
+    tags.push("[멤버십-연간·패스트트랙]");
+  } else if (v10PlanTier === "membership_monthly") {
+    tags.push("[멤버십-월간]");
+  } else if (v10PlanTier === "general") {
+    tags.push("[일반회원]");
+  }
+  if (queueLane === "welcome_daily_slot") {
+    tags.push("[웰컴무료슬롯]");
+  }
+  if (paidOrderId) {
+    tags.push("[주문:" + paidOrderId + "]");
+  }
+  for (var i = 0; i < tags.length; i++) {
+    if (note.indexOf(tags[i]) === -1) {
+      note = note ? (tags[i] + " " + note) : tags[i];
+    }
+  }
+  return note;
 }
 
 function isOperatorTier_(tier) {
@@ -1407,6 +1587,10 @@ function parseControlRow_(rowArr, schema, rowNum) {
     lastModifiedBy: lastModifiedBy,
     confirmedBy: confirmedBy,
     personalFreeActions: personalFreeActions,
+    v10PlanTier: cellToCleanString_(meta.v10PlanTier || ""),
+    queueLane: cellToCleanString_(meta.queueLane || ""),
+    paidOrderId: cellToCleanString_(meta.paidOrderId || ""),
+    handoffStatus: cellToCleanString_(meta.handoffStatus || ""),
     rawMeta: meta,
     _rawKakaoNicknameCell: cellToCleanString_(m.kakaoNickname !== -1 ? readCellByMap_(rowArr, m.kakaoNickname) : "")
   };
@@ -1500,6 +1684,15 @@ function buildSysMetaJson_(rec) {
   }
   if (rec.handoffStatus) {
     metaObj.handoffStatus = String(rec.handoffStatus);
+  }
+  if (rec.v10PlanTier) {
+    metaObj.v10PlanTier = String(rec.v10PlanTier);
+  }
+  if (rec.queueLane) {
+    metaObj.queueLane = String(rec.queueLane);
+  }
+  if (rec.paidOrderId) {
+    metaObj.paidOrderId = String(rec.paidOrderId);
   }
   if (typeof rec.legacyMonthlyBonus === "number" && Number.isFinite(rec.legacyMonthlyBonus)) {
     metaObj.legacyMonthlyBonus = Math.max(0, Math.floor(rec.legacyMonthlyBonus));
@@ -4623,6 +4816,10 @@ function doGet(e) {
       return jsonResponse_(handleScanReferenceUrl_(params));
     }
 
+    if (action === "get_daily_slot_status" || action === "getDailySlotStatus") {
+      return jsonResponse_(getDailyFreeConciergeSlotStatus_(params.dateKst || ""));
+    }
+
     return jsonResponse_({ ok: false, error: "지원하지 않는 GET action입니다: " + action });
   } catch (err) {
     Logger.log("[doGet ERROR] " + err);
@@ -4721,6 +4918,14 @@ function doPost(e) {
 
     if (action === "analyze_youtube_deep" || action === "analyzeYoutubeDeep") {
       return jsonResponse_(handleAnalyzeYoutubeDeep_(body));
+    }
+
+    if (action === "get_daily_slot_status" || action === "getDailySlotStatus") {
+      return jsonResponse_(getDailyFreeConciergeSlotStatus_(body.dateKst || ""));
+    }
+
+    if (action === "prepare_payment_order" || action === "preparePaymentOrder") {
+      return jsonResponse_(handlePreparePaymentOrder_(body));
     }
 
     return jsonResponse_({ ok: false, error: "지원하지 않는 POST action입니다: " + action });
@@ -6450,6 +6655,11 @@ function handleSubmitCampaign_(body, internalOpts) {
   var finalSettingStatus = CONFIRM_UNCHECKED;
   var finalAlertPhone = normPhone || String(partner.phone || "");
   var finalAlertTitle = String(req.campaignTitle || meta.campaign_title || "").trim();
+  var v10PlanTier = "general";
+  var queueLane = "standard";
+  var paidOrderId = cellToCleanString_(req.paidOrderId || req.paid_order_id || payload.paidOrderId || meta.paidOrderId || "");
+  var existingFileId = cellToCleanString_(req.fileId || req.existingFileId || payload.existingFileId || meta.existing_file_id || "");
+  var dailySlotResult = null;
 
   try {
     var sheet = getOrInitControlSheet_();
@@ -6494,6 +6704,65 @@ function handleSubmitCampaign_(body, internalOpts) {
     resolvedChannelName = resolvedCh.channelName;
     resolvedChannelKey = resolvedCh.channelKey;
 
+    // [V10.3] V10 등급 해석 & 시트 드롭다운 유효성 보호 + 일일 무료 슬롯 캡 / 패스트트랙 라우팅
+    var rawV10Hint = cellToCleanString_(
+      req.v10PlanTier || req.v10_plan_tier ||
+      payload.v10PlanTier || payload.v10_plan_tier ||
+      meta.v10PlanTier || meta.v10_plan_tier ||
+      (profileRec && profileRec.v10PlanTier) || ""
+    );
+    var matchedOrderRec = paidOrderId ? findV103PaymentOrderRecord_(paidOrderId) : null;
+    if (matchedOrderRec && matchedOrderRec.grantsTier) {
+      rawV10Hint = matchedOrderRec.grantsTier;
+    }
+    v10PlanTier = normalizeV10PlanTier_(rawV10Hint, userTier, isOpSubmit || userTier === TIER_OPERATOR);
+    if (v10PlanTier === "operator") {
+      userTier = TIER_OPERATOR;
+    } else if (v10PlanTier === "membership_annual" || v10PlanTier === "membership_monthly") {
+      if (tierRank_(userTier) < tierRank_(TIER_PRO)) {
+        userTier = TIER_PRO;
+      }
+    } else if (handoffStatus === "expert_pending" || rawV10Hint === "general" || cellToCleanString_(req.plan || req.tier || "") === "일반 회원") {
+      if (tierRank_(userTier) < tierRank_(TIER_STARTER)) {
+        userTier = TIER_STARTER;
+      }
+    }
+
+    var isPaidMembershipOrOrder = (
+      v10PlanTier === "membership_monthly" ||
+      v10PlanTier === "membership_annual" ||
+      v10PlanTier === "operator" ||
+      !!paidOrderId
+    );
+    var isFastTrackSubmit = isPaidMembershipOrOrder || isOpSubmit || isAdminBypass;
+    var isNewWelcomeFreeConcierge = (
+      handoffStatus === "expert_pending" &&
+      !isFastTrackSubmit &&
+      !existingFileId &&
+      !req.isCloneSubmit
+    );
+
+    if (isNewWelcomeFreeConcierge) {
+      var preSlotStatus = getDailyFreeConciergeSlotStatus_();
+      if (preSlotStatus.isClosed || preSlotStatus.remaining <= 0) {
+        return {
+          ok: false,
+          errorCode: "DAILY_FREE_SLOT_CLOSED",
+          dateKst: preSlotStatus.dateKst,
+          limit: preSlotStatus.limit,
+          used: preSlotStatus.used,
+          remaining: 0,
+          isClosed: true,
+          message: "오늘의 무료 전문가 세팅 슬롯이 마감되었습니다."
+        };
+      }
+      queueLane = "welcome_daily_slot";
+    } else if (isFastTrackSubmit) {
+      queueLane = "fast_track";
+    } else {
+      queueLane = "standard";
+    }
+
     var chUsageBefore = computeChannelUsageMap_(combinedRecords, currentMonth);
     var chBucketBefore = (userTier === TIER_PRO && resolvedChannelKey && chUsageBefore[resolvedChannelKey])
       ? chUsageBefore[resolvedChannelKey]
@@ -6509,8 +6778,8 @@ function handleSubmitCampaign_(body, internalOpts) {
       memberCount: chBucketBefore ? chBucketBefore.memberCount : 1
     };
 
-    // (1) 서버단 등급·PRO 채널 합산 횟수 강제 검증 (관리자 로컬 프리패스 제외)
-    if (!isAdminBypass) {
+    // (1) 서버단 등급·PRO 채널 합산 횟수 강제 검증 (관리자 로컬 프리패스 및 유료 단건/패키지 주문 제외)
+    if (!isAdminBypass && !paidOrderId) {
       var preQuota = evaluateQuota_(userTier, currentTotalUsed, currentMonthlyUsed, lastUsedMonth, currentMonth, preChannelCtx);
       if (!preQuota.allowed) {
         return {
@@ -6525,6 +6794,14 @@ function handleSubmitCampaign_(body, internalOpts) {
           error: preQuota.message,
           ctaType: preQuota.ctaType
         };
+      }
+    }
+
+    // 신규 무료 웰컴 세팅 의뢰인 경우 쿼터 통과 직후 당일 슬롯 1건 차감
+    if (isNewWelcomeFreeConcierge) {
+      dailySlotResult = consumeDailyFreeConciergeSlot_();
+      if (!dailySlotResult.ok) {
+        return dailySlotResult;
       }
     }
 
@@ -6673,6 +6950,9 @@ function handleSubmitCampaign_(body, internalOpts) {
         targetRec.plan = userTier;
         targetRec.role = normalizeRole_(userRole, userTier);
         targetRec.handoffStatus = handoffStatus;
+        targetRec.v10PlanTier = v10PlanTier;
+        targetRec.queueLane = queueLane;
+        targetRec.paidOrderId = paidOrderId;
         var rawNextSettingStatus = (handoffStatus === "expert_pending")
           ? CONFIRM_REQUESTED
           : ((req.forceDraftReviewStatus === true || isPaidTier_(userTier)) ? CONFIRM_DRAFT_REVIEW : CONFIRM_UNCHECKED);
@@ -6693,6 +6973,9 @@ function handleSubmitCampaign_(body, internalOpts) {
         targetRec.createdBy = submitActorEntry;
         targetRec.actorHistory = [submitActorEntry];
         targetRec.note = upsertActorNoteSummary_(targetRec.note, targetRec);
+        if (handoffStatus === "expert_pending" || rawV10Hint || paidOrderId || queueLane === "welcome_daily_slot") {
+          targetRec.note = appendV10NoteTags_(targetRec.note, v10PlanTier, queueLane, paidOrderId);
+        }
         if (handoffStatus === "expert_pending" && String(targetRec.note || "").indexOf("[전문가 맞춤 제작 의뢰 접수]") === -1) {
           targetRec.note = targetRec.note
             ? ("[전문가 맞춤 제작 의뢰 접수] " + targetRec.note)
@@ -6779,6 +7062,9 @@ function handleSubmitCampaign_(body, internalOpts) {
         planDisplay: formatPlanDisplay_(userTier),
         campaignTitle: finalAlertTitle || resolvedChannelName,
         handoffStatus: handoffStatus,
+        v10PlanTier: v10PlanTier,
+        queueLane: queueLane,
+        paidOrderId: paidOrderId,
         coreContext: payload.campaign_core_context || meta.campaign_core_context || null
       });
     } catch (alertErr) {
@@ -6796,6 +7082,10 @@ function handleSubmitCampaign_(body, internalOpts) {
     createdAt: tsDisplay,
     tier: userTier,
     plan: formatPlanDisplay_(userTier),
+    v10PlanTier: v10PlanTier,
+    queueLane: queueLane,
+    paidOrderId: paidOrderId,
+    dailySlot: dailySlotResult || getDailyFreeConciergeSlotStatus_(),
     role: userRole,
     channelName: resolvedChannelName,
     settingStatus: finalSettingStatus,
@@ -6803,6 +7093,133 @@ function handleSubmitCampaign_(body, internalOpts) {
     webhookNotified: !!(webhookResult && webhookResult.ok),
     isPaid: isPaidTier_(userTier),
     quota: updatedQuota
+  };
+}
+
+/* =========================================================================
+ * [V10.3 과제 4] 토스페이먼츠 표준 결제 주문 준비 & 체리피커 방어 서버 검증
+ *                (doPost action="prepare_payment_order")
+ * ========================================================================= */
+function handlePreparePaymentOrder_(body) {
+  var req = body || {};
+  var sku = cellToCleanString_(req.sku || req.productSku || "");
+  var skuSpec = V103_PAYMENT_SKU_CATALOG[sku] || null;
+  if (!skuSpec) {
+    return {
+      ok: false,
+      errorCode: "INVALID_SKU",
+      allowedSkus: Object.keys(V103_PAYMENT_SKU_CATALOG),
+      message: "지원하지 않는 결제 상품(SKU)입니다."
+    };
+  }
+
+  var authInfo = req.auth || {};
+  var kakaoUserId = cellToCleanString_(req.kakao_user_id || req.kakaoId || authInfo.kakao_user_id || authInfo.kakaoId || "");
+  var phone = normalizePhone_(req.phone || authInfo.phone || "");
+  var customerName = cellToCleanString_(req.customerName || req.name || authInfo.name || "파트너님");
+  var channelName = cellToCleanString_(req.channelName || req.channel_name || "");
+  var rawToken = cellToCleanString_(req.userToken || authInfo.userToken || req.sessionToken || "");
+  if (rawToken) {
+    var decoded = verifyUserToken_(rawToken);
+    if (decoded) {
+      if (decoded.uid) kakaoUserId = String(decoded.uid);
+      if (decoded.phone) phone = normalizePhone_(decoded.phone);
+      if (decoded.name && (!customerName || customerName === "파트너님")) customerName = String(decoded.name);
+    }
+  }
+
+  var lookup = null;
+  try {
+    if (kakaoUserId || phone) {
+      var sheet = getOrInitControlSheet_();
+      if (sheet) {
+        var ss = (typeof sheet.getParent === "function") ? (sheet.getParent() || getControlSpreadsheet_()) : getControlSpreadsheet_();
+        var headerRow = detectControlHeaderRow_(sheet);
+        lookup = findUserRowsAcrossSheets_(ss, sheet, headerRow, kakaoUserId, phone, getCurrentYearMonth_());
+      }
+    }
+  } catch (lkErr) {
+    Logger.log("[prepare_payment_order lookup warn] " + lkErr);
+  }
+
+  var profileRec = (lookup && lookup.latestProfileRecord) ? lookup.latestProfileRecord : null;
+  var reqV10Hint = cellToCleanString_(req.currentV10PlanTier || req.v10PlanTier || req.v10_plan_tier || req.currentTier || "");
+  var reqSheetHint = cellToCleanString_(req.tier || req.plan || "");
+  var isOp = isAdminOperator_({ kakaoId: kakaoUserId }, lookup) || isAdminPlanLabel_(reqSheetHint) || reqV10Hint.toLowerCase() === "operator";
+
+  var currentV10Tier = "general";
+  if (isOp) {
+    currentV10Tier = "operator";
+  } else if (profileRec && profileRec.v10PlanTier) {
+    currentV10Tier = normalizeV10PlanTier_(profileRec.v10PlanTier, lookup ? lookup.bestTier : reqSheetHint, false);
+  } else if (reqV10Hint) {
+    currentV10Tier = normalizeV10PlanTier_(reqV10Hint, lookup ? lookup.bestTier : reqSheetHint, false);
+  } else if (lookup && lookup.hasAnyHistoryOrControl) {
+    currentV10Tier = normalizeV10PlanTier_("", lookup.bestTier, false);
+  } else {
+    currentV10Tier = normalizeV10PlanTier_("", reqSheetHint, false);
+  }
+
+  // 체리피커 방어 서버단 하드 가드: 연간 멤버십 미보유자(일반 / 월간 멤버십)의 59,000원 단독 결제 원천 차단
+  if (skuSpec.requiresAnnualMembership && currentV10Tier !== "membership_annual" && currentV10Tier !== "operator") {
+    return {
+      ok: false,
+      errorCode: "ANNUAL_MEMBERSHIP_REQUIRED",
+      requestedSku: sku,
+      currentV10PlanTier: currentV10Tier,
+      allowedSkus: ["concierge_single_general", "annual_plus_concierge_bundle"],
+      message: "59,000원 추가 세팅 특혜는 연간 멤버십 보유 파트너 전용입니다. 일반/월간 회원은 단건 정가(149,000원) 또는 연간 멤버십+추가 세팅 패키지(349,000원)를 선택해 주세요."
+    };
+  }
+
+  var nowMs = new Date().getTime();
+  var randPart = Math.floor(100000 + Math.random() * 900000);
+  var orderId = "GMT_ORD_" + nowMs + "_" + randPart;
+  var createdAt = getNowDisplay_();
+  var orderRec = {
+    orderId: orderId,
+    sku: sku,
+    amount: skuSpec.amount,
+    orderName: skuSpec.orderName,
+    grantsTier: skuSpec.grantsTier || "",
+    currentV10PlanTier: currentV10Tier,
+    kakaoUserId: kakaoUserId,
+    phone: phone,
+    customerName: customerName,
+    channelName: channelName,
+    createdAt: createdAt
+  };
+  saveV103PaymentOrderRecord_(orderRec);
+
+  var chatRes = { ok: false };
+  try {
+    var chatMsg =
+      "[💳 멤버십/패스트트랙 신청 접수]\n" +
+      "- 주문번호: " + orderId + "\n" +
+      "- 상품명: " + skuSpec.orderName + " (" + sku + ")\n" +
+      "- 결제금액: " + Number(skuSpec.amount).toLocaleString() + "원\n" +
+      "- 신청자: " + customerName + (phone ? (" (" + phone + ")") : "") + "\n" +
+      "- 채널명: " + (channelName || "-") + "\n" +
+      "- 기존 등급: " + currentV10Tier + "\n" +
+      "- 접수시각: " + createdAt;
+    chatRes = postGoogleChatWebhook_(chatMsg, -1);
+  } catch (chatErr) {
+    Logger.log("[prepare_payment_order GoogleChat Circuit Breaker] " + chatErr);
+    chatRes = { ok: false };
+  }
+
+  return {
+    ok: true,
+    orderId: orderId,
+    sku: sku,
+    amount: skuSpec.amount,
+    orderName: skuSpec.orderName,
+    grantsTier: skuSpec.grantsTier || "",
+    currentV10PlanTier: currentV10Tier,
+    customerName: customerName,
+    channelName: channelName,
+    webhookNotified: !!(chatRes && chatRes.ok),
+    createdAt: createdAt
   };
 }
 
@@ -7128,15 +7545,20 @@ function sendGoogleChatAlert_(partner, meta, fileName, fileId, tier, proposalUrl
     var actorLine = actorEntryOpt ? formatActorBadgeText_(actorEntryOpt) : (String(extra.ownerName || (partner && partner.owner_name) || "-") + " (" + planDisplay + ")");
     var unifiedLink = buildPartnerEditUrl_(fileId) || proposalUrl || buildProposalUrl_(fileId);
     var isExpertPending = String(extra.handoffStatus || (meta && meta.handoff_status) || "").trim() === "expert_pending";
+    var isFastTrackLane = String(extra.queueLane || "").trim() === "fast_track";
     var headerTitle = isExpertPending
-      ? "🚀 [전문가 맞춤 제작 의뢰 접수]"
-      : "🔔 [신규 인터뷰 접수 — 24시간 내 제안서 검토·발송 대기]";
+      ? (isFastTrackLane ? "[⚡ 패스트트랙 우선 세팅] 🚀 [전문가 맞춤 제작 의뢰 접수]" : "🚀 [전문가 맞춤 제작 의뢰 접수]")
+      : (isFastTrackLane && extra.paidOrderId ? "[⚡ 패스트트랙 우선 세팅] 🔔 [신규 인터뷰 접수]" : "🔔 [신규 인터뷰 접수 — 24시간 내 제안서 검토·발송 대기]");
+    var laneLine = isFastTrackLane
+      ? ("- 처리 레인: ⚡ 패스트트랙 우선 세팅" + (extra.paidOrderId ? (" (주문: " + extra.paidOrderId + ")") : "") + "\n")
+      : (String(extra.queueLane || "") === "welcome_daily_slot" ? "- 처리 레인: 🎁 일일 무료 웰컴 슬롯 (3~5영업일)\n" : "");
 
     var text =
       headerTitle + "\n" +
       "- 채널명: " + brandName + "\n" +
       "- 성함·연락처: " + actorLine + " (" + phoneDisplay + ")\n" +
-      "- 플랜: [" + planDisplay + "]\n" +
+      "- 플랜: [" + planDisplay + "]" + (extra.v10PlanTier ? (" (" + extra.v10PlanTier + ")") : "") + "\n" +
+      laneLine +
       "- 캠페인명: " + campaignTitle + "\n" +
       "- 트랙 요약: " + trackSummary + "\n" +
       "- Drive fileId: " + fileId + " (" + fileName + ")\n" +

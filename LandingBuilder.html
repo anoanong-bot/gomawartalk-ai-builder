@@ -9,17 +9,17 @@
 <link rel="stylesheet" crossorigin="anonymous" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 
 <!-- 외부 라이브러리: vendor/ 로컬 번들 (file:// 더블클릭 + 오프라인에서도 100% 동작, CORS 없음) -->
-<script src="vendor/html2canvas.min.js?v=10.2"></script>
-<script src="vendor/jszip.min.js?v=10.2"></script>
+<script src="vendor/html2canvas.min.js?v=10.3"></script>
+<script src="vendor/jszip.min.js?v=10.3"></script>
 
 <!-- 범용 엔진 2종 (일반 <script src>, window 전역 등록) -->
-<script src="engines/ImageCapturer.js?v=10.2"></script>
-<script src="engines/RagInterviewEngine.js?v=10.2"></script>
+<script src="engines/ImageCapturer.js?v=10.3"></script>
+<script src="engines/RagInterviewEngine.js?v=10.3"></script>
 
 <!-- 고마워톡 전용 데이터 카트리지 3종 (window 전역 등록) -->
-<script src="data/GomawartalkManual.js?v=10.2"></script>
-<script src="data/AlimtalkTemplates.js?v=10.2"></script>
-<script src="data/IndustryPresets.js?v=10.2"></script>
+<script src="data/GomawartalkManual.js?v=10.3"></script>
+<script src="data/AlimtalkTemplates.js?v=10.3"></script>
+<script src="data/IndustryPresets.js?v=10.3"></script>
 
 <style>
 :root{
@@ -1572,7 +1572,7 @@ body.embed-partner-preview #btn-open-ai-pitch-room,body.embed-partner-preview #l
   <div class="nav-row-primary">
     <div class="nav-left">
       <div class="brand">
-        <span class="brand-mark">🎯</span>고마워톡 조종석 <small>V10.2</small>
+        <span class="brand-mark">🎯</span>고마워톡 조종석 <small>V10.3</small>
       </div>
       <button type="button" class="side-toggle-btn" id="btn-toggle-sidebar" data-act="toggle-sidebar" aria-expanded="true" title="좌측 패널 접기/펼치기 (Ctrl + \)">◀ 패널 접기</button>
       <div class="menus">
@@ -1593,7 +1593,7 @@ body.embed-partner-preview #btn-open-ai-pitch-room,body.embed-partner-preview #l
     </div>
   </div>
   <div class="nav-row-secondary">
-    <span class="nav-secondary-hint">🚀 V10.2 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링</span>
+    <span class="nav-secondary-hint">🚀 V10.3 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링</span>
     <div class="nav-right">
       <button class="nbtn" id="btn-ai-cfg" data-act="ai-cfg-open" title="로컬 Gemini API Key 또는 Backend Proxy 설정 (인터뷰 봇과 자동 공유)">🔑 AI 엔진</button>
       <button class="wz-pill" id="nav-wz" title="모바일 웹진 사용 ON/OFF"><i></i><span id="nav-wz-text">웹진 OFF</span></button>
@@ -2453,7 +2453,7 @@ body.embed-partner-preview #btn-open-ai-pitch-room,body.embed-partner-preview #l
   <div class="pr-shell">
     <div class="pr-header">
       <div>
-        <div class="pr-header-title" id="lb-pitch-room-title">🧠 AI 시나리오 3안 피칭 룸 <span class="badge g" style="font-size:11px">V10.2 Scenario-First Architect</span></div>
+        <div class="pr-header-title" id="lb-pitch-room-title">🧠 AI 시나리오 3안 피칭 룸 <span class="badge g" style="font-size:11px">V10.3 Scenario-First Architect</span></div>
         <div class="pr-header-sub">고정 트랙을 깨고 A(정공법 권위형)·B(참여 자가진단형)·C(역발상 호기심형) 3안을 피칭받아 감독 한 줄 디렉팅으로 1~5탭을 역산 일괄 컴파일합니다.</div>
       </div>
       <button type="button" class="pr-close-btn" id="btn-close-ai-pitch-room" data-act="close-ai-pitch-room">✕ 닫기</button>
@@ -5072,6 +5072,11 @@ function stateFromData(rawInput, keep) {
   const resolvedBrandName = String(m.brand_name || (d.tab1_basic_settings && d.tab1_basic_settings.channel_name) || pi.channel_name || '').trim();
   const safeBrandName = (resolvedBrandName && !/(?:\uB300\uD45C\uB2D8|\uC0AC\uC7A5\uB2D8|\uD30C\uD2B8\uB108\uB2D8)\s*$/.test(resolvedBrandName)) ? resolvedBrandName : '';
   s.meta.brand_name = safeBrandName;
+  const resolvedV10TierIn = String(d.v10PlanTier || m.v10PlanTier || pi.v10PlanTier || (d.partner && d.partner.v10PlanTier) || '').trim();
+  if (resolvedV10TierIn) {
+    s.meta.v10PlanTier = resolvedV10TierIn;
+    if (s.partner) s.partner.v10PlanTier = resolvedV10TierIn;
+  }
   if (d.partner_info || safeBrandName) {
     s.partner.owner_name = pi.owner_name || ''; s.partner.channel_name = safeBrandName || pi.channel_name || ''; s.partner.channel_id_num = pi.channel_id_num || '';
     s.partner.current_plan = pi.current_plan || 'STARTER'; s.partner.pro_upgrade_requested = !!pi.pro_upgrade_requested;
@@ -8612,7 +8617,7 @@ function buildGeminiMasterBriefing(stateOpt, tabIdOpt) {
   const adminTabKey = ADMIN_TAB_SCOPE_MAP[resolvedTab.adminTab] ? resolvedTab.adminTab : 'admin_tab1_basic';
   const legacyTabId = (tabIdOpt && TAB_SCOPE_MAP[tabIdOpt]) ? tabIdOpt : resolvedTab.legacyTab;
   const activeScope = adminTabKey;
-  const headerLine = '[GOMAWARTALK_COCKPIT_SPEC: V10.2 | SCHEMA: gmt-hitl-v5.2 | ACTIVE_TAB: ' + activeScope + ' | MODE: full]';
+  const headerLine = '[GOMAWARTALK_COCKPIT_SPEC: V10.3 | SCHEMA: gmt-hitl-v5.2 | ACTIVE_TAB: ' + activeScope + ' | MODE: full]';
   if (!st) return headerLine;
 
   ensureAdmin5State(st);
@@ -8723,7 +8728,7 @@ function buildGeminiMasterBriefing(stateOpt, tabIdOpt) {
 
   lines.push(
     '',
-    '## 3. 고마워톡 매뉴얼 하드 규격 & AI 디렉터 응답 가드 (V10.2)',
+    '## 3. 고마워톡 매뉴얼 하드 규격 & AI 디렉터 응답 가드 (V10.3)',
     ...(tabSpecRulesMap[adminTabKey] || []),
     '- [이미지 생성 절대 금지] 내부에 prompt_ko 필드가 있더라도 절대 이미지를 생성하지 말고, 반드시 현재 단일 탭 전체 JSON(mode: "full")과 텍스트로만 응답하세요.',
     '- [금지어 엄수] 카카오 알림톡 정기 소식지 금지어 및 하드코딩 색상어 사용 금지.',
@@ -9766,11 +9771,20 @@ function renderQaPostItBanner() {
   const checked = isMemoChecked(fileId);
   const flags = computeRedFlags();
 
-  const tierBadgeHtml = tier === 'OPERATOR'
+  const v10TierVal = (window.RagInterviewEngine && typeof window.RagInterviewEngine.resolveV10PlanTier === 'function')
+    ? window.RagInterviewEngine.resolveV10PlanTier({
+        v10PlanTier: (meta && meta.v10PlanTier) || (S.meta && S.meta.v10PlanTier) || (S.partner && S.partner.v10PlanTier) || '',
+        tier: tier,
+        plan: (S.partner && S.partner.current_plan) || ''
+      })
+    : (tier === 'OPERATOR' ? 'operator' : (tier === 'Pro' ? 'membership_monthly' : 'general'));
+  const tierBadgeHtml = v10TierVal === 'operator'
     ? '<span class="ibadge pro">🛡️ 운영자 · 무제한</span>'
-    : (tier === 'Pro'
-      ? '<span class="ibadge pro">👑 Pro · 영업일 1일 패스트트랙</span>'
-      : '<span class="ibadge starter">⭐ Starter · 영업일 3일 이내</span>');
+    : (v10TierVal === 'membership_annual'
+      ? '<span class="ibadge pro">👑 고마워톡 멤버십 (연간) · 24~48h 패스트트랙</span>'
+      : (v10TierVal === 'membership_monthly'
+        ? '<span class="ibadge pro">👑 고마워톡 멤버십 (월간) · 24~48h 패스트트랙</span>'
+        : '<span class="ibadge starter">일반 회원 (월 0원) · 3~5영업일</span>'));
   const statusBadgeHtml = buildCockpitStatusBadgeHtml(confirmStatus, !!(meta && meta.settingConfirmed === true));
 
   const flagPillsHtml =
@@ -11345,11 +11359,16 @@ function renderPaidIntakeList(items) {
     const tier = normalizePaidTier(f.tier) || 'Starter';
     const status = String(f.confirmStatus || '미확인').trim();
     const { isEditMemo, displayMemo } = classifyQaMemo(f);
-    const tierBadge = tier === 'OPERATOR'
+    const v10RowTier = (window.RagInterviewEngine && typeof window.RagInterviewEngine.resolveV10PlanTier === 'function')
+      ? window.RagInterviewEngine.resolveV10PlanTier({ v10PlanTier: f.v10PlanTier || (f.rawMeta && f.rawMeta.v10PlanTier) || '', tier: tier })
+      : (tier === 'OPERATOR' ? 'operator' : (tier === 'Pro' ? 'membership_monthly' : 'general'));
+    const tierBadge = v10RowTier === 'operator'
       ? '<span class="ibadge pro">🛡️ 운영자 · 무제한</span>'
-      : (tier === 'Pro'
-        ? '<span class="ibadge pro">👑 Pro</span>'
-        : '<span class="ibadge starter">⭐ Starter</span>');
+      : (v10RowTier === 'membership_annual'
+        ? '<span class="ibadge pro">👑 고마워톡 멤버십 (연간)</span>'
+        : (v10RowTier === 'membership_monthly'
+          ? '<span class="ibadge pro">👑 고마워톡 멤버십</span>'
+          : '<span class="ibadge starter">일반 회원 (월 0원)</span>'));
     const roleBadge = (tier === 'Pro' && f.role === '관리자')
       ? '<span class="ibadge wait">↳ 관리자</span>'
       : '';
@@ -15365,6 +15384,20 @@ function renderAdminCopyHelperChecklist() {
   const costco = report.costco_cost_comparison || ((Eng && typeof Eng.computeCostcoTierCostComparison === 'function')
     ? Eng.computeCostcoTierCostComparison(S.admin5, S.coreCtx)
     : { membership_cost_per_lead_krw: roas.unified_cost_krw_per_lead || 0, general_cost_per_lead_krw: 0, savings_per_100_leads_krw: 0, comparison_line_ko: '' });
+  const v10Econ = report.v10_membership_economics || ((Eng && typeof Eng.calculateV10MembershipEconomics === 'function')
+    ? Eng.calculateV10MembershipEconomics(S.admin5, S.coreCtx, 100)
+    : null);
+  const resolvedV10Tier = (Eng && typeof Eng.resolveV10PlanTier === 'function')
+    ? Eng.resolveV10PlanTier({
+        v10PlanTier: (ACTIVE_QA_META && ACTIVE_QA_META.v10PlanTier) || (S.meta && S.meta.v10PlanTier) || (S.passthrough && S.passthrough.v10PlanTier) || (S.partner && S.partner.v10PlanTier) || '',
+        tier: (ACTIVE_QA_META && ACTIVE_QA_META.tier) || (S.partner && S.partner.current_plan) || '',
+        plan: (S.partner && S.partner.current_plan) || ''
+      })
+    : 'general';
+  const v10TierBadgeLabel = (Eng && typeof Eng.formatV10PlanBadge === 'function')
+    ? Eng.formatV10PlanBadge(resolvedV10Tier)
+    : (resolvedV10Tier === 'operator' ? '🛡️ 운영자 · 무제한' : (resolvedV10Tier === 'membership_annual' ? '👑 고마워톡 멤버십 (연간)' : (resolvedV10Tier === 'membership_monthly' ? '👑 고마워톡 멤버십 (월간)' : '일반 회원 (월 0원)')));
+  const breakevenLeadsVal = v10Econ ? Number(v10Econ.breakeven_monthly_leads || 0) : 0;
 
   const compPillCls = comp.rejection_risk_count > 0 ? ' danger' : (comp.review_needed_count > 0 ? ' warn' : ' ok');
   const chLinkObj = (S.coreCtx && S.coreCtx.kakao_channel_link) || report.kakao_channel_link || null;
@@ -15375,6 +15408,9 @@ function renderAdminCopyHelperChecklist() {
   const ahaShort = ahaMomentTxt.length > 60 ? (ahaMomentTxt.slice(0, 60) + '…') : ahaMomentTxt;
 
   pillsEl.innerHTML =
+    '<span class="ach-pill ' + (resolvedV10Tier === 'general' ? '' : 'ok') + '" data-ach-metric="v10-partner-tier" data-v10-tier="' + esc(resolvedV10Tier) + '">' +
+      esc(v10TierBadgeLabel) +
+    '</span>' +
     (chSearchId
       ? ('<button type="button" class="ach-pill ach-pill-copy" data-ach-metric="kakao-channel-search-id" data-copy-text="' + esc(chSearchId) + '" title="클릭해 검색용 아이디 복사">' +
           '🔑 카톡채널 검색용 아이디: ' + esc(chSearchId) + ' (' + esc(chAdminEmail) + (chAdminInvited ? ' 초대 확인)' : ' 초대 확인 필요)') +
@@ -15391,8 +15427,8 @@ function renderAdminCopyHelperChecklist() {
     '<span class="ach-pill ok" data-ach-metric="unified-cost-roas" data-cost-per-lead="' + esc(roas.unified_cost_krw_per_lead) + '" title="' + esc(roas.summary_ko || '') + '">' +
       '💰 단일 원가 예상 발송비 (1인당 약 ' + esc(roas.unified_cost_krw_per_lead) + '원)' +
     '</span>' +
-    '<span class="ach-pill ok" data-ach-metric="costco-tier-compare" data-membership-cost="' + esc(costco.membership_cost_per_lead_krw) + '" data-general-cost="' + esc(costco.general_cost_per_lead_krw) + '" data-savings-100="' + esc(costco.savings_per_100_leads_krw) + '">' +
-      '💎 멤버십 실비 ' + esc(costco.membership_cost_per_lead_krw) + '원(6.5/18.5/25원) vs 일반 ' + esc(costco.general_cost_per_lead_krw) + '원(12/35/55원) · 100명당 ' + Number(costco.savings_per_100_leads_krw || 0).toLocaleString() + '원 절감' +
+    '<span class="ach-pill ok" data-ach-metric="costco-tier-compare" data-membership-cost="' + esc(costco.membership_cost_per_lead_krw) + '" data-general-cost="' + esc(costco.general_cost_per_lead_krw) + '" data-savings-100="' + esc(costco.savings_per_100_leads_krw) + '" data-breakeven-leads="' + breakevenLeadsVal + '">' +
+      '💎 멤버십 실비 ' + esc(costco.membership_cost_per_lead_krw) + '원(6.5/18.5/25원) vs 일반 ' + esc(costco.general_cost_per_lead_krw) + '원(12/35/55원) · 100명당 ' + Number(costco.savings_per_100_leads_krw || 0).toLocaleString() + '원 절감' + (breakevenLeadsVal > 0 ? (' · 월 ' + breakevenLeadsVal + '명 본전') : '') +
     '</span>' +
     '<span class="ach-pill' + (report.brand_carousel_count > 0 ? ' warn' : '') + '" data-ach-metric="carousel">🎠 브랜드 캐러셀 선등록 ' + report.brand_carousel_count + '건</span>' +
     '<span class="ach-pill" data-ach-metric="form-actions">📝 폼 선저장 액션 ' + report.form_save_first_action_count + '건</span>' +
@@ -15437,6 +15473,9 @@ function renderAdminCopyHelperChecklist() {
   wrap.dataset.membershipCostPerLead = String(costco.membership_cost_per_lead_krw);
   wrap.dataset.generalCostPerLead = String(costco.general_cost_per_lead_krw);
   wrap.dataset.savingsPer100Leads = String(costco.savings_per_100_leads_krw);
+  wrap.dataset.breakevenLeads = String(breakevenLeadsVal);
+  wrap.dataset.v10PartnerTier = resolvedV10Tier;
+  wrap.dataset.v10PartnerTierLabel = v10TierBadgeLabel;
   wrap.dataset.channelSearchId = chSearchId;
   wrap.dataset.ahaMoment = ahaMomentTxt;
   return report;

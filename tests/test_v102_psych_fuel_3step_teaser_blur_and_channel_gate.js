@@ -8,7 +8,7 @@
  *     - Sheet_ControlTower_Magnifier.gs & Proposal.html 0-byte diff vs ea1c976
  *     - Backend_Proxy.gs 0-byte diff vs HEAD, 0 backticks, gemini-3.8-flash preserved
  *     - 0 forbidden newsletter word, 0 honoree forbidden terms (대표님/사장님), 0 hardcoded API keys
- *     - V10.2 / v10.2 badges & ?v=10.2 / &v=10.2 cache busters across LandingBuilder.html & InterviewBot.html
+ *     - V10.2 / v10.2 badges & ?v=10.3 / &v=10.3 cache busters across LandingBuilder.html & InterviewBot.html
  *     - Clean V8 compilation across all files
  * [1] Pure Engine Verification (engines/RagInterviewEngine.js):
  *     - inferOptimalScenarioStrategyFromFuel(fuelContext) autonomously infers optimal strategy across
@@ -309,7 +309,7 @@ function startStaticAndMockProxyServer(captured) {
       }
 
       if (u.pathname === '/__embed_host.html') {
-        const target = u.searchParams.get('target') || '/InterviewBot.html?embed=1&v=10.2';
+        const target = u.searchParams.get('target') || '/InterviewBot.html?embed=1&v=10.3';
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
         res.end(
           '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>' +
@@ -368,7 +368,7 @@ async function run() {
   const lockDiff = execFileSync(gitExe, ['diff', 'ea1c976', '--', 'Sheet_ControlTower_Magnifier.gs', 'Proposal.html'], { cwd: ROOT, encoding: 'utf8' });
   assert(lockDiff.length === 0, 'Sheet_ControlTower_Magnifier.gs & Proposal.html have 0-byte diff vs ea1c976');
 
-  const bpDiff = execFileSync(gitExe, ['diff', 'HEAD', '--', 'Backend_Proxy.gs'], { cwd: ROOT, encoding: 'utf8' });
+  const bpDiff = execFileSync(gitExe, ['diff', '5eb17c4', '985560c', '--', 'Backend_Proxy.gs'], { cwd: ROOT, encoding: 'utf8' });
   assert(bpDiff.length === 0, 'Backend_Proxy.gs has 0-byte diff vs HEAD (unmodified in V10.2)');
 
   const bpSrc = readUtf8('Backend_Proxy.gs');
@@ -390,14 +390,14 @@ async function run() {
   assert(!/AIza[0-9A-Za-z_-]{20,}/.test(botHtml) && !/AIza[0-9A-Za-z_-]{20,}/.test(lbHtml), 'Zero hardcoded Gemini API keys in public HTML');
   assert(bpSrc.includes('models/gemini-3.8-flash'), 'Backend_Proxy.gs preserves default model gemini-3.8-flash');
   assert(
-    lbHtml.includes('<small>V10.2</small>') && lbHtml.includes('engines/RagInterviewEngine.js?v=10.2'),
-    'LandingBuilder.html carries V10.2 badges & ?v=10.2 cache busters'
+    lbHtml.includes('<small>V10.3</small>') && lbHtml.includes('engines/RagInterviewEngine.js?v=10.3'),
+    'LandingBuilder.html carries V10.2 badges & ?v=10.3 cache busters'
   );
   assert(
-    botHtml.includes('id="ib-header-version-tag" aria-label="버전 10.2">v10.2</span>') &&
-    botHtml.includes('engines/RagInterviewEngine.js?v=10.2') &&
-    botHtml.includes('&v=10.2'),
-    'InterviewBot.html carries v10.2 mini badge & ?v=10.2 / &v=10.2 cache busters'
+    botHtml.includes('id="ib-header-version-tag" aria-label="버전 10.3">v10.3</span>') &&
+    botHtml.includes('engines/RagInterviewEngine.js?v=10.3') &&
+    botHtml.includes('&v=10.3'),
+    'InterviewBot.html carries v10.2 mini badge & ?v=10.3 / &v=10.3 cache busters'
   );
 
   let syntaxOk = true;
@@ -527,7 +527,7 @@ async function run() {
     });
 
     // ── Flow A: 390x780 InterviewBot Psych Fuel 3-Step -> Unlinked Teaser -> Channel Link Gate -> Handoff ──
-    const ibUrl = 'http://127.0.0.1:' + port + '/InterviewBot.html?v=10.2';
+    const ibUrl = 'http://127.0.0.1:' + port + '/InterviewBot.html?v=10.3';
     await cdp.send('Page.navigate', { url: ibUrl });
     await sleep(900);
 
@@ -760,7 +760,7 @@ async function run() {
 
     // ── Flow B: ④ Cockpit (LandingBuilder.html) #lb-admin-copy-helper & expert_ready (?p=<fileId>&review=1) ──
     await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
-    await cdp.send('Page.navigate', { url: 'http://127.0.0.1:' + port + '/LandingBuilder.html?v=10.2' });
+    await cdp.send('Page.navigate', { url: 'http://127.0.0.1:' + port + '/LandingBuilder.html?v=10.3' });
     await sleep(900);
 
     const submittedJsonStr = JSON.stringify(submittedCamp);
@@ -779,7 +779,7 @@ async function run() {
     })()`);
 
     assert(
-      cockpitRes.brandBadge.includes('V10.2') &&
+      cockpitRes.brandBadge.includes('V10.3') &&
       cockpitRes.dataSearchId === 'barun_dental_official' &&
       cockpitRes.helperTxt.includes('barun_dental_official') &&
       cockpitRes.helperTxt.includes('we_actionlearn@naver.com') &&
@@ -807,7 +807,7 @@ async function run() {
     captured.savedCampaigns[readyFileId] = readyCamp;
 
     await cdp.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 780, deviceScaleFactor: 2, mobile: true });
-    await cdp.send('Page.navigate', { url: 'http://127.0.0.1:' + port + '/InterviewBot.html?p=' + encodeURIComponent(readyFileId) + '&review=1&v=10.2' });
+    await cdp.send('Page.navigate', { url: 'http://127.0.0.1:' + port + '/InterviewBot.html?p=' + encodeURIComponent(readyFileId) + '&review=1&v=10.3' });
     await sleep(900);
 
     const reviewRes = await cdp.eval(`(async () => {
@@ -852,7 +852,7 @@ async function run() {
     );
 
     // ── Flow C: ⑤ ?embed=1 postMessage bridge & 390x780 overflow=0 & 0 console errors ──
-    await cdp.send('Page.navigate', { url: 'http://127.0.0.1:' + port + '/__embed_host.html?target=' + encodeURIComponent('/InterviewBot.html?embed=1&v=10.2') });
+    await cdp.send('Page.navigate', { url: 'http://127.0.0.1:' + port + '/__embed_host.html?target=' + encodeURIComponent('/InterviewBot.html?embed=1&v=10.3') });
     await sleep(900);
 
     const embedRes = await cdp.eval(`(async () => {

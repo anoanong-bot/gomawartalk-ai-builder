@@ -14424,6 +14424,8 @@
           cumulativeDays: 0,
           sortTimestampMs: -1,
           excludeWeekdaysNote: exDays.length > 0 ? '즉시 발송 (요일 제외 미적용)' : '',
+          why_this_timing: sanitizeText(sl.why_this_timing || sl.ai_rationale || (branches[0] && (branches[0].why_this_timing || branches[0].ai_rationale)) || '').trim(),
+          ai_rationale: sanitizeText(sl.ai_rationale || sl.why_this_timing || (branches[0] && (branches[0].ai_rationale || branches[0].why_this_timing)) || '').trim(),
           branches: branches,
           hasMultiBranch: hasMulti
         });
@@ -14454,6 +14456,8 @@
           cumulativeDays: cumDays,
           sortTimestampMs: prevMs,
           excludeWeekdaysNote: exNoteCommon,
+          why_this_timing: sanitizeText(sl.why_this_timing || sl.ai_rationale || (branches[0] && (branches[0].why_this_timing || branches[0].ai_rationale)) || '').trim(),
+          ai_rationale: sanitizeText(sl.ai_rationale || sl.why_this_timing || (branches[0] && (branches[0].ai_rationale || branches[0].why_this_timing)) || '').trim(),
           branches: branches,
           hasMultiBranch: hasMulti
         });
@@ -14487,6 +14491,8 @@
         cumulativeDays: 0,
         sortTimestampMs: slotMs,
         excludeWeekdaysNote: '',
+        why_this_timing: sanitizeText(sl.why_this_timing || sl.ai_rationale || (branches[0] && (branches[0].why_this_timing || branches[0].ai_rationale)) || '').trim(),
+        ai_rationale: sanitizeText(sl.ai_rationale || sl.why_this_timing || (branches[0] && (branches[0].ai_rationale || branches[0].why_this_timing)) || '').trim(),
         branches: branches,
         hasMultiBranch: hasMulti
       });
@@ -14505,6 +14511,11 @@
     items.forEach(function (it, idx) {
       it.timelineIndex = idx;
       it.displayStep = idx + 1;
+      if (!it.ai_rationale && !it.why_this_timing && typeof CONSULT.buildSlotAiRationale === 'function') {
+        var autoRat = CONSULT.buildSlotAiRationale(it, (it.branches && it.branches[0]) || null, idx, coreCtx);
+        it.why_this_timing = autoRat;
+        it.ai_rationale = autoRat;
+      }
     });
 
     return items;
@@ -15071,6 +15082,9 @@
     var alimtalkCompliance = CONSULT.auditCampaignAlimtalkCompliance(a5);
     var unifiedCostRoas = CONSULT.computeUnifiedCostRoasSummary(a5, coreCtx);
     var costcoComparison = CONSULT.computeCostcoTierCostComparison(a5, coreCtx);
+    var v10Economics = (typeof CONSULT.calculateV10MembershipEconomics === 'function')
+      ? CONSULT.calculateV10MembershipEconomics(a5, coreCtx, 100)
+      : null;
     var oneLineGuide = (strategyMeta && strategyMeta.operator_one_line_guide)
       ? strategyMeta.operator_one_line_guide
       : '결제 완료 고객에게 [결제완료] 태그만 수동 부착하면 후속 마감 메시지가 자동 중단됩니다.';
@@ -15205,6 +15219,7 @@
       alimtalk_compliance: alimtalkCompliance,
       unified_cost_roas: unifiedCostRoas,
       costco_cost_comparison: costcoComparison,
+      v10_membership_economics: v10Economics,
       items: items
     };
   };
@@ -16500,9 +16515,357 @@
   RagInterviewEngine.pitchThreeAiScenarios = CONSULT.pitchThreeAiScenarios;
   RagInterviewEngine.compileScenarioPitchToAdmin5Tabs = CONSULT.compileScenarioPitchToAdmin5Tabs;
 
+  /* =========================================================================
+   * [V10.3 과제 1 & 3] 코스트코형 가격·단가 단일 진실 원천(SSOT) · 체리피커 방어
+   *                    경제성·손익분기 계산기 · 타임머신 AI 심리 해설 보강기
+   * ========================================================================= */
+  var GMT_V10_PRICING_SPEC = {
+    version: 'V10.3',
+    currency: 'KRW',
+    tiers: {
+      general: {
+        tier_id: 'general',
+        display_name: '일반 회원',
+        badge_label: '일반 회원 (월 0원)',
+        sheet_plan_value: 'Starter',
+        sheet_note_tag: '[일반회원]',
+        monthly_fee_krw: 0,
+        annual_fee_krw: 0,
+        rates: { alimtalk: 12.0, friendtalk_or_carousel: 35.0, brand_m_type: 55.0 },
+        additional_concierge_fee_krw: 149000,
+        welcome_first_concierge_fee_krw: 0,
+        welcome_slot_note: '카톡 채널 연동 웰컴 선물: 첫 AI 전문가 맞춤 세팅 1회 0원 (일일 한정 슬롯 · 3~5영업일)',
+        fast_track: false,
+        sla_label: '일일 한정 슬롯 · 3~5영업일',
+        annual_concierge_discount_unlocked: false
+      },
+      membership_monthly: {
+        tier_id: 'membership_monthly',
+        display_name: '고마워톡 멤버십 (월간)',
+        badge_label: '👑 고마워톡 멤버십 (월간)',
+        sheet_plan_value: 'PRO',
+        sheet_note_tag: '[멤버십-월간]',
+        monthly_fee_krw: 29000,
+        annual_fee_krw: 348000,
+        rates: { alimtalk: 6.5, friendtalk_or_carousel: 18.5, brand_m_type: 25.0 },
+        additional_concierge_fee_krw: 149000,
+        cherry_picker_guard_note: '월간 멤버십의 추가 전문가 세팅비는 정가 149,000원입니다 (연간 멤버십 전용 59,000원 특혜)',
+        fast_track: true,
+        sla_label: '최우선 패스트트랙 (24~48시간 우선 처리)',
+        annual_concierge_discount_unlocked: false
+      },
+      membership_annual: {
+        tier_id: 'membership_annual',
+        display_name: '고마워톡 멤버십 (연간)',
+        badge_label: '👑 고마워톡 멤버십 (연간)',
+        sheet_plan_value: 'PRO',
+        sheet_note_tag: '[멤버십-연간·패스트트랙]',
+        monthly_fee_krw: 24167,
+        annual_fee_krw: 290000,
+        free_months: 2,
+        rates: { alimtalk: 6.5, friendtalk_or_carousel: 18.5, brand_m_type: 25.0 },
+        additional_concierge_fee_krw: 59000,
+        fast_track: true,
+        sla_label: '최우선 패스트트랙 (24~48시간 우선 처리)',
+        annual_concierge_discount_unlocked: true,
+        tier3_custom_funnel_perk: '3층 맞춤형 유입 장치(가챠·쿠폰함·실시간 견적기·진단 테스트) 우대가 및 우선 개발 배정'
+      },
+      operator: {
+        tier_id: 'operator',
+        display_name: '운영자',
+        badge_label: '🛡️ 운영자 · 무제한',
+        sheet_plan_value: '운영자',
+        sheet_note_tag: '[운영자·패스트트랙]',
+        monthly_fee_krw: 0,
+        annual_fee_krw: 0,
+        rates: { alimtalk: 6.5, friendtalk_or_carousel: 18.5, brand_m_type: 25.0 },
+        additional_concierge_fee_krw: 0,
+        fast_track: true,
+        unlimited: true,
+        sla_label: '운영자 패스트트랙 (즉시 처리)',
+        annual_concierge_discount_unlocked: true
+      }
+    },
+    general: null,
+    membership_monthly: null,
+    membership_annual: null,
+    operator: null,
+    skus: {
+      membership_annual: {
+        sku: 'membership_annual',
+        orderName: '고마워톡 연간 멤버십 (2개월 무료 · 최저 실비 발송 · 패스트트랙 · 추가세팅 59,000원 해금)',
+        shortTitle: '고마워톡 연간 멤버십',
+        priceLabel: '290,000원 / 년 (2개월 무료)',
+        amount: 290000,
+        billingCycle: 'annual',
+        grantsTier: 'membership_annual',
+        requiresAnnualMembership: false,
+        recommended: true,
+        badge: '🏆 BEST 추천 · 2개월 무료',
+        summary: '최저 실비(6.5/18.5/25원) + 24~48시간 패스트트랙 + 추가 세팅 59,000원 특혜 해금 + 3층 유입장치 우대'
+      },
+      membership_monthly: {
+        sku: 'membership_monthly',
+        orderName: '고마워톡 월간 멤버십 (최저 실비 발송 · 패스트트랙)',
+        shortTitle: '고마워톡 월간 멤버십',
+        priceLabel: '29,000원 / 월',
+        amount: 29000,
+        billingCycle: 'monthly',
+        grantsTier: 'membership_monthly',
+        requiresAnnualMembership: false,
+        recommended: false,
+        badge: '⚡ 부담 없는 시작',
+        summary: '최저 실비(6.5/18.5/25원) + 24~48시간 패스트트랙 (※ 추가 전문가 세팅은 정가 149,000원 적용)'
+      },
+      concierge_single_general: {
+        sku: 'concierge_single_general',
+        orderName: '고마워톡 전문가 맞춤 캠페인 추가 세팅 (일반/월간 회원 정가)',
+        shortTitle: '전문가 맞춤 캠페인 추가 세팅',
+        priceLabel: '149,000원 / 건',
+        amount: 149000,
+        billingCycle: 'one_time',
+        grantsTier: null,
+        requiresAnnualMembership: false,
+        recommended: false,
+        badge: '단건 의뢰 (정가)',
+        summary: '일반·월간 회원용 추가 캠페인 세팅 단건 (패스트트랙 우선 배정 포함)'
+      },
+      concierge_single_annual_member: {
+        sku: 'concierge_single_annual_member',
+        orderName: '고마워톡 연간 멤버십 전용 전문가 추가 세팅 (특혜가)',
+        shortTitle: '연간 멤버십 전용 추가 세팅',
+        priceLabel: '59,000원 / 건 (연간 전용)',
+        amount: 59000,
+        billingCycle: 'one_time',
+        grantsTier: null,
+        requiresAnnualMembership: true,
+        recommended: false,
+        badge: '👑 연간 회원 전용 60%↓',
+        summary: '연간 멤버십 보유 파트너 전용 특혜가 (정가 149,000원 → 59,000원 · 90,000원 절감)'
+      },
+      annual_plus_concierge_bundle: {
+        sku: 'annual_plus_concierge_bundle',
+        orderName: '고마워톡 연간 멤버십 + 전문가 추가 세팅 1건 동시 패키지',
+        shortTitle: '연간 멤버십 + 추가 세팅 1건 패키지',
+        priceLabel: '349,000원 (즉시 9만원 절감)',
+        amount: 349000,
+        billingCycle: 'annual_bundle',
+        grantsTier: 'membership_annual',
+        requiresAnnualMembership: false,
+        recommended: false,
+        badge: '🎁 동시 가입 패키지',
+        summary: '연간 멤버십(29만) + 추가 세팅 특혜(5.9만) 즉시 동시 적용 · 패스트트랙 바로 착수'
+      }
+    }
+  };
+  GMT_V10_PRICING_SPEC.general = GMT_V10_PRICING_SPEC.tiers.general;
+  GMT_V10_PRICING_SPEC.membership_monthly = GMT_V10_PRICING_SPEC.tiers.membership_monthly;
+  GMT_V10_PRICING_SPEC.membership_annual = GMT_V10_PRICING_SPEC.tiers.membership_annual;
+  GMT_V10_PRICING_SPEC.operator = GMT_V10_PRICING_SPEC.tiers.operator;
+
+  CONSULT.GMT_V10_PRICING_SPEC = GMT_V10_PRICING_SPEC;
+
+  CONSULT.resolveV10PlanTier = function (rawInput) {
+    if (rawInput && typeof rawInput === 'object') {
+      var explicit = String(
+        rawInput.v10PlanTier ||
+        rawInput.v10_plan_tier ||
+        (rawInput._SYS_META && rawInput._SYS_META.v10PlanTier) ||
+        (rawInput.rawMeta && rawInput.rawMeta.v10PlanTier) ||
+        ''
+      ).trim().toLowerCase();
+      if (explicit === 'operator' || explicit === 'membership_annual' || explicit === 'membership_monthly' || explicit === 'general') {
+        return explicit;
+      }
+      if (rawInput.isOperator === true || rawInput.isAdminOperator === true || rawInput.isUnlimited === true) {
+        return 'operator';
+      }
+      return CONSULT.resolveV10PlanTier(rawInput.tier || rawInput.plan || rawInput.planLabel || rawInput.current_plan || '');
+    }
+    var s = String(rawInput === null || rawInput === undefined ? '' : rawInput).trim().toLowerCase();
+    if (!s) return 'general';
+    if (s === 'operator' || s.indexOf('운영자') !== -1 || s.indexOf('admin') !== -1) return 'operator';
+    if (s === 'membership_annual' || s.indexOf('연간') !== -1 || s.indexOf('annual') !== -1) return 'membership_annual';
+    if (s === 'membership_monthly' || s.indexOf('월간') !== -1 || s.indexOf('monthly') !== -1 || s === 'pro' || s.indexOf('pro(') === 0 || s.indexOf('멤버십') !== -1) {
+      return 'membership_monthly';
+    }
+    return 'general';
+  };
+
+  CONSULT.formatV10PlanBadge = function (rawTier) {
+    var t = CONSULT.resolveV10PlanTier(rawTier);
+    var spec = GMT_V10_PRICING_SPEC.tiers[t] || GMT_V10_PRICING_SPEC.tiers.general;
+    return spec.badge_label;
+  };
+
+  CONSULT.validateV10SkuEligibility = function (skuId, currentTierInput) {
+    var key = String(skuId || '').trim();
+    var skuSpec = GMT_V10_PRICING_SPEC.skus[key] || null;
+    var currentTier = CONSULT.resolveV10PlanTier(currentTierInput);
+    if (!skuSpec) {
+      return {
+        ok: false,
+        errorCode: 'INVALID_SKU',
+        currentTier: currentTier,
+        allowedSkus: Object.keys(GMT_V10_PRICING_SPEC.skus),
+        message: '지원하지 않는 결제 상품(SKU)입니다.'
+      };
+    }
+    if (skuSpec.requiresAnnualMembership && currentTier !== 'membership_annual' && currentTier !== 'operator') {
+      return {
+        ok: false,
+        errorCode: 'ANNUAL_MEMBERSHIP_REQUIRED',
+        currentTier: currentTier,
+        sku: key,
+        allowedSkus: ['concierge_single_general', 'annual_plus_concierge_bundle'],
+        message: '추가 세팅 59,000원 특혜는 연간 멤버십 보유 파트너 전용입니다. 일반/월간 회원은 단건 정가(149,000원) 또는 연간 멤버십+추가 세팅 패키지(349,000원)를 선택해 주세요.'
+      };
+    }
+    return {
+      ok: true,
+      currentTier: currentTier,
+      sku: key,
+      spec: v91DeepClone(skuSpec)
+    };
+  };
+
+  CONSULT.calculateV10MembershipEconomics = function (admin5Tabs, coreContext, monthlyLeads) {
+    var costco = CONSULT.computeCostcoTierCostComparison(admin5Tabs, coreContext);
+    var roas = CONSULT.computeUnifiedCostRoasSummary(admin5Tabs, coreContext);
+    var leadsNum = Number(monthlyLeads);
+    var leads = (Number.isFinite(leadsNum) && leadsNum > 0) ? Math.round(leadsNum) : 100;
+
+    var genPerLead = Number(costco.general_cost_per_lead_krw) || 0;
+    var memPerLead = Number(costco.membership_cost_per_lead_krw) || 0;
+    var diffPerLead = Math.round(Math.max(0, genPerLead - memPerLead) * 10) / 10;
+
+    var monthlyFee = GMT_V10_PRICING_SPEC.tiers.membership_monthly.monthly_fee_krw; // 29,000
+    var annualFee = GMT_V10_PRICING_SPEC.tiers.membership_annual.annual_fee_krw;   // 290,000
+    var conciergeGeneral = GMT_V10_PRICING_SPEC.tiers.general.additional_concierge_fee_krw; // 149,000
+    var conciergeMonthly = GMT_V10_PRICING_SPEC.tiers.membership_monthly.additional_concierge_fee_krw; // 149,000
+    var conciergeAnnual = GMT_V10_PRICING_SPEC.tiers.membership_annual.additional_concierge_fee_krw; // 59,000
+    var conciergeDiscountPerOrder = conciergeGeneral - conciergeAnnual; // 90,000
+
+    var breakevenMonthlyLeads = diffPerLead > 0 ? Math.ceil(monthlyFee / diffPerLead) : 0;
+    var breakevenAnnualAvgLeads = diffPerLead > 0 ? Math.ceil((annualFee / 12) / diffPerLead) : 0;
+
+    function calcScenario(leadCount) {
+      var mGen = Math.round(genPerLead * leadCount);
+      var mMem = Math.round(memPerLead * leadCount);
+      var mSendSave = Math.max(0, mGen - mMem);
+      var aSendSave = mSendSave * 12;
+      var aTotalSaveWithOneConcierge = aSendSave + conciergeDiscountPerOrder;
+      return {
+        monthly_leads: leadCount,
+        monthly_general_send_cost_krw: mGen,
+        monthly_membership_send_cost_krw: mMem,
+        monthly_send_savings_krw: mSendSave,
+        annual_send_savings_krw: aSendSave,
+        net_monthly_savings_after_monthly_fee_krw: mSendSave - monthlyFee,
+        net_annual_savings_after_annual_fee_krw: aSendSave - annualFee,
+        annual_concierge_1order_savings_krw: conciergeDiscountPerOrder,
+        annual_total_savings_with_one_concierge_krw: aTotalSaveWithOneConcierge,
+        net_annual_total_savings_with_one_concierge_krw: aTotalSaveWithOneConcierge - annualFee
+      };
+    }
+
+    var primary = calcScenario(leads);
+    return {
+      pricing_version: GMT_V10_PRICING_SPEC.version,
+      rates: {
+        general: v91DeepClone(GMT_V10_PRICING_SPEC.tiers.general.rates),
+        membership: v91DeepClone(GMT_V10_PRICING_SPEC.tiers.membership_annual.rates)
+      },
+      concierge_fees_krw: {
+        general: conciergeGeneral,
+        membership_monthly: conciergeMonthly,
+        membership_annual: conciergeAnnual,
+        annual_discount_per_order: conciergeDiscountPerOrder
+      },
+      membership_fees_krw: {
+        monthly: monthlyFee,
+        annual: annualFee,
+        annual_free_months: 2
+      },
+      counts: v91DeepClone(costco.counts),
+      general_cost_per_lead_krw: genPerLead,
+      membership_cost_per_lead_krw: memPerLead,
+      savings_per_lead_krw: diffPerLead,
+      savings_pct: costco.savings_pct,
+      breakeven_monthly_leads: breakevenMonthlyLeads,
+      breakeven_annual_monthly_leads: breakevenAnnualAvgLeads,
+      monthly_leads: leads,
+      monthly_general_send_cost_krw: primary.monthly_general_send_cost_krw,
+      monthly_membership_send_cost_krw: primary.monthly_membership_send_cost_krw,
+      monthly_send_savings_krw: primary.monthly_send_savings_krw,
+      annual_send_savings_krw: primary.annual_send_savings_krw,
+      net_monthly_savings_after_monthly_fee_krw: primary.net_monthly_savings_after_monthly_fee_krw,
+      net_annual_savings_after_annual_fee_krw: primary.net_annual_savings_after_annual_fee_krw,
+      annual_total_savings_with_one_concierge_krw: primary.annual_total_savings_with_one_concierge_krw,
+      net_annual_total_savings_with_one_concierge_krw: primary.net_annual_total_savings_with_one_concierge_krw,
+      scenarios: {
+        leads_100: calcScenario(100),
+        leads_400: calcScenario(400)
+      },
+      roas_summary: roas,
+      costco_comparison: costco,
+      summary_ko: '1인 풀코스 멤버십 ' + memPerLead + '원 vs 일반 ' + genPerLead + '원 (월 ' + breakevenMonthlyLeads + '명 유입 시 멤버십 본전 · 월 ' + leads + '명 기준 연간 발송비 ' + primary.annual_send_savings_krw.toLocaleString() + '원 + 추가세팅 1건 포함 총 ' + primary.annual_total_savings_with_one_concierge_krw.toLocaleString() + '원 절감)'
+    };
+  };
+
+  CONSULT.buildSlotAiRationale = function (item, branch, idx, coreCtx) {
+    var br = (branch && typeof branch === 'object') ? branch : ((item && Array.isArray(item.branches) && item.branches[0]) || {});
+    var existing = sanitizeText(
+      br.ai_rationale || br.why_this_timing ||
+      (item && (item.ai_rationale || item.why_this_timing)) ||
+      ''
+    ).trim();
+    if (existing) {
+      return existing.indexOf('💡') === 0 ? existing : ('💡 ' + existing);
+    }
+    var tpl = String(br.template_type || 'public_alimtalk');
+    var timingLbl = String((item && item.timingLabel) || '').trim();
+    var isImm = !!(item && item.isImmediate) || idx === 0;
+    var isDate = !!(item && item.sourceTab === 'admin_tab5_date');
+    var isNight = !!(item && item.isNightEventPost);
+    var aha = sanitizeText((coreCtx && coreCtx.aha_moment) || '').trim();
+
+    if (isImm) {
+      return '💡 왜 지금일까요? 신청 직후 기대감과 도파민이 가장 높을 때 알림톡으로 즉시 자료·안내를 전달해 첫 클릭 행동을 이끌어냅니다.';
+    }
+    if (isNight) {
+      return '💡 왜 지금일까요? 행사·라이브 직후 열기가 식기 전에 핵심 정리와 다음 행동 링크를 건네 전환 골든타임을 잡습니다.';
+    }
+    if (isDate) {
+      return '💡 왜 지금일까요? ' + (timingLbl || '지정 일시') + '에 맞춰 노쇼를 줄이고 참석·확인 기대감을 끌어올리는 리마인드 타이밍입니다.';
+    }
+    if (tpl === 'brand_carousel') {
+      return '💡 왜 지금일까요? 고객이 비교·고민할 시점에 카드 스와이프 캐러셀로 ' + (aha ? ('핵심 증거(' + v91TrimChars(aha, 28) + ')와 ') : '') + '실제 후기·혜택을 시각적으로 각인시킵니다.';
+    }
+    if (tpl === 'brand_m_type') {
+      return '💡 왜 지금일까요? 채널 추가를 놓친 마케팅 동의 고객까지 폭넓게 도달해 이탈 직전 관심을 다시 불러옵니다.';
+    }
+    if (tpl === 'free_friendtalk') {
+      if (idx >= 2) {
+        return '💡 왜 지금일까요? 망설임이 남아 있는 미결제 고객에게 부담 없는 혜택·마감 리마인드를 건네 최종 결정을 돕습니다.';
+      }
+      return '💡 왜 지금일까요? 첫 신청의 기억이 선명한 시점에 핵심 포인트와 신뢰 사례를 가볍게 리마인드해 다음 행동으로 연결합니다.';
+    }
+    return '💡 왜 지금일까요? 고객 심리 흐름에 맞춰 신뢰를 차곡차곡 쌓고 자연스럽게 다음 단계로 안내하는 최적 타이밍입니다.';
+  };
+
   // V10.2 Exports
   RagInterviewEngine.inferOptimalScenarioStrategyFromFuel = CONSULT.inferOptimalScenarioStrategyFromFuel;
   RagInterviewEngine.buildAhaMomentSuggestions = CONSULT.buildAhaMomentSuggestions;
+
+  // V10.3 Exports
+  RagInterviewEngine.GMT_V10_PRICING_SPEC = GMT_V10_PRICING_SPEC;
+  RagInterviewEngine.resolveV10PlanTier = CONSULT.resolveV10PlanTier;
+  RagInterviewEngine.formatV10PlanBadge = CONSULT.formatV10PlanBadge;
+  RagInterviewEngine.validateV10SkuEligibility = CONSULT.validateV10SkuEligibility;
+  RagInterviewEngine.calculateV10MembershipEconomics = CONSULT.calculateV10MembershipEconomics;
+  RagInterviewEngine.buildSlotAiRationale = CONSULT.buildSlotAiRationale;
+  global.GMT_V10_PRICING_SPEC = GMT_V10_PRICING_SPEC;
 
   RagInterviewEngine.PartnerEdit = PARTNER_EDIT;
   global.GomawarPartnerEdit = PARTNER_EDIT;

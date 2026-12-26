@@ -2514,3 +2514,34 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
      - `emitEmbedBridgeEvent(event, data)`로 `?embed=1` 진입 시 `teaser_ready`, `channel_gate_submitted`, `close_requested` 이벤트를 `window.parent.postMessage({ source: 'gomawartalk-ai-builder', event, data }, '*')`로 안전 송신.
      - `LandingBuilder.html` `V10.2` / `InterviewBot.html` `v10.2` / `?v=10.2`·`&v=10.2` 캐시 버스터 동기화 완료.
      - `tests/test_v102_psych_fuel_3step_teaser_blur_and_channel_gate.js` **21/21 PASS** (`390×780` 모바일 CDP 실측, 가로 넘침 0, 콘솔 에러 0건) + `test_v54`~`test_v102` 전 **42개 스위트 42 PASS / 0 FAIL** 통과.
+
+---
+
+### 86. V10.3 역방향 동기화 — 코스트코형 가격 체계(SSOT·체리피커 방어) · 일일 무료 전문가 세팅 슬롯 캡(Daily Cap) & 패스트트랙 라우팅 · 카톡 타임머신 AI 심리 해설 & ROAS·절감 리포트 카드 · 토스페이먼츠 표준 결제 어댑터 (2026-12-26)
+
+- **배경:** 고마워톡 V10 마스터 전략의 최종 3단계로, 무료 진입 장벽을 유지하면서 지속 가능한 코스트코형 멤버십 수익 모델을 정착시키기 위해 단일 진실 원천(SSOT) 가격·손익분기 엔진, 연간 멤버십 전용 추가 세팅 특혜(59,000원) 체리피커 이중 방어, 일일 무료 전문가 세팅 슬롯 캡(Daily Cap) & 패스트트랙 라우팅, 카톡 타임머신 1줄 AI 심리 해설 및 ROAS·절감 리포트 카드, 그리고 토스페이먼츠(Toss Payments) 표준 결제 어댑터를 완성하였다. (`Sheet_ControlTower_Magnifier.gs`·`Proposal.html` `git diff ea1c976` 0바이트 무변경 잠금 · `.gs` 백틱 0건 · 금지어 및 호칭 금지어 0건 · 공개 API 키 0건 · `gemini-3.8-flash` 및 기존 V8.3/V9.5/V10.1 보안·락·구글챗·유튜브 분석 100% 유지)
+- **핵심 구현 내역 (`engines/RagInterviewEngine.js`, `Backend_Proxy.gs`, `InterviewBot.html`, `LandingBuilder.html`):**
+  1. **코스트코형 가격·단가 단일 진실 원천(SSOT) & 체리피커 방어 하드 가드 (`engines/RagInterviewEngine.js`, `InterviewBot.html`, `LandingBuilder.html`):**
+     - `GMT_V10_PRICING_SPEC` 상수 및 `resolveV10PlanTier`, `formatV10PlanBadge`, `validateV10SkuEligibility`, `calculateV10MembershipEconomics(admin5Tabs, coreContext, monthlyLeads)` 구현·수출:
+       - `general`(`일반 회원` · 월 `0원`): 발송 단가 알림톡 `12.0원` / 친구톡·캐러셀 `35.0원` / M형 `55.0원`, 추가 전문가 세팅 `149,000원`, 채널 연동 웰컴 첫 세팅 `0원` (일일 한정 슬롯 · 3~5영업일).
+       - `membership_monthly`(`고마워톡 멤버십 (월간)` · 월 `29,000원`): 발송 단가 `6.5 / 18.5 / 25.0원` + 24~48시간 패스트트랙 + **체리피커 방어(추가 전문가 세팅 정가 `149,000원`)**.
+       - `membership_annual`(`고마워톡 멤버십 (연간)` · 연 `290,000원` · 2개월 무료): 발송 단가 `6.5 / 18.5 / 25.0원` + 24~48시간 패스트트랙 + **연간 전용 추가 전문가 세팅 `59,000원` 특혜 해금** + 3층 맞춤형 유입 장치(가챠·쿠폰함·실시간 견적기·진단 테스트) 우대가 및 우선 개발 배정.
+       - `operator`(`운영자` · 무제한): 무제한 권한 및 패스트트랙 유지.
+     - `calculateV10MembershipEconomics`: 1인 풀코스 일반 vs 멤버십 발송비 차액, 월 29,000원 손익분기 유입 고객 수(`breakeven_monthly_leads`), 지정 월 유입 수(기본 100명/400명 시나리오 포함) 기준 월간·연간 발송비 절감액 및 추가 세팅 1건 포함 연간 총 절감액을 정확히 산출.
+     - `InterviewBot.html` 허브 상단 `#hub-v10-tier-pill` 및 `LandingBuilder.html` 파트너 티어 배지·`#lb-admin-copy-helper`(`data-ach-metric="v10-partner-tier"`, `data-ach-metric="costco-tier-compare"`, `data-breakeven-leads`)에 V10 명칭과 코스트코형 단가·손익분기를 일관 반영(기존 `test_v71`/`test_v72` 쿼터·운영자 호환성 100% 유지).
+  2. **일일 무료 전문가 세팅 슬롯 캡(Daily Cap) & 멤버십 패스트트랙 라우팅 + 시트 드롭다운 유효성 보호 (`Backend_Proxy.gs`, `InterviewBot.html`):**
+     - KST(`Asia/Seoul`, `yyyy-MM-dd`) 기준 일일 무료 웰컴 세팅 한도(`DAILY_FREE_CONCIERGE_LIMIT`, 기본 `3`) 헬퍼 `getDailyFreeConciergeSlotStatus_`, `consumeDailyFreeConciergeSlot_` 및 `doGet`/`doPost` 경량 액션 `action: "get_daily_slot_status"` 구현.
+     - `handleSubmitCampaign_`에서 신규 무료 웰컴 세팅 의뢰(`handoff_status === "expert_pending"` & 일반 회원 & 유료 주문 `paidOrderId` 없음 & 기존 `fileId` 재수정 아님)만 슬롯을 검사해, 잔여 시 `+1` 차감 후 `_SYS_META.queueLane = "welcome_daily_slot"`으로 저장하고 마감 시 시트 저장을 중단하며 `{ ok: false, errorCode: "DAILY_FREE_SLOT_CLOSED", dateKst, limit, used, remaining: 0 }` 반환.
+     - **시트 드롭다운 보호:** `F열(플랜)`에는 허용 드롭다운 값(`일반 회원` → `Starter`, `고마워톡 멤버십` → `PRO`, `운영자` → `운영자`)만 기록하고, `_SYS_META.v10PlanTier`(`general` | `membership_monthly` | `membership_annual` | `operator`)·`_SYS_META.queueLane`·`_SYS_META.paidOrderId` 및 `L열(비고)` 태그(`[일반회원]`, `[멤버십-월간]`, `[멤버십-연간·패스트트랙]`, `[웰컴무료슬롯]`)로 V10 등급을 정밀 보존.
+     - **`운영자`, 유료 멤버십(`membership_monthly`/`membership_annual`), 유료 세팅 주문(`paidOrderId`) 건**은 슬롯 마감과 무관하게 `_SYS_META.queueLane = "fast_track"`으로 즉시 저장되며 구글챗 `[⚡ 패스트트랙 우선 세팅]` 알림 발송.
+     - `InterviewBot.html` `#ib-kakao-channel-link-gate` 상단에 실시간 `#ib-daily-free-slot-badge` 표시, 마감 시 작성 시나리오·채널 정보 무손실 보존 상태로 `#ib-daily-slot-closed-panel` 노출(`#btn-fasttrack-upgrade-now` ➔ 체크아웃 모달 / `#btn-save-nextday-waitlist` ➔ 로컬 익일 오전 9시 대기 저장).
+  3. **카톡 타임머신 시뮬레이터 「💡 AI 심리 설계 1줄 해설」 & 「ROAS · 코스트코 절감 리포트 카드」 (`InterviewBot.html`, `engines/RagInterviewEngine.js`):**
+     - `buildUnifiedSeriesTimeline` + `buildSlotAiRationale` 연동으로 `④ 메시지 시리즈` 타임머신 재생 시 모든 말풍선마다 `.ib-sim-ai-rationale` 1줄 심리 해설 칩 렌더링(`why_this_timing`/`ai_rationale` 우선 사용 + 시점·템플릿 역할별 자동 보강).
+     - 타임머신 마지막 단계 도달 시(및 `[📋 전체 한눈에]`·상단 `[📊 설계 요약]` 드로어 내부에) `#ib-sim-roas-membership-card` 표시: 1인 풀코스 멤버십(`6.5/18.5/25원`) vs 일반(`12/35/55원`), 월 손익분기·연간 발송비 절감액·ROAS(무료 트랙은 참석·도달 효율), 추가 세팅 `149,000원 vs 연간 59,000원`, 3층 맞춤형 유입 장치(가챠·쿠폰함·실시간 견적 계산기) 안내 및 `#btn-open-membership-modal-from-sim` 직결.
+  4. **토스페이먼츠(Toss Payments) 표준 결제 어댑터 & 멤버십 체크아웃 모달 (`InterviewBot.html`, `Backend_Proxy.gs`):**
+     - `window.GmtPaymentAdapter` & `#ib-membership-checkout-modal` 구현: 공식 5종 SKU(`membership_annual` 29만[기본 추천], `membership_monthly` 2.9만, `concierge_single_general` 14.9만, `concierge_single_annual_member` 5.9만[연간 전용], `annual_plus_concierge_bundle` 34.9만) 지원.
+     - 클라이언트 UI 잠금(`data-sku-locked="1"`) + `Backend_Proxy.gs` `action: "prepare_payment_order"`(`handlePreparePaymentOrder_`) 이중 체리피커 방어: 연간 멤버십 미보유자(일반/월간)가 `concierge_single_annual_member` 요청 시 `ANNUAL_MEMBERSHIP_REQUIRED` 및 `allowedSkus: ["concierge_single_general", "annual_plus_concierge_bundle"]`로 즉시 차단.
+     - 유효 SKU 승인 시 `orderId`(`GMT_ORD_<timestamp>_<rand>`), 서버 검증 금액, 상품명 발급 + 침묵형 `try/catch` 구글챗 `[💳 멤버십/패스트트랙 신청 접수]` 알림 전송. `PARTNER_BOT_CONFIG.tossClientKey` + `window.TossPayments` 활성 시 표준 결제창 직결, 미설정 기간에는 사전 주문 접수 후 `paidOrderId` 연동 패스트트랙 세팅 의뢰까지 무중단 연결.
+  5. **버전 동기화(`V10.3`) · 신규 실측 테스트(`test_v103`) · 전 43개 스위트 0 FAIL 달성:**
+     - `LandingBuilder.html` `V10.3`, `InterviewBot.html` `v10.3`, 모든 로컬 스크립트·미리보기 캐시 버스터 `?v=10.3` / `&v=10.3` 일괄 동기화.
+     - `tests/test_v103_costco_pricing_daily_cap_ai_rationale_and_toss_adapter.js` **27/27 PASS** (Node VM 실제 `Backend_Proxy.gs` + 헤드리스 크롬 CDP `390×780` 모바일 가로 넘침 0·콘솔 에러 0건 + 조종석 `LandingBuilder.html` 실측) + `test_v54`~`test_v103` 전 **43개 스위트 43 PASS / 0 FAIL** 통과.

@@ -3,7 +3,7 @@
 /**
  * V9.4 UX Feedback 6-Pack, Expert Handoff Separation & Kakao Time Machine Simulator Suite
  * ---------------------------------------------------------------------------------------
- * [0] Static Integrity, File Locks, Forbidden Words & Version Sync (V9.4 / &v=10.3)
+ * [0] Static Integrity, File Locks, Forbidden Words & Version Sync (V9.4 / &v=10.4)
  * [1] Unit Tests (Node VM — RagInterviewEngine.js):
  *     - Full price tiers (free_participation, low_ticket_1_10m, mid_ticket_10_30m, high_ticket_30_100m, premium_100m_plus, custom_quote)
  *     - free_participation removes paid/earlybird/discount wording & builds attendance/guide/share arc
@@ -303,14 +303,14 @@ async function runSuite() {
   assert(!/AIza[0-9A-Za-z_-]{30,}/.test(botHtml), 'Zero hardcoded Gemini API keys in public InterviewBot.html');
   assert(engJs.includes("DEFAULT_MODEL = 'gemini-3.8-flash'") || engJs.includes('gemini-3.8-flash'), 'Default AI model gemini-3.8-flash preserved');
   assert(
-    lbHtml.includes('고마워톡 조종석 <small>V10.3</small>') &&
-    lbHtml.includes('🚀 V10.3 375px 실물 미리보기'),
+    lbHtml.includes('고마워톡 조종석 <small>V10.4</small>') &&
+    lbHtml.includes('🚀 V10.4 375px 실물 미리보기'),
     'LandingBuilder.html cockpit badge & hint synchronized to V9.4'
   );
   assert(
-    botHtml.includes('LandingBuilder.html?embed=partner_preview&landingOnly=1&v=10.3') &&
-    botHtml.includes('LandingBuilder.html?embed=partner_preview&thumbOnly=1&v=10.3'),
-    'InterviewBot.html preview iframe cache busters synchronized to &v=10.3'
+    botHtml.includes('LandingBuilder.html?embed=partner_preview&landingOnly=1&v=10.4') &&
+    botHtml.includes('LandingBuilder.html?embed=partner_preview&thumbOnly=1&v=10.4'),
+    'InterviewBot.html preview iframe cache busters synchronized to &v=10.4'
   );
 
   /* ── [1] Unit Tests (RagInterviewEngine.js) ── */
@@ -472,37 +472,18 @@ async function runSuite() {
 
       await window.BOT.runBrainDumpAnalysis('https://gomawartalk.com/workshop');
       await new Promise(r => setTimeout(r, 100));
-      document.getElementById('btn-ib-summary-confirm').click();
+      document.getElementById('btn-confirm-link-summary').click();
       await new Promise(r => setTimeout(r, 140));
 
-      // V10.2 STEP 2/3: consult_inquiry
+      // V10.4 STEP 2 micro-step Q2-1 -> Q2-2 (auto-advance on consult_inquiry)
       document.querySelector('#ib-step2-action-grid [data-ib-action="consult_inquiry"]').click();
+      await new Promise(r => setTimeout(r, 140));
 
-      // ① & ② STEP 2 checks
+      // ① & ② STEP 2 Q2-2 checks (price options, non-truncated offer textarea)
       const priceLabels = Array.from(document.querySelectorAll('#ib-turn-b-price-grid [data-ib-price]')).map(b => b.getAttribute('data-ib-price'));
       const hasCustomPriceBtn = !!document.getElementById('btn-ib-price-custom-toggle');
-      const leadTa = document.getElementById('ib-turn-b-lead-magnet');
       const offerTa = document.getElementById('ib-turn-b-offer-name');
-      const leadVal = leadTa ? leadTa.value : '';
       const offerVal = offerTa ? offerTa.value : '';
-      const zeroEllipsisInAutoFill = !leadVal.includes('...') && !leadVal.includes('…') && !offerVal.includes('...') && !offerVal.includes('…');
-
-      // Expandable field: collapsed -> click/focus expand -> blur/outside-tap collapse
-      const collapsedH = leadTa.getBoundingClientRect().height;
-      leadTa.click();
-      leadTa.focus();
-      await new Promise(r => setTimeout(r, 220));
-      const expandedH = leadTa.getBoundingClientRect().height;
-      const expandedHasClass = leadTa.closest('.ib-expandable-field').classList.contains('is-expanded');
-      leadTa.blur();
-      document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
-      await new Promise(r => setTimeout(r, 220));
-      const reCollapsedH = leadTa.getBoundingClientRect().height;
-      const reCollapsedClass = leadTa.closest('.ib-expandable-field').classList.contains('is-expanded');
-
-      // Free participation switches ② label
-      document.querySelector('#ib-turn-b-price-grid [data-ib-price-tier="free_participation"]').click();
-      const freeLabelText = (document.getElementById('ib-turn-b-offer-label') || {}).textContent || '';
 
       // Assembly bar horizontal clipping check on 390px
       const asmBar = document.getElementById('ib-strategy-assembly-bar');
@@ -511,9 +492,34 @@ async function runSuite() {
       const asmActiveRect = asmActive ? asmActive.getBoundingClientRect() : { left: 0, right: 0 };
       const asmActiveInView = asmActiveRect.left >= asmBarRect.left - 2 && asmActiveRect.right <= asmBarRect.right + 2;
       const docOverflowStep2 = document.documentElement.scrollWidth;
+      const freeLabelText = (document.getElementById('ib-turn-b-offer-label') || {}).textContent || '';
 
-      document.getElementById('btn-ib-turn-b-next').click();
-      await new Promise(r => setTimeout(r, 120));
+      // Select free_participation -> auto-advances to Q2-3 swipe deck -> pick 1st benefit -> Step 3
+      document.querySelector('#ib-turn-b-price-grid [data-ib-price-tier="free_participation"]').click();
+      await new Promise(r => setTimeout(r, 140));
+      const leadVal = (document.querySelector('[data-swipe-title="0"]') || {}).textContent || '';
+      const zeroEllipsisInAutoFill = !leadVal.includes('...') && !leadVal.includes('…') && !offerVal.includes('...') && !offerVal.includes('…');
+      document.querySelector('[data-swipe-select-idx="0"]').click();
+      await new Promise(r => setTimeout(r, 140));
+
+      // Expandable field check on STEP 3 aha-moment input (collapsed -> focus expand -> blur collapse)
+      const ahaTa = document.getElementById('ib-step3-aha-input');
+      const collapsedH = ahaTa ? ahaTa.getBoundingClientRect().height : 40;
+      if (ahaTa) {
+        ahaTa.value = '매우 긴 결정적 한 방 설명 텍스트가 여러 줄로 자연스럽게 펼쳐지는지 검증하기 위한 테스트 문구입니다.';
+        ahaTa.click();
+        ahaTa.focus();
+      }
+      await new Promise(r => setTimeout(r, 220));
+      const expandedH = ahaTa ? ahaTa.getBoundingClientRect().height : 80;
+      const expandedHasClass = !!(ahaTa && ahaTa.closest('.ib-expandable-field').classList.contains('is-expanded'));
+      if (ahaTa) {
+        ahaTa.blur();
+        document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+      }
+      await new Promise(r => setTimeout(r, 220));
+      const reCollapsedH = ahaTa ? ahaTa.getBoundingClientRect().height : 40;
+      const reCollapsedClass = !!(ahaTa && ahaTa.closest('.ib-expandable-field').classList.contains('is-expanded'));
 
       // ③ STEP 3 soft guard checks + photo everyday labels (V10.2 3-step unified STEP 3/3)
       // First select ONLY chat_consult -> check placeholder/hint (empty allowed)
@@ -603,8 +609,8 @@ async function runSuite() {
       check12345.priceLabels.includes('100만 원 이상') &&
       check12345.priceLabels.includes('상담 후 견적') &&
       check12345.hasCustomPriceBtn &&
-      check12345.freeLabelText.includes('최종 안내할 참여·행동 목표를 적어주세요'),
-      'CDP ①: STEP 2 renders full price spectrum & free_participation switches ② label immediately'
+      check12345.freeLabelText.includes('최종 상품과 가격대는 무엇인가요?'),
+      'CDP ①: STEP 2 renders full price spectrum & unified final product question'
     );
     assert(
       check12345.zeroEllipsisInAutoFill &&
@@ -630,8 +636,8 @@ async function runSuite() {
       !check12345.turnDHasOldDevPhrase &&
       check12345.turnDVisualLabel.includes('로고나 사진') &&
       check12345.turnDHasReassurance &&
-      check12345.finishBtnText.includes('전담 전문가에게 맞춤 제작 의뢰하기'),
-      'CDP ④: New campaign STEP 4 removes "기존 업로드 유지" and shows partner-friendly photo guidance & expert handoff CTA'
+      (check12345.finishBtnText.includes('전담 전문가') && check12345.finishBtnText.includes('세팅')),
+      'CDP ④: New campaign STEP 3 removes "기존 업로드 유지" and shows partner-friendly photo guidance & expert handoff CTA'
     );
     assert(
       check12345.stageAfterSubmit === 'expert-handoff' &&

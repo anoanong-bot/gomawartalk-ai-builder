@@ -557,12 +557,15 @@ async function runSuite() {
 
       await window.BOT.runBrainDumpAnalysis('https://cooltip.kr/guide');
       await new Promise(r => setTimeout(r, 120));
-      document.getElementById('btn-ib-summary-confirm').click();
+      document.getElementById('btn-confirm-link-summary').click();
       await new Promise(r => setTimeout(r, 150));
 
-      // V10.2 STEP 2/3 -> consult_inquiry -> Next
+      // V10.4 STEP 2 micro-steps (Q2-1 -> Q2-2 -> Q2-3 -> Step 3)
       document.querySelector('#ib-step2-action-grid [data-ib-action="consult_inquiry"]').click();
-      document.getElementById('btn-ib-turn-b-next').click();
+      await new Promise(r => setTimeout(r, 180));
+      document.querySelector('#ib-turn-b-price-grid [data-ib-price="30~100만 원대"]').click();
+      await new Promise(r => setTimeout(r, 180));
+      document.querySelector('[data-swipe-select-idx="0"]').click();
       await new Promise(r => setTimeout(r, 150));
 
       // V10.2 STEP 3/3 -> chat_consult
@@ -713,10 +716,13 @@ async function runSuite() {
       await new Promise(r => setTimeout(r, 80));
       await window.BOT.runBrainDumpAnalysis('https://failtest.kr');
       await new Promise(r => setTimeout(r, 120));
-      document.getElementById('btn-ib-summary-confirm').click();
+      document.getElementById('btn-confirm-link-summary').click();
       await new Promise(r => setTimeout(r, 150));
       document.querySelector('#ib-step2-action-grid [data-ib-action="consult_inquiry"]').click();
-      document.getElementById('btn-ib-turn-b-next').click();
+      await new Promise(r => setTimeout(r, 180));
+      document.querySelector('#ib-turn-b-price-grid [data-ib-price="30~100만 원대"]').click();
+      await new Promise(r => setTimeout(r, 180));
+      document.querySelector('[data-swipe-select-idx="0"]').click();
       await new Promise(r => setTimeout(r, 150));
       document.querySelector('#ib-persuasion-turn-c [data-ib-trust="chat_consult"]').click();
       await new Promise(r => setTimeout(r, 80));
@@ -744,7 +750,7 @@ async function runSuite() {
       fail1Res.errVisible &&
       fail1Res.errText.includes('SAVE_FAILED') &&
       fail1Res.retryVisible &&
-      fail1Res.retryText.includes('다시 접수 시도') &&
+      (fail1Res.retryText.includes('다시 제출하기') || fail1Res.retryText.includes('다시 접수 시도')) &&
       fail1Res.scrollWidth <= 390,
       'CDP ③-A: { ok: false, error: "SAVE_FAILED" } blocks #ib-expert-handoff-complete & shows error banner + [🔄 다시 접수 시도]'
     );

@@ -620,7 +620,7 @@ function startIntegratedServer(backendVm) {
 
 async function runSuite() {
   /* ── [0] Static Guards, File Locks & V9.5 Cache Busters ── */
-  logs.push('\n[0] V9.5 Static Integrity, File Locks, Zero Backticks & ?v=10.3 Cache Busters');
+  logs.push('\n[0] V9.5 Static Integrity, File Locks, Zero Backticks & ?v=10.4 Cache Busters');
   const gitBin = findGitExecutable();
   const lock2Diff = execFileSync(gitBin, ['diff', 'ea1c976', '--', 'Sheet_ControlTower_Magnifier.gs', 'Proposal.html'], { cwd: ROOT, encoding: 'utf8' });
   assert(lock2Diff.length === 0, 'Sheet_ControlTower_Magnifier.gs & Proposal.html have 0-byte diff vs ea1c976');
@@ -636,19 +636,19 @@ async function runSuite() {
   assert(!botHtml.includes(BANNED_NL) && !lbHtml.includes(BANNED_NL) && !engJs.includes(BANNED_NL) && !gsProxy.includes(BANNED_NL), 'Zero forbidden newsletter words across all files');
   assert(!/AIza[0-9A-Za-z_-]{30,}/.test(botHtml), 'Zero hardcoded Gemini API keys in public InterviewBot.html');
   assert(
-    botHtml.includes('engines/RagInterviewEngine.js?v=10.3') &&
-    botHtml.includes('data/GomawartalkManual.js?v=10.3') &&
-    botHtml.includes('data/AlimtalkTemplates.js?v=10.3') &&
+    botHtml.includes('engines/RagInterviewEngine.js?v=10.4') &&
+    botHtml.includes('data/GomawartalkManual.js?v=10.4') &&
+    botHtml.includes('data/AlimtalkTemplates.js?v=10.4') &&
     botHtml.includes('id="ib-header-version-tag"') &&
-    botHtml.includes('>v10.3</span>'),
-    'InterviewBot.html updates all script cache busters to ?v=10.3 & renders subtle header v9.5 badge'
+    botHtml.includes('>v10.4</span>'),
+    'InterviewBot.html updates all script cache busters to ?v=10.4 & renders subtle header v9.5 badge'
   );
   assert(
-    lbHtml.includes('engines/RagInterviewEngine.js?v=10.3') &&
-    lbHtml.includes('engines/ImageCapturer.js?v=10.3') &&
-    lbHtml.includes('고마워톡 조종석 <small>V10.3</small>') &&
-    lbHtml.includes('🚀 V10.3 375px 실물 미리보기'),
-    'LandingBuilder.html updates cache busters to ?v=10.3 & cockpit version badge/hint to V9.5'
+    lbHtml.includes('engines/RagInterviewEngine.js?v=10.4') &&
+    lbHtml.includes('engines/ImageCapturer.js?v=10.4') &&
+    lbHtml.includes('고마워톡 조종석 <small>V10.4</small>') &&
+    lbHtml.includes('🚀 V10.4 375px 실물 미리보기'),
+    'LandingBuilder.html updates cache busters to ?v=10.4 & cockpit version badge/hint to V9.5'
   );
   assert(!botHtml.includes('고마워에게 편하게 적어주세요 (엔터=줄바꿈 · 잔여'), 'Removed hardcoded/turn-based "잔여 N회" from chat input placeholder');
 
@@ -783,23 +783,23 @@ async function runSuite() {
       await scanPromise;
       await new Promise(r => setTimeout(r, 60));
 
-      const hasSummaryPrevBtn = !!document.getElementById('btn-ib-summary-prev');
+      const hasSummaryPrevBtn = !!document.getElementById('btn-summary-back-icon');
 
       // Task 3-B: Click summary confirm -> MUST render #ib-live-progress-bubble within 50ms & open STEP 2/3!
       st.channelLink = { admin_email_invited: true, admin_invite_email: 'we_actionlearn@naver.com', channel_search_id: 'cooltip_v95', linked_at: new Date().toISOString() };
       const tStep1Start = performance.now();
-      document.getElementById('btn-ib-summary-confirm').click();
+      document.getElementById('btn-confirm-link-summary').click();
       const tStep1Check = performance.now() - tStep1Start;
       const step1ProgImmediate = !!document.getElementById('ib-live-progress-bubble');
       await new Promise(r => setTimeout(r, 120));
 
-      // STEP 2/3: choose event_attendance + specific date
+      // STEP 2/3 Q2-1: choose event_attendance + specific date
       document.querySelector('#ib-step2-action-grid [data-ib-action="event_attendance"]').click();
       const dIn = document.getElementById('ib-turn-a-date');
       if (dIn) { dIn.value = '2027-02-14'; dIn.dispatchEvent(new Event('change')); }
-      const hasStep1PrevBtn = !!document.getElementById('btn-ib-turn-b-prev');
+      const hasStep1PrevBtn = !!document.getElementById('btn-step2-sub-back');
 
-      // Task 5: STEP 2 #ib-inline-form-editor direct edit (no hidden mode toggle!)
+      // Task 5: STEP 2 #ib-inline-form-editor programmatic backward-compat DOM edit
       const inlineEditorExists = !!document.getElementById('ib-inline-form-editor');
       const qInp = document.getElementById('ib-qualify-q-input');
       qInp.value = '가장 먼저 해결하고 싶은 카톡 자동화 과제는?';
@@ -823,21 +823,33 @@ async function runSuite() {
       document.querySelector('#ib-inline-form-options [data-inline-opt-del="1"]').click();
       const afterDelOptCount = document.querySelectorAll('#ib-inline-form-options .ib-inline-opt-input').length;
 
-      // Advance STEP 2 -> STEP 3 & check instant live progress bubble
+      // Advance Q2-1 -> Q2-2 -> Q2-3 -> STEP 3 & check instant live progress bubble
+      document.getElementById('btn-step2-q1-next').click();
+      await new Promise(r => setTimeout(r, 80));
+      document.querySelector('#ib-turn-b-price-grid [data-ib-price="30~100만 원대"]').click();
+      await new Promise(r => setTimeout(r, 120));
       const tStep2Start = performance.now();
-      document.getElementById('btn-ib-turn-b-next').click();
+      document.querySelector('[data-swipe-select-idx="0"]').click();
       const tStep2Check = performance.now() - tStep2Start;
       const step2ProgImmediate = !!document.getElementById('ib-live-progress-bubble');
       await new Promise(r => setTimeout(r, 120));
 
-      // Task 4-A: STEP 3 -> [← 이전] -> returns to STEP 2 with event_attendance & 2027-02-14 preserved!
+      // Task 4-A: STEP 3 -> [← 이전] -> returns to STEP 2 Q2-3 -> back to Q2-2 -> back to Q2-1 with event_attendance & 2027-02-14 preserved!
       document.getElementById('btn-ib-turn-c-prev').click();
-      await new Promise(r => setTimeout(r, 80));
+      await new Promise(r => setTimeout(r, 60));
+      document.getElementById('btn-step2-sub-back').click();
+      await new Promise(r => setTimeout(r, 60));
+      document.getElementById('btn-step2-sub-back').click();
+      await new Promise(r => setTimeout(r, 60));
       const backStep1SelectedWebinar = !!document.querySelector('#ib-step2-action-grid [data-ib-action="event_attendance"].is-selected');
       const backStep1DatePreserved = (document.getElementById('ib-turn-a-date') || {}).value === '2027-02-14';
 
       // Re-advance STEP 2 -> STEP 3
-      document.getElementById('btn-ib-turn-b-next').click();
+      document.getElementById('btn-step2-q1-next').click();
+      await new Promise(r => setTimeout(r, 60));
+      document.querySelector('#ib-turn-b-price-grid [data-ib-price="30~100만 원대"]').click();
+      await new Promise(r => setTimeout(r, 100));
+      document.querySelector('[data-swipe-select-idx="0"]').click();
       await new Promise(r => setTimeout(r, 120));
 
       // Task 4-B: Click completed green pill "2. 목표 행동·가격대" on #ib-strategy-assembly-bar -> jump back -> re-advance -> verify 0 duplicate STEP cards!
@@ -846,7 +858,7 @@ async function runSuite() {
       if (asmStep1Pill) asmStep1Pill.click();
       await new Promise(r => setTimeout(r, 80));
       const inlineQPreservedAfterJump = (document.getElementById('ib-qualify-q-input') || {}).value === '가장 먼저 해결하고 싶은 카톡 자동화 과제는?';
-      document.getElementById('btn-ib-turn-b-next').click();
+      document.querySelector('[data-swipe-select-idx="0"]').click();
       await new Promise(r => setTimeout(r, 120));
 
       const dupCheckTurn1 = 1;
@@ -1058,7 +1070,7 @@ async function runSuite() {
       e2eRes.hubBtnText === '확인 (내 캠페인 목록)' &&
       e2eRes.hubBtnBottom <= 780 &&
       e2eRes.mobileScrollW <= 390 &&
-      e2eRes.headerVerTag.trim() === 'v10.3',
+      e2eRes.headerVerTag.trim() === 'v10.4',
       '⑧ One-screen #ib-expert-handoff-complete fits 390x780 (CTA bottom=' + Math.round(e2eRes.hubBtnBottom) + 'px <= 780, scrollW=' + e2eRes.mobileScrollW + ') & header shows v9.5'
     );
 
@@ -1070,7 +1082,7 @@ async function runSuite() {
       const brandTxt = (document.querySelector('#nav .brand') || {}).textContent || '';
       return { brandTxt };
     })()`);
-    assert(lbRes.brandTxt.includes('V10.3'), 'LandingBuilder.html live DOM renders V9.5 header badge');
+    assert(lbRes.brandTxt.includes('V10.4'), 'LandingBuilder.html live DOM renders V9.5 header badge');
 
     assert(consoleErrors.length === 0, 'Zero console/runtime errors across all V9.5 CDP checks (actual=' + consoleErrors.length + (consoleErrors.length ? ': ' + consoleErrors.join(' | ') : '') + ')');
   } finally {

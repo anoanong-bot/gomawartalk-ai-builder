@@ -1,10 +1,10 @@
 'use strict';
 
 /**
- * V10.3 Costco Pricing SSOT · Cherry-Picker Defense · Daily Free Concierge Slot Cap & Fast-Track Routing ·
+ * V10.4 Costco Pricing SSOT · Cherry-Picker Defense · Daily Free Concierge Slot Cap & Fast-Track Routing ·
  *       Time-Machine AI Rationale & ROAS Savings Card · Toss Payments Standard Adapter Verification Suite
  * -------------------------------------------------------------------------------------------------------
- * [0] Static Integrity, File Locks, V10.3 Badges & Cache Busters
+ * [0] Static Integrity, File Locks, V10.4 Badges & Cache Busters
  * [1] Pure Engine Verification: GMT_V10_PRICING_SPEC, calculateV10MembershipEconomics & Cherry-Picker Guard
  * [2] Real Node VM (Backend_Proxy.gs): Daily Free Slot Cap (limit=2), Sheet Dropdown Protection (F열=Starter/PRO/운영자),
  *     Fast-Track Bypass (운영자 / 멤버십 / paidOrderId), & prepare_payment_order Cherry-Picker Defense
@@ -12,7 +12,7 @@
  *     - Time-Machine .ib-sim-ai-rationale per bubble + #ib-sim-roas-membership-card (chatroom & summary drawer)
  *     - #ib-membership-checkout-modal (5 SKUs, locked 59,000원 cherry-picker guard, Toss adapter checkout)
  *     - #ib-daily-free-slot-badge & #ib-daily-slot-closed-panel (fasttrack upgrade & next-day waitlist save)
- *     - LandingBuilder.html V10.3 #lb-admin-copy-helper Costco rates & V10 partner tier badge
+ *     - LandingBuilder.html V10.4 #lb-admin-copy-helper Costco rates & V10 partner tier badge
  *     - 390x780 zero horizontal overflow & 0 console errors
  */
 
@@ -594,10 +594,10 @@ function startStaticAndMockProxyServer(captured) {
 }
 
 async function run() {
-  logs.push('================ V10.3 TEST SUMMARY ================');
+  logs.push('================ V10.4 TEST SUMMARY ================');
 
-  // ── [0] Static Integrity, File Locks, V10.3 Badges & Cache Busters ──
-  logs.push('[0] Static Integrity, File Locks, V10.3 Badges & Cache Busters');
+  // ── [0] Static Integrity, File Locks, V10.4 Badges & Cache Busters ──
+  logs.push('[0] Static Integrity, File Locks, V10.4 Badges & Cache Busters');
   const gitExe = findGitExecutable();
   const lockDiff = execFileSync(gitExe, ['diff', 'ea1c976', '--', 'Sheet_ControlTower_Magnifier.gs', 'Proposal.html'], { cwd: ROOT, encoding: 'utf8' });
   assert(lockDiff.length === 0, 'Sheet_ControlTower_Magnifier.gs & Proposal.html have 0-byte diff vs ea1c976');
@@ -621,17 +621,17 @@ async function run() {
   assert(!/AIza[0-9A-Za-z_-]{20,}/.test(botHtml) && !/AIza[0-9A-Za-z_-]{20,}/.test(lbHtml), 'Zero hardcoded Gemini API keys in public HTML');
   assert(bpSrc.includes('models/gemini-3.8-flash'), 'Backend_Proxy.gs preserves default model gemini-3.8-flash');
   assert(
-    lbHtml.includes('고마워톡 조종석 <small>V10.3</small>') &&
-    lbHtml.includes('🚀 V10.3 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링') &&
-    lbHtml.includes('engines/RagInterviewEngine.js?v=10.3'),
-    'LandingBuilder.html carries V10.3 badges & ?v=10.3 cache busters'
+    lbHtml.includes('고마워톡 조종석 <small>V10.4</small>') &&
+    lbHtml.includes('🚀 V10.4 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링') &&
+    lbHtml.includes('engines/RagInterviewEngine.js?v=10.4'),
+    'LandingBuilder.html carries V10.4 badges & ?v=10.4 cache busters'
   );
   assert(
-    botHtml.includes('id="ib-header-version-tag" aria-label="버전 10.3">v10.3</span>') &&
-    botHtml.includes('engines/RagInterviewEngine.js?v=10.3') &&
-    botHtml.includes('LandingBuilder.html?embed=partner_preview&landingOnly=1&v=10.3') &&
-    botHtml.includes('LandingBuilder.html?embed=partner_preview&thumbOnly=1&v=10.3'),
-    'InterviewBot.html carries v10.3 mini badge & ?v=10.3 / &v=10.3 cache busters'
+    botHtml.includes('id="ib-header-version-tag" aria-label="버전 10.4">v10.4</span>') &&
+    botHtml.includes('engines/RagInterviewEngine.js?v=10.4') &&
+    botHtml.includes('LandingBuilder.html?embed=partner_preview&landingOnly=1&v=10.4') &&
+    botHtml.includes('LandingBuilder.html?embed=partner_preview&thumbOnly=1&v=10.4'),
+    'InterviewBot.html carries v10.4 mini badge & ?v=10.4 / &v=10.4 cache busters'
   );
 
   let compileOk = true;
@@ -897,8 +897,8 @@ async function run() {
       if (p.type === 'error') consoleErrors.push((p.args || []).map(a => a.value || a.description).join(' '));
     });
 
-    // ④ Open InterviewBot.html?v=10.3 on 390x780 mobile
-    await cdp.send('Page.navigate', { url: 'http://127.0.0.1:' + httpPort + '/InterviewBot.html?v=10.3' });
+    // ④ Open InterviewBot.html?v=10.4 on 390x780 mobile
+    await cdp.send('Page.navigate', { url: 'http://127.0.0.1:' + httpPort + '/InterviewBot.html?v=10.4' });
     await sleep(1100);
 
     const botSimRes = await cdp.eval(`(async () => {
@@ -1029,7 +1029,7 @@ async function run() {
       };
     })()`);
 
-    assert(botSimRes.verTag === 'v10.3', '④ Mobile InterviewBot.html displays mini badge v10.3');
+    assert(botSimRes.verTag === 'v10.4', '④ Mobile InterviewBot.html displays mini badge v10.4');
     assert(
       botSimRes.adapterBlockGen && botSimRes.adapterBlockGen.errorCode === 'ANNUAL_MEMBERSHIP_REQUIRED' &&
       botSimRes.adapterBlockMon && botSimRes.adapterBlockMon.errorCode === 'ANNUAL_MEMBERSHIP_REQUIRED',
@@ -1063,14 +1063,14 @@ async function run() {
       '④ 390x780 mobile has 0 horizontal overflow (max=' + botSimRes.maxOverflow + 'px) & 0 console errors (' + consoleErrors.length + ')'
     );
 
-    // ⑤ Open LandingBuilder.html?v=10.3 and verify #lb-admin-copy-helper Costco rates & V10 partner tier
+    // ⑤ Open LandingBuilder.html?v=10.4 and verify #lb-admin-copy-helper Costco rates & V10 partner tier
     await cdp.send('Emulation.setDeviceMetricsOverride', {
       width: 1440,
       height: 900,
       deviceScaleFactor: 1,
       mobile: false
     });
-    await cdp.send('Page.navigate', { url: 'http://127.0.0.1:' + httpPort + '/LandingBuilder.html?v=10.3' });
+    await cdp.send('Page.navigate', { url: 'http://127.0.0.1:' + httpPort + '/LandingBuilder.html?v=10.4' });
     await sleep(1100);
 
     const lbRes = await cdp.eval(`(() => {
@@ -1102,15 +1102,15 @@ async function run() {
     })()`);
 
     assert(
-      lbRes.brandTxt.includes('V10.3') &&
+      lbRes.brandTxt.includes('V10.4') &&
       lbRes.costcoTxt.includes('6.5/18.5/25원') &&
       lbRes.costcoTxt.includes('12/35/55원') &&
       Number(lbRes.breakevenAttr) > 0 &&
       (lbRes.initialTierTxt.includes('일반 회원') || lbRes.initialTierTxt.includes('고마워톡 멤버십') || lbRes.initialTierTxt.includes('운영자')) &&
       lbRes.annualTierTxt.includes('👑 고마워톡 멤버십 (연간)'),
-      '⑤ LandingBuilder.html V10.3 renders Costco unit rate comparison, breakeven leads, and V10 partner membership tier inside #lb-admin-copy-helper'
+      '⑤ LandingBuilder.html V10.4 renders Costco unit rate comparison, breakeven leads, and V10 partner membership tier inside #lb-admin-copy-helper'
     );
-    assert(consoleErrors.length === 0, '⑤ LandingBuilder.html V10.3 runs with 0 console errors (' + consoleErrors.length + ')');
+    assert(consoleErrors.length === 0, '⑤ LandingBuilder.html V10.4 runs with 0 console errors (' + consoleErrors.length + ')');
   } finally {
     if (cdp) cdp.close();
     try { chromeProc.kill(); } catch (e) {}
@@ -1125,6 +1125,6 @@ async function run() {
 }
 
 run().catch(err => {
-  console.error('[FATAL V10.3 TEST ERROR]', err);
+  console.error('[FATAL V10.4 TEST ERROR]', err);
   process.exit(1);
 });

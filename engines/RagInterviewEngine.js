@@ -2885,9 +2885,20 @@
     var resolvedPlan = String(opts.plan || opts.tier || pInfo.tier || '').trim();
     var resolvedSessionToken = String(opts.sessionToken || opts.userToken || opts.partnerToken || '').trim();
     var resolvedChannel = String(opts.channelName || opts.channel_name || pInfo.channel_name || mMeta.brand_name || t1Basic.channel_name || '').trim();
-    var resolvedTitle = String(opts.campaignTitle || t1Land.admin_title || t1Basic.title_30chars || a5Basic.title || mMeta.campaign_title || resolvedChannel || '').trim();
+    var resolvedPartnerName = String(opts.partnerName || opts.partner_name || resolvedChannel || '').trim();
+    var resolvedBrandName = String(opts.brandName || opts.brand_name || mMeta.brand_name || pInfo.brand_name || resolvedChannel || '').trim();
+    var resolvedTitle = String(opts.campaignTitle || t1Land.admin_title || t1Basic.title_30chars || a5Basic.title || mMeta.campaign_title || resolvedBrandName || resolvedChannel || '').trim();
     var resolvedIndustry = String(opts.industry || pInfo.sub_industry || pInfo.industry_label || pInfo.industry_code || mMeta.industry_code || '').trim();
     var resolvedHandoff = String(opts.handoff_status || m.handoff_status || mMeta.handoff_status || '').trim();
+    var resolvedV10Tier = String(opts.v10PlanTier || opts.v10_plan_tier || m.v10PlanTier || mMeta.v10PlanTier || '').trim();
+    var resolvedPaidOrderId = String(opts.paidOrderId || opts.paid_order_id || m.paidOrderId || mMeta.paidOrderId || '').trim();
+    var resolvedSearchId = String(
+      opts.channelSearchId || opts.channel_search_id ||
+      (m.campaign_core_context && m.campaign_core_context.kakao_channel_link && m.campaign_core_context.kakao_channel_link.channel_search_id) ||
+      (mMeta.campaign_core_context && mMeta.campaign_core_context.kakao_channel_link && mMeta.campaign_core_context.kakao_channel_link.channel_search_id) ||
+      ''
+    ).trim();
+    var resolvedApplicantPhone = String(opts.applicantPhone || opts.applicant_phone || '').trim();
     var payloadBody = {
       action: 'submit_campaign',
       partnerToken: opts.partnerToken || opts.userToken || resolvedSessionToken,
@@ -2897,11 +2908,17 @@
       kakaoId: resolvedKakaoId,
       name: resolvedName,
       kakaoNickname: resolvedNick,
-      phone: resolvedPhone,
+      phone: resolvedPhone || resolvedApplicantPhone,
+      applicantPhone: resolvedApplicantPhone || resolvedPhone,
       role: resolvedRole,
       plan: resolvedPlan,
       tier: resolvedPlan,
+      v10PlanTier: resolvedV10Tier,
+      paidOrderId: resolvedPaidOrderId,
+      partnerName: resolvedPartnerName,
       channelName: resolvedChannel,
+      brandName: resolvedBrandName,
+      channelSearchId: resolvedSearchId,
       campaignTitle: resolvedTitle,
       industry: resolvedIndustry,
       handoff_status: resolvedHandoff,
@@ -2912,9 +2929,10 @@
         kakaoId: resolvedKakaoId,
         name: resolvedName,
         kakaoNickname: resolvedNick,
-        phone: resolvedPhone,
+        phone: resolvedPhone || resolvedApplicantPhone,
         role: resolvedRole,
         plan: resolvedPlan,
+        partnerName: resolvedPartnerName,
         userToken: opts.userToken || resolvedSessionToken,
         sessionToken: resolvedSessionToken,
         adminBypass: !!opts.adminBypass
@@ -10099,10 +10117,11 @@
         targetCustomer = industryTopic + '에 관심 있는 핵심 잠재 고객';
       }
 
+      var cleanDirection = String(trackInfo.label || '').replace(/\s*세일즈\s*트랙\s*$/g, '').replace(/\s*트랙\s*$/g, '').trim() || '맞춤 신뢰 누적 및 자연스러운 신청 유도';
       var confirmedLines = [
         '업종·주제: ' + industryTopic,
         '주요 타깃: ' + targetCustomer,
-        '추천 트랙: ' + trackInfo.label
+        '추천 설득 방향: ' + cleanDirection
       ];
       if (author) confirmedLines.push('운영 채널: ' + tFirst(author, 30));
 
@@ -10112,7 +10131,7 @@
         industryTopic: sanitizeText(industryTopic),
         targetCustomer: sanitizeText(targetCustomer),
         recommendedTrack: trackInfo.track_type,
-        recommendedTrackLabel: trackInfo.label,
+        recommendedTrackLabel: cleanDirection,
         isNonCoreCare: trackInfo.isNonCoreCare,
         diagnosisNote: trackInfo.diagnosisNote,
         author: author,
@@ -10128,8 +10147,8 @@
     var sys = [
       '당신은 비즈니스 링크 텍스트(최대 2,000자)를 오독 없이 정확히 3줄로 압축하는 전략 브리퍼입니다.',
       '없는 상품이나 과장된 타깃을 절대 지어내지 말고, 제공된 원문 팩트만 기반으로 아래 JSON만 출력하세요.',
-      '금지어(' + TOSS_BANNED_LIT + ') 절대 금지.',
-      'JSON: {"industryTopic":"파악한 업종·주제 1줄(40자이내)","targetCustomer":"주요 타깃 고객 1줄(40자이내)","recommendedTrack":"webinar_event|consult_visit|direct_offer|care_referral","recommendedTrackLabel":"추천 세일즈 트랙 1줄"}'
+      '금지어(' + TOSS_BANNED_LIT + ') 및 "트랙"이라는 내부 용어 절대 금지.',
+      'JSON: {"industryTopic":"파악한 업종·주제 1줄(40자이내)","targetCustomer":"주요 타깃 고객 1줄(40자이내)","recommendedTrack":"webinar_event|consult_visit|direct_offer|care_referral","recommendedTrackLabel":"추천 설득 방향 1줄"}'
     ].join('\n');
     var usr = [
       '출처 유형: ' + (sr.sourceType || 'web'),
@@ -10164,11 +10183,14 @@
         : localSummary.recommendedTrack;
       var nextIndustry = sanitizeText(toCleanDisplayText(parsed.industryTopic, localSummary.industryTopic));
       var nextTarget = sanitizeText(toCleanDisplayText(parsed.targetCustomer, localSummary.targetCustomer));
-      var nextTrackLabel = sanitizeText(toCleanDisplayText(parsed.recommendedTrackLabel, localSummary.recommendedTrackLabel));
+      var nextTrackLabel = sanitizeText(toCleanDisplayText(parsed.recommendedTrackLabel, localSummary.recommendedTrackLabel))
+        .replace(/\s*세일즈\s*트랙\s*$/g, '')
+        .replace(/\s*트랙\s*$/g, '')
+        .trim() || localSummary.recommendedTrackLabel;
       var summaryLines = [
         '업종·주제: ' + nextIndustry,
         '주요 타깃: ' + nextTarget,
-        '추천 트랙: ' + nextTrackLabel
+        '추천 설득 방향: ' + nextTrackLabel
       ];
       if (author) summaryLines.push('운영 채널: ' + tFirst(author, 30));
       return {
@@ -16854,6 +16876,258 @@
     return '💡 왜 지금일까요? 고객 심리 흐름에 맞춰 신뢰를 차곡차곡 쌓고 자연스럽게 다음 단계로 안내하는 최적 타이밍입니다.';
   };
 
+  /* ── [V10.4 과제 2·3] 업종·상품 맞춤 무료 혜택(미끼) 3장 스와이프 카드 추천기 & A안 1장 전략 설계도 빌더 ── */
+  CONSULT.buildFreeBenefitRecommendations = function (ctx) {
+    ctx = ctx || {};
+    var topicRaw = sanitizeText(toCleanDisplayText(ctx.industryTopic || ctx.subIndustry || '', '')).trim();
+    var offerRaw = sanitizeText(toCleanDisplayText(ctx.coreOfferName || (ctx.core_offer && ctx.core_offer.name) || '', '')).trim();
+    var actionRaw = sanitizeText(toCleanDisplayText(ctx.desired_customer_action || '', '')).trim();
+    var seed = (topicRaw + ' ' + offerRaw + ' ' + sanitizeText(toCleanDisplayText(ctx.confirmedScanSummary || '', ''))).trim();
+    var shortTopic = v94CleanCompleteKoreanPhrase(offerRaw || topicRaw, '맞춤 서비스');
+    var compactTopic = Array.from(shortTopic).length > 18 ? (Array.from(shortTopic).slice(0, 16).join('').trim()) : shortTopic;
+
+    if (actionRaw === 'revisit_referral' || /단골|재방문|지인\s*소개|사후\s*관리/.test(seed)) {
+      return sanitizeObject([
+        {
+          id: 'care_check_coupon',
+          tag: '추천 1 · 재방문 감사형',
+          title: '기존 고객 전용 1:1 점검 안내 및 재방문 특별 혜택권',
+          conversionPoint: '이미 신뢰를 쌓은 고객에게 부담 없는 점검 명분을 드려 재방문율을 크게 높입니다.'
+        },
+        {
+          id: 'care_referral_gift',
+          tag: '추천 2 · 지인 동반형',
+          title: '지인 소개 시 두 분 모두 받는 시크릿 감사 쿠폰팩',
+          conversionPoint: '혼자 받기보다 지인과 함께 나누는 구조가 자연스러운 입소문 신청을 유도합니다.'
+        },
+        {
+          id: 'care_guide_pack',
+          tag: '추천 3 · 사후 케어 가이드형',
+          title: compactTopic + ' 이용 후 효과를 오래 유지하는 핵심 관리 가이드',
+          conversionPoint: '세심한 사후 관리 정보만으로도 단골 신뢰도가 높아져 재구매로 이어집니다.'
+        }
+      ]);
+    }
+
+    if (/치과|병원|한의원|피부과|클리닉|교정|임플란트|진료|의료/.test(seed)) {
+      return sanitizeObject([
+        {
+          id: 'med_checklist',
+          tag: '추천 1 · 자가진단 체크형',
+          title: '내원 전 꼭 확인해야 할 과잉진료 예방 체크리스트',
+          conversionPoint: '비용과 치료 불안을 먼저 덜어주어 첫 내원 상담 신청 장벽을 크게 낮춥니다.'
+        },
+        {
+          id: 'med_diagnosis',
+          tag: '추천 2 · 무료 정밀 진단형',
+          title: '원장님 1:1 정밀 상태 점검 및 맞춤 치료 기준 리포트',
+          conversionPoint: '내 상태에 맞춘 객관적 기준을 무료로 확인하려는 고관여 고객을 정확히 모읍니다.'
+        },
+        {
+          id: 'med_casebook',
+          tag: '추천 3 · 실제 사례집형',
+          title: '비슷한 증상별 실제 개선 사례 및 예상 기간 요약 가이드',
+          conversionPoint: '막연한 두려움을 실제 결과와 기간 정보로 해소해 방문 예약 전환을 앞당깁니다.'
+        }
+      ]);
+    }
+
+    if (/필라테스|PT|헬스|요가|뷰티|미용|네일|에스테틱|카페|식당|매장|스튜디오|공방/.test(seed) || actionRaw === 'store_visit') {
+      return sanitizeObject([
+        {
+          id: 'store_trial_pass',
+          tag: '추천 1 · 첫 방문 체험권형',
+          title: '첫 방문 고객 한정 1회 체험 및 맞춤 진단 우대권',
+          conversionPoint: '직접 경험해 보고 결정할 수 있어 동네·신규 고객의 첫 발걸음 신청률이 가장 높습니다.'
+        },
+        {
+          id: 'store_routine_guide',
+          tag: '추천 2 · 맞춤 루틴 가이드형',
+          title: '내 체형·취향에 딱 맞는 추천 코스 사전 진단표',
+          conversionPoint: '방문 전 미리 취향을 파악해 두어 현장 만족도와 본 등록 전환율을 동시에 올립니다.'
+        },
+        {
+          id: 'store_welcome_perk',
+          tag: '추천 3 · 웰컴 혜택팩형',
+          title: '예약 방문 시 즉시 증정하는 웰컴 추가 케어·음료 쿠폰',
+          conversionPoint: '즉각적인 방문 보상을 제시해 노쇼를 줄이고 예약 확정 속도를 높여줍니다.'
+        }
+      ]);
+    }
+
+    if (/정책자금|세무|회계|노무|법무|컨설팅|창업|마케팅|솔루션|강의|특강|코칭|학원|교육|유튜브/.test(seed) || actionRaw === 'event_attendance') {
+      return sanitizeObject([
+        {
+          id: 'biz_checklist_pdf',
+          tag: '추천 1 · 실전 체크리스트형',
+          title: compactTopic + ' 바로 적용하는 핵심 실전 체크리스트 PDF',
+          conversionPoint: '읽자마자 바로 써먹을 수 있는 실무 자료가 바쁜 고객의 3초 신청을 이끌어냅니다.'
+        },
+        {
+          id: 'biz_free_audit',
+          tag: '추천 2 · 무료 진단·리포트형',
+          title: '내 현재 상황을 10분 만에 점검하는 1:1 무료 진단 리포트',
+          conversionPoint: '단순 정보 탐색자가 아니라 실제로 해결이 급한 진성 고객을 자동으로 선별합니다.'
+        },
+        {
+          id: 'biz_case_summary',
+          tag: '추천 3 · 성공 사례·실수 예방형',
+          title: '초보자가 가장 많이 놓치는 핵심 실수 5가지와 성공 사례집',
+          conversionPoint: '시행착오와 손실을 피하고 싶은 심리를 자극해 특강·상담 신청 전환율을 끌어올립니다.'
+        }
+      ]);
+    }
+
+    return sanitizeObject([
+      {
+        id: 'gen_checklist',
+        tag: '추천 1 · 핵심 가이드형',
+        title: compactTopic + ' 실패 없이 고르는 핵심 기준 체크리스트',
+        conversionPoint: '복잡한 선택 기준을 한 장으로 정리해 주어 고객이 부담 없이 첫 신청을 누르게 만듭니다.'
+      },
+      {
+        id: 'gen_diagnosis',
+        tag: '추천 2 · 1:1 맞춤 진단형',
+        title: '내 상황에 꼭 맞는 무료 사전 진단 및 추천 플랜 안내',
+        conversionPoint: '나에게 맞춤화된 해답을 기대하게 만들어 상담·구매 전환율이 가장 안정적입니다.'
+      },
+      {
+        id: 'gen_case_perk',
+        tag: '추천 3 · 사례·체험 혜택형',
+        title: '실제 고객 변화 사례 요약집 및 첫 신청 전용 우대 혜택',
+        conversionPoint: '검증된 사례와 첫 신청 혜택을 함께 제시해 망설이는 고객의 결정을 앞당깁니다.'
+      }
+    ]);
+  };
+
+  CONSULT.buildStrategicBlueprintData = function (campaign, coreCtxInput) {
+    var c = (campaign && typeof campaign === 'object') ? campaign : {};
+    var core = (coreCtxInput && typeof coreCtxInput === 'object')
+      ? coreCtxInput
+      : (c.campaign_core_context || (c.meta && c.meta.campaign_core_context) || {});
+    var brandName = sanitizeText(toCleanDisplayText(
+      (c.meta && c.meta.brand_name) || (c.partner_info && c.partner_info.channel_name) || '',
+      '우리 브랜드'
+    )).trim();
+    var leadMagnet = sanitizeText(toCleanDisplayText(
+      core.lead_magnet || (c.tab1_landing && c.tab1_landing.admin_title) || '',
+      '맞춤 무료 핵심 가이드·진단'
+    )).trim();
+    var coreOfferName = sanitizeText(toCleanDisplayText(
+      (core.core_offer && core.core_offer.name) || (c.meta && c.meta.campaign_title) || '',
+      '핵심 본 상품·상담'
+    )).trim();
+    var priceBand = sanitizeText(toCleanDisplayText(
+      (core.core_offer && core.core_offer.price_band) || '',
+      '맞춤 안내'
+    )).trim();
+    var ahaMoment = sanitizeText(toCleanDisplayText(core.aha_moment || '', '')).trim();
+    var qualifyQ = (core.qualifying_question && core.qualifying_question.question)
+      ? sanitizeText(String(core.qualifying_question.question)).trim()
+      : '고객 핵심 관심사·고민 유형 자동 분류';
+    var objections = Array.isArray(core.objections_top2)
+      ? core.objections_top2.map(function (o) { return sanitizeText(o).trim(); }).filter(Boolean)
+      : [];
+
+    var econ = CONSULT.calculateV10MembershipEconomics(c.admin_5tabs || c, core, 100);
+    var timeline = CONSULT.buildUnifiedSeriesTimeline(c.admin_5tabs || c, { coreContext: core });
+    var rawSteps = (timeline && Array.isArray(timeline.items) && timeline.items.length) ? timeline.items : [];
+
+    var stripVars = function (txt) {
+      return sanitizeText(String(txt || ''))
+        .replace(/#\{@[^}]+\}/g, '내 맞춤 관심사')
+        .replace(/#\{[^}]+\}/g, '고객님')
+        .replace(/\s+/g, ' ')
+        .trim();
+    };
+
+    var strategyTags = [
+      '즉각 가치 제공 · 첫 신뢰 형성',
+      '결정적 한 방 · 핵심 공감 각인',
+      '신뢰 증거 · 망설임 선제 해소',
+      '자연스러운 행동·상담 제안',
+      '골든타임 리마인드 · 전환 완성'
+    ];
+
+    var hookSteps = [];
+    for (var i = 0; i < Math.min(5, rawSteps.length); i++) {
+      var item = rawSteps[i] || {};
+      var br = (Array.isArray(item.branches) && item.branches[0]) ? item.branches[0] : {};
+      var timingText = stripVars(item.timingLabel || (i === 0 ? '신청 직후' : ('+' + i + '일 차')));
+      var cleanTitle = stripVars(br.title || br.header || item.slotLabel || '');
+      if (!cleanTitle || cleanTitle.length < 4) {
+        if (i === 0) cleanTitle = leadMagnet + ' 즉시 전달 및 첫 인상 신뢰 각인';
+        else if (i === 1) cleanTitle = (ahaMoment ? v91TrimChars(ahaMoment, 40) : '핵심 차별점과 해결 기준 공개');
+        else if (i === 2) cleanTitle = (objections[0] ? ('"' + objections[0] + '" 고민을 덜어주는 실제 검증 사례') : '실제 고객 변화 사례와 투명한 진행 기준');
+        else cleanTitle = coreOfferName + ' 부담 없는 다음 단계 안내';
+      }
+      var rationale = stripVars(item.ai_rationale || item.why_this_timing || br.ai_rationale || '');
+      if (!rationale) {
+        rationale = strategyTags[Math.min(i, strategyTags.length - 1)];
+      } else {
+        rationale = rationale.replace(/^💡\s*왜 지금일까요\?\s*/, '').trim();
+        rationale = v91TrimChars(rationale, 58);
+      }
+      hookSteps.push({
+        stepNum: i + 1,
+        timing: timingText,
+        strategyTag: strategyTags[Math.min(i, strategyTags.length - 1)],
+        hookTitle: v91TrimChars(cleanTitle, 52),
+        psychReason: rationale
+      });
+    }
+
+    if (hookSteps.length < 3) {
+      hookSteps = [
+        {
+          stepNum: 1,
+          timing: '신청 직후',
+          strategyTag: strategyTags[0],
+          hookTitle: v91TrimChars(leadMagnet + ' 즉시 도착 및 환영 안내', 52),
+          psychReason: '기대감이 가장 높은 신청 직후 0초에 약속한 혜택을 전달해 신뢰를 엽니다.'
+        },
+        {
+          stepNum: 2,
+          timing: '1일 차',
+          strategyTag: strategyTags[1],
+          hookTitle: v91TrimChars(ahaMoment || (brandName + '만의 결정적 해결 기준과 차별점'), 52),
+          psychReason: '파트너 고유의 결정적 한 방을 짚어주어 단순 비교 고객을 팬으로 바꿉니다.'
+        },
+        {
+          stepNum: 3,
+          timing: '3일 차',
+          strategyTag: strategyTags[2],
+          hookTitle: v91TrimChars((objections[0] ? (objections[0] + ' 해소 실제 사례 및 ') : '') + coreOfferName + ' 맞춤 제안', 52),
+          psychReason: '결정 직전 망설임을 사례로 덜어내고 자연스럽게 최종 행동으로 연결합니다.'
+        }
+      ];
+    }
+
+    var msgCount = Math.max(hookSteps.length, Number(econ.total_messages) || hookSteps.length);
+    var costPerLead = Math.round(Number(econ.membership_cost_per_lead_krw) || 75);
+    var generalCostPerLead = Math.round(Number(econ.general_cost_per_lead_krw) || 149);
+
+    return sanitizeObject({
+      brandName: brandName,
+      leadMagnet: leadMagnet,
+      qualifyingLabel: v91TrimChars(qualifyQ, 44),
+      coreOfferName: coreOfferName,
+      priceBand: priceBand,
+      ahaMoment: ahaMoment,
+      messageCount: msgCount,
+      costPerLeadKrw: costPerLead,
+      generalCostPerLeadKrw: generalCostPerLead,
+      formulaNodes: [
+        { step: 1, icon: '🎁', label: '무료 혜택 신청 유입', value: v91TrimChars(leadMagnet, 32) },
+        { step: 2, icon: '🎯', label: '관심사 자동 분류', value: v91TrimChars(qualifyQ, 30) },
+        { step: 3, icon: '💬', label: msgCount + '통의 카톡 자동 설득', value: '1인 약 ' + costPerLead + '원 (멤버십 실비)' },
+        { step: 4, icon: '🏆', label: '최종 상품 전환', value: v91TrimChars(coreOfferName + (priceBand ? (' · ' + priceBand) : ''), 34) }
+      ],
+      timelineHooks: hookSteps,
+      economics: econ
+    });
+  };
+
   // V10.2 Exports
   RagInterviewEngine.inferOptimalScenarioStrategyFromFuel = CONSULT.inferOptimalScenarioStrategyFromFuel;
   RagInterviewEngine.buildAhaMomentSuggestions = CONSULT.buildAhaMomentSuggestions;
@@ -16866,6 +17140,10 @@
   RagInterviewEngine.calculateV10MembershipEconomics = CONSULT.calculateV10MembershipEconomics;
   RagInterviewEngine.buildSlotAiRationale = CONSULT.buildSlotAiRationale;
   global.GMT_V10_PRICING_SPEC = GMT_V10_PRICING_SPEC;
+
+  // V10.4 Exports
+  RagInterviewEngine.buildFreeBenefitRecommendations = CONSULT.buildFreeBenefitRecommendations;
+  RagInterviewEngine.buildStrategicBlueprintData = CONSULT.buildStrategicBlueprintData;
 
   RagInterviewEngine.PartnerEdit = PARTNER_EDIT;
   global.GomawarPartnerEdit = PARTNER_EDIT;

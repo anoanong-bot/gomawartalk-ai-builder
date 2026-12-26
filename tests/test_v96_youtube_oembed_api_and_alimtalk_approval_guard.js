@@ -6,7 +6,7 @@
  * [0] Static Integrity:
  *     - Sheet_ControlTower_Magnifier.gs & Proposal.html 0-byte diff vs ea1c976
  *     - 0 backticks in Backend_Proxy.gs, 0 forbidden words, 0 hardcoded API keys, gemini-3.8-flash preserved
- *     - V9.6 / v9.6 badges & ?v=10.3 / &v=10.3 cache busters across LandingBuilder.html & InterviewBot.html
+ *     - V9.6 / v9.6 badges & ?v=10.4 / &v=10.4 cache busters across LandingBuilder.html & InterviewBot.html
  *     - Clean V8 syntax compilation for Backend_Proxy.gs, engines/RagInterviewEngine.js, InterviewBot.html, LandingBuilder.html
  * [1] Backend_Proxy.gs Real Node VM Execution (scanReferenceUrl):
  *     - Video ID parsing across youtube.com/watch?v=aXIZg_8BJzA&t=1s, youtu.be/..., youtube.com/shorts/..., m.youtube.com/watch?v=...
@@ -334,17 +334,17 @@ function createStaticServer(rootDir) {
   assert(!/AIza[0-9A-Za-z_-]{20,}/.test(botHtml) && !/AIza[0-9A-Za-z_-]{20,}/.test(lbHtml), 'Zero hardcoded Gemini API keys in public HTML');
   assert(backendGs.includes('models/gemini-3.8-flash'), 'Backend_Proxy.gs preserves default model gemini-3.8-flash');
   assert(
-    lbHtml.includes('고마워톡 조종석 <small>V10.3</small>') &&
-    lbHtml.includes('🚀 V10.3 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링') &&
-    lbHtml.includes('engines/RagInterviewEngine.js?v=10.3'),
-    'LandingBuilder.html carries V9.6 badges & ?v=10.3 cache busters'
+    lbHtml.includes('고마워톡 조종석 <small>V10.4</small>') &&
+    lbHtml.includes('🚀 V10.4 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링') &&
+    lbHtml.includes('engines/RagInterviewEngine.js?v=10.4'),
+    'LandingBuilder.html carries V9.6 badges & ?v=10.4 cache busters'
   );
   assert(
-    botHtml.includes('id="ib-header-version-tag" aria-label="버전 10.3">v10.3</span>') &&
-    botHtml.includes('engines/RagInterviewEngine.js?v=10.3') &&
-    botHtml.includes('LandingBuilder.html?embed=partner_preview&landingOnly=1&v=10.3') &&
-    botHtml.includes('LandingBuilder.html?embed=partner_preview&thumbOnly=1&v=10.3'),
-    'InterviewBot.html carries v9.6 mini badge & ?v=10.3 / &v=10.3 cache busters'
+    botHtml.includes('id="ib-header-version-tag" aria-label="버전 10.4">v10.4</span>') &&
+    botHtml.includes('engines/RagInterviewEngine.js?v=10.4') &&
+    botHtml.includes('LandingBuilder.html?embed=partner_preview&landingOnly=1&v=10.4') &&
+    botHtml.includes('LandingBuilder.html?embed=partner_preview&thumbOnly=1&v=10.4'),
+    'InterviewBot.html carries v9.6 mini badge & ?v=10.4 / &v=10.4 cache busters'
   );
 
   let syntaxOk = true;
@@ -677,7 +677,7 @@ function createStaticServer(rootDir) {
     await cdp.send('Emulation.setDeviceMetricsOverride', {
       width: 390, height: 780, deviceScaleFactor: 2, mobile: true
     });
-    await cdp.send('Page.navigate', { url: 'http://127.0.0.1:' + httpPort + '/InterviewBot.html?v=10.3' });
+    await cdp.send('Page.navigate', { url: 'http://127.0.0.1:' + httpPort + '/InterviewBot.html?v=10.4' });
     await sleep(900);
 
     const ytUiRes = await cdp.eval(`(async () => {
@@ -731,7 +731,7 @@ function createStaticServer(rootDir) {
       };
     })()`);
 
-    assert(ytUiRes.verText === 'v10.3', 'InterviewBot.html mobile header displays mini badge v10.2');
+    assert(ytUiRes.verText === 'v10.4', 'InterviewBot.html mobile header displays mini badge v10.2');
     assert(
       ytUiRes.hasSmartChannelAndTitle,
       'InterviewBot.html renders smart YouTube confirmation with real [channel] + 「video title」 and zero "제목(YouTube)"'
@@ -749,7 +749,7 @@ function createStaticServer(rootDir) {
     await cdp.send('Emulation.setDeviceMetricsOverride', {
       width: 1440, height: 900, deviceScaleFactor: 1, mobile: false
     });
-    await cdp.send('Page.navigate', { url: 'http://127.0.0.1:' + httpPort + '/LandingBuilder.html?v=10.3' });
+    await cdp.send('Page.navigate', { url: 'http://127.0.0.1:' + httpPort + '/LandingBuilder.html?v=10.4' });
     await sleep(1100);
 
     const cockpitRes = await cdp.eval(`(async () => {

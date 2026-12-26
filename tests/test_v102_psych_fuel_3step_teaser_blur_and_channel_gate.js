@@ -8,7 +8,7 @@
  *     - Sheet_ControlTower_Magnifier.gs & Proposal.html 0-byte diff vs ea1c976
  *     - Backend_Proxy.gs 0-byte diff vs HEAD, 0 backticks, gemini-3.8-flash preserved
  *     - 0 forbidden newsletter word, 0 honoree forbidden terms (대표님/사장님), 0 hardcoded API keys
- *     - V10.2 / v10.2 badges & ?v=10.3 / &v=10.3 cache busters across LandingBuilder.html & InterviewBot.html
+ *     - V10.2 / v10.2 badges & ?v=10.4 / &v=10.4 cache busters across LandingBuilder.html & InterviewBot.html
  *     - Clean V8 compilation across all files
  * [1] Pure Engine Verification (engines/RagInterviewEngine.js):
  *     - inferOptimalScenarioStrategyFromFuel(fuelContext) autonomously infers optimal strategy across
@@ -309,7 +309,7 @@ function startStaticAndMockProxyServer(captured) {
       }
 
       if (u.pathname === '/__embed_host.html') {
-        const target = u.searchParams.get('target') || '/InterviewBot.html?embed=1&v=10.3';
+        const target = u.searchParams.get('target') || '/InterviewBot.html?embed=1&v=10.4';
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
         res.end(
           '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>' +
@@ -390,14 +390,14 @@ async function run() {
   assert(!/AIza[0-9A-Za-z_-]{20,}/.test(botHtml) && !/AIza[0-9A-Za-z_-]{20,}/.test(lbHtml), 'Zero hardcoded Gemini API keys in public HTML');
   assert(bpSrc.includes('models/gemini-3.8-flash'), 'Backend_Proxy.gs preserves default model gemini-3.8-flash');
   assert(
-    lbHtml.includes('<small>V10.3</small>') && lbHtml.includes('engines/RagInterviewEngine.js?v=10.3'),
-    'LandingBuilder.html carries V10.2 badges & ?v=10.3 cache busters'
+    lbHtml.includes('<small>V10.4</small>') && lbHtml.includes('engines/RagInterviewEngine.js?v=10.4'),
+    'LandingBuilder.html carries V10.2 badges & ?v=10.4 cache busters'
   );
   assert(
-    botHtml.includes('id="ib-header-version-tag" aria-label="버전 10.3">v10.3</span>') &&
-    botHtml.includes('engines/RagInterviewEngine.js?v=10.3') &&
-    botHtml.includes('&v=10.3'),
-    'InterviewBot.html carries v10.2 mini badge & ?v=10.3 / &v=10.3 cache busters'
+    botHtml.includes('id="ib-header-version-tag" aria-label="버전 10.4">v10.4</span>') &&
+    botHtml.includes('engines/RagInterviewEngine.js?v=10.4') &&
+    botHtml.includes('&v=10.4'),
+    'InterviewBot.html carries v10.2 mini badge & ?v=10.4 / &v=10.4 cache busters'
   );
 
   let syntaxOk = true;
@@ -527,7 +527,7 @@ async function run() {
     });
 
     // ── Flow A: 390x780 InterviewBot Psych Fuel 3-Step -> Unlinked Teaser -> Channel Link Gate -> Handoff ──
-    const ibUrl = 'http://127.0.0.1:' + port + '/InterviewBot.html?v=10.3';
+    const ibUrl = 'http://127.0.0.1:' + port + '/InterviewBot.html?v=10.4';
     await cdp.send('Page.navigate', { url: ibUrl });
     await sleep(900);
 
@@ -556,35 +556,27 @@ async function run() {
       const barText = (document.getElementById('ib-strategy-assembly-bar') || {}).textContent || '';
 
       // 요약 확인 -> STEP 2/3 자동 진입
-      document.getElementById('btn-ib-summary-confirm').click();
+      document.getElementById('btn-confirm-link-summary').click();
       await new Promise(r => setTimeout(r, 140));
       const step2Card = document.getElementById('ib-persuasion-turn-b');
       const step2Visible = !!step2Card;
 
-      // 행사 칩 선택 시 일시 입력창 슬라이드 표시 확인 후 -> 1:1 상담 칩으로 전환
+      // 행사 칩 선택 시 일시 입력창 슬라이드 표시 확인 후 -> 1:1 상담 칩 탭으로 Q2-2 자동 전환
       document.querySelector('#ib-step2-action-grid [data-ib-action="event_attendance"]').click();
       const dtShownOnEvent = !document.getElementById('ib-turn-a-datetime-wrap').hidden;
       document.querySelector('#ib-step2-action-grid [data-ib-action="consult_inquiry"]').click();
-      const dtHiddenOnConsult = !!document.getElementById('ib-turn-a-datetime-wrap').hidden;
+      await new Promise(r => setTimeout(r, 120));
+      const dtHiddenOnConsult = !document.getElementById('ib-turn-a-datetime-wrap');
 
-      // .ib-expandable-field 포커스 펼침 / 블러 1줄 접힘 실측
-      const actTa = document.getElementById('ib-step2-action-input');
-      const actWrap = actTa.closest('.ib-expandable-field');
-      actTa.focus();
-      actTa.dispatchEvent(new FocusEvent('focus'));
-      const expandedOnFocus = actWrap.classList.contains('is-expanded');
-      actTa.blur();
-      actTa.dispatchEvent(new FocusEvent('blur'));
-      const collapsedOnBlur = !actWrap.classList.contains('is-expanded');
-
-      // 가격대 선택 + 미니 신청폼 인라인 편집
-      document.querySelector('#ib-turn-b-price-grid [data-ib-price="100만 원 이상"]').click();
+      // Q2-2 가격대 선택 -> Q2-3 스와이프 카드 덱 자동 진입 + 숨김 신청폼 동기화 -> STEP 3
       const qIn = document.getElementById('ib-qualify-q-input');
-      qIn.value = '가장 걱정되는 치과 치료 고민은 무엇인가요?';
-      qIn.dispatchEvent(new Event('input'));
-
-      // STEP 2 -> STEP 3
-      document.getElementById('btn-ib-turn-b-next').click();
+      if (qIn) {
+        qIn.value = '가장 걱정되는 치과 치료 고민은 무엇인가요?';
+        qIn.dispatchEvent(new Event('input'));
+      }
+      document.querySelector('#ib-turn-b-price-grid [data-ib-price="100만 원 이상"]').click();
+      await new Promise(r => setTimeout(r, 120));
+      document.querySelector('[data-swipe-select-idx="0"]').click();
       await new Promise(r => setTimeout(r, 140));
       const step3Card = document.getElementById('ib-persuasion-turn-c');
       const step3Visible = !!step3Card;
@@ -593,22 +585,31 @@ async function run() {
       document.getElementById('btn-ib-turn-c-prev').click();
       await new Promise(r => setTimeout(r, 80));
       const qPreservedOnPrev = (document.getElementById('ib-qualify-q-input') || {}).value === '가장 걱정되는 치과 치료 고민은 무엇인가요?';
-      document.getElementById('btn-ib-turn-b-next').click();
+      document.querySelector('[data-swipe-select-idx="0"]').click();
       await new Promise(r => setTimeout(r, 140));
       // 상단 바 2번 완료 칩 클릭 복귀 -> 다시 3단계 진입 -> 슬롯 중복 0 확인
       const pill2 = document.querySelector('#ib-strategy-assembly-bar [data-assembly-step="2"]');
       if (pill2) pill2.click();
       await new Promise(r => setTimeout(r, 80));
-      document.getElementById('btn-ib-turn-b-next').click();
+      document.querySelector('[data-swipe-select-idx="0"]').click();
       await new Promise(r => setTimeout(r, 140));
       const dupTurn2 = document.querySelectorAll('#chat-stream [data-v90-card-slot="turn-2"]').length;
       const dupTurn3 = document.querySelectorAll('#chat-stream [data-v90-card-slot="turn-3"]').length;
+
+      // .ib-expandable-field 포커스 펼침 / 블러 1줄 접힘 실측 (STEP 3 aha-moment 입력창)
+      const ahaInput = document.getElementById('ib-step3-aha-input');
+      const actWrap = ahaInput.closest('.ib-expandable-field');
+      ahaInput.focus();
+      ahaInput.dispatchEvent(new FocusEvent('focus'));
+      const expandedOnFocus = actWrap.classList.contains('is-expanded');
+      ahaInput.blur();
+      ahaInput.dispatchEvent(new FocusEvent('blur'));
+      const collapsedOnBlur = !actWrap.classList.contains('is-expanded');
 
       // STEP 3: Aha Moment 칩 원탭 + 직접 보완 + 망설임 + 사진 토글 일상어 점검
       const ahaChips = document.querySelectorAll('#ib-step3-aha-chips [data-ib-aha-chip]');
       const ahaChipCount = ahaChips.length;
       if (ahaChips[0]) ahaChips[0].click();
-      const ahaInput = document.getElementById('ib-step3-aha-input');
       ahaInput.value = '3D CT 정밀 진단 화면을 직접 보며 과잉 진료 없이 꼭 필요한 치료만 설명 들을 때';
       ahaInput.dispatchEvent(new Event('input'));
       document.getElementById('btn-ib-turn-d-photo-toggle').click();
@@ -620,10 +621,18 @@ async function run() {
 
       const step3CtaLabel = (document.getElementById('btn-ib-turn-d-finish') || {}).textContent || '';
 
-      // ② 미연동 방문자 STEP 3 완료 -> 즉시 맛보기 타임머신 진입 (submit_campaign 0건!)
+      // ② V10.4 A안: 미연동 방문자 STEP 3 완료 -> 1장 맞춤 전략 설계도 진입 (submit_campaign 0건!)
       document.getElementById('btn-ib-turn-d-finish').click();
-      await new Promise(r => setTimeout(r, 260));
+      await new Promise(r => setTimeout(r, 200));
 
+      const bpStage = st.stage;
+      const bpCtaBtn = document.getElementById('btn-open-free-event-page');
+      const bpCtaVisible = !!(bpCtaBtn && !bpCtaBtn.hidden);
+      const bpCtaText = bpCtaBtn ? bpCtaBtn.textContent.trim() : '';
+
+      // 또한 타임머신 맛보기 API(openUnlinkedTeaserTimeMachine)의 고급 블러 잠금 카드도 회귀 검증
+      window.BOT.openUnlinkedTeaserTimeMachine(st.lastGeneratedCampaign);
+      await new Promise(r => setTimeout(r, 120));
       const teaserStage = st.stage;
       const isTeaserMode = !!st.isUnlinkedTeaserMode;
       const teaserHandoffStatus = st.lastGeneratedCampaign && st.lastGeneratedCampaign.handoff_status;
@@ -698,6 +707,7 @@ async function run() {
         gateVisible, barStepCount, barText, step2Visible, dtShownOnEvent, dtHiddenOnConsult,
         expandedOnFocus, collapsedOnBlur, step3Visible, qPreservedOnPrev, dupTurn2, dupTurn3,
         ahaChipCount, hasForbiddenPhotoJargon, hasEverydayPhotoSlots, step3ScrollW, step3CtaLabel,
+        bpStage, bpCtaVisible, bpCtaText,
         teaserStage, isTeaserMode, teaserHandoffStatus, teaserCtaVisible, teaserCtaText,
         seriesBlurCards, seriesBlurCopyOk, seriesHasBrandAndAha, inflowBlurCards, teaserScrollW,
         gateOpen, copyFeedbackOk, errUncheckedVisible, errEmptyIdVisible, sawPlane,
@@ -720,7 +730,9 @@ async function run() {
     );
 
     assert(
-      flowRes.step3CtaLabel.includes('내 업종 AI 카톡 시나리오 먼저 맛보기') &&
+      flowRes.step3CtaLabel.includes('전략 설계도 보기') &&
+      flowRes.bpStage === 'blueprint' &&
+      flowRes.bpCtaVisible && flowRes.bpCtaText.includes('149,000원') &&
       flowRes.teaserStage === 'self-edit' &&
       flowRes.isTeaserMode === true &&
       flowRes.teaserHandoffStatus === 'unlinked_teaser' &&
@@ -730,7 +742,7 @@ async function run() {
       flowRes.inflowBlurCards >= 1 &&
       flowRes.seriesBlurCopyOk &&
       flowRes.seriesHasBrandAndAha,
-      '② Unlinked teaser opens Time-Machine directly with .ib-expert-blur-lock-card on images/carousels & live brand+Aha text simulation'
+      '② Unlinked flow opens Plan A blueprint first & Time-Machine blur-lock cards + brand/Aha simulation remain intact'
     );
 
     assert(
@@ -760,7 +772,7 @@ async function run() {
 
     // ── Flow B: ④ Cockpit (LandingBuilder.html) #lb-admin-copy-helper & expert_ready (?p=<fileId>&review=1) ──
     await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
-    await cdp.send('Page.navigate', { url: 'http://127.0.0.1:' + port + '/LandingBuilder.html?v=10.3' });
+    await cdp.send('Page.navigate', { url: 'http://127.0.0.1:' + port + '/LandingBuilder.html?v=10.4' });
     await sleep(900);
 
     const submittedJsonStr = JSON.stringify(submittedCamp);
@@ -779,7 +791,7 @@ async function run() {
     })()`);
 
     assert(
-      cockpitRes.brandBadge.includes('V10.3') &&
+      cockpitRes.brandBadge.includes('V10.4') &&
       cockpitRes.dataSearchId === 'barun_dental_official' &&
       cockpitRes.helperTxt.includes('barun_dental_official') &&
       cockpitRes.helperTxt.includes('we_actionlearn@naver.com') &&
@@ -807,7 +819,7 @@ async function run() {
     captured.savedCampaigns[readyFileId] = readyCamp;
 
     await cdp.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 780, deviceScaleFactor: 2, mobile: true });
-    await cdp.send('Page.navigate', { url: 'http://127.0.0.1:' + port + '/InterviewBot.html?p=' + encodeURIComponent(readyFileId) + '&review=1&v=10.3' });
+    await cdp.send('Page.navigate', { url: 'http://127.0.0.1:' + port + '/InterviewBot.html?p=' + encodeURIComponent(readyFileId) + '&review=1&v=10.4' });
     await sleep(900);
 
     const reviewRes = await cdp.eval(`(async () => {
@@ -852,7 +864,7 @@ async function run() {
     );
 
     // ── Flow C: ⑤ ?embed=1 postMessage bridge & 390x780 overflow=0 & 0 console errors ──
-    await cdp.send('Page.navigate', { url: 'http://127.0.0.1:' + port + '/__embed_host.html?target=' + encodeURIComponent('/InterviewBot.html?embed=1&v=10.3') });
+    await cdp.send('Page.navigate', { url: 'http://127.0.0.1:' + port + '/__embed_host.html?target=' + encodeURIComponent('/InterviewBot.html?embed=1&v=10.4') });
     await sleep(900);
 
     const embedRes = await cdp.eval(`(async () => {

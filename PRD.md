@@ -2545,3 +2545,41 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
   5. **버전 동기화(`V10.3`) · 신규 실측 테스트(`test_v103`) · 전 43개 스위트 0 FAIL 달성:**
      - `LandingBuilder.html` `V10.3`, `InterviewBot.html` `v10.3`, 모든 로컬 스크립트·미리보기 캐시 버스터 `?v=10.3` / `&v=10.3` 일괄 동기화.
      - `tests/test_v103_costco_pricing_daily_cap_ai_rationale_and_toss_adapter.js` **27/27 PASS** (Node VM 실제 `Backend_Proxy.gs` + 헤드리스 크롬 CDP `390×780` 모바일 가로 넘침 0·콘솔 에러 0건 + 조종석 `LandingBuilder.html` 실측) + `test_v54`~`test_v103` 전 **43개 스위트 43 PASS / 0 FAIL** 통과.
+
+---
+
+### 87. V10.4 역방향 동기화 — 인터뷰 Step 1·2 미니멀 UX & 원문항 자동 전환 · 무료 혜택 좌우 스와이프 카드 덱 · A안 「1장 맞춤 전략 설계도」 & 보안 안심 무료 세팅 이벤트 페이지 · 제출·허브·구글챗 파이프라인 복구 & 차기 레거시 파트너센터 흡수 통합 아키텍처 (2026-12-26)
+
+- **배경:** 실서버 첫 UX 검수 피드백을 전면 반영하여 ① Step 1·2의 내부 용어·중복 버튼·장문 나열을 제거하고 **1문항 원탭 자동 전환 + 무료 혜택 좌우 스와이프 카드 덱**으로 집중도를 극대화하고, ② 미연동/무료 고객에게 전문가 검수 전 미완성 카톡 벽을 보여주던 구 티저 대신 **A안 「1장 맞춤 자동 매출 전략 설계도 + 취소선 심플 CTA + 보안 안심형 무료 세팅 이벤트 안내·응모 페이지」**로 전환하며, ③ 실서버 제출 후 허브 증발·관제탑 미표시·구글챗 미발송 버그를 근본 복구하고, ④ 향후 레거시 파트너센터를 폐지하고 인터뷰봇으로 원스톱 파트너 온보딩을 일원화하는 공식 로드맵을 명문화하였다. (`Sheet_ControlTower_Magnifier.gs`·`Proposal.html` `git diff ea1c976` 0바이트 무변경 잠금 · `.gs` 백틱 0건 · 금지어 및 호칭 금지어 0건 · 공개 API 키 0건 · `gemini-3.8-flash` 및 V8.3/V9.5/V10.1/V10.3 보안·락·일일 슬롯·결제 가드 100% 유지)
+- **핵심 구현 내역 (`InterviewBot.html`, `engines/RagInterviewEngine.js`, `Backend_Proxy.gs`, `LandingBuilder.html`):**
+  1. **Step 1 「링크 분석 3줄 요약 카드」 미니멀 UI & 하단 채팅창 직접 수정 통합 (`InterviewBot.html`, `engines/RagInterviewEngine.js`):**
+     - 3번째 항목 라벨 `'추천 세일즈 트랙'` 및 값 끝 `'... 트랙'` 표현을 제거하고 파트너 친화적인 **`③ 추천 설득 방향`**(`formatFriendlyPersuasionDirection`)으로 정제.
+     - 기존 4개 중복 버튼(`← 링크·소개 다시 입력`, `⭕ 맞아요, 이대로 진행`, `✏️ 내용 일부 수정`, `🔄 링크 무시하고 직접 입력`)을 제거하고, 좌측 원형 아이콘 뒤로가기 버튼 **`←`**(`#btn-summary-back-icon`, `aria-label="다시 입력"`) + 메인 솔리드 버튼 **`이 내용으로 시작하기 →`**(`#btn-confirm-link-summary`, 빨간 `⭕` 제거) 2종으로 압축.
+     - 요약 카드 표시 중에도 하단 채팅 입력창을 잠그지 않고 상시 활성화(플레이스홀더: `"수정하거나 덧붙일 내용이 있다면 여기에 바로 적어주세요"`)하여, 수정·보충 문장 전송 시 `applyV90ChatDirectSummaryEdit`로 요약 카드를 즉시 갱신.
+  2. **Step 2 내부 용어 제거 · 「1문항 원탭 자동 전환」 · 질문 톤 통일 · 「무료 혜택 좌우 스와이프 카드 덱」 (`InterviewBot.html`, `engines/RagInterviewEngine.js`):**
+     - 헤더의 `'AI 자율 시나리오'` 배지와 `'& 미니 신청폼'` 문구를 제거하고 복잡한 `#ib-inline-form-editor`는 기본 숨김 처리(AI·전문가 자동 설계 + 하위 호환 DOM 유지).
+     - `renderStep2MicroStep(1|2|3)`로 한 화면 1질문(좌상단 **`←`** 아이콘 복귀 `#btn-step2-sub-back`):
+       - **Q2-1 (목표 행동):** 일반 칩(`1:1 상담·문의 남기기`, `상품·프로그램 바로 신청`, `매장 방문·예약`, `기존 고객 재방문·지인 소개`) 탭 시 별도 '다음' 없이 즉시 Q2-2 자동 전환(`특정 날짜 설명회·행사 참석` 및 `직접 입력` 시에만 추가 입력 + `다음 →`).
+       - **Q2-2 (최종 상품명 & 가격대):** 질문 톤 통일(**`고객이 최종적으로 구매·신청하길 원하는 최종 상품과 가격대는 무엇인가요?`**), 말줄임 절단(`...`) 없는 멀티라인 자동 높이 `#ib-turn-b-offer-name`, 가격대 칩 탭 시 즉시 Q2-3 자동 전환, 1줄 컴팩트 해피콜 토글 포함.
+       - **Q2-3 (무료 혜택 좌우 스와이프 카드 덱 `#ib-free-benefit-swipe-deck`):** `Consult.buildFreeBenefitRecommendations` 기반 AI 맞춤 3장 + 직접 다듬기 1장(총 4장)을 `overflow-x: auto; scroll-snap-type: x mandatory` + 좌우 화살표·인디케이터 점 + 카드 내 인라인 다듬기 + `[이 혜택으로 선택 →]` 즉시 STEP 3 전환으로 구현.
+  3. **A안 확정: 미연동/무료 고객용 「1장 맞춤 전략 설계도 (`#ib-strategic-blueprint-view`)」 & 취소선 심플 CTA (`InterviewBot.html`, `engines/RagInterviewEngine.js`):**
+     - 미연동/무료 고객 Step 3 완료 시 `submit_campaign` 호출 0건 상태로 `Consult.buildStrategicBlueprintData` 기반 **1장 맞춤 자동 매출 전략 설계도(`#stage-blueprint`)**를 렌더링: 상단 핵심 공식 배너(`[무료 혜택 신청 유입]` ➔ `[관심사 자동 분류]` ➔ `[N통의 카톡 자동 설득 (1인 약 XX원)]` ➔ `[최종 상품 전환]`), `aha_moment` 강조 카드, 변수 기호(`#{@...}`) 없는 3~5단계 설득 훅 타임라인, **`🔒 고화질 맞춤 디자인 · 신청페이지 · 카카오 심사 통과 메시지 전문은 전담 전문가가 직접 완성해 보내드립니다`** 안심 잠금 배지, 하단 고정 심플 CTA **`#btn-open-free-event-page`**(`<span class="ib-cta-strike">149,000원</span> <strong>첫 전문가 세팅 무료 신청 →</strong>`).
+     - 채널이 이미 연동된 유료 멤버십(`membership_monthly`/`membership_annual`)은 미검수 맛보기 없이 즉시 패스트트랙(24~48h) 세팅 접수로 직결하고, 조종석 완료 링크(`?p=<fileId>&review=1` 또는 `handoff_status === 'expert_ready'`)에서만 완성된 신청페이지·신청폼·타임머신 시뮬레이터·세팅 확정 풀코스가 선명하게 열리도록 분리.
+  4. **보안 안심형 「첫 전문가 세팅 무료 이벤트 안내 & 응모 페이지 (`#ib-kakao-channel-link-gate`)」 (`InterviewBot.html`):**
+     - **섹션 1:** `🎁 첫 캠페인 웰컴 이벤트 (정가 149,000원 → 0원)` + 일일 슬롯 배지(`#ib-daily-free-slot-badge`) + 전문가 완성 3대 항목(브랜드 맞춤 신청페이지·비주얼 디자인 / 관심사 자동 분류 신청폼 / 카카오 심사 통과 시리즈 메시지).
+     - **섹션 2 (`#ib-security-assurance-box`):** 발송망 연결 필요 이유 + **안심 1(소유권 100% 유지 · 비밀번호 미요구)** + **안심 2(`we_actionlearn@naver.com` 연동 완료 즉시 관리자 권한 자동 해제)**.
+     - **섹션 3 (2분 완료 응모 절차):** Step 1(`https://center-pf.kakao.com` 열기 + `관리 > 관리자 > +관리자 초대` + 원클릭 복사 `#btn-copy-gmt-admin-email` + `#chk-channel-admin-invited`) · Step 2(`프로필 > 프로필 설정 > 검색용 아이디` + `#inp-channel-search-id` + 연락처 `#inp-applicant-phone` + `#btn-submit-linked-expert-request`).
+  5. **제출 후 허브 증발 · 관제탑 미표시 · 구글챗 미발송 버그 근본 복구 (`InterviewBot.html`, `engines/RagInterviewEngine.js`, `Backend_Proxy.gs`):**
+     - **로컬 자동 임시저장(`gmt_v104_local_blueprint_drafts`):** 전략 설계도 생성 즉시 `localStorage` 자동 백업하여 `← 처음으로` 이동 시에도 허브 목록에 **`🎯 전략 설계 완료 · 무료 세팅 신청 대기`** 카드로 보존·재오픈 가능.
+     - **파트너 식별자(`partnerName`) 보존:** 로그인 파트너 채널명(예: `쿨팁`)과 인터뷰 브랜드명이 다를 때 `partnerName`/`channelName`을 세션 키로 일관 보존하고 `brandName`·`channelSearchId`·`applicantPhone`을 캠페인 제목·`_SYS_META`·`L열(비고)`·구글챗 알림에 동시 기록. `TOSS.submitCampaign`이 `partnerName`, `brandName`, `v10PlanTier`, `paidOrderId`, `channelSearchId`, `applicantPhone` 전 필드를 무손실 전달하고, `handleListPartnerCampaigns_`가 `handoff_status`·`brandName`·`channelSearchId`를 누락 없이 반환.
+     - **구글챗 웹훅 전수 발송 및 실패 가드:** `handleSubmitCampaign_`이 모든 신규 전문가 세팅 응모(`welcome_daily_slot`·`fast_track` 포함)에서 브랜드명·검색용 아이디·연락처·전략 요약이 포함된 구글챗 웹훅을 호출하며, 네트워크·백엔드 오류(`ok !== true` 또는 `fileId` 누락) 시 로컬 백업을 유지한 채 `#ib-kakao-channel-link-gate`에 명확한 오류와 **`[🔄 다시 제출하기]`**를 표시(가짜 완료 차단).
+  6. **차기 로드맵 공식 설계 기준선 — 레거시 파트너센터 폐지 및 인터뷰봇 원스톱 파트너 온보딩 흡수 방향:**
+     - **목표:** 기존 분리 운영 중인 레거시 파트너센터(외부 가입·채널 등록·결제 별도 동선)를 단계적으로 폐지하고, 파트너가 `InterviewBot.html` 단일 웹앱 안에서 **AI 전략 설계 → 본인인증 → 브랜드 URL·채널 개설 → 멤버십/세팅 결제 → 전문가 검수·오픈**까지 이탈 없이 완료하는 원스톱 온보딩 파이프라인으로 흡수 통합한다.
+     - **단계별 흡수 모듈 명세:**
+       1. **NICE 본인인증 일원화:** 카카오 1초 로그인 보완 및 정식 파트너 계약·발송 책임자 확인을 위해 NICE 본인인증 팝업/콜백을 `Backend_Proxy.gs`(또는 본 서버 인증 게이트웨이)로 단일 통합하여 CI/DI·실명·휴대폰 번호를 파트너 마스터 계정에 1회 바인딩.
+       2. **전용 URL 주소 슬러그 & 채널명 실시간 등록:** 무료 이벤트 응모/온보딩 단계에서 파트너 고유 URL 슬러그(`app.gomawartalk.co.kr/<slug>` 중복 실시간 검사) 및 공식 카카오톡 채널명·검색용 아이디·비즈니스 인증 상태를 직접 등록·검증.
+       3. **토스페이먼츠 결제·정기구독 일원화:** V10.3 `window.GmtPaymentAdapter` & `prepare_payment_order`를 기반으로 연간/월간 멤버십 정기결제(빌링키), 단건 추가 세팅(149,000원 / 연간 전용 59,000원), 발송 실비 충전까지 인터뷰봇 내 단일 체크아웃·영수증 허브로 통합.
+       4. **단일 허브(`#stage-hub`) 전환:** 캠페인 목록·전략 설계도 임시저장·전문가 검수 완료본 확인·결제/구독 상태·발송 크레딧 요약을 인터뷰봇 허브 1곳에서 통합 조회하도록 확장하여 레거시 파트너센터 트래픽을 100% 이관한다.
+  7. **버전 동기화(`V10.4`) · 신규 실측 테스트(`test_v104`) · 전 44개 스위트 0 FAIL 달성:**
+     - `LandingBuilder.html` `V10.4`, `InterviewBot.html` `v10.4`, 전 로컬 캐시 버스터 `?v=10.4` / `&v=10.4` 동기화.
+     - `tests/test_v104_minimal_ux_swipe_blueprint_security_gate_and_submit_fix.js` + `test_v54`~`test_v104` 전 **44개 스위트 44 PASS / 0 FAIL** 달성.

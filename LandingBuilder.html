@@ -9,17 +9,17 @@
 <link rel="stylesheet" crossorigin="anonymous" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 
 <!-- 외부 라이브러리: vendor/ 로컬 번들 (file:// 더블클릭 + 오프라인에서도 100% 동작, CORS 없음) -->
-<script src="vendor/html2canvas.min.js?v=10.3"></script>
-<script src="vendor/jszip.min.js?v=10.3"></script>
+<script src="vendor/html2canvas.min.js?v=10.4"></script>
+<script src="vendor/jszip.min.js?v=10.4"></script>
 
 <!-- 범용 엔진 2종 (일반 <script src>, window 전역 등록) -->
-<script src="engines/ImageCapturer.js?v=10.3"></script>
-<script src="engines/RagInterviewEngine.js?v=10.3"></script>
+<script src="engines/ImageCapturer.js?v=10.4"></script>
+<script src="engines/RagInterviewEngine.js?v=10.4"></script>
 
 <!-- 고마워톡 전용 데이터 카트리지 3종 (window 전역 등록) -->
-<script src="data/GomawartalkManual.js?v=10.3"></script>
-<script src="data/AlimtalkTemplates.js?v=10.3"></script>
-<script src="data/IndustryPresets.js?v=10.3"></script>
+<script src="data/GomawartalkManual.js?v=10.4"></script>
+<script src="data/AlimtalkTemplates.js?v=10.4"></script>
+<script src="data/IndustryPresets.js?v=10.4"></script>
 
 <style>
 :root{
@@ -1572,7 +1572,7 @@ body.embed-partner-preview #btn-open-ai-pitch-room,body.embed-partner-preview #l
   <div class="nav-row-primary">
     <div class="nav-left">
       <div class="brand">
-        <span class="brand-mark">🎯</span>고마워톡 조종석 <small>V10.3</small>
+        <span class="brand-mark">🎯</span>고마워톡 조종석 <small>V10.4</small>
       </div>
       <button type="button" class="side-toggle-btn" id="btn-toggle-sidebar" data-act="toggle-sidebar" aria-expanded="true" title="좌측 패널 접기/펼치기 (Ctrl + \)">◀ 패널 접기</button>
       <div class="menus">
@@ -1593,7 +1593,7 @@ body.embed-partner-preview #btn-open-ai-pitch-room,body.embed-partner-preview #l
     </div>
   </div>
   <div class="nav-row-secondary">
-    <span class="nav-secondary-hint">🚀 V10.3 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링</span>
+    <span class="nav-secondary-hint">🚀 V10.4 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링</span>
     <div class="nav-right">
       <button class="nbtn" id="btn-ai-cfg" data-act="ai-cfg-open" title="로컬 Gemini API Key 또는 Backend Proxy 설정 (인터뷰 봇과 자동 공유)">🔑 AI 엔진</button>
       <button class="wz-pill" id="nav-wz" title="모바일 웹진 사용 ON/OFF"><i></i><span id="nav-wz-text">웹진 OFF</span></button>
@@ -2453,7 +2453,7 @@ body.embed-partner-preview #btn-open-ai-pitch-room,body.embed-partner-preview #l
   <div class="pr-shell">
     <div class="pr-header">
       <div>
-        <div class="pr-header-title" id="lb-pitch-room-title">🧠 AI 시나리오 3안 피칭 룸 <span class="badge g" style="font-size:11px">V10.3 Scenario-First Architect</span></div>
+        <div class="pr-header-title" id="lb-pitch-room-title">🧠 AI 시나리오 3안 피칭 룸 <span class="badge g" style="font-size:11px">V10.4 Scenario-First Architect</span></div>
         <div class="pr-header-sub">고정 트랙을 깨고 A(정공법 권위형)·B(참여 자가진단형)·C(역발상 호기심형) 3안을 피칭받아 감독 한 줄 디렉팅으로 1~5탭을 역산 일괄 컴파일합니다.</div>
       </div>
       <button type="button" class="pr-close-btn" id="btn-close-ai-pitch-room" data-act="close-ai-pitch-room">✕ 닫기</button>
@@ -8617,7 +8617,7 @@ function buildGeminiMasterBriefing(stateOpt, tabIdOpt) {
   const adminTabKey = ADMIN_TAB_SCOPE_MAP[resolvedTab.adminTab] ? resolvedTab.adminTab : 'admin_tab1_basic';
   const legacyTabId = (tabIdOpt && TAB_SCOPE_MAP[tabIdOpt]) ? tabIdOpt : resolvedTab.legacyTab;
   const activeScope = adminTabKey;
-  const headerLine = '[GOMAWARTALK_COCKPIT_SPEC: V10.3 | SCHEMA: gmt-hitl-v5.2 | ACTIVE_TAB: ' + activeScope + ' | MODE: full]';
+  const headerLine = '[GOMAWARTALK_COCKPIT_SPEC: V10.4 | SCHEMA: gmt-hitl-v5.2 | ACTIVE_TAB: ' + activeScope + ' | MODE: full]';
   if (!st) return headerLine;
 
   ensureAdmin5State(st);
@@ -8728,7 +8728,7 @@ function buildGeminiMasterBriefing(stateOpt, tabIdOpt) {
 
   lines.push(
     '',
-    '## 3. 고마워톡 매뉴얼 하드 규격 & AI 디렉터 응답 가드 (V10.3)',
+    '## 3. 고마워톡 매뉴얼 하드 규격 & AI 디렉터 응답 가드 (V10.4)',
     ...(tabSpecRulesMap[adminTabKey] || []),
     '- [이미지 생성 절대 금지] 내부에 prompt_ko 필드가 있더라도 절대 이미지를 생성하지 말고, 반드시 현재 단일 탭 전체 JSON(mode: "full")과 텍스트로만 응답하세요.',
     '- [금지어 엄수] 카카오 알림톡 정기 소식지 금지어 및 하드코딩 색상어 사용 금지.',

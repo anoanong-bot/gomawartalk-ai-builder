@@ -4,7 +4,7 @@
  * V9.0 Construction Phase 1 Verification Suite
  * --------------------------------------------
  * [0] Static Integrity, File Lock (Sheet_ControlTower_Magnifier.gs & Proposal.html 0-byte vs ea1c976),
- *     0 backticks in .gs, 0 forbidden words, 0 hardcoded API keys, gemini-3.8-flash, V9.0 badge & &v=10.1
+ *     0 backticks in .gs, 0 forbidden words, 0 hardcoded API keys, gemini-3.8-flash, V9.0 badge & &v=10.2
  * [1] Backend_Proxy.gs scanReferenceUrl Unit & Security Verification (VM Sandbox):
  *     - Naver Blog desktop -> mobile URL normalization & content extraction
  *     - YouTube lightweight metadata/description extraction (no video stream)
@@ -302,14 +302,14 @@ assert(!/\uB274\uC2A4\uB808\uD130/.test(gsSrc + magSrc + botHtml + lbHtml + prop
 assert(!/AIzaSy[A-Za-z0-9_-]{20,}/.test(botHtml), '0 hardcoded Gemini API keys in InterviewBot.html');
 assert(gsSrc.includes('gemini-3.8-flash') && engSrc.includes('gemini-3.8-flash'), 'Default model gemini-3.8-flash preserved');
 assert(
-  lbHtml.includes('고마워톡 조종석 <small>V10.1</small>') &&
-  lbHtml.includes('🚀 V10.1 375px 실물 미리보기'),
+  lbHtml.includes('고마워톡 조종석 <small>V10.2</small>') &&
+  lbHtml.includes('🚀 V10.2 375px 실물 미리보기'),
   'LandingBuilder.html cockpit badge & hint synchronized to V9.0'
 );
 assert(
-  botHtml.includes('LandingBuilder.html?embed=partner_preview&landingOnly=1&v=10.1') &&
-  botHtml.includes('LandingBuilder.html?embed=partner_preview&thumbOnly=1&v=10.1'),
-  'InterviewBot.html cache busters synchronized to &v=10.1'
+  botHtml.includes('LandingBuilder.html?embed=partner_preview&landingOnly=1&v=10.2') &&
+  botHtml.includes('LandingBuilder.html?embed=partner_preview&thumbOnly=1&v=10.2'),
+  'InterviewBot.html cache busters synchronized to &v=10.2'
 );
 
 let syntaxOk = true;
@@ -544,7 +544,7 @@ async function runCdpTests() {
 
       // Attempt to bypass gate with chat input -> must be blocked!
       const bypassRes = await window.BOT.runBrainDumpAnalysis('게이트 무시하고 진행해줘');
-      const turnAWhileLocked = !!document.getElementById('ib-persuasion-turn-a');
+      const turnAWhileLocked = !!document.getElementById('ib-persuasion-turn-b');
 
       // Click [✏️ 내용 일부 수정] and edit inline
       document.getElementById('btn-ib-summary-edit').click();
@@ -554,9 +554,9 @@ async function runCdpTests() {
       document.getElementById('btn-ib-summary-edit-apply').click();
       const editedTopicText = document.getElementById('ib-summary-val-topic').textContent.trim();
 
-      // Click [⭕ 맞아요, 이대로 진행]
+      // Click [⭕ 맞아요, 이대로 진행] -> V10.2 advances directly to STEP 2/3 (#ib-persuasion-turn-b)
       document.getElementById('btn-ib-summary-confirm').click();
-      await new Promise(r => setTimeout(r, 120));
+      await new Promise(r => setTimeout(r, 150));
 
       const unlockedAfterConfirm = !st.v90.linkSummaryGateLocked;
       const historyJson = JSON.stringify(st.phaseAHistory || []);
@@ -568,7 +568,7 @@ async function runCdpTests() {
         !scanResJson.includes('RAW_SENTINEL_2000_TOKEN_XYZ') &&
         !String(st.brainDumpText || '').includes('RAW_SENTINEL_2000_TOKEN_XYZ');
       const summaryLines = String(st.v90.confirmedScanSummary || '').split('\\n').filter(Boolean);
-      const turnAOpened = !!document.getElementById('ib-persuasion-turn-a');
+      const turnAOpened = !!document.getElementById('ib-persuasion-turn-b');
       const asmVisible = !document.getElementById('ib-strategy-assembly-bar').hidden;
 
       return {
@@ -591,23 +591,24 @@ async function runCdpTests() {
       'Scenario A: [⭕ 맞아요, 이대로 진행] purges 2,000-char raw body everywhere, keeps <=5-line confirmed summary, opens Turn A & #ib-strategy-assembly-bar'
     );
 
-    // Scenario B: High-involvement Webinar Track (4 Turns + Logo/Photo Upload + campaign_core_context + 4-Step Preview)
+    // Scenario B: V10.2 Psych Fuel 3-Step (Event Attendance with date/time + Offer/Price/Form + Aha/Objections/Trust/Photos -> Handoff)
     const scenB = await cdp.eval(`(async () => {
-      // Turn A: Webinar event with explicit date & time
-      const wbBtn = document.querySelector('#ib-persuasion-turn-a [data-ib-track="webinar_event"]');
+      const st = window.BOT.state();
+      st.channelLink = { admin_email_invited: true, admin_invite_email: 'we_actionlearn@naver.com', channel_search_id: 'v90_linked_test', linked_at: new Date().toISOString() };
+      window.__GMT_TEST_MOCK_SUBMIT = true;
+
+      // STEP 2/3: Select event_attendance with explicit date & time + Lead magnet + Offer + Price + Qualifying form
+      const wbBtn = document.querySelector('#ib-step2-action-grid [data-ib-action="event_attendance"]');
       wbBtn.click();
       const dtWrapVisible = !document.getElementById('ib-turn-a-datetime-wrap').hidden;
       document.getElementById('ib-turn-a-date').value = '2027-02-18';
       document.getElementById('ib-turn-a-date').dispatchEvent(new Event('change'));
       document.getElementById('ib-turn-a-time').value = '20:00';
       document.getElementById('ib-turn-a-time').dispatchEvent(new Event('change'));
-      document.getElementById('btn-ib-turn-a-next').click();
-      await new Promise(r => setTimeout(r, 100));
 
       const asmStep2Active = document.querySelector('#ib-strategy-assembly-bar [data-assembly-step="2"]').classList.contains('is-active');
       const asmStep1Done = document.querySelector('#ib-strategy-assembly-bar [data-assembly-step="1"]').classList.contains('is-done');
 
-      // Turn B: Lead magnet + Core offer + Price band + Qualifying question (>20 char fallback trimming check)
       document.getElementById('ib-turn-b-lead-magnet').value = '2027 정책자금 자가진단 체크리스트 PDF';
       document.getElementById('ib-turn-b-offer-name').value = '1:1 정책자금 컨설팅 패키지';
       document.querySelector('#ib-persuasion-turn-b [data-ib-price="30~100만 원대"]').click();
@@ -615,9 +616,9 @@ async function runCdpTests() {
       document.getElementById('ib-qualify-fallback-input').value = '스무글자를초과하는아주긴대체문구자동트리밍검증용문자열';
       document.getElementById('ib-qualify-fallback-input').dispatchEvent(new Event('input'));
       document.getElementById('btn-ib-turn-b-next').click();
-      await new Promise(r => setTimeout(r, 100));
+      await new Promise(r => setTimeout(r, 140));
 
-      // Turn C: Objections TOP 2 + Trust Assets (youtube with URL + kakao_coupon with URL)
+      // STEP 3/3: Aha Moment + Objections TOP 2 + Trust Assets + Brand Logo & Section Photo upload
       document.querySelector('#ib-persuasion-turn-c [data-ib-obj="바빠서 못 따라갈까 봐"]').click();
       document.querySelector('#ib-persuasion-turn-c [data-ib-trust="youtube"]').click();
       document.querySelector('#ib-persuasion-turn-c [data-ib-trust="kakao_coupon"]').click();
@@ -627,11 +628,6 @@ async function runCdpTests() {
       const cpUrlIn = document.querySelector('#ib-turn-c-trust-urls [data-ib-trust-url="kakao_coupon"]');
       cpUrlIn.value = 'https://gomawartalk.com/coupon/policy';
       cpUrlIn.dispatchEvent(new Event('input'));
-      document.getElementById('btn-ib-turn-c-next').click();
-      await new Promise(r => setTimeout(r, 100));
-
-      // Turn D: Closing trigger + Brand Logo & Section Photo upload via real File/DataTransfer
-      document.querySelector('#ib-persuasion-turn-d [data-ib-closing="earlybird_72h"]').click();
       const photoTgl = document.getElementById('btn-ib-turn-d-photo-toggle');
       if (photoTgl) photoTgl.click();
       const pngBytes = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII='), c => c.charCodeAt(0));
@@ -650,8 +646,6 @@ async function runCdpTests() {
       document.getElementById('btn-ib-turn-d-finish').click();
       await new Promise(r => setTimeout(r, 250));
 
-      window.__GMT_TEST_MOCK_SUBMIT = true;
-      const st = window.BOT.state();
       const master = st.lastGeneratedCampaign;
       const core = master && master.campaign_core_context;
       const metaCore = master && master.meta && master.meta.campaign_core_context;
@@ -752,32 +746,27 @@ async function runCdpTests() {
       const thinText = thinFallbackEl ? thinFallbackEl.textContent : '';
       const hasHonestMsg = thinText.includes('추측하지 않고 여쭙습니다') && thinText.includes('비공개 인스타 계정');
 
-      // Submit 1-line emergency/local shop description -> care_referral reverse proposal!
+      // Submit 1-line emergency/local shop description -> V10.2 auto-selects revisit_referral action (care_referral)!
       document.getElementById('ib-thin-link-input').value = '긴급출동 배관 누수 수리 및 동네 열쇠 교체 전문 업체입니다';
       document.getElementById('btn-ib-thin-link-submit').click();
-      await new Promise(r => setTimeout(r, 120));
+      await new Promise(r => setTimeout(r, 140));
 
-      const careDiagEl = document.getElementById('ib-turn-a-care-diagnosis');
-      const careDiagText = careDiagEl ? careDiagEl.textContent : '';
-      const careBtn = document.getElementById('btn-ib-track-care');
-      const careSelected = !!(careBtn && careBtn.classList.contains('is-care-selected'));
+      const careBtn = document.querySelector('#ib-step2-action-grid [data-ib-action="revisit_referral"]');
+      const careSelected = !!(careBtn && careBtn.classList.contains('is-selected'));
 
-      // Proceed Turn A -> B -> C -> D -> Finish
-      document.getElementById('btn-ib-turn-a-next').click();
-      await new Promise(r => setTimeout(r, 90));
+      // Proceed STEP 2 -> STEP 3 -> Finish (already channel-linked for V9.0 handoff check)
+      st.channelLink = { admin_email_invited: true, admin_invite_email: 'we_actionlearn@naver.com', channel_search_id: 'v90_care_test', linked_at: new Date().toISOString() };
       document.getElementById('btn-ib-turn-b-next').click();
-      await new Promise(r => setTimeout(r, 90));
-      document.getElementById('btn-ib-turn-c-next').click();
-      await new Promise(r => setTimeout(r, 90));
+      await new Promise(r => setTimeout(r, 120));
       document.getElementById('btn-ib-turn-d-finish').click();
-      await new Promise(r => setTimeout(r, 200));
+      await new Promise(r => setTimeout(r, 220));
 
       const master = st.lastGeneratedCampaign;
       const core = master && master.campaign_core_context;
       return {
         fakeGateShown,
         hasHonestMsg,
-        hasCareDiagnosis: careDiagText.includes('만족도 체크') && careDiagText.includes('지인 소개/재방문 쿠폰'),
+        hasCareDiagnosis: !!(st.v90 && st.v90.linkSummaryPending && st.v90.linkSummaryPending.isNonCoreCare),
         careSelected,
         track_type: core && core.track_type,
         event_datetime: core && core.event_datetime,

@@ -10401,11 +10401,49 @@
       });
     }
 
+    var desiredActionRaw = sanitizeText(toCleanDisplayText(src.desired_customer_action || fb.desired_customer_action, '')).slice(0, 120);
+    var desiredActionLabelMap = {
+      consult_inquiry: '1:1 상담·문의 남기기',
+      event_attendance: '특정 날짜 설명회·행사 참석',
+      direct_purchase: '상품·프로그램 바로 신청',
+      store_visit: '매장 방문·예약',
+      revisit_referral: '기존 고객 재방문·지인 소개'
+    };
+    var desiredActionLabel = sanitizeText(toCleanDisplayText(
+      src.desired_customer_action_label || fb.desired_customer_action_label || desiredActionLabelMap[desiredActionRaw] || desiredActionRaw,
+      ''
+    )).slice(0, 140);
+    var ahaMoment = sanitizeText(toCleanDisplayText(src.aha_moment || fb.aha_moment, '')).slice(0, 360);
+    var scenarioDriverMode = String(src.scenario_driver_mode || fb.scenario_driver_mode || 'ai_autonomous').trim() || 'ai_autonomous';
+
+    var rawChLink = (src.kakao_channel_link && typeof src.kakao_channel_link === 'object')
+      ? src.kakao_channel_link
+      : ((fb.kakao_channel_link && typeof fb.kakao_channel_link === 'object') ? fb.kakao_channel_link : null);
+    var kakaoChannelLink = null;
+    if (rawChLink && (rawChLink.channel_search_id || rawChLink.admin_email_invited)) {
+      kakaoChannelLink = sanitizeObject({
+        admin_email_invited: !!rawChLink.admin_email_invited,
+        admin_invite_email: String(rawChLink.admin_invite_email || 'we_actionlearn@naver.com').trim().slice(0, 120),
+        channel_search_id: sanitizeText(toCleanDisplayText(rawChLink.channel_search_id, '')).slice(0, 80),
+        linked_at: String(rawChLink.linked_at || '').trim().slice(0, 60)
+      });
+    }
+
+    var inferredStrategy = (src.inferred_scenario_strategy && typeof src.inferred_scenario_strategy === 'object')
+      ? sanitizeObject(src.inferred_scenario_strategy)
+      : ((fb.inferred_scenario_strategy && typeof fb.inferred_scenario_strategy === 'object')
+          ? sanitizeObject(fb.inferred_scenario_strategy)
+          : null);
+
     var normalizedCore = {
-      schema_version: 'v9.0',
+      schema_version: 'v10.2',
       track_type: trackType,
       event_datetime: eventDatetime,
       needs_phone_call: needsPhoneCall,
+      desired_customer_action: desiredActionRaw,
+      desired_customer_action_label: desiredActionLabel,
+      aha_moment: ahaMoment,
+      scenario_driver_mode: scenarioDriverMode,
       lead_magnet: leadMagnet,
       core_offer: coreOffer,
       qualifying_question: qualifyingQuestion,
@@ -10416,10 +10454,150 @@
       visual_assets: visualAssets,
       alimtalk_template_mode: alimtalkTemplateMode
     };
+    if (kakaoChannelLink) {
+      normalizedCore.kakao_channel_link = kakaoChannelLink;
+    }
+    if (inferredStrategy) {
+      normalizedCore.inferred_scenario_strategy = inferredStrategy;
+    }
     if (youtubeDeepInsight) {
       normalizedCore.youtube_deep_insight = youtubeDeepInsight;
     }
     return sanitizeObject(normalizedCore);
+  };
+
+  /* ── [V10.2 과제 1] 고정 트랙 폐지 ➔ AI 자율 시나리오 전략 추론기 (inferOptimalScenarioStrategyFromFuel) ── */
+  CONSULT.inferOptimalScenarioStrategyFromFuel = function (fuelContext) {
+    var src = (fuelContext && typeof fuelContext === 'object') ? fuelContext : {};
+    var coreIn = (src.campaign_core_context && typeof src.campaign_core_context === 'object')
+      ? src.campaign_core_context
+      : ((src.coreDraft && typeof src.coreDraft === 'object') ? src.coreDraft : src);
+
+    var rawAction = sanitizeText(toCleanDisplayText(
+      src.desired_customer_action || coreIn.desired_customer_action,
+      ''
+    )).trim();
+    var actionLabel = sanitizeText(toCleanDisplayText(
+      src.desired_customer_action_label || coreIn.desired_customer_action_label || rawAction,
+      ''
+    )).trim();
+    var actionBlob = (rawAction + ' ' + actionLabel).toLowerCase();
+    var eventDatetime = sanitizeText(toCleanDisplayText(src.event_datetime || coreIn.event_datetime, '')).trim();
+    var priceBand = sanitizeText(toCleanDisplayText(
+      src.price_band || (src.core_offer && src.core_offer.price_band) || (coreIn.core_offer && coreIn.core_offer.price_band),
+      ''
+    )).trim();
+    var ahaMoment = sanitizeText(toCleanDisplayText(src.aha_moment || coreIn.aha_moment, '')).trim();
+    var rawObjs = Array.isArray(src.top_objections)
+      ? src.top_objections
+      : (Array.isArray(src.objections_top2)
+          ? src.objections_top2
+          : (Array.isArray(coreIn.objections_top2) ? coreIn.objections_top2 : []));
+    var objections = rawObjs.map(function (o) { return sanitizeText(toCleanDisplayText(o, '')).trim(); }).filter(Boolean).slice(0, 2);
+
+    var isEventHybrid = rawAction === 'event_attendance' || !!eventDatetime || /설명회|행사|라이브|웨비나|특강|세미나/.test(actionBlob);
+    var isCareLoop = rawAction === 'revisit_referral' || /재방문|지인\s*소개|사후\s*관리|단골|리텐션/.test(actionBlob);
+    var isDirectOffer = rawAction === 'direct_purchase' || /바로\s*신청|바로\s*구매|결제|상품/.test(actionBlob);
+    var isStoreVisit = rawAction === 'store_visit' || /매장\s*방문|방문\s*예약|오프라인|내원/.test(actionBlob);
+
+    var preTrack = isEventHybrid
+      ? 'webinar_event'
+      : (isCareLoop ? 'care_referral' : (isDirectOffer ? 'direct_offer' : 'consult_visit'));
+    var priceTier = v94ResolveOfferPriceTier(
+      src.price_tier || (src.core_offer && src.core_offer.price_tier) || (coreIn.core_offer && coreIn.core_offer.price_tier) || priceBand,
+      preTrack
+    );
+
+    var strategyArchetype = 'high_trust_interval_journey';
+    var strategyLabel = '간격 신뢰 누적 여정 (고관여 상담·방문 최적화)';
+    var recommendedTrack = 'consult_visit';
+    var journeyRhythm = '신청 직후 기준 제시 → Aha Moment 심화 → 반론 해소 캐러셀 → 맞춤 행동 제안';
+    var recommendedSlotCount = 5;
+
+    if (isEventHybrid) {
+      strategyArchetype = 'date_interval_hybrid';
+      strategyLabel = '날짜+간격 하이브리드 여정 (행사·설명회 참석률 & 72시간 전환 최적화)';
+      recommendedTrack = 'webinar_event';
+      journeyRhythm = '신청 직후 기대감 점화(간격) → D-1·당일 입장 리마인드(날짜) → 종료 직후 Aha Moment 복기 & 전환';
+      recommendedSlotCount = 6;
+    } else if (isCareLoop) {
+      strategyArchetype = 'care_referral_loop';
+      strategyLabel = '사후관리·재방문·지인 소개 3통 루프';
+      recommendedTrack = 'care_referral';
+      journeyRhythm = '이용 직후 만족도 체크 → 7일 뒤 관리·Aha 포인트 리마인드 → 14일 뒤 재방문·소개 쿠폰';
+      recommendedSlotCount = 3;
+    } else if (priceTier === 'low_ticket_1_10m' || priceTier === 'free_participation' || (isDirectOffer && priceTier !== 'premium_100m_plus')) {
+      strategyArchetype = 'lightweight_fast_conversion';
+      strategyLabel = '저저항 경쾌 전환 여정 (빠른 가치 체험 → 가벼운 행동 유도)';
+      recommendedTrack = isDirectOffer ? 'direct_offer' : (priceTier === 'low_ticket_1_10m' ? 'direct_offer' : 'consult_visit');
+      journeyRhythm = '신청 직후 즉시 가치 전달 → +1일 Aha Moment 활용 사례 → +2일 경쾌한 혜택·신청 안내';
+      recommendedSlotCount = 4;
+    } else if (isStoreVisit) {
+      strategyArchetype = 'high_trust_interval_journey';
+      strategyLabel = '오프라인 방문·예약 신뢰 누적 여정';
+      recommendedTrack = 'consult_visit';
+      journeyRhythm = '신청 직후 위치·준비 안내 → +1일 Aha Moment 현장 증거 → +2일 사례 캐러셀 → 예약 확정 유도';
+      recommendedSlotCount = 5;
+    }
+
+    var ahaAnchor = ahaMoment
+      ? ('결정적 한 방("' + v91TrimChars(ahaMoment, 60) + '")을 2~3회차 핵심 전환 훅으로 배치')
+      : '파트너 고유의 검증 기준과 실제 변화 사례를 2~3회차 핵심 전환 훅으로 배치';
+    var objCounter = objections.length
+      ? ('주요 망설임("' + objections.join(' / ') + '")을 반론 해소 슬롯과 캐러셀 증거로 선제 제거')
+      : '고객이 결제·예약 직전 느끼는 시간·비용 우려를 사례 중심으로 선제 해소';
+
+    return sanitizeObject({
+      scenario_driver_mode: 'ai_autonomous',
+      strategy_archetype: strategyArchetype,
+      strategy_label: strategyLabel,
+      recommended_track_type: recommendedTrack,
+      desired_customer_action: rawAction || (isEventHybrid ? 'event_attendance' : (isCareLoop ? 'revisit_referral' : (isDirectOffer ? 'direct_purchase' : 'consult_inquiry'))),
+      desired_customer_action_label: actionLabel || (isEventHybrid ? '특정 날짜 설명회·행사 참석' : (isCareLoop ? '기존 고객 재방문·지인 소개' : (isDirectOffer ? '상품·프로그램 바로 신청' : '1:1 상담·문의 남기기'))),
+      price_tier: priceTier,
+      price_band: priceBand,
+      recommended_slot_count: recommendedSlotCount,
+      journey_rhythm: journeyRhythm,
+      aha_hook_anchor: ahaAnchor,
+      primary_objection_counter: objCounter,
+      aha_moment_used: ahaMoment,
+      strategy_rationale_ko: strategyLabel + ' · ' + ahaAnchor + ' · ' + objCounter
+    });
+  };
+
+  CONSULT.buildAhaMomentSuggestions = function (ctx) {
+    ctx = ctx || {};
+    var topic = sanitizeText(toCleanDisplayText(ctx.industryTopic || ctx.subIndustry || ctx.brandName, '')).trim();
+    var action = sanitizeText(toCleanDisplayText(ctx.desired_customer_action || '', '')).trim();
+    var seed = (topic + ' ' + sanitizeText(toCleanDisplayText(ctx.confirmedScanSummary, ''))).trim();
+
+    if (/치과|병원|한의원|피부과|클리닉|교정|임플란트|진료/.test(seed)) {
+      return [
+        '과잉 진료 없이 3D 정밀 진단 화면을 직접 보며 꼭 필요한 치료만 투명하게 설명해 드릴 때',
+        '비슷한 증상 환자분의 실제 비포·애프터 경과와 사후 관리 보증 기간을 확인하실 때',
+        '첫 내원부터 담당 원장님이 끝까지 직접 책임 진료하는 시스템을 경험하실 때'
+      ];
+    }
+    if (/정책자금|세무|회계|노무|법무|컨설팅|창업|마케팅|코칭|강의|학원|교육/.test(seed)) {
+      return [
+        '막연한 이론이 아니라 내 사업·상황 숫자를 바로 넣어보고 10분 만에 해결 기준을 확인할 때',
+        '실제로 같은 조건에서 승인·매출 변화를 만든 전후 사례와 체크리스트를 직접 보실 때',
+        '혼자 헤매다 놓치기 쉬운 숨은 실수 3가지를 짚어드리며 즉시 적용할 순서를 잡아드릴 때'
+      ];
+    }
+    if (/필라테스|PT|헬스|요가|뷰티|미용|네일|에스테틱|카페|식당|매장/.test(seed) || action === 'store_visit' || action === 'revisit_referral') {
+      return [
+        '1회 체험만으로도 체형·컨디션 변화를 사진과 수치로 바로 체감하실 때',
+        '불필요한 강매 없이 내 목표와 예산에 딱 맞는 맞춤 루틴만 솔직하게 제안받으실 때',
+        '방문 이후에도 카톡으로 꾸준히 사후 케어와 맞춤 관리 팁을 챙겨드리는 진심을 느끼실 때'
+      ];
+    }
+    var prefix = topic ? (v91TrimChars(topic, 18) + '에서 ') : '';
+    return [
+      prefix + '막연한 설명 대신 실제 비포·애프터 사례와 검증된 수치 기준을 눈으로 직접 확인할 때',
+      prefix + '내 상황에 딱 맞는 1:1 진단 결과와 불필요한 시행착오를 줄이는 핵심 비결을 들을 때',
+      prefix + '처음부터 끝까지 투명한 진행 과정과 책임 있는 사후 관리 약속을 체감할 때'
+    ];
   };
 
   CONSULT.buildCampaignCoreContext = function (ctx, master) {
@@ -10522,6 +10700,15 @@
       mergedInput.visual_assets = fallbackCore.visual_assets;
     } else {
       mergedInput.visual_assets = Object.assign({}, fallbackCore.visual_assets, mergedInput.visual_assets);
+    }
+
+    if (mergedInput.desired_customer_action || mergedInput.aha_moment || mergedInput.scenario_driver_mode === 'ai_autonomous') {
+      var inferred = CONSULT.inferOptimalScenarioStrategyFromFuel(mergedInput);
+      if (!mergedInput.track_type || mergedInput.scenario_driver_mode === 'ai_autonomous') {
+        mergedInput.track_type = inferred.recommended_track_type;
+      }
+      mergedInput.scenario_driver_mode = 'ai_autonomous';
+      mergedInput.inferred_scenario_strategy = inferred;
     }
 
     return CONSULT.normalizeCampaignCoreContext(mergedInput, fallbackCore);
@@ -13352,6 +13539,28 @@
       });
     }
 
+    // V10.2: 파트너 핵심 심리 연료(aha_moment)를 시나리오 메시지(2~3회차)에 살아 숨쉬게 주입
+    var ahaFuel = sanitizeText(coreCtx.aha_moment || '').trim();
+    if (ahaFuel) {
+      var ahaShort = v91TrimChars(ahaFuel, 88);
+      var injectAhaToSlots = function (slotArr) {
+        if (!Array.isArray(slotArr) || slotArr.length < 2) return false;
+        var targetSl = slotArr[1];
+        if (!targetSl || !Array.isArray(targetSl.branches) || !targetSl.branches.length) return false;
+        var injected = false;
+        targetSl.branches.forEach(function (br) {
+          if (br && br.message && typeof br.message.body === 'string' && br.message.body.indexOf(ahaShort.slice(0, 14)) === -1) {
+            br.message.body = br.message.body + '\n\n💡 ' + brandName + '이 다르게 평가받는 핵심 포인트: ' + ahaShort;
+            injected = true;
+          }
+        });
+        return injected;
+      };
+      if (!injectAhaToSlots(adminTab4.slots)) {
+        injectAhaToSlots(adminTab5.slots);
+      }
+    }
+
     var built = CONSULT.buildAdmin5TabsMaster(coreCtx, {
       admin_tab4_interval: adminTab4,
       admin_tab5_date: adminTab5
@@ -14952,6 +15161,33 @@
       });
     }
 
+    var chLink = (coreCtx && coreCtx.kakao_channel_link && typeof coreCtx.kakao_channel_link === 'object')
+      ? coreCtx.kakao_channel_link
+      : null;
+    var chSearchId = chLink ? String(chLink.channel_search_id || '').trim() : '';
+    var chAdminEmail = chLink ? String(chLink.admin_invite_email || 'we_actionlearn@naver.com').trim() : 'we_actionlearn@naver.com';
+    var chAdminInvited = !!(chLink && chLink.admin_email_invited);
+    var partnerAha = sanitizeText((coreCtx && coreCtx.aha_moment) || '').trim();
+
+    if (chSearchId) {
+      items.unshift({
+        id: 'kakao_channel_link_info',
+        required: true,
+        count: 1,
+        title: '🔑 카톡채널 검색용 아이디: ' + chSearchId + ' (' + chAdminEmail + (chAdminInvited ? ' 초대 확인)' : ' 초대 확인 필요)'),
+        detail: '카카오톡 채널 관리자센터 초대를 수락한 뒤 검색용 아이디 [' + chSearchId + ']로 고마워톡 어드민 연동을 완료하세요.'
+      });
+    }
+    if (partnerAha) {
+      items.unshift({
+        id: 'partner_aha_moment_fuel',
+        required: false,
+        count: 1,
+        title: '💡 파트너 결정적 한 방(Aha Moment): ' + v91TrimChars(partnerAha, 90),
+        detail: '고객의 마음이 확 열리는 핵심 증거·비결입니다. 신청페이지 1~3단 카피와 메시지 2~3회차 전환 훅에 최우선 반영하세요.'
+      });
+    }
+
     return {
       brand_carousel_count: carouselSlots.length,
       carousel_slots: carouselSlots,
@@ -14963,6 +15199,9 @@
       deferred_trust_links: deferredTrustLinks,
       friendtalk_rescue_enabled: !!(rescue.send_fail_alimtalk !== false && rescue.retry_next_day_9am !== false),
       operator_one_line_guide: oneLineGuide,
+      kakao_channel_link: chLink,
+      channel_search_id: chSearchId,
+      aha_moment: partnerAha,
       alimtalk_compliance: alimtalkCompliance,
       unified_cost_roas: unifiedCostRoas,
       costco_cost_comparison: costcoComparison,
@@ -15110,6 +15349,8 @@
     var priceTier = (coreCtx.core_offer && coreCtx.core_offer.price_tier) || v94ResolveOfferPriceTier(priceBand, coreCtx.track_type);
     var isFree = priceTier === 'free_participation';
     var yt = coreCtx.youtube_deep_insight || null;
+    var ahaMoment = sanitizeText(coreCtx.aha_moment || (yt && yt.core_aha_moment) || '').trim();
+    var desiredActionLabel = sanitizeText(coreCtx.desired_customer_action_label || coreCtx.desired_customer_action || '').trim();
     var obj1 = sanitizeText((coreCtx.objections_top2 && coreCtx.objections_top2[0]) || (yt && Array.isArray(yt.target_pain_points) && yt.target_pain_points[0]) || '내 상황에도 진짜 적용될지 확신이 서지 않는 고민');
     var obj2 = sanitizeText((coreCtx.objections_top2 && coreCtx.objections_top2[1]) || (yt && Array.isArray(yt.target_pain_points) && yt.target_pain_points[1]) || '시간과 비용을 들였다가 시행착오만 겪을까 봐 생기는 망설임');
     var interviewSummary = sanitizeText(src.interviewTranscript || src.interviewSummary || '').slice(0, 600);
@@ -15123,6 +15364,8 @@
       priceTier: priceTier,
       isFree: isFree,
       yt: yt,
+      ahaMoment: ahaMoment,
+      desiredActionLabel: desiredActionLabel,
       obj1: obj1,
       obj2: obj2,
       interviewSummary: interviewSummary,
@@ -15234,7 +15477,9 @@
     var b = v101ExtractContextBundle(contextInput);
     var yt = b.yt;
     var hasYt = !!(yt && (yt.core_aha_moment || yt.speaker_tone || yt.hidden_offer_or_cta));
-    var ytAha = hasYt ? sanitizeText(yt.core_aha_moment || '').trim() : '';
+    var partnerAha = sanitizeText(b.ahaMoment || '').trim();
+    var ytAha = partnerAha || (hasYt ? sanitizeText(yt.core_aha_moment || '').trim() : '');
+    var hasAhaFuel = !!ytAha;
     var ytTone = hasYt ? sanitizeText(yt.speaker_tone || '').trim() : '';
     var ytOffer = hasYt ? sanitizeText(yt.hidden_offer_or_cta || '').trim() : '';
     var ytHooks = (hasYt && Array.isArray(yt.story_hook_angles)) ? yt.story_hook_angles : [];
@@ -15247,8 +15492,8 @@
       archetype: 'authority_trust',
       archetype_label: '🏛️ 정공법 권위·신뢰형',
       title: b.brandName + ' 검증 기준·사례 정공법 신뢰 여정',
-      one_line_thesis: hasYt
-        ? ('영상 속 핵심 통찰("' + v91TrimChars(ytAha, 48) + '")과 검증된 사례를 차분하게 쌓아 의심을 신뢰로 바꾼 뒤 전환합니다.')
+      one_line_thesis: hasAhaFuel
+        ? ('핵심 결정적 한 방("' + v91TrimChars(ytAha, 48) + '")과 검증된 사례를 차분하게 쌓아 의심을 신뢰로 바꾼 뒤 전환합니다.')
         : ('검증된 기준, 실제 성공 사례, 핵심 반론 해소를 단계적으로 배치해 고객이 스스로 상담·신청을 결정하게 만듭니다.'),
       emotion_curve: ['1. 안심·접수 확인', '2. 기준 납득·권위 형성', '3. 핵심 의심 해소', '4. 구성·증거 확신', '5. 차분한 행동 결단'],
       reverse_front_design: {
@@ -15427,8 +15672,8 @@
       archetype: 'contrarian_hook',
       archetype_label: '⚡ 역발상 호기심·반전 훅형',
       title: b.brandName + ' 통념 파괴 반전 인사이트 & 고관심 뜰채 여정',
-      one_line_thesis: hasYt
-        ? ('업계가 당연하게 말하는 상식을 깨고 영상 화법("' + v91TrimChars(ytTone || ytAha, 44) + '")의 반전 훅으로 경계심을 무장해제한 뒤 고관심 고객만 정밀하게 건져 올립니다.')
+      one_line_thesis: hasAhaFuel
+        ? ('업계가 당연하게 말하는 상식을 깨고 핵심 결정적 한 방("' + v91TrimChars(ytTone || ytAha, 44) + '")의 반전 훅으로 경계심을 무장해제한 뒤 고관심 고객만 정밀하게 건져 올립니다.')
         : ('뻔한 홍보 문구를 버리고 "왜 남들 다 하는 방식이 오히려 실패하는가?"라는 역설적 질문으로 경계심을 허문 뒤 고관심 고객만 빠르게 전환합니다.'),
       emotion_curve: ['1. 통념 자극·호기심 폭발', '2. 아하 모먼트(경계심 해제)', '3. 반전 증거·시각 충격', '4. 고관심 전용 직행 결단'],
       reverse_front_design: {
@@ -15538,6 +15783,8 @@
         ].join('\n');
         var usr = JSON.stringify({
           brand_name: b.brandName,
+          aha_moment: b.ahaMoment || '',
+          desired_customer_action: b.desiredActionLabel || '',
           campaign_core_context: b.coreCtx,
           interview_summary: b.interviewSummary,
           scan_summary: b.scanSummary,
@@ -16252,6 +16499,10 @@
   RagInterviewEngine.buildDeterministicThreeScenarioPitches = CONSULT.buildDeterministicThreeScenarioPitches;
   RagInterviewEngine.pitchThreeAiScenarios = CONSULT.pitchThreeAiScenarios;
   RagInterviewEngine.compileScenarioPitchToAdmin5Tabs = CONSULT.compileScenarioPitchToAdmin5Tabs;
+
+  // V10.2 Exports
+  RagInterviewEngine.inferOptimalScenarioStrategyFromFuel = CONSULT.inferOptimalScenarioStrategyFromFuel;
+  RagInterviewEngine.buildAhaMomentSuggestions = CONSULT.buildAhaMomentSuggestions;
 
   RagInterviewEngine.PartnerEdit = PARTNER_EDIT;
   global.GomawarPartnerEdit = PARTNER_EDIT;

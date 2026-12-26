@@ -2485,3 +2485,32 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
   5. **버전 동기화(`V10.1` / `v10.1` / `?v=10.1`) · 실측 테스트(`test_v101`) · 전 41개 스위트 0 FAIL 달성:**
      - `tests/test_v101_ai_scenario_pitch_room_and_youtube_deep.js` **28/28 PASS** (Node VM `Backend_Proxy.gs` + 순수 엔진 + 헤드리스 크롬 CDP 조종석 피칭 룸 E2E 및 1초 스냅샷 원복, 콘솔 에러 0건).
      - `test_v54`~`test_v101` 전 **41개 스위트 41 PASS / 0 FAIL** 통과.
+
+---
+
+### 85. V10.2 역방향 동기화 — 인터뷰봇 「심리 연료 3단계 (고정 트랙 폐지 & Aha Moment 수집)」 · 미연동 방문자 「내 업종 텍스트 시나리오 타임머신 맛보기 (이미지 고급 블러 잠금)」 · 「카톡 채널 연동 2단계 게이트」 직결 (2026-12-26)
+
+- **배경:** 고마워톡 V10 마스터 전략의 2단계로, 파트너에게 사람이 짠 고정 4트랙("웨비나 / 1:1 상담 / 바로 판매")과 마감 틀을 강요하던 인터뷰를 폐지하고 **AI가 최적의 시나리오와 앞단 신청페이지·신청폼까지 자율 역산할 수 있는 심리 연료 3단계(Scenario-First Fuel)**로 개편하였다. 동시에 채널 미연동 방문자에게는 운영자 개입 0분·범용 쇼룸 배제·미검수 AI 이미지 노출 금지 원칙을 지켜 **내 업종 텍스트 시나리오 타임머신 맛보기(이미지 고급 블러 잠금)**를 즉시 제공하고, 하단 웰컴 선물 CTA를 통해 **카톡 채널 연동 2단계 게이트(`we_actionlearn@naver.com` 관리자 초대 + 검색용 아이디 입력)**와 관제탑·조종석으로 직결하였다. (`Sheet_ControlTower_Magnifier.gs`·`Proposal.html` `git diff ea1c976` 0바이트 무변경 잠금 · `Backend_Proxy.gs` `git diff HEAD` 0바이트 무변경 · `.gs` 백틱 0건 · 금지어 및 호칭 금지어 0건 · 공개 API 키 0건 · `gemini-3.8-flash` 유지)
+- **핵심 구현 내역 (`InterviewBot.html`, `engines/RagInterviewEngine.js`, `LandingBuilder.html`):**
+  1. **고정 트랙 폐지 ➔ 「심리 연료 3단계 (Scenario-First Fuel)」 전면 개편 (`InterviewBot.html`, `engines/RagInterviewEngine.js`):**
+     - **상단 실시간 진행 바 (`#ib-strategy-assembly-bar`):** `1. 사업 맥락` ➔ `2. 목표 행동·가격대` ➔ `3. 결정적 한 방·신뢰` 3단계 컴팩트 레일로 정돈(`390px` 모바일 가로 잘림 0, 완료 스텝 칩 클릭 복귀, 전 카드 하단 `[← 이전]` 버튼, 전환 즉시 `#ib-live-progress-bubble` 피드백, 중복 카드 0건).
+     - **STEP 1/3 · 사업 맥락:** 브랜드명(카톡 채널명) ➔ 블로그·유튜브(V9.6/V10.1 정밀 스캔)·홈페이지 링크 또는 1~2줄 소개 ➔ 3줄 요약 확인·수정 게이트(`#ib-link-summary-gate`) 후 STEP 2로 직행.
+     - **STEP 2/3 · 목표 행동(`desired_customer_action`)·가격대(`price_band`) & 미니 신청폼 인라인 편집기 (`#ib-persuasion-turn-b`):**
+       - 원탭 예시 칩(`💬 1:1 상담·문의 남기기`, `📅 특정 날짜 설명회·행사 참석` [선택 시에만 행사 일시 입력창 슬라이드 표시], `🛒 상품·프로그램 바로 신청`, `📍 매장 방문·예약`, `🔁 기존 고객 재방문·지인 소개`, `✏️ 직접 입력`) + 포커스 펼침/블러 1줄 접힘 `.ib-expandable-field`(`#ib-step2-action-input`, `"..."` 절단 금지).
+       - 가격대 칩(`무료·참여/모집` ~ `100만 원 이상`, `상담 후 견적`, `✏️ 직접 입력`) · 유선 해피콜 토글(`needs_phone_call`) · 직관적 미니 신청폼 인라인 편집기(`#ib-inline-form-editor`) 유지.
+     - **STEP 3/3 · 결정적 한 방(`aha_moment`) & 망설임·신뢰 자료·선택 사진 (`#ib-persuasion-turn-c`):**
+       - 업종·요약 맥락 맞춤 AI 추천 예시 칩 3개(`buildAhaMomentSuggestions`) + `.ib-expandable-field`(`#ib-step3-aha-input`)로 고객의 마음이 확 열리는 결정적 순간(`aha_moment`) 수집.
+       - 망설임 이유 TOP 2(`objections_top2`) · 신뢰 자료(`trust_assets`) + 빈 링크 소프트 가드(`deferred_to_admin: true`) · 일상어 4슬롯 로고·사진 첨부(기본 접힘 토글, `1단/3단/4단`·`기존 업로드 유지` 0건) 통합.
+     - **AI 자율 시나리오 전략 추론기 (`inferOptimalScenarioStrategyFromFuel`):** `desired_customer_action`·`event_datetime`·`price_band`·`aha_moment`·`top_objections`만으로 최적 설득 구조(`date_interval_hybrid` / `care_referral_loop` / `lightweight_fast_conversion` / `high_trust_interval_journey`)를 자율 추론해 `campaign_core_context`(`aha_moment`, `desired_customer_action`, `scenario_driver_mode: 'ai_autonomous'`) 및 V10.1 `pitchThreeAiScenarios`·타임머신 텍스트 카피의 핵심 연료로 직결.
+  2. **미연동 방문자용 「내 업종 텍스트 시나리오 타임머신 맛보기 (이미지 고급 블러 잠금)」 (`InterviewBot.html`, `LandingBuilder.html`):**
+     - 채널 미연동 방문자가 STEP 3 하단 **`✨ 내 업종 AI 카톡 시나리오 먼저 맛보기 →`** 클릭 시 `submit_campaign` 백엔드 호출 **0건** 상태로 `handoff_status: 'unlinked_teaser'` 맞춤 시안을 생성해 즉시 `#stage-self-edit` 티저 모드(`ST.isUnlinkedTeaserMode = true`) 타임머신으로 진입(`openUnlinkedTeaserTimeMachine`).
+     - 유입 썸네일·신청페이지(`LandingBuilder.html` `teaserBlurLock` 미러 연동)·친구톡·브랜드 M형·브랜드 캐러셀 카드 이미지 영역을 고급 프로스트 블러 잠금 카드(`.ib-expert-blur-lock-card` — **`🎨 전담 전문가 세팅 시 업종 맞춤 고화질 디자인·캐러셀이 제작 적용됩니다`**)로 가리고, 텍스트 타임머신(신청 직후 도착 ➔ 시간 점프 ➔ 분기 선택 ➔ 브랜드명·오퍼·`aha_moment` 반영 카피)은 100% 인터랙티브 체험 제공.
+     - 맛보기 하단 고정 CTA 바에 **`🎁 내 카톡 채널 연동하고 149,000원 첫 전문가 세팅 0원 받기 →`**(`#btn-open-channel-link-gate`) 배치.
+  3. **카톡 채널 연동 2단계 게이트 (`#ib-kakao-channel-link-gate`) & 관제탑·조종석 직결 (`InterviewBot.html`, `LandingBuilder.html`):**
+     - 상단 웰컴 선물 헤더(149,000원 첫 전문가 세팅 0원 + 비즈니스 채널 인증 안내 1줄) · Step 1(`https://center-pf.kakao.com` 바로가기 + 경로 안내 + **`we_actionlearn@naver.com`** 원클릭 복사 `#btn-copy-gmt-admin-email` + 자동 권한 해제 안심 문구 + 필수 체크 `#chk-channel-admin-invited`) · Step 2(검색용 아이디 경로 시각 가이드 + 필수 입력 `#inp-channel-search-id`) 및 미체크/공백 유효성 가드(스크롤·포커스·1줄 경고) 구현.
+     - 통과 후 **`✨ 연동 완료 · 무료 전문가 맞춤 세팅 의뢰하기 →`**(`#btn-submit-linked-expert-request`) 클릭 시 맛보기에서 생성된 시안을 중복 AI 호출 없이 재사용하고 `campaign_core_context.kakao_channel_link`를 저장한 뒤 종이비행기 로딩 모달(`#ib-flying-plane-icon`) ➔ `Toss.submitCampaign`(`handoff_status: 'expert_pending'`, 관제탑 시트 등록 + 구글챗 알림) ➔ `390×780` 원스크린 완료 화면(`#ib-expert-handoff-complete`: 캠페인명·검색용 아이디·접수번호 `fileId` 표시, 서버 오류 시 가짜 완료 차단 및 `[🔄 다시 접수 시도]` 노출).
+     - 조종석 `#lb-admin-copy-helper`에 **`🔑 카톡채널 검색용 아이디: <값> (we_actionlearn@naver.com 초대 확인)`** 및 **`💡 파트너 결정적 한 방(Aha Moment): <요약>`** 원클릭 복사 배지·체크리스트 항목을 자동 집계하고, 완료 링크(`?p=<fileId>&review=1`, `expert_ready`) 열람 시 `ST.isUnlinkedTeaserMode = false`로 전환되어 블러 잠금 카드 **0건**, 완성 실사 이미지·캐러셀 선명 렌더링 및 `[🚀 세팅 확인 완료 · 오픈 확정하기]`를 보장.
+  4. **어드민 내장(`?embed=1`) 브릿지 훅 · 버전 동기화(`V10.2`) · 실측 테스트(`test_v102`) · 전 42개 스위트 0 FAIL 달성:**
+     - `emitEmbedBridgeEvent(event, data)`로 `?embed=1` 진입 시 `teaser_ready`, `channel_gate_submitted`, `close_requested` 이벤트를 `window.parent.postMessage({ source: 'gomawartalk-ai-builder', event, data }, '*')`로 안전 송신.
+     - `LandingBuilder.html` `V10.2` / `InterviewBot.html` `v10.2` / `?v=10.2`·`&v=10.2` 캐시 버스터 동기화 완료.
+     - `tests/test_v102_psych_fuel_3step_teaser_blur_and_channel_gate.js` **21/21 PASS** (`390×780` 모바일 CDP 실측, 가로 넘침 0, 콘솔 에러 0건) + `test_v54`~`test_v102` 전 **42개 스위트 42 PASS / 0 FAIL** 통과.

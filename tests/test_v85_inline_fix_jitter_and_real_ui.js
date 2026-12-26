@@ -746,8 +746,8 @@ async function run() {
     'Default AI model remains gemini-3.8-flash with 0 deprecated text models'
   );
   assert(
-    lbHtml.includes('고마워톡 조종석 <small>V10.1</small>') &&
-    lbHtml.includes('🚀 V10.1 375px 실물 미리보기'),
+    lbHtml.includes('고마워톡 조종석 <small>V10.2</small>') &&
+    lbHtml.includes('🚀 V10.2 375px 실물 미리보기'),
     'LandingBuilder.html cockpit version badge & hint synced to V8.5'
   );
   let syntaxOk = true;

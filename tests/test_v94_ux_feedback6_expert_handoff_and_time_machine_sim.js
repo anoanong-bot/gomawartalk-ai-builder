@@ -3,7 +3,7 @@
 /**
  * V9.4 UX Feedback 6-Pack, Expert Handoff Separation & Kakao Time Machine Simulator Suite
  * ---------------------------------------------------------------------------------------
- * [0] Static Integrity, File Locks, Forbidden Words & Version Sync (V9.4 / &v=10.1)
+ * [0] Static Integrity, File Locks, Forbidden Words & Version Sync (V9.4 / &v=10.2)
  * [1] Unit Tests (Node VM — RagInterviewEngine.js):
  *     - Full price tiers (free_participation, low_ticket_1_10m, mid_ticket_10_30m, high_ticket_30_100m, premium_100m_plus, custom_quote)
  *     - free_participation removes paid/earlybird/discount wording & builds attendance/guide/share arc
@@ -303,14 +303,14 @@ async function runSuite() {
   assert(!/AIza[0-9A-Za-z_-]{30,}/.test(botHtml), 'Zero hardcoded Gemini API keys in public InterviewBot.html');
   assert(engJs.includes("DEFAULT_MODEL = 'gemini-3.8-flash'") || engJs.includes('gemini-3.8-flash'), 'Default AI model gemini-3.8-flash preserved');
   assert(
-    lbHtml.includes('고마워톡 조종석 <small>V10.1</small>') &&
-    lbHtml.includes('🚀 V10.1 375px 실물 미리보기'),
+    lbHtml.includes('고마워톡 조종석 <small>V10.2</small>') &&
+    lbHtml.includes('🚀 V10.2 375px 실물 미리보기'),
     'LandingBuilder.html cockpit badge & hint synchronized to V9.4'
   );
   assert(
-    botHtml.includes('LandingBuilder.html?embed=partner_preview&landingOnly=1&v=10.1') &&
-    botHtml.includes('LandingBuilder.html?embed=partner_preview&thumbOnly=1&v=10.1'),
-    'InterviewBot.html preview iframe cache busters synchronized to &v=10.1'
+    botHtml.includes('LandingBuilder.html?embed=partner_preview&landingOnly=1&v=10.2') &&
+    botHtml.includes('LandingBuilder.html?embed=partner_preview&thumbOnly=1&v=10.2'),
+    'InterviewBot.html preview iframe cache busters synchronized to &v=10.2'
   );
 
   /* ── [1] Unit Tests (RagInterviewEngine.js) ── */
@@ -464,6 +464,7 @@ async function runSuite() {
       st.isAdminBypass = true;
       st.brandName = '고마워랩';
       st.partnerInfo.businessName = '고마워랩';
+      st.channelLink = { admin_email_invited: true, admin_invite_email: 'we_actionlearn@naver.com', channel_search_id: 'v94_linked_test', linked_at: new Date().toISOString() };
       document.getElementById('auth-gate').hidden = true;
       document.getElementById('consult-app').hidden = false;
       window.BOT.openPhaseABrainStage(true);
@@ -472,12 +473,10 @@ async function runSuite() {
       await window.BOT.runBrainDumpAnalysis('https://gomawartalk.com/workshop');
       await new Promise(r => setTimeout(r, 100));
       document.getElementById('btn-ib-summary-confirm').click();
-      await new Promise(r => setTimeout(r, 100));
+      await new Promise(r => setTimeout(r, 140));
 
-      // Turn A -> consult_visit
-      document.querySelector('#ib-persuasion-turn-a [data-ib-track="consult_visit"]').click();
-      document.getElementById('btn-ib-turn-a-next').click();
-      await new Promise(r => setTimeout(r, 120));
+      // V10.2 STEP 2/3: consult_inquiry
+      document.querySelector('#ib-step2-action-grid [data-ib-action="consult_inquiry"]').click();
 
       // ① & ② STEP 2 checks
       const priceLabels = Array.from(document.querySelectorAll('#ib-turn-b-price-grid [data-ib-price]')).map(b => b.getAttribute('data-ib-price'));
@@ -516,37 +515,35 @@ async function runSuite() {
       document.getElementById('btn-ib-turn-b-next').click();
       await new Promise(r => setTimeout(r, 120));
 
-      // ③ STEP 3 soft guard checks
+      // ③ STEP 3 soft guard checks + photo everyday labels (V10.2 3-step unified STEP 3/3)
       // First select ONLY chat_consult -> check placeholder/hint (empty allowed)
       document.querySelector('#ib-persuasion-turn-c [data-ib-trust="chat_consult"]').click();
       const chatInpPlaceholder = (document.querySelector('#ib-turn-c-trust-urls [data-ib-trust-url="chat_consult"]') || {}).placeholder || '';
 
-      // Now also select youtube with empty URL -> click Next -> MUST BLOCK!
+      // Now also select youtube with empty URL -> click Finish -> MUST BLOCK!
       document.querySelector('#ib-persuasion-turn-c [data-ib-trust="youtube"]').click();
-      document.getElementById('btn-ib-turn-c-next').click();
+      document.getElementById('btn-ib-turn-d-finish').click();
       await new Promise(r => setTimeout(r, 100));
-      const blockedOnEmptyYoutube = !document.getElementById('ib-persuasion-turn-d') && !!document.querySelector('[data-ib-trust-guard="youtube"]');
+      const blockedOnEmptyYoutube = (st.stage !== 'expert-handoff') && !!document.querySelector('[data-ib-trust-guard="youtube"]');
       const deferBtn = document.querySelector('[data-ib-trust-defer="youtube"]');
       const deferBtnText = deferBtn ? deferBtn.textContent.trim() : '';
 
-      // Click [⏳ 나중에 어드민에서 직접 넣을게요] -> badge appears -> Next now passes!
+      // Click [⏳ 나중에 어드민에서 직접 넣을게요] -> badge appears!
       if (deferBtn) deferBtn.click();
       await new Promise(r => setTimeout(r, 80));
       const deferredBadgeText = (document.querySelector('[data-ib-trust-deferred="youtube"]') || {}).textContent || '';
-      document.getElementById('btn-ib-turn-c-next').click();
-      await new Promise(r => setTimeout(r, 120));
-      const passedAfterDefer = !!document.getElementById('ib-persuasion-turn-d');
+      const passedAfterDefer = !!deferredBadgeText;
 
-      // ④ STEP 4 new campaign: zero "기존 업로드 유지"
-      const turnDText = (document.getElementById('ib-persuasion-turn-d') || {}).textContent || '';
+      // ④ STEP 3/3 new campaign: zero "기존 업로드 유지"
+      const turnDText = (document.getElementById('ib-persuasion-turn-c') || {}).textContent || '';
       const turnDVisualLabel = (document.getElementById('ib-turn-d-visual-label') || {}).textContent || '';
       const finishBtnText = (document.getElementById('btn-ib-turn-d-finish') || {}).textContent || '';
-      const asmStep4Active = document.querySelector('#ib-strategy-assembly-bar [data-assembly-step="4"]');
+      const asmStep4Active = document.querySelector('#ib-strategy-assembly-bar [data-assembly-step="3"]');
       const asmStep4Rect = asmStep4Active ? asmStep4Active.getBoundingClientRect() : { right: 999 };
       const asmBarRect4 = asmBar ? asmBar.getBoundingClientRect() : { right: 0 };
       const asmStep4Visible = asmStep4Rect.right <= asmBarRect4.right + 4;
 
-      // ⑤ Submit STEP 4 -> MUST open #ib-expert-handoff-complete (expert_pending), NOT #stage-self-edit!
+      // ⑤ Submit STEP 3/3 -> MUST open #ib-expert-handoff-complete (expert_pending), NOT #stage-self-edit!
       document.getElementById('btn-ib-turn-d-finish').click();
       await new Promise(r => setTimeout(r, 200));
 

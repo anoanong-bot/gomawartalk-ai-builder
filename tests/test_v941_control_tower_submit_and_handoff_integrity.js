@@ -542,6 +542,7 @@ async function runSuite() {
       st.brandName = '쿨팁연구소';
       st.subIndustry = 'AI 마케팅 자동화';
       st.sectorId = 'b2b_consulting';
+      st.channelLink = { admin_email_invited: true, admin_invite_email: 'we_actionlearn@naver.com', channel_search_id: 'cooltip_lab_941', linked_at: new Date().toISOString() };
 
       // Inject large duplicate base64 image in brandAssets + tabs5Drafts to verify deduplication in cloud payload
       const bigFakeImg = 'data:image/png;base64,' + 'A'.repeat(16000);
@@ -557,23 +558,18 @@ async function runSuite() {
       await window.BOT.runBrainDumpAnalysis('https://cooltip.kr/guide');
       await new Promise(r => setTimeout(r, 120));
       document.getElementById('btn-ib-summary-confirm').click();
-      await new Promise(r => setTimeout(r, 120));
+      await new Promise(r => setTimeout(r, 150));
 
-      // STEP 1 -> consult_visit
-      document.querySelector('#ib-persuasion-turn-a [data-ib-track="consult_visit"]').click();
-      document.getElementById('btn-ib-turn-a-next').click();
-      await new Promise(r => setTimeout(r, 120));
-
-      // STEP 2 -> Next
+      // V10.2 STEP 2/3 -> consult_inquiry -> Next
+      document.querySelector('#ib-step2-action-grid [data-ib-action="consult_inquiry"]').click();
       document.getElementById('btn-ib-turn-b-next').click();
-      await new Promise(r => setTimeout(r, 120));
+      await new Promise(r => setTimeout(r, 150));
 
-      // STEP 3 -> chat_consult -> Next
+      // V10.2 STEP 3/3 -> chat_consult
       document.querySelector('#ib-persuasion-turn-c [data-ib-trust="chat_consult"]').click();
-      document.getElementById('btn-ib-turn-c-next').click();
-      await new Promise(r => setTimeout(r, 120));
+      await new Promise(r => setTimeout(r, 80));
 
-      // Mark timestamp right before STEP 4 submit so we count ONLY the STEP 4 parallel AI calls
+      // Mark timestamp right before STEP 3 submit so we count ONLY the parallel AI calls
       const preStep4SubmitTs = Date.now();
 
       // STEP 4 -> Final submit (fires parallel chat x2 + real submit_campaign POST!)
@@ -709,6 +705,7 @@ async function runSuite() {
       st.partnerInfo = { businessName: '오류테스트', ownerName: '김실패', phone: '01011112222', kakao_user_id: 'KAKAO_FAIL_1', tier: 'Pro' };
       st.quota = { tier: 'Pro', limit: 10, used: 0, remaining: 10, allowed: true };
       st.brandName = '오류테스트';
+      st.channelLink = { admin_email_invited: true, admin_invite_email: 'we_actionlearn@naver.com', channel_search_id: 'failtest_941', linked_at: new Date().toISOString() };
 
       document.getElementById('auth-gate').hidden = true;
       document.getElementById('consult-app').hidden = false;
@@ -717,15 +714,12 @@ async function runSuite() {
       await window.BOT.runBrainDumpAnalysis('https://failtest.kr');
       await new Promise(r => setTimeout(r, 120));
       document.getElementById('btn-ib-summary-confirm').click();
-      await new Promise(r => setTimeout(r, 120));
-      document.querySelector('#ib-persuasion-turn-a [data-ib-track="consult_visit"]').click();
-      document.getElementById('btn-ib-turn-a-next').click();
-      await new Promise(r => setTimeout(r, 120));
+      await new Promise(r => setTimeout(r, 150));
+      document.querySelector('#ib-step2-action-grid [data-ib-action="consult_inquiry"]').click();
       document.getElementById('btn-ib-turn-b-next').click();
-      await new Promise(r => setTimeout(r, 120));
+      await new Promise(r => setTimeout(r, 150));
       document.querySelector('#ib-persuasion-turn-c [data-ib-trust="chat_consult"]').click();
-      document.getElementById('btn-ib-turn-c-next').click();
-      await new Promise(r => setTimeout(r, 120));
+      await new Promise(r => setTimeout(r, 80));
 
       const r1 = await window.BOT.completeV90PersuasionAndOpenPreview();
       await new Promise(r => setTimeout(r, 80));

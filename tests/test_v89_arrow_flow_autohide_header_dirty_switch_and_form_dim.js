@@ -6,7 +6,7 @@
  * [0] Static Integrity:
  *     - Locked 3 files (Backend_Proxy.gs, Sheet_ControlTower_Magnifier.gs, Proposal.html) 0-byte diff vs b505471
  *     - Forbidden word 0, hardcoded API key 0, gemini-3.8-flash preserved
- *     - LandingBuilder.html V8.9 badge & hint, InterviewBot.html &v=10.1 cache buster
+ *     - LandingBuilder.html V8.9 badge & hint, InterviewBot.html &v=10.2 cache buster
  *     - Zero JS syntax errors in InterviewBot.html & LandingBuilder.html
  * [1] Real Headless Chrome CDP Mobile Emulation (390x780, mobile: true):
  *     ① 4-step arrow journey stepper (#pe-flow-arrow-stepper in drawer & #pe-inflow-flow-bar at Y=0px in inflow)
@@ -303,11 +303,11 @@ const FORBIDDEN = '\uB274\uC2A4\uB808\uD130';
 assert(!botHtml.includes(FORBIDDEN) && !lbHtml.includes(FORBIDDEN), 'Forbidden word 0 occurrences across InterviewBot.html & LandingBuilder.html');
 assert(!/AIzaSy[0-9A-Za-z_-]{20,}/.test(botHtml), 'No hardcoded public Gemini API key in InterviewBot.html');
 assert(lbHtml.includes('gemini-3.8-flash'), 'Default model gemini-3.8-flash preserved');
-assert(lbHtml.includes('고마워톡 조종석 <small>V10.1</small>') && lbHtml.includes('🚀 V10.1 375px 실물 미리보기'), 'LandingBuilder.html cockpit badge & hint synchronized to V8.9');
+assert(lbHtml.includes('고마워톡 조종석 <small>V10.2</small>') && lbHtml.includes('🚀 V10.2 375px 실물 미리보기'), 'LandingBuilder.html cockpit badge & hint synchronized to V8.9');
 assert(
-  botHtml.includes('LandingBuilder.html?embed=partner_preview&landingOnly=1&v=10.1') &&
-  botHtml.includes('LandingBuilder.html?embed=partner_preview&thumbOnly=1&v=10.1'),
-  'InterviewBot.html cache buster updated to &v=10.1 for both landingOnly & thumbOnly'
+  botHtml.includes('LandingBuilder.html?embed=partner_preview&landingOnly=1&v=10.2') &&
+  botHtml.includes('LandingBuilder.html?embed=partner_preview&thumbOnly=1&v=10.2'),
+  'InterviewBot.html cache buster updated to &v=10.2 for both landingOnly & thumbOnly'
 );
 assert(
   botHtml.includes('id="pe-flow-arrow-stepper"') &&
@@ -573,7 +573,7 @@ async function runV89CdpVerification() {
       const lc = f.contentDocument.getElementById('lc');
       return Boolean(lc && lc.querySelectorAll('[data-block-step]').length >= 5 && Math.round(f.getBoundingClientRect().height) > 1200);
     })()`, 12000);
-    assert(!!landingLoaded, 'Step 2/4 신청페이지 iframe (&v=10.1) loaded in 390x780 mobile viewport');
+    assert(!!landingLoaded, 'Step 2/4 신청페이지 iframe (&v=10.2) loaded in 390x780 mobile viewport');
     await sleep(200);
 
     // ── Check ②: Smart Auto-Hide Title Bar on 신청페이지 (Scroll Down -> Hide, Scroll Up -> Show) ──

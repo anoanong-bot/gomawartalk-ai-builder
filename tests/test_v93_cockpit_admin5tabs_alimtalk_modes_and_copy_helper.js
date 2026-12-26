@@ -7,7 +7,7 @@
  *     - git diff 455c04e -- Backend_Proxy.gs (0 bytes)
  *     - git diff ea1c976 -- Sheet_ControlTower_Magnifier.gs Proposal.html (0 bytes)
  *     - 0 forbidden words, 0 backticks in .gs, 0 hardcoded API keys, gemini-3.8-flash preserved
- *     - LandingBuilder.html V9.3 badge & InterviewBot.html &v=10.1 cache busters
+ *     - LandingBuilder.html V9.3 badge & InterviewBot.html &v=10.2 cache busters
  * [1] Unit Tests (Node VM — RagInterviewEngine.js):
  *     - parsePublicAlimtalkTemplate: locked_constants readonly + ordered #{변수} extraction
  *     - autoMapPublicAlimtalkVariables & renderMergedPublicAlimtalk: live merge + ad warning detection
@@ -315,13 +315,13 @@ async function run() {
   assert(!/AIzaSy[A-Za-z0-9_-]{20,}/.test(botHtml), 'Zero hardcoded Gemini API keys in public InterviewBot.html');
   assert(engCode.includes('gemini-3.8-flash') && proxyGs.includes('gemini-3.8-flash'), 'Default AI model gemini-3.8-flash preserved');
   assert(
-    lbHtml.includes('고마워톡 조종석 <small>V10.1</small>') && lbHtml.includes('V10.1 375px 실물 미리보기'),
+    lbHtml.includes('고마워톡 조종석 <small>V10.2</small>') && lbHtml.includes('V10.2 375px 실물 미리보기'),
     'LandingBuilder.html cockpit badge & hint synchronized to V9.3'
   );
   assert(
-    botHtml.includes('LandingBuilder.html?embed=partner_preview&landingOnly=1&v=10.1') &&
-    botHtml.includes('LandingBuilder.html?embed=partner_preview&thumbOnly=1&v=10.1'),
-    'InterviewBot.html preview iframe cache busters synchronized to &v=10.1'
+    botHtml.includes('LandingBuilder.html?embed=partner_preview&landingOnly=1&v=10.2') &&
+    botHtml.includes('LandingBuilder.html?embed=partner_preview&thumbOnly=1&v=10.2'),
+    'InterviewBot.html preview iframe cache busters synchronized to &v=10.2'
   );
 
   // =========================================================================

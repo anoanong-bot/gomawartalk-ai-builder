@@ -6,7 +6,7 @@
  * [0] Static Integrity:
  *     - Sheet_ControlTower_Magnifier.gs & Proposal.html 0-byte diff vs ea1c976
  *     - 0 backticks in Backend_Proxy.gs, 0 forbidden words, 0 hardcoded API keys, gemini-3.8-flash preserved
- *     - V10.1 / v10.1 badges & ?v=10.1 / &v=10.1 cache busters across LandingBuilder.html & InterviewBot.html
+ *     - V10.1 / v10.1 badges & ?v=10.2 / &v=10.2 cache busters across LandingBuilder.html & InterviewBot.html
  *     - Clean V8 syntax compilation for Backend_Proxy.gs, engines/RagInterviewEngine.js, InterviewBot.html, LandingBuilder.html
  * [1] Backend_Proxy.gs Real Node VM Execution:
  *     - Stage 1 (YOUTUBE_API_KEY set): extracts channelDescription + pinnedOrTopComments (channel owner prioritized first)
@@ -335,17 +335,17 @@ function extractInlineScripts(html) {
   assert(!/AIza[0-9A-Za-z_-]{30,}/.test(botHtml) && !/AIza[0-9A-Za-z_-]{30,}/.test(lbHtml), 'Zero hardcoded Gemini API keys in public HTML');
   assert(bpSrc.includes('models/gemini-3.8-flash'), 'Backend_Proxy.gs preserves default model gemini-3.8-flash');
   assert(
-    lbHtml.includes('고마워톡 조종석 <small>V10.1</small>') &&
-    lbHtml.includes('🚀 V10.1 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링') &&
-    lbHtml.includes('engines/RagInterviewEngine.js?v=10.1'),
-    'LandingBuilder.html carries V10.1 badges & ?v=10.1 cache busters'
+    lbHtml.includes('고마워톡 조종석 <small>V10.2</small>') &&
+    lbHtml.includes('🚀 V10.2 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링') &&
+    lbHtml.includes('engines/RagInterviewEngine.js?v=10.2'),
+    'LandingBuilder.html carries V10.2 badges & ?v=10.2 cache busters'
   );
   assert(
-    botHtml.includes('id="ib-header-version-tag" aria-label="버전 10.1">v10.1</span>') &&
-    botHtml.includes('engines/RagInterviewEngine.js?v=10.1') &&
-    botHtml.includes('LandingBuilder.html?embed=partner_preview&landingOnly=1&v=10.1') &&
-    botHtml.includes('LandingBuilder.html?embed=partner_preview&thumbOnly=1&v=10.1'),
-    'InterviewBot.html carries v10.1 mini badge & ?v=10.1 / &v=10.1 cache busters'
+    botHtml.includes('id="ib-header-version-tag" aria-label="버전 10.2">v10.2</span>') &&
+    botHtml.includes('engines/RagInterviewEngine.js?v=10.2') &&
+    botHtml.includes('LandingBuilder.html?embed=partner_preview&landingOnly=1&v=10.2') &&
+    botHtml.includes('LandingBuilder.html?embed=partner_preview&thumbOnly=1&v=10.2'),
+    'InterviewBot.html carries v10.2 mini badge & ?v=10.2 / &v=10.2 cache busters'
   );
 
   let syntaxOk = true;
@@ -785,7 +785,7 @@ function extractInlineScripts(html) {
       }
     });
 
-    await cdp.send('Page.navigate', { url: 'http://127.0.0.1:' + httpPort + '/LandingBuilder.html?v=10.1' });
+    await cdp.send('Page.navigate', { url: 'http://127.0.0.1:' + httpPort + '/LandingBuilder.html?v=10.2' });
     await sleep(900);
 
     const e2eRes = await cdp.eval(`(async () => {
@@ -884,7 +884,7 @@ function extractInlineScripts(html) {
       };
     })()`);
 
-    assert(e2eRes.brandBadge.includes('V10.1'), 'Cockpit live DOM renders V10.1 header badge');
+    assert(e2eRes.brandBadge.includes('V10.2'), 'Cockpit live DOM renders V10.2 header badge');
     assert(e2eRes.modalVisible, 'Clicking #btn-open-ai-pitch-room opens #lb-ai-pitch-room workstation');
     assert(e2eRes.deepActionCalled && e2eRes.ytCardVisible && e2eRes.ytCardHasAha && e2eRes.storedYtAhaOk, 'YouTube deep analysis invokes analyze_youtube_deep, renders insight card, and stores campaign_core_context.youtube_deep_insight');
     assert(e2eRes.cardCount === 3 && e2eRes.cardIds === 'A,B,C' && e2eRes.gridHasPsychologyAndCostco, '3-pitch generation renders A/B/C comparison cards with 💡 심리 의도, compliance badge, and Costco cost preview');

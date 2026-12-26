@@ -4719,6 +4719,10 @@ function doPost(e) {
       return jsonResponse_(handleScanReferenceUrl_(body));
     }
 
+    if (action === "analyze_youtube_deep" || action === "analyzeYoutubeDeep") {
+      return jsonResponse_(handleAnalyzeYoutubeDeep_(body));
+    }
+
     return jsonResponse_({ ok: false, error: "지원하지 않는 POST action입니다: " + action });
   } catch (err) {
     Logger.log("[doPost ERROR] " + err);
@@ -11311,6 +11315,9 @@ function fetchYoutubeLightweightContext_(urlMeta, fetchOpts) {
   var author = "";
   var description = "";
   var tags = [];
+  var channelId = "";
+  var channelDescription = "";
+  var pinnedOrTopComments = [];
   var youtubeFetchMethod = "";
   var fetchStatus = 0;
 
@@ -11334,10 +11341,12 @@ function fetchYoutubeLightweightContext_(urlMeta, fetchOpts) {
           var apiTitle = cleanYoutubeTitle_(snippet.title || "");
           var apiAuthor = cleanScanPlainText_(snippet.channelTitle || "", 160);
           var apiDesc = cleanScanPlainText_(snippet.description || "", MAX_SCAN_CHARS);
+          var apiChannelId = cleanScanPlainText_(snippet.channelId || "", 100);
           if (isGenericYoutubeBoilerplateDesc_(apiDesc)) apiDesc = "";
           if (apiTitle) title = apiTitle;
           if (apiAuthor && !isGenericYoutubeShellTitle_(apiAuthor)) author = apiAuthor;
           if (apiDesc) description = apiDesc;
+          if (apiChannelId) channelId = apiChannelId;
           if (Array.isArray(snippet.tags)) {
             for (var ti = 0; ti < snippet.tags.length && tags.length < 20; ti++) {
               var tg = cleanScanPlainText_(snippet.tags[ti], 40);
@@ -11350,6 +11359,71 @@ function fetchYoutubeLightweightContext_(urlMeta, fetchOpts) {
         }
       }
     } catch (apiErr) {}
+
+    // [V10.1 1단계 경량 확장 A] channelId 확보 시 채널 소개글(channelDescription) 무료 수집
+    if (channelId) {
+      try {
+        var chUrl = "https://www.googleapis.com/youtube/v3/channels?part=snippet&id=" + encodeURIComponent(channelId) + "&key=" + encodeURIComponent(ytApiKey);
+        var chRes = UrlFetchApp.fetch(chUrl, {
+          method: "get",
+          muteHttpExceptions: true,
+          followRedirects: true
+        });
+        var chCode = chRes && typeof chRes.getResponseCode === "function" ? Number(chRes.getResponseCode()) : 0;
+        if (chCode >= 200 && chCode < 300) {
+          var chJson = JSON.parse(String(chRes.getContentText("UTF-8") || "{}").slice(0, 40000));
+          var chItem = (chJson && Array.isArray(chJson.items) && chJson.items[0]) ? chJson.items[0] : null;
+          var chSnip = (chItem && chItem.snippet && typeof chItem.snippet === "object") ? chItem.snippet : null;
+          if (chSnip && chSnip.description) {
+            var chDescClean = cleanScanPlainText_(chSnip.description, 1200);
+            if (!isGenericYoutubeBoilerplateDesc_(chDescClean)) {
+              channelDescription = chDescClean;
+            }
+          }
+        }
+      } catch (chErr) {}
+    }
+
+    // [V10.1 1단계 경량 확장 B] commentThreads 상위 5개 댓글 조회 -> 채널 운영자 고정/직접 댓글 우선 추출 (403 commentsDisabled 등 침묵 폴백)
+    try {
+      var cmtUrl = "https://www.googleapis.com/youtube/v3/commentThreads?part=snippet&videoId=" + encodeURIComponent(videoId) + "&maxResults=5&order=relevance&key=" + encodeURIComponent(ytApiKey);
+      var cmtRes = UrlFetchApp.fetch(cmtUrl, {
+        method: "get",
+        muteHttpExceptions: true,
+        followRedirects: true
+      });
+      var cmtCode = cmtRes && typeof cmtRes.getResponseCode === "function" ? Number(cmtRes.getResponseCode()) : 0;
+      if (cmtCode >= 200 && cmtCode < 300) {
+        var cmtJson = JSON.parse(String(cmtRes.getContentText("UTF-8") || "{}").slice(0, 60000));
+        var cmtItems = (cmtJson && Array.isArray(cmtJson.items)) ? cmtJson.items : [];
+        var rawComments = [];
+        for (var ci = 0; ci < cmtItems.length; ci++) {
+          var cItem = cmtItems[ci];
+          var topWrap = (cItem && cItem.snippet && cItem.snippet.topLevelComment && cItem.snippet.topLevelComment.snippet)
+            ? cItem.snippet.topLevelComment.snippet
+            : null;
+          if (!topWrap) continue;
+          var cText = cleanScanPlainText_(topWrap.textOriginal || topWrap.textDisplay || "", 500);
+          if (!cText) continue;
+          var cAuthor = cleanScanPlainText_(topWrap.authorDisplayName || "", 80);
+          var cAuthorChannelId = cleanScanPlainText_((topWrap.authorChannelId && topWrap.authorChannelId.value) || "", 100);
+          var cLikes = Number(topWrap.likeCount || 0) || 0;
+          var isOwner = !!(channelId && cAuthorChannelId && cAuthorChannelId === channelId);
+          rawComments.push({
+            author: cAuthor,
+            authorChannelId: cAuthorChannelId,
+            text: cText,
+            likeCount: cLikes,
+            isChannelOwner: isOwner
+          });
+        }
+        rawComments.sort(function (a, b) {
+          if (a.isChannelOwner !== b.isChannelOwner) return a.isChannelOwner ? -1 : 1;
+          return (b.likeCount || 0) - (a.likeCount || 0);
+        });
+        pinnedOrTopComments = rawComments.slice(0, 5);
+      }
+    } catch (cmtErr) {}
   }
 
   // [2순위] YouTube oEmbed API (API 키 미설정/실패 시 차단 없이 실제 제목·채널명 즉시 확보)
@@ -11411,6 +11485,14 @@ function fetchYoutubeLightweightContext_(urlMeta, fetchOpts) {
   if (isGenericYoutubeBoilerplateDesc_(description)) description = "";
 
   var bodySnippet = description ? description.slice(0, MAX_SCAN_CHARS) : "";
+  if (pinnedOrTopComments.length > 0 && bodySnippet.length < MAX_SCAN_CHARS - 40) {
+    var ownerNote = pinnedOrTopComments[0];
+    var cmtPrefix = ownerNote.isChannelOwner ? "\n[채널 운영자 고정·직접 댓글] " : "\n[상위 핵심 댓글] ";
+    bodySnippet = (bodySnippet + cmtPrefix + ownerNote.text).slice(0, MAX_SCAN_CHARS);
+  }
+  if (channelDescription && bodySnippet.length < MAX_SCAN_CHARS - 40) {
+    bodySnippet = (bodySnippet + "\n[채널 소개] " + channelDescription.slice(0, 400)).slice(0, MAX_SCAN_CHARS);
+  }
   if (tags.length > 0 && bodySnippet && bodySnippet.length < MAX_SCAN_CHARS - 20) {
     var tagLine = "\n태그: " + tags.join(", ");
     bodySnippet = (bodySnippet + tagLine).slice(0, MAX_SCAN_CHARS);
@@ -11427,9 +11509,12 @@ function fetchYoutubeLightweightContext_(urlMeta, fetchOpts) {
     sourceType: "youtube",
     normalizedUrl: watchUrl,
     videoId: videoId,
+    channelId: channelId,
     title: title,
     author: author,
     description: descSummary,
+    channelDescription: channelDescription,
+    pinnedOrTopComments: pinnedOrTopComments,
     bodySnippet: bodySnippet,
     tags: tags,
     hasRealTitle: hasRealTitle,
@@ -11620,5 +11705,331 @@ function handleScanReferenceUrl_(payload) {
     effectiveCharCount: extracted.effectiveCharCount,
     isThinContent: extracted.isThinContent,
     fetchStatus: statusCode
+  };
+}
+
+/* =========================================================================
+ * [V10.1 과제 1-2단계] 조종석 전용 Gemini 유튜브 영상 직접 시청 심화 분석
+ *  - action: "analyze_youtube_deep" (Human-in-the-Loop 조종석 전용, 파트너 화면 미노출)
+ *  - 1차: Gemini API(gemini-3.8-flash 기본 + /v1beta/models 동적 폴백)에
+ *         file_data: { file_uri: youtubeUrl, mime_type: "video/*" } 직접 전달
+ *  - 2차: 비공개/제한 영상 등으로 비디오 URI 거부 시 1단계 메타데이터
+ *         (제목·더보기란·고정댓글·채널소개) 통합 텍스트 기반 심화 추론 자동 폴백
+ * ========================================================================= */
+function invokeGeminiMultimodalEndpoint_(apiKey, modelName, partsArray, systemPrompt, temperature, maxTokens, responseMimeType, thinkingBudget) {
+  var cleanName = modelName.indexOf("models/") === 0 ? modelName : ("models/" + modelName);
+  var endpoint = "https://generativelanguage.googleapis.com/v1beta/" + cleanName + ":generateContent?key=" + encodeURIComponent(apiKey);
+  var genConfig = {
+    temperature: temperature !== undefined ? temperature : 0.35,
+    maxOutputTokens: maxTokens || 2048
+  };
+  if (responseMimeType) {
+    genConfig.responseMimeType = String(responseMimeType);
+  }
+  if (thinkingBudget !== undefined && thinkingBudget !== null && /flash/i.test(cleanName)) {
+    var cappedBudget = Math.min(MAX_THINKING_BUDGET, Math.max(0, Number(thinkingBudget) || 0));
+    genConfig.thinkingConfig = { thinkingBudget: cappedBudget };
+  }
+  var payload = {
+    contents: [{ role: "user", parts: Array.isArray(partsArray) ? partsArray : [] }],
+    generationConfig: genConfig
+  };
+  if (systemPrompt) {
+    payload.systemInstruction = { parts: [{ text: systemPrompt }] };
+  }
+  return UrlFetchApp.fetch(endpoint, {
+    method: "post",
+    contentType: "application/json; charset=UTF-8",
+    payload: JSON.stringify(payload),
+    muteHttpExceptions: true
+  });
+}
+
+function callGeminiMultimodalWithUsage_(partsArray, systemPrompt, temperature, maxTokens, responseMimeType, thinkingBudget) {
+  var apiKey = getProp_("GEMINI_API_KEY", "");
+  if (!apiKey) {
+    throw new Error("스크립트 속성에 GEMINI_API_KEY가 설정되지 않았습니다.");
+  }
+  var resolvedMaxTokens = Math.max(Number(maxTokens) || 0, 2048);
+  var rawThinking = (thinkingBudget !== undefined && thinkingBudget !== null) ? Number(thinkingBudget) : 0;
+  var resolvedThinking = isNaN(rawThinking) ? 0 : Math.min(MAX_THINKING_BUDGET, Math.max(0, rawThinking));
+
+  var tried = {};
+  var tryOrder = [DEFAULT_GEMINI_MODEL];
+  var lastCode = 0;
+  var lastText = "";
+
+  function attemptModel_(modelName) {
+    if (!modelName || tried[modelName]) return null;
+    tried[modelName] = true;
+    var curMime = responseMimeType || "";
+    var curThinking = resolvedThinking;
+    var res = invokeGeminiMultimodalEndpoint_(apiKey, modelName, partsArray, systemPrompt, temperature, resolvedMaxTokens, curMime, curThinking);
+    var code = res.getResponseCode();
+    var text = res.getContentText("UTF-8");
+    if (code === 400 && (curMime || curThinking !== null) && !/file_uri|video|permission|unavailable|private/i.test(text)) {
+      if (/thinking|budget/i.test(text)) curThinking = null;
+      if (/responseMimeType|mime/i.test(text)) curMime = "";
+      res = invokeGeminiMultimodalEndpoint_(apiKey, modelName, partsArray, systemPrompt, temperature, resolvedMaxTokens, curMime, curThinking);
+      code = res.getResponseCode();
+      text = res.getContentText("UTF-8");
+    }
+    lastCode = code;
+    lastText = text;
+    if (code === 200) {
+      var parsed = JSON.parse(text);
+      var extracted = extractGeminiResponseText_(parsed);
+      if (extracted && String(extracted).trim() !== "") {
+        return {
+          text: extracted,
+          model: modelName,
+          usage: extractUsageMetadata_(parsed)
+        };
+      }
+    }
+    return null;
+  }
+
+  for (var i = 0; i < tryOrder.length; i++) {
+    var okRes = attemptModel_(tryOrder[i]);
+    if (okRes !== null) return okRes;
+  }
+
+  // 비디오 자체 권한/비공개 오류(400/403)가 아닌 모델 404 등일 때만 /v1beta/models 동적 폴백
+  if (lastCode === 404 || lastCode === 429 || lastCode >= 500 || !lastCode) {
+    var discovered = fetchAvailableGeminiModels_(apiKey);
+    var attempts = 0;
+    for (var j = 0; j < discovered.length && attempts < 3; j++) {
+      var candModel = discovered[j];
+      if (tried[candModel]) continue;
+      attempts++;
+      var fallbackRes = attemptModel_(candModel);
+      if (fallbackRes !== null) return fallbackRes;
+    }
+  }
+
+  throw new Error("Gemini 비디오 직접 분석 불가 (HTTP " + lastCode + "): " + String(lastText || "").slice(0, 180));
+}
+
+function parseYoutubeDeepInsightJson_(rawText) {
+  var s = String(rawText || "").trim();
+  if (!s) return null;
+  var cleaned = s.replace(/^\u0060\u0060\u0060(?:json)?\s*/i, "").replace(/\s*\u0060\u0060\u0060$/, "").trim();
+  try {
+    return JSON.parse(cleaned);
+  } catch (e1) {
+    var firstBrace = cleaned.indexOf("{");
+    var lastBrace = cleaned.lastIndexOf("}");
+    if (firstBrace !== -1 && lastBrace > firstBrace) {
+      try {
+        return JSON.parse(cleaned.slice(firstBrace, lastBrace + 1));
+      } catch (e2) {}
+    }
+  }
+  return null;
+}
+
+function buildDeterministicYoutubeDeepInsight_(meta) {
+  var m = meta || {};
+  var title = String(m.title || "").trim() || "핵심 유튜브 영상";
+  var author = String(m.author || "").trim() || "채널 전문가";
+  var desc = String(m.description || "").trim();
+  var chDesc = String(m.channelDescription || "").trim();
+  var comments = Array.isArray(m.pinnedOrTopComments) ? m.pinnedOrTopComments : [];
+  var ownerComment = "";
+  for (var i = 0; i < comments.length; i++) {
+    if (comments[i] && comments[i].isChannelOwner && comments[i].text) {
+      ownerComment = String(comments[i].text).trim();
+      break;
+    }
+  }
+  var topComment = ownerComment || (comments[0] && comments[0].text ? String(comments[0].text).trim() : "");
+  var combined = [title, desc, ownerComment, chDesc].filter(Boolean).join(" ");
+  var hasUrlInComment = /https?:\/\/[^\s]+/.test(ownerComment);
+
+  var hiddenOffer = hasUrlInComment
+    ? ("고정댓글 안내 링크 및 핵심 신청 오퍼: " + ownerComment.slice(0, 140))
+    : (topComment
+        ? ("댓글·더보기란 연결 행동: " + topComment.slice(0, 120))
+        : (desc
+            ? ("더보기란 안내 기반 핵심 오퍼: " + desc.slice(0, 120))
+            : (author + " 채널의 무료 진단·특강 신청 유도")));
+
+  var ahaMoment = author + "의 '" + title + "' 영상은 시청자가 막연하게 느끼던 핵심 원인을 실전 사례와 단계별 기준으로 명쾌하게 정리해 줍니다.";
+  if (desc && desc.length >= 20) {
+    ahaMoment = title + " — " + desc.split(/[\n.!?]/)[0].slice(0, 110) + " 관점으로 기존 시행착오를 줄이는 핵심 통찰을 제시합니다.";
+  }
+
+  return {
+    speaker_tone: author + " 특유의 현장 경험 기반 차분하고 직설적인 실전 코칭 화법",
+    core_aha_moment: ahaMoment,
+    target_pain_points: [
+      "정보는 많지만 내 상황에 바로 적용할 검증된 기준을 못 찾는 답답함",
+      "혼자 시도하다가 시행착오와 시간·비용을 낭비할지 모른다는 불안",
+      "전문가 없이 시작했을 때 중간에 포기하거나 놓치는 핵심 포인트 우려"
+    ],
+    hidden_offer_or_cta: hiddenOffer,
+    story_hook_angles: [
+      "'" + title.slice(0, 36) + "' 영상에서 가장 많은 시청자가 무릎을 친 핵심 기준 1가지",
+      "대부분이 반대로 알고 있는 실수 패턴과 " + author + "이(가) 검증한 돌파구",
+      (hasUrlInComment ? "고정댓글로만 공유된 신청 혜택과 " : "") + "지금 바로 내 상태를 점검하는 30초 체크포인트"
+    ]
+  };
+}
+
+function normalizeYoutubeDeepInsight_(rawInsight, fallbackMeta) {
+  var fb = buildDeterministicYoutubeDeepInsight_(fallbackMeta);
+  var src = (rawInsight && typeof rawInsight === "object") ? rawInsight : {};
+
+  function cleanStr_(val, defaultVal, maxLen) {
+    var s = cleanScanPlainText_(val || "", maxLen || 300);
+    s = s.replace(/\uB274\uC2A4\uB808\uD130/g, "맞춤 안내");
+    return s || defaultVal;
+  }
+
+  function cleanArr3_(val, defaultArr) {
+    var arr = Array.isArray(val) ? val : [];
+    var out = [];
+    for (var i = 0; i < arr.length && out.length < 3; i++) {
+      var item = cleanStr_(arr[i], "", 160);
+      if (item && out.indexOf(item) === -1) out.push(item);
+    }
+    for (var j = 0; j < defaultArr.length && out.length < 3; j++) {
+      if (out.indexOf(defaultArr[j]) === -1) out.push(defaultArr[j]);
+    }
+    return out.slice(0, 3);
+  }
+
+  return {
+    speaker_tone: cleanStr_(src.speaker_tone, fb.speaker_tone, 220),
+    core_aha_moment: cleanStr_(src.core_aha_moment, fb.core_aha_moment, 320),
+    target_pain_points: cleanArr3_(src.target_pain_points, fb.target_pain_points),
+    hidden_offer_or_cta: cleanStr_(src.hidden_offer_or_cta, fb.hidden_offer_or_cta, 240),
+    story_hook_angles: cleanArr3_(src.story_hook_angles, fb.story_hook_angles)
+  };
+}
+
+function handleAnalyzeYoutubeDeep_(body) {
+  var p = body || {};
+  var rawUrl = String(p.url || p.youtubeUrl || p.videoUrl || "").trim();
+  var explicitId = String(p.videoId || "").trim();
+  var videoId = /^[A-Za-z0-9_-]{11}$/.test(explicitId) ? explicitId : extractYoutubeVideoId_(rawUrl);
+  if (!videoId) {
+    return {
+      ok: false,
+      code: "INVALID_YOUTUBE_URL",
+      error: "유효한 유튜브 영상 URL 또는 videoId가 필요합니다."
+    };
+  }
+  var watchUrl = "https://www.youtube.com/watch?v=" + videoId;
+
+  // 1단계 무료 경량 컨텍스트 확보 (제목·채널·더보기란·채널소개·고정댓글)
+  var stage1 = null;
+  try {
+    stage1 = fetchYoutubeLightweightContext_({
+      normalizedUrl: watchUrl,
+      sourceType: "youtube",
+      youtubeVideoId: videoId
+    }, {});
+  } catch (s1Err) {
+    stage1 = null;
+  }
+
+  var clientMeta = (p.metadata && typeof p.metadata === "object") ? p.metadata : {};
+  var metaSummary = {
+    videoId: videoId,
+    youtubeUrl: watchUrl,
+    title: (stage1 && stage1.title) || cleanYoutubeTitle_(clientMeta.title || p.title || ""),
+    author: (stage1 && stage1.author) || cleanScanPlainText_(clientMeta.author || p.author || "", 160),
+    description: (stage1 && stage1.description) || cleanScanPlainText_(clientMeta.description || p.description || "", 1500),
+    channelId: (stage1 && stage1.channelId) || "",
+    channelDescription: (stage1 && stage1.channelDescription) || cleanScanPlainText_(clientMeta.channelDescription || "", 1200),
+    pinnedOrTopComments: (stage1 && Array.isArray(stage1.pinnedOrTopComments) && stage1.pinnedOrTopComments.length)
+      ? stage1.pinnedOrTopComments
+      : (Array.isArray(clientMeta.pinnedOrTopComments) ? clientMeta.pinnedOrTopComments.slice(0, 5) : []),
+    tags: (stage1 && Array.isArray(stage1.tags)) ? stage1.tags : []
+  };
+
+  var sysPrompt = [
+    "당신은 고마워톡 전문가 조종석 전용 유튜브 설득 전략 분석가입니다.",
+    "영상의 실제 음성·화법·핵심 논리·고정댓글/더보기란 오퍼를 정밀 분석하여 카카오 시나리오 3안 피칭 연료 JSON만 출력하세요.",
+    "반드시 아래 5개 키를 모두 포함한 순수 JSON 객체만 반환하고, 마크다운 설명이나 정기 소식지 금지어는 절대 쓰지 마세요:",
+    "{",
+    "  \"speaker_tone\": \"화자의 실제 말투·설득 화법 특징 (1~2문장)\",",
+    "  \"core_aha_moment\": \"시청자의 마음이 확 열리는 결정적 통찰·차별점 (1~2문장)\",",
+    "  \"target_pain_points\": [\"핵심 고객 고통·결핍 1\", \"고통 2\", \"고통 3\"],",
+    "  \"hidden_offer_or_cta\": \"영상·고정댓글·더보기란에서 연결하려는 핵심 오퍼·행동\",",
+    "  \"story_hook_angles\": [\"메시지 시나리오용 훅 소재 1\", \"훅 소재 2\", \"훅 소재 3\"]",
+    "}"
+  ].join("\n");
+
+  var commentLines = [];
+  for (var ci = 0; ci < metaSummary.pinnedOrTopComments.length; ci++) {
+    var cm = metaSummary.pinnedOrTopComments[ci];
+    if (!cm || !cm.text) continue;
+    commentLines.push((cm.isChannelOwner ? "[채널운영자 고정/직접댓글] " : "[상위댓글] ") + cm.text);
+  }
+  var contextBlock = [
+    "유튜브 URL: " + watchUrl,
+    "영상 제목: " + (metaSummary.title || "(제목 미확보)"),
+    "채널명: " + (metaSummary.author || "(채널명 미확보)"),
+    metaSummary.description ? ("더보기란 설명: " + metaSummary.description) : "",
+    metaSummary.channelDescription ? ("채널 소개글: " + metaSummary.channelDescription) : "",
+    commentLines.length ? ("고정/상위 댓글:\n" + commentLines.join("\n")) : ""
+  ].filter(Boolean).join("\n\n");
+
+  var apiKey = getProp_("GEMINI_API_KEY", "");
+  if (apiKey) {
+    // [1차 시도] Gemini API에 공개 유튜브 영상 URI 직접 전달(file_data: video/*)
+    try {
+      var videoParts = [
+        { file_data: { file_uri: watchUrl, mime_type: "video/*" } },
+        { text: "위 유튜브 영상을 직접 시청하고 화자의 말투·음성 뉘앙스·핵심 설득 논리·숨은 오퍼를 추출해 JSON으로 답하세요.\n\n[보조 메타데이터]\n" + contextBlock }
+      ];
+      var directRes = callGeminiMultimodalWithUsage_(videoParts, sysPrompt, 0.35, 2048, "application/json", 0);
+      var parsedDirect = parseYoutubeDeepInsightJson_(directRes && directRes.text);
+      if (parsedDirect) {
+        return {
+          ok: true,
+          videoId: videoId,
+          youtubeUrl: watchUrl,
+          analysisMode: "gemini_video_direct",
+          model: directRes.model || DEFAULT_GEMINI_MODEL,
+          metadata: metaSummary,
+          insight: normalizeYoutubeDeepInsight_(parsedDirect, metaSummary)
+        };
+      }
+    } catch (directErr) {
+      // 비공개/제한 영상 등으로 비디오 URI 직접 분석 거부 시 2차 메타데이터 통합 심화 추론으로 무중단 폴백
+    }
+
+    // [2차 폴백] 1단계 통합 텍스트(제목·더보기란·고정댓글·채널소개) 기반 Gemini 심화 추론
+    try {
+      var fallbackPrompt = "아래 유튜브 영상의 제목, 채널 소개글, 더보기란, 채널 운영자 고정/상위 댓글을 정밀 추론하여 화법·Aha Moment·고객 결핍 3가지·숨은 오퍼·훅 소재 3가지를 JSON으로 도출하세요.\n\n" + contextBlock;
+      var textRes = callGeminiWithUsage_(fallbackPrompt, sysPrompt, 0.35, 2048, "application/json", 0);
+      var parsedFallback = parseYoutubeDeepInsightJson_(textRes && textRes.text);
+      if (parsedFallback) {
+        return {
+          ok: true,
+          videoId: videoId,
+          youtubeUrl: watchUrl,
+          analysisMode: "metadata_deep_fallback",
+          model: textRes.model || DEFAULT_GEMINI_MODEL,
+          metadata: metaSummary,
+          insight: normalizeYoutubeDeepInsight_(parsedFallback, metaSummary)
+        };
+      }
+    } catch (fallbackErr) {}
+  }
+
+  // [3차 무중단 안전 폴백] API 키 미설정/일시 장애 시에도 1단계 메타 기반 결정론적 심화 인사이트 즉시 반환
+  return {
+    ok: true,
+    videoId: videoId,
+    youtubeUrl: watchUrl,
+    analysisMode: "metadata_deep_fallback",
+    model: "deterministic_metadata_fallback",
+    metadata: metaSummary,
+    insight: normalizeYoutubeDeepInsight_(null, metaSummary)
   };
 }

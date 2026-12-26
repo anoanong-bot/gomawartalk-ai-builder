@@ -9,9 +9,9 @@
 <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js" crossorigin="anonymous"></script>
 
 <!-- 고마워톡 로컬 지식 카트리지 & 5단계 컨설턴트 인터뷰 엔진 (file:// 더블클릭 100% 호환) -->
-<script src="data/GomawartalkManual.js?v=9.6"></script>
-<script src="data/AlimtalkTemplates.js?v=9.6"></script>
-<script src="engines/RagInterviewEngine.js?v=9.6"></script>
+<script src="data/GomawartalkManual.js?v=10.1"></script>
+<script src="data/AlimtalkTemplates.js?v=10.1"></script>
+<script src="engines/RagInterviewEngine.js?v=10.1"></script>
 
 <style>
 :root {
@@ -12213,7 +12213,7 @@ html.flag-hide-final-photo #stage4-photo-card,
         <div class="rex-avatar-wrap gomawar-anim-logo" id="rex-intro-avatar" role="button" tabindex="0" aria-label="고마워 인사 다시 보기">
           <div class="gomawar-anim-stage" aria-hidden="true">
             <div class="gomawar-anim-hand">
-              <img src="assets/gomawar-hand-only.png?v=9.6" alt="고마워톡 전담 매니저 고마워" class="gomawar-hand-img" width="80" height="80">
+              <img src="assets/gomawar-hand-only.png?v=10.1" alt="고마워톡 전담 매니저 고마워" class="gomawar-hand-img" width="80" height="80">
               <svg class="gomawar-wink-overlay" viewBox="0 0 256 256" fill="none" aria-hidden="true">
                 <ellipse cx="149.6" cy="152" rx="10.2" ry="9.4" fill="#FFFFFF"/>
                 <path d="M140.4 154.6 Q149.6 143.6 158.8 154.6" stroke="#314064" stroke-width="7.8" stroke-linecap="round" fill="none"/>
@@ -12398,7 +12398,7 @@ html.flag-hide-final-photo #stage4-photo-card,
         <button type="button" class="btn-header-back is-placeholder" id="btn-header-back" aria-label="처음으로 돌아가기">← 처음으로</button>
         <div class="hdr-title-wrap">
           <div class="hdr-unified-title" id="hdr-unified-title">고마워톡</div>
-          <span class="hdr-ver-tag" id="ib-header-version-tag" aria-label="버전 9.6">v9.6</span>
+          <span class="hdr-ver-tag" id="ib-header-version-tag" aria-label="버전 10.1">v10.1</span>
         </div>
         <div class="hdr-process-nav" id="hdr-process-nav" aria-label="캠페인 진행 단계" hidden>
           <span class="hdr-proc-pill is-active" id="hdr-proc-step0">① 소개</span>
@@ -13226,7 +13226,7 @@ html.flag-hide-final-photo #stage4-photo-card,
     <div class="phase-bridge-logo gomawar-anim-logo" id="phase-bridge-logo" aria-hidden="true">
       <div class="gomawar-anim-stage">
         <div class="gomawar-anim-hand">
-          <img src="assets/gomawar-hand-only.png?v=9.6" alt="고마워" class="gomawar-hand-img" width="64" height="64">
+          <img src="assets/gomawar-hand-only.png?v=10.1" alt="고마워" class="gomawar-hand-img" width="64" height="64">
           <svg class="gomawar-wink-overlay" viewBox="0 0 256 256" fill="none" aria-hidden="true">
             <ellipse cx="149.6" cy="152" rx="10.2" ry="9.4" fill="#FFFFFF"/>
             <path d="M140.4 154.6 Q149.6 143.6 158.8 154.6" stroke="#314064" stroke-width="7.8" stroke-linecap="round" fill="none"/>
@@ -13305,7 +13305,7 @@ html.flag-hide-final-photo #stage4-photo-card,
     <div class="kakao-auth-logo gomawar-anim-logo is-greeting-loop" id="kakao-auth-logo" aria-hidden="true">
       <div class="gomawar-anim-stage">
         <div class="gomawar-anim-hand">
-          <img src="assets/gomawar-hand-only.png?v=9.6" alt="고마워" class="gomawar-hand-img" width="72" height="72">
+          <img src="assets/gomawar-hand-only.png?v=10.1" alt="고마워" class="gomawar-hand-img" width="72" height="72">
           <svg class="gomawar-wink-overlay" viewBox="0 0 256 256" fill="none" aria-hidden="true">
             <ellipse cx="149.6" cy="152" rx="10.2" ry="9.4" fill="#FFFFFF"/>
             <path d="M140.4 154.6 Q149.6 143.6 158.8 154.6" stroke="#314064" stroke-width="7.8" stroke-linecap="round" fill="none"/>
@@ -24944,7 +24944,7 @@ function formatPartnerTimingLabel(timingRaw, scope, idx) {
 function ensurePartnerPreviewIframeMounted() {
   const iframe = $('#pe-landing-mirror-iframe');
   if (!iframe) return null;
-  const targetSrc = 'LandingBuilder.html?embed=partner_preview&landingOnly=1&v=9.6';
+  const targetSrc = 'LandingBuilder.html?embed=partner_preview&landingOnly=1&v=10.1';
   const curSrc = iframe.getAttribute('src') || '';
   if (!iframe._peLoadBound) {
     iframe._peLoadBound = true;
@@ -24954,7 +24954,7 @@ function ensurePartnerPreviewIframeMounted() {
       sendInlineEditMode();
     };
   }
-  if (!curSrc || curSrc.indexOf('embed=partner_preview') === -1 || curSrc.indexOf('v=9.6') === -1) {
+  if (!curSrc || curSrc.indexOf('embed=partner_preview') === -1 || curSrc.indexOf('v=10.1') === -1) {
     ST.selfEdit.mirrorReady = false;
     iframe.setAttribute('src', targetSrc);
   }
@@ -26425,7 +26425,7 @@ function renderPartnerStepInflow(liveCampaign) {
   // 조종석 실제 500×280 #thumb 미러링 iframe 마크업 (V9.4 캐시 버스터 &v=9.4 + 순정 직각 밀착)
   const thumbMirrorHtml =
     '<div class="pe-thumb-mirror-box" data-thumb-mirror="1">' +
-      '<iframe id="pe-thumb-mirror-iframe" class="pe-thumb-mirror-iframe" src="LandingBuilder.html?embed=partner_preview&thumbOnly=1&v=9.6" scrolling="no" title="조종석 실물 썸네일 미리보기"></iframe>' +
+      '<iframe id="pe-thumb-mirror-iframe" class="pe-thumb-mirror-iframe" src="LandingBuilder.html?embed=partner_preview&thumbOnly=1&v=10.1" scrolling="no" title="조종석 실물 썸네일 미리보기"></iframe>' +
     '</div>';
 
   const prevCh = stage.dataset ? stage.dataset.renderedChannel : '';

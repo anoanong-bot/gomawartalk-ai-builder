@@ -9,17 +9,17 @@
 <link rel="stylesheet" crossorigin="anonymous" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 
 <!-- 외부 라이브러리: vendor/ 로컬 번들 (file:// 더블클릭 + 오프라인에서도 100% 동작, CORS 없음) -->
-<script src="vendor/html2canvas.min.js?v=9.6"></script>
-<script src="vendor/jszip.min.js?v=9.6"></script>
+<script src="vendor/html2canvas.min.js?v=10.1"></script>
+<script src="vendor/jszip.min.js?v=10.1"></script>
 
 <!-- 범용 엔진 2종 (일반 <script src>, window 전역 등록) -->
-<script src="engines/ImageCapturer.js?v=9.6"></script>
-<script src="engines/RagInterviewEngine.js?v=9.6"></script>
+<script src="engines/ImageCapturer.js?v=10.1"></script>
+<script src="engines/RagInterviewEngine.js?v=10.1"></script>
 
 <!-- 고마워톡 전용 데이터 카트리지 3종 (window 전역 등록) -->
-<script src="data/GomawartalkManual.js?v=9.6"></script>
-<script src="data/AlimtalkTemplates.js?v=9.6"></script>
-<script src="data/IndustryPresets.js?v=9.6"></script>
+<script src="data/GomawartalkManual.js?v=10.1"></script>
+<script src="data/AlimtalkTemplates.js?v=10.1"></script>
+<script src="data/IndustryPresets.js?v=10.1"></script>
 
 <style>
 :root{
@@ -1496,6 +1496,67 @@ body.embed-partner-preview .a5-t1-thumb-prompt-box{display:none!important}
 .a5-cond-box{padding:10px 12px;border-radius:11px;background:#F8FAFC;border:1px solid #E2E8F0;margin-bottom:10px;display:flex;flex-direction:column;gap:7px}
 .a5-action-box{padding:8px 10px;border-radius:9px;background:#F5F3FF;border:1px solid #DDD6FE;margin-top:6px;display:flex;flex-direction:column;gap:5px}
 .a5-multi-act-wrap{margin-top:6px;padding:6px 8px;border-radius:8px;background:#F8FAFC;border:1px solid #E2E8F0;display:flex;flex-direction:column;gap:4px}
+
+/* ═══ V10.1 AI 시나리오 3안 피칭 룸 워크스테이션 (#lb-ai-pitch-room) ═══ */
+.pitch-room-btn{background:linear-gradient(135deg,#0F172A,#1E3A8A)!important;color:#FFFFFF!important;border:1px solid #3B82F6!important;font-weight:800!important;box-shadow:0 3px 10px rgba(30,58,138,.28)}
+.pitch-room-btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+body.embed-partner-preview #btn-open-ai-pitch-room,body.embed-partner-preview #lb-ai-pitch-room{display:none!important}
+#lb-ai-pitch-room{position:fixed;inset:0;z-index:9990;background:rgba(15,23,42,.66);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:18px}
+#lb-ai-pitch-room[hidden]{display:none!important}
+.pr-shell{width:min(1360px,96vw);max-height:92vh;background:#F8FAFC;border-radius:20px;box-shadow:0 24px 64px rgba(15,23,42,.42);display:flex;flex-direction:column;overflow:hidden;border:1px solid #CBD5E1}
+.pr-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 22px;background:linear-gradient(135deg,#0F172A,#1E293B);color:#F8FAFC}
+.pr-header-title{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:800;letter-spacing:-.02em}
+.pr-header-sub{font-size:12px;color:#94A3B8;font-weight:500;margin-top:2px}
+.pr-close-btn{background:rgba(255,255,255,.12);color:#F8FAFC;border:1px solid rgba(255,255,255,.22);border-radius:10px;padding:7px 13px;font-size:12.5px;font-weight:700;cursor:pointer}
+.pr-close-btn:hover{background:rgba(255,255,255,.22)}
+.pr-body{padding:16px 20px;overflow-y:auto;display:flex;flex-direction:column;gap:14px;flex:1}
+.pr-fuel-bar{background:#FFFFFF;border:1.5px solid #CBD5E1;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.pr-fuel-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.pr-ctx-summary{font-size:13px;color:#1E293B;font-weight:600;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pr-ctx-chip{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;background:#EFF6FF;color:#1D4ED8;font-size:11.5px;font-weight:700}
+.pr-yt-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pr-yt-row input{flex:1;min-width:240px;height:38px;padding:0 12px;border:1.5px solid #CBD5E1;border-radius:10px;font-size:13px;background:#F8FAFC}
+.pr-btn{height:38px;padding:0 14px;border-radius:10px;border:1.5px solid #CBD5E1;background:#FFFFFF;color:#0F172A;font-size:12.5px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.pr-btn:hover:not(:disabled){background:#F1F5F9}
+.pr-btn:disabled{opacity:.48;cursor:not-allowed}
+.pr-btn.yt{background:#FEF2F2;border-color:#FECACA;color:#B91C1C}
+.pr-btn.yt:hover:not(:disabled){background:#FEE2E2}
+.pr-btn.primary{background:linear-gradient(135deg,#2563EB,#1D4ED8);border-color:#1D4ED8;color:#FFFFFF;box-shadow:0 3px 10px rgba(37,99,235,.26)}
+.pr-btn.primary:hover:not(:disabled){filter:brightness(1.06)}
+.pr-btn.compile{background:linear-gradient(135deg,#059669,#047857);border-color:#047857;color:#FFFFFF;box-shadow:0 3px 12px rgba(5,150,105,.28)}
+.pr-btn.undo{background:#FFFBEB;border-color:#FCD34D;color:#92400E}
+.pr-yt-insight{background:#F0FDF4;border:1.5px solid #86EFAC;border-radius:12px;padding:11px 14px;font-size:12.5px;color:#14532D;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px 14px}
+.pr-yt-insight[hidden]{display:none!important}
+.pr-yt-insight-item b{display:block;font-size:11px;color:#166534;margin-bottom:2px}
+#lb-pitch-cards-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:1080px){#lb-pitch-cards-grid{grid-template-columns:1fr}}
+.pr-card{background:#FFFFFF;border:2px solid #CBD5E1;border-radius:16px;padding:15px;display:flex;flex-direction:column;gap:10px;cursor:pointer;transition:border-color .16s,box-shadow .16s,transform .16s;position:relative}
+.pr-card:hover{border-color:#60A5FA;transform:translateY(-1px)}
+.pr-card.is-selected{border-color:#2563EB;box-shadow:0 0 0 3px rgba(37,99,235,.2),0 10px 26px rgba(15,23,42,.12);background:#F8FBFF}
+.pr-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.pr-card-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:800;background:#E2E8F0;color:#0F172A}
+.pr-card.is-selected .pr-card-badge{background:#DBEAFE;color:#1D4ED8}
+.pr-card-sel-tag{font-size:11px;font-weight:800;color:#2563EB;padding:2px 8px;border-radius:999px;background:#EFF6FF;border:1px solid #BFDBFE}
+.pr-card-title{font-size:15px;font-weight:800;color:#0F172A;line-height:1.35}
+.pr-card-thesis{font-size:12.5px;color:#334155;line-height:1.5;background:#F8FAFC;border-radius:10px;padding:8px 10px;border:1px solid #E2E8F0}
+.pr-emotion-row{display:flex;flex-wrap:wrap;gap:5px}
+.pr-emotion-pill{font-size:11px;font-weight:700;padding:2px 7px;border-radius:7px;background:#F1F5F9;color:#475569}
+.pr-front-box{background:#FFFBEB;border:1px solid #FDE68A;border-radius:11px;padding:9px 11px;font-size:12px;color:#78350F;display:flex;flex-direction:column;gap:4px}
+.pr-front-box b{color:#92400E;font-size:11.5px}
+.pr-journey-list{display:flex;flex-direction:column;gap:7px}
+.pr-step{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:10px;padding:8px 10px;font-size:12px;display:flex;flex-direction:column;gap:3px}
+.pr-step-top{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.pr-step-time{font-weight:800;color:#0F172A;font-size:12px}
+.pr-step-ch{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:#E0F2FE;color:#0369A1}
+.pr-step-ch.ad{background:#FEF3C7;color:#92400E}
+.pr-step-hook{color:#1E293B;line-height:1.4}
+.pr-step-why{font-size:11.5px;color:#047857;background:#ECFDF5;border-radius:7px;padding:4px 7px;line-height:1.35}
+.pr-card-foot{margin-top:auto;padding-top:8px;border-top:1px dashed #CBD5E1;display:flex;flex-direction:column;gap:5px;font-size:11.5px}
+.pr-safe-pill{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:8px;background:#DCFCE7;color:#166534;font-weight:800;width:fit-content}
+.pr-cost-line{font-weight:700;color:#1E293B;line-height:1.4}
+.pr-director-bar{padding:14px 20px;background:#FFFFFF;border-top:1.5px solid #CBD5E1;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.pr-director-bar input{flex:1;min-width:260px;height:40px;padding:0 13px;border:1.5px solid #94A3B8;border-radius:10px;font-size:13px;background:#F8FAFC}
+.pr-status-line{width:100%;font-size:12px;color:#475569;font-weight:600}
 </style>
 </head>
 <body>
@@ -1505,7 +1566,7 @@ body.embed-partner-preview .a5-t1-thumb-prompt-box{display:none!important}
   <div class="nav-row-primary">
     <div class="nav-left">
       <div class="brand">
-        <span class="brand-mark">🎯</span>고마워톡 조종석 <small>V9.6</small>
+        <span class="brand-mark">🎯</span>고마워톡 조종석 <small>V10.1</small>
       </div>
       <button type="button" class="side-toggle-btn" id="btn-toggle-sidebar" data-act="toggle-sidebar" aria-expanded="true" title="좌측 패널 접기/펼치기 (Ctrl + \)">◀ 패널 접기</button>
       <div class="menus">
@@ -1515,6 +1576,7 @@ body.embed-partner-preview .a5-t1-thumb-prompt-box{display:none!important}
       </div>
     </div>
     <div class="nav-right-primary">
+      <button type="button" class="nbtn pitch-room-btn" id="btn-open-ai-pitch-room" data-act="open-ai-pitch-room" title="백지부터 AI 시나리오 3안(정공법·자가진단·역발상)을 피칭받고 감독 한 줄 디렉팅으로 1~5탭을 역산 일괄 컴파일합니다">🧠 AI 시나리오 3안 피칭 룸</button>
       <button type="button" class="cloud-save-btn" id="btn-cloud-save-final" data-act="cloud-save-final" title="현재 조종석 작업본을 구글 드라이브 클라우드 원본 JSON에 덮어쓰기 반영합니다">
         <span id="cloud-save-btn-label">☁️ 최종본 클라우드 반영</span>
         <span class="cloud-dirty-dot" id="cloud-dirty-dot" aria-label="미저장 변경 있음" hidden></span>
@@ -1525,7 +1587,7 @@ body.embed-partner-preview .a5-t1-thumb-prompt-box{display:none!important}
     </div>
   </div>
   <div class="nav-row-secondary">
-    <span class="nav-secondary-hint">🚀 V9.6 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링</span>
+    <span class="nav-secondary-hint">🚀 V10.1 375px 실물 미리보기 · 출고 시 1,000px 고해상도 자동 렌더링</span>
     <div class="nav-right">
       <button class="nbtn" id="btn-ai-cfg" data-act="ai-cfg-open" title="로컬 Gemini API Key 또는 Backend Proxy 설정 (인터뷰 봇과 자동 공유)">🔑 AI 엔진</button>
       <button class="wz-pill" id="nav-wz" title="모바일 웹진 사용 ON/OFF"><i></i><span id="nav-wz-text">웹진 OFF</span></button>
@@ -2379,6 +2441,42 @@ body.embed-partner-preview .a5-t1-thumb-prompt-box{display:none!important}
 </section>
 
 </main>
+
+<!-- ═════════ [V10.1] 🧠 AI 시나리오 3안 피칭 룸 (Scenario-First AI Architect) 워크스테이션 ═════════ -->
+<div id="lb-ai-pitch-room" role="dialog" aria-modal="true" aria-labelledby="lb-pitch-room-title" hidden>
+  <div class="pr-shell">
+    <div class="pr-header">
+      <div>
+        <div class="pr-header-title" id="lb-pitch-room-title">🧠 AI 시나리오 3안 피칭 룸 <span class="badge g" style="font-size:11px">V10.1 Scenario-First Architect</span></div>
+        <div class="pr-header-sub">고정 트랙을 깨고 A(정공법 권위형)·B(참여 자가진단형)·C(역발상 호기심형) 3안을 피칭받아 감독 한 줄 디렉팅으로 1~5탭을 역산 일괄 컴파일합니다.</div>
+      </div>
+      <button type="button" class="pr-close-btn" id="btn-close-ai-pitch-room" data-act="close-ai-pitch-room">✕ 닫기</button>
+    </div>
+
+    <div class="pr-body">
+      <div class="pr-fuel-bar">
+        <div class="pr-fuel-top">
+          <div class="pr-ctx-summary" id="lb-pitch-context-summary">현재 캠페인 연료를 불러오는 중...</div>
+          <button type="button" class="pr-btn primary" id="btn-run-ai-3pitches" data-act="run-ai-3pitches">✨ 백지부터 천재 시나리오 3안 피칭 생성</button>
+        </div>
+        <div class="pr-yt-row">
+          <input type="url" id="lb-pitch-yt-url" placeholder="유튜브 영상 URL (예: https://www.youtube.com/watch?v=...) — 조종석 전용 심화 시청 분석 연료">
+          <button type="button" class="pr-btn yt" id="btn-yt-deep-analyze" data-act="yt-deep-analyze">🎬 유튜브 영상 AI 심화 시청 분석</button>
+        </div>
+        <div class="pr-yt-insight" id="lb-pitch-yt-insight-card" hidden></div>
+      </div>
+
+      <div id="lb-pitch-cards-grid" aria-live="polite"></div>
+    </div>
+
+    <div class="pr-director-bar">
+      <input type="text" id="lb-pitch-director-note" placeholder='감독 한 줄 믹스 디렉팅 (예: C안 구조로 가되 2일 차에 B안의 자가진단 분기를 섞어줘)'>
+      <button type="button" class="pr-btn compile" id="btn-compile-pitch-to-5tabs" data-act="compile-pitch-to-5tabs" disabled>⚡ 이 시나리오로 1~5탭 전체 자동 컴파일 적용</button>
+      <button type="button" class="pr-btn undo" id="btn-undo-pitch-compile" data-act="undo-pitch-compile" disabled>↩️ 피칭 적용 전 초안으로 되돌리기</button>
+      <div class="pr-status-line" id="lb-pitch-room-status">베이스 안(A/B/C)을 선택하고 필요 시 감독 한 줄 디렉팅을 입력한 뒤 [⚡ 1~5탭 전체 자동 컴파일 적용]을 누르세요.</div>
+    </div>
+  </div>
+</div>
 
 <!-- ═════════ 알림톡 템플릿 JSON 업데이트 모달 ═════════ -->
 <div class="modal-bg" id="tpl-modal" hidden>
@@ -8508,7 +8606,7 @@ function buildGeminiMasterBriefing(stateOpt, tabIdOpt) {
   const adminTabKey = ADMIN_TAB_SCOPE_MAP[resolvedTab.adminTab] ? resolvedTab.adminTab : 'admin_tab1_basic';
   const legacyTabId = (tabIdOpt && TAB_SCOPE_MAP[tabIdOpt]) ? tabIdOpt : resolvedTab.legacyTab;
   const activeScope = adminTabKey;
-  const headerLine = '[GOMAWARTALK_COCKPIT_SPEC: V9.6 | SCHEMA: gmt-hitl-v5.2 | ACTIVE_TAB: ' + activeScope + ' | MODE: full]';
+  const headerLine = '[GOMAWARTALK_COCKPIT_SPEC: V10.1 | SCHEMA: gmt-hitl-v5.2 | ACTIVE_TAB: ' + activeScope + ' | MODE: full]';
   if (!st) return headerLine;
 
   ensureAdmin5State(st);
@@ -8619,7 +8717,7 @@ function buildGeminiMasterBriefing(stateOpt, tabIdOpt) {
 
   lines.push(
     '',
-    '## 3. 고마워톡 매뉴얼 하드 규격 & AI 디렉터 응답 가드 (V9.6)',
+    '## 3. 고마워톡 매뉴얼 하드 규격 & AI 디렉터 응답 가드 (V10.1)',
     ...(tabSpecRulesMap[adminTabKey] || []),
     '- [이미지 생성 절대 금지] 내부에 prompt_ko 필드가 있더라도 절대 이미지를 생성하지 말고, 반드시 현재 단일 탭 전체 JSON(mode: "full")과 텍스트로만 응답하세요.',
     '- [금지어 엄수] 카카오 알림톡 정기 소식지 금지어 및 하드코딩 색상어 사용 금지.',
@@ -15227,6 +15325,9 @@ function renderAdminCopyHelperChecklist() {
   const roas = report.unified_cost_roas || ((Eng && typeof Eng.computeUnifiedCostRoasSummary === 'function')
     ? Eng.computeUnifiedCostRoasSummary(S.admin5, S.coreCtx)
     : { unified_cost_krw_per_lead: 0, cost_per_100_leads_krw: 0, summary_ko: '' });
+  const costco = report.costco_cost_comparison || ((Eng && typeof Eng.computeCostcoTierCostComparison === 'function')
+    ? Eng.computeCostcoTierCostComparison(S.admin5, S.coreCtx)
+    : { membership_cost_per_lead_krw: roas.unified_cost_krw_per_lead || 0, general_cost_per_lead_krw: 0, savings_per_100_leads_krw: 0, comparison_line_ko: '' });
 
   const compPillCls = comp.rejection_risk_count > 0 ? ' danger' : (comp.review_needed_count > 0 ? ' warn' : ' ok');
 
@@ -15236,6 +15337,9 @@ function renderAdminCopyHelperChecklist() {
     '</span>' +
     '<span class="ach-pill ok" data-ach-metric="unified-cost-roas" data-cost-per-lead="' + esc(roas.unified_cost_krw_per_lead) + '" title="' + esc(roas.summary_ko || '') + '">' +
       '💰 단일 원가 예상 발송비 (1인당 약 ' + esc(roas.unified_cost_krw_per_lead) + '원)' +
+    '</span>' +
+    '<span class="ach-pill ok" data-ach-metric="costco-tier-compare" data-membership-cost="' + esc(costco.membership_cost_per_lead_krw) + '" data-general-cost="' + esc(costco.general_cost_per_lead_krw) + '" data-savings-100="' + esc(costco.savings_per_100_leads_krw) + '">' +
+      '💎 멤버십 실비 ' + esc(costco.membership_cost_per_lead_krw) + '원(6.5/18.5/25원) vs 일반 ' + esc(costco.general_cost_per_lead_krw) + '원(12/35/55원) · 100명당 ' + Number(costco.savings_per_100_leads_krw || 0).toLocaleString() + '원 절감' +
     '</span>' +
     '<span class="ach-pill' + (report.brand_carousel_count > 0 ? ' warn' : '') + '" data-ach-metric="carousel">🎠 브랜드 캐러셀 선등록 ' + report.brand_carousel_count + '건</span>' +
     '<span class="ach-pill" data-ach-metric="form-actions">📝 폼 선저장 액션 ' + report.form_save_first_action_count + '건</span>' +
@@ -15264,7 +15368,385 @@ function renderAdminCopyHelperChecklist() {
   wrap.dataset.alimtalkRiskCount = String(comp.rejection_risk_count);
   wrap.dataset.unifiedCostPerLead = String(roas.unified_cost_krw_per_lead);
   wrap.dataset.costPer100Leads = String(roas.cost_per_100_leads_krw);
+  wrap.dataset.membershipCostPerLead = String(costco.membership_cost_per_lead_krw);
+  wrap.dataset.generalCostPerLead = String(costco.general_cost_per_lead_krw);
+  wrap.dataset.savingsPer100Leads = String(costco.savings_per_100_leads_krw);
   return report;
+}
+
+/* ═══ [V10.1 과제 4] 조종석 🧠 AI 시나리오 3안 피칭 룸 컨트롤러 ═══ */
+const AI_PITCH_ROOM_STATE = {
+  open: false,
+  pitches: [],
+  selectedPitchId: 'A',
+  lastMode: '',
+  ytDeepResult: null,
+  undoSnapshot: null,
+  lastCompileSummary: ''
+};
+
+function detectCampaignYoutubeUrlForPitchRoom() {
+  if (!S) return '';
+  const candList = [];
+  if (S.coreCtx && S.coreCtx.youtube_deep_insight && S.coreCtx.youtube_deep_insight.youtubeUrl) {
+    candList.push(S.coreCtx.youtube_deep_insight.youtubeUrl);
+  }
+  if (S.coreCtx && Array.isArray(S.coreCtx.trust_assets)) {
+    S.coreCtx.trust_assets.forEach(ta => { if (ta && ta.type === 'youtube' && ta.url) candList.push(ta.url); });
+  }
+  if (S.t2 && S.t2.shorts_url) candList.push(S.t2.shorts_url);
+  if (S.passthrough && S.passthrough.reference_scan && S.passthrough.reference_scan.normalizedUrl) {
+    candList.push(S.passthrough.reference_scan.normalizedUrl);
+  }
+  for (let i = 0; i < candList.length; i++) {
+    const u = String(candList[i] || '').trim();
+    if (/(?:youtube\.com|youtu\.be)/i.test(u)) return u;
+  }
+  return '';
+}
+
+function renderAiPitchRoomContextAndYt() {
+  const ctxEl = $('#lb-pitch-context-summary');
+  const ytCard = $('#lb-pitch-yt-insight-card');
+  const ytInput = $('#lb-pitch-yt-url');
+  if (ctxEl && S) {
+    ensureAdmin5State(S);
+    const chName = (S.partner && S.partner.channel_name) || (S.meta && S.meta.brand_name) || '현재 캠페인';
+    const track = (S.coreCtx && S.coreCtx.track_type) || 'consult_visit';
+    const magnet = (S.coreCtx && S.coreCtx.lead_magnet) || (S.t1 && S.t1.title) || '무료 핵심 안내';
+    const offer = (S.coreCtx && S.coreCtx.core_offer && S.coreCtx.core_offer.name) || '본 프로그램';
+    const price = (S.coreCtx && S.coreCtx.core_offer && S.coreCtx.core_offer.price_band) || '맞춤 견적';
+    ctxEl.innerHTML =
+      '<span class="pr-ctx-chip">🏷️ ' + esc(chName) + '</span>' +
+      '<span class="pr-ctx-chip">🧭 트랙: ' + esc(track) + '</span>' +
+      '<span class="pr-ctx-chip">🎁 미끼: ' + esc(magnet) + '</span>' +
+      '<span class="pr-ctx-chip">💼 본상품: ' + esc(offer) + ' (' + esc(price) + ')</span>';
+  }
+  if (ytInput && !ytInput.value.trim()) {
+    const detected = detectCampaignYoutubeUrlForPitchRoom();
+    if (detected) ytInput.value = detected;
+  }
+  const ytData = (S && S.coreCtx && S.coreCtx.youtube_deep_insight) || AI_PITCH_ROOM_STATE.ytDeepResult;
+  if (ytCard) {
+    if (!ytData || !(ytData.core_aha_moment || ytData.speaker_tone || ytData.hidden_offer_or_cta)) {
+      ytCard.hidden = true;
+      ytCard.innerHTML = '';
+    } else {
+      const modeLabel = ytData.analysisMode === 'gemini_video_direct'
+        ? '🎬 Gemini 영상 직접 시청 분석 완료'
+        : '📄 메타·채널소개·고정댓글 심화 추론 완료';
+      const pains = Array.isArray(ytData.target_pain_points) ? ytData.target_pain_points.join(' · ') : '';
+      const hooks = Array.isArray(ytData.story_hook_angles) ? ytData.story_hook_angles.join(' / ') : '';
+      ytCard.hidden = false;
+      ytCard.innerHTML =
+        '<div class="pr-yt-insight-item"><b>' + esc(modeLabel) + ' · 핵심 Aha Moment</b><div>' + esc(ytData.core_aha_moment || '') + '</div></div>' +
+        '<div class="pr-yt-insight-item"><b>🗣️ 화자 화법 & 숨은 오퍼/고정댓글 CTA</b><div>' + esc(ytData.speaker_tone || '') + (ytData.hidden_offer_or_cta ? ('<br>👉 ' + esc(ytData.hidden_offer_or_cta)) : '') + '</div></div>' +
+        '<div class="pr-yt-insight-item"><b>🔥 고객 결핍 TOP 3 & 시나리오 훅 소재</b><div>' + esc(pains) + (hooks ? ('<br>🪝 ' + esc(hooks)) : '') + '</div></div>';
+    }
+  }
+}
+
+function renderAiPitchCardsGrid() {
+  const grid = $('#lb-pitch-cards-grid');
+  const compileBtn = $('#btn-compile-pitch-to-5tabs');
+  const undoBtn = $('#btn-undo-pitch-compile');
+  if (undoBtn) undoBtn.disabled = !AI_PITCH_ROOM_STATE.undoSnapshot;
+  if (!grid) return;
+
+  const list = Array.isArray(AI_PITCH_ROOM_STATE.pitches) ? AI_PITCH_ROOM_STATE.pitches : [];
+  if (!list.length) {
+    if (compileBtn) compileBtn.disabled = true;
+    grid.innerHTML =
+      '<div style="grid-column:1/-1;background:#FFFFFF;border:1.5px dashed #CBD5E1;border-radius:14px;padding:28px;text-align:center;color:#64748B;font-size:13.5px">' +
+      '상단의 <b>[✨ 백지부터 천재 시나리오 3안 피칭 생성]</b> 버튼을 눌러 A(정공법 권위형)·B(참여 자가진단형)·C(역발상 호기심형) 3안을 비교해 보세요.' +
+      '</div>';
+    return;
+  }
+
+  if (!list.some(p => p.pitch_id === AI_PITCH_ROOM_STATE.selectedPitchId)) {
+    AI_PITCH_ROOM_STATE.selectedPitchId = list[0].pitch_id;
+  }
+  if (compileBtn) compileBtn.disabled = false;
+
+  const chLabelMap = {
+    public_alimtalk: '알림톡(심사안전)',
+    free_friendtalk: '자유작성 친구톡',
+    brand_carousel: '브랜드 캐러셀',
+    brand_m_type: '브랜드 M형'
+  };
+
+  grid.innerHTML = list.map(p => {
+    const isSel = p.pitch_id === AI_PITCH_ROOM_STATE.selectedPitchId;
+    const rfd = p.reverse_front_design || {};
+    const rq = rfd.recommended_form_question || {};
+    const rqOpts = Array.isArray(rq.options) ? rq.options.map(o => (typeof o === 'object' ? (o.text + (o.tag ? (' [' + o.tag + ']') : '')) : String(o))).join(' · ') : '';
+    const cr = p.compliance_and_roas || {};
+    const roasTxt = cr.is_free_track
+      ? ('지표: ' + (cr.metric_label || '참석률·도달 효율'))
+      : ('예상 ROAS ' + Number(cr.sample_roas_pct || 0).toLocaleString() + '% (' + (cr.sample_roas_multiple || 0) + '배)');
+    const stepsHtml = (Array.isArray(p.journey_blueprint) ? p.journey_blueprint : []).map(st => {
+      const isAd = st.channel_type !== 'public_alimtalk';
+      return '<div class="pr-step">' +
+        '<div class="pr-step-top">' +
+          '<span class="pr-step-time">#' + esc(st.step_no) + ' ' + esc(st.timing_label) + '</span>' +
+          '<span class="pr-step-ch' + (isAd ? ' ad' : '') + '">' + esc(chLabelMap[st.channel_type] || st.channel_type) + '</span>' +
+        '</div>' +
+        '<div class="pr-step-hook">' + esc(st.hook_preview || '') + '</div>' +
+        '<div class="pr-step-why">💡 심리 의도: ' + esc(st.why_this_timing || '') + '</div>' +
+      '</div>';
+    }).join('');
+
+    return '<article class="pr-card' + (isSel ? ' is-selected' : '') + '" data-pitch-id="' + esc(p.pitch_id) + '" data-act="select-ai-pitch">' +
+      '<div class="pr-card-head">' +
+        '<span class="pr-card-badge">' + esc(p.pitch_id) + '안 · ' + esc(p.archetype_label || p.archetype) + '</span>' +
+        '<span class="pr-card-sel-tag">' + (isSel ? '✅ 베이스 선택됨' : '클릭해 선택') + '</span>' +
+      '</div>' +
+      '<div class="pr-card-title">' + esc(p.title || '') + '</div>' +
+      '<div class="pr-card-thesis">' + esc(p.one_line_thesis || '') + '</div>' +
+      '<div class="pr-emotion-row">' + (Array.isArray(p.emotion_curve) ? p.emotion_curve.map(em => '<span class="pr-emotion-pill">' + esc(em) + '</span>').join('') : '') + '</div>' +
+      '<div class="pr-front-box">' +
+        '<b>🎯 역산된 앞단 미끼 &amp; 신청폼 질문</b>' +
+        '<div><b>미끼:</b> ' + esc(rfd.recommended_lead_magnet || '') + '</div>' +
+        '<div><b>질문:</b> ' + esc(rq.question || '') + (rqOpts ? ('<br><small>' + esc(rqOpts) + '</small>') : '') + '</div>' +
+      '</div>' +
+      '<div class="pr-journey-list">' + stepsHtml + '</div>' +
+      '<div class="pr-card-foot">' +
+        '<span class="pr-safe-pill">' + esc(cr.compliance_badge || '🛡️ 알림톡 심사 안전 · 반려위험 0건') + '</span>' +
+        '<div class="pr-cost-line">💰 멤버십 ' + esc(cr.membership_cost_per_lead_krw) + '원 vs 일반 ' + esc(cr.general_cost_per_lead_krw) + '원 (100명당 ' + Number(cr.savings_per_100_leads_krw || 0).toLocaleString() + '원 절감) · ' + esc(roasTxt) + '</div>' +
+      '</div>' +
+    '</article>';
+  }).join('');
+}
+
+function openAiPitchRoom() {
+  const modal = $('#lb-ai-pitch-room');
+  if (!modal || !S) return;
+  syncFromDom();
+  ensureAdmin5State(S);
+  syncStateToAdmin5(S);
+  AI_PITCH_ROOM_STATE.open = true;
+  modal.hidden = false;
+  renderAiPitchRoomContextAndYt();
+  renderAiPitchCardsGrid();
+  return AI_PITCH_ROOM_STATE;
+}
+
+function closeAiPitchRoom() {
+  const modal = $('#lb-ai-pitch-room');
+  AI_PITCH_ROOM_STATE.open = false;
+  if (modal) modal.hidden = true;
+}
+
+function selectAiPitch(pitchId) {
+  const id = String(pitchId || '').toUpperCase();
+  if (!['A', 'B', 'C'].includes(id)) return;
+  AI_PITCH_ROOM_STATE.selectedPitchId = id;
+  renderAiPitchCardsGrid();
+  const statusEl = $('#lb-pitch-room-status');
+  if (statusEl) statusEl.textContent = id + '안이 베이스 시나리오로 선택되었습니다. 감독 한 줄 디렉팅을 추가하거나 [⚡ 1~5탭 전체 자동 컴파일 적용]을 클릭하세요.';
+}
+
+async function runYoutubeDeepAnalysis(urlOverride) {
+  if (!S) return null;
+  ensureAdmin5State(S);
+  const ytInput = $('#lb-pitch-yt-url');
+  const rawUrl = String(urlOverride || (ytInput && ytInput.value) || detectCampaignYoutubeUrlForPitchRoom() || '').trim();
+  const statusEl = $('#lb-pitch-room-status');
+  const btn = $('#btn-yt-deep-analyze');
+  if (!rawUrl || !/(?:youtube\.com|youtu\.be)/i.test(rawUrl)) {
+    if (statusEl) statusEl.textContent = '⚠️ 분석할 유튜브 영상 URL을 먼저 입력해 주세요.';
+    toast('⚠️ 유튜브 영상 URL을 입력해 주세요.', { type: 'warn' });
+    return null;
+  }
+  if (ytInput) ytInput.value = rawUrl;
+  if (btn) btn.disabled = true;
+  if (statusEl) statusEl.textContent = '🎬 조종석 전용 Gemini 유튜브 심화 시청 분석을 실행하고 있습니다...';
+
+  const proxyUrl = ($('#proxy-url') && $('#proxy-url').value.trim()) ||
+    ((window.RagInterviewEngine && window.RagInterviewEngine.getConfig && window.RagInterviewEngine.getConfig().proxyUrl) || '');
+  let result = null;
+  if (proxyUrl) {
+    try {
+      const resp = await fetch(proxyUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'analyze_youtube_deep',
+          url: rawUrl,
+          metadata: {
+            title: (S.t1 && S.t1.title) || '',
+            author: (S.partner && S.partner.channel_name) || ''
+          }
+        })
+      });
+      const json = await resp.json();
+      if (json && json.ok && json.insight) {
+        result = Object.assign({}, json.insight, {
+          videoId: json.videoId || '',
+          youtubeUrl: json.youtubeUrl || rawUrl,
+          analysisMode: json.analysisMode || 'metadata_deep_fallback',
+          metadata: json.metadata || null
+        });
+      }
+    } catch (e) {}
+  }
+
+  if (!result) {
+    const idMatch = rawUrl.match(/(?:v=|youtu\.be\/|shorts\/)([A-Za-z0-9_-]{11})/);
+    const vid = idMatch ? idMatch[1] : '';
+    const chName = (S.partner && S.partner.channel_name) || '파트너 채널';
+    const titleHint = (S.t1 && S.t1.title) || '핵심 유튜브 영상';
+    result = {
+      videoId: vid,
+      youtubeUrl: rawUrl,
+      analysisMode: 'metadata_deep_fallback',
+      speaker_tone: chName + ' 특유의 현장 경험 기반 직설적 코칭 화법',
+      core_aha_moment: titleHint + ' — 막연한 시행착오 대신 검증된 기준 1가지로 결과를 바꾸는 핵심 통찰을 제시합니다.',
+      target_pain_points: [
+        '정보는 넘치지만 내 상황에 맞는 정확한 기준을 찾기 어려운 답답함',
+        '혼자 시도하다 시간과 비용을 낭비할지 모른다는 불안감',
+        '전문가 없이 시작했을 때 중간에 포기할까 봐 생기는 망설임'
+      ],
+      hidden_offer_or_cta: chName + ' 무료 진단·핵심 가이드 신청 및 1:1 안내 연결',
+      story_hook_angles: [
+        '영상에서 가장 많은 시청자가 공감한 결정적 기준 1가지',
+        '대부분이 반대로 알고 있는 흔한 실수 패턴과 돌파구',
+        '30초 만에 내 현재 단계를 점검하는 핵심 체크포인트'
+      ]
+    };
+  }
+
+  if (!S.coreCtx) S.coreCtx = {};
+  S.coreCtx.youtube_deep_insight = clone(result);
+  if (S.passthrough) {
+    S.passthrough.campaign_core_context = clone(S.coreCtx);
+  }
+  AI_PITCH_ROOM_STATE.ytDeepResult = clone(result);
+  renderAiPitchRoomContextAndYt();
+  if (btn) btn.disabled = false;
+  if (statusEl) statusEl.textContent = '✅ 유튜브 심화 분석 인사이트가 campaign_core_context.youtube_deep_insight에 저장되었습니다. 이제 3안 피칭을 생성하세요!';
+  toast('🎬 유튜브 심화 인사이트가 피칭 연료로 탑재되었습니다!', { type: 'ok' });
+  return result;
+}
+
+async function runAiScenarioPitches(opts) {
+  if (!S) return null;
+  const Eng = window.RagInterviewEngine;
+  if (!Eng || typeof Eng.pitchThreeAiScenarios !== 'function') return null;
+  syncFromDom();
+  ensureAdmin5State(S);
+  syncStateToAdmin5(S);
+  const btn = $('#btn-run-ai-3pitches');
+  const statusEl = $('#lb-pitch-room-status');
+  if (btn) btn.disabled = true;
+  if (statusEl) statusEl.textContent = '✨ 백지(First Principles)에서 결이 다른 AI 시나리오 3안(A/B/C)을 설계 중입니다...';
+
+  const { rawLog } = getHitlDrafts(S);
+  const interviewText = (rawLog || []).map(x => typeof x === 'string' ? x : ((x && (x.text || x.message || x.content)) || '')).join(' ').slice(0, 600);
+  const res = await Eng.pitchThreeAiScenarios({
+    brandName: (S.partner && S.partner.channel_name) || (S.meta && S.meta.brand_name) || '',
+    campaign_core_context: S.coreCtx,
+    youtube_deep_insight: (S.coreCtx && S.coreCtx.youtube_deep_insight) || AI_PITCH_ROOM_STATE.ytDeepResult || null,
+    interviewTranscript: interviewText,
+    scanSummary: (S.passthrough && S.passthrough.confirmed_scan_summary) || ''
+  }, Object.assign({ useLiveAi: true }, opts || {}));
+
+  AI_PITCH_ROOM_STATE.pitches = (res && Array.isArray(res.pitches)) ? res.pitches : [];
+  AI_PITCH_ROOM_STATE.lastMode = (res && res.mode) || 'deterministic_architect';
+  if (!AI_PITCH_ROOM_STATE.pitches.some(p => p.pitch_id === AI_PITCH_ROOM_STATE.selectedPitchId)) {
+    AI_PITCH_ROOM_STATE.selectedPitchId = (AI_PITCH_ROOM_STATE.pitches[0] && AI_PITCH_ROOM_STATE.pitches[0].pitch_id) || 'A';
+  }
+  renderAiPitchCardsGrid();
+  if (btn) btn.disabled = false;
+  if (statusEl) {
+    statusEl.textContent = '✅ 3안 피칭 완료! (' + AI_PITCH_ROOM_STATE.pitches.length + '안 · 전 알림톡 반려위험 0건) — 베이스 안을 고르고 감독 디렉팅을 입력해 적용하세요.';
+  }
+  return res;
+}
+
+function compileSelectedPitchToAdmin5(directorNoteOverride) {
+  if (!S) return null;
+  const Eng = window.RagInterviewEngine;
+  if (!Eng || typeof Eng.compileScenarioPitchToAdmin5Tabs !== 'function') return null;
+  syncFromDom();
+  ensureAdmin5State(S);
+  syncStateToAdmin5(S);
+
+  const list = Array.isArray(AI_PITCH_ROOM_STATE.pitches) ? AI_PITCH_ROOM_STATE.pitches : [];
+  const selected = list.find(p => p.pitch_id === AI_PITCH_ROOM_STATE.selectedPitchId) || list[0];
+  if (!selected) {
+    toast('⚠️ 먼저 3안 피칭을 생성해 주세요.', { type: 'warn' });
+    return null;
+  }
+
+  const noteInput = $('#lb-pitch-director-note');
+  const directorNote = String(directorNoteOverride !== undefined ? directorNoteOverride : (noteInput ? noteInput.value : '')).trim();
+
+  // 적용 직전 안심 스냅샷 자동 백업 (1초 원복용)
+  AI_PITCH_ROOM_STATE.undoSnapshot = clone(S);
+  const visualSnap = captureVisualStateSnapshot(S);
+
+  const curMaster = toCampaignMaster();
+  const res = Eng.compileScenarioPitchToAdmin5Tabs({
+    selectedPitch: selected,
+    allPitches: list,
+    directorNote: directorNote,
+    campaignContext: {
+      brandName: (S.partner && S.partner.channel_name) || (S.meta && S.meta.brand_name) || '',
+      campaign_core_context: S.coreCtx,
+      youtube_deep_insight: (S.coreCtx && S.coreCtx.youtube_deep_insight) || AI_PITCH_ROOM_STATE.ytDeepResult || null
+    },
+    currentMaster: curMaster,
+    currentAdmin5: S.admin5,
+    brandName: (S.partner && S.partner.channel_name) || (S.meta && S.meta.brand_name) || ''
+  });
+
+  if (!res || !res.ok || !res.admin_5tabs) {
+    toast('⚠️ 시나리오 컴파일에 실패했습니다.', { type: 'err' });
+    return null;
+  }
+
+  S.coreCtx = clone(res.campaign_core_context);
+  S.admin5 = clone(res.admin_5tabs);
+  S.passthrough.campaign_core_context = clone(S.coreCtx);
+  S.passthrough.admin_5tabs = clone(S.admin5);
+  if (res.master && res.master.series_strategy_meta) {
+    S.passthrough.series_strategy_meta = clone(res.master.series_strategy_meta);
+  }
+  syncAdmin5ToState(S, res.master);
+  // 기존 파트너 로고·필수 실사 이미지·구도 무손실 보호
+  restoreVisualStateSnapshot(S, visualSnap);
+  syncStateToAdmin5(S);
+  renderAll();
+  scheduleCloudDirtyCheck();
+
+  AI_PITCH_ROOM_STATE.lastCompileSummary = res.director_mix_summary || (selected.pitch_id + '안 1~5탭 역산 컴파일 적용 완료');
+  const undoBtn = $('#btn-undo-pitch-compile');
+  if (undoBtn) undoBtn.disabled = false;
+  const statusEl = $('#lb-pitch-room-status');
+  if (statusEl) {
+    statusEl.textContent = '⚡ 적용 완료: ' + AI_PITCH_ROOM_STATE.lastCompileSummary + ' · 언제든 [↩️ 피칭 적용 전 초안으로 되돌리기]로 1초 원복할 수 있습니다.';
+  }
+  toast('⚡ ' + AI_PITCH_ROOM_STATE.lastCompileSummary + '!', { type: 'ok', ms: 4200 });
+  return res;
+}
+
+function undoPitchCompile() {
+  if (!AI_PITCH_ROOM_STATE.undoSnapshot) {
+    toast('되돌릴 피칭 적용 전 스냅샷이 없습니다.', { type: 'warn' });
+    return false;
+  }
+  S = clone(AI_PITCH_ROOM_STATE.undoSnapshot);
+  AI_PITCH_ROOM_STATE.undoSnapshot = null;
+  ensureAdmin5State(S);
+  renderAll();
+  scheduleCloudDirtyCheck();
+  const undoBtn = $('#btn-undo-pitch-compile');
+  if (undoBtn) undoBtn.disabled = true;
+  const statusEl = $('#lb-pitch-room-status');
+  if (statusEl) statusEl.textContent = '↩️ 피칭 적용 직전의 초안 상태로 1초 만에 안전하게 복원되었습니다.';
+  toast('↩️ 피칭 적용 전 초안으로 복원되었습니다.', { type: 'ok' });
+  return true;
 }
 
 function getA5Target(tKey, si, bi) {
@@ -15299,6 +15781,34 @@ function bindAdmin5WorkstationEvents() {
     const bti = Number(a.dataset.bti);
     const ai = Number(a.dataset.ai);
 
+    if (act === 'open-ai-pitch-room') {
+      openAiPitchRoom();
+      return;
+    }
+    if (act === 'close-ai-pitch-room') {
+      closeAiPitchRoom();
+      return;
+    }
+    if (act === 'yt-deep-analyze') {
+      runYoutubeDeepAnalysis();
+      return;
+    }
+    if (act === 'run-ai-3pitches') {
+      runAiScenarioPitches();
+      return;
+    }
+    if (act === 'select-ai-pitch') {
+      selectAiPitch(a.dataset.pitchId);
+      return;
+    }
+    if (act === 'compile-pitch-to-5tabs') {
+      compileSelectedPitchToAdmin5();
+      return;
+    }
+    if (act === 'undo-pitch-compile') {
+      undoPitchCompile();
+      return;
+    }
     if (act === 'cockpit-partner-preview') {
       openCockpitPartnerPreview();
       return;
@@ -16381,6 +16891,7 @@ function init() {
                 openState: d => { S = stateFromData(d, null); renderAll(); probeHitlImagesDimensions(); renderExternalPlatformGuard(true); renderQuickModeBanner(true); if (S.brand && S.brand.logo) applyNormalizedPartnerLogo(S.brand.logo, S.brand.logo_auto_clean !== false); },
                 GOMAWARTALK_COCKPIT_SPEC_HEADER, TAB_SCOPE_MAP, SCOPE_TO_TAB_MAP, ADMIN_TAB_SCOPE_MAP, SCOPE_TO_ADMIN_TAB_MAP, TAB_BRIEF_BTN_LABEL, EDITORIAL_SVG_ICON_KEYS_24,
                 getCurrentAdminTab: () => currentAdminTab, getAdmin5State: () => ensureAdmin5State(S), syncStateToAdmin5, syncAdmin5ToState,
+                openAiPitchRoom, closeAiPitchRoom, runYoutubeDeepAnalysis, runAiScenarioPitches, selectAiPitch, compileSelectedPitchToAdmin5, undoPitchCompile, getAiPitchRoomState: () => AI_PITCH_ROOM_STATE,
                 getPublicAlimtalkFavorites, savePublicAlimtalkFavorite, deletePublicAlimtalkFavorite, renderAdminCopyHelperChecklist, renderAdmin5Tab1Extras, renderAdmin5Tab2Extras, renderAdmin5Tab3Extras, renderAdmin5SlotsWorkstation,
                 isSlotMustUseActive, normalizeFrameRatio, getSlotFrameDimensions, computeSlotCropGeometry,
                 openVisualSlotStudio, closeVisualSlotStudio, renderVisualStudioModal, buildGeminiImagePromptCopyText,

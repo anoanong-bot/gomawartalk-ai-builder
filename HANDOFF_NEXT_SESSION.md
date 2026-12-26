@@ -1,23 +1,24 @@
-# Handoff — V9.6 YouTube 3-Stage Extractor · Alimtalk Approval Risk Guard · Unified Cost ROAS Engine Completed (2026-12-26)
+# Handoff — V10.1 AI Scenario 3-Pitch Architect Room · 2-Stage YouTube Deep Analysis · Director 5-Tab Compiler Completed (2026-12-26)
 
 ## [완료된 기능]
-- **V9.6 실서버 긴급 개선 및 V10 핵심 기반 4대 과제 완료 (`Sheet_ControlTower_Magnifier.gs` & `Proposal.html` `git diff ea1c976` 0바이트 무변경 잠금 · `.gs` 백틱 0건 · 금지어 0건 · 공개 API 키 0건 · `gemini-3.8-flash` & V8.3/V9.5 보안·락·구글챗 알림 100% 유지):**
-  1. **유튜브 링크 인식 실패(`제목: YouTube`) 3중 파이프라인 해결 (`Backend_Proxy.gs`, `InterviewBot.html`):**
-     - `extractYoutubeVideoId_`로 `youtube.com/watch?v=...&t=1s`, `youtu.be/...`, `youtube.com/shorts/...`, `m.youtube.com/watch?v=...` 등 전 포맷에서 11자리 `videoId` 정밀 추출.
-     - `fetchYoutubeLightweightContext_` 3단계 파이프라인 구축: **1순위** YouTube Data API v3(`YOUTUBE_API_KEY` 스크립트 속성 설정 시 제목·채널·더보기란 전문·태그 JSON 추출) ➔ **2순위** YouTube oEmbed API(무설정 폴백으로 차단 없이 실제 제목·채널명 즉시 확보) ➔ **3순위** 보조 HTML 메타 보강(더보기란 비어 있을 때만 `shortDescription`/`og:description` 보강, `"YouTube"`/`"YouTube - Broadcast Yourself"` 껍데기 제목 및 보일러플레이트 덮어쓰기 원천 차단).
-     - `InterviewBot.html`에서 `sourceType === 'youtube'` & `hasRealTitle === true` & `isThinContent === true` 수신 시 **`보내주신 [${author}] 채널의 「${title}」 영상을 확인했어요!`** 확인 헤더 + 1줄 보충 질문 렌더링, 1줄 보충 입력 시 영상 제목·채널명과 합쳐져 즉시 3줄 요약(`#ib-yt-merged-summary`) 및 STEP 1 전략 조립 진입.
-  2. **카카오 알림톡 심사 반려 리스크 자동 판정기 (`engines/RagInterviewEngine.js`):**
-     - `assessAlimtalkApprovalRisk(slotOrBranch)` & `auditCampaignAlimtalkCompliance(admin5Tabs)` 구현.
-     - 3단계 리스크 판정(`safe_public`: `✅ 공용 무적 통과권` / `review_needed`: `⚠️ 신규 검수 필요 · 정보성 검증` / `rejection_risk`: `🚨 반려 위험 · 친구톡/웹 브릿지 전환 권장`) + 정기 소식지·연재 표현, 할인·쿠폰·얼리버드·특가·선착순 마감·지금 결제·프로모션, `kakao_coupon` 버튼 감지 및 구체적 우회 처방(`remediation_tip`) 자동 반환.
-  3. **단일 최저 원가 기반 ROAS 시뮬레이션 엔진 & 조종석 심사 배지 연동 (`engines/RagInterviewEngine.js`, `LandingBuilder.html`):**
-     - `computeUnifiedCostRoasSummary(admin5Tabs, coreContext)` 구현: 단일 최저 원가(알림톡 6.5원 / 자유작성·일반 캐러셀 18.5원 / M형 25.0원) 기반 1인 원가(`unified_cost_krw_per_lead`)·100명 비용(`cost_per_100_leads_krw`)·가격대별 손익분기 전환 수·예상 ROAS(`sample_roas_pct`, 무료·참여 트랙은 `참석률·도달 효율` 지표 자동 전환) 산출 및 `computeSeriesStrategyMeta` 하위 호환 확장.
-     - `LandingBuilder.html` 탭 4·탭 5 알림톡 분기 카드에 실시간 심사 리스크 배지 + 반려 위험 1줄 처방 박스 실시간 갱신(입력·버튼 변경 시 포커스 유지) 및 `#lb-admin-copy-helper`에 **`🛡️ 카카오 알림톡 심사 안전 진단 (안전 N건 / 신규검수 N건 / 반려위험 N건)`** + **`💰 단일 원가 예상 발송비 (1인당 약 XX원)`** 요약 자동 노출.
-  4. **버전 동기화(`V9.6`/`v9.6`/`?v=9.6`) · 실측 테스트(`test_v96`) · 전 40개 스위트 40 PASS / 0 FAIL 달성:**
-     - `tests/test_v96_youtube_oembed_api_and_alimtalk_approval_guard.js` **27/27 PASS** (Node VM 실제 `Backend_Proxy.gs` + 헤드리스 크롬 CDP `390×780` 인터뷰봇 & 데스크톱 조종석 검증).
-     - `test_v54`~`test_v96` 전 **40개 스위트 40 PASS / 0 FAIL**, `PRD.md`(Section 83) 및 `HANDOFF_NEXT_SESSION.md` 동기화 완료.
+- **고마워톡 V10 마스터 전략 1단계 — V10.1 5대 과제 완료 (`Sheet_ControlTower_Magnifier.gs` & `Proposal.html` `git diff ea1c976` 0바이트 무변경 잠금 · `.gs` 백틱 0건 · 금지어 0건 · 공개 API 키 0건 · `gemini-3.8-flash` & V8.3/V9.5 보안·락·구글챗 알림 100% 유지):**
+  1. **2단 유튜브 정밀 분석 아키텍처 완성 (`Backend_Proxy.gs`, `engines/RagInterviewEngine.js`):**
+     - **1단계 무료 경량 확장 (`fetchYoutubeLightweightContext_`):** `YOUTUBE_API_KEY` 설정 시 `channels?part=snippet`으로 채널 소개글(`channelDescription`), `commentThreads?part=snippet&maxResults=5&order=relevance`로 채널 운영자 고정/직접 댓글(`authorChannelId === channelId` 최우선 정렬) 및 상위 댓글(`pinnedOrTopComments`)을 추가 수집하고 `403 commentsDisabled` 등 오류는 침묵 폴백 처리.
+     - **2단계 조종석 전용 Gemini 유튜브 직접 시청 분석 (`doPost action: "analyze_youtube_deep"`):** `gemini-3.8-flash`에 `file_data: { file_uri, mime_type: "video/*" }`로 공개 유튜브 영상을 직접 전달(`analysisMode: "gemini_video_direct"`)해 5대 설득 연료(`speaker_tone`, `core_aha_moment`, `target_pain_points`, `hidden_offer_or_cta`, `story_hook_angles`)를 추출하고, 비공개·제한 영상 거부 시 1단계 메타데이터(제목·더보기란·고정댓글·채널소개) 심화 추론(`analysisMode: "metadata_deep_fallback"`)으로 무중단 폴백. 결과는 `campaign_core_context.youtube_deep_insight`에 저장.
+  2. **고정 트랙을 깨는 「AI 시나리오 3안 피칭 엔진」 & 코스트코형 단가 비교 (`engines/RagInterviewEngine.js`):**
+     - `pitchThreeAiScenarios(context, opts)` & `buildDeterministicThreeScenarioPitches(context)`: 백지(First Principles)에서 A안(`authority_trust` 정공법 권위·신뢰형) · B안(`interactive_diagnosis` 참여·자가진단 게임화형) · C안(`contrarian_hook` 역발상 호기심·반전 훅형) 3안을 설계.
+     - 각 피칭안에 `reverse_front_design`(역산된 앞단 미끼·신청폼 질문+자동 태그), 회차별 `journey_blueprint`(`why_this_timing` 심리 의도 1줄), `compliance_and_roas`(알림톡 심사 `rejection_risk` 0건 보장 + `computeCostcoTierCostComparison` 멤버십 `6.5/18.5/25원` vs 일반 `12/35/55원` 1인 단가·100명 절감액·예상 ROAS) 포함.
+  3. **감독 한 줄 믹스 디렉팅 ➔ `admin_5tabs` 5탭 일괄 역산 컴파일러 (`engines/RagInterviewEngine.js`):**
+     - `compileScenarioPitchToAdmin5Tabs(opts)`: 감독 한 줄 지시(예: `"C안 구조로 가되 2일 차에 B안의 자가진단 분기를 섞어줘"`)를 반영해 탭 1~5 및 레거시 5키를 일괄 컴파일. 기존 파트너 로고·`must_use`·유효 실사 이미지 보존, `why_this_timing`/`ai_rationale` 슬롯·분기 보존, `validateAndRepairSeriesCompliance` & `syncAdmin5TabsWithLegacyPayload` 무결성 통과 보장.
+  4. **조종석(`LandingBuilder.html`) 「🧠 AI 시나리오 3안 피칭 룸」 워크스테이션 UI 탑재:**
+     - 상단 툴바 `[🧠 AI 시나리오 3안 피칭 룸]`(`#btn-open-ai-pitch-room`) ➔ 전용 모달 `#lb-ai-pitch-room`(유튜브 심화 시청 분석 바 `#btn-yt-deep-analyze` + 인사이트 카드 + `[✨ 백지부터 천재 시나리오 3안 피칭 생성]` + A/B/C 비교 카드 그리드 `#lb-pitch-cards-grid` + 감독 디렉팅 `#lb-pitch-director-note` + `[⚡ 1~5탭 전체 자동 컴파일 적용]` + 1초 안심 원복 `[↩️ 피칭 적용 전 초안으로 되돌리기]` `#btn-undo-pitch-compile`) 구현 및 `window.LB` 제어 메서드 노출.
+     - `#lb-admin-copy-helper`에 멤버십 실비(`6.5/18.5/25원`) vs 일반(`12/35/55원`) 1줄 비교 배지 반영.
+  5. **버전 동기화(`V10.1`/`v10.1`/`?v=10.1`) · 실측 테스트(`test_v101`) · 전 41개 스위트 41 PASS / 0 FAIL 달성:**
+     - `tests/test_v101_ai_scenario_pitch_room_and_youtube_deep.js` **28/28 PASS** (Node VM 실제 `Backend_Proxy.gs` + 순수 엔진 + 헤드리스 크롬 CDP 조종석 피칭 룸 E2E 및 스냅샷 원복, 콘솔 에러 0건).
+     - `test_v54`~`test_v101` 전 **41개 스위트 41 PASS / 0 FAIL**, `PRD.md`(Section 84) 및 `HANDOFF_NEXT_SESSION.md` 동기화 완료.
 
 ## [다음 세션 체크리스트]
-- [ ] **Apps Script 새 버전 배포 필수:** `Backend_Proxy.gs`에 V9.6 유튜브 3중 추출기(Data API v3 + oEmbed 폴백 + 껍데기 제목 차단)가 반영되었으므로 Google Apps Script 편집기에 최신 `Backend_Proxy.gs`를 배포(Deploy > Manage deployments > New version) 실행. (선택 권장: 스크립트 속성에 `YOUTUBE_API_KEY` 등록 시 더보기란 전문까지 1회 추출, 미등록 시에도 oEmbed로 실제 영상 제목·채널명 즉시 인식)
-- [ ] GitHub `Push origin` 배포 (`InterviewBot.html`, `LandingBuilder.html`, `engines/RagInterviewEngine.js` `?v=9.6` 캐시 버스터 및 `v9.6`/`V9.6` 배지 즉시 반영).
-- [ ] 실서버 스모크 테스트: `InterviewBot.html` 상단 `v9.6` 확인 → `https://www.youtube.com/watch?v=aXIZg_8BJzA&t=1s` 입력 시 채널명+영상 제목 확인 카드(절대 `제목(YouTube)` 미노출) 확인 → 조종석 `LandingBuilder.html` `V9.6` 탭 4·5 심사 리스크 배지 실시간 전환 및 `#lb-admin-copy-helper` 심사 진단·단일 원가 요약 확인.
-- [ ] **V10 (AI-Driven Architect) 착수 준비:** V9.6의 `assessAlimtalkApprovalRisk` · `auditCampaignAlimtalkCompliance` · `computeUnifiedCostRoasSummary`를 V10 자유 시나리오 설계 가드레일 및 실시간 비용·심사 검증 레이어로 결합.
+- [ ] **Apps Script 새 버전 배포 필수:** `Backend_Proxy.gs`에 V10.1 2단 유튜브 분석(Data API 채널소개·고정댓글 무료 확장 + 조종석 전용 `action: "analyze_youtube_deep"` Gemini 영상 직접 시청 분석)이 추가되었으므로 Google Apps Script 편집기에서 새 버전 배포(Deploy > Manage deployments > New version) 실행. (스크립트 속성에 `YOUTUBE_API_KEY` + `GEMINI_API_KEY` 확인)
+- [ ] GitHub `Push origin` 배포 (`LandingBuilder.html`, `InterviewBot.html`, `engines/RagInterviewEngine.js` `?v=10.1` 캐시 버스터 및 `V10.1`/`v10.1` 배지 즉시 반영).
+- [ ] 실서버 스모크 테스트: `LandingBuilder.html` 상단 `V10.1` 및 `[🧠 AI 시나리오 3안 피칭 룸]` 오픈 → 공개 유튜브 URL로 `[🎬 유튜브 영상 AI 심화 시청 분석]` 실행 → A/B/C 3안 비교 및 감독 한 줄 믹스 디렉팅 적용 → `[↩️ 피칭 적용 전 초안으로 되돌리기]` 1초 원복 확인.
+- [ ] **V10.2 다음 단계 착수 준비:** V10.1에서 각 슬롯·분기에 보존한 `why_this_timing`(`ai_rationale`)와 코스트코형 단가 비교 데이터를 파트너 체험 화면 타임머신 시뮬레이터(`?p=<fileId>&review=1`)의 "AI 전략 의도 해설 & 멤버십 절감 리포트"로 직결 확장.

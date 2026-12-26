@@ -2462,3 +2462,26 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
   4. **버전 동기화(`V9.6` / `v9.6` / `?v=9.6`) · 실측 테스트(`test_v96`) · 전 40개 스위트 0 FAIL 달성:**
      - `tests/test_v96_youtube_oembed_api_and_alimtalk_approval_guard.js` **27/27 PASS** (Node VM 실제 `Backend_Proxy.gs` + 헤드리스 크롬 CDP 모바일 `390×780` & 조종석 데스크톱 실결합 검증).
      - `test_v54`~`test_v96` 전 **40개 스위트 40 PASS / 0 FAIL** 통과.
+
+---
+
+### 84. V10.1 역방향 동기화 — 조종석 「AI 시나리오 3안 피칭 룸 (Scenario-First AI Architect)」 · 2단 유튜브 심화 분석 · 감독 한 줄 디렉팅 `admin_5tabs` 5탭 역산 일괄 컴파일러 (2026-12-26)
+
+- **배경:** 고마워톡 V10 마스터 전략의 1단계로, 사람이 미리 짜둔 고정 4트랙 레일에 문구만 끼워 넣는 한계를 넘어 전문가 조종석(Human-in-the-Loop)에서 유튜브 영상 직접 분석 연료를 투입하고 백지(First Principles)에서 결이 다른 3가지 데이트 여정 시나리오(A/B/C)를 피칭받아, 감독(Director) 한 줄 믹스 디렉팅으로 1~5탭 전체를 한 번에 역산 컴파일하는 아키텍처를 완성하였다. (`Sheet_ControlTower_Magnifier.gs`·`Proposal.html` `git diff ea1c976` 0바이트 무변경 잠금 · `.gs` 백틱 0건 · 금지어 0건 · 공개 API 키 0건 · `gemini-3.8-flash` 및 V8.3/V9.5 보안·락·구글챗 알림 100% 유지)
+- **핵심 구현 내역 (`Backend_Proxy.gs`, `engines/RagInterviewEngine.js`, `LandingBuilder.html`, `InterviewBot.html`):**
+  1. **2단 유튜브 정밀 분석 아키텍처 (`Backend_Proxy.gs`, `engines/RagInterviewEngine.js`):**
+     - **1단계 무료 경량 확장 (`fetchYoutubeLightweightContext_`):** `YOUTUBE_API_KEY` 설정 시 `videos?part=snippet`에 더해 `channelId` 기반 `channels?part=snippet`(채널 소개글 `channelDescription`) 및 `commentThreads?part=snippet&maxResults=5&order=relevance`(채널 운영자 고정/직접 댓글 `authorChannelId === channelId` 최우선 정렬 `pinnedOrTopComments`)을 추가 수집하며, `403 commentsDisabled` 등 부가 API 오류는 `try/catch` 침묵 폴백으로 격리해 기본 영상 정보 반환을 보호한다.
+     - **2단계 조종석 전용 Gemini 유튜브 영상 직접 시청 분석 (`doPost action: "analyze_youtube_deep"`):** 파트너 화면에는 미노출하고 조종석 전용으로 제공. `gemini-3.8-flash`에 공개 유튜브 URL을 `file_data: { file_uri: youtubeUrl, mime_type: "video/*" }`로 직접 전달(`analysisMode: "gemini_video_direct"`)해 5대 설득 연료(`speaker_tone`, `core_aha_moment`, `target_pain_points`[3], `hidden_offer_or_cta`, `story_hook_angles`[3])를 추출하며, 비공개·제한 영상 등으로 비디오 URI 분석 거부 시 1단계 통합 메타데이터(제목·더보기란·고정댓글·채널소개) 기반 심화 추론(`analysisMode: "metadata_deep_fallback"`)으로 무중단 폴백한다. 추출 결과는 `campaign_core_context.youtube_deep_insight`에 정규화 보존된다.
+  2. **고정 트랙을 깨는 「AI 시나리오 3안 피칭 엔진」 & 코스트코형 단가 비교 (`engines/RagInterviewEngine.js`):**
+     - `pitchThreeAiScenarios(context, opts)` 및 오프라인/키 미설정 시 즉시 고품질로 동작하는 `buildDeterministicThreeScenarioPitches(context)`를 구현하였다.
+     - **3대 전략 아키타입:** A안(`authority_trust` · 정공법 권위·신뢰형) · B안(`interactive_diagnosis` · 참여·자가진단 게임화형) · C안(`contrarian_hook` · 역발상 호기심·반전 훅형)이 각기 다른 회차 수·뜰채 분기·`emotion_curve`·역산 앞단(`reverse_front_design`: `recommended_lead_magnet`, `recommended_form_question` + 보기별 자동 태그)·회차별 `journey_blueprint`(`why_this_timing` 심리 의도 1줄 포함)을 생성한다.
+     - **카카오 심사 헌법 & 코스트코형 이원화 단가 비교 (`computeCostcoTierCostComparison`):** 전 알림톡 슬롯은 순수 정보성 문지기 + 웹 브릿지로 강제(`assessAlimtalkApprovalRisk` 기준 `rejection_risk` 0건 보장)하며, 멤버십 실비(`6.5 / 18.5 / 25.0원`) vs 일반 회원(`12.0 / 35.0 / 55.0원`) 1인당 단가·100명당 절감액(`savings_per_100_leads_krw`)·예상 ROAS(`sample_roas_pct`)를 자동 산출한다.
+  3. **감독 한 줄 믹스 디렉팅 ➔ `admin_5tabs` 5탭 일괄 역산 컴파일러 (`engines/RagInterviewEngine.js`):**
+     - `compileScenarioPitchToAdmin5Tabs(opts)`로 선택안·전체 3안·감독 한 줄 지시(예: `"C안 구조로 가되 2일 차에 B안의 자가진단 분기를 섞어줘"`)를 반영해 탭 1~5 및 레거시 5키를 일괄 역산 컴파일한다.
+     - 앞단(탭 1 30자 이내 제목·미친추 2회 구제, 탭 2 1차 무료 오퍼 집중 1~5단 카피, 탭 3 객관식 선저장 액션·`needs_phone_call`·URL 앞뒤 1칸 공백)에서 기존 파트너 로고·`must_use`·유효 실사 이미지를 100% 보존하고, 뒷단(탭 4 1번 `바로 즉시` 통합·뜰채 1~5순위·`결제완료 미포함` 필터·캐러셀 `20/180/8자` `web_link`·단일 점 `#{@my.고민유형}` + `<=20자` 대체 문자열·슬롯/분기별 `why_this_timing`/`ai_rationale` 보존)을 `validateAndRepairSeriesCompliance` 및 `syncAdmin5TabsWithLegacyPayload`로 무결성 검증 후 반환한다.
+  4. **조종석(`LandingBuilder.html`) 「🧠 AI 시나리오 3안 피칭 룸」 워크스테이션 & 안심 스냅샷 원복:**
+     - 상단 툴바 `[🧠 AI 시나리오 3안 피칭 룸]`(`#btn-open-ai-pitch-room`) 및 전용 모달 `#lb-ai-pitch-room`(유튜브 심화 시청 분석 바 `#btn-yt-deep-analyze` + 인사이트 카드 `#lb-pitch-yt-insight-card` + `[✨ 백지부터 천재 시나리오 3안 피칭 생성]` `#btn-run-ai-3pitches` + A/B/C 비교 카드 그리드 `#lb-pitch-cards-grid` + 감독 디렉팅 입력창 `#lb-pitch-director-note` + `[⚡ 1~5탭 전체 자동 컴파일 적용]` `#btn-compile-pitch-to-5tabs` + 1초 원복 `[↩️ 피칭 적용 전 초안으로 되돌리기]` `#btn-undo-pitch-compile`)을 탑재하고 `window.LB` 제어 메서드를 노출하였다.
+     - `#lb-admin-copy-helper`에 코스트코형 멤버십(`6.5/18.5/25원`) vs 일반(`12/35/55원`) 1줄 비교 배지(`data-ach-metric="costco-tier-compare"`)를 추가하였다.
+  5. **버전 동기화(`V10.1` / `v10.1` / `?v=10.1`) · 실측 테스트(`test_v101`) · 전 41개 스위트 0 FAIL 달성:**
+     - `tests/test_v101_ai_scenario_pitch_room_and_youtube_deep.js` **28/28 PASS** (Node VM `Backend_Proxy.gs` + 순수 엔진 + 헤드리스 크롬 CDP 조종석 피칭 룸 E2E 및 1초 스냅샷 원복, 콘솔 에러 0건).
+     - `test_v54`~`test_v101` 전 **41개 스위트 41 PASS / 0 FAIL** 통과.

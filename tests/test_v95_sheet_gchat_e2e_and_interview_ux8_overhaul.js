@@ -620,7 +620,7 @@ function startIntegratedServer(backendVm) {
 
 async function runSuite() {
   /* ── [0] Static Guards, File Locks & V9.5 Cache Busters ── */
-  logs.push('\n[0] V9.5 Static Integrity, File Locks, Zero Backticks & ?v=9.6 Cache Busters');
+  logs.push('\n[0] V9.5 Static Integrity, File Locks, Zero Backticks & ?v=10.1 Cache Busters');
   const gitBin = findGitExecutable();
   const lock2Diff = execFileSync(gitBin, ['diff', 'ea1c976', '--', 'Sheet_ControlTower_Magnifier.gs', 'Proposal.html'], { cwd: ROOT, encoding: 'utf8' });
   assert(lock2Diff.length === 0, 'Sheet_ControlTower_Magnifier.gs & Proposal.html have 0-byte diff vs ea1c976');
@@ -636,19 +636,19 @@ async function runSuite() {
   assert(!botHtml.includes(BANNED_NL) && !lbHtml.includes(BANNED_NL) && !engJs.includes(BANNED_NL) && !gsProxy.includes(BANNED_NL), 'Zero forbidden newsletter words across all files');
   assert(!/AIza[0-9A-Za-z_-]{30,}/.test(botHtml), 'Zero hardcoded Gemini API keys in public InterviewBot.html');
   assert(
-    botHtml.includes('engines/RagInterviewEngine.js?v=9.6') &&
-    botHtml.includes('data/GomawartalkManual.js?v=9.6') &&
-    botHtml.includes('data/AlimtalkTemplates.js?v=9.6') &&
+    botHtml.includes('engines/RagInterviewEngine.js?v=10.1') &&
+    botHtml.includes('data/GomawartalkManual.js?v=10.1') &&
+    botHtml.includes('data/AlimtalkTemplates.js?v=10.1') &&
     botHtml.includes('id="ib-header-version-tag"') &&
-    botHtml.includes('>v9.6</span>'),
-    'InterviewBot.html updates all script cache busters to ?v=9.6 & renders subtle header v9.5 badge'
+    botHtml.includes('>v10.1</span>'),
+    'InterviewBot.html updates all script cache busters to ?v=10.1 & renders subtle header v9.5 badge'
   );
   assert(
-    lbHtml.includes('engines/RagInterviewEngine.js?v=9.6') &&
-    lbHtml.includes('engines/ImageCapturer.js?v=9.6') &&
-    lbHtml.includes('고마워톡 조종석 <small>V9.6</small>') &&
-    lbHtml.includes('🚀 V9.6 375px 실물 미리보기'),
-    'LandingBuilder.html updates cache busters to ?v=9.6 & cockpit version badge/hint to V9.5'
+    lbHtml.includes('engines/RagInterviewEngine.js?v=10.1') &&
+    lbHtml.includes('engines/ImageCapturer.js?v=10.1') &&
+    lbHtml.includes('고마워톡 조종석 <small>V10.1</small>') &&
+    lbHtml.includes('🚀 V10.1 375px 실물 미리보기'),
+    'LandingBuilder.html updates cache busters to ?v=10.1 & cockpit version badge/hint to V9.5'
   );
   assert(!botHtml.includes('고마워에게 편하게 적어주세요 (엔터=줄바꿈 · 잔여'), 'Removed hardcoded/turn-based "잔여 N회" from chat input placeholder');
 
@@ -1067,7 +1067,7 @@ async function runSuite() {
       e2eRes.hubBtnText === '확인 (내 캠페인 목록)' &&
       e2eRes.hubBtnBottom <= 780 &&
       e2eRes.mobileScrollW <= 390 &&
-      e2eRes.headerVerTag.trim() === 'v9.6',
+      e2eRes.headerVerTag.trim() === 'v10.1',
       '⑧ One-screen #ib-expert-handoff-complete fits 390x780 (CTA bottom=' + Math.round(e2eRes.hubBtnBottom) + 'px <= 780, scrollW=' + e2eRes.mobileScrollW + ') & header shows v9.5'
     );
 
@@ -1079,7 +1079,7 @@ async function runSuite() {
       const brandTxt = (document.querySelector('#nav .brand') || {}).textContent || '';
       return { brandTxt };
     })()`);
-    assert(lbRes.brandTxt.includes('V9.6'), 'LandingBuilder.html live DOM renders V9.5 header badge');
+    assert(lbRes.brandTxt.includes('V10.1'), 'LandingBuilder.html live DOM renders V9.5 header badge');
 
     assert(consoleErrors.length === 0, 'Zero console/runtime errors across all V9.5 CDP checks (actual=' + consoleErrors.length + (consoleErrors.length ? ': ' + consoleErrors.join(' | ') : '') + ')');
   } finally {

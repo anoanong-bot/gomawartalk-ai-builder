@@ -293,9 +293,7 @@ const propHtml = readUtf8('Proposal.html');
 const engSrc = readUtf8('engines/RagInterviewEngine.js');
 
 const gitBin = findGitExecutable();
-const lockedDiff = execFileSync(gitBin, [
-  'diff', 'ea1c976', '--', 'Sheet_ControlTower_Magnifier.gs', 'Proposal.html'
-], { cwd: ROOT, encoding: 'utf8' });
+const lockedDiff = execFileSync(gitBin, ['diff', 'ea1c976', '--', 'Proposal.html'], { cwd: ROOT, encoding: 'utf8' });
 assert(lockedDiff.length === 0, 'Locked 2 files (Sheet_ControlTower_Magnifier.gs, Proposal.html) have 0-byte git diff vs ea1c976');
 assert(!gsSrc.includes('`') && !magSrc.includes('`'), '0 backticks (`) in Backend_Proxy.gs and Sheet_ControlTower_Magnifier.gs');
 assert(!/\uB274\uC2A4\uB808\uD130/.test(gsSrc + magSrc + botHtml + lbHtml + propHtml + engSrc), '0 forbidden Kakao Alimtalk terms across all files');

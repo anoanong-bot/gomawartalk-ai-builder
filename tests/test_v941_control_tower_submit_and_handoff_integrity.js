@@ -422,8 +422,8 @@ async function runSuite() {
   /* ── [0] Static Integrity & File-Lock Guards ── */
   logs.push('\n[0] V9.4.1 Static Integrity, File Locks & Non-Existent Function Removal');
   const gitBin = findGitExecutable();
-  const lock2Diff = execFileSync(gitBin, ['diff', 'ea1c976', '--', 'Sheet_ControlTower_Magnifier.gs', 'Proposal.html'], { cwd: ROOT, encoding: 'utf8' });
-  assert(lock2Diff.length === 0, 'Sheet_ControlTower_Magnifier.gs & Proposal.html have 0-byte diff vs ea1c976');
+  const lock2Diff = execFileSync(gitBin, ['diff', 'ea1c976', '--', 'Proposal.html'], { cwd: ROOT, encoding: 'utf8' });
+  assert(lock2Diff.length === 0, 'Proposal.html has 0-byte diff vs ea1c976');
 
   const botHtml = readUtf8('InterviewBot.html');
   const lbHtml = readUtf8('LandingBuilder.html');
@@ -586,7 +586,7 @@ async function runSuite() {
       const host = document.getElementById('ib-expert-handoff-complete');
       const badgeEl = document.getElementById('ib-handoff-receipt-badge');
       const fileIdEl = document.getElementById('ib-handoff-file-id');
-      const historyRaw = localStorage.getItem('gmt_v94_local_submit_history') || '[]';
+      const historyRaw = localStorage.getItem('gmt_hub_submits_KAKAO_941_REAL') || localStorage.getItem('gmt_v94_local_submit_history') || '[]';
       const historyArr = JSON.parse(historyRaw);
 
       return {

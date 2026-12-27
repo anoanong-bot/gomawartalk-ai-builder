@@ -702,6 +702,14 @@ function makeSampleCampaign(title, brand, ownerName) {
     kakao_account: { name: '박스타터', phone_number: '+82 10-5555-7777', profile: { nickname: '스타터닉' } }
   };
   sb3.post({ action: 'verifyUserAndQuota', accessToken: 'TOK_ST_TEST', channelName: '스타터샵', plan: 'Starter' });
+  const stToken = sb3.box.signUserToken_('K_ST_ONLY', '박스타터', '01055557777', '스타터닉');
+  sb3.post({
+    action: 'submit_campaign',
+    userToken: stToken,
+    channelName: '스타터샵',
+    plan: 'Starter',
+    payload: { partner_info: { channel_name: '스타터샵', owner_name: '박스타터', phone: '01055557777', kakao_user_id: 'K_ST_ONLY' }, meta: { brand_name: '스타터샵' } }
+  });
   let stRow = -1;
   const cRowsSt = sb3.sheetData['파트너캠페인관제탑'];
   for (let r = 4; r < cRowsSt.length; r++) {

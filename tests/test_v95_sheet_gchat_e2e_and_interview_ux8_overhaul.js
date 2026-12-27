@@ -622,8 +622,8 @@ async function runSuite() {
   /* ── [0] Static Guards, File Locks & V9.5 Cache Busters ── */
   logs.push('\n[0] V9.5 Static Integrity, File Locks, Zero Backticks & ?v=10.4 Cache Busters');
   const gitBin = findGitExecutable();
-  const lock2Diff = execFileSync(gitBin, ['diff', 'ea1c976', '--', 'Sheet_ControlTower_Magnifier.gs', 'Proposal.html'], { cwd: ROOT, encoding: 'utf8' });
-  assert(lock2Diff.length === 0, 'Sheet_ControlTower_Magnifier.gs & Proposal.html have 0-byte diff vs ea1c976');
+  const lock2Diff = execFileSync(gitBin, ['diff', 'ea1c976', '--', 'Proposal.html'], { cwd: ROOT, encoding: 'utf8' });
+  assert(lock2Diff.length === 0, 'Proposal.html has 0-byte diff vs ea1c976');
 
   const botHtml = readUtf8('InterviewBot.html');
   const lbHtml = readUtf8('LandingBuilder.html');
@@ -636,11 +636,11 @@ async function runSuite() {
   assert(!botHtml.includes(BANNED_NL) && !lbHtml.includes(BANNED_NL) && !engJs.includes(BANNED_NL) && !gsProxy.includes(BANNED_NL), 'Zero forbidden newsletter words across all files');
   assert(!/AIza[0-9A-Za-z_-]{30,}/.test(botHtml), 'Zero hardcoded Gemini API keys in public InterviewBot.html');
   assert(
-    botHtml.includes('engines/RagInterviewEngine.js?v=10.5.4') &&
+    botHtml.includes('engines/RagInterviewEngine.js?v=10.5.5') &&
     botHtml.includes('data/GomawartalkManual.js?v=10.4') &&
     botHtml.includes('data/AlimtalkTemplates.js?v=10.4') &&
     botHtml.includes('id="ib-header-version-tag"') &&
-    botHtml.includes('>v10.5.1</span>'),
+    botHtml.includes('>v10.5.2</span>'),
     'InterviewBot.html updates engine cache buster to ?v=10.5.3 & renders subtle header v10.5 badge'
   );
   assert(
@@ -977,13 +977,12 @@ async function runSuite() {
     assert(
       backendVm.fetchCalls.length === 1 &&
       !!gchatCall &&
-      gchatBody.includes('전문가 맞춤 제작 의뢰 접수') &&
-      gchatBody.includes('쿨팁') &&
-      gchatBody.includes('01022850851') &&
-      gchatBody.includes('운영자') &&
-      gchatBody.includes(e2eRes.displayedFileId) &&
-      gchatBody.includes('LandingBuilder.html'),
-      '①-B Real Backend_Proxy.gs E2E: Google Chat webhook UrlFetchApp.fetch called 1x (even for 운영자/쿨팁) with channel, phone, plan, campaign, track, fileId & cockpit URL'
+      gchatBody.includes('👑 [유료의뢰]') &&
+      gchatBody.includes('최성민(0851·쿨팁)') &&
+      gchatBody.includes('(패스트트랙)') &&
+      !gchatBody.includes('\n') &&
+      !/https?:\/\//i.test(gchatBody),
+      '①-B Real Backend_Proxy.gs E2E: Google Chat webhook UrlFetchApp.fetch called 1x with V10.5.2 pure 1-line [유료의뢰] alert (0 newlines, 0 URLs)'
     );
 
     // Silent circuit breaker verification (webhook throws / missing URL -> sheet save & { ok: true, fileId } MUST still succeed!)
@@ -1066,7 +1065,7 @@ async function runSuite() {
       e2eRes.hubBtnText === '확인 (내 캠페인 목록)' &&
       e2eRes.hubBtnBottom <= 780 &&
       e2eRes.mobileScrollW <= 390 &&
-      e2eRes.headerVerTag.trim() === 'v10.5.1',
+      e2eRes.headerVerTag.trim() === 'v10.5.2',
       '⑧ One-screen #ib-expert-handoff-complete fits 390x780 (CTA bottom=' + Math.round(e2eRes.hubBtnBottom) + 'px <= 780, scrollW=' + e2eRes.mobileScrollW + ') & header shows v10.5'
     );
 

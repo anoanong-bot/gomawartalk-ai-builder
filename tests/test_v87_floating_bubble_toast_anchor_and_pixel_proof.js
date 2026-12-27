@@ -362,7 +362,7 @@ async function waitForCondition(cdp, expr, timeoutMs) {
   logs.push('\n[0] Static Integrity, Locked 3 Files (vs b0ecc96), Forbidden Words, API Key, V8.7 Badge & Syntax');
   let lockedDiff = '';
   try {
-    lockedDiff = (execFileSync(gitExe, ['diff', 'b0ecc96', 'ea1c976', '--', 'Backend_Proxy.gs'], { cwd: ROOT, encoding: 'utf8' }) + execFileSync(gitExe, ['diff', 'b0ecc96', '--', 'Sheet_ControlTower_Magnifier.gs', 'Proposal.html'], { cwd: ROOT, encoding: 'utf8' }));
+    lockedDiff = (execFileSync(gitExe, ['diff', 'b0ecc96', 'ea1c976', '--', 'Backend_Proxy.gs'], { cwd: ROOT, encoding: 'utf8' }) + execFileSync(gitExe, ['diff', 'b0ecc96', '--', 'Proposal.html'], { cwd: ROOT, encoding: 'utf8' }));
   } catch (e) {
     lockedDiff = 'GIT_ERR:' + e.message;
   }

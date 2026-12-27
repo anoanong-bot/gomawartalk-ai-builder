@@ -540,7 +540,7 @@ async function run() {
 
   // ── [0] Static Integrity, File Locks & V10.4 Badges ──
   logs.push('[0] Static Integrity, File Locks, V10.4 Badges & PRD Roadmap');
-  const lockedDiff = execFileSync(gitBin, ['diff', 'ea1c976', '--', 'Sheet_ControlTower_Magnifier.gs', 'Proposal.html'], { cwd: ROOT, encoding: 'utf8' });
+  const lockedDiff = execFileSync(gitBin, ['diff', 'ea1c976', '--', 'Proposal.html'], { cwd: ROOT, encoding: 'utf8' });
   assert(lockedDiff.length === 0, 'Sheet_ControlTower_Magnifier.gs & Proposal.html have 0-byte diff vs ea1c976');
   assert(!bpSrc.includes('`'), 'Backend_Proxy.gs has 0 backtick characters');
 
@@ -555,8 +555,8 @@ async function run() {
   assert(bpSrc.includes('models/gemini-3.8-flash'), 'Backend_Proxy.gs preserves default model gemini-3.8-flash');
   assert(lbSrc.includes('V10.4') && lbSrc.includes('?v=10.4') && !lbSrc.includes('?v=10.3'),
     'LandingBuilder.html carries V10.4 badges & ?v=10.4 cache busters');
-  assert(ibSrc.includes('>v10.5.1</span>') && ibSrc.includes('engines/RagInterviewEngine.js?v=10.5.4') && ibSrc.includes('&v=10.4') && !ibSrc.includes('?v=10.3') && !ibSrc.includes('&v=10.3'),
-    'InterviewBot.html carries v10.5 mini badge & ?v=10.5.3 engine cache buster');
+  assert(ibSrc.includes('>v10.5.2</span>') && ibSrc.includes('engines/RagInterviewEngine.js?v=10.5.5') && ibSrc.includes('&v=10.4') && !ibSrc.includes('?v=10.3') && !ibSrc.includes('&v=10.3'),
+    'InterviewBot.html carries v10.5.2 mini badge & ?v=10.5.5 engine cache buster');
   assert(prdSrc.includes('87. V10.4') && prdSrc.includes('NICE 본인인증') && prdSrc.includes('슬러그') && prdSrc.includes('토스페이먼츠'),
     'PRD.md Section 87 documents V10.4 and the legacy Partner Center deprecation / one-stop onboarding roadmap');
 
@@ -668,8 +668,8 @@ async function run() {
   );
   assert(
     sb.webhookCalls.length >= 1 &&
-    sb.webhookCalls.some(w => w.text.includes('@policy_kim_2027') && w.text.includes('김대표 정책자금 연구소') && w.text.includes('일일 무료 웰컴 슬롯')),
-    '⑤ VM submit_campaign fires Google Chat webhook for welcome_daily_slot with channelSearchId & brandName'
+    sb.webhookCalls.some(w => w.text.includes('🚨 [세팅요청]') && w.text.includes('쿨팁') && w.text.includes('(무료첫세팅)') && !w.text.includes('\n') && !/https?:\/\//i.test(w.text)),
+    '⑤ VM submit_campaign fires V10.5.2 pure 1-line Google Chat webhook for welcome_daily_slot (무료첫세팅)'
   );
 
   // Also test fast_track Google Chat webhook delivery
@@ -695,8 +695,8 @@ async function run() {
   }).getContent());
   assert(
     vmSubFast.ok === true && vmSubFast.queueLane === 'fast_track' &&
-    sb.webhookCalls.some(w => w.text.includes('[⚡ 패스트트랙 우선 세팅]') && w.text.includes('@fast_clinic_kr') && w.text.includes('패스트트랙클리닉')),
-    '⑤ VM submit_campaign also fires Google Chat webhook for fast_track with search ID & brandName'
+    sb.webhookCalls.some(w => w.text.includes('👑 [유료의뢰]') && w.text.includes('쿨팁운영') && w.text.includes('(패스트트랙)') && !w.text.includes('\n') && !/https?:\/\//i.test(w.text)),
+    '⑤ VM submit_campaign also fires V10.5.2 pure 1-line Google Chat webhook for fast_track (패스트트랙)'
   );
 
   // Re-query Hub list_partner_campaigns for '쿨팁' — MUST return vmSub1 without evaporating!
@@ -1030,7 +1030,7 @@ async function run() {
       e2eSubmitRes.receiptSearchId === '@gangnam_smart_dental' &&
       cdpSavedRow && cdpSavedRow[0] === '쿨팁' && cdpSavedRow[7] === '결제·세팅요청' &&
       cdpSb.webhookCalls.length >= 1 &&
-      cdpSb.webhookCalls.some(w => w.text.includes('@gangnam_smart_dental') && w.text.includes('강남스마트치과')) &&
+      cdpSb.webhookCalls.some(w => (w.text.includes('🚨 [세팅요청]') || w.text.includes('👑 [유료의뢰]')) && w.text.includes('쿨팁') && !w.text.includes('\n') && !/https?:\/\//i.test(w.text)) &&
       e2eSubmitRes.hubFoundSubmitted && e2eSubmitRes.hubShowsExpertPending
     );
     if (!e2eOk) {

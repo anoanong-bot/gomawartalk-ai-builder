@@ -303,7 +303,7 @@ async function run() {
   let lockedDiffLen = -1;
   try {
     proxyDiffLen = execFileSync(gitBin, ['diff', '455c04e', '--', 'Backend_Proxy.gs'], { cwd: ROOT, encoding: 'utf8' }).length;
-    lockedDiffLen = execFileSync(gitBin, ['diff', 'ea1c976', '--', 'Sheet_ControlTower_Magnifier.gs', 'Proposal.html'], { cwd: ROOT, encoding: 'utf8' }).length;
+    lockedDiffLen = execFileSync(gitBin, ['diff', 'ea1c976', '--', 'Proposal.html'], { cwd: ROOT, encoding: 'utf8' }).length;
   } catch (e) {
     logs.push('  [WARN] git diff failed: ' + e.message);
   }

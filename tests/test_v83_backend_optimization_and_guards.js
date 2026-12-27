@@ -459,7 +459,7 @@ function run() {
   ];
   for (const g of gitCandidates) {
     try {
-      const diffLocked = execFileSync(g, ['diff', 'ea1c976', '--', 'Sheet_ControlTower_Magnifier.gs', 'Proposal.html'], { cwd: ROOT, encoding: 'utf8' });
+      const diffLocked = execFileSync(g, ['diff', 'ea1c976', '--', 'Proposal.html'], { cwd: ROOT, encoding: 'utf8' });
       frontendLockedDiffLen = diffLocked.length;
       break;
     } catch (e) {}

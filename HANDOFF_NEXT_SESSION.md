@@ -1,21 +1,22 @@
-# Handoff — V10.5.1 Dead Code Purge (-6,968 Net Lines), 4-Entry Unified V10.5 Pipeline & Non-Overlapping Mobile Header Completed (2026-12-27)
+# Handoff — V10.5.2 Hub Multi-Account Isolation & Newest-First Sorting, Control Tower 2-Tab Split (Active Queue vs Member Ledger) & Pure 1-Line Mobile Google Chat Alerts Completed (2026-12-27)
 
 ## [완료된 기능]
-- **고마워톡 V10.5.1 근본 리팩토링 & 핫픽스 완료 (4개 파일 0바이트 무변경 잠금: `Sheet_ControlTower_Magnifier.gs`·`Proposal.html` vs `ea1c976` 0B, `LandingBuilder.html`·`Backend_Proxy.gs` vs `4109017` 0B · 완성본 미러 뷰 `#stage-self-edit`/`?p=<fileId>&review=1` 및 `#stage-hub` 무변형 · 금지어/공개 API 키 0건 · `gemini-3.8-flash` 유지):**
-  1. **폐기된 레거시 인터뷰 UI·CSS·JS 실제 삭제 (`InterviewBot.html` 순감소 `-6,968줄`):**
-     - `git diff --numstat 4109017 -- InterviewBot.html`: `+1,938 / -8,906` (**실제 6,968줄 순감소**, `40,951줄 → 33,983줄`).
-     - 구형 브레인덤프 말풍선 렌더러(`runBrainDumpAnalysis`, `'3대 핵심 방향'`, `#btn-phase-a-confirm` `'이 방향으로 고마워톡 내용 채우기 →'`, `buildPhaseASummaryCardHtml`, `renderBottomSheetPhaseAConfirm`, `buildQuickRepliesHtml`) 및 전용 CSS 완전 삭제.
-     - 폐기된 Stage 2~5, Phase B Q1~Q5, Quick Mode, 4컷 인트로(`#stage-intro`, `#stage-mode`, `#stage-quick`, `#stage-2..5`, `#phase-bridge-overlay`), 구형 HITL 탭 컨트롤, V10.4 가로 스와이프 덱(`.ib-swipe-deck-*`) CSS, `renderStep2MicroStep` 호환 래퍼 실제 삭제 (우회 플래그·숨김 더미 DOM 0건, 인라인 JS `new Function` 문법 통과 & 미참조 데드 핸들러 0건).
-  2. **4대 캠페인 시작 진입점 단일 함수(`enterV105UnifiedStep1`) 통폐합 (`InterviewBot.html`, `engines/RagInterviewEngine.js`):**
-     - ① **URL 입력**(`runV90ReferenceLinkScan`), ② **1~2줄 직접 텍스트 입력**(`handleV105InitialCampaignInput`), ③ **초기 화면 `'💡 예시 보기'` 선택**, ④ **`'📋 업종 목록에서 고르기'` 선택**(`proceedFromSectorToV105Step1`) 전 경로가 `CONSULT.summarizeScannedReference` 정규화를 거쳐 단일 `enterV105UnifiedStep1` ➔ 풀폭 포커스 카드 Step 1(`358px >= 345px`, `scrollTop = 0`, 구형 말풍선 0건) ➔ Step 2~4 ➔ 분기 전략 설계도(유료는 Step 5)로만 흐르도록 일원화.
-     - `openPhaseABrainStage(true)` 호출 시 `ST.phaseAHasSubmitted`, `ST.v90`, 포커스 모드를 깨끗이 초기화하여 반복 캠페인 시작 시에도 초기 진입 헬퍼가 정상 표시되도록 보강.
-  3. **모바일(`390×780`)·PC(`1280×800`) 상단 헤더 & 운영자 시선 토글 비겹침 구조 정리 (`InterviewBot.html`):**
-     - `#ib-operator-view-toggle`(`👀 가망고객 화면 | 👑 유료회원 화면`)을 `.app-header-top`에서 분리해 상단 헤더 바로 아래 전용 슬림 서브 바 `#ib-operator-view-subbar`(운영자 로그인 시에만 노출)로 배치.
-     - `390×780` 및 `1280×800`에서 `← 처음으로`, `새 캠페인 만들기`, `v10.5.1` 배지, `✕`, `#ib-operator-view-toggle` 간 바운딩 박스 교차 면적 **`0px`** · 가로 넘침 **`0px`** 실측 완료.
-  4. **배지(`v10.5.1`) · 엔진 쿼리(`?v=10.5.4`) · 신규 검증 스위트(`test_v105_4`) · 전 48개 스위트 48 PASS / 0 FAIL:**
-     - `InterviewBot.html` 미니 배지 `v10.5.1`, 엔진 쿼리 `engines/RagInterviewEngine.js?v=10.5.4` 갱신, `PRD.md` Section 91 동기화.
-     - 신규 `tests/test_v105_4_dead_code_purge_unified_funnel_and_header.js` **25/25 PASS** + 구형 인터뷰 진입 호출 현행화 ➔ `test_v54`~`test_v105_4` 전 **48개 스위트 48 PASS / 0 FAIL** 달성.
+- **고마워톡 V10.5.2 운영 정합성 시공 완료 (2개 프론트 파일 0바이트 무변경 잠금: `Proposal.html` vs `ea1c976` 0B, `LandingBuilder.html` vs `6d766b7` 0B · `.gs` 파일 백틱 0건 · 금지어/공개 API 키 0건 · `gemini-3.8-flash` 및 세팅 완료 미러 뷰 `?p=<fileId>&review=1` 무결성 유지):**
+  1. **`내 캠페인 함`(`#stage-hub`) 동명이인 다계정 완벽 격리 & 무조건 최신순(최상단) 정렬 (`InterviewBot.html`, `Backend_Proxy.gs`, `engines/RagInterviewEngine.js`):**
+     - 모든 로컬 초안·접수 캐시·비주얼 캐시·서버 캠페인 목록 응답에 `ownerKakaoId`와 `ownerPhoneDigits` 필수 기록, 성함(`userName`)·브랜드명 단독 매칭 전면 금지(`doesHubItemBelongToAccount`, `canPartnerAccessCampaignRecord_`).
+     - `localStorage` 키를 `acctScope = kakaoId || phoneDigits`로 물리 분리(`gmt_hub_drafts_<acctScope>`, `gmt_hub_submits_<acctScope>`, `gmt_hub_visuals_<acctScope>`), 로그인(`unlockPartnerApp`) 및 `다른 계정으로 전환`(`switchPartnerAccount`) 시 구형 공용 캐시 즉시 정리.
+     - 모든 항목(설계 완료 대기 초안 포함)에 숫자형 `createdAtMs`/`updatedAtMs`/`sortTsMs` 및 `YYYY.MM.DD`(`설계 YYYY.MM.DD` / `접수 YYYY.MM.DD`) 날짜 표기 부여, `fileId`·`clientDraftId` 중복 제거 후 `b.sortTsMs - a.sortTsMs` 내림차순 강제 정렬.
+  2. **관제탑 스프레드시트 2탭 역할 분리 — `파트너캠페인관제탑`(현재 작업중 전용) vs `회원·리드원장` (`Backend_Proxy.gs`, `Sheet_ControlTower_Magnifier.gs`, `InterviewBot.html`):**
+     - `회원·리드원장` 보조 탭 자동 생성(`ensureMemberLedgerSheet_`), 최초·재방문 로그인(`verifyUserAndQuota`) 시 메인 탭에 `LOGIN` 행을 추가하지 않고 원장에만 upsert하며 원장-관제탑 양방향 플랜 동기화 및 PRO 채널 합류 역할 자동 매핑 지원.
+     - 전략 설계도(`#stage-blueprint`) 도달 시 `sync_blueprint_lead` 액션으로 드라이브 초안 JSON 저장 및 `회원·리드원장`(`설계완료(신청대기)`, `설계초안목록JSON`) 기록 — 메인 탭 행 추가 0건 · 일일 무료 슬롯/월 횟수 차감 0건 · 타 기기 로그인 시 `list_partner_campaigns` / `get_partner_campaigns` 자동 복원.
+     - `파트너캠페인관제탑` 메인 탭 활성 작업 상태(`결제·세팅요청`, `수정요청`, `시안수정요청`, `미확인`)만 집중 노출(`enforceActiveWorkQueueView_`): 세팅 완료 등 비활성 전환 시(`update_campaign_status`, `handleSaveCockpitFinal_`, `Sheet_ControlTower_Magnifier.gs` `onMagnifierSheetEdit`) 즉시 `hideRows` 자동 숨김 + `회원·리드원장` 동기화(허브·미러 뷰 조회 100% 보존), 상단 메뉴 `🧹 작업중만 보기 (완료·비작업 숨김)` & `👁️ 완료 내역 포함 전체 보기` 2종 추가.
+  3. **모바일 구글챗 순수 1줄 알림 전면 개편 (`Backend_Proxy.gs`, `InterviewBot.html`):**
+     - 줄바꿈(`\n`) 0건 · URL(`http://`, `https://`) 0건 단일 행 포맷(`sanitizeSingleLineGChatMessage_`) 및 `이름(뒷4자리·채널명)` / 무채널 `이름(뒷4자리)` 표기 통일 + ScriptProperties 멱등 중복 차단(`claimGChatAlertOnce_`).
+     - 5대 시점(6종) 1:1 발송: `👋 [첫방문]`, `👀 [설계완료]`, `🚨 [세팅요청] (무료첫세팅)`, `👑 [유료의뢰] (패스트트랙)`, `📸 [사진등록] (사진 N장)`, `✏️ [수정요청]`.
+  4. **배지(`v10.5.2`) · 엔진 쿼리(`?v=10.5.5`) · 신규 실측 테스트(`test_v105_5`) · 전 49개 스위트 49 PASS / 0 FAIL:**
+     - `InterviewBot.html` 미니 배지 `v10.5.2`, 엔진 쿼리 `engines/RagInterviewEngine.js?v=10.5.5` 갱신, `PRD.md` Section 92 동기화.
+     - 신규 `tests/test_v105_5_hub_isolation_active_queue_ledger_and_1line_gchat.js` **58/58 PASS** + 기존 스위트 V10.5.2 규격 정합화 ➔ `test_v54`~`test_v105_5` 전 **49개 스위트 49 PASS / 0 FAIL** 달성.
 
 ## [다음 세션 체크리스트]
-- [ ] **Apps Script `Backend_Proxy.gs` 배포 업데이트 & GitHub `Push origin` 배포:** `Backend_Proxy.gs`(V10.5-3 멱등성·비주얼 병합) 실서버 Apps Script 웹앱 새 버전 배포 및 V10.5.1 `InterviewBot.html`·`engines/RagInterviewEngine.js` GitHub Pages 반영 후, 실서버 모바일(`390×780`)·PC(`1280×800`)에서 4대 진입점 단일 흐름(URL·직접 1~2줄·예시·업종)·헤더 비겹침·제출 속도 최종 스모크 검수.
+- [ ] **Apps Script `Backend_Proxy.gs` & `Sheet_ControlTower_Magnifier.gs` 실서버 배포 업데이트 + GitHub `Push origin` 배포:** `Backend_Proxy.gs` 웹앱 새 버전 배포 및 시트 바인딩 `Sheet_ControlTower_Magnifier.gs` 반영 후, 실서버 스프레드시트에서 `🧹 작업중만 보기 (완료·비작업 숨김)` 1회 실행(기존 `LOGIN` 행 `회원·리드원장` 자동 이관 및 완료 행 숨김) + 다계정(`01022850851` `쿨팁` ↔ `01032590851` `QR 마스터`) 허브 격리·최신순 정렬·순수 1줄 구글챗 알림 최종 스모크 검수.
 - [ ] **차기 로드맵 착수 (`PRD.md` Section 87):** 레거시 파트너센터 폐지 및 `InterviewBot.html` 원스톱 온보딩 통합(NICE 본인인증 일원화, 전용 URL 슬러그 실시간 등록, 토스페이먼츠 실결제·정기구독 일원화).

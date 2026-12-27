@@ -11,7 +11,7 @@
 <!-- 고마워톡 로컬 지식 카트리지 & 5단계 컨설턴트 인터뷰 엔진 (file:// 더블클릭 100% 호환) -->
 <script src="data/GomawartalkManual.js?v=10.4"></script>
 <script src="data/AlimtalkTemplates.js?v=10.4"></script>
-<script src="engines/RagInterviewEngine.js?v=10.5.4"></script>
+<script src="engines/RagInterviewEngine.js?v=10.5.5"></script>
 
 <style>
 :root {
@@ -13609,7 +13609,7 @@ html.flag-hide-intro #auth-gate.is-intro-staging .auth-actions {
         <button type="button" class="btn-header-back is-placeholder" id="btn-header-back" aria-label="처음으로 돌아가기">← 처음으로</button>
         <div class="hdr-title-wrap">
           <div class="hdr-unified-title" id="hdr-unified-title">고마워톡</div>
-          <span class="hdr-ver-tag" id="ib-header-version-tag" aria-label="버전 10.5.1">v10.5.1</span>
+          <span class="hdr-ver-tag" id="ib-header-version-tag" aria-label="버전 10.5.2">v10.5.2</span>
         </div>
         <div class="header-btns">
           <button type="button" class="hbtn" id="btn-top-ai-cfg" hidden>🔑 AI</button>
@@ -17155,6 +17155,7 @@ function checkKakaoAuthCallbackOnLoad() {
 }
 
 function unlockPartnerApp(partnerInfo, token, isAdminBypass, quotaInfo) {
+  const prevAcctScope = (typeof getCurrentAccountIdentity === 'function') ? getCurrentAccountIdentity().scope : '';
   ST.verified = true;
   ST.isAdminBypass = !!isAdminBypass;
   ST.partnerToken = token || '';
@@ -17166,21 +17167,46 @@ function unlockPartnerApp(partnerInfo, token, isAdminBypass, quotaInfo) {
   ST.quota = Object.assign({}, ST.quota, q, { tier: normalizeTier(q.tier) });
 
   const cleanBiz = String(partnerInfo.businessName || '').trim();
+  const nextNormPhone = normalizeKakaoPhone(partnerInfo.phone || '01000000000');
+  const nextKakaoId = String(partnerInfo.kakao_user_id || ST.user.kakao_user_id || '').trim();
   ST.partnerInfo = {
     businessName: (cleanBiz && !/(?:\uB300\uD45C\uB2D8|\uC0AC\uC7A5\uB2D8|\uD30C\uD2B8\uB108\uB2D8)\s*$/.test(cleanBiz)) ? cleanBiz : '',
     ownerName: partnerInfo.ownerName || '',
     kakaoNickname: partnerInfo.kakaoNickname || ST.user.kakaoNickname || '',
     role: partnerInfo.role || ST.user.role || (ST.quota && ST.quota.role) || '마스터',
-    phone: normalizeKakaoPhone(partnerInfo.phone || '01000000000'),
+    phone: nextNormPhone,
     email: partnerInfo.email || '',
-    kakao_user_id: partnerInfo.kakao_user_id || ST.user.kakao_user_id || '',
+    kakao_user_id: nextKakaoId,
     tier: ST.quota.tier
   };
-  if (!ST.user.kakao_user_id && ST.partnerInfo.kakao_user_id) {
-    ST.user.kakao_user_id = ST.partnerInfo.kakao_user_id;
+  if (nextKakaoId) {
+    ST.user.kakao_user_id = nextKakaoId;
   }
-  if (!ST.user.channelName && ST.partnerInfo.businessName) {
+  if (nextNormPhone && nextNormPhone !== '01000000000') {
+    ST.user.phone = nextNormPhone;
+  }
+  if (partnerInfo.ownerName && !ST.user.name) {
+    ST.user.name = partnerInfo.ownerName;
+  }
+  if (ST.partnerInfo.businessName) {
     ST.user.channelName = ST.partnerInfo.businessName;
+  } else if (prevAcctScope && prevAcctScope !== ((typeof getCurrentAccountIdentity === 'function') ? getCurrentAccountIdentity().scope : '')) {
+    ST.user.channelName = '';
+  }
+
+  // [V10.5.2] 계정 전환·로그인 시 구형 공용 캐시 정리 및 타 계정 메모리 캠페인 즉시 격리
+  if (typeof getCurrentAccountIdentity === 'function' && typeof purgeLegacyAndMismatchedLocalCaches === 'function') {
+    const nextAcct = getCurrentAccountIdentity();
+    if (prevAcctScope && nextAcct.scope && prevAcctScope !== nextAcct.scope) {
+      ST.hub.campaigns = [];
+      ST.hub.loadedOnce = false;
+      ST.v105VisualSlots = { brand_logo: null, hero_cover: null, field_case: null, profile_photo: null };
+      ST.activeBlueprintDraftId = '';
+      ST.activeClientDraftId = '';
+      ST.brandName = '';
+      ST.syncedBlueprintDraftIds = {};
+    }
+    purgeLegacyAndMismatchedLocalCaches(nextAcct);
   }
 
   renderQuotaBadge();
@@ -20003,9 +20029,80 @@ async function fetchPartnerCampaignHub(opts) {
   }
 }
 
+function formatKstDateYmdDots(tsMs) {
+  const ms = Number(tsMs);
+  if (!Number.isFinite(ms) || ms <= 0) return '';
+  const d = new Date(ms + 9 * 3600 * 1000);
+  const yyyy = String(d.getUTCFullYear());
+  const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
+  const dd = String(d.getUTCDate()).padStart(2, '0');
+  return yyyy + '.' + mm + '.' + dd;
+}
+
+function parseHubTimestampMs(raw) {
+  if (raw === null || raw === undefined || raw === '') return 0;
+  if (typeof raw === 'number') return (Number.isFinite(raw) && raw > 0) ? raw : 0;
+  if (raw instanceof Date) {
+    const t = raw.getTime();
+    return (Number.isFinite(t) && t > 0) ? t : 0;
+  }
+  const s = String(raw).trim();
+  if (!s) return 0;
+  if (/^\d{10,15}$/.test(s)) {
+    const n = Number(s);
+    return (Number.isFinite(n) && n > 0) ? n : 0;
+  }
+  if (PartnerEditHelper && typeof PartnerEditHelper.parseKstTimestampMs === 'function') {
+    const p = PartnerEditHelper.parseKstTimestampMs(s);
+    if (Number.isFinite(p) && p > 0) return p;
+  }
+  const isoTry = new Date(s).getTime();
+  if (Number.isFinite(isoTry) && isoTry > 0) return isoTry;
+  const m = s.match(/^(\d{4})[-\/\.]\s*(\d{1,2})[-\/\.]\s*(\d{1,2})(?:[T\s]+(\d{1,2}):(\d{1,2})(?::(\d{1,2}))?)?/);
+  if (m) {
+    const utcMs = Date.UTC(
+      parseInt(m[1], 10),
+      parseInt(m[2], 10) - 1,
+      parseInt(m[3], 10),
+      m[4] ? parseInt(m[4], 10) : 0,
+      m[5] ? parseInt(m[5], 10) : 0,
+      m[6] ? parseInt(m[6], 10) : 0
+    ) - (9 * 3600 * 1000);
+    return (Number.isFinite(utcMs) && utcMs > 0) ? utcMs : 0;
+  }
+  return 0;
+}
+
+function resolveHubItemSortTsMs(item) {
+  if (!item || typeof item !== 'object') return 0;
+  const cands = [
+    parseHubTimestampMs(item.sortTsMs),
+    parseHubTimestampMs(item.updatedAtMs),
+    parseHubTimestampMs(item.updatedAt),
+    parseHubTimestampMs(item.cloudSavedAt),
+    parseHubTimestampMs(item.createdAtMs),
+    parseHubTimestampMs(item.createdAt),
+    parseHubTimestampMs(item.originalCreatedAt),
+    parseHubTimestampMs(item.completedAtMs),
+    parseHubTimestampMs(item.completedAt)
+  ];
+  let best = 0;
+  for (let i = 0; i < cands.length; i++) {
+    if (cands[i] > best) best = cands[i];
+  }
+  return best;
+}
+
 function formatHubDateDots(raw) {
-  const s = String(raw || '').trim();
+  if (raw === null || raw === undefined || raw === '') return '';
+  if (typeof raw === 'number') return formatKstDateYmdDots(raw);
+  const s = String(raw).trim();
   if (!s) return '';
+  if (/^\d{10,15}$/.test(s)) return formatKstDateYmdDots(Number(s));
+  if (/^\d{4}-\d{2}-\d{2}T/.test(s)) {
+    const ms = new Date(s).getTime();
+    if (Number.isFinite(ms) && ms > 0) return formatKstDateYmdDots(ms);
+  }
   const m = s.match(/^(\d{4})[-\/\.]\s*(\d{1,2})[-\/\.]\s*(\d{1,2})/);
   if (m) {
     const mm = String(m[2]).padStart(2, '0');
@@ -20087,11 +20184,15 @@ function buildHubAccordionRowHtml(c, isProTeam) {
   const isOpen = !!(ST.hub.expandedIds && ST.hub.expandedIds[fid]);
   const policy = c.revisionPolicy || (PartnerEditHelper ? PartnerEditHelper.evaluateRevisionPolicy(c) : null);
   const statusLine = formatHubRowStatusLine(c, policy);
-  const createdDot = formatHubDateDots(c.originalCreatedAt || c.createdAt || '');
-  const updatedDot = formatHubDateDots(c.cloudSavedAt || c.updatedAt || c.createdAt || '');
-  const completedDot = formatHubDateDots(c.completedAt || '');
+  const isBlueprintPending = String(c.handoff_status || (c.meta && c.meta.handoff_status) || '').trim() === 'blueprint_pending' || String(c.settingStatus || '').trim() === '전략설계완료';
+  const sortTsMs = resolveHubItemSortTsMs(c) || Date.now();
+  const createdDot = formatHubDateDots(c.originalCreatedAt || c.createdAt || c.createdAtMs || c.updatedAt || c.updatedAtMs || sortTsMs) || formatKstDateYmdDots(sortTsMs);
+  const updatedDot = formatHubDateDots(c.cloudSavedAt || c.updatedAt || c.updatedAtMs || c.createdAt || c.createdAtMs || sortTsMs) || createdDot;
+  const completedDot = formatHubDateDots(c.completedAt || c.completedAtMs || '');
+  const datePrefix = isBlueprintPending ? '설계 ' : '접수 ';
+  const primaryDateLabel = createdDot ? (datePrefix + createdDot) : '';
   const metaParts = [];
-  if (createdDot) metaParts.push('접수 ' + createdDot);
+  if (primaryDateLabel) metaParts.push(primaryDateLabel);
   if (updatedDot && updatedDot !== createdDot) metaParts.push('최근반영 ' + updatedDot);
   else if (c.cloudSavedAt && updatedDot) metaParts.push('최근반영 ' + updatedDot);
   if (completedDot) metaParts.push('완료 ' + completedDot);
@@ -20114,7 +20215,6 @@ function buildHubAccordionRowHtml(c, isProTeam) {
     metaParts.push('확정 ' + (confRole ? (confRole + ' ') : '') + confName);
   }
 
-  const isBlueprintPending = String(c.handoff_status || (c.meta && c.meta.handoff_status) || '').trim() === 'blueprint_pending' || String(c.settingStatus || '').trim() === '전략설계완료';
   const isExpertPending = !isBlueprintPending && (String(c.handoff_status || (c.meta && c.meta.handoff_status) || '').trim() === 'expert_pending' || String(c.settingStatus || '').trim() === '전문가세팅중');
   const isSettingRequested = !isBlueprintPending && String(c.settingStatus || '').trim() === '결제·세팅요청';
   const visualCount = Math.max(0, Number(c.visualAssetCount || (c.meta && c.meta.visual_asset_count) || 0) || 0);
@@ -20124,11 +20224,11 @@ function buildHubAccordionRowHtml(c, isProTeam) {
     ? ('<button type="button" class="btn-hub-manage-visuals" data-hub-manage-visuals="' + esc(fid) + '">' + visualBtnPrefix + (visualCount > 0 ? ('로고·사진 변경 (' + visualCount + ')') : '로고·사진 등록') + '</button>')
     : '';
 
-  return '<article class="hub-row' + (isOpen ? ' is-open' : '') + (isExpertPending ? ' is-expert-pending' : '') + (isBlueprintPending ? ' is-blueprint-pending' : '') + '" data-hub-file="' + esc(fid) + '" data-handoff-status="' + esc(isBlueprintPending ? 'blueprint_pending' : (isExpertPending ? 'expert_pending' : (c.handoff_status || ''))) + '">' +
+  return '<article class="hub-row' + (isOpen ? ' is-open' : '') + (isExpertPending ? ' is-expert-pending' : '') + (isBlueprintPending ? ' is-blueprint-pending' : '') + '" data-hub-file="' + esc(fid) + '" data-sort-ts="' + esc(String(sortTsMs)) + '" data-handoff-status="' + esc(isBlueprintPending ? 'blueprint_pending' : (isExpertPending ? 'expert_pending' : (c.handoff_status || ''))) + '">' +
     '<button type="button" class="hub-row-trigger" data-hub-toggle="' + esc(fid) + '" aria-expanded="' + (isOpen ? 'true' : 'false') + '">' +
       '<div class="hub-row-main">' +
         '<div class="hub-row-title">' + esc(c.title || c.channelName || '캠페인') + '</div>' +
-        '<div class="hub-row-status">' + esc(statusLine) + '</div>' +
+        '<div class="hub-row-status">' + esc(statusLine) + (primaryDateLabel ? (' · <span class="hub-row-date">' + esc(primaryDateLabel) + '</span>') : '') + '</div>' +
       '</div>' +
       '<span class="hub-row-chev" aria-hidden="true">' +
         '<svg viewBox="0 0 16 16" width="16" height="16"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
@@ -20547,6 +20647,16 @@ async function switchPartnerAccount() {
   } catch (eKakao) {}
 
   clearCachedKakaoAndLocalAuthSessions();
+  if (typeof purgeLegacyAndMismatchedLocalCaches === 'function') {
+    purgeLegacyAndMismatchedLocalCaches({ kakaoId: '', phoneDigits: '', scope: '', storageScope: '' });
+  }
+  ST.user = { kakao_user_id: '', name: '', kakaoNickname: '', phone: '', email: '', channelName: '', role: '마스터' };
+  ST.partnerInfo = { businessName: '', ownerName: '', kakaoNickname: '', role: '마스터', phone: '', email: '', kakao_user_id: '', tier: '가망고객' };
+  ST.brandName = '';
+  ST.activeBlueprintDraftId = '';
+  ST.activeClientDraftId = '';
+  ST.syncedBlueprintDraftIds = {};
+  ST.v105VisualSlots = { brand_logo: null, hero_cover: null, field_case: null, profile_photo: null };
   ST.hub = {
     campaigns: [],
     total: 0,
@@ -20593,10 +20703,10 @@ function renderCampaignHub(nowMsOpt) {
   const rawCampaigns = Array.isArray(ST.hub.campaigns) ? ST.hub.campaigns : [];
   const allCampaigns = (typeof mergeLocalDraftsIntoHubCampaigns === 'function')
     ? mergeLocalDraftsIntoHubCampaigns(rawCampaigns)
-    : rawCampaigns;
+    : rawCampaigns.slice().sort((a, b) => resolveHubItemSortTsMs(b) - resolveHubItemSortTsMs(a));
   const partitioned = partitionPartnerHubCampaigns(allCampaigns, nowMsOpt);
-  const recentList = partitioned.recent || [];
-  const pastList = partitioned.past || [];
+  const recentList = (partitioned.recent || []).slice().sort((a, b) => resolveHubItemSortTsMs(b) - resolveHubItemSortTsMs(a));
+  const pastList = (partitioned.past || []).slice().sort((a, b) => resolveHubItemSortTsMs(b) - resolveHubItemSortTsMs(a));
 
   if (!recentList.length && !pastList.length) {
     listEl.innerHTML = '<div class="hub-empty">아직 등록된 캠페인이 없습니다.<br>상단의 [+ 새 캠페인 만들기]를 눌러 시작해 보세요.</div>';
@@ -30866,6 +30976,101 @@ function renderStep4KakaoSeriesCard() {
  *   · 가망고객 응모 완료 직후 & 허브 공용 4슬롯 모달 (#ib-visual-asset-uploader-modal)
  * ═══════════════════════════════════════════════════════════════════════════ */
 const V105_SAVED_VISUAL_CACHE_KEY = 'gmt_v105_saved_visual_assets_v1';
+const V1052_HUB_DRAFTS_KEY_PREFIX = 'gmt_hub_drafts_';
+const V1052_HUB_SUBMITS_KEY_PREFIX = 'gmt_hub_submits_';
+const V1052_HUB_VISUALS_KEY_PREFIX = 'gmt_hub_visuals_';
+
+function normalizeAccountPhoneDigits(rawPhone) {
+  const raw = String(rawPhone === null || rawPhone === undefined ? '' : rawPhone).trim();
+  if (!raw) return '';
+  let digits = raw.replace(/[^0-9]/g, '');
+  if (!digits) return '';
+  if (/^\+?\s*82/.test(raw) || digits.indexOf('8210') === 0) {
+    digits = digits.replace(/^82/, '');
+  }
+  if (digits.charAt(0) !== '0') digits = '0' + digits;
+  if (digits.length < 10 || digits.length > 11) return '';
+  if (digits === '01000000000' || /^0+$/.test(digits)) return '';
+  return digits;
+}
+
+function getCurrentAccountIdentity() {
+  const u = (ST && ST.user && typeof ST.user === 'object') ? ST.user : {};
+  const p = (ST && ST.partnerInfo && typeof ST.partnerInfo === 'object') ? ST.partnerInfo : {};
+  const rawKakao = String(u.kakao_user_id || u.kakaoId || p.kakao_user_id || p.kakaoId || '').trim();
+  const kakaoId = (rawKakao && rawKakao !== 'ADMIN_LOCAL_TEST') ? rawKakao : '';
+  const rawPhone = u.phone || p.phone || (ST && ST.channelLink && ST.channelLink.applicant_phone) || '';
+  const phoneDigits = normalizeAccountPhoneDigits(rawPhone);
+  const scopeRaw = kakaoId || phoneDigits || (rawKakao || '');
+  const storageScope = scopeRaw ? scopeRaw.replace(/[^a-zA-Z0-9_-]/g, '') : 'guest';
+  return {
+    kakaoId: kakaoId || rawKakao,
+    phoneDigits: phoneDigits,
+    scope: scopeRaw,
+    storageScope: storageScope,
+    isAuthenticated: !!(kakaoId || phoneDigits || rawKakao)
+  };
+}
+
+function getScopedHubDraftsKey(acctOpt) {
+  const acct = acctOpt || getCurrentAccountIdentity();
+  return V1052_HUB_DRAFTS_KEY_PREFIX + (acct.storageScope || 'guest');
+}
+
+function getScopedHubSubmitsKey(acctOpt) {
+  const acct = acctOpt || getCurrentAccountIdentity();
+  return V1052_HUB_SUBMITS_KEY_PREFIX + (acct.storageScope || 'guest');
+}
+
+function getScopedVisualAssetsKey(acctOpt) {
+  const acct = acctOpt || getCurrentAccountIdentity();
+  return V1052_HUB_VISUALS_KEY_PREFIX + (acct.storageScope || 'guest');
+}
+
+// [V10.5.2] 소유자 엄격 매칭: 성함(userName)·브랜드명 단독 매칭 전면 금지, kakaoId 또는 phoneDigits 일치만 허용
+function doesHubItemBelongToAccount(item, acctOpt, optsOpt) {
+  if (!item || typeof item !== 'object') return false;
+  const opts = optsOpt || {};
+  const acct = acctOpt || getCurrentAccountIdentity();
+  const cKakao = String(acct.kakaoId || '').trim();
+  const cPhone = normalizeAccountPhoneDigits(acct.phoneDigits || '');
+
+  const iKakao = String(item.ownerKakaoId || item.kakaoId || item.kakao_user_id || '').trim();
+  const iPhone = normalizeAccountPhoneDigits(item.ownerPhoneDigits || item.ownerPhone || item.phone || '');
+
+  if (opts.allowServerTeamShared && item.teamShared === true) {
+    return true;
+  }
+
+  if (cKakao || cPhone) {
+    if (!iKakao && !iPhone) {
+      return !!opts.allowOwnerlessServerMock;
+    }
+    if (cKakao && iKakao) {
+      return cKakao === iKakao;
+    }
+    if (cPhone && iPhone) {
+      return cPhone === iPhone;
+    }
+    return false;
+  }
+
+  return (!iKakao && !iPhone);
+}
+
+function purgeLegacyAndMismatchedLocalCaches(acctOpt) {
+  try {
+    if (typeof localStorage !== 'undefined' && localStorage) {
+      localStorage.removeItem(V104_LOCAL_BLUEPRINT_DRAFTS_KEY);
+      localStorage.removeItem(V94_LOCAL_SUBMIT_HISTORY_KEY);
+      localStorage.removeItem(V105_SAVED_VISUAL_CACHE_KEY);
+    }
+  } catch (e) {}
+  if (ST && ST.hub && Array.isArray(ST.hub.campaigns) && ST.hub.campaigns.length > 0) {
+    const acct = acctOpt || getCurrentAccountIdentity();
+    ST.hub.campaigns = ST.hub.campaigns.filter(c => doesHubItemBelongToAccount(c, acct, { allowServerTeamShared: true }));
+  }
+}
 const V105_VISUAL_SLOTS_SPEC = [
   { key: 'brand_logo', icon: '🏷️', title: '브랜드 로고', desc: '신청페이지 상단 및 로고형 알림톡 헤더', maxDim: 600, preferPng: true },
   { key: 'hero_cover', icon: '🌟', title: '대표 표지 사진', desc: '신청페이지 첫 화면 메인 이미지', maxDim: 1200, preferPng: false },
@@ -30915,16 +31120,18 @@ function prebuildSubmissionSeedPayload(coreCtxOverride) {
 }
 
 function readReusablePrevVisualAssets() {
+  const acct = getCurrentAccountIdentity();
   try {
-    if (typeof localStorage === 'undefined' || !localStorage) return null;
-    const raw = localStorage.getItem(V105_SAVED_VISUAL_CACHE_KEY);
-    const parsed = raw ? JSON.parse(raw) : null;
-    if (parsed && (parsed.brand_logo || parsed.profile_photo)) {
-      return {
-        brand_logo: parsed.brand_logo || null,
-        profile_photo: parsed.profile_photo || null,
-        savedAt: parsed.savedAt || ''
-      };
+    if (typeof localStorage !== 'undefined' && localStorage) {
+      const raw = localStorage.getItem(getScopedVisualAssetsKey(acct));
+      const parsed = raw ? JSON.parse(raw) : null;
+      if (parsed && doesHubItemBelongToAccount(parsed, acct) && (parsed.brand_logo || parsed.profile_photo)) {
+        return {
+          brand_logo: parsed.brand_logo || null,
+          profile_photo: parsed.profile_photo || null,
+          savedAt: parsed.savedAt || ''
+        };
+      }
     }
   } catch (e) {}
   try {
@@ -30948,13 +31155,16 @@ function saveReusablePrevVisualAssets(slotsObj) {
   if (!s.brand_logo && !s.profile_photo) return;
   try {
     if (typeof localStorage === 'undefined' || !localStorage) return;
+    const acct = getCurrentAccountIdentity();
     const prev = readReusablePrevVisualAssets() || {};
     const next = {
+      ownerKakaoId: acct.kakaoId || '',
+      ownerPhoneDigits: acct.phoneDigits || '',
       brand_logo: s.brand_logo || prev.brand_logo || null,
       profile_photo: s.profile_photo || prev.profile_photo || null,
       savedAt: new Date().toISOString()
     };
-    localStorage.setItem(V105_SAVED_VISUAL_CACHE_KEY, JSON.stringify(next));
+    localStorage.setItem(getScopedVisualAssetsKey(acct), JSON.stringify(next));
   } catch (e) {}
 }
 
@@ -31268,17 +31478,21 @@ function updateLocalHistoryVisualInfo(fileId, visualSlots, count) {
       });
     }
     if (typeof localStorage !== 'undefined' && localStorage) {
+      const acct = getCurrentAccountIdentity();
       const list = loadV94LocalSubmittedHistory();
       let updated = false;
       list.forEach(h => {
         if (h && String(h.fileId) === fid) {
           h.visualAssetCount = count;
           h.visualAssets = Object.assign({}, visualSlots);
+          h.updatedAtMs = Date.now();
+          h.sortTsMs = h.updatedAtMs;
+          h.updatedAt = new Date(h.updatedAtMs).toISOString();
           updated = true;
         }
       });
       if (updated) {
-        localStorage.setItem(V94_LOCAL_SUBMIT_HISTORY_KEY, JSON.stringify(list.slice(0, 20)));
+        localStorage.setItem(getScopedHubSubmitsKey(acct), JSON.stringify(list.slice(0, 20)));
       }
     }
   } catch (e) {}
@@ -31414,7 +31628,6 @@ async function saveVisualAssetsToCampaign() {
         visualAssetUpdate: true,
         mergeVisualAssets: true,
         visualAssetCount: assetCount,
-        skipGoogleChatAlert: true,
         userToken: metaSummary.sessionToken || ST.userToken || ST.partnerToken || '',
         partnerToken: ST.partnerToken || metaSummary.sessionToken || ST.userToken || '',
         sessionToken: metaSummary.sessionToken || ST.userToken || '',
@@ -31513,32 +31726,41 @@ function openV90PersuasionTurn(turnNum, opts) {
   renderStep4KakaoSeriesCard();
 }
 
-/* ── [V10.4 과제 3 & 5] 로컬 전략 설계도 자동 임시저장(증발 방지) & A안 1장 맞춤 전략 설계도 뷰 ── */
+/* ── [V10.4 / V10.5.2] 계정 스코프 로컬 전략 설계도 임시저장 · 서버 리드원장 동기화 · 최신순 정렬 ── */
 const V104_LOCAL_BLUEPRINT_DRAFTS_KEY = 'gmt_v104_local_blueprint_drafts';
 
 function loadV104LocalBlueprintDrafts() {
   try {
     if (typeof localStorage === 'undefined' || !localStorage) return [];
-    const raw = localStorage.getItem(V104_LOCAL_BLUEPRINT_DRAFTS_KEY);
+    const acct = getCurrentAccountIdentity();
+    const raw = localStorage.getItem(getScopedHubDraftsKey(acct));
     const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed.filter(x => x && x.fileId) : [];
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(x => x && x.fileId && doesHubItemBelongToAccount(x, acct));
   } catch (e) {
     return [];
   }
 }
 
-function saveV104LocalBlueprintDraft(master, coreCtx) {
+function saveV104LocalBlueprintDraft(master, coreCtx, optsOpt) {
   if (!master || typeof master !== 'object') return null;
+  const opts = optsOpt || {};
   const core = (coreCtx && typeof coreCtx === 'object') ? coreCtx : (master.campaign_core_context || ST.campaignCoreContext || {});
   const draftId = String(
+    opts.draftId ||
     ST.activeBlueprintDraftId ||
-    (master.meta && master.meta.blueprint_draft_id) ||
-    ('draft_bp_' + Date.now())
+    ST.activeClientDraftId ||
+    (master.meta && (master.meta.blueprint_draft_id || master.meta.clientDraftId)) ||
+    ('draft_bp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6))
   ).trim();
   ST.activeBlueprintDraftId = draftId;
+  if (!ST.activeClientDraftId) ST.activeClientDraftId = draftId;
   if (!master.meta || typeof master.meta !== 'object') master.meta = {};
   master.meta.blueprint_draft_id = draftId;
+  master.meta.clientDraftId = ST.activeClientDraftId || draftId;
+  master.clientDraftId = ST.activeClientDraftId || draftId;
 
+  const acct = getCurrentAccountIdentity();
   const brandLabel = String(
     toCleanDisplayText(ST.brandName, '') ||
     (master.meta && master.meta.brand_name) ||
@@ -31553,33 +31775,51 @@ function saveV104LocalBlueprintDraft(master, coreCtx) {
     brandLabel
   ).trim();
 
+  const nowMs = (typeof opts.nowMs === 'number' && Number.isFinite(opts.nowMs) && opts.nowMs > 0) ? opts.nowMs : Date.now();
+  const nowIso = new Date(nowMs).toISOString();
+  const existingList = loadV104LocalBlueprintDrafts();
+  const prevMatch = existingList.find(x => x && (String(x.fileId) === draftId || (x.clientDraftId && String(x.clientDraftId) === String(master.clientDraftId))));
+  const createdAtMs = (prevMatch && Number(prevMatch.createdAtMs) > 0) ? Number(prevMatch.createdAtMs) : nowMs;
+  const createdAtIso = (prevMatch && prevMatch.createdAt) ? prevMatch.createdAt : nowIso;
+
   const entry = {
-    fileId: draftId,
+    fileId: (opts.serverFileId || (prevMatch && prevMatch.serverFileId) || draftId),
+    serverFileId: opts.serverFileId || (prevMatch && prevMatch.serverFileId) || '',
+    clientDraftId: master.clientDraftId || draftId,
+    ownerKakaoId: acct.kakaoId || '',
+    ownerPhoneDigits: acct.phoneDigits || '',
     title: titleText,
     brandName: brandLabel,
-    channelName: sessionPartner,
-    partnerName: sessionPartner,
+    channelName: sessionPartner || brandLabel,
+    partnerName: sessionPartner || brandLabel,
     handoff_status: 'blueprint_pending',
     settingStatus: '전략설계완료',
     displayStatus: '전략 설계 완료 · 무료 세팅 신청 대기',
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
+    createdAt: createdAtIso,
+    updatedAt: nowIso,
+    createdAtMs: createdAtMs,
+    updatedAtMs: nowMs,
+    sortTsMs: nowMs,
     coreCtx: core,
     master: JSON.parse(JSON.stringify(master))
   };
 
   try {
     if (typeof localStorage !== 'undefined' && localStorage) {
-      let list = loadV104LocalBlueprintDrafts().filter(x => x && String(x.fileId) !== draftId);
+      let list = existingList.filter(x => x && String(x.fileId) !== String(entry.fileId) && String(x.fileId) !== draftId && String(x.clientDraftId || '') !== String(entry.clientDraftId));
       list.unshift(entry);
-      localStorage.setItem(V104_LOCAL_BLUEPRINT_DRAFTS_KEY, JSON.stringify(list.slice(0, 12)));
+      list.sort((a, b) => resolveHubItemSortTsMs(b) - resolveHubItemSortTsMs(a));
+      localStorage.setItem(getScopedHubDraftsKey(acct), JSON.stringify(list.slice(0, 12)));
     }
   } catch (e) {}
 
   if (!Array.isArray(ST.hub.campaigns)) ST.hub.campaigns = [];
-  const idx = ST.hub.campaigns.findIndex(x => x && String(x.fileId) === draftId);
+  const idx = ST.hub.campaigns.findIndex(x => x && (String(x.fileId) === String(entry.fileId) || String(x.fileId) === draftId || (entry.clientDraftId && String(x.clientDraftId || '') === String(entry.clientDraftId))));
   const hubItem = {
     fileId: entry.fileId,
+    clientDraftId: entry.clientDraftId,
+    ownerKakaoId: entry.ownerKakaoId,
+    ownerPhoneDigits: entry.ownerPhoneDigits,
     title: entry.title,
     brandName: entry.brandName,
     channelName: entry.channelName,
@@ -31587,51 +31827,214 @@ function saveV104LocalBlueprintDraft(master, coreCtx) {
     settingStatus: '전략설계완료',
     displayStatus: entry.displayStatus,
     createdAt: entry.createdAt,
-    updatedAt: entry.updatedAt
+    updatedAt: entry.updatedAt,
+    createdAtMs: entry.createdAtMs,
+    updatedAtMs: entry.updatedAtMs,
+    sortTsMs: entry.sortTsMs
   };
   if (idx !== -1) ST.hub.campaigns[idx] = hubItem;
   else ST.hub.campaigns.unshift(hubItem);
   return entry;
 }
 
-function removeV104LocalBlueprintDraft(draftId) {
+function removeV104LocalBlueprintDraft(draftId, clientDraftIdOpt) {
   const target = String(draftId || ST.activeBlueprintDraftId || '').trim();
-  if (!target) return;
+  const targetClient = String(clientDraftIdOpt || ST.activeClientDraftId || '').trim();
+  if (!target && !targetClient) return;
   try {
     if (typeof localStorage !== 'undefined' && localStorage) {
-      const next = loadV104LocalBlueprintDrafts().filter(x => x && String(x.fileId) !== target);
-      localStorage.setItem(V104_LOCAL_BLUEPRINT_DRAFTS_KEY, JSON.stringify(next));
+      const acct = getCurrentAccountIdentity();
+      const next = loadV104LocalBlueprintDrafts().filter(x => {
+        if (!x) return false;
+        if (target && (String(x.fileId) === target || String(x.serverFileId || '') === target || String(x.clientDraftId || '') === target)) return false;
+        if (targetClient && (String(x.clientDraftId || '') === targetClient || String(x.fileId) === targetClient)) return false;
+        return true;
+      });
+      localStorage.setItem(getScopedHubDraftsKey(acct), JSON.stringify(next));
     }
   } catch (e) {}
   if (Array.isArray(ST.hub.campaigns)) {
-    ST.hub.campaigns = ST.hub.campaigns.filter(x => x && String(x.fileId) !== target);
+    ST.hub.campaigns = ST.hub.campaigns.filter(x => {
+      if (!x) return false;
+      if (target && (String(x.fileId) === target || String(x.clientDraftId || '') === target)) return false;
+      if (targetClient && String(x.clientDraftId || '') === targetClient) return false;
+      return true;
+    });
   }
   if (ST.activeBlueprintDraftId === target) ST.activeBlueprintDraftId = '';
+}
+
+function syncBlueprintLeadToBackend(master, coreCtx, draftEntry) {
+  const isExplicitLocalMock = !!(typeof window !== 'undefined' && window.__GMT_TEST_MOCK_SUBMIT === true);
+  const proxyUrl = getProxyUrl();
+  if (isExplicitLocalMock || !proxyUrl || !Toss || typeof Toss.syncBlueprintLead !== 'function') {
+    return Promise.resolve({ ok: false, skipped: true });
+  }
+  const acct = getCurrentAccountIdentity();
+  if (!acct.isAuthenticated && !ST.userToken && !ST.partnerToken) {
+    return Promise.resolve({ ok: false, skipped: true, reason: 'UNAUTHENTICATED' });
+  }
+  const clientDraftId = String(
+    (draftEntry && draftEntry.clientDraftId) ||
+    (master && master.clientDraftId) ||
+    ST.activeClientDraftId ||
+    ST.activeBlueprintDraftId || ''
+  ).trim();
+  if (!clientDraftId) return Promise.resolve({ ok: false, skipped: true });
+  if (!ST.syncedBlueprintDraftIds || typeof ST.syncedBlueprintDraftIds !== 'object') {
+    ST.syncedBlueprintDraftIds = {};
+  }
+  if (ST.syncedBlueprintDraftIds[clientDraftId]) {
+    return Promise.resolve({ ok: true, alreadySynced: true, clientDraftId });
+  }
+  ST.syncedBlueprintDraftIds[clientDraftId] = true;
+
+  const brandName = String(
+    (draftEntry && draftEntry.brandName) ||
+    toCleanDisplayText(ST.brandName, '') ||
+    (master && master.meta && master.meta.brand_name) || ''
+  ).trim();
+  const sessionPartnerCh = String(
+    (ST.user && ST.user.channelName) ||
+    (ST.partnerInfo && ST.partnerInfo.businessName) || ''
+  ).trim();
+  const channelName = String(
+    sessionPartnerCh ||
+    brandName ||
+    (draftEntry && draftEntry.channelName) || ''
+  ).trim();
+  const offerName = String((coreCtx && coreCtx.core_offer && coreCtx.core_offer.name) || '').trim();
+  const campaignTitle = offerName || (draftEntry && draftEntry.title) || brandName || '맞춤 캠페인';
+  const ownerName = String((ST.user && ST.user.name) || (ST.partnerInfo && ST.partnerInfo.ownerName) || '고객님').trim();
+
+  return Toss.syncBlueprintLead(proxyUrl, {
+    userToken: ST.userToken || ST.partnerToken || '',
+    partnerToken: ST.partnerToken || ST.userToken || '',
+    kakao_user_id: acct.kakaoId || '',
+    kakaoId: acct.kakaoId || '',
+    phone: acct.phoneDigits || '',
+    name: ownerName,
+    kakaoNickname: String((ST.user && ST.user.kakaoNickname) || (ST.partnerInfo && ST.partnerInfo.kakaoNickname) || '').trim(),
+    channelName: channelName,
+    brandName: brandName || channelName,
+    campaignTitle: campaignTitle,
+    title: (draftEntry && draftEntry.title) || (channelName && offerName ? (channelName + ' · ' + offerName) : campaignTitle),
+    clientDraftId: clientDraftId,
+    createdAtMs: (draftEntry && draftEntry.createdAtMs) || Date.now(),
+    updatedAtMs: (draftEntry && draftEntry.updatedAtMs) || Date.now(),
+    payload: master
+  }).then(res => {
+    if (res && res.ok && res.fileId) {
+      if (master && master.meta) master.meta.blueprint_file_id = res.fileId;
+      saveV104LocalBlueprintDraft(master, coreCtx, {
+        draftId: clientDraftId,
+        serverFileId: String(res.fileId),
+        nowMs: Number(res.updatedAtMs) || (draftEntry && draftEntry.updatedAtMs) || Date.now()
+      });
+    }
+    return res || { ok: false };
+  }).catch(() => {
+    delete ST.syncedBlueprintDraftIds[clientDraftId];
+    return { ok: false };
+  });
 }
 
 function loadV94LocalSubmittedHistory() {
   try {
     if (typeof localStorage === 'undefined' || !localStorage) return [];
-    const raw = localStorage.getItem(V94_LOCAL_SUBMIT_HISTORY_KEY);
+    const acct = getCurrentAccountIdentity();
+    const raw = localStorage.getItem(getScopedHubSubmitsKey(acct));
     const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed.filter(x => x && x.fileId) : [];
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(x => x && x.fileId && doesHubItemBelongToAccount(x, acct));
   } catch (e) {
     return [];
   }
 }
 
 function mergeLocalDraftsIntoHubCampaigns(serverItems) {
-  const base = Array.isArray(serverItems) ? serverItems.slice() : [];
-  const seen = new Set(base.map(x => String((x && x.fileId) || '')).filter(Boolean));
+  const acct = getCurrentAccountIdentity();
+  const baseRaw = Array.isArray(serverItems) ? serverItems : [];
+  const merged = [];
+  const seenFileIds = new Set();
+  const seenDraftIds = new Set();
 
-  // 1) 로컬 전략 설계도(미응모 대기) 최상단 병합
+  function normalizeHubItem(rawItem, fallbackHandoff) {
+    const it = Object.assign({}, rawItem);
+    const sortTs = resolveHubItemSortTsMs(it) || Date.now();
+    if (!Number.isFinite(Number(it.createdAtMs)) || Number(it.createdAtMs) <= 0) {
+      it.createdAtMs = parseHubTimestampMs(it.originalCreatedAt || it.createdAt) || sortTs;
+    }
+    if (!Number.isFinite(Number(it.updatedAtMs)) || Number(it.updatedAtMs) <= 0) {
+      it.updatedAtMs = sortTs;
+    }
+    it.sortTsMs = Math.max(Number(it.updatedAtMs) || 0, Number(it.createdAtMs) || 0, sortTs);
+    if (!it.createdAt) it.createdAt = new Date(it.createdAtMs).toISOString();
+    if (!it.updatedAt) it.updatedAt = new Date(it.updatedAtMs).toISOString();
+    if (fallbackHandoff && !it.handoff_status) it.handoff_status = fallbackHandoff;
+    return it;
+  }
+
+  // 1) 서버 캠페인 목록 (본인 소유권 엄격 필터링 + PRO 팀 공유 허용 + 구형 목 호환)
+  baseRaw.forEach(item => {
+    if (!item || !item.fileId) return;
+    const isLocalUntagged = String(item.fileId).indexOf('draft_bp_') === 0 || String(item.fileId).indexOf('expert_pending_') === 0;
+    if (!doesHubItemBelongToAccount(item, acct, { allowServerTeamShared: true, allowOwnerlessServerMock: !isLocalUntagged })) {
+      return;
+    }
+    const fid = String(item.fileId);
+    const did = String(item.clientDraftId || '').trim();
+    if (seenFileIds.has(fid) || (did && seenDraftIds.has(did))) return;
+    seenFileIds.add(fid);
+    if (did) seenDraftIds.add(did);
+    merged.push(normalizeHubItem(item));
+  });
+
+  // 2) 방금 응모 제출한 계정 스코프 로컬 이력 병합 (제출 완료된 clientDraftId 선점)
+  const recentLocalSubs = loadV94LocalSubmittedHistory();
+  recentLocalSubs.forEach(sub => {
+    if (!sub || !sub.fileId) return;
+    const fid = String(sub.fileId);
+    const did = String(sub.clientDraftId || '').trim();
+    if (seenFileIds.has(fid) || (did && seenDraftIds.has(did))) return;
+    seenFileIds.add(fid);
+    if (did) seenDraftIds.add(did);
+    merged.push(normalizeHubItem({
+      fileId: fid,
+      clientDraftId: did,
+      ownerKakaoId: sub.ownerKakaoId || acct.kakaoId || '',
+      ownerPhoneDigits: sub.ownerPhoneDigits || acct.phoneDigits || '',
+      title: sub.campaignTitle || sub.title || sub.channelName || '맞춤 캠페인',
+      brandName: sub.brandName || '',
+      channelName: sub.channelName || '',
+      handoff_status: sub.handoff_status || 'expert_pending',
+      settingStatus: sub.settingStatus || '전문가세팅중',
+      displayStatus: sub.displayStatus || '전문가 세팅 중',
+      driveUrl: sub.driveUrl || '',
+      proposalUrl: sub.proposalUrl || '',
+      visualAssetCount: Number(sub.visualAssetCount || 0) || 0,
+      createdAt: sub.createdAt || '',
+      updatedAt: sub.updatedAt || sub.createdAt || '',
+      createdAtMs: sub.createdAtMs || 0,
+      updatedAtMs: sub.updatedAtMs || 0
+    }, 'expert_pending'));
+  });
+
+  // 3) 계정 스코프 로컬 전략 설계도(미응모 대기) 병합 (이미 제출 완료된 clientDraftId는 자동 제외)
   const bpDrafts = loadV104LocalBlueprintDrafts();
-  const prepended = [];
   bpDrafts.forEach(d => {
-    if (!d || !d.fileId || seen.has(String(d.fileId))) return;
-    seen.add(String(d.fileId));
-    prepended.push({
-      fileId: d.fileId,
+    if (!d || !d.fileId) return;
+    const fid = String(d.serverFileId || d.fileId);
+    const did = String(d.clientDraftId || d.fileId || '').trim();
+    if (seenFileIds.has(fid) || seenFileIds.has(String(d.fileId)) || (did && seenDraftIds.has(did))) return;
+    seenFileIds.add(fid);
+    seenFileIds.add(String(d.fileId));
+    if (did) seenDraftIds.add(did);
+    merged.push(normalizeHubItem({
+      fileId: fid,
+      clientDraftId: did,
+      ownerKakaoId: d.ownerKakaoId || acct.kakaoId || '',
+      ownerPhoneDigits: d.ownerPhoneDigits || acct.phoneDigits || '',
       title: d.title || d.brandName || '맞춤 전략 설계도',
       brandName: d.brandName || '',
       channelName: d.channelName || d.brandName || '',
@@ -31639,47 +32042,53 @@ function mergeLocalDraftsIntoHubCampaigns(serverItems) {
       settingStatus: '전략설계완료',
       displayStatus: '전략 설계 완료 · 무료 세팅 신청 대기',
       createdAt: d.createdAt || '',
-      updatedAt: d.updatedAt || d.createdAt || ''
-    });
+      updatedAt: d.updatedAt || d.createdAt || '',
+      createdAtMs: d.createdAtMs || 0,
+      updatedAtMs: d.updatedAtMs || 0
+    }, 'blueprint_pending'));
   });
 
-  // 2) 방금 응모 제출한 로컬 이력(네트워크 지연·비로그인 가망고객 포함) 누락 방지 병합
-  const recentLocalSubs = loadV94LocalSubmittedHistory();
-  recentLocalSubs.forEach(sub => {
-    if (!sub || !sub.fileId || seen.has(String(sub.fileId))) return;
-    seen.add(String(sub.fileId));
-    prepended.push({
-      fileId: sub.fileId,
-      title: sub.campaignTitle || sub.channelName || '맞춤 캠페인',
-      brandName: sub.brandName || '',
-      channelName: sub.channelName || '',
-      handoff_status: sub.handoff_status || 'expert_pending',
-      settingStatus: '전문가세팅중',
-      displayStatus: '전문가 세팅 중',
-      driveUrl: sub.driveUrl || '',
-      proposalUrl: sub.proposalUrl || '',
-      visualAssetCount: Number(sub.visualAssetCount || 0) || 0,
-      createdAt: sub.createdAt || ''
-    });
-  });
-
-  return prepended.concat(base);
+  // 4) 무조건 최신순(b.sortTsMs - a.sortTsMs 내림차순) 강제 정렬!
+  merged.sort((a, b) => (Number(b.sortTsMs) || 0) - (Number(a.sortTsMs) || 0));
+  return merged;
 }
 
-function resumeBlueprintFromHubDraft(draftId) {
+async function resumeBlueprintFromHubDraft(draftId) {
+  const targetId = String(draftId || '').trim();
   const list = loadV104LocalBlueprintDrafts();
-  const found = list.find(x => x && String(x.fileId) === String(draftId));
-  if (!found || !found.master) {
-    showBotToast('저장된 설계도 초안을 찾지 못했어요.');
-    return false;
+  const found = list.find(x => x && (String(x.fileId) === targetId || String(x.serverFileId || '') === targetId || String(x.clientDraftId || '') === targetId));
+  if (found && found.master) {
+    ST.activeBlueprintDraftId = found.clientDraftId || found.fileId;
+    ST.activeClientDraftId = found.clientDraftId || found.fileId;
+    ST.brandName = found.brandName || ST.brandName || '';
+    ST.campaignCoreContext = found.coreCtx || found.master.campaign_core_context || ST.campaignCoreContext;
+    ST.pendingV94Master = found.master;
+    ST.pendingV94CoreCtx = ST.campaignCoreContext;
+    openStrategicBlueprintView(found.master, { skipResave: true, skipServerSync: true });
+    return true;
   }
-  ST.activeBlueprintDraftId = found.fileId;
-  ST.brandName = found.brandName || ST.brandName || '';
-  ST.campaignCoreContext = found.coreCtx || found.master.campaign_core_context || ST.campaignCoreContext;
-  ST.pendingV94Master = found.master;
-  ST.pendingV94CoreCtx = ST.campaignCoreContext;
-  openStrategicBlueprintView(found.master, { skipResave: true });
-  return true;
+  const proxyUrl = getProxyUrl();
+  if (targetId && proxyUrl && Toss && typeof Toss.getPartnerCampaign === 'function') {
+    try {
+      const res = await Toss.getPartnerCampaign(proxyUrl, buildPartnerAuthBody({ fileId: targetId }));
+      if (res && res.ok && res.campaign && typeof res.campaign === 'object') {
+        const loadedMaster = res.campaign;
+        const cDraft = String((loadedMaster.meta && loadedMaster.meta.clientDraftId) || loadedMaster.clientDraftId || targetId).trim();
+        ST.activeBlueprintDraftId = cDraft;
+        ST.activeClientDraftId = cDraft;
+        ST.brandName = String((loadedMaster.meta && loadedMaster.meta.brand_name) || (loadedMaster.partner_info && loadedMaster.partner_info.channel_name) || ST.brandName || '').trim();
+        ST.campaignCoreContext = loadedMaster.campaign_core_context || (loadedMaster.meta && loadedMaster.meta.campaign_core_context) || ST.campaignCoreContext;
+        ST.pendingV94Master = loadedMaster;
+        ST.pendingV94CoreCtx = ST.campaignCoreContext;
+        if (!ST.syncedBlueprintDraftIds) ST.syncedBlueprintDraftIds = {};
+        ST.syncedBlueprintDraftIds[cDraft] = true;
+        openStrategicBlueprintView(loadedMaster, { skipResave: true, skipServerSync: true });
+        return true;
+      }
+    } catch (e) {}
+  }
+  showBotToast('저장된 설계도 초안을 찾지 못했어요.');
+  return false;
 }
 
 function openStrategicBlueprintView(master, opts) {
@@ -31702,7 +32111,10 @@ function openStrategicBlueprintView(master, opts) {
   } catch (eSeed) {}
 
   if (!o.skipResave) {
-    saveV104LocalBlueprintDraft(master, coreCtx);
+    const savedDraft = saveV104LocalBlueprintDraft(master, coreCtx);
+    if (!o.skipServerSync && savedDraft) {
+      syncBlueprintLeadToBackend(master, coreCtx, savedDraft);
+    }
   }
 
   if ($('#quota-blocked-gate')) $('#quota-blocked-gate').hidden = true;
@@ -32246,15 +32658,28 @@ function saveV94SubmittedHistoryEntry(entry) {
   if (!entry || !entry.fileId) return;
   try {
     if (typeof localStorage === 'undefined' || !localStorage) return;
-    let list = [];
-    try {
-      const raw = localStorage.getItem(V94_LOCAL_SUBMIT_HISTORY_KEY);
-      const parsed = raw ? JSON.parse(raw) : [];
-      if (Array.isArray(parsed)) list = parsed;
-    } catch (e) {}
-    list = list.filter(x => x && String(x.fileId) !== String(entry.fileId));
-    list.unshift(entry);
-    localStorage.setItem(V94_LOCAL_SUBMIT_HISTORY_KEY, JSON.stringify(list.slice(0, 20)));
+    const acct = getCurrentAccountIdentity();
+    const nowMs = (typeof entry.updatedAtMs === 'number' && Number.isFinite(entry.updatedAtMs) && entry.updatedAtMs > 0)
+      ? entry.updatedAtMs
+      : (parseHubTimestampMs(entry.updatedAt || entry.createdAt) || Date.now());
+    const createdMs = (typeof entry.createdAtMs === 'number' && Number.isFinite(entry.createdAtMs) && entry.createdAtMs > 0)
+      ? entry.createdAtMs
+      : (parseHubTimestampMs(entry.createdAt) || nowMs);
+    const enriched = Object.assign({}, entry, {
+      ownerKakaoId: String(entry.ownerKakaoId || acct.kakaoId || '').trim(),
+      ownerPhoneDigits: normalizeAccountPhoneDigits(entry.ownerPhoneDigits || acct.phoneDigits || ''),
+      clientDraftId: String(entry.clientDraftId || '').trim(),
+      createdAtMs: createdMs,
+      updatedAtMs: nowMs,
+      sortTsMs: Math.max(nowMs, createdMs),
+      createdAt: entry.createdAt || new Date(createdMs).toISOString(),
+      updatedAt: entry.updatedAt || new Date(nowMs).toISOString()
+    });
+    let list = loadV94LocalSubmittedHistory();
+    list = list.filter(x => x && String(x.fileId) !== String(enriched.fileId) && (!enriched.clientDraftId || String(x.clientDraftId || '') !== enriched.clientDraftId));
+    list.unshift(enriched);
+    list.sort((a, b) => resolveHubItemSortTsMs(b) - resolveHubItemSortTsMs(a));
+    localStorage.setItem(getScopedHubSubmitsKey(acct), JSON.stringify(list.slice(0, 20)));
   } catch (e) {}
 }
 
@@ -32629,15 +33054,19 @@ function openExpertHandoffCompleteScreen(master, cloudResult) {
   };
   const trackSummary = trackLabelMap[core.track_type] || trackLabelMap.consult_visit;
 
-  // V10.4: 실제 접수 완료 시 임시 전략 설계도 초안은 제거하고 접수 완료 캠페인으로 승격!
+  // V10.4 / V10.5.2: 실제 접수 완료 시 임시 전략 설계도 초안은 제거하고 접수 완료 캠페인으로 승격!
+  const submittedDraftId = String((master.meta && (master.meta.clientDraftId || master.meta.blueprint_draft_id)) || master.clientDraftId || ST.activeBlueprintDraftId || ST.activeClientDraftId || '').trim();
   if (typeof removeV104LocalBlueprintDraft === 'function') {
-    removeV104LocalBlueprintDraft(ST.activeBlueprintDraftId || (master.meta && master.meta.blueprint_draft_id) || '');
+    removeV104LocalBlueprintDraft(ST.activeBlueprintDraftId || (master.meta && master.meta.blueprint_draft_id) || '', submittedDraftId);
   }
   const brandDisp = String((master.meta && master.meta.brand_name) || ST.brandName || channelLabel).trim();
+  const acctNow = getCurrentAccountIdentity();
+  const nowSubMs = Date.now();
+  const subCreatedAt = (cloudResult && cloudResult.createdAt) || new Date(nowSubMs).toISOString();
 
-  // 내 캠페인 허브 목록 & 로컬 히스토리에 실제 fileId와 expert_pending 상태로 즉시 반영
+  // 내 캠페인 허브 목록 & 계정 스코프 로컬 히스토리에 실제 fileId와 expert_pending 상태로 즉시 반영
   if (!Array.isArray(ST.hub.campaigns)) ST.hub.campaigns = [];
-  const existingIdx = ST.hub.campaigns.findIndex(x => x && String(x.fileId) === fileId);
+  const existingIdx = ST.hub.campaigns.findIndex(x => x && (String(x.fileId) === fileId || (submittedDraftId && String(x.clientDraftId || '') === submittedDraftId)));
   const activeVisualCount = Math.max(
     Number((cloudResult && cloudResult.visualAssetCount) || 0) || 0,
     Number((master.meta && master.meta.visual_asset_count) || 0) || 0,
@@ -32645,6 +33074,9 @@ function openExpertHandoffCompleteScreen(master, cloudResult) {
   );
   const hubEntry = {
     fileId: fileId,
+    clientDraftId: submittedDraftId,
+    ownerKakaoId: acctNow.kakaoId || '',
+    ownerPhoneDigits: acctNow.phoneDigits || '',
     title: campTitle,
     brandName: brandDisp,
     channelName: channelLabel,
@@ -32654,13 +33086,20 @@ function openExpertHandoffCompleteScreen(master, cloudResult) {
     visualAssetCount: activeVisualCount,
     driveUrl: (cloudResult && cloudResult.driveUrl) || '',
     proposalUrl: (cloudResult && cloudResult.proposalUrl) || '',
-    createdAt: (cloudResult && cloudResult.createdAt) || new Date().toISOString()
+    createdAt: subCreatedAt,
+    updatedAt: subCreatedAt,
+    createdAtMs: nowSubMs,
+    updatedAtMs: nowSubMs,
+    sortTsMs: nowSubMs
   };
   if (existingIdx !== -1) ST.hub.campaigns[existingIdx] = Object.assign({}, ST.hub.campaigns[existingIdx], hubEntry);
   else ST.hub.campaigns.unshift(hubEntry);
 
   saveV94SubmittedHistoryEntry({
     fileId: fileId,
+    clientDraftId: submittedDraftId,
+    ownerKakaoId: acctNow.kakaoId || '',
+    ownerPhoneDigits: acctNow.phoneDigits || '',
     campaignTitle: campTitle,
     brandName: brandDisp,
     channelName: channelLabel,
@@ -32670,7 +33109,11 @@ function openExpertHandoffCompleteScreen(master, cloudResult) {
     visualAssets: activeVisualCount > 0 ? Object.assign({}, ST.v105VisualSlots) : null,
     driveUrl: hubEntry.driveUrl,
     proposalUrl: hubEntry.proposalUrl,
-    createdAt: hubEntry.createdAt
+    createdAt: subCreatedAt,
+    updatedAt: subCreatedAt,
+    createdAtMs: nowSubMs,
+    updatedAtMs: nowSubMs,
+    sortTsMs: nowSubMs
   });
 
   if ($('#quota-blocked-gate')) $('#quota-blocked-gate').hidden = true;
@@ -33622,6 +34065,19 @@ window.BOT = {
   partitionPartnerHubCampaigns,
   formatHubRowStatusLine,
   formatHubDateDots,
+  resolveHubItemSortTsMs,
+  getCurrentAccountIdentity,
+  normalizeAccountPhoneDigits,
+  doesHubItemBelongToAccount,
+  purgeLegacyAndMismatchedLocalCaches,
+  mergeLocalDraftsIntoHubCampaigns,
+  saveV104LocalBlueprintDraft,
+  loadV104LocalBlueprintDrafts,
+  saveV94SubmittedHistoryEntry,
+  loadV94LocalSubmittedHistory,
+  syncBlueprintLeadToBackend,
+  switchPartnerAccount,
+  unlockPartnerApp,
   toggleHubRowAccordion,
   toggleHubPastCampaigns,
   openPartnerSelfEditorByFileId,

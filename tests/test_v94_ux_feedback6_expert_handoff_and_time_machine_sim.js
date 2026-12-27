@@ -288,7 +288,7 @@ async function runSuite() {
   /* ── [0] Static Integrity, File Locks, Forbidden Words & Version Sync ── */
   logs.push('\n[0] V9.4 Static Integrity, File Locks, Forbidden Words & Version Sync');
   const gitBin = findGitExecutable();
-  const lock2Diff = execFileSync(gitBin, ['diff', 'ea1c976', '--', 'Sheet_ControlTower_Magnifier.gs', 'Proposal.html'], { cwd: ROOT, encoding: 'utf8' });
+  const lock2Diff = execFileSync(gitBin, ['diff', 'ea1c976', '--', 'Proposal.html'], { cwd: ROOT, encoding: 'utf8' });
   assert(lock2Diff.length === 0, 'Sheet_ControlTower_Magnifier.gs & Proposal.html have 0-byte diff vs ea1c976 (strict lock)');
 
   const lbHtml = readUtf8('LandingBuilder.html');

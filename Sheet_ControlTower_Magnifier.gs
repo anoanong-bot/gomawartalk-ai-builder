@@ -30,6 +30,21 @@
 var MAG_SHEET_NAME_CONTROL = "파트너캠페인관제탑";
 var MAG_SHEET_NAME_CONTROL_ALT = "고마워톡_통합관제탑";
 var MAG_SHEET_NAME_HISTORY = "캠페인접수이력";
+var MAG_SHEET_NAME_MEMBER_LEDGER = "회원·리드원장";
+var MAG_MEMBER_LEDGER_HEADERS = [
+  "최근활동일시",
+  "최초방문일시",
+  "이름",
+  "연락처",
+  "뒷4자리",
+  "채널명",
+  "플랜",
+  "현재진행단계",
+  "최근캠페인명",
+  "최근파일ID",
+  "카카오ID",
+  "설계초안목록JSON"
+];
 var MAG_ROW_HEIGHT_PX = 36;
 var MAG_COL_WIDTH_PX = 74;
 var MAG_EDIT_HANDLER_NAME = "onMagnifierSheetEdit";
@@ -270,6 +285,9 @@ function onOpen() {
     SpreadsheetApp.getUi()
       .createMenu("🔍 관제탑 돋보기")
       .addItem("🔍 선택한 행 상세보기 모달 열기", "openSelectedRowMagnifierModal")
+      .addItem("🧹 작업중만 보기 (완료·비작업 숨김)", "showActiveWorkQueueOnlyMenu")
+      .addItem("👁️ 완료 내역 포함 전체 보기", "showAllControlTowerRowsMenu")
+      .addSeparator()
       .addItem("🔄 채널별 마스터→관리자 정렬", "sortControlTowerByChannelMenu")
       .addItem("🔄 전체 시트 최신 날짜순 정렬", "sortAllOperationalSheetsMenu")
       .addItem("🔄 회원 정보(채널·역할·플랜) 양 시트 일괄 동기화", "syncAllMemberProfilesToHistoryMenu")
@@ -834,6 +852,7 @@ function onMagnifierSheetEdit(e) {
     var channelCol = (schema.map.channelName !== -1) ? (schema.map.channelName + 1) : -1;
     var roleCol = (schema.map.role !== -1) ? (schema.map.role + 1) : -1;
     var planCol = (schema.map.plan !== -1) ? (schema.map.plan + 1) : -1;
+    var settingStatusCol = (schema.map.settingStatus !== -1) ? (schema.map.settingStatus + 1) : -1;
     var createdAtCol = (schema.map.createdAt !== -1) ? (schema.map.createdAt + 1) : -1;
 
     // 1) 동적 [상세보기] 체크박스 클릭 감지 -> 체크 해제 후 모달 즉시 오픈 (관제탑 + 캠페인접수이력 공통)
@@ -883,7 +902,57 @@ function onMagnifierSheetEdit(e) {
       return;
     }
 
-    // 4) [V6.0.1 / V7.1] 운영자가 관제탑 [채널명 / 역할 / 플랜] 수동 변경 시 양 시트 동일 회원 실시간 동기화 + 자동 정렬
+    // 3-B) [V10.5.2] 관제탑 [세팅상태] 수동 변경 감지 -> 세팅완료/비활성 상태 즉시 자동 숨김(hideRows) + 회원·리드원장 동기화
+    if (isControl && settingStatusCol !== -1 && col === settingStatusCol) {
+      var nextStatusVal = magCellStr_((typeof e.value !== "undefined" && e.value !== null) ? e.value : e.range.getValue());
+      var rowValsSt = sheet.getRange(row, 1, 1, schema.colCount).getValues()[0];
+      var sysMetaSt = (schema.map.sysMeta !== -1) ? magParseSysMeta_(magReadCell_(rowValsSt, schema.map.sysMeta)) : {};
+      var nowStDate = new Date();
+      var nowStShort = magFormatDateKst_(nowStDate, "yyyy-MM-dd HH:mm");
+      if (schema.map.sysMeta !== -1) {
+        sysMetaSt.settingStatus = nextStatusVal;
+        if (nextStatusVal === "세팅완료") {
+          if (!sysMetaSt.completedAt) sysMetaSt.completedAt = nowStShort;
+          if (!sysMetaSt.completedAtMs) sysMetaSt.completedAtMs = nowStDate.getTime();
+        }
+        sheet.getRange(row, schema.map.sysMeta + 1).setValue(JSON.stringify(sysMetaSt));
+      }
+      var stRowId = magExtractRowIdentity_(rowValsSt, schema);
+      var stChName = magCellStr_(schema.map.channelName !== -1 ? magReadCell_(rowValsSt, schema.map.channelName) : "") || magCellStr_(sysMetaSt.channelName);
+      var stRealName = magCellStr_(schema.map.realName !== -1 ? magReadCell_(rowValsSt, schema.map.realName) : "") || magCellStr_(sysMetaSt.realName);
+      var stPlanRaw = magCellStr_(schema.map.plan !== -1 ? magReadCell_(rowValsSt, schema.map.plan) : "") || magCellStr_(sysMetaSt.plan);
+      var ssSt = magGetSpreadsheet_();
+      if (ssSt && (stRowId.kakaoId || stRowId.phone)) {
+        var ledgerPayloadSt = {
+          kakaoId: stRowId.kakaoId,
+          phone: stRowId.phone,
+          name: stRealName,
+          channelName: stChName,
+          plan: stPlanRaw || "가망고객",
+          stage: nextStatusVal || "세팅완료",
+          latestCampaignTitle: magCellStr_(sysMetaSt.campaignTitle || stChName),
+          latestFileId: magCellStr_(sysMetaSt.fileId),
+          nowShort: nowStShort
+        };
+        if (typeof upsertMemberLedgerRow_ === "function") {
+          upsertMemberLedgerRow_(ssSt, ledgerPayloadSt, { preserveHigherStage: false });
+        } else {
+          magUpsertMemberLedgerRowStandalone_(ssSt, ledgerPayloadSt, { preserveHigherStage: false });
+        }
+      }
+      if (!magIsActiveWorkQueueStatus_(nextStatusVal)) {
+        if (typeof sheet.hideRows === "function") {
+          try { sheet.hideRows(row, 1); } catch (eHideSt) {}
+        }
+      } else {
+        if (typeof sheet.showRows === "function") {
+          try { sheet.showRows(row, 1); } catch (eShowSt) {}
+        }
+      }
+      return;
+    }
+
+    // 4) [V6.0.1 / V7.1 / V10.5.2] 운영자가 관제탑 [채널명 / 역할 / 플랜] 수동 변경 시 양 시트·회원원장 실시간 동기화 + 자동 정렬
     if (isControl && ((channelCol !== -1 && col === channelCol) ||
         (roleCol !== -1 && col === roleCol) ||
         (planCol !== -1 && col === planCol))) {
@@ -894,6 +963,31 @@ function onMagnifierSheetEdit(e) {
           magEnsurePlanValidationV71_(sheet, row);
         }
       }
+      // 회원·리드원장에도 채널명·플랜 즉시 동기화
+      try {
+        var ssProf = magGetSpreadsheet_();
+        var rowValsProf = sheet.getRange(row, 1, 1, schema.colCount).getValues()[0];
+        var profId = magExtractRowIdentity_(rowValsProf, schema);
+        var profMeta = (schema.map.sysMeta !== -1) ? magParseSysMeta_(magReadCell_(rowValsProf, schema.map.sysMeta)) : {};
+        var profCh = magCellStr_(schema.map.channelName !== -1 ? magReadCell_(rowValsProf, schema.map.channelName) : "") || magCellStr_(profMeta.channelName);
+        var profPlan = magCellStr_(schema.map.plan !== -1 ? magReadCell_(rowValsProf, schema.map.plan) : "") || magCellStr_(profMeta.plan);
+        var profName = magCellStr_(schema.map.realName !== -1 ? magReadCell_(rowValsProf, schema.map.realName) : "") || magCellStr_(profMeta.realName);
+        if (ssProf && (profId.kakaoId || profId.phone)) {
+          var profPayload = {
+            kakaoId: profId.kakaoId,
+            phone: profId.phone,
+            name: profName,
+            channelName: profCh,
+            plan: profPlan,
+            rawPlan: profPlan
+          };
+          if (typeof upsertMemberLedgerRow_ === "function") {
+            upsertMemberLedgerRow_(ssProf, profPayload, { forcePlan: !!profPlan, forceChannelName: !!profCh, preserveHigherStage: true });
+          } else {
+            magUpsertMemberLedgerRowStandalone_(ssProf, profPayload, { forcePlan: !!profPlan, forceChannelName: !!profCh, preserveHigherStage: true });
+          }
+        }
+      } catch (eSyncLed) {}
       if (typeof syncMemberProfileAcrossSheets_ === "function") {
         syncMemberProfileAcrossSheets_(sheet, row);
       } else {
@@ -960,6 +1054,220 @@ function openSelectedRowMagnifierModal() {
   }
 
   openRowMagnifierModal_(sheet, row);
+}
+
+function showActiveWorkQueueOnlyMenu() {
+  var sheet = magGetControlSheet_();
+  if (!sheet) {
+    throw new Error("통합 관제탑 시트를 찾을 수 없습니다.");
+  }
+  var res = (typeof enforceActiveWorkQueueView_ === "function")
+    ? enforceActiveWorkQueueView_(sheet)
+    : magEnforceActiveWorkQueueViewStandalone_(sheet);
+  try {
+    var ss = magGetSpreadsheet_();
+    if (ss) {
+      ss.toast(
+        "작업중 " + (res.visibleActiveRows || 0) + "건 표시 · 완료/비작업 " + (res.hiddenInactiveRows || 0) + "건 숨김 완료",
+        "🧹 작업중만 보기",
+        5
+      );
+    }
+  } catch (tErr) {}
+  return res;
+}
+
+function showAllControlTowerRowsMenu() {
+  var sheet = magGetControlSheet_();
+  if (!sheet) {
+    throw new Error("통합 관제탑 시트를 찾을 수 없습니다.");
+  }
+  var res = (typeof showAllControlTowerRows_ === "function")
+    ? showAllControlTowerRows_(sheet)
+    : magShowAllControlTowerRowsStandalone_(sheet);
+  try {
+    var ss = magGetSpreadsheet_();
+    if (ss) {
+      ss.toast(
+        "완료 내역 포함 전체 " + (res.shownRows || 0) + "행 숨김 해제 완료",
+        "👁️ 전체 보기",
+        5
+      );
+    }
+  } catch (tErr) {}
+  return res;
+}
+
+function magIsActiveWorkQueueStatus_(status) {
+  var st = magCellStr_(status || "");
+  return (
+    st === "결제·세팅요청" ||
+    st === "수정요청" ||
+    st === "시안수정요청" ||
+    st === "미확인"
+  );
+}
+
+function magUpsertMemberLedgerRowStandalone_(ss, info, optsOpt) {
+  if (!ss || !info) return { ok: false };
+  var opts = optsOpt || {};
+  var kakaoId = magCellStr_(info.kakaoId || "");
+  var phone = magNormalizePhone_(info.phone || "");
+  var phoneValid = magIsValidPhoneForMatch_(phone);
+  if (!kakaoId && !phoneValid) return { ok: false };
+
+  var sheet = ss.getSheetByName(MAG_SHEET_NAME_MEMBER_LEDGER);
+  if (!sheet) {
+    sheet = ss.insertSheet(MAG_SHEET_NAME_MEMBER_LEDGER);
+    sheet.getRange(1, 1, 1, MAG_MEMBER_LEDGER_HEADERS.length).setValues([MAG_MEMBER_LEDGER_HEADERS]);
+  }
+  var lastRow = sheet.getLastRow();
+  var nowShort = magCellStr_(info.nowShort || "") || magFormatDateKst_(new Date(), "yyyy-MM-dd HH:mm");
+  var colCount = MAG_MEMBER_LEDGER_HEADERS.length;
+  var foundRowNum = -1;
+  var foundVals = null;
+  if (lastRow >= 2) {
+    var allVals = sheet.getRange(2, 1, lastRow - 1, colCount).getValues();
+    for (var i = 0; i < allVals.length; i++) {
+      var rPhone = magNormalizePhone_(allVals[i][3] || "");
+      var rUid = magCellStr_(allVals[i][10]);
+      if ((kakaoId && rUid && kakaoId === rUid) || (phoneValid && magIsValidPhoneForMatch_(rPhone) && phone === rPhone)) {
+        foundRowNum = 2 + i;
+        foundVals = allVals[i];
+        break;
+      }
+    }
+  }
+  var planDisp = magFormatPlan_(info.plan || "가망고객", info.rawPlan || "");
+  var last4 = phone && phone.length >= 4 ? phone.slice(-4) : "";
+  if (foundRowNum !== -1 && foundVals) {
+    var nextCh = (info.channelName && (opts.forceChannelName || !magCellStr_(foundVals[5]))) ? magCellStr_(info.channelName) : magCellStr_(foundVals[5]);
+    var nextPlan = (opts.forcePlan && info.plan) ? planDisp : (magCellStr_(foundVals[6]) || planDisp);
+    var nextStage = magCellStr_(info.stage || "") || magCellStr_(foundVals[7]) || "로그인";
+    var nextTitle = magCellStr_(info.latestCampaignTitle || "") || magCellStr_(foundVals[8]);
+    var nextFid = magCellStr_(info.latestFileId || "") || magCellStr_(foundVals[9]);
+    var outRow = [
+      nowShort,
+      magFormatCellVal_(foundVals[1]) || nowShort,
+      magCellStr_(info.name) || magCellStr_(foundVals[2]) || "고객님",
+      phoneValid ? phone : magNormalizePhone_(foundVals[3] || ""),
+      last4 || magCellStr_(foundVals[4]),
+      nextCh,
+      nextPlan,
+      nextStage,
+      nextTitle,
+      nextFid,
+      kakaoId || magCellStr_(foundVals[10]),
+      magCellStr_(foundVals[11])
+    ];
+    sheet.getRange(foundRowNum, 1, 1, colCount).setValues([outRow]);
+    return { ok: true, isNew: false, rowNum: foundRowNum };
+  }
+  var newRowNum = Math.max(2, lastRow + 1);
+  var newRow = [
+    nowShort,
+    nowShort,
+    magCellStr_(info.name) || "고객님",
+    phone,
+    last4,
+    magCellStr_(info.channelName),
+    planDisp,
+    magCellStr_(info.stage) || "로그인",
+    magCellStr_(info.latestCampaignTitle),
+    magCellStr_(info.latestFileId),
+    kakaoId,
+    ""
+  ];
+  sheet.getRange(newRowNum, 1, 1, colCount).setValues([newRow]);
+  return { ok: true, isNew: true, rowNum: newRowNum };
+}
+
+function magEnforceActiveWorkQueueViewStandalone_(sheetOpt) {
+  var sheet = sheetOpt || magGetControlSheet_();
+  if (!sheet) return { ok: false };
+  var ss = magGetSpreadsheet_();
+  var schema = magGetSchema_(sheet);
+  var lastRow = sheet.getLastRow();
+  if (lastRow <= schema.headerRow) {
+    return { ok: true, visibleActiveRows: 0, hiddenInactiveRows: 0, migratedLoginRows: 0 };
+  }
+  var numRows = lastRow - schema.headerRow;
+  var vals = sheet.getRange(schema.headerRow + 1, 1, numRows, schema.colCount).getValues();
+  var visibleActiveRows = 0;
+  var hiddenInactiveRows = 0;
+  var migratedLoginRows = 0;
+  for (var i = 0; i < vals.length; i++) {
+    var rowNum = schema.headerRow + 1 + i;
+    var r = vals[i];
+    if (!magIsValidRawRow_(r, schema)) continue;
+    var meta = (schema.map.sysMeta !== -1) ? magParseSysMeta_(magReadCell_(r, schema.map.sysMeta)) : {};
+    var fid = magCellStr_(schema.map.fileId !== -1 ? magReadCell_(r, schema.map.fileId) : "") || magCellStr_(meta.fileId);
+    var st = magCellStr_(schema.map.settingStatus !== -1 ? magReadCell_(r, schema.map.settingStatus) : "") || magCellStr_(meta.settingStatus);
+    var rowId = magExtractRowIdentity_(r, schema);
+    var chNm = magCellStr_(schema.map.channelName !== -1 ? magReadCell_(r, schema.map.channelName) : "") || magCellStr_(meta.channelName);
+    var rlNm = magCellStr_(schema.map.realName !== -1 ? magReadCell_(r, schema.map.realName) : "") || magCellStr_(meta.realName);
+    var plNm = magCellStr_(schema.map.plan !== -1 ? magReadCell_(r, schema.map.plan) : "") || magCellStr_(meta.plan);
+
+    if (!fid) {
+      if (ss && (rowId.kakaoId || rowId.phone)) {
+        magUpsertMemberLedgerRowStandalone_(ss, {
+          kakaoId: rowId.kakaoId,
+          phone: rowId.phone,
+          name: rlNm,
+          channelName: chNm,
+          plan: plNm,
+          stage: "로그인"
+        }, { preserveHigherStage: true });
+        migratedLoginRows++;
+      }
+      if (typeof sheet.hideRows === "function") {
+        try { sheet.hideRows(rowNum, 1); } catch (eH1) {}
+      }
+      hiddenInactiveRows++;
+      continue;
+    }
+
+    if (magIsActiveWorkQueueStatus_(st)) {
+      if (typeof sheet.showRows === "function") {
+        try { sheet.showRows(rowNum, 1); } catch (eS1) {}
+      }
+      visibleActiveRows++;
+    } else {
+      if (typeof sheet.hideRows === "function") {
+        try { sheet.hideRows(rowNum, 1); } catch (eH2) {}
+      }
+      hiddenInactiveRows++;
+      if (st === "세팅완료" && ss && (rowId.kakaoId || rowId.phone)) {
+        magUpsertMemberLedgerRowStandalone_(ss, {
+          kakaoId: rowId.kakaoId,
+          phone: rowId.phone,
+          name: rlNm,
+          channelName: chNm,
+          plan: plNm,
+          stage: "세팅완료",
+          latestFileId: fid
+        }, { preserveHigherStage: false });
+      }
+    }
+  }
+  return {
+    ok: true,
+    visibleActiveRows: visibleActiveRows,
+    hiddenInactiveRows: hiddenInactiveRows,
+    migratedLoginRows: migratedLoginRows
+  };
+}
+
+function magShowAllControlTowerRowsStandalone_(sheetOpt) {
+  var sheet = sheetOpt || magGetControlSheet_();
+  if (!sheet) return { ok: false };
+  var schema = magGetSchema_(sheet);
+  var lastRow = sheet.getLastRow();
+  var count = Math.max(0, lastRow - schema.headerRow);
+  if (count > 0 && typeof sheet.showRows === "function") {
+    try { sheet.showRows(schema.headerRow + 1, count); } catch (eSa) {}
+  }
+  return { ok: true, shownRows: count };
 }
 
 function sortControlTowerByChannelMenu() {

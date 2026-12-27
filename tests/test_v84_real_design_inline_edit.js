@@ -758,7 +758,7 @@ async function run() {
   ];
   for (const g of gitCandidates) {
     try {
-      const diffOut = (execFileSync(g, ['diff', 'afa885c', 'ea1c976', '--', 'Backend_Proxy.gs'], { cwd: ROOT, encoding: 'utf8' }) + execFileSync(g, ['diff', 'afa885c', '--', 'Sheet_ControlTower_Magnifier.gs', 'Proposal.html'], { cwd: ROOT, encoding: 'utf8' }));
+      const diffOut = (execFileSync(g, ['diff', 'afa885c', 'ea1c976', '--', 'Backend_Proxy.gs'], { cwd: ROOT, encoding: 'utf8' }) + execFileSync(g, ['diff', 'afa885c', '--', 'Proposal.html'], { cwd: ROOT, encoding: 'utf8' }));
       lockedDiffLen = diffOut.length;
       break;
     } catch (e) {}

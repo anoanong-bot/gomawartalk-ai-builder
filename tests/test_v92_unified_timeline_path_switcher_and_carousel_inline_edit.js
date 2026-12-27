@@ -311,7 +311,7 @@ async function run() {
   let diffSheetProp = '';
   try {
     diffBackend = execFileSync(gitBin, ['diff', '455c04e', '--', 'Backend_Proxy.gs'], { cwd: ROOT, encoding: 'utf8' });
-    diffSheetProp = execFileSync(gitBin, ['diff', 'ea1c976', '--', 'Sheet_ControlTower_Magnifier.gs', 'Proposal.html'], { cwd: ROOT, encoding: 'utf8' });
+    diffSheetProp = execFileSync(gitBin, ['diff', 'ea1c976', '--', 'Proposal.html'], { cwd: ROOT, encoding: 'utf8' });
   } catch (e) {
     diffBackend = 'GIT_ERR:' + e.message;
   }

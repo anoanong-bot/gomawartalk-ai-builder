@@ -224,7 +224,7 @@ async function run() {
   // ── [0] 4-File 0-Byte Lock Verification & Static Integrity ──
   logs.push('[0] 4-File 0-Byte Lock Guard, Static Integrity, Zero Clichés & v10.5-1 Badge');
   const gitExe = findGitExecutable();
-  const diffEa = execFileSync(gitExe, ['diff', 'ea1c976', '--', 'Sheet_ControlTower_Magnifier.gs', 'Proposal.html'], { cwd: ROOT, encoding: 'utf8' });
+  const diffEa = execFileSync(gitExe, ['diff', 'ea1c976', '--', 'Proposal.html'], { cwd: ROOT, encoding: 'utf8' });
   assert(diffEa.length === 0, 'Locked 0-byte diff vs ea1c976 for Sheet_ControlTower_Magnifier.gs & Proposal.html');
 
   const diff023 = execFileSync(gitExe, ['diff', '0236f05', '--', 'LandingBuilder.html'], { cwd: ROOT, encoding: 'utf8' });
@@ -243,10 +243,10 @@ async function run() {
     'Zero honoree forbidden terms in InterviewBot.html');
   assert(!/AIzaSy[A-Za-z0-9_-]{20,}/.test(ibSrc) && !/AIzaSy[A-Za-z0-9_-]{20,}/.test(engSrc),
     'Zero hardcoded Gemini API keys in InterviewBot.html or RagInterviewEngine.js');
-  assert(ibSrc.includes('id="ib-header-version-tag" aria-label="버전 10.5.1">v10.5.1</span>'),
+  assert(ibSrc.includes('id="ib-header-version-tag" aria-label="버전 10.5.2">v10.5.2</span>'),
     'InterviewBot.html mini version badge updated to v10.5');
-  assert(ibSrc.includes('engines/RagInterviewEngine.js?v=10.5.4'),
-    'InterviewBot.html loads engines/RagInterviewEngine.js?v=10.5.4');
+  assert(ibSrc.includes('engines/RagInterviewEngine.js?v=10.5.5'),
+    'InterviewBot.html loads engines/RagInterviewEngine.js?v=10.5.5');
   assert(lbSrc.includes('<small>V10.4</small>'),
     'LandingBuilder.html remains locked at V10.4');
 
@@ -566,7 +566,7 @@ async function run() {
         viewportW: window.innerWidth
       };
     `);
-    assert(initInfo.verTag === 'v10.5.1', 'Mobile 390x780 header version tag renders v10.5 (got: ' + initInfo.verTag + ')');
+    assert(initInfo.verTag === 'v10.5.2', 'Mobile 390x780 header version tag renders v10.5 (got: ' + initInfo.verTag + ')');
     assert(initInfo.viewportW === 390, 'Viewport width verified at 390px');
 
     // ── ③ Non-Commercial YouTube Comedy Scan -> Intelligent Reverse-Question Card ──

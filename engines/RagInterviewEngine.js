@@ -3090,6 +3090,13 @@
     });
   };
 
+  TOSS.syncBlueprintLead = function (proxyUrl, payload, opts) {
+    return TOSS.postProxy(proxyUrl, Object.assign({ action: 'sync_blueprint_lead' }, payload || {}), Object.assign({
+      allowErrorPayload: true,
+      timeoutMs: 20000
+    }, opts || {}));
+  };
+
   TOSS.scanReferenceUrl = function (proxyUrl, url, opts) {
     opts = opts || {};
     var targetUrl = String(url || '').trim();
@@ -8797,6 +8804,21 @@
     var nowMs = (typeof nowMsOpt === 'number' && isFinite(nowMsOpt) && nowMsOpt > 0) ? nowMsOpt : Date.now();
     var recent = [];
     var past = [];
+    var resolveSortTs = function (item) {
+      if (!item || typeof item !== 'object') return 0;
+      var nums = [item.sortTsMs, item.updatedAtMs, item.createdAtMs, item.completedAtMs];
+      var best = 0;
+      for (var ni = 0; ni < nums.length; ni++) {
+        var nv = Number(nums[ni]);
+        if (isFinite(nv) && nv > best) best = nv;
+      }
+      var strs = [item.updatedAt, item.cloudSavedAt, item.createdAt, item.originalCreatedAt, item.completedAt];
+      for (var si = 0; si < strs.length; si++) {
+        var pv = peParseKstTimestampMs(strs[si]);
+        if (isFinite(pv) && pv > best) best = pv;
+      }
+      return best;
+    };
     for (var i = 0; i < list.length; i++) {
       var c = list[i];
       if (!c) continue;
@@ -8822,6 +8844,11 @@
         recent.push(c);
       }
     }
+    var sortDesc = function (a, b) {
+      return resolveSortTs(b) - resolveSortTs(a);
+    };
+    recent.sort(sortDesc);
+    past.sort(sortDesc);
     return {
       recent: recent,
       past: past

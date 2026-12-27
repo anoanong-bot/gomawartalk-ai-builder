@@ -520,12 +520,12 @@ async function run() {
     'Magnifier modal displays 👥 채널 작업자 요약 card (creator, modifier, confirmer, per-member stats) & unified link'
   );
 
-  // Inspect Google Chat webhooks
-  const chatTexts = gas.webhookCalls.map(w => (w.payload && w.payload.text) || '').join('\n---\n');
+  // Inspect Google Chat webhooks (V10.5.2 pure 1-line format: 0 newlines, 0 URLs)
+  const chatTexts = gas.webhookCalls.map(w => (w.payload && w.payload.text) || '');
   assert(
-    chatTexts.includes('작업자: 👑 마스터 김정은 (최초 신청: ↳ 관리자 김미향)') &&
-    chatTexts.includes('InterviewBot.html?edit=FILE_BFU_001'),
-    'Google Chat webhooks clearly show 작업자: 👑 마스터 김정은 (최초 신청: ↳ 관리자 김미향) and unified portal link'
+    chatTexts.some(t => t.includes('✏️ [수정요청]') && t.includes('김정은(') && t.includes('브랜딩포유') && !t.includes('\n') && !/https?:\/\//i.test(t)) &&
+    chatTexts.some(t => (t.includes('👑 [유료의뢰]') || t.includes('🚨 [세팅요청]')) && t.includes('김정은(') && t.includes('브랜딩포유') && !t.includes('\n') && !/https?:\/\//i.test(t)),
+    'Google Chat webhooks emit V10.5.2 pure 1-line alerts for 김정은(브랜딩포유) with 0 newlines & 0 URLs'
   );
 
   // Inspect list_paid and list_partner_campaigns

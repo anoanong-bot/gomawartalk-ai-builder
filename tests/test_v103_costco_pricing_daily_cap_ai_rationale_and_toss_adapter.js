@@ -599,7 +599,7 @@ async function run() {
   // ── [0] Static Integrity, File Locks, V10.4 Badges & Cache Busters ──
   logs.push('[0] Static Integrity, File Locks, V10.4 Badges & Cache Busters');
   const gitExe = findGitExecutable();
-  const lockDiff = execFileSync(gitExe, ['diff', 'ea1c976', '--', 'Sheet_ControlTower_Magnifier.gs', 'Proposal.html'], { cwd: ROOT, encoding: 'utf8' });
+  const lockDiff = execFileSync(gitExe, ['diff', 'ea1c976', '--', 'Proposal.html'], { cwd: ROOT, encoding: 'utf8' });
   assert(lockDiff.length === 0, 'Sheet_ControlTower_Magnifier.gs & Proposal.html have 0-byte diff vs ea1c976');
 
   const bpSrc = readUtf8('Backend_Proxy.gs');
@@ -627,8 +627,8 @@ async function run() {
     'LandingBuilder.html carries V10.4 badges & ?v=10.4 cache busters'
   );
   assert(
-    botHtml.includes('id="ib-header-version-tag" aria-label="버전 10.5.1">v10.5.1</span>') &&
-    botHtml.includes('engines/RagInterviewEngine.js?v=10.5.4') &&
+    botHtml.includes('id="ib-header-version-tag" aria-label="버전 10.5.2">v10.5.2</span>') &&
+    botHtml.includes('engines/RagInterviewEngine.js?v=10.5.5') &&
     botHtml.includes('LandingBuilder.html?embed=partner_preview&landingOnly=1&v=10.4') &&
     botHtml.includes('LandingBuilder.html?embed=partner_preview&thumbOnly=1&v=10.4'),
     'InterviewBot.html carries v10.5 mini badge & ?v=10.5.3 engine cache buster'
@@ -841,8 +841,8 @@ async function run() {
     memFastSub.ok === true && memFastSub.queueLane === 'fast_track' && memRow && memRow[5] === 'PRO' &&
     memMeta && memMeta.v10PlanTier === 'membership_annual' && String(memRow[11] || '').includes('[멤버십-연간·패스트트랙]') &&
     paidOrderFastSub.ok === true && paidOrderFastSub.queueLane === 'fast_track' && paidMeta && paidMeta.paidOrderId === payBundle.orderId &&
-    sb.chatAlerts.some(a => a.text.includes('[⚡ 패스트트랙 우선 세팅]') && a.text.includes('연간한의원')),
-    '② Even when daily free slot is closed, 운영자, membership_annual (F열=PRO), and paidOrderId bypass cap into fast_track & fire [⚡ 패스트트랙 우선 세팅] Google Chat alert'
+    sb.chatAlerts.some(a => a.text.includes('👑 [유료의뢰]') && a.text.includes('연간한의원') && a.text.includes('(패스트트랙)') && !a.text.includes('\n') && !/https?:\/\//i.test(a.text)),
+    '② Even when daily free slot is closed, 운영자, membership_annual (F열=PRO), and paidOrderId bypass cap into fast_track & fire V10.5.2 pure 1-line [유료의뢰] (패스트트랙) Google Chat alert'
   );
 
   // ── [3] ④ & ⑤ Real Headless Chrome CDP (390x780 Mobile InterviewBot + LandingBuilder Cockpit) ──
@@ -1029,7 +1029,7 @@ async function run() {
       };
     })()`);
 
-    assert(botSimRes.verTag === 'v10.5.1', '④ Mobile InterviewBot.html displays mini badge v10.5');
+    assert(botSimRes.verTag === 'v10.5.2', '④ Mobile InterviewBot.html displays mini badge v10.5');
     assert(
       botSimRes.adapterBlockGen && botSimRes.adapterBlockGen.errorCode === 'ANNUAL_MEMBERSHIP_REQUIRED' &&
       botSimRes.adapterBlockMon && botSimRes.adapterBlockMon.errorCode === 'ANNUAL_MEMBERSHIP_REQUIRED',

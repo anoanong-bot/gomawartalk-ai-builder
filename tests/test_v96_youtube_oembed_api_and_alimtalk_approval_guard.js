@@ -318,7 +318,7 @@ function createStaticServer(rootDir) {
   const gitBin = findGitExecutable();
   let lockDiffBytes = -1;
   try {
-    const diffOut = execFileSync(gitBin, ['diff', 'ea1c976', '--', 'Sheet_ControlTower_Magnifier.gs', 'Proposal.html'], { cwd: ROOT, encoding: 'utf8' });
+    const diffOut = execFileSync(gitBin, ['diff', 'ea1c976', '--', 'Proposal.html'], { cwd: ROOT, encoding: 'utf8' });
     lockDiffBytes = Buffer.byteLength(diffOut, 'utf8');
   } catch (e) {
     lockDiffBytes = -1;
@@ -340,8 +340,8 @@ function createStaticServer(rootDir) {
     'LandingBuilder.html carries V9.6 badges & ?v=10.4 cache busters'
   );
   assert(
-    botHtml.includes('id="ib-header-version-tag" aria-label="버전 10.5.1">v10.5.1</span>') &&
-    botHtml.includes('engines/RagInterviewEngine.js?v=10.5.4') &&
+    botHtml.includes('id="ib-header-version-tag" aria-label="버전 10.5.2">v10.5.2</span>') &&
+    botHtml.includes('engines/RagInterviewEngine.js?v=10.5.5') &&
     botHtml.includes('LandingBuilder.html?embed=partner_preview&landingOnly=1&v=10.4') &&
     botHtml.includes('LandingBuilder.html?embed=partner_preview&thumbOnly=1&v=10.4'),
     'InterviewBot.html carries v10.5 mini badge & ?v=10.5.3 engine cache buster'
@@ -731,7 +731,7 @@ function createStaticServer(rootDir) {
       };
     })()`);
 
-    assert(ytUiRes.verText === 'v10.5.1', 'InterviewBot.html mobile header displays mini badge v10.5');
+    assert(ytUiRes.verText === 'v10.5.2', 'InterviewBot.html mobile header displays mini badge v10.5');
     assert(
       ytUiRes.hasSmartChannelAndTitle,
       'InterviewBot.html renders smart YouTube confirmation with real [channel] + 「video title」 and zero "제목(YouTube)"'

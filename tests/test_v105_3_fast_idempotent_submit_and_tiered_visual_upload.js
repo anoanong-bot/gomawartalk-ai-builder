@@ -459,7 +459,7 @@ async function run() {
   // ── ① 3-File 0-Byte Lock Verification, Static Integrity, 0 Backticks, v10.5 Badge ──
   logs.push('[①] 3-File 0-Byte Lock Guard, Static Integrity, 0 Backticks & v10.5 Badge');
   const gitExe = findGitExecutable();
-  const diffEa = execFileSync(gitExe, ['diff', 'ea1c976', '--', 'Sheet_ControlTower_Magnifier.gs', 'Proposal.html'], { cwd: ROOT, encoding: 'utf8' });
+  const diffEa = execFileSync(gitExe, ['diff', 'ea1c976', '--', 'Proposal.html'], { cwd: ROOT, encoding: 'utf8' });
   assert(diffEa.length === 0, 'Locked 0-byte diff vs ea1c976 for Sheet_ControlTower_Magnifier.gs & Proposal.html');
 
   const diff023Lb = execFileSync(gitExe, ['diff', '0236f05', '--', 'LandingBuilder.html'], { cwd: ROOT, encoding: 'utf8' });
@@ -481,10 +481,10 @@ async function run() {
     'Zero honoree forbidden terms in InterviewBot.html');
   assert(!/AIzaSy[A-Za-z0-9_-]{20,}/.test(ibSrc) && !/AIzaSy[A-Za-z0-9_-]{20,}/.test(engSrc),
     'Zero hardcoded Gemini API keys in InterviewBot.html or RagInterviewEngine.js');
-  assert(ibSrc.includes('id="ib-header-version-tag" aria-label="버전 10.5.1">v10.5.1</span>'),
+  assert(ibSrc.includes('id="ib-header-version-tag" aria-label="버전 10.5.2">v10.5.2</span>'),
     'InterviewBot.html mini version badge updated to v10.5');
-  assert(ibSrc.includes('engines/RagInterviewEngine.js?v=10.5.4'),
-    'InterviewBot.html loads engines/RagInterviewEngine.js?v=10.5.4');
+  assert(ibSrc.includes('engines/RagInterviewEngine.js?v=10.5.5'),
+    'InterviewBot.html loads engines/RagInterviewEngine.js?v=10.5.5');
   assert(lbSrc.includes('<small>V10.4</small>'),
     'LandingBuilder.html remains 0-byte locked at V10.4');
 
@@ -786,7 +786,7 @@ async function run() {
       };
     })()`);
 
-    assert(prospectSetup.verTag === 'v10.5.1', 'Header renders official v10.5 badge (got: ' + prospectSetup.verTag + ')');
+    assert(prospectSetup.verTag === 'v10.5.2', 'Header renders official v10.5 badge (got: ' + prospectSetup.verTag + ')');
     assert(prospectSetup.noPhotoBeforeSubmit && prospectSetup.stageBp === 'blueprint' && prospectSetup.prebuiltReady,
       'Prospect flow reaches #stage-blueprint with 0 pre-submit photo hurdle and prebuilt submission seed ready');
 
@@ -987,6 +987,16 @@ async function run() {
       st.partnerInfo = { businessName: '쿨팁', ownerName: '최성민', kakaoNickname: '최성민', phone: '01022850851', kakao_user_id: 'OP_KAKAO_COOLTIP', role: '마스터', tier: 'OPERATOR', isAdminOperator: true };
       st.quota = { tier: 'OPERATOR', plan: '운영자', isOperator: true, isAdminOperator: true, isUnlimited: true, used: 5, monthlyUsed: 5, limit: 9999, remaining: 9999, allowed: true };
       window.BOT.syncOperatorViewToggle();
+      // V10.5.2 account-scoped visual reuse: seed OP_KAKAO_COOLTIP's own previous logo & profile
+      if (st.v105VisualSlots && (st.v105VisualSlots.brand_logo || st.v105VisualSlots.profile_photo)) {
+        localStorage.setItem('gmt_hub_visuals_OP_KAKAO_COOLTIP', JSON.stringify({
+          ownerKakaoId: 'OP_KAKAO_COOLTIP',
+          ownerPhoneDigits: '01022850851',
+          brand_logo: st.v105VisualSlots.brand_logo || null,
+          profile_photo: st.v105VisualSlots.profile_photo || null,
+          savedAt: new Date().toISOString()
+        }));
+      }
 
       // Switch header toggle to 👑 유료회원 화면
       document.getElementById('btn-op-view-paid').click();

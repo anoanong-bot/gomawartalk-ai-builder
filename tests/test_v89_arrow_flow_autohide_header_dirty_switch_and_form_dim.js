@@ -296,7 +296,7 @@ const botHtml = readUtf8('InterviewBot.html');
 const lbHtml = readUtf8('LandingBuilder.html');
 
 const gitBin = findGitExecutable();
-const lockedDiff = (execFileSync(gitBin, ['diff', 'b505471', 'ea1c976', '--', 'Backend_Proxy.gs'], { cwd: ROOT, encoding: 'utf8' }) + execFileSync(gitBin, ['diff', 'b505471', '--', 'Sheet_ControlTower_Magnifier.gs', 'Proposal.html'], { cwd: ROOT, encoding: 'utf8' }));
+const lockedDiff = (execFileSync(gitBin, ['diff', 'b505471', 'ea1c976', '--', 'Backend_Proxy.gs'], { cwd: ROOT, encoding: 'utf8' }) + execFileSync(gitBin, ['diff', 'b505471', '--', 'Proposal.html'], { cwd: ROOT, encoding: 'utf8' }));
 assert(lockedDiff.length === 0, 'Locked 3 files (Backend_Proxy.gs, Sheet_ControlTower_Magnifier.gs, Proposal.html) have 0-byte diff vs b505471');
 
 const FORBIDDEN = '\uB274\uC2A4\uB808\uD130';

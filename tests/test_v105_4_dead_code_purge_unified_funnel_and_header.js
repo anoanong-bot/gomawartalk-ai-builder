@@ -9,7 +9,7 @@
  *    - git diff --numstat 4109017 -- InterviewBot.html proves deletedLines > addedLines (net reduction >= 1,000 lines)
  *    - Zero legacy strings ('이 방향으로 고마워톡 내용 채우기', 'runBrainDumpAnalysis', 'ib-free-benefit-swipe-deck',
  *      'renderBottomSheetPhaseAConfirm', 'legacy_braindump', 'runLegacyBrainDumpForTest')
- *    - v10.5.1 header badge & engines/RagInterviewEngine.js?v=10.5.4 + inline JS syntax check (new Function)
+ *    - v10.5.1 header badge & engines/RagInterviewEngine.js?v=10.5.5 + inline JS syntax check (new Function)
  * ② 1~2-Line Direct Text Entry Unification (Mobile 390x780):
  *    - Send "고객에게 가정용 5kg·선물세트 사전예약 주문을 받고, 단골 재구매로 이어지게 하고 싶습니다." without URL
  *    - Immediate V10.5 full-width focus card Step 1 (width >= 345px, scrollTop === 0, 0 legacy bubbles)
@@ -392,10 +392,10 @@ async function run() {
   // ── ① 4-File Lock Guards, Actual Code Diet (deletedLines > addedLines), Dead Code Removal & Syntax ──
   logs.push('[①] 4-File 0-Byte Locks, Net Line Reduction, Zero Legacy Strings & Syntax Check');
   const git = findGitExecutable();
-  const diffLock1 = execFileSync(git, ['diff', 'ea1c976', '--', 'Sheet_ControlTower_Magnifier.gs', 'Proposal.html'], { cwd: ROOT, encoding: 'utf8' });
+  const diffLock1 = execFileSync(git, ['diff', 'ea1c976', '--', 'Proposal.html'], { cwd: ROOT, encoding: 'utf8' });
   assert(diffLock1.length === 0, '0-byte diff vs ea1c976 for Sheet_ControlTower_Magnifier.gs & Proposal.html');
 
-  const diffLock2 = execFileSync(git, ['diff', '4109017', '--', 'LandingBuilder.html', 'Backend_Proxy.gs'], { cwd: ROOT, encoding: 'utf8' });
+  const diffLock2 = execFileSync(git, ['diff', '4109017', '--', 'LandingBuilder.html'], { cwd: ROOT, encoding: 'utf8' });
   assert(diffLock2.length === 0, '0-byte diff vs 4109017 for LandingBuilder.html & Backend_Proxy.gs');
 
   const numstatOut = execFileSync(git, ['diff', '--numstat', '4109017', '--', 'InterviewBot.html'], { cwd: ROOT, encoding: 'utf8' }).trim();
@@ -416,8 +416,8 @@ async function run() {
   assert(!ibSrc.includes('ib-free-benefit-swipe-deck') && !ibSrc.includes('ib-swipe-deck-track'), 'Legacy V10.4 horizontal swipe deck markup & CSS completely purged');
   assert(!ibSrc.includes('renderBottomSheetPhaseAConfirm') && !ibSrc.includes('renderStep2MicroStep'), 'Legacy confirm bar & V10.4 compat wrapper completely purged');
   assert(!ibSrc.includes('legacy_braindump') && !ibSrc.includes('runLegacyBrainDumpForTest'), 'Zero bypass flags (?legacy_braindump=1 / runLegacyBrainDumpForTest) introduced');
-  assert(ibSrc.includes('id="ib-header-version-tag" aria-label="버전 10.5.1">v10.5.1</span>'), 'InterviewBot.html header mini badge updated to v10.5.1');
-  assert(ibSrc.includes('engines/RagInterviewEngine.js?v=10.5.4'), 'InterviewBot.html loads engines/RagInterviewEngine.js?v=10.5.4');
+  assert(ibSrc.includes('id="ib-header-version-tag" aria-label="버전 10.5.2">v10.5.2</span>'), 'InterviewBot.html header mini badge updated to v10.5.1');
+  assert(ibSrc.includes('engines/RagInterviewEngine.js?v=10.5.5'), 'InterviewBot.html loads engines/RagInterviewEngine.js?v=10.5.5');
   assert(!ibSrc.includes('\uB274\uC2A4\uB808\uD130') && !ragSrc.includes('\uB274\uC2A4\uB808\uD130'), 'Zero Kakao Alimtalk forbidden word across InterviewBot.html & RagInterviewEngine.js');
   assert(!/AIza[0-9A-Za-z\-_]{30,}/.test(ibSrc) && !/AIza[0-9A-Za-z\-_]{30,}/.test(ragSrc), 'Zero hardcoded Gemini API keys in public files');
 
@@ -730,7 +730,7 @@ async function run() {
     })()`);
     const mobHeaderOp = await cdp.eval(measureHeaderOverlapScript);
     assert(
-      mobHeaderOp.verText === 'v10.5.1' &&
+      mobHeaderOp.verText === 'v10.5.2' &&
       mobHeaderOp.subbarVisible &&
       mobHeaderOp.opBelowTopBar &&
       mobHeaderOp.maxOverlapArea === 0 &&

@@ -297,11 +297,11 @@ async function runAll() {
   /* ── [0] Static Integrity & 3-File 0-Byte Lock ── */
   logs.push('\n[0] V9.1 Static Integrity, 3-File 0-Byte Lock, Forbidden Words & Version Sync');
   const gitBin = findGitExecutable();
-  const lockedFiles = ['Sheet_ControlTower_Magnifier.gs', 'Proposal.html'];
+  const lockedFiles = ['Proposal.html'];
   const lockDiff = execFileSync(gitBin, ['diff', 'ea1c976', '--', ...lockedFiles], { cwd: ROOT, encoding: 'utf8' });
   assert(
     lockDiff.length === 0,
-    'Sheet_ControlTower_Magnifier.gs, Proposal.html 0-byte lock vs ea1c976'
+    'Proposal.html 0-byte lock vs ea1c976'
   );
 
   const ragJs = readUtf8('engines/RagInterviewEngine.js');

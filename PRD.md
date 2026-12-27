@@ -2692,3 +2692,37 @@ Google Apps Script 웹앱으로 배포하며 백틱(`` ` ``) 없이 안전한 �
   4. **버전 배지(`v10.5.1`) · 엔진 쿼리(`?v=10.5.4`) · 신규 검증 스위트(`test_v105_4`) · 전 48개 스위트 통과:**
      - `InterviewBot.html` 미니 배지를 `v10.5.1`, 엔진 로드 쿼리를 `engines/RagInterviewEngine.js?v=10.5.4`로 갱신.
      - 신규 `tests/test_v105_4_dead_code_purge_unified_funnel_and_header.js` **25/25 PASS** + 구형 인터뷰 진입 호출(`runBrainDumpAnalysis`) 및 버전 배지 단언 현행화 ➔ `test_v54`~`test_v105_4` 전 **48개 스위트 48 PASS / 0 FAIL** 달성.
+
+
+---
+
+### 92. V10.5.2 운영 정합성 시공 — `내 캠페인 함` 계정 격리·최신순 정렬 + 관제탑 2탭 역할 분리(`파트너캠페인관제탑` 작업대기열 vs `회원·리드원장`) + 관제탑 동기화 순수 1줄 모바일 구글챗 알림 (2026-12-27)
+
+- **배경:** 실서버 다계정 검수(`01022850851` 운영자 `쿨팁` vs `01032590851` 가망고객 `QR 마스터`, 두 계정 모두 성함 `최성민` 동일)에서 ① 동일 기기 계정 전환 시 타 계정 로컬 캠페인 혼입 및 최신 설계도 하단 밀림·날짜 누락, ② `파트너캠페인관제탑` 메인 시트에 비작업 `LOGIN`·완료 행 혼재, ③ 모바일 가독성을 저해하던 다중 행·URL 포함 장문 구글챗 알림의 3대 운영 정합성 이슈가 확인되어 제자리 정밀 교정(In-place Modify)으로 근본 해결하였다.
+- **잠금 가드 및 코드 품질 검증:**
+  - **2개 프론트 파일 0바이트 무변경 잠금 엄수:** `git diff ea1c976 -- Proposal.html` **0바이트** · `git diff 6d766b7 -- LandingBuilder.html` **0바이트**.
+  - **`.gs` 백틱 0건 원칙 엄수:** `Backend_Proxy.gs` 및 `Sheet_ControlTower_Magnifier.gs` 내 백틱(`` ` ``) **0건**.
+  - 금지어, 호칭 금지어, 공개 파일 하드코딩 API 키 0건 · `gemini-3.8-flash` 및 세팅 완료 미러 뷰(`?p=<fileId>&review=1`) 무결성 유지.
+- **핵심 구현 내역 (`InterviewBot.html`, `engines/RagInterviewEngine.js`, `Backend_Proxy.gs`, `Sheet_ControlTower_Magnifier.gs`):**
+  1. **`내 캠페인 함`(`#stage-hub`) 계정별 물리 격리 & 무조건 최신순(최상단) 정렬 (`InterviewBot.html`, `Backend_Proxy.gs`, `engines/RagInterviewEngine.js`):**
+     - 모든 로컬 초안·접수 캐시·비주얼 캐시·서버 캠페인 응답(`list_partner_campaigns` / `get_partner_campaigns`)에 `ownerKakaoId`와 `ownerPhoneDigits`(10~11자리 숫자 정규화) 필수 기록.
+     - 클라이언트(`doesHubItemBelongToAccount`)와 서버(`canPartnerAccessCampaignRecord_`, `findMemberLedgerRow_`) 양쪽 모두에서 성함(`userName`)·브랜드명 단독 매칭을 전면 금지하고 `kakaoId` 또는 `phoneDigits` 엄격 일치로만 필터링.
+     - 로컬 저장소 키를 `acctScope = kakaoId || phoneDigits` 단위로 물리 분리(`gmt_hub_drafts_<acctScope>`, `gmt_hub_submits_<acctScope>`, `gmt_hub_visuals_<acctScope>`)하고, 로그인(`unlockPartnerApp`) 및 `다른 계정으로 전환`(`switchPartnerAccount`) 시 구형 공용 캐시(`gmt_v104_local_blueprint_drafts`, `gmt_v94_local_submit_history`, `gmt_v105_saved_visual_assets_v1`)와 타 계정 메모리 항목을 즉시 정리.
+     - 모든 캠페인 항목(설계 완료 대기 초안 포함)에 숫자형 `createdAtMs` / `updatedAtMs` / `sortTsMs` 및 KST `YYYY.MM.DD` 날짜 표기(`설계 YYYY.MM.DD` / `접수 YYYY.MM.DD`)를 부여하고, `fileId`·`clientDraftId` 중복 제거 후 렌더링 직전 `b.sortTsMs - a.sortTsMs` 내림차순으로 강제 정렬.
+  2. **관제탑 스프레드시트 2탭 역할 분리 — `파트너캠페인관제탑`(현재 작업중 전용) vs `회원·리드원장` (`Backend_Proxy.gs`, `Sheet_ControlTower_Magnifier.gs`, `InterviewBot.html`):**
+     - 동일 스프레드시트에 `회원·리드원장` 보조 탭 자동 생성(`ensureMemberLedgerSheet_`, 12열: `최근활동일시 | 최초방문일시 | 이름 | 연락처 | 뒷4자리 | 채널명 | 플랜 | 현재진행단계 | 최근캠페인명 | 최근파일ID | 카카오ID | 설계초안목록JSON`).
+     - 최초·재방문 카카오 로그인(`verifyUserAndQuota`) 시 `파트너캠페인관제탑`에 `LOGIN` 행을 추가하지 않고 `회원·리드원장`에만 upsert하며, 플랜 조회는 `회원·리드원장`과 기존 시트를 양방향 호환(원장 우선·즉시 반영) 및 PRO 채널 마스터/관리자 합류 자동 매핑 지원.
+     - 인터뷰 4단계 완료 후 전략 설계도(`#stage-blueprint`) 도달 시 `sync_blueprint_lead` 액션(`TOSS.syncBlueprintLead` ➔ `handleSyncBlueprintLead_`)으로 드라이브 초안 JSON 저장 및 `회원·리드원장`(`현재진행단계 = 설계완료(신청대기)`, `설계초안목록JSON`) 기록 — 메인 탭 행 추가 0건, 무료 슬롯·월 횟수 차감 0건, 타 기기 로그인 시 `list_partner_campaigns` / `get_partner_campaigns`에서 본인 설계 초안 자동 반환 및 `get_partner_campaign` 로드 지원.
+     - `파트너캠페인관제탑` 메인 탭 활성 작업 상태(`결제·세팅요청`, `수정요청`, `시안수정요청`, `미확인`)만 집중 노출(`enforceActiveWorkQueueView_`): 세팅 신청·수정 요청 시 최상단 배치 및 `showRows` 해제, 상태가 `세팅완료` 등 비활성으로 전환 시(`update_campaign_status`, `handleSaveCockpitFinal_`, `Sheet_ControlTower_Magnifier.gs` `onMagnifierSheetEdit`) 즉시 `hideRows` 자동 숨김 + `회원·리드원장` `세팅완료` 동기화(허브·미러 뷰 조회 호환 100% 보존).
+     - `Sheet_ControlTower_Magnifier.gs` `onOpen()` 메뉴에 기존 돋보기 기능을 유지한 채 `🧹 작업중만 보기 (완료·비작업 숨김)`(`showActiveWorkQueueOnlyMenu`)과 `👁️ 완료 내역 포함 전체 보기`(`showAllControlTowerRowsMenu`) 2개 메뉴 추가.
+  3. **모바일 구글챗 순수 1줄 알림 전면 개편 (`Backend_Proxy.gs`, `InterviewBot.html`):**
+     - 모든 관제탑 진행 알림을 **줄바꿈(`\n`) 0건 · URL(`http://`, `https://`) 0건**의 순수 1줄 텍스트(`sanitizeSingleLineGChatMessage_`)로 전환하고, 고객 표기를 `이름(뒷4자리·채널명)`(무채널 최초 로그인 시 `이름(뒷4자리)`)으로 통일.
+     - ScriptProperties(`GMT_V1052_GCHAT_DEDUP`) 멱등 중복 차단 가드 하에 5개 시점(6종) 1:1 발송:
+       - ① 최초 로그인: `👋 [첫방문] 홍길동(0851) · 가망고객 로그인` *(재로그인 중복 0건)*
+       - ② 설계도 도달: `👀 [설계완료] 최성민(0851·QR마스터) · 햇부사 사과 가정용 5kg·선물세트` *(재열람 중복 0건)*
+       - ③ 세팅 요청: `🚨 [세팅요청] 최성민(0851·QR마스터) · ... (무료첫세팅)` / `👑 [유료의뢰] 최성민(0851·쿨팁) · ... (패스트트랙)`
+       - ④ 로고·사진 병합 등록: `📸 [사진등록] 최성민(0851·QR마스터) · ... (사진 N장)`
+       - ⑤ 완성본 수정 요청: `✏️ [수정요청] 최성민(0851·QR마스터) · ...`
+  4. **버전 배지(`v10.5.2`) · 엔진 쿼리(`?v=10.5.5`) · 신규 실측 테스트(`test_v105_5`) · 전 49개 스위트 49 PASS / 0 FAIL:**
+     - `InterviewBot.html` 미니 배지 `v10.5.2`, 엔진 쿼리 `engines/RagInterviewEngine.js?v=10.5.5` 갱신.
+     - 신규 `tests/test_v105_5_hub_isolation_active_queue_ledger_and_1line_gchat.js` **58/58 PASS** + 기존 스위트 V10.5.2 규격 정합화 ➔ `test_v54`~`test_v105_5` 전 **49개 스위트 49 PASS / 0 FAIL** 달성.

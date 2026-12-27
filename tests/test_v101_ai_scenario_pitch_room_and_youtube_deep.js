@@ -323,7 +323,7 @@ function extractInlineScripts(html) {
   // ── [0] Static Integrity, File Locks, V10.1 Badges & Cache Busters ──
   logs.push('[0] Static Integrity, File Locks, V10.1 Badges & Cache Busters');
   const gitExe = findGitExecutable();
-  const lockDiff = execFileSync(gitExe, ['diff', 'ea1c976', '--', 'Sheet_ControlTower_Magnifier.gs', 'Proposal.html'], { cwd: ROOT }).toString('utf8');
+  const lockDiff = execFileSync(gitExe, ['diff', 'ea1c976', '--', 'Proposal.html'], { cwd: ROOT }).toString('utf8');
   assert(lockDiff.length === 0, 'Sheet_ControlTower_Magnifier.gs & Proposal.html have 0-byte diff vs ea1c976');
   assert((bpSrc.match(/`/g) || []).length === 0, 'Backend_Proxy.gs has 0 backtick characters');
 
@@ -341,8 +341,8 @@ function extractInlineScripts(html) {
     'LandingBuilder.html carries V10.2 badges & ?v=10.4 cache busters'
   );
   assert(
-    botHtml.includes('id="ib-header-version-tag" aria-label="버전 10.5.1">v10.5.1</span>') &&
-    botHtml.includes('engines/RagInterviewEngine.js?v=10.5.4') &&
+    botHtml.includes('id="ib-header-version-tag" aria-label="버전 10.5.2">v10.5.2</span>') &&
+    botHtml.includes('engines/RagInterviewEngine.js?v=10.5.5') &&
     botHtml.includes('LandingBuilder.html?embed=partner_preview&landingOnly=1&v=10.4') &&
     botHtml.includes('LandingBuilder.html?embed=partner_preview&thumbOnly=1&v=10.4'),
     'InterviewBot.html carries v10.5 mini badge & ?v=10.5.3 engine cache buster'

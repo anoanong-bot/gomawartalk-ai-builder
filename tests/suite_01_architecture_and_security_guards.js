@@ -179,10 +179,14 @@ async function run() {
   }
 
   // Customer-facing honoree addressing guard (대표님/사장님)
-  const ibWithoutFinalizedIntro = ibBundle.rawHtml.replace('바쁜 사장님 대신 고객 챙기는 일을 도와드리는', '');
+  const ibOwnedText = [
+    ibBundle.rawHtml.replace('바쁜 사장님 대신 고객 챙기는 일을 도와드리는', ''),
+    ...(ibBundle.externalStyleContents || []).map(x => x.content),
+    ...(ibBundle.externalScriptContents || []).filter(x => x.path.startsWith('modules/')).map(x => x.content)
+  ].join('\n');
   const ragWithoutAudienceRegex = ragSrc.replace(/사업자\|대표님\|원장님\|소상공인/g, '사업자|원장님|소상공인');
   const honoreeTargetText = [
-    ibWithoutFinalizedIntro,
+    ibOwnedText,
     lbBundle.rawHtml,
     prBundle.rawHtml,
     ragWithoutAudienceRegex,
@@ -218,6 +222,50 @@ async function run() {
     mermaidReport.balancedFences && mermaidReport.count >= 5 && mermaidReport.invalidBlocks.length === 0,
     'ARCHITECTURE.md has balanced fences and >= 5 valid Mermaid diagrams (count=' + mermaidReport.count + ', invalid=' + mermaidReport.invalidBlocks.length + ')'
   );
+
+  // 5) Phase 3 Module-Split Structure & Anti-Bloat Line-Budget Guards
+  t.section('[5] InterviewBot.html Module-Split Integrity & Anti-Bloat Line-Budget Guards');
+  const ibHtmlLines = ibBundle.rawHtml.split(/\r?\n/).length;
+  t.assert(
+    ibHtmlLines <= 2800,
+    'InterviewBot.html shell stays within line-count budget <= 2,800 lines (actual=' + ibHtmlLines + ')'
+  );
+
+  const inlineStyleLines = (ibBundle.inlineStyleBlocks || []).reduce((sum, b) => sum + b.split(/\r?\n/).length, 0);
+  const inlineScriptLines = (ibBundle.inlineScriptBlocks || []).reduce((sum, b) => sum + b.split(/\r?\n/).length, 0);
+  t.assert(
+    inlineStyleLines === 0 && inlineScriptLines === 0,
+    'InterviewBot.html has 0 re-inserted inline <style> or <script> blocks (styleLines=' + inlineStyleLines + ', scriptLines=' + inlineScriptLines + ')'
+  );
+  t.assert(
+    !/<script\b[^>]*\btype\s*=\s*["']?module["']?/i.test(ibBundle.rawHtml),
+    'InterviewBot.html uses classic <script src> only (zero type="module" for 100% file:// compatibility)'
+  );
+
+  const requiredCssPath = 'styles/interview-bot.css';
+  const requiredJsModules = [
+    'modules/ib-core-state.js',
+    'modules/ib-hub.js',
+    'modules/ib-interview-v105.js',
+    'modules/ib-partner-review.js'
+  ];
+  const allSplitFilesExist = [requiredCssPath, ...requiredJsModules].every(rel => fs.existsSync(path.join(ROOT, rel)));
+  const allSplitFilesWired =
+    ibBundle.localStylePaths.includes(requiredCssPath) &&
+    requiredJsModules.every(rel => ibBundle.localScriptPaths.includes(rel));
+  t.assert(
+    allSplitFilesExist && allSplitFilesWired,
+    'All 5 extracted InterviewBot assets (styles/interview-bot.css + 4 modules/ib-*.js) exist and are wired in InterviewBot.html'
+  );
+
+  for (const relMod of requiredJsModules) {
+    const modSrc = readUtf8(relMod);
+    const modLines = modSrc.split(/\r?\n/).length;
+    t.assert(
+      modLines <= 9500,
+      relMod + ' stays within per-module line-count budget <= 9,500 lines (actual=' + modLines + ')'
+    );
+  }
 
   t.finish();
 }

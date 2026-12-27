@@ -1,6 +1,6 @@
 # 고마워톡 AI 캠페인 빌더 — 단일 시각 설계도 (`ARCHITECTURE.md`, SSOT)
 
-> **기준 커밋:** `5dbc3bb` (`V10.5.2`) | **로컬 그림 미리보기:** 에디터에서 `Ctrl+Shift+V` (VS Code / Antigravity Markdown Preview)
+> **기준 버전:** `V10.6.0` (개발환경 정비 3단계 완결) | **로컬 그림 미리보기:** 에디터에서 `Ctrl+Shift+V` (VS Code / Antigravity Markdown Preview)
 > **역할:** 코딩 비전공 대표님 · Gemini · Antigravity 세 주체가 **단일 시각 도면** 위에서 동일한 블록을 가리키며 시공·검수하는 유일한 현행 설계 기준서(Single Source of Truth)입니다. (과거 V2.0~V10.5.2 이력은 [`docs/PRD_HISTORY_ARCHIVE.md`](docs/PRD_HISTORY_ARCHIVE.md) 보관)
 
 ---
@@ -26,13 +26,17 @@
 ```mermaid
 flowchart LR
   subgraph FE["프론트엔드 (GitHub Pages / 로컬 file://)"]
-    IB["InterviewBot.html<br/>파트너 앱 (인터뷰·설계도·허브·수정)"]
+    IB["InterviewBot.html<br/>파트너 앱 HTML 셸"]
+    IB_CSS["styles/interview-bot.css<br/>파트너 앱 스타일시트"]
+    IB_MOD["modules/ib-*.js (4대 모듈)<br/>코어·허브·인터뷰·리뷰미러"]
     LB["LandingBuilder.html<br/>대표님 5탭 조종석 + 파트너 실물 미러"]
     PR["Proposal.html<br/>V8.0 포털 링크 리다이렉트"]
     ENG["engines/RagInterviewEngine.js<br/>RAG 상담·동적 연료·5탭 빌더"]
     CAP["engines/ImageCapturer.js<br/>150KB 압축·고정 해상도 캡처·ZIP"]
-    IB --> ENG
-    IB --> CAP
+    IB --> IB_CSS
+    IB --> IB_MOD
+    IB_MOD --> ENG
+    IB_MOD --> CAP
     LB --> ENG
     LB --> CAP
     PR -. "?p=fileId 전달" .-> IB
@@ -263,14 +267,19 @@ sequenceDiagram
 
 ---
 
-## 5. [도면 5 & 매핑표] 코드 파일별 역할 · 실측 줄 수 · 3단계 모듈 분리 목표 예산
+## 5. [도면 5 & 매핑표] 코드 파일별 역할 · 실측 줄 수 · 모듈 분리 완료 구조 & 비대화 방지 예산
 
-### 5-1. 현행 핵심 코드 파일 실측 현황 (`5dbc3bb`)
+### 5-1. 현행 핵심 코드 파일 실측 현황 (`V10.6.0` · 3단계 물리 분리 완료)
 
 | 파일 경로 | 실측 줄 수 | 담당 도면 구역 | 핵심 역할 | 절대 불변 가드 |
 | :--- | :---: | :--- | :--- | :--- |
-| `InterviewBot.html` | **34,439줄** | 도면 2 · 도면 3(로컬) · 도면 4 | 파트너 앱 전체(인증·환영·허브·4단계 인터뷰·설계도·5단계 비주얼·수정 뷰) | API 키 하드코딩 0건 · 금지어 0건 · `file://` 호환 · 배지 `v10.5.2` |
-| `engines/RagInterviewEngine.js` | **18,156줄** | 도면 1 · 도면 2 · 도면 3(JSON) | RAG 상담 · URL 요약 · 동적 연료 · 전략 설계도 · 어드민 5탭 병렬 빌더 · 4슬롯 매핑 | `window.*` 전역 노출 유지 · 금지어 0건 · 쿼리 `?v=10.5.5` |
+| `InterviewBot.html` | **1,082줄** | 도면 2 (진입 셸) | 순수 HTML DOM 마크업 · CSS/4대 모듈 클래식 `<script src>` 로더 셸 | **`<= 2,800줄`** · 인라인 `<style>`/`<script>` 0줄 · `file://` 호환 |
+| `styles/interview-bot.css` | **13,361줄** | 도면 2 (스타일) | 파트너 앱 전체 모바일/PC 반응형 CSS (`?v=10.6.0`) | 로컬 상대 `url()` 404 0건 · `LandingBuilder` 간섭 0건 |
+| `modules/ib-core-state.js` | **5,080줄** | 도면 1 · 도면 2 · 도면 3 | `ST` 상태·카카오 OAuth/14일 TTL·52px 헤더·운영자 서브바·`goStage`·계정스코프 스토리지·결제/슬롯 | **`<= 9,500줄`** · API 키/금지어 0건 · `window.*` 호환 |
+| `modules/ib-hub.js` | **1,334줄** | 도면 2 · 도면 3 | `#stage-welcome` 환영 홈·`#stage-hub` 다계정 격리(`acctScope`)·최신순 정렬·복제·계정 전환 | **`<= 9,500줄`** · 성함 단독매칭 금지 · `sortTsMs` 내림차순 |
+| `modules/ib-interview-v105.js` | **5,496줄** | 도면 2 · 도면 4 | 4대 진입점(`enterV105UnifiedStep1`)·풀폭 1~5단계·분기 72h 설계도·무블로킹 멱등 제출·4슬롯 모달 | **`<= 9,500줄`** · 0-LLM 제출 · `clientDraftId` 멱등성 |
+| `modules/ib-partner-review.js` | **8,144줄** | 도면 2 · 도면 4 | `#stage-self-edit` 실물 미러(`postMessage`)·5탭/아코디언·스마트 CTA·`window.BOT`·초기 부트스트랩 | **`<= 9,500줄`** · 모든 모듈 로드 후 최하단 부트스트랩 |
+| `engines/RagInterviewEngine.js` | **18,156줄** | 도면 1 · 도면 2 · 도면 3 | RAG 상담 · URL 요약 · 동적 연료 · 전략 설계도 · 어드민 5탭 병렬 빌더 · 4슬롯 매핑 | `window.*` 전역 노출 유지 · 금지어 0건 · 쿼리 `?v=10.5.5` |
 | `LandingBuilder.html` | **17,041줄** | 도면 1 · 도면 2(미러) | 대표님 어드민 5탭 조종석 · 500×280 썸네일 · 1,000px 랜딩 · `?embed=partner_preview` | 탭 2 `1,000px`(`888px` 본문/최소 `36px` 폰트) · 금지어 0건 · API 키 0건 |
 | `Backend_Proxy.gs` | **13,875줄** | 도면 1 · 도면 3 · 도면 4 | GAS 웹앱 라우터(`doGet`/`doPost`) · 카카오 인증 · Gemini 프록시 · 2탭 시트 · 드라이브 · 1줄 챗 | **백틱(`` ` ``) 0건** · `models/gemini-3.8-flash`(+404 폴백) · 성함 단독매칭 금지 |
 | `Sheet_ControlTower_Magnifier.gs` | **2,866줄** | 도면 1 · 도면 3 · 도면 4 | 시트 메뉴(`🧹 작업중만 보기` / `👁️ 전체 보기`) · 740×660 돋보기 모달 · `onMagnifierSheetEdit` | **백틱(`` ` ``) 0건** · `MAG_`/`mag` 접두사 충돌 방지 · 단독 프로젝트 호환 |
@@ -281,7 +290,7 @@ sequenceDiagram
 
 | 활성 스위트 (`tests/`) | 검증 도면 구역 | 핵심 검증 범위 |
 | :--- | :---: | :--- |
-| `suite_01_architecture_and_security_guards.js` | 도면 §0 · §5 | `.gs` 백틱 0건 · `frontend_bundle.js` 기반 JS 문법 · API 키/금지어 0건 · `ARCHITECTURE.md` 줄 수/Mermaid |
+| `suite_01_architecture_and_security_guards.js` | 도면 §0 · §5 | `.gs` 백틱 0건 · JS 문법 · API 키/금지어 0건 · `ARCHITECTURE.md` · **`InterviewBot.html <= 2,800줄` / 모듈당 `<= 9,500줄` 가드** |
 | `suite_02_auth_quota_and_billing_circuit.js` | 도면 §1 · §3 | 전화번호 미등록 선차단 · UTF-8 닉네임 무손실 · 등급/PRO 채널 합산 쿼터 · 2-Track 과금 서킷브레이커 |
 | `suite_03_control_tower_ledger_and_gchat.js` | 도면 §3 · §4 | 원장 전용 기록 · 관제탑 활성 작업열 노출/`세팅완료` 자동 숨김/이력 복귀 · 6종 순수 1줄 구글챗 알림 |
 | `suite_04_hub_isolation_and_welcome_routing.js` | 도면 §2 · §3 | 환영 홈 · 동명이인 다계정 허브/`gmt_hub_*` 격리 · 최신순 정렬 · 사본 복제(알림 0건) · 헤더 0px 비겹침 |
@@ -289,21 +298,23 @@ sequenceDiagram
 | `suite_06_fast_submit_and_tiered_visuals.js` | 도면 §2 · §4 | 0-LLM 멱등 제출/1회 자동 재시도 · 유료 5단계/가망 완료·허브 4슬롯 경량 압축 병합(무료 슬롯 무차감) |
 | `suite_07_cockpit_and_partner_review_mirror.js` | 도면 §1 · §2 | 조종석 4슬롯 매핑 · `gmt-hitl-v5.2` 비주얼 하드 락 · 1,000px 분할 슬라이싱 · 파트너 미러 뷰/`ADMIN_READONLY_PREVIEW` |
 
-- **모듈 분리 호환 & 아카이브:** `tests/helpers/frontend_bundle.js`(`readInterviewBotBundle()`)로 3단계 CSS/JS 물리 분리 전·후 동일 검증을 보장하며, 과거 버전 누적 테스트(`test_v40`~`test_v105_5`, 64개)는 `tests/archive/`에 격리 보관한다.
+- **모듈 분리 호환 & 아카이브:** `tests/helpers/frontend_bundle.js`(`readInterviewBotBundle()`)로 분리된 CSS·4대 JS 모듈을 통합 검증하며, 과거 버전 누적 테스트(`test_v40`~`test_v105_5`, 64개)는 `tests/archive/`에 격리 보관한다.
 
-### 5-3. 향후 3단계 모듈 분리 목표 예산 (`InterviewBot.html` 34,439줄 → 분할)
+### 5-3. `InterviewBot.html` 물리 모듈 분리 구조 & 비대화 방지 예산 (완료)
 
 ```mermaid
 flowchart LR
-  IB_SHELL["InterviewBot.html (목표 <= 4,000줄)<br/>HTML 뼈대 · CSS 테마 · 부트스트랩"]
-  M1["ib-auth-hub.js (목표 <= 5,000줄)<br/>로그인·계정격리·내 캠페인 함·세션"]
-  M2["ib-interview-focus.js (목표 <= 8,000줄)<br/>4대 진입점·enterV105UnifiedStep1·1~4단계"]
-  M3["ib-blueprint-handoff.js (목표 <= 6,000줄)<br/>설계도·채널연동·5단계 4슬롯·제출/병합"]
-  M4["ib-self-edit-mirror.js (목표 <= 7,000줄)<br/>#stage-self-edit·실물 미러·수정 제출"]
+  IB_SHELL["InterviewBot.html<br/>1,082줄 (상한 <= 2,800줄)"]
+  CSS["styles/interview-bot.css<br/>13,361줄"]
+  M1["modules/ib-core-state.js<br/>5,080줄 (<= 9,500줄)"]
+  M2["modules/ib-hub.js<br/>1,334줄 (<= 9,500줄)"]
+  M3["modules/ib-interview-v105.js<br/>5,496줄 (<= 9,500줄)"]
+  M4["modules/ib-partner-review.js<br/>8,144줄 (<= 9,500줄 · 부트스트랩)"]
+  IB_SHELL --> CSS
   IB_SHELL --> M1
-  IB_SHELL --> M2
-  IB_SHELL --> M3
-  IB_SHELL --> M4
+  M1 --> M2
+  M2 --> M3
+  M3 --> M4
 ```
 
-- **분리 원칙:** ES Module(`import/export`)을 쓰지 않고 `file://` 100% 호환되는 일반 `<script src="js/...">` + `window.*` 네임스페이스 패턴으로만 분리하며, 매 분리 단계마다 통합 러너(`node tests/run_active_suites.js`, 7대 핵심 스위트) 100% 통과를 필수 게이트로 삼는다.
+- **분리 원칙 & 영구 게이트:** ES Module(`type="module"`) 없이 `file://` 100% 호환되는 클래식 `<script src="modules/ib-*.js?v=10.6.0">` 순차 로드 + 최하단 부트스트랩 구조를 유지하며, `suite_01` 줄 수 상한 가드와 `node tests/run_active_suites.js` 7 PASS / 0 FAIL을 필수 게이트로 강제한다.

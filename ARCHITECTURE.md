@@ -277,7 +277,21 @@ sequenceDiagram
 | `engines/ImageCapturer.js` | **816줄** | 도면 1 · 도면 2(5단계) | 장당 150KB 이미지 압축 · 해상도 고정(`1400/2x`) 캡처 · 전체 ZIP 패키징 | 타 프로젝트 재활용 범용 엔진 유지 |
 | `Proposal.html` | **113줄** | 도면 1 · 도면 2(진입) | V8.0 경량 포털 리다이렉트(`?p=<fileId>` → `InterviewBot.html`) | `ea1c976` 대비 0바이트 무변경 잠금 유지 |
 
-### 5-2. 향후 3단계 모듈 분리 목표 예산 (`InterviewBot.html` 34,439줄 → 분할)
+### 5-2. 도면별 7대 현행 도메인 테스트 스위트 매핑 (`node tests/run_active_suites.js`)
+
+| 활성 스위트 (`tests/`) | 검증 도면 구역 | 핵심 검증 범위 |
+| :--- | :---: | :--- |
+| `suite_01_architecture_and_security_guards.js` | 도면 §0 · §5 | `.gs` 백틱 0건 · `frontend_bundle.js` 기반 JS 문법 · API 키/금지어 0건 · `ARCHITECTURE.md` 줄 수/Mermaid |
+| `suite_02_auth_quota_and_billing_circuit.js` | 도면 §1 · §3 | 전화번호 미등록 선차단 · UTF-8 닉네임 무손실 · 등급/PRO 채널 합산 쿼터 · 2-Track 과금 서킷브레이커 |
+| `suite_03_control_tower_ledger_and_gchat.js` | 도면 §3 · §4 | 원장 전용 기록 · 관제탑 활성 작업열 노출/`세팅완료` 자동 숨김/이력 복귀 · 6종 순수 1줄 구글챗 알림 |
+| `suite_04_hub_isolation_and_welcome_routing.js` | 도면 §2 · §3 | 환영 홈 · 동명이인 다계정 허브/`gmt_hub_*` 격리 · 최신순 정렬 · 사본 복제(알림 0건) · 헤더 0px 비겹침 |
+| `suite_05_v105_unified_interview_and_blueprint.js` | 도면 §2 | 4대 진입점 단일화(`enterV105UnifiedStep1`) · 풀폭 1~4단계 · `scrollTop=0` · 분기 72h 설계도 · PC CTA 정렬 |
+| `suite_06_fast_submit_and_tiered_visuals.js` | 도면 §2 · §4 | 0-LLM 멱등 제출/1회 자동 재시도 · 유료 5단계/가망 완료·허브 4슬롯 경량 압축 병합(무료 슬롯 무차감) |
+| `suite_07_cockpit_and_partner_review_mirror.js` | 도면 §1 · §2 | 조종석 4슬롯 매핑 · `gmt-hitl-v5.2` 비주얼 하드 락 · 1,000px 분할 슬라이싱 · 파트너 미러 뷰/`ADMIN_READONLY_PREVIEW` |
+
+- **모듈 분리 호환 & 아카이브:** `tests/helpers/frontend_bundle.js`(`readInterviewBotBundle()`)로 3단계 CSS/JS 물리 분리 전·후 동일 검증을 보장하며, 과거 버전 누적 테스트(`test_v40`~`test_v105_5`, 64개)는 `tests/archive/`에 격리 보관한다.
+
+### 5-3. 향후 3단계 모듈 분리 목표 예산 (`InterviewBot.html` 34,439줄 → 분할)
 
 ```mermaid
 flowchart LR
@@ -292,4 +306,4 @@ flowchart LR
   IB_SHELL --> M4
 ```
 
-- **분리 원칙:** ES Module(`import/export`)을 쓰지 않고 `file://` 100% 호환되는 일반 `<script src="js/...">` + `window.*` 네임스페이스 패턴으로만 분리하며, 매 분리 단계마다 전 49개 자동화 테스트(`test_v54`~`test_v105_5`) 100% 통과를 필수 게이트로 삼는다.
+- **분리 원칙:** ES Module(`import/export`)을 쓰지 않고 `file://` 100% 호환되는 일반 `<script src="js/...">` + `window.*` 네임스페이스 패턴으로만 분리하며, 매 분리 단계마다 통합 러너(`node tests/run_active_suites.js`, 7대 핵심 스위트) 100% 통과를 필수 게이트로 삼는다.

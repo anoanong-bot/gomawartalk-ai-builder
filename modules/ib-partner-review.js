@@ -2596,9 +2596,10 @@ function getOrInitRoasSimState(locKey, metrics, forceReset) {
   const key = String(locKey || 'drawer');
   const defaultMode = (metrics && metrics.recurrenceMode === 'one_time') ? 'one_time' : 'evergreen';
   if (forceReset || !ROAS_SIM_LOC_STATE[key]) {
-    const spec = getPartnerRoasModeSpec(defaultMode);
+    const spec = getPartnerRoasModeSpec(defaultMode, false);
     ROAS_SIM_LOC_STATE[key] = {
       mode: defaultMode,
+      massGear: false,
       applicantCount: spec.defaultApplicant,
       convertedCount: spec.defaultConverted,
       conversionRatio: spec.defaultConverted / spec.defaultApplicant,
@@ -2618,128 +2619,29 @@ function isRoasHostVisibleInOpenModal(rootEl) {
   return true;
 }
 
-function clearRoasHudTimers(rootEl) {
+function teardownRoasControllerHost(rootEl) {
   if (!rootEl) return;
-  if (rootEl._roasHudTimer) {
-    try { clearTimeout(rootEl._roasHudTimer); } catch (e) {}
-    rootEl._roasHudTimer = 0;
-  }
-  if (rootEl._roasHudRaf && typeof cancelAnimationFrame === 'function') {
-    try { cancelAnimationFrame(rootEl._roasHudRaf); } catch (e) {}
-    rootEl._roasHudRaf = 0;
+  rootEl._roasDragging = false;
+  if (rootEl.querySelectorAll) {
+    rootEl.querySelectorAll('[data-roas-pop-editor]').forEach(el => { el.hidden = true; });
   }
 }
 
-function teardownRoasControllerHost(rootEl, opts) {
-  if (!rootEl) return;
-  const o = opts || {};
-  clearRoasHudTimers(rootEl);
-  if (typeof rootEl._roasAbortDrag === 'function') {
-    try { rootEl._roasAbortDrag(o); } catch (e) {}
-  } else {
-    rootEl._roasDragging = false;
-  }
-  if (!o.settleHud) {
-    const hudEl = rootEl.querySelector ? rootEl.querySelector('[data-roas-glass-hud="1"]') : null;
-    if (hudEl) hudEl.classList.remove('is-popping', 'is-receded');
-  }
-}
-
-function teardownAllRoasControllers(opts) {
-  const o = opts || {};
+function teardownAllRoasControllers() {
   Array.from(ACTIVE_ROAS_HOSTS).forEach(host => {
-    if (!host) {
+    if (!host || host.isConnected === false) {
       ACTIVE_ROAS_HOSTS.delete(host);
       return;
     }
-    if (o.onlyDragging && !host._roasDragging) {
-      if (host.isConnected === false) ACTIVE_ROAS_HOSTS.delete(host);
-      return;
-    }
-    teardownRoasControllerHost(host, o);
-    if (host.isConnected === false) ACTIVE_ROAS_HOSTS.delete(host);
+    teardownRoasControllerHost(host);
   });
 }
 
-function recedeRoasGlassHud(rootEl) {
-  if (!rootEl) return;
-  clearRoasHudTimers(rootEl);
-  const hudEl = rootEl.querySelector('[data-roas-glass-hud="1"]');
-  if (hudEl) {
-    hudEl.classList.remove('is-popping');
-    hudEl.classList.add('is-receded');
-  }
-}
-
-function scheduleRoasGlassHudPop(rootEl, sim, delayMs) {
-  if (!rootEl || !sim || !sim.hud) return;
-  clearRoasHudTimers(rootEl);
-  if (rootEl._roasClosing || !isRoasHostVisibleInOpenModal(rootEl)) return;
-  const hudEl = rootEl.querySelector('[data-roas-glass-hud="1"]');
-  if (!hudEl) return;
-  const runPop = () => {
-    rootEl._roasHudTimer = 0;
-    if (rootEl._roasDragging || rootEl._roasClosing || !isRoasHostVisibleInOpenModal(rootEl)) return;
-    const h = sim.hud;
-    hudEl.classList.remove('is-blue', 'is-slate', 'is-emerald', 'is-receded', 'is-popping');
-    hudEl.classList.add('is-' + h.tone);
-    hudEl.setAttribute('data-hud-mode', h.mode);
-    const eyeEl = hudEl.querySelector('[data-roas-hud-eyebrow="1"]');
-    const mainEl = hudEl.querySelector('[data-roas-hud-main="1"]');
-    if (eyeEl) eyeEl.textContent = h.eyebrow;
-    void hudEl.offsetWidth;
-    hudEl.classList.add('is-popping');
-
-    if (!mainEl) return;
-    if (typeof requestAnimationFrame !== 'function' || window.__GMT_FAST_CHAT || h.mode === 'breakeven') {
-      mainEl.textContent = h.mainText;
-      return;
-    }
-    const startTs = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
-    const duration = 240;
-    const tick = now => {
-      if (rootEl._roasDragging || rootEl._roasClosing || !isRoasHostVisibleInOpenModal(rootEl)) {
-        rootEl._roasHudRaf = 0;
-        return;
-      }
-      const cur = (typeof now === 'number') ? now : ((typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now());
-      const p = Math.min(1, Math.max(0, (cur - startTs) / duration));
-      const eased = 1 - Math.pow(1 - p, 3);
-      if (p >= 1) {
-        mainEl.textContent = h.mainText;
-        rootEl._roasHudRaf = 0;
-        return;
-      }
-      const factor = 0.45 + 0.55 * eased;
-      if (h.mode === 'profit') {
-        const curPct = Math.max(1, Math.round(h.returnPct * factor));
-        const curMult = h.multiple * factor;
-        mainEl.textContent = (typeof formatRoasReturnHudMeta === 'function')
-          ? formatRoasReturnHudMeta(curPct, curMult).mainText
-          : h.mainText;
-      } else if (h.mode === 'free') {
-        const curSave = Math.max(0, Math.round(h.savePct * factor));
-        mainEl.textContent = '멤버십 시 발송비 ' + curSave + '% 절감';
-      } else {
-        mainEl.textContent = h.mainText;
-      }
-      rootEl._roasHudRaf = requestAnimationFrame(tick);
-    };
-    rootEl._roasHudRaf = requestAnimationFrame(tick);
-  };
-  const wait = Math.max(0, Number(delayMs) || 0);
-  if (wait === 0) {
-    runPop();
-  } else {
-    rootEl._roasHudTimer = setTimeout(runPop, wait);
-  }
-}
-
-function applyRoasSimulationToDom(rootEl, sim, opts) {
+function applyRoasSimulationToDom(rootEl, sim) {
   if (!rootEl || !sim) return;
-  const o = opts || {};
   const dashEl = rootEl.querySelector('.ib-roas-dash') || rootEl;
   dashEl.setAttribute('data-roas-recurrence-mode', sim.mode);
+  dashEl.setAttribute('data-roas-mass-gear', sim.massGear ? '1' : '0');
   dashEl.setAttribute('data-roas-ticket-price', String(sim.unitPriceKrw));
   dashEl.setAttribute('data-roas-applicant-count', String(sim.applicantCount));
   dashEl.setAttribute('data-roas-converted-count', String(sim.convertedCount));
@@ -2750,40 +2652,38 @@ function applyRoasSimulationToDom(rootEl, sim, opts) {
     btn.setAttribute('aria-selected', on ? 'true' : 'false');
   });
 
-  const leftPct = (Math.round(sim.leftRatio * 1000) / 10) + '%';
-  const rightPct = (Math.round(sim.rightRatio * 1000) / 10) + '%';
-
-  const lFill = rootEl.querySelector('[data-roas-fill="left"]');
-  const lThumb = rootEl.querySelector('[data-roas-thumb="left"]');
-  const lTrack = rootEl.querySelector('[data-roas-track="left"]');
-  if (lFill) lFill.style.height = leftPct;
-  if (lThumb) lThumb.style.bottom = leftPct;
-  if (lTrack) {
-    lTrack.setAttribute('aria-valuemax', String(Math.max(sim.leftTrackMax, sim.applicantCount)));
-    lTrack.setAttribute('aria-valuenow', String(sim.applicantCount));
+  const massBtn = rootEl.querySelector('[data-roas-mass-toggle="1"]');
+  if (massBtn) {
+    massBtn.classList.toggle('is-active', !!sim.massGear);
+    massBtn.setAttribute('aria-pressed', sim.massGear ? 'true' : 'false');
   }
 
-  const rFill = rootEl.querySelector('[data-roas-fill="right"]');
-  const rThumb = rootEl.querySelector('[data-roas-thumb="right"]');
-  const rTrack = rootEl.querySelector('[data-roas-track="right"]');
-  if (rFill) rFill.style.height = rightPct;
-  if (rThumb) rThumb.style.bottom = rightPct;
-  if (rTrack) {
-    rTrack.setAttribute('aria-valuemax', String(Math.max(sim.rightTrackMax, sim.convertedCount)));
-    rTrack.setAttribute('aria-valuenow', String(sim.convertedCount));
+  const sbEl = rootEl.querySelector('[data-roas-scoreboard="1"]');
+  if (sbEl && sim.scoreboard) {
+    sbEl.className = 'ib-roas-scoreboard is-' + sim.scoreboard.tone;
+    sbEl.setAttribute('data-revenue-tier', String(sim.milestone ? sim.milestone.tier : 0));
+    const sbLbl = sbEl.querySelector('[data-roas-sb-label="1"]');
+    const sbNet = sbEl.querySelector('[data-roas-sb-net="1"]');
+    const sbRev = sbEl.querySelector('[data-roas-sb-revenue="1"]');
+    const sbB1 = sbEl.querySelector('[data-roas-sb-badge1="1"]');
+    const sbB2 = sbEl.querySelector('[data-roas-sb-badge2="1"]');
+    if (sbLbl) sbLbl.textContent = sim.scoreboard.topLabel;
+    if (sbNet) sbNet.textContent = sim.scoreboard.netText;
+    if (sbRev) sbRev.textContent = sim.scoreboard.heroValue;
+    if (sbB1) sbB1.textContent = sim.scoreboard.badge1;
+    if (sbB2) sbB2.textContent = sim.scoreboard.badge2;
   }
 
-  const lAppLbl = rootEl.querySelector('[data-roas-applicant-label="1"]');
-  if (lAppLbl) lAppLbl.textContent = sim.applicantBadgeText;
-  const rConvLbl = rootEl.querySelector('[data-roas-converted-label="1"]');
-  if (rConvLbl) rConvLbl.textContent = sim.convertedBadgeText;
-
-  const lPop = rootEl.querySelector('[data-roas-pop-editor="left"]');
-  const lPopInp = rootEl.querySelector('[data-roas-pop-inp="left"]');
-  if (lPop && lPop.hidden && lPopInp) lPopInp.value = String(sim.applicantCount);
-  const rPop = rootEl.querySelector('[data-roas-pop-editor="right"]');
-  const rPopInp = rootEl.querySelector('[data-roas-pop-inp="right"]');
-  if (rPop && rPop.hidden && rPopInp) rPopInp.value = String(sim.convertedCount);
+  const stageEl = rootEl.querySelector('[data-roas-stage="1"]');
+  if (stageEl) {
+    stageEl.setAttribute('data-revenue-tier', String(sim.milestone ? sim.milestone.tier : 0));
+  }
+  const msEl = rootEl.querySelector('[data-roas-milestone="1"]');
+  if (msEl) {
+    const bTxt = (sim.milestone && sim.milestone.badge) ? sim.milestone.badge : '';
+    msEl.textContent = bTxt;
+    msEl.hidden = !bTxt;
+  }
 
   const lBar = rootEl.querySelector('[data-roas-left-bar="1"]');
   const lVal = rootEl.querySelector('[data-roas-left-val="1"]');
@@ -2808,38 +2708,32 @@ function applyRoasSimulationToDom(rootEl, sim, opts) {
   }
   if (rLbl) rLbl.textContent = sim.rightBar.label;
 
-  const arcEl = rootEl.querySelector('[data-roas-arc="1"]');
-  if (arcEl) arcEl.setAttribute('d', sim.arcPathD);
+  const lSlider = rootEl.querySelector('[data-roas-slider="left"]');
+  if (lSlider) {
+    lSlider.value = String(sim.leftSliderVal);
+    lSlider.style.setProperty('--roas-fill', (Math.round(sim.leftRatio * 1000) / 10) + '%');
+  }
+  const rSlider = rootEl.querySelector('[data-roas-slider="right"]');
+  if (rSlider) {
+    rSlider.value = String(sim.rightSliderVal);
+    rSlider.style.setProperty('--roas-fill', (Math.round(sim.rightRatio * 1000) / 10) + '%');
+  }
+  const lMin = rootEl.querySelector('[data-roas-left-min="1"]');
+  const lMax = rootEl.querySelector('[data-roas-left-max="1"]');
+  if (lMin) lMin.textContent = sim.leftMinLabel;
+  if (lMax) lMax.textContent = sim.leftMaxLabel;
 
-  if (o.rebuildLeftTicks) {
-    const lTicksWrap = rootEl.querySelector('[data-roas-ticks="left"]');
-    if (lTicksWrap) {
-      lTicksWrap.innerHTML = sim.leftTicks.map(tk =>
-        '<button type="button" class="ib-roas-tick-btn" data-roas-tick-side="left" data-roas-tick-val="' + tk.val + '" style="bottom:' + (Math.round(tk.ratio * 1000) / 10) + '%">' + esc(tk.label) + '</button>'
-      ).join('');
-    }
-  }
-  if (o.rebuildRightTicks) {
-    const rTicksWrap = rootEl.querySelector('[data-roas-ticks="right"]');
-    if (rTicksWrap) {
-      rTicksWrap.innerHTML = sim.rightTicks.map(tk =>
-        '<button type="button" class="ib-roas-tick-btn" data-roas-tick-side="right" data-roas-tick-val="' + tk.val + '" style="bottom:' + (Math.round(tk.ratio * 1000) / 10) + '%">' + esc(tk.label) + '</button>'
-      ).join('');
-    }
-  }
+  const lAppLbl = rootEl.querySelector('[data-roas-applicant-label="1"]');
+  if (lAppLbl) lAppLbl.textContent = sim.applicantBadgeText;
+  const rConvLbl = rootEl.querySelector('[data-roas-converted-label="1"]');
+  if (rConvLbl) rConvLbl.textContent = sim.convertedBadgeText;
 
-  if (!o.skipHudText) {
-    const hudEl = rootEl.querySelector('[data-roas-glass-hud="1"]');
-    if (hudEl) {
-      hudEl.classList.remove('is-blue', 'is-slate', 'is-emerald');
-      hudEl.classList.add('is-' + sim.hud.tone);
-      hudEl.setAttribute('data-hud-mode', sim.hud.mode);
-      const eyeEl = hudEl.querySelector('[data-roas-hud-eyebrow="1"]');
-      const mainEl = hudEl.querySelector('[data-roas-hud-main="1"]');
-      if (eyeEl) eyeEl.textContent = sim.hud.eyebrow;
-      if (mainEl) mainEl.textContent = sim.hud.mainText;
-    }
-  }
+  const lPop = rootEl.querySelector('[data-roas-pop-editor="left"]');
+  const lPopInp = rootEl.querySelector('[data-roas-pop-inp="left"]');
+  if (lPop && lPop.hidden && lPopInp) lPopInp.value = String(sim.applicantCount);
+  const rPop = rootEl.querySelector('[data-roas-pop-editor="right"]');
+  const rPopInp = rootEl.querySelector('[data-roas-pop-inp="right"]');
+  if (rPop && rPop.hidden && rPopInp) rPopInp.value = String(sim.convertedCount);
 
   const hintEl = rootEl.querySelector('[data-roas-rate-hint="1"]');
   if (hintEl) hintEl.textContent = sim.unitRateHint;
@@ -3618,16 +3512,19 @@ function buildRealKakaoSingleSceneHtml(item, idx, campaign, brandName, brandMeta
       '</div>';
     }).join('');
 
+    const carPingBadgeHtml = opts.showKakaoPing
+      ? '<span class="kk-msg-ping" aria-hidden="true">💬 카톡!</span>'
+      : '';
     return '<div class="kk-scene-wrap' + arriveCls + '" data-timeline-idx="' + idx + '" data-source-tab="' + esc(sourceTab) + '" data-slot-index="' + slotIdx + '" data-branch-priority="' + pri + '" data-template-type="brand_carousel">' +
-      '<div class="kk-ad-top-meta">' +
-        '<div class="kk-ad-optout-line">수신거부 | 홈 &gt; 채널 차단</div>' +
-        '<div class="kk-ad-time-line">' + esc(sendTimeKo) + '</div>' +
-      '</div>' +
       '<div class="kk-carousel-block" data-series-msg-idx="' + idx + '" data-bubble-kind="carousel" data-template-type="brand_carousel">' +
         '<div class="kk-carousel-sender-head">' + avatarHtml + '<span>(광고) ' + esc(brandName) + '</span></div>' +
-        '<div class="pe-series-carousel-track ib-carousel-track" id="pe-series-carousel-track" data-carousel-count="' + cards.length + '">' +
-          cardsHtml +
+        '<div class="kk-carousel-time-row">' +
+          '<div class="pe-series-carousel-track ib-carousel-track" id="pe-series-carousel-track" data-carousel-count="' + cards.length + '">' +
+            cardsHtml +
+          '</div>' +
+          '<span class="kk-msg-time-col">' + carPingBadgeHtml + '<span class="kk-msg-time">' + esc(sendTimeKo) + '</span></span>' +
         '</div>' +
+        '<div class="kk-ad-optout-bottom is-carousel">수신거부 | 홈 &gt; 채널 차단</div>' +
       '</div>' +
     '</div>';
   }
@@ -3749,25 +3646,25 @@ function buildRealKakaoSingleSceneHtml(item, idx, campaign, brandName, brandMeta
           '</div>'));
 
   const ftPingBadgeHtml = opts.showKakaoPing
-    ? '<span class="kk-msg-ping is-inline" aria-hidden="true">💬 카톡!</span>'
+    ? '<span class="kk-msg-ping" aria-hidden="true">💬 카톡!</span>'
     : '';
   return '<div class="kk-scene-wrap' + arriveCls + '" data-timeline-idx="' + idx + '" data-source-tab="' + esc(sourceTab) + '" data-slot-index="' + slotIdx + '" data-branch-priority="' + pri + '" data-template-type="' + esc(tpl) + '">' +
-    '<div class="kk-ad-top-meta">' +
-      '<div class="kk-ad-optout-line">수신거부 | 홈 &gt; 채널 차단</div>' +
-      '<div class="kk-ad-time-line">' + esc(sendTimeKo) + ftPingBadgeHtml + '</div>' +
-    '</div>' +
     '<div class="kk-msg-row">' +
       avatarHtml +
       '<div class="kk-msg-col">' +
         '<div class="kk-sender-name">(광고) ' + esc(brandName) + '</div>' +
-        '<div class="kk-ft-card" data-series-msg-idx="' + idx + '" data-bubble-kind="' + (tpl === 'brand_m_type' ? 'brand_m_type' : 'ad_single') + '" data-template-type="' + esc(tpl) + '">' +
-          visHtml +
-          (msg.title
-            ? ('<div class="kk-ft-title">' + esc(msg.title) + '</div><div class="kk-ft-divider" aria-hidden="true"></div>')
-            : '') +
-          '<div class="kk-ft-body">' + bodyHtml + '</div>' +
-          ((btnsHtml || unsubHtml) ? ('<div class="kk-ft-btns">' + btnsHtml + unsubHtml + '</div>') : '') +
+        '<div class="kk-bubble-time-row">' +
+          '<div class="kk-ft-card" data-series-msg-idx="' + idx + '" data-bubble-kind="' + (tpl === 'brand_m_type' ? 'brand_m_type' : 'ad_single') + '" data-template-type="' + esc(tpl) + '">' +
+            visHtml +
+            (msg.title
+              ? ('<div class="kk-ft-title">' + esc(msg.title) + '</div><div class="kk-ft-divider" aria-hidden="true"></div>')
+              : '') +
+            '<div class="kk-ft-body">' + bodyHtml + '</div>' +
+            ((btnsHtml || unsubHtml) ? ('<div class="kk-ft-btns">' + btnsHtml + unsubHtml + '</div>') : '') +
+          '</div>' +
+          '<span class="kk-msg-time-col">' + ftPingBadgeHtml + '<span class="kk-msg-time">' + esc(sendTimeKo) + '</span></span>' +
         '</div>' +
+        '<div class="kk-ad-optout-bottom">수신거부 | 홈 &gt; 채널 차단</div>' +
       '</div>' +
     '</div>' +
   '</div>';
@@ -4265,65 +4162,64 @@ function saveSeriesSlotEditor(directPatch) {
   return res;
 }
 
-function bindSimRoasInteractiveController(rootEl, campaign, coreCtx, activeSlots, rerenderFn, opts) {
+function bindSimRoasInteractiveController(rootEl, campaign, coreCtx, activeSlots, rerenderFn) {
   if (!rootEl) return;
-  teardownRoasControllerHost(rootEl, { settleHud: false });
+  teardownRoasControllerHost(rootEl);
   rootEl._roasClosing = false;
   ACTIVE_ROAS_HOSTS.add(rootEl);
-  const o = opts || {};
   const dashEl = rootEl.querySelector('.ib-roas-dash') || rootEl;
   const locKey = (dashEl && dashEl.dataset && dashEl.dataset.roasCardLoc) || 'drawer';
   const metrics = computeActiveSlotsRoasMetrics(campaign, coreCtx, activeSlots, ST);
   const locState = getOrInitRoasSimState(locKey, metrics, false);
-  const cockpitEl = rootEl.querySelector('[data-roas-cockpit="1"]');
 
-  const recomputeAndPaint = (paintOpts) => {
+  const recomputeAndPaint = () => {
     const sim = computeRoasThrottleSimulation(metrics, locState);
-    applyRoasSimulationToDom(rootEl, sim, paintOpts);
-    if (paintOpts && (paintOpts.rebuildLeftTicks || paintOpts.rebuildRightTicks)) {
-      bindTickButtons();
-    }
+    applyRoasSimulationToDom(rootEl, sim);
     return sim;
   };
 
-  const applyApplicantValue = (rawNum, triggerPopDelay) => {
+  const applyApplicantValue = (rawNum, autoMass) => {
     const nextApp = Math.max(1, Math.min(1000000, Math.round(Number(rawNum) || 1)));
     locState.userCustomizedCohort = true;
     locState.applicantCount = nextApp;
-    locState.convertedCount = Math.max(1, Math.min(nextApp, Math.round(nextApp * (locState.conversionRatio || 0.03))));
-    const sim = recomputeAndPaint({ rebuildRightTicks: true, skipHudText: rootEl._roasDragging });
-    if (typeof triggerPopDelay === 'number') {
-      scheduleRoasGlassHudPop(rootEl, sim, triggerPopDelay);
+    if (autoMass) {
+      const normalSpec = getPartnerRoasModeSpec(locState.mode, false);
+      if (nextApp > normalSpec.trackMax) locState.massGear = true;
     }
-    return sim;
+    const convRatio = (typeof locState.conversionRatio === 'number' && Number.isFinite(locState.conversionRatio) && locState.conversionRatio > 0)
+      ? locState.conversionRatio
+      : 0.03;
+    locState.convertedCount = Math.max(1, Math.min(nextApp, Math.round(nextApp * convRatio)));
+    return recomputeAndPaint();
   };
 
-  const applyConvertedValue = (rawNum, triggerPopDelay) => {
+  const applyConvertedValue = (rawNum, explicitRatio) => {
     const safeMax = Math.max(1, Math.round(Number(locState.applicantCount) || 1));
     const nextConv = Math.max(1, Math.min(safeMax, Math.round(Number(rawNum) || 1)));
     locState.userCustomizedCohort = true;
     locState.convertedCount = nextConv;
-    locState.conversionRatio = nextConv / safeMax;
-    const sim = recomputeAndPaint({ skipHudText: rootEl._roasDragging });
-    if (typeof triggerPopDelay === 'number') {
-      scheduleRoasGlassHudPop(rootEl, sim, triggerPopDelay);
-    }
-    return sim;
+    locState.conversionRatio = (typeof explicitRatio === 'number' && Number.isFinite(explicitRatio) && explicitRatio > 0)
+      ? explicitRatio
+      : (nextConv / safeMax);
+    return recomputeAndPaint();
   };
 
-  // 1) [1회 모집 | 1년 상시] 모드 전환 세그먼트 알약
   const closeAllPopEditors = () => {
     $$('[data-roas-pop-editor]', rootEl).forEach(el => { el.hidden = true; });
   };
+
+  // 1) [1회 모집 | 1년 상시] 모드 전환
   $$('[data-roas-mode-btn]', rootEl).forEach(btn => {
     btn.onclick = () => {
       const nextMode = btn.dataset.roasModeBtn === 'evergreen' ? 'evergreen' : 'one_time';
       if (locState.mode === nextMode) return;
       closeAllPopEditors();
-      const spec = getPartnerRoasModeSpec(nextMode);
+      const spec = getPartnerRoasModeSpec(nextMode, locState.massGear);
       locState.mode = nextMode;
       if (locState.userCustomizedCohort) {
         locState.applicantCount = Math.max(1, Math.min(1000000, Math.round(Number(locState.applicantCount) || spec.defaultApplicant)));
+        const normalSpec = getPartnerRoasModeSpec(nextMode, false);
+        if (locState.applicantCount > normalSpec.trackMax) locState.massGear = true;
         locState.convertedCount = Math.max(1, Math.min(locState.applicantCount, Math.round(Number(locState.convertedCount) || 1)));
         locState.conversionRatio = locState.convertedCount / locState.applicantCount;
       } else {
@@ -4331,10 +4227,26 @@ function bindSimRoasInteractiveController(rootEl, campaign, coreCtx, activeSlots
         locState.convertedCount = spec.defaultConverted;
         locState.conversionRatio = spec.defaultConverted / spec.defaultApplicant;
       }
-      const sim = recomputeAndPaint({ rebuildLeftTicks: true, rebuildRightTicks: true });
-      scheduleRoasGlassHudPop(rootEl, sim, 80);
+      recomputeAndPaint();
     };
   });
+
+  // 1-B) [대량 1만+] 기어 토글
+  const massBtn = rootEl.querySelector('[data-roas-mass-toggle="1"]');
+  if (massBtn) {
+    massBtn.onclick = () => {
+      closeAllPopEditors();
+      locState.massGear = !locState.massGear;
+      const spec = getPartnerRoasModeSpec(locState.mode, locState.massGear);
+      if (locState.massGear && locState.applicantCount < spec.trackMin) {
+        locState.applicantCount = spec.defaultApplicant;
+      } else if (!locState.massGear && locState.applicantCount > spec.trackMax) {
+        locState.applicantCount = spec.trackMax;
+      }
+      locState.convertedCount = Math.max(1, Math.min(locState.applicantCount, Math.round(locState.applicantCount * (locState.conversionRatio || 0.03))));
+      recomputeAndPaint();
+    };
+  }
 
   // 2) [객단가 ✎] 인라인 보정 알약
   const currentPriceKrw = Math.max(0, Math.min(999999999, Math.round(Number(metrics && metrics.ticketPrice) || 0)));
@@ -4353,7 +4265,7 @@ function bindSimRoasInteractiveController(rootEl, campaign, coreCtx, activeSlots
       campaign.campaign_core_context.core_offer.actual_ticket_price_krw = clamped;
     }
     if (typeof rerenderFn === 'function') {
-      rerenderFn(clamped, '', { popDelayMs: 90 });
+      rerenderFn(clamped, '', { skipAnim: true });
     }
   };
   $$('[data-roas-price-edit-toggle="1"]', rootEl).forEach(btn => {
@@ -4416,12 +4328,10 @@ function bindSimRoasInteractiveController(rootEl, campaign, coreCtx, activeSlots
         cancelPriceEdit();
       }
     };
-    inp.onblur = () => {
-      commitFromInput(true);
-    };
+    inp.onblur = () => { commitFromInput(true); };
   }
 
-  // 3) 좌·우 숫자 배지 탭 ➔ 대모수(1만~10만+)·전환 인원 인라인 직접 입력
+  // 3) 모수·전환 배지 탭 ➔ 대모수(5만·10만+)·전환 인원 인라인 직접 입력
   ['left', 'right'].forEach(side => {
     const toggleBtn = rootEl.querySelector('[data-roas-val-edit="' + side + '"]');
     const popEl = rootEl.querySelector('[data-roas-pop-editor="' + side + '"]');
@@ -4451,8 +4361,8 @@ function bindSimRoasInteractiveController(rootEl, campaign, coreCtx, activeSlots
         return;
       }
       popInp.value = String(parsed.value);
-      if (side === 'left') applyApplicantValue(parsed.value, 80);
-      else applyConvertedValue(parsed.value, 80);
+      if (side === 'left') applyApplicantValue(parsed.value, true);
+      else applyConvertedValue(parsed.value);
     };
     toggleBtn.onpointerdown = e => {
       if (!popEl.hidden && e && e.preventDefault) e.preventDefault();
@@ -4484,133 +4394,28 @@ function bindSimRoasInteractiveController(rootEl, campaign, coreCtx, activeSlots
         cancelPop();
       }
     };
-    popInp.onblur = () => {
-      if (!popEl.hidden) commitPop();
-    };
+    popInp.onblur = () => { if (!popEl.hidden) commitPop(); };
   });
 
-  // 4) 눈금 라벨 탭 점프
-  function bindTickButtons() {
-    $$('[data-roas-tick-side]', rootEl).forEach(btn => {
-      btn.onclick = e => {
-        if (e && e.stopPropagation) e.stopPropagation();
-        closeAllPopEditors();
-        const side = btn.dataset.roasTickSide;
-        const val = Number(btn.dataset.roasTickVal) || 1;
-        if (side === 'left') applyApplicantValue(val, 90);
-        else applyConvertedValue(val, 90);
-      };
-    });
-  }
-  bindTickButtons();
-
-  // 5) 양쪽 세로 스로틀 게이지 60fps PointerEvents 드래그 & 트랙 탭 점프
-  const sideAbortHandlers = [];
-  ['left', 'right'].forEach(side => {
-    const trackEl = rootEl.querySelector('[data-roas-track="' + side + '"]');
-    if (!trackEl) return;
-    let activePointerId = null;
-
-    const updateByClientY = (clientY) => {
-      const rect = trackEl.getBoundingClientRect();
-      const h = Math.max(1, rect.height || ROAS_GAUGE_TRACK_HEIGHT_PX);
-      const ratio = Math.max(0, Math.min(1, 1 - ((clientY - rect.top) / h)));
-      if (side === 'left') {
-        const nextApp = roasRatioToApplicant(ratio, locState.mode);
-        applyApplicantValue(nextApp);
-      } else {
-        const nextConv = roasRatioToConverted(ratio, locState.applicantCount);
-        applyConvertedValue(nextConv);
-      }
-    };
-
-    const releaseTrackDrag = (shouldPopHud, popDelay) => {
-      const hadActive = (activePointerId !== null);
-      const pid = activePointerId;
-      activePointerId = null;
-      trackEl.classList.remove('is-dragging');
-      if (hadActive) {
-        try {
-          if (trackEl.releasePointerCapture) trackEl.releasePointerCapture(pid);
-        } catch (err) {}
-      }
-      if (!rootEl.querySelector('.ib-roas-track-hit.is-dragging')) {
-        rootEl._roasDragging = false;
-        if (cockpitEl) cockpitEl.classList.remove('is-dragging');
-      }
-      if (hadActive && shouldPopHud && !rootEl._roasClosing && isRoasHostVisibleInOpenModal(rootEl)) {
-        const finalSim = computeRoasThrottleSimulation(metrics, locState);
-        scheduleRoasGlassHudPop(rootEl, finalSim, typeof popDelay === 'number' ? popDelay : 110);
-      }
-    };
-
-    sideAbortHandlers.push(abortOpts => {
-      const settle = Boolean(abortOpts && abortOpts.settleHud);
-      releaseTrackDrag(settle, 0);
-    });
-
-    const finishDrag = (e) => {
-      if (activePointerId === null) return;
-      if (e && typeof e.pointerId === 'number' && e.pointerId !== activePointerId) return;
-      const isCancelEvt = Boolean(e && e.type === 'pointercancel');
-      const canPop = !rootEl._roasClosing && isRoasHostVisibleInOpenModal(rootEl);
-      releaseTrackDrag(canPop, isCancelEvt ? 0 : 110);
-    };
-
-    trackEl.onpointerdown = e => {
-      if (!e || rootEl._roasClosing) return;
-      if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+  // 4) 하단 가로 슬라이더 2줄 실시간 60fps 반영
+  const leftSlider = rootEl.querySelector('[data-roas-slider="left"]');
+  if (leftSlider) {
+    leftSlider.oninput = () => {
       closeAllPopEditors();
-      if (e.preventDefault) e.preventDefault();
-      activePointerId = (typeof e.pointerId === 'number') ? e.pointerId : 1;
-      rootEl._roasDragging = true;
-      if (cockpitEl) cockpitEl.classList.add('is-dragging');
-      trackEl.classList.add('is-dragging');
-      try { if (trackEl.setPointerCapture) trackEl.setPointerCapture(activePointerId); } catch (err) {}
-      recedeRoasGlassHud(rootEl);
-      updateByClientY(e.clientY);
+      const ratio = Math.max(0, Math.min(1, Number(leftSlider.value) / 1000));
+      const nextApp = roasRatioToApplicant(ratio, locState.mode, locState.massGear);
+      applyApplicantValue(nextApp, false);
     };
-    trackEl.onpointermove = e => {
-      if (activePointerId === null || !e) return;
-      if (typeof e.pointerId === 'number' && e.pointerId !== activePointerId) return;
-      if (rootEl._roasClosing || !isRoasHostVisibleInOpenModal(rootEl)) {
-        releaseTrackDrag(false, 0);
-        return;
-      }
-      if (e.preventDefault) e.preventDefault();
-      updateByClientY(e.clientY);
+  }
+  const rightSlider = rootEl.querySelector('[data-roas-slider="right"]');
+  if (rightSlider) {
+    rightSlider.oninput = () => {
+      closeAllPopEditors();
+      const ratio = Math.max(0, Math.min(1, Number(rightSlider.value) / 1000));
+      const pct = roasRatioToConversionPct(ratio);
+      const nextConv = Math.max(1, Math.min(locState.applicantCount, Math.round(locState.applicantCount * (pct / 100))));
+      applyConvertedValue(nextConv, pct / 100);
     };
-    trackEl.onpointerup = finishDrag;
-    trackEl.onpointercancel = finishDrag;
-    trackEl.onlostpointercapture = e => {
-      if (activePointerId !== null) finishDrag(e);
-    };
-    trackEl.onkeydown = e => {
-      if (!e) return;
-      const stepDelta = (e.key === 'ArrowUp' || e.key === 'PageUp') ? 0.06 : ((e.key === 'ArrowDown' || e.key === 'PageDown') ? -0.06 : 0);
-      if (!stepDelta) return;
-      if (e.preventDefault) e.preventDefault();
-      if (side === 'left') {
-        const curR = roasApplicantToRatio(locState.applicantCount, locState.mode);
-        applyApplicantValue(roasRatioToApplicant(curR + stepDelta, locState.mode), 110);
-      } else {
-        const curR = roasConvertedToRatio(locState.convertedCount, locState.applicantCount);
-        applyConvertedValue(roasRatioToConverted(curR + stepDelta, locState.applicantCount), 110);
-      }
-    };
-  });
-
-  rootEl._roasAbortDrag = (abortOpts) => {
-    sideAbortHandlers.forEach(fn => { try { fn(abortOpts); } catch (e) {} });
-    rootEl._roasDragging = false;
-    if (cockpitEl) cockpitEl.classList.remove('is-dragging');
-  };
-
-  // 6) 모달 최초 오픈 후 380ms 자동 1회 스프링 HUD 시연
-  if (o.runInitialPop) {
-    const initialSim = computeRoasThrottleSimulation(metrics, locState);
-    recedeRoasGlassHud(rootEl);
-    scheduleRoasGlassHudPop(rootEl, initialSim, typeof o.popDelayMs === 'number' ? o.popDelayMs : 380);
   }
 }
 
@@ -4666,8 +4471,7 @@ function renderPartnerStepSeries(liveCampaign, renderOpts) {
   const curSourceTab = (curItem && curItem.sourceTab) || 'admin_tab4_interval';
   const curSlotIndex = Number(curItem && curItem.slotIndex) || 0;
 
-  // 1) 최상단 0px 풀스크린 광폭 실제 카카오톡 채널 화면
-  const statusClock = formatPartnerKakaoTimeKo(curItem);
+  // 1) 최상단 0px 풀스크린 광폭 실제 카카오톡 채널 화면 (가짜 휴대폰 상태바 제거)
   const dateCapsuleText = formatPartnerKakaoDateCapsule(curItem, simCursor, c) + ' ›';
   const singleBubbleHtml = curItem
     ? buildRealKakaoSingleSceneHtml(curItem, simCursor, c, brandName, brandMeta, t3Slot, selOptText, {
@@ -4687,13 +4491,6 @@ function renderPartnerStepSeries(liveCampaign, renderOpts) {
 
   const realPhoneScreenHtml =
     '<div class="pe-series-phone-screen" id="pe-series-phone-screen" data-channel-added="' + (PE_SIM_STATE.simChannelAdded ? '1' : '0') + '">' +
-      '<div class="kk-status-bar" aria-hidden="true">' +
-        '<span class="kk-status-time">' + esc(statusClock) + '</span>' +
-        '<span class="kk-status-icons">' +
-          '<svg width="14" height="10" viewBox="0 0 14 10" fill="currentColor"><rect x="0" y="6" width="2.2" height="4" rx="0.6"/><rect x="3.5" y="4" width="2.2" height="6" rx="0.6"/><rect x="7" y="2" width="2.2" height="8" rx="0.6"/><rect x="10.5" y="0" width="2.2" height="10" rx="0.6"/></svg>' +
-          '<svg width="18" height="10" viewBox="0 0 20 10" fill="none"><rect x="0.8" y="0.8" width="16.4" height="8.4" rx="2" stroke="currentColor" stroke-width="1.3"/><rect x="2.6" y="2.6" width="11.5" height="4.8" rx="1" fill="currentColor"/><path d="M18.4 3.2v3.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>' +
-        '</span>' +
-      '</div>' +
       '<div class="pe-series-kk-head" id="pe-series-kk-head">' +
         '<span class="kk-head-left">' +
           '<span class="kk-head-back" aria-hidden="true">←</span>' +
@@ -7976,10 +7773,12 @@ document.addEventListener('focusout', () => {
     if (!stillTyping) launcher.classList.remove('is-typing-dim');
   }, 60);
 });
+if ($('#btn-exit-switch-account')) $('#btn-exit-switch-account').onclick = () => {
+  switchKakaoAccountDirect({ postLoginAction: 'open_interview_step1' });
+};
 if ($('#btn-exit-cancel')) $('#btn-exit-cancel').onclick = () => closeExitConfirmModal();
 if ($('#btn-exit-confirm')) $('#btn-exit-confirm').onclick = () => {
-  closeExitConfirmModal();
-  returnToAuthGate();
+  logoutToServiceIntro();
 };
 if ($('#exit-confirm-modal')) {
   $('#exit-confirm-modal').addEventListener('click', e => {
@@ -8939,6 +8738,10 @@ window.BOT = {
   loadV94LocalSubmittedHistory,
   syncBlueprintLeadToBackend,
   switchPartnerAccount,
+  switchKakaoAccountDirect,
+  logoutToServiceIntro,
+  resolveCampaignSubmitTimeoutMs,
+  normalizeCampaignSubmitSuccessResult,
   unlockPartnerApp,
   toggleHubRowAccordion,
   toggleHubPastCampaigns,

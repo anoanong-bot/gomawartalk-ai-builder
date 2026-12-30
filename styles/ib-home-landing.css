@@ -104,14 +104,19 @@ body.is-home-landing-active .mobile-hook-scrim {
   white-space: nowrap;
 }
 
+.ib-hl-header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; min-width: 0; }
+.ib-hl-user-nick { max-width: 74px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; font-weight: 800; color: #334155; }
+.ib-hl-switch-btn { height: 30px; padding: 0 9px; border-radius: 999px; background: #F8FAFC; border: 1px solid #CBD5E1; color: #334155; font-size: 11px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.ib-hl-switch-btn:hover { background: #EEF2F6; color: #0F172A; }
+.ib-hl-header.is-authed .ib-hl-brand-badge { display: none; }
 .ib-hl-header-btn {
   flex-shrink: 0;
-  height: 34px;
-  padding: 0 13px;
+  height: 32px;
+  padding: 0 11px;
   border-radius: 999px;
   background: #0F172A;
   color: #FFFFFF;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
   display: inline-flex;
@@ -504,6 +509,32 @@ body.is-home-landing-active .mobile-hook-scrim {
 .ib-hl-cta-btn:active { transform: scale(0.985); filter: brightness(0.96); }
 .ib-hl-cta-secondary { font-size: 13.5px; font-weight: 700; color: rgba(25, 25, 25, 0.76); }
 
+/* ── 시각 이미지/GIF 플레이스홀더 & 실물 프레임 (4종) ── */
+.ib-hl-media-slot {
+  margin: 4px 0 0;
+  width: 100%;
+  border-radius: 16px;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ib-hl-media-slot.has-image { background: #0F172A; border: 1px solid #E2E8F0; }
+.ib-hl-media-slot.has-image img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ib-hl-media-slot.is-placeholder {
+  background-color: #F4F7FB;
+  background-image: linear-gradient(rgba(148, 163, 184, 0.16) 1px, transparent 1px), linear-gradient(90deg, rgba(148, 163, 184, 0.16) 1px, transparent 1px);
+  background-size: 18px 18px;
+  border: 1.5px dashed #CBD5E1;
+  padding: 16px 14px;
+}
+.ib-hl-media-ph-inner { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; text-align: center; max-width: 100%; }
+.ib-hl-media-ph-icon { width: 40px; height: 40px; border-radius: 12px; background: #FFFFFF; border: 1px solid #DCE4EE; color: #2563EB; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06); }
+.ib-hl-media-ph-badge { display: inline-flex; padding: 2.5px 9px; border-radius: 999px; background: #EFF6FF; border: 1px solid #BFDBFE; color: #1D4ED8; font-size: 10.5px; font-weight: 800; }
+.ib-hl-media-ph-caption { font-size: 12.5px; font-weight: 700; color: #334155; line-height: 1.45; max-width: 34ch; text-wrap: balance; }
+.ib-hl-media-ph-size { font-size: 10.5px; font-weight: 700; color: #64748B; background: rgba(255, 255, 255, 0.86); padding: 2px 8px; border-radius: 999px; border: 1px solid #E2E8F0; }
+
 /* ── 앱 상단 헤더 [서비스 소개] 슬림 버튼 & 390px 비겹침 보정 ── */
 #kgm-chat-header.v46-process-header .app-header-top {
   grid-template-columns: auto minmax(0, 1fr) auto;
@@ -535,90 +566,36 @@ body.is-home-landing-active .mobile-hook-scrim {
 }
 
 @media (max-width: 420px) {
-  #kgm-chat-header.v46-process-header #btn-header-back {
-    font-size: 12.5px;
-    padding: 0 2px;
-  }
-  #kgm-chat-header.v46-process-header .hdr-unified-title {
-    font-size: 14px;
-  }
-  #kgm-chat-header.v46-process-header #ib-header-version-tag {
-    display: none;
-  }
-  #kgm-chat-header.v46-process-header #btn-top-ai-cfg {
-    min-height: 28px;
-    height: 28px;
-    padding: 3px 6px;
-    font-size: 11px;
-  }
-  #kgm-chat-header.v46-process-header .hdr-reset-icon {
-    width: 28px;
-    height: 28px;
-    font-size: 15px;
-  }
+  #kgm-chat-header.v46-process-header #btn-header-back { font-size: 12.5px; padding: 0 2px; }
+  #kgm-chat-header.v46-process-header .hdr-unified-title { font-size: 14px; }
+  #kgm-chat-header.v46-process-header #ib-header-version-tag { display: none; }
+  #kgm-chat-header.v46-process-header #btn-top-ai-cfg { min-height: 28px; height: 28px; padding: 3px 6px; font-size: 11px; }
+  #kgm-chat-header.v46-process-header .hdr-reset-icon { width: 28px; height: 28px; font-size: 15px; }
 }
 
 @media (max-width: 390px) {
-  .ib-hl-brand-badge {
-    font-size: 10px;
-    padding: 2px 6px;
-  }
-  .ib-hl-hero {
-    padding: 22px 17px;
-  }
-  .ib-hl-hero-title {
-    font-size: 21px;
-  }
-  .ib-hl-section-title {
-    font-size: 17.5px;
-  }
-  .ib-hl-inflow-card {
-    padding: 18px 16px;
-  }
-  .ib-hl-step-card {
-    padding: 16px 16px;
-  }
-  .ib-hl-concierge {
-    padding: 22px 18px;
-  }
-  .ib-hl-cta-primary {
-    font-size: 15.5px;
-  }
-  .ib-hl-cta-secondary {
-    font-size: 12.5px;
-  }
+  .ib-hl-brand-badge { font-size: 10px; padding: 2px 6px; }
+  .ib-hl-user-nick { max-width: 56px; font-size: 11px; }
+  .ib-hl-switch-btn { height: 28px; padding: 0 7px; font-size: 10.5px; }
+  .ib-hl-header-btn { height: 28px; padding: 0 9px; font-size: 11px; }
+  .ib-hl-hero { padding: 22px 17px; }
+  .ib-hl-hero-title { font-size: 21px; }
+  .ib-hl-section-title { font-size: 17.5px; }
+  .ib-hl-inflow-card { padding: 18px 16px; }
+  .ib-hl-step-card { padding: 16px 16px; }
+  .ib-hl-concierge { padding: 22px 18px; }
+  .ib-hl-cta-primary { font-size: 15.5px; }
+  .ib-hl-cta-secondary { font-size: 12.5px; }
 }
 
 @media (min-width: 768px) {
-  .ib-hl-main {
-    padding: 36px 24px calc(136px + env(safe-area-inset-bottom, 0px));
-    gap: 32px;
-  }
-  .ib-hl-hero {
-    padding: 40px 36px;
-    gap: 16px;
-  }
-  .ib-hl-hero-title {
-    font-size: 32px;
-  }
-  .ib-hl-hero-sub {
-    font-size: 16px;
-  }
-  .ib-hl-inflow-grid {
-    grid-template-columns: 1fr 1fr;
-    gap: 18px;
-  }
-  .ib-hl-inflow-card {
-    padding: 24px 22px;
-  }
-  .ib-hl-steps-grid {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 14px;
-  }
-  .ib-hl-concierge {
-    padding: 30px 34px;
-  }
-  .ib-hl-concierge-title {
-    font-size: 20px;
-  }
+  .ib-hl-main { padding: 36px 24px calc(136px + env(safe-area-inset-bottom, 0px)); gap: 32px; }
+  .ib-hl-hero { padding: 40px 36px; gap: 16px; }
+  .ib-hl-hero-title { font-size: 32px; }
+  .ib-hl-hero-sub { font-size: 16px; }
+  .ib-hl-inflow-grid { grid-template-columns: 1fr 1fr; gap: 18px; }
+  .ib-hl-inflow-card { padding: 24px 22px; }
+  .ib-hl-steps-grid { grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .ib-hl-concierge { padding: 30px 34px; }
+  .ib-hl-concierge-title { font-size: 20px; }
 }

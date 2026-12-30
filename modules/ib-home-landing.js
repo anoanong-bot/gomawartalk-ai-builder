@@ -11,8 +11,9 @@ const GMT_HOME_LANDING_CONFIG = {
     name: '고마워톡',
     microBadge: '365일 카톡 자동 영업',
     loginBtnLabel: '카카오 로그인',
-    memberBtnLabel: '인터뷰 바로가기 →',
-    resumeBtnLabel: '이전 작업으로 복귀 →'
+    memberBtnLabel: '시작하기 →',
+    resumeBtnLabel: '이어서 보기 →',
+    switchAccountLabel: '다른 계정 로그인'
   },
   hero: {
     eyebrow: '24시간 365일 고객 선택·반응 맞춤 자동 응대',
@@ -23,7 +24,15 @@ const GMT_HOME_LANDING_CONFIG = {
       '알림톡 6.5원~(멤버십)',
       '결제 시 세일즈 자동 종료',
       '전문가 맞춤 세팅'
-    ]
+    ],
+    mediaSlot: {
+      id: 'hero_main',
+      imageUrl: '',
+      aspectRatio: '16 / 10',
+      slotBadge: '대표 시연 화면 · 이미지/GIF',
+      caption: '신청폼 ➔ 맞춤 카톡 자동 발송 ➔ 매출 전환 대표 화면 (이미지/GIF 영역)',
+      recommendedSize: '권장 16:10 · 1200×750px'
+    }
   },
   inflow: {
     eyebrow: '신청자는 어디서 모으나요?',
@@ -36,7 +45,15 @@ const GMT_HOME_LANDING_CONFIG = {
         flowChips: ['수신동의 고객 명단', '카드뉴스 카톡 광고 1통', '관심 고객만 시리즈 설득'],
         descPrefix: '전체 명단에 비싼 문자를 반복 발송해 차단당할 필요 없이, ',
         descStrong: '첫 광고 1통에 반응한 관심 고객만 골라내',
-        descSuffix: ' 맞춤 시리즈로 설득해 발송비는 줄이고 고객 명단은 지켜냅니다.'
+        descSuffix: ' 맞춤 시리즈로 설득해 발송비는 줄이고 고객 명단은 지켜냅니다.',
+        mediaSlot: {
+          id: 'inflow_01',
+          imageUrl: '',
+          aspectRatio: '16 / 9',
+          slotBadge: '유입 01 예시 · 이미지/GIF',
+          caption: '기존 수신동의 고객 카드뉴스 카톡 광고 발송 화면 예시',
+          recommendedSize: '권장 16:9 · 1280×720px'
+        }
       },
       {
         num: '02',
@@ -45,13 +62,29 @@ const GMT_HOME_LANDING_CONFIG = {
         flowChips: ['SNS·카페·단톡방 링크', '신청폼 관심사 선택', '자동 응대 + 수신동의 DB 적립'],
         descPrefix: '구경만 하고 떠나던 방문자의 ',
         descStrong: '연락처·관심사·마케팅 수신동의가 내 자산으로 차곡차곡 쌓여',
-        descSuffix: ', 다음 프로모션 때는 쌓인 명단에 바로 카톡 광고를 보낼 수 있습니다.'
+        descSuffix: ', 다음 프로모션 때는 쌓인 명단에 바로 카톡 광고를 보낼 수 있습니다.',
+        mediaSlot: {
+          id: 'inflow_02',
+          imageUrl: '',
+          aspectRatio: '16 / 9',
+          slotBadge: '유입 02 예시 · 이미지/GIF',
+          caption: 'SNS·단톡방 링크 신청폼 & 내 광고 DB 적립 화면 예시',
+          recommendedSize: '권장 16:9 · 1280×720px'
+        }
       }
     ]
   },
   antiSpam: {
     eyebrow: '왜 고객이 귀찮아하지 않을까요?',
     title: '스팸처럼 쏘지 않고, 고객 반응에 눈치 있게 맞춥니다',
+    mediaSlot: {
+      id: 'antispam_flow',
+      imageUrl: '',
+      aspectRatio: '16 / 10',
+      slotBadge: '스팸 방지 작동 예시 · 이미지/GIF',
+      caption: '고객 반응별 맞춤 분기 & 결제 시 자동 종료 작동 예시',
+      recommendedSize: '권장 16:10 · 1200×750px'
+    },
     steps: [
       {
         stepNum: 'STEP 1',
@@ -154,6 +187,25 @@ function getHomeLandingBootSearch(searchOverride) {
   return '';
 }
 
+function getHomeLandingUserNickname() {
+  if (typeof ST !== 'undefined' && ST) {
+    const u = ST.user || {};
+    const p = ST.partnerInfo || {};
+    const direct = String(u.kakaoNickname || u.name || p.kakaoNickname || p.ownerName || '').trim();
+    if (direct) return direct;
+  }
+  if (typeof loadTabAuthSession === 'function') {
+    const cached = loadTabAuthSession();
+    if (cached && cached.verified === true) {
+      const cu = cached.user || {};
+      const cp = cached.partnerInfo || {};
+      const fromCache = String(cu.kakaoNickname || cu.name || cp.kakaoNickname || cp.ownerName || '').trim();
+      if (fromCache) return fromCache;
+    }
+  }
+  return '';
+}
+
 function shouldOpenHomeLandingOnBoot(searchOverride) {
   try {
     const rawSearch = getHomeLandingBootSearch(searchOverride);
@@ -179,11 +231,39 @@ function shouldOpenHomeLandingOnBoot(searchOverride) {
     if (typeof readPendingEditFileId === 'function' && readPendingEditFileId()) {
       return false;
     }
-    if (isHomeLandingUserAuthenticated()) return false;
     return true;
   } catch (e) {
     return false;
   }
+}
+
+function buildHomeLandingMediaSlotHtml(slot) {
+  if (!slot || typeof slot !== 'object') return '';
+  const ratio = String(slot.aspectRatio || '16 / 9').trim();
+  const imgUrl = String(slot.imageUrl || '').trim();
+  const slotId = hlEsc(slot.id || 'media');
+  const caption = hlEsc(slot.caption || '');
+  if (imgUrl) {
+    return '' +
+      '<figure class="ib-hl-media-slot has-image" data-media-slot="' + slotId + '" style="aspect-ratio:' + hlEsc(ratio) + '">' +
+        '<img src="' + hlEsc(imgUrl) + '" alt="' + caption + '" loading="lazy">' +
+      '</figure>';
+  }
+  return '' +
+    '<figure class="ib-hl-media-slot is-placeholder" data-media-slot="' + slotId + '" style="aspect-ratio:' + hlEsc(ratio) + '" role="img" aria-label="' + caption + '">' +
+      '<div class="ib-hl-media-ph-inner">' +
+        '<span class="ib-hl-media-ph-icon" aria-hidden="true">' +
+          '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
+            '<rect x="3" y="4" width="18" height="16" rx="3"/>' +
+            '<circle cx="9" cy="10" r="1.6"/>' +
+            '<path d="M21 15.5l-4.6-4.6a1.4 1.4 0 0 0-2 0L6 19.2"/>' +
+          '</svg>' +
+        '</span>' +
+        '<span class="ib-hl-media-ph-badge">' + hlEsc(slot.slotBadge || '이미지/GIF 영역') + '</span>' +
+        '<figcaption class="ib-hl-media-ph-caption">' + caption + '</figcaption>' +
+        (slot.recommendedSize ? ('<span class="ib-hl-media-ph-size">' + hlEsc(slot.recommendedSize) + '</span>') : '') +
+      '</div>' +
+    '</figure>';
 }
 
 function buildHomeLandingHtml() {
@@ -210,6 +290,7 @@ function buildHomeLandingHtml() {
           '<strong>' + hlEsc(card.descStrong) + '</strong>' +
           hlEsc(card.descSuffix) +
         '</p>' +
+        buildHomeLandingMediaSlotHtml(card.mediaSlot) +
       '</article>';
   }).join('');
 
@@ -226,14 +307,18 @@ function buildHomeLandingHtml() {
   }).join('');
 
   return '' +
-    '<header class="ib-hl-header">' +
+    '<header class="ib-hl-header" id="ib-home-landing-header">' +
       '<div class="ib-hl-header-inner">' +
         '<div class="ib-hl-brand">' +
           '<span class="ib-hl-brand-mark" aria-hidden="true">고</span>' +
           '<span class="ib-hl-brand-name">' + hlEsc(cfg.brand.name) + '</span>' +
           '<span class="ib-hl-brand-badge">' + hlEsc(cfg.brand.microBadge) + '</span>' +
         '</div>' +
-        '<button type="button" class="ib-hl-header-btn" id="ib-home-header-action-btn">' + hlEsc(cfg.brand.loginBtnLabel) + '</button>' +
+        '<div class="ib-hl-header-actions">' +
+          '<span class="ib-hl-user-nick" id="ib-home-header-user-nick" hidden></span>' +
+          '<button type="button" class="ib-hl-switch-btn" id="ib-home-header-switch-btn" hidden>' + hlEsc(cfg.brand.switchAccountLabel || '다른 계정 로그인') + '</button>' +
+          '<button type="button" class="ib-hl-header-btn" id="ib-home-header-action-btn">' + hlEsc(cfg.brand.loginBtnLabel) + '</button>' +
+        '</div>' +
       '</div>' +
     '</header>' +
     '<main class="ib-hl-main">' +
@@ -245,6 +330,7 @@ function buildHomeLandingHtml() {
         '</h1>' +
         '<p class="ib-hl-hero-sub">' + hlEsc(cfg.hero.subcopy) + '</p>' +
         '<div class="ib-hl-hero-chips">' + heroChipsHtml + '</div>' +
+        buildHomeLandingMediaSlotHtml(cfg.hero.mediaSlot) +
       '</section>' +
       '<section class="ib-hl-section" aria-labelledby="ib-hl-inflow-title">' +
         '<div class="ib-hl-section-head">' +
@@ -259,6 +345,7 @@ function buildHomeLandingHtml() {
           '<h2 class="ib-hl-section-title" id="ib-hl-antispam-title">' + hlEsc(cfg.antiSpam.title) + '</h2>' +
         '</div>' +
         '<div class="ib-hl-steps-grid">' + stepsHtml + '</div>' +
+        buildHomeLandingMediaSlotHtml(cfg.antiSpam.mediaSlot) +
       '</section>' +
       '<section class="ib-hl-concierge" aria-labelledby="ib-hl-concierge-title">' +
         '<span class="ib-hl-concierge-badge">' + hlEsc(cfg.concierge.badge) + '</span>' +
@@ -340,6 +427,20 @@ function handleHomeLandingTryClick() {
   return { action: 'kakao_login', postLoginAction: 'open_interview_step1', authenticated: false };
 }
 
+function handleHomeLandingSwitchAccountClick(opts) {
+  const o = (opts && typeof opts === 'object') ? opts : {};
+  if (typeof switchKakaoAccountDirect === 'function') {
+    return switchKakaoAccountDirect({ postLoginAction: 'open_interview_step1', dryRun: !!o.dryRun });
+  }
+  if (typeof window !== 'undefined' && window.BOT && typeof window.BOT.switchKakaoAccountDirect === 'function') {
+    return window.BOT.switchKakaoAccountDirect({ postLoginAction: 'open_interview_step1', dryRun: !!o.dryRun });
+  }
+  if (typeof handleKakaoAccountSwitchClick === 'function') {
+    return handleKakaoAccountSwitchClick({ dryRun: !!o.dryRun });
+  }
+  return { switched: false };
+}
+
 function renderHomeLanding() {
   const root = document.getElementById('ib-home-landing-root');
   if (!root) return null;
@@ -347,6 +448,8 @@ function renderHomeLanding() {
   root.setAttribute('data-rendered', '1');
   const headerBtn = document.getElementById('ib-home-header-action-btn');
   if (headerBtn) headerBtn.onclick = handleHomeLandingHeaderActionClick;
+  const switchBtn = document.getElementById('ib-home-header-switch-btn');
+  if (switchBtn) switchBtn.onclick = function () { handleHomeLandingSwitchAccountClick(); };
   const ctaBtn = document.getElementById('ib-home-try-cta-btn');
   if (ctaBtn) ctaBtn.onclick = handleHomeLandingTryClick;
   syncHomeLandingAuthUi();
@@ -357,6 +460,18 @@ function syncHomeLandingAuthUi() {
   const isAuthed = isHomeLandingUserAuthenticated();
   const hasActive = isAuthed && hasActiveSessionContextForHomeLanding();
   const cfg = GMT_HOME_LANDING_CONFIG;
+  const headerEl = document.getElementById('ib-home-landing-header');
+  if (headerEl) headerEl.classList.toggle('is-authed', isAuthed);
+  const nickEl = document.getElementById('ib-home-header-user-nick');
+  if (nickEl) {
+    const nick = isAuthed ? getHomeLandingUserNickname() : '';
+    nickEl.textContent = nick ? (nick + '님') : '';
+    nickEl.hidden = !(isAuthed && nick);
+  }
+  const switchBtn = document.getElementById('ib-home-header-switch-btn');
+  if (switchBtn) {
+    switchBtn.hidden = !isAuthed;
+  }
   const headerBtn = document.getElementById('ib-home-header-action-btn');
   if (headerBtn) {
     headerBtn.textContent = isAuthed
@@ -490,6 +605,7 @@ if (typeof window !== 'undefined') {
   window.openHomeLanding = openHomeLanding;
   window.closeHomeLanding = closeHomeLanding;
   window.handleHomeLandingHeaderActionClick = handleHomeLandingHeaderActionClick;
+  window.handleHomeLandingSwitchAccountClick = handleHomeLandingSwitchAccountClick;
   window.handleHomeLandingTryClick = handleHomeLandingTryClick;
   window.enterInterviewStep1FromHomeLanding = enterInterviewStep1FromHomeLanding;
   if (window.BOT && typeof window.BOT === 'object') {
@@ -499,6 +615,7 @@ if (typeof window !== 'undefined') {
     window.BOT.openHomeLanding = openHomeLanding;
     window.BOT.closeHomeLanding = closeHomeLanding;
     window.BOT.handleHomeLandingHeaderActionClick = handleHomeLandingHeaderActionClick;
+    window.BOT.handleHomeLandingSwitchAccountClick = handleHomeLandingSwitchAccountClick;
     window.BOT.handleHomeLandingTryClick = handleHomeLandingTryClick;
     window.BOT.enterInterviewStep1FromHomeLanding = enterInterviewStep1FromHomeLanding;
   }

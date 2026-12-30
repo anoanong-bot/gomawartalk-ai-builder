@@ -774,12 +774,14 @@ function enrichMasterPhotoPayload(master) {
 
 /* ═══════════════ V9.0/V9.4 경량 링크 스캔 · 3줄 요약 확인 게이트 · 설득 탄약 4턴 보기 칩 인터뷰 · 전문가 의뢰 접수 완료 화면 ═══════════════ */
 const V94_PRICE_BAND_OPTIONS = [
-  { tier: 'free_participation', label: '무료·참여/모집' },
-  { tier: 'low_ticket_1_10m', label: '1~10만 원대' },
-  { tier: 'mid_ticket_10_30m', label: '10~30만 원대' },
-  { tier: 'high_ticket_30_100m', label: '30~100만 원대' },
-  { tier: 'premium_100m_plus', label: '100만 원 이상' },
-  { tier: 'custom_quote', label: '상담 후 견적' }
+  { tier: 'free_participation', label: '0원(무료·모집)', amount: 0 },
+  { tier: 'low_ticket_1_10m', label: '5만원', amount: 50000 },
+  { tier: 'low_ticket_1_10m', label: '10만원', amount: 100000 },
+  { tier: 'mid_ticket_10_30m', label: '20만원', amount: 200000 },
+  { tier: 'high_ticket_30_100m', label: '30만원', amount: 300000 },
+  { tier: 'high_ticket_30_100m', label: '50만원', amount: 500000 },
+  { tier: 'premium_100m_plus', label: '100만원', amount: 1000000 },
+  { tier: 'custom_quote', label: '상담 후 견적', amount: null, isQuote: true }
 ];
 const V90_PRICE_BAND_CHIPS = V94_PRICE_BAND_OPTIONS.map(x => x.label);
 const V90_OBJECTION_CHIPS = [
@@ -1227,32 +1229,38 @@ function captureCurrentV90TurnDraft() {
     } else if (cd.desired_customer_action !== 'event_attendance' && cd.campaign_recurrence_mode !== 'one_time') {
       cd.event_datetime = '';
     }
-    const cpEl = $('#ib-turn-b-price-custom');
-    if (cpEl && !cpEl.closest('[hidden]') && cpEl.value.trim()) {
-      const cv = cpEl.value.trim();
-      const tier = (Engine && typeof Engine.resolveOfferPriceTier === 'function')
-        ? Engine.resolveOfferPriceTier(cv, cd.track_type)
-        : 'custom_direct';
-      cd.core_offer = Object.assign({}, cd.core_offer || {}, { price_band: cv, price_tier: tier });
-      if (Engine && typeof Engine.parseActualTicketPriceKrw === 'function') {
-        const parsedCustom = Engine.parseActualTicketPriceKrw(cv);
-        if (parsedCustom && parsedCustom.parsed) {
-          cd.core_offer.actual_ticket_price_krw = parsedCustom.amount;
-          ST.roasUnitPriceWon = parsedCustom.amount;
-        }
-      }
-    }
     const actualPriceEl = $('#ib-turn-b-actual-price');
-    if (actualPriceEl && actualPriceEl.value.trim()) {
+    const selectedQuoteChip = $('#ib-turn-b-price-grid [data-ib-price-quote="1"].is-selected');
+    if (selectedQuoteChip) {
+      cd.core_offer = Object.assign({}, cd.core_offer || {}, {
+        price_band: '상담 후 견적',
+        price_tier: 'custom_quote',
+        is_custom_quote: true,
+        actual_ticket_price_krw: 300000
+      });
+      ST.roasUnitPriceWon = 300000;
+    } else if (actualPriceEl && !actualPriceEl.disabled && actualPriceEl.value.trim()) {
+      const rawPriceTxt = actualPriceEl.value.trim();
       const parsedAct = (Engine && typeof Engine.parseActualTicketPriceKrw === 'function')
-        ? Engine.parseActualTicketPriceKrw(actualPriceEl.value.trim())
+        ? Engine.parseActualTicketPriceKrw(rawPriceTxt)
         : null;
-      if (parsedAct && parsedAct.parsed) {
+      const numFallback = parseInt(rawPriceTxt.replace(/[^\d]/g, ''), 10);
+      const resolvedAmt = (parsedAct && parsedAct.parsed)
+        ? parsedAct.amount
+        : (Number.isFinite(numFallback) ? numFallback : NaN);
+      if (Number.isFinite(resolvedAmt) && resolvedAmt >= 0) {
+        const matchedOpt = V94_PRICE_BAND_OPTIONS.find(po => !po.isQuote && po.amount === resolvedAmt);
+        const nextBand = matchedOpt ? matchedOpt.label : (resolvedAmt === 0 ? '0원(무료·모집)' : (resolvedAmt.toLocaleString('ko-KR') + '원'));
+        const nextTier = matchedOpt
+          ? matchedOpt.tier
+          : (resolvedAmt === 0 ? 'free_participation' : ((Engine && typeof Engine.resolveOfferPriceTier === 'function') ? Engine.resolveOfferPriceTier(nextBand, cd.track_type) : 'custom_direct'));
         cd.core_offer = Object.assign({}, cd.core_offer || {}, {
-          actual_ticket_price_krw: parsedAct.amount,
-          price_tier: parsedAct.amount === 0 ? 'free_participation' : ((cd.core_offer && cd.core_offer.price_tier) || 'custom_direct')
+          actual_ticket_price_krw: resolvedAmt,
+          price_band: nextBand,
+          price_tier: nextTier,
+          is_custom_quote: false
         });
-        ST.roasUnitPriceWon = parsedAct.amount;
+        ST.roasUnitPriceWon = resolvedAmt;
       }
     } else if (cd.core_offer && (cd.core_offer.actual_ticket_price_krw === undefined || cd.core_offer.actual_ticket_price_krw === null)) {
       const fallbackParsed = (Engine && typeof Engine.parseActualTicketPriceKrw === 'function')
@@ -1944,9 +1952,51 @@ function buildV90LinkSummaryGateInnerHtml(sumObj) {
   const cleanDir = formatFriendlyPersuasionDirection(s.recommendedTrackLabel || '');
   const offerName = (cd.core_offer && cd.core_offer.name) || s.detectedOfferName || s.industryTopic || '';
   const priceOptions = V94_PRICE_BAND_OPTIONS.slice();
-  const initPrice = (cd.core_offer && cd.core_offer.price_band) || '30~100만 원대';
+  const initPrice = (cd.core_offer && cd.core_offer.price_band) || '30만원';
   const initTier = (cd.core_offer && cd.core_offer.price_tier) || '';
-  const isCustomPrice = !!initPrice && !priceOptions.some(po => po.label === initPrice);
+  const isQuoteInit = !!(
+    (cd.core_offer && cd.core_offer.is_custom_quote === true) ||
+    initPrice === '상담 후 견적' ||
+    (initTier === 'custom_quote' && !(cd.core_offer && typeof cd.core_offer.actual_ticket_price_krw === 'number'))
+  );
+  const legacyBandAmountMap = {
+    '무료·참여/모집': 0,
+    '0원(무료·모집)': 0,
+    '1~10만 원대': 50000,
+    '10~30만 원대': 200000,
+    '30~100만 원대': 300000,
+    '100만 원 이상': 1000000
+  };
+  let initActualKrw = (cd.core_offer && typeof cd.core_offer.actual_ticket_price_krw === 'number' && Number.isFinite(cd.core_offer.actual_ticket_price_krw))
+    ? Math.max(0, Math.round(cd.core_offer.actual_ticket_price_krw))
+    : null;
+  if (!isQuoteInit && initActualKrw === null) {
+    const matchedInitOpt = priceOptions.find(po => !po.isQuote && po.label === initPrice);
+    if (matchedInitOpt) {
+      initActualKrw = matchedInitOpt.amount;
+    } else if (Object.prototype.hasOwnProperty.call(legacyBandAmountMap, initPrice)) {
+      initActualKrw = legacyBandAmountMap[initPrice];
+    } else {
+      const parsedInit = (Engine && typeof Engine.parseActualTicketPriceKrw === 'function')
+        ? Engine.parseActualTicketPriceKrw(initPrice)
+        : null;
+      if (parsedInit && parsedInit.parsed) {
+        initActualKrw = parsedInit.amount;
+      }
+    }
+    if (initActualKrw !== null) {
+      cd.core_offer = Object.assign({}, cd.core_offer || {}, {
+        actual_ticket_price_krw: initActualKrw
+      });
+      ST.roasUnitPriceWon = initActualKrw;
+    }
+  }
+  const initInputDisplay = isQuoteInit
+    ? ''
+    : (initActualKrw !== null ? (initActualKrw === 0 ? '0원' : (initActualKrw.toLocaleString('ko-KR') + '원')) : '');
+  const initHintDisplay = isQuoteInit
+    ? '✓ 상담 후 견적'
+    : (initActualKrw !== null ? (initActualKrw === 0 ? '✓ 무료(0원)' : ('✓ ' + initActualKrw.toLocaleString('ko-KR') + '원')) : '금액 입력');
 
   const matchedAct = V102_DESIRED_ACTION_CHIPS.find(c => c.id === cd.desired_customer_action);
   const isCustomAct = !matchedAct && !!cd.desired_customer_action;
@@ -2018,35 +2068,29 @@ function buildV90LinkSummaryGateInnerHtml(sumObj) {
         '</div>' +
       '</div>' +
     '</div>' +
-    '<div class="ib-v105-section-block">' +
-      '<span class="ib-v90-field-lbl">본상품 판매가 · 가격대 (무료 행사는 0원)</span>' +
-      '<div class="ib-v90-chip-grid" id="ib-turn-b-price-grid">' +
-        priceOptions.map(po =>
-          '<button type="button" class="ib-v90-chip' + (!isCustomPrice && (initPrice === po.label || initTier === po.tier) ? ' is-selected' : '') + '" data-ib-price="' + esc(po.label) + '" data-ib-price-tier="' + esc(po.tier) + '">' +
+    '<div class="ib-v105-section-block" id="ib-step1-price-section">' +
+      '<label class="ib-v90-field-lbl" for="ib-turn-b-actual-price">본상품 판매가 · 객단가 (무료 행사는 0원)</label>' +
+      '<div class="ib-v90-chip-grid ib-price-chip-grid" id="ib-turn-b-price-grid">' +
+        priceOptions.map(po => {
+          const isSel = po.isQuote
+            ? isQuoteInit
+            : (!isQuoteInit && initActualKrw !== null && initActualKrw === po.amount);
+          return '<button type="button" class="ib-v90-chip' + (isSel ? ' is-selected' : '') + '" data-ib-price="' + esc(po.label) + '" data-ib-price-tier="' + esc(po.tier) + '"' + (po.isQuote ? ' data-ib-price-quote="1"' : (' data-ib-price-amount="' + po.amount + '"')) + '>' +
             '<span class="ib-chip-chk" aria-hidden="true">✓</span>' +
             esc(po.label) +
-          '</button>'
-        ).join('') +
-        '<button type="button" class="ib-v90-chip' + (isCustomPrice ? ' is-selected' : '') + '" id="btn-ib-price-custom-toggle">' +
-          '<span class="ib-chip-chk" aria-hidden="true">✓</span>✏️ 직접 입력' +
-        '</button>' +
+          '</button>';
+        }).join('') +
       '</div>' +
-      '<div id="ib-step2-price-custom-wrap" style="margin-top:6px"' + (isCustomPrice ? '' : ' hidden') + '>' +
-        '<input type="text" class="ib-v90-input" id="ib-turn-b-price-custom" value="' + (isCustomPrice ? esc(initPrice) : '') + '" placeholder="예: 월 4만 9천 원 구독 / 25만 원 패키지">' +
+      '<div class="ib-price-unified-input-row" id="ib-price-unified-input-row" style="display:flex;align-items:center;gap:6px;margin-top:8px">' +
+        '<input type="text" inputmode="numeric" class="ib-v90-input" id="ib-turn-b-actual-price" value="' + esc(initInputDisplay) + '" placeholder="' + (isQuoteInit ? '상담 후 견적 (예상 객단가 30만원 기준)' : '예: 300,000원') + '"' + (isQuoteInit ? ' disabled data-quote-mode="1"' : '') + ' style="flex:1">' +
+        '<span class="ib-actual-price-pill" id="ib-turn-b-actual-price-hint" style="font-size:11px;font-weight:800;color:#1D4ED8;white-space:nowrap">' + esc(initHintDisplay) + '</span>' +
       '</div>' +
-      '<div class="ib-recurrence-row" id="ib-step1-recurrence-row">' +
-        '<span class="ib-v90-field-lbl ib-recurrence-lbl">모집 방식</span>' +
-        '<div class="ib-recurrence-seg" id="ib-step1-recurrence-seg" role="group" aria-label="모집 방식">' +
-          '<button type="button" class="ib-recurrence-chip' + (curRecurrenceMode === 'evergreen' ? ' is-active' : '') + '" data-recurrence-mode="evergreen" aria-pressed="' + (curRecurrenceMode === 'evergreen' ? 'true' : 'false') + '">🔄 365일 상시 모집</button>' +
-          '<button type="button" class="ib-recurrence-chip' + (curRecurrenceMode === 'one_time' ? ' is-active' : '') + '" data-recurrence-mode="one_time" aria-pressed="' + (curRecurrenceMode === 'one_time' ? 'true' : 'false') + '">📅 특정일·1회 모집</button>' +
-        '</div>' +
-      '</div>' +
-      '<div class="ib-actual-price-row" style="margin-top:8px">' +
-        '<label class="ib-v90-field-lbl" for="ib-turn-b-actual-price" style="font-size:12px;color:#475569">정확한 본상품 판매가(객단가 · 무료 행사면 0원)</label>' +
-        '<div style="display:flex;align-items:center;gap:6px">' +
-          '<input type="text" class="ib-v90-input" id="ib-turn-b-actual-price" value="' + ((cd.core_offer && typeof cd.core_offer.actual_ticket_price_krw === 'number' && Number.isFinite(cd.core_offer.actual_ticket_price_krw)) ? (cd.core_offer.actual_ticket_price_krw === 0 ? '0원' : (cd.core_offer.actual_ticket_price_krw.toLocaleString() + '원')) : '') + '" placeholder="예: 20만원, 49,000원 (무료면 0원)" style="flex:1">' +
-          '<span class="ib-actual-price-pill" id="ib-turn-b-actual-price-hint" style="font-size:11px;font-weight:800;color:#1D4ED8;white-space:nowrap">' + ((cd.core_offer && typeof cd.core_offer.actual_ticket_price_krw === 'number' && Number.isFinite(cd.core_offer.actual_ticket_price_krw)) ? (cd.core_offer.actual_ticket_price_krw === 0 ? '✓ 무료(0원)' : ('✓ ' + cd.core_offer.actual_ticket_price_krw.toLocaleString() + '원')) : '자동 추정') + '</span>' +
-        '</div>' +
+    '</div>' +
+    '<div class="ib-v105-section-block ib-recurrence-row" id="ib-step1-recurrence-row">' +
+      '<span class="ib-v90-field-lbl ib-recurrence-lbl">모집 방식</span>' +
+      '<div class="ib-recurrence-seg" id="ib-step1-recurrence-seg" role="group" aria-label="모집 방식">' +
+        '<button type="button" class="ib-recurrence-chip' + (curRecurrenceMode === 'evergreen' ? ' is-active' : '') + '" data-recurrence-mode="evergreen" aria-pressed="' + (curRecurrenceMode === 'evergreen' ? 'true' : 'false') + '">🔄 365일 상시 모집</button>' +
+        '<button type="button" class="ib-recurrence-chip' + (curRecurrenceMode === 'one_time' ? ' is-active' : '') + '" data-recurrence-mode="one_time" aria-pressed="' + (curRecurrenceMode === 'one_time' ? 'true' : 'false') + '">📅 특정일·1회 모집</button>' +
       '</div>' +
     '</div>' +
     '<button type="button" class="ib-v105-next-btn" id="btn-confirm-link-summary">다음 →</button>'
@@ -2068,9 +2112,6 @@ function bindV90LinkSummaryGateEvents() {
   const tIn = $('#ib-turn-a-time');
   const customActWrap = $('#ib-step2-action-custom-wrap');
   const customActIn = $('#ib-step2-action-input');
-  const customPriceBtn = $('#btn-ib-price-custom-toggle');
-  const customPriceWrap = $('#ib-step2-price-custom-wrap');
-  const customPriceIn = $('#ib-turn-b-price-custom');
 
   if (backIconBtn) {
     backIconBtn.onclick = () => resetV90LinkSummary();
@@ -2187,81 +2228,130 @@ function bindV90LinkSummaryGateEvents() {
 
   const actualPriceIn = $('#ib-turn-b-actual-price');
   const actualPriceHint = $('#ib-turn-b-actual-price-hint');
-  const syncActualPriceHint = (amt) => {
+  const priceInputRow = $('#ib-price-unified-input-row', card);
+  const syncActualPriceHint = (amt, isQuoteMode) => {
     if (!actualPriceHint) return;
-    if (typeof amt === 'number' && Number.isFinite(amt) && amt >= 0) {
-      actualPriceHint.textContent = amt === 0 ? '✓ 무료(0원)' : ('✓ ' + amt.toLocaleString() + '원');
-    } else {
-      actualPriceHint.textContent = '자동 추정';
+    if (isQuoteMode) {
+      actualPriceHint.textContent = '✓ 상담 후 견적';
+      return;
     }
+    if (typeof amt === 'number' && Number.isFinite(amt) && amt >= 0) {
+      actualPriceHint.textContent = amt === 0 ? '✓ 무료(0원)' : ('✓ ' + amt.toLocaleString('ko-KR') + '원');
+    } else {
+      actualPriceHint.textContent = '금액 입력';
+    }
+  };
+  const syncPriceChipsByAmount = (amt, isQuoteMode) => {
+    $$('[data-ib-price]', card).forEach(b => {
+      if (isQuoteMode) {
+        b.classList.toggle('is-selected', b.getAttribute('data-ib-price-quote') === '1');
+      } else if (typeof amt === 'number' && Number.isFinite(amt)) {
+        const chipAmt = b.getAttribute('data-ib-price-amount');
+        b.classList.toggle('is-selected', chipAmt !== null && Number(chipAmt) === amt);
+      } else {
+        b.classList.remove('is-selected');
+      }
+    });
   };
 
   $$('[data-ib-price]', card).forEach(btn => {
     btn.onclick = () => {
       const val = btn.getAttribute('data-ib-price');
       const tier = btn.getAttribute('data-ib-price-tier') || ((Engine && typeof Engine.resolveOfferPriceTier === 'function') ? Engine.resolveOfferPriceTier(val, cd.track_type) : '');
+      const isQuote = btn.getAttribute('data-ib-price-quote') === '1';
       const curName = (offerEl && String(offerEl.value || '').trim()) || (cd.core_offer && cd.core_offer.name) || '';
-      const tierDefaults = { free_participation: 0, low_ticket_1_10m: 55000, mid_ticket_10_30m: 200000, high_ticket_30_100m: 500000, premium_100m_plus: 1000000, custom_quote: 300000 };
-      const parsedBand = (Engine && typeof Engine.parseActualTicketPriceKrw === 'function') ? Engine.parseActualTicketPriceKrw(val) : null;
-      const resolvedAmt = (parsedBand && parsedBand.parsed) ? parsedBand.amount : (tier in tierDefaults ? tierDefaults[tier] : undefined);
-      const nextOffer = { name: curName, price_band: val, price_tier: tier, summary: curName + ' (' + val + ')' };
-      if (typeof resolvedAmt === 'number') {
-        nextOffer.actual_ticket_price_krw = resolvedAmt;
-        ST.roasUnitPriceWon = resolvedAmt;
-        if (actualPriceIn && (!actualPriceIn.value.trim() || tier === 'free_participation')) {
-          actualPriceIn.value = resolvedAmt === 0 ? '0원' : (resolvedAmt.toLocaleString() + '원');
+      if (isQuote) {
+        cd.core_offer = {
+          name: curName,
+          price_band: '상담 후 견적',
+          price_tier: 'custom_quote',
+          is_custom_quote: true,
+          actual_ticket_price_krw: 300000,
+          summary: curName + ' (상담 후 견적)'
+        };
+        ST.roasUnitPriceWon = 300000;
+        if (actualPriceIn) {
+          actualPriceIn.disabled = true;
+          actualPriceIn.setAttribute('data-quote-mode', '1');
+          actualPriceIn.value = '';
+          actualPriceIn.placeholder = '상담 후 견적 (예상 객단가 30만원 기준)';
         }
-        syncActualPriceHint(resolvedAmt);
+        syncPriceChipsByAmount(null, true);
+        syncActualPriceHint(null, true);
+        return;
       }
-      cd.core_offer = nextOffer;
-      $$('[data-ib-price]', card).forEach(b => b.classList.toggle('is-selected', b === btn));
-      if (customPriceWrap) customPriceWrap.hidden = true;
-      if (customPriceBtn) customPriceBtn.classList.remove('is-selected');
+      const amtAttr = btn.getAttribute('data-ib-price-amount');
+      const resolvedAmt = amtAttr !== null ? Math.max(0, Math.round(Number(amtAttr) || 0)) : 0;
+      cd.core_offer = {
+        name: curName,
+        price_band: val,
+        price_tier: tier,
+        is_custom_quote: false,
+        actual_ticket_price_krw: resolvedAmt,
+        summary: curName + ' (' + val + ')'
+      };
+      ST.roasUnitPriceWon = resolvedAmt;
+      if (actualPriceIn) {
+        actualPriceIn.disabled = false;
+        actualPriceIn.removeAttribute('data-quote-mode');
+        actualPriceIn.placeholder = '예: 300,000원';
+        actualPriceIn.value = resolvedAmt === 0 ? '0원' : (resolvedAmt.toLocaleString('ko-KR') + '원');
+      }
+      syncPriceChipsByAmount(resolvedAmt, false);
+      syncActualPriceHint(resolvedAmt, false);
     };
   });
+  if (priceInputRow && actualPriceIn) {
+    priceInputRow.onclick = () => {
+      if (actualPriceIn.disabled) {
+        actualPriceIn.disabled = false;
+        actualPriceIn.removeAttribute('data-quote-mode');
+        actualPriceIn.placeholder = '예: 300,000원';
+        syncPriceChipsByAmount(null, false);
+        syncActualPriceHint(null, false);
+        if (cd.core_offer) cd.core_offer.is_custom_quote = false;
+        actualPriceIn.focus();
+      }
+    };
+  }
   if (actualPriceIn) {
     actualPriceIn.oninput = () => {
       const raw = String(actualPriceIn.value || '').trim();
       if (!raw) {
-        if (cd.core_offer) delete cd.core_offer.actual_ticket_price_krw;
-        syncActualPriceHint(null);
+        if (cd.core_offer) {
+          delete cd.core_offer.actual_ticket_price_krw;
+          cd.core_offer.is_custom_quote = false;
+        }
+        syncPriceChipsByAmount(null, false);
+        syncActualPriceHint(null, false);
         return;
       }
       const parsed = (Engine && typeof Engine.parseActualTicketPriceKrw === 'function')
         ? Engine.parseActualTicketPriceKrw(raw)
         : null;
-      if (parsed && parsed.parsed) {
+      const digitsOnly = raw.replace(/[^\d]/g, '');
+      const fallbackNum = digitsOnly ? parseInt(digitsOnly, 10) : NaN;
+      const resolvedAmt = (parsed && parsed.parsed)
+        ? parsed.amount
+        : (Number.isFinite(fallbackNum) ? fallbackNum : NaN);
+      if (Number.isFinite(resolvedAmt) && resolvedAmt >= 0) {
+        const clampedAmt = Math.min(999999999, Math.round(resolvedAmt));
+        const matchedOpt = V94_PRICE_BAND_OPTIONS.find(po => !po.isQuote && po.amount === clampedAmt);
+        const nextBand = matchedOpt ? matchedOpt.label : (clampedAmt === 0 ? '0원(무료·모집)' : (clampedAmt.toLocaleString('ko-KR') + '원'));
+        const nextTier = matchedOpt
+          ? matchedOpt.tier
+          : (clampedAmt === 0 ? 'free_participation' : ((Engine && typeof Engine.resolveOfferPriceTier === 'function') ? Engine.resolveOfferPriceTier(nextBand, cd.track_type) : 'custom_direct'));
         cd.core_offer = Object.assign({}, cd.core_offer || {}, {
-          actual_ticket_price_krw: parsed.amount,
-          price_tier: parsed.amount === 0 ? 'free_participation' : ((cd.core_offer && cd.core_offer.price_tier) || 'custom_direct')
+          actual_ticket_price_krw: clampedAmt,
+          price_band: nextBand,
+          price_tier: nextTier,
+          is_custom_quote: false
         });
-        ST.roasUnitPriceWon = parsed.amount;
-        syncActualPriceHint(parsed.amount);
-      }
-    };
-  }
-  if (customPriceBtn && customPriceWrap && customPriceIn) {
-    customPriceBtn.onclick = () => {
-      customPriceWrap.hidden = !customPriceWrap.hidden;
-      customPriceBtn.classList.toggle('is-selected', !customPriceWrap.hidden);
-      if (!customPriceWrap.hidden) {
-        $$('[data-ib-price]', card).forEach(b => b.classList.remove('is-selected'));
-        customPriceIn.focus();
-      }
-    };
-    customPriceIn.oninput = () => {
-      const cv = String(customPriceIn.value || '').trim();
-      if (cv) {
-        const tier = (Engine && typeof Engine.resolveOfferPriceTier === 'function') ? Engine.resolveOfferPriceTier(cv, cd.track_type) : 'custom_direct';
-        const parsed = (Engine && typeof Engine.parseActualTicketPriceKrw === 'function') ? Engine.parseActualTicketPriceKrw(cv) : null;
-        const patch = { price_band: cv, price_tier: tier };
-        if (parsed && parsed.parsed) {
-          patch.actual_ticket_price_krw = parsed.amount;
-          ST.roasUnitPriceWon = parsed.amount;
-          if (actualPriceIn) actualPriceIn.value = parsed.amount === 0 ? '0원' : (parsed.amount.toLocaleString() + '원');
-          syncActualPriceHint(parsed.amount);
-        }
-        cd.core_offer = Object.assign({}, cd.core_offer || {}, patch);
+        ST.roasUnitPriceWon = clampedAmt;
+        syncPriceChipsByAmount(clampedAmt, false);
+        syncActualPriceHint(clampedAmt, false);
+      } else {
+        syncPriceChipsByAmount(null, false);
       }
     };
   }
@@ -2278,11 +2368,6 @@ function bindV90LinkSummaryGateEvents() {
       if (customActWrap && !customActWrap.hidden && customActIn && !customActIn.value.trim()) {
         showBotToast('고객에게 유도할 최종 행동을 입력해 주세요.');
         customActIn.focus();
-        return;
-      }
-      if (customPriceWrap && !customPriceWrap.hidden && customPriceIn && !customPriceIn.value.trim()) {
-        showBotToast('예상 가격대를 입력하거나 위 가격대 보기를 골라주세요.');
-        customPriceIn.focus();
         return;
       }
       captureCurrentV90TurnDraft();
@@ -3759,7 +3844,7 @@ function compressVisualSlotImage(fileOrDataUrl, slotKey) {
   const spec = V105_VISUAL_SLOTS_SPEC.find(x => x.key === slotKey) || { key: slotKey, maxDim: 1200, preferPng: false };
   const isLogo = spec.key === 'brand_logo' || spec.preferPng === true;
   const maxDimInit = isLogo ? 600 : 1200;
-  const MAX_KB = 300;
+  const MAX_KB = 260;
   const fileName = (fileOrDataUrl && typeof fileOrDataUrl === 'object' && fileOrDataUrl.name)
     ? String(fileOrDataUrl.name)
     : (slotKey + (isLogo ? '.png' : '.jpg'));
@@ -3786,13 +3871,13 @@ function compressVisualSlotImage(fileOrDataUrl, slotKey) {
         const natW = img.naturalWidth || img.width || 1;
         const natH = img.naturalHeight || img.height || 1;
         let maxDim = maxDimInit;
-        let quality = 0.82;
+        let quality = 0.78;
         let outUrl = srcUrl;
         let outW = natW;
         let outH = natH;
         const mimePref = isLogo ? 'image/png' : 'image/jpeg';
 
-        for (let attempt = 0; attempt < 4; attempt++) {
+        for (let attempt = 0; attempt < 6; attempt++) {
           const scale = Math.min(1, maxDim / Math.max(natW, natH));
           outW = Math.max(1, Math.round(natW * scale));
           outH = Math.max(1, Math.round(natH * scale));
@@ -3813,10 +3898,10 @@ function compressVisualSlotImage(fileOrDataUrl, slotKey) {
           const approxKb = Math.round((candidate.length * 0.75) / 1024);
           if (approxKb <= MAX_KB) break;
           if (isLogo) {
-            maxDim = Math.max(240, Math.round(maxDim * 0.75));
+            maxDim = Math.max(200, Math.round(maxDim * 0.74));
           } else {
-            quality = Math.max(0.55, quality - 0.12);
-            if (attempt >= 2) maxDim = Math.max(640, Math.round(maxDim * 0.8));
+            quality = Math.max(0.50, Number((quality - 0.08).toFixed(2)));
+            if (attempt >= 1) maxDim = Math.max(640, Math.round(maxDim * 0.82));
           }
         }
         const finalKb = Math.max(1, Math.round((outUrl.length * 0.75) / 1024));
@@ -4027,18 +4112,27 @@ function renderStep5VisualUploadCard() {
   }
 
   const submitPaidBtn = $('#btn-submit-paid-fasttrack', card);
+  const skipPaidBtn = $('#btn-skip-photos-paid-fasttrack', card);
+  const lockStep5SubmitButtons = () => {
+    if (submitPaidBtn) {
+      submitPaidBtn.disabled = true;
+      submitPaidBtn.textContent = '사진과 시안을 안전하게 접수 중입니다 · 최대 20~30초 소요';
+    }
+    if (skipPaidBtn) skipPaidBtn.disabled = true;
+  };
   if (submitPaidBtn) {
     submitPaidBtn.onclick = () => {
-      if (ST.isSubmitting) return;
+      if (ST.isSubmitting || submitPaidBtn.disabled) return;
+      lockStep5SubmitButtons();
       saveReusablePrevVisualAssets(ST.v105VisualSlots);
       completeV90PersuasionAndOpenPreview({ forceDirectSubmit: true, queueLane: 'fast_track' });
     };
   }
 
-  const skipPaidBtn = $('#btn-skip-photos-paid-fasttrack', card);
   if (skipPaidBtn) {
     skipPaidBtn.onclick = () => {
-      if (ST.isSubmitting) return;
+      if (ST.isSubmitting || skipPaidBtn.disabled) return;
+      lockStep5SubmitButtons();
       completeV90PersuasionAndOpenPreview({ forceDirectSubmit: true, queueLane: 'fast_track', skipVisuals: true });
     };
   }
@@ -4171,7 +4265,7 @@ async function saveVisualAssetsToCampaign() {
   if (errEl) { errEl.hidden = true; errEl.textContent = ''; }
   if (saveBtn) {
     saveBtn.disabled = true;
-    saveBtn.textContent = '로고·사진 저장 중...';
+    saveBtn.textContent = '사진을 안전하게 저장 중입니다 · 최대 20~30초 소요';
   }
 
   ST.v105VisualSlots = {
@@ -4204,12 +4298,16 @@ async function saveVisualAssetsToCampaign() {
   let cloudRes = { ok: true, fileId: targetFileId, visualMerged: true, visualAssetCount: assetCount };
   if (!isExplicitLocalMock && proxyUrl && Toss && typeof Toss.submitCampaign === 'function') {
     try {
+      const visTimeoutMs = (typeof resolveCampaignSubmitTimeoutMs === 'function')
+        ? resolveCampaignSubmitTimeoutMs(true)
+        : 60000;
       cloudRes = await Toss.submitCampaign(proxyUrl, {
         fileId: targetFileId,
         existingFileId: targetFileId,
         visualAssetUpdate: true,
         mergeVisualAssets: true,
         visualAssetCount: assetCount,
+        timeoutMs: visTimeoutMs,
         userToken: metaSummary.sessionToken || ST.userToken || ST.partnerToken || '',
         partnerToken: ST.partnerToken || metaSummary.sessionToken || ST.userToken || '',
         sessionToken: metaSummary.sessionToken || ST.userToken || '',
@@ -4246,6 +4344,9 @@ async function saveVisualAssetsToCampaign() {
     }
   }
 
+  if (typeof normalizeCampaignSubmitSuccessResult === 'function') {
+    cloudRes = normalizeCampaignSubmitSuccessResult(cloudRes, targetFileId) || cloudRes;
+  }
   if (!cloudRes || cloudRes.ok !== true) {
     if (errEl) {
       errEl.hidden = false;
@@ -5007,6 +5108,13 @@ function showV94ExpertSubmitError(errorMessage, pendingMaster, pendingCoreCtx, o
   const errBox = $('#ib-turn-d-submit-error');
   const finishBtn = $('#btn-ib-turn-d-finish');
   if (finishBtn) finishBtn.disabled = false;
+  const paidFastBtn = $('#btn-submit-paid-fasttrack');
+  if (paidFastBtn) {
+    paidFastBtn.disabled = false;
+    paidFastBtn.textContent = '⚡ 전문가 패스트트랙 세팅 의뢰하기 →';
+  }
+  const skipFastBtn = $('#btn-skip-photos-paid-fasttrack');
+  if (skipFastBtn) skipFastBtn.disabled = false;
   if (errBox) {
     errBox.hidden = false;
     errBox.setAttribute('data-submit-error', '1');
@@ -5549,12 +5657,6 @@ async function finalizeV94ExpertPendingSubmission(master, coreCtx, opts) {
     );
   }
 
-  updateLoadingOverlayText('전담 전문가에게 전달 중이에요', {
-    motion: 'plane',
-    icon: '🚀',
-    context: 'submit'
-  });
-
   const activeV10PlanTier = (typeof resolveCurrentV10PlanTier === 'function') ? resolveCurrentV10PlanTier() : 'general';
   const activePaidOrderId = String((o && o.paidOrderId) || ST.paidOrderId || '').trim();
   const activeClientDraftId = String(
@@ -5563,6 +5665,15 @@ async function finalizeV94ExpertPendingSubmission(master, coreCtx, opts) {
     ensureActiveClientDraftId()
   ).trim();
   const activeQueueLane = String((o && o.queueLane) || '').trim();
+  const activeVisualSlotsCount = countActiveVisualSlots(ST.v105VisualSlots);
+  const resolvedSubmitTimeoutMs = (typeof resolveCampaignSubmitTimeoutMs === 'function')
+    ? resolveCampaignSubmitTimeoutMs(activeVisualSlotsCount > 0 || activeQueueLane === 'fast_track', o && o.timeoutMs)
+    : Math.max(45000, Number(o && o.timeoutMs) || (activeVisualSlotsCount > 0 ? 60000 : 45000));
+  updateLoadingOverlayText('사진과 시안을 안전하게 접수 중입니다 · 최대 20~30초 소요', {
+    motion: 'plane',
+    icon: '🚀',
+    context: 'submit'
+  });
   finalMaster.clientDraftId = activeClientDraftId;
   if (!finalMaster.meta) finalMaster.meta = {};
   finalMaster.meta.clientDraftId = activeClientDraftId;
@@ -5595,8 +5706,8 @@ async function finalizeV94ExpertPendingSubmission(master, coreCtx, opts) {
     cloudResult = await Toss.submitCampaign(proxyUrl, {
       clientDraftId: activeClientDraftId,
       queueLane: activeQueueLane,
-      visualAssetCount: countActiveVisualSlots(ST.v105VisualSlots),
-      timeoutMs: (o && o.timeoutMs) || 35000,
+      visualAssetCount: activeVisualSlotsCount,
+      timeoutMs: resolvedSubmitTimeoutMs,
       retryDelayMs: (o && o.retryDelayMs !== undefined) ? o.retryDelayMs : 1200,
       onAutoRetry: () => {
         setLoadingSubmitRetryStatus(true);
@@ -5679,6 +5790,10 @@ async function finalizeV94ExpertPendingSubmission(master, coreCtx, opts) {
     return { ok: false, quotaExceeded: true, quota: ST.quota };
   }
 
+  // 이미 동일 clientDraftId로 정상 접수된 중복/지연 응답(already_registered/deduped)도 성공 완료로 매끄럽게 복원
+  if (typeof normalizeCampaignSubmitSuccessResult === 'function') {
+    cloudResult = normalizeCampaignSubmitSuccessResult(cloudResult) || cloudResult;
+  }
   // 가짜 성공 화면 차단: ok === true AND 유효한 fileId가 반드시 반환되어야만 접수 완료 화면으로 전환!
   const returnedFileId = String((cloudResult && cloudResult.fileId) || '').trim();
   if (!cloudResult || cloudResult.ok !== true || !returnedFileId) {
@@ -5835,7 +5950,7 @@ async function completeV90PersuasionAndOpenPreview(opts) {
   );
 
   if (!isExplicitLocalMock) {
-    showLoadingOverlay('전담 전문가에게 전달 중이에요', {
+    showLoadingOverlay('사진과 시안을 안전하게 접수 중입니다 · 최대 20~30초 소요', {
       subject: ST.brandName || ST.subIndustry || '',
       motion: 'plane',
       icon: '🚀',

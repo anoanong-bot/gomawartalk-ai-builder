@@ -13,8 +13,8 @@
 <script src="data/AlimtalkTemplates.js?v=10.4"></script>
 <script src="engines/RagInterviewEngine.js?v=10.5.5"></script>
 
-<link rel="stylesheet" href="styles/interview-bot.css?v=10.6.0">
-<link rel="stylesheet" href="styles/ib-home-landing.css?v=10.6.0">
+<link rel="stylesheet" href="styles/interview-bot.css?v=10.6.1">
+<link rel="stylesheet" href="styles/ib-home-landing.css?v=10.6.1">
 </head>
 <body>
 
@@ -930,13 +930,15 @@
   </div>
 </div>
 
-<!-- ═════════ V4.6.1 우측 상단 ✕ 버튼 옵션 B 인앱 확인 모달 ═════════ -->
-<div class="exit-confirm-modal" id="exit-confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="exit-confirm-title" hidden>
+<!-- ═════════ Stage 15 우측 상단 ✕ 버튼 계정 전환 · 로그아웃 액션 시트 (#exit-confirm-modal) ═════════ -->
+<div class="exit-confirm-modal" id="exit-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="exit-confirm-title" hidden>
   <div class="exit-confirm-card">
-    <h2 class="exit-confirm-title" id="exit-confirm-title">작성 중인 내용을 지우고 처음 화면으로 돌아갈까요?</h2>
-    <div class="exit-confirm-actions">
-      <button type="button" class="btn-exit-cancel" id="btn-exit-cancel">취소</button>
-      <button type="button" class="btn-exit-confirm" id="btn-exit-confirm">처음으로</button>
+    <h2 class="exit-confirm-title" id="exit-confirm-title">계정 전환 또는 나가기</h2>
+    <p class="exit-confirm-sub" id="exit-confirm-account-info" hidden></p>
+    <div class="exit-confirm-actions is-sheet-stack">
+      <button type="button" class="btn-exit-switch" id="btn-exit-switch-account">🔄 다른 카카오 계정으로 로그인</button>
+      <button type="button" class="btn-exit-confirm" id="btn-exit-confirm">로그아웃 후 서비스 소개로 이동</button>
+      <button type="button" class="btn-exit-cancel" id="btn-exit-cancel">계속 작업하기 (취소)</button>
     </div>
   </div>
 </div>
@@ -1067,10 +1069,10 @@
 </div>
 
 <!-- 고마워톡 파트너 앱 4대 도메인 JS 모듈 (file:// 호환 클래식 스크립트 순차 로드) -->
-<script src="modules/ib-core-state.js?v=10.6.0"></script>
-<script src="modules/ib-hub.js?v=10.6.0"></script>
-<script src="modules/ib-interview-v105.js?v=10.6.0"></script>
-<script src="modules/ib-partner-review.js?v=10.6.0"></script>
-<script src="modules/ib-home-landing.js?v=10.6.0"></script>
+<script src="modules/ib-core-state.js?v=10.6.1"></script>
+<script src="modules/ib-hub.js?v=10.6.1"></script>
+<script src="modules/ib-interview-v105.js?v=10.6.1"></script>
+<script src="modules/ib-partner-review.js?v=10.6.1"></script>
+<script src="modules/ib-home-landing.js?v=10.6.1"></script>
 </body>
 </html>

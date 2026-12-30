@@ -412,8 +412,11 @@ async function enterV105UnifiedStep1(inputPayload, opts) {
   v.step1Confirmed = false;
   v.step2Confirmed = false;
   v.step3Confirmed = false;
+  v.recurrenceManual = false;
+  ST.campaignRecurrenceManual = false;
   v.contextualFuel = null;
   v.contextualFuelKey = '';
+  v.coreDraft.campaign_recurrence_mode = '';
   v.coreDraft.core_offer = { name: '', price_band: '', price_tier: '', summary: '' };
   v.coreDraft.lead_magnet = '';
   v.coreDraft.desired_customer_action = '';
@@ -944,6 +947,7 @@ function createInitialV90State() {
     step1Confirmed: false,
     step2Confirmed: false,
     step3Confirmed: false,
+    recurrenceManual: false,
     contextualFuel: null,
     contextualFuelKey: '',
     contextualFuelLoading: false,
@@ -952,6 +956,7 @@ function createInitialV90State() {
     maxReachedTurn: 0,
     persuasionDone: false,
     coreDraft: {
+      campaign_recurrence_mode: '',
       track_type: '',
       event_datetime: '',
       needs_phone_call: false,
@@ -1204,12 +1209,22 @@ function captureCurrentV90TurnDraft() {
       cd.desired_customer_action_label = actIn.value.trim();
       cd.desired_customer_action = actIn.value.trim();
     }
+    const recurrenceBtn = $('#ib-link-summary-gate [data-recurrence-mode].is-active, #ib-link-summary-gate [data-recurrence-mode][aria-pressed="true"]');
+    if (recurrenceBtn) {
+      const pickedRec = recurrenceBtn.getAttribute('data-recurrence-mode') === 'one_time' ? 'one_time' : 'evergreen';
+      cd.campaign_recurrence_mode = pickedRec;
+      ST.campaignRecurrenceMode = pickedRec;
+    } else if (ST.campaignRecurrenceMode === 'evergreen' || ST.campaignRecurrenceMode === 'one_time') {
+      cd.campaign_recurrence_mode = ST.campaignRecurrenceMode;
+    }
     const dIn = $('#ib-turn-a-date');
     const tIn = $('#ib-turn-a-time');
     const dtWrap = $('#ib-turn-a-datetime-wrap');
-    if (dtWrap && !dtWrap.hidden && dIn && tIn) {
+    if (cd.campaign_recurrence_mode === 'evergreen') {
+      cd.event_datetime = '';
+    } else if (dtWrap && !dtWrap.hidden && dIn && tIn) {
       cd.event_datetime = (dIn.value || '') + ' ' + (tIn.value || '20:00');
-    } else if (cd.desired_customer_action !== 'event_attendance') {
+    } else if (cd.desired_customer_action !== 'event_attendance' && cd.campaign_recurrence_mode !== 'one_time') {
       cd.event_datetime = '';
     }
     const cpEl = $('#ib-turn-b-price-custom');
@@ -1419,6 +1434,11 @@ function renderStrategyAssemblyBar() {
 function buildCurrentCampaignCoreContext() {
   const v = ensureV90State();
   const cd = v.coreDraft || {};
+  if (ST.campaignRecurrenceMode === 'evergreen' || ST.campaignRecurrenceMode === 'one_time') {
+    if (!cd.campaign_recurrence_mode || v.recurrenceManual || ST.campaignRecurrenceManual) {
+      cd.campaign_recurrence_mode = ST.campaignRecurrenceMode;
+    }
+  }
   const built = (Consult && typeof Consult.buildCampaignCoreContext === 'function')
     ? Consult.buildCampaignCoreContext({
         campaignCoreContext: cd,
@@ -1439,6 +1459,10 @@ function buildCurrentCampaignCoreContext() {
         }
       })
     : cd;
+  if (built && (built.campaign_recurrence_mode === 'evergreen' || built.campaign_recurrence_mode === 'one_time')) {
+    ST.campaignRecurrenceMode = built.campaign_recurrence_mode;
+    cd.campaign_recurrence_mode = built.campaign_recurrence_mode;
+  }
   ST.campaignCoreContext = built;
   return built;
 }
@@ -1683,6 +1707,32 @@ function ensureV105Step1Defaults(sumObj) {
       price_tier: tier
     });
   }
+  // 모집 방식('evergreen' vs 'one_time') 자동 추론 (수동 탭 시 절대 덮어쓰지 않음)
+  const hasManualRecurrence = !!(v.recurrenceManual || ST.campaignRecurrenceManual);
+  const existingRecMode = (cd.campaign_recurrence_mode === 'evergreen' || cd.campaign_recurrence_mode === 'one_time')
+    ? cd.campaign_recurrence_mode
+    : ((ST.campaignRecurrenceMode === 'evergreen' || ST.campaignRecurrenceMode === 'one_time') ? ST.campaignRecurrenceMode : '');
+  if (hasManualRecurrence && existingRecMode) {
+    cd.campaign_recurrence_mode = existingRecMode;
+    ST.campaignRecurrenceMode = existingRecMode;
+  } else if (cd.campaign_recurrence_mode !== 'evergreen' && cd.campaign_recurrence_mode !== 'one_time') {
+    const inferredRec = (Engine && typeof Engine.inferCampaignRecurrenceMode === 'function')
+      ? Engine.inferCampaignRecurrenceMode({
+          rawText: ST.brainDumpText || '',
+          title: (v.linkScanResult && v.linkScanResult.title) || '',
+          description: (v.linkScanResult && v.linkScanResult.description) || '',
+          rawBodySnippet: (v.linkScanResult && v.linkScanResult.rawBodySnippet) || '',
+          industryTopic: s.industryTopic || ST.subIndustry || '',
+          detectedOfferName: (cd.core_offer && cd.core_offer.name) || s.detectedOfferName || '',
+          confirmedScanSummary: v.confirmedScanSummary || s.confirmedScanSummary || ''
+        })
+      : (s.campaign_recurrence_mode === 'one_time' ? 'one_time' : 'evergreen');
+    cd.campaign_recurrence_mode = inferredRec;
+    ST.campaignRecurrenceMode = inferredRec;
+  } else {
+    ST.campaignRecurrenceMode = cd.campaign_recurrence_mode;
+  }
+
   // 스캔/직접입력 텍스트에 구체 판매가(예: 20만원, 49,000원, 무료)가 있으면 객단가 자동 추출
   if (cd.core_offer && (cd.core_offer.actual_ticket_price_krw === undefined || cd.core_offer.actual_ticket_price_krw === null)) {
     const rawScanText = [
@@ -1865,6 +1915,16 @@ function resolveStep1ReverseOffer(rawOfferText, opts) {
     '추천 설득 방향: ' + formatFriendlyPersuasionDirection(s.recommendedTrackLabel || '')
   ].join('\n');
 
+  if (!v.recurrenceManual && !ST.campaignRecurrenceManual && Engine && typeof Engine.inferCampaignRecurrenceMode === 'function') {
+    const revRec = Engine.inferCampaignRecurrenceMode({
+      rawText: offerText,
+      industryTopic: s.industryTopic || '',
+      desired_customer_action: matchedAct.id
+    });
+    cd.campaign_recurrence_mode = revRec;
+    ST.campaignRecurrenceMode = revRec;
+  }
+
   v.step1ReverseMode = false;
   v.linkSummaryGateLocked = true;
   renderStep1CommercialOfferCard(s);
@@ -1890,7 +1950,10 @@ function buildV90LinkSummaryGateInnerHtml(sumObj) {
 
   const matchedAct = V102_DESIRED_ACTION_CHIPS.find(c => c.id === cd.desired_customer_action);
   const isCustomAct = !matchedAct && !!cd.desired_customer_action;
-  const isEventAct = cd.desired_customer_action === 'event_attendance';
+  const curRecurrenceMode = (cd.campaign_recurrence_mode === 'one_time' || cd.campaign_recurrence_mode === 'evergreen')
+    ? cd.campaign_recurrence_mode
+    : (ST.campaignRecurrenceMode === 'one_time' ? 'one_time' : 'evergreen');
+  const isEventAct = curRecurrenceMode !== 'evergreen' && (cd.desired_customer_action === 'event_attendance' || curRecurrenceMode === 'one_time');
   const defaultDate = (Consult && typeof Consult.defaultFutureDateStr === 'function')
     ? Consult.defaultFutureDateStr(7)
     : '2027-01-15';
@@ -1971,6 +2034,13 @@ function buildV90LinkSummaryGateInnerHtml(sumObj) {
       '<div id="ib-step2-price-custom-wrap" style="margin-top:6px"' + (isCustomPrice ? '' : ' hidden') + '>' +
         '<input type="text" class="ib-v90-input" id="ib-turn-b-price-custom" value="' + (isCustomPrice ? esc(initPrice) : '') + '" placeholder="예: 월 4만 9천 원 구독 / 25만 원 패키지">' +
       '</div>' +
+      '<div class="ib-recurrence-row" id="ib-step1-recurrence-row">' +
+        '<span class="ib-v90-field-lbl ib-recurrence-lbl">모집 방식</span>' +
+        '<div class="ib-recurrence-seg" id="ib-step1-recurrence-seg" role="group" aria-label="모집 방식">' +
+          '<button type="button" class="ib-recurrence-chip' + (curRecurrenceMode === 'evergreen' ? ' is-active' : '') + '" data-recurrence-mode="evergreen" aria-pressed="' + (curRecurrenceMode === 'evergreen' ? 'true' : 'false') + '">🔄 365일 상시 모집</button>' +
+          '<button type="button" class="ib-recurrence-chip' + (curRecurrenceMode === 'one_time' ? ' is-active' : '') + '" data-recurrence-mode="one_time" aria-pressed="' + (curRecurrenceMode === 'one_time' ? 'true' : 'false') + '">📅 특정일·1회 모집</button>' +
+        '</div>' +
+      '</div>' +
       '<div class="ib-actual-price-row" style="margin-top:8px">' +
         '<label class="ib-v90-field-lbl" for="ib-turn-b-actual-price" style="font-size:12px;color:#475569">정확한 본상품 판매가(객단가 · 무료 행사면 0원)</label>' +
         '<div style="display:flex;align-items:center;gap:6px">' +
@@ -2017,28 +2087,85 @@ function bindV90LinkSummaryGateEvents() {
     };
   }
 
+  const syncRecurrenceChipUi = (modeVal) => {
+    const mVal = modeVal === 'one_time' ? 'one_time' : 'evergreen';
+    $$('[data-recurrence-mode]', card).forEach(rb => {
+      const active = rb.getAttribute('data-recurrence-mode') === mVal;
+      rb.classList.toggle('is-active', active);
+      rb.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+  };
+
+  $$('[data-recurrence-mode]', card).forEach(rBtn => {
+    rBtn.onclick = () => {
+      const picked = rBtn.getAttribute('data-recurrence-mode') === 'one_time' ? 'one_time' : 'evergreen';
+      v.recurrenceManual = true;
+      ST.campaignRecurrenceManual = true;
+      ST.campaignRecurrenceMode = picked;
+      cd.campaign_recurrence_mode = picked;
+      syncRecurrenceChipUi(picked);
+      if (picked === 'one_time') {
+        if (dtWrap) dtWrap.hidden = false;
+        cd.event_datetime = ((dIn && dIn.value) || '2027-01-15') + ' ' + ((tIn && tIn.value) || '20:00');
+      } else {
+        if (dtWrap) dtWrap.hidden = true;
+        cd.event_datetime = '';
+      }
+      if (Consult && typeof Consult.inferOptimalScenarioStrategyFromFuel === 'function') {
+        const inf = Consult.inferOptimalScenarioStrategyFromFuel(cd);
+        cd.track_type = inf.recommended_track_type;
+        cd.inferred_scenario_strategy = inf;
+      }
+    };
+  });
+
   // V10.5-1 과제 3: 모든 보기·칩 탭 시 선택 인지(✓)만 켜고 절대 자동 화면 넘김 금지!
   $$('[data-ib-action]', card).forEach(btn => {
     btn.onclick = () => {
       const aId = btn.getAttribute('data-ib-action');
       const aLbl = btn.getAttribute('data-ib-action-label') || '';
       $$('[data-ib-action]', card).forEach(b => b.classList.toggle('is-selected', b === btn));
+      const isLockedRec = !!(v.recurrenceManual || ST.campaignRecurrenceManual);
       if (aId === 'event_attendance') {
         cd.desired_customer_action = aId;
         cd.desired_customer_action_label = aLbl;
-        if (dtWrap) dtWrap.hidden = false;
+        if (!isLockedRec) {
+          cd.campaign_recurrence_mode = 'one_time';
+          ST.campaignRecurrenceMode = 'one_time';
+          syncRecurrenceChipUi('one_time');
+        }
+        if (cd.campaign_recurrence_mode !== 'evergreen') {
+          if (dtWrap) dtWrap.hidden = false;
+          cd.event_datetime = ((dIn && dIn.value) || '2027-01-15') + ' ' + ((tIn && tIn.value) || '20:00');
+        } else {
+          if (dtWrap) dtWrap.hidden = true;
+          cd.event_datetime = '';
+        }
         if (customActWrap) customActWrap.hidden = true;
-        cd.event_datetime = ((dIn && dIn.value) || '2027-01-15') + ' ' + ((tIn && tIn.value) || '20:00');
       } else if (aId === 'custom') {
-        if (dtWrap) dtWrap.hidden = true;
+        if (dtWrap && cd.campaign_recurrence_mode !== 'one_time') dtWrap.hidden = true;
         if (customActWrap) customActWrap.hidden = false;
-        cd.event_datetime = '';
+        if (cd.campaign_recurrence_mode !== 'one_time') cd.event_datetime = '';
         if (customActIn) customActIn.focus();
       } else {
         cd.desired_customer_action = aId;
         cd.desired_customer_action_label = aLbl;
-        cd.event_datetime = '';
-        if (dtWrap) dtWrap.hidden = true;
+        if (!isLockedRec) {
+          const reInferred = (Engine && typeof Engine.inferCampaignRecurrenceMode === 'function')
+            ? Engine.inferCampaignRecurrenceMode({
+                rawText: ST.brainDumpText || '',
+                industryTopic: (v.linkSummaryPending && v.linkSummaryPending.industryTopic) || '',
+                detectedOfferName: (cd.core_offer && cd.core_offer.name) || ''
+              })
+            : 'evergreen';
+          cd.campaign_recurrence_mode = reInferred;
+          ST.campaignRecurrenceMode = reInferred;
+          syncRecurrenceChipUi(reInferred);
+        }
+        if (cd.campaign_recurrence_mode !== 'one_time') {
+          cd.event_datetime = '';
+          if (dtWrap) dtWrap.hidden = true;
+        }
         if (customActWrap) customActWrap.hidden = true;
       }
       if (Consult && typeof Consult.inferOptimalScenarioStrategyFromFuel === 'function') {
@@ -2240,6 +2367,15 @@ function applyV90ChatDirectSummaryEdit(userText) {
     }
   }
 
+  if (!v.recurrenceManual && !ST.campaignRecurrenceManual && Engine && typeof Engine.inferCampaignRecurrenceMode === 'function') {
+    const noteRec = Engine.inferCampaignRecurrenceMode(note);
+    if (noteRec === 'one_time' || /365일|상시\s*모집|연중/.test(note)) {
+      const nextRec = /365일|상시\s*모집|연중/.test(note) ? 'evergreen' : 'one_time';
+      v.coreDraft.campaign_recurrence_mode = nextRec;
+      ST.campaignRecurrenceMode = nextRec;
+    }
+  }
+
   v.linkSummaryPending.recommendedTrackLabel = formatFriendlyPersuasionDirection(v.linkSummaryPending.recommendedTrackLabel);
   v.linkSummaryPending._editedByChat = true;
   v.linkSummaryPending.confirmedScanSummary = [
@@ -2357,6 +2493,15 @@ function applyV90LinkSummaryEdit() {
       v.linkSummaryPending.isNonCoreCare = true;
     } else {
       v.linkSummaryPending.industryTopic = shortLine(v.linkSummaryPending.industryTopic + ' (' + note + ')', 56);
+    }
+  }
+
+  if (!v.recurrenceManual && !ST.campaignRecurrenceManual && Engine && typeof Engine.inferCampaignRecurrenceMode === 'function') {
+    const noteRec = Engine.inferCampaignRecurrenceMode(note);
+    if (noteRec === 'one_time' || /365일|상시\s*모집|연중/.test(note)) {
+      const nextRec = /365일|상시\s*모집|연중/.test(note) ? 'evergreen' : 'one_time';
+      v.coreDraft.campaign_recurrence_mode = nextRec;
+      ST.campaignRecurrenceMode = nextRec;
     }
   }
 
@@ -2597,6 +2742,9 @@ function resetV90LinkSummary() {
   v.step1Confirmed = false;
   v.step2Confirmed = false;
   v.step3Confirmed = false;
+  v.recurrenceManual = false;
+  ST.campaignRecurrenceManual = false;
+  if (v.coreDraft) v.coreDraft.campaign_recurrence_mode = '';
   v.contextualFuel = null;
   v.contextualFuelKey = '';
   v.confirmedScanSummary = '';
@@ -2633,8 +2781,11 @@ async function runV90ReferenceLinkScan(detectedUrl, rawInput) {
   v.step1Confirmed = false;
   v.step2Confirmed = false;
   v.step3Confirmed = false;
+  v.recurrenceManual = false;
+  ST.campaignRecurrenceManual = false;
   v.contextualFuel = null;
   v.contextualFuelKey = '';
+  v.coreDraft.campaign_recurrence_mode = '';
   v.coreDraft.core_offer = { name: '', price_band: '', price_tier: '', summary: '' };
   v.coreDraft.lead_magnet = '';
   v.coreDraft.desired_customer_action = '';
@@ -3523,8 +3674,15 @@ function prebuildSubmissionSeedPayload(coreCtxOverride) {
   const draftId = ensureActiveClientDraftId();
   const ctx = buildV91GenerationContext(coreCtx);
   const seed = enrichMasterPhotoPayload(Consult.assembleCampaign(null, ctx));
+  const resolvedRecMode = (coreCtx && (coreCtx.campaign_recurrence_mode === 'one_time' || coreCtx.campaign_recurrence_mode === 'evergreen'))
+    ? coreCtx.campaign_recurrence_mode
+    : (typeof resolvePartnerRoasDefaultMode === 'function' ? resolvePartnerRoasDefaultMode(seed, ST) : 'evergreen');
+  coreCtx.campaign_recurrence_mode = resolvedRecMode;
+  ST.campaignRecurrenceMode = resolvedRecMode;
+  seed.campaign_recurrence_mode = resolvedRecMode;
   seed.campaign_core_context = coreCtx;
   if (!seed.meta || typeof seed.meta !== 'object') seed.meta = {};
+  seed.meta.campaign_recurrence_mode = resolvedRecMode;
   seed.meta.campaign_core_context = coreCtx;
   seed.meta.clientDraftId = draftId;
   seed.clientDraftId = draftId;
@@ -4235,6 +4393,13 @@ function openStrategicBlueprintView(master, opts) {
   if (!master.meta || typeof master.meta !== 'object') master.meta = {};
   master.meta.handoff_status = 'blueprint_pending';
   const coreCtx = master.campaign_core_context || ST.campaignCoreContext || buildCurrentCampaignCoreContext();
+  const bpRecMode = (typeof resolvePartnerRoasDefaultMode === 'function')
+    ? resolvePartnerRoasDefaultMode(master, ST)
+    : ((coreCtx && coreCtx.campaign_recurrence_mode) || ST.campaignRecurrenceMode || 'evergreen');
+  coreCtx.campaign_recurrence_mode = bpRecMode;
+  master.campaign_recurrence_mode = bpRecMode;
+  master.meta.campaign_recurrence_mode = bpRecMode;
+  ST.campaignRecurrenceMode = bpRecMode;
   ST.lastGeneratedCampaign = master;
   ST.pendingV94Master = master;
   ST.pendingV94CoreCtx = coreCtx;
@@ -4912,8 +5077,15 @@ function normalizeV94SubmissionPayload(master, coreCtx) {
   const stQuota = (ST.quota && typeof ST.quota === 'object') ? ST.quota : (storedAuth.quota || {});
 
   m.campaign_core_context = core;
+  const subRecMode = (typeof resolvePartnerRoasDefaultMode === 'function')
+    ? resolvePartnerRoasDefaultMode(m, ST)
+    : ((core && core.campaign_recurrence_mode) || ST.campaignRecurrenceMode || 'evergreen');
+  core.campaign_recurrence_mode = subRecMode;
+  m.campaign_recurrence_mode = subRecMode;
+  ST.campaignRecurrenceMode = subRecMode;
   m.handoff_status = 'expert_pending';
   if (!m.meta || typeof m.meta !== 'object') m.meta = {};
+  m.meta.campaign_recurrence_mode = subRecMode;
   m.meta.campaign_core_context = core;
   m.meta.handoff_status = 'expert_pending';
   m.meta.skip_image_gen = true;

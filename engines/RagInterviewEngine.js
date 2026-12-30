@@ -6055,6 +6055,14 @@
     var coreContext = CONSULT.buildCampaignCoreContext(ctx, master);
     master.campaign_core_context = coreContext;
     master.meta.campaign_core_context = coreContext;
+    master.campaign_recurrence_mode = coreContext.campaign_recurrence_mode || 'evergreen';
+    master.meta.campaign_recurrence_mode = master.campaign_recurrence_mode;
+    if (master.campaign_recurrence_mode === 'evergreen' && !(dr && dr.mode === 'ONCE' && Array.isArray(dr.slots) && dr.slots.length > 0)) {
+      master.tab5_date_messages = [];
+      if (master.tab5_date_alimtalk && typeof master.tab5_date_alimtalk === 'object') {
+        master.tab5_date_alimtalk.enabled = false;
+      }
+    }
     if (ctx.confirmedScanSummary) {
       master.meta.confirmed_scan_summary = sanitizeText(String(ctx.confirmedScanSummary || '')).slice(0, 600);
     }
@@ -10090,6 +10098,47 @@
   var NON_CORE_CARE_RE = /(?:긴급\s*출동|열쇠|도어락|배관|누수|하수구|싱크대\s*막힘|보일러\s*수리|에어컨\s*(?:수리|청소)|세탁소|빨래방|이삿짐|용달|퀵서비스|견인|세차|철물점|편의점|분식|김밥|국밥|카페|커피숍|베이커리|빵집|반찬가게|정육점|동네\s*(?:매장|가게|식당|맛집|미용실)|네일샵|미용실|헤어샵|안경점|약국|꽃집)/i;
   var WEBINAR_EVENT_RE = /(?:웨비나|라이브|설명회|특강|세미나|워크숍|원데이\s*클래스|공개\s*강의|무료\s*강의|오픈\s*세션|챌린지\s*모집|오프라인\s*모임)/i;
   var DIRECT_OFFER_RE = /(?:직결\s*판매|바로\s*구매|쇼핑몰|스마트스토어|공동구매|사전예약\s*판매|패키지\s*구매|정기\s*구독|이커머스|전자책\s*판매|온라인\s*강의\s*바로\s*결제)/i;
+  var ONE_TIME_RECURRENCE_RE = /(?:세미나|웨비나|특강|박람회|설명회|컨퍼런스|콘퍼런스|라이브|기수|\d+\s*기\s*모집|사전\s*예약|얼리버드|\d{1,2}\s*월\s*\d{1,2}\s*일|\b20\d{2}[.\-/]\s*\d{1,2}[.\-/]\s*\d{1,2}\b|(?:오전|오후)\s*\d{1,2}\s*시|(?:토요일|일요일)(?!\s*(?:·|,|및)?\s*(?:공휴일\s*)?휴무))/i;
+
+  CONSULT.inferCampaignRecurrenceMode = function (seedInput) {
+    if (seedInput == null) return 'evergreen';
+    if (typeof seedInput === 'string') {
+      var strClean = sanitizeText(seedInput).trim();
+      if (!strClean) return 'evergreen';
+      return ONE_TIME_RECURRENCE_RE.test(strClean) ? 'one_time' : 'evergreen';
+    }
+    if (typeof seedInput === 'object') {
+      var explicitMode = String(seedInput.campaign_recurrence_mode || seedInput.recurrenceMode || '').trim();
+      if (seedInput.userManualRecurrence === true && (explicitMode === 'evergreen' || explicitMode === 'one_time')) {
+        return explicitMode;
+      }
+      var textChunks = [
+        seedInput.rawText,
+        seedInput.brainDumpText,
+        seedInput.title,
+        seedInput.description,
+        seedInput.bodySnippet,
+        seedInput.rawBodySnippet,
+        seedInput.industryTopic,
+        seedInput.detectedOfferName,
+        seedInput.confirmedScanSummary,
+        seedInput.eventText,
+        seedInput.core_offer && seedInput.core_offer.name
+      ].map(function (v) { return sanitizeText(toCleanDisplayText(v, '')).trim(); }).filter(Boolean);
+      if (textChunks.length > 0) {
+        if (ONE_TIME_RECURRENCE_RE.test(textChunks.join(' '))) return 'one_time';
+        return 'evergreen';
+      }
+      if (
+        seedInput.desired_customer_action === 'event_attendance' ||
+        seedInput.track_type === 'webinar_event' ||
+        Boolean(String(seedInput.event_datetime || '').trim())
+      ) {
+        return 'one_time';
+      }
+    }
+    return 'evergreen';
+  };
 
   function trimFallbackText20(raw, defaultFallback) {
     var clean = sanitizeText(toCleanDisplayText(raw, '')).replace(/\s+/g, ' ').trim();
@@ -10355,6 +10404,14 @@
       ];
       if (author) confirmedLines.push('운영 채널: ' + tFirst(author, 30));
 
+      var localRecurrenceMode = CONSULT.inferCampaignRecurrenceMode({
+        title: title,
+        description: desc,
+        bodySnippet: body,
+        industryTopic: industryTopic,
+        detectedOfferName: commercialInfo.has_clear_commercial_offer ? commercialInfo.detected_offer_name : ''
+      });
+
       return {
         sourceType: sr.sourceType || 'web',
         normalizedUrl: sr.normalizedUrl || '',
@@ -10369,6 +10426,7 @@
         detectedOfferName: commercialInfo.has_clear_commercial_offer ? commercialInfo.detected_offer_name : '',
         recommendedAction: commercialInfo.recommended_action,
         recommendedPriceBand: commercialInfo.recommended_price_band,
+        campaign_recurrence_mode: localRecurrenceMode,
         confirmedScanSummary: sanitizeText(confirmedLines.join('\n'))
       };
     };
@@ -10453,6 +10511,13 @@
         '추천 설득 방향: ' + nextTrackLabel
       ];
       if (author) summaryLines.push('운영 채널: ' + tFirst(author, 30));
+      var parsedRecurrenceMode = CONSULT.inferCampaignRecurrenceMode({
+        title: title,
+        description: desc,
+        bodySnippet: body,
+        industryTopic: nextIndustry,
+        detectedOfferName: nextOfferName
+      });
       return {
         sourceType: sr.sourceType || 'web',
         normalizedUrl: sr.normalizedUrl || '',
@@ -10467,6 +10532,7 @@
         detectedOfferName: nextOfferName,
         recommendedAction: nextAction,
         recommendedPriceBand: nextPriceBand,
+        campaign_recurrence_mode: parsedRecurrenceMode,
         confirmedScanSummary: sanitizeText(summaryLines.join('\n'))
       };
     }).catch(function () {
@@ -10551,10 +10617,24 @@
     var src = (raw && typeof raw === 'object') ? raw : {};
     var fb = (fallbackOpt && typeof fallbackOpt === 'object') ? fallbackOpt : {};
 
+    var rawRecurrence = String(src.campaign_recurrence_mode || fb.campaign_recurrence_mode || '').trim();
+    var hasExplicitRecurrence = (rawRecurrence === 'evergreen' || rawRecurrence === 'one_time');
+    var recurrenceMode = hasExplicitRecurrence
+      ? rawRecurrence
+      : CONSULT.inferCampaignRecurrenceMode(src);
+
     var rawTrack = String(src.track_type || fb.track_type || 'consult_visit').trim();
     var trackType = CORE_CONTEXT_TRACK_TYPES.indexOf(rawTrack) !== -1 ? rawTrack : 'consult_visit';
+    if (recurrenceMode === 'evergreen' && trackType === 'webinar_event') {
+      var actHint = String(src.desired_customer_action || fb.desired_customer_action || '').trim();
+      trackType = actHint === 'direct_purchase' ? 'direct_offer' : (actHint === 'revisit_referral' ? 'care_referral' : 'consult_visit');
+    } else if (recurrenceMode === 'one_time' && hasExplicitRecurrence && trackType !== 'webinar_event') {
+      trackType = 'webinar_event';
+    }
 
-    var eventDatetime = normalizeEventDatetime(src.event_datetime || fb.event_datetime || '', trackType);
+    var eventDatetime = recurrenceMode === 'evergreen'
+      ? ''
+      : normalizeEventDatetime(src.event_datetime || fb.event_datetime || '', recurrenceMode === 'one_time' ? 'webinar_event' : trackType);
     var needsPhoneCall = typeof src.needs_phone_call === 'boolean'
       ? src.needs_phone_call
       : (typeof fb.needs_phone_call === 'boolean' ? fb.needs_phone_call : false);
@@ -10738,6 +10818,7 @@
 
     var normalizedCore = {
       schema_version: 'v10.2',
+      campaign_recurrence_mode: recurrenceMode,
       track_type: trackType,
       event_datetime: eventDatetime,
       needs_phone_call: needsPhoneCall,
@@ -10798,7 +10879,10 @@
           : (Array.isArray(coreIn.objections_top2) ? coreIn.objections_top2 : []));
     var objections = rawObjs.map(function (o) { return sanitizeText(toCleanDisplayText(o, '')).trim(); }).filter(Boolean).slice(0, 2);
 
-    var isEventHybrid = rawAction === 'event_attendance' || !!eventDatetime || /설명회|행사|라이브|웨비나|특강|세미나/.test(actionBlob);
+    var rawRecurrenceFuel = String(src.campaign_recurrence_mode || coreIn.campaign_recurrence_mode || '').trim();
+    var isEventHybrid = rawRecurrenceFuel === 'evergreen'
+      ? false
+      : (rawRecurrenceFuel === 'one_time' || rawAction === 'event_attendance' || !!eventDatetime || /설명회|행사|라이브|웨비나|특강|세미나/.test(actionBlob));
     var isCareLoop = rawAction === 'revisit_referral' || /재방문|지인\s*소개|사후\s*관리|단골|리텐션/.test(actionBlob);
     var isDirectOffer = rawAction === 'direct_purchase' || /바로\s*신청|바로\s*구매|결제|상품/.test(actionBlob);
     var isStoreVisit = rawAction === 'store_visit' || /매장\s*방문|방문\s*예약|오프라인|내원/.test(actionBlob);
@@ -10852,6 +10936,9 @@
 
     return sanitizeObject({
       scenario_driver_mode: 'ai_autonomous',
+      campaign_recurrence_mode: rawRecurrenceFuel === 'evergreen' || rawRecurrenceFuel === 'one_time'
+        ? rawRecurrenceFuel
+        : (isEventHybrid ? 'one_time' : 'evergreen'),
       strategy_archetype: strategyArchetype,
       strategy_label: strategyLabel,
       recommended_track_type: recommendedTrack,
@@ -16939,6 +17026,7 @@
 
   RagInterviewEngine.buildCampaignCoreContext = CONSULT.buildCampaignCoreContext;
   RagInterviewEngine.normalizeCampaignCoreContext = CONSULT.normalizeCampaignCoreContext;
+  RagInterviewEngine.inferCampaignRecurrenceMode = CONSULT.inferCampaignRecurrenceMode;
   RagInterviewEngine.detectBusinessTrackProfile = CONSULT.detectBusinessTrackProfile;
   RagInterviewEngine.summarizeScannedReference = CONSULT.summarizeScannedReference;
   RagInterviewEngine.recommendQualifyingQuestion = CONSULT.recommendQualifyingQuestion;
@@ -17825,8 +17913,12 @@
 
     var desiredAction = String(core.desired_customer_action || '').trim();
     var trackType = String(core.track_type || '').trim();
+    var rawRecurrenceBp = String(core.campaign_recurrence_mode || c.campaign_recurrence_mode || (c.meta && c.meta.campaign_recurrence_mode) || '').trim();
+    var recurrenceModeBp = (rawRecurrenceBp === 'evergreen' || rawRecurrenceBp === 'one_time')
+      ? rawRecurrenceBp
+      : ((desiredAction === 'event_attendance' || trackType === 'webinar_event') ? 'one_time' : 'evergreen');
     var goalType = 'consultation';
-    if (desiredAction === 'event_attendance' || trackType === 'webinar_event') {
+    if (recurrenceModeBp === 'one_time') {
       goalType = 'live_event';
     } else if (desiredAction === 'store_visit' || desiredAction === 'revisit_referral' || trackType === 'care_referral') {
       goalType = 'visit_retention';
@@ -17867,12 +17959,12 @@
                 : '약속한 무료 혜택을 0초 만에 전달하고 고객 관심사를 자동 태깅합니다.'
             },
             {
-              timing: 'D-1 (하루 전)',
+              timing: 'D-3 · D-1 리마인드',
               title: '핵심 미리보기 & 우리만의 강점 예열',
               detail: ahaClean || (topicNoun + '에서만 얻어갈 핵심 인사이트와 차별점을 미리 각인합니다.')
             },
             {
-              timing: '당일 1시간 · 10분 전',
+              timing: '시작 직전 (1시간·5분 전)',
               title: '입장 링크 연속 독려로 노쇼 완벽 방어',
               detail: '바쁜 일정에 잊지 않도록 시작 직전 입장 링크를 자동 발송해 실제 참석률을 높입니다.'
             }
@@ -18015,6 +18107,7 @@
 
     return sanitizeObject({
       brandName: brandName,
+      campaign_recurrence_mode: recurrenceModeBp,
       topicNoun: topicNoun,
       coreOfferName: coreOfferRaw,
       priceBand: priceBand,

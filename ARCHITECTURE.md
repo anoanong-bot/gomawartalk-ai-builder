@@ -1,6 +1,6 @@
 # 고마워톡 AI 캠페인 빌더 — 단일 시각 설계도 (`ARCHITECTURE.md`, SSOT)
 
-> **기준 버전:** `V10.9` (Stage 8-1 통합: 4/4 카톡 상단 `Ch+ 채널 추가 | 알림톡 차단` 바 `flex-shrink: 0` 무잘림 교정·280ms 접힘 분리 · 2.35초 3단계 호흡 프로스티드 다크 타임머신(경과일 캡슐+초대형 발송시각+1.9초 진행 게이지+즉시 스킵) · 친화형 맞춤 발송 대상 분기 바(`formatFriendlyBranchTabLabel`) · 스팸 방지 중심 단칼 1줄 AI 포인트 · 신청폼 선택 치환 형광펜 밑줄) | **로컬 미리보기:** `Ctrl+Shift+V`
+> **기준 버전:** `V11.0` (Stage 9: 인터뷰 1단계 `🔄 365일 상시 모집 | 📅 특정일·1회 모집` 2택 칩(`inferCampaignRecurrenceMode` 자동 추론·수동 탭 보존·`campaign_recurrence_mode` 저장) · 단일 정책 테이블 `PARTNER_TIER_POLICY_CONFIG`(무료 세팅 1회·`12/35원` vs 멤버십 `6.5/18.5원`) · 회원 3등급(`prospect/free/paid`) 판별 · 본 화면 하단 독/`[💰 예상 수익]` 모달 단일 CTA 리졸버 `resolvePartnerUnifiedCtaMeta`) | **로컬 미리보기:** `Ctrl+Shift+V`
 > **역할:** 대표님 · Gemini · Antigravity가 **단일 시각 도면** 위에서 시공·검수하는 유일한 현행 설계 기준서(SSOT). (과거 V2.0~V10.5.2 이력은 [`docs/PRD_HISTORY_ARCHIVE.md`](docs/PRD_HISTORY_ARCHIVE.md) 보관)
 
 ## 0. 헌법 — AI 에이전트 4대 시공 판정 게이트 & 비대화 방지 규칙
@@ -278,17 +278,17 @@ sequenceDiagram
 > **구글챗 알림 포맷 규격:** `sanitizeSingleLineGChatMessage_`로 줄바꿈 0건 · URL 0건의 순수 1줄을 강제하며 `claimGChatAlertOnce_`(ScriptProperties `GMT_V1052_GCHAT_DEDUP`)로 중복 발송을 차단한다.
 
 ## 5. [도면 5 & 매핑표] 코드 파일별 역할 · 실측 줄 수 · 모듈 분리 완료 구조 & 비대화 방지 예산
-### 5-1. 현행 핵심 코드 파일 실측 현황 (`V10.9`)
+### 5-1. 현행 핵심 코드 파일 실측 현황 (`V11.0`)
 
 | 파일 경로 | 실측 줄 수 | 담당 도면 구역 | 핵심 역할 | 절대 불변 가드 |
 | :--- | :---: | :--- | :--- | :--- |
 | `InterviewBot.html` | **1,071줄** | 도면 2 (진입 셸) | 순수 HTML DOM 마크업 · CSS/4대 모듈 클래식 `<script src>` 로더 셸 · 드로어 `전체 메시지 한눈에` 및 ROAS 모달 호스트 | **`<= 2,800줄`** · 인라인 `<style>`/`<script>` 0줄 · `file://` 호환 |
-| `styles/interview-bot.css` | **13,910줄** | 도면 2 (스타일) | 파트너 앱 전체 CSS · 광폭 4/4 카톡 · 무잘림 상단 채널추가 바 · 2.35초 다크 타임머신·진행 게이지 · 친화형 분기 바 · 형광펜 치환 · 세로 타워형 ROAS 모달 | 로컬 상대 `url()` 404 0건 · `LandingBuilder` 간섭 0건 |
-| `modules/ib-core-state.js` | **5,292줄** | 도면 1 · 도면 2 · 도면 3 | `ST` 상태·카카오 OAuth/14일 TTL·52px 헤더·운영자 서브바·`goStage`·계정스코프·3단 세로 타워형(Vertical Skyscraper) `[💰 예상 수익]` 모달 빌더 | **`<= 9,500줄`** · API 키/금지어 0건 · `window.*` 호환 |
+| `styles/interview-bot.css` | **13,980줄** | 도면 2 (스타일) | 파트너 앱 전체 CSS · 광폭 4/4 카톡 · 2.35초 다크 타임머신 · 친화형 분기 바 · 세로 타워형 ROAS 모달 · 1단계 `모집 방식` 2택 세그먼트 칩(360px 무줄바꿈) | 로컬 상대 `url()` 404 0건 · `LandingBuilder` 간섭 0건 |
+| `modules/ib-core-state.js` | **5,712줄** | 도면 1 · 도면 2 · 도면 3 | `ST` 상태·카카오 OAuth·`goStage`·계정스코프·`PARTNER_TIER_POLICY_CONFIG` 단일 정책 SSOT·3등급 판별(`resolvePartnerMemberTier`)·등급별 단가(`computeSeriesPerPersonCostKrw`)·단일 CTA(`resolvePartnerUnifiedCtaMeta`)·`resolvePartnerRoasDefaultMode`·세로 타워 ROAS 모달 | **`<= 9,500줄`** · API 키/금지어 0건 · `window.*` 호환 |
 | `modules/ib-hub.js` | **1,333줄** | 도면 2 · 도면 3 | `#stage-welcome` 환영 홈·`#stage-hub` 다계정 격리(`acctScope`)·최신순 정렬·복제·계정 전환 | **`<= 9,500줄`** · 성함 단독매칭 금지 · `sortTsMs` 내림차순 |
-| `modules/ib-interview-v105.js` | **5,680줄** | 도면 2 · 도면 4 | 4대 진입점(`enterV105UnifiedStep1`)·풀폭 1~5단계·1단계 본상품 객단가 정밀 수집·15개 시리즈 상한 초과 안내·분기 72h 설계도·무블로킹 멱등 제출 | **`<= 9,500줄`** · 0-LLM 제출 · `clientDraftId` 멱등성 |
-| `modules/ib-partner-review.js` | **8,678줄** | 도면 2 · 도면 4 | `#stage-self-edit` 실물 미러·4/4 광폭 카톡·2.35초 타임머신(경과일+발송시각)·친화형 분기 스위치·스팸 방지 1줄 AI 포인트·선택 치환 형광펜·세로 타워 ROAS 모달 | **`<= 9,500줄`** · 모든 모듈 로드 후 최하단 부트스트랩 |
-| `engines/RagInterviewEngine.js` | **18,354줄** | 도면 1 · 도면 2 · 도면 3 | RAG 상담·동적 연료·5탭 빌더·15개 시리즈 하드 캡·알림톡 변수 재조립·한국어 객단가 정밀 파서(`parseActualTicketPriceKrw`)·실제 객단가 ROAS·v8.0 비주얼 프롬프트 | `window.*` 전역 노출 유지 · 금지어 0건 · 쿼리 `?v=10.5.5` |
+| `modules/ib-interview-v105.js` | **5,852줄** | 도면 2 · 도면 4 | 4대 진입점(`enterV105UnifiedStep1`)·풀폭 1~5단계·1단계 객단가 + `상시/1회` 2택 칩(수동 선택 보존)·15개 시리즈 상한·분기 72h 설계도·무블로킹 멱등 제출 | **`<= 9,500줄`** · 0-LLM 제출 · `clientDraftId` 멱등성 |
+| `modules/ib-partner-review.js` | **8,704줄** | 도면 2 · 도면 4 | `#stage-self-edit` 실물 미러·4/4 광폭 카톡·2.35초 타임머신·친화형 분기 스위치·하단 독 `#btn-pe-smart-cta` ↔ ROAS 모달 CTA 단일 리졸버 일원화 | **`<= 9,500줄`** · 모든 모듈 로드 후 최하단 부트스트랩 |
+| `engines/RagInterviewEngine.js` | **18,447줄** | 도면 1 · 도면 2 · 도면 3 | RAG 상담·동적 연료·5탭 빌더·15개 시리즈 하드 캡·객단가 파서(`parseActualTicketPriceKrw`)·`inferCampaignRecurrenceMode`(상시=간격발송 / 1회=D-3·D-1·직전 날짜발송) | `window.*` 전역 노출 유지 · 금지어 0건 · 쿼리 `?v=10.5.5` |
 | `LandingBuilder.html` | **19,560줄** | 도면 1 · 도면 2-B · 도면 2(미러) | 대표님 어드민 5탭 조종석(`V10.7` 브리핑·v8.0 친구톡/파노라마 복사·접힘 1줄 가이드) · 탭 4·5 1:1 2단 UX · 1,000px 랜딩 · `?embed=partner_preview` | 탭 2 `1,000px`(`888px` 본문/최소 `36px` 폰트) · 금지어 0건 · API 키 0건 |
 | `Backend_Proxy.gs` | **13,837줄** | 도면 1 · 도면 3 · 도면 4 | GAS 웹앱 라우터(`doGet`/`doPost`) · 카카오 인증 · Gemini 프록시 · 2탭 시트 · 드라이브 · 1줄 챗 | **백틱(`` ` ``) 0건** · `models/gemini-3.8-flash`(+404 폴백) · 성함 단독매칭 금지 |
 | `Sheet_ControlTower_Magnifier.gs` | **2,860줄** | 도면 1 · 도면 3 · 도면 4 | 시트 메뉴(`🧹 작업중만 보기` / `👁️ 전체 보기`) · 740×660 돋보기 모달 · `onMagnifierSheetEdit` | **백틱(`` ` ``) 0건** · `MAG_`/`mag` 접두사 충돌 방지 · 단독 프로젝트 호환 |
@@ -312,11 +312,11 @@ sequenceDiagram
 ```mermaid
 flowchart LR
   IB_SHELL["InterviewBot.html<br/>1,071줄 (상한 <= 2,800줄)"]
-  CSS["styles/interview-bot.css<br/>13,910줄"]
-  M1["modules/ib-core-state.js<br/>5,292줄 (<= 9,500줄)"]
+  CSS["styles/interview-bot.css<br/>13,980줄"]
+  M1["modules/ib-core-state.js<br/>5,712줄 (<= 9,500줄)"]
   M2["modules/ib-hub.js<br/>1,333줄 (<= 9,500줄)"]
-  M3["modules/ib-interview-v105.js<br/>5,680줄 (<= 9,500줄)"]
-  M4["modules/ib-partner-review.js<br/>8,678줄 (<= 9,500줄 · 부트스트랩)"]
+  M3["modules/ib-interview-v105.js<br/>5,852줄 (<= 9,500줄)"]
+  M4["modules/ib-partner-review.js<br/>8,704줄 (<= 9,500줄 · 부트스트랩)"]
   IB_SHELL --> CSS
   IB_SHELL --> M1
   M1 --> M2

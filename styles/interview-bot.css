@@ -13908,3 +13908,73 @@ html.flag-hide-intro #auth-gate.is-intro-staging .auth-actions {
   cursor: pointer;
 }
 .btn-hub-manage-visuals:hover { background: #DBEAFE; }
+
+/* Stage 9: 인터뷰 1단계 모집 방식 2택 세그먼트 칩 (360px 무줄바꿈 · 0px 오버플로) */
+.ib-recurrence-row {
+  margin-top: 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+  box-sizing: border-box;
+}
+.ib-recurrence-lbl {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 800;
+  color: #334155;
+  line-height: 1.3;
+}
+.ib-recurrence-seg {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 3px;
+  border-radius: 11px;
+  background: #F1F5F9;
+  border: 1px solid #E2E8F0;
+  width: 100%;
+  box-sizing: border-box;
+}
+.ib-recurrence-chip {
+  appearance: none;
+  min-width: 0;
+  min-height: 36px;
+  padding: 6px 5px;
+  border-radius: 8px;
+  border: 1.5px solid transparent;
+  background: transparent;
+  color: #475569;
+  font-family: inherit;
+  font-size: 12.2px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+.ib-recurrence-chip:hover {
+  color: #0F172A;
+  background: rgba(255, 255, 255, 0.55);
+}
+.ib-recurrence-chip.is-active {
+  background: #FFFFFF;
+  color: #1D4ED8;
+  border-color: #2563EB;
+  font-weight: 800;
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.14);
+}
+@media (max-width: 374px) {
+  .ib-recurrence-chip {
+    font-size: 11.4px;
+    padding: 6px 3px;
+    letter-spacing: -0.03em;
+  }
+}

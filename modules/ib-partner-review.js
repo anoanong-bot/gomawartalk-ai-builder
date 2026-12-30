@@ -1353,13 +1353,7 @@ function clearPartnerSeriesTimers() {
 function clearPartnerExpTimers() { clearPartnerSeriesTimers(); }
 
 function isProspectTierForSelfEdit() {
-  const se = ST.selfEdit || {};
-  const rawTier = String((se.adminPreview && se.previewTier)
-    ? se.previewTier
-    : ((se.adminPreview && se.previewQuota && se.previewQuota.tier) || (ST.quota && ST.quota.tier) || (ST.user && ST.user.tier) || '')).trim();
-  if (!rawTier) return false;
-  const norm = normalizeTier(rawTier);
-  return norm === '가망고객' || rawTier.toUpperCase() === 'PROSPECT' || rawTier.toUpperCase() === 'LEAD';
+  return resolvePartnerMemberTier(ST, ST.selfEdit && ST.selfEdit.campaign) === 'prospect';
 }
 
 function togglePartnerTeamActorBar(forceOpen) {
@@ -2660,6 +2654,41 @@ function setSeriesViewMode(modeKey) {
   return modeKey === 'all' ? 'all' : 'simulation';
 }
 
+function refreshPartnerDrawerRoasCard(runAnim) {
+  const roasHost = $('#ib-summary-roas-host');
+  if (!roasHost || typeof buildSimRoasMembershipCardHtml !== 'function') return false;
+  const live = buildLivePartnerPreviewCampaign() || {};
+  const coreCtx = live.campaign_core_context || (live.meta && live.meta.campaign_core_context) || {};
+  const unified = (Engine && typeof Engine.buildUnifiedSeriesTimeline === 'function')
+    ? Engine.buildUnifiedSeriesTimeline(live)
+    : [];
+  const activePath = PE_SIM_STATE.seriesPath === 'cold_missed' ? 'cold_missed' : 'hot_attended';
+  const evaluated = (Engine && typeof Engine.evaluateTimelineForPersonaPath === 'function')
+    ? Engine.evaluateTimelineForPersonaPath(unified, activePath)
+    : unified;
+  roasHost.innerHTML = buildSimRoasMembershipCardHtml(live, coreCtx, { isPrimaryId: true, location: 'drawer', activeSlots: evaluated, showCloseBtn: true });
+  const closeBtn = roasHost.querySelector('#btn-ib-summary-drawer-close');
+  if (closeBtn) closeBtn.onclick = () => toggleSeriesSummaryDrawer(false);
+  bindSimRoasPriceInputs(roasHost, live, coreCtx, (_, focusedId, optsCb) => {
+    refreshPartnerDrawerRoasCard(!(optsCb && optsCb.skipAnim));
+    const restored = focusedId ? document.getElementById(focusedId) : null;
+    if (restored && typeof restored.focus === 'function') {
+      restored.focus();
+      try { restored.select(); } catch (e) {}
+    }
+  });
+  $$('[data-open-membership-modal]', roasHost).forEach(btn => {
+    btn.onclick = () => {
+      toggleSeriesSummaryDrawer(false);
+      handlePartnerSmartCtaClick();
+    };
+  });
+  if (runAnim || PE_SIM_STATE.summaryDrawerOpen) {
+    animateRoasBarsAndCounters(roasHost);
+  }
+  return true;
+}
+
 function toggleSeriesSummaryDrawer(forceOpen) {
   const next = (typeof forceOpen === 'boolean') ? forceOpen : !PE_SIM_STATE.summaryDrawerOpen;
   PE_SIM_STATE.summaryDrawerOpen = next;
@@ -2683,8 +2712,7 @@ function toggleSeriesSummaryDrawer(forceOpen) {
     allBtn.setAttribute('aria-pressed', 'false');
   }
   if (next) {
-    const roasHost = $('#ib-summary-roas-host');
-    if (roasHost) animateRoasBarsAndCounters(roasHost);
+    refreshPartnerDrawerRoasCard(true);
   }
   return next;
 }
@@ -4343,38 +4371,8 @@ function renderPartnerStepSeries(liveCampaign, renderOpts) {
     };
   });
 
-  // [💰 예상 수익] 숨김식 객단가 인라인 수정 & 세로 타워 애니메이션 바인딩
-  const bindDrawerRoas = (runAnim) => {
-    const roasHost = $('#ib-summary-roas-host');
-    if (!roasHost) return;
-    const closeBtn = roasHost.querySelector('#btn-ib-summary-drawer-close');
-    if (closeBtn) closeBtn.onclick = () => toggleSeriesSummaryDrawer(false);
-    bindSimRoasPriceInputs(roasHost, c, coreCtx, (_, focusedId, optsCb) => {
-      roasHost.innerHTML = buildSimRoasMembershipCardHtml(c, coreCtx, { isPrimaryId: true, location: 'drawer', activeSlots: evaluatedTimeline, showCloseBtn: true });
-      bindDrawerRoas(!(optsCb && optsCb.skipAnim));
-      const restored = focusedId ? document.getElementById(focusedId) : null;
-      if (restored && typeof restored.focus === 'function') {
-        restored.focus();
-        try { restored.select(); } catch (e) {}
-      }
-    });
-    $$('[data-open-membership-modal]', roasHost).forEach(btn => {
-      btn.onclick = () => {
-        toggleSeriesSummaryDrawer(false);
-        if (ST.isUnlinkedTeaserMode && typeof openKakaoChannelLinkGate === 'function') {
-          openKakaoChannelLinkGate();
-        } else if (typeof handlePartnerSmartCtaClick === 'function') {
-          handlePartnerSmartCtaClick();
-        } else {
-          openProspectStartModal();
-        }
-      };
-    });
-    if (runAnim || PE_SIM_STATE.summaryDrawerOpen) {
-      animateRoasBarsAndCounters(roasHost);
-    }
-  };
-  bindDrawerRoas(false);
+  // [💰 예상 수익] 숨김식 객단가 인라인 수정 & 세로 타워 애니메이션 바인딩 (단일 리졸버 일원화)
+  refreshPartnerDrawerRoasCard(false);
 
   const chatEl = $('#pe-series-chatroom');
   if (chatEl) {
@@ -6387,6 +6385,9 @@ async function openPartnerSelfEditorByFileId(fileId, opts) {
     ST.selfEdit.originalDraft = JSON.parse(JSON.stringify(loadedCampaign));
     ST.selfEdit.initialState = JSON.parse(JSON.stringify(loadedCampaign));
     ST.selfEdit.rowMeta = res.rowMeta || {};
+    if (typeof resolvePartnerRoasDefaultMode === 'function') {
+      ST.campaignRecurrenceMode = resolvePartnerRoasDefaultMode(loadedCampaign, ST);
+    }
     ST.selfEdit.policy = res.revisionPolicy || (PartnerEditHelper ? PartnerEditHelper.evaluateRevisionPolicy(res.rowMeta) : null);
     const isAdminPreview = !!(res.adminPreview === true);
     ST.selfEdit.adminPreview = isAdminPreview;
@@ -7025,10 +7026,6 @@ function resolvePartnerSmartCtaState() {
   const freeRem = (typeof policy.freeDraftEditsRemaining === 'number')
     ? Math.max(0, policy.freeDraftEditsRemaining)
     : (isPostSetting ? 0 : 3);
-  const isDirty = isPartnerSelfEditDirty();
-  const pinCount = (typeof getPartnerPinEditCount === 'function') ? getPartnerPinEditCount() : 0;
-  const editCount = pinCount > 0 ? pinCount : (isDirty ? 1 : 0);
-  const isProspect = isProspectTierForSelfEdit();
   const isAdminPreview = !!(ST.selfEdit.adminPreview === true);
   const effectiveQuota = (isAdminPreview && ST.selfEdit.previewQuota) ? ST.selfEdit.previewQuota : ST.quota;
   const isOpUnlimited = !isAdminPreview && isUnlimitedOperatorQuota(effectiveQuota);
@@ -7038,68 +7035,30 @@ function resolvePartnerSmartCtaState() {
   const needsPaidCredit = !isOpUnlimited && (isPostSetting || freeRem <= 0);
   const blockedByQuota = needsPaidCredit && quotaRem <= 0;
 
-  if (ST.selfEdit.requestingSetting || ST.selfEdit.submitting) {
-    return { action: 'busy', label: '요청 전송 중...', variant: 'primary', disabled: true, hideMainCta: false, editCount, isDirty, isPostSetting, freeRem, isOpUnlimited, isProspect };
-  }
+  const liveCamp = (ST.selfEdit && ST.selfEdit.campaign) || ST.lastGeneratedCampaign || {};
+  const unified = resolvePartnerUnifiedCtaMeta(ST, liveCamp);
+  const isProspect = unified.tier === 'prospect';
+  const dockOpen = !!(typeof PE_INLINE_STATE !== 'undefined' && PE_INLINE_STATE.dockOpen);
 
-  // V8.7 과제 3-3: 조건부 하단 제출 트레이 (토스트 입력창 열림 시 숨김 · 수정 1개 이상일 때만 [수정 반영 요청 (N개)], 0개일 때는 시안검토중/가망고객만 확정 CTA 1개, 세팅확정 후 숨김)
-  if (typeof PE_INLINE_STATE !== 'undefined' && PE_INLINE_STATE.dockOpen) {
-    return {
-      action: 'dock_open_hidden',
-      label: '',
-      variant: 'hidden',
-      disabled: false,
-      hideMainCta: true,
-      editCount, isDirty, isPostSetting, freeRem, isOpUnlimited, isProspect, blockedByQuota
-    };
-  }
-
-  // 1) 수정 1개 이상 (editCount > 0): 편집·체험 모드 무관하게 [수정 반영 요청 (N개)] 즉시 노출
-  if (editCount > 0) {
-    return {
-      action: 'open_submit_confirm',
-      label: '수정 반영 요청 (' + editCount + '개)',
-      variant: 'primary',
-      disabled: false,
-      hideMainCta: false,
-      editCount, isDirty, isPostSetting, freeRem, isOpUnlimited, isProspect, blockedByQuota
-    };
-  }
-
-  // 2) 수정 0건 (editCount === 0)
-  if (isProspect) {
-    return {
-      action: 'open_prospect_start',
-      label: '이 흐름으로 고마워톡 시작하기',
-      variant: 'primary',
-      disabled: false,
-      hideMainCta: false,
-      editCount: 0, isDirty: false, isPostSetting, freeRem, isOpUnlimited, isProspect
-    };
-  }
-  if (!isPostSetting) {
-    const campNow = ST.selfEdit && ST.selfEdit.campaign;
-    const isExpertReadyReview = !!(
-      (ST.selfEdit && ST.selfEdit.isReviewLink) ||
-      (campNow && (campNow.handoff_status === 'expert_ready' || (campNow.meta && campNow.meta.handoff_status === 'expert_ready')))
-    );
-    return {
-      action: 'request_setting',
-      label: isExpertReadyReview ? '🚀 세팅 확인 완료 · 오픈 확정하기' : '이대로 세팅 요청하기',
-      variant: 'primary',
-      disabled: false,
-      hideMainCta: false,
-      editCount: 0, isDirty: false, isPostSetting, freeRem, isOpUnlimited, isProspect
-    };
-  }
-  // 세팅 확정 이후 수정 0건: 프레임 바깥 하단 바 완전히 숨김 (우하단 플로팅 버블로 즉시 수정 가능)
   return {
-    action: 'pin_edit_only',
-    label: '',
-    variant: 'hidden',
-    disabled: false,
-    hideMainCta: true,
-    editCount: 0, isDirty: false, isPostSetting, freeRem, isOpUnlimited, isProspect
+    action: dockOpen ? 'dock_open_hidden' : unified.action,
+    canonicalAction: unified.action,
+    label: unified.label,
+    variant: dockOpen ? 'hidden' : (unified.variant || 'primary'),
+    disabled: !!unified.disabled,
+    hideMainCta: dockOpen,
+    tier: unified.tier,
+    lifecycle: unified.lifecycle,
+    hasFreeSetupRemaining: unified.hasFreeSetupRemaining,
+    perPersonCostKrw: unified.perPersonCostKrw,
+    unitRatesKrw: unified.unitRatesKrw,
+    editCount: unified.editCount,
+    isDirty: unified.isDirty,
+    isPostSetting,
+    freeRem,
+    isOpUnlimited,
+    isProspect,
+    blockedByQuota
   };
 }
 
@@ -7109,49 +7068,108 @@ function updatePartnerSmartCta() {
   const bar = $('#pe-bottom-action-bar');
   const btn = $('#btn-pe-smart-cta');
   const teaserBtn = $('#btn-open-channel-link-gate');
-  if (ST.isUnlinkedTeaserMode) {
-    if (bar) bar.hidden = false;
-    if (btn) btn.hidden = true;
-    if (teaserBtn) teaserBtn.hidden = false;
-    return Object.assign({}, st, { action: 'open_channel_link_gate', hideMainCta: false });
+  if (teaserBtn) {
+    teaserBtn.hidden = true;
+    teaserBtn.textContent = st.label;
   }
-  if (teaserBtn) teaserBtn.hidden = true;
   if (bar) bar.hidden = !!st.hideMainCta;
   if (btn) {
     btn.hidden = !!st.hideMainCta;
     btn.textContent = st.label;
     btn.disabled = !!st.disabled;
-    btn.dataset.ctaAction = st.action;
+    btn.dataset.ctaAction = st.canonicalAction || st.action;
+    btn.dataset.memberTier = st.tier || '';
     btn.classList.toggle('is-primary', st.variant === 'primary');
     btn.classList.toggle('is-outline', st.variant === 'outline');
     btn.classList.toggle('is-disabled', st.variant === 'disabled' || !!st.disabled);
   }
+  if ($('#ib-summary-roas-host')) {
+    refreshPartnerDrawerRoasCard(false);
+  }
   return st;
+}
+
+function isServerRegisteredCampaignFileId(rawFileId) {
+  const fid = String(rawFileId || '').trim();
+  if (!fid) return false;
+  return !/^(?:local_|teaser_|draft_)/.test(fid);
+}
+
+function submitCurrentPreviewAsNewSetupRequest(opts) {
+  const o = opts || {};
+  const live = buildLivePartnerPreviewCampaign() || (ST.selfEdit && ST.selfEdit.campaign) || ST.lastGeneratedCampaign || {};
+  const coreCtx = live.campaign_core_context || (live.meta && live.meta.campaign_core_context) || buildCurrentCampaignCoreContext();
+  return finalizeV94ExpertPendingSubmission(live, coreCtx, {
+    queueLane: o.queueLane || ''
+  });
 }
 
 function handlePartnerSmartCtaClick() {
   const st = resolvePartnerSmartCtaState();
-  if (st.action === 'busy') return { ok: false, busy: true };
-  if (st.action === 'inline_pick_prompt' || st.disabled) return { ok: false, disabled: true };
-  if (st.action === 'pin_edit_only') {
-    togglePartnerInlineEditSkin();
-    return { ok: true, inlineEditSkin: !!PE_INLINE_STATE.active };
+  const act = st.canonicalAction || st.action;
+  if (act === 'busy') return { ok: false, busy: true };
+  if (st.disabled) return { ok: false, disabled: true };
+
+  if (act === 'view_active_status') {
+    return openCampaignHub(true);
   }
-  if (st.action === 'open_submit_confirm') {
-    if (PE_INLINE_STATE.dockOpen) applyLiveFieldDock({ silentToast: true });
+  if (act === 'submit_revision' || act === 'open_submit_confirm') {
+    if (typeof PE_INLINE_STATE !== 'undefined' && PE_INLINE_STATE.dockOpen) applyLiveFieldDock({ silentToast: true });
     return openSubmitConfirmModal();
-  }
-  if (st.action === 'open_prospect_start') {
-    if (ST.selfEdit && ST.selfEdit.adminPreview) {
-      return openAdminReadOnlyPreviewModal();
-    }
-    return { ok: true, modalOpened: openProspectStartModal() };
   }
   if (ST.selfEdit && ST.selfEdit.adminPreview) {
     return openAdminReadOnlyPreviewModal();
   }
-  if (st.action === 'request_setting') {
+  if (act === 'confirm_ready_open' || act === 'request_setting') {
     return handlePartnerRequestSettingClick();
+  }
+  if (act === 'apply_prospect_free_setup') {
+    if (typeof openKakaoChannelLinkGate === 'function' && (!isKakaoChannelLinked() || ST.isUnlinkedTeaserMode || $('#ib-kakao-channel-link-gate'))) {
+      return { ok: true, gateOpened: openKakaoChannelLinkGate() };
+    }
+    return { ok: true, modalOpened: openProspectStartModal() };
+  }
+  if (act === 'apply_free_tier_setup') {
+    if (isServerRegisteredCampaignFileId(ST.selfEdit && ST.selfEdit.fileId) && !(ST.selfEdit && ST.selfEdit.policy && ST.selfEdit.policy.isPostSettingRequest)) {
+      return handlePartnerRequestSettingClick();
+    }
+    if (!isKakaoChannelLinked() && !(ST.user && ST.user.channelLinked) && typeof openKakaoChannelLinkGate === 'function') {
+      return { ok: true, gateOpened: openKakaoChannelLinkGate() };
+    }
+    return submitCurrentPreviewAsNewSetupRequest({ queueLane: 'welcome_daily_slot' });
+  }
+  if (act === 'apply_free_tier_additional') {
+    return {
+      ok: true,
+      checkoutOpened: openMembershipCheckoutModal({
+        source: 'free_additional_setup',
+        defaultSku: 'annual_plus_concierge_bundle',
+        autoResumeSubmit: true
+      })
+    };
+  }
+  if (act === 'apply_paid_priority_setup') {
+    if (isServerRegisteredCampaignFileId(ST.selfEdit && ST.selfEdit.fileId) && !(ST.selfEdit && ST.selfEdit.policy && ST.selfEdit.policy.isPostSettingRequest)) {
+      return handlePartnerRequestSettingClick();
+    }
+    if (!isKakaoChannelLinked() && !(ST.user && ST.user.channelLinked) && typeof openKakaoChannelLinkGate === 'function') {
+      return { ok: true, gateOpened: openKakaoChannelLinkGate() };
+    }
+    return submitCurrentPreviewAsNewSetupRequest({ queueLane: 'fast_track' });
+  }
+  if (act === 'apply_paid_additional_setup') {
+    if (isUnlimitedOperatorQuota(ST.quota) || ST.paidOrderId) {
+      return submitCurrentPreviewAsNewSetupRequest({ queueLane: 'fast_track' });
+    }
+    const curV10 = (typeof resolveCurrentV10PlanTier === 'function') ? resolveCurrentV10PlanTier() : 'membership_monthly';
+    return {
+      ok: true,
+      checkoutOpened: openMembershipCheckoutModal({
+        source: 'paid_additional_setup',
+        defaultSku: curV10 === 'membership_annual' ? 'concierge_single_annual_member' : 'concierge_single_general',
+        autoResumeSubmit: true
+      })
+    };
   }
   return openSubmitConfirmModal();
 }
@@ -7324,12 +7342,12 @@ function handlePartnerRequestSettingClick() {
   const modal = $('#pe-paid-confirm-modal');
   if (modal) {
     if ($('#btn-pe-modal-cancel')) $('#btn-pe-modal-cancel').hidden = false;
-    $('#pe-modal-title').textContent = '최종 확정 · 세팅 요청';
+    $('#pe-modal-title').textContent = '최종 확정 · 발송 시작 요청';
     $('#pe-modal-desc').textContent =
-      '현재 5개 탭 시안으로 최종 확정하고 고마워톡 어드민 세팅을 요청하시겠습니까?\n\n' +
-      '• 확정 후 실제 어드민 세팅 작업이 시작됩니다.\n' +
-      '• 세팅 요청 이후 내용을 수정하실 경우 월 이용횟수 1회가 차감됩니다.';
-    $('#btn-pe-modal-confirm').textContent = '이대로 세팅 요청하기';
+      '현재 시안으로 최종 확정하고 고마워톡 어드민 발송 세팅을 시작하시겠습니까?\n\n' +
+      '• 확정 후 실제 어드민 세팅 및 발송 준비가 시작됩니다.\n' +
+      '• 확정 이후 내용을 수정하실 경우 월 이용횟수 1회가 차감됩니다.';
+    $('#btn-pe-modal-confirm').textContent = resolvePartnerUnifiedCtaMeta(ST, ST.selfEdit && ST.selfEdit.campaign).label;
     $('#btn-pe-modal-confirm').dataset.mode = 'request_setting';
     modal.hidden = false;
     return { ok: true, modalOpened: true };
@@ -8214,6 +8232,14 @@ window.BOT = {
   removeV104LocalBlueprintDraft,
   mergeLocalDraftsIntoHubCampaigns,
   resumeBlueprintFromHubDraft,
+  PARTNER_TIER_POLICY_CONFIG,
+  resolvePartnerRoasDefaultMode,
+  resolvePartnerMemberTier,
+  resolvePartnerFreeSetupQuotaState,
+  computeSeriesCostBreakdownByTier,
+  computeSeriesPerPersonCostKrw,
+  resolvePartnerUnifiedCtaMeta,
+  refreshPartnerDrawerRoasCard,
   resolveCurrentV10PlanTier,
   buildSimRoasMembershipCardHtml,
   renderDailySlotBadgeAndPanel,

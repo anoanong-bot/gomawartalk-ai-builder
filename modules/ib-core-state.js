@@ -4682,51 +4682,102 @@ function resolveCurrentV10PlanTier() {
 function buildSimRoasMembershipCardHtml(campaign, coreCtxInput, opts) {
   const o = opts || {};
   const c = (campaign && typeof campaign === 'object') ? campaign : {};
-  const coreCtx = coreCtxInput || c.campaign_core_context || (c.meta && c.meta.campaign_core_context) || {};
+  const rawCoreCtx = coreCtxInput || c.campaign_core_context || (c.meta && c.meta.campaign_core_context) || {};
+  const customOverride = (ST && ST.selfEdit && typeof ST.selfEdit.customTicketPriceKrw === 'number' && Number.isFinite(ST.selfEdit.customTicketPriceKrw) && ST.selfEdit.customTicketPriceKrw >= 0)
+    ? Math.round(ST.selfEdit.customTicketPriceKrw)
+    : null;
+  const effCoreOffer = Object.assign({}, rawCoreCtx.core_offer || {});
+  if (customOverride !== null) {
+    effCoreOffer.actual_ticket_price_krw = customOverride;
+  }
+  const coreCtx = Object.assign({}, rawCoreCtx, { core_offer: effCoreOffer });
   const econ = (Engine && typeof Engine.calculateV10MembershipEconomics === 'function')
     ? Engine.calculateV10MembershipEconomics(c.admin_5tabs || c, coreCtx, 100)
     : null;
   if (!econ) return '';
 
-  const memPerLead = Number(econ.membership_cost_per_lead_krw || 0).toFixed(1).replace(/\.0$/, '');
-  const genPerLead = Number(econ.general_cost_per_lead_krw || 0).toFixed(1).replace(/\.0$/, '');
-  const breakevenLeads = Number(econ.breakeven_monthly_leads || 0);
-  const annualSendSave = Number(econ.annual_send_savings_krw || 0).toLocaleString();
   const roas = econ.roas_summary || {};
-  const roasHighlight = roas.is_free_track
-    ? ('도달 ' + (roas.est_reach_rate_pct || 96) + '% · 예상 참석 ' + (roas.est_attendance_rate_pct || 55) + '% (참석자 1인당 약 ' + Number(roas.cost_per_attendee_krw || 0).toLocaleString() + '원)')
-    : ('100명 기준 예상 매출 ' + Number(roas.sample_revenue_per_100_krw || 0).toLocaleString() + '원 · 예상 ROAS ' + Number(roas.sample_roas_pct || 0).toLocaleString() + '%');
+  const bd = roas.breakdown || {};
+  const alimCnt = Number(bd.alimtalk_count || 0);
+  const ftCarCnt = Number(bd.friendtalk_carousel_count || 0);
+  const mTypeCnt = Number(bd.brand_m_type_count || 0);
+  const totalMsgCnt = Math.max(1, Number(bd.total_slots || (alimCnt + ftCarCnt + mTypeCnt) || 1));
+  const memPerLead = Number(roas.unified_cost_krw_per_lead || econ.membership_cost_per_lead_krw || 0);
+  const memPerLeadTxt = memPerLead.toFixed(1).replace(/\.0$/, '');
+  const cost100 = Number(roas.cost_per_100_leads_krw || Math.round(memPerLead * 100));
+  const ticketPrice = Math.max(0, Number(roas.estimated_ticket_price_krw || 0));
+  const isFree = ticketPrice === 0 || !!roas.is_free_track;
+
+  const unitParts = [];
+  if (alimCnt > 0) unitParts.push('알림톡 6.5원×' + alimCnt);
+  if (ftCarCnt > 0) unitParts.push('친구톡·캐러셀 18.5원×' + ftCarCnt);
+  if (mTypeCnt > 0) unitParts.push('브랜드 M형 25원×' + mTypeCnt);
+  const unitFormula = unitParts.length ? unitParts.join(' + ') : ('총 ' + totalMsgCnt + '통 구성');
+
+  const conv1Rev = ticketPrice;
+  const conv3Rev = ticketPrice * 3;
+  const conv1Mult = (cost100 > 0 && conv1Rev > 0) ? Math.round((conv1Rev / cost100) * 10) / 10 : 0;
+  const conv3Mult = (cost100 > 0 && conv3Rev > 0) ? Math.round((conv3Rev / cost100) * 10) / 10 : 0;
+  const conv1Pct = (cost100 > 0 && conv1Rev > 0) ? Math.round((conv1Rev / cost100) * 100) : 0;
+  const conv3Pct = (cost100 > 0 && conv3Rev > 0) ? Math.round((conv3Rev / cost100) * 100) : 0;
 
   const cardIdAttr = o.isPrimaryId ? ' id="ib-sim-roas-membership-card"' : '';
-  const btnIdAttr = o.isPrimaryId ? ' id="btn-open-membership-modal-from-sim"' : '';
+  const locKey = esc(o.location || 'drawer');
+  const priceInputId = 'ib-roas-price-input-' + locKey;
+
+  const convSimulationHtml = isFree
+    ? ('<div class="ib-roas-conv-box is-free" data-roas-conv-mode="free">' +
+        '<div class="ib-roas-conv-title">무료·참여형 도달 효율 (100명 발송 기준)</div>' +
+        '<div class="ib-roas-conv-sub">예상 도달률 <strong>' + (roas.est_reach_rate_pct || 96) + '%</strong> · 예상 참석률 <strong>' + (roas.est_attendance_rate_pct || 55) + '%</strong> · 참석자 1인당 발송 원가 약 <strong>' + Number(roas.cost_per_attendee_krw || 0).toLocaleString() + '원</strong></div>' +
+      '</div>')
+    : ('<div class="ib-roas-conv-box" data-roas-conv-mode="paid">' +
+        '<div class="ib-roas-conv-title">100명 중 보수적 전환 가정 (1~3명 결제 기준)</div>' +
+        '<div class="ib-roas-conv-rows">' +
+          '<div class="ib-roas-conv-row">' +
+            '<span class="ib-roas-conv-lbl">보수적 1명 결제 (1%)</span>' +
+            '<span class="ib-roas-conv-val"><strong>' + conv1Rev.toLocaleString() + '원</strong> · 발송비 대비 <strong>' + conv1Mult.toLocaleString() + '배</strong> (' + conv1Pct.toLocaleString() + '%)</span>' +
+          '</div>' +
+          '<div class="ib-roas-conv-row is-strong">' +
+            '<span class="ib-roas-conv-lbl">안정적 3명 결제 (3%)</span>' +
+            '<span class="ib-roas-conv-val"><strong>' + conv3Rev.toLocaleString() + '원</strong> · 발송비 대비 <strong>' + conv3Mult.toLocaleString() + '배</strong> (' + conv3Pct.toLocaleString() + '%)</span>' +
+          '</div>' +
+        '</div>' +
+      '</div>');
+
+  const ctaBtnHtml = o.hideCta
+    ? ''
+    : '<button type="button" class="ib-sim-roas-cta" data-open-membership-modal="' + locKey + '">이 흐름으로 고마워톡 컨시어지 시작하기 →</button>';
 
   return (
-    '<div class="ib-sim-roas-card"' + cardIdAttr + ' data-roas-card-loc="' + esc(o.location || 'chatroom') + '" data-breakeven-leads="' + breakevenLeads + '">' +
+    '<div class="ib-sim-roas-card"' + cardIdAttr + ' data-roas-card-loc="' + locKey + '" data-roas-cost-per-lead="' + esc(memPerLeadTxt) + '" data-roas-cost-100="' + cost100 + '" data-roas-ticket-price="' + ticketPrice + '">' +
       '<div class="ib-sim-roas-card-head">' +
-        '<span class="ib-sim-roas-card-title">📊 ROAS · 코스트코형 멤버십 절감 리포트</span>' +
-        '<span class="ib-sim-roas-card-pill">최대 ' + esc(econ.savings_pct || 0) + '% 발송비 절감</span>' +
+        '<span class="ib-sim-roas-card-title">📊 발송 원가 · 예상 효율 시뮬레이션</span>' +
+        '<span class="ib-sim-roas-card-pill">' + totalMsgCnt + '통 풀코스</span>' +
       '</div>' +
       '<div class="ib-sim-roas-grid">' +
         '<div class="ib-sim-roas-box is-highlight">' +
-          '<div class="ib-sim-roas-k">👑 멤버십 1인 풀코스</div>' +
-          '<div class="ib-sim-roas-v">약 ' + esc(memPerLead) + '원</div>' +
-          '<div class="ib-sim-roas-sub">6.5 / 18.5 / 25원 최저 실비</div>' +
+          '<div class="ib-sim-roas-k">1인당 풀코스 발송 원가</div>' +
+          '<div class="ib-sim-roas-v">약 ' + esc(memPerLeadTxt) + '원<span class="ib-roas-unit">/인</span></div>' +
+          '<div class="ib-sim-roas-sub">' + esc(unitFormula) + '</div>' +
         '</div>' +
         '<div class="ib-sim-roas-box">' +
-          '<div class="ib-sim-roas-k">⚪ 일반 회원 1인 풀코스</div>' +
-          '<div class="ib-sim-roas-v">약 ' + esc(genPerLead) + '원</div>' +
-          '<div class="ib-sim-roas-sub">12 / 35 / 55원 일반 단가</div>' +
+          '<div class="ib-sim-roas-k">신청자 100명 총 발송비</div>' +
+          '<div class="ib-sim-roas-v">약 ' + cost100.toLocaleString() + '원</div>' +
+          '<div class="ib-sim-roas-sub">멤버십 최저 실비 단가 기준</div>' +
         '</div>' +
       '</div>' +
-      '<div class="ib-sim-roas-line">' +
-        '<div><strong>⚖️ 멤버십 손익분기:</strong> 월 약 <strong>' + breakevenLeads.toLocaleString() + '명</strong> 유입 시 월 29,000원 본전 (월 100명 기준 연간 발송비 <strong>' + annualSendSave + '원</strong> 절감)</div>' +
-        '<div style="margin-top:4px"><strong>📈 ' + esc(roas.metric_label || '예상 ROAS') + ':</strong> ' + esc(roasHighlight) + '</div>' +
+      '<div class="ib-roas-price-row">' +
+        '<label class="ib-roas-price-lbl" for="' + priceInputId + '">내 본상품 실제 판매가</label>' +
+        '<div class="ib-roas-price-input-wrap">' +
+          '<input type="text" inputmode="numeric" class="ib-roas-price-input" id="' + priceInputId + '" data-roas-price-input="1" value="' + (ticketPrice > 0 ? ticketPrice.toLocaleString() : '0') + '" placeholder="예: 200,000">' +
+          '<span class="ib-roas-price-won">원</span>' +
+        '</div>' +
       '</div>' +
-      '<div class="ib-sim-roas-perk">' +
-        '<div>• 추가 전문가 세팅: <strong>일반 149,000원</strong> vs <strong>연간 멤버십 전용 59,000원</strong></div>' +
-        '<div style="margin-top:3px">• 🎯 우리 브랜드만의 가챠(뽑기)·쿠폰함·실시간 견적 계산기 맞춤 제작(멤버십 우대)</div>' +
+      convSimulationHtml +
+      '<div class="ib-roas-concierge-note">' +
+        '복잡한 시나리오와 카드뉴스 세팅까지 직접 고생하실 필요 없이 고마워톡 컨시어지 전문가가 맞춤 완성해 드립니다.' +
       '</div>' +
-      '<button type="button" class="ib-sim-roas-cta"' + btnIdAttr + ' data-open-membership-modal="' + esc(o.location || 'simulator') + '">👑 고마워톡 멤버십 혜택 · 패스트트랙 보기</button>' +
+      ctaBtnHtml +
     '</div>'
   );
 }

@@ -11393,6 +11393,12 @@
       locked_constants: Array.isArray(rawPaste.locked_constants) ? rawPaste.locked_constants.map(sanitizeText).filter(Boolean) : [],
       variable_map: (rawPaste.variable_map && typeof rawPaste.variable_map === 'object') ? sanitizeObject(rawPaste.variable_map) : Object.assign({}, b.variables || {}),
       favorite_name: sanitizeText(rawPaste.favorite_name || ''),
+      header_type: sanitizeText(rawPaste.header_type || ''),
+      header_subtitle: sanitizeText(rawPaste.header_subtitle || ''),
+      header_title: sanitizeText(rawPaste.header_title || ''),
+      header_image_url: String(rawPaste.header_image_url || '').trim(),
+      extra_info: sanitizeText(rawPaste.extra_info || ''),
+      channel_add_enabled: rawPaste.channel_add_enabled !== false,
       pro_logo_memo: sanitizeText(rawPaste.pro_logo_memo || ''),
       pro_custom_draft: (rawPaste.pro_custom_draft && typeof rawPaste.pro_custom_draft === 'object') ? sanitizeObject(rawPaste.pro_custom_draft) : null
     };
@@ -11528,7 +11534,7 @@
           : (legT1.marketing_consent_popup !== false),
         note: sanitizeText(
           (inT1.marketing_consent && inT1.marketing_consent.note) ||
-          '브랜드메시지 M형(미친추 수신동의 고객 회수) 발송 기반 확보를 위해 마케팅 수신동의 팝업 ON 권장'
+          '브랜드메시지 M형(채널 미추가 수신동의 고객 회수) 발송 기반 확보를 위해 마케팅 수신동의 팝업 ON 권장'
         )
       }
     };
@@ -11857,14 +11863,19 @@
       slots: normT5Slots
     };
 
-    return sanitizeObject({
+    var builtAdmin5 = {
       schema_version: 'admin-5tabs-v9.1',
+      max_series_slots: 15,
       admin_tab1_basic: adminTab1,
       admin_tab2_content: adminTab2,
       admin_tab3_form: adminTab3,
       admin_tab4_interval: adminTab4,
       admin_tab5_date: adminTab5
-    });
+    };
+    if (typeof CONSULT.enforceMaxSeriesSlots15 === 'function') {
+      CONSULT.enforceMaxSeriesSlots15(builtAdmin5);
+    }
+    return sanitizeObject(builtAdmin5);
   };
 
   /* ── [과제 1-6] 레거시 5키 ⇄ admin_5tabs 양방향 무손실 동기화 어댑터 ── */
@@ -12422,6 +12433,15 @@
     if (a5.admin_tab4_interval) repairSlotList(a5.admin_tab4_interval.slots, 'admin_tab4_interval');
     if (a5.admin_tab5_date) repairSlotList(a5.admin_tab5_date.slots, 'admin_tab5_date');
 
+    // [Stage 5] 탭 4(간격발송) + 탭 5(날짜발송) 합산 최대 15개 시리즈 하드 캡 강제
+    if (typeof CONSULT.enforceMaxSeriesSlots15 === 'function') {
+      var capRes = CONSULT.enforceMaxSeriesSlots15(a5);
+      if (capRes && capRes.capped) {
+        recordRepair('SERIES_MAX_15_CAP', 'admin_5tabs', '기본 자동화 시리즈 최대 15개 상한에 맞춰 ' + capRes.removed + '개 초과 슬롯을 정리했습니다.');
+        data.series_cap_notice = V106_SERIES_CAP_NOTICE;
+      }
+    }
+
     // 전역 금지어 정화 + 레거시 미러링 갱신
     data = sanitizeObject(data);
     CONSULT.syncAdmin5TabsWithLegacyPayload(data, { direction: 'admin_to_legacy' });
@@ -12933,7 +12953,7 @@
                 buttons: [{ label: '지금 신청하기', link_type: 'web_link', url: chatUrl, button_actions: [] }],
                 unsubscribe_footer_btn: true
               },
-              intent_badge: '📣 미친추 수신동의 고객 회수용 브랜드 M형 선택 슬롯'
+              intent_badge: '📣 채널 미추가 수신동의 고객 회수용 브랜드 M형 선택 슬롯'
             }
           ]
         }
@@ -14158,9 +14178,11 @@
     var a5 = (input.admin_tab4_interval || input.admin_tab5_date)
       ? input
       : ((input.admin_5tabs && typeof input.admin_5tabs === 'object') ? input.admin_5tabs : {});
-    var coreCtx = CONSULT.normalizeCampaignCoreContext(
-      coreCtxInput || input.campaign_core_context || (input.meta && input.meta.campaign_core_context) || {}
-    );
+    var rawCoreIn = coreCtxInput || input.campaign_core_context || (input.meta && input.meta.campaign_core_context) || {};
+    var coreCtx = CONSULT.normalizeCampaignCoreContext(rawCoreIn);
+    if (rawCoreIn && rawCoreIn.core_offer && rawCoreIn.core_offer.actual_ticket_price_krw !== undefined && rawCoreIn.core_offer.actual_ticket_price_krw !== null && rawCoreIn.core_offer.actual_ticket_price_krw !== '') {
+      coreCtx.core_offer.actual_ticket_price_krw = Number(rawCoreIn.core_offer.actual_ticket_price_krw);
+    }
 
     var slots = []
       .concat((a5.admin_tab4_interval && Array.isArray(a5.admin_tab4_interval.slots)) ? a5.admin_tab4_interval.slots : [])
@@ -14191,7 +14213,13 @@
     var costPer100 = Math.round(unifiedPerLead * 100);
     var priceBand = sanitizeText((coreCtx.core_offer && coreCtx.core_offer.price_band) || '').trim();
     var priceTier = (coreCtx.core_offer && coreCtx.core_offer.price_tier) || v94ResolveOfferPriceTier(priceBand, coreCtx.track_type);
-    var isFreeTrack = (priceTier === 'free_participation') || /무료|참여\s*\/\s*모집|참여·모집|무료\s*모집|무료\s*참여/.test(priceBand);
+    var explicitNumPrice = (coreCtx.core_offer && coreCtx.core_offer.actual_ticket_price_krw !== undefined && coreCtx.core_offer.actual_ticket_price_krw !== null && coreCtx.core_offer.actual_ticket_price_krw !== '')
+      ? Number(coreCtx.core_offer.actual_ticket_price_krw)
+      : NaN;
+    var hasExplicitPrice = Number.isFinite(explicitNumPrice) && explicitNumPrice >= 0;
+    var isFreeTrack = hasExplicitPrice
+      ? (explicitNumPrice === 0)
+      : ((priceTier === 'free_participation') || /무료|참여\s*\/\s*모집|참여·모집|무료\s*모집|무료\s*참여/.test(priceBand));
 
     var breakdown = {
       alimtalk_count: alimtalkCount,
@@ -14224,6 +14252,10 @@
         sample_revenue_per_100_krw: null,
         sample_roas_pct: null,
         sample_roas_multiple: null,
+        conv_1_revenue_krw: 0,
+        conv_1_multiple: 0,
+        conv_3_revenue_krw: 0,
+        conv_3_multiple: 0,
         est_reach_rate_pct: estReachPct,
         est_attendance_rate_pct: estAttendancePct,
         cost_per_attendee_krw: costPerAttendee,
@@ -14232,7 +14264,7 @@
       };
     }
 
-    var ticketPrice = v96ParseTicketPriceKrw(priceBand, priceTier);
+    var ticketPrice = hasExplicitPrice ? Math.round(explicitNumPrice) : v96ParseTicketPriceKrw(priceBand, priceTier);
     var sampleConvPct = 2;
     if (priceTier === 'low_ticket_1_10m') sampleConvPct = 5;
     else if (priceTier === 'mid_ticket_10_30m') sampleConvPct = 3;
@@ -14244,6 +14276,10 @@
     var breakevenConvs = ticketPrice > 0 ? Math.max(1, Math.ceil(costPer100 / ticketPrice)) : 1;
     var sampleRoasPct = costPer100 > 0 ? Math.round((sampleRevenue / costPer100) * 100) : 0;
     var sampleRoasMultiple = costPer100 > 0 ? Math.round((sampleRevenue / costPer100) * 10) / 10 : 0;
+    var conv1Rev = ticketPrice;
+    var conv3Rev = ticketPrice * 3;
+    var conv1Mult = costPer100 > 0 ? Math.round((conv1Rev / costPer100) * 10) / 10 : 0;
+    var conv3Mult = costPer100 > 0 ? Math.round((conv3Rev / costPer100) * 10) / 10 : 0;
 
     return {
       pricing_policy: 'unified_lowest_v96',
@@ -14262,6 +14298,10 @@
       sample_revenue_per_100_krw: sampleRevenue,
       sample_roas_pct: sampleRoasPct,
       sample_roas_multiple: sampleRoasMultiple,
+      conv_1_revenue_krw: conv1Rev,
+      conv_1_multiple: conv1Mult,
+      conv_3_revenue_krw: conv3Rev,
+      conv_3_multiple: conv3Mult,
       est_reach_rate_pct: 96,
       est_attendance_rate_pct: null,
       cost_per_attendee_krw: null,
@@ -14641,7 +14681,7 @@
     if (flatKeys.indexOf('고관심') !== -1 && flatKeys.indexOf('예약관심') !== -1) return pri + '순위 · 예약·고관심';
     if (flatKeys.indexOf('고관심') !== -1) return pri + '순위 · 고관심';
     if (flatKeys.indexOf('예약관심') !== -1) return pri + '순위 · 예약관심';
-    if (flatKeys.indexOf('수신동의') !== -1) return pri + '순위 · 미친추 M형';
+    if (flatKeys.indexOf('수신동의') !== -1) return pri + '순위 · 채널 미추가 M형';
     return pri + '순위 · 조건 충족';
   }
 
@@ -14805,6 +14845,9 @@
       return a.slotIndex - b.slotIndex;
     });
 
+    if (items.length > 15) {
+      items = items.slice(0, 15);
+    }
     items.forEach(function (it, idx) {
       it.timelineIndex = idx;
       it.displayStep = idx + 1;
@@ -14971,35 +15014,70 @@
       if (!targetBranch.message || typeof targetBranch.message !== 'object') {
         targetBranch.message = { title: '', body: '', image_url: null, prompt_ko: '', sheet_fallbacks: {}, buttons: [], unsubscribe_footer_btn: false };
       }
-      if (p.title !== undefined) {
-        targetBranch.message.title = isAlimtalk
-          ? v91SanitizeAlimtalkText(p.title, '맞춤 안내')
-          : sanitizeText(p.title).trim();
-      }
-      if (p.body !== undefined) {
-        var nextBody = isAlimtalk
-          ? v91SanitizeAlimtalkText(p.body, '맞춤 안내')
-          : sanitizeText(p.body);
-        if (tpl === 'free_friendtalk') {
-          var hasVis = !!(targetBranch.message.image_url || targetBranch.message.prompt_ko);
-          nextBody = v91TrimChars(nextBody, hasVis ? 400 : 1000);
+      if (isAlimtalk && p.alimtalk_variable_map && typeof p.alimtalk_variable_map === 'object') {
+        // [Stage 5] 알림톡 고정 상수·버튼명 완전 잠금 & #{변수} 전용 안전 재조립
+        if (!targetBranch.alimtalk_paste_spec || typeof targetBranch.alimtalk_paste_spec !== 'object') {
+          var initRaw = String(targetBranch.message.body || '');
+          var parsedInit = CONSULT.parsePublicAlimtalkTemplate(initRaw);
+          targetBranch.alimtalk_paste_spec = {
+            raw_template_text: initRaw,
+            locked_constants: parsedInit.locked_constants,
+            variable_map: {}
+          };
         }
-        targetBranch.message.body = nextBody;
-        if (targetBranch.alimtalk_paste_spec && typeof targetBranch.alimtalk_paste_spec === 'object') {
-          targetBranch.alimtalk_paste_spec.raw_template_text = nextBody;
+        var spec = targetBranch.alimtalk_paste_spec;
+        if (!spec.raw_template_text) {
+          spec.raw_template_text = String(targetBranch.message.body || '');
         }
-      }
-      if (Array.isArray(p.buttons)) {
-        var prevBtns = Array.isArray(targetBranch.message.buttons) ? targetBranch.message.buttons : [];
-        targetBranch.message.buttons = p.buttons.slice(0, 5).map(function (bt, bi) {
-          var prevB = prevBtns[bi] || {};
-          return v91NormalizeButton({
-            label: bt && bt.label !== undefined ? bt.label : (prevB.label || '자세히 보기'),
-            link_type: (bt && bt.link_type) || prevB.link_type || 'web_link',
-            url: (bt && bt.url) || prevB.url || V91_DEFAULT_FALLBACK_URL,
-            button_actions: (bt && bt.button_actions) || prevB.button_actions || []
-          }, tpl);
-        }).filter(Boolean);
+        var prevVarMap = (spec.variable_map && typeof spec.variable_map === 'object') ? spec.variable_map : {};
+        var nextVarMap = Object.assign({}, prevVarMap);
+        Object.keys(p.alimtalk_variable_map).forEach(function (vk) {
+          var cleanKey = String(vk || '').trim();
+          if (!cleanKey || /^(?:이름|고객명|성함|신청자명|회원명|고객이름)$/.test(cleanKey)) return;
+          nextVarMap[cleanKey] = v91SanitizeAlimtalkText(p.alimtalk_variable_map[vk], '맞춤 안내');
+        });
+        spec.variable_map = nextVarMap;
+        var reassembledBody = CONSULT.renderMergedPublicAlimtalk(spec.raw_template_text, nextVarMap);
+        if (reassembledBody && typeof reassembledBody.merged_text === 'string') {
+          targetBranch.message.body = v91SanitizeAlimtalkText(reassembledBody.merged_text, '맞춤 안내');
+        }
+        if (spec.header_title) {
+          var reassembledHdr = CONSULT.renderMergedPublicAlimtalk(spec.header_title, nextVarMap);
+          if (reassembledHdr && typeof reassembledHdr.merged_text === 'string') {
+            targetBranch.message.title = v91SanitizeAlimtalkText(reassembledHdr.merged_text, '맞춤 안내');
+          }
+        }
+      } else {
+        if (p.title !== undefined) {
+          targetBranch.message.title = isAlimtalk
+            ? v91SanitizeAlimtalkText(p.title, '맞춤 안내')
+            : sanitizeText(p.title).trim();
+        }
+        if (p.body !== undefined) {
+          var nextBody = isAlimtalk
+            ? v91SanitizeAlimtalkText(p.body, '맞춤 안내')
+            : sanitizeText(p.body);
+          if (tpl === 'free_friendtalk') {
+            var hasVis = !!(targetBranch.message.image_url || targetBranch.message.prompt_ko);
+            nextBody = v91TrimChars(nextBody, hasVis ? 400 : 1000);
+          }
+          targetBranch.message.body = nextBody;
+          if (targetBranch.alimtalk_paste_spec && typeof targetBranch.alimtalk_paste_spec === 'object') {
+            targetBranch.alimtalk_paste_spec.raw_template_text = nextBody;
+          }
+        }
+        if (Array.isArray(p.buttons) && !isAlimtalk) {
+          var prevBtns = Array.isArray(targetBranch.message.buttons) ? targetBranch.message.buttons : [];
+          targetBranch.message.buttons = p.buttons.slice(0, 5).map(function (bt, bi) {
+            var prevB = prevBtns[bi] || {};
+            return v91NormalizeButton({
+              label: bt && bt.label !== undefined ? bt.label : (prevB.label || '자세히 보기'),
+              link_type: (bt && bt.link_type) || prevB.link_type || 'web_link',
+              url: (bt && bt.url) || prevB.url || V91_DEFAULT_FALLBACK_URL,
+              button_actions: (bt && bt.button_actions) || prevB.button_actions || []
+            }, tpl);
+          }).filter(Boolean);
+        }
       }
       if (p.sheet_fallbacks && typeof p.sheet_fallbacks === 'object') {
         var nextFb = Object.assign({}, targetBranch.message.sheet_fallbacks || {});
@@ -15008,7 +15086,7 @@
         });
         targetBranch.message.sheet_fallbacks = nextFb;
       }
-      if (typeof p.unsubscribe_footer_btn === 'boolean') {
+      if (typeof p.unsubscribe_footer_btn === 'boolean' && !isAlimtalk) {
         targetBranch.message.unsubscribe_footer_btn = p.unsubscribe_footer_btn;
       }
     }
@@ -15434,7 +15512,7 @@
         count: rescue.max_loops || 2,
         title: '탭 1 친구톡 실패 2회 자동 구제 루프 체크',
         detail: (rescue.send_fail_alimtalk !== false && rescue.retry_next_day_9am !== false)
-          ? '미친추 고객 구제: [친구톡 실패 시 안내 알림톡 발송] + [익일 09시 자동 재발송(최대 ' + (rescue.max_loops || 2) + '회)] 체크 권장'
+          ? '채널 미추가 고객 구제: [친구톡 실패 시 안내 알림톡 발송] + [익일 09시 자동 재발송(최대 ' + (rescue.max_loops || 2) + '회)] 체크 권장'
           : '현재 구제 루프가 비활성화되어 있습니다. 도달률 확보를 위해 활성화를 권장합니다.'
       },
       {
@@ -16293,7 +16371,7 @@
     var blogUrl = v91NormalizeUrl((blogAsset && blogAsset.url) || 'https://gomawartalk.com/reviews', 140);
     var chatUrl = v91NormalizeUrl((chatAsset && chatAsset.url) || 'https://gomawartalk.com/consult', 140);
 
-    // 1) admin_tab1_basic (30자 이내 제목 + 비주얼 보호 + 미친추 2회 구제 루프)
+    // 1) admin_tab1_basic (30자 이내 제목 + 비주얼 보호 + 채널 미추가 2회 구제 루프)
     var compiledTab1Title = v91TrimChars(
       v101StripInternalMonetizationJargon(b.brandName + ' ' + leadMagnetTitle.split(/[—\-·:]/)[0].trim()),
       30
@@ -17851,7 +17929,7 @@
       qualifyingLabel: qualifyQ,
       ahaMoment: ahaClean,
       headline: headlineMap[goalType] || (topicNoun + ' 자동 분기 & 72시간 클로징 설계도'),
-      economicsBadgeText: '1인 풀코스 발송비 약 ' + costPerLead + '원 · 미친추 고객 알림톡 자동 구제 포함',
+      economicsBadgeText: '1인 풀코스 발송비 약 ' + costPerLead + '원 · 채널 미추가 고객 알림톡 자동 구제 포함',
       messageCount: msgCount,
       costPerLeadKrw: costPerLead,
       generalCostPerLeadKrw: generalCostPerLead,
@@ -18137,7 +18215,78 @@
   RagInterviewEngine.buildFreeBenefitRecommendations = CONSULT.buildFreeBenefitRecommendations;
   RagInterviewEngine.buildStrategicBlueprintData = CONSULT.buildStrategicBlueprintData;
 
-  // V10.5-1 / V10.5-2 / V10.5-3 Exports
+  /* ── [Stage 5] 메시지 시리즈 최대 15개 상한 강제 및 초과 요청 감지기 ── */
+  var V106_MAX_SERIES_SLOTS = 15;
+  var V106_SERIES_CAP_NOTICE = '기본 자동화 설계는 전환 효율이 가장 높은 최대 15개 시리즈까지 제작되며, 그 이상의 대규모 시리즈는 별도 문의를 통해 견적 후 전문가가 맞춤 제작해 드립니다.';
+
+  CONSULT.enforceMaxSeriesSlots15 = function (admin5OrMaster) {
+    var obj = (admin5OrMaster && typeof admin5OrMaster === 'object') ? admin5OrMaster : null;
+    if (!obj) return { capped: false, total: 0, removed: 0, max: V106_MAX_SERIES_SLOTS };
+    var a5 = (obj.admin_tab4_interval || obj.admin_tab5_date) ? obj : (obj.admin_5tabs || null);
+    if (!a5 || typeof a5 !== 'object') return { capped: false, total: 0, removed: 0, max: V106_MAX_SERIES_SLOTS };
+    var t4 = (a5.admin_tab4_interval && Array.isArray(a5.admin_tab4_interval.slots)) ? a5.admin_tab4_interval.slots : [];
+    var t5 = (a5.admin_tab5_date && Array.isArray(a5.admin_tab5_date.slots)) ? a5.admin_tab5_date.slots : [];
+    var beforeTotal = t4.length + t5.length;
+    if (beforeTotal <= V106_MAX_SERIES_SLOTS) {
+      return { capped: false, total: beforeTotal, removed: 0, max: V106_MAX_SERIES_SLOTS };
+    }
+    var keptT4 = t4.slice(0, V106_MAX_SERIES_SLOTS);
+    var remainForT5 = Math.max(0, V106_MAX_SERIES_SLOTS - keptT4.length);
+    var keptT5 = t5.slice(0, remainForT5);
+    if (a5.admin_tab4_interval && Array.isArray(a5.admin_tab4_interval.slots)) {
+      a5.admin_tab4_interval.slots = keptT4.map(function (sl, i) {
+        if (sl && typeof sl === 'object') sl.slot_index = i + 1;
+        return sl;
+      });
+    }
+    if (a5.admin_tab5_date && Array.isArray(a5.admin_tab5_date.slots)) {
+      a5.admin_tab5_date.slots = keptT5.map(function (sl, i) {
+        if (sl && typeof sl === 'object') sl.slot_index = i + 1;
+        return sl;
+      });
+    }
+    var afterTotal = keptT4.length + keptT5.length;
+    return {
+      capped: true,
+      total: afterTotal,
+      removed: beforeTotal - afterTotal,
+      max: V106_MAX_SERIES_SLOTS,
+      notice: V106_SERIES_CAP_NOTICE
+    };
+  };
+
+  CONSULT.detectOverSeriesCapRequest = function (rawText) {
+    var s = String(rawText || '').trim();
+    if (!s) return { exceeded: false, requestedCount: 0, max: V106_MAX_SERIES_SLOTS, notice: '' };
+    var patterns = [
+      /(\d{2,4})\s*(?:개|통|회|회차|편)\s*(?:짜리\s*)?(?:시리즈|메시지|카톡|알림톡|친구톡|자동\s*발송|발송|만들|짜|구성|설계|보내)/g,
+      /(?:시리즈|메시지|카톡|알림톡|친구톡|회차|자동\s*발송)[^\d원명년]{0,12}(\d{2,4})\s*(?:개|통|회|회차|편|일)/g,
+      /(\d{2,4})\s*일\s*(?:동안\s*)?(?:매일|연속|시리즈|메시지|카톡|발송)/g
+    ];
+    var maxFound = 0;
+    patterns.forEach(function (re) {
+      var m;
+      while ((m = re.exec(s)) !== null) {
+        var n = parseInt(m[1], 10);
+        if (Number.isFinite(n) && n > maxFound) maxFound = n;
+      }
+    });
+    if (maxFound > V106_MAX_SERIES_SLOTS) {
+      return {
+        exceeded: true,
+        requestedCount: maxFound,
+        max: V106_MAX_SERIES_SLOTS,
+        notice: V106_SERIES_CAP_NOTICE
+      };
+    }
+    return { exceeded: false, requestedCount: maxFound, max: V106_MAX_SERIES_SLOTS, notice: '' };
+  };
+
+  // V10.5-1 / V10.5-2 / V10.5-3 / Stage 5 Exports
+  RagInterviewEngine.MAX_SERIES_SLOTS = V106_MAX_SERIES_SLOTS;
+  RagInterviewEngine.SERIES_CAP_NOTICE = V106_SERIES_CAP_NOTICE;
+  RagInterviewEngine.enforceMaxSeriesSlots15 = CONSULT.enforceMaxSeriesSlots15;
+  RagInterviewEngine.detectOverSeriesCapRequest = CONSULT.detectOverSeriesCapRequest;
   RagInterviewEngine.detectCommercialOfferPresence = CONSULT.detectCommercialOfferPresence;
   RagInterviewEngine.buildDynamicContextualInterviewFuelFallback = CONSULT.buildDynamicContextualInterviewFuelFallback;
   RagInterviewEngine.generateContextualInterviewFuelOptions = CONSULT.generateContextualInterviewFuelOptions;

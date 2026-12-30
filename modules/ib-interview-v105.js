@@ -507,6 +507,9 @@ async function enterV105UnifiedStep1(inputPayload, opts) {
   } else {
     renderStep1CommercialOfferCard(summaryObj);
   }
+  if (rawText) {
+    checkAndAnnounceOverSeriesCap(rawText, { hostEl: $('#ib-link-summary-gate') });
+  }
   resetActiveStageScrollTop();
   saveInterviewDraft();
   return { ok: true, entryType: entryType, summary: summaryObj };
@@ -563,10 +566,50 @@ async function handleV105InitialCampaignInput(overrideText) {
   }
 
   // 진입점 2: 링크 없이 1~2줄 직접 텍스트 입력 -> summarizeScannedReference -> enterV105UnifiedStep1
-  return enterV105UnifiedStep1({
+  checkAndAnnounceOverSeriesCap(rawInput);
+  const entered = enterV105UnifiedStep1({
     entryType: 'text',
     rawText: rawInput
   });
+  return Promise.resolve(entered).then(res => {
+    checkAndAnnounceOverSeriesCap(rawInput, { silentToast: true });
+    return res;
+  });
+}
+
+function checkAndAnnounceOverSeriesCap(rawText, opts) {
+  const o = opts || {};
+  const det = (Engine && typeof Engine.detectOverSeriesCapRequest === 'function')
+    ? Engine.detectOverSeriesCapRequest(rawText)
+    : { exceeded: false, requestedCount: 0, max: 15, notice: '' };
+  if (!det || !det.exceeded) return det;
+  const v = ensureV90State();
+  const cd = v.coreDraft || {};
+  cd.over_series_cap_requested = det.requestedCount;
+  cd.series_cap_notice = det.notice;
+  const host = o.hostEl || $('#ib-persuasion-turn-c') || $('#ib-link-summary-gate') || $('#ib-persuasion-turn-b') || $('#ib-focus-step-3');
+  if (host) {
+    let banner = host.querySelector('#ib-series-cap-notice');
+    if (!banner) {
+      banner = document.createElement('div');
+      banner.id = 'ib-series-cap-notice';
+      banner.className = 'ib-series-cap-notice';
+      banner.setAttribute('role', 'status');
+      banner.setAttribute('data-series-cap-notice', '1');
+      const nextBtn = host.querySelector('.ib-v105-next-btn, #btn-confirm-link-summary, #btn-ib-turn-d-finish');
+      if (nextBtn && nextBtn.parentNode === host) {
+        host.insertBefore(banner, nextBtn);
+      } else {
+        host.appendChild(banner);
+      }
+    }
+    banner.hidden = false;
+    banner.textContent = '📌 ' + det.notice;
+  }
+  if (!o.silentToast) {
+    showBotToast(det.notice, 5200);
+  }
+  return det;
 }
 
 const HITL_ROLE_CHIPS_REF = ['전체 구성', '분위기·색감', '문구 톤'];
@@ -2096,8 +2139,11 @@ function applyV90ChatDirectSummaryEdit(userText) {
     gateCard.innerHTML = buildV90LinkSummaryGateInnerHtml(v.linkSummaryPending);
     bindV90LinkSummaryGateEvents();
   }
+  const capRes1 = checkAndAnnounceOverSeriesCap(note, { hostEl: $('#ib-link-summary-gate') });
   renderBottomSheetUniversalInterviewChat('보기에 없거나 수정·설명할 내용을 여기에 편하게 적어주세요');
-  showBotToast('말씀하신 내용을 1단계 설계에 바로 반영했어요!');
+  if (!capRes1 || !capRes1.exceeded) {
+    showBotToast('말씀하신 내용을 1단계 설계에 바로 반영했어요!');
+  }
   return v.linkSummaryPending;
 }
 
@@ -2106,6 +2152,7 @@ function handleV105UniversalChatInput(userText) {
   const cd = v.coreDraft;
   const note = String(userText || '').trim();
   if (!note) return null;
+  const capRes = checkAndAnnounceOverSeriesCap(note);
   const turn = Number(v.persuasionTurn) || 2;
 
   if (turn === 2) {
@@ -2114,15 +2161,21 @@ function handleV105UniversalChatInput(userText) {
     cd.no_extra_lead_magnet = false;
     v.step2CustomSelected = true;
     renderStep2LandingBenefitCard();
-    showBotToast('말씀하신 내용을 신청페이지 첫 무료 혜택으로 반영했어요! 확인 후 [다음 →]을 눌러주세요.');
-    return { step: 2, lead_magnet: note };
+    if (capRes && capRes.exceeded) {
+      checkAndAnnounceOverSeriesCap(note, { hostEl: $('#ib-persuasion-turn-b'), silentToast: true });
+    } else {
+      showBotToast('말씀하신 내용을 신청페이지 첫 무료 혜택으로 반영했어요! 확인 후 [다음 →]을 눌러주세요.');
+    }
+    return { step: 2, lead_magnet: note, seriesCapExceeded: !!(capRes && capRes.exceeded) };
   }
   if (turn === 3) {
     if (/해피콜|전화\s*상담|유선\s*전화|전화번호\s*받/.test(note)) {
       cd.needs_phone_call = !/안\s*할|안할|생략|카톡만|필요\s*없/.test(note);
       renderStep3FormAndHappyCallCard();
-      showBotToast(cd.needs_phone_call ? '전화 상담(해피콜) 수집으로 선택했어요!' : '카톡 자동 메시지만 발송으로 선택했어요!');
-      return { step: 3, needs_phone_call: cd.needs_phone_call };
+      if (!capRes || !capRes.exceeded) {
+        showBotToast(cd.needs_phone_call ? '전화 상담(해피콜) 수집으로 선택했어요!' : '카톡 자동 메시지만 발송으로 선택했어요!');
+      }
+      return { step: 3, needs_phone_call: cd.needs_phone_call, seriesCapExceeded: !!(capRes && capRes.exceeded) };
     }
     cd.qualifying_question = Object.assign({
       options: ['핵심 구성 확인', '내 상황에 맞는지 확인', '실제 사례 보기'],
@@ -2131,8 +2184,12 @@ function handleV105UniversalChatInput(userText) {
       fallback_text: '맞춤 안내'
     }, cd.qualifying_question || {}, { question: note });
     renderStep3FormAndHappyCallCard();
-    showBotToast('신청폼 맞춤 질문을 반영했어요! 확인 후 [다음 →]을 눌러주세요.');
-    return { step: 3, question: note };
+    if (capRes && capRes.exceeded) {
+      checkAndAnnounceOverSeriesCap(note, { hostEl: $('#ib-focus-step-3'), silentToast: true });
+    } else {
+      showBotToast('신청폼 맞춤 질문을 반영했어요! 확인 후 [다음 →]을 눌러주세요.');
+    }
+    return { step: 3, question: note, seriesCapExceeded: !!(capRes && capRes.exceeded) };
   }
   if (turn === 4) {
     cd.aha_moment = note;
@@ -2143,8 +2200,12 @@ function handleV105UniversalChatInput(userText) {
       $$('[data-ib-aha-chip]', card).forEach(b => b.classList.remove('is-selected'));
     }
     buildCurrentCampaignCoreContext();
-    showBotToast('카톡 시리즈 핵심 강점으로 반영했어요! 확인 후 [설계 결과 확인하기 →]를 눌러주세요.');
-    return { step: 4, aha_moment: note };
+    if (capRes && capRes.exceeded) {
+      checkAndAnnounceOverSeriesCap(note, { hostEl: card, silentToast: true });
+    } else {
+      showBotToast('카톡 시리즈 핵심 강점으로 반영했어요! 확인 후 [설계 결과 확인하기 →]를 눌러주세요.');
+    }
+    return { step: 4, aha_moment: note, seriesCapExceeded: !!(capRes && capRes.exceeded) };
   }
   return null;
 }
@@ -3074,6 +3135,7 @@ function renderStep4KakaoSeriesCard() {
         '</div>' +
         '<div id="ib-turn-c-trust-urls" style="display:flex;flex-direction:column;gap:6px;margin-top:6px"></div>' +
       '</div>' +
+      '<div class="ib-series-cap-notice" id="ib-series-cap-notice" role="status" data-series-cap-notice="1"' + (cd.series_cap_notice ? '' : ' hidden') + '>' + (cd.series_cap_notice ? ('📌 ' + esc(cd.series_cap_notice)) : '') + '</div>' +
       '<div class="ib-handoff-error-banner" id="ib-turn-d-submit-error" role="alert" hidden></div>' +
       '<button type="button" class="ib-v105-next-btn" id="btn-ib-turn-d-finish" data-v102-cta-mode="' + (isPaid5Step ? 'paid_step5_visuals' : (isLinkedDirectStep4 ? 'direct_submit' : 'strategic_blueprint')) + '">' + esc(finishCtaLabel) + '</button>' +
     '</div>';
@@ -3130,6 +3192,11 @@ function renderStep4KakaoSeriesCard() {
     ahaInput.oninput = () => {
       autoResizeAha();
       cd.aha_moment = String(ahaInput.value || '').trim();
+      const capCheck = checkAndAnnounceOverSeriesCap(cd.aha_moment, { hostEl: card, silentToast: true });
+      if (!capCheck || !capCheck.exceeded) {
+        const capEl = card.querySelector('#ib-series-cap-notice');
+        if (capEl && !cd.over_series_cap_requested) capEl.hidden = true;
+      }
       $$('[data-ib-aha-chip]', card).forEach(b => {
         const idx = Number(b.getAttribute('data-ib-aha-chip'));
         const item = strengthList[idx];
@@ -4126,7 +4193,10 @@ function openStrategicBlueprintView(master, opts) {
             '<span class="ib-bp-autosave-pill" id="ib-bp-autosave-pill">자동 임시저장됨</span>' +
           '</div>' +
           '<h2 class="ib-bp-title" id="ib-bp-headline">' + esc(bp.headline || (bp.brandName + ' 자동 분기 & 72시간 클로징 설계도')) + '</h2>' +
-          '<div class="ib-bp-econ-chip" id="ib-bp-econ-chip">💰 ' + esc(bp.economicsBadgeText || ('1인 풀코스 발송비 약 ' + (bp.costPerLeadKrw || 75) + '원 · 미친추 고객 알림톡 자동 구제 포함')) + '</div>' +
+          '<div class="ib-bp-econ-chip" id="ib-bp-econ-chip">💰 ' + esc(bp.economicsBadgeText || ('1인 풀코스 발송비 약 ' + (bp.costPerLeadKrw || 75) + '원 · 채널 미추가 고객 알림톡 자동 구제 포함')) + '</div>' +
+          ((ST.v90 && ST.v90.coreDraft && ST.v90.coreDraft.series_cap_notice)
+            ? ('<div class="ib-series-cap-notice" id="ib-bp-series-cap-notice" data-series-cap-notice="1" style="margin-top:8px">📌 ' + esc(ST.v90.coreDraft.series_cap_notice) + '</div>')
+            : '') +
         '</div>' +
         '<div class="ib-bp-card" id="ib-bp-phase1-card">' +
           '<div class="ib-bp-phase-head">' +

@@ -752,10 +752,11 @@
         </div>
       </div>
 
-      <!-- V8.1 가망고객 요금제 선택 및 시작 신청 팝업 -->
+      <!-- V8.1/Stage 5 가망고객 요금제 선택 및 시작 신청 팝업 (실제 객단가 ROAS + 컨시어지 클로징) -->
       <div class="pe-modal-backdrop" id="pe-prospect-start-modal" role="dialog" aria-modal="true" aria-labelledby="pe-prospect-modal-title" hidden>
-        <div class="pe-modal-card" style="max-width:410px;text-align:left">
+        <div class="pe-modal-card" style="max-width:420px;text-align:left;max-height:88vh;overflow-y:auto">
           <h3 class="pe-modal-title" id="pe-prospect-modal-title" style="text-align:center">이 흐름으로 고마워톡 시작하기</h3>
+          <div id="pe-prospect-roas-host" style="margin:10px 0"></div>
           <div class="pe-prospect-plan-grid" id="pe-prospect-cta-wrap" role="radiogroup" aria-label="고마워톡 요금제 선택" style="margin:12px 0">
             <button type="button" class="pe-prospect-plan-btn is-selected" id="pe-prospect-plan-starter" data-prospect-plan="Starter" aria-pressed="true">
               <span class="pe-prospect-plan-name">Starter · 연 24만 원</span>

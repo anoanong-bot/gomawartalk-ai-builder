@@ -1,6 +1,6 @@
 # 고마워톡 AI 캠페인 빌더 — 단일 시각 설계도 (`ARCHITECTURE.md`, SSOT)
 
-> **기준 버전:** `V10.6.4` (Stage 4: 탭 4·5 고마워톡 어드민 1:1 2단 UX(슬림 시나리오 목록 + 카톡 흐름 보기 스토리보드 + 단일 공용 상세 편집 모달) · `< 1 / N >` 연속 이동 · `✓ 복사됨` 시각 기억 · `(광고)`/`수신거부` 실물 카톡 완성) | **로컬 미리보기:** `Ctrl+Shift+V`
+> **기준 버전:** `V10.6.5` (Stage 5: 파트너 카톡 미리보기 실물 1:1 단일 장면 타임머신 개편 · 알림톡 `#{변수}` 전용 수정 잠금 · 인터뷰봇 15개 시리즈 상한 안내 및 실제 객단가 ROAS·컨시어지 클로징 · 고객 대면 금지어 0건) | **로컬 미리보기:** `Ctrl+Shift+V`
 > **역할:** 대표님 · Gemini · Antigravity가 **단일 시각 도면** 위에서 시공·검수하는 유일한 현행 설계 기준서(SSOT). (과거 V2.0~V10.5.2 이력은 [`docs/PRD_HISTORY_ARCHIVE.md`](docs/PRD_HISTORY_ARCHIVE.md) 보관)
 
 ## 0. 헌법 — AI 에이전트 4대 시공 판정 게이트 & 비대화 방지 규칙
@@ -278,22 +278,22 @@ sequenceDiagram
 > **구글챗 알림 포맷 규격:** `sanitizeSingleLineGChatMessage_`로 줄바꿈 0건 · URL 0건의 순수 1줄을 강제하며 `claimGChatAlertOnce_`(ScriptProperties `GMT_V1052_GCHAT_DEDUP`)로 중복 발송을 차단한다.
 
 ## 5. [도면 5 & 매핑표] 코드 파일별 역할 · 실측 줄 수 · 모듈 분리 완료 구조 & 비대화 방지 예산
-### 5-1. 현행 핵심 코드 파일 실측 현황 (`V10.6.4`)
+### 5-1. 현행 핵심 코드 파일 실측 현황 (`V10.6.5`)
 
 | 파일 경로 | 실측 줄 수 | 담당 도면 구역 | 핵심 역할 | 절대 불변 가드 |
 | :--- | :---: | :--- | :--- | :--- |
-| `InterviewBot.html` | **1,082줄** | 도면 2 (진입 셸) | 순수 HTML DOM 마크업 · CSS/4대 모듈 클래식 `<script src>` 로더 셸 | **`<= 2,800줄`** · 인라인 `<style>`/`<script>` 0줄 · `file://` 호환 |
-| `styles/interview-bot.css` | **13,361줄** | 도면 2 (스타일) | 파트너 앱 전체 모바일/PC 반응형 CSS (`?v=10.6.0`) | 로컬 상대 `url()` 404 0건 · `LandingBuilder` 간섭 0건 |
-| `modules/ib-core-state.js` | **5,080줄** | 도면 1 · 도면 2 · 도면 3 | `ST` 상태·카카오 OAuth/14일 TTL·52px 헤더·운영자 서브바·`goStage`·계정스코프 스토리지·결제/슬롯 | **`<= 9,500줄`** · API 키/금지어 0건 · `window.*` 호환 |
+| `InterviewBot.html` | **1,083줄** | 도면 2 (진입 셸) | 순수 HTML DOM 마크업 · CSS/4대 모듈 클래식 `<script src>` 로더 셸 · 클로징 ROAS 모달 호스트 | **`<= 2,800줄`** · 인라인 `<style>`/`<script>` 0줄 · `file://` 호환 |
+| `styles/interview-bot.css` | **13,547줄** | 도면 2 (스타일) | 파트너 앱 전체 모바일/PC CSS · 실물 1:1 카톡 단일 장면 타임머신 · 알림톡 변수 잠금 모달 · 객단가 ROAS 스타일 | 로컬 상대 `url()` 404 0건 · `LandingBuilder` 간섭 0건 |
+| `modules/ib-core-state.js` | **5,131줄** | 도면 1 · 도면 2 · 도면 3 | `ST` 상태·카카오 OAuth/14일 TTL·52px 헤더·운영자 서브바·`goStage`·계정스코프·실제 객단가 ROAS·컨시어지 카드 | **`<= 9,500줄`** · API 키/금지어 0건 · `window.*` 호환 |
 | `modules/ib-hub.js` | **1,334줄** | 도면 2 · 도면 3 | `#stage-welcome` 환영 홈·`#stage-hub` 다계정 격리(`acctScope`)·최신순 정렬·복제·계정 전환 | **`<= 9,500줄`** · 성함 단독매칭 금지 · `sortTsMs` 내림차순 |
-| `modules/ib-interview-v105.js` | **5,496줄** | 도면 2 · 도면 4 | 4대 진입점(`enterV105UnifiedStep1`)·풀폭 1~5단계·분기 72h 설계도·무블로킹 멱등 제출·4슬롯 모달 | **`<= 9,500줄`** · 0-LLM 제출 · `clientDraftId` 멱등성 |
-| `modules/ib-partner-review.js` | **8,144줄** | 도면 2 · 도면 4 | `#stage-self-edit` 실물 미러(`postMessage`)·5탭/아코디언·스마트 CTA·`window.BOT`·초기 부트스트랩 | **`<= 9,500줄`** · 모든 모듈 로드 후 최하단 부트스트랩 |
-| `engines/RagInterviewEngine.js` | **18,156줄** | 도면 1 · 도면 2 · 도면 3 | RAG 상담 · URL 요약 · 동적 연료 · 전략 설계도 · 어드민 5탭 병렬 빌더 · 4슬롯 매핑 | `window.*` 전역 노출 유지 · 금지어 0건 · 쿼리 `?v=10.5.5` |
-| `LandingBuilder.html` | **19,528줄** | 도면 1 · 도면 2-B · 도면 2(미러) | 대표님 어드민 5탭 조종석 · 탭 4·5 어드민 1:1 2단 UX(슬림 목록+카톡 흐름 보기+공용 편집 모달 `< 1 / N >`·`✓ 복사됨`·파노라마 N분할·`(광고)`/`수신거부` 폰 프리뷰) · 1,000px 랜딩 · `?embed=partner_preview` | 탭 2 `1,000px`(`888px` 본문/최소 `36px` 폰트) · 금지어 0건 · API 키 0건 |
-| `Backend_Proxy.gs` | **13,875줄** | 도면 1 · 도면 3 · 도면 4 | GAS 웹앱 라우터(`doGet`/`doPost`) · 카카오 인증 · Gemini 프록시 · 2탭 시트 · 드라이브 · 1줄 챗 | **백틱(`` ` ``) 0건** · `models/gemini-3.8-flash`(+404 폴백) · 성함 단독매칭 금지 |
-| `Sheet_ControlTower_Magnifier.gs` | **2,866줄** | 도면 1 · 도면 3 · 도면 4 | 시트 메뉴(`🧹 작업중만 보기` / `👁️ 전체 보기`) · 740×660 돋보기 모달 · `onMagnifierSheetEdit` | **백틱(`` ` ``) 0건** · `MAG_`/`mag` 접두사 충돌 방지 · 단독 프로젝트 호환 |
-| `engines/ImageCapturer.js` | **816줄** | 도면 1 · 도면 2(5단계) | 장당 150KB 이미지 압축 · 해상도 고정(`1400/2x`) 캡처 · 전체 ZIP 패키징 | 타 프로젝트 재활용 범용 엔진 유지 |
-| `Proposal.html` | **113줄** | 도면 1 · 도면 2(진입) | V8.0 경량 포털 리다이렉트(`?p=<fileId>` → `InterviewBot.html`) | `ea1c976` 대비 0바이트 무변경 잠금 유지 |
+| `modules/ib-interview-v105.js` | **5,566줄** | 도면 2 · 도면 4 | 4대 진입점(`enterV105UnifiedStep1`)·풀폭 1~5단계·15개 시리즈 상한 초과 안내·분기 72h 설계도·무블로킹 멱등 제출 | **`<= 9,500줄`** · 0-LLM 제출 · `clientDraftId` 멱등성 |
+| `modules/ib-partner-review.js` | **8,103줄** | 도면 2 · 도면 4 | `#stage-self-edit` 실물 미러·단일 장면 1:1 카톡 타임머신·알림톡 `#{변수}` 전용 잠금 수정·설계 요약/클로징 객단가 ROAS | **`<= 9,500줄`** · 모든 모듈 로드 후 최하단 부트스트랩 |
+| `engines/RagInterviewEngine.js` | **18,306줄** | 도면 1 · 도면 2 · 도면 3 | RAG 상담 · 동적 연료 · 5탭 빌더 · 15개 시리즈 하드 캡(`enforceMaxSeriesSlots15`) · 알림톡 변수 재조립 · 실제 객단가 ROAS | `window.*` 전역 노출 유지 · 금지어 0건 · 쿼리 `?v=10.5.5` |
+| `LandingBuilder.html` | **19,552줄** | 도면 1 · 도면 2-B · 도면 2(미러) | 대표님 어드민 5탭 조종석 · 탭 4·5 어드민 1:1 2단 UX(슬림 목록+카톡 흐름 보기+공용 편집 모달 `< 1 / N >`·`✓ 복사됨`·파노라마 N분할·`(광고)`/`수신거부` 폰 프리뷰) · 1,000px 랜딩 · `?embed=partner_preview` | 탭 2 `1,000px`(`888px` 본문/최소 `36px` 폰트) · 금지어 0건 · API 키 0건 |
+| `Backend_Proxy.gs` | **13,876줄** | 도면 1 · 도면 3 · 도면 4 | GAS 웹앱 라우터(`doGet`/`doPost`) · 카카오 인증 · Gemini 프록시 · 2탭 시트 · 드라이브 · 1줄 챗 | **백틱(`` ` ``) 0건** · `models/gemini-3.8-flash`(+404 폴백) · 성함 단독매칭 금지 |
+| `Sheet_ControlTower_Magnifier.gs` | **2,867줄** | 도면 1 · 도면 3 · 도면 4 | 시트 메뉴(`🧹 작업중만 보기` / `👁️ 전체 보기`) · 740×660 돋보기 모달 · `onMagnifierSheetEdit` | **백틱(`` ` ``) 0건** · `MAG_`/`mag` 접두사 충돌 방지 · 단독 프로젝트 호환 |
+| `engines/ImageCapturer.js` | **817줄** | 도면 1 · 도면 2(5단계) | 장당 150KB 이미지 압축 · 해상도 고정(`1400/2x`) 캡처 · 전체 ZIP 패키징 | 타 프로젝트 재활용 범용 엔진 유지 |
+| `Proposal.html` | **114줄** | 도면 1 · 도면 2(진입) | V8.0 경량 포털 리다이렉트(`?p=<fileId>` → `InterviewBot.html`) | `ea1c976` 대비 0바이트 무변경 잠금 유지 |
 
 ### 5-2. 도면별 7대 현행 도메인 테스트 스위트 매핑 (`node tests/run_active_suites.js`)
 | 활성 스위트 (`tests/`) | 검증 도면 구역 | 핵심 검증 범위 |
@@ -311,12 +311,12 @@ sequenceDiagram
 ### 5-3. `InterviewBot.html` 물리 모듈 분리 구조 & 비대화 방지 예산 (완료)
 ```mermaid
 flowchart LR
-  IB_SHELL["InterviewBot.html<br/>1,082줄 (상한 <= 2,800줄)"]
-  CSS["styles/interview-bot.css<br/>13,361줄"]
-  M1["modules/ib-core-state.js<br/>5,080줄 (<= 9,500줄)"]
+  IB_SHELL["InterviewBot.html<br/>1,083줄 (상한 <= 2,800줄)"]
+  CSS["styles/interview-bot.css<br/>13,547줄"]
+  M1["modules/ib-core-state.js<br/>5,131줄 (<= 9,500줄)"]
   M2["modules/ib-hub.js<br/>1,334줄 (<= 9,500줄)"]
-  M3["modules/ib-interview-v105.js<br/>5,496줄 (<= 9,500줄)"]
-  M4["modules/ib-partner-review.js<br/>8,144줄 (<= 9,500줄 · 부트스트랩)"]
+  M3["modules/ib-interview-v105.js<br/>5,566줄 (<= 9,500줄)"]
+  M4["modules/ib-partner-review.js<br/>8,103줄 (<= 9,500줄 · 부트스트랩)"]
   IB_SHELL --> CSS
   IB_SHELL --> M1
   M1 --> M2

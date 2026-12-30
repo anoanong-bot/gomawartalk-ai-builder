@@ -8993,7 +8993,7 @@ function buildGeminiMasterBriefing(stateOpt, tabIdOpt) {
   const adminTabKey = ADMIN_TAB_SCOPE_MAP[resolvedTab.adminTab] ? resolvedTab.adminTab : 'admin_tab1_basic';
   const legacyTabId = (tabIdOpt && TAB_SCOPE_MAP[tabIdOpt]) ? tabIdOpt : resolvedTab.legacyTab;
   const activeScope = adminTabKey;
-  const headerLine = '[GOMAWARTALK_COCKPIT_SPEC: V10.4 | SCHEMA: gmt-hitl-v5.2 | ACTIVE_TAB: ' + activeScope + ' | MODE: full]';
+  const headerLine = '[GOMAWARTALK_COCKPIT_SPEC: V10.7 | SCHEMA: gmt-hitl-v5.2 | ACTIVE_TAB: ' + activeScope + ' | MODE: full]';
   if (!st) return headerLine;
 
   ensureAdmin5State(st);
@@ -9162,8 +9162,10 @@ function buildGeminiMasterBriefing(stateOpt, tabIdOpt) {
 
   lines.push(
     '',
-    '## 3. 고마워톡 매뉴얼 하드 규격 & AI 디렉터 응답 가드 (V10.4)',
+    '## 3. 고마워톡 매뉴얼 하드 규격 & AI 디렉터 응답 가드 (V10.7)',
     ...(tabSpecRulesMap[adminTabKey] || []),
+    '- 자유작성 친구톡 비주얼(2:1, 모바일 실노출 500x250px): 단독 배너이므로 캐러셀용 가로 연결 리본·작은 알약 배지·하단 보조 띠·깨알 글씨 UI 목업을 전면 금지하고, [고대비 깔끔한 단색 배경 + 세로 55~65% 크기의 초대형 볼드 한글 카피 1덩어리(2줄 이내, 10~14자, 하단 타이틀과 중복 금지) + 글씨 없는 대형 단일 핵심 오브제 1개]의 모바일 3요소 임팩트 공식으로만 prompt_ko를 작성하세요.',
+    '- 브랜드 캐러셀 비주얼(4:3, 3~4장 연결 파노라마 1장): carousel_cards[i].prompt_ko는 빈 문자열("")로 비우고 message.panorama_prompt_ko(및 호환용 prompt_ko) 1개만 작성하되, 상·하단 30% 단색 여백 세이프존을 지키고 좌→우 경계 관통 리본과 배경 명암 반전으로 연결하며 각 카드 내부에서도 작은 배지·하단 띠·깨알 UI 없이 대형 한글 카피(8~12자, 하단 헤더와 중복 금지) + 글씨 없는 대형 단일 오브제 1개만 배치하세요.',
     '- [이미지 생성 절대 금지] 내부에 prompt_ko 필드가 있더라도 절대 이미지를 생성하지 말고, 반드시 현재 단일 탭 전체 JSON(mode: "full")과 텍스트로만 응답하세요.',
     '- [금지어 엄수] 카카오 알림톡 정기 소식지 금지어 및 하드코딩 색상어 사용 금지.',
     '',
@@ -14927,8 +14929,21 @@ function deletePublicAlimtalkFavorite(favId) {
 const APPROVED_ALIMTALK_VAULT_KEY = 'gmt_approved_alimtalk_vault_v1';
 const APPROVED_ALIMTALK_VAULT_HIDDEN_KEY = 'gmt_approved_alimtalk_vault_hidden_v1';
 const ALIMTALK_CONST_AD_RISK_WORDS = ['할인', '특가', '쿠폰', '무료', '이벤트', '선착순', '세일', '혜택', '증정', '프로모션', '사은품', '경품', '파격', '초특가', '한정판매', '지금 결제'];
-const FRIENDTALK_PROMPT_GUARD_KO = '2:1 가로 와이드 비율 800x400, 한국 상업 고감도 비주얼, 이미지 내 텍스트·글자·워터마크 절대 없음';
-const CAROUSEL_PROMPT_GUARD_KO = '4:3 가로 비율 800x600, 단일 컷 장면, 이미지 내 텍스트·글자 절대 없음';
+
+function buildV8FriendtalkPromptKo(hookCopy, primaryColor) {
+  const colorTxt = (primaryColor && /^#[0-9a-f]{3,8}$/i.test(String(primaryColor).trim()))
+    ? (String(primaryColor).trim() + ' 또는 오프화이트 #F4F6FA')
+    : '브랜드 메인컬러 또는 오프화이트 #F4F6FA';
+  const cleanHook = String(hookCopy || '').replace(/[\r\n]+/g, ' ').trim();
+  const hookLabel = cleanHook ? Array.from(cleanHook).slice(0, 14).join('') : '핵심 혜택 지금 확인';
+  return '모바일 카카오톡 말풍선(500x250px) 초가독성 2:1 가로 광고 배너(800x400). 가로 연결 리본·웨이브·상단 알약 배지·하단 보조 띠 없음. 깔끔한 고대비 단색 배경(' + colorTxt + ') 위 좌측 58%에 세로 높이 60%를 채우는 초대형 굵은 한글 고딕 2줄 카피("' + hookLabel + '", 핵심어 1개 고대비 포인트 컬러 강조) 딱 1덩어리만 배치하고, 우측 42%에 잔글씨 없는 큼직한 단일 핵심 상징 오브제 1개를 세로 75% 크기로 꽉 차게 배치. 가짜 AI 인물 얼굴·깨알 UI 글씨·워터마크 없음.';
+}
+
+function buildV8CarouselPanoramaPromptKo(cardCount, topicHint) {
+  const n = Math.max(2, Math.min(6, Number(cardCount) || 3));
+  const hint = String(topicHint || '').replace(/[\r\n]+/g, ' ').trim();
+  return '16:9 가로 와이드 ' + n + '연속 연결 파노라마 카드뉴스 배너 1장(조종석 4:3 ' + n + '분할 세이프존: 상단 30%·하단 30% 깨끗한 단색 배경 여백, 정중앙 40% 가로 띠 안에만 배치). 세로 분할선 없이 [좌측 딥 브랜드컬러 → 중앙 오프화이트(#F4F6FA) → 우측 딥 브랜드컬러+골드] 배경 명암 반전과 좌→우 경계를 끊김 없이 관통하는 유선형 컬러 리본 1개로 연결. 작은 알약 배지·하단 보조 띠·깨알 UI 텍스트 없이 각 구간마다 초대형 볼드 한글 2줄 카피(8~12자) 1덩어리와 글씨 없는 대형 단일 상징 오브제 1개만 선명하게 배치. 가짜 AI 인물 얼굴·워터마크 없음.' + (hint ? (' 주제 흐름: ' + hint + '.') : '');
+}
 
 function extractAlimtalkVarsBoth(headerTitle, rawBody) {
   if (typeof window.extractAlimtalkTemplateVariables === 'function') {
@@ -15254,21 +15269,22 @@ function detectFixedConstantAdRiskWords(texts) {
 }
 
 function buildScenarioPromptWithGuard(rawPrompt, kind, fallbackSubject) {
-  const guard = kind === 'carousel' ? CAROUSEL_PROMPT_GUARD_KO : FRIENDTALK_PROMPT_GUARD_KO;
-  const base = String(rawPrompt || '').trim() || (String(fallbackSubject || '브랜드 홍보 장면') + ' 클로즈업 장면');
-  if (base.indexOf(kind === 'carousel' ? '800x600' : '800x400') !== -1 && base.indexOf('텍스트') !== -1) return base;
-  return base + ' — ' + guard;
+  const raw = String(rawPrompt || '').trim();
+  if (raw) return raw;
+  if (kind === 'carousel') {
+    return buildV8CarouselPanoramaPromptKo(3, fallbackSubject || '브랜드 맞춤 안내');
+  }
+  const primaryColor = (typeof S !== 'undefined' && S && S.brand && S.brand.primary) ? S.brand.primary : '';
+  return buildV8FriendtalkPromptKo(fallbackSubject || '핵심 혜택 지금 확인', primaryColor);
 }
 
 function buildPanoramaPromptWithGuard(br, chName) {
+  const raw = String((br && br.message && (br.message.panorama_prompt_ko || br.message.prompt_ko)) || '').trim();
+  if (raw) return raw;
   const cards = (br && Array.isArray(br.carousel_cards)) ? br.carousel_cards : [];
   const n = Math.max(2, Math.min(6, cards.length || 3));
-  const raw = String((br && br.message && (br.message.panorama_prompt_ko || br.message.prompt_ko)) || '').trim();
-  const autoTopic = (chName || '브랜드') + ' ' + n + '단계 스토리: ' + cards.map((c, i) => (i + 1) + '단계 ' + ((c && c.header) || ('장면 ' + (i + 1)))).join(' → ');
-  const base = raw || autoTopic;
-  const guard = '16:9 와이드 가로 화면의 상단 25%·하단 25%는 깔끔한 배경 여백으로 두고 정중앙 가로 띠에 좌→우로 끊김 없이 이어지는 ' + n + '단계 수평 파노라마 매트 3D 그래픽, 인물 얼굴·글자·분할선 없음';
-  if (base.indexOf('수평 파노라마') !== -1 && base.indexOf('상단 25%') !== -1) return base;
-  return base + ' — ' + guard;
+  const autoTopic = (chName || '브랜드') + ' ' + n + '단계(' + cards.map((c, i) => (i + 1) + '.' + ((c && c.header) || ('장면' + (i + 1)))).join(' → ') + ')';
+  return buildV8CarouselPanoramaPromptKo(n, autoTopic);
 }
 
 function slicePanoramaImageToCarouselCards(imgEl, cardCount, cropPos) {
@@ -16601,7 +16617,10 @@ function renderA5SlimMediaBarHtml(opts) {
       '<button type="button" class="act sm" style="margin-left:auto" data-act="a5-media-edit-toggle" data-mkey="' + esc(mkey) + '" aria-expanded="' + (isOpen ? 'true' : 'false') + '">프롬프트·URL 편집 ' + (isOpen ? '▴' : '▾') + '</button>' +
     '</div>' +
     '<div class="a5-slim-media-drawer"' + (isOpen ? '' : ' hidden') + '>' +
-      '<textarea class="in" rows="2" data-a5-msg="prompt_ko" ' + baseAttrs + ' placeholder="한글 장면 프롬프트 (복사 시 2:1 800×400 · 노텍스트 가드 자동 결합)">' + esc(promptKo) + '</textarea>' +
+      (opts.templateType === 'free_friendtalk'
+        ? '<div data-a5-ft-v8-guide="1" style="font-size:11.5px;color:#64748B;line-height:1.45;margin:0 0 5px">💡 모바일 실노출(500×250px) 기준: 리본·작은 배지·하단 띠 없이 [초대형 2줄 카피(10~14자) + 글씨 없는 대형 단일 오브제 1개] 권장</div>'
+        : '') +
+      '<textarea class="in" rows="2" data-a5-msg="prompt_ko" ' + baseAttrs + ' placeholder="한글 장면 프롬프트 (비어 있으면 모바일 3요소 v8.0 템플릿 자동 복사)">' + esc(promptKo) + '</textarea>' +
       '<div class="row" style="gap:5px;flex-wrap:wrap">' +
         '<input class="in" style="flex:1;min-width:130px" data-a5-msg="image_url" ' + baseAttrs + ' value="' + esc((imageUrl && /^https?:\/\//i.test(imageUrl)) ? imageUrl : '') + '" placeholder="이미지 URL 붙여넣기 (https://...)">' +
         (pool.length ? '<select class="in" style="width:128px" data-a5-ft-pool ' + baseAttrs + '><option value="">📌 파트너 사진 ▾</option>' + pool.map((p, pi) => '<option value="' + pi + '">' + esc(p.label) + '</option>').join('') + '</select>' : '') +
@@ -16622,7 +16641,7 @@ function renderA5FriendtalkOrMHtml(tabKey, sIdx, bIdx, br, refs) {
   const firstBtnLabel = (Array.isArray(msg.buttons) && msg.buttons[0] && msg.buttons[0].label) ? msg.buttons[0].label : '버튼 설정';
   const condSummary = formatA5ConditionSummary(br.condition);
 
-  return renderA5SlimMediaBarHtml({ tabKey, sIdx, bIdx, imageUrl: msg.image_url, promptKo: msg.prompt_ko, promptWithGuard, pool }) +
+  return renderA5SlimMediaBarHtml({ tabKey, sIdx, bIdx, templateType: br.template_type, imageUrl: msg.image_url, promptKo: msg.prompt_ko, promptWithGuard, pool }) +
     '<div class="a5-sec-card">' +
       '<div class="a5-sec-card-h">' +
         '<span>본문</span>' +
@@ -18037,7 +18056,7 @@ function bindAdmin5WorkstationEvents() {
             template_type: 'free_friendtalk',
             alimtalk_template_mode: 'unset_draft',
             alimtalk_paste_spec: { raw_template_text: '', locked_constants: [], variable_map: {} },
-            message: { title: '후속 안내', body: '#{이름}님, 후속 안내 메시지를 입력해 주세요.', image_url: null, prompt_ko: '밝고 신뢰감 있는 2:1 안내 비주얼, 텍스트 없음', sheet_fallbacks: {}, buttons: [{ label: '자세히 보기', link_type: 'web_link', url: 'https://gomawartalk.com', button_actions: [] }], unsubscribe_footer_btn: false },
+            message: { title: '후속 안내', body: '#{이름}님, 후속 안내 메시지를 입력해 주세요.', image_url: null, prompt_ko: buildV8FriendtalkPromptKo((getCampaignBrandNameExact(S) || '브랜드') + ' 핵심 안내', (S && S.brand && S.brand.primary) || ''), sheet_fallbacks: {}, buttons: [{ label: '자세히 보기', link_type: 'web_link', url: 'https://gomawartalk.com', button_actions: [] }], unsubscribe_footer_btn: false },
             carousel_cards: [],
             intent_badge: '💬 후속 안내'
           }]
@@ -18485,7 +18504,7 @@ function bindAdmin5WorkstationEvents() {
         br.carousel_cards.push({
           card_index: n,
           image_url: null,
-          prompt_ko: (S.partner.channel_name || '브랜드') + ' 카드 ' + n + ' — 밝고 선명한 4:3 에디토리얼 실사, 텍스트 없음',
+          prompt_ko: '',
           header: '핵심 안내 ' + n,
           body: '핵심 혜택과 실제 사례를 간결하게 확인해 보세요.',
           buttons: [{ label: '자세히보기', link_type: 'web_link', url: 'https://gomawartalk.com', button_actions: [] }]
@@ -18609,6 +18628,7 @@ function bindAdmin5WorkstationEvents() {
     if (t.hasAttribute && t.hasAttribute('data-a5-pano-prompt') && br) {
       if (!br.message) br.message = {};
       br.message.panorama_prompt_ko = t.value;
+      br.message.prompt_ko = t.value;
       const pBtn = scopeEl && scopeEl.querySelector('[data-act="a5-car-pano-copy-prompt"]');
       if (pBtn) pBtn.dataset.copyVal = buildPanoramaPromptWithGuard(br, getCampaignBrandNameExact(S));
       syncAdmin5ToState(S);
@@ -18649,6 +18669,10 @@ function bindAdmin5WorkstationEvents() {
     if (t.dataset.a5Msg && br && br.message) {
       br.message[t.dataset.a5Msg] = t.value;
       syncAdmin5ToState(S);
+      if (t.dataset.a5Msg === 'prompt_ko') {
+        const ftBtn = scopeEl && scopeEl.querySelector('[data-act="a5-ft-copy-prompt"]');
+        if (ftBtn) ftBtn.dataset.copyVal = buildScenarioPromptWithGuard(br.message.prompt_ko, 'friendtalk', getCampaignBrandNameExact(S) + ' ' + (br.message.title || ''));
+      }
       if (t.dataset.a5Msg === 'body') {
         const ftBodyEl = scopeEl && scopeEl.querySelector('[data-kakao-ft-body]');
         if (ftBodyEl) ftBodyEl.textContent = substitutePreviewSheetVars(br.message.body || '', br);
@@ -18958,15 +18982,23 @@ function bindAdmin5WorkstationEvents() {
     }
     if (t.dataset.a5Br === 'template_type' && br) {
       br.template_type = t.value;
-      if (t.value === 'brand_carousel' && (!Array.isArray(br.carousel_cards) || br.carousel_cards.length < 2)) {
-        br.carousel_cards = [1, 2, 3].map(n => ({
-          card_index: n,
-          image_url: null,
-          prompt_ko: (S.partner.channel_name || '브랜드') + ' 카드 ' + n + ' — 밝고 선명한 4:3 실사, 텍스트 없음',
-          header: '핵심 혜택 ' + n,
-          body: '고객님의 고민을 해결하는 핵심 구성과 실제 사례를 확인해 보세요.',
-          buttons: [{ label: '자세히보기', link_type: 'web_link', url: 'https://gomawartalk.com', button_actions: [] }]
-        }));
+      if (t.value === 'brand_carousel') {
+        if (!Array.isArray(br.carousel_cards) || br.carousel_cards.length < 2) {
+          br.carousel_cards = [1, 2, 3].map(n => ({
+            card_index: n,
+            image_url: null,
+            prompt_ko: '',
+            header: '핵심 혜택 ' + n,
+            body: '고객님의 고민을 해결하는 핵심 구성과 실제 사례를 확인해 보세요.',
+            buttons: [{ label: '자세히보기', link_type: 'web_link', url: 'https://gomawartalk.com', button_actions: [] }]
+          }));
+        }
+        if (!br.message) br.message = { title: '', body: '', image_url: null, prompt_ko: '', panorama_prompt_ko: '', sheet_fallbacks: {}, buttons: [] };
+        if (!String(br.message.panorama_prompt_ko || '').trim()) {
+          const genPano = buildV8CarouselPanoramaPromptKo(br.carousel_cards.length, (getCampaignBrandNameExact(S) || '브랜드') + ' 맞춤 제안');
+          br.message.panorama_prompt_ko = genPano;
+          br.message.prompt_ko = genPano;
+        }
       }
       refreshA5Tab(tKey);
       return;

@@ -1,6 +1,6 @@
 # 고마워톡 AI 캠페인 빌더 — 단일 시각 설계도 (`ARCHITECTURE.md`, SSOT)
 
-> **기준 버전:** `V10.6.5` (Stage 5: 파트너 카톡 미리보기 실물 1:1 단일 장면 타임머신 개편 · 알림톡 `#{변수}` 전용 수정 잠금 · 인터뷰봇 15개 시리즈 상한 안내 및 실제 객단가 ROAS·컨시어지 클로징 · 고객 대면 금지어 0건) | **로컬 미리보기:** `Ctrl+Shift+V`
+> **기준 버전:** `V10.7` (Stage 6: `LandingBuilder` 브리핑 `V10.7` 비주얼 분리 가드 · 친구톡 500×250 모바일 단독 3요소 vs 캐러셀 파노라마 다이어트 v8.0 템플릿 교체 · 구버전 `"글자 없음"`/`매트 3D` 복사 접미어 제거 · 접힘 드로어 1줄 가이드 수납) | **로컬 미리보기:** `Ctrl+Shift+V`
 > **역할:** 대표님 · Gemini · Antigravity가 **단일 시각 도면** 위에서 시공·검수하는 유일한 현행 설계 기준서(SSOT). (과거 V2.0~V10.5.2 이력은 [`docs/PRD_HISTORY_ARCHIVE.md`](docs/PRD_HISTORY_ARCHIVE.md) 보관)
 
 ## 0. 헌법 — AI 에이전트 4대 시공 판정 게이트 & 비대화 방지 규칙
@@ -278,7 +278,7 @@ sequenceDiagram
 > **구글챗 알림 포맷 규격:** `sanitizeSingleLineGChatMessage_`로 줄바꿈 0건 · URL 0건의 순수 1줄을 강제하며 `claimGChatAlertOnce_`(ScriptProperties `GMT_V1052_GCHAT_DEDUP`)로 중복 발송을 차단한다.
 
 ## 5. [도면 5 & 매핑표] 코드 파일별 역할 · 실측 줄 수 · 모듈 분리 완료 구조 & 비대화 방지 예산
-### 5-1. 현행 핵심 코드 파일 실측 현황 (`V10.6.5`)
+### 5-1. 현행 핵심 코드 파일 실측 현황 (`V10.7`)
 
 | 파일 경로 | 실측 줄 수 | 담당 도면 구역 | 핵심 역할 | 절대 불변 가드 |
 | :--- | :---: | :--- | :--- | :--- |
@@ -288,8 +288,8 @@ sequenceDiagram
 | `modules/ib-hub.js` | **1,334줄** | 도면 2 · 도면 3 | `#stage-welcome` 환영 홈·`#stage-hub` 다계정 격리(`acctScope`)·최신순 정렬·복제·계정 전환 | **`<= 9,500줄`** · 성함 단독매칭 금지 · `sortTsMs` 내림차순 |
 | `modules/ib-interview-v105.js` | **5,566줄** | 도면 2 · 도면 4 | 4대 진입점(`enterV105UnifiedStep1`)·풀폭 1~5단계·15개 시리즈 상한 초과 안내·분기 72h 설계도·무블로킹 멱등 제출 | **`<= 9,500줄`** · 0-LLM 제출 · `clientDraftId` 멱등성 |
 | `modules/ib-partner-review.js` | **8,103줄** | 도면 2 · 도면 4 | `#stage-self-edit` 실물 미러·단일 장면 1:1 카톡 타임머신·알림톡 `#{변수}` 전용 잠금 수정·설계 요약/클로징 객단가 ROAS | **`<= 9,500줄`** · 모든 모듈 로드 후 최하단 부트스트랩 |
-| `engines/RagInterviewEngine.js` | **18,306줄** | 도면 1 · 도면 2 · 도면 3 | RAG 상담 · 동적 연료 · 5탭 빌더 · 15개 시리즈 하드 캡(`enforceMaxSeriesSlots15`) · 알림톡 변수 재조립 · 실제 객단가 ROAS | `window.*` 전역 노출 유지 · 금지어 0건 · 쿼리 `?v=10.5.5` |
-| `LandingBuilder.html` | **19,552줄** | 도면 1 · 도면 2-B · 도면 2(미러) | 대표님 어드민 5탭 조종석 · 탭 4·5 어드민 1:1 2단 UX(슬림 목록+카톡 흐름 보기+공용 편집 모달 `< 1 / N >`·`✓ 복사됨`·파노라마 N분할·`(광고)`/`수신거부` 폰 프리뷰) · 1,000px 랜딩 · `?embed=partner_preview` | 탭 2 `1,000px`(`888px` 본문/최소 `36px` 폰트) · 금지어 0건 · API 키 0건 |
+| `engines/RagInterviewEngine.js` | **18,359줄** | 도면 1 · 도면 2 · 도면 3 | RAG 상담 · 동적 연료 · 5탭 빌더 · 15개 시리즈 하드 캡(`enforceMaxSeriesSlots15`) · 알림톡 변수 재조립 · 실제 객단가 ROAS · v8.0 친구톡/파노라마 프롬프트 템플릿 | `window.*` 전역 노출 유지 · 금지어 0건 · 쿼리 `?v=10.5.5` |
+| `LandingBuilder.html` | **19,583줄** | 도면 1 · 도면 2-B · 도면 2(미러) | 대표님 어드민 5탭 조종석(`V10.7` 브리핑·v8.0 친구톡/파노라마 복사·접힘 1줄 가이드) · 탭 4·5 1:1 2단 UX · 1,000px 랜딩 · `?embed=partner_preview` | 탭 2 `1,000px`(`888px` 본문/최소 `36px` 폰트) · 금지어 0건 · API 키 0건 |
 | `Backend_Proxy.gs` | **13,876줄** | 도면 1 · 도면 3 · 도면 4 | GAS 웹앱 라우터(`doGet`/`doPost`) · 카카오 인증 · Gemini 프록시 · 2탭 시트 · 드라이브 · 1줄 챗 | **백틱(`` ` ``) 0건** · `models/gemini-3.8-flash`(+404 폴백) · 성함 단독매칭 금지 |
 | `Sheet_ControlTower_Magnifier.gs` | **2,867줄** | 도면 1 · 도면 3 · 도면 4 | 시트 메뉴(`🧹 작업중만 보기` / `👁️ 전체 보기`) · 740×660 돋보기 모달 · `onMagnifierSheetEdit` | **백틱(`` ` ``) 0건** · `MAG_`/`mag` 접두사 충돌 방지 · 단독 프로젝트 호환 |
 | `engines/ImageCapturer.js` | **817줄** | 도면 1 · 도면 2(5단계) | 장당 150KB 이미지 압축 · 해상도 고정(`1400/2x`) 캡처 · 전체 ZIP 패키징 | 타 프로젝트 재활용 범용 엔진 유지 |

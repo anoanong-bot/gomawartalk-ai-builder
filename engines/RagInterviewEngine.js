@@ -11331,14 +11331,28 @@
     };
   }
 
+  function v91BuildFriendtalkPromptKoV8(hookCopy, primaryColor) {
+    var colorTxt = (primaryColor && /^#[0-9a-f]{3,8}$/i.test(String(primaryColor).trim()))
+      ? (String(primaryColor).trim() + ' 또는 오프화이트 #F4F6FA')
+      : '브랜드 메인컬러 또는 오프화이트 #F4F6FA';
+    var cleanHook = sanitizeText(hookCopy || '').replace(/[\r\n]+/g, ' ').trim();
+    var hookLabel = cleanHook ? v91TrimChars(cleanHook, 14) : '핵심 혜택 지금 확인';
+    return '모바일 카카오톡 말풍선(500x250px) 초가독성 2:1 가로 광고 배너(800x400). 가로 연결 리본·웨이브·상단 알약 배지·하단 보조 띠 없음. 깔끔한 고대비 단색 배경(' + colorTxt + ') 위 좌측 58%에 세로 높이 60%를 채우는 초대형 굵은 한글 고딕 2줄 카피("' + hookLabel + '", 핵심어 1개 고대비 포인트 컬러 강조) 딱 1덩어리만 배치하고, 우측 42%에 잔글씨 없는 큼직한 단일 핵심 상징 오브제 1개를 세로 75% 크기로 꽉 차게 배치. 가짜 AI 인물 얼굴·깨알 UI 글씨·워터마크 없음.';
+  }
+
+  function v91BuildCarouselPanoramaPromptKoV8(cardCount, topicHint) {
+    var n = Math.max(2, Math.min(6, Number(cardCount) || 3));
+    var hint = sanitizeText(topicHint || '').replace(/[\r\n]+/g, ' ').trim();
+    return '16:9 가로 와이드 ' + n + '연속 연결 파노라마 카드뉴스 배너 1장(조종석 4:3 ' + n + '분할 세이프존: 상단 30%·하단 30% 깨끗한 단색 배경 여백, 정중앙 40% 가로 띠 안에만 배치). 세로 분할선 없이 [좌측 딥 브랜드컬러 → 중앙 오프화이트(#F4F6FA) → 우측 딥 브랜드컬러+골드] 배경 명암 반전과 좌→우 경계를 끊김 없이 관통하는 유선형 컬러 리본 1개로 연결. 작은 알약 배지·하단 보조 띠·깨알 UI 텍스트 없이 각 구간마다 초대형 볼드 한글 2줄 카피(8~12자) 1덩어리와 글씨 없는 대형 단일 상징 오브제 1개만 선명하게 배치. 가짜 AI 인물 얼굴·워터마크 없음.' + (hint ? (' 주제 흐름: ' + hint + '.') : '');
+  }
+
   function v91NormalizeCarouselCard(rawCard, idx, brandName, fallbackPool) {
     var c = (rawCard && typeof rawCard === 'object') ? rawCard : {};
     var poolItem = (Array.isArray(fallbackPool) && fallbackPool.length) ? fallbackPool[idx % fallbackPool.length] : null;
     var imgUrl = c.image_url || c.image || c.image_base64 || (poolItem && poolItem.data_url) || null;
     var headerRaw = sanitizeText(c.header || c.header_20chars || c.title || ((brandName || '맞춤') + ' 핵심 안내 ' + (idx + 1))).replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
     var bodyRaw = sanitizeText(c.body || c.body_180chars || c.desc || '핵심 구성과 실제 사례를 한눈에 확인해 보세요.');
-    var promptKo = sanitizeText(c.prompt_ko || c.imagePrompt || '').trim() ||
-      ((brandName || '브랜드') + ' 카드 ' + (idx + 1) + ' — 밝고 신뢰감 있는 에디토리얼 4:3 장면, 텍스트 없음, 고해상도 실사 톤');
+    var promptKo = '';
 
     var rawBtns = Array.isArray(c.buttons) ? c.buttons : [];
     if (!rawBtns.length && (c.button_8chars || c.button_name)) {
@@ -11368,7 +11382,17 @@
     var title = v94NormalizeSheetVarTokensInText(sanitizeText(rawMsg.title || b.title || (b.variables && b.variables['콘텐츠 제목']) || (brandName + ' 안내')).trim());
     var body = v94NormalizeSheetVarTokensInText(sanitizeText(rawMsg.body || b.body_text_400chars || b.template_body || (b.variables && b.variables['콘텐츠 소개']) || '').trim());
     var imgUrl = rawMsg.image_url !== undefined ? rawMsg.image_url : (b.image_base64 || b.image_url || null);
-    var promptKo = sanitizeText(rawMsg.prompt_ko || (b.image_copy && b.image_copy.headline ? (brandName + ' ' + b.image_copy.headline + ' 고해상도 2:1 가로 비주얼, 텍스트 없음') : '')).trim();
+    var primaryColor = (coreCtx && coreCtx.brand_primary_color) || '';
+    var rawCards = Array.isArray(b.carousel_cards) ? b.carousel_cards : (Array.isArray(b.cards_800x600) ? b.cards_800x600 : []);
+    var rawPanoPrompt = sanitizeText(rawMsg.panorama_prompt_ko || b.panorama_prompt_ko || '').trim();
+    var promptKo = sanitizeText(rawMsg.prompt_ko || '').trim();
+    var panoramaPromptKo = rawPanoPrompt;
+    if (tplType === 'brand_carousel') {
+      panoramaPromptKo = rawPanoPrompt || promptKo || v91BuildCarouselPanoramaPromptKoV8(rawCards.length || 3, brandName + ' ' + title);
+      promptKo = panoramaPromptKo;
+    } else if ((tplType === 'free_friendtalk' || tplType === 'brand_m_type') && !promptKo && (imgUrl || (b.image_copy && b.image_copy.headline))) {
+      promptKo = v91BuildFriendtalkPromptKoV8((b.image_copy && b.image_copy.headline) || title || brandName, primaryColor);
+    }
     var fallbacks = {};
     var srcFb = (rawMsg.sheet_fallbacks && typeof rawMsg.sheet_fallbacks === 'object')
       ? rawMsg.sheet_fallbacks
@@ -11406,7 +11430,6 @@
     var pool = (coreCtx && coreCtx.visual_assets && Array.isArray(coreCtx.visual_assets.carousel_recycle_pool))
       ? coreCtx.visual_assets.carousel_recycle_pool
       : [];
-    var rawCards = Array.isArray(b.carousel_cards) ? b.carousel_cards : (Array.isArray(b.cards_800x600) ? b.cards_800x600 : []);
     var carouselCards = tplType === 'brand_carousel'
       ? rawCards.map(function (card, ci) { return v91NormalizeCarouselCard(card, ci, brandName, pool); })
       : [];
@@ -11427,6 +11450,7 @@
         body: body,
         image_url: imgUrl,
         prompt_ko: promptKo,
+        panorama_prompt_ko: panoramaPromptKo,
         sheet_fallbacks: fallbacks,
         buttons: buttons,
         unsubscribe_footer_btn: !!(rawMsg.unsubscribe_footer_btn || b.unsubscribe_footer_btn)
@@ -11931,6 +11955,7 @@
       },
       image_base64: msg.image_url || null,
       prompt_ko: msg.prompt_ko || '',
+      panorama_prompt_ko: msg.panorama_prompt_ko || '',
       body_text_400chars: msg.body || '',
       buttons: legacyBtns,
       cards_800x600: legacyCards,
@@ -12287,13 +12312,17 @@
               cards = cards.slice(0, 6);
               recordRepair('CAROUSEL_MAX_6_CARDS', brPath + '.carousel_cards', '캐러셀 카드를 최대 6장으로 제한했습니다.');
             }
+            if (!String(msg.panorama_prompt_ko || '').trim()) {
+              var syncedPano = String(msg.prompt_ko || '').trim() || v91BuildCarouselPanoramaPromptKoV8(cards.length, brandName + ' ' + (msg.title || '맞춤 안내'));
+              msg.panorama_prompt_ko = syncedPano;
+              msg.prompt_ko = syncedPano;
+            } else if (!String(msg.prompt_ko || '').trim()) {
+              msg.prompt_ko = msg.panorama_prompt_ko;
+            }
             br.carousel_cards = cards.map(function (card, ci) {
               var cPath = brPath + '.carousel_cards[' + ci + ']';
               card.card_index = ci + 1;
-              if (!card.prompt_ko || !String(card.prompt_ko).trim()) {
-                card.prompt_ko = brandName + ' 캐러셀 카드 ' + (ci + 1) + ' — 고해상도 4:3 밝은 실사 장면, 텍스트 없음';
-                recordRepair('CAROUSEL_PROMPT_KO_FILL', cPath + '.prompt_ko', '비어 있는 카드 prompt_ko를 자동 보충했습니다.');
-              }
+              card.prompt_ko = '';
               // header <= 20자 & 줄바꿈 제거
               var origHeader = String(card.header || '');
               var cleanHeader = v91TrimChars(origHeader.replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim(), 20);
@@ -12535,7 +12564,7 @@
           {
             card_index: 1,
             image_url: poolImg(0),
-            prompt_ko: brandName + ' ' + contextLabel + ' 현장 참여 핵심 요약 4:3 밝은 에디토리얼 실사, 텍스트 없음',
+            prompt_ko: '',
             header: v91TrimChars(contextLabel + ' 핵심 요약', 20),
             body: v91TrimChars(sheetVar + ' 관심 포인트와 ' + offerName + ' 참여 핵심 내용을 한눈에 정리했습니다.', 180),
             buttons: [{ label: '핵심요약', link_type: 'web_link', url: mainUrl, button_actions: act }]
@@ -12543,7 +12572,7 @@
           {
             card_index: 2,
             image_url: poolImg(1),
-            prompt_ko: brandName + ' ' + offerName + ' 현장 안내 및 동선 4:3 자연광 실사, 텍스트 없음',
+            prompt_ko: '',
             header: v91TrimChars(offerName + ' 안내', 20),
             body: v91TrimChars('처음 참여하시는 분도 편하게 함께하실 수 있도록 ' + offerName + ' 상세 일정과 준비 사항을 안내해 드립니다.', 180),
             buttons: [{ label: '참여안내', link_type: 'web_link', url: mainUrl, button_actions: act }]
@@ -12551,7 +12580,7 @@
           {
             card_index: 3,
             image_url: poolImg(2),
-            prompt_ko: brandName + ' 참여자 현장 분위기와 생생한 후기 4:3 자연광 실사, 텍스트 없음',
+            prompt_ko: '',
             header: '참여자 현장 분위기',
             body: v91TrimChars('함께 참여하신 분들의 생생한 현장 후기와 주요 하이라이트를 확인해 보세요.', 180),
             buttons: [{ label: '현장후기', link_type: 'web_link', url: blogUrl, button_actions: act }]
@@ -12559,7 +12588,7 @@
           {
             card_index: 4,
             image_url: poolImg(0),
-            prompt_ko: brandName + ' 지인 공유 및 함께 참여하기 4:3 밝은 커뮤니티 실사, 텍스트 없음',
+            prompt_ko: '',
             header: '지인과 함께 참여하기',
             body: v91TrimChars('주변에 함께하면 좋은 지인·동료에게 이 안내를 공유하고 같이 참여해 보세요.', 180),
             buttons: [{ label: '지인공유', link_type: 'web_link', url: mainUrl, button_actions: act }]
@@ -12570,7 +12599,7 @@
         {
           card_index: 1,
           image_url: poolImg(0),
-          prompt_ko: brandName + ' ' + contextLabel + ' 핵심 요약 4:3 밝은 에디토리얼 실사, 텍스트 없음',
+          prompt_ko: '',
           header: v91TrimChars(contextLabel + ' 핵심 요약', 20),
           body: v91TrimChars(sheetVar + ' 고민 해결을 위한 3가지 핵심 기준과 바로 적용할 실전 포인트를 정리했습니다.', 180),
           buttons: [{ label: '핵심요약', link_type: 'web_link', url: mainUrl, button_actions: act }]
@@ -12578,7 +12607,7 @@
         {
           card_index: 2,
           image_url: poolImg(1),
-          prompt_ko: brandName + ' ' + offerName + ' 구성 소개 4:3 프로페셔널 실사, 텍스트 없음',
+          prompt_ko: '',
           header: v91TrimChars(offerName, 20),
           body: v91TrimChars(offerName + ' (' + offerPrice + ') 핵심 커리큘럼과 1:1 전담 케어 구성을 확인해 보세요.', 180),
           buttons: [{ label: '구성보기', link_type: 'web_link', url: mainUrl, button_actions: act }]
@@ -12586,7 +12615,7 @@
         {
           card_index: 3,
           image_url: poolImg(2),
-          prompt_ko: brandName + ' 실제 고객 성공 사례와 만족 분위기 4:3 자연광 실사, 텍스트 없음',
+          prompt_ko: '',
           header: '실제 고객 해결 사례',
           body: v91TrimChars('비슷한 고민을 가졌던 분들이 ' + brandName + '과 함께 문제를 해결한 실제 변화 기록입니다.', 180),
           buttons: [{ label: '후기확인', link_type: 'web_link', url: blogUrl, button_actions: act }]
@@ -12594,7 +12623,7 @@
         {
           card_index: 4,
           image_url: poolImg(0),
-          prompt_ko: brandName + ' ' + closingLabel + ' 한정 혜택 4:3 모던 스튜디오 실사, 텍스트 없음',
+          prompt_ko: '',
           header: v91TrimChars(closingLabel, 20),
           body: v91TrimChars(closingNote + ' · 지금 신청 시 우선 안내 및 한정 혜택을 함께 받아보실 수 있습니다.', 180),
           buttons: [{ label: '혜택신청', link_type: 'web_link', url: chatUrl, button_actions: act }]
@@ -12806,7 +12835,8 @@
                 title: brandName + ' 72시간 특별 제안',
                 body: '#{이름}님, 어제 라이브에서 확인하신 ' + sheetVar + ' 해결 로드맵과 ' + offerName + ' 72시간 특전을 카드로 정리했습니다.',
                 image_url: poolImg(0),
-                prompt_ko: brandName + ' 72시간 특별 오퍼 캐러셀 대표 비주얼, 텍스트 없음',
+                prompt_ko: v91BuildCarouselPanoramaPromptKoV8(4, brandName + ' 72시간 특별 제안'),
+                panorama_prompt_ko: v91BuildCarouselPanoramaPromptKoV8(4, brandName + ' 72시간 특별 제안'),
                 sheet_fallbacks: v91DeepClone(fbMap),
                 buttons: [],
                 unsubscribe_footer_btn: false
@@ -12860,7 +12890,7 @@
                 title: offerName + ' 마지막 궁금증 1:1 안내',
                 body: '#{이름}님, ' + offerName + ' 내용을 꼼꼼히 살펴봐 주셨네요!\n결정 전 마지막으로 궁금하신 부분이나 ' + (couponAsset ? '전용 쿠폰 혜택 적용' : '진행 일정 조율') + '을 1:1로 도와드릴게요.',
                 image_url: couponAsset ? poolImg(0) : null,
-                prompt_ko: couponAsset ? (brandName + ' 1:1 맞춤 상담 및 전용 혜택 2:1 가로 비주얼, 텍스트 없음') : '',
+                prompt_ko: couponAsset ? v91BuildFriendtalkPromptKoV8(offerName + ' 전용 쿠폰 혜택') : '',
                 sheet_fallbacks: {},
                 buttons: [
                   couponAsset
@@ -12948,7 +12978,7 @@
                 title: offerName + ' 마감 임박 안내',
                 body: '#{이름}님, ' + closingLabel + ' 접수가 곧 종료됩니다. 마케팅 수신동의 고객님께 마지막 신청 링크를 전해드립니다.',
                 image_url: poolImg(0),
-                prompt_ko: brandName + ' 마감 임박 브랜드 M형 2:1 가로형 비주얼, 텍스트 없음',
+                prompt_ko: v91BuildFriendtalkPromptKoV8(offerName + ' 마감 임박 안내'),
                 sheet_fallbacks: {},
                 buttons: [{ label: '지금 신청하기', link_type: 'web_link', url: chatUrl, button_actions: [] }],
                 unsubscribe_footer_btn: true
@@ -13039,7 +13069,8 @@
                 title: offerName + ' 현장 안내 & 지인 공유',
                 body: '#{이름}님, ' + offerName + ' 현장 분위기·상세 안내와 지인과 함께 참여하는 방법을 카드로 정리했습니다.',
                 image_url: poolImg(0),
-                prompt_ko: brandName + ' ' + offerName + ' 현장 참여 및 지인 공유 안내 캐러셀, 텍스트 없음',
+                prompt_ko: v91BuildCarouselPanoramaPromptKoV8(4, brandName + ' ' + offerName + ' 현장 참여·지인 공유'),
+                panorama_prompt_ko: v91BuildCarouselPanoramaPromptKoV8(4, brandName + ' ' + offerName + ' 현장 참여·지인 공유'),
                 sheet_fallbacks: v91DeepClone(fbMap),
                 buttons: [],
                 unsubscribe_footer_btn: false
@@ -13176,7 +13207,12 @@
                 title: offerName + ' 가벼운 첫 시작 혜택',
                 body: '#{이름}님! ' + offerName + ' (' + offerPrice + ')을 부담 없이 시작하실 수 있도록 ' + closingLabel + ' 혜택을 챙겨드렸어요.',
                 image_url: poolImg(0),
-                prompt_ko: brandName + ' ' + offerName + ' 가벼운 첫 구매 혜택 2:1 밝은 라이프스타일 실사, 텍스트 없음',
+                prompt_ko: couponAsset
+                  ? v91BuildFriendtalkPromptKoV8(offerName + ' 첫 시작 혜택')
+                  : v91BuildCarouselPanoramaPromptKoV8(4, brandName + ' ' + offerName + ' 혜택'),
+                panorama_prompt_ko: couponAsset
+                  ? ''
+                  : v91BuildCarouselPanoramaPromptKoV8(4, brandName + ' ' + offerName + ' 혜택'),
                 sheet_fallbacks: v91DeepClone(fbMap),
                 buttons: couponAsset
                   ? [{ label: '혜택 쿠폰 받기', link_type: 'kakao_coupon', url: couponUrl, button_actions: [] }]
@@ -13358,7 +13394,8 @@
                 title: brandName + ' 맞춤 제안 요약',
                 body: '#{이름}님께 딱 맞는 ' + offerName + ' 구성과 실제 후기, 초회 한정 혜택을 카드로 정리해 드립니다.',
                 image_url: poolImg(0),
-                prompt_ko: brandName + ' 1:1 상담 및 맞춤 프로그램 클로징 캐러셀 대표 비주얼, 텍스트 없음',
+                prompt_ko: v91BuildCarouselPanoramaPromptKoV8(4, brandName + ' 1:1 맞춤 제안'),
+                panorama_prompt_ko: v91BuildCarouselPanoramaPromptKoV8(4, brandName + ' 1:1 맞춤 제안'),
                 sheet_fallbacks: v91DeepClone(fbMap),
                 buttons: [],
                 unsubscribe_footer_btn: false
@@ -13507,7 +13544,8 @@
                 title: offerName + ' 참여 요약 & 지인 공유',
                 body: '#{이름}님, ' + offerName + ' 현장 안내와 주변 지인에게 공유할 핵심 카드를 정리해 드립니다.',
                 image_url: poolImg(0),
-                prompt_ko: brandName + ' ' + offerName + ' 참여 및 지인 공유 캐러셀, 텍스트 없음',
+                prompt_ko: v91BuildCarouselPanoramaPromptKoV8(4, brandName + ' ' + offerName + ' 참여·지인 공유'),
+                panorama_prompt_ko: v91BuildCarouselPanoramaPromptKoV8(4, brandName + ' ' + offerName + ' 참여·지인 공유'),
                 sheet_fallbacks: v91DeepClone(fbMap),
                 buttons: [],
                 unsubscribe_footer_btn: true
@@ -13650,7 +13688,7 @@
                     title: offerName + ' 전용 쿠폰 혜택',
                     body: '#{이름}님! ' + offerName + '에 관심을 보여주셔서 감사드리며, 바로 사용 가능한 카톡 전용 할인 쿠폰(' + closingLabel + ')을 보내드립니다.',
                     image_url: poolImg(0),
-                    prompt_ko: brandName + ' ' + offerName + ' 전용 할인 쿠폰 2:1 가로형 실사 배너, 텍스트 없음',
+                    prompt_ko: v91BuildFriendtalkPromptKoV8(offerName + ' 전용 할인 쿠폰'),
                     sheet_fallbacks: {},
                     buttons: [{ label: '카톡 쿠폰 받기', link_type: 'kakao_coupon', url: couponUrl, button_actions: [] }],
                     unsubscribe_footer_btn: false
@@ -13670,7 +13708,8 @@
                     title: offerName + ' 핵심 구성·혜택',
                     body: '#{이름}님을 위한 ' + offerName + ' 구성과 ' + closingLabel + ' 안내를 카드로 정리했습니다.',
                     image_url: poolImg(0),
-                    prompt_ko: brandName + ' ' + offerName + ' 직결 판매 캐러셀 대표 비주얼, 텍스트 없음',
+                    prompt_ko: v91BuildCarouselPanoramaPromptKoV8(4, brandName + ' ' + offerName + ' 핵심 구성·혜택'),
+                    panorama_prompt_ko: v91BuildCarouselPanoramaPromptKoV8(4, brandName + ' ' + offerName + ' 핵심 구성·혜택'),
                     sheet_fallbacks: v91DeepClone(fbMap),
                     buttons: [],
                     unsubscribe_footer_btn: false
@@ -13808,7 +13847,7 @@
               title: brandName + ' 재방문·지인 소개 쿠폰',
               body: '#{이름}님! ' + brandName + ' 단골 고객님께만 드리는 재이용 및 지인 소개 할인 쿠폰(' + closingLabel + ')을 준비했습니다.\n가족·지인분께 공유해 주셔도 함께 혜택을 받으실 수 있어요!',
               image_url: poolImg(0),
-              prompt_ko: brandName + ' 단골 재방문 및 지인 소개 감사 쿠폰 2:1 가로형 밝은 실사 이미지, 텍스트 없음',
+              prompt_ko: v91BuildFriendtalkPromptKoV8(brandName + ' 재방문 감사 쿠폰'),
               sheet_fallbacks: {},
               buttons: [{
                 label: couponAsset ? '카톡 쿠폰 받기' : '소개 혜택 확인',
@@ -14412,7 +14451,7 @@
     var sys = [
       '당신은 고마워톡 뒷단 고전환 메시지 시리즈 클로징 전략가(Engine 2)입니다.',
       '반드시 JSON 객체만 출력하고, 금지어(' + TOSS_BANNED_LIT + ')를 절대 쓰지 마세요.',
-      '이미지를 직접 생성하지 말고, 각 카드/메시지의 나노 바나나 한글 장면 프롬프트(prompt_ko)만 정교하게 작성하세요.',
+      '이미지를 직접 생성하지 말고, 자유작성 친구톡(free_friendtalk)은 모바일 500x250 3요소 임팩트 공식으로 message.prompt_ko를, 브랜드 캐러셀(brand_carousel)은 carousel_cards[i].prompt_ko를 빈 문자열("")로 비우고 message.panorama_prompt_ko(및 호환용 prompt_ko) 1개만 정교하게 작성하세요.',
       '필수 규격:',
       '- admin_tab4_interval.slots[0]은 반드시 신청 직후(timing_base:"after_apply", delay_type:"immediate", label:"바로 즉시") 통합',
       '- admin_tab4_interval.slots[1..N]은 바로 앞 메시지로부터(timing_base:"after_prev_slot", days_after:1..30, send_time:"HH:mm")',
@@ -16530,7 +16569,7 @@
         {
           card_index: 1,
           image_url: poolImg(0),
-          prompt_ko: b.brandName + ' 핵심 인사이트 요약 4:3 밝은 에디토리얼 실사, 텍스트 없음',
+          prompt_ko: '',
           header: v91TrimChars(b.brandName + ' 핵심 요약', 20),
           body: v91TrimChars(sheetVar + ' 관점에서 가장 먼저 확인해야 할 핵심 기준과 포인트를 정리했습니다.', 180),
           buttons: [{ label: '핵심요약', link_type: 'web_link', url: mainUrl, button_actions: [{ target: 'tag', mode: 'attach', tag_name: hotLeadTag }] }]
@@ -16538,7 +16577,7 @@
         {
           card_index: 2,
           image_url: poolImg(1),
-          prompt_ko: b.brandName + ' 실제 변화 사례와 비교 장면 4:3 자연광 실사, 텍스트 없음',
+          prompt_ko: '',
           header: '실제 변화 사례 비교',
           body: v91TrimChars(baseHook || (b.brandName + '과 함께 문제를 해결한 실제 사례와 변화 데이터를 확인해 보세요.'), 180),
           buttons: [{ label: '사례보기', link_type: 'web_link', url: blogUrl, button_actions: [{ target: 'tag', mode: 'attach', tag_name: hotLeadTag }] }]
@@ -16546,7 +16585,7 @@
         {
           card_index: 3,
           image_url: poolImg(2),
-          prompt_ko: b.brandName + ' ' + b.offerName + ' 맞춤 구성 안내 4:3 모던 스튜디오 실사, 텍스트 없음',
+          prompt_ko: '',
           header: v91TrimChars(b.offerName, 20),
           body: v91TrimChars(b.offerName + (b.priceBand ? (' (' + b.priceBand + ')') : '') + ' 핵심 구성과 1:1 안내 절차를 지금 확인해 보세요.', 180),
           buttons: [{ label: '자세히보기', link_type: 'web_link', url: chatUrl, button_actions: [{ target: 'tag', mode: 'attach', tag_name: hotLeadTag }] }]
@@ -16606,7 +16645,12 @@
             title: v91TrimChars(b.brandName + ' 자가진단 맞춤 분기 안내', 30),
             body: '#{이름}님, ' + sheetVar + ' 유형을 위해 준비한 1분 자가진단 체크포인트입니다.\n' + (mx.hook_preview || hook),
             image_url: null,
-            prompt_ko: b.brandName + ' 자가진단 체크리스트 맞춤 안내 2:1 가로 비주얼, 텍스트 없음',
+            prompt_ko: ch === 'brand_carousel'
+              ? v91BuildCarouselPanoramaPromptKoV8(3, b.brandName + ' 자가진단 맞춤 안내')
+              : v91BuildFriendtalkPromptKoV8(b.brandName + ' 자가진단 체크'),
+            panorama_prompt_ko: ch === 'brand_carousel'
+              ? v91BuildCarouselPanoramaPromptKoV8(3, b.brandName + ' 자가진단 맞춤 안내')
+              : '',
             sheet_fallbacks: v91DeepClone(fbMap),
             buttons: [{
               label: '자가진단 확인',
@@ -16642,7 +16686,12 @@
             title: v91TrimChars(b.brandName + ' ' + stepObj.timing_label + ' 고관심 안내', 30),
             body: '#{이름}님, ' + sheetVar + '에 높은 관심을 보여주셔서 핵심 내용을 먼저 전해드립니다.\n' + hook,
             image_url: null,
-            prompt_ko: b.brandName + ' 고관심 고객 맞춤 안내 2:1 가로 비주얼, 텍스트 없음',
+            prompt_ko: ch === 'brand_carousel'
+              ? v91BuildCarouselPanoramaPromptKoV8(3, b.brandName + ' 고관심 맞춤 안내')
+              : v91BuildFriendtalkPromptKoV8(b.brandName + ' 고관심 핵심 안내'),
+            panorama_prompt_ko: ch === 'brand_carousel'
+              ? v91BuildCarouselPanoramaPromptKoV8(3, b.brandName + ' 고관심 맞춤 안내')
+              : '',
             sheet_fallbacks: v91DeepClone(fbMap),
             buttons: [{
               label: ch === 'brand_carousel' ? '자세히보기' : '맞춤 안내 확인',
@@ -16705,7 +16754,12 @@
             title: v91TrimChars(b.brandName + ' ' + stepObj.timing_label + ' 핵심 안내', 30),
             body: '#{이름}님, ' + sheetVar + ' 고민 해결을 위한 ' + b.brandName + ' 핵심 안내입니다.\n' + hook,
             image_url: null,
-            prompt_ko: b.brandName + ' ' + stepObj.timing_label + ' 에디토리얼 2:1 가로 비주얼, 텍스트 없음',
+            prompt_ko: ch === 'brand_carousel'
+              ? v91BuildCarouselPanoramaPromptKoV8(3, b.brandName + ' ' + stepObj.timing_label + ' 핵심 안내')
+              : v91BuildFriendtalkPromptKoV8(b.brandName + ' ' + stepObj.timing_label),
+            panorama_prompt_ko: ch === 'brand_carousel'
+              ? v91BuildCarouselPanoramaPromptKoV8(3, b.brandName + ' ' + stepObj.timing_label + ' 핵심 안내')
+              : '',
             sheet_fallbacks: v91DeepClone(fbMap),
             buttons: [{
               label: ch === 'brand_carousel' ? '핵심보기' : '내용 확인하기',

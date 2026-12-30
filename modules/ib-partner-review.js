@@ -2577,69 +2577,216 @@ function formatFriendlyBranchTabLabel(br, bi) {
   return bi === 0 ? '👆 링크 눌러본 분' : '👀 아직 못 본 분';
 }
 
-let IB_ROAS_ANIM_RAF = 0;
+const ROAS_SIM_LOC_STATE = {};
 
-function animateRoasBarsAndCounters(rootEl) {
+function getOrInitRoasSimState(locKey, metrics, forceReset) {
+  const key = String(locKey || 'drawer');
+  const defaultMode = (metrics && metrics.recurrenceMode === 'one_time') ? 'one_time' : 'evergreen';
+  if (forceReset || !ROAS_SIM_LOC_STATE[key]) {
+    const spec = getPartnerRoasModeSpec(defaultMode);
+    ROAS_SIM_LOC_STATE[key] = {
+      mode: defaultMode,
+      applicantCount: spec.defaultApplicant,
+      convertedCount: spec.defaultConverted,
+      conversionRatio: spec.defaultConverted / spec.defaultApplicant
+    };
+  }
+  return ROAS_SIM_LOC_STATE[key];
+}
+
+function clearRoasHudTimers(rootEl) {
   if (!rootEl) return;
-  if (IB_ROAS_ANIM_RAF && typeof cancelAnimationFrame === 'function') {
-    try { cancelAnimationFrame(IB_ROAS_ANIM_RAF); } catch (e) {}
-    IB_ROAS_ANIM_RAF = 0;
+  if (rootEl._roasHudTimer) {
+    try { clearTimeout(rootEl._roasHudTimer); } catch (e) {}
+    rootEl._roasHudTimer = 0;
   }
-  const towers = $$('[data-roas-tower="1"]', rootEl);
-  const curves = $$('[data-roas-curve="1"]', rootEl);
-  towers.forEach(t => {
-    t.style.height = '0%';
-  });
-  curves.forEach(c => {
-    c.classList.remove('is-drawn');
-  });
-  const triggerGrow = () => {
-    towers.forEach(t => {
-      t.style.height = t.dataset.targetHeight || '0%';
-    });
-    curves.forEach(c => {
-      c.classList.add('is-drawn');
-    });
+  if (rootEl._roasHudRaf && typeof cancelAnimationFrame === 'function') {
+    try { cancelAnimationFrame(rootEl._roasHudRaf); } catch (e) {}
+    rootEl._roasHudRaf = 0;
+  }
+}
+
+function recedeRoasGlassHud(rootEl) {
+  if (!rootEl) return;
+  clearRoasHudTimers(rootEl);
+  const hudEl = rootEl.querySelector('[data-roas-glass-hud="1"]');
+  if (hudEl) {
+    hudEl.classList.remove('is-popping');
+    hudEl.classList.add('is-receded');
+  }
+}
+
+function scheduleRoasGlassHudPop(rootEl, sim, delayMs) {
+  if (!rootEl || !sim || !sim.hud) return;
+  clearRoasHudTimers(rootEl);
+  const hudEl = rootEl.querySelector('[data-roas-glass-hud="1"]');
+  if (!hudEl) return;
+  const runPop = () => {
+    rootEl._roasHudTimer = 0;
+    if (rootEl._roasDragging) return;
+    const h = sim.hud;
+    hudEl.classList.remove('is-blue', 'is-slate', 'is-emerald', 'is-receded', 'is-popping');
+    hudEl.classList.add('is-' + h.tone);
+    hudEl.setAttribute('data-hud-mode', h.mode);
+    const eyeEl = hudEl.querySelector('[data-roas-hud-eyebrow="1"]');
+    const mainEl = hudEl.querySelector('[data-roas-hud-main="1"]');
+    if (eyeEl) eyeEl.textContent = h.eyebrow;
+    void hudEl.offsetWidth;
+    hudEl.classList.add('is-popping');
+
+    if (!mainEl) return;
+    if (typeof requestAnimationFrame !== 'function' || window.__GMT_FAST_CHAT || h.mode === 'breakeven') {
+      mainEl.textContent = h.mainText;
+      return;
+    }
+    const startTs = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+    const duration = 240;
+    const tick = now => {
+      if (rootEl._roasDragging) {
+        rootEl._roasHudRaf = 0;
+        return;
+      }
+      const cur = (typeof now === 'number') ? now : ((typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now());
+      const p = Math.min(1, Math.max(0, (cur - startTs) / duration));
+      const eased = 1 - Math.pow(1 - p, 3);
+      if (p >= 1) {
+        mainEl.textContent = h.mainText;
+        rootEl._roasHudRaf = 0;
+        return;
+      }
+      const factor = 0.45 + 0.55 * eased;
+      if (h.mode === 'profit') {
+        const curPct = Math.max(1, Math.round(h.returnPct * factor));
+        const curMult = h.multiple * factor;
+        const r1 = Math.round(curMult * 10) / 10;
+        const mLbl = r1 >= 10 ? (Math.round(curMult).toLocaleString('ko-KR') + '배') : (r1.toFixed(1) + '배');
+        mainEl.textContent = curPct.toLocaleString('ko-KR') + '% (' + mLbl + ')';
+      } else if (h.mode === 'free') {
+        const curSave = Math.max(0, Math.round(h.savePct * factor));
+        mainEl.textContent = '멤버십 시 발송비 ' + curSave + '% 절감';
+      } else {
+        mainEl.textContent = h.mainText;
+      }
+      rootEl._roasHudRaf = requestAnimationFrame(tick);
+    };
+    rootEl._roasHudRaf = requestAnimationFrame(tick);
   };
-  if (typeof requestAnimationFrame === 'function' && !window.__GMT_FAST_CHAT) {
-    requestAnimationFrame(() => requestAnimationFrame(triggerGrow));
+  const wait = Math.max(0, Number(delayMs) || 0);
+  if (wait === 0) {
+    runPop();
   } else {
-    triggerGrow();
+    rootEl._roasHudTimer = setTimeout(runPop, wait);
+  }
+}
+
+function applyRoasSimulationToDom(rootEl, sim, opts) {
+  if (!rootEl || !sim) return;
+  const o = opts || {};
+  const dashEl = rootEl.querySelector('.ib-roas-dash') || rootEl;
+  dashEl.setAttribute('data-roas-recurrence-mode', sim.mode);
+  dashEl.setAttribute('data-roas-ticket-price', String(sim.unitPriceKrw));
+  dashEl.setAttribute('data-roas-applicant-count', String(sim.applicantCount));
+  dashEl.setAttribute('data-roas-converted-count', String(sim.convertedCount));
+
+  $$('[data-roas-mode-btn]', rootEl).forEach(btn => {
+    const on = btn.dataset.roasModeBtn === sim.mode;
+    btn.classList.toggle('is-active', on);
+    btn.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+
+  const leftPct = (Math.round(sim.leftRatio * 1000) / 10) + '%';
+  const rightPct = (Math.round(sim.rightRatio * 1000) / 10) + '%';
+
+  const lFill = rootEl.querySelector('[data-roas-fill="left"]');
+  const lThumb = rootEl.querySelector('[data-roas-thumb="left"]');
+  const lTrack = rootEl.querySelector('[data-roas-track="left"]');
+  if (lFill) lFill.style.height = leftPct;
+  if (lThumb) lThumb.style.bottom = leftPct;
+  if (lTrack) {
+    lTrack.setAttribute('aria-valuemax', String(sim.leftTrackMax));
+    lTrack.setAttribute('aria-valuenow', String(sim.applicantCount));
   }
 
-  const counters = $$('[data-countup-target]', rootEl);
-  if (!counters.length) return;
-  const targets = counters.map(el => ({
-    el,
-    target: Math.max(0, Number(el.dataset.countupTarget) || 0),
-    dec: Number(el.dataset.countupDecimal) || 0,
-    suffix: String(el.dataset.countupSuffix || '')
-  }));
-  if (typeof requestAnimationFrame !== 'function' || window.__GMT_FAST_CHAT) {
-    targets.forEach(t => {
-      const v = t.dec > 0 ? (Math.round(t.target * 10) / 10) : Math.round(t.target);
-      t.el.textContent = v.toLocaleString() + t.suffix;
-    });
-    return;
+  const rFill = rootEl.querySelector('[data-roas-fill="right"]');
+  const rThumb = rootEl.querySelector('[data-roas-thumb="right"]');
+  const rTrack = rootEl.querySelector('[data-roas-track="right"]');
+  if (rFill) rFill.style.height = rightPct;
+  if (rThumb) rThumb.style.bottom = rightPct;
+  if (rTrack) {
+    rTrack.setAttribute('aria-valuemax', String(sim.rightTrackMax));
+    rTrack.setAttribute('aria-valuenow', String(sim.convertedCount));
   }
-  const startTs = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
-  const duration = 700;
-  const tick = now => {
-    const cur = (typeof now === 'number') ? now : ((typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now());
-    const p = Math.min(1, Math.max(0, (cur - startTs) / duration));
-    const eased = 1 - Math.pow(1 - p, 3);
-    targets.forEach(t => {
-      const raw = t.target * eased;
-      const val = t.dec > 0 ? (Math.round(raw * 10) / 10) : Math.round(raw);
-      t.el.textContent = val.toLocaleString() + t.suffix;
-    });
-    if (p < 1) {
-      IB_ROAS_ANIM_RAF = requestAnimationFrame(tick);
-    } else {
-      IB_ROAS_ANIM_RAF = 0;
+
+  const lAppLbl = rootEl.querySelector('[data-roas-applicant-label="1"]');
+  if (lAppLbl) lAppLbl.textContent = sim.applicantBadgeText;
+  const rConvLbl = rootEl.querySelector('[data-roas-converted-label="1"]');
+  if (rConvLbl) rConvLbl.textContent = sim.convertedBadgeText;
+
+  const lPop = rootEl.querySelector('[data-roas-pop-editor="left"]');
+  const lPopInp = rootEl.querySelector('[data-roas-pop-inp="left"]');
+  if (lPop && lPop.hidden && lPopInp) lPopInp.value = String(sim.applicantCount);
+  const rPop = rootEl.querySelector('[data-roas-pop-editor="right"]');
+  const rPopInp = rootEl.querySelector('[data-roas-pop-inp="right"]');
+  if (rPop && rPop.hidden && rPopInp) rPopInp.value = String(sim.convertedCount);
+
+  const lBar = rootEl.querySelector('[data-roas-left-bar="1"]');
+  const lVal = rootEl.querySelector('[data-roas-left-val="1"]');
+  const lLbl = rootEl.querySelector('[data-roas-left-lbl="1"]');
+  if (lBar) {
+    lBar.style.height = sim.leftBar.heightPx + 'px';
+    lBar.className = 'ib-roas-bar is-' + sim.leftBar.tone;
+  }
+  if (lVal) lVal.textContent = sim.leftBar.valueText;
+  if (lLbl) lLbl.textContent = sim.leftBar.label;
+
+  const rBar = rootEl.querySelector('[data-roas-right-bar="1"]');
+  const rVal = rootEl.querySelector('[data-roas-right-val="1"]');
+  const rLbl = rootEl.querySelector('[data-roas-right-lbl="1"]');
+  if (rBar) {
+    rBar.style.height = sim.rightBar.heightPx + 'px';
+    rBar.className = 'ib-roas-bar is-' + sim.rightBar.tone;
+  }
+  if (rVal) {
+    rVal.textContent = sim.rightBar.valueText;
+    rVal.className = 'ib-roas-bar-val is-' + sim.rightBar.tone;
+  }
+  if (rLbl) rLbl.textContent = sim.rightBar.label;
+
+  const arcEl = rootEl.querySelector('[data-roas-arc="1"]');
+  if (arcEl) arcEl.setAttribute('d', sim.arcPathD);
+
+  if (o.rebuildLeftTicks) {
+    const lTicksWrap = rootEl.querySelector('[data-roas-ticks="left"]');
+    if (lTicksWrap) {
+      lTicksWrap.innerHTML = sim.leftTicks.map(tk =>
+        '<button type="button" class="ib-roas-tick-btn" data-roas-tick-side="left" data-roas-tick-val="' + tk.val + '" style="bottom:' + (Math.round(tk.ratio * 1000) / 10) + '%">' + esc(tk.label) + '</button>'
+      ).join('');
     }
-  };
-  IB_ROAS_ANIM_RAF = requestAnimationFrame(tick);
+  }
+  if (o.rebuildRightTicks) {
+    const rTicksWrap = rootEl.querySelector('[data-roas-ticks="right"]');
+    if (rTicksWrap) {
+      rTicksWrap.innerHTML = sim.rightTicks.map(tk =>
+        '<button type="button" class="ib-roas-tick-btn" data-roas-tick-side="right" data-roas-tick-val="' + tk.val + '" style="bottom:' + (Math.round(tk.ratio * 1000) / 10) + '%">' + esc(tk.label) + '</button>'
+      ).join('');
+    }
+  }
+
+  if (!o.skipHudText) {
+    const hudEl = rootEl.querySelector('[data-roas-glass-hud="1"]');
+    if (hudEl) {
+      hudEl.classList.remove('is-blue', 'is-slate', 'is-emerald');
+      hudEl.classList.add('is-' + sim.hud.tone);
+      hudEl.setAttribute('data-hud-mode', sim.hud.mode);
+      const eyeEl = hudEl.querySelector('[data-roas-hud-eyebrow="1"]');
+      const mainEl = hudEl.querySelector('[data-roas-hud-main="1"]');
+      if (eyeEl) eyeEl.textContent = sim.hud.eyebrow;
+      if (mainEl) mainEl.textContent = sim.hud.mainText;
+    }
+  }
+
+  const hintEl = rootEl.querySelector('[data-roas-rate-hint="1"]');
+  if (hintEl) hintEl.textContent = sim.unitRateHint;
 }
 
 function setSeriesViewMode(modeKey) {
@@ -2654,9 +2801,10 @@ function setSeriesViewMode(modeKey) {
   return modeKey === 'all' ? 'all' : 'simulation';
 }
 
-function refreshPartnerDrawerRoasCard(runAnim) {
+function refreshPartnerDrawerRoasCard(runAnim, extraOpts) {
   const roasHost = $('#ib-summary-roas-host');
   if (!roasHost || typeof buildSimRoasMembershipCardHtml !== 'function') return false;
+  const ex = extraOpts || {};
   const live = buildLivePartnerPreviewCampaign() || {};
   const coreCtx = live.campaign_core_context || (live.meta && live.meta.campaign_core_context) || {};
   const unified = (Engine && typeof Engine.buildUnifiedSeriesTimeline === 'function')
@@ -2666,26 +2814,40 @@ function refreshPartnerDrawerRoasCard(runAnim) {
   const evaluated = (Engine && typeof Engine.evaluateTimelineForPersonaPath === 'function')
     ? Engine.evaluateTimelineForPersonaPath(unified, activePath)
     : unified;
-  roasHost.innerHTML = buildSimRoasMembershipCardHtml(live, coreCtx, { isPrimaryId: true, location: 'drawer', activeSlots: evaluated, showCloseBtn: true });
+  const metrics = computeActiveSlotsRoasMetrics(live, coreCtx, evaluated, ST);
+  const simState = getOrInitRoasSimState('drawer', metrics, !!ex.resetState);
+
+  roasHost.innerHTML = buildSimRoasMembershipCardHtml(live, coreCtx, {
+    isPrimaryId: true,
+    location: 'drawer',
+    activeSlots: evaluated,
+    showCloseBtn: true,
+    simState
+  });
   const closeBtn = roasHost.querySelector('#btn-ib-summary-drawer-close');
   if (closeBtn) closeBtn.onclick = () => toggleSeriesSummaryDrawer(false);
-  bindSimRoasPriceInputs(roasHost, live, coreCtx, (_, focusedId, optsCb) => {
-    refreshPartnerDrawerRoasCard(!(optsCb && optsCb.skipAnim));
+
+  bindSimRoasInteractiveController(roasHost, live, coreCtx, evaluated, (_, focusedId, optsCb) => {
+    refreshPartnerDrawerRoasCard(!(optsCb && optsCb.skipAnim), {
+      resetState: false,
+      popDelayMs: (optsCb && typeof optsCb.popDelayMs === 'number') ? optsCb.popDelayMs : 90
+    });
     const restored = focusedId ? document.getElementById(focusedId) : null;
     if (restored && typeof restored.focus === 'function') {
       restored.focus();
       try { restored.select(); } catch (e) {}
     }
+  }, {
+    runInitialPop: Boolean(runAnim || PE_SIM_STATE.summaryDrawerOpen),
+    popDelayMs: (typeof ex.popDelayMs === 'number') ? ex.popDelayMs : 380
   });
+
   $$('[data-open-membership-modal]', roasHost).forEach(btn => {
     btn.onclick = () => {
       toggleSeriesSummaryDrawer(false);
       handlePartnerSmartCtaClick();
     };
   });
-  if (runAnim || PE_SIM_STATE.summaryDrawerOpen) {
-    animateRoasBarsAndCounters(roasHost);
-  }
   return true;
 }
 
@@ -2712,7 +2874,9 @@ function toggleSeriesSummaryDrawer(forceOpen) {
     allBtn.setAttribute('aria-pressed', 'false');
   }
   if (next) {
-    refreshPartnerDrawerRoasCard(true);
+    refreshPartnerDrawerRoasCard(true, { resetState: true, popDelayMs: 380 });
+  } else {
+    clearRoasHudTimers($('#ib-summary-roas-host'));
   }
   return next;
 }
@@ -4017,10 +4181,62 @@ function saveSeriesSlotEditor(directPatch) {
   return res;
 }
 
-function bindSimRoasPriceInputs(rootEl, campaign, coreCtx, rerenderFn) {
+function bindSimRoasInteractiveController(rootEl, campaign, coreCtx, activeSlots, rerenderFn, opts) {
   if (!rootEl) return;
+  const o = opts || {};
   const dashEl = rootEl.querySelector('.ib-roas-dash') || rootEl;
   const locKey = (dashEl && dashEl.dataset && dashEl.dataset.roasCardLoc) || 'drawer';
+  const metrics = computeActiveSlotsRoasMetrics(campaign, coreCtx, activeSlots, ST);
+  const locState = getOrInitRoasSimState(locKey, metrics, false);
+  const cockpitEl = rootEl.querySelector('[data-roas-cockpit="1"]');
+
+  const recomputeAndPaint = (paintOpts) => {
+    const sim = computeRoasThrottleSimulation(metrics, locState);
+    applyRoasSimulationToDom(rootEl, sim, paintOpts);
+    if (paintOpts && (paintOpts.rebuildLeftTicks || paintOpts.rebuildRightTicks)) {
+      bindTickButtons();
+    }
+    return sim;
+  };
+
+  const applyApplicantValue = (rawNum, triggerPopDelay) => {
+    const nextApp = Math.max(1, Math.min(1000000, Math.round(Number(rawNum) || 1)));
+    locState.applicantCount = nextApp;
+    locState.convertedCount = Math.max(1, Math.min(nextApp, Math.round(nextApp * (locState.conversionRatio || 0.03))));
+    const sim = recomputeAndPaint({ rebuildRightTicks: true, skipHudText: rootEl._roasDragging });
+    if (typeof triggerPopDelay === 'number') {
+      scheduleRoasGlassHudPop(rootEl, sim, triggerPopDelay);
+    }
+    return sim;
+  };
+
+  const applyConvertedValue = (rawNum, triggerPopDelay) => {
+    const nextConv = Math.max(1, Math.min(locState.applicantCount, Math.round(Number(rawNum) || 1)));
+    locState.convertedCount = nextConv;
+    locState.conversionRatio = nextConv / Math.max(1, locState.applicantCount);
+    const sim = recomputeAndPaint({ skipHudText: rootEl._roasDragging });
+    if (typeof triggerPopDelay === 'number') {
+      scheduleRoasGlassHudPop(rootEl, sim, triggerPopDelay);
+    }
+    return sim;
+  };
+
+  // 1) [1회 모집 | 1년 상시] 모드 전환 세그먼트 알약
+  $$('[data-roas-mode-btn]', rootEl).forEach(btn => {
+    btn.onclick = () => {
+      const nextMode = btn.dataset.roasModeBtn === 'evergreen' ? 'evergreen' : 'one_time';
+      if (locState.mode === nextMode) return;
+      const spec = getPartnerRoasModeSpec(nextMode);
+      locState.mode = nextMode;
+      locState.applicantCount = spec.defaultApplicant;
+      locState.convertedCount = spec.defaultConverted;
+      locState.conversionRatio = spec.defaultConverted / spec.defaultApplicant;
+      const sim = recomputeAndPaint({ rebuildLeftTicks: true, rebuildRightTicks: true });
+      scheduleRoasGlassHudPop(rootEl, sim, 80);
+    };
+  });
+
+  // 2) [객단가 ✎] 인라인 보정 알약
   const applyNewPrice = (numVal) => {
     const clamped = Math.max(0, Math.min(999999999, Math.round(Number(numVal) || 0)));
     if (!ST.selfEdit) ST.selfEdit = {};
@@ -4036,7 +4252,7 @@ function bindSimRoasPriceInputs(rootEl, campaign, coreCtx, rerenderFn) {
       campaign.campaign_core_context.core_offer.actual_ticket_price_krw = clamped;
     }
     if (typeof rerenderFn === 'function') {
-      rerenderFn(clamped, '');
+      rerenderFn(clamped, '', { popDelayMs: 90 });
     }
   };
   $$('[data-roas-price-edit-toggle="1"]', rootEl).forEach(btn => {
@@ -4069,9 +4285,7 @@ function bindSimRoasPriceInputs(rootEl, campaign, coreCtx, rerenderFn) {
     }
     applyNewPrice(numVal);
   };
-  if (applyBtn) {
-    applyBtn.onclick = () => commitFromInput();
-  }
+  if (applyBtn) applyBtn.onclick = () => commitFromInput();
   if (inp) {
     inp.onkeydown = e => {
       if (e && e.key === 'Enter') {
@@ -4082,6 +4296,138 @@ function bindSimRoasPriceInputs(rootEl, campaign, coreCtx, rerenderFn) {
         if (typeof rerenderFn === 'function') rerenderFn(null, '', { skipAnim: true });
       }
     };
+  }
+
+  // 3) 좌·우 숫자 배지 탭 ➔ 대모수(1만~10만+)·전환 인원 인라인 직접 입력
+  const closeAllPopEditors = () => {
+    $$('[data-roas-pop-editor]', rootEl).forEach(el => { el.hidden = true; });
+  };
+  ['left', 'right'].forEach(side => {
+    const toggleBtn = rootEl.querySelector('[data-roas-val-edit="' + side + '"]');
+    const popEl = rootEl.querySelector('[data-roas-pop-editor="' + side + '"]');
+    const popInp = rootEl.querySelector('[data-roas-pop-inp="' + side + '"]');
+    const popApply = rootEl.querySelector('[data-roas-pop-apply="' + side + '"]');
+    if (!toggleBtn || !popEl || !popInp) return;
+
+    const commitPop = () => {
+      const digits = String(popInp.value || '').replace(/[^\d]/g, '');
+      const parsed = digits ? parseInt(digits, 10) : 0;
+      popEl.hidden = true;
+      if (parsed >= 1) {
+        if (side === 'left') applyApplicantValue(parsed, 80);
+        else applyConvertedValue(parsed, 80);
+      }
+    };
+    toggleBtn.onclick = e => {
+      if (e && e.stopPropagation) e.stopPropagation();
+      const willOpen = popEl.hidden;
+      closeAllPopEditors();
+      if (willOpen) {
+        popInp.value = String(side === 'left' ? locState.applicantCount : locState.convertedCount);
+        popEl.hidden = false;
+        popInp.focus();
+        try { popInp.select(); } catch (err) {}
+      }
+    };
+    if (popApply) popApply.onclick = () => commitPop();
+    popInp.onkeydown = e => {
+      if (e && e.key === 'Enter') {
+        if (e.preventDefault) e.preventDefault();
+        commitPop();
+      } else if (e && e.key === 'Escape') {
+        popEl.hidden = true;
+      }
+    };
+  });
+
+  // 4) 눈금 라벨 탭 점프
+  function bindTickButtons() {
+    $$('[data-roas-tick-side]', rootEl).forEach(btn => {
+      btn.onclick = e => {
+        if (e && e.stopPropagation) e.stopPropagation();
+        closeAllPopEditors();
+        const side = btn.dataset.roasTickSide;
+        const val = Number(btn.dataset.roasTickVal) || 1;
+        if (side === 'left') applyApplicantValue(val, 90);
+        else applyConvertedValue(val, 90);
+      };
+    });
+  }
+  bindTickButtons();
+
+  // 5) 양쪽 세로 스로틀 게이지 60fps PointerEvents 드래그 & 트랙 탭 점프
+  ['left', 'right'].forEach(side => {
+    const trackEl = rootEl.querySelector('[data-roas-track="' + side + '"]');
+    if (!trackEl) return;
+    let activePointerId = null;
+
+    const updateByClientY = (clientY) => {
+      const rect = trackEl.getBoundingClientRect();
+      const h = Math.max(1, rect.height || ROAS_GAUGE_TRACK_HEIGHT_PX);
+      const ratio = Math.max(0, Math.min(1, 1 - ((clientY - rect.top) / h)));
+      if (side === 'left') {
+        const nextApp = roasRatioToApplicant(ratio, locState.mode);
+        applyApplicantValue(nextApp);
+      } else {
+        const nextConv = roasRatioToConverted(ratio, locState.applicantCount);
+        applyConvertedValue(nextConv);
+      }
+    };
+
+    const finishDrag = (e) => {
+      if (activePointerId === null) return;
+      if (e && typeof e.pointerId === 'number' && e.pointerId !== activePointerId) return;
+      const pid = activePointerId;
+      activePointerId = null;
+      rootEl._roasDragging = false;
+      if (cockpitEl) cockpitEl.classList.remove('is-dragging');
+      trackEl.classList.remove('is-dragging');
+      try { if (trackEl.releasePointerCapture) trackEl.releasePointerCapture(pid); } catch (err) {}
+      const finalSim = computeRoasThrottleSimulation(metrics, locState);
+      scheduleRoasGlassHudPop(rootEl, finalSim, 110);
+    };
+
+    trackEl.onpointerdown = e => {
+      if (!e) return;
+      if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+      closeAllPopEditors();
+      if (e.preventDefault) e.preventDefault();
+      activePointerId = (typeof e.pointerId === 'number') ? e.pointerId : 1;
+      rootEl._roasDragging = true;
+      if (cockpitEl) cockpitEl.classList.add('is-dragging');
+      trackEl.classList.add('is-dragging');
+      try { if (trackEl.setPointerCapture) trackEl.setPointerCapture(activePointerId); } catch (err) {}
+      recedeRoasGlassHud(rootEl);
+      updateByClientY(e.clientY);
+    };
+    trackEl.onpointermove = e => {
+      if (activePointerId === null || !e) return;
+      if (typeof e.pointerId === 'number' && e.pointerId !== activePointerId) return;
+      if (e.preventDefault) e.preventDefault();
+      updateByClientY(e.clientY);
+    };
+    trackEl.onpointerup = finishDrag;
+    trackEl.onpointercancel = finishDrag;
+    trackEl.onkeydown = e => {
+      if (!e) return;
+      const stepDelta = (e.key === 'ArrowUp' || e.key === 'PageUp') ? 0.06 : ((e.key === 'ArrowDown' || e.key === 'PageDown') ? -0.06 : 0);
+      if (!stepDelta) return;
+      if (e.preventDefault) e.preventDefault();
+      if (side === 'left') {
+        const curR = roasApplicantToRatio(locState.applicantCount, locState.mode);
+        applyApplicantValue(roasRatioToApplicant(curR + stepDelta, locState.mode), 110);
+      } else {
+        const curR = roasConvertedToRatio(locState.convertedCount, locState.applicantCount);
+        applyConvertedValue(roasRatioToConverted(curR + stepDelta, locState.applicantCount), 110);
+      }
+    };
+  });
+
+  // 6) 모달 최초 오픈 후 380ms 자동 1회 스프링 HUD 시연
+  if (o.runInitialPop) {
+    const initialSim = computeRoasThrottleSimulation(metrics, locState);
+    recedeRoasGlassHud(rootEl);
+    scheduleRoasGlassHudPop(rootEl, initialSim, typeof o.popDelayMs === 'number' ? o.popDelayMs : 380);
   }
 }
 
@@ -4249,13 +4595,13 @@ function renderPartnerStepSeries(liveCampaign, renderOpts) {
       '</div>' +
     '</div>';
 
-  // 3) 세로 타워형(Vertical Skyscraper) [💰 예상 수익] 모달 (position: fixed z-index: 9999)
+  // 3) Stage 10 양쪽 세로 스로틀 게이지 + 투명 글래스 HUD [💰 예상 수익] 모달 (position: fixed z-index: 9999)
   const drawerRoasCardHtml = (typeof buildSimRoasMembershipCardHtml === 'function')
     ? buildSimRoasMembershipCardHtml(c, coreCtx, { isPrimaryId: true, location: 'drawer', activeSlots: evaluatedTimeline, showCloseBtn: true })
     : '';
   const summaryDrawerHtml =
     '<div class="ib-roas-modal-backdrop" id="ib-series-summary-sheet"' + (PE_SIM_STATE.summaryDrawerOpen ? '' : ' hidden') + '>' +
-      '<div class="ib-roas-modal-card" role="dialog" aria-modal="true" aria-label="예상 수익 시뮬레이션">' +
+      '<div class="ib-roas-modal-card" role="dialog" aria-modal="true" aria-label="예상 매출 시뮬레이션">' +
         '<div id="ib-summary-roas-host">' + drawerRoasCardHtml + '</div>' +
       '</div>' +
     '</div>';
@@ -4371,7 +4717,7 @@ function renderPartnerStepSeries(liveCampaign, renderOpts) {
     };
   });
 
-  // [💰 예상 수익] 숨김식 객단가 인라인 수정 & 세로 타워 애니메이션 바인딩 (단일 리졸버 일원화)
+  // [💰 예상 수익] 양쪽 세로 스로틀 게이지 & 글래스 HUD 바인딩 (단일 리졸버 일원화)
   refreshPartnerDrawerRoasCard(false);
 
   const chatEl = $('#pe-series-chatroom');
@@ -6094,19 +6440,20 @@ function openProspectStartModal() {
     const activeSlots = (Engine && typeof Engine.evaluateTimelineForPersonaPath === 'function')
       ? Engine.evaluateTimelineForPersonaPath(unified, activePath)
       : unified;
-    const renderClosingRoas = (skipAnim) => {
-      roasHost.innerHTML = buildSimRoasMembershipCardHtml(live, coreCtx, { isPrimaryId: false, location: 'closing_modal', activeSlots, hideCta: true });
-      bindSimRoasPriceInputs(roasHost, live, coreCtx, (_, focusedId, optsCb) => {
-        renderClosingRoas(!!(optsCb && optsCb.skipAnim));
+    const renderClosingRoas = (skipAnim, resetState) => {
+      const mClosing = computeActiveSlotsRoasMetrics(live, coreCtx, activeSlots, ST);
+      const simState = getOrInitRoasSimState('closing_modal', mClosing, !!resetState);
+      roasHost.innerHTML = buildSimRoasMembershipCardHtml(live, coreCtx, { isPrimaryId: false, location: 'closing_modal', activeSlots, hideCta: true, simState });
+      bindSimRoasInteractiveController(roasHost, live, coreCtx, activeSlots, (_, focusedId, optsCb) => {
+        renderClosingRoas(!!(optsCb && optsCb.skipAnim), false);
         const restored = focusedId ? document.getElementById(focusedId) : null;
         if (restored && typeof restored.focus === 'function') {
           restored.focus();
           try { restored.select(); } catch (e) {}
         }
-      });
-      if (!skipAnim) animateRoasBarsAndCounters(roasHost);
+      }, { runInitialPop: !skipAnim, popDelayMs: 380 });
     };
-    renderClosingRoas(false);
+    renderClosingRoas(false, true);
   }
   modal.hidden = false;
   return true;
@@ -6273,6 +6620,8 @@ async function openPartnerSelfEditorByFileId(fileId, opts) {
   ST.selfEdit.forbiddenMessage = '';
   ST.selfEdit.customTicketPriceKrw = null;
   ST.selfEdit.roasPriceEditing = {};
+  delete ROAS_SIM_LOC_STATE.drawer;
+  delete ROAS_SIM_LOC_STATE.closing_modal;
   PE_SIM_STATE.simChannelAdded = false;
   resetPartnerAdminPreviewState();
   ST.selfEdit.replacedPhotos = {};
@@ -8239,6 +8588,12 @@ window.BOT = {
   computeSeriesCostBreakdownByTier,
   computeSeriesPerPersonCostKrw,
   resolvePartnerUnifiedCtaMeta,
+  computeRoasThrottleSimulation,
+  roasApplicantToRatio,
+  roasRatioToApplicant,
+  roasConvertedToRatio,
+  roasRatioToConverted,
+  formatRoasCompactKrw,
   refreshPartnerDrawerRoasCard,
   resolveCurrentV10PlanTier,
   buildSimRoasMembershipCardHtml,

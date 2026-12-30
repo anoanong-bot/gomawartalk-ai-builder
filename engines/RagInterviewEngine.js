@@ -10571,12 +10571,20 @@
     var fbOffer = (fb.core_offer && typeof fb.core_offer === 'object') ? fb.core_offer : {};
     var resolvedPriceBand = sanitizeText(toCleanDisplayText(rawOffer.price_band || fbOffer.price_band, '')).slice(0, 60);
     var resolvedPriceTier = v94ResolveOfferPriceTier(rawOffer.price_tier || resolvedPriceBand || fbOffer.price_tier || fbOffer.price_band, trackType);
+    var rawExplicitPrice = (rawOffer.actual_ticket_price_krw !== undefined && rawOffer.actual_ticket_price_krw !== null && rawOffer.actual_ticket_price_krw !== '')
+      ? Number(rawOffer.actual_ticket_price_krw)
+      : ((fbOffer.actual_ticket_price_krw !== undefined && fbOffer.actual_ticket_price_krw !== null && fbOffer.actual_ticket_price_krw !== '')
+          ? Number(fbOffer.actual_ticket_price_krw)
+          : NaN);
     var coreOffer = {
       name: sanitizeText(toCleanDisplayText(rawOffer.name || fbOffer.name || (typeof src.core_offer === 'string' ? src.core_offer : ''), '')).slice(0, 120),
       price_band: resolvedPriceBand,
       price_tier: resolvedPriceTier,
       summary: sanitizeText(toCleanDisplayText(rawOffer.summary || fbOffer.summary || rawOffer.name || fbOffer.name, '')).slice(0, 160)
     };
+    if (Number.isFinite(rawExplicitPrice) && rawExplicitPrice >= 0) {
+      coreOffer.actual_ticket_price_krw = Math.round(rawExplicitPrice);
+    }
 
     var rawQual = (src.qualifying_question && typeof src.qualifying_question === 'object') ? src.qualifying_question : {};
     var fbQual = (fb.qualifying_question && typeof fb.qualifying_question === 'object') ? fb.qualifying_question : CONSULT.recommendQualifyingQuestion({
@@ -14178,32 +14186,66 @@
     };
   };
 
-  /* ── [V9.6 과제 3] 단일 최저 원가 기반 ROAS 시뮬레이션 엔진 (computeUnifiedCostRoasSummary) ── */
-  function v96ParseTicketPriceKrw(priceBand, priceTier) {
-    var raw = String(priceBand || '').trim();
-    var rangeMan = raw.match(/(\d+(?:\.\d+)?)\s*~\s*(\d+(?:\.\d+)?)\s*만/);
+  /* ── [V9.6 / Stage 7] 단일 최저 원가 기반 ROAS 시뮬레이션 & 정밀 한국어 판매가 파서 ── */
+  function v107ParseActualTicketPriceKrw(rawInput) {
+    if (typeof rawInput === 'number' && Number.isFinite(rawInput) && rawInput >= 0) {
+      return { parsed: true, amount: Math.round(rawInput) };
+    }
+    var raw = String(rawInput || '').trim();
+    if (!raw) return { parsed: false, amount: 0 };
+    var clean = raw.replace(/,/g, '').trim();
+    if (/^(?:0|0\s*원|무료|무료\s*행사|무료\s*참여|무료\s*모집|무료·참여\/모집|공짜|없음)$/i.test(clean) || /무료\s*(?:행사|특강|웨비나|설명회|모집|참여|구독)/.test(clean)) {
+      return { parsed: true, amount: 0 };
+    }
+    var rangeMan = clean.match(/(\d+(?:\.\d+)?)\s*~\s*(\d+(?:\.\d+)?)\s*만/);
     if (rangeMan) {
       var a = parseFloat(rangeMan[1]);
       var b = parseFloat(rangeMan[2]);
       if (isFinite(a) && isFinite(b) && a >= 0 && b >= a) {
-        return Math.round(((a + b) / 2) * 10000);
+        return { parsed: true, amount: Math.round(((a + b) / 2) * 10000) };
       }
     }
-    var plusMan = raw.match(/(\d+(?:\.\d+)?)\s*만\s*원?\s*이상/);
-    if (plusMan) {
-      var base = parseFloat(plusMan[1]);
-      if (isFinite(base) && base > 0) return Math.round(base * 1.5 * 10000);
+    var eokMatch = clean.match(/(\d+(?:\.\d+)?)\s*억(?:\s*(\d+(?:\.\d+)?)\s*천\s*만?)?/);
+    if (eokMatch) {
+      var eokAmt = Math.round(parseFloat(eokMatch[1]) * 100000000) + (eokMatch[2] ? Math.round(parseFloat(eokMatch[2]) * 10000000) : 0);
+      if (isFinite(eokAmt) && eokAmt >= 0) return { parsed: true, amount: eokAmt };
     }
-    var singleMan = raw.match(/(\d+(?:\.\d+)?)\s*만/);
+    var manCheon = clean.match(/(\d+(?:\.\d+)?)\s*만\s*(\d+(?:\.\d+)?)\s*천/);
+    if (manCheon) {
+      var mcAmt = Math.round(parseFloat(manCheon[1]) * 10000 + parseFloat(manCheon[2]) * 1000);
+      if (isFinite(mcAmt) && mcAmt >= 0) return { parsed: true, amount: mcAmt };
+    }
+    var plusMan = clean.match(/(\d+(?:\.\d+)?)\s*만\s*원?\s*이상/);
+    if (plusMan) {
+      var basePlus = parseFloat(plusMan[1]);
+      if (isFinite(basePlus) && basePlus > 0) return { parsed: true, amount: Math.round(basePlus * 10000) };
+    }
+    var singleMan = clean.match(/(\d+(?:\.\d+)?)\s*만/);
     if (singleMan) {
       var sm = parseFloat(singleMan[1]);
-      if (isFinite(sm) && sm > 0) return Math.round(sm * 10000);
+      if (isFinite(sm) && sm >= 0) return { parsed: true, amount: Math.round(sm * 10000) };
     }
-    var wonMatch = raw.replace(/,/g, '').match(/(\d{4,9})\s*원/);
+    var singleCheon = clean.match(/(\d+(?:\.\d+)?)\s*천\s*원?/);
+    if (singleCheon) {
+      var sc = parseFloat(singleCheon[1]);
+      if (isFinite(sc) && sc >= 0) return { parsed: true, amount: Math.round(sc * 1000) };
+    }
+    var wonMatch = clean.match(/(\d{1,9})\s*원/);
     if (wonMatch) {
       var wv = parseInt(wonMatch[1], 10);
-      if (isFinite(wv) && wv > 0) return wv;
+      if (isFinite(wv) && wv >= 0) return { parsed: true, amount: wv };
     }
+    if (/^\d{1,9}$/.test(clean)) {
+      var rawNum = parseInt(clean, 10);
+      if (isFinite(rawNum) && rawNum >= 0) return { parsed: true, amount: rawNum };
+    }
+    return { parsed: false, amount: 0 };
+  }
+
+  function v96ParseTicketPriceKrw(priceBand, priceTier) {
+    var parsed = v107ParseActualTicketPriceKrw(priceBand);
+    if (parsed && parsed.parsed) return parsed.amount;
+    if (priceTier === 'free_participation') return 0;
     if (priceTier === 'low_ticket_1_10m') return 55000;
     if (priceTier === 'mid_ticket_10_30m') return 200000;
     if (priceTier === 'high_ticket_30_100m') return 500000;
@@ -16931,6 +16973,7 @@
   RagInterviewEngine.normalizeSheetField = v94NormalizeSheetField;
   RagInterviewEngine.normalizeSheetVarTokensInText = v94NormalizeSheetVarTokensInText;
   RagInterviewEngine.resolveOfferPriceTier = v94ResolveOfferPriceTier;
+  RagInterviewEngine.parseActualTicketPriceKrw = v107ParseActualTicketPriceKrw;
   RagInterviewEngine.cleanCompleteKoreanPhrase = v94CleanCompleteKoreanPhrase;
 
   // V9.6 Exports

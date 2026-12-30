@@ -1219,6 +1219,34 @@ function captureCurrentV90TurnDraft() {
         ? Engine.resolveOfferPriceTier(cv, cd.track_type)
         : 'custom_direct';
       cd.core_offer = Object.assign({}, cd.core_offer || {}, { price_band: cv, price_tier: tier });
+      if (Engine && typeof Engine.parseActualTicketPriceKrw === 'function') {
+        const parsedCustom = Engine.parseActualTicketPriceKrw(cv);
+        if (parsedCustom && parsedCustom.parsed) {
+          cd.core_offer.actual_ticket_price_krw = parsedCustom.amount;
+          ST.roasUnitPriceWon = parsedCustom.amount;
+        }
+      }
+    }
+    const actualPriceEl = $('#ib-turn-b-actual-price');
+    if (actualPriceEl && actualPriceEl.value.trim()) {
+      const parsedAct = (Engine && typeof Engine.parseActualTicketPriceKrw === 'function')
+        ? Engine.parseActualTicketPriceKrw(actualPriceEl.value.trim())
+        : null;
+      if (parsedAct && parsedAct.parsed) {
+        cd.core_offer = Object.assign({}, cd.core_offer || {}, {
+          actual_ticket_price_krw: parsedAct.amount,
+          price_tier: parsedAct.amount === 0 ? 'free_participation' : ((cd.core_offer && cd.core_offer.price_tier) || 'custom_direct')
+        });
+        ST.roasUnitPriceWon = parsedAct.amount;
+      }
+    } else if (cd.core_offer && (cd.core_offer.actual_ticket_price_krw === undefined || cd.core_offer.actual_ticket_price_krw === null)) {
+      const fallbackParsed = (Engine && typeof Engine.parseActualTicketPriceKrw === 'function')
+        ? Engine.parseActualTicketPriceKrw(cd.core_offer.price_band || '')
+        : null;
+      if (fallbackParsed && fallbackParsed.parsed) {
+        cd.core_offer.actual_ticket_price_krw = fallbackParsed.amount;
+        ST.roasUnitPriceWon = fallbackParsed.amount;
+      }
     }
     if (cd.core_offer && cd.core_offer.name) {
       cd.core_offer.summary = cd.core_offer.name + (cd.core_offer.price_band ? (' (' + cd.core_offer.price_band + ')') : '');
@@ -1655,6 +1683,23 @@ function ensureV105Step1Defaults(sumObj) {
       price_tier: tier
     });
   }
+  // 스캔/직접입력 텍스트에 구체 판매가(예: 20만원, 49,000원, 무료)가 있으면 객단가 자동 추출
+  if (cd.core_offer && (cd.core_offer.actual_ticket_price_krw === undefined || cd.core_offer.actual_ticket_price_krw === null)) {
+    const rawScanText = [
+      String(s.detectedPriceText || ''),
+      String(ST.brainDumpText || ''),
+      String((v.linkScanResult && v.linkScanResult.rawBodySnippet) || ''),
+      String(cd.core_offer.price_band || '')
+    ].join(' ');
+    const explicitM = rawScanText.match(/(?:무료\s*(?:행사|특강|웨비나|모집)|(?:\d+(?:\.\d+)?)\s*만\s*(?:\d+\s*천)?\s*원|(?:\d{1,3}(?:,\d{3})+|\d{4,7})\s*원)/);
+    if (explicitM && Engine && typeof Engine.parseActualTicketPriceKrw === 'function') {
+      const p = Engine.parseActualTicketPriceKrw(explicitM[0]);
+      if (p && p.parsed) {
+        cd.core_offer.actual_ticket_price_krw = p.amount;
+        ST.roasUnitPriceWon = p.amount;
+      }
+    }
+  }
 }
 
 /* ── [V10.5-1 과제 2 분기 A] 비상품 콘텐츠(코미디·일상·정보 영상 등) 지능형 역질문 카드 ── */
@@ -1911,7 +1956,7 @@ function buildV90LinkSummaryGateInnerHtml(sumObj) {
       '</div>' +
     '</div>' +
     '<div class="ib-v105-section-block">' +
-      '<span class="ib-v90-field-lbl">예상 가격대</span>' +
+      '<span class="ib-v90-field-lbl">본상품 판매가 · 가격대 (무료 행사는 0원)</span>' +
       '<div class="ib-v90-chip-grid" id="ib-turn-b-price-grid">' +
         priceOptions.map(po =>
           '<button type="button" class="ib-v90-chip' + (!isCustomPrice && (initPrice === po.label || initTier === po.tier) ? ' is-selected' : '') + '" data-ib-price="' + esc(po.label) + '" data-ib-price-tier="' + esc(po.tier) + '">' +
@@ -1925,6 +1970,13 @@ function buildV90LinkSummaryGateInnerHtml(sumObj) {
       '</div>' +
       '<div id="ib-step2-price-custom-wrap" style="margin-top:6px"' + (isCustomPrice ? '' : ' hidden') + '>' +
         '<input type="text" class="ib-v90-input" id="ib-turn-b-price-custom" value="' + (isCustomPrice ? esc(initPrice) : '') + '" placeholder="예: 월 4만 9천 원 구독 / 25만 원 패키지">' +
+      '</div>' +
+      '<div class="ib-actual-price-row" style="margin-top:8px">' +
+        '<label class="ib-v90-field-lbl" for="ib-turn-b-actual-price" style="font-size:12px;color:#475569">정확한 본상품 판매가(객단가 · 무료 행사면 0원)</label>' +
+        '<div style="display:flex;align-items:center;gap:6px">' +
+          '<input type="text" class="ib-v90-input" id="ib-turn-b-actual-price" value="' + ((cd.core_offer && typeof cd.core_offer.actual_ticket_price_krw === 'number' && Number.isFinite(cd.core_offer.actual_ticket_price_krw)) ? (cd.core_offer.actual_ticket_price_krw === 0 ? '0원' : (cd.core_offer.actual_ticket_price_krw.toLocaleString() + '원')) : '') + '" placeholder="예: 20만원, 49,000원 (무료면 0원)" style="flex:1">' +
+          '<span class="ib-actual-price-pill" id="ib-turn-b-actual-price-hint" style="font-size:11px;font-weight:800;color:#1D4ED8;white-space:nowrap">' + ((cd.core_offer && typeof cd.core_offer.actual_ticket_price_krw === 'number' && Number.isFinite(cd.core_offer.actual_ticket_price_krw)) ? (cd.core_offer.actual_ticket_price_krw === 0 ? '✓ 무료(0원)' : ('✓ ' + cd.core_offer.actual_ticket_price_krw.toLocaleString() + '원')) : '자동 추정') + '</span>' +
+        '</div>' +
       '</div>' +
     '</div>' +
     '<button type="button" class="ib-v105-next-btn" id="btn-confirm-link-summary">다음 →</button>'
@@ -2006,17 +2058,61 @@ function bindV90LinkSummaryGateEvents() {
     };
   }
 
+  const actualPriceIn = $('#ib-turn-b-actual-price');
+  const actualPriceHint = $('#ib-turn-b-actual-price-hint');
+  const syncActualPriceHint = (amt) => {
+    if (!actualPriceHint) return;
+    if (typeof amt === 'number' && Number.isFinite(amt) && amt >= 0) {
+      actualPriceHint.textContent = amt === 0 ? '✓ 무료(0원)' : ('✓ ' + amt.toLocaleString() + '원');
+    } else {
+      actualPriceHint.textContent = '자동 추정';
+    }
+  };
+
   $$('[data-ib-price]', card).forEach(btn => {
     btn.onclick = () => {
       const val = btn.getAttribute('data-ib-price');
       const tier = btn.getAttribute('data-ib-price-tier') || ((Engine && typeof Engine.resolveOfferPriceTier === 'function') ? Engine.resolveOfferPriceTier(val, cd.track_type) : '');
       const curName = (offerEl && String(offerEl.value || '').trim()) || (cd.core_offer && cd.core_offer.name) || '';
-      cd.core_offer = { name: curName, price_band: val, price_tier: tier, summary: curName + ' (' + val + ')' };
+      const tierDefaults = { free_participation: 0, low_ticket_1_10m: 55000, mid_ticket_10_30m: 200000, high_ticket_30_100m: 500000, premium_100m_plus: 1000000, custom_quote: 300000 };
+      const parsedBand = (Engine && typeof Engine.parseActualTicketPriceKrw === 'function') ? Engine.parseActualTicketPriceKrw(val) : null;
+      const resolvedAmt = (parsedBand && parsedBand.parsed) ? parsedBand.amount : (tier in tierDefaults ? tierDefaults[tier] : undefined);
+      const nextOffer = { name: curName, price_band: val, price_tier: tier, summary: curName + ' (' + val + ')' };
+      if (typeof resolvedAmt === 'number') {
+        nextOffer.actual_ticket_price_krw = resolvedAmt;
+        ST.roasUnitPriceWon = resolvedAmt;
+        if (actualPriceIn && (!actualPriceIn.value.trim() || tier === 'free_participation')) {
+          actualPriceIn.value = resolvedAmt === 0 ? '0원' : (resolvedAmt.toLocaleString() + '원');
+        }
+        syncActualPriceHint(resolvedAmt);
+      }
+      cd.core_offer = nextOffer;
       $$('[data-ib-price]', card).forEach(b => b.classList.toggle('is-selected', b === btn));
       if (customPriceWrap) customPriceWrap.hidden = true;
       if (customPriceBtn) customPriceBtn.classList.remove('is-selected');
     };
   });
+  if (actualPriceIn) {
+    actualPriceIn.oninput = () => {
+      const raw = String(actualPriceIn.value || '').trim();
+      if (!raw) {
+        if (cd.core_offer) delete cd.core_offer.actual_ticket_price_krw;
+        syncActualPriceHint(null);
+        return;
+      }
+      const parsed = (Engine && typeof Engine.parseActualTicketPriceKrw === 'function')
+        ? Engine.parseActualTicketPriceKrw(raw)
+        : null;
+      if (parsed && parsed.parsed) {
+        cd.core_offer = Object.assign({}, cd.core_offer || {}, {
+          actual_ticket_price_krw: parsed.amount,
+          price_tier: parsed.amount === 0 ? 'free_participation' : ((cd.core_offer && cd.core_offer.price_tier) || 'custom_direct')
+        });
+        ST.roasUnitPriceWon = parsed.amount;
+        syncActualPriceHint(parsed.amount);
+      }
+    };
+  }
   if (customPriceBtn && customPriceWrap && customPriceIn) {
     customPriceBtn.onclick = () => {
       customPriceWrap.hidden = !customPriceWrap.hidden;
@@ -2030,7 +2126,15 @@ function bindV90LinkSummaryGateEvents() {
       const cv = String(customPriceIn.value || '').trim();
       if (cv) {
         const tier = (Engine && typeof Engine.resolveOfferPriceTier === 'function') ? Engine.resolveOfferPriceTier(cv, cd.track_type) : 'custom_direct';
-        cd.core_offer = Object.assign({}, cd.core_offer || {}, { price_band: cv, price_tier: tier });
+        const parsed = (Engine && typeof Engine.parseActualTicketPriceKrw === 'function') ? Engine.parseActualTicketPriceKrw(cv) : null;
+        const patch = { price_band: cv, price_tier: tier };
+        if (parsed && parsed.parsed) {
+          patch.actual_ticket_price_krw = parsed.amount;
+          ST.roasUnitPriceWon = parsed.amount;
+          if (actualPriceIn) actualPriceIn.value = parsed.amount === 0 ? '0원' : (parsed.amount.toLocaleString() + '원');
+          syncActualPriceHint(parsed.amount);
+        }
+        cd.core_offer = Object.assign({}, cd.core_offer || {}, patch);
       }
     };
   }
@@ -2114,6 +2218,17 @@ function applyV90ChatDirectSummaryEdit(userText) {
     v.coreDraft.desired_customer_action_label = '기존 고객 재방문·지인 소개';
   }
 
+  if (Engine && typeof Engine.parseActualTicketPriceKrw === 'function') {
+    const parsedNotePrice = Engine.parseActualTicketPriceKrw(note);
+    if (parsedNotePrice && parsedNotePrice.parsed && /(?:원|만|무료|가격|객단가|수강료|판매가)/.test(note)) {
+      v.coreDraft.core_offer = Object.assign({}, v.coreDraft.core_offer || {}, {
+        actual_ticket_price_krw: parsedNotePrice.amount,
+        price_band: parsedNotePrice.amount === 0 ? '무료·참여/모집' : note,
+        price_tier: parsedNotePrice.amount === 0 ? 'free_participation' : Engine.resolveOfferPriceTier(note, v.coreDraft.track_type)
+      });
+      ST.roasUnitPriceWon = parsedNotePrice.amount;
+    }
+  }
   if (/타깃|대상|고객은|고객이|대상은/.test(note)) {
     const cleanedTarget = note.replace(/^(?:주요\s*)?(?:타깃|대상|고객)(?:은|는|이|가)?\s*/g, '').trim();
     if (cleanedTarget) v.linkSummaryPending.targetCustomer = shortLine(cleanedTarget, 48);

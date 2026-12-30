@@ -14,8 +14,11 @@
 <script src="engines/RagInterviewEngine.js?v=10.5.5"></script>
 
 <link rel="stylesheet" href="styles/interview-bot.css?v=10.6.0">
+<link rel="stylesheet" href="styles/ib-home-landing.css?v=10.6.0">
 </head>
 <body>
+
+<div id="ib-home-landing-root" class="ib-hl-root" hidden aria-label="고마워톡 서비스 소개"></div>
 
 <div id="pc-split-layout">
 
@@ -255,6 +258,7 @@
           <span class="hdr-ver-tag" id="ib-header-version-tag" aria-label="버전 10.5.2">v10.5.2</span>
         </div>
         <div class="header-btns">
+          <button type="button" class="hbtn hdr-service-intro-btn" id="btn-open-home-landing" title="고마워톡 서비스 소개 보기">서비스 소개</button>
           <button type="button" class="hbtn" id="btn-top-ai-cfg" hidden>🔑 AI</button>
           <button type="button" class="hbtn hdr-reset-icon" id="btn-reset" aria-label="처음 화면으로 돌아가기" title="처음 화면으로">✕</button>
         </div>
@@ -1067,5 +1071,6 @@
 <script src="modules/ib-hub.js?v=10.6.0"></script>
 <script src="modules/ib-interview-v105.js?v=10.6.0"></script>
 <script src="modules/ib-partner-review.js?v=10.6.0"></script>
+<script src="modules/ib-home-landing.js?v=10.6.0"></script>
 </body>
 </html>

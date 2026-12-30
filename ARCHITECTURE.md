@@ -1,6 +1,6 @@
 # 고마워톡 AI 캠페인 빌더 — 단일 시각 설계도 (`ARCHITECTURE.md`, SSOT)
 
-> **기준 버전:** `V11.1` (Stage 10: `[💰 예상 수익]` 모달 양쪽 세로 스로틀 게이지(Piecewise Log 신청 모수 `30~10,000명`+대모수 인라인 입력 × 비선형 결제 전환 `1~40%`) · `[1회 모집 | 1년 상시]`(×12개월)·`[객단가 ✎]` · 중앙 원화 비율 2기둥(역전 착시 차단) · `PointerEvents` 60fps 드래그 & 손 떼는 순간 프로스티드 글래스 수익률 `%(배수)`/손익분기/무료 절감 스프링 HUD · 1줄 단가 힌트 · Stage 9 단일 CTA 직결 · 구형 캠페인 메시지 타입 단가 집계 보강) | **로컬 미리보기:** `Ctrl+Shift+V`
+> **기준 버전:** `V11.2` (Stage 11: 앞단 고마워톡 소개 랜딩페이지 전용 모듈 `modules/ib-home-landing.js`·`styles/ib-home-landing.css` 신설 — `GMT_HOME_LANDING_CONFIG` 4단 설득 구조(히어로·수신동의 광고/링크 DB 2대 유입 카드·스팸 방지 3스텝·컨시어지 배너), 하단 상시 고정 `[나도 해보기]` ➔ 기존 카카오 로그인 단일 파이프라인 ➔ `postLoginAction=open_interview_step1` 인터뷰봇 1단계 즉시 진입, 상단 `[서비스 소개]` 재열람, 임베드·딥링크·로그인 복귀 자동 우회) | **로컬 미리보기:** `Ctrl+Shift+V`
 > **역할:** 대표님 · Gemini · Antigravity가 **단일 시각 도면** 위에서 시공·검수하는 유일한 현행 설계 기준서(SSOT). (과거 V2.0~V10.5.2 이력은 [`docs/PRD_HISTORY_ARCHIVE.md`](docs/PRD_HISTORY_ARCHIVE.md) 보관)
 
 ## 0. 헌법 — AI 에이전트 4대 시공 판정 게이트 & 비대화 방지 규칙
@@ -75,10 +75,13 @@ flowchart LR
 ## 2. [도면 2] 파트너 & 운영자 전체 화면 동선 지도 (`InterviewBot.html`)
 ```mermaid
 flowchart TD
+  HOME["앞단 소개 랜딩<br/>#ib-home-landing-root<br/>하단 고정 [나도 해보기]"]
   AUTH["로그인 게이트<br/>#auth-gate / unlockPartnerApp()"]
   WEL["환영 · 작업 선택<br/>#stage-welcome"]
   HUB["내 캠페인 함<br/>#stage-hub (계정 격리 · 최신순)"]
 
+  HOME -->|"[나도 해보기] → 카카오 로그인"| AUTH
+  HOME -. "postLogin=open_interview_step1<br/>(로그인 완료 즉시)" .-> E_GRP
   AUTH --> WEL
   WEL -->|"내 캠페인 관리"| HUB
   WEL -->|"새 캠페인 만들기"| E_GRP
@@ -278,13 +281,15 @@ sequenceDiagram
 > **구글챗 알림 포맷 규격:** `sanitizeSingleLineGChatMessage_`로 줄바꿈 0건 · URL 0건의 순수 1줄을 강제하며 `claimGChatAlertOnce_`(ScriptProperties `GMT_V1052_GCHAT_DEDUP`)로 중복 발송을 차단한다.
 
 ## 5. [도면 5 & 매핑표] 코드 파일별 역할 · 실측 줄 수 · 모듈 분리 완료 구조 & 비대화 방지 예산
-### 5-1. 현행 핵심 코드 파일 실측 현황 (`V11.1`)
+### 5-1. 현행 핵심 코드 파일 실측 현황 (`V11.2`)
 
 | 파일 경로 | 실측 줄 수 | 담당 도면 구역 | 핵심 역할 | 절대 불변 가드 |
 | :--- | :---: | :--- | :--- | :--- |
-| `InterviewBot.html` | **1,071줄** | 도면 2 (진입 셸) | 순수 HTML DOM 마크업 · CSS/4대 모듈 클래식 `<script src>` 로더 셸 · 드로어 `전체 메시지 한눈에` 및 ROAS 모달 호스트 | **`<= 2,800줄`** · 인라인 `<style>`/`<script>` 0줄 · `file://` 호환 |
+| `InterviewBot.html` | **1,076줄** | 도면 2 (진입 셸) | 순수 HTML DOM 마크업 · CSS/5대 모듈 클래식 `<script src>` 로더 셸 · `#ib-home-landing-root` · 드로어 `전체 메시지 한눈에` 및 ROAS 모달 호스트 | **`<= 2,800줄`** · 인라인 `<style>`/`<script>` 0줄 · `file://` 호환 |
 | `styles/interview-bot.css` | **14,271줄** | 도면 2 (스타일) | 파트너 앱 전체 CSS · 광폭 4/4 카톡 · 2.35초 다크 타임머신 · 친화형 분기 바 · 양쪽 세로 스로틀 게이지 & 프로스티드 글래스 스프링 HUD ROAS 모달 · 1단계 2택 칩 | 로컬 상대 `url()` 404 0건 · `LandingBuilder` 간섭 0건 |
-| `modules/ib-core-state.js` | **6,123줄** | 도면 1 · 도면 2 · 도면 3 | `ST` 상태·카카오 OAuth·`goStage`·계정스코프·`PARTNER_TIER_POLICY_CONFIG`·3등급 판별·구형 필드 방어 단가 집계(`classifyPartnerSlotBillingType`/`computeSeriesPerPersonCostKrw`)·단일 CTA·양쪽 세로 게이지 로그 스케일/원화 2기둥/글래스 HUD 연산 엔진 | **`<= 9,500줄`** · API 키/금지어 0건 · `window.*` 호환 |
+| `styles/ib-home-landing.css` | **633줄** | 도면 2 (앞단 랜딩) | 앞단 소개 랜딩 모바일 퍼스트(`360px~`) 스타일 · 2대 유입 카드 · 3스텝 미니 프리뷰 · 하단 상시 고정 `[나도 해보기]` CTA 독(`safe-area-inset-bottom`) | **`<= 700줄`** · 금지어 0건 · 가로 넘침 0px |
+| `modules/ib-core-state.js` | **6,183줄** | 도면 1 · 도면 2 · 도면 3 | `ST` 상태·카카오 OAuth·`postLoginAction` 단일 합류 훅·`goStage`·계정스코프·`PARTNER_TIER_POLICY_CONFIG`·단가 집계·단일 CTA·양쪽 세로 게이지 연산 엔진 | **`<= 9,500줄`** · API 키/금지어 0건 · `window.*` 호환 |
+| `modules/ib-home-landing.js` | **418줄** | 도면 2 (앞단 랜딩) | `GMT_HOME_LANDING_CONFIG` 문구 분리·첫 방문 노출 vs 딥링크/임베드/로그인 복귀 우회 가드·하단 고정 `[나도 해보기]` ➔ 카카오 로그인 ➔ 인터뷰봇 1단계 직결 | **`<= 700줄`** · 금지어 0건 · 중복 인증 로직 금지 |
 | `modules/ib-hub.js` | **1,333줄** | 도면 2 · 도면 3 | `#stage-welcome` 환영 홈·`#stage-hub` 다계정 격리(`acctScope`)·최신순 정렬·복제·계정 전환 | **`<= 9,500줄`** · 성함 단독매칭 금지 · `sortTsMs` 내림차순 |
 | `modules/ib-interview-v105.js` | **5,852줄** | 도면 2 · 도면 4 | 4대 진입점(`enterV105UnifiedStep1`)·풀폭 1~5단계·1단계 객단가 + `상시/1회` 2택 칩(수동 선택 보존)·15개 시리즈 상한·분기 72h 설계도·무블로킹 멱등 제출 | **`<= 9,500줄`** · 0-LLM 제출 · `clientDraftId` 멱등성 |
 | `modules/ib-partner-review.js` | **9,059줄** | 도면 2 · 도면 4 | `#stage-self-edit` 실물 미러·4/4 광폭 카톡·2.35초 타임머신·친화형 분기 스위치·양쪽 세로 게이지 60fps `PointerEvents` 드래그/대모수 인라인 입력/글래스 HUD 스프링 컨트롤러·단일 CTA 일원화 | **`<= 9,500줄`** · 모든 모듈 로드 후 최하단 부트스트랩 |
@@ -311,17 +316,21 @@ sequenceDiagram
 ### 5-3. `InterviewBot.html` 물리 모듈 분리 구조 & 비대화 방지 예산 (완료)
 ```mermaid
 flowchart LR
-  IB_SHELL["InterviewBot.html<br/>1,071줄 (상한 <= 2,800줄)"]
+  IB_SHELL["InterviewBot.html<br/>1,076줄 (<= 2,800줄)"]
   CSS["styles/interview-bot.css<br/>14,271줄"]
-  M1["modules/ib-core-state.js<br/>6,123줄 (<= 9,500줄)"]
+  CSS_HL["styles/ib-home-landing.css<br/>633줄 (<= 700줄)"]
+  M1["modules/ib-core-state.js<br/>6,183줄 (<= 9,500줄)"]
   M2["modules/ib-hub.js<br/>1,333줄 (<= 9,500줄)"]
   M3["modules/ib-interview-v105.js<br/>5,852줄 (<= 9,500줄)"]
-  M4["modules/ib-partner-review.js<br/>9,059줄 (<= 9,500줄 · 부트스트랩)"]
+  M4["modules/ib-partner-review.js<br/>9,059줄 (<= 9,500줄)"]
+  M5["modules/ib-home-landing.js<br/>418줄 (<= 700줄)"]
   IB_SHELL --> CSS
+  IB_SHELL --> CSS_HL
   IB_SHELL --> M1
   M1 --> M2
   M2 --> M3
   M3 --> M4
+  M4 --> M5
 ```
 
 - **분리 원칙 & 영구 게이트:** ES Module(`type="module"`) 없이 `file://` 100% 호환되는 클래식 `<script src="modules/ib-*.js?v=10.6.0">` 순차 로드 + 최하단 부트스트랩 구조를 유지하며, `suite_01` 줄 수 상한 가드와 `node tests/run_active_suites.js` 7 PASS / 0 FAIL을 필수 게이트로 강제한다.

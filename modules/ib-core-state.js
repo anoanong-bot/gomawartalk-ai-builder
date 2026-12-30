@@ -1305,6 +1305,44 @@ function readPendingReviewFlags() {
   return { isReviewLink: false, isPreviewMode: false, rawParamKey: '' };
 }
 
+const POST_LOGIN_ACTION_KEY = 'gmt_post_login_action';
+const BOOT_INITIAL_SEARCH = (typeof location !== 'undefined' && location && location.search) ? String(location.search) : '';
+
+function setPendingPostLoginAction(action) {
+  const clean = String(action || '').trim();
+  if (typeof ST !== 'undefined' && ST) ST.pendingPostLoginAction = clean;
+  try {
+    if (typeof sessionStorage !== 'undefined' && sessionStorage) {
+      if (clean) sessionStorage.setItem(POST_LOGIN_ACTION_KEY, clean);
+      else sessionStorage.removeItem(POST_LOGIN_ACTION_KEY);
+    }
+  } catch (e) {}
+  return clean;
+}
+
+function peekPendingPostLoginAction() {
+  if (typeof ST !== 'undefined' && ST && ST.pendingPostLoginAction) {
+    return String(ST.pendingPostLoginAction).trim();
+  }
+  try {
+    if (typeof sessionStorage !== 'undefined' && sessionStorage) {
+      return String(sessionStorage.getItem(POST_LOGIN_ACTION_KEY) || '').trim();
+    }
+  } catch (e) {}
+  return '';
+}
+
+function consumePendingPostLoginAction() {
+  const val = peekPendingPostLoginAction();
+  if (typeof ST !== 'undefined' && ST) ST.pendingPostLoginAction = '';
+  try {
+    if (typeof sessionStorage !== 'undefined' && sessionStorage) {
+      sessionStorage.removeItem(POST_LOGIN_ACTION_KEY);
+    }
+  } catch (e) {}
+  return val;
+}
+
 function capturePendingEditParamOnLoad() {
   try {
     const qs = new URLSearchParams(location.search || '');
@@ -1592,6 +1630,9 @@ function resetInMemorySessionAndDraftState() {
 
 function returnToAuthGate() {
   cancelActiveChatSequence();
+  if (typeof window !== 'undefined' && typeof window.closeHomeLanding === 'function') {
+    window.closeHomeLanding({ silent: true });
+  }
   if (typeof ACTIVE_AI_ABORT !== 'undefined' && ACTIVE_AI_ABORT && ACTIVE_AI_ABORT.controller) {
     try { ACTIVE_AI_ABORT.controller.abort(); } catch (e) {}
     ACTIVE_AI_ABORT.controller = null;
@@ -2811,6 +2852,9 @@ function unlockPartnerApp(partnerInfo, token, isAdminBypass, quotaInfo) {
   if ($('#quota-blocked-gate')) $('#quota-blocked-gate').hidden = true;
   if ($('#circuit-closed-gate')) $('#circuit-closed-gate').hidden = true;
   if ($('#phone-required-gate')) $('#phone-required-gate').hidden = true;
+  if (typeof window !== 'undefined' && typeof window.closeHomeLanding === 'function') {
+    window.closeHomeLanding({ silent: true });
+  }
   if (IS_ADMIN_ENV && $('#btn-top-ai-cfg')) $('#btn-top-ai-cfg').hidden = false;
   initNavHistoryGuard();
 
@@ -2830,6 +2874,19 @@ function unlockPartnerApp(partnerInfo, token, isAdminBypass, quotaInfo) {
         hideKakaoAuthOverlay();
         return { route: 'self-edit', fileId: pendingEditNow, res: editRes };
       });
+  }
+
+  // [Stage 11] 앞단 소개 랜딩 [나도 해보기] -> 카카오 로그인 완료 시 인터뷰봇 1단계 즉시 진입
+  const postLoginAction = consumePendingPostLoginAction();
+  if (postLoginAction === 'open_interview_step1') {
+    hideKakaoAuthOverlay();
+    if ($('#consult-app')) $('#consult-app').hidden = false;
+    if (typeof window !== 'undefined' && typeof window.enterInterviewStep1FromHomeLanding === 'function') {
+      window.enterInterviewStep1FromHomeLanding();
+    } else if (typeof openPhaseABrainStage === 'function') {
+      openPhaseABrainStage(true);
+    }
+    return Promise.resolve({ route: 'interview-step1', postLoginAction: 'open_interview_step1' });
   }
 
   // 0ms 즉시 환영 채팅 컨시어지 노출 (레거시 채널명 입력 폼/스텝 바 깜빡임 원천 차단)
@@ -3134,6 +3191,9 @@ const STAGE_LABELS = {
 function goStage(n) {
   if (n === 'intro' || n === 'mode') n = 'brain';
   cancelActiveChatSequence();
+  if (typeof window !== 'undefined' && typeof window.closeHomeLanding === 'function') {
+    window.closeHomeLanding({ silent: true });
+  }
   ST.stage = n;
   const isKgmStage = (n === 'brain');
   const kgmWs = $('#kgm-workspace');

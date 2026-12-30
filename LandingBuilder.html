@@ -128,17 +128,25 @@ body.capturing #side-edge-toggle{display:none!important}
 .ibadge.memo{background:#FEF9C3;color:#854D0E;border:1px solid #FDE047}
 .intake-memo-snip{margin-top:4px;padding:4px 7px;border-radius:6px;background:#FFFBEB;border:1px solid #FDE68A;color:#78350F;font-size:10.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-/* V2.3-4 상단 [🚩 95:5 검수 요약 & 고객 1회 수정메모 포스트잇] 배너 */
-#qa-postit-banner{margin-bottom:18px;border-radius:16px;overflow:hidden;border:1.5px solid var(--g200);background:#fff;box-shadow:var(--shadow-card)}
-.qa-top-strip{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 18px;background:linear-gradient(90deg,#0F172A,#1E293B);color:#fff}
-.qa-top-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.qa-top-title{font-size:13.5px;font-weight:800;color:#fff;letter-spacing:-.2px}
+/* V2.3-4 상단 [🚩 95:5 검수 요약 & 고객 1회 수정메모 포스트잇] 배너 (기본 1줄 접힘) */
+#qa-postit-banner{margin-bottom:10px;border-radius:12px;overflow:hidden;border:1.5px solid var(--g200);background:#fff;box-shadow:var(--shadow-sm)}
+.qa-top-strip{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap;padding:7px 14px;background:linear-gradient(90deg,#0F172A,#1E293B);color:#fff;cursor:pointer;user-select:none}
+.qa-top-left{display:flex;align-items:center;gap:7px;flex-wrap:nowrap;min-width:0;overflow:hidden}
+.qa-top-title{font-size:12.5px;font-weight:800;color:#fff;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .qa-flag-pills{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.qa-flag{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:800}
+.qa-flag{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:800;white-space:nowrap}
 .qa-flag.ok{background:rgba(16,185,129,.2);color:#A7F3D0;border:1px solid rgba(16,185,129,.35)}
 .qa-flag.warn{background:rgba(245,158,11,.24);color:#FDE68A;border:1px solid rgba(245,158,11,.45)}
 .qa-flag.red{background:rgba(239,68,68,.26);color:#FECACA;border:1px solid rgba(239,68,68,.5)}
-.qa-top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.qa-flag.memo-alert{background:#DC2626;color:#FFFFFF;border:1px solid #FCA5A5;box-shadow:0 0 0 2px rgba(220,38,38,.25)}
+.qa-top-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.qa-toggle-btn{padding:4px 9px;border-radius:7px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.26);color:#F8FAFC;font-size:11px;font-weight:800;white-space:nowrap}
+.qa-toggle-btn:hover{background:rgba(255,255,255,.24)}
+.qa-collapsible-body[hidden]{display:none!important}
+.qa-expanded-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 14px;background:#F8FAFC;border-bottom:1px solid var(--g200)}
+.qa-expanded-meta .qa-flag.ok{background:#ECFDF5;color:#065F46;border-color:#A7F3D0}
+.qa-expanded-meta .qa-flag.warn{background:#FFFBEB;color:#92400E;border-color:#FCD34D}
+.qa-expanded-meta .qa-flag.red{background:#FEF2F2;color:#991B1B;border-color:#FCA5A5}
 .qa-fill-btn{padding:7px 13px;border-radius:9px;background:linear-gradient(135deg,#10B981,#059669);color:#fff;font-size:12px;font-weight:800;box-shadow:0 3px 10px rgba(16,185,129,.3)}
 .qa-fill-btn:hover{filter:brightness(1.06)}
 .qa-fill-btn:disabled{opacity:.65;cursor:not-allowed}
@@ -1450,10 +1458,50 @@ body.embed-partner-preview #lb-admin-copy-helper,
 body.embed-partner-preview #admin-tab1-rescue-card,
 body.embed-partner-preview #admin-tab2-extras-card,
 body.embed-partner-preview .a5-t1-thumb-prompt-box{display:none!important}
-#lb-admin-copy-helper{margin-bottom:14px;border-radius:14px;background:linear-gradient(180deg,#FFFFFF,#F8FAFC);border:1.5px solid #C7D2FE;box-shadow:0 4px 14px rgba(15,23,42,0.05);overflow:hidden}
-.ach-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:linear-gradient(90deg,#EEF2FF,#F5F3FF);border-bottom:1px solid #E0E7FF;flex-wrap:wrap}
-.ach-title{font-size:13px;font-weight:900;color:#1E1B4B;display:flex;align-items:center;gap:6px}
+#lb-admin-copy-helper{margin-bottom:10px;border-radius:12px;background:linear-gradient(180deg,#FFFFFF,#F8FAFC);border:1.5px solid #C7D2FE;box-shadow:0 2px 8px rgba(15,23,42,0.04);overflow:hidden}
+.ach-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;background:linear-gradient(90deg,#EEF2FF,#F5F3FF);border-bottom:1px solid #E0E7FF;flex-wrap:wrap}
+.ach-title{font-size:12.5px;font-weight:900;color:#1E1B4B;display:flex;align-items:center;gap:6px;white-space:nowrap}
 .ach-pills{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ach-detail-pills{grid-column:1/-1;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-bottom:6px;border-bottom:1px dashed #CBD5E1;margin-bottom:2px}
+/* 탭 4·5 시나리오 집중형 슬림 레이아웃 */
+body[data-active-admin-tab="admin_tab4_interval"] #main,
+body[data-active-admin-tab="admin_tab5_date"] #main{padding-top:calc(var(--nav-h) + var(--tab-h) + 10px);padding-left:20px;padding-right:20px}
+body[data-active-admin-tab="admin_tab4_interval"] #qa-postit-banner,
+body[data-active-admin-tab="admin_tab5_date"] #qa-postit-banner,
+body[data-active-admin-tab="admin_tab4_interval"] #lb-admin-copy-helper,
+body[data-active-admin-tab="admin_tab5_date"] #lb-admin-copy-helper{margin-bottom:8px}
+.a5-focus-wrap{display:flex;flex-direction:column;gap:8px}
+#tab4 .mode-bar,#tab5 .mode-bar{padding:6px 10px;margin-bottom:0;border-radius:11px;gap:8px}
+#tab4 .mode-bar .seg label,#tab5 .mode-bar .seg label{padding:5px 9px;font-size:11.5px}
+#tab4 .mode-bar .act,#tab5 .mode-bar .act{padding:6px 10px;font-size:11.5px}
+#tab4 .msg-grid,#tab5 .msg-grid{grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr);gap:14px}
+@media(max-width:1024px){#tab4 .msg-grid,#tab5 .msg-grid{grid-template-columns:1fr}}
+body[data-active-admin-tab="admin_tab4_interval"] #ach-track-badge,
+body[data-active-admin-tab="admin_tab5_date"] #ach-track-badge{display:none}
+.a5-ref-accordion{background:#FFFFFF;border:1px solid #C7D2FE;border-radius:10px;overflow:hidden}
+.a5-ref-accordion-head{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px;background:#F8FAFF;font-size:12px;font-weight:800;color:#3730A3;cursor:pointer;user-select:none}
+.a5-ref-accordion-head::-webkit-details-marker{display:none}
+.a5-ref-accordion-head:hover{background:#EEF2FF}
+.a5-acc-arrow{display:inline-block;transition:transform .16s ease;margin-right:4px}
+.a5-ref-accordion[open] .a5-acc-arrow{transform:rotate(90deg)}
+.a5-acc-meta{font-size:11px;font-weight:700;color:#64748B;margin-left:auto}
+.a5-ref-accordion-body{padding:10px 12px;border-top:1px solid #E0E7FF;display:flex;flex-direction:column;gap:10px;background:#FFFFFF}
+.a5-cond-compact{margin-bottom:8px}
+.a5-cond-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:9px;background:#F8FAFC;border:1px solid #E2E8F0;font-size:11.5px;font-weight:700;color:#334155;text-align:left;cursor:pointer}
+.a5-cond-toggle:hover{background:#F1F5F9;border-color:#CBD5E1}
+.a5-cond-toggle-left{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.a5-toggle-caret{font-size:11px;font-weight:800;color:#4F46E5;white-space:nowrap;flex-shrink:0}
+.a5-cond-compact .a5-cond-box{margin-top:6px;margin-bottom:0}
+.a5-action-compact{margin-top:5px}
+.a5-action-mini-toggle{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:7px;background:#F5F3FF;border:1px solid #DDD6FE;color:#5B21B6;font-size:11px;font-weight:800;cursor:pointer}
+.a5-action-mini-toggle:hover{background:#EDE9FE;border-color:#C4B5FD}
+#tab4 .a5-slot-card,#tab5 .a5-slot-card{margin-bottom:12px}
+#tab4 .a5-slot-head,#tab5 .a5-slot-head{padding:8px 12px}
+#tab4 .a5-slot-body,#tab5 .a5-slot-body{padding:10px 12px}
+#tab4 .a5-slot-body .br-tabs,#tab5 .a5-slot-body .br-tabs{margin-bottom:8px;padding-bottom:8px}
+#tab4 .a5-slot-body .field,#tab5 .a5-slot-body .field{margin-bottom:10px}
+#tab4 .a5-slot-body .field:last-child,#tab5 .a5-slot-body .field:last-child{margin-bottom:0}
+#btn-open-ai-pitch-room{display:none!important}
 .ach-pill{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:800;background:#FFFFFF;border:1px solid #C7D2FE;color:#3730A3}
 .ach-pill.warn{background:#FFFBEB;border-color:#FCD34D;color:#92400E}
 .ach-pill.ok{background:#ECFDF5;border-color:#A7F3D0;color:#065F46}
@@ -1582,7 +1630,7 @@ body.embed-partner-preview #btn-open-ai-pitch-room,body.embed-partner-preview #l
       </div>
     </div>
     <div class="nav-right-primary">
-      <button type="button" class="nbtn pitch-room-btn" id="btn-open-ai-pitch-room" data-act="open-ai-pitch-room" title="백지부터 AI 시나리오 3안(정공법·자가진단·역발상)을 피칭받고 감독 한 줄 디렉팅으로 1~5탭을 역산 일괄 컴파일합니다">🧠 AI 시나리오 3안 피칭 룸</button>
+      <button type="button" class="nbtn pitch-room-btn" id="btn-open-ai-pitch-room" data-act="open-ai-pitch-room" style="display:none" aria-hidden="true" title="백지부터 AI 시나리오 3안(정공법·자가진단·역발상)을 피칭받고 감독 한 줄 디렉팅으로 1~5탭을 역산 일괄 컴파일합니다">🧠 AI 시나리오 3안 피칭 룸</button>
       <button type="button" class="cloud-save-btn" id="btn-cloud-save-final" data-act="cloud-save-final" title="현재 조종석 작업본을 구글 드라이브 클라우드 원본 JSON에 덮어쓰기 반영합니다">
         <span id="cloud-save-btn-label">☁️ 최종본 클라우드 반영</span>
         <span class="cloud-dirty-dot" id="cloud-dirty-dot" aria-label="미저장 변경 있음" hidden></span>
@@ -1681,10 +1729,10 @@ body.embed-partner-preview #btn-open-ai-pitch-room,body.embed-partner-preview #l
       <div class="ach-pills" id="ach-summary-pills"></div>
       <div class="row" style="gap:6px">
         <button type="button" class="copy" id="btn-ach-copy-all" data-act="ach-copy-all">📋 체크리스트 복사</button>
-        <button type="button" class="act sm" id="btn-ach-toggle" data-act="ach-toggle">▾ 접기</button>
+        <button type="button" class="act sm" id="btn-ach-toggle" data-act="ach-toggle">▸ 펼치기</button>
       </div>
     </div>
-    <div class="ach-body" id="ach-checklist-body"></div>
+    <div class="ach-body" id="ach-checklist-body" hidden></div>
   </div>
 
   <!-- ───── 탭 1: ① 썸네일 · 신청페이지 (V6.1 1열: 썸네일+어드민 텍스트 / 2열: 좌측 375px 실물 뷰 + 우측 통합 조종 패널) ───── -->
@@ -2205,87 +2253,94 @@ body.embed-partner-preview #btn-open-ai-pitch-room,body.embed-partner-preview #l
 
   <!-- ───── 탭 4: 며칠뒤 알림톡 (시리즈) ───── -->
   <div class="panel" id="tab4">
-    <div class="hitl-tab-split">
-      <!-- 좌측: 파트너 4/5 시리즈 초안 + 메모 + actual_links -->
-      <div class="hitl-source-card" id="t4-partner-source">
-        <div class="hitl-source-h"><span>📥 파트너 4/5 며칠뒤 초안 · 실제 링크</span><span class="badge">시리즈 대조</span></div>
-        <div class="hitl-source-b" id="t4-partner-source-body">
-          <div class="hint">인터뷰봇 4/5 며칠뒤 자동 초안과 링크가 여기에 표시됩니다.</div>
+    <div class="a5-focus-wrap">
+      <div class="mode-bar">
+        <div class="row" style="flex-wrap:wrap;gap:10px">
+          <div class="seg" id="t4-mode-seg">
+            <label><input type="radio" name="t4mode" value="full" checked>📋 전체 시나리오 모드</label>
+            <label><input type="radio" name="t4mode" value="quick">⚡ 간격발송 1건 추가 퀵 모드</label>
+          </div>
+          <div class="day-chips">
+            <span class="hint" style="font-weight:700">발송 제외 요일:</span>
+            <button class="day-chip" data-exday="MON">월</button><button class="day-chip" data-exday="TUE">화</button><button class="day-chip" data-exday="WED">수</button><button class="day-chip" data-exday="THU">목</button><button class="day-chip" data-exday="FRI">금</button><button class="day-chip on" data-exday="SAT">토</button><button class="day-chip on" data-exday="SUN">일</button>
+          </div>
+        </div>
+        <div class="row" style="flex-wrap:wrap">
+          <button class="act" data-act="tpl-modal-open">📥 알림톡 템플릿 JSON 업데이트</button>
+          <button class="act pri" data-act="t4-add">＋ 회차 추가 (D+N)</button>
         </div>
       </div>
 
-      <!-- 우측: D+1, D+3, D+7 시리즈 알림톡 카드 리스트 -->
-      <div>
-        <div class="mode-bar">
-          <div class="row" style="flex-wrap:wrap;gap:12px">
-            <div class="seg" id="t4-mode-seg">
-              <label><input type="radio" name="t4mode" value="full" checked>📋 전체 시나리오 모드</label>
-              <label><input type="radio" name="t4mode" value="quick">⚡ 간격발송 1건 추가 퀵 모드</label>
-            </div>
-            <div class="day-chips">
-              <span class="hint" style="font-weight:700">발송 제외 요일:</span>
-              <button class="day-chip" data-exday="MON">월</button><button class="day-chip" data-exday="TUE">화</button><button class="day-chip" data-exday="WED">수</button><button class="day-chip" data-exday="THU">목</button><button class="day-chip" data-exday="FRI">금</button><button class="day-chip on" data-exday="SAT">토</button><button class="day-chip on" data-exday="SUN">일</button>
+      <details class="a5-ref-accordion" id="t4-ref-accordion">
+        <summary class="a5-ref-accordion-head">
+          <span><span class="a5-acc-arrow">▸</span> 파트너 인터뷰 초안 · 탭 3 참조 변수 펼쳐보기</span>
+          <span class="a5-acc-meta" id="t4-ref-acc-meta">초안 · 시리즈 원문 · 스마트 참조</span>
+        </summary>
+        <div class="a5-ref-accordion-body">
+          <div class="hitl-source-card" id="t4-partner-source">
+            <div class="hitl-source-h"><span>📥 파트너 4/5 며칠뒤 초안 · 실제 링크</span><span class="badge">시리즈 대조</span></div>
+            <div class="hitl-source-b" id="t4-partner-source-body">
+              <div class="hint">인터뷰봇 4/5 며칠뒤 자동 초안과 링크가 여기에 표시됩니다.</div>
             </div>
           </div>
-          <div class="row" style="flex-wrap:wrap">
-            <button class="act" data-act="tpl-modal-open">📥 알림톡 템플릿 JSON 업데이트</button>
-            <button class="act pri" data-act="t4-add">＋ 회차 추가 (D+N)</button>
-          </div>
+          <div id="t4-partner-series-box"></div>
+          <div id="t4-ref-banner"></div>
         </div>
+      </details>
 
-        <div class="warn" id="t4-quick-warn" hidden><span style="font-size:18px">⚠️</span><div><b>[간격발송 1건 추가 퀵 모드 안내]</b><br>이미 기존 마지막 회차까지 수신 완료한 과거 고객에게는 발송되지 않으므로, 과거 신청자에게도 보내려면 <b>[탭 5: 날짜지정 알림톡]</b>을 병행하세요.</div></div>
-        <div id="t4-partner-series-box"></div>
-        <div id="t4-ref-banner"></div>
-        <div class="timeline" id="t4-list"></div>
-      </div>
+      <div class="warn" id="t4-quick-warn" hidden><span style="font-size:18px">⚠️</span><div><b>[간격발송 1건 추가 퀵 모드 안내]</b><br>이미 기존 마지막 회차까지 수신 완료한 과거 고객에게는 발송되지 않으므로, 과거 신청자에게도 보내려면 <b>[탭 5: 날짜지정 알림톡]</b>을 병행하세요.</div></div>
+      <div class="timeline" id="t4-list"></div>
     </div>
   </div>
 
   <!-- ───── 탭 5: 날짜지정 알림톡 ───── -->
   <div class="panel" id="tab5">
-    <div class="hitl-tab-split">
-      <!-- 좌측: 파트너 5/5 날짜지정 초안 + 메모 + actual_links -->
-      <div class="hitl-source-card" id="t5-partner-source">
-        <div class="hitl-source-h"><span>📥 파트너 5/5 날짜지정 초안 · 실제 링크</span><span class="badge">예약 대조</span></div>
-        <div class="hitl-source-b" id="t5-partner-source-body">
-          <div class="hint">인터뷰봇 5/5 날짜지정 초안과 링크가 여기에 표시됩니다.</div>
+    <div class="a5-focus-wrap">
+      <div class="mode-bar">
+        <div class="row" style="flex-wrap:wrap;gap:10px">
+          <div class="row" style="gap:8px;padding:4px 10px;border-radius:9px;background:var(--g50);border:1px solid var(--g200)">
+            <b style="font-size:12.5px;color:var(--g900)">날짜지정 발송 사용</b>
+            <label class="tg"><input type="checkbox" id="t5-enabled-toggle" checked><span></span></label>
+            <span class="badge g" id="t5-enabled-badge">사용 중</span>
+          </div>
+          <div class="seg" id="t5-mode-seg">
+            <label><input type="radio" name="t5mode" value="full" checked>📋 전체 연동 모드</label>
+            <label><input type="radio" name="t5mode" value="quick">⚡ 단독 공지/이벤트 1건 퀵 모드</label>
+          </div>
+          <span class="badge g">광고 · M형 (25원 · 채널 추가 전 마케팅 수신동의자 포괄)</span>
+        </div>
+        <div class="row" style="flex-wrap:wrap">
+          <button class="act" data-act="tpl-modal-open">📥 알림톡 템플릿 JSON 업데이트</button>
+          <button class="act pri" data-act="t5-add">＋ 날짜발송 추가</button>
         </div>
       </div>
 
-      <!-- 우측: 사용 여부 토글 + 지정 발송 카드 -->
-      <div>
-        <div class="mode-bar">
-          <div class="row" style="flex-wrap:wrap;gap:12px">
-            <div class="row" style="gap:8px;padding:4px 10px;border-radius:9px;background:var(--g50);border:1px solid var(--g200)">
-              <b style="font-size:12.5px;color:var(--g900)">날짜지정 발송 사용</b>
-              <label class="tg"><input type="checkbox" id="t5-enabled-toggle" checked><span></span></label>
-              <span class="badge g" id="t5-enabled-badge">사용 중</span>
-            </div>
-            <div class="seg" id="t5-mode-seg">
-              <label><input type="radio" name="t5mode" value="full" checked>📋 전체 연동 모드</label>
-              <label><input type="radio" name="t5mode" value="quick">⚡ 단독 공지/이벤트 1건 퀵 모드</label>
-            </div>
-            <span class="badge g">광고 · M형 (25원 · 채널 추가 전 마케팅 수신동의자 포괄)</span>
-          </div>
-          <div class="row" style="flex-wrap:wrap">
-            <button class="act" data-act="tpl-modal-open">📥 알림톡 템플릿 JSON 업데이트</button>
-            <button class="act pri" data-act="t5-add">＋ 날짜발송 추가</button>
-          </div>
-        </div>
+      <div id="t5-disabled-notice" class="t5-disabled-card" hidden>
+        <div style="font-size:32px">🗓️</div>
+        <h3>이번 캠페인은 날짜지정 발송 미사용</h3>
+        <p style="font-size:13px;margin-bottom:14px">특정 행사일·마감일 동시 발송이 필요해지면 상단 [날짜지정 발송 사용] 스위치를 켜서 바로 추가할 수 있습니다.</p>
+        <button type="button" class="act pri" data-act="t5-enable-now">＋ 날짜지정 발송 켜기</button>
+      </div>
 
-        <div id="t5-disabled-notice" class="t5-disabled-card" hidden>
-          <div style="font-size:32px">🗓️</div>
-          <h3>이번 캠페인은 날짜지정 발송 미사용</h3>
-          <p style="font-size:13px;margin-bottom:14px">특정 행사일·마감일 동시 발송이 필요해지면 상단 [날짜지정 발송 사용] 스위치를 켜서 바로 추가할 수 있습니다.</p>
-          <button type="button" class="act pri" data-act="t5-enable-now">＋ 날짜지정 발송 켜기</button>
-        </div>
-
-        <div id="t5-active-body">
-          <div class="warn blue"><span style="font-size:18px">💡</span><div><b>날짜지정 발송 &amp; 광고(M형) 활용 가이드:</b><br>• 특정 발송 일시(<code>YYYY-MM-DD HH:mm</code>)에 대상자 전체에게 동시 발송합니다 (행사 D-3/D-1 리마인드, 시즌 오픈, 긴급 공지).<br>• 과거 발송 완료 메시지는 카드 우측 <b>[📋 복제]</b> 버튼으로 즉시 재활용할 수 있으며, 야간 제한 시간(20:00~익일 08:00)에는 광고 메시지 발송이 제한됩니다.</div></div>
-          <div id="t5-partner-series-box"></div>
-          <div id="t5-ref-banner"></div>
-          <div class="timeline" id="t5-list"></div>
-        </div>
+      <div id="t5-active-body" class="a5-focus-wrap">
+        <details class="a5-ref-accordion" id="t5-ref-accordion">
+          <summary class="a5-ref-accordion-head">
+            <span><span class="a5-acc-arrow">▸</span> 파트너 인터뷰 초안 · 탭 3 참조 변수 펼쳐보기</span>
+            <span class="a5-acc-meta" id="t5-ref-acc-meta">초안 · 발송 가이드 · 스마트 참조</span>
+          </summary>
+          <div class="a5-ref-accordion-body">
+            <div class="warn blue" style="margin-bottom:0"><span style="font-size:18px">💡</span><div><b>날짜지정 발송 &amp; 광고(M형) 활용 가이드:</b><br>• 특정 발송 일시(<code>YYYY-MM-DD HH:mm</code>)에 대상자 전체에게 동시 발송합니다 (행사 D-3/D-1 리마인드, 시즌 오픈, 긴급 공지).<br>• 과거 발송 완료 메시지는 카드 우측 <b>[📋 복제]</b> 버튼으로 즉시 재활용할 수 있으며, 야간 제한 시간(20:00~익일 08:00)에는 광고 메시지 발송이 제한됩니다.</div></div>
+            <div class="hitl-source-card" id="t5-partner-source">
+              <div class="hitl-source-h"><span>📥 파트너 5/5 날짜지정 초안 · 실제 링크</span><span class="badge">예약 대조</span></div>
+              <div class="hitl-source-b" id="t5-partner-source-body">
+                <div class="hint">인터뷰봇 5/5 날짜지정 초안과 링크가 여기에 표시됩니다.</div>
+              </div>
+            </div>
+            <div id="t5-partner-series-box"></div>
+            <div id="t5-ref-banner"></div>
+          </div>
+        </details>
+        <div class="timeline" id="t5-list"></div>
       </div>
     </div>
   </div>
@@ -8040,6 +8095,11 @@ function renderT4() {
   const refs = getTab3Refs();
   renderPartnerSeriesBox('t4');
   if ($('#t4-ref-banner')) $('#t4-ref-banner').innerHTML = refBannerHTML(refs);
+  if ($('#t4-ref-acc-meta')) {
+    const tagCnt = (refs.tags || []).length;
+    const sheetCnt = (refs.sheets || []).length;
+    $('#t4-ref-acc-meta').textContent = refs.hasRefs ? ('태그 ' + tagCnt + ' · 시트 ' + sheetCnt) : '기본 변수 #{이름}';
+  }
   renderAdmin5SlotsWorkstation('admin_tab4_interval', '#t4-list', refs);
 }
 
@@ -8064,6 +8124,11 @@ function renderT5() {
   const refs = getTab3Refs();
   renderPartnerSeriesBox('t5');
   if ($('#t5-ref-banner')) $('#t5-ref-banner').innerHTML = refBannerHTML(refs);
+  if ($('#t5-ref-acc-meta')) {
+    const tagCnt = (refs.tags || []).length;
+    const sheetCnt = (refs.sheets || []).length;
+    $('#t5-ref-acc-meta').textContent = refs.hasRefs ? ('태그 ' + tagCnt + ' · 시트 ' + sheetCnt) : '기본 변수 #{이름}';
+  }
   renderAdmin5SlotsWorkstation('admin_tab5_date', '#t5-list', refs);
 }
 
@@ -9753,6 +9818,8 @@ function buildCockpitActorStripHtml(metaObj, revOpt) {
   return '<div class="cockpit-actor-strip" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">' + pills.join('') + '</div>';
 }
 
+let QA_POSTIT_COLLAPSED = true;
+
 function renderQaPostItBanner() {
   const el = $('#qa-postit-banner');
   if (!el || !S) return;
@@ -9796,6 +9863,17 @@ function renderQaPostItBanner() {
         : '✓ 비주얼 슬롯 완료') +
     '</span>';
 
+  const compactMemoBadgeHtml = isEditMemo
+    ? (checked
+        ? '<span class="qa-flag ok" data-qa-memo-badge="checked">☑️ 수정 메모 반영 완료</span>'
+        : '<span class="qa-flag memo-alert" data-qa-memo-badge="unconfirmed">📌 미확인 고객 수정 메모</span>')
+    : '';
+  const compactFlagHtml = flags.bannedCount
+    ? ('<span class="qa-flag red">⚠️ 금지어 ' + flags.bannedCount + '</span>')
+    : (flags.missingAtCount
+      ? ('<span class="qa-flag warn">⚠️ 시트 ' + flags.missingAtCount + '</span>')
+      : '<span class="qa-flag ok">✓ 규정 안전</span>');
+
   let memoBodyHtml = '';
   if (isEditMemo) {
     memoBodyHtml =
@@ -9821,20 +9899,29 @@ function renderQaPostItBanner() {
   }
 
   const actorStripHtml = buildCockpitActorStripHtml(meta, getActivePartnerRevision());
+  const isCollapsed = !!QA_POSTIT_COLLAPSED;
   el.hidden = false;
+  el.dataset.collapsed = isCollapsed ? '1' : '0';
   el.innerHTML =
-    '<div class="qa-top-strip">' +
+    '<div class="qa-top-strip" data-act="qa-banner-toggle" role="button" tabindex="0" aria-expanded="' + (isCollapsed ? 'false' : 'true') + '">' +
       '<div class="qa-top-left">' +
         '<span class="qa-top-title">🚩 95:5 검수 요약 · ' + esc((S.partner && S.partner.channel_name) || (meta && meta.ownerName) || '유료 파트너') + '</span>' +
-        tierBadgeHtml +
         statusBadgeHtml +
       '</div>' +
       '<div class="qa-top-actions">' +
-        '<div class="qa-flag-pills">' + flagPillsHtml + '</div>' +
+        compactFlagHtml +
+        compactMemoBadgeHtml +
+        '<button type="button" class="qa-toggle-btn" id="btn-qa-postit-toggle" data-act="qa-banner-toggle">' + (isCollapsed ? '▸ 펼치기' : '▾ 접기') + '</button>' +
       '</div>' +
     '</div>' +
-    actorStripHtml +
-    memoBodyHtml;
+    '<div class="qa-collapsible-body" id="qa-postit-body"' + (isCollapsed ? ' hidden' : '') + '>' +
+      '<div class="qa-expanded-meta">' +
+        '<div class="row" style="gap:6px;flex-wrap:wrap">' + tierBadgeHtml + '</div>' +
+        '<div class="qa-flag-pills">' + flagPillsHtml + '</div>' +
+      '</div>' +
+      actorStripHtml +
+      memoBodyHtml +
+    '</div>';
 }
 
 async function fillDeferredAiVisuals() {
@@ -12498,6 +12585,11 @@ function bind() {
         }
         case 'intake-load': return loadIntake(a.dataset.id);
         case 'qa-fill-visuals': return await fillDeferredAiVisuals();
+        case 'qa-banner-toggle': {
+          QA_POSTIT_COLLAPSED = !QA_POSTIT_COLLAPSED;
+          renderQaPostItBanner();
+          return;
+        }
         case 'qa-memo-toggle': {
           const fid = a.dataset.fileId || (ACTIVE_QA_META && ACTIVE_QA_META.fileId) || 'active';
           const next = !isMemoChecked(fid);
@@ -14301,8 +14393,10 @@ function handlePartnerPreviewMessage(e) {
  * V9.3 공사 4단계: 고마워톡 어드민 5탭 1:1 워크스테이션 · 알림톡 3모드 · 이미지 슬롯 · 복붙 헬퍼
  * ═══════════════════════════════════════════════════════════════════════════ */
 const PUBLIC_ALIMTALK_FAV_STORAGE_KEY = 'gmt_public_alimtalk_favorites_v1';
-let ADMIN5_CHECKLIST_COLLAPSED = false;
+let ADMIN5_CHECKLIST_COLLAPSED = true;
 const ADMIN5_ACTIVE_BRANCH_MAP = {};
+const ADMIN5_COND_OPEN_MAP = {};
+const ADMIN5_BTN_ACT_OPEN_MAP = {};
 
 function stripBase64FromObjectForBriefing(obj) {
   if (obj == null) return obj;
@@ -14797,11 +14891,36 @@ function extractA5SheetVarsFromBranch(br) {
   return found;
 }
 
+function formatA5ConditionSummary(cond) {
+  const c = cond || { type: 'all', operator: 'AND', rules: [] };
+  const rules = Array.isArray(c.rules) ? c.rules.filter(Boolean) : [];
+  if (!rules.length) {
+    if (c.type === 'remaining_all') return '나머지 모두';
+    if (c.type === 'filter') return '조건 미설정 (전체)';
+    return '모두 (전체 신청자)';
+  }
+  const joiner = c.operator === 'OR' ? ' OR ' : ' AND ';
+  const parts = rules.map(r => {
+    if (r.source === 'group') {
+      const inner = (r.rules || []).map(ir => (ir.key || '') + (ir.op === 'not_includes' ? ' 미포함' : ' 포함')).join(' ' + (r.key || 'OR') + ' ');
+      return '(' + inner + ')';
+    }
+    const prefix = r.source === 'sheet' ? '시트:' : '태그:';
+    const opTxt = r.op === 'not_includes' ? ' 미포함' : ' 포함';
+    const valTxt = (r.source === 'sheet' && r.value != null && String(r.value).trim() !== '') ? ('=' + String(r.value).trim()) : '';
+    return prefix + (r.key || '미지정') + opTxt + valTxt;
+  });
+  return (c.type === 'remaining_all' ? '나머지 중 ' : '') + parts.join(joiner);
+}
+
 function renderA5ConditionBuilderHtml(tabKey, sIdx, bIdx, br, refs) {
   const cond = br.condition || { type: 'all', operator: 'AND', rules: [] };
   const rules = Array.isArray(cond.rules) ? cond.rules : [];
   const hasPaidExclude = rules.some(r => r && r.source === 'tag' && r.key === '결제완료' && r.op === 'not_includes');
   const tagSuggestions = Array.from(new Set(['관심', '라이브입장', '다시보기', '고관심', '예약관심', '결제완료', '상담완료'].concat(refs.tags || [])));
+  const ckey = tabKey + ':' + sIdx + ':' + bIdx;
+  const isOpen = !!ADMIN5_COND_OPEN_MAP[ckey];
+  const summaryTxt = formatA5ConditionSummary(cond);
 
   const rulesHtml = (cond.type === 'filter' || rules.length > 0)
     ? '<div style="display:flex;flex-direction:column;gap:5px;margin-top:4px">' +
@@ -14828,26 +14947,34 @@ function renderA5ConditionBuilderHtml(tabKey, sIdx, bIdx, br, refs) {
       }).join('') + '</div>'
     : '';
 
-  return '<div class="a5-cond-box">' +
-    '<div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">' +
-      '<b style="font-size:12px">🎯 ' + (bIdx + 1) + '순위 발송 조건:</b>' +
-      '<select class="in" style="width:160px;padding:5px" data-a5-cond="type" data-t="' + tabKey + '" data-si="' + sIdx + '" data-bi="' + bIdx + '">' +
-        '<option value="all"' + (cond.type === 'all' ? ' selected' : '') + '>모두 (전체 신청자)</option>' +
-        '<option value="remaining_all"' + (cond.type === 'remaining_all' ? ' selected' : '') + '>나머지 모두</option>' +
-        '<option value="filter"' + (cond.type === 'filter' ? ' selected' : '') + '>태그·시트·그룹 조건</option>' +
-      '</select>' +
-      '<select class="in" style="width:92px;padding:5px" data-a5-cond="operator" data-t="' + tabKey + '" data-si="' + sIdx + '" data-bi="' + bIdx + '">' +
-        '<option value="AND"' + (cond.operator !== 'OR' ? ' selected' : '') + '>AND (모두)</option>' +
-        '<option value="OR"' + (cond.operator === 'OR' ? ' selected' : '') + '>OR (하나라도)</option>' +
-      '</select>' +
-      '<button type="button" class="act sm' + (hasPaidExclude ? ' pri' : '') + '" data-act="a5-toggle-paid-exclude" data-t="' + tabKey + '" data-si="' + sIdx + '" data-bi="' + bIdx + '">' + (hasPaidExclude ? '🛡️ 결제완료 미포함 ON' : '+ 결제완료 미포함 안전 필터') + '</button>' +
-      '<button type="button" class="act sm" data-act="a5-rule-add" data-t="' + tabKey + '" data-si="' + sIdx + '" data-bi="' + bIdx + '">+ 조건 추가</button>' +
-      '<select class="in" style="width:130px;padding:5px" data-a5-quick-tag data-t="' + tabKey + '" data-si="' + sIdx + '" data-bi="' + bIdx + '">' +
-        '<option value="">🏷️ 표준 태그 추가 ▾</option>' +
-        tagSuggestions.map(tg => '<option value="' + esc(tg) + '">태그: ' + esc(tg) + '</option>').join('') +
-      '</select>' +
+  return '<div class="a5-cond-compact" data-a5-cond-wrap="1">' +
+    '<button type="button" class="a5-cond-toggle" data-act="a5-cond-toggle" data-ckey="' + esc(ckey) + '" data-t="' + tabKey + '" data-si="' + sIdx + '" data-bi="' + bIdx + '" aria-expanded="' + (isOpen ? 'true' : 'false') + '">' +
+      '<span class="a5-cond-toggle-left"><span>⚙️ 발송 대상 조건: <b>' + esc(summaryTxt) + '</b></span>' +
+        (hasPaidExclude ? '<span class="badge g" style="font-size:10px;padding:1px 6px">🛡️ 결제완료 제외</span>' : '') +
+      '</span>' +
+      '<span class="a5-toggle-caret">' + (isOpen ? '▴ 접기' : '▾ 편집') + '</span>' +
+    '</button>' +
+    '<div class="a5-cond-box"' + (isOpen ? '' : ' hidden') + '>' +
+      '<div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">' +
+        '<b style="font-size:12px">🎯 ' + (bIdx + 1) + '순위 발송 조건:</b>' +
+        '<select class="in" style="width:160px;padding:5px" data-a5-cond="type" data-t="' + tabKey + '" data-si="' + sIdx + '" data-bi="' + bIdx + '">' +
+          '<option value="all"' + (cond.type === 'all' ? ' selected' : '') + '>모두 (전체 신청자)</option>' +
+          '<option value="remaining_all"' + (cond.type === 'remaining_all' ? ' selected' : '') + '>나머지 모두</option>' +
+          '<option value="filter"' + (cond.type === 'filter' ? ' selected' : '') + '>태그·시트·그룹 조건</option>' +
+        '</select>' +
+        '<select class="in" style="width:92px;padding:5px" data-a5-cond="operator" data-t="' + tabKey + '" data-si="' + sIdx + '" data-bi="' + bIdx + '">' +
+          '<option value="AND"' + (cond.operator !== 'OR' ? ' selected' : '') + '>AND (모두)</option>' +
+          '<option value="OR"' + (cond.operator === 'OR' ? ' selected' : '') + '>OR (하나라도)</option>' +
+        '</select>' +
+        '<button type="button" class="act sm' + (hasPaidExclude ? ' pri' : '') + '" data-act="a5-toggle-paid-exclude" data-t="' + tabKey + '" data-si="' + sIdx + '" data-bi="' + bIdx + '">' + (hasPaidExclude ? '🛡️ 결제완료 미포함 ON' : '+ 결제완료 미포함 안전 필터') + '</button>' +
+        '<button type="button" class="act sm" data-act="a5-rule-add" data-t="' + tabKey + '" data-si="' + sIdx + '" data-bi="' + bIdx + '">+ 조건 추가</button>' +
+        '<select class="in" style="width:130px;padding:5px" data-a5-quick-tag data-t="' + tabKey + '" data-si="' + sIdx + '" data-bi="' + bIdx + '">' +
+          '<option value="">🏷️ 표준 태그 추가 ▾</option>' +
+          tagSuggestions.map(tg => '<option value="' + esc(tg) + '">태그: ' + esc(tg) + '</option>').join('') +
+        '</select>' +
+      '</div>' +
+      rulesHtml +
     '</div>' +
-    rulesHtml +
   '</div>';
 }
 
@@ -14855,29 +14982,37 @@ function renderA5ButtonActionsHtml(tabKey, sIdx, bIdx, btnIdx, actions, cardIdxO
   const isCard = typeof cardIdxOpt === 'number' && cardIdxOpt >= 0;
   const acts = Array.isArray(actions) ? actions : [];
   const ciAttr = isCard ? (' data-ci="' + cardIdxOpt + '"') : '';
-  return '<div class="a5-action-box">' +
-    '<div class="row" style="justify-content:space-between;flex-wrap:wrap">' +
-      '<span style="font-size:11px;font-weight:800;color:#5B21B6">⚡ 클릭 액션 (' + acts.length + ') · ⚠️ 메시지 먼저 [저장] 후 다시 열어 버튼 액션 설정</span>' +
-      '<button type="button" class="act sm" data-act="a5-btn-act-add" data-t="' + tabKey + '" data-si="' + sIdx + '" data-bi="' + bIdx + '" data-bti="' + btnIdx + '"' + ciAttr + '>+ 태그/시트 액션</button>' +
+  const akey = tabKey + ':' + sIdx + ':' + bIdx + ':' + (isCard ? cardIdxOpt : -1) + ':' + btnIdx;
+  const isOpen = acts.length > 0 || !!ADMIN5_BTN_ACT_OPEN_MAP[akey];
+  const miniToggleHtml = acts.length === 0
+    ? '<button type="button" class="a5-action-mini-toggle" data-act="a5-btn-act-toggle" data-akey="' + esc(akey) + '" aria-expanded="' + (isOpen ? 'true' : 'false') + '">⚡ 클릭 태그 액션 (0) ' + (isOpen ? '▴' : '▾') + '</button>'
+    : '';
+  return '<div class="a5-action-compact" data-a5-btn-act-wrap="1">' +
+    miniToggleHtml +
+    '<div class="a5-action-box"' + (isOpen ? '' : ' hidden') + '>' +
+      '<div class="row" style="justify-content:space-between;flex-wrap:wrap">' +
+        '<span style="font-size:11px;font-weight:800;color:#5B21B6">⚡ 클릭 액션 (' + acts.length + ') · ⚠️ 메시지 먼저 [저장] 후 다시 열어 버튼 액션 설정</span>' +
+        '<button type="button" class="act sm" data-act="a5-btn-act-add" data-t="' + tabKey + '" data-si="' + sIdx + '" data-bi="' + bIdx + '" data-bti="' + btnIdx + '"' + ciAttr + '>+ 태그/시트 액션</button>' +
+      '</div>' +
+      acts.map((ac, ai) =>
+        '<div class="row" style="gap:4px;flex-wrap:wrap">' +
+          '<select class="in" style="width:68px;padding:4px" data-a5-btact="target" data-t="' + tabKey + '" data-si="' + sIdx + '" data-bi="' + bIdx + '" data-bti="' + btnIdx + '" data-ai="' + ai + '"' + ciAttr + '>' +
+            '<option value="tag"' + (ac.target !== 'sheet' ? ' selected' : '') + '>태그</option>' +
+            '<option value="sheet"' + (ac.target === 'sheet' ? ' selected' : '') + '>시트</option>' +
+          '</select>' +
+          '<select class="in" style="width:74px;padding:4px" data-a5-btact="mode" data-t="' + tabKey + '" data-si="' + sIdx + '" data-bi="' + bIdx + '" data-bti="' + btnIdx + '" data-ai="' + ai + '"' + ciAttr + '>' +
+            '<option value="attach"' + (ac.mode === 'attach' ? ' selected' : '') + '>붙이기</option>' +
+            '<option value="detach"' + (ac.mode === 'detach' ? ' selected' : '') + '>없애기</option>' +
+            (ac.target === 'sheet' ? '<option value="add"' + (ac.mode === 'add' ? ' selected' : '') + '>더하기</option>' : '') +
+          '</select>' +
+          (ac.target === 'sheet'
+            ? '<input class="in" style="width:110px;padding:4px" data-a5-btact="sheet_field" data-t="' + tabKey + '" data-si="' + sIdx + '" data-bi="' + bIdx + '" data-bti="' + btnIdx + '" data-ai="' + ai + '"' + ciAttr + ' value="' + esc(ac.sheet_field || '') + '" placeholder="시트.필드">' +
+              '<input class="in" style="width:76px;padding:4px" data-a5-btact="value" data-t="' + tabKey + '" data-si="' + sIdx + '" data-bi="' + bIdx + '" data-bti="' + btnIdx + '" data-ai="' + ai + '"' + ciAttr + ' value="' + esc(ac.value != null ? ac.value : '') + '" placeholder="값">'
+            : '<input class="in" style="width:120px;padding:4px" data-a5-btact="tag_name" data-t="' + tabKey + '" data-si="' + sIdx + '" data-bi="' + bIdx + '" data-bti="' + btnIdx + '" data-ai="' + ai + '"' + ciAttr + ' value="' + esc(ac.tag_name || '') + '" placeholder="예) 라이브입장">') +
+          '<button type="button" class="act sm danger" data-act="a5-btn-act-del" data-t="' + tabKey + '" data-si="' + sIdx + '" data-bi="' + bIdx + '" data-bti="' + btnIdx + '" data-ai="' + ai + '"' + ciAttr + '>✕</button>' +
+        '</div>'
+      ).join('') +
     '</div>' +
-    acts.map((ac, ai) =>
-      '<div class="row" style="gap:4px;flex-wrap:wrap">' +
-        '<select class="in" style="width:68px;padding:4px" data-a5-btact="target" data-t="' + tabKey + '" data-si="' + sIdx + '" data-bi="' + bIdx + '" data-bti="' + btnIdx + '" data-ai="' + ai + '"' + ciAttr + '>' +
-          '<option value="tag"' + (ac.target !== 'sheet' ? ' selected' : '') + '>태그</option>' +
-          '<option value="sheet"' + (ac.target === 'sheet' ? ' selected' : '') + '>시트</option>' +
-        '</select>' +
-        '<select class="in" style="width:74px;padding:4px" data-a5-btact="mode" data-t="' + tabKey + '" data-si="' + sIdx + '" data-bi="' + bIdx + '" data-bti="' + btnIdx + '" data-ai="' + ai + '"' + ciAttr + '>' +
-          '<option value="attach"' + (ac.mode === 'attach' ? ' selected' : '') + '>붙이기</option>' +
-          '<option value="detach"' + (ac.mode === 'detach' ? ' selected' : '') + '>없애기</option>' +
-          (ac.target === 'sheet' ? '<option value="add"' + (ac.mode === 'add' ? ' selected' : '') + '>더하기</option>' : '') +
-        '</select>' +
-        (ac.target === 'sheet'
-          ? '<input class="in" style="width:110px;padding:4px" data-a5-btact="sheet_field" data-t="' + tabKey + '" data-si="' + sIdx + '" data-bi="' + bIdx + '" data-bti="' + btnIdx + '" data-ai="' + ai + '"' + ciAttr + ' value="' + esc(ac.sheet_field || '') + '" placeholder="시트.필드">' +
-            '<input class="in" style="width:76px;padding:4px" data-a5-btact="value" data-t="' + tabKey + '" data-si="' + sIdx + '" data-bi="' + bIdx + '" data-bti="' + btnIdx + '" data-ai="' + ai + '"' + ciAttr + ' value="' + esc(ac.value != null ? ac.value : '') + '" placeholder="값">'
-          : '<input class="in" style="width:120px;padding:4px" data-a5-btact="tag_name" data-t="' + tabKey + '" data-si="' + sIdx + '" data-bi="' + bIdx + '" data-bti="' + btnIdx + '" data-ai="' + ai + '"' + ciAttr + ' value="' + esc(ac.tag_name || '') + '" placeholder="예) 라이브입장">') +
-        '<button type="button" class="act sm danger" data-act="a5-btn-act-del" data-t="' + tabKey + '" data-si="' + sIdx + '" data-bi="' + bIdx + '" data-bti="' + btnIdx + '" data-ai="' + ai + '"' + ciAttr + '>✕</button>' +
-      '</div>'
-    ).join('') +
   '</div>';
 }
 
@@ -15408,37 +15543,50 @@ function renderAdminCopyHelperChecklist() {
   const ahaShort = ahaMomentTxt.length > 60 ? (ahaMomentTxt.slice(0, 60) + '…') : ahaMomentTxt;
 
   pillsEl.innerHTML =
-    '<span class="ach-pill ' + (resolvedV10Tier === 'general' ? '' : 'ok') + '" data-ach-metric="v10-partner-tier" data-v10-tier="' + esc(resolvedV10Tier) + '">' +
-      esc(v10TierBadgeLabel) +
-    '</span>' +
-    (chSearchId
-      ? ('<button type="button" class="ach-pill ach-pill-copy" data-ach-metric="kakao-channel-search-id" data-copy-text="' + esc(chSearchId) + '" title="클릭해 검색용 아이디 복사">' +
-          '🔑 카톡채널 검색용 아이디: ' + esc(chSearchId) + ' (' + esc(chAdminEmail) + (chAdminInvited ? ' 초대 확인)' : ' 초대 확인 필요)') +
-        '</button>')
-      : '') +
-    (ahaMomentTxt
-      ? ('<button type="button" class="ach-pill ach-pill-copy" data-ach-metric="partner-aha-moment" data-copy-text="' + esc(ahaMomentTxt) + '" title="클릭해 파트너 결정적 한 방(Aha Moment) 복사">' +
-          '💡 파트너 결정적 한 방(Aha Moment): ' + esc(ahaShort) +
-        '</button>')
-      : '') +
     '<span class="ach-pill' + compPillCls + '" data-ach-metric="alimtalk-compliance" data-safe-count="' + comp.safe_public_count + '" data-review-count="' + comp.review_needed_count + '" data-risk-count="' + comp.rejection_risk_count + '">' +
-      '🛡️ 카카오 알림톡 심사 안전 진단 (안전 ' + comp.safe_public_count + '건 / 신규검수 ' + comp.review_needed_count + '건 / 반려위험 ' + comp.rejection_risk_count + '건)' +
+      '🛡️ 알림톡 안전 ' + comp.safe_public_count + ' · 검수 ' + comp.review_needed_count + ' · 위험 ' + comp.rejection_risk_count +
     '</span>' +
     '<span class="ach-pill ok" data-ach-metric="unified-cost-roas" data-cost-per-lead="' + esc(roas.unified_cost_krw_per_lead) + '" title="' + esc(roas.summary_ko || '') + '">' +
-      '💰 단일 원가 예상 발송비 (1인당 약 ' + esc(roas.unified_cost_krw_per_lead) + '원)' +
-    '</span>' +
-    '<span class="ach-pill ok" data-ach-metric="costco-tier-compare" data-membership-cost="' + esc(costco.membership_cost_per_lead_krw) + '" data-general-cost="' + esc(costco.general_cost_per_lead_krw) + '" data-savings-100="' + esc(costco.savings_per_100_leads_krw) + '" data-breakeven-leads="' + breakevenLeadsVal + '">' +
-      '💎 멤버십 실비 ' + esc(costco.membership_cost_per_lead_krw) + '원(6.5/18.5/25원) vs 일반 ' + esc(costco.general_cost_per_lead_krw) + '원(12/35/55원) · 100명당 ' + Number(costco.savings_per_100_leads_krw || 0).toLocaleString() + '원 절감' + (breakevenLeadsVal > 0 ? (' · 월 ' + breakevenLeadsVal + '명 본전') : '') +
-    '</span>' +
-    '<span class="ach-pill' + (report.brand_carousel_count > 0 ? ' warn' : '') + '" data-ach-metric="carousel">🎠 브랜드 캐러셀 선등록 ' + report.brand_carousel_count + '건</span>' +
-    '<span class="ach-pill" data-ach-metric="form-actions">📝 폼 선저장 액션 ' + report.form_save_first_action_count + '건</span>' +
-    '<span class="ach-pill" data-ach-metric="btn-actions">⚡ 버튼 태그 액션 ' + report.button_action_count + '건</span>' +
-    '<span class="ach-pill ' + (report.friendtalk_rescue_enabled ? 'ok' : 'warn') + '" data-ach-metric="rescue">🛡️ 미친추 2회 구제 ' + (report.friendtalk_rescue_enabled ? 'ON' : 'OFF') + '</span>' +
-    ((report.deferred_trust_links_count || 0) > 0
-      ? ('<span class="ach-pill warn" data-ach-metric="deferred-links">🔗 추후 입력 링크 ' + report.deferred_trust_links_count + '건</span>')
-      : '');
+      '💰 예상 발송비 1인당 약 ' + esc(roas.unified_cost_krw_per_lead) + '원' +
+    '</span>';
 
-  pillsEl.querySelectorAll('.ach-pill-copy').forEach(btn => {
+  const extraDetailPillsHtml =
+    '<div class="ach-detail-pills">' +
+      '<span class="ach-pill ' + (resolvedV10Tier === 'general' ? '' : 'ok') + '" data-ach-metric="v10-partner-tier" data-v10-tier="' + esc(resolvedV10Tier) + '">' +
+        esc(v10TierBadgeLabel) +
+      '</span>' +
+      (chSearchId
+        ? ('<button type="button" class="ach-pill ach-pill-copy" data-ach-metric="kakao-channel-search-id" data-copy-text="' + esc(chSearchId) + '" title="클릭해 검색용 아이디 복사">' +
+            '🔑 카톡채널 검색용 아이디: ' + esc(chSearchId) + ' (' + esc(chAdminEmail) + (chAdminInvited ? ' 초대 확인)' : ' 초대 확인 필요)') +
+          '</button>')
+        : '') +
+      (ahaMomentTxt
+        ? ('<button type="button" class="ach-pill ach-pill-copy" data-ach-metric="partner-aha-moment" data-copy-text="' + esc(ahaMomentTxt) + '" title="클릭해 파트너 결정적 한 방(Aha Moment) 복사">' +
+            '💡 파트너 결정적 한 방(Aha Moment): ' + esc(ahaShort) +
+          '</button>')
+        : '') +
+      '<span class="ach-pill ok" data-ach-metric="costco-tier-compare" data-membership-cost="' + esc(costco.membership_cost_per_lead_krw) + '" data-general-cost="' + esc(costco.general_cost_per_lead_krw) + '" data-savings-100="' + esc(costco.savings_per_100_leads_krw) + '" data-breakeven-leads="' + breakevenLeadsVal + '">' +
+        '💎 멤버십 실비 ' + esc(costco.membership_cost_per_lead_krw) + '원(6.5/18.5/25원) vs 일반 ' + esc(costco.general_cost_per_lead_krw) + '원(12/35/55원) · 100명당 ' + Number(costco.savings_per_100_leads_krw || 0).toLocaleString() + '원 절감' + (breakevenLeadsVal > 0 ? (' · 월 ' + breakevenLeadsVal + '명 본전') : '') +
+      '</span>' +
+      '<span class="ach-pill' + (report.brand_carousel_count > 0 ? ' warn' : '') + '" data-ach-metric="carousel">🎠 브랜드 캐러셀 선등록 ' + report.brand_carousel_count + '건</span>' +
+      '<span class="ach-pill" data-ach-metric="form-actions">📝 폼 선저장 액션 ' + report.form_save_first_action_count + '건</span>' +
+      '<span class="ach-pill" data-ach-metric="btn-actions">⚡ 버튼 태그 액션 ' + report.button_action_count + '건</span>' +
+      '<span class="ach-pill ' + (report.friendtalk_rescue_enabled ? 'ok' : 'warn') + '" data-ach-metric="rescue">🛡️ 미친추 2회 구제 ' + (report.friendtalk_rescue_enabled ? 'ON' : 'OFF') + '</span>' +
+      ((report.deferred_trust_links_count || 0) > 0
+        ? ('<span class="ach-pill warn" data-ach-metric="deferred-links">🔗 추후 입력 링크 ' + report.deferred_trust_links_count + '건</span>')
+        : '') +
+    '</div>';
+
+  bodyEl.hidden = !!ADMIN5_CHECKLIST_COLLAPSED;
+  if ($('#btn-ach-toggle')) $('#btn-ach-toggle').textContent = ADMIN5_CHECKLIST_COLLAPSED ? '▸ 펼치기' : '▾ 접기';
+
+  bodyEl.innerHTML = extraDetailPillsHtml + (report.items || []).map(it =>
+    '<label class="ach-item" data-ach-item="' + esc(it.id) + '">' +
+      '<input type="checkbox">' +
+      '<div><div class="ach-item-title">' + esc(it.title) + '</div><div class="ach-item-desc">' + esc(it.detail) + '</div></div>' +
+    '</label>'
+  ).join('');
+  bodyEl.querySelectorAll('.ach-pill-copy').forEach(btn => {
     btn.onclick = () => {
       const txt = btn.getAttribute('data-copy-text') || '';
       if (!txt) return;
@@ -15450,16 +15598,6 @@ function renderAdminCopyHelperChecklist() {
       toast('📋 복사되었습니다: ' + (txt.length > 40 ? (txt.slice(0, 40) + '…') : txt), { type: 'ok' });
     };
   });
-
-  bodyEl.hidden = !!ADMIN5_CHECKLIST_COLLAPSED;
-  if ($('#btn-ach-toggle')) $('#btn-ach-toggle').textContent = ADMIN5_CHECKLIST_COLLAPSED ? '▸ 펼치기' : '▾ 접기';
-
-  bodyEl.innerHTML = (report.items || []).map(it =>
-    '<label class="ach-item" data-ach-item="' + esc(it.id) + '">' +
-      '<input type="checkbox">' +
-      '<div><div class="ach-item-title">' + esc(it.title) + '</div><div class="ach-item-desc">' + esc(it.detail) + '</div></div>' +
-    '</label>'
-  ).join('');
   wrap.dataset.carouselCount = String(report.brand_carousel_count);
   wrap.dataset.formActionCount = String(report.form_save_first_action_count);
   wrap.dataset.btnActionCount = String(report.button_action_count);
@@ -16114,6 +16252,27 @@ function bindAdmin5WorkstationEvents() {
         ADMIN5_ACTIVE_BRANCH_MAP[tKey + ':' + si] = Math.max(0, bi - 1);
         refreshA5Tab(tKey);
       }
+      return;
+    }
+    if (act === 'a5-cond-toggle') {
+      const ckey = a.dataset.ckey || (tKey + ':' + si + ':' + bi);
+      ADMIN5_COND_OPEN_MAP[ckey] = !ADMIN5_COND_OPEN_MAP[ckey];
+      const wrapEl = a.closest('[data-a5-cond-wrap]');
+      const boxEl = wrapEl && wrapEl.querySelector('.a5-cond-box');
+      const caretEl = a.querySelector('.a5-toggle-caret');
+      if (boxEl) boxEl.hidden = !ADMIN5_COND_OPEN_MAP[ckey];
+      a.setAttribute('aria-expanded', ADMIN5_COND_OPEN_MAP[ckey] ? 'true' : 'false');
+      if (caretEl) caretEl.textContent = ADMIN5_COND_OPEN_MAP[ckey] ? '▴ 접기' : '▾ 편집';
+      return;
+    }
+    if (act === 'a5-btn-act-toggle') {
+      const akey = a.dataset.akey || '';
+      ADMIN5_BTN_ACT_OPEN_MAP[akey] = !ADMIN5_BTN_ACT_OPEN_MAP[akey];
+      const wrapEl = a.closest('[data-a5-btn-act-wrap]');
+      const boxEl = wrapEl && wrapEl.querySelector('.a5-action-box');
+      if (boxEl) boxEl.hidden = !ADMIN5_BTN_ACT_OPEN_MAP[akey];
+      a.setAttribute('aria-expanded', ADMIN5_BTN_ACT_OPEN_MAP[akey] ? 'true' : 'false');
+      a.textContent = '⚡ 클릭 태그 액션 (0) ' + (ADMIN5_BTN_ACT_OPEN_MAP[akey] ? '▴' : '▾');
       return;
     }
     if (act === 'a5-toggle-paid-exclude') {

@@ -1,13 +1,10 @@
 # 고마워톡 AI 캠페인 빌더 — 단일 시각 설계도 (`ARCHITECTURE.md`, SSOT)
 
-> **기준 버전:** `V10.6.0` (개발환경 정비 3단계 완결) | **로컬 그림 미리보기:** 에디터에서 `Ctrl+Shift+V` (VS Code / Antigravity Markdown Preview)
-> **역할:** 코딩 비전공 대표님 · Gemini · Antigravity 세 주체가 **단일 시각 도면** 위에서 동일한 블록을 가리키며 시공·검수하는 유일한 현행 설계 기준서(Single Source of Truth)입니다. (과거 V2.0~V10.5.2 이력은 [`docs/PRD_HISTORY_ARCHIVE.md`](docs/PRD_HISTORY_ARCHIVE.md) 보관)
-
----
+> **기준 버전:** `V10.6.1` (Stage 1: 조종석 도면 2-B 신설 · 탭 4/5 시나리오 집중형 UI 슬림화) | **로컬 미리보기:** `Ctrl+Shift+V`
+> **역할:** 대표님 · Gemini · Antigravity가 **단일 시각 도면** 위에서 시공·검수하는 유일한 현행 설계 기준서(SSOT). (과거 V2.0~V10.5.2 이력은 [`docs/PRD_HISTORY_ARCHIVE.md`](docs/PRD_HISTORY_ARCHIVE.md) 보관)
 
 ## 0. 헌법 — AI 에이전트 4대 시공 판정 게이트 & 비대화 방지 규칙
-
-모든 시공 지시·실행 전에 반드시 아래 도면의 해당 블록을 지목하고 **4대 판정 중 하나**를 먼저 선언합니다.
+모든 시공 지시·실행 전에 아래 도면의 해당 블록을 지목하고 **4대 판정 중 하나**를 먼저 선언합니다.
 
 | 판정 태그 | 적용 조건 | 절대 준수 시공 규칙 |
 | :--- | :--- | :--- |
@@ -16,13 +13,10 @@
 | **`[삭제(Delete)]`** | 폐기된 기능·죽은 코드(Dead Code) 제거 | 본체 HTML/JS/GS 코드와 해당 구형 테스트를 함께 제거한다. |
 | **`[추가(Add)]`** | 도면에 없는 신규 블록 신설 | 대표님이 명시 승인한 신규 기능만 허용한다. 착수 전 소속 도면 구역과 예산 줄 수를 확정한다. |
 
-- **문서 비대화 방지(In-place Update):** 작업 완료 시 본 `ARCHITECTURE.md` 하단에 날짜별 섹션을 이어 붙이는 행위를 전면 금지한다. 반드시 해당 도면·표만 **현행 상태로 제자리 덮어쓰기**하고, 변경 이력 한 줄 요약은 [`HANDOFF_NEXT_SESSION.md`](HANDOFF_NEXT_SESSION.md)에만 기록한다.
-- **절대 불변 가드:** 로컬 `file://` 호환(`<script src>` + `window.*`), 카카오 알림톡 금지어(정기 소식지 금지 용어) 0건, `.gs` 파일 백틱(`` ` ``) 0건, 공개 HTML API 키 하드코딩 0건, 기본 모델 `models/gemini-3.8-flash`(+404 동적 탐색 폴백), `LandingBuilder.html` 탭 2 `1,000px` 캔버스 규격(`888px` 본문·최소 `36px` 폰트).
-
----
+- **문서 비대화 방지(In-place Update):** 본 `ARCHITECTURE.md` 하단에 날짜별 섹션을 이어 붙이지 않고 해당 도면·표만 **제자리 덮어쓰기**하며, 변경 이력 한 줄 요약은 [`HANDOFF_NEXT_SESSION.md`](HANDOFF_NEXT_SESSION.md)에만 기록한다.
+- **절대 불변 가드:** 로컬 `file://` 호환(`<script src>` + `window.*`), 카카오 알림톡 금지어 0건, `.gs` 백틱(`` ` ``) 0건, 공개 HTML API 키 하드코딩 0건, 기본 모델 `models/gemini-3.8-flash`(+404 동적 탐색 폴백), `LandingBuilder.html` 탭 2 `1,000px` 캔버스 규격(`888px` 본문·최소 `36px` 폰트).
 
 ## 1. [도면 1] 전체 시스템 & 클라우드 배관 항공 지도
-
 ```mermaid
 flowchart LR
   subgraph FE["프론트엔드 (GitHub Pages / 로컬 file://)"]
@@ -78,10 +72,7 @@ flowchart LR
   BP -->|"5대 시점 6종 1줄 알림"| GCH
 ```
 
----
-
 ## 2. [도면 2] 파트너 & 운영자 전체 화면 동선 지도 (`InterviewBot.html`)
-
 ```mermaid
 flowchart TD
   AUTH["로그인 게이트<br/>#auth-gate / unlockPartnerApp()"]
@@ -141,10 +132,34 @@ flowchart TD
   EDIT <-->|"썸네일·1000px 랜딩 실물 동기화"| MIRROR
 ```
 
----
+### 2-B. [도면 2-B] 대표님 5탭 조종석 & Gemini 시나리오 HITL 흐름도 (`LandingBuilder.html`)
+```mermaid
+flowchart LR
+  IN["Drive CampaignMaster JSON<br/>관제탑 로드"]
+  WS["어드민 5탭 작업실<br/>탭 1~3 랜딩·신청폼<br/>탭 4 간격발송 · 탭 5 날짜발송"]
+  IN --> WS
+  subgraph HITL["HITL 두뇌 루프 (유료 API 0원)"]
+    BR["좌측 Gemini 마스터 명령어 콘솔<br/>[브리핑 복사]"]
+    GM["우측 Gemini 채팅창<br/>gomawartalk-ai-director<br/>최고 지능 시나리오 설계 + 이미지 생성"]
+    AP["[명령어 적용 (mode: full)]<br/>gmt-hitl-v5.2 자동 반영"]
+    BR --> GM --> AP
+  end
+  WS <--> HITL
+  subgraph T45["탭 4·5 3대 메시지 세팅"]
+    M1["① 알림톡<br/>승인 보관함 매칭 변수복사 vs 신규 심사안"]
+    M2["② 자유작성 친구톡 이미지<br/>프롬프트 → 이미지 투입"]
+    M3["③ 브랜드 캐러셀 2~6장<br/>프롬프트 → 카드별 이미지 투입"]
+  end
+  WS --> T45
+  subgraph OUT["마감 · 납품"]
+    ZIP["ImageCapturer.js<br/>규격 이미지 / ZIP 추출"]
+    FIN["save_cockpit_final<br/>세팅완료 · 파트너 미러 동기화"]
+  end
+  T45 --> ZIP
+  T45 --> FIN
+```
 
 ## 3. [도면 3] DB(시트 · 드라이브 JSON · 로컬스토리지) 구조 및 계정 격리 ERD
-
 ```mermaid
 erDiagram
   MEMBER_LEDGER {
@@ -200,12 +215,9 @@ erDiagram
   BROWSER_LOCAL_CACHE }o--|| MEMBER_LEDGER : "acctScope 물리 분리 (계정전환시 초기화)"
 ```
 
-> **계정 격리 절대 원칙:** 서버(`canPartnerAccessCampaignRecord_`)와 클라이언트(`doesHubItemBelongToAccount`) 모두 **`kakaoId` 또는 정규화 `phoneDigits` 일치**로만 소유권을 판정하며, **동명이인 성함(`userName`)·브랜드명 단독 매칭은 전면 금지**한다. `파트너캠페인관제탑` 메인 시트는 활성 작업 4상태(`결제·세팅요청`, `수정요청`, `시안수정요청`, `미확인`)만 노출하고, `세팅완료` 및 비작업 행은 `hideRows`로 자동 숨김 처리한다(허브·실물 미러 조회는 100% 유지).
-
----
+> **계정 격리 절대 원칙:** 서버(`canPartnerAccessCampaignRecord_`)와 클라이언트(`doesHubItemBelongToAccount`) 모두 **`kakaoId` 또는 정규화 `phoneDigits` 일치**로만 소유권을 판정하며 성함·브랜드명 단독 매칭을 금지한다. `파트너캠페인관제탑` 메인 시트는 활성 작업 4상태만 노출하고 `세팅완료`/비작업 행은 `hideRows`로 자동 숨김 처리한다(허브·미러 조회 100% 유지).
 
 ## 4. [도면 4] 고객 행동 단계별 DB 기록 & 모바일 구글챗 1줄 알림 타이밍도
-
 ```mermaid
 sequenceDiagram
   autonumber
@@ -263,13 +275,10 @@ sequenceDiagram
   GAS->>Ledger: 진행단계 세팅완료 동기화 (파트너 허브·미러 열람 100% 보존)
 ```
 
-> **구글챗 알림 포맷 규격:** `sanitizeSingleLineGChatMessage_`로 줄바꿈(`\n`) 0건 · URL(`http/https`) 0건의 순수 1줄을 강제하며, `claimGChatAlertOnce_`(ScriptProperties `GMT_V1052_GCHAT_DEDUP`)로 동일 이벤트 중복 발송을 차단한다.
-
----
+> **구글챗 알림 포맷 규격:** `sanitizeSingleLineGChatMessage_`로 줄바꿈 0건 · URL 0건의 순수 1줄을 강제하며 `claimGChatAlertOnce_`(ScriptProperties `GMT_V1052_GCHAT_DEDUP`)로 중복 발송을 차단한다.
 
 ## 5. [도면 5 & 매핑표] 코드 파일별 역할 · 실측 줄 수 · 모듈 분리 완료 구조 & 비대화 방지 예산
-
-### 5-1. 현행 핵심 코드 파일 실측 현황 (`V10.6.0` · 3단계 물리 분리 완료)
+### 5-1. 현행 핵심 코드 파일 실측 현황 (`V10.6.1`)
 
 | 파일 경로 | 실측 줄 수 | 담당 도면 구역 | 핵심 역할 | 절대 불변 가드 |
 | :--- | :---: | :--- | :--- | :--- |
@@ -280,14 +289,13 @@ sequenceDiagram
 | `modules/ib-interview-v105.js` | **5,496줄** | 도면 2 · 도면 4 | 4대 진입점(`enterV105UnifiedStep1`)·풀폭 1~5단계·분기 72h 설계도·무블로킹 멱등 제출·4슬롯 모달 | **`<= 9,500줄`** · 0-LLM 제출 · `clientDraftId` 멱등성 |
 | `modules/ib-partner-review.js` | **8,144줄** | 도면 2 · 도면 4 | `#stage-self-edit` 실물 미러(`postMessage`)·5탭/아코디언·스마트 CTA·`window.BOT`·초기 부트스트랩 | **`<= 9,500줄`** · 모든 모듈 로드 후 최하단 부트스트랩 |
 | `engines/RagInterviewEngine.js` | **18,156줄** | 도면 1 · 도면 2 · 도면 3 | RAG 상담 · URL 요약 · 동적 연료 · 전략 설계도 · 어드민 5탭 병렬 빌더 · 4슬롯 매핑 | `window.*` 전역 노출 유지 · 금지어 0건 · 쿼리 `?v=10.5.5` |
-| `LandingBuilder.html` | **17,041줄** | 도면 1 · 도면 2(미러) | 대표님 어드민 5탭 조종석 · 500×280 썸네일 · 1,000px 랜딩 · `?embed=partner_preview` | 탭 2 `1,000px`(`888px` 본문/최소 `36px` 폰트) · 금지어 0건 · API 키 0건 |
+| `LandingBuilder.html` | **17,201줄** | 도면 1 · 도면 2-B · 도면 2(미러) | 대표님 어드민 5탭 조종석 · 탭 4/5 시나리오 집중 UI · 1,000px 랜딩 · `?embed=partner_preview` | 탭 2 `1,000px`(`888px` 본문/최소 `36px` 폰트) · 금지어 0건 · API 키 0건 |
 | `Backend_Proxy.gs` | **13,875줄** | 도면 1 · 도면 3 · 도면 4 | GAS 웹앱 라우터(`doGet`/`doPost`) · 카카오 인증 · Gemini 프록시 · 2탭 시트 · 드라이브 · 1줄 챗 | **백틱(`` ` ``) 0건** · `models/gemini-3.8-flash`(+404 폴백) · 성함 단독매칭 금지 |
 | `Sheet_ControlTower_Magnifier.gs` | **2,866줄** | 도면 1 · 도면 3 · 도면 4 | 시트 메뉴(`🧹 작업중만 보기` / `👁️ 전체 보기`) · 740×660 돋보기 모달 · `onMagnifierSheetEdit` | **백틱(`` ` ``) 0건** · `MAG_`/`mag` 접두사 충돌 방지 · 단독 프로젝트 호환 |
 | `engines/ImageCapturer.js` | **816줄** | 도면 1 · 도면 2(5단계) | 장당 150KB 이미지 압축 · 해상도 고정(`1400/2x`) 캡처 · 전체 ZIP 패키징 | 타 프로젝트 재활용 범용 엔진 유지 |
 | `Proposal.html` | **113줄** | 도면 1 · 도면 2(진입) | V8.0 경량 포털 리다이렉트(`?p=<fileId>` → `InterviewBot.html`) | `ea1c976` 대비 0바이트 무변경 잠금 유지 |
 
 ### 5-2. 도면별 7대 현행 도메인 테스트 스위트 매핑 (`node tests/run_active_suites.js`)
-
 | 활성 스위트 (`tests/`) | 검증 도면 구역 | 핵심 검증 범위 |
 | :--- | :---: | :--- |
 | `suite_01_architecture_and_security_guards.js` | 도면 §0 · §5 | `.gs` 백틱 0건 · JS 문법 · API 키/금지어 0건 · `ARCHITECTURE.md` · **`InterviewBot.html <= 2,800줄` / 모듈당 `<= 9,500줄` 가드** |
@@ -301,7 +309,6 @@ sequenceDiagram
 - **모듈 분리 호환 & 아카이브:** `tests/helpers/frontend_bundle.js`(`readInterviewBotBundle()`)로 분리된 CSS·4대 JS 모듈을 통합 검증하며, 과거 버전 누적 테스트(`test_v40`~`test_v105_5`, 64개)는 `tests/archive/`에 격리 보관한다.
 
 ### 5-3. `InterviewBot.html` 물리 모듈 분리 구조 & 비대화 방지 예산 (완료)
-
 ```mermaid
 flowchart LR
   IB_SHELL["InterviewBot.html<br/>1,082줄 (상한 <= 2,800줄)"]

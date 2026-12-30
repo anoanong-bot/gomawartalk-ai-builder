@@ -7,6 +7,7 @@
 - **아카이브 참조 규칙:** 과거 `PRD.md`(Section 0~92) 원문은 [`docs/PRD_HISTORY_ARCHIVE.md`](docs/PRD_HISTORY_ARCHIVE.md)에, 과거 버전 누적 테스트(`test_v40`~`test_v105_5`, 64개)는 `tests/archive/`에 격리 보관되어 있다.
 
 ## [완료된 기능]
+- **Stage 1 (`V10.6.1`, 2026-12-30) 완료:** `ARCHITECTURE.md` §2-B 조종석·Gemini HITL 흐름도 신설 및 §5-1 줄 수 현행화(340줄 이하 유지) + `LandingBuilder.html` 상단 AI 피칭 룸 버튼 비노출 격리·탭 4/5 보조 박스 4종 기본 접힘 및 슬롯 조건/클릭 액션 컴팩트 토글 슬림화(잠금 파일 0바이트 무변경).
 - **개발환경 정비 3단계(완결) 완료 (타 운영 파일 7개 및 `data/` `cfca250` 대비 0바이트 무변경 잠금 · `node tests/run_active_suites.js` 7 PASS / 0 FAIL):**
   1. **`InterviewBot.html`(34,439줄) 무변형 물리 모듈 분리 (`?v=10.6.0`, `file://` 100% 호환 클래식 `<script src>`):**
      - `InterviewBot.html`: **1,082줄** (순수 HTML DOM 마크업 + 외부 CSS/4대 JS 로더 셸, 인라인 `<style>`/`<script>` 0줄)

@@ -1247,6 +1247,16 @@ const PE_SIM_STATE = {
   timewarpActive: false,
   pendingJumpTarget: -1,
   timewarpFadeTimer: null,
+  timewarpRafId: null,
+  timewarpHoldTimer: null,
+  timewarpMode: 'auto',
+  timewarpPaused: false,
+  timewarpElapsedMs: 0,
+  timewarpDurationMs: 3600,
+  timewarpLastTickMs: 0,
+  timewarpCleanupFn: null,
+  timewarpCommitFn: null,
+  timewarpMeta: null,
   simChannelAdded: false,
   simChannelBannerTimer: null,
   miniPillTimer: null,
@@ -2131,16 +2141,16 @@ function formatSeriesTimewarpHeading(timingRaw, scope, idx) {
 function showPartnerSeriesTimewarp(icon, title, sub, isSunrise, durationMs) {
   const tw = $('#pe-series-timewarp');
   if (!tw) return;
-  if ($('#pe-series-tw-capsule')) $('#pe-series-tw-capsule').textContent = (icon || '⏳') + ' 잠시 후';
-  if ($('#pe-series-tw-headline')) $('#pe-series-tw-headline').textContent = title || '';
-  if ($('#pe-series-tw-witty')) $('#pe-series-tw-witty').textContent = sub || '';
+  populatePartnerBriefingCardDom(tw, {
+    sceneKey: 'paid_shield', capsule: (icon || '⏳') + ' 잠시 후', headline: title || '',
+    sceneBadge: '🛡️ 자동 발송 안내', intentTitle: title || '맞춤 메시지가 자동 발송됩니다', effectDesc: sub || '',
+    svgHtml: typeof buildSlotBriefingSvgHtml === 'function' ? buildSlotBriefingSvgHtml('paid_shield', 'D+1') : ''
+  }, 'auto');
   tw.classList.toggle('is-sunrise', !!isSunrise);
   tw.classList.add('show');
+  tw.setAttribute('aria-hidden', 'false');
   if (PE_SIM_STATE.seriesTwTimer) clearTimeout(PE_SIM_STATE.seriesTwTimer);
-  PE_SIM_STATE.seriesTwTimer = setTimeout(() => {
-    tw.classList.remove('show');
-    PE_SIM_STATE.seriesTwTimer = null;
-  }, durationMs || 850);
+  PE_SIM_STATE.seriesTwTimer = setTimeout(() => { tw.classList.remove('show'); tw.setAttribute('aria-hidden', 'true'); PE_SIM_STATE.seriesTwTimer = null; }, durationMs || 850);
 }
 
 function pausePartnerSeriesAutoPlay() {
@@ -2256,38 +2266,25 @@ function goPartnerSeriesStage(stageKey, opts) {
 }
 
 function stopTimeMachineTimers() {
-  if (PE_SIM_STATE.simPlayTimer) {
-    try { clearTimeout(PE_SIM_STATE.simPlayTimer); } catch (e) {}
-    PE_SIM_STATE.simPlayTimer = null;
-  }
-  if (PE_SIM_STATE.simTypingTimer) {
-    try { clearTimeout(PE_SIM_STATE.simTypingTimer); } catch (e) {}
-    PE_SIM_STATE.simTypingTimer = null;
-  }
-  if (PE_SIM_STATE.seriesTwTimer) {
-    try { clearTimeout(PE_SIM_STATE.seriesTwTimer); } catch (e) {}
-    PE_SIM_STATE.seriesTwTimer = null;
-  }
-  if (PE_SIM_STATE.timewarpFadeTimer) {
-    try { clearTimeout(PE_SIM_STATE.timewarpFadeTimer); } catch (e) {}
-    PE_SIM_STATE.timewarpFadeTimer = null;
-  }
+  ['simPlayTimer', 'simTypingTimer', 'seriesTwTimer', 'timewarpFadeTimer', 'timewarpHoldTimer'].forEach(k => {
+    if (PE_SIM_STATE[k]) { try { clearTimeout(PE_SIM_STATE[k]); } catch (e) {} PE_SIM_STATE[k] = null; }
+  });
+  if (PE_SIM_STATE.timewarpRafId) { try { cancelAnimationFrame(PE_SIM_STATE.timewarpRafId); } catch (e) {} PE_SIM_STATE.timewarpRafId = null; }
+  if (typeof PE_SIM_STATE.timewarpCleanupFn === 'function') { try { PE_SIM_STATE.timewarpCleanupFn(); } catch (e) {} PE_SIM_STATE.timewarpCleanupFn = null; }
   PE_SIM_STATE.simPlaying = false;
   PE_SIM_STATE.simTypingActive = false;
   PE_SIM_STATE.timewarpActive = false;
+  PE_SIM_STATE.timewarpPaused = false;
+  PE_SIM_STATE.timewarpElapsedMs = 0;
+  PE_SIM_STATE.timewarpLastTickMs = 0;
   PE_SIM_STATE.pendingJumpTarget = -1;
+  PE_SIM_STATE.timewarpCommitFn = null;
+  PE_SIM_STATE.timewarpMeta = null;
   const tw = $('#pe-series-timewarp');
-  if (tw) {
-    tw.classList.remove('show', 'is-fading', 'is-instant-hold', 'is-sunrise');
-    tw.setAttribute('aria-hidden', 'true');
-  }
-  const twCard = $('#pe-series-tw-card');
-  if (twCard) twCard.classList.remove('is-flipping');
-  const twBar = $('#pe-series-tw-progress-fill');
-  if (twBar) {
-    twBar.classList.remove('is-running');
-    twBar.style.width = '0%';
-  }
+  if (tw) { tw.classList.remove('show', 'is-fading', 'is-instant-hold', 'is-sunrise', 'is-paused', 'is-manual'); tw.setAttribute('aria-hidden', 'true'); }
+  if ($('#pe-series-tw-card')) $('#pe-series-tw-card').classList.remove('is-flipping');
+  if ($('#pe-series-tw-progress-fill')) $('#pe-series-tw-progress-fill').style.width = '0%';
+  if ($('#pe-series-tw-pause-pill')) $('#pe-series-tw-pause-pill').hidden = true;
 }
 
 const PARTNER_FOR_YOU_SVG =
@@ -2402,136 +2399,131 @@ function formatPartnerNextTransitionLabel(nextItem, nextIdx, totalSlots, curItem
   return shortPt + ' (' + stepNum + '/' + tot + ') ▶';
 }
 
-function buildPartnerTimewarpMeta(targetItem, prevItem, targetIdx, totalSlots, liveCampaign) {
-  const timeKo = formatPartnerKakaoTimeKo(targetItem);
-  const dateKo = formatPartnerKakaoDateCapsule(targetItem, targetIdx, liveCampaign);
-  const shortPt = formatPartnerKoreanTimePoint(targetItem, prevItem, targetIdx);
-  const br = (targetItem && (targetItem.selectedBranch || (Array.isArray(targetItem.branches) && targetItem.branches[0]))) || {};
-  const msg = (br && br.message) || {};
-  const rawTiming = String((targetItem && targetItem.timingLabel) || '').trim();
-  const blob = [rawTiming, shortPt, String(msg.title || ''), String(msg.body || '').slice(0, 90)].join(' ');
-
-  const hm = parsePartnerTimeHourMin(targetItem);
-  const minsOfDay = hm.hh * 60 + hm.mm;
-  const curDays = Number((targetItem && (targetItem.cumulativeDays || targetItem.daysAfter)) || 0);
-  const prevDays = Number((prevItem && (prevItem.cumulativeDays || prevItem.daysAfter)) || 0);
-  const deltaDays = Math.max(0, curDays - prevDays);
-  const mMinAfter = rawTiming.match(/(\d+)\s*분(?!\s*전)/);
-  const deltaMins = mMinAfter ? Number(mMinAfter[1]) : ((targetItem && Number(targetItem.minutesAfter)) || 0);
-  const dmDate = (targetItem && targetItem.sendDatetime)
-    ? String(targetItem.sendDatetime).match(/\d{4}-(\d{1,2})-(\d{1,2})/)
-    : null;
-  const datePrefix = dmDate ? (Number(dmDate[1]) + '월 ' + Number(dmDate[2]) + '일') : '';
-  const mMinBefore = blob.match(/(\d{1,2})\s*분\s*전/);
-  const mHrBefore = blob.match(/(\d{1,2})\s*시간\s*전/);
-  const mDMinus = blob.match(/D\s*-\s*(\d{1,2})\b/i);
-
-  let capsule = '';
-  let headline = '';
-  if (!targetItem || targetItem.isImmediate || targetIdx === 0) {
-    capsule = '⏳ 신청 직후';
-    headline = '신청 직후 · ' + timeKo + ' 발송';
-  } else if (mMinBefore || /시작\s*직전|라이브\s*입장/.test(blob)) {
-    const mb = mMinBefore ? Number(mMinBefore[1]) : 5;
-    capsule = '⏳ 시작 ' + mb + '분 전';
-    headline = (datePrefix || ('시작 ' + mb + '분 전')) + ' · ' + timeKo + ' 발송';
-  } else if (mHrBefore) {
-    const hb = Number(mHrBefore[1]);
-    capsule = '⏳ 시작 ' + hb + '시간 전';
-    headline = (datePrefix || ('시작 ' + hb + '시간 전')) + ' · ' + timeKo + ' 발송';
-  } else if (mDMinus || /하루\s*전|전날/.test(blob)) {
-    const dn = mDMinus ? Number(mDMinus[1]) : 1;
-    capsule = dn === 1 ? '⏳ 행사 하루 전' : ('⏳ 행사 ' + dn + '일 전');
-    headline = (datePrefix || (dn === 1 ? '행사 하루 전' : ('행사 ' + dn + '일 전'))) + ' · ' + timeKo + ' 발송';
-  } else if (deltaMins > 0 && deltaMins <= 120) {
-    capsule = '⏳ 잠시 후';
-    headline = deltaMins + '분 뒤 · ' + timeKo + ' 발송';
-  } else if (targetItem.sourceTab === 'admin_tab5_date' && datePrefix) {
-    const curIso = extractPartnerIsoDatePart(targetItem);
-    const prevIso = extractPartnerIsoDatePart(prevItem);
-    if (curIso && prevIso && curIso === prevIso) {
-      capsule = '⏳ 잠시 후';
-    } else if (deltaDays === 1) {
-      capsule = '⏳ 하루가 지나';
-    } else if (deltaDays >= 2) {
-      capsule = '⏳ ' + deltaDays + '일이 지나';
-    } else if (/당일/.test(rawTiming)) {
-      capsule = '⏳ 행사 당일';
-    } else {
-      capsule = '⏳ ' + datePrefix + ' 도래';
-    }
-    headline = datePrefix + ' · ' + timeKo + ' 발송';
-  } else if (/^D\+\d+$/.test(shortPt) || curDays > 0) {
-    const dVal = curDays > 0 ? curDays : Number(shortPt.slice(2)) || 1;
-    if (prevItem && !prevItem.isImmediate && deltaDays === 0 && targetIdx > 0) {
-      capsule = '⏳ 잠시 후';
-    } else {
-      capsule = dVal === 1 ? '⏳ 하루가 지나' : ('⏳ ' + dVal + '일이 지나');
-    }
-    headline = dVal + '일 뒤 · ' + timeKo + ' 발송';
-  } else {
-    capsule = '⏳ 잠시 후';
-    headline = shortPt + ' · ' + timeKo + ' 발송';
-  }
-
-  let witty = '';
-  if (!targetItem || targetItem.isImmediate || targetIdx === 0) {
-    witty = '☕ 아직 창 안 닫았을 골든타임!';
-  } else if (/5분\s*전|10분\s*전|시작\s*직전|입장/.test(blob)) {
-    witty = '🏃 시작 직전! 깜빡한 신청자도 바로 입장시키는 순간';
-  } else if (/D\s*-\s*[123]\b|하루\s*전|전날/.test(blob)) {
-    witty = '⏰ 일정 하루 전! 노쇼 막는 핵심 안내 도착';
-  } else if (/마감|종료|마지막|클로징/.test(blob) || (totalSlots >= 3 && targetIdx === totalSlots - 1)) {
-    witty = '🔥 망설이던 분들의 마지막 결심을 이끄는 순간';
-  } else if (deltaMins > 0 && deltaMins <= 60) {
-    witty = '☕ 아직 창 안 닫았을 골든타임!';
-  } else if (deltaDays >= 2 && deltaDays <= 7) {
-    witty = '🗓️ 신청한 걸 슬슬 잊어갈 즈음, 다시 불씨 살리는 날';
-  } else if (minsOfDay >= 420 && minsOfDay <= 690) {
-    witty = '☀️ 하룻밤 자고 출근길 카톡 열어볼 시간';
-  } else if (minsOfDay > 690 && minsOfDay <= 1049) {
-    witty = '🌤️ 점심 먹고 한숨 돌리며 폰 확인할 시간';
-  } else if (minsOfDay >= 1050 && minsOfDay <= 1290) {
-    witty = '🌙 퇴근 후 소파에서 여유롭게 카톡 볼 시간';
-  } else {
-    witty = '☀️ 하룻밤 자고 출근길 카톡 열어볼 시간';
-  }
-
-  return { capsule, headline, witty, dateText: dateKo };
+function buildPartnerTimewarpMeta(targetItem, prevItem, targetIdx, totalSlots, liveCampaign, activeBranch) {
+  return buildSlotStrategyBriefingMeta(targetItem, prevItem, targetIdx, totalSlots, activeBranch, liveCampaign);
 }
 
-function buildCrispPartnerPoint(slot, branch, idx, totalSlots, activeBranchIdx) {
-  const branches = (slot && Array.isArray(slot.branches)) ? slot.branches : [];
-  const hasMultiBranches = branches.length >= 2;
-  const br = branch || (slot && (slot.selectedBranch || branches[0])) || {};
-  const tpl = String(br.template_type || 'public_alimtalk');
-  const msg = (br && br.message) || {};
-  const rawBlob = [
-    String((slot && slot.timingLabel) || ''),
-    String(msg.title || ''),
-    String(msg.body || '').slice(0, 120),
-    String(br.why_this_timing || (slot && slot.why_this_timing) || '')
-  ].join(' ');
-  const isImmediate = !!(slot && (slot.isImmediate || idx === 0));
-  const isLast = (Number(totalSlots) || 1) >= 3 && idx >= (Number(totalSlots) || 1) - 1;
-
-  if (isImmediate) {
-    return { badge: '🎯 선택 맞춤', tone: 'amber', line: '신청폼에서 직접 고른 답변에 맞춰 나가는 첫 안내' };
+function runPartnerTimewarpRafStep(now) {
+  if (!PE_SIM_STATE.timewarpActive || PE_SIM_STATE.timewarpMode !== 'auto') { PE_SIM_STATE.timewarpRafId = null; return; }
+  if (ST.stage !== 'self-edit' || PE_SIM_STATE.step !== 'step4_series' || PE_SIM_STATE.summaryDrawerOpen || PE_SIM_STATE.allOverviewModalOpen || SE_EDITOR_STATE.open) {
+    stopTimeMachineTimers();
+    return;
   }
-  if (hasMultiBranches) {
-    const bi = Number(activeBranchIdx) || 0;
-    if (bi > 0) {
-      return { badge: '✋ 스팸 방지', tone: 'emerald', line: '아직 못 본 분만 따로 골라 부담 없이 챙기는 안내' };
+  if (PE_SIM_STATE.timewarpPaused) { PE_SIM_STATE.timewarpRafId = null; return; }
+  const dt = Math.min(100, Math.max(0, now - (PE_SIM_STATE.timewarpLastTickMs || now)));
+  PE_SIM_STATE.timewarpLastTickMs = now;
+  PE_SIM_STATE.timewarpElapsedMs += dt;
+  const dur = Math.max(400, Number(PE_SIM_STATE.timewarpDurationMs) || 3600);
+  const bar = $('#pe-series-tw-progress-fill');
+  if (bar) bar.style.width = Math.min(100, (PE_SIM_STATE.timewarpElapsedMs / dur) * 100).toFixed(2) + '%';
+  if (PE_SIM_STATE.timewarpElapsedMs >= dur) {
+    PE_SIM_STATE.timewarpRafId = null;
+    const commitFn = PE_SIM_STATE.timewarpCommitFn;
+    const metaSnap = PE_SIM_STATE.timewarpMeta;
+    if (typeof PE_SIM_STATE.timewarpCleanupFn === 'function') { try { PE_SIM_STATE.timewarpCleanupFn(); } catch (e) {} PE_SIM_STATE.timewarpCleanupFn = null; }
+    if (typeof commitFn === 'function') commitFn(true);
+    const twAfter = $('#pe-series-timewarp');
+    if (twAfter && metaSnap) {
+      populatePartnerBriefingCardDom(twAfter, metaSnap, 'auto');
+      if ($('#pe-series-tw-progress-fill')) $('#pe-series-tw-progress-fill').style.width = '100%';
+      twAfter.classList.add('show', 'is-instant-hold');
+      twAfter.setAttribute('aria-hidden', 'false');
+      void twAfter.offsetWidth;
+      twAfter.classList.remove('is-instant-hold');
+      twAfter.classList.add('is-fading');
+      PE_SIM_STATE.timewarpFadeTimer = setTimeout(() => {
+        PE_SIM_STATE.timewarpFadeTimer = null;
+        if (twAfter) { twAfter.classList.remove('show', 'is-fading', 'is-instant-hold', 'is-paused'); twAfter.setAttribute('aria-hidden', 'true'); }
+        PE_SIM_STATE.timewarpActive = false; PE_SIM_STATE.pendingJumpTarget = -1; PE_SIM_STATE.timewarpCommitFn = null; PE_SIM_STATE.timewarpMeta = null;
+      }, 320);
+    } else {
+      PE_SIM_STATE.timewarpActive = false; PE_SIM_STATE.pendingJumpTarget = -1; PE_SIM_STATE.timewarpCommitFn = null; PE_SIM_STATE.timewarpMeta = null;
     }
-    return { badge: '✋ 스팸 방지', tone: 'emerald', line: '눌러본 분과 못 본 분께 필요한 안내만 구분 발송' };
+    return;
   }
-  if ((tpl === 'public_alimtalk' || tpl === 'custom_alimtalk') && /(?:분\s*전|시간\s*전|시작\s*직전|라이브\s*입장|D\s*-\s*[123]\b|하루\s*전|전날|리마인드|약속|일정|입장)/.test(rawBlob)) {
-    return { badge: '⏰ 노쇼 차단', tone: 'blue', line: '신청자가 잊지 않게 약속 시각 맞춰 챙기는 알림' };
+  PE_SIM_STATE.timewarpRafId = requestAnimationFrame(runPartnerTimewarpRafStep);
+}
+
+function setPartnerTimewarpPaused(paused) {
+  if (!PE_SIM_STATE.timewarpActive || PE_SIM_STATE.timewarpMode !== 'auto') return;
+  const next = !!paused;
+  if (PE_SIM_STATE.timewarpPaused === next) return;
+  PE_SIM_STATE.timewarpPaused = next;
+  if ($('#pe-series-timewarp')) $('#pe-series-timewarp').classList.toggle('is-paused', next);
+  if ($('#pe-series-tw-pause-pill')) $('#pe-series-tw-pause-pill').hidden = !next;
+  if (next) {
+    if (PE_SIM_STATE.timewarpRafId) { try { cancelAnimationFrame(PE_SIM_STATE.timewarpRafId); } catch (e) {} PE_SIM_STATE.timewarpRafId = null; }
+  } else {
+    PE_SIM_STATE.timewarpLastTickMs = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+    PE_SIM_STATE.timewarpRafId = requestAnimationFrame(runPartnerTimewarpRafStep);
   }
-  if (tpl === 'brand_carousel' || tpl === 'free_friendtalk' || tpl === 'brand_m_type' || /마감|종료|마지막|클로징|결제|혜택|특전/.test(rawBlob) || isLast) {
-    return { badge: '👌 눈치 응대', tone: 'indigo', line: '이미 결제한 분은 빼고 관심 고객만 자동 챙김' };
+}
+
+function bindPartnerBriefingInteractions(tw, mode) {
+  if (!tw) return;
+  if (typeof PE_SIM_STATE.timewarpCleanupFn === 'function') { try { PE_SIM_STATE.timewarpCleanupFn(); } catch (e) {} PE_SIM_STATE.timewarpCleanupFn = null; }
+  const closeBtn = $('#btn-pe-tw-close'), retBtn = $('#btn-pe-tw-return');
+  if (mode === 'manual') {
+    const dismiss = e => { if (e && e.preventDefault) e.preventDefault(); if (e && e.stopPropagation) e.stopPropagation(); stopTimeMachineTimers(); };
+    tw.addEventListener('click', dismiss);
+    if (closeBtn) closeBtn.addEventListener('click', dismiss);
+    if (retBtn) retBtn.addEventListener('click', dismiss);
+    PE_SIM_STATE.timewarpCleanupFn = () => {
+      tw.removeEventListener('click', dismiss);
+      if (closeBtn) closeBtn.removeEventListener('click', dismiss);
+      if (retBtn) retBtn.removeEventListener('click', dismiss);
+    };
+    return;
   }
-  return { badge: '⏰ 노쇼 차단', tone: 'blue', line: '신청자가 잊지 않게 약속 시각 맞춰 챙기는 알림' };
+  let isDown = false, didHoldPause = false, lastPointerDoneAt = 0;
+  const clearHold = () => { if (PE_SIM_STATE.timewarpHoldTimer) { try { clearTimeout(PE_SIM_STATE.timewarpHoldTimer); } catch (e) {} PE_SIM_STATE.timewarpHoldTimer = null; } };
+  const onDown = e => {
+    if (!PE_SIM_STATE.timewarpActive || PE_SIM_STATE.timewarpMode !== 'auto' || (e && e.button !== undefined && e.button !== 0)) return;
+    isDown = true; didHoldPause = false; clearHold();
+    PE_SIM_STATE.timewarpHoldTimer = setTimeout(() => {
+      PE_SIM_STATE.timewarpHoldTimer = null;
+      if (isDown && PE_SIM_STATE.timewarpActive && PE_SIM_STATE.timewarpMode === 'auto') { didHoldPause = true; setPartnerTimewarpPaused(true); }
+    }, 180);
+  };
+  const onEnd = e => {
+    if (!isDown) return;
+    isDown = false; clearHold(); lastPointerDoneAt = Date.now();
+    if (didHoldPause) { didHoldPause = false; setPartnerTimewarpPaused(false); }
+    else if (!(e && e.type === 'pointercancel') && PE_SIM_STATE.timewarpActive && PE_SIM_STATE.timewarpMode === 'auto') skipActiveTimewarpNow();
+  };
+  const onBlur = () => { if (!isDown) return; isDown = false; clearHold(); if (didHoldPause) { didHoldPause = false; setPartnerTimewarpPaused(false); } };
+  const onClick = () => { if (Date.now() - lastPointerDoneAt >= 400 && PE_SIM_STATE.timewarpActive && PE_SIM_STATE.timewarpMode === 'auto') skipActiveTimewarpNow(); };
+  const onCtx = e => { if (PE_SIM_STATE.timewarpActive && PE_SIM_STATE.timewarpMode === 'auto' && e && e.preventDefault) e.preventDefault(); };
+  tw.addEventListener('pointerdown', onDown); tw.addEventListener('click', onClick); tw.addEventListener('contextmenu', onCtx);
+  window.addEventListener('pointerup', onEnd); window.addEventListener('pointercancel', onEnd); window.addEventListener('blur', onBlur);
+  PE_SIM_STATE.timewarpCleanupFn = () => {
+    clearHold();
+    tw.removeEventListener('pointerdown', onDown); tw.removeEventListener('click', onClick); tw.removeEventListener('contextmenu', onCtx);
+    window.removeEventListener('pointerup', onEnd); window.removeEventListener('pointercancel', onEnd); window.removeEventListener('blur', onBlur);
+  };
+}
+
+function openCurrentSlotIntentBriefing() {
+  stopTimeMachineTimers();
+  const tw = $('#pe-series-timewarp');
+  if (!tw) return false;
+  const live = buildLivePartnerPreviewCampaign();
+  const rawTimeline = (Engine && typeof Engine.buildUnifiedSeriesTimeline === 'function') ? Engine.buildUnifiedSeriesTimeline(live) : [];
+  const total = Math.max(1, rawTimeline.length);
+  const curIdx = Math.min(total - 1, Math.max(0, Number(PE_SIM_STATE.simCursor) || 0));
+  const curItem = rawTimeline[curIdx] || null, prevItem = curIdx > 0 ? rawTimeline[curIdx - 1] : null;
+  const curBranches = (curItem && Array.isArray(curItem.branches)) ? curItem.branches : [];
+  const bMap = PE_SIM_STATE.slotBranchIndexMap || {};
+  const activeBranch = (curBranches.length >= 2 && typeof bMap[curIdx] === 'number' && curBranches[bMap[curIdx]])
+    ? curBranches[bMap[curIdx]] : ((curItem && (curItem.selectedBranch || curBranches[0])) || null);
+  const meta = buildPartnerTimewarpMeta(curItem, prevItem, curIdx, total, live, activeBranch);
+  populatePartnerBriefingCardDom(tw, meta, 'manual');
+  PE_SIM_STATE.timewarpActive = true; PE_SIM_STATE.timewarpMode = 'manual'; PE_SIM_STATE.timewarpPaused = false; PE_SIM_STATE.pendingJumpTarget = -1; PE_SIM_STATE.timewarpMeta = meta;
+  tw.classList.remove('is-fading', 'is-instant-hold', 'is-paused'); tw.classList.add('show'); tw.setAttribute('aria-hidden', 'false');
+  const twCard = $('#pe-series-tw-card');
+  if (twCard) { twCard.classList.remove('is-flipping'); void twCard.offsetWidth; twCard.classList.add('is-flipping'); }
+  bindPartnerBriefingInteractions(tw, 'manual');
+  return true;
 }
 
 function formatFriendlyBranchTabLabel(br, bi) {
@@ -2856,6 +2848,10 @@ function resetTimeMachineSim() {
 
 function skipActiveTimewarpNow() {
   if (!PE_SIM_STATE.timewarpActive) return false;
+  if (PE_SIM_STATE.timewarpMode === 'manual') {
+    stopTimeMachineTimers();
+    return true;
+  }
   const target = (typeof PE_SIM_STATE.pendingJumpTarget === 'number' && PE_SIM_STATE.pendingJumpTarget >= 0)
     ? PE_SIM_STATE.pendingJumpTarget
     : Number(PE_SIM_STATE.simCursor) || 0;
@@ -2871,7 +2867,7 @@ function skipActiveTimewarpNow() {
 
 function jumpToTimeMachineScene(targetIdx, opts) {
   const o = opts || {};
-  const wasAnimating = !!PE_SIM_STATE.timewarpActive;
+  const wasAnimating = !!(PE_SIM_STATE.timewarpActive && PE_SIM_STATE.timewarpMode === 'auto');
   stopTimeMachineTimers();
   pausePartnerSeriesAutoPlay();
   hideSeriesButtonActionToast();
@@ -2886,6 +2882,9 @@ function jumpToTimeMachineScene(targetIdx, opts) {
   const prevItem = unified[prevIdx] || null;
   PE_SIM_STATE.allOverviewModalOpen = false;
   PE_SIM_STATE.summaryDrawerOpen = false;
+  if ($('#ib-series-all-modal')) $('#ib-series-all-modal').hidden = true;
+  if ($('#ib-series-summary-sheet')) $('#ib-series-summary-sheet').hidden = true;
+  if ($('#stage-self-edit')) $('#stage-self-edit').classList.remove('is-roas-modal-open');
   PE_SIM_STATE.seriesStage = 'unified';
   PE_SIM_STATE.seriesViewMode = 'simulation';
   PE_SIM_STATE.rescueActive = false;
@@ -2905,22 +2904,29 @@ function jumpToTimeMachineScene(targetIdx, opts) {
     return { cursor: clamped, total, skipped: wasAnimating };
   }
 
-  // Stage 8: 2.35초 3단계 호흡 (0~350ms 등장 -> 350~1900ms 1.55초 정지 인지 -> 1900~2350ms 0.45초 카톡 도착)
+  // Stage 17: 3.6초(3,600ms) 인스타 스토리식 작전 브리핑 (RAF 60fps · 180ms+ 홀드 일시정지 · 짧은 탭 즉시 스킵)
   const tw = $('#pe-series-timewarp');
   const twCard = $('#pe-series-tw-card');
-  const twCap = $('#pe-series-tw-capsule');
-  const twHead = $('#pe-series-tw-headline');
-  const twWitty = $('#pe-series-tw-witty');
   const twBar = $('#pe-series-tw-progress-fill');
-  const meta = buildPartnerTimewarpMeta(targetItem, prevItem, clamped, total, live);
+  const tBranches = (targetItem && Array.isArray(targetItem.branches)) ? targetItem.branches : [];
+  const bMap = PE_SIM_STATE.slotBranchIndexMap || {};
+  const targetBranch = (tBranches.length >= 2 && typeof bMap[clamped] === 'number' && tBranches[bMap[clamped]])
+    ? tBranches[bMap[clamped]]
+    : ((targetItem && (targetItem.selectedBranch || tBranches[0])) || null);
+  const meta = buildPartnerTimewarpMeta(targetItem, prevItem, clamped, total, live, targetBranch);
 
   if (tw) {
     PE_SIM_STATE.timewarpActive = true;
+    PE_SIM_STATE.timewarpMode = 'auto';
+    PE_SIM_STATE.timewarpPaused = false;
+    PE_SIM_STATE.timewarpElapsedMs = 0;
+    PE_SIM_STATE.timewarpDurationMs = 3600;
     PE_SIM_STATE.pendingJumpTarget = clamped;
-    if (twCap) twCap.textContent = meta.capsule;
-    if (twHead) twHead.textContent = meta.headline;
-    if (twWitty) twWitty.textContent = meta.witty;
-    tw.classList.remove('is-fading', 'is-instant-hold');
+    PE_SIM_STATE.timewarpCommitFn = commitScene;
+    PE_SIM_STATE.timewarpMeta = meta;
+
+    populatePartnerBriefingCardDom(tw, meta, 'auto');
+    tw.classList.remove('is-fading', 'is-instant-hold', 'is-paused');
     tw.classList.add('show');
     tw.setAttribute('aria-hidden', 'false');
     if (twCard) {
@@ -2928,48 +2934,11 @@ function jumpToTimeMachineScene(targetIdx, opts) {
       void twCard.offsetWidth;
       twCard.classList.add('is-flipping');
     }
-    if (twBar) {
-      twBar.classList.remove('is-running');
-      twBar.style.width = '0%';
-      void twBar.offsetWidth;
-      twBar.classList.add('is-running');
-    }
-    PE_SIM_STATE.simTypingTimer = setTimeout(() => {
-      PE_SIM_STATE.simTypingTimer = null;
-      if (ST.stage !== 'self-edit' || PE_SIM_STATE.step !== 'step4_series' || PE_SIM_STATE.summaryDrawerOpen || PE_SIM_STATE.allOverviewModalOpen || SE_EDITOR_STATE.open) {
-        stopTimeMachineTimers();
-        return;
-      }
-      commitScene(true);
-      const twAfter = $('#pe-series-timewarp');
-      if (twAfter) {
-        if ($('#pe-series-tw-capsule')) $('#pe-series-tw-capsule').textContent = meta.capsule;
-        if ($('#pe-series-tw-headline')) $('#pe-series-tw-headline').textContent = meta.headline;
-        if ($('#pe-series-tw-witty')) $('#pe-series-tw-witty').textContent = meta.witty;
-        const barAfter = $('#pe-series-tw-progress-fill');
-        if (barAfter) {
-          barAfter.classList.remove('is-running');
-          barAfter.style.width = '100%';
-        }
-        twAfter.classList.add('show', 'is-instant-hold');
-        twAfter.setAttribute('aria-hidden', 'false');
-        void twAfter.offsetWidth;
-        twAfter.classList.remove('is-instant-hold');
-        twAfter.classList.add('is-fading');
-        PE_SIM_STATE.timewarpFadeTimer = setTimeout(() => {
-          PE_SIM_STATE.timewarpFadeTimer = null;
-          if (twAfter) {
-            twAfter.classList.remove('show', 'is-fading', 'is-instant-hold');
-            twAfter.setAttribute('aria-hidden', 'true');
-          }
-          PE_SIM_STATE.timewarpActive = false;
-          PE_SIM_STATE.pendingJumpTarget = -1;
-        }, 450);
-      } else {
-        PE_SIM_STATE.timewarpActive = false;
-        PE_SIM_STATE.pendingJumpTarget = -1;
-      }
-    }, 1900);
+    if (twBar) twBar.style.width = '0%';
+
+    bindPartnerBriefingInteractions(tw, 'auto');
+    PE_SIM_STATE.timewarpLastTickMs = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+    PE_SIM_STATE.timewarpRafId = requestAnimationFrame(runPartnerTimewarpRafStep);
   } else {
     commitScene(true);
   }
@@ -4465,6 +4434,12 @@ function renderPartnerStepSeries(liveCampaign, renderOpts) {
       '</div>')
     : '';
 
+  const topUtilBarHtml =
+    '<div class="pe-series-top-util-bar" id="pe-series-top-util-bar">' +
+      '<button type="button" class="pe-top-util-pill is-intent" id="btn-series-open-intent">💡 발송 의도 보기</button>' +
+      '<button type="button" class="pe-top-util-pill is-edit" id="btn-series-edit-current" data-open-slot-editor="1" data-source-tab="' + esc(curSourceTab) + '" data-slot-index="' + curSlotIndex + '" data-branch-priority="' + curPri + '">✏️ 수정</button>' +
+    '</div>';
+
   const realPhoneScreenHtml =
     '<div class="pe-series-phone-screen" id="pe-series-phone-screen" data-channel-added="' + (PE_SIM_STATE.simChannelAdded ? '1' : '0') + '">' +
       '<div class="pe-series-kk-head" id="pe-series-kk-head">' +
@@ -4480,27 +4455,37 @@ function renderPartnerStepSeries(liveCampaign, renderOpts) {
         '</span>' +
       '</div>' +
       chAddBarHtml +
+      topUtilBarHtml +
       '<div class="pe-series-chatroom" id="pe-series-chatroom">' +
         '<div class="kk-date-capsule" id="kk-date-capsule">' + esc(dateCapsuleText) + '</div>' +
         singleBubbleHtml +
       '</div>' +
-      '<div class="pe-series-timewarp" id="pe-series-timewarp" aria-hidden="true" role="button" tabindex="-1" title="화면을 탭하면 바로 넘어갑니다">' +
+      '<div class="pe-series-timewarp" id="pe-series-timewarp" aria-hidden="true" role="dialog" aria-modal="true" aria-label="발송 의도 브리핑" data-tw-mode="auto">' +
         '<div class="kk-tw-card" id="pe-series-tw-card">' +
-          '<div class="kk-tw-capsule" id="pe-series-tw-capsule">⏳ 하루가 지나</div>' +
-          '<div class="kk-tw-headline" id="pe-series-tw-headline">1일 뒤 · 오전 10:00 발송</div>' +
-          '<div class="kk-tw-witty" id="pe-series-tw-witty">☀️ 하룻밤 자고 출근길 카톡 열어볼 시간</div>' +
-          '<div class="kk-tw-progress-track" aria-hidden="true"><div class="kk-tw-progress-fill" id="pe-series-tw-progress-fill"></div></div>' +
-          '<div class="kk-tw-skip-hint">화면을 탭하면 바로 넘어갑니다 ▸</div>' +
+          '<div class="kk-tw-story-bar" id="pe-series-tw-story-bar" aria-hidden="true">' +
+            '<div class="kk-tw-progress-track"><div class="kk-tw-progress-fill" id="pe-series-tw-progress-fill"></div></div>' +
+          '</div>' +
+          '<div class="kk-tw-top-row">' +
+            '<span class="kk-tw-capsule" id="pe-series-tw-capsule">⏳ 신청 직후</span>' +
+            '<span class="kk-tw-pause-pill" id="pe-series-tw-pause-pill" hidden>⏸ 일시정지 · 손을 떼면 이어집니다</span>' +
+            '<button type="button" class="kk-tw-close-btn" id="btn-pe-tw-close" aria-label="닫기" hidden>✕</button>' +
+          '</div>' +
+          '<div class="kk-tw-time-sub" id="pe-series-tw-headline">신청 직후 · 오후 2:00 발송</div>' +
+          '<div class="kk-tw-svg-stage" id="pe-series-tw-svg-stage" aria-hidden="true"></div>' +
+          '<div class="kk-tw-scene-badge" id="pe-series-tw-scene-badge">⚡ 신청 즉시 맞춤 응답</div>' +
+          '<div class="kk-tw-intent-title" id="pe-series-tw-intent-title">선택한 관심사에 딱 맞춘 1초 첫 응답</div>' +
+          '<div class="kk-tw-effect-desc" id="pe-series-tw-witty">방금 직접 고른 고민에 맞춘 안내가 즉시 도착해 첫 읽음률과 신뢰도를 끌어올립니다.</div>' +
+          '<div class="kk-tw-footer-hint" id="pe-series-tw-footer-hint">탭하면 바로 보기 ▶ · 꾹 누르면 일시정지</div>' +
+          '<button type="button" class="kk-tw-return-btn" id="btn-pe-tw-return" hidden>카톡 화면으로 돌아가기</button>' +
         '</div>' +
       '</div>' +
     '</div>';
 
-  // 2) 3층 초슬림 하단 조종 독 (최상단 3px 분할 진행선 + [다중 분기 시 맞춤 발송 대상 바] + 1행 단칼 AI 포인트·[✏️ 수정] + 2행 [☰ 4/4 시리즈 ▾]·[💰 예상 수익]·노란 타임머신 알약 + 3행 최하단 다크 CTA)
+  // 2) Stage 17 초슬림 하단 조종 독 (3px 진행선 · [다중 분기 시 맞춤 발송 대상 바] · 네비게이션 줄 1행)
   const segProgressHtml = evaluatedTimeline.map((_, idx) =>
     '<span class="ib-seg-bar-item' + (idx === simCursor ? ' is-active' : (idx < simCursor ? ' is-done' : '')) + '" data-sim-seg-idx="' + idx + '"></span>'
   ).join('');
 
-  const crispPt = buildCrispPartnerPoint(curItem, activeBranch, simCursor, totalSlots, activeBranchIdx);
   const branchBarHtml = hasSlotBranches
     ? ('<div class="ib-dock-branch-bar" id="ib-dock-branch-bar" role="tablist" aria-label="맞춤 발송 대상 전환">' +
         '<span class="ib-dock-branch-caption">맞춤 발송 대상:</span>' +
@@ -4528,15 +4513,6 @@ function renderPartnerStepSeries(liveCampaign, renderOpts) {
       '</div>' +
       branchBarHtml +
       '<div class="ib-dock-inner">' +
-        '<div class="ib-dock-row-1">' +
-          '<div class="ib-dock-crisp-point" id="ib-series-why-line">' +
-            '<span class="ib-crisp-badge is-' + esc(crispPt.tone) + '">' + esc(crispPt.badge) + '</span>' +
-            '<span class="ib-crisp-line">' + esc(crispPt.line) + '</span>' +
-          '</div>' +
-          '<div class="ib-dock-r1-acts">' +
-            '<button type="button" class="ib-dock-edit-chip" id="btn-series-edit-current" data-open-slot-editor="1" data-source-tab="' + esc(curSourceTab) + '" data-slot-index="' + curSlotIndex + '" data-branch-priority="' + curPri + '">✏️ 수정</button>' +
-          '</div>' +
-        '</div>' +
         '<div class="ib-dock-row-2">' +
           '<button type="button" class="ib-dock-step-pill" id="btn-series-step-menu" aria-expanded="false" aria-controls="pe-top-chrome-drawer">☰ ' + lockPrefix + '4/4 시리즈 ▾</button>' +
           '<button type="button" class="ib-dock-roas-chip' + (PE_SIM_STATE.summaryDrawerOpen ? ' is-active' : '') + '" id="btn-pe-series-summary-sheet" aria-expanded="' + (PE_SIM_STATE.summaryDrawerOpen ? 'true' : 'false') + '">💰 예상 수익</button>' +
@@ -4619,7 +4595,7 @@ function renderPartnerStepSeries(liveCampaign, renderOpts) {
   if ($('#btn-series-step-menu')) $('#btn-series-step-menu').onclick = () => togglePeTopChromeDrawer();
   if ($('#btn-pe-kk-head-all')) $('#btn-pe-kk-head-all').onclick = () => toggleSeriesAllOverviewModal(true);
   if ($('#btn-pe-kk-friend-toggle')) $('#btn-pe-kk-friend-toggle').onclick = () => togglePartnerChannelAddedState(false);
-  if ($('#pe-series-timewarp')) $('#pe-series-timewarp').onclick = () => skipActiveTimewarpNow();
+  if ($('#btn-series-open-intent')) $('#btn-series-open-intent').onclick = () => openCurrentSlotIntentBriefing();
 
   $$('[data-series-branch-idx]', box).forEach(btn => {
     btn.onclick = () => switchPartnerSeriesBranch(Number(btn.dataset.seriesBranchIdx) || 0);
@@ -8886,6 +8862,7 @@ window.BOT = {
   toggleTimeMachineAutoPlay,
   chooseTimeMachineBranch,
   stopTimeMachineTimers,
+  openCurrentSlotIntentBriefing,
   incrementDailyFreePhaseACount,
   showDailyFreeExhaustedGate,
   checkDailyFreeRefreshGuardOnLoad,

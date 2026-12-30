@@ -6739,3 +6739,380 @@ async function executeMembershipCheckoutProceed() {
     return { ok: false, error: String((err && err.message) || err) };
   }
 }
+
+/* ═══════════════ Stage 17 (V11.7): 4/4 시뮬레이션 6종 움직이는 SVG 작전 브리핑 빌더 (SSOT 시점 동기화) ═══════════════ */
+const SLOT_BRIEFING_BANNED_RE = new RegExp(
+  '(?:' +
+    '\uBBF8\uCE5C\uCD94|\uBBF8\uCE5C\uAD6C|\uB274\uC2A4\uB808\uD130|\uCCAB\uCE74\uD1A1|\uC2E0\uCCAD\uD654\uBA74|' +
+    '\uB300\uD45C\uB2D8|\uC0AC\uC7A5\uB2D8|\uCEE4\uD53C \uB450 \uC794 \uAC12|\uCD94\uAC00 \uACB0\uC81C|' +
+    '\\(\uC57D \uBC18\uAC12\\)|\uCF00\uC5B4 \uC2E4\uBE44|\uC790\uB3D9 \uBC00\uCC29|12\uD1B5 \uD480\uCF54\uC2A4' +
+  ')'
+);
+
+function buildSlotBriefingSvgHtml(sceneKey, dBadgeText) {
+  const escSvg = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const badge = escSvg(dBadgeText || 'D-3');
+  if (sceneKey === 'instant_match') {
+    return (
+      '<svg class="ib-svg-scene ib-svg-scene--instant" viewBox="0 0 260 104" fill="none" aria-hidden="true">' +
+        '<rect x="12" y="14" width="78" height="76" rx="10" fill="#1E293B" stroke="#334155" stroke-width="1.4"/>' +
+        '<rect x="20" y="24" width="62" height="14" rx="4" fill="#0F172A"/>' +
+        '<rect x="26" y="29" width="32" height="4" rx="2" fill="#475569"/>' +
+        '<rect class="ib-svg-form-active" x="20" y="45" width="62" height="16" rx="5" fill="#FEE500" fill-opacity="0.2" stroke="#FEE500" stroke-width="1.4"/>' +
+        '<circle cx="29" cy="53" r="4.5" fill="#FEE500"/>' +
+        '<path class="ib-svg-check" d="M27 53L28.6 54.7L31.4 51.4" stroke="#0F172A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<rect x="37" y="51" width="38" height="4" rx="2" fill="#FEF08A"/>' +
+        '<rect x="20" y="68" width="62" height="14" rx="4" fill="#0F172A"/>' +
+        '<rect x="26" y="73" width="38" height="4" rx="2" fill="#475569"/>' +
+        '<path class="ib-svg-flow" d="M94 53H148" stroke="#FEE500" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="6 5"/>' +
+        '<path d="M143 48L149 53L143 58" stroke="#FEE500" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<g class="ib-svg-pop">' +
+          '<rect x="154" y="18" width="94" height="68" rx="12" fill="#FFFFFF"/>' +
+          '<rect x="154" y="18" width="94" height="18" rx="12" fill="#FEE500"/>' +
+          '<rect x="154" y="28" width="94" height="8" fill="#FEE500"/>' +
+          '<text x="201" y="30.5" text-anchor="middle" fill="#191919" font-size="8.5" font-weight="800" font-family="Pretendard,sans-serif">1초 맞춤 응답</text>' +
+          '<rect x="164" y="45" width="74" height="11" rx="4" fill="#FEF08A"/>' +
+          '<text x="201" y="53" text-anchor="middle" fill="#0F172A" font-size="8.5" font-weight="800" font-family="Pretendard,sans-serif">선택 관심사 반영</text>' +
+          '<rect x="164" y="62" width="54" height="4.5" rx="2" fill="#CBD5E1"/>' +
+          '<rect x="164" y="71" width="66" height="4.5" rx="2" fill="#E2E8F0"/>' +
+        '</g>' +
+      '</svg>'
+    );
+  }
+  if (sceneKey === 'smart_branch') {
+    return (
+      '<svg class="ib-svg-scene ib-svg-scene--branch" viewBox="0 0 260 104" fill="none" aria-hidden="true">' +
+        '<rect x="10" y="34" width="56" height="36" rx="10" fill="#1E293B" stroke="#64748B" stroke-width="1.4"/>' +
+        '<text x="38" y="49" text-anchor="middle" fill="#94A3B8" font-size="7.8" font-weight="700" font-family="Pretendard,sans-serif">고객 반응</text>' +
+        '<text x="38" y="61" text-anchor="middle" fill="#FFFFFF" font-size="9" font-weight="800" font-family="Pretendard,sans-serif">자동 감지</text>' +
+        '<path class="ib-svg-flow" d="M68 52H90C103 52 106 30 122 30H140" stroke="#34D399" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="6 5"/>' +
+        '<path class="ib-svg-flow is-delay" d="M68 52H90C103 52 106 74 122 74H140" stroke="#FBBF24" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="6 5"/>' +
+        '<circle class="ib-svg-pulse" cx="92" cy="52" r="6" fill="#38BDF8" stroke="#0F172A" stroke-width="2"/>' +
+        '<g class="ib-svg-pop">' +
+          '<rect x="144" y="12" width="106" height="35" rx="9" fill="#064E3B" fill-opacity="0.72" stroke="#34D399" stroke-width="1.4"/>' +
+          '<text x="197" y="27" text-anchor="middle" fill="#6EE7B7" font-size="8.2" font-weight="800" font-family="Pretendard,sans-serif">👆 링크 클릭 고객</text>' +
+          '<text x="197" y="39" text-anchor="middle" fill="#FFFFFF" font-size="9" font-weight="800" font-family="Pretendard,sans-serif">맞춤 결단 혜택 발송</text>' +
+        '</g>' +
+        '<g class="ib-svg-pop is-delay">' +
+          '<rect x="144" y="57" width="106" height="35" rx="9" fill="#78350F" fill-opacity="0.62" stroke="#FBBF24" stroke-width="1.4"/>' +
+          '<text x="197" y="72" text-anchor="middle" fill="#FDE68A" font-size="8.2" font-weight="800" font-family="Pretendard,sans-serif">👀 아직 못 본 고객</text>' +
+          '<text x="197" y="84" text-anchor="middle" fill="#FFFFFF" font-size="9" font-weight="800" font-family="Pretendard,sans-serif">가벼운 핵심 요약 톡</text>' +
+        '</g>' +
+      '</svg>'
+    );
+  }
+  if (sceneKey === 'trust_proof') {
+    return (
+      '<svg class="ib-svg-scene ib-svg-scene--trust" viewBox="0 0 260 104" fill="none" aria-hidden="true">' +
+        '<g class="ib-svg-doubt">' +
+          '<rect x="14" y="26" width="58" height="52" rx="12" fill="#1E293B" stroke="#64748B" stroke-width="1.4" stroke-dasharray="4 3"/>' +
+          '<text x="43" y="52" text-anchor="middle" fill="#94A3B8" font-size="18" font-weight="900" font-family="Pretendard,sans-serif">?</text>' +
+          '<text x="43" y="68" text-anchor="middle" fill="#94A3B8" font-size="8" font-weight="700" font-family="Pretendard,sans-serif">망설임</text>' +
+        '</g>' +
+        '<path class="ib-svg-flow" d="M77 52H106" stroke="#FBBF24" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="5 4"/>' +
+        '<path d="M101 47L107 52L101 57" stroke="#FBBF24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<rect x="112" y="14" width="136" height="76" rx="12" fill="#1E293B" stroke="#FBBF24" stroke-opacity="0.55" stroke-width="1.4"/>' +
+        '<g font-size="16" font-weight="900" font-family="Pretendard,sans-serif">' +
+          '<text class="ib-svg-star is-s1" x="128" y="42" fill="#FBBF24">★</text>' +
+          '<text class="ib-svg-star is-s2" x="150" y="42" fill="#FBBF24">★</text>' +
+          '<text class="ib-svg-star is-s3" x="172" y="42" fill="#FBBF24">★</text>' +
+          '<text class="ib-svg-star is-s4" x="194" y="42" fill="#FBBF24">★</text>' +
+          '<text class="ib-svg-star is-s5" x="216" y="42" fill="#FBBF24">★</text>' +
+        '</g>' +
+        '<rect x="126" y="54" width="108" height="8" rx="4" fill="#0F172A"/>' +
+        '<rect class="ib-svg-meter" x="126" y="54" width="108" height="8" rx="4" fill="#34D399"/>' +
+        '<text x="180" y="79" text-anchor="middle" fill="#E2E8F0" font-size="8.8" font-weight="800" font-family="Pretendard,sans-serif">실제 후기 · 근거로 신뢰 UP</text>' +
+      '</svg>'
+    );
+  }
+  if (sceneKey === 'noshow_guard') {
+    return (
+      '<svg class="ib-svg-scene ib-svg-scene--noshow" viewBox="0 0 260 104" fill="none" aria-hidden="true">' +
+        '<rect x="14" y="16" width="68" height="72" rx="10" fill="#1E293B" stroke="#475569" stroke-width="1.4"/>' +
+        '<path d="M14 26C14 20.5 18.5 16 24 16H72C77.5 16 82 20.5 82 26V34H14V26Z" fill="#EF4444"/>' +
+        '<text x="48" y="28.5" text-anchor="middle" fill="#FFFFFF" font-size="8" font-weight="800" font-family="Pretendard,sans-serif">일정 알림</text>' +
+        '<text x="48" y="65" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="900" font-family="Pretendard,sans-serif">' + badge + '</text>' +
+        '<g class="ib-svg-bell">' +
+          '<path d="M113 34C106 34 102 39 102 46V56L97 62H129L124 56V46C124 39 120 34 113 34Z" fill="#FEE500" stroke="#F59E0B" stroke-width="1.5" stroke-linejoin="round"/>' +
+          '<circle cx="113" cy="66" r="3.4" fill="#F59E0B"/>' +
+          '<path class="ib-svg-pulse" d="M94 42C91 46 91 51 94 55M132 42C135 46 135 51 132 55" stroke="#FEE500" stroke-width="1.8" stroke-linecap="round"/>' +
+        '</g>' +
+        '<rect x="146" y="22" width="100" height="60" rx="12" fill="#0F172A" stroke="#475569" stroke-width="1.4" stroke-dasharray="5 4"/>' +
+        '<g class="ib-svg-confirm">' +
+          '<rect x="146" y="22" width="100" height="60" rx="12" fill="#065F46" stroke="#34D399" stroke-width="1.6"/>' +
+          '<circle cx="196" cy="44" r="10" fill="#34D399"/>' +
+          '<path d="M191.5 44L194.8 47.4L201 40.8" stroke="#064E3B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '<text x="196" y="69" text-anchor="middle" fill="#FFFFFF" font-size="9.5" font-weight="800" font-family="Pretendard,sans-serif">참석 확정 ✔</text>' +
+        '</g>' +
+      '</svg>'
+    );
+  }
+  if (sceneKey === 'closing_nudge') {
+    return (
+      '<svg class="ib-svg-scene ib-svg-scene--closing" viewBox="0 0 260 104" fill="none" aria-hidden="true">' +
+        '<circle cx="56" cy="52" r="31" stroke="#334155" stroke-width="5"/>' +
+        '<circle class="ib-svg-ring" cx="56" cy="52" r="31" stroke="#FBBF24" stroke-width="5" stroke-linecap="round" stroke-dasharray="195" stroke-dashoffset="195" transform="rotate(-90 56 52)"/>' +
+        '<rect x="42" y="40" width="28" height="24" rx="5" fill="#FBBF24" fill-opacity="0.22" stroke="#FBBF24" stroke-width="1.5"/>' +
+        '<path d="M56 40V64M42 50H70" stroke="#FBBF24" stroke-width="1.5"/>' +
+        '<path class="ib-svg-flow" d="M95 52H132" stroke="#FBBF24" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="6 5"/>' +
+        '<path d="M127 47L133 52L127 57" stroke="#FBBF24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<g class="ib-svg-gold-pulse">' +
+          '<rect x="138" y="26" width="110" height="52" rx="14" fill="#78350F" fill-opacity="0.58" stroke="#FBBF24" stroke-width="1.8"/>' +
+          '<text x="193" y="48" text-anchor="middle" fill="#FDE68A" font-size="8.5" font-weight="800" font-family="Pretendard,sans-serif">마감 전 마지막 명분</text>' +
+          '<text x="193" y="64" text-anchor="middle" fill="#FFFFFF" font-size="10.2" font-weight="900" font-family="Pretendard,sans-serif">최종 신청 완료 🎯</text>' +
+        '</g>' +
+      '</svg>'
+    );
+  }
+  // default: paid_shield
+  return (
+    '<svg class="ib-svg-scene ib-svg-scene--shield" viewBox="0 0 260 104" fill="none" aria-hidden="true">' +
+      '<rect x="10" y="34" width="54" height="36" rx="10" fill="#1E293B" stroke="#38BDF8" stroke-width="1.4"/>' +
+      '<text x="37" y="50" text-anchor="middle" fill="#7DD3FC" font-size="7.8" font-weight="800" font-family="Pretendard,sans-serif">자동 발송</text>' +
+      '<text x="37" y="61" text-anchor="middle" fill="#FFFFFF" font-size="8.5" font-weight="800" font-family="Pretendard,sans-serif">필터링</text>' +
+      '<path d="M66 44L108 24" stroke="#64748B" stroke-width="1.8" stroke-dasharray="4 4"/>' +
+      '<g class="ib-svg-shield">' +
+        '<path d="M122 12L134 16V25C134 32 128.5 36.5 122 39C115.5 36.5 110 32 110 25V16L122 12Z" fill="#065F46" stroke="#34D399" stroke-width="1.8"/>' +
+        '<path d="M117.5 25L120.8 28.2L126.8 22" stroke="#6EE7B7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '</g>' +
+      '<rect x="150" y="12" width="98" height="24" rx="7" fill="#0F172A" stroke="#334155" stroke-width="1.2"/>' +
+      '<text x="199" y="27" text-anchor="middle" fill="#64748B" font-size="8.4" font-weight="800" font-family="Pretendard,sans-serif">결제완료 ✔ · 발송 제외</text>' +
+      '<path class="ib-svg-flow" d="M66 53H144" stroke="#38BDF8" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="6 5"/>' +
+      '<path class="ib-svg-flow is-delay" d="M66 60L144 82" stroke="#FEE500" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="6 5"/>' +
+      '<g class="ib-svg-pop">' +
+        '<rect x="150" y="42" width="98" height="22" rx="7" fill="#1E3A8A" fill-opacity="0.68" stroke="#60A5FA" stroke-width="1.3"/>' +
+        '<text x="199" y="56" text-anchor="middle" fill="#FFFFFF" font-size="8.5" font-weight="800" font-family="Pretendard,sans-serif">관심 고객 A · 맞춤 도착</text>' +
+      '</g>' +
+      '<g class="ib-svg-pop is-delay">' +
+        '<rect x="150" y="70" width="98" height="22" rx="7" fill="#1E3A8A" fill-opacity="0.68" stroke="#FEE500" stroke-width="1.3"/>' +
+        '<text x="199" y="84" text-anchor="middle" fill="#FEF08A" font-size="8.5" font-weight="800" font-family="Pretendard,sans-serif">관심 고객 B · 맞춤 도착</text>' +
+      '</g>' +
+    '</svg>'
+  );
+}
+
+function sanitizeBriefingCustomEffect(rawText, timingInfo) {
+  const cleaned = String(rawText || '').replace(/\s+/g, ' ').replace(/^[•\-–—·]\s*/, '').trim();
+  if (!cleaned || cleaned.length < 14 || cleaned.length > 64) return '';
+  if (/^💡\s*왜\s*지금일까요\?/.test(cleaned)) return '';
+  if (SLOT_BRIEFING_BANNED_RE.test(cleaned)) return '';
+  if (/\.{2,}|…/.test(cleaned)) return '';
+  const ti = timingInfo || {};
+  // 시점 불일치 교정: 실제 슬롯 시점과 어긋나는 날짜/시각 문구 포함 시 SSOT 기본 문구 사용
+  if (ti.dMinusDays >= 2 && /(?:하루\s*전|전날|내일|당일|시작\s*직전|\d+\s*분\s*전|\d+\s*시간\s*전)/.test(cleaned)) return '';
+  if (ti.dMinusDays === 1 && /(?:3일\s*전|일주일\s*전|7일\s*전|당일|시작\s*직전|\d+\s*분\s*전)/.test(cleaned)) return '';
+  if ((ti.isDday || ti.minBefore > 0 || ti.hrBefore > 0) && /(?:하루\s*전|전날|3일\s*전|일주일\s*전|7일\s*전)/.test(cleaned)) return '';
+  if (ti.intervalDays > 0 && /(?:하루\s*전|전날|행사\s*3일\s*전|행사\s*당일|시작\s*직전)/.test(cleaned)) return '';
+  const mOtherD = cleaned.match(/D\s*-\s*(\d{1,2})\b/i);
+  if (mOtherD && ti.dMinusDays > 0 && Number(mOtherD[1]) !== ti.dMinusDays) return '';
+  const mOtherDaysBefore = cleaned.match(/(\d{1,2})\s*일\s*전/);
+  if (mOtherDaysBefore && ti.dMinusDays > 0 && Number(mOtherDaysBefore[1]) !== ti.dMinusDays) return '';
+  return /[.!?다요]$/.test(cleaned) ? cleaned : (cleaned + '.');
+}
+
+function buildSlotStrategyBriefingMeta(targetItem, prevItem, targetIdx, totalSlots, activeBranch, liveCampaign) {
+  const item = targetItem || null;
+  const branches = (item && Array.isArray(item.branches)) ? item.branches : [];
+  const hasMultiBranches = branches.length >= 2;
+  const br = activeBranch || (item && (item.selectedBranch || branches[0])) || {};
+  const msg = (br && br.message) || {};
+  const rawTiming = String((item && item.timingLabel) || '').trim();
+  const slotLabel = String((item && item.slotLabel) || '').trim();
+
+  // 발송 시각 추출
+  const rawTimeStr = String((item && (item.sendTime || item.sendDatetime || item.timingLabel)) || '').trim();
+  const tmMatch = rawTimeStr.match(/(\d{1,2})\s*:\s*(\d{2})/);
+  const hh = tmMatch ? Number(tmMatch[1]) : ((item && item.isImmediate) ? 14 : 10);
+  const mm = tmMatch ? String(tmMatch[2]).padStart(2, '0') : '00';
+  const ampm = hh < 12 ? '오전' : '오후';
+  const h12 = hh === 0 ? 12 : (hh > 12 ? hh - 12 : hh);
+  const timeKo = ampm + ' ' + h12 + ':' + mm;
+
+  const dmDate = (item && item.sendDatetime)
+    ? String(item.sendDatetime).match(/(\d{4})-(\d{1,2})-(\d{1,2})/)
+    : null;
+  const datePrefix = dmDate ? (Number(dmDate[2]) + '월 ' + Number(dmDate[3]) + '일') : '';
+  const curIso = dmDate ? (dmDate[1] + '-' + String(dmDate[2]).padStart(2, '0') + '-' + String(dmDate[3]).padStart(2, '0')) : '';
+  const prevDm = (prevItem && prevItem.sendDatetime)
+    ? String(prevItem.sendDatetime).match(/(\d{4})-(\d{1,2})-(\d{1,2})/)
+    : null;
+  const prevIso = prevDm ? (prevDm[1] + '-' + String(prevDm[2]).padStart(2, '0') + '-' + String(prevDm[3]).padStart(2, '0')) : '';
+
+  const curDays = Number((item && (item.cumulativeDays || item.daysAfter)) || 0);
+  const prevDays = Number((prevItem && (prevItem.cumulativeDays || prevItem.daysAfter)) || 0);
+  const deltaDays = Math.max(0, curDays - prevDays);
+  const mMinAfter = rawTiming.match(/(\d+)\s*분(?!\s*전)/);
+  const deltaMins = mMinAfter ? Number(mMinAfter[1]) : ((item && Number(item.minutesAfter)) || 0);
+
+  const timingBlob = [rawTiming, slotLabel, String(msg.title || '')].join(' ');
+  const msgBlob = [timingBlob, String(msg.body || '').slice(0, 140)].join(' ');
+
+  const isImmediate = !!(item && (item.isImmediate || targetIdx === 0));
+  const mMinBefore = timingBlob.match(/(\d{1,2})\s*분\s*전/) || msgBlob.match(/(\d{1,2})\s*분\s*전/);
+  const mHrBefore = timingBlob.match(/(\d{1,2})\s*시간\s*전/) || msgBlob.match(/(\d{1,2})\s*시간\s*전/);
+  const mDMinus = timingBlob.match(/D\s*-\s*(\d{1,2})\b/i) || timingBlob.match(/(\d{1,2})\s*일\s*전/);
+  const isDday = !isImmediate && !mDMinus && !mMinBefore && !mHrBefore && /(?:D\s*-\s*0\b|D\s*-\s*Day|행사\s*당일|당일\s*오전|당일\s*저녁|당일)/i.test(timingBlob);
+
+  const minBefore = mMinBefore ? Number(mMinBefore[1]) : (/시작\s*직전|라이브\s*입장/.test(timingBlob) ? 5 : 0);
+  const hrBefore = (!minBefore && mHrBefore) ? Number(mHrBefore[1]) : 0;
+  let dMinusDays = 0;
+  if (!isImmediate && !minBefore && !hrBefore) {
+    if (mDMinus) dMinusDays = Number(mDMinus[1]);
+    else if (/하루\s*전|전날/.test(timingBlob)) dMinusDays = 1;
+    else if (/일주일\s*전/.test(timingBlob)) dMinusDays = 7;
+  }
+
+  // 1) 단일 진실 공급원(SSOT) 시점 라벨·배지·헤드라인 생성
+  let capsule = '';
+  let headline = '';
+  let timingPhrase = '';
+  let dBadge = '';
+  let intervalDays = 0;
+
+  if (isImmediate) {
+    capsule = '⏳ 신청 직후';
+    timingPhrase = '신청 직후';
+    headline = '신청 직후 · ' + timeKo + ' 발송';
+    dBadge = '즉시';
+  } else if (minBefore > 0) {
+    capsule = '⏳ 시작 ' + minBefore + '분 전';
+    timingPhrase = '시작 ' + minBefore + '분 전';
+    headline = (datePrefix || timingPhrase) + ' · ' + timeKo + ' 발송';
+    dBadge = minBefore + '분 전';
+  } else if (hrBefore > 0) {
+    capsule = '⏳ 시작 ' + hrBefore + '시간 전';
+    timingPhrase = '시작 ' + hrBefore + '시간 전';
+    headline = (datePrefix || timingPhrase) + ' · ' + timeKo + ' 발송';
+    dBadge = hrBefore + '시간 전';
+  } else if (dMinusDays > 0) {
+    timingPhrase = dMinusDays === 1 ? '일정 하루 전' : (dMinusDays === 7 ? '행사 일주일 전' : ('행사 ' + dMinusDays + '일 전'));
+    capsule = '⏳ ' + (dMinusDays === 1 ? '행사 하루 전' : ('행사 ' + dMinusDays + '일 전'));
+    headline = (datePrefix || (dMinusDays === 1 ? '행사 하루 전' : ('행사 ' + dMinusDays + '일 전'))) + ' · ' + timeKo + ' 발송';
+    dBadge = 'D-' + dMinusDays;
+  } else if (isDday) {
+    capsule = '⏳ 행사 당일';
+    timingPhrase = '행사 당일';
+    headline = (datePrefix || '행사 당일') + ' · ' + timeKo + ' 발송';
+    dBadge = 'D-Day';
+  } else if (deltaMins > 0 && deltaMins <= 120) {
+    capsule = '⏳ 잠시 후';
+    timingPhrase = deltaMins + '분 뒤';
+    headline = deltaMins + '분 뒤 · ' + timeKo + ' 발송';
+    dBadge = '+' + deltaMins + '분';
+  } else if (item && item.sourceTab === 'admin_tab5_date' && datePrefix) {
+    timingPhrase = datePrefix + ' 일정';
+    if (curIso && prevIso && curIso === prevIso) capsule = '⏳ 잠시 후';
+    else if (deltaDays === 1) capsule = '⏳ 하루가 지나';
+    else if (deltaDays >= 2) capsule = '⏳ ' + deltaDays + '일이 지나';
+    else capsule = '⏳ ' + datePrefix + ' 도래';
+    headline = datePrefix + ' · ' + timeKo + ' 발송';
+    dBadge = datePrefix;
+  } else if (curDays > 0 || /(\d+)\s*일/.test(rawTiming)) {
+    const mDay = rawTiming.match(/(\d+)\s*일/);
+    intervalDays = curDays > 0 ? curDays : (mDay ? Number(mDay[1]) : Math.max(1, Number(targetIdx) || 1));
+    timingPhrase = '신청 ' + intervalDays + '일 후';
+    if (prevItem && !prevItem.isImmediate && deltaDays === 0 && targetIdx > 0) capsule = '⏳ 잠시 후';
+    else capsule = intervalDays === 1 ? '⏳ 하루가 지나' : ('⏳ ' + intervalDays + '일이 지나');
+    headline = intervalDays + '일 뒤 · ' + timeKo + ' 발송';
+    dBadge = 'D+' + intervalDays;
+  } else {
+    capsule = '⏳ 잠시 후';
+    timingPhrase = '지정 시점';
+    headline = (rawTiming || '다음 회차') + ' · ' + timeKo + ' 발송';
+    dBadge = 'D+' + Math.max(1, Number(targetIdx) || 1);
+  }
+
+  // 2) 6종 작전 씬 분류 (실제 메시지·시점 기준: 즉시 → 반응분기 → 일정/노쇼방어 → 마감결단 → 후기/신뢰 → 결제자차단)
+  const isNoshow = !isImmediate && (
+    minBefore > 0 || hrBefore > 0 || dMinusDays > 0 || isDday ||
+    /(?:일정\s*리마인드|예약\s*리마인드|참석\s*안내|입장\s*링크|오시는\s*길|준비물|노쇼)/.test(msgBlob)
+  );
+  const isLast = (Number(totalSlots) || 1) >= 3 && Number(targetIdx) >= (Number(totalSlots) || 1) - 1;
+  const isClosing = !isImmediate && (isLast || /(?:마감|종료|마지막|클로징|한정\s*혜택|최종\s*안내|오늘\s*자정)/.test(msgBlob));
+  const isTrustProof = !isImmediate && /(?:후기|사례|비교|포트폴리오|리뷰|증거|근거|전후|변화|성공|만족도|검증)/.test(msgBlob);
+
+  let sceneKey = 'paid_shield';
+  if (isImmediate) sceneKey = 'instant_match';
+  else if (hasMultiBranches) sceneKey = 'smart_branch';
+  else if (isNoshow) sceneKey = 'noshow_guard';
+  else if (isClosing) sceneKey = 'closing_nudge';
+  else if (isTrustProof) sceneKey = 'trust_proof';
+
+  const scenePresets = {
+    instant_match: {
+      sceneBadge: '⚡ 신청 즉시 맞춤 응답',
+      intentTitle: '선택한 관심사에 딱 맞춘 1초 첫 응답',
+      effectDesc: '방금 직접 고른 고민에 맞춘 안내가 즉시 도착해 첫 읽음률과 신뢰도를 끌어올립니다.'
+    },
+    smart_branch: {
+      sceneBadge: '🔀 고객 반응별 눈치 분기',
+      intentTitle: '눌러본 분과 못 본 분, 다른 카톡 자동 분기',
+      effectDesc: '관심 보인 분껜 맞춤 혜택을, 바빠서 놓친 분껜 부담 없는 요약만 눈치 있게 골라 보냅니다.'
+    },
+    paid_shield: {
+      sceneBadge: '🛡️ 결제 고객 스팸 자동 차단',
+      intentTitle: '이미 결제한 분은 빼고, 망설이는 분만 챙김',
+      effectDesc: '결제 고객에게 영업 카톡이 또 가는 민망함을 막아 발송비 낭비와 채널 차단을 줄입니다.'
+    },
+    trust_proof: {
+      sceneBadge: '⭐ 후기·사례로 의심 해소',
+      intentTitle: "'정말 괜찮을까?' 망설임을 확신으로 전환",
+      effectDesc: '실제 변화 사례와 핵심 근거를 타이밍 맞게 건네 결제 직전의 심리 장벽을 낮춥니다.'
+    },
+    noshow_guard: {
+      sceneBadge: '🔔 일정 리마인드 · 노쇼 방어',
+      intentTitle: timingPhrase + '! 잊지 않게 챙겨 노쇼 방지',
+      effectDesc: '바쁜 일상 속에서도 일정을 놓치지 않도록 핵심 준비물과 참여 동선만 깔끔히 상기시킵니다.'
+    },
+    closing_nudge: {
+      sceneBadge: '🎯 마감 전 마지막 결단',
+      intentTitle: '끝까지 고민하던 고객의 마지막 결단 유도',
+      effectDesc: '혜택 마감 전 정중한 마지막 명분을 건네 그냥 놓칠 뻔한 추가 매출을 건져 올립니다.'
+    }
+  };
+
+  const preset = scenePresets[sceneKey] || scenePresets.paid_shield;
+  const customRaw = br.why_this_timing || br.intent || br.rationale || (item && (item.why_this_timing || item.intent || item.rationale)) || '';
+  const safeCustom = sanitizeBriefingCustomEffect(customRaw, { dMinusDays, isDday, minBefore, hrBefore, intervalDays });
+  const effectDesc = safeCustom || preset.effectDesc;
+
+  return {
+    sceneKey,
+    capsule,
+    headline,
+    timingPhrase,
+    dBadge,
+    sceneBadge: preset.sceneBadge,
+    intentTitle: preset.intentTitle,
+    effectDesc,
+    witty: effectDesc,
+    svgHtml: buildSlotBriefingSvgHtml(sceneKey, dBadge)
+  };
+}
+
+function populatePartnerBriefingCardDom(tw, meta, mode) {
+  if (!tw || !meta) return;
+  const isManual = mode === 'manual';
+  tw.dataset.twMode = isManual ? 'manual' : 'auto';
+  tw.dataset.sceneKey = meta.sceneKey || 'paid_shield';
+  tw.classList.toggle('is-manual', isManual);
+  const q = id => (typeof document !== 'undefined' ? document.getElementById(id) : null);
+  const setTxt = (id, v) => { const el = q(id); if (el) el.textContent = v || ''; };
+  setTxt('pe-series-tw-capsule', meta.capsule);
+  setTxt('pe-series-tw-headline', meta.headline);
+  setTxt('pe-series-tw-scene-badge', meta.sceneBadge);
+  setTxt('pe-series-tw-intent-title', meta.intentTitle);
+  setTxt('pe-series-tw-witty', meta.effectDesc || meta.witty);
+  const stage = q('pe-series-tw-svg-stage');
+  if (stage) { stage.innerHTML = meta.svgHtml || ''; stage.dataset.sceneKey = meta.sceneKey || 'paid_shield'; }
+  const setHid = (id, h) => { const el = q(id); if (el) el.hidden = !!h; };
+  setHid('pe-series-tw-story-bar', isManual);
+  setHid('pe-series-tw-pause-pill', true);
+  setHid('btn-pe-tw-close', !isManual);
+  setHid('pe-series-tw-footer-hint', isManual);
+  setHid('btn-pe-tw-return', !isManual);
+}
+if (typeof window !== 'undefined') {
+  window.buildSlotStrategyBriefingMeta = buildSlotStrategyBriefingMeta;
+  window.populatePartnerBriefingCardDom = populatePartnerBriefingCardDom;
+}

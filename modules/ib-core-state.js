@@ -1306,6 +1306,7 @@ function readPendingReviewFlags() {
 }
 
 const POST_LOGIN_ACTION_KEY = 'gmt_post_login_action';
+const POST_LOGIN_ACTION_TS_KEY = 'gmt_post_login_action_ts';
 const BOOT_INITIAL_SEARCH = (typeof location !== 'undefined' && location && location.search) ? String(location.search) : '';
 
 function setPendingPostLoginAction(action) {
@@ -1313,14 +1314,32 @@ function setPendingPostLoginAction(action) {
   if (typeof ST !== 'undefined' && ST) ST.pendingPostLoginAction = clean;
   try {
     if (typeof sessionStorage !== 'undefined' && sessionStorage) {
-      if (clean) sessionStorage.setItem(POST_LOGIN_ACTION_KEY, clean);
-      else sessionStorage.removeItem(POST_LOGIN_ACTION_KEY);
+      if (clean) {
+        sessionStorage.setItem(POST_LOGIN_ACTION_KEY, clean);
+        sessionStorage.setItem(POST_LOGIN_ACTION_TS_KEY, String(Date.now()));
+      } else {
+        sessionStorage.removeItem(POST_LOGIN_ACTION_KEY);
+        sessionStorage.removeItem(POST_LOGIN_ACTION_TS_KEY);
+      }
     }
   } catch (e) {}
   return clean;
 }
 
 function peekPendingPostLoginAction() {
+  try {
+    if (typeof sessionStorage !== 'undefined' && sessionStorage) {
+      const rawTs = sessionStorage.getItem(POST_LOGIN_ACTION_TS_KEY);
+      if (rawTs) {
+        const ts = Number(rawTs);
+        const age = Date.now() - ts;
+        if (!Number.isFinite(ts) || age < 0 || age > OAUTH_PENDING_TTL_MS) {
+          setPendingPostLoginAction('');
+          return '';
+        }
+      }
+    }
+  } catch (e) {}
   if (typeof ST !== 'undefined' && ST && ST.pendingPostLoginAction) {
     return String(ST.pendingPostLoginAction).trim();
   }
@@ -1334,12 +1353,7 @@ function peekPendingPostLoginAction() {
 
 function consumePendingPostLoginAction() {
   const val = peekPendingPostLoginAction();
-  if (typeof ST !== 'undefined' && ST) ST.pendingPostLoginAction = '';
-  try {
-    if (typeof sessionStorage !== 'undefined' && sessionStorage) {
-      sessionStorage.removeItem(POST_LOGIN_ACTION_KEY);
-    }
-  } catch (e) {}
+  setPendingPostLoginAction('');
   return val;
 }
 
@@ -1640,6 +1654,7 @@ function returnToAuthGate() {
   }
   closeExitConfirmModal();
   clearKakaoOAuthPending();
+  setPendingPostLoginAction('');
   if (typeof clearTabAuthSession === 'function') clearTabAuthSession();
   purgeStaleDraftAndSessionStorage();
   resetInMemorySessionAndDraftState();
@@ -2697,9 +2712,13 @@ function startKakaoOAuthRedirect(opts) {
   return authorizeUrl;
 }
 
-function handleKakaoLoginClick() {
+function handleKakaoLoginClick(ev) {
   const loginBtn = $('#btn-kakao-login');
   if (loginBtn && loginBtn.disabled) return;
+  if (ev && typeof ev === 'object' && ev.type === 'click') {
+    const hlOpen = !!(typeof document !== 'undefined' && document.body && document.body.classList && document.body.classList.contains('is-home-landing-active'));
+    if (!hlOpen) setPendingPostLoginAction('');
+  }
   let forceSwitch = !!ST.forceNextKakaoAccountSwitch;
   try {
     if (!forceSwitch && typeof sessionStorage !== 'undefined' && sessionStorage) {
@@ -2737,6 +2756,7 @@ function checkKakaoAuthCallbackOnLoad() {
     const errParam = (qs.get('error') || '').trim();
     if (errParam) {
       clearKakaoOAuthPending();
+      setPendingPostLoginAction('');
       stripOAuthParamsFromUrl();
       kakaoCallbackPending = false;
       purgeStaleDraftAndSessionStorage();
@@ -2746,6 +2766,7 @@ function checkKakaoAuthCallbackOnLoad() {
     }
     if (!code) {
       clearKakaoOAuthPending();
+      setPendingPostLoginAction('');
       stripOAuthParamsFromUrl();
       kakaoCallbackPending = false;
       purgeStaleDraftAndSessionStorage();
@@ -2760,6 +2781,7 @@ function checkKakaoAuthCallbackOnLoad() {
     purgeStaleDraftAndSessionStorage();
 
     if (!hadValidHandshake) {
+      setPendingPostLoginAction('');
       kakaoCallbackPending = false;
       setKakaoLoginBtnState(false);
       refreshAuthGateDraftUi();
@@ -2776,6 +2798,7 @@ function checkKakaoAuthCallbackOnLoad() {
     })).catch(function () {}).then(function () {
       kakaoCallbackPending = false;
       if (!ST.verified) {
+        setPendingPostLoginAction('');
         setKakaoLoginBtnState(false);
         refreshAuthGateDraftUi();
       }
@@ -2783,6 +2806,7 @@ function checkKakaoAuthCallbackOnLoad() {
     return { handled: true, reason: 'oauth_callback_accepted' };
   } catch (e) {
     clearKakaoOAuthPending();
+    setPendingPostLoginAction('');
     kakaoCallbackPending = false;
     purgeStaleDraftAndSessionStorage();
     refreshAuthGateDraftUi();
@@ -2864,6 +2888,7 @@ function unlockPartnerApp(partnerInfo, token, isAdminBypass, quotaInfo) {
   const pendingEditNow = readPendingEditFileId();
   if (pendingEditNow) {
     clearPendingEditFileId();
+    setPendingPostLoginAction('');
     showKakaoAuthOverlay('캠페인 정보를 불러오는 중입니다...');
     if ($('#consult-app')) $('#consult-app').hidden = false;
     syncHeaderBadge();
@@ -2882,7 +2907,7 @@ function unlockPartnerApp(partnerInfo, token, isAdminBypass, quotaInfo) {
     hideKakaoAuthOverlay();
     if ($('#consult-app')) $('#consult-app').hidden = false;
     if (typeof window !== 'undefined' && typeof window.enterInterviewStep1FromHomeLanding === 'function') {
-      window.enterInterviewStep1FromHomeLanding();
+      window.enterInterviewStep1FromHomeLanding({ forceFreshStep1: true });
     } else if (typeof openPhaseABrainStage === 'function') {
       openPhaseABrainStage(true);
     }
@@ -3088,6 +3113,8 @@ function handleHeaderBackClick(fromPopstate) {
     return;
   }
   if (ST.stage === 'self-edit') {
+    if (typeof stopTimeMachineTimers === 'function') stopTimeMachineTimers();
+    if (typeof teardownAllRoasControllers === 'function') teardownAllRoasControllers({ settleHud: false });
     clearPartnerSeriesTimers();
     closePinEditorSheet();
     closeDemoKakaoLoginSheet();
@@ -3217,8 +3244,10 @@ function goStage(n) {
   if (typeof setPartnerChromeCollapsed === 'function') {
     setPartnerChromeCollapsed(false);
   }
-  if (n !== 'self-edit' && typeof setPeTopChromeDrawerOpen === 'function') {
-    setPeTopChromeDrawerOpen(false);
+  if (n !== 'self-edit') {
+    if (typeof stopTimeMachineTimers === 'function') stopTimeMachineTimers();
+    if (typeof teardownAllRoasControllers === 'function') teardownAllRoasControllers({ settleHud: false });
+    if (typeof setPeTopChromeDrawerOpen === 'function') setPeTopChromeDrawerOpen(false);
   }
   if (typeof syncSelfEditVisualViewport === 'function') {
     syncSelfEditVisualViewport();
@@ -4762,12 +4791,98 @@ function resolveCurrentV10PlanTier() {
   return 'general';
 }
 
+function isInactivePartnerSlotNode(node) {
+  if (!node || typeof node !== 'object') return true;
+  if (
+    node.enabled === false ||
+    node.active === false ||
+    node.is_active === false ||
+    node.isActive === false ||
+    node.disabled === true ||
+    node.use === false
+  ) {
+    return true;
+  }
+  const st = String(node.status || '').trim().toLowerCase();
+  return st === 'disabled' || st === 'inactive' || st === 'off' || st === 'deleted';
+}
+
+function isImmediateLegacySlotNode(sl) {
+  if (!sl || typeof sl !== 'object') return false;
+  if (sl.is_immediate === true || sl.isImmediate === true || sl.delay_type === 'immediate' || sl.timing_base === 'after_apply') {
+    return true;
+  }
+  const t = String(sl.timing || sl.label || sl.step_short_label || '').trim();
+  return /^(?:IMMEDIATE|INSTANT|AFTER_0_(?:MIN|DAYS?)|바로\s*즉시|신청\s*직후)$/i.test(t);
+}
+
+function isLikelyPartnerMessageSlotObject(obj) {
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return false;
+  const hasNonMsgSchema = Boolean(
+    Array.isArray(obj.blocks) ||
+    Array.isArray(obj.blocks_1000px) ||
+    Array.isArray(obj.questions) ||
+    typeof obj.draft_questions === 'string' ||
+    typeof obj.draft_copy === 'string' ||
+    typeof obj.form_title === 'string' ||
+    typeof obj.apply_btn_text === 'string'
+  );
+  if (hasNonMsgSchema) return false;
+  return Boolean(
+    Array.isArray(obj.branches) ||
+    Array.isArray(obj.branch_pair) ||
+    Array.isArray(obj.variants) ||
+    classifyPartnerSlotBillingType(obj) !== '' ||
+    obj.template_id ||
+    obj.alimtalk_template_mode ||
+    typeof obj.draft_message === 'string' ||
+    obj.send_datetime ||
+    obj.send_date ||
+    obj.days_after !== undefined ||
+    obj.offset_days !== undefined ||
+    obj.timing ||
+    typeof obj.body === 'string' ||
+    typeof obj.body_text_400chars === 'string' ||
+    (obj.message && typeof obj.message === 'object')
+  );
+}
+
+function extractActiveSlotsFromTabContainer(tabVal) {
+  if (!tabVal) return { slots: [], isContainer: false };
+  if (Array.isArray(tabVal)) {
+    return {
+      slots: tabVal.filter(el => !isInactivePartnerSlotNode(el) && isLikelyPartnerMessageSlotObject(el)),
+      isContainer: true
+    };
+  }
+  if (typeof tabVal !== 'object') return { slots: [], isContainer: false };
+  const listCandidates = [tabVal.slots, tabVal.sequence, tabVal.messages, tabVal.items, tabVal.draft_series, tabVal.series];
+  for (let i = 0; i < listCandidates.length; i++) {
+    if (Array.isArray(listCandidates[i])) {
+      if (isInactivePartnerSlotNode(tabVal)) return { slots: [], isContainer: true };
+      return {
+        slots: listCandidates[i].filter(el => !isInactivePartnerSlotNode(el)),
+        isContainer: true
+      };
+    }
+  }
+  if (isLikelyPartnerMessageSlotObject(tabVal)) {
+    return {
+      slots: isInactivePartnerSlotNode(tabVal) ? [] : [tabVal],
+      isContainer: true
+    };
+  }
+  return { slots: [], isContainer: false };
+}
+
 function resolvePartnerRoasDefaultMode(campaign, state) {
-  const c = (campaign && typeof campaign === 'object') ? campaign : null;
+  const c = (campaign && typeof campaign === 'object' && !Array.isArray(campaign)) ? campaign : null;
   const st = (state && typeof state === 'object') ? state : ((typeof ST !== 'undefined' && ST) ? ST : null);
   if (c) {
     const directMode = String(
       c.campaign_recurrence_mode ||
+      c.recurrenceMode ||
+      c.recurrence_mode ||
       (c.campaign_core_context && c.campaign_core_context.campaign_recurrence_mode) ||
       (c.meta && c.meta.campaign_recurrence_mode) ||
       (c.meta && c.meta.campaign_core_context && c.meta.campaign_core_context.campaign_recurrence_mode) ||
@@ -4778,9 +4893,14 @@ function resolvePartnerRoasDefaultMode(campaign, state) {
     const a5 = (c.admin_tab4_interval || c.admin_tab5_date)
       ? c
       : ((c.admin_5tabs && typeof c.admin_5tabs === 'object') ? c.admin_5tabs : null);
+    const hasLegacyTab5InA5 = Boolean(a5 && (a5.tab5 || a5.tab5_date || a5.tab5_date_messages || a5.tab5_date_alimtalk || a5.admin_tab5));
+    const hasLegacyTabsInA5 = Boolean(a5 && (hasLegacyTab5InA5 || a5.tab2 || a5.tab3 || a5.tab4 || Array.isArray(a5.slots)));
     const hasCampaignStructure = Boolean(
       a5 ||
+      hasLegacyTabsInA5 ||
+      Array.isArray(c.slots) ||
       Array.isArray(c.tab5_date_messages) ||
+      Array.isArray(c.tab5_date_series) ||
       (c.tab4_interval_messages && typeof c.tab4_interval_messages === 'object') ||
       (c.tab3_first_alimtalk && typeof c.tab3_first_alimtalk === 'object') ||
       (c.tabs_5_drafts && typeof c.tabs_5_drafts === 'object')
@@ -4788,19 +4908,34 @@ function resolvePartnerRoasDefaultMode(campaign, state) {
     if (hasCampaignStructure) {
       const hasAdminDateSlots = Boolean(
         a5 && a5.admin_tab5_date &&
-        a5.admin_tab5_date.enabled !== false &&
-        Array.isArray(a5.admin_tab5_date.slots) &&
-        a5.admin_tab5_date.slots.length > 0
+        !isInactivePartnerSlotNode(a5.admin_tab5_date) &&
+        extractActiveSlotsFromTabContainer(a5.admin_tab5_date).slots.length > 0
       );
-      const legDateDisabled = Boolean(c.tab5_date_alimtalk && c.tab5_date_alimtalk.enabled === false);
-      const hasLegacyDateSlots = !legDateDisabled && Array.isArray(c.tab5_date_messages) && c.tab5_date_messages.length > 0;
+      const a5LegTab5 = a5 && (a5.tab5_date || a5.tab5_date_messages || a5.tab5_date_alimtalk || a5.admin_tab5 || a5.tab5);
+      const hasA5LegacyDateSlots = Boolean(a5LegTab5 && extractActiveSlotsFromTabContainer(a5LegTab5).slots.length > 0);
+      const legDateDisabled = Boolean(c.tab5_date_alimtalk && isInactivePartnerSlotNode(c.tab5_date_alimtalk));
+      const legDateArr = Array.isArray(c.tab5_date_messages) ? c.tab5_date_messages : (Array.isArray(c.tab5_date_series) ? c.tab5_date_series : []);
+      const hasLegacyDateSlots = !legDateDisabled && legDateArr.some(sl => !isInactivePartnerSlotNode(sl));
+      const draftDateObj = c.tabs_5_drafts && c.tabs_5_drafts.tab5_date_alimtalk;
       const hasDraftDateSlots = Boolean(
-        c.tabs_5_drafts &&
-        c.tabs_5_drafts.tab5_date_alimtalk &&
-        Array.isArray(c.tabs_5_drafts.tab5_date_alimtalk.draft_series) &&
-        c.tabs_5_drafts.tab5_date_alimtalk.draft_series.length > 0
+        draftDateObj &&
+        !isInactivePartnerSlotNode(draftDateObj) &&
+        Array.isArray(draftDateObj.draft_series) &&
+        draftDateObj.draft_series.some(sl => (typeof sl === 'string' && sl.trim()) || (sl && typeof sl === 'object' && !isInactivePartnerSlotNode(sl)))
       );
-      return (hasAdminDateSlots || hasLegacyDateSlots || hasDraftDateSlots) ? 'one_time' : 'evergreen';
+      const directSlots = Array.isArray(c.slots) ? c.slots : (a5 && Array.isArray(a5.slots) ? a5.slots : []);
+      const hasDirectDateSlots = !isInactivePartnerSlotNode(c) && directSlots.some(sl =>
+        !isInactivePartnerSlotNode(sl) &&
+        Boolean(sl.send_datetime || sl.send_date || sl.date || sl.sourceTab === 'admin_tab5_date')
+      );
+      return (hasAdminDateSlots || hasA5LegacyDateSlots || hasLegacyDateSlots || hasDraftDateSlots || hasDirectDateSlots) ? 'one_time' : 'evergreen';
+    }
+
+    const coreCtx = c.campaign_core_context || (c.meta && c.meta.campaign_core_context) || null;
+    if (coreCtx && typeof coreCtx === 'object') {
+      if (coreCtx.track_type === 'webinar_event' || coreCtx.desired_customer_action === 'event_attendance' || String(coreCtx.event_datetime || '').trim()) {
+        return 'one_time';
+      }
     }
   }
   if (st) {
@@ -4932,32 +5067,165 @@ function resolvePartnerFreeSetupQuotaState(stateOpt) {
   };
 }
 
-function extractActiveSlotsForCostCalc(campaign, activeSlotsOpt) {
-  if (Array.isArray(activeSlotsOpt) && activeSlotsOpt.length > 0) return activeSlotsOpt;
+function extractActiveSlotsMetaForCostCalc(campaign, activeSlotsOpt) {
   const c = (campaign && typeof campaign === 'object') ? campaign : {};
-  if (Array.isArray(c)) return c;
-  let target = c;
-  const hasAdmin5 = Boolean((c.admin_tab4_interval || c.admin_tab5_date) || (c.admin_5tabs && (c.admin_5tabs.admin_tab4_interval || c.admin_5tabs.admin_tab5_date)));
-  if (!hasAdmin5 && Engine && typeof Engine.syncAdmin5TabsWithLegacyPayload === 'function' && (c.tab3_first_alimtalk || c.tab4_interval_messages || c.tab5_date_messages)) {
-    try {
-      target = JSON.parse(JSON.stringify(c));
-      Engine.syncAdmin5TabsWithLegacyPayload(target, { direction: 'legacy_to_admin' });
-    } catch (e) {
-      target = c;
+  const rawA5 = (!Array.isArray(c) && (c.admin_tab4_interval || c.admin_tab5_date))
+    ? c
+    : ((!Array.isArray(c) && c.admin_5tabs && typeof c.admin_5tabs === 'object') ? c.admin_5tabs : null);
+
+  if (Array.isArray(activeSlotsOpt) && activeSlotsOpt.length > 0) {
+    const filtered = [];
+    activeSlotsOpt.forEach(sl => {
+      if (isInactivePartnerSlotNode(sl)) return;
+      if (rawA5 && sl.sourceTab && typeof sl.slotIndex === 'number') {
+        const rawTab = rawA5[sl.sourceTab];
+        if (rawTab && isInactivePartnerSlotNode(rawTab)) return;
+        const rawSlot = (rawTab && Array.isArray(rawTab.slots)) ? rawTab.slots[sl.slotIndex] : null;
+        if (rawSlot && isInactivePartnerSlotNode(rawSlot)) return;
+        if (rawSlot && Array.isArray(rawSlot.branches) && rawSlot.branches.length > 0) {
+          filtered.push(Object.assign({}, sl, { branches: rawSlot.branches }));
+          return;
+        }
+      }
+      filtered.push(sl);
+    });
+    return { slots: filtered.slice(0, 15), hadExplicitContainer: true };
+  }
+
+  if (Array.isArray(campaign)) {
+    return {
+      slots: campaign.filter(sl => !isInactivePartnerSlotNode(sl)).slice(0, 15),
+      hadExplicitContainer: true
+    };
+  }
+
+  // 1) 현행 V9.1+ admin_5tabs (admin_tab4_interval + admin_tab5_date)
+  if (rawA5 && (rawA5.admin_tab4_interval || rawA5.admin_tab5_date)) {
+    const t4Res = rawA5.admin_tab4_interval ? extractActiveSlotsFromTabContainer(rawA5.admin_tab4_interval) : { slots: [] };
+    const t5Res = rawA5.admin_tab5_date ? extractActiveSlotsFromTabContainer(rawA5.admin_tab5_date) : { slots: [] };
+    return {
+      slots: t4Res.slots.concat(t5Res.slots).slice(0, 15),
+      hadExplicitContainer: true
+    };
+  }
+
+  // 2) 구형 admin_5tabs 스키마 (slots 또는 tab2 ~ tab5 / admin_tab2 ~ admin_tab5)
+  if (rawA5) {
+    let foundContainer = false;
+    const collected = [];
+    if (Array.isArray(rawA5.slots)) {
+      foundContainer = true;
+      if (!isInactivePartnerSlotNode(rawA5)) {
+        rawA5.slots.forEach(sl => { if (!isInactivePartnerSlotNode(sl)) collected.push(sl); });
+      }
+    }
+    const tabGroups = { t2: [], t3: [], t4: [], t5: [] };
+    Object.keys(rawA5).forEach(k => {
+      if (k === 'slots') return;
+      const m = k.match(/^(?:admin_)?tab([2-5])(?:$|_)/i);
+      if (!m) return;
+      const res = extractActiveSlotsFromTabContainer(rawA5[k]);
+      if (res.isContainer) {
+        foundContainer = true;
+        const grp = 't' + m[1];
+        res.slots.forEach(s => tabGroups[grp].push(s));
+      }
+    });
+    const dedupT3 = (tabGroups.t3.length === 1 && isImmediateLegacySlotNode(tabGroups.t3[0]) || (tabGroups.t3.length === 1 && tabGroups.t4.length > 0 && isImmediateLegacySlotNode(tabGroups.t4[0])))
+      && tabGroups.t4.length > 0 && isImmediateLegacySlotNode(tabGroups.t4[0]);
+    const mergedTabs = []
+      .concat(tabGroups.t2)
+      .concat(dedupT3 ? [] : tabGroups.t3)
+      .concat(tabGroups.t4)
+      .concat(tabGroups.t5);
+    if (foundContainer) {
+      return {
+        slots: collected.concat(mergedTabs).slice(0, 15),
+        hadExplicitContainer: true
+      };
     }
   }
-  if (Engine && typeof Engine.buildUnifiedSeriesTimeline === 'function') {
-    const unified = Engine.buildUnifiedSeriesTimeline(target);
-    const activePath = (typeof PE_SIM_STATE !== 'undefined' && PE_SIM_STATE && PE_SIM_STATE.seriesPath === 'cold_missed') ? 'cold_missed' : 'hot_attended';
-    const evaluated = (typeof Engine.evaluateTimelineForPersonaPath === 'function')
-      ? Engine.evaluateTimelineForPersonaPath(unified, activePath)
-      : unified;
-    if (Array.isArray(evaluated) && evaluated.length > 0) return evaluated;
+
+  // 3) 루트 직결 배열 스키마 (slots / timeline / messages / sequence)
+  const rootArrays = [c.slots, c.timeline, c.messages, c.sequence];
+  for (let i = 0; i < rootArrays.length; i++) {
+    if (Array.isArray(rootArrays[i])) {
+      if (isInactivePartnerSlotNode(c)) return { slots: [], hadExplicitContainer: true };
+      return {
+        slots: rootArrays[i].filter(sl => !isInactivePartnerSlotNode(sl)).slice(0, 15),
+        hadExplicitContainer: true
+      };
+    }
   }
-  const a5 = (target.admin_tab4_interval || target.admin_tab5_date) ? target : (target.admin_5tabs || {});
-  return []
-    .concat((a5.admin_tab4_interval && a5.admin_tab4_interval.enabled !== false && Array.isArray(a5.admin_tab4_interval.slots)) ? a5.admin_tab4_interval.slots : [])
-    .concat((a5.admin_tab5_date && a5.admin_tab5_date.enabled !== false && Array.isArray(a5.admin_tab5_date.slots)) ? a5.admin_tab5_date.slots : []);
+
+  // 4) 구형 V4~V8.9 레거시 루트 탭 스키마 (tab2~tab5, tab3_first_alimtalk, tab4_interval_messages, tab5_date_messages, tabs_5_drafts)
+  let hadLegacy = false;
+  const t2Leg = extractActiveSlotsFromTabContainer(c.tab2);
+  if (t2Leg.isContainer) hadLegacy = true;
+
+  const t3Cand = c.tab3_first_alimtalk || c.tab3_immediate || c.tab3 || (c.tabs_5_drafts && c.tabs_5_drafts.tab3_first_alimtalk);
+  const t3Leg = extractActiveSlotsFromTabContainer(t3Cand);
+  if (t3Leg.isContainer) hadLegacy = true;
+
+  const t4CompanionOff = Boolean(
+    (c.tab4_delay_alimtalk && isInactivePartnerSlotNode(c.tab4_delay_alimtalk)) ||
+    (c.tab4_interval_messages && isInactivePartnerSlotNode(c.tab4_interval_messages))
+  );
+  const t4Cand = c.tab4_interval_messages || c.tab4_sequence || c.tab4_delay_series || c.tab4_delay_alimtalk || c.tab4 || (c.tabs_5_drafts && c.tabs_5_drafts.tab4_delay_alimtalk);
+  const t4Leg = extractActiveSlotsFromTabContainer(t4Cand);
+  if (t4Leg.isContainer || c.tab4_delay_alimtalk || c.tab4_interval_messages) hadLegacy = true;
+  const activeT4Slots = t4CompanionOff ? [] : t4Leg.slots;
+
+  const t5CompanionOff = Boolean(c.tab5_date_alimtalk && isInactivePartnerSlotNode(c.tab5_date_alimtalk));
+  const t5Cand = c.tab5_date_messages || c.tab5_date_series || c.tab5_date_alimtalk || c.tab5 || (c.tabs_5_drafts && c.tabs_5_drafts.tab5_date_alimtalk);
+  const t5Leg = extractActiveSlotsFromTabContainer(t5Cand);
+  if (t5Leg.isContainer || c.tab5_date_alimtalk || Array.isArray(c.tab5_date_messages)) hadLegacy = true;
+  const activeT5Slots = t5CompanionOff ? [] : t5Leg.slots;
+
+  if (hadLegacy) {
+    const skipT3Dup = t3Leg.slots.length === 1 && activeT4Slots.length > 0 && isImmediateLegacySlotNode(activeT4Slots[0]);
+    const combined = []
+      .concat(t2Leg.slots)
+      .concat(skipT3Dup ? [] : t3Leg.slots)
+      .concat(activeT4Slots)
+      .concat(activeT5Slots);
+    return {
+      slots: combined.slice(0, 15),
+      hadExplicitContainer: true
+    };
+  }
+
+  if (isLikelyPartnerMessageSlotObject(c)) {
+    return {
+      slots: isInactivePartnerSlotNode(c) ? [] : [c],
+      hadExplicitContainer: true
+    };
+  }
+
+  return { slots: [], hadExplicitContainer: false };
+}
+
+function extractActiveSlotsForCostCalc(campaign, activeSlotsOpt) {
+  return extractActiveSlotsMetaForCostCalc(campaign, activeSlotsOpt).slots;
+}
+
+function hasValidCarouselField(target) {
+  if (!target || typeof target !== 'object') return false;
+  if (target.is_carousel === true || target.is_friendtalk === true || target.carousel === true) return true;
+  if (Array.isArray(target.carousel) && target.carousel.length >= 1) return true;
+  if (target.carousel && typeof target.carousel === 'object' && !Array.isArray(target.carousel) && !isInactivePartnerSlotNode(target.carousel)) {
+    if (
+      target.carousel.enabled === true ||
+      (Array.isArray(target.carousel.cards) && target.carousel.cards.length >= 1) ||
+      (Array.isArray(target.carousel.items) && target.carousel.items.length >= 1)
+    ) {
+      return true;
+    }
+  }
+  if (Array.isArray(target.carousel_cards) && target.carousel_cards.length >= 1) return true;
+  if (Array.isArray(target.cards_800x600) && target.cards_800x600.length >= 1) return true;
+  if (Array.isArray(target.cards) && target.cards.length >= 1) return true;
+  return false;
 }
 
 function classifyPartnerSlotBillingType(obj) {
@@ -4965,9 +5233,13 @@ function classifyPartnerSlotBillingType(obj) {
   const msg = (obj.message && typeof obj.message === 'object') ? obj.message : null;
   const tokens = [
     obj.template_type,
+    obj.admin_template_type,
     obj.msg_type,
     obj.message_type,
     obj.channel,
+    obj.delivery_channel,
+    obj.send_channel,
+    obj.kakao_type,
     obj.type,
     obj.card_type,
     obj.kind,
@@ -4975,51 +5247,93 @@ function classifyPartnerSlotBillingType(obj) {
     obj.category,
     obj.send_type,
     msg && msg.template_type,
+    msg && msg.admin_template_type,
     msg && msg.msg_type,
     msg && msg.message_type,
     msg && msg.channel,
+    msg && msg.delivery_channel,
+    msg && msg.send_channel,
+    msg && msg.kakao_type,
     msg && msg.type,
     msg && msg.card_type
   ].map(v => String(v || '').trim().toLowerCase()).filter(Boolean);
 
   for (let i = 0; i < tokens.length; i++) {
     const t = tokens[i];
-    if (t === 'brand_m_type' || t.indexOf('brand_m') !== -1 || t.indexOf('m_type') !== -1 || t.indexOf('m형') !== -1 || t.indexOf('브랜드m') !== -1) {
+    if (
+      t === 'brand_m_type' ||
+      t.indexOf('brand_m') !== -1 ||
+      t.indexOf('brand-m') !== -1 ||
+      t.indexOf('m_type') !== -1 ||
+      t.indexOf('m-type') !== -1 ||
+      t.indexOf('m형') !== -1 ||
+      t.indexOf('브랜드m') !== -1
+    ) {
       return 'brand_m_type';
     }
   }
-  const hasCarouselCards = Boolean(
-    (Array.isArray(obj.cards) && obj.cards.length >= 2) ||
-    (Array.isArray(obj.carousel_cards) && obj.carousel_cards.length >= 2) ||
-    (msg && Array.isArray(msg.cards) && msg.cards.length >= 2) ||
-    (msg && Array.isArray(msg.carousel_cards) && msg.carousel_cards.length >= 2) ||
-    obj.is_carousel === true ||
-    obj.is_friendtalk === true
-  );
-  if (hasCarouselCards) return 'friendtalk_or_carousel';
+  if (hasValidCarouselField(obj) || hasValidCarouselField(msg)) {
+    return 'friendtalk_or_carousel';
+  }
 
   for (let i = 0; i < tokens.length; i++) {
     const t = tokens[i];
     if (
       t.indexOf('carousel') !== -1 ||
       t.indexOf('캐러셀') !== -1 ||
+      t.indexOf('카드뉴스') !== -1 ||
+      t.indexOf('card_news') !== -1 ||
+      t.indexOf('cardnews') !== -1 ||
+      t.indexOf('multi_card') !== -1 ||
       t.indexOf('friend') !== -1 ||
       t.indexOf('친구톡') !== -1 ||
       t === 'ft' ||
       t === 'ad_image' ||
+      t === 'ad_msg' ||
+      t === 'ad_message' ||
       t.indexOf('ad_talk') !== -1 ||
-      t.indexOf('brand_message') !== -1
+      t.indexOf('adtalk') !== -1 ||
+      t.indexOf('brand_message') !== -1 ||
+      t.indexOf('wide_image') !== -1 ||
+      t.indexOf('wide_list') !== -1 ||
+      t.indexOf('wide_card') !== -1
     ) {
       return 'friendtalk_or_carousel';
     }
   }
+
+  const cardTypes = [obj.card_type, msg && msg.card_type].map(v => String(v || '').trim().toLowerCase()).filter(Boolean);
+  const hasExplicitAlimToken = tokens.some(t => t === 'at' || t.indexOf('alim') !== -1 || t.indexOf('알림톡') !== -1);
+  if (!hasExplicitAlimToken && cardTypes.some(ct => ct === 'wide' || ct === 'card' || ct === 'multi' || ct === 'image_card' || ct === 'commerce')) {
+    return 'friendtalk_or_carousel';
+  }
+
   for (let i = 0; i < tokens.length; i++) {
     const t = tokens[i];
-    if (t === 'public_alimtalk' || t === 'custom_alimtalk' || t === 'alimtalk' || t === 'at' || t.indexOf('alim') !== -1 || t.indexOf('알림톡') !== -1) {
+    if (
+      t === 'public_alimtalk' ||
+      t === 'custom_alimtalk' ||
+      t === 'alimtalk' ||
+      t === 'alim_talk' ||
+      t === 'info_talk' ||
+      t === 'at' ||
+      t.indexOf('alim') !== -1 ||
+      t.indexOf('알림톡') !== -1
+    ) {
       return 'alimtalk';
     }
   }
   return '';
+}
+
+function getPartnerSlotTypeRateKrw(billingType, ratesObj) {
+  const r = (ratesObj && typeof ratesObj === 'object') ? ratesObj : {};
+  const alimR = Number(r.alimtalk) || 0;
+  const ftR = Number(r.friendtalk != null ? r.friendtalk : r.friendtalk_or_carousel) || 0;
+  const mR = Number(r.brand_m_type != null ? r.brand_m_type : ftR) || 0;
+  if (billingType === 'brand_m_type') return mR;
+  if (billingType === 'friendtalk_or_carousel') return ftR;
+  return alimR;
 }
 
 function computeSeriesCostBreakdownByTier(campaign, tierOpt, activeSlotsOpt) {
@@ -5029,7 +5343,8 @@ function computeSeriesCostBreakdownByTier(campaign, tierOpt, activeSlotsOpt) {
   const tierRates = getPartnerUnitRatesByTier(resolvedTier);
   const regularRates = getPartnerUnitRatesByTier('free');
   const paidRates = getPartnerUnitRatesByTier('paid');
-  const slots = extractActiveSlotsForCostCalc(campaign, activeSlotsOpt);
+  const meta = extractActiveSlotsMetaForCostCalc(campaign, activeSlotsOpt);
+  const slots = meta.slots;
 
   let alimCnt = 0;
   let ftCarCnt = 0;
@@ -5038,25 +5353,36 @@ function computeSeriesCostBreakdownByTier(campaign, tierOpt, activeSlotsOpt) {
   if (Array.isArray(slots) && slots.length > 0) {
     const typeWeight = (bt) => (bt === 'brand_m_type' ? 3 : (bt === 'friendtalk_or_carousel' ? 2 : 1));
     slots.forEach(sl => {
-      if (!sl || typeof sl !== 'object') return;
+      if (isInactivePartnerSlotNode(sl)) return;
+      const rawBrs = (Array.isArray(sl.branches) && sl.branches.length > 0)
+        ? sl.branches
+        : ((Array.isArray(sl.branch_pair) && sl.branch_pair.length > 0)
+            ? sl.branch_pair
+            : ((Array.isArray(sl.variants) && sl.variants.length > 0) ? sl.variants : null));
       let billingType = '';
-      if (sl.selectedBranch && typeof sl.selectedBranch === 'object') {
-        billingType = classifyPartnerSlotBillingType(sl.selectedBranch);
-      }
-      if (!billingType && Array.isArray(sl.branches) && sl.branches.length > 0) {
-        let maxWeight = -1;
-        sl.branches.forEach(b => {
-          if (!b || typeof b !== 'object') return;
-          const bt = classifyPartnerSlotBillingType(b) || 'alimtalk';
+      if (rawBrs) {
+        const activeBrs = rawBrs.filter(b => !isInactivePartnerSlotNode(b));
+        if (activeBrs.length === 0) return;
+        const parentType = classifyPartnerSlotBillingType(sl);
+        let bestRate = -1;
+        let bestWeight = -1;
+        activeBrs.forEach(b => {
+          const bt = classifyPartnerSlotBillingType(b) || parentType || 'alimtalk';
+          const rate = getPartnerSlotTypeRateKrw(bt, tierRates);
           const w = typeWeight(bt);
-          if (w > maxWeight) {
-            maxWeight = w;
+          if (rate > bestRate || (rate === bestRate && w > bestWeight)) {
+            bestRate = rate;
+            bestWeight = w;
             billingType = bt;
           }
         });
-      }
-      if (!billingType) {
-        billingType = classifyPartnerSlotBillingType(sl) || 'alimtalk';
+      } else {
+        if (sl.selectedBranch && typeof sl.selectedBranch === 'object' && !isInactivePartnerSlotNode(sl.selectedBranch)) {
+          billingType = classifyPartnerSlotBillingType(sl.selectedBranch);
+        }
+        if (!billingType) {
+          billingType = classifyPartnerSlotBillingType(sl) || 'alimtalk';
+        }
       }
       if (billingType === 'brand_m_type') {
         mTypeCnt++;
@@ -5066,21 +5392,22 @@ function computeSeriesCostBreakdownByTier(campaign, tierOpt, activeSlotsOpt) {
         alimCnt++;
       }
     });
-  } else {
+  } else if (!meta.hadExplicitContainer) {
     alimCnt = 1;
   }
 
   const calcWithRates = (r) => {
-    const alimR = Number(r.alimtalk) || 0;
-    const ftR = Number(r.friendtalk != null ? r.friendtalk : r.friendtalk_or_carousel) || 0;
-    const mR = Number(r.brand_m_type != null ? r.brand_m_type : ftR) || 0;
+    const alimR = getPartnerSlotTypeRateKrw('alimtalk', r);
+    const ftR = getPartnerSlotTypeRateKrw('friendtalk_or_carousel', r);
+    const mR = getPartnerSlotTypeRateKrw('brand_m_type', r);
     return Math.round((alimCnt * alimR + ftCarCnt * ftR + mTypeCnt * mR) * 10) / 10;
   };
 
   const perPersonCostKrw = calcWithRates(tierRates);
   const regularPerPersonCostKrw = calcWithRates(regularRates);
   const paidPerPersonCostKrw = calcWithRates(paidRates);
-  const totalSlots = Math.max(1, alimCnt + ftCarCnt + mTypeCnt);
+  const countedSlots = alimCnt + ftCarCnt + mTypeCnt;
+  const totalSlots = meta.hadExplicitContainer ? countedSlots : Math.max(1, countedSlots);
 
   return {
     tier: resolvedTier,
@@ -5328,25 +5655,129 @@ const ROAS_TOWER_MAX_PX = 108;
 function formatRoasCompactKrw(krw, opts) {
   const o = opts || {};
   const prefix = o.plus ? '+' : '';
-  const n = Math.max(0, Math.round(Number(krw) || 0));
+  const num = Number(krw);
+  const n = (Number.isFinite(num) && num > 0) ? Math.round(num) : 0;
   if (n === 0) return '0원';
+  const formatUnit = (rawVal, unitSuffix) => {
+    if (rawVal >= 100) {
+      return Math.round(rawVal).toLocaleString('ko-KR') + unitSuffix;
+    }
+    const r1 = Math.round(rawVal * 10) / 10;
+    if (r1 >= 100) return Math.round(r1).toLocaleString('ko-KR') + unitSuffix;
+    const whole = Math.floor(r1);
+    const dec = Math.round((r1 - whole) * 10);
+    return (dec > 0 ? (whole.toLocaleString('ko-KR') + '.' + dec) : whole.toLocaleString('ko-KR')) + unitSuffix;
+  };
+  if (n >= 1000000000000) {
+    return prefix + formatUnit(n / 1000000000000, '조원');
+  }
   if (n >= 100000000) {
-    const eok = Math.round((n / 100000000) * 10) / 10;
-    const eokWhole = Math.floor(eok);
-    const eokDec = Math.round((eok - eokWhole) * 10);
-    const eokStr = eokDec > 0 ? (eokWhole.toLocaleString('ko-KR') + '.' + eokDec) : eokWhole.toLocaleString('ko-KR');
-    return prefix + eokStr + '억원';
+    const eokRaw = n / 100000000;
+    if (Math.round(eokRaw) >= 10000) {
+      return prefix + formatUnit(n / 1000000000000, '조원');
+    }
+    return prefix + formatUnit(eokRaw, '억원');
   }
   if (n >= 10000) {
     const manRaw = n / 10000;
-    if (manRaw >= 100) {
-      return prefix + Math.round(manRaw).toLocaleString('ko-KR') + '만원';
+    if (Math.round(manRaw) >= 10000) {
+      return prefix + formatUnit(n / 100000000, '억원');
     }
-    const man = Math.round(manRaw * 10) / 10;
-    const manStr = Number.isInteger(man) ? man.toLocaleString('ko-KR') : man.toFixed(1);
-    return prefix + manStr + '만원';
+    return prefix + formatUnit(manRaw, '만원');
   }
   return prefix + n.toLocaleString('ko-KR') + '원';
+}
+
+function formatRoasReturnHudMeta(returnPctInput, multipleInput) {
+  const safeMult = (Number.isFinite(Number(multipleInput)) && Number(multipleInput) > 0) ? Number(multipleInput) : 0;
+  const safePct = (Number.isFinite(Number(returnPctInput)) && Number(returnPctInput) > 0)
+    ? Math.max(1, Math.round(Number(returnPctInput)))
+    : Math.max(1, Math.round(safeMult * 100));
+  let multipleLabel = '1.0배';
+  if (safeMult >= 100000000) {
+    multipleLabel = '9,999만배+';
+  } else if (safeMult >= 10000) {
+    const manMult = safeMult / 10000;
+    if (manMult >= 100) {
+      multipleLabel = Math.round(manMult).toLocaleString('ko-KR') + '만배';
+    } else {
+      const r1 = Math.round(manMult * 10) / 10;
+      const w = Math.floor(r1);
+      const d = Math.round((r1 - w) * 10);
+      multipleLabel = (d > 0 ? (w.toLocaleString('ko-KR') + '.' + d) : w.toLocaleString('ko-KR')) + '만배';
+    }
+  } else {
+    const roundedMult1 = Math.round(safeMult * 10) / 10;
+    multipleLabel = roundedMult1 >= 10
+      ? (Math.round(safeMult).toLocaleString('ko-KR') + '배')
+      : (roundedMult1.toFixed(1) + '배');
+  }
+  const pctLabel = safePct > 99999
+    ? '99,999%+'
+    : (safePct.toLocaleString('ko-KR') + '%');
+  return {
+    returnPct: safePct,
+    multiple: safeMult,
+    pctLabel,
+    multipleLabel,
+    mainText: pctLabel + ' (' + multipleLabel + ')'
+  };
+}
+
+function parseRoasSafeIntegerInput(rawInput, opts) {
+  const o = opts || {};
+  const minVal = (typeof o.min === 'number' && Number.isFinite(o.min)) ? Math.round(o.min) : 0;
+  const maxVal = (typeof o.max === 'number' && Number.isFinite(o.max)) ? Math.round(o.max) : 999999999;
+  const fb = (typeof o.fallback === 'number' && Number.isFinite(o.fallback)) ? Math.round(o.fallback) : minVal;
+  if (typeof rawInput === 'number') {
+    if (!Number.isFinite(rawInput)) return { valid: false, value: fb };
+    return { valid: true, value: Math.max(minVal, Math.min(maxVal, Math.round(rawInput))) };
+  }
+  const raw = String(rawInput == null ? '' : rawInput).trim();
+  if (!raw) return { valid: false, value: fb };
+  const clean = raw.replace(/,/g, '').trim();
+  if (!clean) return { valid: false, value: fb };
+  if (o.allowFreeKeyword && (/^(?:무료|무료\s*행사|무료\s*참여|무료\s*모집|공짜|없음)$/i.test(clean) || /무료\s*(?:행사|특강|웨비나|설명회|모집|참여|구독)/.test(clean))) {
+    return { valid: true, value: Math.max(minVal, 0) };
+  }
+  const firstSigned = clean.match(/([+-]?\s*\d+(?:\.\d+)?)/);
+  if (!firstSigned) return { valid: false, value: fb };
+  if (firstSigned[1].replace(/\s+/g, '').charAt(0) === '-') {
+    return { valid: true, value: minVal };
+  }
+  let computed = NaN;
+  if (/[조억만천]/.test(clean)) {
+    const rangeMan = clean.match(/(\d+(?:\.\d+)?)\s*~\s*(\d+(?:\.\d+)?)\s*만/);
+    if (rangeMan) {
+      computed = ((parseFloat(rangeMan[1]) + parseFloat(rangeMan[2])) / 2) * 10000;
+    } else {
+      let sum = 0;
+      let matchedUnit = false;
+      const joM = clean.match(/(\d+(?:\.\d+)?)\s*조/);
+      if (joM) { sum += parseFloat(joM[1]) * 1000000000000; matchedUnit = true; }
+      const eokM = clean.match(/(\d+(?:\.\d+)?)\s*억/);
+      if (eokM) { sum += parseFloat(eokM[1]) * 100000000; matchedUnit = true; }
+      const restAfterEok = eokM ? clean.slice(clean.indexOf(eokM[0]) + eokM[0].length) : clean;
+      const cheonManM = eokM ? restAfterEok.match(/^\s*(\d+(?:\.\d+)?)\s*천(?!\s*원)/) : null;
+      if (cheonManM) {
+        sum += parseFloat(cheonManM[1]) * 10000000;
+        matchedUnit = true;
+      } else {
+        const manM = restAfterEok.match(/(\d+(?:\.\d+)?)\s*만/);
+        if (manM) { sum += parseFloat(manM[1]) * 10000; matchedUnit = true; }
+        const restAfterMan = manM ? restAfterEok.slice(restAfterEok.indexOf(manM[0]) + manM[0].length) : restAfterEok;
+        const cheonM = restAfterMan.match(/(\d+(?:\.\d+)?)\s*천/);
+        if (cheonM) { sum += parseFloat(cheonM[1]) * 1000; matchedUnit = true; }
+      }
+      if (matchedUnit) computed = sum;
+    }
+  }
+  if (!Number.isFinite(computed)) {
+    computed = parseFloat(firstSigned[1].replace(/\s+/g, ''));
+  }
+  if (!Number.isFinite(computed)) return { valid: false, value: fb };
+  const clamped = Math.max(minVal, Math.min(maxVal, Math.round(computed)));
+  return { valid: true, value: clamped };
 }
 
 function formatRoasManWonLabel(krw) {
@@ -5452,6 +5883,9 @@ function roasRatioToConverted(ratio, applicantCount) {
 function buildRoasConvertedTicks(applicantCount) {
   const app = Math.max(1, Math.round(Number(applicantCount) || 1));
   const maxC = getRoasConvertedTrackMax(app);
+  if (maxC <= 1) {
+    return [{ val: 1, ratio: 0, label: '1명' }];
+  }
   const topPct = Math.round((maxC / app) * 100);
   const placed = [
     { val: maxC, ratio: 1, label: topPct + '%' },
@@ -5504,22 +5938,33 @@ function computeRoasThrottleSimulation(metrics, simInput) {
   const isEvergreen = (mode === 'evergreen');
   const periodMult = spec.periodMult;
 
-  const applicantCount = Math.max(1, Math.min(1000000, Math.round(Number(inp.applicantCount) || spec.defaultApplicant)));
+  const rawApp = Number(inp.applicantCount);
+  const applicantCount = (Number.isFinite(rawApp) && rawApp > 0)
+    ? Math.max(1, Math.min(1000000, Math.round(rawApp)))
+    : spec.defaultApplicant;
   const rawConv = Number(inp.convertedCount);
-  const convertedCount = Math.max(1, Math.min(applicantCount, Math.round(Number.isFinite(rawConv) && rawConv >= 1 ? rawConv : spec.defaultConverted)));
+  const convertedCount = Math.max(1, Math.min(applicantCount, Math.round(
+    (Number.isFinite(rawConv) && rawConv >= 1) ? rawConv : Math.min(applicantCount, spec.defaultConverted)
+  )));
   const conversionRatio = convertedCount / applicantCount;
   const conversionPctText = formatRoasConversionPctText(convertedCount, applicantCount);
 
-  const unitPriceKrw = Math.max(0, Math.round(
-    (typeof inp.unitPriceKrw === 'number' && Number.isFinite(inp.unitPriceKrw))
-      ? inp.unitPriceKrw
-      : (Number(m.ticketPrice) || 0)
-  ));
+  const rawInpPrice = (inp.unitPriceKrw !== undefined && inp.unitPriceKrw !== null && inp.unitPriceKrw !== '')
+    ? Number(inp.unitPriceKrw)
+    : NaN;
+  const rawMetricPrice = Number(m.ticketPrice);
+  const resolvedPrice = Number.isFinite(rawInpPrice)
+    ? rawInpPrice
+    : (Number.isFinite(rawMetricPrice) ? rawMetricPrice : 0);
+  const unitPriceKrw = Math.max(0, Math.min(999999999, Math.round(resolvedPrice)));
   const isFree = (unitPriceKrw === 0);
 
-  const perPersonCostKrw = Math.max(0, Number(m.unitCost) || 0);
-  const regularPerPersonCostKrw = Math.max(perPersonCostKrw, Number(m.regularUnitCost) || perPersonCostKrw);
-  const paidPerPersonCostKrw = Math.max(0, Number(m.paidUnitCost) || perPersonCostKrw);
+  const rawUnitCost = Number(m.unitCost);
+  const perPersonCostKrw = (Number.isFinite(rawUnitCost) && rawUnitCost >= 0) ? rawUnitCost : 0;
+  const rawRegCost = Number(m.regularUnitCost);
+  const regularPerPersonCostKrw = (Number.isFinite(rawRegCost) && rawRegCost >= perPersonCostKrw) ? rawRegCost : perPersonCostKrw;
+  const rawPaidCost = Number(m.paidUnitCost);
+  const paidPerPersonCostKrw = (Number.isFinite(rawPaidCost) && rawPaidCost >= 0) ? rawPaidCost : perPersonCostKrw;
 
   const totalCostKrw = Math.round(applicantCount * periodMult * perPersonCostKrw);
   const totalRegularCostKrw = Math.round(applicantCount * periodMult * regularPerPersonCostKrw);
@@ -5571,7 +6016,7 @@ function computeRoasThrottleSimulation(metrics, simInput) {
     const rH = totalRevenueKrw <= 0
       ? ROAS_TOWER_MIN_PX
       : Math.max(ROAS_TOWER_MIN_PX, Math.round((totalRevenueKrw / maxKrw) * ROAS_TOWER_MAX_PX));
-    const isProfit = (totalCostKrw > 0 && totalRevenueKrw >= totalCostKrw) || (totalCostKrw === 0 && totalRevenueKrw > 0);
+    const isProfit = totalCostKrw > 0 && totalRevenueKrw >= totalCostKrw;
     leftBar = {
       label: isEvergreen ? '1년 발송비' : '카톡 발송비',
       valueKrw: totalCostKrw,
@@ -5584,24 +6029,33 @@ function computeRoasThrottleSimulation(metrics, simInput) {
       valueKrw: totalRevenueKrw,
       valueText: formatRoasCompactKrw(totalRevenueKrw, { plus: true }),
       heightPx: rH,
-      tone: isProfit ? 'revenue' : 'sub'
+      tone: (isProfit || (totalCostKrw === 0 && totalRevenueKrw > 0)) ? 'revenue' : 'sub'
     };
-    if (isProfit) {
-      const effCost = Math.max(1, totalCostKrw);
-      const returnPct = Math.round((totalRevenueKrw / effCost) * 100);
-      const multiple = totalRevenueKrw / effCost;
-      const roundedMult1 = Math.round(multiple * 10) / 10;
-      const multipleLabel = roundedMult1 >= 10
-        ? (Math.round(multiple).toLocaleString('ko-KR') + '배')
-        : (roundedMult1.toFixed(1) + '배');
+    if (totalCostKrw <= 0) {
+      hud = {
+        mode: 'breakeven',
+        tone: 'blue',
+        eyebrow: '활성 발송 슬롯 없음',
+        mainText: '예상 매출 ' + formatRoasCompactKrw(totalRevenueKrw, { plus: true }),
+        returnPct: 0,
+        multiple: 0,
+        multipleLabel: '',
+        recoveryPct: 100,
+        breakevenCount: 0,
+        savePct
+      };
+    } else if (isProfit) {
+      const returnPct = Math.round((totalRevenueKrw / totalCostKrw) * 100);
+      const multiple = totalRevenueKrw / totalCostKrw;
+      const fmtHud = formatRoasReturnHudMeta(returnPct, multiple);
       hud = {
         mode: 'profit',
         tone: 'blue',
         eyebrow: '예상 수익률',
-        mainText: returnPct.toLocaleString('ko-KR') + '% (' + multipleLabel + ')',
-        returnPct,
-        multiple,
-        multipleLabel,
+        mainText: fmtHud.mainText,
+        returnPct: fmtHud.returnPct,
+        multiple: fmtHud.multiple,
+        multipleLabel: fmtHud.multipleLabel,
         recoveryPct: 100,
         breakevenCount: 1,
         savePct
@@ -5781,7 +6235,7 @@ function buildSimRoasMembershipCardHtml(campaign, coreCtxInput, opts) {
         '<div class="ib-roas-cockpit-body">' +
           '<div class="ib-roas-gauge-col is-left" data-roas-gauge="left">' +
             '<div class="ib-roas-ticks is-left" data-roas-ticks="left">' + leftTicksHtml + '</div>' +
-            '<div class="ib-roas-track-hit" data-roas-track="left" role="slider" tabindex="0" aria-label="신청 모수 조절" aria-orientation="vertical" aria-valuemin="30" aria-valuemax="' + sim.leftTrackMax + '" aria-valuenow="' + sim.applicantCount + '">' +
+            '<div class="ib-roas-track-hit" data-roas-track="left" role="slider" tabindex="0" aria-label="신청 모수 조절" aria-orientation="vertical" aria-valuemin="30" aria-valuemax="' + Math.max(sim.leftTrackMax, sim.applicantCount) + '" aria-valuenow="' + sim.applicantCount + '">' +
               '<div class="ib-roas-rail"><div class="ib-roas-rail-fill is-left" data-roas-fill="left" style="height:' + leftPct + '%"></div></div>' +
               '<div class="ib-roas-thumb is-left" data-roas-thumb="left" style="bottom:' + leftPct + '%"><span class="ib-roas-thumb-knob">↕</span></div>' +
             '</div>' +
@@ -5813,7 +6267,7 @@ function buildSimRoasMembershipCardHtml(campaign, coreCtxInput, opts) {
             '</div>' +
           '</div>' +
           '<div class="ib-roas-gauge-col is-right" data-roas-gauge="right">' +
-            '<div class="ib-roas-track-hit" data-roas-track="right" role="slider" tabindex="0" aria-label="결제 전환 인원 조절" aria-orientation="vertical" aria-valuemin="1" aria-valuemax="' + sim.rightTrackMax + '" aria-valuenow="' + sim.convertedCount + '">' +
+            '<div class="ib-roas-track-hit" data-roas-track="right" role="slider" tabindex="0" aria-label="결제 전환 인원 조절" aria-orientation="vertical" aria-valuemin="1" aria-valuemax="' + Math.max(sim.rightTrackMax, sim.convertedCount) + '" aria-valuenow="' + sim.convertedCount + '">' +
               '<div class="ib-roas-rail"><div class="ib-roas-rail-fill is-right" data-roas-fill="right" style="height:' + rightPct + '%"></div></div>' +
               '<div class="ib-roas-thumb is-right" data-roas-thumb="right" style="bottom:' + rightPct + '%"><span class="ib-roas-thumb-knob">↕</span></div>' +
             '</div>' +

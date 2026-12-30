@@ -11,7 +11,8 @@ const GMT_HOME_LANDING_CONFIG = {
     name: '고마워톡',
     microBadge: '365일 카톡 자동 영업',
     loginBtnLabel: '카카오 로그인',
-    memberBtnLabel: '인터뷰 바로가기 →'
+    memberBtnLabel: '인터뷰 바로가기 →',
+    resumeBtnLabel: '이전 작업으로 복귀 →'
   },
   hero: {
     eyebrow: '24시간 365일 고객 선택·반응 맞춤 자동 응대',
@@ -80,6 +81,7 @@ const GMT_HOME_LANDING_CONFIG = {
   ctaDock: {
     guestMicro: '카카오 3초 로그인 후 내 맞춤 시안·예상 매출 즉시 확인',
     memberMicro: '내 상품 정보를 입력하면 1분 만에 실물 시안이 생성됩니다',
+    resumeMicro: '진행 중이던 시안·인터뷰 작업으로 그대로 돌아갑니다',
     primaryLabel: '💬 나도 해보기',
     secondaryLabel: '· 1분 무료 시안 만들기'
   }
@@ -101,6 +103,46 @@ function isHomeLandingUserAuthenticated() {
   if (typeof loadTabAuthSession === 'function') {
     const cached = loadTabAuthSession();
     if (cached && cached.verified === true) return true;
+  }
+  return false;
+}
+
+function hasActiveSessionContextForHomeLanding() {
+  if (!isHomeLandingUserAuthenticated()) return false;
+  if (typeof ST === 'undefined' || !ST) return false;
+  const stg = ST.stage;
+  if (!stg || stg === 'welcome' || stg === 'hub') return false;
+  if (stg === 'self-edit') {
+    return Boolean(
+      (ST.selfEdit && (ST.selfEdit.campaign || ST.selfEdit.fileId || ST.selfEdit.loadingTimer)) ||
+      ST.lastGeneratedCampaign
+    );
+  }
+  if (stg === 'blueprint' || stg === 'expert-handoff') return true;
+  if (stg === 1 || stg === 3 || stg === 4 || stg === 5) return true;
+  if (stg === 'brain') {
+    if (typeof hasInProgressWork === 'function' && hasInProgressWork()) return true;
+    const v = ST.v90 || {};
+    if (
+      Number(v.persuasionTurn) >= 1 ||
+      Number(v.maxReachedTurn) >= 1 ||
+      v.persuasionActive === true ||
+      v.persuasionDone === true ||
+      Boolean(v.linkSummaryPending) ||
+      v.linkThinFallbackActive === true ||
+      Boolean(String(v.linkScanRawUrl || '').trim()) ||
+      Boolean(String(v.confirmedScanSummary || '').trim())
+    ) {
+      return true;
+    }
+    if (ST.isSending === true) return true;
+    if (typeof LOADING_CTRL !== 'undefined' && LOADING_CTRL && LOADING_CTRL.active === true) return true;
+    if (String(ST.phaseADraftText || '').trim().length > 0) return true;
+    if (typeof document !== 'undefined' && document.querySelector) {
+      if (document.querySelector('#chat-stream .ib-focus-step-card, #chat-stream .msg-row.is-user, #chat-stream [data-focus-turn]')) {
+        return true;
+      }
+    }
   }
   return false;
 }
@@ -254,8 +296,22 @@ function triggerExistingKakaoLogin() {
 
 function handleHomeLandingHeaderActionClick() {
   if (isHomeLandingUserAuthenticated()) {
-    enterInterviewStep1FromHomeLanding();
-    return { action: 'enter_interview_step1' };
+    const res = enterInterviewStep1FromHomeLanding();
+    return {
+      action: (res && res.route === 'resume-active-context') ? 'resume_active_context' : 'enter_interview_step1',
+      route: res && res.route,
+      stage: res && res.stage
+    };
+  }
+  if (typeof setPendingPostLoginAction === 'function') {
+    setPendingPostLoginAction('');
+  } else {
+    try {
+      if (typeof sessionStorage !== 'undefined' && sessionStorage) {
+        sessionStorage.removeItem('gmt_post_login_action');
+        sessionStorage.removeItem('gmt_post_login_action_ts');
+      }
+    } catch (e) {}
   }
   triggerExistingKakaoLogin();
   return { action: 'kakao_login' };
@@ -263,8 +319,13 @@ function handleHomeLandingHeaderActionClick() {
 
 function handleHomeLandingTryClick() {
   if (isHomeLandingUserAuthenticated()) {
-    enterInterviewStep1FromHomeLanding();
-    return { action: 'enter_interview_step1', authenticated: true };
+    const res = enterInterviewStep1FromHomeLanding();
+    return {
+      action: (res && res.route === 'resume-active-context') ? 'resume_active_context' : 'enter_interview_step1',
+      route: res && res.route,
+      stage: res && res.stage,
+      authenticated: true
+    };
   }
   if (typeof setPendingPostLoginAction === 'function') {
     setPendingPostLoginAction('open_interview_step1');
@@ -294,21 +355,32 @@ function renderHomeLanding() {
 
 function syncHomeLandingAuthUi() {
   const isAuthed = isHomeLandingUserAuthenticated();
+  const hasActive = isAuthed && hasActiveSessionContextForHomeLanding();
   const cfg = GMT_HOME_LANDING_CONFIG;
   const headerBtn = document.getElementById('ib-home-header-action-btn');
   if (headerBtn) {
-    headerBtn.textContent = isAuthed ? cfg.brand.memberBtnLabel : cfg.brand.loginBtnLabel;
+    headerBtn.textContent = isAuthed
+      ? (hasActive ? (cfg.brand.resumeBtnLabel || cfg.brand.memberBtnLabel) : cfg.brand.memberBtnLabel)
+      : cfg.brand.loginBtnLabel;
     headerBtn.classList.toggle('is-member', isAuthed);
   }
   const microEl = document.getElementById('ib-home-cta-micro');
   if (microEl) {
-    microEl.textContent = isAuthed ? cfg.ctaDock.memberMicro : cfg.ctaDock.guestMicro;
+    microEl.textContent = isAuthed
+      ? (hasActive ? (cfg.ctaDock.resumeMicro || cfg.ctaDock.memberMicro) : cfg.ctaDock.memberMicro)
+      : cfg.ctaDock.guestMicro;
   }
 }
 
 function openHomeLanding(opts) {
   const root = document.getElementById('ib-home-landing-root');
   if (!root) return false;
+  if (typeof stopTimeMachineTimers === 'function') {
+    stopTimeMachineTimers();
+  }
+  if (typeof teardownAllRoasControllers === 'function') {
+    teardownAllRoasControllers({ onlyDragging: true, settleHud: true });
+  }
   if (root.getAttribute('data-rendered') !== '1') {
     renderHomeLanding();
   }
@@ -359,7 +431,9 @@ function scheduleInterviewStep1Focus(attempt) {
   }, tryIdx === 0 ? 60 : 100);
 }
 
-function enterInterviewStep1FromHomeLanding() {
+function enterInterviewStep1FromHomeLanding(opts) {
+  const o = (opts && typeof opts === 'object') ? opts : {};
+  const shouldResumeActive = !o.forceFreshStep1 && hasActiveSessionContextForHomeLanding();
   closeHomeLanding({ silent: true });
   ['auth-gate', 'quota-blocked-gate', 'circuit-closed-gate', 'daily-free-exhausted-gate', 'phone-required-gate'].forEach(function (id) {
     const el = document.getElementById(id);
@@ -367,6 +441,19 @@ function enterInterviewStep1FromHomeLanding() {
   });
   const appEl = document.getElementById('consult-app');
   if (appEl) appEl.hidden = false;
+
+  if (shouldResumeActive) {
+    const activeStage = (typeof ST !== 'undefined' && ST && ST.stage) ? ST.stage : 'brain';
+    const activePane = document.getElementById('stage-' + activeStage);
+    if (activePane) activePane.hidden = false;
+    if (activeStage === 'self-edit' && typeof syncSelfEditVisualViewport === 'function') {
+      syncSelfEditVisualViewport({ realign: false });
+    }
+    if (typeof syncFloatingWidgetVisibility === 'function') {
+      syncFloatingWidgetVisibility();
+    }
+    return { route: 'resume-active-context', stage: activeStage };
+  }
 
   if (typeof openPhaseABrainStage === 'function') {
     openPhaseABrainStage(true);
@@ -399,15 +486,19 @@ function bindHomeLandingReopenTrigger() {
 if (typeof window !== 'undefined') {
   window.GMT_HOME_LANDING_CONFIG = GMT_HOME_LANDING_CONFIG;
   window.shouldOpenHomeLandingOnBoot = shouldOpenHomeLandingOnBoot;
+  window.hasActiveSessionContextForHomeLanding = hasActiveSessionContextForHomeLanding;
   window.openHomeLanding = openHomeLanding;
   window.closeHomeLanding = closeHomeLanding;
+  window.handleHomeLandingHeaderActionClick = handleHomeLandingHeaderActionClick;
   window.handleHomeLandingTryClick = handleHomeLandingTryClick;
   window.enterInterviewStep1FromHomeLanding = enterInterviewStep1FromHomeLanding;
   if (window.BOT && typeof window.BOT === 'object') {
     window.BOT.GMT_HOME_LANDING_CONFIG = GMT_HOME_LANDING_CONFIG;
     window.BOT.shouldOpenHomeLandingOnBoot = shouldOpenHomeLandingOnBoot;
+    window.BOT.hasActiveSessionContextForHomeLanding = hasActiveSessionContextForHomeLanding;
     window.BOT.openHomeLanding = openHomeLanding;
     window.BOT.closeHomeLanding = closeHomeLanding;
+    window.BOT.handleHomeLandingHeaderActionClick = handleHomeLandingHeaderActionClick;
     window.BOT.handleHomeLandingTryClick = handleHomeLandingTryClick;
     window.BOT.enterInterviewStep1FromHomeLanding = enterInterviewStep1FromHomeLanding;
   }

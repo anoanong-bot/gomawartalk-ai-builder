@@ -2276,6 +2276,18 @@ function stopTimeMachineTimers() {
   PE_SIM_STATE.simTypingActive = false;
   PE_SIM_STATE.timewarpActive = false;
   PE_SIM_STATE.pendingJumpTarget = -1;
+  const tw = $('#pe-series-timewarp');
+  if (tw) {
+    tw.classList.remove('show', 'is-fading', 'is-instant-hold', 'is-sunrise');
+    tw.setAttribute('aria-hidden', 'true');
+  }
+  const twCard = $('#pe-series-tw-card');
+  if (twCard) twCard.classList.remove('is-flipping');
+  const twBar = $('#pe-series-tw-progress-fill');
+  if (twBar) {
+    twBar.classList.remove('is-running');
+    twBar.style.width = '0%';
+  }
 }
 
 const PARTNER_FOR_YOU_SVG =
@@ -2578,6 +2590,7 @@ function formatFriendlyBranchTabLabel(br, bi) {
 }
 
 const ROAS_SIM_LOC_STATE = {};
+const ACTIVE_ROAS_HOSTS = new Set();
 
 function getOrInitRoasSimState(locKey, metrics, forceReset) {
   const key = String(locKey || 'drawer');
@@ -2588,10 +2601,21 @@ function getOrInitRoasSimState(locKey, metrics, forceReset) {
       mode: defaultMode,
       applicantCount: spec.defaultApplicant,
       convertedCount: spec.defaultConverted,
-      conversionRatio: spec.defaultConverted / spec.defaultApplicant
+      conversionRatio: spec.defaultConverted / spec.defaultApplicant,
+      userCustomizedCohort: false
     };
   }
   return ROAS_SIM_LOC_STATE[key];
+}
+
+function isRoasHostVisibleInOpenModal(rootEl) {
+  if (!rootEl) return false;
+  if (rootEl.isConnected === false) return false;
+  const modalWrap = (typeof rootEl.closest === 'function')
+    ? rootEl.closest('.ib-roas-modal-backdrop, .pe-modal-backdrop')
+    : null;
+  if (modalWrap && modalWrap.hidden) return false;
+  return true;
 }
 
 function clearRoasHudTimers(rootEl) {
@@ -2604,6 +2628,37 @@ function clearRoasHudTimers(rootEl) {
     try { cancelAnimationFrame(rootEl._roasHudRaf); } catch (e) {}
     rootEl._roasHudRaf = 0;
   }
+}
+
+function teardownRoasControllerHost(rootEl, opts) {
+  if (!rootEl) return;
+  const o = opts || {};
+  clearRoasHudTimers(rootEl);
+  if (typeof rootEl._roasAbortDrag === 'function') {
+    try { rootEl._roasAbortDrag(o); } catch (e) {}
+  } else {
+    rootEl._roasDragging = false;
+  }
+  if (!o.settleHud) {
+    const hudEl = rootEl.querySelector ? rootEl.querySelector('[data-roas-glass-hud="1"]') : null;
+    if (hudEl) hudEl.classList.remove('is-popping', 'is-receded');
+  }
+}
+
+function teardownAllRoasControllers(opts) {
+  const o = opts || {};
+  Array.from(ACTIVE_ROAS_HOSTS).forEach(host => {
+    if (!host) {
+      ACTIVE_ROAS_HOSTS.delete(host);
+      return;
+    }
+    if (o.onlyDragging && !host._roasDragging) {
+      if (host.isConnected === false) ACTIVE_ROAS_HOSTS.delete(host);
+      return;
+    }
+    teardownRoasControllerHost(host, o);
+    if (host.isConnected === false) ACTIVE_ROAS_HOSTS.delete(host);
+  });
 }
 
 function recedeRoasGlassHud(rootEl) {
@@ -2619,11 +2674,12 @@ function recedeRoasGlassHud(rootEl) {
 function scheduleRoasGlassHudPop(rootEl, sim, delayMs) {
   if (!rootEl || !sim || !sim.hud) return;
   clearRoasHudTimers(rootEl);
+  if (rootEl._roasClosing || !isRoasHostVisibleInOpenModal(rootEl)) return;
   const hudEl = rootEl.querySelector('[data-roas-glass-hud="1"]');
   if (!hudEl) return;
   const runPop = () => {
     rootEl._roasHudTimer = 0;
-    if (rootEl._roasDragging) return;
+    if (rootEl._roasDragging || rootEl._roasClosing || !isRoasHostVisibleInOpenModal(rootEl)) return;
     const h = sim.hud;
     hudEl.classList.remove('is-blue', 'is-slate', 'is-emerald', 'is-receded', 'is-popping');
     hudEl.classList.add('is-' + h.tone);
@@ -2642,7 +2698,7 @@ function scheduleRoasGlassHudPop(rootEl, sim, delayMs) {
     const startTs = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
     const duration = 240;
     const tick = now => {
-      if (rootEl._roasDragging) {
+      if (rootEl._roasDragging || rootEl._roasClosing || !isRoasHostVisibleInOpenModal(rootEl)) {
         rootEl._roasHudRaf = 0;
         return;
       }
@@ -2658,9 +2714,9 @@ function scheduleRoasGlassHudPop(rootEl, sim, delayMs) {
       if (h.mode === 'profit') {
         const curPct = Math.max(1, Math.round(h.returnPct * factor));
         const curMult = h.multiple * factor;
-        const r1 = Math.round(curMult * 10) / 10;
-        const mLbl = r1 >= 10 ? (Math.round(curMult).toLocaleString('ko-KR') + '배') : (r1.toFixed(1) + '배');
-        mainEl.textContent = curPct.toLocaleString('ko-KR') + '% (' + mLbl + ')';
+        mainEl.textContent = (typeof formatRoasReturnHudMeta === 'function')
+          ? formatRoasReturnHudMeta(curPct, curMult).mainText
+          : h.mainText;
       } else if (h.mode === 'free') {
         const curSave = Math.max(0, Math.round(h.savePct * factor));
         mainEl.textContent = '멤버십 시 발송비 ' + curSave + '% 절감';
@@ -2703,7 +2759,7 @@ function applyRoasSimulationToDom(rootEl, sim, opts) {
   if (lFill) lFill.style.height = leftPct;
   if (lThumb) lThumb.style.bottom = leftPct;
   if (lTrack) {
-    lTrack.setAttribute('aria-valuemax', String(sim.leftTrackMax));
+    lTrack.setAttribute('aria-valuemax', String(Math.max(sim.leftTrackMax, sim.applicantCount)));
     lTrack.setAttribute('aria-valuenow', String(sim.applicantCount));
   }
 
@@ -2713,7 +2769,7 @@ function applyRoasSimulationToDom(rootEl, sim, opts) {
   if (rFill) rFill.style.height = rightPct;
   if (rThumb) rThumb.style.bottom = rightPct;
   if (rTrack) {
-    rTrack.setAttribute('aria-valuemax', String(sim.rightTrackMax));
+    rTrack.setAttribute('aria-valuemax', String(Math.max(sim.rightTrackMax, sim.convertedCount)));
     rTrack.setAttribute('aria-valuenow', String(sim.convertedCount));
   }
 
@@ -2804,6 +2860,8 @@ function setSeriesViewMode(modeKey) {
 function refreshPartnerDrawerRoasCard(runAnim, extraOpts) {
   const roasHost = $('#ib-summary-roas-host');
   if (!roasHost || typeof buildSimRoasMembershipCardHtml !== 'function') return false;
+  teardownRoasControllerHost(roasHost, { settleHud: false });
+  roasHost._roasClosing = false;
   const ex = extraOpts || {};
   const live = buildLivePartnerPreviewCampaign() || {};
   const coreCtx = live.campaign_core_context || (live.meta && live.meta.campaign_core_context) || {};
@@ -2825,7 +2883,10 @@ function refreshPartnerDrawerRoasCard(runAnim, extraOpts) {
     simState
   });
   const closeBtn = roasHost.querySelector('#btn-ib-summary-drawer-close');
-  if (closeBtn) closeBtn.onclick = () => toggleSeriesSummaryDrawer(false);
+  if (closeBtn) {
+    closeBtn.onpointerdown = () => { roasHost._roasClosing = true; };
+    closeBtn.onclick = () => toggleSeriesSummaryDrawer(false);
+  }
 
   bindSimRoasInteractiveController(roasHost, live, coreCtx, evaluated, (_, focusedId, optsCb) => {
     refreshPartnerDrawerRoasCard(!(optsCb && optsCb.skipAnim), {
@@ -2852,7 +2913,12 @@ function refreshPartnerDrawerRoasCard(runAnim, extraOpts) {
 }
 
 function toggleSeriesSummaryDrawer(forceOpen) {
+  stopTimeMachineTimers();
   const next = (typeof forceOpen === 'boolean') ? forceOpen : !PE_SIM_STATE.summaryDrawerOpen;
+  const roasHost = $('#ib-summary-roas-host');
+  if (!next && roasHost) {
+    roasHost._roasClosing = true;
+  }
   PE_SIM_STATE.summaryDrawerOpen = next;
   if (next) PE_SIM_STATE.allOverviewModalOpen = false;
   const drawer = $('#ib-series-summary-sheet');
@@ -2874,15 +2940,23 @@ function toggleSeriesSummaryDrawer(forceOpen) {
     allBtn.setAttribute('aria-pressed', 'false');
   }
   if (next) {
+    if (roasHost) roasHost._roasClosing = false;
     refreshPartnerDrawerRoasCard(true, { resetState: true, popDelayMs: 380 });
   } else {
-    clearRoasHudTimers($('#ib-summary-roas-host'));
+    if (ST.selfEdit && ST.selfEdit.roasPriceEditing) ST.selfEdit.roasPriceEditing.drawer = false;
+    teardownRoasControllerHost(roasHost, { settleHud: false });
   }
   return next;
 }
 
 function toggleSeriesAllOverviewModal(forceOpen) {
+  stopTimeMachineTimers();
   const next = (typeof forceOpen === 'boolean') ? forceOpen : !PE_SIM_STATE.allOverviewModalOpen;
+  if (next && PE_SIM_STATE.summaryDrawerOpen) {
+    const roasHost = $('#ib-summary-roas-host');
+    if (roasHost) roasHost._roasClosing = true;
+    teardownRoasControllerHost(roasHost, { settleHud: false });
+  }
   PE_SIM_STATE.allOverviewModalOpen = next;
   if (next) PE_SIM_STATE.summaryDrawerOpen = false;
   const modal = $('#ib-series-all-modal');
@@ -2992,6 +3066,10 @@ function jumpToTimeMachineScene(targetIdx, opts) {
     }
     PE_SIM_STATE.simTypingTimer = setTimeout(() => {
       PE_SIM_STATE.simTypingTimer = null;
+      if (ST.stage !== 'self-edit' || PE_SIM_STATE.step !== 'step4_series' || PE_SIM_STATE.summaryDrawerOpen || PE_SIM_STATE.allOverviewModalOpen || SE_EDITOR_STATE.open) {
+        stopTimeMachineTimers();
+        return;
+      }
       commitScene(true);
       const twAfter = $('#pe-series-timewarp');
       if (twAfter) {
@@ -3009,11 +3087,13 @@ function jumpToTimeMachineScene(targetIdx, opts) {
         twAfter.classList.remove('is-instant-hold');
         twAfter.classList.add('is-fading');
         PE_SIM_STATE.timewarpFadeTimer = setTimeout(() => {
-          twAfter.classList.remove('show', 'is-fading', 'is-instant-hold');
-          twAfter.setAttribute('aria-hidden', 'true');
+          PE_SIM_STATE.timewarpFadeTimer = null;
+          if (twAfter) {
+            twAfter.classList.remove('show', 'is-fading', 'is-instant-hold');
+            twAfter.setAttribute('aria-hidden', 'true');
+          }
           PE_SIM_STATE.timewarpActive = false;
           PE_SIM_STATE.pendingJumpTarget = -1;
-          PE_SIM_STATE.timewarpFadeTimer = null;
         }, 450);
       } else {
         PE_SIM_STATE.timewarpActive = false;
@@ -3146,6 +3226,7 @@ function togglePartnerChannelAddedState(nextVal) {
 }
 
 function chooseTimeMachineBranch(pathKey) {
+  stopTimeMachineTimers();
   const nextPath = (String(pathKey || '').trim() === 'cold_missed') ? 'cold_missed' : 'hot_attended';
   PE_SIM_STATE.simBranchChoice = nextPath;
   PE_SIM_STATE.seriesPath = nextPath;
@@ -3161,6 +3242,7 @@ function togglePartnerSeriesAutoPlay() { return false; }
 function toggleTimeMachineAutoPlay() { return false; }
 
 function switchPartnerSeriesBranch(branchIdx) {
+  stopTimeMachineTimers();
   const idx = Math.max(0, Number(branchIdx) || 0);
   PE_SIM_STATE.selectedBranch = idx;
   PE_SIM_STATE.seriesPath = (idx === 0) ? 'hot_attended' : 'cold_missed';
@@ -3440,6 +3522,7 @@ function hideSeriesButtonActionToast() {
 }
 
 function switchPartnerSeriesPersonaPath(pathKey) {
+  stopTimeMachineTimers();
   pausePartnerSeriesAutoPlay();
   hideSeriesButtonActionToast();
   const nextPath = (String(pathKey || '').trim() === 'cold_missed') ? 'cold_missed' : 'hot_attended';
@@ -3911,6 +3994,7 @@ function buildAlimtalkLivePreviewText(rawTemplate, varMap) {
 }
 
 function openSeriesSlotEditor(sourceTab, slotIndex, branchPriority) {
+  stopTimeMachineTimers();
   pausePartnerSeriesAutoPlay();
   hideSeriesButtonActionToast();
   const camp = ST.selfEdit && ST.selfEdit.campaign;
@@ -4183,6 +4267,9 @@ function saveSeriesSlotEditor(directPatch) {
 
 function bindSimRoasInteractiveController(rootEl, campaign, coreCtx, activeSlots, rerenderFn, opts) {
   if (!rootEl) return;
+  teardownRoasControllerHost(rootEl, { settleHud: false });
+  rootEl._roasClosing = false;
+  ACTIVE_ROAS_HOSTS.add(rootEl);
   const o = opts || {};
   const dashEl = rootEl.querySelector('.ib-roas-dash') || rootEl;
   const locKey = (dashEl && dashEl.dataset && dashEl.dataset.roasCardLoc) || 'drawer';
@@ -4201,6 +4288,7 @@ function bindSimRoasInteractiveController(rootEl, campaign, coreCtx, activeSlots
 
   const applyApplicantValue = (rawNum, triggerPopDelay) => {
     const nextApp = Math.max(1, Math.min(1000000, Math.round(Number(rawNum) || 1)));
+    locState.userCustomizedCohort = true;
     locState.applicantCount = nextApp;
     locState.convertedCount = Math.max(1, Math.min(nextApp, Math.round(nextApp * (locState.conversionRatio || 0.03))));
     const sim = recomputeAndPaint({ rebuildRightTicks: true, skipHudText: rootEl._roasDragging });
@@ -4211,9 +4299,11 @@ function bindSimRoasInteractiveController(rootEl, campaign, coreCtx, activeSlots
   };
 
   const applyConvertedValue = (rawNum, triggerPopDelay) => {
-    const nextConv = Math.max(1, Math.min(locState.applicantCount, Math.round(Number(rawNum) || 1)));
+    const safeMax = Math.max(1, Math.round(Number(locState.applicantCount) || 1));
+    const nextConv = Math.max(1, Math.min(safeMax, Math.round(Number(rawNum) || 1)));
+    locState.userCustomizedCohort = true;
     locState.convertedCount = nextConv;
-    locState.conversionRatio = nextConv / Math.max(1, locState.applicantCount);
+    locState.conversionRatio = nextConv / safeMax;
     const sim = recomputeAndPaint({ skipHudText: rootEl._roasDragging });
     if (typeof triggerPopDelay === 'number') {
       scheduleRoasGlassHudPop(rootEl, sim, triggerPopDelay);
@@ -4222,21 +4312,32 @@ function bindSimRoasInteractiveController(rootEl, campaign, coreCtx, activeSlots
   };
 
   // 1) [1회 모집 | 1년 상시] 모드 전환 세그먼트 알약
+  const closeAllPopEditors = () => {
+    $$('[data-roas-pop-editor]', rootEl).forEach(el => { el.hidden = true; });
+  };
   $$('[data-roas-mode-btn]', rootEl).forEach(btn => {
     btn.onclick = () => {
       const nextMode = btn.dataset.roasModeBtn === 'evergreen' ? 'evergreen' : 'one_time';
       if (locState.mode === nextMode) return;
+      closeAllPopEditors();
       const spec = getPartnerRoasModeSpec(nextMode);
       locState.mode = nextMode;
-      locState.applicantCount = spec.defaultApplicant;
-      locState.convertedCount = spec.defaultConverted;
-      locState.conversionRatio = spec.defaultConverted / spec.defaultApplicant;
+      if (locState.userCustomizedCohort) {
+        locState.applicantCount = Math.max(1, Math.min(1000000, Math.round(Number(locState.applicantCount) || spec.defaultApplicant)));
+        locState.convertedCount = Math.max(1, Math.min(locState.applicantCount, Math.round(Number(locState.convertedCount) || 1)));
+        locState.conversionRatio = locState.convertedCount / locState.applicantCount;
+      } else {
+        locState.applicantCount = spec.defaultApplicant;
+        locState.convertedCount = spec.defaultConverted;
+        locState.conversionRatio = spec.defaultConverted / spec.defaultApplicant;
+      }
       const sim = recomputeAndPaint({ rebuildLeftTicks: true, rebuildRightTicks: true });
       scheduleRoasGlassHudPop(rootEl, sim, 80);
     };
   });
 
   // 2) [객단가 ✎] 인라인 보정 알약
+  const currentPriceKrw = Math.max(0, Math.min(999999999, Math.round(Number(metrics && metrics.ticketPrice) || 0)));
   const applyNewPrice = (numVal) => {
     const clamped = Math.max(0, Math.min(999999999, Math.round(Number(numVal) || 0)));
     if (!ST.selfEdit) ST.selfEdit = {};
@@ -4257,6 +4358,7 @@ function bindSimRoasInteractiveController(rootEl, campaign, coreCtx, activeSlots
   };
   $$('[data-roas-price-edit-toggle="1"]', rootEl).forEach(btn => {
     btn.onclick = () => {
+      closeAllPopEditors();
       if (!ST.selfEdit) ST.selfEdit = {};
       if (!ST.selfEdit.roasPriceEditing) ST.selfEdit.roasPriceEditing = {};
       ST.selfEdit.roasPriceEditing[locKey] = true;
@@ -4267,76 +4369,123 @@ function bindSimRoasInteractiveController(rootEl, campaign, coreCtx, activeSlots
   });
   const inp = rootEl.querySelector('[data-roas-price-input="1"]');
   const applyBtn = rootEl.querySelector('[data-roas-price-apply="1"]');
-  const commitFromInput = () => {
-    if (!inp) return;
-    const rawStr = String(inp.value || '').trim();
-    let numVal = 0;
-    if (Engine && typeof Engine.parseActualTicketPriceKrw === 'function') {
-      const parsed = Engine.parseActualTicketPriceKrw(rawStr);
-      if (parsed && parsed.parsed) {
-        numVal = parsed.amount;
-      } else {
-        const digits = rawStr.replace(/[^\d]/g, '');
-        numVal = digits === '' ? 0 : (parseInt(digits, 10) || 0);
-      }
-    } else {
-      const digits = rawStr.replace(/[^\d]/g, '');
-      numVal = digits === '' ? 0 : (parseInt(digits, 10) || 0);
+  let priceEditDone = false;
+  const cancelPriceEdit = () => {
+    if (priceEditDone) return;
+    priceEditDone = true;
+    if (ST.selfEdit && ST.selfEdit.roasPriceEditing) ST.selfEdit.roasPriceEditing[locKey] = false;
+    if (!rootEl._roasClosing && isRoasHostVisibleInOpenModal(rootEl) && typeof rerenderFn === 'function') {
+      rerenderFn(null, '', { skipAnim: true });
     }
-    applyNewPrice(numVal);
   };
-  if (applyBtn) applyBtn.onclick = () => commitFromInput();
+  const commitFromInput = (fromBlur) => {
+    if (priceEditDone || !inp) return;
+    if (rootEl._roasClosing || !isRoasHostVisibleInOpenModal(rootEl)) {
+      priceEditDone = true;
+      if (ST.selfEdit && ST.selfEdit.roasPriceEditing) ST.selfEdit.roasPriceEditing[locKey] = false;
+      return;
+    }
+    const parsed = (typeof parseRoasSafeIntegerInput === 'function')
+      ? parseRoasSafeIntegerInput(inp.value, { min: 0, max: 999999999, fallback: currentPriceKrw, allowFreeKeyword: true })
+      : { valid: true, value: Math.max(0, Math.min(999999999, parseInt(String(inp.value || '').replace(/[^\d]/g, ''), 10) || 0)) };
+    if (!parsed.valid) {
+      cancelPriceEdit();
+      return;
+    }
+    priceEditDone = true;
+    if (fromBlur && parsed.value === currentPriceKrw) {
+      if (ST.selfEdit && ST.selfEdit.roasPriceEditing) ST.selfEdit.roasPriceEditing[locKey] = false;
+      if (typeof rerenderFn === 'function') rerenderFn(null, '', { skipAnim: true });
+      return;
+    }
+    applyNewPrice(parsed.value);
+  };
+  if (applyBtn) {
+    applyBtn.onpointerdown = e => { if (e && e.preventDefault) e.preventDefault(); };
+    applyBtn.onclick = () => commitFromInput(false);
+  }
   if (inp) {
     inp.onkeydown = e => {
       if (e && e.key === 'Enter') {
         if (e.preventDefault) e.preventDefault();
-        commitFromInput();
+        if (e.stopPropagation) e.stopPropagation();
+        commitFromInput(false);
       } else if (e && e.key === 'Escape') {
-        if (ST.selfEdit && ST.selfEdit.roasPriceEditing) ST.selfEdit.roasPriceEditing[locKey] = false;
-        if (typeof rerenderFn === 'function') rerenderFn(null, '', { skipAnim: true });
+        if (e.preventDefault) e.preventDefault();
+        if (e.stopPropagation) e.stopPropagation();
+        cancelPriceEdit();
       }
+    };
+    inp.onblur = () => {
+      commitFromInput(true);
     };
   }
 
   // 3) 좌·우 숫자 배지 탭 ➔ 대모수(1만~10만+)·전환 인원 인라인 직접 입력
-  const closeAllPopEditors = () => {
-    $$('[data-roas-pop-editor]', rootEl).forEach(el => { el.hidden = true; });
-  };
   ['left', 'right'].forEach(side => {
     const toggleBtn = rootEl.querySelector('[data-roas-val-edit="' + side + '"]');
     const popEl = rootEl.querySelector('[data-roas-pop-editor="' + side + '"]');
     const popInp = rootEl.querySelector('[data-roas-pop-inp="' + side + '"]');
     const popApply = rootEl.querySelector('[data-roas-pop-apply="' + side + '"]');
     if (!toggleBtn || !popEl || !popInp) return;
+    let popSessionDone = false;
 
-    const commitPop = () => {
-      const digits = String(popInp.value || '').replace(/[^\d]/g, '');
-      const parsed = digits ? parseInt(digits, 10) : 0;
+    const cancelPop = () => {
+      if (popSessionDone) return;
+      popSessionDone = true;
       popEl.hidden = true;
-      if (parsed >= 1) {
-        if (side === 'left') applyApplicantValue(parsed, 80);
-        else applyConvertedValue(parsed, 80);
+      popInp.value = String(side === 'left' ? locState.applicantCount : locState.convertedCount);
+    };
+    const commitPop = () => {
+      if (popSessionDone || popEl.hidden) return;
+      popSessionDone = true;
+      popEl.hidden = true;
+      if (rootEl._roasClosing || !isRoasHostVisibleInOpenModal(rootEl)) return;
+      const maxAllowed = side === 'left' ? 1000000 : Math.max(1, locState.applicantCount);
+      const curFallback = side === 'left' ? locState.applicantCount : locState.convertedCount;
+      const parsed = (typeof parseRoasSafeIntegerInput === 'function')
+        ? parseRoasSafeIntegerInput(popInp.value, { min: 1, max: maxAllowed, fallback: curFallback })
+        : { valid: /\d/.test(String(popInp.value || '')), value: Math.max(1, Math.min(maxAllowed, parseInt(String(popInp.value || '').replace(/[^\d]/g, ''), 10) || 1)) };
+      if (!parsed.valid) {
+        popInp.value = String(curFallback);
+        return;
       }
+      popInp.value = String(parsed.value);
+      if (side === 'left') applyApplicantValue(parsed.value, 80);
+      else applyConvertedValue(parsed.value, 80);
+    };
+    toggleBtn.onpointerdown = e => {
+      if (!popEl.hidden && e && e.preventDefault) e.preventDefault();
     };
     toggleBtn.onclick = e => {
       if (e && e.stopPropagation) e.stopPropagation();
       const willOpen = popEl.hidden;
       closeAllPopEditors();
       if (willOpen) {
+        popSessionDone = false;
         popInp.value = String(side === 'left' ? locState.applicantCount : locState.convertedCount);
         popEl.hidden = false;
         popInp.focus();
         try { popInp.select(); } catch (err) {}
       }
     };
-    if (popApply) popApply.onclick = () => commitPop();
+    if (popApply) {
+      popApply.onpointerdown = e => { if (e && e.preventDefault) e.preventDefault(); };
+      popApply.onclick = () => commitPop();
+    }
     popInp.onkeydown = e => {
       if (e && e.key === 'Enter') {
         if (e.preventDefault) e.preventDefault();
+        if (e.stopPropagation) e.stopPropagation();
         commitPop();
       } else if (e && e.key === 'Escape') {
-        popEl.hidden = true;
+        if (e.preventDefault) e.preventDefault();
+        if (e.stopPropagation) e.stopPropagation();
+        cancelPop();
       }
+    };
+    popInp.onblur = () => {
+      if (!popEl.hidden) commitPop();
     };
   });
 
@@ -4356,6 +4505,7 @@ function bindSimRoasInteractiveController(rootEl, campaign, coreCtx, activeSlots
   bindTickButtons();
 
   // 5) 양쪽 세로 스로틀 게이지 60fps PointerEvents 드래그 & 트랙 탭 점프
+  const sideAbortHandlers = [];
   ['left', 'right'].forEach(side => {
     const trackEl = rootEl.querySelector('[data-roas-track="' + side + '"]');
     if (!trackEl) return;
@@ -4374,21 +4524,41 @@ function bindSimRoasInteractiveController(rootEl, campaign, coreCtx, activeSlots
       }
     };
 
+    const releaseTrackDrag = (shouldPopHud, popDelay) => {
+      const hadActive = (activePointerId !== null);
+      const pid = activePointerId;
+      activePointerId = null;
+      trackEl.classList.remove('is-dragging');
+      if (hadActive) {
+        try {
+          if (trackEl.releasePointerCapture) trackEl.releasePointerCapture(pid);
+        } catch (err) {}
+      }
+      if (!rootEl.querySelector('.ib-roas-track-hit.is-dragging')) {
+        rootEl._roasDragging = false;
+        if (cockpitEl) cockpitEl.classList.remove('is-dragging');
+      }
+      if (hadActive && shouldPopHud && !rootEl._roasClosing && isRoasHostVisibleInOpenModal(rootEl)) {
+        const finalSim = computeRoasThrottleSimulation(metrics, locState);
+        scheduleRoasGlassHudPop(rootEl, finalSim, typeof popDelay === 'number' ? popDelay : 110);
+      }
+    };
+
+    sideAbortHandlers.push(abortOpts => {
+      const settle = Boolean(abortOpts && abortOpts.settleHud);
+      releaseTrackDrag(settle, 0);
+    });
+
     const finishDrag = (e) => {
       if (activePointerId === null) return;
       if (e && typeof e.pointerId === 'number' && e.pointerId !== activePointerId) return;
-      const pid = activePointerId;
-      activePointerId = null;
-      rootEl._roasDragging = false;
-      if (cockpitEl) cockpitEl.classList.remove('is-dragging');
-      trackEl.classList.remove('is-dragging');
-      try { if (trackEl.releasePointerCapture) trackEl.releasePointerCapture(pid); } catch (err) {}
-      const finalSim = computeRoasThrottleSimulation(metrics, locState);
-      scheduleRoasGlassHudPop(rootEl, finalSim, 110);
+      const isCancelEvt = Boolean(e && e.type === 'pointercancel');
+      const canPop = !rootEl._roasClosing && isRoasHostVisibleInOpenModal(rootEl);
+      releaseTrackDrag(canPop, isCancelEvt ? 0 : 110);
     };
 
     trackEl.onpointerdown = e => {
-      if (!e) return;
+      if (!e || rootEl._roasClosing) return;
       if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
       closeAllPopEditors();
       if (e.preventDefault) e.preventDefault();
@@ -4403,11 +4573,18 @@ function bindSimRoasInteractiveController(rootEl, campaign, coreCtx, activeSlots
     trackEl.onpointermove = e => {
       if (activePointerId === null || !e) return;
       if (typeof e.pointerId === 'number' && e.pointerId !== activePointerId) return;
+      if (rootEl._roasClosing || !isRoasHostVisibleInOpenModal(rootEl)) {
+        releaseTrackDrag(false, 0);
+        return;
+      }
       if (e.preventDefault) e.preventDefault();
       updateByClientY(e.clientY);
     };
     trackEl.onpointerup = finishDrag;
     trackEl.onpointercancel = finishDrag;
+    trackEl.onlostpointercapture = e => {
+      if (activePointerId !== null) finishDrag(e);
+    };
     trackEl.onkeydown = e => {
       if (!e) return;
       const stepDelta = (e.key === 'ArrowUp' || e.key === 'PageUp') ? 0.06 : ((e.key === 'ArrowDown' || e.key === 'PageDown') ? -0.06 : 0);
@@ -4422,6 +4599,12 @@ function bindSimRoasInteractiveController(rootEl, campaign, coreCtx, activeSlots
       }
     };
   });
+
+  rootEl._roasAbortDrag = (abortOpts) => {
+    sideAbortHandlers.forEach(fn => { try { fn(abortOpts); } catch (e) {} });
+    rootEl._roasDragging = false;
+    if (cockpitEl) cockpitEl.classList.remove('is-dragging');
+  };
 
   // 6) 모달 최초 오픈 후 380ms 자동 1회 스프링 HUD 시연
   if (o.runInitialPop) {
@@ -4641,6 +4824,11 @@ function renderPartnerStepSeries(liveCampaign, renderOpts) {
       '</div>' +
     '</div>';
 
+  const prevRoasHost = $('#ib-summary-roas-host');
+  if (prevRoasHost) {
+    prevRoasHost._roasClosing = true;
+    teardownRoasControllerHost(prevRoasHost, { settleHud: false });
+  }
   box.innerHTML =
     '<div class="pe-series-phone is-single-scene-stage" data-series-view-mode="single_scene" data-current-idx="' + simCursor + '" data-total-slots="' + totalSlots + '" data-teaser-mode="' + (ST.isUnlinkedTeaserMode ? '1' : '0') + '">' +
       realPhoneScreenHtml +
@@ -4778,6 +4966,7 @@ function syncFloatingMenuPill() {
 
 function setPeTopChromeDrawerOpen(open) {
   const next = !!open;
+  if (next) stopTimeMachineTimers();
   const drawer = $('#pe-top-chrome-drawer');
   const backdrop = $('#pe-top-chrome-backdrop');
   const pill = $('#btn-pe-floating-menu-pill');
@@ -4872,6 +5061,13 @@ function goPartnerSimStep(stepKey, opts) {
     clearPartnerSeriesTimers();
     hideSeriesButtonActionToast();
     closeSeriesSlotEditor();
+    PE_SIM_STATE.summaryDrawerOpen = false;
+    PE_SIM_STATE.allOverviewModalOpen = false;
+    const roasHost = $('#ib-summary-roas-host');
+    if (roasHost) {
+      roasHost._roasClosing = true;
+      teardownRoasControllerHost(roasHost, { settleHud: false });
+    }
     const stageEl = $('#stage-self-edit');
     if (stageEl && stageEl.classList) stageEl.classList.remove('is-roas-modal-open');
   }
@@ -6426,8 +6622,10 @@ function closeSubmitConfirmModal() {
 }
 
 function openProspectStartModal() {
+  stopTimeMachineTimers();
   const modal = $('#pe-prospect-start-modal');
   if (!modal) return false;
+  modal.hidden = false;
   syncPartnerProspectCtaBar();
   const roasHost = $('#pe-prospect-roas-host');
   if (roasHost && typeof buildSimRoasMembershipCardHtml === 'function') {
@@ -6441,6 +6639,8 @@ function openProspectStartModal() {
       ? Engine.evaluateTimelineForPersonaPath(unified, activePath)
       : unified;
     const renderClosingRoas = (skipAnim, resetState) => {
+      teardownRoasControllerHost(roasHost, { settleHud: false });
+      roasHost._roasClosing = false;
       const mClosing = computeActiveSlotsRoasMetrics(live, coreCtx, activeSlots, ST);
       const simState = getOrInitRoasSimState('closing_modal', mClosing, !!resetState);
       roasHost.innerHTML = buildSimRoasMembershipCardHtml(live, coreCtx, { isPrimaryId: false, location: 'closing_modal', activeSlots, hideCta: true, simState });
@@ -6455,11 +6655,18 @@ function openProspectStartModal() {
     };
     renderClosingRoas(false, true);
   }
-  modal.hidden = false;
   return true;
 }
 
 function closeProspectStartModal() {
+  const roasHost = $('#pe-prospect-roas-host');
+  if (roasHost) {
+    roasHost._roasClosing = true;
+    teardownRoasControllerHost(roasHost, { settleHud: false });
+  }
+  if (ST.selfEdit && ST.selfEdit.roasPriceEditing) {
+    ST.selfEdit.roasPriceEditing.closing_modal = false;
+  }
   const modal = $('#pe-prospect-start-modal');
   if (modal) modal.hidden = true;
   return true;
@@ -6603,6 +6810,8 @@ function openAdminReadOnlyPreviewModal() {
 async function openPartnerSelfEditorByFileId(fileId, opts) {
   const fid = String(fileId || '').trim();
   if (!fid) return { ok: false, error: 'NO_FILE_ID' };
+  stopTimeMachineTimers();
+  teardownAllRoasControllers({ settleHud: false });
   ST.isUnlinkedTeaserMode = false;
   const prevStage = ST.stage;
   ST.selfEdit.entrySource = (opts && opts.entrySource)
@@ -7779,8 +7988,32 @@ if ($('#exit-confirm-modal')) {
 }
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
-    const modal = $('#exit-confirm-modal');
-    if (modal && !modal.hidden) closeExitConfirmModal();
+    const exitModal = $('#exit-confirm-modal');
+    if (exitModal && !exitModal.hidden) { closeExitConfirmModal(); return; }
+    const sumSheet = $('#ib-series-summary-sheet');
+    if (PE_SIM_STATE.summaryDrawerOpen || (sumSheet && !sumSheet.hidden)) {
+      toggleSeriesSummaryDrawer(false);
+      return;
+    }
+    const prospectModal = $('#pe-prospect-start-modal');
+    if (prospectModal && !prospectModal.hidden) {
+      closeProspectStartModal();
+      return;
+    }
+    const allModal = $('#ib-series-all-modal');
+    if (PE_SIM_STATE.allOverviewModalOpen || (allModal && !allModal.hidden)) {
+      toggleSeriesAllOverviewModal(false);
+      return;
+    }
+    const slotEd = $('#ib-series-slot-editor');
+    if (SE_EDITOR_STATE.open || (slotEd && !slotEd.hidden)) {
+      closeSeriesSlotEditor();
+      return;
+    }
+    const topDrawer = $('#pe-top-chrome-drawer');
+    if (topDrawer && topDrawer.classList && topDrawer.classList.contains('is-open')) {
+      setPeTopChromeDrawerOpen(false);
+    }
   }
 });
 $('#btn-quota-recheck').onclick = async () => {
@@ -8182,7 +8415,17 @@ if (typeof document !== 'undefined' && typeof document.addEventListener === 'fun
   document.addEventListener('click', handleActorBarOutsideInteract, true);
 }
 if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
-  window.addEventListener('blur', () => closePartnerTeamActorBarIfOpen());
+  window.addEventListener('blur', () => {
+    closePartnerTeamActorBarIfOpen();
+    teardownAllRoasControllers({ onlyDragging: true, settleHud: true });
+  });
+}
+if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      teardownAllRoasControllers({ onlyDragging: true, settleHud: true });
+    }
+  });
 }
 
 if ($('#pe-edit-chip-tray')) {
@@ -8235,7 +8478,18 @@ if ($('#btn-pe-confirm-submit')) {
     executePartnerRevisionSubmit();
   };
 }
-if ($('#btn-pe-prospect-cancel')) $('#btn-pe-prospect-cancel').onclick = () => closeProspectStartModal();
+if ($('#btn-pe-prospect-cancel')) {
+  $('#btn-pe-prospect-cancel').onpointerdown = () => {
+    const h = $('#pe-prospect-roas-host');
+    if (h) h._roasClosing = true;
+  };
+  $('#btn-pe-prospect-cancel').onclick = () => closeProspectStartModal();
+}
+if ($('#pe-prospect-start-modal')) {
+  $('#pe-prospect-start-modal').addEventListener('click', e => {
+    if (e && e.target === $('#pe-prospect-start-modal')) closeProspectStartModal();
+  });
+}
 if ($('#btn-pe-memo-toggle')) {
   $('#btn-pe-memo-toggle').onclick = () => togglePartnerMemoAccordion();
 }
@@ -8594,6 +8848,10 @@ window.BOT = {
   roasConvertedToRatio,
   roasRatioToConverted,
   formatRoasCompactKrw,
+  formatRoasReturnHudMeta,
+  parseRoasSafeIntegerInput,
+  teardownRoasControllerHost,
+  teardownAllRoasControllers,
   refreshPartnerDrawerRoasCard,
   resolveCurrentV10PlanTier,
   buildSimRoasMembershipCardHtml,

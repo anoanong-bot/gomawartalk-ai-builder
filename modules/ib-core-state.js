@@ -4679,8 +4679,7 @@ function resolveCurrentV10PlanTier() {
   return 'general';
 }
 
-function buildSimRoasMembershipCardHtml(campaign, coreCtxInput, opts) {
-  const o = opts || {};
+function computeActiveSlotsRoasMetrics(campaign, coreCtxInput, activeSlotsOpt) {
   const c = (campaign && typeof campaign === 'object') ? campaign : {};
   const rawCoreCtx = coreCtxInput || c.campaign_core_context || (c.meta && c.meta.campaign_core_context) || {};
   const customOverride = (ST && ST.selfEdit && typeof ST.selfEdit.customTicketPriceKrw === 'number' && Number.isFinite(ST.selfEdit.customTicketPriceKrw) && ST.selfEdit.customTicketPriceKrw >= 0)
@@ -4691,91 +4690,192 @@ function buildSimRoasMembershipCardHtml(campaign, coreCtxInput, opts) {
     effCoreOffer.actual_ticket_price_krw = customOverride;
   }
   const coreCtx = Object.assign({}, rawCoreCtx, { core_offer: effCoreOffer });
-  const econ = (Engine && typeof Engine.calculateV10MembershipEconomics === 'function')
-    ? Engine.calculateV10MembershipEconomics(c.admin_5tabs || c, coreCtx, 100)
-    : null;
-  if (!econ) return '';
 
-  const roas = econ.roas_summary || {};
-  const bd = roas.breakdown || {};
-  const alimCnt = Number(bd.alimtalk_count || 0);
-  const ftCarCnt = Number(bd.friendtalk_carousel_count || 0);
-  const mTypeCnt = Number(bd.brand_m_type_count || 0);
-  const totalMsgCnt = Math.max(1, Number(bd.total_slots || (alimCnt + ftCarCnt + mTypeCnt) || 1));
-  const memPerLead = Number(roas.unified_cost_krw_per_lead || econ.membership_cost_per_lead_krw || 0);
-  const memPerLeadTxt = memPerLead.toFixed(1).replace(/\.0$/, '');
-  const cost100 = Number(roas.cost_per_100_leads_krw || Math.round(memPerLead * 100));
-  const ticketPrice = Math.max(0, Number(roas.estimated_ticket_price_krw || 0));
-  const isFree = ticketPrice === 0 || !!roas.is_free_track;
+  let slots = Array.isArray(activeSlotsOpt) ? activeSlotsOpt : null;
+  if (!slots && Engine && typeof Engine.buildUnifiedSeriesTimeline === 'function') {
+    const unified = Engine.buildUnifiedSeriesTimeline(c);
+    const activePath = (typeof PE_SIM_STATE !== 'undefined' && PE_SIM_STATE && PE_SIM_STATE.seriesPath === 'cold_missed') ? 'cold_missed' : 'hot_attended';
+    slots = (typeof Engine.evaluateTimelineForPersonaPath === 'function')
+      ? Engine.evaluateTimelineForPersonaPath(unified, activePath)
+      : unified;
+  }
 
-  const unitParts = [];
-  if (alimCnt > 0) unitParts.push('알림톡 6.5원×' + alimCnt);
-  if (ftCarCnt > 0) unitParts.push('친구톡·캐러셀 18.5원×' + ftCarCnt);
-  if (mTypeCnt > 0) unitParts.push('브랜드 M형 25원×' + mTypeCnt);
-  const unitFormula = unitParts.length ? unitParts.join(' + ') : ('총 ' + totalMsgCnt + '통 구성');
+  let alimCnt = 0;
+  let ftCarCnt = 0;
+  let mTypeCnt = 0;
+  let memPerLead = 0;
+  let regPerLead = 0;
 
-  const conv1Rev = ticketPrice;
-  const conv3Rev = ticketPrice * 3;
-  const conv1Mult = (cost100 > 0 && conv1Rev > 0) ? Math.round((conv1Rev / cost100) * 10) / 10 : 0;
-  const conv3Mult = (cost100 > 0 && conv3Rev > 0) ? Math.round((conv3Rev / cost100) * 10) / 10 : 0;
-  const conv1Pct = (cost100 > 0 && conv1Rev > 0) ? Math.round((conv1Rev / cost100) * 100) : 0;
-  const conv3Pct = (cost100 > 0 && conv3Rev > 0) ? Math.round((conv3Rev / cost100) * 100) : 0;
+  if (Array.isArray(slots) && slots.length > 0) {
+    slots.forEach(sl => {
+      if (!sl || typeof sl !== 'object') return;
+      const br = sl.selectedBranch || (Array.isArray(sl.branches) && sl.branches[0]) || sl;
+      const tpl = String((br && br.template_type) || 'public_alimtalk');
+      if (tpl === 'public_alimtalk' || tpl === 'custom_alimtalk') {
+        alimCnt++;
+        memPerLead += 6.5;
+        regPerLead += 12.0;
+      } else if (tpl === 'brand_m_type') {
+        mTypeCnt++;
+        memPerLead += 25.0;
+        regPerLead += 55.0;
+      } else {
+        ftCarCnt++;
+        memPerLead += 18.5;
+        regPerLead += 35.0;
+      }
+    });
+  } else {
+    const econ = (Engine && typeof Engine.calculateV10MembershipEconomics === 'function')
+      ? Engine.calculateV10MembershipEconomics(c.admin_5tabs || c, coreCtx, 100)
+      : null;
+    if (!econ) return null;
+    const roas = econ.roas_summary || {};
+    const bd = roas.breakdown || {};
+    alimCnt = Number(bd.alimtalk_count || 0);
+    ftCarCnt = Number(bd.friendtalk_carousel_count || 0);
+    mTypeCnt = Number(bd.brand_m_type_count || 0);
+    memPerLead = Number(roas.unified_cost_krw_per_lead || econ.membership_cost_per_lead_krw || 0);
+    regPerLead = Number(econ.general_cost_per_lead_krw || Math.round((alimCnt * 12 + ftCarCnt * 35 + mTypeCnt * 55) * 10) / 10);
+  }
+
+  memPerLead = Math.round(memPerLead * 10) / 10;
+  regPerLead = Math.round(regPerLead * 10) / 10;
+  const totalSlots = Math.max(1, alimCnt + ftCarCnt + mTypeCnt);
+  const cost100 = Math.round(memPerLead * 100);
+  const regularCost100 = Math.max(cost100, Math.round(regPerLead * 100));
+  const savePct = regularCost100 > 0 ? Math.max(0, Math.round(((regularCost100 - cost100) / regularCost100) * 100)) : 0;
+
+  let ticketPrice = 0;
+  if (customOverride !== null) {
+    ticketPrice = customOverride;
+  } else {
+    const econFallback = (Engine && typeof Engine.computeUnifiedCostRoasSummary === 'function')
+      ? Engine.computeUnifiedCostRoasSummary(c.admin_5tabs || c, coreCtx)
+      : null;
+    ticketPrice = econFallback ? Math.max(0, Number(econFallback.estimated_ticket_price_krw || 0)) : 200000;
+  }
+
+  return {
+    totalSlots,
+    alimCnt,
+    ftCarCnt,
+    mTypeCnt,
+    unitCost: memPerLead,
+    unitCostTxt: memPerLead.toFixed(1).replace(/\.0$/, ''),
+    cost100,
+    regularCost100,
+    savePct,
+    ticketPrice,
+    isFree: ticketPrice === 0
+  };
+}
+
+function buildSimRoasMembershipCardHtml(campaign, coreCtxInput, opts) {
+  const o = opts || {};
+  const m = computeActiveSlotsRoasMetrics(campaign, coreCtxInput, o.activeSlots);
+  if (!m) return '';
+
+  const rev1 = m.ticketPrice;
+  const rev3 = m.ticketPrice * 3;
+  const mult1 = (m.cost100 > 0 && rev1 > 0) ? Math.round((rev1 / m.cost100) * 10) / 10 : 0;
+  const mult3 = (m.cost100 > 0 && rev3 > 0) ? Math.round((rev3 / m.cost100) * 10) / 10 : 0;
 
   const cardIdAttr = o.isPrimaryId ? ' id="ib-sim-roas-membership-card"' : '';
   const locKey = esc(o.location || 'drawer');
   const priceInputId = 'ib-roas-price-input-' + locKey;
 
-  const convSimulationHtml = isFree
-    ? ('<div class="ib-roas-conv-box is-free" data-roas-conv-mode="free">' +
-        '<div class="ib-roas-conv-title">무료·참여형 도달 효율 (100명 발송 기준)</div>' +
-        '<div class="ib-roas-conv-sub">예상 도달률 <strong>' + (roas.est_reach_rate_pct || 96) + '%</strong> · 예상 참석률 <strong>' + (roas.est_attendance_rate_pct || 55) + '%</strong> · 참석자 1인당 발송 원가 약 <strong>' + Number(roas.cost_per_attendee_krw || 0).toLocaleString() + '원</strong></div>' +
-      '</div>')
-    : ('<div class="ib-roas-conv-box" data-roas-conv-mode="paid">' +
-        '<div class="ib-roas-conv-title">100명 중 보수적 전환 가정 (1~3명 결제 기준)</div>' +
-        '<div class="ib-roas-conv-rows">' +
-          '<div class="ib-roas-conv-row">' +
-            '<span class="ib-roas-conv-lbl">보수적 1명 결제 (1%)</span>' +
-            '<span class="ib-roas-conv-val"><strong>' + conv1Rev.toLocaleString() + '원</strong> · 발송비 대비 <strong>' + conv1Mult.toLocaleString() + '배</strong> (' + conv1Pct.toLocaleString() + '%)</span>' +
+  const quickChips = [
+    { label: '10만', val: 100000 },
+    { label: '20만', val: 200000 },
+    { label: '50만', val: 500000 },
+    { label: '100만', val: 1000000 },
+    { label: '무료(0원)', val: 0 }
+  ];
+
+  const costBarPct = m.isFree
+    ? Math.max(14, Math.min(82, Math.round((m.cost100 / Math.max(1, m.regularCost100)) * 100)))
+    : Math.max(4, Math.min(8, Math.round((m.cost100 / Math.max(1, rev3)) * 100) || 6));
+
+  const barsHtml = m.isFree
+    ? (
+        '<div class="ib-roas-bars-section" data-roas-conv-mode="free">' +
+          '<div class="ib-roas-bars-sub">신청자 100명에게 <strong>' + m.totalSlots + '통 시리즈</strong> 발송 시 (무료·모집형 원가 절감)</div>' +
+          '<div class="ib-roas-bar-item">' +
+            '<div class="ib-roas-bar-head">' +
+              '<span class="ib-roas-bar-lbl"><strong>일반 단가 100명 발송비</strong><span class="ib-roas-bar-desc">비멤버십 표준 단가 기준</span></span>' +
+              '<span class="ib-roas-bar-val is-muted"><strong data-countup-target="' + m.regularCost100 + '" data-countup-suffix="원">' + m.regularCost100.toLocaleString() + '원</strong></span>' +
+            '</div>' +
+            '<div class="ib-roas-track"><div class="ib-roas-fill is-slate" data-roas-bar="1" data-target-width="100%" style="width:0%;transition-delay:0ms"></div></div>' +
           '</div>' +
-          '<div class="ib-roas-conv-row is-strong">' +
-            '<span class="ib-roas-conv-lbl">안정적 3명 결제 (3%)</span>' +
-            '<span class="ib-roas-conv-val"><strong>' + conv3Rev.toLocaleString() + '원</strong> · 발송비 대비 <strong>' + conv3Mult.toLocaleString() + '배</strong> (' + conv3Pct.toLocaleString() + '%)</span>' +
+          '<div class="ib-roas-bar-item">' +
+            '<div class="ib-roas-bar-head">' +
+              '<span class="ib-roas-bar-lbl"><strong>고마워톡 멤버십 100명 발송비</strong><span class="ib-roas-bar-desc">1인당 약 ' + esc(m.unitCostTxt) + '원 · 멤버십 실비</span></span>' +
+              '<span class="ib-roas-bar-val is-emerald"><strong data-countup-target="' + m.cost100 + '" data-countup-suffix="원">' + m.cost100.toLocaleString() + '원</strong><span class="ib-roas-badge is-emerald">약 ' + m.savePct + '% 비용 절감 &amp; 노쇼 방지 효과</span></span>' +
+            '</div>' +
+            '<div class="ib-roas-track"><div class="ib-roas-fill is-emerald" data-roas-bar="1" data-target-width="' + costBarPct + '%" style="width:0%;transition-delay:120ms"></div></div>' +
           '</div>' +
-        '</div>' +
-      '</div>');
+        '</div>'
+      )
+    : (
+        '<div class="ib-roas-bars-section" data-roas-conv-mode="paid">' +
+          '<div class="ib-roas-bars-sub">신청자 100명에게 <strong>' + m.totalSlots + '통 시리즈</strong> 발송 시</div>' +
+          '<div class="ib-roas-bar-item">' +
+            '<div class="ib-roas-bar-head">' +
+              '<span class="ib-roas-bar-lbl"><strong>100명 총 발송 원가</strong><span class="ib-roas-bar-desc">1인당 약 ' + esc(m.unitCostTxt) + '원 · 멤버십 실비</span></span>' +
+              '<span class="ib-roas-bar-val is-muted"><strong data-countup-target="' + m.cost100 + '" data-countup-suffix="원">' + m.cost100.toLocaleString() + '원</strong><span class="ib-roas-micro-tag">☕ 커피 한 잔 값</span></span>' +
+            '</div>' +
+            '<div class="ib-roas-track"><div class="ib-roas-fill is-cost" data-roas-bar="1" data-target-width="' + costBarPct + '%" style="width:0%;transition-delay:0ms"></div></div>' +
+          '</div>' +
+          '<div class="ib-roas-bar-item">' +
+            '<div class="ib-roas-bar-head">' +
+              '<span class="ib-roas-bar-lbl"><strong>보수적 1% 전환</strong><span class="ib-roas-bar-desc">100명 중 딱 1명만 결제해도</span></span>' +
+              '<span class="ib-roas-bar-val is-blue"><strong data-countup-target="' + rev1 + '" data-countup-suffix="원">' + rev1.toLocaleString() + '원</strong><span class="ib-roas-badge is-blue">발송비의 <span data-countup-target="' + mult1 + '" data-countup-decimal="1" data-countup-suffix="배">' + mult1.toLocaleString() + '배</span></span></span>' +
+            '</div>' +
+            '<div class="ib-roas-track"><div class="ib-roas-fill is-conv1" data-roas-bar="1" data-target-width="36%" style="width:0%;transition-delay:100ms"></div></div>' +
+          '</div>' +
+          '<div class="ib-roas-bar-item is-hero-bar">' +
+            '<div class="ib-roas-bar-head">' +
+              '<span class="ib-roas-bar-lbl"><strong>안정적 3% 전환</strong><span class="ib-roas-bar-desc">시리즈 설득으로 3명 결제 시</span></span>' +
+              '<span class="ib-roas-bar-val is-hero"><strong class="ib-roas-hero-num" data-countup-target="' + rev3 + '" data-countup-suffix="원">' + rev3.toLocaleString() + '원</strong><span class="ib-roas-badge is-fire">🔥 발송비의 <span data-countup-target="' + mult3 + '" data-countup-decimal="1" data-countup-suffix="배">' + mult3.toLocaleString() + '배</span></span></span>' +
+            '</div>' +
+            '<div class="ib-roas-track is-hero"><div class="ib-roas-fill is-conv3" data-roas-bar="1" data-target-width="100%" style="width:0%;transition-delay:200ms"></div></div>' +
+          '</div>' +
+        '</div>'
+      );
 
   const ctaBtnHtml = o.hideCta
     ? ''
-    : '<button type="button" class="ib-sim-roas-cta" data-open-membership-modal="' + locKey + '">이 흐름으로 고마워톡 컨시어지 시작하기 →</button>';
+    : '<button type="button" class="ib-roas-primary-cta" data-open-membership-modal="' + locKey + '">이 흐름으로 고마워톡 시작하기 →</button>';
 
   return (
-    '<div class="ib-sim-roas-card"' + cardIdAttr + ' data-roas-card-loc="' + locKey + '" data-roas-cost-per-lead="' + esc(memPerLeadTxt) + '" data-roas-cost-100="' + cost100 + '" data-roas-ticket-price="' + ticketPrice + '">' +
-      '<div class="ib-sim-roas-card-head">' +
-        '<span class="ib-sim-roas-card-title">📊 발송 원가 · 예상 효율 시뮬레이션</span>' +
-        '<span class="ib-sim-roas-card-pill">' + totalMsgCnt + '통 풀코스</span>' +
-      '</div>' +
-      '<div class="ib-sim-roas-grid">' +
-        '<div class="ib-sim-roas-box is-highlight">' +
-          '<div class="ib-sim-roas-k">1인당 풀코스 발송 원가</div>' +
-          '<div class="ib-sim-roas-v">약 ' + esc(memPerLeadTxt) + '원<span class="ib-roas-unit">/인</span></div>' +
-          '<div class="ib-sim-roas-sub">' + esc(unitFormula) + '</div>' +
+    '<div class="ib-roas-dash"' + cardIdAttr + ' data-roas-card-loc="' + locKey + '" data-roas-total-slots="' + m.totalSlots + '" data-roas-cost-per-lead="' + esc(m.unitCostTxt) + '" data-roas-cost-100="' + m.cost100 + '" data-roas-ticket-price="' + m.ticketPrice + '">' +
+      (o.hideHeader
+        ? ''
+        : ('<div class="ib-roas-dash-head">' +
+            '<div class="ib-roas-dash-title-wrap">' +
+              '<span class="ib-roas-dash-title">📊 발송비 대비 기대 매출 시뮬레이션</span>' +
+              '<span class="ib-roas-slot-badge">' + m.totalSlots + '통 풀코스 기준</span>' +
+            '</div>' +
+          '</div>')) +
+      '<div class="ib-roas-price-panel">' +
+        '<div class="ib-roas-price-top">' +
+          '<label class="ib-roas-price-label" for="' + priceInputId + '">내 본상품 판매가</label>' +
+          '<div class="ib-roas-price-field">' +
+            '<input type="text" inputmode="numeric" class="ib-roas-price-inp" id="' + priceInputId + '" data-roas-price-input="1" value="' + (m.ticketPrice > 0 ? m.ticketPrice.toLocaleString() : '0') + '" placeholder="예: 200,000">' +
+            '<span class="ib-roas-price-won">원</span>' +
+          '</div>' +
         '</div>' +
-        '<div class="ib-sim-roas-box">' +
-          '<div class="ib-sim-roas-k">신청자 100명 총 발송비</div>' +
-          '<div class="ib-sim-roas-v">약 ' + cost100.toLocaleString() + '원</div>' +
-          '<div class="ib-sim-roas-sub">멤버십 최저 실비 단가 기준</div>' +
+        '<div class="ib-roas-chip-row" role="group" aria-label="빠른 판매가 선택">' +
+          quickChips.map(ch =>
+            '<button type="button" class="ib-roas-price-chip' + (m.ticketPrice === ch.val ? ' is-active' : '') + '" data-roas-quick-price="' + ch.val + '">' + esc(ch.label) + '</button>'
+          ).join('') +
         '</div>' +
       '</div>' +
-      '<div class="ib-roas-price-row">' +
-        '<label class="ib-roas-price-lbl" for="' + priceInputId + '">내 본상품 실제 판매가</label>' +
-        '<div class="ib-roas-price-input-wrap">' +
-          '<input type="text" inputmode="numeric" class="ib-roas-price-input" id="' + priceInputId + '" data-roas-price-input="1" value="' + (ticketPrice > 0 ? ticketPrice.toLocaleString() : '0') + '" placeholder="예: 200,000">' +
-          '<span class="ib-roas-price-won">원</span>' +
-        '</div>' +
-      '</div>' +
-      convSimulationHtml +
-      '<div class="ib-roas-concierge-note">' +
-        '복잡한 시나리오와 카드뉴스 세팅까지 직접 고생하실 필요 없이 고마워톡 컨시어지 전문가가 맞춤 완성해 드립니다.' +
+      barsHtml +
+      '<div class="ib-roas-concierge-box">' +
+        '<div class="ib-roas-concierge-main">✨ 복잡한 시나리오 설계와 카드뉴스·알림톡 세팅까지, 고마워톡 컨시어지 전문가가 직접 완성해 드립니다.</div>' +
+        '<div class="ib-roas-concierge-sub">기본 최대 15개 시리즈 맞춤 제작 · 대규모 시리즈는 별도 문의</div>' +
       '</div>' +
       ctaBtnHtml +
     '</div>'

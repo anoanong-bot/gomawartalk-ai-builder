@@ -2658,55 +2658,31 @@ function applyRoasSimulationToDom(rootEl, sim) {
     massBtn.setAttribute('aria-pressed', sim.massGear ? 'true' : 'false');
   }
 
-  const sbEl = rootEl.querySelector('[data-roas-scoreboard="1"]');
-  if (sbEl && sim.scoreboard) {
-    sbEl.className = 'ib-roas-scoreboard is-' + sim.scoreboard.tone;
-    sbEl.setAttribute('data-revenue-tier', String(sim.milestone ? sim.milestone.tier : 0));
-    const sbLbl = sbEl.querySelector('[data-roas-sb-label="1"]');
-    const sbNet = sbEl.querySelector('[data-roas-sb-net="1"]');
-    const sbRev = sbEl.querySelector('[data-roas-sb-revenue="1"]');
-    const sbB1 = sbEl.querySelector('[data-roas-sb-badge1="1"]');
-    const sbB2 = sbEl.querySelector('[data-roas-sb-badge2="1"]');
-    if (sbLbl) sbLbl.textContent = sim.scoreboard.topLabel;
-    if (sbNet) sbNet.textContent = sim.scoreboard.netText;
-    if (sbRev) sbRev.textContent = sim.scoreboard.heroValue;
-    if (sbB1) sbB1.textContent = sim.scoreboard.badge1;
-    if (sbB2) sbB2.textContent = sim.scoreboard.badge2;
+  const heroEl = rootEl.querySelector('[data-roas-hero="1"]');
+  if (heroEl && sim.hero) {
+    const h = sim.hero;
+    heroEl.className = 'ib-roas-hero-card is-' + h.tone;
+    heroEl.setAttribute('data-revenue-tier', String(h.tier || 0));
+    const hLbl = heroEl.querySelector('[data-roas-hero-label="1"]');
+    const hChip = heroEl.querySelector('[data-roas-hero-chip="1"]');
+    const hVal = heroEl.querySelector('[data-roas-hero-value="1"]');
+    const hBadge = heroEl.querySelector('[data-roas-hero-badge="1"]');
+    const hFill = heroEl.querySelector('[data-roas-hbar-fill="1"]');
+    const hCost = heroEl.querySelector('[data-roas-hbar-cost="1"]');
+    const hLedL = heroEl.querySelector('[data-roas-ledger-left="1"]');
+    const hLedR = heroEl.querySelector('[data-roas-ledger-right="1"]');
+    if (hLbl) hLbl.textContent = h.topLabel;
+    if (hChip) hChip.textContent = h.topChip;
+    if (hVal) hVal.textContent = h.heroValue;
+    if (hBadge) hBadge.textContent = h.rightBadge;
+    if (hFill) hFill.style.width = h.barTotalPct + '%';
+    if (hCost) {
+      hCost.hidden = !h.barShowCost;
+      hCost.style.width = h.barCostSharePct + '%';
+    }
+    if (hLedL) hLedL.textContent = h.ledgerLeft;
+    if (hLedR) hLedR.textContent = h.ledgerRight;
   }
-
-  const stageEl = rootEl.querySelector('[data-roas-stage="1"]');
-  if (stageEl) {
-    stageEl.setAttribute('data-revenue-tier', String(sim.milestone ? sim.milestone.tier : 0));
-  }
-  const msEl = rootEl.querySelector('[data-roas-milestone="1"]');
-  if (msEl) {
-    const bTxt = (sim.milestone && sim.milestone.badge) ? sim.milestone.badge : '';
-    msEl.textContent = bTxt;
-    msEl.hidden = !bTxt;
-  }
-
-  const lBar = rootEl.querySelector('[data-roas-left-bar="1"]');
-  const lVal = rootEl.querySelector('[data-roas-left-val="1"]');
-  const lLbl = rootEl.querySelector('[data-roas-left-lbl="1"]');
-  if (lBar) {
-    lBar.style.height = sim.leftBar.heightPx + 'px';
-    lBar.className = 'ib-roas-bar is-' + sim.leftBar.tone;
-  }
-  if (lVal) lVal.textContent = sim.leftBar.valueText;
-  if (lLbl) lLbl.textContent = sim.leftBar.label;
-
-  const rBar = rootEl.querySelector('[data-roas-right-bar="1"]');
-  const rVal = rootEl.querySelector('[data-roas-right-val="1"]');
-  const rLbl = rootEl.querySelector('[data-roas-right-lbl="1"]');
-  if (rBar) {
-    rBar.style.height = sim.rightBar.heightPx + 'px';
-    rBar.className = 'ib-roas-bar is-' + sim.rightBar.tone;
-  }
-  if (rVal) {
-    rVal.textContent = sim.rightBar.valueText;
-    rVal.className = 'ib-roas-bar-val is-' + sim.rightBar.tone;
-  }
-  if (rLbl) rLbl.textContent = sim.rightBar.label;
 
   const lSlider = rootEl.querySelector('[data-roas-slider="left"]');
   if (lSlider) {

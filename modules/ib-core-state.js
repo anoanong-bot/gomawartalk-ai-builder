@@ -5786,8 +5786,6 @@ function computeActiveSlotsRoasMetrics(campaign, coreCtxInput, activeSlotsOpt, s
   };
 }
 
-const ROAS_STAGE_BAR_MIN_PX = 16;
-const ROAS_STAGE_BAR_MAX_PX = 90;
 const ROAS_CONV_PCT_MIN = 0.5;
 const ROAS_CONV_PCT_MAX = 15.0;
 
@@ -6097,36 +6095,28 @@ function computeRoasThrottleSimulation(metrics, simInput) {
     : 0;
   const milestone = isFree ? { tier: 0, badge: '' } : resolveRoasRevenueMilestone(totalRevenueKrw);
 
-  let leftBar;
-  let rightBar;
-  let scoreboard;
+  let hero;
 
   if (isFree) {
     const costRatio = Math.max(0, Math.min(1, applicantCount / Math.max(1, spec.trackMax)));
     const costCurve = Math.log(1 + 14 * costRatio) / Math.log(15);
-    const lH = Math.round(26 + (ROAS_STAGE_BAR_MAX_PX - 26) * costCurve);
-    const rH = Math.max(12, Math.round(lH * (totalPaidCostKrw / Math.max(1, totalRegularCostKrw))));
-    leftBar = {
-      label: '일반 단가 발송비',
-      valueKrw: totalRegularCostKrw,
-      valueText: formatRoasCompactKrw(totalRegularCostKrw, { plus: false }),
-      heightPx: lH,
-      tone: 'cost'
-    };
-    rightBar = {
-      label: '멤버십 단가 발송비',
-      valueKrw: totalPaidCostKrw,
-      valueText: formatRoasCompactKrw(totalPaidCostKrw, { plus: false }),
-      heightPx: rH,
-      tone: 'emerald'
-    };
-    scoreboard = {
+    const barTotalPct = Math.round((30 + 70 * costCurve) * 10) / 10;
+    const barCostSharePct = totalRegularCostKrw > 0
+      ? Math.max(12, Math.min(88, Math.round((totalPaidCostKrw / totalRegularCostKrw) * 1000) / 10))
+      : 50;
+    const savedKrw = Math.max(0, totalRegularCostKrw - totalPaidCostKrw);
+    hero = {
       tone: 'free',
-      topLabel: '무료 행사 발송비 비교',
-      netText: '일반 ' + formatRoasCompactKrw(totalRegularCostKrw) + ' → 멤버십 ' + formatRoasCompactKrw(totalPaidCostKrw),
+      tier: 0,
+      topLabel: isEvergreen ? '1년 무료 행사 발송비' : '무료 행사 발송비',
+      topChip: '💛 멤버십 단가 적용',
       heroValue: '발송비 ' + savePct + '% 절감',
-      badge1: '💛 멤버십 적용 시 발송비 ' + savePct + '% 절감',
-      badge2: '일반 ' + formatRoasCompactKrw(totalRegularCostKrw) + ' → 멤버십 ' + formatRoasCompactKrw(totalPaidCostKrw),
+      rightBadge: savedKrw > 0 ? ('✨ ' + formatRoasCompactKrw(savedKrw) + ' 절약') : '멤버십 할인',
+      barTotalPct,
+      barCostSharePct,
+      barShowCost: totalRegularCostKrw > 0,
+      ledgerLeft: '일반 발송비 ' + formatRoasCompactKrw(totalRegularCostKrw),
+      ledgerRight: '멤버십 ' + formatRoasCompactKrw(totalPaidCostKrw),
       multipleLabel: '',
       breakevenCount: 0,
       recoveryPct: 100,
@@ -6140,53 +6130,26 @@ function computeRoasThrottleSimulation(metrics, simInput) {
       ? Math.max(1, Math.ceil(totalCostKrw / Math.max(1, unitPriceKrw * periodMult)))
       : 1;
 
-    let lH;
-    let rH;
-    if (totalCostKrw > 0 && totalRevenueKrw < totalCostKrw) {
-      const refMaxCost = Math.max(spec.trackMax * periodMult * Math.max(perPersonCostKrw, 1), 1);
-      const cRatio = Math.max(0, Math.min(1, totalCostKrw / refMaxCost));
-      lH = Math.round(24 + (ROAS_STAGE_BAR_MAX_PX - 24) * (Math.log(1 + 14 * cRatio) / Math.log(15)));
-      rH = totalRevenueKrw <= 0
-        ? 8
-        : Math.max(8, Math.min(lH - 2, Math.round(lH * (totalRevenueKrw / Math.max(1, totalCostKrw)))));
-    } else {
-      const revLin = Math.max(0, Math.min(1, totalRevenueKrw / refMaxRevenueKrw));
-      const revCurve = revLin <= 0 ? 0 : (Math.log(1 + 24 * revLin) / Math.log(25));
-      rH = totalRevenueKrw <= 0
-        ? 10
-        : Math.round(ROAS_STAGE_BAR_MIN_PX + (ROAS_STAGE_BAR_MAX_PX - ROAS_STAGE_BAR_MIN_PX) * revCurve);
-      lH = totalCostKrw <= 0
-        ? 8
-        : Math.max(8, Math.min(rH - 4, Math.round(rH * (totalCostKrw / Math.max(1, totalRevenueKrw)))));
-    }
-
-    leftBar = {
-      label: isEvergreen ? '1년 카톡 발송비' : '카톡 발송비',
-      valueKrw: totalCostKrw,
-      valueText: formatRoasCompactKrw(totalCostKrw, { plus: false }),
-      heightPx: lH,
-      tone: 'cost'
-    };
-    rightBar = {
-      label: isEvergreen ? '1년 예상 매출' : '예상 매출',
-      valueKrw: totalRevenueKrw,
-      valueText: formatRoasCompactKrw(totalRevenueKrw, { plus: true }),
-      heightPx: rH,
-      tone: (isProfit || (totalCostKrw === 0 && totalRevenueKrw > 0)) ? ('revenue-t' + milestone.tier) : 'sub'
-    };
-
-    const netText = netProfitKrw >= 0
-      ? ('발송비 제외 순수익 ' + formatRoasCompactKrw(netProfitKrw, { plus: true }))
-      : ('발송비 대비 -' + formatRoasCompactKrw(Math.abs(netProfitKrw)));
+    const ledgerLeft = '발송비 ' + formatRoasCompactKrw(totalCostKrw);
+    const ledgerRight = netProfitKrw >= 0
+      ? ('순수익 ' + formatRoasCompactKrw(netProfitKrw, { plus: true }))
+      : ('차액 -' + formatRoasCompactKrw(Math.abs(netProfitKrw)));
 
     if (totalCostKrw <= 0) {
-      scoreboard = {
+      const revLin = Math.max(0, Math.min(1, totalRevenueKrw / refMaxRevenueKrw));
+      const revCurve = revLin <= 0 ? 0 : (Math.log(1 + 24 * revLin) / Math.log(25));
+      hero = {
         tone: 'profit',
+        tier: milestone.tier,
         topLabel: isEvergreen ? '1년 예상 매출' : '1회 예상 매출',
-        netText: '발송비 제외 순수익 ' + formatRoasCompactKrw(totalRevenueKrw, { plus: true }),
+        topChip: '⚡ 활성 발송 슬롯 없음',
         heroValue: formatRoasCompactKrw(totalRevenueKrw, { plus: true }),
-        badge1: '활성 발송 슬롯 없음',
-        badge2: '⚡ 예상 매출 ' + formatRoasCompactKrw(totalRevenueKrw, { plus: true }),
+        rightBadge: '발송비 0원',
+        barTotalPct: Math.round((22 + 78 * revCurve) * 10) / 10,
+        barCostSharePct: 0,
+        barShowCost: false,
+        ledgerLeft,
+        ledgerRight,
         multipleLabel: '',
         breakevenCount: 0,
         recoveryPct: 100,
@@ -6196,13 +6159,24 @@ function computeRoasThrottleSimulation(metrics, simInput) {
       const returnPct = Math.round((totalRevenueKrw / totalCostKrw) * 100);
       const multiple = totalRevenueKrw / totalCostKrw;
       const fmtHud = formatRoasReturnHudMeta(returnPct, multiple);
-      scoreboard = {
+      const revLin = Math.max(0, Math.min(1, totalRevenueKrw / refMaxRevenueKrw));
+      const revCurve = revLin <= 0 ? 0 : (Math.log(1 + 24 * revLin) / Math.log(25));
+      const barTotalPct = Math.round((22 + 78 * revCurve) * 10) / 10;
+      const barCostSharePct = Math.max(4, Math.min(36, Math.round((totalCostKrw / Math.max(1, totalRevenueKrw)) * 1000) / 10));
+      hero = {
         tone: 'profit',
+        tier: milestone.tier,
         topLabel: isEvergreen ? '1년 예상 매출' : '1회 예상 매출',
-        netText,
+        topChip: '⚡ ' + (isEvergreen ? '월 ' : '') + '단 ' + breakevenCount.toLocaleString('ko-KR') + '명 결제 시 본전',
         heroValue: formatRoasCompactKrw(totalRevenueKrw, { plus: true }),
-        badge1: '🔥 발송비(' + formatRoasCompactKrw(totalCostKrw) + ')의 ' + fmtHud.multipleLabel,
-        badge2: '⚡ ' + (isEvergreen ? '월 ' : '') + '단 ' + breakevenCount.toLocaleString('ko-KR') + '명 결제 시 본전',
+        rightBadge: fmtHud.multipleLabel.length <= 6
+          ? ('🔥 발송비의 ' + fmtHud.multipleLabel)
+          : ('🔥 ' + fmtHud.multipleLabel),
+        barTotalPct,
+        barCostSharePct,
+        barShowCost: true,
+        ledgerLeft,
+        ledgerRight,
         multipleLabel: fmtHud.multipleLabel,
         breakevenCount,
         recoveryPct: 100,
@@ -6210,13 +6184,25 @@ function computeRoasThrottleSimulation(metrics, simInput) {
       };
     } else {
       const recoveryPct = totalCostKrw > 0 ? Math.max(0, Math.min(99, Math.round((totalRevenueKrw / totalCostKrw) * 100))) : 0;
-      scoreboard = {
+      const refMaxCost = Math.max(spec.trackMax * periodMult * Math.max(perPersonCostKrw, 1), 1);
+      const costLin = Math.max(0, Math.min(1, totalCostKrw / refMaxCost));
+      const costCurve = Math.log(1 + 14 * costLin) / Math.log(15);
+      const recRatio = totalRevenueKrw / Math.max(1, totalCostKrw);
+      const warnScore = Math.max(0, Math.min(1, 0.45 * costCurve + 0.55 * recRatio));
+      const barTotalPct = Math.round((22 + 56 * warnScore) * 10) / 10;
+      const barCostSharePct = Math.max(25, Math.min(82, Math.round((1 - recRatio * 0.65) * 1000) / 10));
+      hero = {
         tone: 'warn',
+        tier: 0,
         topLabel: isEvergreen ? '1년 예상 매출' : '1회 예상 매출',
-        netText,
+        topChip: '⚡ ' + (isEvergreen ? '월 ' : '') + breakevenCount.toLocaleString('ko-KR') + '명부터 수익 전환',
         heroValue: formatRoasCompactKrw(totalRevenueKrw, { plus: true }),
-        badge1: '발송비 회수율 ' + recoveryPct + '%',
-        badge2: '⚡ ' + (isEvergreen ? '월 ' : '') + breakevenCount.toLocaleString('ko-KR') + '명 결제부터 수익 전환',
+        rightBadge: '발송비 회수율 ' + recoveryPct + '%',
+        barTotalPct,
+        barCostSharePct,
+        barShowCost: true,
+        ledgerLeft,
+        ledgerRight,
         multipleLabel: '',
         breakevenCount,
         recoveryPct,
@@ -6263,9 +6249,7 @@ function computeRoasThrottleSimulation(metrics, simInput) {
     netProfitKrw,
     savePct,
     milestone,
-    leftBar,
-    rightBar,
-    scoreboard,
+    hero,
     unitRateHint
   };
 }
@@ -6314,6 +6298,7 @@ function buildSimRoasMembershipCardHtml(campaign, coreCtxInput, opts) {
   const ftRateVal = Number((m.rates && (m.rates.friendtalk != null ? m.rates.friendtalk : m.rates.friendtalk_or_carousel)) || 35);
   const leftFillPct = Math.round(sim.leftRatio * 1000) / 10;
   const rightFillPct = Math.round(sim.rightRatio * 1000) / 10;
+  const h = sim.hero;
 
   return (
     '<div class="ib-roas-dash"' + cardIdAttr +
@@ -6337,35 +6322,24 @@ function buildSimRoasMembershipCardHtml(campaign, coreCtxInput, opts) {
         modeSegHtml +
         inlinePriceControlHtml +
       '</div>' +
-      '<div class="ib-roas-scoreboard is-' + esc(sim.scoreboard.tone) + '" data-roas-scoreboard="1" data-revenue-tier="' + sim.milestone.tier + '">' +
-        '<div class="ib-roas-sb-top">' +
-          '<span class="ib-roas-sb-label" data-roas-sb-label="1">' + esc(sim.scoreboard.topLabel) + '</span>' +
-          '<span class="ib-roas-sb-net" data-roas-sb-net="1">' + esc(sim.scoreboard.netText) + '</span>' +
+      '<div class="ib-roas-hero-card is-' + esc(h.tone) + '" data-roas-hero="1" data-revenue-tier="' + h.tier + '">' +
+        '<div class="ib-roas-hero-top">' +
+          '<span class="ib-roas-hero-label" data-roas-hero-label="1">' + esc(h.topLabel) + '</span>' +
+          '<span class="ib-roas-hero-chip" data-roas-hero-chip="1">' + esc(h.topChip) + '</span>' +
         '</div>' +
-        '<div class="ib-roas-sb-main" data-roas-sb-revenue="1">' + esc(sim.scoreboard.heroValue) + '</div>' +
-        '<div class="ib-roas-sb-badges">' +
-          '<span class="ib-roas-sb-badge is-primary" data-roas-sb-badge1="1">' + esc(sim.scoreboard.badge1) + '</span>' +
-          '<span class="ib-roas-sb-badge is-secondary" data-roas-sb-badge2="1">' + esc(sim.scoreboard.badge2) + '</span>' +
+        '<div class="ib-roas-hero-mid">' +
+          '<div class="ib-roas-hero-num" data-roas-hero-value="1">' + esc(h.heroValue) + '</div>' +
+          '<span class="ib-roas-hero-badge" data-roas-hero-badge="1">' + esc(h.rightBadge) + '</span>' +
         '</div>' +
-      '</div>' +
-      '<div class="ib-roas-stage" data-roas-stage="1" data-revenue-tier="' + sim.milestone.tier + '">' +
-        '<div class="ib-roas-stage-grid" aria-hidden="true">' +
-          '<span></span><span></span><span></span>' +
-        '</div>' +
-        '<span class="ib-roas-milestone-chip" data-roas-milestone="1"' + (sim.milestone.badge ? '' : ' hidden') + '>' + esc(sim.milestone.badge) + '</span>' +
-        '<div class="ib-roas-bars">' +
-          '<div class="ib-roas-bar-col">' +
-            '<div class="ib-roas-bar-val is-cost" data-roas-left-val="1">' + esc(sim.leftBar.valueText) + '</div>' +
-            '<div class="ib-roas-bar is-' + esc(sim.leftBar.tone) + '" data-roas-left-bar="1" style="height:' + sim.leftBar.heightPx + 'px"></div>' +
-          '</div>' +
-          '<div class="ib-roas-bar-col">' +
-            '<div class="ib-roas-bar-val is-' + esc(sim.rightBar.tone) + '" data-roas-right-val="1">' + esc(sim.rightBar.valueText) + '</div>' +
-            '<div class="ib-roas-bar is-' + esc(sim.rightBar.tone) + '" data-roas-right-bar="1" style="height:' + sim.rightBar.heightPx + 'px"></div>' +
+        '<div class="ib-roas-hbar-track" data-roas-hbar-track="1" aria-hidden="true">' +
+          '<div class="ib-roas-hbar-fill" data-roas-hbar-fill="1" style="width:' + h.barTotalPct + '%">' +
+            '<span class="ib-roas-hbar-cost" data-roas-hbar-cost="1" style="width:' + h.barCostSharePct + '%"' + (h.barShowCost ? '' : ' hidden') + '></span>' +
+            '<span class="ib-roas-hbar-rev" data-roas-hbar-rev="1"></span>' +
           '</div>' +
         '</div>' +
-        '<div class="ib-roas-stage-foot">' +
-          '<span class="ib-roas-bar-lbl" data-roas-left-lbl="1">' + esc(sim.leftBar.label) + '</span>' +
-          '<span class="ib-roas-bar-lbl is-right" data-roas-right-lbl="1">' + esc(sim.rightBar.label) + '</span>' +
+        '<div class="ib-roas-hero-ledger">' +
+          '<span class="ib-roas-ledger-item is-cost"><span class="ib-roas-dot is-cost" aria-hidden="true"></span><span data-roas-ledger-left="1">' + esc(h.ledgerLeft) + '</span></span>' +
+          '<span class="ib-roas-ledger-item is-net"><span class="ib-roas-dot is-net" aria-hidden="true"></span><span data-roas-ledger-right="1">' + esc(h.ledgerRight) + '</span></span>' +
         '</div>' +
       '</div>' +
       '<div class="ib-roas-sliders" data-roas-sliders="1">' +
@@ -6385,7 +6359,7 @@ function buildSimRoasMembershipCardHtml(campaign, coreCtxInput, opts) {
               '</span>' +
             '</div>' +
           '</div>' +
-          '<input type="range" class="ib-roas-range is-app" data-roas-slider="left" min="0" max="1000" step="1" value="' + sim.leftSliderVal + '" style="--roas-fill:' + leftFillPct + '%" aria-label="신청·발송 모수 조절">' +
+          '<input type="range" class="ib-roas-range" data-roas-slider="left" min="0" max="1000" step="1" value="' + sim.leftSliderVal + '" style="--roas-fill:' + leftFillPct + '%" aria-label="신청·발송 모수 조절">' +
           '<div class="ib-roas-slider-scale">' +
             '<span data-roas-left-min="1">' + esc(sim.leftMinLabel) + '</span>' +
             '<span data-roas-left-max="1">' + esc(sim.leftMaxLabel) + '</span>' +
@@ -6395,7 +6369,7 @@ function buildSimRoasMembershipCardHtml(campaign, coreCtxInput, opts) {
           '<div class="ib-roas-slider-head">' +
             '<span class="ib-roas-slider-kicker">결제 전환</span>' +
             '<div class="ib-roas-slider-right-ctl">' +
-              '<button type="button" class="ib-roas-val-pill is-right" data-roas-val-edit="right" title="탭해서 결제 인원 직접 입력">' +
+              '<button type="button" class="ib-roas-val-pill" data-roas-val-edit="right" title="탭해서 결제 인원 직접 입력">' +
                 '<span data-roas-converted-label="1">' + esc(sim.convertedBadgeText) + '</span>' +
                 '<span class="ib-roas-val-pen" aria-hidden="true">✎</span>' +
               '</button>' +
@@ -6406,7 +6380,7 @@ function buildSimRoasMembershipCardHtml(campaign, coreCtxInput, opts) {
               '</span>' +
             '</div>' +
           '</div>' +
-          '<input type="range" class="ib-roas-range is-conv" data-roas-slider="right" min="0" max="1000" step="1" value="' + sim.rightSliderVal + '" style="--roas-fill:' + rightFillPct + '%" aria-label="결제 전환율 조절">' +
+          '<input type="range" class="ib-roas-range" data-roas-slider="right" min="0" max="1000" step="1" value="' + sim.rightSliderVal + '" style="--roas-fill:' + rightFillPct + '%" aria-label="결제 전환율 조절">' +
           '<div class="ib-roas-slider-scale">' +
             '<span>0.5%</span>' +
             '<span>15%</span>' +

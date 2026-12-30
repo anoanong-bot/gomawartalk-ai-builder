@@ -1,6 +1,6 @@
 # 고마워톡 AI 캠페인 빌더 — 단일 시각 설계도 (`ARCHITECTURE.md`, SSOT)
 
-> **기준 버전:** `V11.5` (Stage 15 실기 QA 7대 결함 통합 보완: 패스트트랙/관제탑 `45~60s` 타임아웃·중복접수 복원·260KB 이미지 리사이즈, 1단계 단일 통합 가격 블록 양방향 동기화, 일반 루트 첫 접속 `서비스 소개` 랜딩 우선 노출·4종 이미지/GIF 슬롯, 우측 상단 `✕` `prompt=login` 계정 전환/로그아웃 액션 시트, 4/4 카톡 가짜 상태바·상단 수신거부 제거 및 우측 하단 시각·좌측 하단 수신거부 교정, `[💰 예상 수익]` 다크 전광판+단조 성장 타워+가로 슬라이더 2줄·`[대량 1만+]` 전면 교체 · `?v=10.6.1`) | **로컬 미리보기:** `Ctrl+Shift+V`
+> **기준 버전:** `V11.6` (Stage 16 핀셋 UI 마감: `[💰 예상 수익]` 모달 ‘덜어내기’ 3단 미니멀 리디자인 — 구형 가운데 중복 세로 차트 박스 `.ib-roas-stage` 및 슬라이더 외곽 회색 테두리 완전 철거, 단일 다크 히어로 카드 `.ib-roas-hero-card` + 단조 증가 좌→우 네온 가로 레버리지 바(1천만/5천만/1억 글로우 레벨업) + 테두리 없는 단일 블루 슬라이더 2줄 통합 · `?v=10.6.2`) | **로컬 미리보기:** `Ctrl+Shift+V`
 > **역할:** 대표님 · Gemini · Antigravity가 **단일 시각 도면** 위에서 시공·검수하는 유일한 현행 설계 기준서(SSOT). (과거 V2.0~V10.5.2 이력은 [`docs/PRD_HISTORY_ARCHIVE.md`](docs/PRD_HISTORY_ARCHIVE.md) 보관)
 
 ## 0. 헌법 — AI 에이전트 4대 시공 판정 게이트 & 비대화 방지 규칙
@@ -281,18 +281,18 @@ sequenceDiagram
 > **구글챗 알림 포맷 규격:** `sanitizeSingleLineGChatMessage_`로 줄바꿈 0건 · URL 0건의 순수 1줄을 강제하며 `claimGChatAlertOnce_`(ScriptProperties `GMT_V1052_GCHAT_DEDUP`)로 중복 발송을 차단한다.
 
 ## 5. [도면 5 & 매핑표] 코드 파일별 역할 · 실측 줄 수 · 모듈 분리 완료 구조 & 비대화 방지 예산
-### 5-1. 현행 핵심 코드 파일 실측 현황 (`V11.5`)
+### 5-1. 현행 핵심 코드 파일 실측 현황 (`V11.6`)
 
 | 파일 경로 | 실측 줄 수 | 담당 도면 구역 | 핵심 역할 | 절대 불변 가드 |
 | :--- | :---: | :--- | :--- | :--- |
-| `InterviewBot.html` | **1,079줄** | 도면 2 (진입 셸) | 순수 HTML DOM 마크업 · CSS/5대 모듈 클래식 `<script src="?v=10.6.1">` 로더 셸 · `#ib-home-landing-root` · `✕` 계정 전환 액션 시트 · ROAS 모달 호스트 | **`<= 2,800줄`** · 인라인 `<style>`/`<script>` 0줄 · `file://` 호환 |
-| `styles/interview-bot.css` | **14,259줄** | 도면 2 (스타일) | 파트너 앱 전체 CSS · 실물 4/4 카톡(우하단 11px 시각·좌하단 수신거부) · 2.35초 타임머신 · 다크 전광판+와이드 라이브 성장 타워+가로 슬라이더 2줄 ROAS 모달 · `✕` 액션 시트 | 로컬 상대 `url()` 404 0건 · `LandingBuilder` 간섭 0건 |
-| `styles/ib-home-landing.css` | **599줄** | 도면 2 (앞단 랜딩) | 앞단 소개 랜딩 모바일 퍼스트(`360px~`) 에디토리얼 스타일 · 4종 이미지/GIF 플레이스홀더 슬롯 · 로그인 헤더 계정 전환 · 하단 고정 `[나도 해보기]` CTA 독 | **`<= 700줄`** · 금지어 0건 · 가로 넘침 0px |
-| `modules/ib-core-state.js` | **6,768줄** | 도면 1 · 도면 2 · 도면 3 | `ST` 상태·`45~60s` 제출 타임아웃/중복접수 복원·`switchKakaoAccountDirect`(`prompt=login`)/`logoutToServiceIntro`·다크 전광판/단조 성장 타워/가로 슬라이더 ROAS 엔진 | **`<= 9,500줄`** · API 키/금지어 0건 · `window.*` 호환 |
-| `modules/ib-home-landing.js` | **627줄** | 도면 2 (앞단 랜딩) | `GMT_HOME_LANDING_CONFIG`(4종 `mediaSlot`)·일반 루트 첫 접속 무조건 우선 노출(딥링크·OAuth 우회)·로그인 헤더 닉네임+다른 계정 로그인·하단 CTA 직결 | **`<= 700줄`** · 금지어 0건 · 중복 인증 로직 금지 |
+| `InterviewBot.html` | **1,079줄** | 도면 2 (진입 셸) | 순수 HTML DOM 마크업 · CSS/5대 모듈 클래식 `<script src="?v=10.6.2">` 로더 셸 · `#ib-home-landing-root` · `✕` 계정 전환 액션 시트 · ROAS 모달 호스트 | **`<= 2,800줄`** · 인라인 `<style>`/`<script>` 0줄 · `file://` 호환 |
+| `styles/interview-bot.css` | **14,307줄** | 도면 2 (스타일) | 파트너 앱 전체 CSS · 실물 4/4 카톡(우하단 11px 시각·좌하단 수신거부) · 2.35초 타임머신 · 3단 미니멀 ROAS 모달(단일 다크 히어로 카드+좌→우 네온 레버리지 바+테두리 없는 단일 블루 슬라이더) | 로컬 상대 `url()` 404 0건 · `LandingBuilder` 간섭 0건 |
+| `styles/ib-home-landing.css` | **602줄** | 도면 2 (앞단 랜딩) | 앞단 소개 랜딩 모바일 퍼스트(`360px~`) 에디토리얼 스타일 · 4종 이미지/GIF 플레이스홀더 슬롯 · 로그인 헤더 계정 전환 · 하단 고정 `[나도 해보기]` CTA 독 | **`<= 700줄`** · 금지어 0건 · 가로 넘침 0px |
+| `modules/ib-core-state.js` | **6,742줄** | 도면 1 · 도면 2 · 도면 3 | `ST` 상태·`45~60s` 제출 타임아웃/중복접수 복원·`switchKakaoAccountDirect`(`prompt=login`)/`logoutToServiceIntro`·단일 다크 히어로/네온 가로 레버리지 바 ROAS 엔진 | **`<= 9,500줄`** · API 키/금지어 0건 · `window.*` 호환 |
+| `modules/ib-home-landing.js` | **628줄** | 도면 2 (앞단 랜딩) | `GMT_HOME_LANDING_CONFIG`(4종 `mediaSlot`)·일반 루트 첫 접속 무조건 우선 노출(딥링크·OAuth 우회)·로그인 헤더 닉네임+다른 계정 로그인·하단 CTA 직결 | **`<= 700줄`** · 금지어 0건 · 중복 인증 로직 금지 |
 | `modules/ib-hub.js` | **1,334줄** | 도면 2 · 도면 3 | `#stage-welcome` 환영 홈·`#stage-hub` 다계정 격리(`acctScope`)·최신순 정렬·복제·계정 전환 | **`<= 9,500줄`** · 성함 단독매칭 금지 · `sortTsMs` 내림차순 |
 | `modules/ib-interview-v105.js` | **5,968줄** | 도면 2 · 도면 4 | 4대 진입점·1단계 단일 통합 가격 블록(8칩↔입력 양방향 동기화)+`상시/1회` 2택 칩·5단계 260KB 이미지 리사이즈·`45~60s` 멱등 제출/중복접수 복원 | **`<= 9,500줄`** · 0-LLM 제출 · `clientDraftId` 멱등성 |
-| `modules/ib-partner-review.js` | **9,121줄** | 도면 2 · 도면 4 | `#stage-self-edit` 실물 미러·4/4 실제 카톡 레이아웃(상태바 제거·우하단 시각·좌하단 수신거부)·가로 슬라이더 60fps 라이브 성장 타워 ROAS·`✕` 계정 전환 바인딩 | **`<= 9,500줄`** · 모든 모듈 로드 후 최하단 부트스트랩 |
+| `modules/ib-partner-review.js` | **9,097줄** | 도면 2 · 도면 4 | `#stage-self-edit` 실물 미러·4/4 실제 카톡 레이아웃(상태바 제거·우하단 시각·좌하단 수신거부)·단일 블루 가로 슬라이더 60fps 네온 레버리지 바 ROAS·`✕` 계정 전환 바인딩 | **`<= 9,500줄`** · 모든 모듈 로드 후 최하단 부트스트랩 |
 | `engines/RagInterviewEngine.js` | **18,495줄** | 도면 1 · 도면 2 · 도면 3 | RAG 상담·동적 연료·5탭 빌더·15개 시리즈 하드 캡·객단가 파서(`parseActualTicketPriceKrw`)·`inferCampaignRecurrenceMode`(상시=간격발송 / 1회=D-3·D-1·직전 날짜발송) | `window.*` 전역 노출 유지 · 금지어 0건 · 쿼리 `?v=10.5.5` |
 | `LandingBuilder.html` | **19,583줄** | 도면 1 · 도면 2-B · 도면 2(미러) | 대표님 어드민 5탭 조종석(`V10.7` 브리핑·v8.0 친구톡/파노라마 복사·접힘 1줄 가이드) · 탭 4·5 1:1 2단 UX · 1,000px 랜딩 · `?embed=partner_preview` | 탭 2 `1,000px`(`888px` 본문/최소 `36px` 폰트) · 금지어 0건 · API 키 0건 |
 | `Backend_Proxy.gs` | **13,875줄** | 도면 1 · 도면 3 · 도면 4 | GAS 웹앱 라우터(`doGet`/`doPost`) · 카카오 인증 · Gemini 프록시 · 2탭 시트 · 드라이브 · 1줄 챗 | **백틱(`` ` ``) 0건** · `models/gemini-3.8-flash`(+404 폴백) · 성함 단독매칭 금지 |
@@ -317,13 +317,13 @@ sequenceDiagram
 ```mermaid
 flowchart LR
   IB_SHELL["InterviewBot.html<br/>1,079줄 (<= 2,800줄)"]
-  CSS["styles/interview-bot.css<br/>14,259줄"]
-  CSS_HL["styles/ib-home-landing.css<br/>599줄 (<= 700줄)"]
-  M1["modules/ib-core-state.js<br/>6,768줄 (<= 9,500줄)"]
+  CSS["styles/interview-bot.css<br/>14,307줄"]
+  CSS_HL["styles/ib-home-landing.css<br/>602줄 (<= 700줄)"]
+  M1["modules/ib-core-state.js<br/>6,742줄 (<= 9,500줄)"]
   M2["modules/ib-hub.js<br/>1,334줄 (<= 9,500줄)"]
   M3["modules/ib-interview-v105.js<br/>5,968줄 (<= 9,500줄)"]
-  M4["modules/ib-partner-review.js<br/>9,121줄 (<= 9,500줄)"]
-  M5["modules/ib-home-landing.js<br/>627줄 (<= 700줄)"]
+  M4["modules/ib-partner-review.js<br/>9,097줄 (<= 9,500줄)"]
+  M5["modules/ib-home-landing.js<br/>628줄 (<= 700줄)"]
   IB_SHELL --> CSS
   IB_SHELL --> CSS_HL
   IB_SHELL --> M1
@@ -333,4 +333,4 @@ flowchart LR
   M4 --> M5
 ```
 
-- **분리 원칙 & 영구 게이트:** ES Module(`type="module"`) 없이 `file://` 100% 호환되는 클래식 `<script src="modules/ib-*.js?v=10.6.1">` 순차 로드 + 최하단 부트스트랩 구조를 유지하며, `suite_01` 줄 수 상한 가드와 `node tests/run_active_suites.js` 7 PASS / 0 FAIL을 필수 게이트로 강제한다.
+- **분리 원칙 & 영구 게이트:** ES Module(`type="module"`) 없이 `file://` 100% 호환되는 클래식 `<script src="modules/ib-*.js?v=10.6.2">` 순차 로드 + 최하단 부트스트랩 구조를 유지하며, `suite_01` 줄 수 상한 가드와 `node tests/run_active_suites.js` 7 PASS / 0 FAIL을 필수 게이트로 강제한다.

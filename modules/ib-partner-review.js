@@ -2137,9 +2137,9 @@ function formatSeriesTimewarpHeading(timingRaw, scope, idx) {
 function showPartnerSeriesTimewarp(icon, title, sub, isSunrise, durationMs) {
   const tw = $('#pe-series-timewarp');
   if (!tw) return;
-  if ($('#pe-series-tw-icon')) $('#pe-series-tw-icon').textContent = icon || '🌙';
-  if ($('#pe-series-tw-title')) $('#pe-series-tw-title').textContent = title || '';
-  if ($('#pe-series-tw-sub')) $('#pe-series-tw-sub').textContent = sub || '';
+  if ($('#pe-series-tw-capsule')) $('#pe-series-tw-capsule').textContent = (icon || '⏳') + ' 잠시 후';
+  if ($('#pe-series-tw-headline')) $('#pe-series-tw-headline').textContent = title || '';
+  if ($('#pe-series-tw-witty')) $('#pe-series-tw-witty').textContent = sub || '';
   tw.classList.toggle('is-sunrise', !!isSunrise);
   tw.classList.add('show');
   if (PE_SIM_STATE.seriesTwTimer) clearTimeout(PE_SIM_STATE.seriesTwTimer);
@@ -2402,30 +2402,73 @@ function buildPartnerTimewarpMeta(targetItem, prevItem, targetIdx, totalSlots, l
   const shortPt = formatPartnerKoreanTimePoint(targetItem, prevItem, targetIdx);
   const br = (targetItem && (targetItem.selectedBranch || (Array.isArray(targetItem.branches) && targetItem.branches[0]))) || {};
   const msg = (br && br.message) || {};
-  const blob = [String((targetItem && targetItem.timingLabel) || ''), shortPt, String(msg.title || ''), String(msg.body || '').slice(0, 90)].join(' ');
+  const rawTiming = String((targetItem && targetItem.timingLabel) || '').trim();
+  const blob = [rawTiming, shortPt, String(msg.title || ''), String(msg.body || '').slice(0, 90)].join(' ');
 
-  let capsule = '';
-  if (!targetItem || targetItem.isImmediate || targetIdx === 0) {
-    capsule = '신청 직후 · ' + timeKo;
-  } else if (/^D\+\d+$/.test(shortPt)) {
-    capsule = 'DAY ' + shortPt.slice(1) + ' · ' + timeKo;
-  } else if (/^D-\d+$/.test(shortPt) || /분\s*전|시간\s*전|당일/.test(shortPt)) {
-    capsule = shortPt + ' · ' + timeKo;
-  } else if (/카톡$/.test(shortPt)) {
-    capsule = '당일 · ' + timeKo;
-  } else {
-    capsule = shortPt + ' · ' + timeKo;
-  }
-
-  let witty = '';
   const hm = parsePartnerTimeHourMin(targetItem);
   const minsOfDay = hm.hh * 60 + hm.mm;
   const curDays = Number((targetItem && (targetItem.cumulativeDays || targetItem.daysAfter)) || 0);
   const prevDays = Number((prevItem && (prevItem.cumulativeDays || prevItem.daysAfter)) || 0);
   const deltaDays = Math.max(0, curDays - prevDays);
-  const mMinAfter = String((targetItem && targetItem.timingLabel) || '').match(/(\d+)\s*분(?!\s*전)/);
+  const mMinAfter = rawTiming.match(/(\d+)\s*분(?!\s*전)/);
   const deltaMins = mMinAfter ? Number(mMinAfter[1]) : ((targetItem && Number(targetItem.minutesAfter)) || 0);
+  const dmDate = (targetItem && targetItem.sendDatetime)
+    ? String(targetItem.sendDatetime).match(/\d{4}-(\d{1,2})-(\d{1,2})/)
+    : null;
+  const datePrefix = dmDate ? (Number(dmDate[1]) + '월 ' + Number(dmDate[2]) + '일') : '';
+  const mMinBefore = blob.match(/(\d{1,2})\s*분\s*전/);
+  const mHrBefore = blob.match(/(\d{1,2})\s*시간\s*전/);
+  const mDMinus = blob.match(/D\s*-\s*(\d{1,2})\b/i);
 
+  let capsule = '';
+  let headline = '';
+  if (!targetItem || targetItem.isImmediate || targetIdx === 0) {
+    capsule = '⏳ 신청 직후';
+    headline = '신청 직후 · ' + timeKo + ' 발송';
+  } else if (mMinBefore || /시작\s*직전|라이브\s*입장/.test(blob)) {
+    const mb = mMinBefore ? Number(mMinBefore[1]) : 5;
+    capsule = '⏳ 시작 ' + mb + '분 전';
+    headline = (datePrefix || ('시작 ' + mb + '분 전')) + ' · ' + timeKo + ' 발송';
+  } else if (mHrBefore) {
+    const hb = Number(mHrBefore[1]);
+    capsule = '⏳ 시작 ' + hb + '시간 전';
+    headline = (datePrefix || ('시작 ' + hb + '시간 전')) + ' · ' + timeKo + ' 발송';
+  } else if (mDMinus || /하루\s*전|전날/.test(blob)) {
+    const dn = mDMinus ? Number(mDMinus[1]) : 1;
+    capsule = dn === 1 ? '⏳ 행사 하루 전' : ('⏳ 행사 ' + dn + '일 전');
+    headline = (datePrefix || (dn === 1 ? '행사 하루 전' : ('행사 ' + dn + '일 전'))) + ' · ' + timeKo + ' 발송';
+  } else if (deltaMins > 0 && deltaMins <= 120) {
+    capsule = '⏳ 잠시 후';
+    headline = deltaMins + '분 뒤 · ' + timeKo + ' 발송';
+  } else if (targetItem.sourceTab === 'admin_tab5_date' && datePrefix) {
+    const curIso = extractPartnerIsoDatePart(targetItem);
+    const prevIso = extractPartnerIsoDatePart(prevItem);
+    if (curIso && prevIso && curIso === prevIso) {
+      capsule = '⏳ 잠시 후';
+    } else if (deltaDays === 1) {
+      capsule = '⏳ 하루가 지나';
+    } else if (deltaDays >= 2) {
+      capsule = '⏳ ' + deltaDays + '일이 지나';
+    } else if (/당일/.test(rawTiming)) {
+      capsule = '⏳ 행사 당일';
+    } else {
+      capsule = '⏳ ' + datePrefix + ' 도래';
+    }
+    headline = datePrefix + ' · ' + timeKo + ' 발송';
+  } else if (/^D\+\d+$/.test(shortPt) || curDays > 0) {
+    const dVal = curDays > 0 ? curDays : Number(shortPt.slice(2)) || 1;
+    if (prevItem && !prevItem.isImmediate && deltaDays === 0 && targetIdx > 0) {
+      capsule = '⏳ 잠시 후';
+    } else {
+      capsule = dVal === 1 ? '⏳ 하루가 지나' : ('⏳ ' + dVal + '일이 지나');
+    }
+    headline = dVal + '일 뒤 · ' + timeKo + ' 발송';
+  } else {
+    capsule = '⏳ 잠시 후';
+    headline = shortPt + ' · ' + timeKo + ' 발송';
+  }
+
+  let witty = '';
   if (!targetItem || targetItem.isImmediate || targetIdx === 0) {
     witty = '☕ 아직 창 안 닫았을 골든타임!';
   } else if (/5분\s*전|10분\s*전|시작\s*직전|입장/.test(blob)) {
@@ -2448,11 +2491,13 @@ function buildPartnerTimewarpMeta(targetItem, prevItem, targetIdx, totalSlots, l
     witty = '☀️ 하룻밤 자고 출근길 카톡 열어볼 시간';
   }
 
-  return { capsule, witty, dateText: dateKo };
+  return { capsule, headline, witty, dateText: dateKo };
 }
 
-function buildCrispPartnerPoint(slot, branch, idx, totalSlots) {
-  const br = branch || (slot && (slot.selectedBranch || (Array.isArray(slot.branches) && slot.branches[0]))) || {};
+function buildCrispPartnerPoint(slot, branch, idx, totalSlots, activeBranchIdx) {
+  const branches = (slot && Array.isArray(slot.branches)) ? slot.branches : [];
+  const hasMultiBranches = branches.length >= 2;
+  const br = branch || (slot && (slot.selectedBranch || branches[0])) || {};
   const tpl = String(br.template_type || 'public_alimtalk');
   const msg = (br && br.message) || {};
   const rawBlob = [
@@ -2465,48 +2510,77 @@ function buildCrispPartnerPoint(slot, branch, idx, totalSlots) {
   const isLast = (Number(totalSlots) || 1) >= 3 && idx >= (Number(totalSlots) || 1) - 1;
 
   if (isImmediate) {
-    return { badge: '⚡ 열기 최고조', tone: 'amber', line: '6.5원으로 접수 안심 + 채널친구 즉시 확보' };
+    return { badge: '🎯 선택 맞춤', tone: 'amber', line: '신청폼에서 직접 고른 답변에 맞춰 나가는 첫 안내' };
   }
-  if (tpl === 'brand_carousel') {
-    const cCount = (Array.isArray(br.carousel_cards) && br.carousel_cards.length) ? br.carousel_cards.length : 3;
-    return { badge: '🎨 카드뉴스', tone: 'indigo', line: '넘겨보는 ' + cCount + '장 스토리로 구매 확신 완성' };
-  }
-  if (/5분\s*전|10분\s*전|시작\s*직전|라이브\s*입장/.test(rawBlob)) {
-    return { badge: '🏃 입장 직결', tone: 'emerald', line: '시작 직전 알림으로 노쇼 즉시 차단' };
-  }
-  if (/D\s*-\s*[123]\b|하루\s*전|전날|리마인드/.test(rawBlob)) {
-    return { badge: '⏰ 노쇼 방지', tone: 'blue', line: '일정 하루 전 안내로 참석률과 기대감 유지' };
-  }
-  if (/마감|종료|마지막|클로징/.test(rawBlob) || isLast) {
-    return { badge: '🔥 마감 클로징', tone: 'rose', line: '망설이던 신청자의 마지막 결심 완성' };
-  }
-  if (tpl === 'free_friendtalk' || tpl === 'brand_m_type') {
-    if (/후기|사례|증거|신뢰|변화/.test(rawBlob)) {
-      return { badge: '🏆 신뢰 증명', tone: 'blue', line: '실제 사례·후기로 구매 확신 한 단계 상승' };
+  if (hasMultiBranches) {
+    const bi = Number(activeBranchIdx) || 0;
+    if (bi > 0) {
+      return { badge: '✋ 스팸 방지', tone: 'emerald', line: '아직 못 본 분만 따로 골라 부담 없이 챙기는 안내' };
     }
-    if (/걱정|불안|고민|망설|초보|궁금/.test(rawBlob)) {
-      return { badge: '💡 불안 해소', tone: 'violet', line: '망설이는 첫 걱정부터 덜어 클릭 유도' };
-    }
-    return { badge: '🎯 맞춤 설득', tone: 'indigo', line: '관심 고객에게 딱 맞는 핵심 가치 전달' };
+    return { badge: '✋ 스팸 방지', tone: 'emerald', line: '눌러본 분과 못 본 분께 필요한 안내만 구분 발송' };
   }
-  return { badge: '📩 핵심 안내', tone: 'blue', line: '놓치기 쉬운 일정을 6.5원 알림톡으로 안내' };
+  if ((tpl === 'public_alimtalk' || tpl === 'custom_alimtalk') && /(?:분\s*전|시간\s*전|시작\s*직전|라이브\s*입장|D\s*-\s*[123]\b|하루\s*전|전날|리마인드|약속|일정|입장)/.test(rawBlob)) {
+    return { badge: '⏰ 노쇼 차단', tone: 'blue', line: '신청자가 잊지 않게 약속 시각 맞춰 챙기는 알림' };
+  }
+  if (tpl === 'brand_carousel' || tpl === 'free_friendtalk' || tpl === 'brand_m_type' || /마감|종료|마지막|클로징|결제|혜택|특전/.test(rawBlob) || isLast) {
+    return { badge: '👌 눈치 응대', tone: 'indigo', line: '이미 결제한 분은 빼고 관심 고객만 자동 챙김' };
+  }
+  return { badge: '⏰ 노쇼 차단', tone: 'blue', line: '신청자가 잊지 않게 약속 시각 맞춰 챙기는 알림' };
 }
 
-function formatPartnerBranchShortLabel(br, bi) {
-  if (!br) return '분기' + (bi + 1);
+function formatFriendlyBranchTabLabel(br, bi) {
+  if (!br) return bi === 0 ? '👆 링크 눌러본 분' : '👀 아직 못 본 분';
   const cond = br.condition || {};
+  const condType = String(cond.type || '').trim().toLowerCase();
   const rules = Array.isArray(cond.rules) ? cond.rules : [];
   const flatKeys = [];
-  rules.forEach(r => {
-    if (!r) return;
+  const flatVals = [];
+  const collectRule = r => {
+    if (!r || typeof r !== 'object') return;
     if (r.key) flatKeys.push(String(r.key));
-    if (Array.isArray(r.rules)) r.rules.forEach(ir => { if (ir && ir.key) flatKeys.push(String(ir.key)); });
-  });
-  if (flatKeys.some(k => /라이브입장|참석/.test(k))) return '참석';
-  if (flatKeys.some(k => /고관심|예약관심/.test(k))) return '관심';
-  if (flatKeys.some(k => /다시보기/.test(k))) return '다시보기';
-  if (cond.type === 'all' && bi > 0) return '미확인';
-  return bi === 0 ? '관심' : '미확인';
+    if (r.field) flatKeys.push(String(r.field));
+    if (r.value !== undefined && r.value !== null && String(r.value).trim()) flatVals.push(String(r.value).trim());
+    if (Array.isArray(r.rules)) r.rules.forEach(collectRule);
+  };
+  rules.forEach(collectRule);
+
+  const optLabel = String(br.option_label || br.branch_label || '').trim();
+  const condDesc = String(br.condition_desc || '').trim();
+  const metaBlob = [optLabel, condDesc].concat(flatKeys, flatVals).join(' ');
+
+  // 1) 신청폼 설문 답변·커스텀 조건 우선 탐지
+  const isSurveyRule = flatKeys.some(k => k.charAt(0) === '@' || /설문|질문|답변|선택지/.test(k));
+  const genericTagRe = /(?:라이브입장|참석|예약|신청|고관심|관심|클릭|열람|링크|다시보기|미확인|미열람|미클릭|미참석|나머지|전체|폴백|결제|기본|visit_intent|hot_lead|interest|click|paid)/i;
+  if (isSurveyRule && (flatVals[0] || optLabel)) {
+    const rawChoice = String(flatVals[0] || optLabel).replace(/^['"]|['"]$/g, '').trim();
+    const trimmed = Array.from(rawChoice).slice(0, 12).join('');
+    if (trimmed) return "🎯 '" + trimmed + "' 고른 분";
+  }
+  if (optLabel && !genericTagRe.test(optLabel)) {
+    const trimmed = Array.from(optLabel.replace(/^['"]|['"]$/g, '').trim()).slice(0, 12).join('');
+    if (trimmed) return "🎯 '" + trimmed + "' 고른 분";
+  }
+
+  // 2) 미확인/미열람/미클릭/기본 폴백 계열
+  if (
+    condType === 'remaining_all' ||
+    (condType === 'all' && bi > 0) ||
+    /(?:미확인|미열람|미클릭|미참석|안\s*본|못\s*본|나머지\s*모두|기본\s*폴백)/.test(metaBlob)
+  ) {
+    return '👀 아직 못 본 분';
+  }
+
+  // 3) 참석/예약/신청 계열 (단, '예약관심'은 클릭/관심 계열로 분류)
+  const hasAttend = flatKeys.some(k => /(?:라이브입장|참석|방문신청|예약완료|예약확정|신청완료|상담신청)/.test(k)) ||
+    (/(?:라이브입장|참석|예약(?!관심)|신청완료|상담신청)/.test(metaBlob) && !/(?:미참석|미예약|불참)/.test(metaBlob));
+  if (hasAttend) return '🙌 참석 선택한 분';
+
+  // 4) 클릭/열람/관심 계열
+  if (/(?:고관심|예약관심|관심|클릭|열람|링크|다시보기|visit_intent|hot_lead|interest|click)/i.test(metaBlob)) {
+    return '👆 링크 눌러본 분';
+  }
+
+  return bi === 0 ? '👆 링크 눌러본 분' : '👀 아직 못 본 분';
 }
 
 let IB_ROAS_ANIM_RAF = 0;
@@ -2695,21 +2769,22 @@ function jumpToTimeMachineScene(targetIdx, opts) {
     return { cursor: clamped, total, skipped: wasAnimating };
   }
 
-  // 1.15초 불투명 프로스티드 블러 + 입체 위트 플립 카드 연출 (850ms 시점 새 말풍선 등장 + 300ms 부드러운 퇴장)
+  // Stage 8: 2.35초 3단계 호흡 (0~350ms 등장 -> 350~1900ms 1.55초 정지 인지 -> 1900~2350ms 0.45초 카톡 도착)
   const tw = $('#pe-series-timewarp');
   const twCard = $('#pe-series-tw-card');
   const twCap = $('#pe-series-tw-capsule');
+  const twHead = $('#pe-series-tw-headline');
   const twWitty = $('#pe-series-tw-witty');
-  const twSub = $('#pe-series-tw-sub');
+  const twBar = $('#pe-series-tw-progress-fill');
   const meta = buildPartnerTimewarpMeta(targetItem, prevItem, clamped, total, live);
 
   if (tw) {
     PE_SIM_STATE.timewarpActive = true;
     PE_SIM_STATE.pendingJumpTarget = clamped;
     if (twCap) twCap.textContent = meta.capsule;
+    if (twHead) twHead.textContent = meta.headline;
     if (twWitty) twWitty.textContent = meta.witty;
-    if (twSub) twSub.textContent = meta.dateText;
-    tw.classList.remove('is-fading');
+    tw.classList.remove('is-fading', 'is-instant-hold');
     tw.classList.add('show');
     tw.setAttribute('aria-hidden', 'false');
     if (twCard) {
@@ -2717,30 +2792,42 @@ function jumpToTimeMachineScene(targetIdx, opts) {
       void twCard.offsetWidth;
       twCard.classList.add('is-flipping');
     }
+    if (twBar) {
+      twBar.classList.remove('is-running');
+      twBar.style.width = '0%';
+      void twBar.offsetWidth;
+      twBar.classList.add('is-running');
+    }
     PE_SIM_STATE.simTypingTimer = setTimeout(() => {
       PE_SIM_STATE.simTypingTimer = null;
       commitScene(true);
       const twAfter = $('#pe-series-timewarp');
       if (twAfter) {
         if ($('#pe-series-tw-capsule')) $('#pe-series-tw-capsule').textContent = meta.capsule;
+        if ($('#pe-series-tw-headline')) $('#pe-series-tw-headline').textContent = meta.headline;
         if ($('#pe-series-tw-witty')) $('#pe-series-tw-witty').textContent = meta.witty;
-        if ($('#pe-series-tw-sub')) $('#pe-series-tw-sub').textContent = meta.dateText;
-        twAfter.classList.add('show');
-        twAfter.classList.add('is-fading');
+        const barAfter = $('#pe-series-tw-progress-fill');
+        if (barAfter) {
+          barAfter.classList.remove('is-running');
+          barAfter.style.width = '100%';
+        }
+        twAfter.classList.add('show', 'is-instant-hold');
         twAfter.setAttribute('aria-hidden', 'false');
+        void twAfter.offsetWidth;
+        twAfter.classList.remove('is-instant-hold');
+        twAfter.classList.add('is-fading');
         PE_SIM_STATE.timewarpFadeTimer = setTimeout(() => {
-          twAfter.classList.remove('show');
-          twAfter.classList.remove('is-fading');
+          twAfter.classList.remove('show', 'is-fading', 'is-instant-hold');
           twAfter.setAttribute('aria-hidden', 'true');
           PE_SIM_STATE.timewarpActive = false;
           PE_SIM_STATE.pendingJumpTarget = -1;
           PE_SIM_STATE.timewarpFadeTimer = null;
-        }, 300);
+        }, 450);
       } else {
         PE_SIM_STATE.timewarpActive = false;
         PE_SIM_STATE.pendingJumpTarget = -1;
       }
-    }, 850);
+    }, 1900);
   } else {
     commitScene(true);
   }
@@ -3047,7 +3134,7 @@ function getV92TrackBadgeLabel(trackType) {
 }
 
 function renderV92UnifiedBodyHtml(rawText, sheetFallbacks, slotObj, selOptText, varMapOpt) {
-  // Stage 5: 시트 변수·알림톡 변수를 파란 점선 박스 없이 실제 카톡과 100% 동일한 일반 텍스트로 치환
+  // Stage 8: 파란 점선 박스·변수 기호 0건 유지 + 신청폼 선택 치환값에만 은은한 카카오 옐로우 형광펜 밑줄 적용
   const rawTpl = String((slotObj && slotObj.fixedBody && !rawText) ? slotObj.fixedBody : (rawText || ''));
   const tpl = (Engine && typeof Engine.normalizeSheetVarTokensInText === 'function')
     ? Engine.normalizeSheetVarTokensInText(rawTpl)
@@ -3056,8 +3143,10 @@ function renderV92UnifiedBodyHtml(rawText, sheetFallbacks, slotObj, selOptText, 
   const vars = Object.assign({}, (slotObj && slotObj.variables) || {}, (varMapOpt && typeof varMapOpt === 'object') ? varMapOpt : {});
   const customerNameRe = /^(?:이름|고객명|성함|신청자명|회원명|고객이름)$/;
   const varRe = /#\{([^}]+)\}/g;
+  const wrapFormHighlight = txt => '<span class="kk-form-choice-hl">' + esc(txt) + '</span>';
   let out = '';
   let lastIdx = 0;
+  let hasHighlighted = false;
   let m;
   while ((m = varRe.exec(tpl)) !== null) {
     if (m.index > lastIdx) out += esc(tpl.slice(lastIdx, m.index));
@@ -3069,16 +3158,33 @@ function renderV92UnifiedBodyHtml(rawText, sheetFallbacks, slotObj, selOptText, 
         ? Engine.normalizeSheetField(vn.slice(1))
         : vn.slice(1).trim().replace(/\.{2,}/g, '.');
       const rawFb = String(selOptText || fbMap[sfKey] || fbMap[vn] || fbMap[vn.slice(1)] || '맞춤 안내').trim();
-      out += esc(Array.from(rawFb).slice(0, 28).join(''));
+      out += wrapFormHighlight(Array.from(rawFb).slice(0, 28).join(''));
+      hasHighlighted = true;
     } else {
       const val = (vars[vn] !== undefined && String(vars[vn]).trim() !== '')
         ? String(vars[vn])
         : (fbMap[vn] ? String(fbMap[vn]) : (selOptText || vn));
-      out += esc(val);
+      const isFormChoice = !!(fbMap[vn] || (selOptText && val === String(selOptText).trim()));
+      if (isFormChoice) {
+        out += wrapFormHighlight(val);
+        hasHighlighted = true;
+      } else {
+        out += esc(val);
+      }
     }
     lastIdx = varRe.lastIndex;
   }
   if (lastIdx < tpl.length) out += esc(tpl.slice(lastIdx));
+  if (!hasHighlighted) {
+    const cleanOpt = String(selOptText || '').trim();
+    if (cleanOpt.length >= 2) {
+      const escOpt = esc(cleanOpt);
+      const pos = out.indexOf(escOpt);
+      if (pos !== -1) {
+        out = out.slice(0, pos) + '<span class="kk-form-choice-hl">' + escOpt + '</span>' + out.slice(pos + escOpt.length);
+      }
+    }
+  }
   return out;
 }
 
@@ -4048,29 +4154,33 @@ function renderPartnerStepSeries(liveCampaign, renderOpts) {
         '<div class="kk-date-capsule" id="kk-date-capsule">' + esc(dateCapsuleText) + '</div>' +
         singleBubbleHtml +
       '</div>' +
-      '<div class="pe-series-timewarp" id="pe-series-timewarp" aria-hidden="true" role="button" tabindex="-1" title="탭하면 바로 건너뜁니다">' +
+      '<div class="pe-series-timewarp" id="pe-series-timewarp" aria-hidden="true" role="button" tabindex="-1" title="화면을 탭하면 바로 넘어갑니다">' +
         '<div class="kk-tw-card" id="pe-series-tw-card">' +
-          '<div class="kk-tw-capsule" id="pe-series-tw-capsule">DAY +1 · 오전 10:00</div>' +
+          '<div class="kk-tw-capsule" id="pe-series-tw-capsule">⏳ 하루가 지나</div>' +
+          '<div class="kk-tw-headline" id="pe-series-tw-headline">1일 뒤 · 오전 10:00 발송</div>' +
           '<div class="kk-tw-witty" id="pe-series-tw-witty">☀️ 하룻밤 자고 출근길 카톡 열어볼 시간</div>' +
-          '<div class="kk-tw-date" id="pe-series-tw-sub"></div>' +
-          '<div class="kk-tw-skip-hint">탭하면 바로 보기</div>' +
+          '<div class="kk-tw-progress-track" aria-hidden="true"><div class="kk-tw-progress-fill" id="pe-series-tw-progress-fill"></div></div>' +
+          '<div class="kk-tw-skip-hint">화면을 탭하면 바로 넘어갑니다 ▸</div>' +
         '</div>' +
       '</div>' +
     '</div>';
 
-  // 2) 3층 초슬림 하단 조종 독 (최상단 3px 분할 진행선 + 1행 단칼 AI 설득 포인트·[✏️ 수정] + 2행 [☰ 4/4 시리즈 ▾]·[💰 예상 수익]·노란 타임머신 알약 + 3행 최하단 다크 CTA)
+  // 2) 3층 초슬림 하단 조종 독 (최상단 3px 분할 진행선 + [다중 분기 시 맞춤 발송 대상 바] + 1행 단칼 AI 포인트·[✏️ 수정] + 2행 [☰ 4/4 시리즈 ▾]·[💰 예상 수익]·노란 타임머신 알약 + 3행 최하단 다크 CTA)
   const segProgressHtml = evaluatedTimeline.map((_, idx) =>
     '<span class="ib-seg-bar-item' + (idx === simCursor ? ' is-active' : (idx < simCursor ? ' is-done' : '')) + '" data-sim-seg-idx="' + idx + '"></span>'
   ).join('');
 
-  const crispPt = buildCrispPartnerPoint(curItem, activeBranch, simCursor, totalSlots);
-  const branchSwitchHtml = hasSlotBranches
-    ? ('<div class="ib-outer-branch-switch" role="tablist" aria-label="조건 분기 전환">' +
-        curBranches.slice(0, 2).map((b, bi) =>
-          '<button type="button" class="ib-outer-branch-btn' + (bi === activeBranchIdx ? ' is-active' : '') + '" data-series-branch-idx="' + bi + '" role="tab" aria-selected="' + (bi === activeBranchIdx ? 'true' : 'false') + '">' +
-            esc(formatPartnerBranchShortLabel(b, bi)) +
-          '</button>'
-        ).join('') +
+  const crispPt = buildCrispPartnerPoint(curItem, activeBranch, simCursor, totalSlots, activeBranchIdx);
+  const branchBarHtml = hasSlotBranches
+    ? ('<div class="ib-dock-branch-bar" id="ib-dock-branch-bar" role="tablist" aria-label="맞춤 발송 대상 전환">' +
+        '<span class="ib-dock-branch-caption">맞춤 발송 대상:</span>' +
+        '<div class="ib-outer-branch-switch">' +
+          curBranches.slice(0, 3).map((b, bi) =>
+            '<button type="button" class="ib-outer-branch-btn' + (bi === activeBranchIdx ? ' is-active' : '') + '" data-series-branch-idx="' + bi + '" role="tab" aria-selected="' + (bi === activeBranchIdx ? 'true' : 'false') + '">' +
+              esc(formatFriendlyBranchTabLabel(b, bi)) +
+            '</button>'
+          ).join('') +
+        '</div>' +
       '</div>')
     : '';
 
@@ -4086,6 +4196,7 @@ function renderPartnerStepSeries(liveCampaign, renderOpts) {
       '<div class="ib-sim-process-bar" id="ib-sim-process-bar" role="progressbar" aria-label="시나리오 진행도" aria-valuemin="1" aria-valuemax="' + totalSlots + '" aria-valuenow="' + (simCursor + 1) + '">' +
         segProgressHtml +
       '</div>' +
+      branchBarHtml +
       '<div class="ib-dock-inner">' +
         '<div class="ib-dock-row-1">' +
           '<div class="ib-dock-crisp-point" id="ib-series-why-line">' +
@@ -4093,7 +4204,6 @@ function renderPartnerStepSeries(liveCampaign, renderOpts) {
             '<span class="ib-crisp-line">' + esc(crispPt.line) + '</span>' +
           '</div>' +
           '<div class="ib-dock-r1-acts">' +
-            branchSwitchHtml +
             '<button type="button" class="ib-dock-edit-chip" id="btn-series-edit-current" data-open-slot-editor="1" data-source-tab="' + esc(curSourceTab) + '" data-slot-index="' + curSlotIndex + '" data-branch-priority="' + curPri + '">✏️ 수정</button>' +
           '</div>' +
         '</div>' +

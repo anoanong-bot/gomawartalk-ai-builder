@@ -1,6 +1,6 @@
-﻿# 고마워톡 AI 캠페인 빌더 — 단일 시각 설계도 (`ARCHITECTURE.md`, SSOT)
+# 고마워톡 AI 캠페인 빌더 — 단일 시각 설계도 (`ARCHITECTURE.md`, SSOT)
 
-> **기준 버전:** `V11.8` (Stage 18 컬러 이모지→라인 SVG `gmtUiIcon` 교체 · Stage 17 4/4 스토리텔링 마감: 하단 비가독 1줄 AI 바 철거 · 카톡방 상단 스카이블루 `[발송 의도 보기]`/`[✏️ 수정]` 유틸리티 줄 · 6종 GPU 가속 SVG 작전 브리핑 카드(`3.6초` RAF 인스타 스토리 홀드 일시정지/탭 스킵/수동 열람) · 시점 문구 SSOT 동기화 · `?v=10.6.4`) | **로컬 미리보기:** `Ctrl+Shift+V`
+> **기준 버전:** `V11.8` (Stage 18 컬러 이모지→라인 SVG `gmtUiIcon` 교체 · Stage 17 4/4 스토리텔링 마감: 하단 비가독 1줄 AI 바 철거 · 카톡방 상단 스카이블루 `[발송 의도 보기]`/`[✏️ 수정]` 유틸리티 줄 · 6종 GPU 가속 SVG 작전 브리핑 카드(`3.6초` RAF 인스타 스토리 홀드 일시정지/탭 스킵/수동 열람) · 시점 문구 SSOT 동기화 · `?v=10.6.5`) | **로컬 미리보기:** `Ctrl+Shift+V`
 > **역할:** 대표님 · Gemini · Antigravity가 **단일 시각 도면** 위에서 시공·검수하는 유일한 현행 설계 기준서(SSOT). (과거 V2.0~V10.5.2 이력은 [`docs/PRD_HISTORY_ARCHIVE.md`](docs/PRD_HISTORY_ARCHIVE.md) 보관)
 
 ## 0. 헌법 — AI 에이전트 4대 시공 판정 게이트 & 비대화 방지 규칙
@@ -285,7 +285,7 @@ sequenceDiagram
 
 | 파일 경로 | 실측 줄 수 | 담당 도면 구역 | 핵심 역할 | 절대 불변 가드 |
 | :--- | :---: | :--- | :--- | :--- |
-| `InterviewBot.html` | **1,079줄** | 도면 2 (진입 셸) | 순수 HTML DOM 마크업 · CSS/5대 모듈 클래식 `<script src="?v=10.6.4">` 로더 셸 · `#ib-home-landing-root` · `✕` 계정 전환 액션 시트 · ROAS 모달 호스트 | **`<= 2,800줄`** · 인라인 `<style>`/`<script>` 0줄 · `file://` 호환 |
+| `InterviewBot.html` | **1,079줄** | 도면 2 (진입 셸) | 순수 HTML DOM 마크업 · CSS/5대 모듈 클래식 `<script src="?v=10.6.5">` 로더 셸 · `#ib-home-landing-root` · `✕` 계정 전환 액션 시트 · ROAS 모달 호스트 | **`<= 2,800줄`** · 인라인 `<style>`/`<script>` 0줄 · `file://` 호환 |
 | `styles/interview-bot.css` | **14,470줄** | 도면 2 (스타일) | 파트너 앱 전체 CSS · 실물 4/4 카톡+상단 스카이블루 `[💡 발송 의도]`/`[✏️ 수정]` 줄 · 6종 SVG 작전 브리핑 카드(`3.6초` 스토리 바/키프레임) · 3단 미니멀 ROAS 모달 | 로컬 상대 `url()` 404 0건 · `LandingBuilder` 간섭 0건 |
 | `styles/ib-home-landing.css` | **602줄** | 도면 2 (앞단 랜딩) | 앞단 소개 랜딩 모바일 퍼스트(`360px~`) 에디토리얼 스타일 · 4종 이미지/GIF 플레이스홀더 슬롯 · 로그인 헤더 계정 전환 · 하단 고정 `[나도 해보기]` CTA 독 | **`<= 700줄`** · 금지어 0건 · 가로 넘침 0px |
 | `modules/ib-core-state.js` | **7,176줄** | 도면 1 · 도면 2 · 도면 3 | `ST` 상태·`45~60s` 제출 타임아웃/중복접수 복원·계정 전환·단일 다크 히어로/네온 가로 바 ROAS 엔진·`buildSlotStrategyBriefingMeta`(6종 SVG 작전 브리핑·SSOT 시점 동기화) | **`<= 9,500줄`** · API 키/금지어 0건 · `window.*` 호환 |
@@ -333,5 +333,5 @@ flowchart LR
   M4 --> M5
 ```
 
-- **분리 원칙 & 영구 게이트:** ES Module(`type="module"`) 없이 `file://` 100% 호환되는 클래식 `<script src="modules/ib-*.js?v=10.6.4">` 순차 로드 + 최하단 부트스트랩 구조를 유지하며, `suite_01` 줄 수 상한 가드와 `node tests/run_active_suites.js` 7 PASS / 0 FAIL을 필수 게이트로 강제한다.
+- **분리 원칙 & 영구 게이트:** ES Module(`type="module"`) 없이 `file://` 100% 호환되는 클래식 `<script src="modules/ib-*.js?v=10.6.5">` 순차 로드 + 최하단 부트스트랩 구조를 유지하며, `suite_01` 줄 수 상한 가드와 `node tests/run_active_suites.js` 7 PASS / 0 FAIL을 필수 게이트로 강제한다.
 

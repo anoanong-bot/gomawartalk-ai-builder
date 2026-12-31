@@ -283,7 +283,7 @@ function buildHomeLandingHtml() {
 
   const inflowCardsHtml = (cfg.inflow.cards || []).map(function (card, idx) {
     const flowHtml = (card.flowChips || []).map(function (stepLabel, stepIdx) {
-      const arrow = stepIdx > 0 ? '<span class="ib-hl-flow-arrow" aria-hidden="true">➔</span>' : '';
+      const arrow = stepIdx > 0 ? '<span class="ib-hl-flow-arrow" aria-hidden="true">' + (typeof gmtUiIcon === 'function' ? gmtUiIcon('arrow-right', 12) : '') + '</span>' : '';
       return arrow + '<span class="ib-hl-flow-chip' + (stepIdx === 2 ? ' is-accent' : '') + '">' + hlEsc(stepLabel) + '</span>';
     }).join('');
     return '' +

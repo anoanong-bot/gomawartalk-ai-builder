@@ -1,6 +1,6 @@
 # 고마워톡 AI 캠페인 빌더 — 단일 시각 설계도 (`ARCHITECTURE.md`, SSOT)
 
-> **기준 버전:** `V12.0` (Stage 20 2/3 홈페이지 클라우드 CMS·GIF 무손실 Drive 업로드 GAS 배관 3종 · `localStorage` 0ms 무깜빡임 SWR 로더 · 이미지/GIF/루프비디오 2단 폴백 렌더러 · `?embed=home_preview` `postMessage` 실시간 미리보기 브리지 · `?v=10.6.7`) | **로컬 미리보기:** `Ctrl+Shift+V`
+> **기준 버전:** `V12.1` (Stage 21 3/3 조종석 최상단 `[홈페이지 작업실]` 물리 분리 모듈 `lb-home-cms.js`/`css` · 5섹션 직관 폼 + 4대 슬롯 `Gemini Nano Banana 3` 3모드 프롬프트 출력기 · GIF 무손실 업로드 · `?embed=home_preview` 실시간 미러 · 금지어 차단 · `navMenu`/`partnerCenter` 보존) | **로컬 미리보기:** `Ctrl+Shift+V`
 > **역할:** 대표님 · Gemini · Antigravity가 **단일 시각 도면** 위에서 시공·검수하는 유일한 현행 설계 기준서(SSOT). (과거 V2.0~V10.5.2 이력은 [`docs/PRD_HISTORY_ARCHIVE.md`](docs/PRD_HISTORY_ARCHIVE.md) 보관)
 
 ## 0. 헌법 — AI 에이전트 4대 시공 판정 게이트 & 비대화 방지 규칙
@@ -23,7 +23,7 @@ flowchart LR
     IB["InterviewBot.html<br/>파트너 앱 HTML 셸"]
     IB_CSS["styles/interview-bot.css<br/>파트너 앱 스타일시트"]
     IB_MOD["modules/ib-*.js (4대 모듈)<br/>코어·허브·인터뷰·리뷰미러"]
-    LB["LandingBuilder.html<br/>대표님 5탭 조종석 + 파트너 실물 미러"]
+    LB["LandingBuilder.html<br/>홈페이지 작업실(lb-home-cms) + 5탭 조종석"]
     PR["Proposal.html<br/>V8.0 포털 링크 리다이렉트"]
     ENG["engines/RagInterviewEngine.js<br/>RAG 상담·동적 연료·5탭 빌더"]
     CAP["engines/ImageCapturer.js<br/>150KB 압축·고정 해상도 캡처·ZIP"]
@@ -135,28 +135,30 @@ flowchart TD
   EDIT <-->|"썸네일·1000px 랜딩 실물 동기화"| MIRROR
 ```
 
-### 2-B. [도면 2-B] 대표님 5탭 조종석 & Gemini 시나리오 HITL 흐름도 (`LandingBuilder.html`)
+### 2-B. [도면 2-B] 대표님 조종석 (`[홈페이지 작업실]` + `5대 탭 작업실`) & Gemini HITL 흐름도 (`LandingBuilder.html`)
 ```mermaid
 flowchart LR
+  HCMS["[홈페이지 작업실] lb-home-cms.js/css<br/>5섹션 폼 · Nano Banana 3 4x3 프롬프트<br/>GIF 무손실 업로드 · ?embed=home_preview 미러"]
   IN["Drive CampaignMaster JSON<br/>관제탑 로드"]
-  WS["어드민 5탭 작업실<br/>탭 1~3 랜딩·신청폼<br/>탭 4 간격발송 · 탭 5 날짜발송"]
+  WS["[고마워톡 5대 탭 작업실]<br/>탭 1~3 랜딩·신청폼 · 탭 4 간격 · 탭 5 날짜"]
+  HCMS -->|"save_home_landing_config / upload_home_landing_media"| FIN
   IN --> WS
   subgraph HITL["HITL 두뇌 루프 (유료 API 0원)"]
     BR["좌측 Gemini 마스터 명령어 콘솔<br/>[브리핑 복사]"]
-    GM["우측 Gemini 채팅창<br/>gomawartalk-ai-director<br/>최고 지능 시나리오 설계 + 이미지 생성"]
+    GM["우측 Gemini 채팅창<br/>gomawartalk-ai-director"]
     AP["[명령어 적용 (mode: full)]<br/>gmt-hitl-v5.2 자동 반영"]
     BR --> GM --> AP
   end
   WS <--> HITL
   subgraph T45["탭 4·5 어드민 1:1 2단 UX (목록 · 카톡 흐름 · 공용 편집 모달)"]
-    M1["① 시나리오 목록 & 카톡 흐름 보기<br/>슬림 목록 + 1줄 AI 설계 의도 · 가로 스토리보드 · 합산 15개 상한"]
-    M2["② 단일 공용 상세 편집 모달<br/>◀ 1 / N ▶ 연속 이동 · 연보라 변수칸/미니복사(✓ 복사됨) · 기본접힘 아코디언"]
-    M3["③ 실물 폰 미리보기 & 파노라마<br/>알림톡(FOR YOU/채널추가) · (광고) 친구톡/캐러셀(수신거부) · 파노라마 N분할"]
+    M1["① 시나리오 목록 & 카톡 흐름 (합산 15개 상한)"]
+    M2["② 단일 공용 상세 편집 모달 (◀ 1/N ▶ · 연보라 변수칸)"]
+    M3["③ 실물 폰 미리보기 & 캐러셀 파노라마 N분할"]
   end
   WS --> T45
-  subgraph OUT["마감 · 납품"]
-    ZIP["ImageCapturer.js<br/>규격 이미지 / ZIP 추출"]
-    FIN["save_cockpit_final<br/>세팅완료 · 파트너 미러 동기화"]
+  subgraph OUT["마감 · 납품 · 라이브 반영"]
+    ZIP["ImageCapturer.js · ZIP 추출"]
+    FIN["save_cockpit_final / save_home_landing_config"]
   end
   T45 --> ZIP
   T45 --> FIN
@@ -178,7 +180,6 @@ erDiagram
     datetime first_visit_at "최초방문일시"
     datetime last_active_at "최근활동일시"
   }
-
   ACTIVE_WORK_QUEUE {
     string file_id_in_meta PK "_SYS_META 내부 fileId"
     string kakao_id_in_meta FK "_SYS_META 내부 kakaoId"
@@ -193,7 +194,6 @@ erDiagram
     boolean detail_and_done "상세보기(J) · 완료체크(K→이력이동)"
     string sys_meta_hidden "13열 숨김 _SYS_META JSON (완료행 hideRows)"
   }
-
   DRIVE_CAMPAIGN_JSON {
     string file_id PK "Drive 파일ID (파트너접수함 .json · 홈CMS gmt_home_landing_config.json)"
     string client_draft_id UK "멱등 키 (중복 제출·사진 병합 기준)"
@@ -203,7 +203,6 @@ erDiagram
     json admin_5tabs "고마워톡 어드민 5탭 1:1 데이터"
     json must_use_4slots "brand_logo/hero_cover/field_case/profile_photo · gmt_home_media(GIF)"
   }
-
   BROWSER_LOCAL_CACHE {
     string acct_scope PK "계정스코프 (kakaoId 또는 phoneDigits)"
     json gmt_hub_drafts "gmt_hub_drafts_acctScope (설계 초안)"
@@ -212,7 +211,6 @@ erDiagram
     json gmt_home_landing_cache "gmt_home_landing_cache_v1 (0ms SWR 홈랜딩 캐시)"
     number sort_ts_ms "createdAtMs/updatedAtMs 최신순 정렬키"
   }
-
   MEMBER_LEDGER ||--o{ ACTIVE_WORK_QUEUE : "kakao_id / phone 기준 1:N"
   MEMBER_LEDGER ||--o{ DRIVE_CAMPAIGN_JSON : "latest_file_id 및 drafts_json"
   ACTIVE_WORK_QUEUE ||--|| DRIVE_CAMPAIGN_JSON : "_SYS_META.fileId 1:1 원본"
@@ -233,7 +231,6 @@ sequenceDiagram
   participant Drive as Drive JSON
   participant GChat as 모바일 구글챗(1줄)
   actor Admin as 대표님(조종석/시트)
-
   Note over User,GChat: ① 최초 로그인 (관제탑 행 추가 0건 · 원장 전용 기록)
   User->>IB: 카카오 로그인 (#auth-gate)
   IB->>GAS: doPost verifyUserAndQuota
@@ -282,7 +279,7 @@ sequenceDiagram
 > **구글챗 알림 포맷 규격:** `sanitizeSingleLineGChatMessage_`로 줄바꿈 0건 · URL 0건의 순수 1줄을 강제하며 `claimGChatAlertOnce_`(ScriptProperties `GMT_V1052_GCHAT_DEDUP`)로 중복 발송을 차단한다.
 
 ## 5. [도면 5 & 매핑표] 코드 파일별 역할 · 실측 줄 수 · 모듈 분리 완료 구조 & 비대화 방지 예산
-### 5-1. 현행 핵심 코드 파일 실측 현황 (`V12.0`)
+### 5-1. 현행 핵심 코드 파일 실측 현황 (`V12.1`)
 
 | 파일 경로 | 실측 줄 수 | 담당 도면 구역 | 핵심 역할 | 절대 불변 가드 |
 | :--- | :---: | :--- | :--- | :--- |
@@ -295,7 +292,9 @@ sequenceDiagram
 | `modules/ib-interview-v105.js` | **5,967줄** | 도면 2 · 도면 4 | 4대 진입점·1단계 단일 통합 가격 블록(8칩↔입력 양방향 동기화)+듀오톤 `상시/1회` 2택 칩·5단계 260KB 이미지 리사이즈·`45~60s` 멱등 제출/중복접수 복원 | **`<= 9,500줄`** · 0-LLM 제출 · `clientDraftId` 멱등성 |
 | `modules/ib-partner-review.js` | **9,075줄** | 도면 2 · 도면 4 | `#stage-self-edit` 실물 미러·4/4 카톡 상단 유틸리티 줄·하단 독 듀오톤 `lock`/`list-menu`·`3.6초` RAF 인스타 스토리 타임워프·UI 크롬 이모지 0건·네온 바 ROAS | **`<= 9,500줄`** · 모든 모듈 로드 후 최하단 부트스트랩 |
 | `engines/RagInterviewEngine.js` | **18,495줄** | 도면 1 · 도면 2 · 도면 3 | RAG 상담·동적 연료·5탭 빌더·15개 시리즈 하드 캡·객단가 파서(`parseActualTicketPriceKrw`)·`inferCampaignRecurrenceMode`(상시=간격발송 / 1회=D-3·D-1·직전 날짜발송) | `window.*` 전역 노출 유지 · 금지어 0건 · 쿼리 `?v=10.5.5` |
-| `LandingBuilder.html` | **19,583줄** | 도면 1 · 도면 2-B · 도면 2(미러) | 대표님 어드민 5탭 조종석(`V10.7` 브리핑·v8.0 친구톡/파노라마 복사·접힘 1줄 가이드) · 탭 4·5 1:1 2단 UX · 1,000px 랜딩 · `?embed=partner_preview` | 탭 2 `1,000px`(`888px` 본문/최소 `36px` 폰트) · 금지어 0건 · API 키 0건 |
+| `LandingBuilder.html` | **19,595줄** | 도면 1 · 도면 2-B · 도면 2(미러) | 최상단 `[홈페이지 작업실]` 스위처+마운트 로더 · 어드민 5탭 조종석(`V10.7` 브리핑·v8.0 친구톡/파노라마)·1,000px 랜딩·`?embed=partner_preview` | 탭 2 `1,000px`(`888px` 본문/최소 `36px` 폰트) · 금지어/API 키 0건 |
+| `modules/lb-home-cms.js` | **1,035줄** | 도면 1 · 도면 2-B | 조종석 `[홈페이지 작업실]` 5섹션 직관 폼 · 4슬롯 `Gemini Nano Banana 3` 3모드 프롬프트 생성기 · GIF 무손실/정지 1,400px 업로드 · `?embed=home_preview` 실시간 미러 · 금지어 차단 · `navMenu`/`partnerCenter` 보존 | **`<= 1,100줄`** · 금지어/이모지 0건 · `file://` 호환 |
+| `styles/lb-home-cms.css` | **249줄** | 도면 2-B (홈CMS) | 조종석 `[홈페이지 작업실]` 상단 툴바 · 좌측 5섹션 카드·프롬프트/드롭존 · 우측 모바일(`375px`)/PC 와이드 실시간 미리보기 분할 레이아웃 스타일 | **`<= 550줄`** · 기존 5탭·`partner_preview` 무간섭 |
 | `Backend_Proxy.gs` | **14,107줄** | 도면 1 · 도면 3 · 도면 4 | GAS 웹앱 라우터(`doGet`/`doPost`) · 카카오 인증 · Gemini 프록시 · 2탭 시트 · 드라이브 · 1줄 챗 · 홈CMS 3종(`get/save_home_landing_config`, `upload_home_landing_media` GIF 무손실) | **백틱(`` ` ``) 0건** · `models/gemini-3.8-flash`(+404 폴백) · 성함 단독매칭 금지 |
 | `Sheet_ControlTower_Magnifier.gs` | **2,866줄** | 도면 1 · 도면 3 · 도면 4 | 시트 메뉴(`🧹 작업중만 보기` / `👁️ 전체 보기`) · 740×660 돋보기 모달 · `onMagnifierSheetEdit` | **백틱(`` ` ``) 0건** · `MAG_`/`mag` 접두사 충돌 방지 · 단독 프로젝트 호환 |
 | `engines/ImageCapturer.js` | **816줄** | 도면 1 · 도면 2(5단계) | 장당 150KB 이미지 압축 · 해상도 고정(`1400/2x`) 캡처 · 전체 ZIP 패키징 | 타 프로젝트 재활용 범용 엔진 유지 |

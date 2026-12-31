@@ -1790,6 +1790,7 @@ body.embed-partner-preview #btn-open-ai-pitch-room,body.embed-partner-preview #l
 .a5-pro-guide-step{padding:10px 12px;border-radius:10px;background:#FFFFFF;border:1px solid #E2E8F0;margin-bottom:8px;display:flex;flex-direction:column;gap:6px}
 .a5-pro-guide-step-h{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;font-weight:900;color:#1E1B4B}
 </style>
+<link rel="stylesheet" href="styles/lb-home-cms.css?v=12.1">
 </head>
 <body>
 
@@ -1802,6 +1803,7 @@ body.embed-partner-preview #btn-open-ai-pitch-room,body.embed-partner-preview #l
       </div>
       <button type="button" class="side-toggle-btn" id="btn-toggle-sidebar" data-act="toggle-sidebar" aria-expanded="true" title="좌측 패널 접기/펼치기 (Ctrl + \)">◀ 패널 접기</button>
       <div class="menus">
+        <button type="button" class="menu-btn menu-btn-home-cms" id="menu-home-cms" data-menu="home-cms"><span class="hcms-ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5" fill="currentColor" fill-opacity="0.14"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M9.5 21v-6h5v6"/></svg></span> 홈페이지 작업실</button>
         <button class="menu-btn on" id="menu-admin" data-menu="admin">📋 고마워톡 5대 탭 작업실</button>
         <button class="menu-btn" id="menu-webzine" data-menu="webzine">✨ 모바일 웹진 스튜디오</button>
         <button class="menu-btn" id="menu-billing" data-menu="billing">⚡ AI 토큰·과금 관제 <span class="ct-nav-pill" id="ct-nav-pill">₩0</span></button>
@@ -1886,6 +1888,9 @@ body.embed-partner-preview #btn-open-ai-pitch-room,body.embed-partner-preview #l
 
 <!-- ═════════ 메인 ═════════ -->
 <main id="main">
+
+<!-- ########## 대메뉴 0: 고마워톡 홈페이지 작업실 (V12.1) ########## -->
+<section id="ws-home-cms" hidden><div id="lb-home-cms-workspace"></div></section>
 
 <!-- ########## 대메뉴 1: 고마워톡 5대 탭 작업실 ########## -->
 <section id="ws-admin">
@@ -10582,17 +10587,22 @@ function switchTab(id, opts) {
 }
 function switchMenu(m) {
   if (S) syncFromDom();
+  const isHomeCms = m === 'home-cms';
   const isAdmin = m === 'admin';
   const isWebzine = m === 'webzine';
   const isBilling = m === 'billing';
+  if ($('#menu-home-cms')) $('#menu-home-cms').classList.toggle('on', isHomeCms);
   $('#menu-admin').classList.toggle('on', isAdmin);
   $('#menu-webzine').classList.toggle('on', isWebzine);
   if ($('#menu-billing')) $('#menu-billing').classList.toggle('on', isBilling);
+  if ($('#ws-home-cms')) $('#ws-home-cms').hidden = !isHomeCms;
   $('#ws-admin').hidden = !isAdmin;
   $('#ws-webzine').hidden = !isWebzine;
   if ($('#ws-billing')) $('#ws-billing').hidden = !isBilling;
+  document.body.classList.toggle('ws-home-cms', isHomeCms);
   document.body.classList.toggle('ws-webzine', isWebzine);
   document.body.classList.toggle('ws-billing', isBilling);
+  if (window.LBHomeCms) { if (isHomeCms) window.LBHomeCms.activate(); else window.LBHomeCms.deactivate(); }
   if (isBilling) {
     renderBillingDashboard();
     refreshBillingStats(true);
@@ -19579,5 +19589,6 @@ function init() {
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 </script>
+<script src="modules/lb-home-cms.js?v=12.1"></script>
 </body>
 </html>

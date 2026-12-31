@@ -6821,39 +6821,39 @@ function buildSlotBriefingSvgHtml(sceneKey, dBadgeText) {
     return (
       '<svg class="ib-svg-scene ib-svg-scene--instant" viewBox="0 0 260 112" fill="none" aria-hidden="true">' +
         '<defs>' +
-          '<linearGradient id="ib-im-card" x1="16" y1="14" x2="104" y2="98" gradientUnits="userSpaceOnUse"><stop stop-color="#273652"/><stop offset="1" stop-color="#131D33"/></linearGradient>' +
-          '<linearGradient id="ib-im-beam" x1="102" y1="56" x2="156" y2="56" gradientUnits="userSpaceOnUse"><stop stop-color="#FEE500"/><stop offset="1" stop-color="#38BDF8"/></linearGradient>' +
-          '<linearGradient id="ib-im-bubble" x1="158" y1="16" x2="244" y2="96" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFDF0"/><stop offset="1" stop-color="#E2E8F0"/></linearGradient>' +
-          '<radialGradient id="ib-im-glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(202 56) scale(56 44)"><stop stop-color="#FEE500" stop-opacity="0.28"/><stop offset="1" stop-color="#FEE500" stop-opacity="0"/></radialGradient>' +
+          '<linearGradient id="ib-im-card" x1="16" y1="14" x2="104" y2="98" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#EFF6FF"/></linearGradient>' +
+          '<linearGradient id="ib-im-beam" x1="102" y1="56" x2="156" y2="56" gradientUnits="userSpaceOnUse"><stop stop-color="#2563EB"/><stop offset="1" stop-color="#0EA5E9"/></linearGradient>' +
+          '<linearGradient id="ib-im-bubble" x1="158" y1="16" x2="244" y2="96" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#FEFCE8"/></linearGradient>' +
+          '<radialGradient id="ib-im-glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(202 56) scale(56 44)"><stop stop-color="#FACC15" stop-opacity="0.28"/><stop offset="1" stop-color="#FACC15" stop-opacity="0"/></radialGradient>' +
         '</defs>' +
         '<ellipse cx="202" cy="56" rx="56" ry="44" fill="url(#ib-im-glow)"/>' +
         '<g class="ib-svg-float">' +
-          '<rect x="16" y="14" width="84" height="84" rx="15" fill="url(#ib-im-card)" stroke="#475569" stroke-opacity="0.55" stroke-width="1.3"/>' +
-          '<rect x="24" y="23" width="68" height="15" rx="6" fill="#0F172A" fill-opacity="0.72"/>' +
-          '<circle cx="33" cy="30.5" r="3.5" fill="#334155"/>' +
-          '<rect x="42" y="28.5" width="34" height="4" rx="2" fill="#475569"/>' +
-          '<rect class="ib-svg-pulse" x="24" y="45" width="68" height="22" rx="8" fill="#FEE500" fill-opacity="0.2" stroke="#FEE500" stroke-width="1.6"/>' +
-          '<circle cx="35" cy="56" r="6" fill="#FEE500"/>' +
-          '<path class="ib-svg-check" d="M32.4 56L34.4 58.1L37.9 54" stroke="#0F172A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
-          '<rect x="46" y="53.5" width="38" height="5" rx="2.5" fill="#FEF08A"/>' +
-          '<rect x="24" y="74" width="68" height="15" rx="6" fill="#0F172A" fill-opacity="0.72"/>' +
-          '<circle cx="33" cy="81.5" r="3.5" fill="#334155"/>' +
-          '<rect x="42" y="79.5" width="40" height="4" rx="2" fill="#475569"/>' +
+          '<rect x="16" y="14" width="84" height="84" rx="15" fill="url(#ib-im-card)" stroke="#CBD5E1" stroke-width="1.5"/>' +
+          '<rect x="24" y="23" width="68" height="15" rx="6" fill="#F1F5F9"/>' +
+          '<circle cx="33" cy="30.5" r="3.5" fill="#94A3B8"/>' +
+          '<rect x="42" y="28.5" width="34" height="4" rx="2" fill="#CBD5E1"/>' +
+          '<rect class="ib-svg-pulse" x="24" y="45" width="68" height="22" rx="8" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.6"/>' +
+          '<circle cx="35" cy="56" r="6" fill="#2563EB"/>' +
+          '<path class="ib-svg-check" d="M32.4 56L34.4 58.1L37.9 54" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '<rect x="46" y="53.5" width="38" height="5" rx="2.5" fill="#1D4ED8"/>' +
+          '<rect x="24" y="74" width="68" height="15" rx="6" fill="#F1F5F9"/>' +
+          '<circle cx="33" cy="81.5" r="3.5" fill="#94A3B8"/>' +
+          '<rect x="42" y="79.5" width="40" height="4" rx="2" fill="#CBD5E1"/>' +
         '</g>' +
-        '<path d="M102 56C118 56 122 39 138 43C144 44.5 148 48 154 50" stroke="#38BDF8" stroke-opacity="0.24" stroke-width="6" stroke-linecap="round"/>' +
+        '<path d="M102 56C118 56 122 39 138 43C144 44.5 148 48 154 50" stroke="#93C5FD" stroke-opacity="0.5" stroke-width="6" stroke-linecap="round"/>' +
         '<path class="ib-svg-beam" d="M102 56C118 56 122 39 138 43C144 44.5 148 48 154 50" stroke="url(#ib-im-beam)" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="9 6"/>' +
-        '<circle class="ib-svg-pulse" cx="151" cy="49" r="3.5" fill="#FEE500"/>' +
+        '<circle class="ib-svg-pulse" cx="151" cy="49" r="3.5" fill="#2563EB"/>' +
         '<g class="ib-svg-spring">' +
-          '<path d="M168 18H232C240.8 18 248 25.2 248 34V74C248 82.8 240.8 90 232 90H174L157 98L161 81C158.4 78.6 157 75.4 157 72V34C157 25.2 161.2 18 168 18Z" fill="url(#ib-im-bubble)" stroke="#FEE500" stroke-opacity="0.7" stroke-width="1.4"/>' +
+          '<path d="M168 18H232C240.8 18 248 25.2 248 34V74C248 82.8 240.8 90 232 90H174L157 98L161 81C158.4 78.6 157 75.4 157 72V34C157 25.2 161.2 18 168 18Z" fill="url(#ib-im-bubble)" stroke="#EAB308" stroke-width="1.6"/>' +
           '<path d="M168 18H232C240.8 18 248 25.2 248 34V37H157V34C157 25.2 161.2 18 168 18Z" fill="#FEE500"/>' +
           '<circle cx="171" cy="28" r="4.5" fill="#1E293B"/>' +
-          '<rect x="181" y="25.5" width="38" height="5" rx="2.5" fill="#1E293B" fill-opacity="0.78"/>' +
-          '<rect x="168" y="47" width="68" height="14" rx="5" fill="#FEE500" fill-opacity="0.48"/>' +
-          '<rect x="174" y="51.5" width="48" height="5" rx="2.5" fill="#0F172A" fill-opacity="0.82"/>' +
-          '<rect x="168" y="67" width="56" height="12" rx="5" fill="#38BDF8" fill-opacity="0.22"/>' +
-          '<rect x="174" y="71" width="38" height="4" rx="2" fill="#0284C7"/>' +
+          '<rect x="181" y="25.5" width="38" height="5" rx="2.5" fill="#1E293B" fill-opacity="0.82"/>' +
+          '<rect x="168" y="47" width="68" height="14" rx="5" fill="#FEF08A"/>' +
+          '<rect x="174" y="51.5" width="48" height="5" rx="2.5" fill="#1E293B"/>' +
+          '<rect x="168" y="67" width="56" height="12" rx="5" fill="#DBEAFE"/>' +
+          '<rect x="174" y="71" width="38" height="4" rx="2" fill="#1D4ED8"/>' +
         '</g>' +
-        '<path class="ib-svg-sparkle-rise" d="M242 12L244 16.5L248.5 18.5L244 20.5L242 25L240 20.5L235.5 18.5L240 16.5Z" fill="#FEE500"/>' +
+        '<path class="ib-svg-sparkle-rise" d="M242 12L244 16.5L248.5 18.5L244 20.5L242 25L240 20.5L235.5 18.5L240 16.5Z" fill="#F59E0B"/>' +
       '</svg>'
     );
   }
@@ -6861,38 +6861,38 @@ function buildSlotBriefingSvgHtml(sceneKey, dBadgeText) {
     return (
       '<svg class="ib-svg-scene ib-svg-scene--branch" viewBox="0 0 260 112" fill="none" aria-hidden="true">' +
         '<defs>' +
-          '<linearGradient id="ib-sb-top" x1="88" y1="56" x2="152" y2="30" gradientUnits="userSpaceOnUse"><stop stop-color="#38BDF8"/><stop offset="1" stop-color="#34D399"/></linearGradient>' +
-          '<linearGradient id="ib-sb-bot" x1="88" y1="56" x2="152" y2="82" gradientUnits="userSpaceOnUse"><stop stop-color="#F59E0B"/><stop offset="1" stop-color="#FEE500"/></linearGradient>' +
-          '<linearGradient id="ib-sb-vip" x1="152" y1="10" x2="246" y2="52" gradientUnits="userSpaceOnUse"><stop stop-color="#065F46" stop-opacity="0.92"/><stop offset="1" stop-color="#0C4A6E" stop-opacity="0.88"/></linearGradient>' +
-          '<linearGradient id="ib-sb-sum" x1="152" y1="60" x2="246" y2="102" gradientUnits="userSpaceOnUse"><stop stop-color="#78350F" stop-opacity="0.86"/><stop offset="1" stop-color="#451A03" stop-opacity="0.88"/></linearGradient>' +
-          '<linearGradient id="ib-sb-prism" x1="78" y1="40" x2="108" y2="72" gradientUnits="userSpaceOnUse"><stop stop-color="#7DD3FC"/><stop offset="1" stop-color="#38BDF8" stop-opacity="0.25"/></linearGradient>' +
+          '<linearGradient id="ib-sb-top" x1="88" y1="56" x2="152" y2="30" gradientUnits="userSpaceOnUse"><stop stop-color="#2563EB"/><stop offset="1" stop-color="#059669"/></linearGradient>' +
+          '<linearGradient id="ib-sb-bot" x1="88" y1="56" x2="152" y2="82" gradientUnits="userSpaceOnUse"><stop stop-color="#D97706"/><stop offset="1" stop-color="#F59E0B"/></linearGradient>' +
+          '<linearGradient id="ib-sb-vip" x1="152" y1="10" x2="246" y2="52" gradientUnits="userSpaceOnUse"><stop stop-color="#ECFDF5"/><stop offset="1" stop-color="#D1FAE5"/></linearGradient>' +
+          '<linearGradient id="ib-sb-sum" x1="152" y1="60" x2="246" y2="102" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFBEB"/><stop offset="1" stop-color="#FEF3C7"/></linearGradient>' +
+          '<linearGradient id="ib-sb-prism" x1="78" y1="40" x2="108" y2="72" gradientUnits="userSpaceOnUse"><stop stop-color="#3B82F6"/><stop offset="1" stop-color="#1D4ED8"/></linearGradient>' +
         '</defs>' +
-        '<circle class="ib-svg-ripple" cx="38" cy="56" r="24" stroke="#38BDF8" stroke-opacity="0.45" stroke-width="1.6"/>' +
-        '<circle class="ib-svg-ripple is-delay" cx="38" cy="56" r="16" fill="#38BDF8" fill-opacity="0.14" stroke="#7DD3FC" stroke-opacity="0.7" stroke-width="1.5"/>' +
-        '<circle cx="38" cy="56" r="8.5" fill="#38BDF8"/>' +
+        '<circle class="ib-svg-ripple" cx="38" cy="56" r="24" stroke="#60A5FA" stroke-opacity="0.55" stroke-width="1.6"/>' +
+        '<circle class="ib-svg-ripple is-delay" cx="38" cy="56" r="16" fill="#DBEAFE" stroke="#3B82F6" stroke-width="1.5"/>' +
+        '<circle cx="38" cy="56" r="8.5" fill="#2563EB"/>' +
         '<circle cx="38" cy="56" r="3.6" fill="#FFFFFF"/>' +
-        '<path class="ib-svg-beam" d="M48 56H77" stroke="#7DD3FC" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="6 5"/>' +
+        '<path class="ib-svg-beam" d="M48 56H77" stroke="#2563EB" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="6 5"/>' +
         '<g class="ib-svg-float">' +
-          '<polygon points="93,40 108,56 93,72 78,56" fill="url(#ib-sb-prism)" stroke="#BAE6FD" stroke-width="1.5"/>' +
-          '<polygon points="93,46 102,56 93,66 84,56" fill="#FFFFFF" fill-opacity="0.32"/>' +
+          '<polygon points="93,40 108,56 93,72 78,56" fill="url(#ib-sb-prism)" stroke="#1E40AF" stroke-width="1.5"/>' +
+          '<polygon points="93,46 102,56 93,66 84,56" fill="#FFFFFF" fill-opacity="0.38"/>' +
         '</g>' +
         '<path class="ib-svg-beam" d="M107 52C122 50 125 30 148 30" stroke="url(#ib-sb-top)" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="8 6"/>' +
         '<path class="ib-svg-beam is-delay" d="M107 60C122 62 125 82 148 82" stroke="url(#ib-sb-bot)" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="8 6"/>' +
         '<g class="ib-svg-spring">' +
-          '<rect x="152" y="10" width="94" height="42" rx="13" fill="url(#ib-sb-vip)" stroke="#34D399" stroke-width="1.5"/>' +
-          '<rect x="163" y="21" width="22" height="20" rx="6" fill="#34D399" fill-opacity="0.28" stroke="#6EE7B7" stroke-width="1.4"/>' +
-          '<path d="M174 21V41M163 30H185" stroke="#6EE7B7" stroke-width="1.5"/>' +
-          '<path d="M174 21C170 17 166 18 168 21M174 21C178 17 182 18 180 21" stroke="#A7F3D0" stroke-width="1.4" stroke-linecap="round"/>' +
-          '<rect x="193" y="22" width="42" height="6" rx="3" fill="#A7F3D0"/>' +
-          '<rect x="193" y="33" width="28" height="4.5" rx="2.2" fill="#38BDF8" fill-opacity="0.75"/>' +
-          '<path class="ib-svg-sparkle-rise" d="M239 14L240.6 17.6L244.2 19.2L240.6 20.8L239 24.4L237.4 20.8L233.8 19.2L237.4 17.6Z" fill="#6EE7B7"/>' +
+          '<rect x="152" y="10" width="94" height="42" rx="13" fill="url(#ib-sb-vip)" stroke="#10B981" stroke-width="1.6"/>' +
+          '<rect x="163" y="21" width="22" height="20" rx="6" fill="#10B981" fill-opacity="0.22" stroke="#059669" stroke-width="1.5"/>' +
+          '<path d="M174 21V41M163 30H185" stroke="#047857" stroke-width="1.6"/>' +
+          '<path d="M174 21C170 17 166 18 168 21M174 21C178 17 182 18 180 21" stroke="#059669" stroke-width="1.5" stroke-linecap="round"/>' +
+          '<rect x="193" y="22" width="42" height="6" rx="3" fill="#065F46"/>' +
+          '<rect x="193" y="33" width="28" height="4.5" rx="2.2" fill="#059669" fill-opacity="0.72"/>' +
+          '<path class="ib-svg-sparkle-rise" d="M239 14L240.6 17.6L244.2 19.2L240.6 20.8L239 24.4L237.4 20.8L233.8 19.2L237.4 17.6Z" fill="#059669"/>' +
         '</g>' +
         '<g class="ib-svg-spring is-delay">' +
-          '<path d="M164 62H234C240.6 62 246 67.4 246 74V88C246 94.6 240.6 100 234 100H164L153 105L156 94C153.5 92 152 89.2 152 86V74C152 67.4 157.4 62 164 62Z" fill="url(#ib-sb-sum)" stroke="#FBBF24" stroke-width="1.5"/>' +
-          '<circle cx="169" cy="81" r="7.5" fill="#FBBF24" fill-opacity="0.28" stroke="#FDE68A" stroke-width="1.4"/>' +
-          '<circle cx="169" cy="81" r="2.8" fill="#FEE500"/>' +
-          '<rect x="184" y="74" width="48" height="5.5" rx="2.8" fill="#FDE68A"/>' +
-          '<rect x="184" y="84" width="33" height="4.5" rx="2.2" fill="#F59E0B" fill-opacity="0.8"/>' +
+          '<path d="M164 62H234C240.6 62 246 67.4 246 74V88C246 94.6 240.6 100 234 100H164L153 105L156 94C153.5 92 152 89.2 152 86V74C152 67.4 157.4 62 164 62Z" fill="url(#ib-sb-sum)" stroke="#F59E0B" stroke-width="1.6"/>' +
+          '<circle cx="169" cy="81" r="7.5" fill="#FDE68A" stroke="#D97706" stroke-width="1.5"/>' +
+          '<circle cx="169" cy="81" r="2.8" fill="#B45309"/>' +
+          '<rect x="184" y="74" width="48" height="5.5" rx="2.8" fill="#92400E"/>' +
+          '<rect x="184" y="84" width="33" height="4.5" rx="2.2" fill="#D97706" fill-opacity="0.78"/>' +
         '</g>' +
       '</svg>'
     );
@@ -6910,19 +6910,19 @@ function buildSlotBriefingSvgHtml(sceneKey, dBadgeText) {
     return (
       '<svg class="ib-svg-scene ib-svg-scene--trust" viewBox="0 0 260 112" fill="none" aria-hidden="true">' +
         '<defs>' +
-          '<linearGradient id="ib-tp-doubt" x1="16" y1="26" x2="78" y2="88" gradientUnits="userSpaceOnUse"><stop stop-color="#334155"/><stop offset="1" stop-color="#1E293B"/></linearGradient>' +
-          '<linearGradient id="ib-tp-gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#FEF08A"/><stop offset="0.55" stop-color="#FBBF24"/><stop offset="1" stop-color="#D97706"/></linearGradient>' +
-          '<linearGradient id="ib-tp-badge" x1="158" y1="58" x2="196" y2="96" gradientUnits="userSpaceOnUse"><stop stop-color="#34D399"/><stop offset="1" stop-color="#059669"/></linearGradient>' +
-          '<radialGradient id="ib-tp-glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(178 56) scale(76 48)"><stop stop-color="#FBBF24" stop-opacity="0.24"/><stop offset="1" stop-color="#FBBF24" stop-opacity="0"/></radialGradient>' +
+          '<linearGradient id="ib-tp-doubt" x1="16" y1="26" x2="78" y2="88" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#F1F5F9"/></linearGradient>' +
+          '<linearGradient id="ib-tp-gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#FDE047"/><stop offset="0.55" stop-color="#F59E0B"/><stop offset="1" stop-color="#D97706"/></linearGradient>' +
+          '<linearGradient id="ib-tp-badge" x1="158" y1="58" x2="196" y2="96" gradientUnits="userSpaceOnUse"><stop stop-color="#10B981"/><stop offset="1" stop-color="#047857"/></linearGradient>' +
+          '<radialGradient id="ib-tp-glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(178 56) scale(76 48)"><stop stop-color="#FBBF24" stop-opacity="0.22"/><stop offset="1" stop-color="#FBBF24" stop-opacity="0"/></radialGradient>' +
         '</defs>' +
         '<ellipse cx="178" cy="56" rx="76" ry="48" fill="url(#ib-tp-glow)"/>' +
         '<g class="ib-svg-doubt-tilt">' +
-          '<path d="M28 24H66C73.7 24 80 30.3 80 38V68C80 75.7 73.7 82 66 82H40L24 91L28 77C21.6 74.6 17 68.5 17 61V38C17 30.3 21.3 24 28 24Z" fill="url(#ib-tp-doubt)" stroke="#64748B" stroke-width="1.5" stroke-dasharray="4 3"/>' +
-          '<path d="M43 44.5A6.2 6.2 0 0 1 54.8 47.2C54.8 51.3 48.8 52.4 48.8 56.8" stroke="#CBD5E1" stroke-width="3" stroke-linecap="round"/>' +
-          '<circle cx="48.8" cy="63.6" r="2.2" fill="#CBD5E1"/>' +
+          '<path d="M28 24H66C73.7 24 80 30.3 80 38V68C80 75.7 73.7 82 66 82H40L24 91L28 77C21.6 74.6 17 68.5 17 61V38C17 30.3 21.3 24 28 24Z" fill="url(#ib-tp-doubt)" stroke="#94A3B8" stroke-width="1.6" stroke-dasharray="4 3"/>' +
+          '<path d="M43 44.5A6.2 6.2 0 0 1 54.8 47.2C54.8 51.3 48.8 52.4 48.8 56.8" stroke="#475569" stroke-width="3" stroke-linecap="round"/>' +
+          '<circle cx="48.8" cy="63.6" r="2.2" fill="#475569"/>' +
         '</g>' +
-        '<path class="ib-svg-beam" d="M84 56H108" stroke="#FBBF24" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="6 5"/>' +
-        '<rect x="110" y="12" width="138" height="88" rx="18" fill="#1E293B" fill-opacity="0.72" stroke="#FBBF24" stroke-opacity="0.38" stroke-width="1.3"/>' +
+        '<path class="ib-svg-beam" d="M84 56H108" stroke="#D97706" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="6 5"/>' +
+        '<rect x="110" y="12" width="138" height="88" rx="18" fill="#FFFFFF" stroke="#F59E0B" stroke-opacity="0.55" stroke-width="1.5"/>' +
         '<g>' +
           '<polygon class="ib-svg-star-pop is-s1" points="' + bigStar(132, 47, 9.5, 4.4) + '" fill="url(#ib-tp-gold)"/>' +
           '<polygon class="ib-svg-star-pop is-s2" points="' + bigStar(155, 39, 10.5, 4.9) + '" fill="url(#ib-tp-gold)"/>' +
@@ -6932,10 +6932,10 @@ function buildSlotBriefingSvgHtml(sceneKey, dBadgeText) {
         '</g>' +
         '<g class="ib-svg-confirm-glow">' +
           '<circle cx="179" cy="76" r="15" fill="url(#ib-tp-badge)" stroke="#A7F3D0" stroke-width="1.8"/>' +
-          '<path d="M172.5 76.2L177 80.8L186 71.5" stroke="#022C22" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '<path d="M172.5 76.2L177 80.8L186 71.5" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' +
         '</g>' +
-        '<path class="ib-svg-sparkle-rise" d="M126 70L128 74.5L132.5 76.5L128 78.5L126 83L124 78.5L119.5 76.5L124 74.5Z" fill="#6EE7B7"/>' +
-        '<path class="ib-svg-sparkle-rise is-delay" d="M232 66L233.6 69.8L237.4 71.4L233.6 73L232 76.8L230.4 73L226.6 71.4L230.4 69.8Z" fill="#FEF08A"/>' +
+        '<path class="ib-svg-sparkle-rise" d="M126 70L128 74.5L132.5 76.5L128 78.5L126 83L124 78.5L119.5 76.5L124 74.5Z" fill="#10B981"/>' +
+        '<path class="ib-svg-sparkle-rise is-delay" d="M232 66L233.6 69.8L237.4 71.4L233.6 73L232 76.8L230.4 73L226.6 71.4L230.4 69.8Z" fill="#F59E0B"/>' +
       '</svg>'
     );
   }
@@ -6943,30 +6943,30 @@ function buildSlotBriefingSvgHtml(sceneKey, dBadgeText) {
     return (
       '<svg class="ib-svg-scene ib-svg-scene--noshow" viewBox="0 0 260 112" fill="none" aria-hidden="true">' +
         '<defs>' +
-          '<linearGradient id="ib-ng-cal" x1="13" y1="22" x2="93" y2="98" gradientUnits="userSpaceOnUse"><stop stop-color="#273652"/><stop offset="1" stop-color="#131D33"/></linearGradient>' +
-          '<linearGradient id="ib-ng-top" x1="13" y1="22" x2="93" y2="42" gradientUnits="userSpaceOnUse"><stop stop-color="#FB7185"/><stop offset="1" stop-color="#F43F5E"/></linearGradient>' +
-          '<linearGradient id="ib-ng-tkt" x1="148" y1="18" x2="246" y2="94" gradientUnits="userSpaceOnUse"><stop stop-color="#065F46"/><stop offset="1" stop-color="#047857"/></linearGradient>' +
-          '<linearGradient id="ib-ng-bell" x1="112" y1="24" x2="136" y2="60" gradientUnits="userSpaceOnUse"><stop stop-color="#FEF08A"/><stop offset="1" stop-color="#F59E0B"/></linearGradient>' +
+          '<linearGradient id="ib-ng-cal" x1="13" y1="22" x2="93" y2="98" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#F1F5F9"/></linearGradient>' +
+          '<linearGradient id="ib-ng-top" x1="13" y1="22" x2="93" y2="42" gradientUnits="userSpaceOnUse"><stop stop-color="#F43F5E"/><stop offset="1" stop-color="#E11D48"/></linearGradient>' +
+          '<linearGradient id="ib-ng-tkt" x1="148" y1="18" x2="246" y2="94" gradientUnits="userSpaceOnUse"><stop stop-color="#ECFDF5"/><stop offset="1" stop-color="#D1FAE5"/></linearGradient>' +
+          '<linearGradient id="ib-ng-bell" x1="112" y1="24" x2="136" y2="60" gradientUnits="userSpaceOnUse"><stop stop-color="#FBBF24"/><stop offset="1" stop-color="#D97706"/></linearGradient>' +
         '</defs>' +
         '<g class="ib-svg-float">' +
-          '<rect x="13" y="20" width="80" height="78" rx="15" fill="url(#ib-ng-cal)" stroke="#64748B" stroke-opacity="0.55" stroke-width="1.4"/>' +
+          '<rect x="13" y="20" width="80" height="78" rx="15" fill="url(#ib-ng-cal)" stroke="#CBD5E1" stroke-width="1.6"/>' +
           '<path d="M13 35C13 26.7 19.7 20 28 20H78C86.3 20 93 26.7 93 35V42H13V35Z" fill="url(#ib-ng-top)"/>' +
-          '<rect x="29" y="11" width="7" height="17" rx="3.5" fill="#E2E8F0" stroke="#0F172A" stroke-width="1.5"/>' +
-          '<rect x="70" y="11" width="7" height="17" rx="3.5" fill="#E2E8F0" stroke="#0F172A" stroke-width="1.5"/>' +
-          '<text x="53" y="76" text-anchor="middle" fill="#FFFFFF" font-size="17" font-weight="900" letter-spacing="0.03em" font-family="Pretendard,Inter,sans-serif">' + geoBadge + '</text>' +
+          '<rect x="29" y="11" width="7" height="17" rx="3.5" fill="#475569" stroke="#FFFFFF" stroke-width="1.5"/>' +
+          '<rect x="70" y="11" width="7" height="17" rx="3.5" fill="#475569" stroke="#FFFFFF" stroke-width="1.5"/>' +
+          '<text x="53" y="76" text-anchor="middle" fill="#0F172A" font-size="17" font-weight="900" letter-spacing="0.03em" font-family="Pretendard,Inter,sans-serif">' + geoBadge + '</text>' +
         '</g>' +
         '<g class="ib-svg-bell-swing">' +
-          '<path d="M123 26C115.5 26 111 31.5 111 39V48.5L106 54.5H140L135 48.5V39C135 31.5 130.5 26 123 26Z" fill="url(#ib-ng-bell)" stroke="#FEF08A" stroke-width="1.3" stroke-linejoin="round"/>' +
-          '<circle cx="123" cy="59" r="3.8" fill="#F59E0B"/>' +
-          '<path class="ib-svg-pulse" d="M103 34C99.5 38.5 99.5 44.5 103 49M143 34C146.5 38.5 146.5 44.5 143 49" stroke="#FEE500" stroke-width="2" stroke-linecap="round"/>' +
+          '<path d="M123 26C115.5 26 111 31.5 111 39V48.5L106 54.5H140L135 48.5V39C135 31.5 130.5 26 123 26Z" fill="url(#ib-ng-bell)" stroke="#B45309" stroke-width="1.3" stroke-linejoin="round"/>' +
+          '<circle cx="123" cy="59" r="3.8" fill="#B45309"/>' +
+          '<path class="ib-svg-pulse" d="M103 34C99.5 38.5 99.5 44.5 103 49M143 34C146.5 38.5 146.5 44.5 143 49" stroke="#F59E0B" stroke-width="2" stroke-linecap="round"/>' +
         '</g>' +
-        '<path class="ib-svg-beam" d="M97 74H144" stroke="#34D399" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="7 5"/>' +
+        '<path class="ib-svg-beam" d="M97 74H144" stroke="#059669" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="7 5"/>' +
         '<g class="ib-svg-confirm-glow">' +
-          '<path d="M158 20H234C240.6 20 246 25.4 246 32V48C241.6 48 238 51.6 238 56C238 60.4 241.6 64 246 64V80C246 86.6 240.6 92 234 92H158C151.4 92 146 86.6 146 80V64C150.4 64 154 60.4 154 56C154 51.6 150.4 48 146 48V32C146 25.4 151.4 20 158 20Z" fill="url(#ib-ng-tkt)" stroke="#34D399" stroke-width="1.7"/>' +
-          '<circle cx="196" cy="48" r="15.5" fill="#34D399" fill-opacity="0.24" stroke="#6EE7B7" stroke-width="1.8"/>' +
-          '<path d="M189.5 48.2L194 52.8L203 43.4" stroke="#A7F3D0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' +
-          '<rect x="171" y="72" width="50" height="5.5" rx="2.75" fill="#A7F3D0" fill-opacity="0.88"/>' +
-          '<rect x="181" y="81" width="30" height="4" rx="2" fill="#6EE7B7" fill-opacity="0.55"/>' +
+          '<path d="M158 20H234C240.6 20 246 25.4 246 32V48C241.6 48 238 51.6 238 56C238 60.4 241.6 64 246 64V80C246 86.6 240.6 92 234 92H158C151.4 92 146 86.6 146 80V64C150.4 64 154 60.4 154 56C154 51.6 150.4 48 146 48V32C146 25.4 151.4 20 158 20Z" fill="url(#ib-ng-tkt)" stroke="#10B981" stroke-width="1.7"/>' +
+          '<circle cx="196" cy="48" r="15.5" fill="#10B981" stroke="#059669" stroke-width="1.6"/>' +
+          '<path d="M189.5 48.2L194 52.8L203 43.4" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '<rect x="171" y="72" width="50" height="5.5" rx="2.75" fill="#065F46" fill-opacity="0.82"/>' +
+          '<rect x="181" y="81" width="30" height="4" rx="2" fill="#059669" fill-opacity="0.55"/>' +
         '</g>' +
       '</svg>'
     );
@@ -6975,28 +6975,28 @@ function buildSlotBriefingSvgHtml(sceneKey, dBadgeText) {
     return (
       '<svg class="ib-svg-scene ib-svg-scene--closing" viewBox="0 0 260 112" fill="none" aria-hidden="true">' +
         '<defs>' +
-          '<linearGradient id="ib-cn-ring" x1="20" y1="20" x2="92" y2="92" gradientUnits="userSpaceOnUse"><stop stop-color="#FEE500"/><stop offset="1" stop-color="#38BDF8"/></linearGradient>' +
-          '<linearGradient id="ib-cn-pass" x1="134" y1="18" x2="246" y2="94" gradientUnits="userSpaceOnUse"><stop stop-color="#92400E" stop-opacity="0.92"/><stop offset="0.55" stop-color="#1E3A8A" stop-opacity="0.85"/><stop offset="1" stop-color="#0E7490" stop-opacity="0.9"/></linearGradient>' +
-          '<linearGradient id="ib-cn-star" x1="176" y1="36" x2="206" y2="76" gradientUnits="userSpaceOnUse"><stop stop-color="#FEF08A"/><stop offset="1" stop-color="#F59E0B"/></linearGradient>' +
-          '<radialGradient id="ib-cn-glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(190 56) scale(64 46)"><stop stop-color="#FEE500" stop-opacity="0.26"/><stop offset="1" stop-color="#38BDF8" stop-opacity="0"/></radialGradient>' +
+          '<linearGradient id="ib-cn-ring" x1="20" y1="20" x2="92" y2="92" gradientUnits="userSpaceOnUse"><stop stop-color="#F59E0B"/><stop offset="1" stop-color="#2563EB"/></linearGradient>' +
+          '<linearGradient id="ib-cn-pass" x1="134" y1="18" x2="246" y2="94" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFBEB"/><stop offset="0.55" stop-color="#EFF6FF"/><stop offset="1" stop-color="#E0F2FE"/></linearGradient>' +
+          '<linearGradient id="ib-cn-star" x1="176" y1="36" x2="206" y2="76" gradientUnits="userSpaceOnUse"><stop stop-color="#FBBF24"/><stop offset="1" stop-color="#D97706"/></linearGradient>' +
+          '<radialGradient id="ib-cn-glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(190 56) scale(64 46)"><stop stop-color="#F59E0B" stop-opacity="0.2"/><stop offset="1" stop-color="#3B82F6" stop-opacity="0"/></radialGradient>' +
         '</defs>' +
         '<ellipse cx="190" cy="56" rx="64" ry="46" fill="url(#ib-cn-glow)"/>' +
-        '<circle cx="56" cy="56" r="34" fill="#0F172A" fill-opacity="0.6" stroke="#334155" stroke-width="5.5"/>' +
+        '<circle cx="56" cy="56" r="34" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="5.5"/>' +
         '<circle class="ib-svg-ring-sweep" cx="56" cy="56" r="34" stroke="url(#ib-cn-ring)" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="214" stroke-dashoffset="214" transform="rotate(-90 56 56)"/>' +
-        '<circle cx="56" cy="56" r="22" fill="#1E293B" fill-opacity="0.72" stroke="#38BDF8" stroke-opacity="0.25" stroke-width="1.2"/>' +
-        '<path d="M56 41V56L67 62" stroke="#FEE500" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' +
-        '<circle cx="56" cy="56" r="3.2" fill="#FFFFFF"/>' +
+        '<circle cx="56" cy="56" r="22" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>' +
+        '<path d="M56 41V56L67 62" stroke="#1E293B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<circle cx="56" cy="56" r="3.2" fill="#2563EB"/>' +
         '<path class="ib-svg-beam" d="M94 56H130" stroke="url(#ib-cn-ring)" stroke-width="3" stroke-linecap="round" stroke-dasharray="8 6"/>' +
         '<g class="ib-svg-vip-glow">' +
-          '<path d="M148 20H234C240.6 20 246 25.4 246 32V46.5C240.8 46.5 236.5 50.8 236.5 56C236.5 61.2 240.8 65.5 246 65.5V80C246 86.6 240.6 92 234 92H148C141.4 92 136 86.6 136 80V65.5C141.2 65.5 145.5 61.2 145.5 56C145.5 50.8 141.2 46.5 136 46.5V32C136 25.4 141.4 20 148 20Z" fill="url(#ib-cn-pass)" stroke="#FBBF24" stroke-width="1.8"/>' +
-          '<line x1="164" y1="28" x2="164" y2="84" stroke="#FEF08A" stroke-opacity="0.32" stroke-width="1.3" stroke-dasharray="3 4"/>' +
+          '<path d="M148 20H234C240.6 20 246 25.4 246 32V46.5C240.8 46.5 236.5 50.8 236.5 56C236.5 61.2 240.8 65.5 246 65.5V80C246 86.6 240.6 92 234 92H148C141.4 92 136 86.6 136 80V65.5C141.2 65.5 145.5 61.2 145.5 56C145.5 50.8 141.2 46.5 136 46.5V32C136 25.4 141.4 20 148 20Z" fill="url(#ib-cn-pass)" stroke="#F59E0B" stroke-width="1.8"/>' +
+          '<line x1="164" y1="28" x2="164" y2="84" stroke="#94A3B8" stroke-opacity="0.55" stroke-width="1.3" stroke-dasharray="3 4"/>' +
           '<g class="ib-svg-pulse">' +
-            '<circle cx="201" cy="56" r="20" fill="#FEE500" fill-opacity="0.16" stroke="#FDE68A" stroke-opacity="0.55" stroke-width="1.3"/>' +
+            '<circle cx="201" cy="56" r="20" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.4"/>' +
             '<polygon points="201,40 204.8,49.4 215,50.3 207.2,57 209.6,67 201,61.6 192.4,67 194.8,57 187,50.3 197.2,49.4" fill="url(#ib-cn-star)"/>' +
           '</g>' +
-          '<rect x="148" y="42" width="8" height="28" rx="4" fill="#38BDF8" fill-opacity="0.45"/>' +
+          '<rect x="148" y="42" width="8" height="28" rx="4" fill="#2563EB" fill-opacity="0.35"/>' +
         '</g>' +
-        '<path class="ib-svg-sparkle-rise" d="M238 11L239.8 15L243.8 16.8L239.8 18.6L238 22.6L236.2 18.6L232.2 16.8L236.2 15Z" fill="#FEF08A"/>' +
+        '<path class="ib-svg-sparkle-rise" d="M238 11L239.8 15L243.8 16.8L239.8 18.6L238 22.6L236.2 18.6L232.2 16.8L236.2 15Z" fill="#F59E0B"/>' +
       '</svg>'
     );
   }
@@ -7004,34 +7004,34 @@ function buildSlotBriefingSvgHtml(sceneKey, dBadgeText) {
   return (
     '<svg class="ib-svg-scene ib-svg-scene--shield" viewBox="0 0 260 112" fill="none" aria-hidden="true">' +
       '<defs>' +
-        '<linearGradient id="ib-ps-orb" x1="18" y1="36" x2="58" y2="76" gradientUnits="userSpaceOnUse"><stop stop-color="#38BDF8"/><stop offset="1" stop-color="#1D4ED8"/></linearGradient>' +
-        '<linearGradient id="ib-ps-shield" x1="104" y1="10" x2="146" y2="54" gradientUnits="userSpaceOnUse"><stop stop-color="#34D399" stop-opacity="0.42"/><stop offset="1" stop-color="#059669" stop-opacity="0.86"/></linearGradient>' +
-        '<linearGradient id="ib-ps-beam" x1="58" y1="62" x2="154" y2="82" gradientUnits="userSpaceOnUse"><stop stop-color="#38BDF8"/><stop offset="1" stop-color="#FEE500"/></linearGradient>' +
-        '<linearGradient id="ib-ps-warm" x1="156" y1="60" x2="246" y2="102" gradientUnits="userSpaceOnUse"><stop stop-color="#1E3A8A" stop-opacity="0.9"/><stop offset="1" stop-color="#172554" stop-opacity="0.94"/></linearGradient>' +
+        '<linearGradient id="ib-ps-orb" x1="18" y1="36" x2="58" y2="76" gradientUnits="userSpaceOnUse"><stop stop-color="#3B82F6"/><stop offset="1" stop-color="#1D4ED8"/></linearGradient>' +
+        '<linearGradient id="ib-ps-shield" x1="104" y1="10" x2="146" y2="54" gradientUnits="userSpaceOnUse"><stop stop-color="#10B981"/><stop offset="1" stop-color="#047857"/></linearGradient>' +
+        '<linearGradient id="ib-ps-beam" x1="58" y1="62" x2="154" y2="82" gradientUnits="userSpaceOnUse"><stop stop-color="#2563EB"/><stop offset="1" stop-color="#F59E0B"/></linearGradient>' +
+        '<linearGradient id="ib-ps-warm" x1="156" y1="60" x2="246" y2="102" gradientUnits="userSpaceOnUse"><stop stop-color="#EFF6FF"/><stop offset="1" stop-color="#DBEAFE"/></linearGradient>' +
       '</defs>' +
-      '<circle class="ib-svg-ripple" cx="38" cy="56" r="22" stroke="#38BDF8" stroke-opacity="0.42" stroke-width="1.5"/>' +
-      '<circle cx="38" cy="56" r="14" fill="url(#ib-ps-orb)" stroke="#7DD3FC" stroke-width="1.6"/>' +
+      '<circle class="ib-svg-ripple" cx="38" cy="56" r="22" stroke="#60A5FA" stroke-opacity="0.55" stroke-width="1.5"/>' +
+      '<circle cx="38" cy="56" r="14" fill="url(#ib-ps-orb)" stroke="#93C5FD" stroke-width="1.6"/>' +
       '<path d="M33 56L44 50.5L41 62L38 57.5L33 56Z" fill="#FFFFFF"/>' +
-      '<path d="M52 48C72 36 86 32 102 32" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 5"/>' +
-      '<path class="ib-svg-deflect" d="M104 20C96 27 96 37 104 44" stroke="#6EE7B7" stroke-width="2.2" stroke-linecap="round"/>' +
+      '<path d="M52 48C72 36 86 32 102 32" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 5"/>' +
+      '<path class="ib-svg-deflect" d="M104 20C96 27 96 37 104 44" stroke="#10B981" stroke-width="2.2" stroke-linecap="round"/>' +
       '<g class="ib-svg-shield-drop">' +
-        '<path d="M126 10L144 16.5V30.5C144 41.2 136.4 48.2 126 52C115.6 48.2 108 41.2 108 30.5V16.5L126 10Z" fill="url(#ib-ps-shield)" stroke="#34D399" stroke-width="1.8"/>' +
-        '<path d="M119.5 31L124.2 35.6L133 26.2" stroke="#A7F3D0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<path d="M126 10L144 16.5V30.5C144 41.2 136.4 48.2 126 52C115.6 48.2 108 41.2 108 30.5V16.5L126 10Z" fill="url(#ib-ps-shield)" stroke="#059669" stroke-width="1.6"/>' +
+        '<path d="M119.5 31L124.2 35.6L133 26.2" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>' +
       '</g>' +
-      '<g opacity="0.72">' +
-        '<rect x="164" y="12" width="82" height="38" rx="12" fill="#0F172A" stroke="#334155" stroke-width="1.3"/>' +
-        '<circle cx="182" cy="31" r="9.5" fill="#064E3B" stroke="#34D399" stroke-width="1.5"/>' +
-        '<path d="M178.5 31.2L181 33.8L185.8 28.5" stroke="#6EE7B7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
-        '<rect x="198" y="25" width="36" height="4.5" rx="2.2" fill="#475569"/>' +
-        '<rect x="198" y="34" width="24" height="4" rx="2" fill="#334155"/>' +
+      '<g opacity="0.88">' +
+        '<rect x="164" y="12" width="82" height="38" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>' +
+        '<circle cx="182" cy="31" r="9.5" fill="#D1FAE5" stroke="#10B981" stroke-width="1.5"/>' +
+        '<path d="M178.5 31.2L181 33.8L185.8 28.5" stroke="#047857" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<rect x="198" y="25" width="36" height="4.5" rx="2.2" fill="#94A3B8"/>' +
+        '<rect x="198" y="34" width="24" height="4" rx="2" fill="#CBD5E1"/>' +
       '</g>' +
       '<path class="ib-svg-beam" d="M52 63C82 72 110 82 152 82" stroke="url(#ib-ps-beam)" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="9 6"/>' +
       '<g class="ib-svg-spring">' +
-        '<path d="M168 60H234C240.6 60 246 65.4 246 72V88C246 94.6 240.6 100 234 100H168L155 106L158 94C155.5 92 154 89.2 154 86V72C154 65.4 160.4 60 168 60Z" fill="url(#ib-ps-warm)" stroke="#FEE500" stroke-width="1.6"/>' +
-        '<circle cx="172" cy="80" r="8" fill="#FEE500" fill-opacity="0.24" stroke="#FEE500" stroke-width="1.4"/>' +
-        '<circle cx="172" cy="80" r="3" fill="#FEE500"/>' +
-        '<rect x="187" y="73" width="46" height="5.5" rx="2.75" fill="#FEF08A"/>' +
-        '<rect x="187" y="83" width="32" height="4.5" rx="2.25" fill="#7DD3FC" fill-opacity="0.85"/>' +
+        '<path d="M168 60H234C240.6 60 246 65.4 246 72V88C246 94.6 240.6 100 234 100H168L155 106L158 94C155.5 92 154 89.2 154 86V72C154 65.4 160.4 60 168 60Z" fill="url(#ib-ps-warm)" stroke="#2563EB" stroke-width="1.6"/>' +
+        '<circle cx="172" cy="80" r="8" fill="#FEF08A" stroke="#EAB308" stroke-width="1.4"/>' +
+        '<circle cx="172" cy="80" r="3" fill="#B45309"/>' +
+        '<rect x="187" y="73" width="46" height="5.5" rx="2.75" fill="#1E3A8A"/>' +
+        '<rect x="187" y="83" width="32" height="4.5" rx="2.25" fill="#3B82F6"/>' +
       '</g>' +
     '</svg>'
   );
@@ -7228,13 +7228,28 @@ function buildSlotStrategyBriefingMeta(targetItem, prevItem, targetIdx, totalSlo
   const safeCustom = sanitizeBriefingCustomEffect(customRaw, { dMinusDays, isDday, minBefore, hrBefore, intervalDays });
   const effectDesc = safeCustom || preset.effectDesc;
 
+  const slotIndex1 = Math.max(1, (Number(targetIdx) || 0) + 1);
+  const totalSlotsNum = Math.max(slotIndex1, Number(totalSlots) || 1);
+  const slotPositionBadge = (dBadge || '안내') + ' (' + slotIndex1 + '/' + totalSlotsNum + ')';
+  let arrivalNotice = '자동 예약된 ' + slotIndex1 + '번째 안내 카톡이 발송됩니다';
+  if (isImmediate) arrivalNotice = '신청 직후 첫 안내 카톡이 바로 도착합니다';
+  else if (minBefore > 0) arrivalNotice = '시작 ' + minBefore + '분 전 리마인드 카톡이 도착합니다';
+  else if (hrBefore > 0) arrivalNotice = '시작 ' + hrBefore + '시간 전 일정 리마인드 카톡이 도착합니다';
+  else if (dMinusDays === 1) arrivalNotice = '행사 하루 전 리마인드 카톡이 도착합니다';
+  else if (dMinusDays > 1) arrivalNotice = '행사 ' + dMinusDays + '일 전 리마인드 카톡이 도착합니다';
+  else if (isDday) arrivalNotice = '행사 당일 안내 카톡이 도착합니다';
+  else if (deltaMins > 0 && deltaMins <= 120) arrivalNotice = '잠시 후 ' + slotIndex1 + '번째 안내 카톡이 도착합니다';
+  else if (item && item.sourceTab === 'admin_tab5_date' && datePrefix) arrivalNotice = datePrefix + ' 예약된 ' + slotIndex1 + '번째 안내 카톡이 도착합니다';
+
   return {
     sceneKey,
     capsule,
     capsuleIcon: 'clock',
     headline,
+    arrivalNotice,
     timingPhrase,
     dBadge,
+    slotPositionBadge,
     sceneIcon: preset.sceneIcon,
     sceneBadge: preset.sceneBadge,
     intentTitle: preset.intentTitle,
@@ -7244,31 +7259,45 @@ function buildSlotStrategyBriefingMeta(targetItem, prevItem, targetIdx, totalSlo
   };
 }
 
-function populatePartnerBriefingCardDom(tw, meta, mode) {
+function populatePartnerTimewarpDom(tw, meta) {
   if (!tw || !meta) return;
-  const isManual = mode === 'manual';
-  tw.dataset.twMode = isManual ? 'manual' : 'auto';
-  tw.dataset.sceneKey = meta.sceneKey || 'paid_shield';
-  tw.classList.toggle('is-manual', isManual);
+  tw.dataset.twMode = 'auto';
   const q = id => (typeof document !== 'undefined' ? document.getElementById(id) : null);
-  const setTxt = (id, v) => { const el = q(id); if (el) el.textContent = v || ''; };
   const capEl = q('pe-series-tw-capsule');
-  if (capEl) capEl.innerHTML = gmtUiIcon(meta.capsuleIcon || 'clock', 14) + '<span>' + esc(meta.capsule || '') + '</span>';
-  setTxt('pe-series-tw-headline', meta.headline);
-  const badgeEl = q('pe-series-tw-scene-badge');
-  if (badgeEl) badgeEl.innerHTML = gmtUiIcon(meta.sceneIcon || 'shield', 14) + '<span>' + esc(meta.sceneBadge || '') + '</span>';
-  setTxt('pe-series-tw-intent-title', meta.intentTitle);
-  setTxt('pe-series-tw-witty', meta.effectDesc || meta.witty);
-  const stage = q('pe-series-tw-svg-stage');
+  if (capEl) capEl.innerHTML = gmtUiIcon(meta.capsuleIcon || 'clock', 14) + '<span>' + esc(meta.capsule || '잠시 후') + '</span>';
+  const headEl = q('pe-series-tw-headline');
+  if (headEl) headEl.textContent = meta.headline || '';
+  const arrEl = q('pe-series-tw-arrival');
+  if (arrEl) arrEl.textContent = meta.arrivalNotice || '자동 예약된 안내 카톡이 발송됩니다';
+  const hintEl = q('pe-series-tw-footer-hint');
+  if (hintEl) hintEl.textContent = '화면을 탭하면 바로 넘어갑니다 ▸';
+}
+
+function populatePartnerIntentSheetDom(sheet, meta) {
+  if (!sheet || !meta) return;
+  sheet.dataset.sceneKey = meta.sceneKey || 'paid_shield';
+  const q = id => (typeof document !== 'undefined' ? document.getElementById(id) : null);
+  const badgeEl = q('pe-intent-sheet-badge');
+  if (badgeEl) {
+    const pos = meta.slotPositionBadge || meta.dBadge || '안내';
+    const sb = meta.sceneBadge || 'AI 설계 포인트';
+    badgeEl.innerHTML = gmtUiIcon(meta.sceneIcon || 'insight', 13) + '<span>' + esc(pos + ' · ' + sb) + '</span>';
+  }
+  const stage = q('pe-intent-sheet-svg-stage');
   if (stage) { stage.innerHTML = meta.svgHtml || ''; stage.dataset.sceneKey = meta.sceneKey || 'paid_shield'; }
-  const setHid = (id, h) => { const el = q(id); if (el) el.hidden = !!h; };
-  setHid('pe-series-tw-story-bar', isManual);
-  setHid('pe-series-tw-pause-pill', true);
-  setHid('btn-pe-tw-close', !isManual);
-  setHid('pe-series-tw-footer-hint', isManual);
-  setHid('btn-pe-tw-return', !isManual);
+  const titleEl = q('pe-intent-sheet-title');
+  if (titleEl) titleEl.textContent = meta.intentTitle || '';
+  const descEl = q('pe-intent-sheet-desc');
+  if (descEl) descEl.textContent = meta.effectDesc || meta.witty || '';
+}
+
+function populatePartnerBriefingCardDom(el, meta, mode) {
+  if (mode === 'manual') return populatePartnerIntentSheetDom(el, meta);
+  return populatePartnerTimewarpDom(el, meta);
 }
 if (typeof window !== 'undefined') {
   window.buildSlotStrategyBriefingMeta = buildSlotStrategyBriefingMeta;
+  window.populatePartnerTimewarpDom = populatePartnerTimewarpDom;
+  window.populatePartnerIntentSheetDom = populatePartnerIntentSheetDom;
   window.populatePartnerBriefingCardDom = populatePartnerBriefingCardDom;
 }

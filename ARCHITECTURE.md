@@ -1,6 +1,6 @@
 # 고마워톡 AI 캠페인 빌더 — 단일 시각 설계도 (`ARCHITECTURE.md`, SSOT)
 
-> **기준 버전:** `V12.1` (Stage 21 3/3 조종석 최상단 `[홈페이지 작업실]` 물리 분리 모듈 `lb-home-cms.js`/`css` · 5섹션 직관 폼 + 4대 슬롯 `Gemini Nano Banana 3` 3모드 프롬프트 출력기 · GIF 무손실 업로드 · `?embed=home_preview` 실시간 미러 · 금지어 차단 · `navMenu`/`partnerCenter` 보존) | **로컬 미리보기:** `Ctrl+Shift+V`
+> **기준 버전:** `V12.2` (Stage 22 4/4 시간 흐름 `1.65s` 컴팩트 타임워프·순백색 `#FFFFFF` `[AI 설계 포인트]` 시트 완전 분리 · 실제 카카오톡 `#ABC1D1`·스캘럽 인증·스쿼클 프로필(`56px` 수직 정렬)·우측 끝 `0px` 풀블리드 캐러셀·PC 스마트폰 베젤 마감 · 로더 7종 `?v=10.6.8`) | **로컬 미리보기:** `Ctrl+Shift+V`
 > **역할:** 대표님 · Gemini · Antigravity가 **단일 시각 도면** 위에서 시공·검수하는 유일한 현행 설계 기준서(SSOT). (과거 V2.0~V10.5.2 이력은 [`docs/PRD_HISTORY_ARCHIVE.md`](docs/PRD_HISTORY_ARCHIVE.md) 보관)
 
 ## 0. 헌법 — AI 에이전트 4대 시공 판정 게이트 & 비대화 방지 규칙
@@ -279,18 +279,18 @@ sequenceDiagram
 > **구글챗 알림 포맷 규격:** `sanitizeSingleLineGChatMessage_`로 줄바꿈 0건 · URL 0건의 순수 1줄을 강제하며 `claimGChatAlertOnce_`(ScriptProperties `GMT_V1052_GCHAT_DEDUP`)로 중복 발송을 차단한다.
 
 ## 5. [도면 5 & 매핑표] 코드 파일별 역할 · 실측 줄 수 · 모듈 분리 완료 구조 & 비대화 방지 예산
-### 5-1. 현행 핵심 코드 파일 실측 현황 (`V12.1`)
+### 5-1. 현행 핵심 코드 파일 실측 현황 (`V12.2`)
 
 | 파일 경로 | 실측 줄 수 | 담당 도면 구역 | 핵심 역할 | 절대 불변 가드 |
 | :--- | :---: | :--- | :--- | :--- |
-| `InterviewBot.html` | **1,078줄** | 도면 2 (진입 셸) | 순수 HTML DOM 마크업 · CSS/5대 모듈 클래식 `<script src="?v=10.6.7">` 로더 셸 · `#ib-home-landing-root` · 듀오톤 SVG 토글/계정 전환 시트 · ROAS 모달 호스트 | **`<= 2,800줄`** · 인라인 `<style>`/`<script>` 0줄 · `file://` 호환 |
-| `styles/interview-bot.css` | **14,512줄** | 도면 2 (스타일) | 파트너 앱 전체 CSS · 실물 4/4 카톡+상단 스카이블루 `[발송 의도 보기]`/`[수정]` 줄 · 6종 무문자 듀오톤 SVG 모션 키프레임(`114px` 스테이지)·`.gmt-ui-ico` 듀오톤 시인성·3단 미니멀 ROAS 모달 | 로컬 상대 `url()` 404 0건 · `LandingBuilder` 간섭 0건 |
+| `InterviewBot.html` | **1,078줄** | 도면 2 (진입 셸) | 순수 HTML DOM 마크업 · CSS/5대 모듈 클래식 `<script src="?v=10.6.8">` 로더 셸 · `#ib-home-landing-root` · 듀오톤 SVG 토글/계정 전환 시트 · ROAS 모달 호스트 | **`<= 2,800줄`** · 인라인 `<style>`/`<script>` 0줄 · `file://` 호환 |
+| `styles/interview-bot.css` | **14,674줄** | 도면 2 (스타일) | 파트너 앱 전체 CSS · 실제 카톡 `#ABC1D1`·스쿼클 프로필·화이트 `[AI 설계 포인트]`/`[수정]` 캡슐·화이트 설계 시트·우측 `0px` 풀블리드 캐러셀·PC 스마트폰 베젤·6종 듀오톤 SVG 모션·3단 미니멀 ROAS | 로컬 상대 `url()` 404 0건 · `LandingBuilder` 간섭 0건 |
 | `styles/ib-home-landing.css` | **650줄** | 도면 2 (앞단 랜딩) | 앞단 소개 랜딩 모바일 퍼스트(`360px~`) 에디토리얼 스타일 · 4종 이미지/GIF/루프비디오 프레임(`object-fit:cover`) · `?embed=home_preview` 포커스 링/토스트 · 하단 고정 CTA 독 | **`<= 700줄`** · 금지어 0건 · 가로 넘침 0px |
-| `modules/ib-core-state.js` | **7,274줄** | 도면 1 · 도면 2 · 도면 3 | `ST` 상태·`45~60s` 제출 타임아웃/중복접수 복원·계정 전환·단일 다크 히어로/네온 가로 바 ROAS 엔진·듀오톤 `gmtUiIcon`·`buildSlotBriefingSvgHtml`(무문자 대형 듀오톤 6종 모션 일러스트) | **`<= 9,500줄`** · API 키/금지어 0건 · `window.*` 호환 |
+| `modules/ib-core-state.js` | **7,303줄** | 도면 1 · 도면 2 · 도면 3 | `ST` 상태·`45~60s` 제출 타임아웃/복원·계정 전환·네온 바 ROAS·`gmtUiIcon`·라이트 보정 6종 듀오톤 SVG·`populatePartnerTimewarpDom` / `populatePartnerIntentSheetDom` 물리 분리 | **`<= 9,500줄`** · API 키/금지어 0건 · `window.*` 호환 |
 | `modules/ib-home-landing.js` | **724줄** | 도면 1 · 도면 2 · 도면 3 | `GMT_HOME_LANDING_CONFIG`(`gmt-home-cms-v1`+`navMenu`/`partnerCenter` 예약)·`mergeHomeLandingConfig` XSS URL 차단·`localStorage` 0ms SWR·GIF/비디오 2단 폴백·`?embed=home_preview` `postMessage` 브리지 | **`<= 750줄`** · 금지어 0건 · 중복 인증 로직 금지 |
 | `modules/ib-hub.js` | **1,334줄** | 도면 2 · 도면 3 | `#stage-welcome` 환영 홈·`#stage-hub` 다계정 격리(`acctScope`)·최신순 정렬·복제·계정 전환 | **`<= 9,500줄`** · 성함 단독매칭 금지 · `sortTsMs` 내림차순 |
 | `modules/ib-interview-v105.js` | **5,967줄** | 도면 2 · 도면 4 | 4대 진입점·1단계 단일 통합 가격 블록(8칩↔입력 양방향 동기화)+듀오톤 `상시/1회` 2택 칩·5단계 260KB 이미지 리사이즈·`45~60s` 멱등 제출/중복접수 복원 | **`<= 9,500줄`** · 0-LLM 제출 · `clientDraftId` 멱등성 |
-| `modules/ib-partner-review.js` | **9,075줄** | 도면 2 · 도면 4 | `#stage-self-edit` 실물 미러·4/4 카톡 상단 유틸리티 줄·하단 독 듀오톤 `lock`/`list-menu`·`3.6초` RAF 인스타 스토리 타임워프·UI 크롬 이모지 0건·네온 바 ROAS | **`<= 9,500줄`** · 모든 모듈 로드 후 최하단 부트스트랩 |
+| `modules/ib-partner-review.js` | **9,063줄** | 도면 2 · 도면 4 | `#stage-self-edit` 실물 미러·4/4 `1.65s` 시간 흐름 타임워프·화이트 `[AI 설계 포인트]` 시트(`#pe-series-intent-sheet`)·실제 카톡 스쿼클·풀블리드 캐러셀·하단 독 듀오톤·네온 바 ROAS | **`<= 9,160줄`** · 모든 모듈 로드 후 최하단 부트스트랩 |
 | `engines/RagInterviewEngine.js` | **18,495줄** | 도면 1 · 도면 2 · 도면 3 | RAG 상담·동적 연료·5탭 빌더·15개 시리즈 하드 캡·객단가 파서(`parseActualTicketPriceKrw`)·`inferCampaignRecurrenceMode`(상시=간격발송 / 1회=D-3·D-1·직전 날짜발송) | `window.*` 전역 노출 유지 · 금지어 0건 · 쿼리 `?v=10.5.5` |
 | `LandingBuilder.html` | **19,595줄** | 도면 1 · 도면 2-B · 도면 2(미러) | 최상단 `[홈페이지 작업실]` 스위처+마운트 로더 · 어드민 5탭 조종석(`V10.7` 브리핑·v8.0 친구톡/파노라마)·1,000px 랜딩·`?embed=partner_preview` | 탭 2 `1,000px`(`888px` 본문/최소 `36px` 폰트) · 금지어/API 키 0건 |
 | `modules/lb-home-cms.js` | **1,035줄** | 도면 1 · 도면 2-B | 조종석 `[홈페이지 작업실]` 5섹션 직관 폼 · 4슬롯 `Gemini Nano Banana 3` 3모드 프롬프트 생성기 · GIF 무손실/정지 1,400px 업로드 · `?embed=home_preview` 실시간 미러 · 금지어 차단 · `navMenu`/`partnerCenter` 보존 | **`<= 1,100줄`** · 금지어/이모지 0건 · `file://` 호환 |
@@ -317,12 +317,12 @@ sequenceDiagram
 ```mermaid
 flowchart LR
   IB_SHELL["InterviewBot.html<br/>1,078줄 (<= 2,800줄)"]
-  CSS["styles/interview-bot.css<br/>14,512줄"]
+  CSS["styles/interview-bot.css<br/>14,674줄"]
   CSS_HL["styles/ib-home-landing.css<br/>650줄 (<= 700줄)"]
-  M1["modules/ib-core-state.js<br/>7,274줄 (<= 9,500줄)"]
+  M1["modules/ib-core-state.js<br/>7,303줄 (<= 9,500줄)"]
   M2["modules/ib-hub.js<br/>1,334줄 (<= 9,500줄)"]
   M3["modules/ib-interview-v105.js<br/>5,967줄 (<= 9,500줄)"]
-  M4["modules/ib-partner-review.js<br/>9,075줄 (<= 9,500줄)"]
+  M4["modules/ib-partner-review.js<br/>9,063줄 (<= 9,160줄)"]
   M5["modules/ib-home-landing.js<br/>724줄 (<= 750줄)"]
   IB_SHELL --> CSS
   IB_SHELL --> CSS_HL
@@ -333,5 +333,5 @@ flowchart LR
   M4 --> M5
 ```
 
-- **분리 원칙 & 영구 게이트:** ES Module(`type="module"`) 없이 `file://` 100% 호환되는 클래식 `<script src="modules/ib-*.js?v=10.6.7">` 순차 로드 + 최하단 부트스트랩 구조를 유지하며, `suite_01` 줄 수 상한 가드와 `node tests/run_active_suites.js` 7 PASS / 0 FAIL을 필수 게이트로 강제한다.
+- **분리 원칙 & 영구 게이트:** ES Module(`type="module"`) 없이 `file://` 100% 호환되는 클래식 `<script src="modules/ib-*.js?v=10.6.8">` 순차 로드 + 최하단 부트스트랩 구조를 유지하며, `suite_01` 줄 수 상한 가드와 `node tests/run_active_suites.js` 7 PASS / 0 FAIL을 필수 게이트로 강제한다.
 

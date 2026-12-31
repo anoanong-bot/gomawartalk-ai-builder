@@ -6038,9 +6038,9 @@ function formatRoasConversionPctText(convertedCount, applicantCount) {
 
 function resolveRoasRevenueMilestone(totalRevenueKrw) {
   const rev = Math.max(0, Number(totalRevenueKrw) || 0);
-  if (rev >= 100000000) return { tier: 3, badge: '🚀 1억+ 달성' };
-  if (rev >= 50000000) return { tier: 2, badge: '⚡ 5천만+' };
-  if (rev >= 10000000) return { tier: 1, badge: '🔥 1천만+' };
+  if (rev >= 100000000) return { tier: 3, badge: '1억+ 달성' };
+  if (rev >= 50000000) return { tier: 2, badge: '5천만+' };
+  if (rev >= 10000000) return { tier: 1, badge: '1천만+' };
   return { tier: 0, badge: '' };
 }
 
@@ -6109,9 +6109,11 @@ function computeRoasThrottleSimulation(metrics, simInput) {
       tone: 'free',
       tier: 0,
       topLabel: isEvergreen ? '1년 무료 행사 발송비' : '무료 행사 발송비',
-      topChip: '💛 멤버십 단가 적용',
+      topChip: '멤버십 단가 적용',
+      topChipIcon: 'check-circle',
       heroValue: '발송비 ' + savePct + '% 절감',
-      rightBadge: savedKrw > 0 ? ('✨ ' + formatRoasCompactKrw(savedKrw) + ' 절약') : '멤버십 할인',
+      rightBadge: savedKrw > 0 ? (formatRoasCompactKrw(savedKrw) + ' 절약') : '멤버십 할인',
+      rightBadgeIcon: savedKrw > 0 ? 'insight' : '',
       barTotalPct,
       barCostSharePct,
       barShowCost: totalRegularCostKrw > 0,
@@ -6142,9 +6144,11 @@ function computeRoasThrottleSimulation(metrics, simInput) {
         tone: 'profit',
         tier: milestone.tier,
         topLabel: isEvergreen ? '1년 예상 매출' : '1회 예상 매출',
-        topChip: '⚡ 활성 발송 슬롯 없음',
+        topChip: '활성 발송 슬롯 없음',
+        topChipIcon: 'check-circle',
         heroValue: formatRoasCompactKrw(totalRevenueKrw, { plus: true }),
         rightBadge: '발송비 0원',
+        rightBadgeIcon: '',
         barTotalPct: Math.round((22 + 78 * revCurve) * 10) / 10,
         barCostSharePct: 0,
         barShowCost: false,
@@ -6167,11 +6171,13 @@ function computeRoasThrottleSimulation(metrics, simInput) {
         tone: 'profit',
         tier: milestone.tier,
         topLabel: isEvergreen ? '1년 예상 매출' : '1회 예상 매출',
-        topChip: '⚡ ' + (isEvergreen ? '월 ' : '') + '단 ' + breakevenCount.toLocaleString('ko-KR') + '명 결제 시 본전',
+        topChip: (isEvergreen ? '월 ' : '') + '단 ' + breakevenCount.toLocaleString('ko-KR') + '명 결제 시 본전',
+        topChipIcon: 'check-circle',
         heroValue: formatRoasCompactKrw(totalRevenueKrw, { plus: true }),
         rightBadge: fmtHud.multipleLabel.length <= 6
-          ? ('🔥 발송비의 ' + fmtHud.multipleLabel)
-          : ('🔥 ' + fmtHud.multipleLabel),
+          ? ('발송비의 ' + fmtHud.multipleLabel)
+          : fmtHud.multipleLabel,
+        rightBadgeIcon: 'trend-up',
         barTotalPct,
         barCostSharePct,
         barShowCost: true,
@@ -6195,9 +6201,11 @@ function computeRoasThrottleSimulation(metrics, simInput) {
         tone: 'warn',
         tier: 0,
         topLabel: isEvergreen ? '1년 예상 매출' : '1회 예상 매출',
-        topChip: '⚡ ' + (isEvergreen ? '월 ' : '') + breakevenCount.toLocaleString('ko-KR') + '명부터 수익 전환',
+        topChip: (isEvergreen ? '월 ' : '') + breakevenCount.toLocaleString('ko-KR') + '명부터 수익 전환',
+        topChipIcon: 'clock',
         heroValue: formatRoasCompactKrw(totalRevenueKrw, { plus: true }),
         rightBadge: '발송비 회수율 ' + recoveryPct + '%',
+        rightBadgeIcon: 'trend-up',
         barTotalPct,
         barCostSharePct,
         barShowCost: true,
@@ -6266,8 +6274,8 @@ function buildSimRoasMembershipCardHtml(campaign, coreCtxInput, opts) {
   const isEditingPrice = !!(ST && ST.selfEdit && ST.selfEdit.roasPriceEditing && ST.selfEdit.roasPriceEditing[locKey]);
 
   const priceBadgeLabel = sim.isFree
-    ? '객단가 0원(무료) ✎'
-    : ('객단가 ' + formatRoasCompactKrw(sim.unitPriceKrw, { plus: false }) + ' ✎');
+    ? '객단가 0원(무료)'
+    : ('객단가 ' + formatRoasCompactKrw(sim.unitPriceKrw, { plus: false }));
 
   const inlinePriceControlHtml = isEditingPrice
     ? (
@@ -6277,7 +6285,7 @@ function buildSimRoasMembershipCardHtml(campaign, coreCtxInput, opts) {
           '<button type="button" class="ib-roas-inline-apply" data-roas-price-apply="1">적용</button>' +
         '</span>'
       )
-    : '<button type="button" class="ib-roas-price-badge-btn" data-roas-price-edit-toggle="1" title="탭해서 객단가 수정">' + esc(priceBadgeLabel) + '</button>';
+    : '<button type="button" class="ib-roas-price-badge-btn" data-roas-price-edit-toggle="1" title="탭해서 객단가 수정"><span>' + esc(priceBadgeLabel) + '</span>' + gmtUiIcon('pen', 12) + '</button>';
 
   const modeSegHtml =
     '<div class="ib-roas-mode-seg" role="tablist" aria-label="모집 주기 전환">' +
@@ -6325,11 +6333,11 @@ function buildSimRoasMembershipCardHtml(campaign, coreCtxInput, opts) {
       '<div class="ib-roas-hero-card is-' + esc(h.tone) + '" data-roas-hero="1" data-revenue-tier="' + h.tier + '">' +
         '<div class="ib-roas-hero-top">' +
           '<span class="ib-roas-hero-label" data-roas-hero-label="1">' + esc(h.topLabel) + '</span>' +
-          '<span class="ib-roas-hero-chip" data-roas-hero-chip="1">' + esc(h.topChip) + '</span>' +
+          '<span class="ib-roas-hero-chip" data-roas-hero-chip="1">' + (h.topChipIcon ? gmtUiIcon(h.topChipIcon, 12) : '') + '<span>' + esc(h.topChip) + '</span></span>' +
         '</div>' +
         '<div class="ib-roas-hero-mid">' +
           '<div class="ib-roas-hero-num" data-roas-hero-value="1">' + esc(h.heroValue) + '</div>' +
-          '<span class="ib-roas-hero-badge" data-roas-hero-badge="1">' + esc(h.rightBadge) + '</span>' +
+          '<span class="ib-roas-hero-badge" data-roas-hero-badge="1">' + (h.rightBadgeIcon ? gmtUiIcon(h.rightBadgeIcon, 13) : '') + '<span>' + esc(h.rightBadge) + '</span></span>' +
         '</div>' +
         '<div class="ib-roas-hbar-track" data-roas-hbar-track="1" aria-hidden="true">' +
           '<div class="ib-roas-hbar-fill" data-roas-hbar-fill="1" style="width:' + h.barTotalPct + '%">' +
@@ -6350,7 +6358,7 @@ function buildSimRoasMembershipCardHtml(campaign, coreCtxInput, opts) {
               '<button type="button" class="ib-roas-mass-chip' + (sim.massGear ? ' is-active' : '') + '" data-roas-mass-toggle="1" aria-pressed="' + (sim.massGear ? 'true' : 'false') + '">대량 1만+</button>' +
               '<button type="button" class="ib-roas-val-pill" data-roas-val-edit="left" title="탭해서 신청 인원 직접 입력">' +
                 '<span data-roas-applicant-label="1">' + esc(sim.applicantBadgeText) + '</span>' +
-                '<span class="ib-roas-val-pen" aria-hidden="true">✎</span>' +
+                '<span class="ib-roas-val-pen" aria-hidden="true">' + gmtUiIcon('pen', 12) + '</span>' +
               '</button>' +
               '<span class="ib-roas-pop-editor is-right" data-roas-pop-editor="left" hidden>' +
                 '<input type="text" inputmode="numeric" class="ib-roas-pop-inp" data-roas-pop-inp="left" value="' + sim.applicantCount + '" aria-label="신청 인원 직접 입력">' +
@@ -6371,7 +6379,7 @@ function buildSimRoasMembershipCardHtml(campaign, coreCtxInput, opts) {
             '<div class="ib-roas-slider-right-ctl">' +
               '<button type="button" class="ib-roas-val-pill" data-roas-val-edit="right" title="탭해서 결제 인원 직접 입력">' +
                 '<span data-roas-converted-label="1">' + esc(sim.convertedBadgeText) + '</span>' +
-                '<span class="ib-roas-val-pen" aria-hidden="true">✎</span>' +
+                '<span class="ib-roas-val-pen" aria-hidden="true">' + gmtUiIcon('pen', 12) + '</span>' +
               '</button>' +
               '<span class="ib-roas-pop-editor is-right" data-roas-pop-editor="right" hidden>' +
                 '<input type="text" inputmode="numeric" class="ib-roas-pop-inp" data-roas-pop-inp="right" value="' + sim.convertedCount + '" aria-label="결제 인원 직접 입력">' +
@@ -6740,7 +6748,36 @@ async function executeMembershipCheckoutProceed() {
   }
 }
 
-/* ═══════════════ Stage 17 (V11.7): 4/4 시뮬레이션 6종 움직이는 SVG 작전 브리핑 빌더 (SSOT 시점 동기화) ═══════════════ */
+/* ═══════════════ Stage 18 (V11.8): 공통 미니멀 에디토리얼 라인 SVG 아이콘 헬퍼 ═══════════════ */
+const GMT_UI_ICON_PATHS = {
+  insight: '<path d="M8 1.75L9.45 6.05L13.75 7.5L9.45 8.95L8 13.25L6.55 8.95L2.25 7.5L6.55 6.05Z"/><path d="M12.75 2.25V4.25M11.75 3.25H13.75"/>',
+  pen: '<path d="M11.2 2.4a1.4 1.4 0 0 1 2 2L5.8 11.8l-3 .8.8-3 7.6-7.2Z"/><path d="M9.8 3.8l2.4 2.4"/>',
+  clock: '<circle cx="8" cy="8" r="5.75"/><path d="M8 4.8V8.1L10.3 9.4"/>',
+  bolt: '<path d="M9 1.75L3.6 8.6H8L7 14.25L12.4 7.4H8L9 1.75Z"/>',
+  branch: '<circle cx="4.5" cy="3.75" r="1.5"/><circle cx="11.5" cy="5.25" r="1.5"/><circle cx="4.5" cy="12.25" r="1.5"/><path d="M4.5 5.25v5.5M4.5 10.5c0-2.6 7-1.6 7-3.75"/>',
+  shield: '<path d="M8 1.9L13 3.8V7.8C13 11.1 10.9 13.4 8 14.3C5.1 13.4 3 11.1 3 7.8V3.8L8 1.9Z"/><path d="M5.75 8.1L7.3 9.65L10.35 6.45"/>',
+  star: '<path d="M8 2.1L9.75 5.7L13.7 6.25L10.85 9L11.55 12.95L8 11.05L4.45 12.95L5.15 9L2.3 6.25L6.25 5.7L8 2.1Z"/>',
+  bell: '<path d="M12.2 10.75H3.8L4.9 9.2V6.7A3.1 3.1 0 0 1 8 3.6a3.1 3.1 0 0 1 3.1 3.1V9.2l1.1 1.55Z"/><path d="M6.75 12.8a1.35 1.35 0 0 0 2.5 0"/>',
+  target: '<circle cx="8" cy="8" r="5.6"/><circle cx="8" cy="8" r="2.8"/><circle cx="8" cy="8" r="0.85" fill="currentColor" stroke="none"/>',
+  pause: '<path d="M5.75 3.5V12.5M10.25 3.5V12.5"/>',
+  'trend-up': '<path d="M2.25 11.25L6.2 7.3L8.8 9.9L13.75 4.75"/><path d="M9.8 4.75H13.75V8.7"/>',
+  'check-circle': '<circle cx="8" cy="8" r="5.75"/><path d="M5.55 8.15L7.25 9.85L10.65 6.35"/>',
+  'cursor-click': '<path d="M4.2 2.6L11.8 6.8L8.4 8.1L7.1 11.5L4.2 2.6Z"/><path d="M9.6 9.6L12.6 12.6"/>',
+  'dot-unread': '<circle cx="8" cy="8" r="5.25" stroke-dasharray="2.4 2.4"/><circle cx="8" cy="8" r="1.9"/>',
+  'eye-off': '<path d="M2.2 8C3.5 5.4 5.6 4.2 8 4.2s4.5 1.2 5.8 3.8C12.5 10.6 10.4 11.8 8 11.8S3.5 10.6 2.2 8Z"/><path d="M3 3L13 13"/>',
+  grid: '<rect x="2.4" y="2.4" width="4.4" height="4.4" rx="1"/><rect x="9.2" y="2.4" width="4.4" height="4.4" rx="1"/><rect x="2.4" y="9.2" width="4.4" height="4.4" rx="1"/><rect x="9.2" y="9.2" width="4.4" height="4.4" rx="1"/>',
+  'arrow-right': '<path d="M3.25 8H12.75"/><path d="M8.75 4L12.75 8L8.75 12"/>',
+  'kakao-bubble': '<path d="M8 2.6C4.55 2.6 1.85 4.75 1.85 7.45c0 1.72 1.12 3.22 2.82 4.08l-.68 2.42 2.75-1.78c.41.06.83.1 1.26.1 3.45 0 6.15-2.15 6.15-4.82S11.45 2.6 8 2.6Z"/>'
+};
+function gmtUiIcon(name, size) {
+  const s = Math.max(10, Math.min(24, Number(size) || 14));
+  const key = String(name || 'insight').replace(/[^a-z0-9_-]/gi, '');
+  const body = GMT_UI_ICON_PATHS[key] || GMT_UI_ICON_PATHS.insight;
+  return '<svg class="gmt-ui-ico gmt-ui-ico--' + key + '" width="' + s + '" height="' + s + '" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + body + '</svg>';
+}
+if (typeof window !== 'undefined') window.gmtUiIcon = gmtUiIcon;
+
+/* ═══════════════ Stage 17/18 (V11.8): 4/4 시뮬레이션 6종 움직이는 SVG 작전 브리핑 빌더 (SSOT 시점 동기화) ═══════════════ */
 const SLOT_BRIEFING_BANNED_RE = new RegExp(
   '(?:' +
     '\uBBF8\uCE5C\uCD94|\uBBF8\uCE5C\uAD6C|\uB274\uC2A4\uB808\uD130|\uCCAB\uCE74\uD1A1|\uC2E0\uCCAD\uD654\uBA74|' +
@@ -6790,34 +6827,42 @@ function buildSlotBriefingSvgHtml(sceneKey, dBadgeText) {
         '<circle class="ib-svg-pulse" cx="92" cy="52" r="6" fill="#38BDF8" stroke="#0F172A" stroke-width="2"/>' +
         '<g class="ib-svg-pop">' +
           '<rect x="144" y="12" width="106" height="35" rx="9" fill="#064E3B" fill-opacity="0.72" stroke="#34D399" stroke-width="1.4"/>' +
-          '<text x="197" y="27" text-anchor="middle" fill="#6EE7B7" font-size="8.2" font-weight="800" font-family="Pretendard,sans-serif">👆 링크 클릭 고객</text>' +
+          '<path d="M161 19.8L166.8 23.1L164.1 24.1L163.1 26.8L161 19.8Z" stroke="#6EE7B7" stroke-width="1.3" stroke-linejoin="round"/>' +
+          '<text x="203" y="27" text-anchor="middle" fill="#6EE7B7" font-size="8.2" font-weight="800" font-family="Pretendard,sans-serif">링크 클릭 고객</text>' +
           '<text x="197" y="39" text-anchor="middle" fill="#FFFFFF" font-size="9" font-weight="800" font-family="Pretendard,sans-serif">맞춤 결단 혜택 발송</text>' +
         '</g>' +
         '<g class="ib-svg-pop is-delay">' +
           '<rect x="144" y="57" width="106" height="35" rx="9" fill="#78350F" fill-opacity="0.62" stroke="#FBBF24" stroke-width="1.4"/>' +
-          '<text x="197" y="72" text-anchor="middle" fill="#FDE68A" font-size="8.2" font-weight="800" font-family="Pretendard,sans-serif">👀 아직 못 본 고객</text>' +
+          '<circle cx="163" cy="69" r="3.4" stroke="#FDE68A" stroke-width="1.2" stroke-dasharray="1.8 1.6"/>' +
+          '<circle cx="163" cy="69" r="1.2" fill="#FDE68A"/>' +
+          '<text x="203" y="72" text-anchor="middle" fill="#FDE68A" font-size="8.2" font-weight="800" font-family="Pretendard,sans-serif">아직 못 본 고객</text>' +
           '<text x="197" y="84" text-anchor="middle" fill="#FFFFFF" font-size="9" font-weight="800" font-family="Pretendard,sans-serif">가벼운 핵심 요약 톡</text>' +
         '</g>' +
       '</svg>'
     );
   }
   if (sceneKey === 'trust_proof') {
+    const starPts = cx => [
+      cx + ',27', (cx + 2.1) + ',31.3', (cx + 6.7) + ',32', (cx + 3.3) + ',35.2', (cx + 4.1) + ',39.7',
+      cx + ',37.5', (cx - 4.1) + ',39.7', (cx - 3.3) + ',35.2', (cx - 6.7) + ',32', (cx - 2.1) + ',31.3'
+    ].join(' ');
     return (
       '<svg class="ib-svg-scene ib-svg-scene--trust" viewBox="0 0 260 104" fill="none" aria-hidden="true">' +
         '<g class="ib-svg-doubt">' +
           '<rect x="14" y="26" width="58" height="52" rx="12" fill="#1E293B" stroke="#64748B" stroke-width="1.4" stroke-dasharray="4 3"/>' +
-          '<text x="43" y="52" text-anchor="middle" fill="#94A3B8" font-size="18" font-weight="900" font-family="Pretendard,sans-serif">?</text>' +
+          '<path d="M39.5 41.5A3.8 3.8 0 0 1 46.8 43.2C46.8 45.8 43 46.5 43 49.2" stroke="#94A3B8" stroke-width="2.1" stroke-linecap="round"/>' +
+          '<circle cx="43" cy="53.4" r="1.35" fill="#94A3B8"/>' +
           '<text x="43" y="68" text-anchor="middle" fill="#94A3B8" font-size="8" font-weight="700" font-family="Pretendard,sans-serif">망설임</text>' +
         '</g>' +
         '<path class="ib-svg-flow" d="M77 52H106" stroke="#FBBF24" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="5 4"/>' +
         '<path d="M101 47L107 52L101 57" stroke="#FBBF24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
         '<rect x="112" y="14" width="136" height="76" rx="12" fill="#1E293B" stroke="#FBBF24" stroke-opacity="0.55" stroke-width="1.4"/>' +
-        '<g font-size="16" font-weight="900" font-family="Pretendard,sans-serif">' +
-          '<text class="ib-svg-star is-s1" x="128" y="42" fill="#FBBF24">★</text>' +
-          '<text class="ib-svg-star is-s2" x="150" y="42" fill="#FBBF24">★</text>' +
-          '<text class="ib-svg-star is-s3" x="172" y="42" fill="#FBBF24">★</text>' +
-          '<text class="ib-svg-star is-s4" x="194" y="42" fill="#FBBF24">★</text>' +
-          '<text class="ib-svg-star is-s5" x="216" y="42" fill="#FBBF24">★</text>' +
+        '<g>' +
+          '<polygon class="ib-svg-star is-s1" points="' + starPts(136) + '" fill="#FBBF24"/>' +
+          '<polygon class="ib-svg-star is-s2" points="' + starPts(158) + '" fill="#FBBF24"/>' +
+          '<polygon class="ib-svg-star is-s3" points="' + starPts(180) + '" fill="#FBBF24"/>' +
+          '<polygon class="ib-svg-star is-s4" points="' + starPts(202) + '" fill="#FBBF24"/>' +
+          '<polygon class="ib-svg-star is-s5" points="' + starPts(224) + '" fill="#FBBF24"/>' +
         '</g>' +
         '<rect x="126" y="54" width="108" height="8" rx="4" fill="#0F172A"/>' +
         '<rect class="ib-svg-meter" x="126" y="54" width="108" height="8" rx="4" fill="#34D399"/>' +
@@ -6842,7 +6887,7 @@ function buildSlotBriefingSvgHtml(sceneKey, dBadgeText) {
           '<rect x="146" y="22" width="100" height="60" rx="12" fill="#065F46" stroke="#34D399" stroke-width="1.6"/>' +
           '<circle cx="196" cy="44" r="10" fill="#34D399"/>' +
           '<path d="M191.5 44L194.8 47.4L201 40.8" stroke="#064E3B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
-          '<text x="196" y="69" text-anchor="middle" fill="#FFFFFF" font-size="9.5" font-weight="800" font-family="Pretendard,sans-serif">참석 확정 ✔</text>' +
+          '<text x="196" y="69" text-anchor="middle" fill="#FFFFFF" font-size="9.5" font-weight="800" font-family="Pretendard,sans-serif">참석 확정</text>' +
         '</g>' +
       '</svg>'
     );
@@ -6859,7 +6904,9 @@ function buildSlotBriefingSvgHtml(sceneKey, dBadgeText) {
         '<g class="ib-svg-gold-pulse">' +
           '<rect x="138" y="26" width="110" height="52" rx="14" fill="#78350F" fill-opacity="0.58" stroke="#FBBF24" stroke-width="1.8"/>' +
           '<text x="193" y="48" text-anchor="middle" fill="#FDE68A" font-size="8.5" font-weight="800" font-family="Pretendard,sans-serif">마감 전 마지막 명분</text>' +
-          '<text x="193" y="64" text-anchor="middle" fill="#FFFFFF" font-size="10.2" font-weight="900" font-family="Pretendard,sans-serif">최종 신청 완료 🎯</text>' +
+          '<circle cx="157" cy="60.5" r="4.4" stroke="#FDE68A" stroke-width="1.3"/>' +
+          '<circle cx="157" cy="60.5" r="1.5" fill="#FDE68A"/>' +
+          '<text x="200" y="64" text-anchor="middle" fill="#FFFFFF" font-size="10.2" font-weight="900" font-family="Pretendard,sans-serif">최종 신청 완료</text>' +
         '</g>' +
       '</svg>'
     );
@@ -6876,7 +6923,8 @@ function buildSlotBriefingSvgHtml(sceneKey, dBadgeText) {
         '<path d="M117.5 25L120.8 28.2L126.8 22" stroke="#6EE7B7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' +
       '</g>' +
       '<rect x="150" y="12" width="98" height="24" rx="7" fill="#0F172A" stroke="#334155" stroke-width="1.2"/>' +
-      '<text x="199" y="27" text-anchor="middle" fill="#64748B" font-size="8.4" font-weight="800" font-family="Pretendard,sans-serif">결제완료 ✔ · 발송 제외</text>' +
+      '<path d="M157 24.2L159 26.2L162.5 22.3" stroke="#34D399" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<text x="203" y="27" text-anchor="middle" fill="#94A3B8" font-size="8.4" font-weight="800" font-family="Pretendard,sans-serif">결제완료 · 발송 제외</text>' +
       '<path class="ib-svg-flow" d="M66 53H144" stroke="#38BDF8" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="6 5"/>' +
       '<path class="ib-svg-flow is-delay" d="M66 60L144 82" stroke="#FEE500" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="6 5"/>' +
       '<g class="ib-svg-pop">' +
@@ -6970,53 +7018,53 @@ function buildSlotStrategyBriefingMeta(targetItem, prevItem, targetIdx, totalSlo
   let intervalDays = 0;
 
   if (isImmediate) {
-    capsule = '⏳ 신청 직후';
+    capsule = '신청 직후';
     timingPhrase = '신청 직후';
     headline = '신청 직후 · ' + timeKo + ' 발송';
     dBadge = '즉시';
   } else if (minBefore > 0) {
-    capsule = '⏳ 시작 ' + minBefore + '분 전';
+    capsule = '시작 ' + minBefore + '분 전';
     timingPhrase = '시작 ' + minBefore + '분 전';
     headline = (datePrefix || timingPhrase) + ' · ' + timeKo + ' 발송';
     dBadge = minBefore + '분 전';
   } else if (hrBefore > 0) {
-    capsule = '⏳ 시작 ' + hrBefore + '시간 전';
+    capsule = '시작 ' + hrBefore + '시간 전';
     timingPhrase = '시작 ' + hrBefore + '시간 전';
     headline = (datePrefix || timingPhrase) + ' · ' + timeKo + ' 발송';
     dBadge = hrBefore + '시간 전';
   } else if (dMinusDays > 0) {
     timingPhrase = dMinusDays === 1 ? '일정 하루 전' : (dMinusDays === 7 ? '행사 일주일 전' : ('행사 ' + dMinusDays + '일 전'));
-    capsule = '⏳ ' + (dMinusDays === 1 ? '행사 하루 전' : ('행사 ' + dMinusDays + '일 전'));
+    capsule = dMinusDays === 1 ? '행사 하루 전' : ('행사 ' + dMinusDays + '일 전');
     headline = (datePrefix || (dMinusDays === 1 ? '행사 하루 전' : ('행사 ' + dMinusDays + '일 전'))) + ' · ' + timeKo + ' 발송';
     dBadge = 'D-' + dMinusDays;
   } else if (isDday) {
-    capsule = '⏳ 행사 당일';
+    capsule = '행사 당일';
     timingPhrase = '행사 당일';
     headline = (datePrefix || '행사 당일') + ' · ' + timeKo + ' 발송';
     dBadge = 'D-Day';
   } else if (deltaMins > 0 && deltaMins <= 120) {
-    capsule = '⏳ 잠시 후';
+    capsule = '잠시 후';
     timingPhrase = deltaMins + '분 뒤';
     headline = deltaMins + '분 뒤 · ' + timeKo + ' 발송';
     dBadge = '+' + deltaMins + '분';
   } else if (item && item.sourceTab === 'admin_tab5_date' && datePrefix) {
     timingPhrase = datePrefix + ' 일정';
-    if (curIso && prevIso && curIso === prevIso) capsule = '⏳ 잠시 후';
-    else if (deltaDays === 1) capsule = '⏳ 하루가 지나';
-    else if (deltaDays >= 2) capsule = '⏳ ' + deltaDays + '일이 지나';
-    else capsule = '⏳ ' + datePrefix + ' 도래';
+    if (curIso && prevIso && curIso === prevIso) capsule = '잠시 후';
+    else if (deltaDays === 1) capsule = '하루가 지나';
+    else if (deltaDays >= 2) capsule = deltaDays + '일이 지나';
+    else capsule = datePrefix + ' 도래';
     headline = datePrefix + ' · ' + timeKo + ' 발송';
     dBadge = datePrefix;
   } else if (curDays > 0 || /(\d+)\s*일/.test(rawTiming)) {
     const mDay = rawTiming.match(/(\d+)\s*일/);
     intervalDays = curDays > 0 ? curDays : (mDay ? Number(mDay[1]) : Math.max(1, Number(targetIdx) || 1));
     timingPhrase = '신청 ' + intervalDays + '일 후';
-    if (prevItem && !prevItem.isImmediate && deltaDays === 0 && targetIdx > 0) capsule = '⏳ 잠시 후';
-    else capsule = intervalDays === 1 ? '⏳ 하루가 지나' : ('⏳ ' + intervalDays + '일이 지나');
+    if (prevItem && !prevItem.isImmediate && deltaDays === 0 && targetIdx > 0) capsule = '잠시 후';
+    else capsule = intervalDays === 1 ? '하루가 지나' : (intervalDays + '일이 지나');
     headline = intervalDays + '일 뒤 · ' + timeKo + ' 발송';
     dBadge = 'D+' + intervalDays;
   } else {
-    capsule = '⏳ 잠시 후';
+    capsule = '잠시 후';
     timingPhrase = '지정 시점';
     headline = (rawTiming || '다음 회차') + ' · ' + timeKo + ' 발송';
     dBadge = 'D+' + Math.max(1, Number(targetIdx) || 1);
@@ -7040,32 +7088,38 @@ function buildSlotStrategyBriefingMeta(targetItem, prevItem, targetIdx, totalSlo
 
   const scenePresets = {
     instant_match: {
-      sceneBadge: '⚡ 신청 즉시 맞춤 응답',
+      sceneIcon: 'bolt',
+      sceneBadge: '신청 즉시 맞춤 응답',
       intentTitle: '선택한 관심사에 딱 맞춘 1초 첫 응답',
       effectDesc: '방금 직접 고른 고민에 맞춘 안내가 즉시 도착해 첫 읽음률과 신뢰도를 끌어올립니다.'
     },
     smart_branch: {
-      sceneBadge: '🔀 고객 반응별 눈치 분기',
+      sceneIcon: 'branch',
+      sceneBadge: '고객 반응별 눈치 분기',
       intentTitle: '눌러본 분과 못 본 분, 다른 카톡 자동 분기',
       effectDesc: '관심 보인 분껜 맞춤 혜택을, 바빠서 놓친 분껜 부담 없는 요약만 눈치 있게 골라 보냅니다.'
     },
     paid_shield: {
-      sceneBadge: '🛡️ 결제 고객 스팸 자동 차단',
+      sceneIcon: 'shield',
+      sceneBadge: '결제 고객 스팸 자동 차단',
       intentTitle: '이미 결제한 분은 빼고, 망설이는 분만 챙김',
       effectDesc: '결제 고객에게 영업 카톡이 또 가는 민망함을 막아 발송비 낭비와 채널 차단을 줄입니다.'
     },
     trust_proof: {
-      sceneBadge: '⭐ 후기·사례로 의심 해소',
+      sceneIcon: 'star',
+      sceneBadge: '후기·사례로 의심 해소',
       intentTitle: "'정말 괜찮을까?' 망설임을 확신으로 전환",
       effectDesc: '실제 변화 사례와 핵심 근거를 타이밍 맞게 건네 결제 직전의 심리 장벽을 낮춥니다.'
     },
     noshow_guard: {
-      sceneBadge: '🔔 일정 리마인드 · 노쇼 방어',
+      sceneIcon: 'bell',
+      sceneBadge: '일정 리마인드 · 노쇼 방어',
       intentTitle: timingPhrase + '! 잊지 않게 챙겨 노쇼 방지',
       effectDesc: '바쁜 일상 속에서도 일정을 놓치지 않도록 핵심 준비물과 참여 동선만 깔끔히 상기시킵니다.'
     },
     closing_nudge: {
-      sceneBadge: '🎯 마감 전 마지막 결단',
+      sceneIcon: 'target',
+      sceneBadge: '마감 전 마지막 결단',
       intentTitle: '끝까지 고민하던 고객의 마지막 결단 유도',
       effectDesc: '혜택 마감 전 정중한 마지막 명분을 건네 그냥 놓칠 뻔한 추가 매출을 건져 올립니다.'
     }
@@ -7079,9 +7133,11 @@ function buildSlotStrategyBriefingMeta(targetItem, prevItem, targetIdx, totalSlo
   return {
     sceneKey,
     capsule,
+    capsuleIcon: 'clock',
     headline,
     timingPhrase,
     dBadge,
+    sceneIcon: preset.sceneIcon,
     sceneBadge: preset.sceneBadge,
     intentTitle: preset.intentTitle,
     effectDesc,
@@ -7098,9 +7154,11 @@ function populatePartnerBriefingCardDom(tw, meta, mode) {
   tw.classList.toggle('is-manual', isManual);
   const q = id => (typeof document !== 'undefined' ? document.getElementById(id) : null);
   const setTxt = (id, v) => { const el = q(id); if (el) el.textContent = v || ''; };
-  setTxt('pe-series-tw-capsule', meta.capsule);
+  const capEl = q('pe-series-tw-capsule');
+  if (capEl) capEl.innerHTML = gmtUiIcon(meta.capsuleIcon || 'clock', 13) + '<span>' + esc(meta.capsule || '') + '</span>';
   setTxt('pe-series-tw-headline', meta.headline);
-  setTxt('pe-series-tw-scene-badge', meta.sceneBadge);
+  const badgeEl = q('pe-series-tw-scene-badge');
+  if (badgeEl) badgeEl.innerHTML = gmtUiIcon(meta.sceneIcon || 'shield', 13) + '<span>' + esc(meta.sceneBadge || '') + '</span>';
   setTxt('pe-series-tw-intent-title', meta.intentTitle);
   setTxt('pe-series-tw-witty', meta.effectDesc || meta.witty);
   const stage = q('pe-series-tw-svg-stage');

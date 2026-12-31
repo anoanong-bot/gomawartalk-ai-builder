@@ -88,18 +88,26 @@ const GMT_HOME_LANDING_CONFIG = {
     steps: [
       {
         stepNum: 'STEP 1',
+        icon: 'bolt',
         timing: '즉시',
         title: '신청폼 선택에 딱 맞춘 첫 안내 알림톡',
         desc: '신청폼에서 고객이 고른 고민·선택지에 딱 맞춘 첫 안내 알림톡을 즉시 보냅니다.'
       },
       {
         stepNum: 'STEP 2',
+        icon: 'branch',
         timing: '맞춤 분기',
-        title: '👆 링크 눌러본 분 · 👀 아직 못 본 분 구분 발송',
+        title: '링크 눌러본 분 · 아직 못 본 분 구분 발송',
+        titleSegments: [
+          { icon: 'cursor-click', text: '링크 눌러본 분' },
+          { icon: 'dot-unread', text: '아직 못 본 분' }
+        ],
+        titleSuffix: ' 구분 발송',
         desc: '링크를 눌러본 분과 아직 못 본 분을 나눠 꼭 필요한 안내만 골라 보냅니다.'
       },
       {
         stepNum: 'STEP 3',
+        icon: 'shield',
         timing: '자동 종료 & 365일 가동',
         title: '결제·신청 완료 시 세일즈 발송 자동 제외',
         desc: '결제·신청을 마친 고객은 세일즈 발송에서 자동 제외되고, 한 번 켜두면 24시간 365일 자동 가동됩니다.'
@@ -115,7 +123,8 @@ const GMT_HOME_LANDING_CONFIG = {
     guestMicro: '카카오 3초 로그인 후 내 맞춤 시안·예상 매출 즉시 확인',
     memberMicro: '내 상품 정보를 입력하면 1분 만에 실물 시안이 생성됩니다',
     resumeMicro: '진행 중이던 시안·인터뷰 작업으로 그대로 돌아갑니다',
-    primaryLabel: '💬 나도 해보기',
+    primaryIcon: 'kakao-bubble',
+    primaryLabel: '나도 해보기',
     secondaryLabel: '· 1분 무료 시안 만들기'
   }
 };
@@ -294,14 +303,23 @@ function buildHomeLandingHtml() {
       '</article>';
   }).join('');
 
+  const hlIco = function (name, size) {
+    return (typeof gmtUiIcon === 'function') ? gmtUiIcon(name, size) : '';
+  };
+
   const stepsHtml = (cfg.antiSpam.steps || []).map(function (st, idx) {
+    const titleHtml = (Array.isArray(st.titleSegments) && st.titleSegments.length)
+      ? (st.titleSegments.map(function (seg) {
+          return '<span class="ib-hl-inline-ico-seg">' + hlIco(seg.icon, 14) + '<span>' + hlEsc(seg.text) + '</span></span>';
+        }).join('<span class="ib-hl-inline-sep" aria-hidden="true">·</span>') + hlEsc(st.titleSuffix || ''))
+      : hlEsc(st.title);
     return '' +
       '<article class="ib-hl-step-card is-step-' + (idx + 1) + '">' +
         '<div class="ib-hl-step-top">' +
           '<span class="ib-hl-step-num">' + hlEsc(st.stepNum) + '</span>' +
-          '<span class="ib-hl-step-timing">' + hlEsc(st.timing) + '</span>' +
+          '<span class="ib-hl-step-timing">' + (st.icon ? hlIco(st.icon, 12) : '') + '<span>' + hlEsc(st.timing) + '</span></span>' +
         '</div>' +
-        '<h3 class="ib-hl-step-title">' + hlEsc(st.title) + '</h3>' +
+        '<h3 class="ib-hl-step-title">' + titleHtml + '</h3>' +
         '<p class="ib-hl-step-desc">' + hlEsc(st.desc) + '</p>' +
       '</article>';
   }).join('');
@@ -357,7 +375,7 @@ function buildHomeLandingHtml() {
       '<div class="ib-hl-cta-inner">' +
         '<div class="ib-hl-cta-micro" id="ib-home-cta-micro">' + hlEsc(cfg.ctaDock.guestMicro) + '</div>' +
         '<button type="button" class="ib-hl-cta-btn" id="ib-home-try-cta-btn">' +
-          '<span class="ib-hl-cta-primary">' + hlEsc(cfg.ctaDock.primaryLabel) + '</span>' +
+          '<span class="ib-hl-cta-primary">' + hlIco(cfg.ctaDock.primaryIcon || 'kakao-bubble', 16) + '<span>' + hlEsc(cfg.ctaDock.primaryLabel) + '</span></span>' +
           '<span class="ib-hl-cta-secondary">' + hlEsc(cfg.ctaDock.secondaryLabel) + '</span>' +
         '</button>' +
       '</div>' +

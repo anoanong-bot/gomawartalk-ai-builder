@@ -2142,8 +2142,8 @@ function showPartnerSeriesTimewarp(icon, title, sub, isSunrise, durationMs) {
   const tw = $('#pe-series-timewarp');
   if (!tw) return;
   populatePartnerBriefingCardDom(tw, {
-    sceneKey: 'paid_shield', capsule: (icon || '⏳') + ' 잠시 후', headline: title || '',
-    sceneBadge: '🛡️ 자동 발송 안내', intentTitle: title || '맞춤 메시지가 자동 발송됩니다', effectDesc: sub || '',
+    sceneKey: 'paid_shield', capsule: '잠시 후', capsuleIcon: 'clock', headline: title || '',
+    sceneIcon: 'shield', sceneBadge: '자동 발송 안내', intentTitle: title || '맞춤 메시지가 자동 발송됩니다', effectDesc: sub || '',
     svgHtml: typeof buildSlotBriefingSvgHtml === 'function' ? buildSlotBriefingSvgHtml('paid_shield', 'D+1') : ''
   }, 'auto');
   tw.classList.toggle('is-sunrise', !!isSunrise);
@@ -2526,8 +2526,8 @@ function openCurrentSlotIntentBriefing() {
   return true;
 }
 
-function formatFriendlyBranchTabLabel(br, bi) {
-  if (!br) return bi === 0 ? '👆 링크 눌러본 분' : '👀 아직 못 본 분';
+function resolveFriendlyBranchTabMeta(br, bi) {
+  if (!br) return bi === 0 ? { icon: 'cursor-click', label: '링크 눌러본 분' } : { icon: 'dot-unread', label: '아직 못 본 분' };
   const cond = br.condition || {};
   const condType = String(cond.type || '').trim().toLowerCase();
   const rules = Array.isArray(cond.rules) ? cond.rules : [];
@@ -2546,39 +2546,39 @@ function formatFriendlyBranchTabLabel(br, bi) {
   const condDesc = String(br.condition_desc || '').trim();
   const metaBlob = [optLabel, condDesc].concat(flatKeys, flatVals).join(' ');
 
-  // 1) 신청폼 설문 답변·커스텀 조건 우선 탐지
   const isSurveyRule = flatKeys.some(k => k.charAt(0) === '@' || /설문|질문|답변|선택지/.test(k));
   const genericTagRe = /(?:라이브입장|참석|예약|신청|고관심|관심|클릭|열람|링크|다시보기|미확인|미열람|미클릭|미참석|나머지|전체|폴백|결제|기본|visit_intent|hot_lead|interest|click|paid)/i;
   if (isSurveyRule && (flatVals[0] || optLabel)) {
     const rawChoice = String(flatVals[0] || optLabel).replace(/^['"]|['"]$/g, '').trim();
     const trimmed = Array.from(rawChoice).slice(0, 12).join('');
-    if (trimmed) return "🎯 '" + trimmed + "' 고른 분";
+    if (trimmed) return { icon: 'target', label: "'" + trimmed + "' 고른 분" };
   }
   if (optLabel && !genericTagRe.test(optLabel)) {
     const trimmed = Array.from(optLabel.replace(/^['"]|['"]$/g, '').trim()).slice(0, 12).join('');
-    if (trimmed) return "🎯 '" + trimmed + "' 고른 분";
+    if (trimmed) return { icon: 'target', label: "'" + trimmed + "' 고른 분" };
   }
 
-  // 2) 미확인/미열람/미클릭/기본 폴백 계열
   if (
     condType === 'remaining_all' ||
     (condType === 'all' && bi > 0) ||
     /(?:미확인|미열람|미클릭|미참석|안\s*본|못\s*본|나머지\s*모두|기본\s*폴백)/.test(metaBlob)
   ) {
-    return '👀 아직 못 본 분';
+    return { icon: 'dot-unread', label: '아직 못 본 분' };
   }
 
-  // 3) 참석/예약/신청 계열 (단, '예약관심'은 클릭/관심 계열로 분류)
   const hasAttend = flatKeys.some(k => /(?:라이브입장|참석|방문신청|예약완료|예약확정|신청완료|상담신청)/.test(k)) ||
     (/(?:라이브입장|참석|예약(?!관심)|신청완료|상담신청)/.test(metaBlob) && !/(?:미참석|미예약|불참)/.test(metaBlob));
-  if (hasAttend) return '🙌 참석 선택한 분';
+  if (hasAttend) return { icon: 'check-circle', label: '참석 선택한 분' };
 
-  // 4) 클릭/열람/관심 계열
   if (/(?:고관심|예약관심|관심|클릭|열람|링크|다시보기|visit_intent|hot_lead|interest|click)/i.test(metaBlob)) {
-    return '👆 링크 눌러본 분';
+    return { icon: 'cursor-click', label: '링크 눌러본 분' };
   }
 
-  return bi === 0 ? '👆 링크 눌러본 분' : '👀 아직 못 본 분';
+  return bi === 0 ? { icon: 'cursor-click', label: '링크 눌러본 분' } : { icon: 'dot-unread', label: '아직 못 본 분' };
+}
+
+function formatFriendlyBranchTabLabel(br, bi) {
+  return resolveFriendlyBranchTabMeta(br, bi).label;
 }
 
 const ROAS_SIM_LOC_STATE = {};
@@ -2664,9 +2664,9 @@ function applyRoasSimulationToDom(rootEl, sim) {
     const hLedL = heroEl.querySelector('[data-roas-ledger-left="1"]');
     const hLedR = heroEl.querySelector('[data-roas-ledger-right="1"]');
     if (hLbl) hLbl.textContent = h.topLabel;
-    if (hChip) hChip.textContent = h.topChip;
+    if (hChip) hChip.innerHTML = (h.topChipIcon ? gmtUiIcon(h.topChipIcon, 12) : '') + '<span>' + esc(h.topChip) + '</span>';
     if (hVal) hVal.textContent = h.heroValue;
-    if (hBadge) hBadge.textContent = h.rightBadge;
+    if (hBadge) hBadge.innerHTML = (h.rightBadgeIcon ? gmtUiIcon(h.rightBadgeIcon, 13) : '') + '<span>' + esc(h.rightBadge) + '</span>';
     if (hFill) hFill.style.width = h.barTotalPct + '%';
     if (hCost) {
       hCost.hidden = !h.barShowCost;
@@ -4436,8 +4436,8 @@ function renderPartnerStepSeries(liveCampaign, renderOpts) {
 
   const topUtilBarHtml =
     '<div class="pe-series-top-util-bar" id="pe-series-top-util-bar">' +
-      '<button type="button" class="pe-top-util-pill is-intent" id="btn-series-open-intent">💡 발송 의도 보기</button>' +
-      '<button type="button" class="pe-top-util-pill is-edit" id="btn-series-edit-current" data-open-slot-editor="1" data-source-tab="' + esc(curSourceTab) + '" data-slot-index="' + curSlotIndex + '" data-branch-priority="' + curPri + '">✏️ 수정</button>' +
+      '<button type="button" class="pe-top-util-pill is-intent" id="btn-series-open-intent">' + gmtUiIcon('insight', 13) + '<span>발송 의도 보기</span></button>' +
+      '<button type="button" class="pe-top-util-pill is-edit" id="btn-series-edit-current" data-open-slot-editor="1" data-source-tab="' + esc(curSourceTab) + '" data-slot-index="' + curSlotIndex + '" data-branch-priority="' + curPri + '">' + gmtUiIcon('pen', 12) + '<span>수정</span></button>' +
     '</div>';
 
   const realPhoneScreenHtml =
@@ -4447,7 +4447,7 @@ function renderPartnerStepSeries(liveCampaign, renderOpts) {
           '<span class="kk-head-back" aria-hidden="true">←</span>' +
           '<span class="kk-head-name">' + esc(brandName) + '</span>' +
           '<span class="kk-official-badge" aria-label="공식 채널 인증">✔</span>' +
-          '<button type="button" class="kk-head-friend-badge" id="btn-pe-kk-friend-toggle" title="탭하면 채널 미추가 상태로 되돌립니다"' + (PE_SIM_STATE.simChannelAdded ? '' : ' hidden') + '>💛 친구 추가됨</button>' +
+          '<button type="button" class="kk-head-friend-badge" id="btn-pe-kk-friend-toggle" title="탭하면 채널 미추가 상태로 되돌립니다"' + (PE_SIM_STATE.simChannelAdded ? '' : ' hidden') + '>' + gmtUiIcon('check-circle', 12) + '<span>친구 추가됨</span></button>' +
         '</span>' +
         '<span class="kk-head-right">' +
           '<span class="kk-head-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span>' +
@@ -4466,13 +4466,13 @@ function renderPartnerStepSeries(liveCampaign, renderOpts) {
             '<div class="kk-tw-progress-track"><div class="kk-tw-progress-fill" id="pe-series-tw-progress-fill"></div></div>' +
           '</div>' +
           '<div class="kk-tw-top-row">' +
-            '<span class="kk-tw-capsule" id="pe-series-tw-capsule">⏳ 신청 직후</span>' +
-            '<span class="kk-tw-pause-pill" id="pe-series-tw-pause-pill" hidden>⏸ 일시정지 · 손을 떼면 이어집니다</span>' +
+            '<span class="kk-tw-capsule" id="pe-series-tw-capsule">' + gmtUiIcon('clock', 13) + '<span>신청 직후</span></span>' +
+            '<span class="kk-tw-pause-pill" id="pe-series-tw-pause-pill" hidden>' + gmtUiIcon('pause', 12) + '<span>일시정지 · 손을 떼면 이어집니다</span></span>' +
             '<button type="button" class="kk-tw-close-btn" id="btn-pe-tw-close" aria-label="닫기" hidden>✕</button>' +
           '</div>' +
           '<div class="kk-tw-time-sub" id="pe-series-tw-headline">신청 직후 · 오후 2:00 발송</div>' +
           '<div class="kk-tw-svg-stage" id="pe-series-tw-svg-stage" aria-hidden="true"></div>' +
-          '<div class="kk-tw-scene-badge" id="pe-series-tw-scene-badge">⚡ 신청 즉시 맞춤 응답</div>' +
+          '<div class="kk-tw-scene-badge" id="pe-series-tw-scene-badge">' + gmtUiIcon('bolt', 13) + '<span>신청 즉시 맞춤 응답</span></div>' +
           '<div class="kk-tw-intent-title" id="pe-series-tw-intent-title">선택한 관심사에 딱 맞춘 1초 첫 응답</div>' +
           '<div class="kk-tw-effect-desc" id="pe-series-tw-witty">방금 직접 고른 고민에 맞춘 안내가 즉시 도착해 첫 읽음률과 신뢰도를 끌어올립니다.</div>' +
           '<div class="kk-tw-footer-hint" id="pe-series-tw-footer-hint">탭하면 바로 보기 ▶ · 꾹 누르면 일시정지</div>' +
@@ -4481,7 +4481,7 @@ function renderPartnerStepSeries(liveCampaign, renderOpts) {
       '</div>' +
     '</div>';
 
-  // 2) Stage 17 초슬림 하단 조종 독 (3px 진행선 · [다중 분기 시 맞춤 발송 대상 바] · 네비게이션 줄 1행)
+  // 2) Stage 17/18 초슬림 하단 조종 독 (3px 진행선 · [다중 분기 시 맞춤 발송 대상 바] · 네비게이션 줄 1행)
   const segProgressHtml = evaluatedTimeline.map((_, idx) =>
     '<span class="ib-seg-bar-item' + (idx === simCursor ? ' is-active' : (idx < simCursor ? ' is-done' : '')) + '" data-sim-seg-idx="' + idx + '"></span>'
   ).join('');
@@ -4490,20 +4490,21 @@ function renderPartnerStepSeries(liveCampaign, renderOpts) {
     ? ('<div class="ib-dock-branch-bar" id="ib-dock-branch-bar" role="tablist" aria-label="맞춤 발송 대상 전환">' +
         '<span class="ib-dock-branch-caption">맞춤 발송 대상:</span>' +
         '<div class="ib-outer-branch-switch">' +
-          curBranches.slice(0, 3).map((b, bi) =>
-            '<button type="button" class="ib-outer-branch-btn' + (bi === activeBranchIdx ? ' is-active' : '') + '" data-series-branch-idx="' + bi + '" role="tab" aria-selected="' + (bi === activeBranchIdx ? 'true' : 'false') + '">' +
-              esc(formatFriendlyBranchTabLabel(b, bi)) +
-            '</button>'
-          ).join('') +
+          curBranches.slice(0, 3).map((b, bi) => {
+            const bm = resolveFriendlyBranchTabMeta(b, bi);
+            return '<button type="button" class="ib-outer-branch-btn' + (bi === activeBranchIdx ? ' is-active' : '') + '" data-series-branch-idx="' + bi + '" role="tab" aria-selected="' + (bi === activeBranchIdx ? 'true' : 'false') + '">' +
+              gmtUiIcon(bm.icon, 13) + '<span>' + esc(bm.label) + '</span>' +
+            '</button>';
+          }).join('') +
         '</div>' +
       '</div>')
     : '';
 
   const isLastTurn = simCursor >= totalSlots - 1;
   const nextItem = !isLastTurn ? evaluatedTimeline[simCursor + 1] : null;
-  const nextBtnText = isLastTurn
-    ? '💰 예상 수익 보기 ▶'
-    : formatPartnerNextTransitionLabel(nextItem, simCursor + 1, totalSlots, curItem);
+  const nextBtnHtml = isLastTurn
+    ? (gmtUiIcon('trend-up', 13) + '<span>예상 수익 보기 ▶</span>')
+    : esc(formatPartnerNextTransitionLabel(nextItem, simCursor + 1, totalSlots, curItem));
   const lockPrefix = (ST.selfEdit && ST.selfEdit.adminPreview) ? '🔒 ' : '';
 
   const bottomDockHtml =
@@ -4515,13 +4516,13 @@ function renderPartnerStepSeries(liveCampaign, renderOpts) {
       '<div class="ib-dock-inner">' +
         '<div class="ib-dock-row-2">' +
           '<button type="button" class="ib-dock-step-pill" id="btn-series-step-menu" aria-expanded="false" aria-controls="pe-top-chrome-drawer">☰ ' + lockPrefix + '4/4 시리즈 ▾</button>' +
-          '<button type="button" class="ib-dock-roas-chip' + (PE_SIM_STATE.summaryDrawerOpen ? ' is-active' : '') + '" id="btn-pe-series-summary-sheet" aria-expanded="' + (PE_SIM_STATE.summaryDrawerOpen ? 'true' : 'false') + '">💰 예상 수익</button>' +
+          '<button type="button" class="ib-dock-roas-chip' + (PE_SIM_STATE.summaryDrawerOpen ? ' is-active' : '') + '" id="btn-pe-series-summary-sheet" aria-expanded="' + (PE_SIM_STATE.summaryDrawerOpen ? 'true' : 'false') + '">' + gmtUiIcon('trend-up', 13) + '<span>예상 수익</span></button>' +
           '<div class="ib-dock-tm-group">' +
             '<button type="button" class="ib-dock-tm-icon-btn" id="btn-sim-prev" aria-label="이전 메시지" title="이전 메시지"' + (simCursor <= 0 ? ' disabled' : '') + '>◀</button>' +
             (isLastTurn
               ? '<button type="button" class="ib-dock-tm-icon-btn" id="btn-sim-replay" aria-label="처음으로" title="처음부터 다시 보기">↺</button>'
               : '') +
-            '<button type="button" class="ib-dock-tm-pill' + (isLastTurn ? ' is-finale' : '') + '" id="btn-sim-next"' + (isLastTurn ? ' data-tm-finale="1"' : '') + '>' + esc(nextBtnText) + '</button>' +
+            '<button type="button" class="ib-dock-tm-pill' + (isLastTurn ? ' is-finale' : '') + '" id="btn-sim-next"' + (isLastTurn ? ' data-tm-finale="1"' : '') + '>' + nextBtnHtml + '</button>' +
           '</div>' +
         '</div>' +
       '</div>' +
@@ -4557,7 +4558,7 @@ function renderPartnerStepSeries(liveCampaign, renderOpts) {
       '</div>' +
       '<div class="ib-all-ov-acts">' +
         '<button type="button" class="ib-all-ov-btn" data-all-jump-idx="' + idx + '">보기</button>' +
-        '<button type="button" class="ib-all-ov-btn is-edit" data-open-slot-editor="1" data-source-tab="' + esc(it.sourceTab || 'admin_tab4_interval') + '" data-slot-index="' + (Number(it.slotIndex) || 0) + '" data-branch-priority="' + (Number(b0.priority) || 1) + '">✏️ 수정</button>' +
+        '<button type="button" class="ib-all-ov-btn is-edit" data-open-slot-editor="1" data-source-tab="' + esc(it.sourceTab || 'admin_tab4_interval') + '" data-slot-index="' + (Number(it.slotIndex) || 0) + '" data-branch-priority="' + (Number(b0.priority) || 1) + '">' + gmtUiIcon('pen', 12) + '<span>수정</span></button>' +
       '</div>' +
     '</div>';
   }).join('');
@@ -4566,7 +4567,7 @@ function renderPartnerStepSeries(liveCampaign, renderOpts) {
     '<div class="ib-roas-modal-backdrop" id="ib-series-all-modal"' + (PE_SIM_STATE.allOverviewModalOpen ? '' : ' hidden') + '>' +
       '<div class="ib-roas-modal-card" role="dialog" aria-modal="true" aria-label="전체 메시지 한눈에 보기">' +
         '<div class="ib-roas-modal-head">' +
-          '<span class="ib-roas-modal-title">📋 전체 메시지 한눈에 (' + evaluatedTimeline.length + '통)</span>' +
+          '<span class="ib-roas-modal-title">' + gmtUiIcon('grid', 15) + '<span>전체 메시지 한눈에 (' + evaluatedTimeline.length + '통)</span></span>' +
           '<button type="button" class="pe-sheet-close" id="btn-ib-all-modal-close" aria-label="닫기">✕</button>' +
         '</div>' +
         '<div class="ib-all-ov-list">' + allOverviewRowsHtml + '</div>' +

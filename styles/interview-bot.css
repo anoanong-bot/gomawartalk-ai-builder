@@ -14457,3 +14457,14 @@ html.flag-hide-intro #auth-gate.is-intro-staging .auth-actions {
     letter-spacing: -0.03em;
   }
 }
+
+/* Stage 18 (V11.8): 라인 SVG 아이콘 정렬 유틸리티 */
+.gmt-ui-ico { display: inline-block; flex-shrink: 0; vertical-align: middle; stroke: currentColor; fill: none; }
+.pe-top-util-pill, .kk-head-friend-badge, .ib-outer-branch-btn, .ib-dock-roas-chip, .ib-dock-tm-pill, .ib-all-ov-btn, .ib-roas-modal-title,
+.ib-roas-hero-chip, .ib-roas-hero-badge, .ib-roas-price-badge-btn, .kk-tw-capsule, .kk-tw-pause-pill, .kk-tw-scene-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+}
+.ib-dock-roas-chip, .ib-dock-tm-pill { justify-content: center; }
+.ib-roas-hero-chip .gmt-ui-ico { color: #67E8F9; }
+.ib-roas-hero-badge .gmt-ui-ico { color: #A5F3FC; }
+.ib-roas-val-pen { display: inline-flex; align-items: center; }

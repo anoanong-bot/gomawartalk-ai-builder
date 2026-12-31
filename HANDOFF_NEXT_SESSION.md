@@ -1,4 +1,4 @@
-# Handoff — 개발환경 정비 3단계 완결: `InterviewBot.html` 외부 CSS & 4대 도메인 JS 모듈 물리 분리 + 비대화 방지 줄 수 상한 가드 적용 (2026-12-27)
+﻿# Handoff — 개발환경 정비 3단계 완결: `InterviewBot.html` 외부 CSS & 4대 도메인 JS 모듈 물리 분리 + 비대화 방지 줄 수 상한 가드 적용 (2026-12-27)
 
 ## [필수 진입 지침 — 모든 차기 세션 최우선 필독]
 - **작업 착수 전 1순위:** 모든 AI 에이전트는 코드를 열거나 수정하기 전에 반드시 루트의 [`ARCHITECTURE.md`](ARCHITECTURE.md)를 먼저 읽고, 5대 시각 도면에서 작업 대상 블록을 지목한 뒤 **4대 시공 판정(`[수정(Modify)]` / `[교체(Replace)]` / `[삭제(Delete)]` / `[추가(Add)]`)**을 선언하고 시공한다.
@@ -44,3 +44,4 @@
 - [ ] **프론트엔드 Stage 8-1~17 단일 원격 배포(`git push origin master`):** 2026-12-31 Stage 17 4/4 시뮬레이션 스토리텔링 마감(하단 1줄 AI 바 철거 · 상단 `[💡 발송 의도 보기]`/`[✏️ 수정]` · 6종 움직이는 SVG 브리핑 · `3.6초` RAF 인스타 스토리 홀드 일시정지/탭 스킵 · 시점 문구 SSOT 교정 · `?v=10.6.3`) + `360/390/1280` CDP 검증(`9 PASS / 0 FAIL`) + `tests/run_active_suites.js`(`7 PASS / 0 FAIL`) + 잠금 파일 0바이트 로컬 커밋 확정 완료. GitHub Desktop **`Push origin`**으로 원격 배포 후 GitHub Pages 자동 반영(1~3분) 및 모바일 실기 스모크 확인.
 - [ ] **Apps Script `Backend_Proxy.gs` & `Sheet_ControlTower_Magnifier.gs` 실서버 배포 업데이트:** `Backend_Proxy.gs` 웹앱 새 버전 배포 및 시트 바인딩 `Sheet_ControlTower_Magnifier.gs` 반영 후, 실서버 스프레드시트에서 `🧹 작업중만 보기 (완료·비작업 숨김)` 1회 실행 + 다계정(`01022850851` `쿨팁` ↔ `01032590851` `QR 마스터`) 허브 격리·최신순 정렬·순수 1줄 구글챗 알림 최종 스모크 검수.
 - [ ] **차기 원스톱 온보딩 로드맵 (`docs/PRD_HISTORY_ARCHIVE.md` Section 87):** 레거시 파트너센터 폐지 및 `InterviewBot.html` 원스톱 온보딩 통합(NICE 본인인증 일원화, 전용 URL 슬러그 실시간 등록, 토스페이먼츠 실결제·정기구독 일원화).
+

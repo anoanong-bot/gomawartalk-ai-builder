@@ -5710,6 +5710,10 @@ function doGet(e) {
       return jsonResponse_(getDailyFreeConciergeSlotStatus_(params.dateKst || ""));
     }
 
+    if (action === "get_home_landing_config" || action === "getHomeLandingConfig") {
+      return jsonResponse_(handleGetHomeLandingConfig_());
+    }
+
     return jsonResponse_({ ok: false, error: "지원하지 않는 GET action입니다: " + action });
   } catch (err) {
     Logger.log("[doGet ERROR] " + err);
@@ -5825,6 +5829,18 @@ function doPost(e) {
 
     if (action === "prepare_payment_order" || action === "preparePaymentOrder") {
       return jsonResponse_(handlePreparePaymentOrder_(body));
+    }
+
+    if (action === "get_home_landing_config" || action === "getHomeLandingConfig") {
+      return jsonResponse_(handleGetHomeLandingConfig_());
+    }
+
+    if (action === "save_home_landing_config" || action === "saveHomeLandingConfig") {
+      return jsonResponse_(handleSaveHomeLandingConfig_(body));
+    }
+
+    if (action === "upload_home_landing_media" || action === "uploadHomeLandingMedia") {
+      return jsonResponse_(handleUploadHomeLandingMedia_(body));
     }
 
     return jsonResponse_({ ok: false, error: "지원하지 않는 POST action입니다: " + action });
@@ -7101,6 +7117,7 @@ function listCampaignFiles_() {
   while (files.hasNext()) {
     var f = files.next();
     var name = f.getName();
+    if (name === HOME_LANDING_CONFIG_FILENAME) continue;
     if (name.slice(-5).toLowerCase() !== ".json") continue;
     var created = f.getDateCreated();
     list.push({
@@ -13871,5 +13888,219 @@ function handleAnalyzeYoutubeDeep_(body) {
     model: "deterministic_metadata_fallback",
     metadata: metaSummary,
     insight: normalizeYoutubeDeepInsight_(null, metaSummary)
+  };
+}
+
+/* =========================================================================
+ * 12. [V12.0 / Stage 20] 앞단 홈페이지 CMS 설정 & 정지 이미지·GIF 업로드 API
+ *     - get_home_landing_config   : 공개 조회 (UTF-8, 파일 미존재 시 config: null)
+ *     - save_home_landing_config  : 조종석 관리자 인증 기반 스키마/URL 검증 및 제자리 덮어쓰기
+ *     - upload_home_landing_media : 관리자 인증 + MIME 화이트리스트 + GIF 프레임 무손실 Drive 업로드
+ * ========================================================================= */
+var HOME_LANDING_CONFIG_FILENAME = "gmt_home_landing_config.json";
+var HOME_LANDING_MEDIA_FOLDER_NAME = "gmt_home_media";
+var HOME_LANDING_MEDIA_MAX_BYTES = 8 * 1024 * 1024;
+var HOME_LANDING_ALLOWED_MIME_EXT = {
+  "image/png": "png",
+  "image/jpeg": "jpg",
+  "image/webp": "webp",
+  "image/gif": "gif",
+  "video/mp4": "mp4",
+  "video/webm": "webm"
+};
+
+function isSafeHomeLandingMediaUrl_(rawUrl) {
+  var s = String(rawUrl === null || rawUrl === undefined ? "" : rawUrl).trim();
+  if (!s) return true;
+  var compact = s.replace(/[\u0000-\u001F\u007F\s]+/g, "");
+  var lower = compact.toLowerCase();
+  if (lower.indexOf("javascript:") === 0 || lower.indexOf("vbscript:") === 0 || lower.indexOf("data:text/") === 0 || lower.indexOf("data:image/svg") === 0) {
+    return false;
+  }
+  if (/^https:\/\//i.test(compact)) return true;
+  if (/^assets\/[A-Za-z0-9._\/-]+$/.test(compact) && compact.indexOf("..") === -1) return true;
+  if (/^data:image\/(?:png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+\/=]+$/i.test(compact)) return true;
+  return false;
+}
+
+function validateHomeLandingConfigNode_(node, depth, keyName) {
+  if (depth > 8) return { ok: false, error: "설정 객체 중첩 깊이가 허용 범위를 초과했습니다." };
+  if (node === null || node === undefined) return { ok: true };
+  var t = typeof node;
+  if (t === "boolean" || t === "number") return { ok: true };
+  if (t === "string") {
+    if (node.indexOf("[object Object]") !== -1) {
+      return { ok: false, error: "잘못된 직렬화 문자열([object Object])이 포함되어 있습니다." };
+    }
+    if (keyName === "imageUrl" || keyName === "fallbackUrl" || keyName === "url") {
+      if (!isSafeHomeLandingMediaUrl_(node)) {
+        return { ok: false, code: "INVALID_URL", error: "허용되지 않는 URL 스킴입니다 (" + keyName + ")." };
+      }
+    }
+    return { ok: true };
+  }
+  if (Array.isArray(node)) {
+    if (node.length > 40) return { ok: false, error: "배열 항목 수가 상한(40)을 초과했습니다." };
+    for (var i = 0; i < node.length; i++) {
+      var rArr = validateHomeLandingConfigNode_(node[i], depth + 1, "");
+      if (!rArr.ok) return rArr;
+    }
+    return { ok: true };
+  }
+  if (t === "object") {
+    var keys = Object.keys(node);
+    if (keys.length > 60) return { ok: false, error: "객체 키 수가 상한(60)을 초과했습니다." };
+    for (var k = 0; k < keys.length; k++) {
+      var kn = keys[k];
+      var rObj = validateHomeLandingConfigNode_(node[kn], depth + 1, kn);
+      if (!rObj.ok) return rObj;
+    }
+    return { ok: true };
+  }
+  return { ok: false, error: "지원하지 않는 데이터 타입입니다." };
+}
+
+function getOrCreateHomeMediaFolder_() {
+  var configuredId = getProp_("HOME_LANDING_MEDIA_FOLDER_ID", "");
+  if (configuredId) {
+    try {
+      return DriveApp.getFolderById(configuredId);
+    } catch (eCfg) {}
+  }
+  var intake = getOrCreateIntakeFolder_();
+  if (intake && typeof intake.getFoldersByName === "function") {
+    var subIter = intake.getFoldersByName(HOME_LANDING_MEDIA_FOLDER_NAME);
+    if (subIter.hasNext()) return subIter.next();
+    if (typeof intake.createFolder === "function") {
+      return intake.createFolder(HOME_LANDING_MEDIA_FOLDER_NAME);
+    }
+  }
+  var rootIter = DriveApp.getFoldersByName(HOME_LANDING_MEDIA_FOLDER_NAME);
+  if (rootIter.hasNext()) return rootIter.next();
+  return DriveApp.createFolder(HOME_LANDING_MEDIA_FOLDER_NAME);
+}
+
+function handleGetHomeLandingConfig_() {
+  var folder = getOrCreateIntakeFolder_();
+  var iter = folder.getFilesByName(HOME_LANDING_CONFIG_FILENAME);
+  if (!iter.hasNext()) {
+    return { ok: true, config: null, updatedAt: "" };
+  }
+  var file = iter.next();
+  var raw = file.getBlob().getDataAsString("UTF-8");
+  var parsed = null;
+  try {
+    parsed = JSON.parse(raw);
+  } catch (eParse) {
+    return { ok: true, config: null, updatedAt: "" };
+  }
+  return {
+    ok: true,
+    config: (parsed && typeof parsed === "object" && !Array.isArray(parsed)) ? parsed : null,
+    updatedAt: String((parsed && parsed.updatedAt) || ""),
+    fileId: file.getId()
+  };
+}
+
+function handleSaveHomeLandingConfig_(body) {
+  var req = body || {};
+  var authCheck = verifyCockpitAdminAuth_(req);
+  if (!authCheck.ok) {
+    return { ok: false, unauthorized: true, code: "UNAUTHORIZED", error: authCheck.error };
+  }
+  var cfg = req.config;
+  if (!cfg || typeof cfg !== "object" || Array.isArray(cfg)) {
+    return { ok: false, code: "INVALID_CONFIG", error: "저장할 홈페이지 설정 객체(config)가 필요합니다." };
+  }
+  var check = validateHomeLandingConfigNode_(cfg, 0, "");
+  if (!check.ok) {
+    return { ok: false, code: check.code || "INVALID_CONFIG", error: check.error };
+  }
+
+  var safeCopy = JSON.parse(JSON.stringify(cfg));
+  var updatedAt = new Date().toISOString();
+  safeCopy.schemaVersion = cellToCleanString_(safeCopy.schemaVersion || "") || "gmt-home-cms-v1";
+  safeCopy.updatedAt = updatedAt;
+
+  var lock = LockService.getScriptLock();
+  var locked = lock.tryLock(10000);
+  if (locked === false) {
+    return buildServerBusyResponse_();
+  }
+  try {
+    var folder = getOrCreateIntakeFolder_();
+    var jsonText = JSON.stringify(safeCopy, null, 2);
+    var iter = folder.getFilesByName(HOME_LANDING_CONFIG_FILENAME);
+    var fileId = "";
+    if (iter.hasNext()) {
+      var existing = iter.next();
+      existing.setContent(jsonText);
+      fileId = existing.getId();
+    } else {
+      var created = folder.createFile(HOME_LANDING_CONFIG_FILENAME, jsonText, MimeType.PLAIN_TEXT);
+      fileId = created.getId();
+    }
+    return {
+      ok: true,
+      updatedAt: updatedAt,
+      fileId: fileId
+    };
+  } finally {
+    if (locked) lock.releaseLock();
+  }
+}
+
+function handleUploadHomeLandingMedia_(body) {
+  var req = body || {};
+  var authCheck = verifyCockpitAdminAuth_(req);
+  if (!authCheck.ok) {
+    return { ok: false, unauthorized: true, code: "UNAUTHORIZED", error: authCheck.error };
+  }
+
+  var slotKey = cellToCleanString_(req.slotKey || "media").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 40) || "media";
+  var mimeType = String(req.mimeType || "").trim().toLowerCase();
+  var rawPayload = String(req.base64Data || req.dataBase64 || req.dataUrl || "").trim();
+  var dataUriMatch = rawPayload.match(/^data:([^;,\s]+);base64,([\s\S]+)$/i);
+  if (dataUriMatch) {
+    if (!mimeType) mimeType = String(dataUriMatch[1] || "").trim().toLowerCase();
+    rawPayload = String(dataUriMatch[2] || "");
+  }
+  var cleanBase64 = rawPayload.replace(/\s+/g, "");
+  var ext = HOME_LANDING_ALLOWED_MIME_EXT[mimeType] || "";
+  if (!ext) {
+    return { ok: false, code: "UNSUPPORTED_MIME", error: "허용되지 않는 미디어 MIME 형식입니다: " + (mimeType || "empty") };
+  }
+  if (!cleanBase64) {
+    return { ok: false, code: "EMPTY_MEDIA", error: "업로드할 Base64 미디어 데이터가 비어 있습니다." };
+  }
+  if (cleanBase64.length > Math.ceil(HOME_LANDING_MEDIA_MAX_BYTES * 1.4)) {
+    return { ok: false, code: "FILE_TOO_LARGE", error: "미디어 파일 용량이 8MB 상한을 초과했습니다." };
+  }
+
+  var bytes = Utilities.base64Decode(cleanBase64);
+  if (!bytes || !bytes.length) {
+    return { ok: false, code: "DECODE_FAILED", error: "Base64 디코딩에 실패했습니다." };
+  }
+  if (bytes.length > HOME_LANDING_MEDIA_MAX_BYTES) {
+    return { ok: false, code: "FILE_TOO_LARGE", error: "미디어 파일 용량이 8MB 상한을 초과했습니다." };
+  }
+
+  var stamp = formatDateKst_(new Date(), "yyyyMMdd_HHmmss");
+  var safeFileName = "gmt_home_" + slotKey + "_" + stamp + "." + ext;
+  var blob = Utilities.newBlob(bytes, mimeType, safeFileName);
+  var mediaFolder = getOrCreateHomeMediaFolder_();
+  var savedFile = mediaFolder.createFile(blob);
+  if (typeof savedFile.setSharing === "function" && typeof DriveApp !== "undefined" && DriveApp.Access && DriveApp.Permission) {
+    savedFile.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  }
+  var fileId = savedFile.getId();
+  return {
+    ok: true,
+    fileId: fileId,
+    slotKey: slotKey,
+    mimeType: mimeType,
+    mediaType: (mimeType.indexOf("video/") === 0 ? "video" : "image"),
+    imageUrl: "https://lh3.googleusercontent.com/d/" + fileId,
+    fallbackUrl: "https://drive.google.com/uc?export=view&id=" + fileId
   };
 }

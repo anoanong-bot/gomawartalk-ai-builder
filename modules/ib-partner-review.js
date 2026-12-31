@@ -1115,7 +1115,7 @@ function renderPartnerPreviewAlimtalkTab(scope, liveCampaign) {
       msgs.map((m, mi) =>
         '<div class="pe-kk-timing-pill">' + esc(m.timingLabel) + '</div>' +
         '<div class="pe-kk-msg-wrap" data-pe-preview-anchor="alim_' + mi + '">' +
-          '<div class="pe-kk-sender"><span class="pe-kk-sender-left"><span>💬 ' + esc(channelNm) + '</span>' + (m.label ? ('<span style="font-weight:600;color:#475569">· ' + esc(m.label) + '</span>') : '') + '</span></div>' +
+          '<div class="pe-kk-sender"><span class="pe-kk-sender-left">' + gmtUiIcon('kakao-bubble', 14) + '<span>' + esc(channelNm) + '</span>' + (m.label ? ('<span style="font-weight:600;color:#475569">· ' + esc(m.label) + '</span>') : '') + '</span></div>' +
           '<div class="pe-kk-card">' +
             '<div class="pe-kk-bar"><span>' + (m.isAlimtalk ? '알림톡 도착' : '카카오톡 안내') + '</span><span>' + esc(m.headerText || '안내') + '</span></div>' +
             (m.image ? ('<img src="' + esc(m.image) + '" style="width:100%;max-height:170px;object-fit:cover;display:block" alt="알림톡 상단 이미지">') : '') +
@@ -1162,26 +1162,26 @@ function renderPartnerEditAlimtalkScope(scope) {
             '<input type="text" class="pe-input" data-pe-alim-slot="' + si + '" data-pe-alim-var="' + esc(vn) + '" value="' + esc((sl.variables && sl.variables[vn]) || '') + '" placeholder="' + esc(vn) + ' 내용을 입력하세요">' +
           '</div>'
         ).join('')
-      : '<div class="pe-guide" style="padding:8px 10px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;color:#92400E">🔒 수정 가능한 #{변수}가 없는 고정 템플릿입니다. 문구 변경이 필요하시면 하단 [+ 매니저에게 추가 요청 메모 (선택)]을 이용해 주세요.</div>';
+      : '<div class="pe-guide" style="padding:8px 10px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;color:#92400E">' + gmtUiIcon('lock', 14) + '<span>수정 가능한 #{변수}가 없는 고정 템플릿입니다. 문구 변경이 필요하시면 하단 [+ 매니저에게 추가 요청 메모 (선택)]을 이용해 주세요.</span></div>';
 
     return '<div class="pe-card" data-pe-alim-card="' + si + '" data-pe-edit-anchor="alim_' + localIdx + '">' +
-      '<h4 class="pe-card-title"><span>💬 ' + esc(sl.label) + '</span></h4>' +
-      '<div class="pe-alim-lock-banner">🔒 카카오 승인 템플릿 고정 영역 (수정 불가) — 이미지 · 헤더 · 고정 본문 · 고정 버튼 잠금</div>' +
+      '<h4 class="pe-card-title">' + gmtUiIcon('kakao-bubble', 15) + '<span>' + esc(sl.label) + '</span></h4>' +
+      '<div class="pe-alim-lock-banner">' + gmtUiIcon('lock', 14) + '<span>카카오 승인 템플릿 고정 영역 (수정 불가) — 이미지 · 헤더 · 고정 본문 · 고정 버튼 잠금</span></div>' +
       '<div class="pe-alim-grid">' +
         '<div style="display:flex;flex-direction:column;gap:10px">' +
           '<div class="pe-field">' +
-            '<div class="pe-label-row"><span>🔒 고정 템플릿 원문 (읽기 전용)</span></div>' +
+            '<div class="pe-label-row"><span class="pe-ico-lbl">' + gmtUiIcon('lock', 14) + '<span>고정 템플릿 원문 (읽기 전용)</span></span></div>' +
             '<div class="pe-alim-locked-box" data-pe-alim-locked="' + si + '" aria-readonly="true">' + esc(sl.fixedBody || '(고정 본문)') + '</div>' +
           '</div>' +
           varFieldsHtml +
         '</div>' +
         '<div class="pe-kk-preview">' +
           '<div class="pe-kk-card">' +
-            '<div class="pe-kk-bar"><span>알림톡 도착</span><span>🔒 ' + esc(sl.headerText || '승인 템플릿') + '</span></div>' +
-            (sl.fixedImage ? ('<div style="position:relative"><img src="' + esc(sl.fixedImage) + '" style="width:100%;max-height:130px;object-fit:cover;display:block" alt="고정 템플릿 이미지"><span style="position:absolute;top:6px;right:6px;background:rgba(15,23,42,.72);color:#fff;font-size:11px;padding:2px 7px;border-radius:999px">🔒 고정 이미지</span></div>') : '') +
+            '<div class="pe-kk-bar"><span>알림톡 도착</span><span class="pe-ico-lbl">' + gmtUiIcon('lock', 13) + '<span>' + esc(sl.headerText || '승인 템플릿') + '</span></span></div>' +
+            (sl.fixedImage ? ('<div style="position:relative"><img src="' + esc(sl.fixedImage) + '" style="width:100%;max-height:130px;object-fit:cover;display:block" alt="고정 템플릿 이미지"><span class="pe-ico-lbl" style="position:absolute;top:6px;right:6px;background:rgba(15,23,42,.72);color:#fff;font-size:11px;padding:2px 7px;border-radius:999px">' + gmtUiIcon('lock', 12) + '<span>고정 이미지</span></span></div>') : '') +
             '<div class="pe-kk-body" id="pe-alim-preview-' + si + '">' + esc(previewTxt) + '</div>' +
             (sl.fixedButtons && sl.fixedButtons.length
-              ? ('<div class="pe-kk-btns">' + sl.fixedButtons.map(bt => '<div class="pe-kk-btn-locked">🔒 ' + esc(bt.name || '상세 안내') + '</div>').join('') + '</div>')
+              ? ('<div class="pe-kk-btns">' + sl.fixedButtons.map(bt => '<div class="pe-kk-btn-locked">' + gmtUiIcon('lock', 13) + '<span>' + esc(bt.name || '상세 안내') + '</span></div>').join('') + '</div>')
               : '') +
           '</div>' +
         '</div>' +
@@ -1566,7 +1566,7 @@ function renderPartnerStepInflow(liveCampaign) {
   PE_SIM_STATE.inflowChannel = ch;
 
   const vLinkUrlEl = $('#pe-virtual-link-url');
-  if (vLinkUrlEl) vLinkUrlEl.textContent = '🔗 ' + virtualUrl;
+  if (vLinkUrlEl) vLinkUrlEl.innerHTML = gmtUiIcon('link', 14) + '<span>' + esc(virtualUrl) + '</span>';
 
   $$('#pe-inflow-channel-chips .pe-inflow-chip').forEach(btn => {
     const on = btn.dataset.inflowChannel === ch;
@@ -1683,7 +1683,7 @@ function renderPartnerStepInflow(liveCampaign) {
           '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#1D4ED8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>' +
           '<span>' + esc(virtualUrl) + '</span>' +
         '</button>' +
-        '<div class="pe-inline-step1-hint">💡 썸네일 사진과 큰 문구는 <b>카톡</b> 또는 <b>블로그</b> 탭에서 바로 눌러 바꿀 수 있어요.</div>' +
+        '<div class="pe-inline-step1-hint">' + gmtUiIcon('insight', 14) + '<span>썸네일 사진과 큰 문구는 <b>카톡</b> 또는 <b>블로그</b> 탭에서 바로 눌러 바꿀 수 있어요.</span></div>' +
       '</div>';
     if ($('#pe-inflow-insta-card')) {
       bindInflowInlineTextClicks($('#pe-inflow-insta-card'));
@@ -1712,8 +1712,8 @@ function renderPartnerStepInflow(liveCampaign) {
         '<div class="pe-qr-title" data-pe-key="landing.admin_title" data-pe-label="기본 제목 (30자 제한)" data-pe-kind="text" style="font-size:13.5px;font-weight:800;color:#334155;margin-bottom:2px;word-break:keep-all">' + esc(titleTxt) + '</div>' +
         '<div class="pe-inflow-qr-box" id="pe-inflow-qr-box">' + buildClientQrSvg(qrTargetUrl, 152) + '</div>' +
         '<p style="margin:0 0 10px;font-size:12px;color:#475569;font-weight:700">매장 POP·강의장 슬라이드에 띄워두면 고객이 카메라로 바로 신청합니다</p>' +
-        '<button type="button" class="pe-inflow-qr-scan-btn" id="btn-pe-qr-scan-try">📷 QR 스캔 체험하기</button>' +
-        '<div class="pe-inline-step1-hint">💡 썸네일 사진과 큰 문구는 <b>카톡</b> 또는 <b>블로그</b> 탭에서 바로 눌러 바꿀 수 있어요.</div>' +
+        '<button type="button" class="pe-inflow-qr-scan-btn" id="btn-pe-qr-scan-try">' + gmtUiIcon('camera', 14) + '<span>QR 스캔 체험하기</span></button>' +
+        '<div class="pe-inline-step1-hint">' + gmtUiIcon('insight', 14) + '<span>썸네일 사진과 큰 문구는 <b>카톡</b> 또는 <b>블로그</b> 탭에서 바로 눌러 바꿀 수 있어요.</span></div>' +
       '</div>';
     if ($('#pe-inflow-qr-poster')) {
       bindInflowInlineTextClicks($('#pe-inflow-qr-poster'));
@@ -1896,7 +1896,7 @@ function renderPartnerStepForm(liveCampaign) {
           '<h4>현재 신청폼 없이 카카오 로그인만으로 1초 접수됩니다</h4>' +
           '<p>고객이 별도 설문 입력 없이 버튼 한 번으로 바로 신청하고 ' + esc(brandName) + ' 카톡 시리즈를 받아봅니다.</p>' +
           '<div class="pe-form-unused-actions">' +
-            '<button type="button" class="pe-native-btn-submit" id="btn-pe-form-unused-try">⚡ 1초 접수 체험하기</button>' +
+            '<button type="button" class="pe-native-btn-submit" id="btn-pe-form-unused-try">' + gmtUiIcon('bolt', 14) + '<span>1초 접수 체험하기</span></button>' +
             '<button type="button" class="pe-native-btn-cancel" id="btn-pe-form-add-question-req">+ 신청 질문 추가 요청하기</button>' +
           '</div>' +
         '</div>' +
@@ -2135,14 +2135,15 @@ function formatSeriesTimewarpHeading(timingRaw, scope, idx) {
   if (PartnerEditHelper && typeof PartnerEditHelper.formatTimewarpHeading === 'function') {
     return PartnerEditHelper.formatTimewarpHeading(timingRaw, scope, idx);
   }
-  return '🌙 시간이 지났습니다 · ' + formatPartnerTimingLabel(timingRaw, scope, idx);
+  return '시간이 지났습니다 · ' + formatPartnerTimingLabel(timingRaw, scope, idx);
 }
 
 function showPartnerSeriesTimewarp(icon, title, sub, isSunrise, durationMs) {
   const tw = $('#pe-series-timewarp');
   if (!tw) return;
+  const iconKey = (icon === 'calendar' || icon === 'sunrise' || icon === 'moon' || icon === 'clock') ? icon : 'clock';
   populatePartnerBriefingCardDom(tw, {
-    sceneKey: 'paid_shield', capsule: '잠시 후', capsuleIcon: 'clock', headline: title || '',
+    sceneKey: 'paid_shield', capsule: '잠시 후', capsuleIcon: iconKey, headline: title || '',
     sceneIcon: 'shield', sceneBadge: '자동 발송 안내', intentTitle: title || '맞춤 메시지가 자동 발송됩니다', effectDesc: sub || '',
     svgHtml: typeof buildSlotBriefingSvgHtml === 'function' ? buildSlotBriefingSvgHtml('paid_shield', 'D+1') : ''
   }, 'auto');
@@ -2214,7 +2215,7 @@ function advancePartnerSeriesMessage(opts) {
     const twTitle = formatSeriesTimewarpHeading(rawTiming, scope, PE_SIM_STATE.seriesStepCursor);
     renderPartnerStepSeries(buildLivePartnerPreviewCampaign());
     if (!options.skipTimewarp) {
-      showPartnerSeriesTimewarp(stg === 'date' ? '🗓️' : '🌙', twTitle, '다음 회차 메시지가 도착합니다', stg === 'date', 850);
+      showPartnerSeriesTimewarp(stg === 'date' ? 'calendar' : 'moon', twTitle, '다음 회차 메시지가 도착합니다', stg === 'date', 850);
     }
     const chat = $('#pe-series-chatroom');
     if (chat) {
@@ -2252,11 +2253,11 @@ function goPartnerSeriesStage(stageKey, opts) {
     if (target === 'interval' && counts.intervalCount > 0) {
       const m0 = counts.intervalItems[0].msg || {};
       const twTitle = formatSeriesTimewarpHeading(m0.timing, 'tab4', 0);
-      showPartnerSeriesTimewarp('🌙', twTitle, '설정된 간격에 맞춰 고객별 맞춤 메시지가 도착합니다', false, 850);
+      showPartnerSeriesTimewarp('moon', twTitle, '설정된 간격에 맞춰 고객별 맞춤 메시지가 도착합니다', false, 850);
     } else if (target === 'date' && counts.dateCount > 0) {
       const d0 = counts.dateItems[0].msg || {};
       const twTitle = formatSeriesTimewarpHeading(d0.send_datetime, 'tab5', 0);
-      showPartnerSeriesTimewarp('🗓️', twTitle, '예약한 날짜와 시각 정각에 자동 발송됩니다', true, 850);
+      showPartnerSeriesTimewarp('calendar', twTitle, '예약한 날짜와 시각 정각에 자동 발송됩니다', true, 850);
     }
   }
   if (PE_SIM_STATE.seriesAutoPlay && !PE_SIM_STATE.seriesShowAll && target !== 'unified') {
@@ -2995,7 +2996,7 @@ function triggerRealPartnerChannelAdd(sourceEl) {
     floater.className = 'kk-chadd-float-plus1';
     floater.setAttribute('data-chadd-float', '1');
     floater.setAttribute('aria-hidden', 'true');
-    floater.textContent = 'Ch+ 채널 친구 +1 ✨';
+    floater.innerHTML = '<span>Ch+ 채널 친구 +1</span>' + gmtUiIcon('sparkles', 13);
     floater.style.left = startX + 'px';
     floater.style.top = startY + 'px';
     floater.style.setProperty('--chadd-dx', dx + 'px');
@@ -3036,7 +3037,7 @@ function triggerRealPartnerChannelAdd(sourceEl) {
       banner.setAttribute('role', 'status');
       chatroom.insertBefore(banner, chatroom.firstChild);
     }
-    banner.textContent = '🎉 내 채널 친구 +1 확보! 후속 카드뉴스·캐러셀도 막힘없이 도착합니다';
+    banner.innerHTML = gmtUiIcon('sparkles', 14) + '<span>내 채널 친구 +1 확보! 후속 카드뉴스·캐러셀도 막힘없이 도착합니다</span>';
     banner.hidden = false;
     banner.classList.add('is-show');
     if (PE_SIM_STATE.simChannelBannerTimer) {
@@ -3109,7 +3110,7 @@ function triggerPartnerSeriesChannelAdd() {
   PE_SIM_STATE.rescueActive = true;
   PE_SIM_STATE.rescueStep = 1;
   renderPartnerStepSeries(buildLivePartnerPreviewCampaign());
-  showPartnerSeriesTimewarp('🌅', '+1 구독 완료 · 익일 오전 09:00', '채널 추가 고객에게 놓쳤던 맞춤 메시지가 자동 발송됩니다', true, 900);
+  showPartnerSeriesTimewarp('sunrise', '+1 구독 완료 · 익일 오전 09:00', '채널 추가 고객에게 놓쳤던 맞춤 메시지가 자동 발송됩니다', true, 900);
   return { subscribed: true, rescueStep: 1 };
 }
 
@@ -3328,7 +3329,7 @@ function showSeriesButtonActionToast(btnMeta, sourceBtnEl) {
   }
   const chatroom = $('#pe-series-chatroom');
   if (!chatroom || typeof document === 'undefined') return { shown: false, tags };
-  const headline = '⚡ 클릭 고객 [' + tags.join(', ') + '] 자동 태깅 → 맞춤 후속 메시지 연결';
+  const headline = '클릭 고객 [' + tags.join(', ') + '] 자동 태깅 → 맞춤 후속 메시지 연결';
   let pill = $('#pe-series-tag-mini-pill');
   if (!pill) {
     pill = document.createElement('div');
@@ -3458,7 +3459,7 @@ function buildRealKakaoSingleSceneHtml(item, idx, campaign, brandName, brandMeta
     }).join('');
 
     const carPingBadgeHtml = opts.showKakaoPing
-      ? '<span class="kk-msg-ping" aria-hidden="true">💬 카톡!</span>'
+      ? '<span class="kk-msg-ping" aria-hidden="true">' + gmtUiIcon('kakao-bubble', 12) + '<span>카톡!</span></span>'
       : '';
     return '<div class="kk-scene-wrap' + arriveCls + '" data-timeline-idx="' + idx + '" data-source-tab="' + esc(sourceTab) + '" data-slot-index="' + slotIdx + '" data-branch-priority="' + pri + '" data-template-type="brand_carousel">' +
       '<div class="kk-carousel-block" data-series-msg-idx="' + idx + '" data-bubble-kind="carousel" data-template-type="brand_carousel">' +
@@ -3520,7 +3521,7 @@ function buildRealKakaoSingleSceneHtml(item, idx, campaign, brandName, brandMeta
     const extraInfo = String((pasteSpec && pasteSpec.extra_info) || '').trim();
     const chAddEnabled = !(pasteSpec && pasteSpec.channel_add_enabled === false) && !PE_SIM_STATE.simChannelAdded;
     const pingBadgeHtml = opts.showKakaoPing
-      ? '<span class="kk-msg-ping" aria-hidden="true">💬 카톡!</span>'
+      ? '<span class="kk-msg-ping" aria-hidden="true">' + gmtUiIcon('kakao-bubble', 12) + '<span>카톡!</span></span>'
       : '';
 
     let headerBlockHtml = '';
@@ -3591,7 +3592,7 @@ function buildRealKakaoSingleSceneHtml(item, idx, campaign, brandName, brandMeta
           '</div>'));
 
   const ftPingBadgeHtml = opts.showKakaoPing
-    ? '<span class="kk-msg-ping" aria-hidden="true">💬 카톡!</span>'
+    ? '<span class="kk-msg-ping" aria-hidden="true">' + gmtUiIcon('kakao-bubble', 12) + '<span>카톡!</span></span>'
     : '';
   return '<div class="kk-scene-wrap' + arriveCls + '" data-timeline-idx="' + idx + '" data-source-tab="' + esc(sourceTab) + '" data-slot-index="' + slotIdx + '" data-branch-priority="' + pri + '" data-template-type="' + esc(tpl) + '">' +
     '<div class="kk-msg-row">' +
@@ -3907,10 +3908,10 @@ function openSeriesSlotEditor(sourceTab, slotIndex, branchPriority) {
 
     host.innerHTML =
       '<div class="ib-se-alim-lock-notice" id="ib-se-alim-lock-notice" data-alim-var-only-lock="1">' +
-        '🔒 카카오 승인 고정 문구와 버튼명은 수정할 수 없으며, <code>#{변수}</code> 영역만 맞춤 수정됩니다.' +
+        gmtUiIcon('lock', 14) + '<span>카카오 승인 고정 문구와 버튼명은 수정할 수 없으며, <code>#{변수}</code> 영역만 맞춤 수정됩니다.</span>' +
       '</div>' +
       '<div class="ib-se-field">' +
-        '<div class="ib-se-label-row"><label>🔒 승인 고정 원문 미리보기 (읽기 전용)</label><span class="ib-se-lock-chip">고정 잠금</span></div>' +
+        '<div class="ib-se-label-row"><label>' + gmtUiIcon('lock', 14) + '<span>승인 고정 원문 미리보기 (읽기 전용)</span></label><span class="ib-se-lock-chip">고정 잠금</span></div>' +
         '<div class="ib-se-readonly-box" id="ib-se-alim-readonly-preview" data-readonly-fixed="1" aria-readonly="true">' + esc(previewText) + '</div>' +
       '</div>' +
       (extracted.hasAutoName
@@ -3924,7 +3925,7 @@ function openSeriesSlotEditor(sourceTab, slotIndex, branchPriority) {
             const val = String(initVarMap[vk] !== undefined ? initVarMap[vk] : '');
             const isLong = val.length > 40 || /내용|소개|안내|사항|포인트/.test(vk);
             return '<div class="ib-se-field">' +
-              '<div class="ib-se-label-row"><label for="ib-se-alim-var-' + vi + '">✏️ <code>#{' + esc(vk) + '}</code> 변수 입력</label><span class="ib-se-var-badge">수정 가능</span></div>' +
+              '<div class="ib-se-label-row"><label for="ib-se-alim-var-' + vi + '">' + gmtUiIcon('pen', 14) + '<span><code>#{' + esc(vk) + '}</code> 변수 입력</span></label><span class="ib-se-var-badge">수정 가능</span></div>' +
               (isLong
                 ? '<textarea class="ib-se-textarea" id="ib-se-alim-var-' + vi + '" data-se-alim-var="' + esc(vk) + '" rows="2" placeholder="#{' + esc(vk) + '} 영역에 들어갈 맞춤 문구">' + esc(val) + '</textarea>'
                 : '<input type="text" class="ib-se-input" id="ib-se-alim-var-' + vi + '" data-se-alim-var="' + esc(vk) + '" value="' + esc(val) + '" placeholder="#{' + esc(vk) + '} 영역에 들어갈 맞춤 문구">') +
@@ -3932,12 +3933,12 @@ function openSeriesSlotEditor(sourceTab, slotIndex, branchPriority) {
           }).join('')
         : '<div class="ib-se-alim-no-custom-vars">이 알림톡은 승인 고정 문구로 구성되어 있으며, 아래 시트 대체값만 수정할 수 있습니다.</div>') +
       '<div class="ib-se-guard-box" id="ib-se-alim-guard"' + (warnList.length ? '' : ' hidden') + '>' +
-        '<span id="ib-se-alim-guard-msg">⚠️ 알림톡 주의: ' + esc(warnList.join(', ')) + ' 감지 (저장 시 자동 정화)</span>' +
+        '<span id="ib-se-alim-guard-msg">' + gmtUiIcon('alert', 14) + '<span>알림톡 주의: ' + esc(warnList.join(', ')) + ' 감지 (저장 시 자동 정화)</span></span>' +
       '</div>' +
       '<div id="ib-se-fallbacks-wrap" hidden></div>' +
       (lockedButtons.length
         ? ('<div class="ib-se-field">' +
-            '<div class="ib-se-label-row"><label>🔒 승인 고정 버튼명 (수정 불가)</label><span class="ib-se-lock-chip">고정 잠금</span></div>' +
+            '<div class="ib-se-label-row"><label>' + gmtUiIcon('lock', 14) + '<span>승인 고정 버튼명 (수정 불가)</span></label><span class="ib-se-lock-chip">고정 잠금</span></div>' +
             '<div class="ib-se-locked-btn-list">' +
               lockedButtons.map((lbl, bi) =>
                 '<input type="text" class="ib-se-input is-locked" data-se-alim-locked-btn="' + bi + '" value="' + esc(lbl) + '" readonly disabled>'
@@ -3961,7 +3962,7 @@ function openSeriesSlotEditor(sourceTab, slotIndex, branchPriority) {
         const combinedVars = Object.values(SE_EDITOR_STATE.alimtalkVarMapDraft).join(' ');
         const w = detectV92AlimtalkAdWarning(combinedVars);
         if (guardBox) guardBox.hidden = w.length === 0;
-        if (guardMsg && w.length) guardMsg.textContent = '⚠️ 알림톡 주의: ' + w.join(', ') + ' 감지 (저장 시 자동 정화)';
+        if (guardMsg && w.length) guardMsg.innerHTML = gmtUiIcon('alert', 14) + '<span>알림톡 주의: ' + esc(w.join(', ')) + ' 감지 (저장 시 자동 정화)</span>';
         renderSeriesGeneralFallbacksIntoHost([SE_EDITOR_STATE.alimtalkRawTemplate, combinedVars].join('\n'));
       };
     });
@@ -4430,14 +4431,14 @@ function renderPartnerStepSeries(liveCampaign, renderOpts) {
     ? ('<div class="kk-channel-action-bar" id="pe-series-ch-action-bar">' +
         '<button type="button" class="kk-ch-act-btn" id="btn-pe-kk-bar-ch-add"><span class="kk-ch-badge-ico">Ch+</span><span>채널 추가</span></button>' +
         '<span class="kk-ch-act-divider" aria-hidden="true"></span>' +
-        '<button type="button" class="kk-ch-act-btn is-mute" id="btn-pe-kk-bar-mute"><span>🚫</span><span>알림톡 차단</span></button>' +
+        '<button type="button" class="kk-ch-act-btn is-mute" id="btn-pe-kk-bar-mute">' + gmtUiIcon('ban', 14) + '<span>알림톡 차단</span></button>' +
       '</div>')
     : '';
 
   const topUtilBarHtml =
     '<div class="pe-series-top-util-bar" id="pe-series-top-util-bar">' +
-      '<button type="button" class="pe-top-util-pill is-intent" id="btn-series-open-intent">' + gmtUiIcon('insight', 13) + '<span>발송 의도 보기</span></button>' +
-      '<button type="button" class="pe-top-util-pill is-edit" id="btn-series-edit-current" data-open-slot-editor="1" data-source-tab="' + esc(curSourceTab) + '" data-slot-index="' + curSlotIndex + '" data-branch-priority="' + curPri + '">' + gmtUiIcon('pen', 12) + '<span>수정</span></button>' +
+      '<button type="button" class="pe-top-util-pill is-intent" id="btn-series-open-intent">' + gmtUiIcon('insight', 14) + '<span>발송 의도 보기</span></button>' +
+      '<button type="button" class="pe-top-util-pill is-edit" id="btn-series-edit-current" data-open-slot-editor="1" data-source-tab="' + esc(curSourceTab) + '" data-slot-index="' + curSlotIndex + '" data-branch-priority="' + curPri + '">' + gmtUiIcon('pen', 14) + '<span>수정</span></button>' +
     '</div>';
 
   const realPhoneScreenHtml =
@@ -4447,7 +4448,7 @@ function renderPartnerStepSeries(liveCampaign, renderOpts) {
           '<span class="kk-head-back" aria-hidden="true">←</span>' +
           '<span class="kk-head-name">' + esc(brandName) + '</span>' +
           '<span class="kk-official-badge" aria-label="공식 채널 인증">✔</span>' +
-          '<button type="button" class="kk-head-friend-badge" id="btn-pe-kk-friend-toggle" title="탭하면 채널 미추가 상태로 되돌립니다"' + (PE_SIM_STATE.simChannelAdded ? '' : ' hidden') + '>' + gmtUiIcon('check-circle', 12) + '<span>친구 추가됨</span></button>' +
+          '<button type="button" class="kk-head-friend-badge" id="btn-pe-kk-friend-toggle" title="탭하면 채널 미추가 상태로 되돌립니다"' + (PE_SIM_STATE.simChannelAdded ? '' : ' hidden') + '>' + gmtUiIcon('check-circle', 14) + '<span>친구 추가됨</span></button>' +
         '</span>' +
         '<span class="kk-head-right">' +
           '<span class="kk-head-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></span>' +
@@ -4466,13 +4467,13 @@ function renderPartnerStepSeries(liveCampaign, renderOpts) {
             '<div class="kk-tw-progress-track"><div class="kk-tw-progress-fill" id="pe-series-tw-progress-fill"></div></div>' +
           '</div>' +
           '<div class="kk-tw-top-row">' +
-            '<span class="kk-tw-capsule" id="pe-series-tw-capsule">' + gmtUiIcon('clock', 13) + '<span>신청 직후</span></span>' +
-            '<span class="kk-tw-pause-pill" id="pe-series-tw-pause-pill" hidden>' + gmtUiIcon('pause', 12) + '<span>일시정지 · 손을 떼면 이어집니다</span></span>' +
+            '<span class="kk-tw-capsule" id="pe-series-tw-capsule">' + gmtUiIcon('clock', 14) + '<span>신청 직후</span></span>' +
+            '<span class="kk-tw-pause-pill" id="pe-series-tw-pause-pill" hidden>' + gmtUiIcon('pause', 14) + '<span>일시정지 · 손을 떼면 이어집니다</span></span>' +
             '<button type="button" class="kk-tw-close-btn" id="btn-pe-tw-close" aria-label="닫기" hidden>✕</button>' +
           '</div>' +
           '<div class="kk-tw-time-sub" id="pe-series-tw-headline">신청 직후 · 오후 2:00 발송</div>' +
           '<div class="kk-tw-svg-stage" id="pe-series-tw-svg-stage" aria-hidden="true"></div>' +
-          '<div class="kk-tw-scene-badge" id="pe-series-tw-scene-badge">' + gmtUiIcon('bolt', 13) + '<span>신청 즉시 맞춤 응답</span></div>' +
+          '<div class="kk-tw-scene-badge" id="pe-series-tw-scene-badge">' + gmtUiIcon('bolt', 14) + '<span>신청 즉시 맞춤 응답</span></div>' +
           '<div class="kk-tw-intent-title" id="pe-series-tw-intent-title">선택한 관심사에 딱 맞춘 1초 첫 응답</div>' +
           '<div class="kk-tw-effect-desc" id="pe-series-tw-witty">방금 직접 고른 고민에 맞춘 안내가 즉시 도착해 첫 읽음률과 신뢰도를 끌어올립니다.</div>' +
           '<div class="kk-tw-footer-hint" id="pe-series-tw-footer-hint">탭하면 바로 보기 ▶ · 꾹 누르면 일시정지</div>' +
@@ -4481,7 +4482,7 @@ function renderPartnerStepSeries(liveCampaign, renderOpts) {
       '</div>' +
     '</div>';
 
-  // 2) Stage 17/18 초슬림 하단 조종 독 (3px 진행선 · [다중 분기 시 맞춤 발송 대상 바] · 네비게이션 줄 1행)
+  // 2) Stage 17/18/19 초슬림 하단 조종 독 (3px 진행선 · [다중 분기 시 맞춤 발송 대상 바] · 네비게이션 줄 1행)
   const segProgressHtml = evaluatedTimeline.map((_, idx) =>
     '<span class="ib-seg-bar-item' + (idx === simCursor ? ' is-active' : (idx < simCursor ? ' is-done' : '')) + '" data-sim-seg-idx="' + idx + '"></span>'
   ).join('');
@@ -4493,7 +4494,7 @@ function renderPartnerStepSeries(liveCampaign, renderOpts) {
           curBranches.slice(0, 3).map((b, bi) => {
             const bm = resolveFriendlyBranchTabMeta(b, bi);
             return '<button type="button" class="ib-outer-branch-btn' + (bi === activeBranchIdx ? ' is-active' : '') + '" data-series-branch-idx="' + bi + '" role="tab" aria-selected="' + (bi === activeBranchIdx ? 'true' : 'false') + '">' +
-              gmtUiIcon(bm.icon, 13) + '<span>' + esc(bm.label) + '</span>' +
+              gmtUiIcon(bm.icon, 14) + '<span>' + esc(bm.label) + '</span>' +
             '</button>';
           }).join('') +
         '</div>' +
@@ -4503,9 +4504,9 @@ function renderPartnerStepSeries(liveCampaign, renderOpts) {
   const isLastTurn = simCursor >= totalSlots - 1;
   const nextItem = !isLastTurn ? evaluatedTimeline[simCursor + 1] : null;
   const nextBtnHtml = isLastTurn
-    ? (gmtUiIcon('trend-up', 13) + '<span>예상 수익 보기 ▶</span>')
+    ? (gmtUiIcon('trend-up', 14) + '<span>예상 수익 보기 ▶</span>')
     : esc(formatPartnerNextTransitionLabel(nextItem, simCursor + 1, totalSlots, curItem));
-  const lockPrefix = (ST.selfEdit && ST.selfEdit.adminPreview) ? '🔒 ' : '';
+  const lockIconHtml = (ST.selfEdit && ST.selfEdit.adminPreview) ? gmtUiIcon('lock', 14) : '';
 
   const bottomDockHtml =
     '<div class="ib-series-bottom-dock" id="ib-series-bottom-dock">' +
@@ -4515,8 +4516,8 @@ function renderPartnerStepSeries(liveCampaign, renderOpts) {
       branchBarHtml +
       '<div class="ib-dock-inner">' +
         '<div class="ib-dock-row-2">' +
-          '<button type="button" class="ib-dock-step-pill" id="btn-series-step-menu" aria-expanded="false" aria-controls="pe-top-chrome-drawer">☰ ' + lockPrefix + '4/4 시리즈 ▾</button>' +
-          '<button type="button" class="ib-dock-roas-chip' + (PE_SIM_STATE.summaryDrawerOpen ? ' is-active' : '') + '" id="btn-pe-series-summary-sheet" aria-expanded="' + (PE_SIM_STATE.summaryDrawerOpen ? 'true' : 'false') + '">' + gmtUiIcon('trend-up', 13) + '<span>예상 수익</span></button>' +
+          '<button type="button" class="ib-dock-step-pill" id="btn-series-step-menu" aria-expanded="false" aria-controls="pe-top-chrome-drawer">' + gmtUiIcon('list-menu', 14) + lockIconHtml + '<span>4/4 시리즈 ▾</span></button>' +
+          '<button type="button" class="ib-dock-roas-chip' + (PE_SIM_STATE.summaryDrawerOpen ? ' is-active' : '') + '" id="btn-pe-series-summary-sheet" aria-expanded="' + (PE_SIM_STATE.summaryDrawerOpen ? 'true' : 'false') + '">' + gmtUiIcon('trend-up', 14) + '<span>예상 수익</span></button>' +
           '<div class="ib-dock-tm-group">' +
             '<button type="button" class="ib-dock-tm-icon-btn" id="btn-sim-prev" aria-label="이전 메시지" title="이전 메시지"' + (simCursor <= 0 ? ' disabled' : '') + '>◀</button>' +
             (isLastTurn
@@ -4558,7 +4559,7 @@ function renderPartnerStepSeries(liveCampaign, renderOpts) {
       '</div>' +
       '<div class="ib-all-ov-acts">' +
         '<button type="button" class="ib-all-ov-btn" data-all-jump-idx="' + idx + '">보기</button>' +
-        '<button type="button" class="ib-all-ov-btn is-edit" data-open-slot-editor="1" data-source-tab="' + esc(it.sourceTab || 'admin_tab4_interval') + '" data-slot-index="' + (Number(it.slotIndex) || 0) + '" data-branch-priority="' + (Number(b0.priority) || 1) + '">' + gmtUiIcon('pen', 12) + '<span>수정</span></button>' +
+        '<button type="button" class="ib-all-ov-btn is-edit" data-open-slot-editor="1" data-source-tab="' + esc(it.sourceTab || 'admin_tab4_interval') + '" data-slot-index="' + (Number(it.slotIndex) || 0) + '" data-branch-priority="' + (Number(b0.priority) || 1) + '">' + gmtUiIcon('pen', 14) + '<span>수정</span></button>' +
       '</div>' +
     '</div>';
   }).join('');
@@ -4687,8 +4688,8 @@ function syncFloatingMenuPill() {
   const step = normalizePartnerSimStepKey((typeof PE_SIM_STATE !== 'undefined' && PE_SIM_STATE.step) || 'step1_inflow');
   if (pill) {
     pill.hidden = !!(typeof PE_INLINE_STATE !== 'undefined' && PE_INLINE_STATE.dockOpen) || (step === 'step4_series');
-    const lockPrefix = (ST.selfEdit && ST.selfEdit.adminPreview) ? '🔒 ' : '';
-    pill.textContent = '☰ ' + lockPrefix + getFloatingMenuStepShortLabel(step) + ' ▾';
+    const lockIcon = (ST.selfEdit && ST.selfEdit.adminPreview) ? gmtUiIcon('lock', 14) : '';
+    pill.innerHTML = gmtUiIcon('list-menu', 14) + lockIcon + '<span>' + esc(getFloatingMenuStepShortLabel(step)) + ' ▾</span>';
   }
   const stepper = $('#pe-flow-arrow-stepper') || $('#pe-drawer-step-grid');
   if (stepper && stepper.querySelectorAll) {
@@ -4907,7 +4908,7 @@ function buildPinNumberMap() {
 }
 
 function getInlineEditToggleButtonLabel() {
-  return PE_INLINE_STATE.active ? '↩ 체험 화면' : '✏️ 수정하기';
+  return PE_INLINE_STATE.active ? '↩ 체험 화면' : '수정하기';
 }
 
 function getSectionEditButtonLabel() {
@@ -5584,7 +5585,7 @@ function syncFloatingEditBubble() {
     bubble.hidden = !!PE_INLINE_STATE.dockOpen || !!ST.isUnlinkedTeaserMode || (step === 'step4_series');
     bubble.classList.toggle('is-active', active);
     bubble.setAttribute('aria-pressed', active ? 'true' : 'false');
-    bubble.textContent = active ? '↩ 체험 화면' : '✏️ 수정하기';
+    bubble.innerHTML = active ? '<span>↩ 체험 화면</span>' : (gmtUiIcon('pen', 14) + '<span>수정하기</span>');
   }
   if (typeof syncFloatingMenuPill === 'function') syncFloatingMenuPill();
 }

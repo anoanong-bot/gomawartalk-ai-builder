@@ -2054,14 +2054,14 @@ function buildV90LinkSummaryGateInnerHtml(sumObj) {
           '</button>'
         ).join('') +
         '<button type="button" class="ib-v90-chip' + (isCustomAct ? ' is-selected' : '') + '" id="btn-ib-action-custom-toggle" data-ib-action="custom">' +
-          '<span class="ib-chip-chk" aria-hidden="true">✓</span>✏️ 직접 입력' +
+          '<span class="ib-chip-chk" aria-hidden="true">✓</span>' + gmtUiIcon('pen', 14) + '<span>직접 입력</span>' +
         '</button>' +
       '</div>' +
       '<div id="ib-step2-action-custom-wrap" style="margin-top:6px"' + (isCustomAct ? '' : ' hidden') + '>' +
         '<input type="text" class="ib-v90-input" id="ib-step2-action-input" value="' + esc(isCustomAct ? (cd.desired_customer_action_label || '') : '') + '" placeholder="예: 무료 체험 후 1:1 멤버십 등록">' +
       '</div>' +
       '<div class="ib-v90-subpanel" id="ib-turn-a-datetime-wrap" style="margin-top:6px"' + (isEventAct ? '' : ' hidden') + '>' +
-        '<span class="ib-v90-field-lbl">📅 설명회·행사 진행 날짜와 시간을 선택해 주세요</span>' +
+        '<span class="ib-v90-field-lbl">' + gmtUiIcon('calendar', 14) + '<span>설명회·행사 진행 날짜와 시간을 선택해 주세요</span></span>' +
         '<div class="ib-v90-dt-row">' +
           '<input type="date" class="ib-v90-input" id="ib-turn-a-date" value="' + esc(initDate) + '">' +
           '<input type="time" class="ib-v90-input" id="ib-turn-a-time" value="' + esc(initTime) + '">' +
@@ -2089,8 +2089,8 @@ function buildV90LinkSummaryGateInnerHtml(sumObj) {
     '<div class="ib-v105-section-block ib-recurrence-row" id="ib-step1-recurrence-row">' +
       '<span class="ib-v90-field-lbl ib-recurrence-lbl">모집 방식</span>' +
       '<div class="ib-recurrence-seg" id="ib-step1-recurrence-seg" role="group" aria-label="모집 방식">' +
-        '<button type="button" class="ib-recurrence-chip' + (curRecurrenceMode === 'evergreen' ? ' is-active' : '') + '" data-recurrence-mode="evergreen" aria-pressed="' + (curRecurrenceMode === 'evergreen' ? 'true' : 'false') + '">🔄 365일 상시 모집</button>' +
-        '<button type="button" class="ib-recurrence-chip' + (curRecurrenceMode === 'one_time' ? ' is-active' : '') + '" data-recurrence-mode="one_time" aria-pressed="' + (curRecurrenceMode === 'one_time' ? 'true' : 'false') + '">📅 특정일·1회 모집</button>' +
+        '<button type="button" class="ib-recurrence-chip' + (curRecurrenceMode === 'evergreen' ? ' is-active' : '') + '" data-recurrence-mode="evergreen" aria-pressed="' + (curRecurrenceMode === 'evergreen' ? 'true' : 'false') + '">' + gmtUiIcon('refresh', 14) + '<span>365일 상시 모집</span></button>' +
+        '<button type="button" class="ib-recurrence-chip' + (curRecurrenceMode === 'one_time' ? ' is-active' : '') + '" data-recurrence-mode="one_time" aria-pressed="' + (curRecurrenceMode === 'one_time' ? 'true' : 'false') + '">' + gmtUiIcon('calendar', 14) + '<span>특정일·1회 모집</span></button>' +
       '</div>' +
     '</div>' +
     '<button type="button" class="ib-v105-next-btn" id="btn-confirm-link-summary">다음 →</button>'
@@ -4067,7 +4067,7 @@ function renderStep5VisualUploadCard() {
         '<h3 class="ib-focus-title">전문가가 신청페이지와 카톡 메시지에 반영할 로고·사진을 올려주세요</h3>' +
         (hasPrevReusable
           ? ('<div class="ib-v105-reuse-bar">' +
-              '<button type="button" class="ib-v105-reuse-btn" id="btn-reuse-prev-visual-assets">🔄 이전 캠페인 로고·프로필 불러오기</button>' +
+              '<button type="button" class="ib-v105-reuse-btn" id="btn-reuse-prev-visual-assets">' + gmtUiIcon('refresh', 14) + '<span>이전 캠페인 로고·프로필 불러오기</span></button>' +
             '</div>')
           : '') +
         '<div class="ib-v105-visual-grid" id="ib-step5-visual-grid">' +
@@ -4207,7 +4207,7 @@ function openVisualAssetUploaderModal(opts) {
   if (reuseWrap) {
     if (prevReusable && (prevReusable.brand_logo || prevReusable.profile_photo)) {
       reuseWrap.hidden = false;
-      reuseWrap.innerHTML = '<button type="button" class="ib-v105-reuse-btn" id="btn-modal-reuse-prev-visuals">🔄 이전 캠페인 로고·프로필 불러오기</button>';
+      reuseWrap.innerHTML = '<button type="button" class="ib-v105-reuse-btn" id="btn-modal-reuse-prev-visuals">' + gmtUiIcon('refresh', 14) + '<span>이전 캠페인 로고·프로필 불러오기</span></button>';
       const mReuseBtn = $('#btn-modal-reuse-prev-visuals', reuseWrap);
       if (mReuseBtn) {
         mReuseBtn.onclick = () => {
@@ -5121,7 +5121,7 @@ function showV94ExpertSubmitError(errorMessage, pendingMaster, pendingCoreCtx, o
     errBox.innerHTML =
       '<div class="ib-handoff-error-title">⚠️ 관제탑 접수 등록에 실패했습니다</div>' +
       '<div class="ib-handoff-error-msg">' + esc(msg) + '</div>' +
-      '<button type="button" class="ib-handoff-retry-btn" id="btn-ib-turn-d-retry">🔄 다시 제출하기</button>';
+      '<button type="button" class="ib-handoff-retry-btn" id="btn-ib-turn-d-retry">' + gmtUiIcon('refresh', 14) + '<span>다시 제출하기</span></button>';
     const retryBtn = $('#btn-ib-turn-d-retry');
     if (retryBtn) {
       retryBtn.onclick = () => retryV94ExpertPendingSubmission();
@@ -5138,7 +5138,7 @@ function showV94ExpertSubmitError(errorMessage, pendingMaster, pendingCoreCtx, o
     chErr.hidden = false;
     chErr.innerHTML =
       '<div>⚠️ ' + esc(msg) + '</div>' +
-      '<button type="button" class="ib-handoff-retry-btn" id="btn-ib-chgate-retry" style="margin-top:7px">🔄 다시 제출하기</button>';
+      '<button type="button" class="ib-handoff-retry-btn" id="btn-ib-chgate-retry" style="margin-top:7px">' + gmtUiIcon('refresh', 14) + '<span>다시 제출하기</span></button>';
     const chRetry = $('#btn-ib-chgate-retry');
     if (chRetry) chRetry.onclick = () => retryV94ExpertPendingSubmission();
   }

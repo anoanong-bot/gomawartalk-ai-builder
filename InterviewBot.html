@@ -13,8 +13,8 @@
 <script src="data/AlimtalkTemplates.js?v=10.4"></script>
 <script src="engines/RagInterviewEngine.js?v=10.5.5"></script>
 
-<link rel="stylesheet" href="styles/interview-bot.css?v=10.6.5">
-<link rel="stylesheet" href="styles/ib-home-landing.css?v=10.6.5">
+<link rel="stylesheet" href="styles/interview-bot.css?v=10.6.6">
+<link rel="stylesheet" href="styles/ib-home-landing.css?v=10.6.6">
 </head>
 <body>
 
@@ -265,8 +265,8 @@
       </div>
       <div class="ib-op-subbar" id="ib-operator-view-subbar" hidden>
         <div class="ib-op-view-toggle" id="ib-operator-view-toggle" role="group" aria-label="운영자 시선 전환" hidden>
-          <button type="button" class="ib-op-view-btn is-active" id="btn-op-view-lead" data-op-view="lead">👀 가망고객 화면</button>
-          <button type="button" class="ib-op-view-btn" id="btn-op-view-paid" data-op-view="paid">👑 유료회원 화면</button>
+          <button type="button" class="ib-op-view-btn is-active" id="btn-op-view-lead" data-op-view="lead"><svg class="gmt-ui-ico gmt-ui-ico--eye" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8C3.35 5.25 5.5 4 8 4s4.65 1.25 6 4c-1.35 2.75-3.5 4-6 4S3.35 10.75 2 8Z" fill="currentColor" fill-opacity="0.16"/><circle cx="8" cy="8" r="2" fill="currentColor" fill-opacity="0.25"/></svg><span>가망고객 화면</span></button>
+          <button type="button" class="ib-op-view-btn" id="btn-op-view-paid" data-op-view="paid"><svg class="gmt-ui-ico gmt-ui-ico--crown" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.3 12.2L3.3 5.2L6.3 7.8L8 3.6L9.7 7.8L12.7 5.2L13.7 12.2H2.3Z" fill="currentColor" fill-opacity="0.2"/></svg><span>유료회원 화면</span></button>
         </div>
       </div>
       <div class="hdr-bottom-gauge" id="hdr-bottom-gauge" hidden>
@@ -277,7 +277,7 @@
       <span id="hdr-mode-badge" hidden>방향 잡기</span>
       <div id="hdr-progress-wrap" hidden><span id="hdr-progress-num">0/5</span></div>
       <div class="quota-bar-row" id="quota-bar-row" hidden>
-        <span class="quota-pill tier-lead" id="quota-badge">🎯 무료 체험 잔여: 2/2회</span>
+        <span class="quota-pill tier-lead" id="quota-badge">무료 체험 잔여: 2/2회</span>
         <span class="quota-sub-hint" id="quota-sub-hint" hidden></span>
       </div>
       <div class="stage-progress-wrap" hidden>
@@ -407,7 +407,7 @@
                   <option value="step4_series">메시지 시리즈</option>
                 </select>
               </div>
-              <button type="button" class="pe-drawer-all-btn" id="btn-pe-drawer-all-overview" hidden>📋 전체 메시지 한눈에</button>
+              <button type="button" class="pe-drawer-all-btn" id="btn-pe-drawer-all-overview" hidden><svg class="gmt-ui-ico gmt-ui-ico--grid" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.3" y="2.3" width="4.6" height="4.6" rx="1.1" fill="currentColor" fill-opacity="0.18"/><rect x="9.1" y="2.3" width="4.6" height="4.6" rx="1.1" fill="currentColor" fill-opacity="0.18"/><rect x="2.3" y="9.1" width="4.6" height="4.6" rx="1.1" fill="currentColor" fill-opacity="0.18"/><rect x="9.1" y="9.1" width="4.6" height="4.6" rx="1.1" fill="currentColor" fill-opacity="0.18"/></svg><span>전체 메시지 한눈에</span></button>
               <button type="button" class="pe-sim-reset-btn" id="btn-pe-sim-reset" aria-label="처음부터 다시 체험">↻ 처음부터</button>
             </div>
           </div>
@@ -445,7 +445,7 @@
                   <button type="button" class="pe-inflow-flow-step" data-pe-flow-step="step4_series">메시지 시리즈</button>
                 </nav>
                 <button type="button" class="pe-virtual-link-bar" id="pe-virtual-link-bar" aria-label="고마워톡 캠페인 링크 미리보기">
-                  <span class="pe-virtual-link-url" id="pe-virtual-link-url">🔗 app.gomawartalk.co.kr/gomawar_partner</span>
+                  <span class="pe-virtual-link-url" id="pe-virtual-link-url"><svg class="gmt-ui-ico gmt-ui-ico--link" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.6 9.4L9.4 6.6"/><path d="M9.1 10.6L7.6 12.1a2.6 2.6 0 0 1-3.7-3.7l1.5-1.5"/><path d="M6.9 5.4L8.4 3.9a2.6 2.6 0 0 1 3.7 3.7l-1.5 1.5"/></svg><span>app.gomawartalk.co.kr/gomawar_partner</span></span>
                   <span class="pe-virtual-link-go">열어보기 ›</span>
                 </button>
                 <div class="pe-inflow-chips" id="pe-inflow-channel-chips" role="tablist" aria-label="유입 채널 선택">
@@ -504,7 +504,7 @@
                 </div>
                 <div id="pe-gmt-preview-bar" hidden>
                   <button type="button" id="btn-pe-gmt-info-toggle" aria-expanded="false" aria-label="캠페인 정보 열기"><svg id="pe-gmt-toggle-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button>
-                  <button type="button" id="btn-pe-gmt-cta-preview" data-pe-key="landing.apply_btn_text" data-pe-label="신청 버튼명" data-pe-kind="text" data-pin-target="landing.apply_btn_text" data-pin-label="신청 버튼명" data-pin-kind="text"><span class="pe-gmt-kakao-badge"><svg width="11" height="11" viewBox="0 0 24 24" fill="#191919"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.8 5.3 4.6 6.7L5.6 21l4.1-2.3c.7.1 1.5.2 2.3.2 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg>카카오 로그인</span><span id="pe-gmt-cta-label">무료 신청하기</span><span class="pe-cta-inline-badge" aria-hidden="true">✏️</span></button>
+                  <button type="button" id="btn-pe-gmt-cta-preview" data-pe-key="landing.apply_btn_text" data-pe-label="신청 버튼명" data-pe-kind="text" data-pin-target="landing.apply_btn_text" data-pin-label="신청 버튼명" data-pin-kind="text"><span class="pe-gmt-kakao-badge"><svg width="11" height="11" viewBox="0 0 24 24" fill="#191919"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.8 5.3 4.6 6.7L5.6 21l4.1-2.3c.7.1 1.5.2 2.3.2 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg>카카오 로그인</span><span id="pe-gmt-cta-label">무료 신청하기</span><span class="pe-cta-inline-badge" aria-hidden="true"><svg class="gmt-ui-ico gmt-ui-ico--pen" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.2 2.2a1.45 1.45 0 0 1 2.05 2.05L5.7 11.8l-3.1.85.85-3.1L11.2 2.2Z" fill="currentColor" fill-opacity="0.16"/><path d="M9.75 3.65l2.45 2.45"/></svg></span></button>
                 </div>
                 <div class="pe-gmt-home-indicator" aria-hidden="true"></div>
               </div>
@@ -536,11 +536,11 @@
               </div>
             </div>
 
-            <!-- V8.9 좌하단 플로팅 단계·메뉴 버블 (☰ N/4 단계명 ▾) -->
-            <button type="button" class="pe-floating-menu-pill" id="btn-pe-floating-menu-pill" aria-expanded="false" aria-controls="pe-top-chrome-drawer">☰ 1/4 유입(썸네일) ▾</button>
+            <!-- V8.9 좌하단 플로팅 단계·메뉴 버블 (N/4 단계명 ▾) -->
+            <button type="button" class="pe-floating-menu-pill" id="btn-pe-floating-menu-pill" aria-expanded="false" aria-controls="pe-top-chrome-drawer"><svg class="gmt-ui-ico gmt-ui-ico--list-menu" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.3" y="3.1" width="11.4" height="9.8" rx="1.8" fill="currentColor" fill-opacity="0.12" stroke="none"/><path d="M2.8 4.4H13.2M2.8 8H13.2M2.8 11.6H10.4"/></svg><span>1/4 유입(썸네일) ▾</span></button>
 
-            <!-- V8.7/V8.8 우하단 플로팅 버블 (✏️ 수정하기 ↔ ↩ 체험 화면) -->
-            <button type="button" class="pe-floating-edit-bubble" id="btn-pe-floating-edit-bubble" aria-pressed="false">✏️ 수정하기</button>
+            <!-- V8.7/V8.8 우하단 플로팅 버블 (수정하기 ↔ 체험 화면) -->
+            <button type="button" class="pe-floating-edit-bubble" id="btn-pe-floating-edit-bubble" aria-pressed="false"><svg class="gmt-ui-ico gmt-ui-ico--pen" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.2 2.2a1.45 1.45 0 0 1 2.05 2.05L5.7 11.8l-3.1.85.85-3.1L11.2 2.2Z" fill="currentColor" fill-opacity="0.16"/><path d="M9.75 3.65l2.45 2.45"/></svg><span>수정하기</span></button>
           </div>
 
           <!-- 백엔드 페이로드 호환용 숨김 정규 편집 스토어 (Pin-to-Edit과 1:1 실시간 동기화) -->
@@ -936,7 +936,7 @@
     <h2 class="exit-confirm-title" id="exit-confirm-title">계정 전환 또는 나가기</h2>
     <p class="exit-confirm-sub" id="exit-confirm-account-info" hidden></p>
     <div class="exit-confirm-actions is-sheet-stack">
-      <button type="button" class="btn-exit-switch" id="btn-exit-switch-account">🔄 다른 카카오 계정으로 로그인</button>
+      <button type="button" class="btn-exit-switch" id="btn-exit-switch-account"><svg class="gmt-ui-ico gmt-ui-ico--refresh" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.2 7.6A5.25 5.25 0 0 1 3.7 10.8"/><path d="M2.8 8.4A5.25 5.25 0 0 1 12.3 5.2"/><path d="M10.4 5.2H12.9V2.7"/><path d="M5.6 10.8H3.1V13.3"/></svg><span>다른 카카오 계정으로 로그인</span></button>
       <button type="button" class="btn-exit-confirm" id="btn-exit-confirm">로그아웃 후 서비스 소개로 이동</button>
       <button type="button" class="btn-exit-cancel" id="btn-exit-cancel">계속 작업하기 (취소)</button>
     </div>
@@ -1069,10 +1069,10 @@
 </div>
 
 <!-- 고마워톡 파트너 앱 4대 도메인 JS 모듈 (file:// 호환 클래식 스크립트 순차 로드) -->
-<script src="modules/ib-core-state.js?v=10.6.5"></script>
-<script src="modules/ib-hub.js?v=10.6.5"></script>
-<script src="modules/ib-interview-v105.js?v=10.6.5"></script>
-<script src="modules/ib-partner-review.js?v=10.6.5"></script>
-<script src="modules/ib-home-landing.js?v=10.6.5"></script>
+<script src="modules/ib-core-state.js?v=10.6.6"></script>
+<script src="modules/ib-hub.js?v=10.6.6"></script>
+<script src="modules/ib-interview-v105.js?v=10.6.6"></script>
+<script src="modules/ib-partner-review.js?v=10.6.6"></script>
+<script src="modules/ib-home-landing.js?v=10.6.6"></script>
 </body>
 </html>

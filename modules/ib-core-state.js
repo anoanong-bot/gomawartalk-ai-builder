@@ -478,7 +478,7 @@ function setOperatorViewMode(mode) {
   } else if (ST.stage === 'brain' && Number(v.persuasionTurn) === 4) {
     renderStep4KakaoSeriesCard();
   }
-  showBotToast(ST.operatorViewMode === 'paid' ? '👑 유료회원 화면(5단계 로고·사진 포함)으로 전환했어요.' : '👀 가망고객 화면(설계도 직행)으로 전환했어요.');
+  showBotToast(ST.operatorViewMode === 'paid' ? '유료회원 화면(5단계 로고·사진 포함)으로 전환했어요.' : '가망고객 화면(설계도 직행)으로 전환했어요.');
   return ST.operatorViewMode;
 }
 
@@ -6285,7 +6285,7 @@ function buildSimRoasMembershipCardHtml(campaign, coreCtxInput, opts) {
           '<button type="button" class="ib-roas-inline-apply" data-roas-price-apply="1">적용</button>' +
         '</span>'
       )
-    : '<button type="button" class="ib-roas-price-badge-btn" data-roas-price-edit-toggle="1" title="탭해서 객단가 수정"><span>' + esc(priceBadgeLabel) + '</span>' + gmtUiIcon('pen', 12) + '</button>';
+    : '<button type="button" class="ib-roas-price-badge-btn" data-roas-price-edit-toggle="1" title="탭해서 객단가 수정"><span>' + esc(priceBadgeLabel) + '</span>' + gmtUiIcon('pen', 14) + '</button>';
 
   const modeSegHtml =
     '<div class="ib-roas-mode-seg" role="tablist" aria-label="모집 주기 전환">' +
@@ -6333,11 +6333,11 @@ function buildSimRoasMembershipCardHtml(campaign, coreCtxInput, opts) {
       '<div class="ib-roas-hero-card is-' + esc(h.tone) + '" data-roas-hero="1" data-revenue-tier="' + h.tier + '">' +
         '<div class="ib-roas-hero-top">' +
           '<span class="ib-roas-hero-label" data-roas-hero-label="1">' + esc(h.topLabel) + '</span>' +
-          '<span class="ib-roas-hero-chip" data-roas-hero-chip="1">' + (h.topChipIcon ? gmtUiIcon(h.topChipIcon, 12) : '') + '<span>' + esc(h.topChip) + '</span></span>' +
+          '<span class="ib-roas-hero-chip" data-roas-hero-chip="1">' + (h.topChipIcon ? gmtUiIcon(h.topChipIcon, 14) : '') + '<span>' + esc(h.topChip) + '</span></span>' +
         '</div>' +
         '<div class="ib-roas-hero-mid">' +
           '<div class="ib-roas-hero-num" data-roas-hero-value="1">' + esc(h.heroValue) + '</div>' +
-          '<span class="ib-roas-hero-badge" data-roas-hero-badge="1">' + (h.rightBadgeIcon ? gmtUiIcon(h.rightBadgeIcon, 13) : '') + '<span>' + esc(h.rightBadge) + '</span></span>' +
+          '<span class="ib-roas-hero-badge" data-roas-hero-badge="1">' + (h.rightBadgeIcon ? gmtUiIcon(h.rightBadgeIcon, 14) : '') + '<span>' + esc(h.rightBadge) + '</span></span>' +
         '</div>' +
         '<div class="ib-roas-hbar-track" data-roas-hbar-track="1" aria-hidden="true">' +
           '<div class="ib-roas-hbar-fill" data-roas-hbar-fill="1" style="width:' + h.barTotalPct + '%">' +
@@ -6358,7 +6358,7 @@ function buildSimRoasMembershipCardHtml(campaign, coreCtxInput, opts) {
               '<button type="button" class="ib-roas-mass-chip' + (sim.massGear ? ' is-active' : '') + '" data-roas-mass-toggle="1" aria-pressed="' + (sim.massGear ? 'true' : 'false') + '">대량 1만+</button>' +
               '<button type="button" class="ib-roas-val-pill" data-roas-val-edit="left" title="탭해서 신청 인원 직접 입력">' +
                 '<span data-roas-applicant-label="1">' + esc(sim.applicantBadgeText) + '</span>' +
-                '<span class="ib-roas-val-pen" aria-hidden="true">' + gmtUiIcon('pen', 12) + '</span>' +
+                '<span class="ib-roas-val-pen" aria-hidden="true">' + gmtUiIcon('pen', 14) + '</span>' +
               '</button>' +
               '<span class="ib-roas-pop-editor is-right" data-roas-pop-editor="left" hidden>' +
                 '<input type="text" inputmode="numeric" class="ib-roas-pop-inp" data-roas-pop-inp="left" value="' + sim.applicantCount + '" aria-label="신청 인원 직접 입력">' +
@@ -6379,7 +6379,7 @@ function buildSimRoasMembershipCardHtml(campaign, coreCtxInput, opts) {
             '<div class="ib-roas-slider-right-ctl">' +
               '<button type="button" class="ib-roas-val-pill" data-roas-val-edit="right" title="탭해서 결제 인원 직접 입력">' +
                 '<span data-roas-converted-label="1">' + esc(sim.convertedBadgeText) + '</span>' +
-                '<span class="ib-roas-val-pen" aria-hidden="true">' + gmtUiIcon('pen', 12) + '</span>' +
+                '<span class="ib-roas-val-pen" aria-hidden="true">' + gmtUiIcon('pen', 14) + '</span>' +
               '</button>' +
               '<span class="ib-roas-pop-editor is-right" data-roas-pop-editor="right" hidden>' +
                 '<input type="text" inputmode="numeric" class="ib-roas-pop-inp" data-roas-pop-inp="right" value="' + sim.convertedCount + '" aria-label="결제 인원 직접 입력">' +
@@ -6631,7 +6631,7 @@ function renderMembershipCheckoutSkus() {
     return (
       '<button type="button" class="ib-checkout-sku-card' + (isSelected ? ' is-selected' : '') + (isLocked ? ' is-locked' : '') + '" data-checkout-sku="' + esc(skuKey) + '" data-sku-locked="' + (isLocked ? '1' : '0') + '">' +
         '<div class="ib-checkout-sku-top">' +
-          '<span class="ib-checkout-sku-name">' + (isLocked ? '🔒 ' : '') + esc(item.shortTitle) + '</span>' +
+          '<span class="ib-checkout-sku-name">' + (isLocked ? gmtUiIcon('lock', 14) : '') + '<span>' + esc(item.shortTitle) + '</span></span>' +
           '<span class="ib-checkout-sku-badge">' + esc(isLocked ? '연간 멤버십 보유 시 해금' : item.badge) + '</span>' +
         '</div>' +
         '<div class="ib-checkout-sku-price">' + esc(item.priceLabel) + '</div>' +
@@ -6661,9 +6661,9 @@ function renderMembershipCheckoutSkus() {
     const curCheck = GmtPaymentAdapter.validateSkuEligibility(V103_CHECKOUT_STATE.selectedSku, curTier);
     const curItem = catalog[V103_CHECKOUT_STATE.selectedSku];
     proceedBtn.disabled = V103_CHECKOUT_STATE.busy || !curCheck.ok;
-    proceedBtn.textContent = !curCheck.ok
-      ? '🔒 연간 멤버십 전용 특혜 (연간 패키지 또는 단건 정가 선택)'
-      : ('👑 ' + (curItem ? (curItem.shortTitle + ' (' + Number(curItem.amount).toLocaleString() + '원)') : '선택한 플랜') + ' 패스트트랙 신청하기');
+    proceedBtn.innerHTML = !curCheck.ok
+      ? (gmtUiIcon('lock', 15) + '<span>연간 멤버십 전용 특혜 (연간 패키지 또는 단건 정가 선택)</span>')
+      : (gmtUiIcon('crown', 15) + '<span>' + esc((curItem ? (curItem.shortTitle + ' (' + Number(curItem.amount).toLocaleString() + '원)') : '선택한 플랜') + ' 패스트트랙 신청하기') + '</span>');
   }
 }
 
@@ -6748,36 +6748,50 @@ async function executeMembershipCheckoutProceed() {
   }
 }
 
-/* ═══════════════ Stage 18 (V11.8): 공통 미니멀 에디토리얼 라인 SVG 아이콘 헬퍼 ═══════════════ */
+/* ═══════════════ Stage 19 (V11.9): 듀오톤 악센트 SVG UI 아이콘 헬퍼 (stroke-width 1.9 + fill-opacity 0.16) ═══════════════ */
 const GMT_UI_ICON_PATHS = {
-  insight: '<path d="M8 1.75L9.45 6.05L13.75 7.5L9.45 8.95L8 13.25L6.55 8.95L2.25 7.5L6.55 6.05Z"/><path d="M12.75 2.25V4.25M11.75 3.25H13.75"/>',
-  pen: '<path d="M11.2 2.4a1.4 1.4 0 0 1 2 2L5.8 11.8l-3 .8.8-3 7.6-7.2Z"/><path d="M9.8 3.8l2.4 2.4"/>',
-  clock: '<circle cx="8" cy="8" r="5.75"/><path d="M8 4.8V8.1L10.3 9.4"/>',
-  bolt: '<path d="M9 1.75L3.6 8.6H8L7 14.25L12.4 7.4H8L9 1.75Z"/>',
-  branch: '<circle cx="4.5" cy="3.75" r="1.5"/><circle cx="11.5" cy="5.25" r="1.5"/><circle cx="4.5" cy="12.25" r="1.5"/><path d="M4.5 5.25v5.5M4.5 10.5c0-2.6 7-1.6 7-3.75"/>',
-  shield: '<path d="M8 1.9L13 3.8V7.8C13 11.1 10.9 13.4 8 14.3C5.1 13.4 3 11.1 3 7.8V3.8L8 1.9Z"/><path d="M5.75 8.1L7.3 9.65L10.35 6.45"/>',
-  star: '<path d="M8 2.1L9.75 5.7L13.7 6.25L10.85 9L11.55 12.95L8 11.05L4.45 12.95L5.15 9L2.3 6.25L6.25 5.7L8 2.1Z"/>',
-  bell: '<path d="M12.2 10.75H3.8L4.9 9.2V6.7A3.1 3.1 0 0 1 8 3.6a3.1 3.1 0 0 1 3.1 3.1V9.2l1.1 1.55Z"/><path d="M6.75 12.8a1.35 1.35 0 0 0 2.5 0"/>',
-  target: '<circle cx="8" cy="8" r="5.6"/><circle cx="8" cy="8" r="2.8"/><circle cx="8" cy="8" r="0.85" fill="currentColor" stroke="none"/>',
-  pause: '<path d="M5.75 3.5V12.5M10.25 3.5V12.5"/>',
-  'trend-up': '<path d="M2.25 11.25L6.2 7.3L8.8 9.9L13.75 4.75"/><path d="M9.8 4.75H13.75V8.7"/>',
-  'check-circle': '<circle cx="8" cy="8" r="5.75"/><path d="M5.55 8.15L7.25 9.85L10.65 6.35"/>',
-  'cursor-click': '<path d="M4.2 2.6L11.8 6.8L8.4 8.1L7.1 11.5L4.2 2.6Z"/><path d="M9.6 9.6L12.6 12.6"/>',
-  'dot-unread': '<circle cx="8" cy="8" r="5.25" stroke-dasharray="2.4 2.4"/><circle cx="8" cy="8" r="1.9"/>',
-  'eye-off': '<path d="M2.2 8C3.5 5.4 5.6 4.2 8 4.2s4.5 1.2 5.8 3.8C12.5 10.6 10.4 11.8 8 11.8S3.5 10.6 2.2 8Z"/><path d="M3 3L13 13"/>',
-  grid: '<rect x="2.4" y="2.4" width="4.4" height="4.4" rx="1"/><rect x="9.2" y="2.4" width="4.4" height="4.4" rx="1"/><rect x="2.4" y="9.2" width="4.4" height="4.4" rx="1"/><rect x="9.2" y="9.2" width="4.4" height="4.4" rx="1"/>',
-  'arrow-right': '<path d="M3.25 8H12.75"/><path d="M8.75 4L12.75 8L8.75 12"/>',
-  'kakao-bubble': '<path d="M8 2.6C4.55 2.6 1.85 4.75 1.85 7.45c0 1.72 1.12 3.22 2.82 4.08l-.68 2.42 2.75-1.78c.41.06.83.1 1.26.1 3.45 0 6.15-2.15 6.15-4.82S11.45 2.6 8 2.6Z"/>'
+  insight: '<path d="M8 1.6L9.55 5.95L13.9 7.5L9.55 9.05L8 13.4L6.45 9.05L2.1 7.5L6.45 5.95Z" fill="currentColor" fill-opacity="0.18"/><path d="M12.8 2.1V4.3M11.7 3.2H13.9"/>',
+  sparkles: '<path d="M7.6 1.7L9 5.6L12.9 7L9 8.4L7.6 12.3L6.2 8.4L2.3 7L6.2 5.6Z" fill="currentColor" fill-opacity="0.18"/><path d="M12.5 9.8L13.2 11.7L15.1 12.4L13.2 13.1L12.5 15L11.8 13.1L9.9 12.4L11.8 11.7Z" fill="currentColor" fill-opacity="0.16" stroke-width="1.4"/>',
+  pen: '<path d="M11.2 2.2a1.45 1.45 0 0 1 2.05 2.05L5.7 11.8l-3.1.85.85-3.1L11.2 2.2Z" fill="currentColor" fill-opacity="0.16"/><path d="M9.75 3.65l2.45 2.45"/>',
+  clock: '<circle cx="8" cy="8" r="5.8" fill="currentColor" fill-opacity="0.15"/><path d="M8 4.6V8.1L10.4 9.5"/>',
+  bolt: '<path d="M9.1 1.6L3.4 8.7H7.9L6.9 14.4L12.6 7.3H8.1L9.1 1.6Z" fill="currentColor" fill-opacity="0.2"/>',
+  branch: '<circle cx="4.4" cy="3.6" r="1.65" fill="currentColor" fill-opacity="0.22"/><circle cx="11.6" cy="5.2" r="1.65" fill="currentColor" fill-opacity="0.22"/><circle cx="4.4" cy="12.4" r="1.65" fill="currentColor" fill-opacity="0.22"/><path d="M4.4 5.25v5.5M4.4 10.6c0-2.6 7.2-1.7 7.2-3.75"/>',
+  shield: '<path d="M8 1.75L13.2 3.7V7.85C13.2 11.2 11 13.5 8 14.45C5 13.5 2.8 11.2 2.8 7.85V3.7L8 1.75Z" fill="currentColor" fill-opacity="0.18"/><path d="M5.65 8.15L7.25 9.75L10.45 6.45"/>',
+  star: '<path d="M8 1.9L9.85 5.65L13.95 6.25L11 9.1L11.7 13.2L8 11.25L4.3 13.2L5 9.1L2.05 6.25L6.15 5.65L8 1.9Z" fill="currentColor" fill-opacity="0.2"/>',
+  bell: '<path d="M12.3 10.8H3.7L4.85 9.2V6.6A3.15 3.15 0 0 1 8 3.45a3.15 3.15 0 0 1 3.15 3.15V9.2l1.15 1.6Z" fill="currentColor" fill-opacity="0.18"/><path d="M6.7 12.95a1.4 1.4 0 0 0 2.6 0"/>',
+  target: '<circle cx="8" cy="8" r="5.7" fill="currentColor" fill-opacity="0.14"/><circle cx="8" cy="8" r="2.9" fill="currentColor" fill-opacity="0.18"/><circle cx="8" cy="8" r="0.95" fill="currentColor" stroke="none"/>',
+  pause: '<rect x="4.5" y="3.1" width="2.4" height="9.8" rx="0.9" fill="currentColor" fill-opacity="0.22"/><rect x="9.1" y="3.1" width="2.4" height="9.8" rx="0.9" fill="currentColor" fill-opacity="0.22"/>',
+  'trend-up': '<path d="M2.2 12.2L6.1 7.8L8.8 10.2L13.8 4.4V12.2Z" fill="currentColor" fill-opacity="0.14" stroke="none"/><path d="M2.2 11.4L6.1 7.3L8.8 9.9L13.8 4.6"/><path d="M9.8 4.6H13.8V8.6"/>',
+  'check-circle': '<circle cx="8" cy="8" r="5.8" fill="currentColor" fill-opacity="0.18"/><path d="M5.45 8.15L7.2 9.9L10.75 6.3"/>',
+  'cursor-click': '<path d="M4.1 2.4L12.1 6.7L8.5 8.1L7.1 11.7L4.1 2.4Z" fill="currentColor" fill-opacity="0.2"/><path d="M9.7 9.7L12.8 12.8"/>',
+  'dot-unread': '<circle cx="8" cy="8" r="5.35" stroke-dasharray="2.4 2.4"/><circle cx="8" cy="8" r="2.2" fill="currentColor" fill-opacity="0.28"/>',
+  'eye-off': '<path d="M2.1 8C3.4 5.3 5.55 4.1 8 4.1s4.6 1.2 5.9 3.9C12.6 10.7 10.45 11.9 8 11.9S3.4 10.7 2.1 8Z" fill="currentColor" fill-opacity="0.14"/><path d="M2.9 2.9L13.1 13.1"/>',
+  eye: '<path d="M2 8C3.35 5.25 5.5 4 8 4s4.65 1.25 6 4c-1.35 2.75-3.5 4-6 4S3.35 10.75 2 8Z" fill="currentColor" fill-opacity="0.16"/><circle cx="8" cy="8" r="2" fill="currentColor" fill-opacity="0.25"/>',
+  lock: '<rect x="3.2" y="7.1" width="9.6" height="6.7" rx="1.8" fill="currentColor" fill-opacity="0.18"/><path d="M5.3 7.1V5.1a2.7 2.7 0 0 1 5.4 0v2"/><circle cx="8" cy="10.45" r="0.95" fill="currentColor" stroke="none"/>',
+  unlock: '<rect x="3.2" y="7.1" width="9.6" height="6.7" rx="1.8" fill="currentColor" fill-opacity="0.18"/><path d="M5.3 7.1V5.1a2.7 2.7 0 0 1 5.15-1.1"/><circle cx="8" cy="10.45" r="0.95" fill="currentColor" stroke="none"/>',
+  crown: '<path d="M2.3 12.2L3.3 5.2L6.3 7.8L8 3.6L9.7 7.8L12.7 5.2L13.7 12.2H2.3Z" fill="currentColor" fill-opacity="0.2"/>',
+  refresh: '<path d="M13.2 7.6A5.25 5.25 0 0 1 3.7 10.8"/><path d="M2.8 8.4A5.25 5.25 0 0 1 12.3 5.2"/><path d="M10.4 5.2H12.9V2.7"/><path d="M5.6 10.8H3.1V13.3"/>',
+  calendar: '<rect x="2.4" y="3.5" width="11.2" height="10.3" rx="2" fill="currentColor" fill-opacity="0.15"/><path d="M2.4 6.8H13.6M5.5 2.1V4.5M10.5 2.1V4.5"/><rect x="5.4" y="9" width="2.1" height="2.1" rx="0.5" fill="currentColor" stroke="none"/>',
+  'list-menu': '<rect x="2.3" y="3.1" width="11.4" height="9.8" rx="1.8" fill="currentColor" fill-opacity="0.12" stroke="none"/><path d="M2.8 4.4H13.2M2.8 8H13.2M2.8 11.6H10.4"/>',
+  grid: '<rect x="2.3" y="2.3" width="4.6" height="4.6" rx="1.1" fill="currentColor" fill-opacity="0.18"/><rect x="9.1" y="2.3" width="4.6" height="4.6" rx="1.1" fill="currentColor" fill-opacity="0.18"/><rect x="2.3" y="9.1" width="4.6" height="4.6" rx="1.1" fill="currentColor" fill-opacity="0.18"/><rect x="9.1" y="9.1" width="4.6" height="4.6" rx="1.1" fill="currentColor" fill-opacity="0.18"/>',
+  'arrow-right': '<path d="M3.1 8H12.9"/><path d="M8.7 3.9L12.9 8L8.7 12.1"/>',
+  'kakao-bubble': '<path d="M8 2.5C4.45 2.5 1.75 4.7 1.75 7.45c0 1.75 1.15 3.28 2.88 4.15l-.7 2.45 2.8-1.8c.42.06.84.1 1.27.1 3.55 0 6.25-2.2 6.25-4.9S11.55 2.5 8 2.5Z" fill="currentColor" fill-opacity="0.18"/>',
+  alert: '<path d="M8 2.3L14 13.1H2L8 2.3Z" fill="currentColor" fill-opacity="0.18"/><path d="M8 6.4V9.3"/><circle cx="8" cy="11.35" r="0.85" fill="currentColor" stroke="none"/>',
+  ban: '<circle cx="8" cy="8" r="5.8" fill="currentColor" fill-opacity="0.14"/><path d="M4.1 4.1L11.9 11.9"/>',
+  link: '<path d="M6.6 9.4L9.4 6.6"/><path d="M9.1 10.6L7.6 12.1a2.6 2.6 0 0 1-3.7-3.7l1.5-1.5"/><path d="M6.9 5.4L8.4 3.9a2.6 2.6 0 0 1 3.7 3.7l-1.5 1.5"/>',
+  camera: '<path d="M2.4 5.5A1.6 1.6 0 0 1 4 3.9h1.4l.9-1.4h3.4l.9 1.4H12a1.6 1.6 0 0 1 1.6 1.6v6.6A1.6 1.6 0 0 1 12 13.7H4a1.6 1.6 0 0 1-1.6-1.6V5.5Z" fill="currentColor" fill-opacity="0.16"/><circle cx="8" cy="8.7" r="2.2" fill="currentColor" fill-opacity="0.22"/>',
+  moon: '<path d="M12.6 10.2A5.3 5.3 0 0 1 5.8 3.4a5.4 5.4 0 1 0 6.8 6.8Z" fill="currentColor" fill-opacity="0.18"/>',
+  sunrise: '<path d="M2.2 12.2H13.8"/><path d="M4.4 12.2A3.6 3.6 0 0 1 11.6 12.2" fill="currentColor" fill-opacity="0.2"/><path d="M8 2.8V5.2M3.6 6.8L5.1 8.1M12.4 6.8L10.9 8.1"/>'
 };
 function gmtUiIcon(name, size) {
-  const s = Math.max(10, Math.min(24, Number(size) || 14));
+  const s = Math.max(12, Math.min(24, Number(size) || 14));
   const key = String(name || 'insight').replace(/[^a-z0-9_-]/gi, '');
   const body = GMT_UI_ICON_PATHS[key] || GMT_UI_ICON_PATHS.insight;
-  return '<svg class="gmt-ui-ico gmt-ui-ico--' + key + '" width="' + s + '" height="' + s + '" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + body + '</svg>';
+  return '<svg class="gmt-ui-ico gmt-ui-ico--' + key + '" width="' + s + '" height="' + s + '" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + body + '</svg>';
 }
 if (typeof window !== 'undefined') window.gmtUiIcon = gmtUiIcon;
 
-/* ═══════════════ Stage 17/18 (V11.8): 4/4 시뮬레이션 6종 움직이는 SVG 작전 브리핑 빌더 (SSOT 시점 동기화) ═══════════════ */
+/* ═══════════════ Stage 19 (V11.9): 4/4 무문자 대형 듀오톤 글래스·네온 모션 일러스트 6종 (SSOT 시점 동기화) ═══════════════ */
 const SLOT_BRIEFING_BANNED_RE = new RegExp(
   '(?:' +
     '\uBBF8\uCE5C\uCD94|\uBBF8\uCE5C\uAD6C|\uB274\uC2A4\uB808\uD130|\uCCAB\uCE74\uD1A1|\uC2E0\uCCAD\uD654\uBA74|' +
@@ -6786,154 +6800,238 @@ const SLOT_BRIEFING_BANNED_RE = new RegExp(
   ')'
 );
 
+function formatNoshowGeometricBadge(dBadgeText) {
+  const raw = String(dBadgeText || '').trim();
+  const mD = raw.match(/D\s*[-+]\s*(\d{1,2})/i);
+  if (mD) return (raw.indexOf('+') !== -1 ? 'D+' : 'D-') + mD[1];
+  if (/D\s*-\s*Day/i.test(raw) || /당일/.test(raw)) return 'D-DAY';
+  const mMin = raw.match(/(\d{1,2})\s*분/);
+  if (mMin) return 'D-DAY';
+  const mHr = raw.match(/(\d{1,2})\s*시간/);
+  if (mHr) return 'D-DAY';
+  const mAscii = raw.match(/^[A-Za-z0-9\-+]{2,6}$/);
+  if (mAscii) return raw.toUpperCase();
+  return 'D-3';
+}
+
 function buildSlotBriefingSvgHtml(sceneKey, dBadgeText) {
   const escSvg = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  const badge = escSvg(dBadgeText || 'D-3');
+  const geoBadge = escSvg(formatNoshowGeometricBadge(dBadgeText));
   if (sceneKey === 'instant_match') {
     return (
-      '<svg class="ib-svg-scene ib-svg-scene--instant" viewBox="0 0 260 104" fill="none" aria-hidden="true">' +
-        '<rect x="12" y="14" width="78" height="76" rx="10" fill="#1E293B" stroke="#334155" stroke-width="1.4"/>' +
-        '<rect x="20" y="24" width="62" height="14" rx="4" fill="#0F172A"/>' +
-        '<rect x="26" y="29" width="32" height="4" rx="2" fill="#475569"/>' +
-        '<rect class="ib-svg-form-active" x="20" y="45" width="62" height="16" rx="5" fill="#FEE500" fill-opacity="0.2" stroke="#FEE500" stroke-width="1.4"/>' +
-        '<circle cx="29" cy="53" r="4.5" fill="#FEE500"/>' +
-        '<path class="ib-svg-check" d="M27 53L28.6 54.7L31.4 51.4" stroke="#0F172A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>' +
-        '<rect x="37" y="51" width="38" height="4" rx="2" fill="#FEF08A"/>' +
-        '<rect x="20" y="68" width="62" height="14" rx="4" fill="#0F172A"/>' +
-        '<rect x="26" y="73" width="38" height="4" rx="2" fill="#475569"/>' +
-        '<path class="ib-svg-flow" d="M94 53H148" stroke="#FEE500" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="6 5"/>' +
-        '<path d="M143 48L149 53L143 58" stroke="#FEE500" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
-        '<g class="ib-svg-pop">' +
-          '<rect x="154" y="18" width="94" height="68" rx="12" fill="#FFFFFF"/>' +
-          '<rect x="154" y="18" width="94" height="18" rx="12" fill="#FEE500"/>' +
-          '<rect x="154" y="28" width="94" height="8" fill="#FEE500"/>' +
-          '<text x="201" y="30.5" text-anchor="middle" fill="#191919" font-size="8.5" font-weight="800" font-family="Pretendard,sans-serif">1초 맞춤 응답</text>' +
-          '<rect x="164" y="45" width="74" height="11" rx="4" fill="#FEF08A"/>' +
-          '<text x="201" y="53" text-anchor="middle" fill="#0F172A" font-size="8.5" font-weight="800" font-family="Pretendard,sans-serif">선택 관심사 반영</text>' +
-          '<rect x="164" y="62" width="54" height="4.5" rx="2" fill="#CBD5E1"/>' +
-          '<rect x="164" y="71" width="66" height="4.5" rx="2" fill="#E2E8F0"/>' +
+      '<svg class="ib-svg-scene ib-svg-scene--instant" viewBox="0 0 260 112" fill="none" aria-hidden="true">' +
+        '<defs>' +
+          '<linearGradient id="ib-im-card" x1="16" y1="14" x2="104" y2="98" gradientUnits="userSpaceOnUse"><stop stop-color="#273652"/><stop offset="1" stop-color="#131D33"/></linearGradient>' +
+          '<linearGradient id="ib-im-beam" x1="102" y1="56" x2="156" y2="56" gradientUnits="userSpaceOnUse"><stop stop-color="#FEE500"/><stop offset="1" stop-color="#38BDF8"/></linearGradient>' +
+          '<linearGradient id="ib-im-bubble" x1="158" y1="16" x2="244" y2="96" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFDF0"/><stop offset="1" stop-color="#E2E8F0"/></linearGradient>' +
+          '<radialGradient id="ib-im-glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(202 56) scale(56 44)"><stop stop-color="#FEE500" stop-opacity="0.28"/><stop offset="1" stop-color="#FEE500" stop-opacity="0"/></radialGradient>' +
+        '</defs>' +
+        '<ellipse cx="202" cy="56" rx="56" ry="44" fill="url(#ib-im-glow)"/>' +
+        '<g class="ib-svg-float">' +
+          '<rect x="16" y="14" width="84" height="84" rx="15" fill="url(#ib-im-card)" stroke="#475569" stroke-opacity="0.55" stroke-width="1.3"/>' +
+          '<rect x="24" y="23" width="68" height="15" rx="6" fill="#0F172A" fill-opacity="0.72"/>' +
+          '<circle cx="33" cy="30.5" r="3.5" fill="#334155"/>' +
+          '<rect x="42" y="28.5" width="34" height="4" rx="2" fill="#475569"/>' +
+          '<rect class="ib-svg-pulse" x="24" y="45" width="68" height="22" rx="8" fill="#FEE500" fill-opacity="0.2" stroke="#FEE500" stroke-width="1.6"/>' +
+          '<circle cx="35" cy="56" r="6" fill="#FEE500"/>' +
+          '<path class="ib-svg-check" d="M32.4 56L34.4 58.1L37.9 54" stroke="#0F172A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '<rect x="46" y="53.5" width="38" height="5" rx="2.5" fill="#FEF08A"/>' +
+          '<rect x="24" y="74" width="68" height="15" rx="6" fill="#0F172A" fill-opacity="0.72"/>' +
+          '<circle cx="33" cy="81.5" r="3.5" fill="#334155"/>' +
+          '<rect x="42" y="79.5" width="40" height="4" rx="2" fill="#475569"/>' +
         '</g>' +
+        '<path d="M102 56C118 56 122 39 138 43C144 44.5 148 48 154 50" stroke="#38BDF8" stroke-opacity="0.24" stroke-width="6" stroke-linecap="round"/>' +
+        '<path class="ib-svg-beam" d="M102 56C118 56 122 39 138 43C144 44.5 148 48 154 50" stroke="url(#ib-im-beam)" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="9 6"/>' +
+        '<circle class="ib-svg-pulse" cx="151" cy="49" r="3.5" fill="#FEE500"/>' +
+        '<g class="ib-svg-spring">' +
+          '<path d="M168 18H232C240.8 18 248 25.2 248 34V74C248 82.8 240.8 90 232 90H174L157 98L161 81C158.4 78.6 157 75.4 157 72V34C157 25.2 161.2 18 168 18Z" fill="url(#ib-im-bubble)" stroke="#FEE500" stroke-opacity="0.7" stroke-width="1.4"/>' +
+          '<path d="M168 18H232C240.8 18 248 25.2 248 34V37H157V34C157 25.2 161.2 18 168 18Z" fill="#FEE500"/>' +
+          '<circle cx="171" cy="28" r="4.5" fill="#1E293B"/>' +
+          '<rect x="181" y="25.5" width="38" height="5" rx="2.5" fill="#1E293B" fill-opacity="0.78"/>' +
+          '<rect x="168" y="47" width="68" height="14" rx="5" fill="#FEE500" fill-opacity="0.48"/>' +
+          '<rect x="174" y="51.5" width="48" height="5" rx="2.5" fill="#0F172A" fill-opacity="0.82"/>' +
+          '<rect x="168" y="67" width="56" height="12" rx="5" fill="#38BDF8" fill-opacity="0.22"/>' +
+          '<rect x="174" y="71" width="38" height="4" rx="2" fill="#0284C7"/>' +
+        '</g>' +
+        '<path class="ib-svg-sparkle-rise" d="M242 12L244 16.5L248.5 18.5L244 20.5L242 25L240 20.5L235.5 18.5L240 16.5Z" fill="#FEE500"/>' +
       '</svg>'
     );
   }
   if (sceneKey === 'smart_branch') {
     return (
-      '<svg class="ib-svg-scene ib-svg-scene--branch" viewBox="0 0 260 104" fill="none" aria-hidden="true">' +
-        '<rect x="10" y="34" width="56" height="36" rx="10" fill="#1E293B" stroke="#64748B" stroke-width="1.4"/>' +
-        '<text x="38" y="49" text-anchor="middle" fill="#94A3B8" font-size="7.8" font-weight="700" font-family="Pretendard,sans-serif">고객 반응</text>' +
-        '<text x="38" y="61" text-anchor="middle" fill="#FFFFFF" font-size="9" font-weight="800" font-family="Pretendard,sans-serif">자동 감지</text>' +
-        '<path class="ib-svg-flow" d="M68 52H90C103 52 106 30 122 30H140" stroke="#34D399" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="6 5"/>' +
-        '<path class="ib-svg-flow is-delay" d="M68 52H90C103 52 106 74 122 74H140" stroke="#FBBF24" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="6 5"/>' +
-        '<circle class="ib-svg-pulse" cx="92" cy="52" r="6" fill="#38BDF8" stroke="#0F172A" stroke-width="2"/>' +
-        '<g class="ib-svg-pop">' +
-          '<rect x="144" y="12" width="106" height="35" rx="9" fill="#064E3B" fill-opacity="0.72" stroke="#34D399" stroke-width="1.4"/>' +
-          '<path d="M161 19.8L166.8 23.1L164.1 24.1L163.1 26.8L161 19.8Z" stroke="#6EE7B7" stroke-width="1.3" stroke-linejoin="round"/>' +
-          '<text x="203" y="27" text-anchor="middle" fill="#6EE7B7" font-size="8.2" font-weight="800" font-family="Pretendard,sans-serif">링크 클릭 고객</text>' +
-          '<text x="197" y="39" text-anchor="middle" fill="#FFFFFF" font-size="9" font-weight="800" font-family="Pretendard,sans-serif">맞춤 결단 혜택 발송</text>' +
+      '<svg class="ib-svg-scene ib-svg-scene--branch" viewBox="0 0 260 112" fill="none" aria-hidden="true">' +
+        '<defs>' +
+          '<linearGradient id="ib-sb-top" x1="88" y1="56" x2="152" y2="30" gradientUnits="userSpaceOnUse"><stop stop-color="#38BDF8"/><stop offset="1" stop-color="#34D399"/></linearGradient>' +
+          '<linearGradient id="ib-sb-bot" x1="88" y1="56" x2="152" y2="82" gradientUnits="userSpaceOnUse"><stop stop-color="#F59E0B"/><stop offset="1" stop-color="#FEE500"/></linearGradient>' +
+          '<linearGradient id="ib-sb-vip" x1="152" y1="10" x2="246" y2="52" gradientUnits="userSpaceOnUse"><stop stop-color="#065F46" stop-opacity="0.92"/><stop offset="1" stop-color="#0C4A6E" stop-opacity="0.88"/></linearGradient>' +
+          '<linearGradient id="ib-sb-sum" x1="152" y1="60" x2="246" y2="102" gradientUnits="userSpaceOnUse"><stop stop-color="#78350F" stop-opacity="0.86"/><stop offset="1" stop-color="#451A03" stop-opacity="0.88"/></linearGradient>' +
+          '<linearGradient id="ib-sb-prism" x1="78" y1="40" x2="108" y2="72" gradientUnits="userSpaceOnUse"><stop stop-color="#7DD3FC"/><stop offset="1" stop-color="#38BDF8" stop-opacity="0.25"/></linearGradient>' +
+        '</defs>' +
+        '<circle class="ib-svg-ripple" cx="38" cy="56" r="24" stroke="#38BDF8" stroke-opacity="0.45" stroke-width="1.6"/>' +
+        '<circle class="ib-svg-ripple is-delay" cx="38" cy="56" r="16" fill="#38BDF8" fill-opacity="0.14" stroke="#7DD3FC" stroke-opacity="0.7" stroke-width="1.5"/>' +
+        '<circle cx="38" cy="56" r="8.5" fill="#38BDF8"/>' +
+        '<circle cx="38" cy="56" r="3.6" fill="#FFFFFF"/>' +
+        '<path class="ib-svg-beam" d="M48 56H77" stroke="#7DD3FC" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="6 5"/>' +
+        '<g class="ib-svg-float">' +
+          '<polygon points="93,40 108,56 93,72 78,56" fill="url(#ib-sb-prism)" stroke="#BAE6FD" stroke-width="1.5"/>' +
+          '<polygon points="93,46 102,56 93,66 84,56" fill="#FFFFFF" fill-opacity="0.32"/>' +
         '</g>' +
-        '<g class="ib-svg-pop is-delay">' +
-          '<rect x="144" y="57" width="106" height="35" rx="9" fill="#78350F" fill-opacity="0.62" stroke="#FBBF24" stroke-width="1.4"/>' +
-          '<circle cx="163" cy="69" r="3.4" stroke="#FDE68A" stroke-width="1.2" stroke-dasharray="1.8 1.6"/>' +
-          '<circle cx="163" cy="69" r="1.2" fill="#FDE68A"/>' +
-          '<text x="203" y="72" text-anchor="middle" fill="#FDE68A" font-size="8.2" font-weight="800" font-family="Pretendard,sans-serif">아직 못 본 고객</text>' +
-          '<text x="197" y="84" text-anchor="middle" fill="#FFFFFF" font-size="9" font-weight="800" font-family="Pretendard,sans-serif">가벼운 핵심 요약 톡</text>' +
+        '<path class="ib-svg-beam" d="M107 52C122 50 125 30 148 30" stroke="url(#ib-sb-top)" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="8 6"/>' +
+        '<path class="ib-svg-beam is-delay" d="M107 60C122 62 125 82 148 82" stroke="url(#ib-sb-bot)" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="8 6"/>' +
+        '<g class="ib-svg-spring">' +
+          '<rect x="152" y="10" width="94" height="42" rx="13" fill="url(#ib-sb-vip)" stroke="#34D399" stroke-width="1.5"/>' +
+          '<rect x="163" y="21" width="22" height="20" rx="6" fill="#34D399" fill-opacity="0.28" stroke="#6EE7B7" stroke-width="1.4"/>' +
+          '<path d="M174 21V41M163 30H185" stroke="#6EE7B7" stroke-width="1.5"/>' +
+          '<path d="M174 21C170 17 166 18 168 21M174 21C178 17 182 18 180 21" stroke="#A7F3D0" stroke-width="1.4" stroke-linecap="round"/>' +
+          '<rect x="193" y="22" width="42" height="6" rx="3" fill="#A7F3D0"/>' +
+          '<rect x="193" y="33" width="28" height="4.5" rx="2.2" fill="#38BDF8" fill-opacity="0.75"/>' +
+          '<path class="ib-svg-sparkle-rise" d="M239 14L240.6 17.6L244.2 19.2L240.6 20.8L239 24.4L237.4 20.8L233.8 19.2L237.4 17.6Z" fill="#6EE7B7"/>' +
+        '</g>' +
+        '<g class="ib-svg-spring is-delay">' +
+          '<path d="M164 62H234C240.6 62 246 67.4 246 74V88C246 94.6 240.6 100 234 100H164L153 105L156 94C153.5 92 152 89.2 152 86V74C152 67.4 157.4 62 164 62Z" fill="url(#ib-sb-sum)" stroke="#FBBF24" stroke-width="1.5"/>' +
+          '<circle cx="169" cy="81" r="7.5" fill="#FBBF24" fill-opacity="0.28" stroke="#FDE68A" stroke-width="1.4"/>' +
+          '<circle cx="169" cy="81" r="2.8" fill="#FEE500"/>' +
+          '<rect x="184" y="74" width="48" height="5.5" rx="2.8" fill="#FDE68A"/>' +
+          '<rect x="184" y="84" width="33" height="4.5" rx="2.2" fill="#F59E0B" fill-opacity="0.8"/>' +
         '</g>' +
       '</svg>'
     );
   }
   if (sceneKey === 'trust_proof') {
-    const starPts = cx => [
-      cx + ',27', (cx + 2.1) + ',31.3', (cx + 6.7) + ',32', (cx + 3.3) + ',35.2', (cx + 4.1) + ',39.7',
-      cx + ',37.5', (cx - 4.1) + ',39.7', (cx - 3.3) + ',35.2', (cx - 6.7) + ',32', (cx - 2.1) + ',31.3'
-    ].join(' ');
+    const bigStar = (cx, cy, rOut, rIn) => {
+      const pts = [];
+      for (let i = 0; i < 10; i++) {
+        const ang = (-90 + i * 36) * Math.PI / 180;
+        const r = i % 2 === 0 ? rOut : rIn;
+        pts.push((cx + r * Math.cos(ang)).toFixed(1) + ',' + (cy + r * Math.sin(ang)).toFixed(1));
+      }
+      return pts.join(' ');
+    };
     return (
-      '<svg class="ib-svg-scene ib-svg-scene--trust" viewBox="0 0 260 104" fill="none" aria-hidden="true">' +
-        '<g class="ib-svg-doubt">' +
-          '<rect x="14" y="26" width="58" height="52" rx="12" fill="#1E293B" stroke="#64748B" stroke-width="1.4" stroke-dasharray="4 3"/>' +
-          '<path d="M39.5 41.5A3.8 3.8 0 0 1 46.8 43.2C46.8 45.8 43 46.5 43 49.2" stroke="#94A3B8" stroke-width="2.1" stroke-linecap="round"/>' +
-          '<circle cx="43" cy="53.4" r="1.35" fill="#94A3B8"/>' +
-          '<text x="43" y="68" text-anchor="middle" fill="#94A3B8" font-size="8" font-weight="700" font-family="Pretendard,sans-serif">망설임</text>' +
+      '<svg class="ib-svg-scene ib-svg-scene--trust" viewBox="0 0 260 112" fill="none" aria-hidden="true">' +
+        '<defs>' +
+          '<linearGradient id="ib-tp-doubt" x1="16" y1="26" x2="78" y2="88" gradientUnits="userSpaceOnUse"><stop stop-color="#334155"/><stop offset="1" stop-color="#1E293B"/></linearGradient>' +
+          '<linearGradient id="ib-tp-gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#FEF08A"/><stop offset="0.55" stop-color="#FBBF24"/><stop offset="1" stop-color="#D97706"/></linearGradient>' +
+          '<linearGradient id="ib-tp-badge" x1="158" y1="58" x2="196" y2="96" gradientUnits="userSpaceOnUse"><stop stop-color="#34D399"/><stop offset="1" stop-color="#059669"/></linearGradient>' +
+          '<radialGradient id="ib-tp-glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(178 56) scale(76 48)"><stop stop-color="#FBBF24" stop-opacity="0.24"/><stop offset="1" stop-color="#FBBF24" stop-opacity="0"/></radialGradient>' +
+        '</defs>' +
+        '<ellipse cx="178" cy="56" rx="76" ry="48" fill="url(#ib-tp-glow)"/>' +
+        '<g class="ib-svg-doubt-tilt">' +
+          '<path d="M28 24H66C73.7 24 80 30.3 80 38V68C80 75.7 73.7 82 66 82H40L24 91L28 77C21.6 74.6 17 68.5 17 61V38C17 30.3 21.3 24 28 24Z" fill="url(#ib-tp-doubt)" stroke="#64748B" stroke-width="1.5" stroke-dasharray="4 3"/>' +
+          '<path d="M43 44.5A6.2 6.2 0 0 1 54.8 47.2C54.8 51.3 48.8 52.4 48.8 56.8" stroke="#CBD5E1" stroke-width="3" stroke-linecap="round"/>' +
+          '<circle cx="48.8" cy="63.6" r="2.2" fill="#CBD5E1"/>' +
         '</g>' +
-        '<path class="ib-svg-flow" d="M77 52H106" stroke="#FBBF24" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="5 4"/>' +
-        '<path d="M101 47L107 52L101 57" stroke="#FBBF24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
-        '<rect x="112" y="14" width="136" height="76" rx="12" fill="#1E293B" stroke="#FBBF24" stroke-opacity="0.55" stroke-width="1.4"/>' +
+        '<path class="ib-svg-beam" d="M84 56H108" stroke="#FBBF24" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="6 5"/>' +
+        '<rect x="110" y="12" width="138" height="88" rx="18" fill="#1E293B" fill-opacity="0.72" stroke="#FBBF24" stroke-opacity="0.38" stroke-width="1.3"/>' +
         '<g>' +
-          '<polygon class="ib-svg-star is-s1" points="' + starPts(136) + '" fill="#FBBF24"/>' +
-          '<polygon class="ib-svg-star is-s2" points="' + starPts(158) + '" fill="#FBBF24"/>' +
-          '<polygon class="ib-svg-star is-s3" points="' + starPts(180) + '" fill="#FBBF24"/>' +
-          '<polygon class="ib-svg-star is-s4" points="' + starPts(202) + '" fill="#FBBF24"/>' +
-          '<polygon class="ib-svg-star is-s5" points="' + starPts(224) + '" fill="#FBBF24"/>' +
+          '<polygon class="ib-svg-star-pop is-s1" points="' + bigStar(132, 47, 9.5, 4.4) + '" fill="url(#ib-tp-gold)"/>' +
+          '<polygon class="ib-svg-star-pop is-s2" points="' + bigStar(155, 39, 10.5, 4.9) + '" fill="url(#ib-tp-gold)"/>' +
+          '<polygon class="ib-svg-star-pop is-s3" points="' + bigStar(179, 34, 12.2, 5.7) + '" fill="url(#ib-tp-gold)"/>' +
+          '<polygon class="ib-svg-star-pop is-s4" points="' + bigStar(203, 39, 10.5, 4.9) + '" fill="url(#ib-tp-gold)"/>' +
+          '<polygon class="ib-svg-star-pop is-s5" points="' + bigStar(226, 47, 9.5, 4.4) + '" fill="url(#ib-tp-gold)"/>' +
         '</g>' +
-        '<rect x="126" y="54" width="108" height="8" rx="4" fill="#0F172A"/>' +
-        '<rect class="ib-svg-meter" x="126" y="54" width="108" height="8" rx="4" fill="#34D399"/>' +
-        '<text x="180" y="79" text-anchor="middle" fill="#E2E8F0" font-size="8.8" font-weight="800" font-family="Pretendard,sans-serif">실제 후기 · 근거로 신뢰 UP</text>' +
+        '<g class="ib-svg-confirm-glow">' +
+          '<circle cx="179" cy="76" r="15" fill="url(#ib-tp-badge)" stroke="#A7F3D0" stroke-width="1.8"/>' +
+          '<path d="M172.5 76.2L177 80.8L186 71.5" stroke="#022C22" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '</g>' +
+        '<path class="ib-svg-sparkle-rise" d="M126 70L128 74.5L132.5 76.5L128 78.5L126 83L124 78.5L119.5 76.5L124 74.5Z" fill="#6EE7B7"/>' +
+        '<path class="ib-svg-sparkle-rise is-delay" d="M232 66L233.6 69.8L237.4 71.4L233.6 73L232 76.8L230.4 73L226.6 71.4L230.4 69.8Z" fill="#FEF08A"/>' +
       '</svg>'
     );
   }
   if (sceneKey === 'noshow_guard') {
     return (
-      '<svg class="ib-svg-scene ib-svg-scene--noshow" viewBox="0 0 260 104" fill="none" aria-hidden="true">' +
-        '<rect x="14" y="16" width="68" height="72" rx="10" fill="#1E293B" stroke="#475569" stroke-width="1.4"/>' +
-        '<path d="M14 26C14 20.5 18.5 16 24 16H72C77.5 16 82 20.5 82 26V34H14V26Z" fill="#EF4444"/>' +
-        '<text x="48" y="28.5" text-anchor="middle" fill="#FFFFFF" font-size="8" font-weight="800" font-family="Pretendard,sans-serif">일정 알림</text>' +
-        '<text x="48" y="65" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="900" font-family="Pretendard,sans-serif">' + badge + '</text>' +
-        '<g class="ib-svg-bell">' +
-          '<path d="M113 34C106 34 102 39 102 46V56L97 62H129L124 56V46C124 39 120 34 113 34Z" fill="#FEE500" stroke="#F59E0B" stroke-width="1.5" stroke-linejoin="round"/>' +
-          '<circle cx="113" cy="66" r="3.4" fill="#F59E0B"/>' +
-          '<path class="ib-svg-pulse" d="M94 42C91 46 91 51 94 55M132 42C135 46 135 51 132 55" stroke="#FEE500" stroke-width="1.8" stroke-linecap="round"/>' +
+      '<svg class="ib-svg-scene ib-svg-scene--noshow" viewBox="0 0 260 112" fill="none" aria-hidden="true">' +
+        '<defs>' +
+          '<linearGradient id="ib-ng-cal" x1="13" y1="22" x2="93" y2="98" gradientUnits="userSpaceOnUse"><stop stop-color="#273652"/><stop offset="1" stop-color="#131D33"/></linearGradient>' +
+          '<linearGradient id="ib-ng-top" x1="13" y1="22" x2="93" y2="42" gradientUnits="userSpaceOnUse"><stop stop-color="#FB7185"/><stop offset="1" stop-color="#F43F5E"/></linearGradient>' +
+          '<linearGradient id="ib-ng-tkt" x1="148" y1="18" x2="246" y2="94" gradientUnits="userSpaceOnUse"><stop stop-color="#065F46"/><stop offset="1" stop-color="#047857"/></linearGradient>' +
+          '<linearGradient id="ib-ng-bell" x1="112" y1="24" x2="136" y2="60" gradientUnits="userSpaceOnUse"><stop stop-color="#FEF08A"/><stop offset="1" stop-color="#F59E0B"/></linearGradient>' +
+        '</defs>' +
+        '<g class="ib-svg-float">' +
+          '<rect x="13" y="20" width="80" height="78" rx="15" fill="url(#ib-ng-cal)" stroke="#64748B" stroke-opacity="0.55" stroke-width="1.4"/>' +
+          '<path d="M13 35C13 26.7 19.7 20 28 20H78C86.3 20 93 26.7 93 35V42H13V35Z" fill="url(#ib-ng-top)"/>' +
+          '<rect x="29" y="11" width="7" height="17" rx="3.5" fill="#E2E8F0" stroke="#0F172A" stroke-width="1.5"/>' +
+          '<rect x="70" y="11" width="7" height="17" rx="3.5" fill="#E2E8F0" stroke="#0F172A" stroke-width="1.5"/>' +
+          '<text x="53" y="76" text-anchor="middle" fill="#FFFFFF" font-size="17" font-weight="900" letter-spacing="0.03em" font-family="Pretendard,Inter,sans-serif">' + geoBadge + '</text>' +
         '</g>' +
-        '<rect x="146" y="22" width="100" height="60" rx="12" fill="#0F172A" stroke="#475569" stroke-width="1.4" stroke-dasharray="5 4"/>' +
-        '<g class="ib-svg-confirm">' +
-          '<rect x="146" y="22" width="100" height="60" rx="12" fill="#065F46" stroke="#34D399" stroke-width="1.6"/>' +
-          '<circle cx="196" cy="44" r="10" fill="#34D399"/>' +
-          '<path d="M191.5 44L194.8 47.4L201 40.8" stroke="#064E3B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
-          '<text x="196" y="69" text-anchor="middle" fill="#FFFFFF" font-size="9.5" font-weight="800" font-family="Pretendard,sans-serif">참석 확정</text>' +
+        '<g class="ib-svg-bell-swing">' +
+          '<path d="M123 26C115.5 26 111 31.5 111 39V48.5L106 54.5H140L135 48.5V39C135 31.5 130.5 26 123 26Z" fill="url(#ib-ng-bell)" stroke="#FEF08A" stroke-width="1.3" stroke-linejoin="round"/>' +
+          '<circle cx="123" cy="59" r="3.8" fill="#F59E0B"/>' +
+          '<path class="ib-svg-pulse" d="M103 34C99.5 38.5 99.5 44.5 103 49M143 34C146.5 38.5 146.5 44.5 143 49" stroke="#FEE500" stroke-width="2" stroke-linecap="round"/>' +
+        '</g>' +
+        '<path class="ib-svg-beam" d="M97 74H144" stroke="#34D399" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="7 5"/>' +
+        '<g class="ib-svg-confirm-glow">' +
+          '<path d="M158 20H234C240.6 20 246 25.4 246 32V48C241.6 48 238 51.6 238 56C238 60.4 241.6 64 246 64V80C246 86.6 240.6 92 234 92H158C151.4 92 146 86.6 146 80V64C150.4 64 154 60.4 154 56C154 51.6 150.4 48 146 48V32C146 25.4 151.4 20 158 20Z" fill="url(#ib-ng-tkt)" stroke="#34D399" stroke-width="1.7"/>' +
+          '<circle cx="196" cy="48" r="15.5" fill="#34D399" fill-opacity="0.24" stroke="#6EE7B7" stroke-width="1.8"/>' +
+          '<path d="M189.5 48.2L194 52.8L203 43.4" stroke="#A7F3D0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '<rect x="171" y="72" width="50" height="5.5" rx="2.75" fill="#A7F3D0" fill-opacity="0.88"/>' +
+          '<rect x="181" y="81" width="30" height="4" rx="2" fill="#6EE7B7" fill-opacity="0.55"/>' +
         '</g>' +
       '</svg>'
     );
   }
   if (sceneKey === 'closing_nudge') {
     return (
-      '<svg class="ib-svg-scene ib-svg-scene--closing" viewBox="0 0 260 104" fill="none" aria-hidden="true">' +
-        '<circle cx="56" cy="52" r="31" stroke="#334155" stroke-width="5"/>' +
-        '<circle class="ib-svg-ring" cx="56" cy="52" r="31" stroke="#FBBF24" stroke-width="5" stroke-linecap="round" stroke-dasharray="195" stroke-dashoffset="195" transform="rotate(-90 56 52)"/>' +
-        '<rect x="42" y="40" width="28" height="24" rx="5" fill="#FBBF24" fill-opacity="0.22" stroke="#FBBF24" stroke-width="1.5"/>' +
-        '<path d="M56 40V64M42 50H70" stroke="#FBBF24" stroke-width="1.5"/>' +
-        '<path class="ib-svg-flow" d="M95 52H132" stroke="#FBBF24" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="6 5"/>' +
-        '<path d="M127 47L133 52L127 57" stroke="#FBBF24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
-        '<g class="ib-svg-gold-pulse">' +
-          '<rect x="138" y="26" width="110" height="52" rx="14" fill="#78350F" fill-opacity="0.58" stroke="#FBBF24" stroke-width="1.8"/>' +
-          '<text x="193" y="48" text-anchor="middle" fill="#FDE68A" font-size="8.5" font-weight="800" font-family="Pretendard,sans-serif">마감 전 마지막 명분</text>' +
-          '<circle cx="157" cy="60.5" r="4.4" stroke="#FDE68A" stroke-width="1.3"/>' +
-          '<circle cx="157" cy="60.5" r="1.5" fill="#FDE68A"/>' +
-          '<text x="200" y="64" text-anchor="middle" fill="#FFFFFF" font-size="10.2" font-weight="900" font-family="Pretendard,sans-serif">최종 신청 완료</text>' +
+      '<svg class="ib-svg-scene ib-svg-scene--closing" viewBox="0 0 260 112" fill="none" aria-hidden="true">' +
+        '<defs>' +
+          '<linearGradient id="ib-cn-ring" x1="20" y1="20" x2="92" y2="92" gradientUnits="userSpaceOnUse"><stop stop-color="#FEE500"/><stop offset="1" stop-color="#38BDF8"/></linearGradient>' +
+          '<linearGradient id="ib-cn-pass" x1="134" y1="18" x2="246" y2="94" gradientUnits="userSpaceOnUse"><stop stop-color="#92400E" stop-opacity="0.92"/><stop offset="0.55" stop-color="#1E3A8A" stop-opacity="0.85"/><stop offset="1" stop-color="#0E7490" stop-opacity="0.9"/></linearGradient>' +
+          '<linearGradient id="ib-cn-star" x1="176" y1="36" x2="206" y2="76" gradientUnits="userSpaceOnUse"><stop stop-color="#FEF08A"/><stop offset="1" stop-color="#F59E0B"/></linearGradient>' +
+          '<radialGradient id="ib-cn-glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(190 56) scale(64 46)"><stop stop-color="#FEE500" stop-opacity="0.26"/><stop offset="1" stop-color="#38BDF8" stop-opacity="0"/></radialGradient>' +
+        '</defs>' +
+        '<ellipse cx="190" cy="56" rx="64" ry="46" fill="url(#ib-cn-glow)"/>' +
+        '<circle cx="56" cy="56" r="34" fill="#0F172A" fill-opacity="0.6" stroke="#334155" stroke-width="5.5"/>' +
+        '<circle class="ib-svg-ring-sweep" cx="56" cy="56" r="34" stroke="url(#ib-cn-ring)" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="214" stroke-dashoffset="214" transform="rotate(-90 56 56)"/>' +
+        '<circle cx="56" cy="56" r="22" fill="#1E293B" fill-opacity="0.72" stroke="#38BDF8" stroke-opacity="0.25" stroke-width="1.2"/>' +
+        '<path d="M56 41V56L67 62" stroke="#FEE500" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<circle cx="56" cy="56" r="3.2" fill="#FFFFFF"/>' +
+        '<path class="ib-svg-beam" d="M94 56H130" stroke="url(#ib-cn-ring)" stroke-width="3" stroke-linecap="round" stroke-dasharray="8 6"/>' +
+        '<g class="ib-svg-vip-glow">' +
+          '<path d="M148 20H234C240.6 20 246 25.4 246 32V46.5C240.8 46.5 236.5 50.8 236.5 56C236.5 61.2 240.8 65.5 246 65.5V80C246 86.6 240.6 92 234 92H148C141.4 92 136 86.6 136 80V65.5C141.2 65.5 145.5 61.2 145.5 56C145.5 50.8 141.2 46.5 136 46.5V32C136 25.4 141.4 20 148 20Z" fill="url(#ib-cn-pass)" stroke="#FBBF24" stroke-width="1.8"/>' +
+          '<line x1="164" y1="28" x2="164" y2="84" stroke="#FEF08A" stroke-opacity="0.32" stroke-width="1.3" stroke-dasharray="3 4"/>' +
+          '<g class="ib-svg-pulse">' +
+            '<circle cx="201" cy="56" r="20" fill="#FEE500" fill-opacity="0.16" stroke="#FDE68A" stroke-opacity="0.55" stroke-width="1.3"/>' +
+            '<polygon points="201,40 204.8,49.4 215,50.3 207.2,57 209.6,67 201,61.6 192.4,67 194.8,57 187,50.3 197.2,49.4" fill="url(#ib-cn-star)"/>' +
+          '</g>' +
+          '<rect x="148" y="42" width="8" height="28" rx="4" fill="#38BDF8" fill-opacity="0.45"/>' +
         '</g>' +
+        '<path class="ib-svg-sparkle-rise" d="M238 11L239.8 15L243.8 16.8L239.8 18.6L238 22.6L236.2 18.6L232.2 16.8L236.2 15Z" fill="#FEF08A"/>' +
       '</svg>'
     );
   }
-  // default: paid_shield
+  // default: paid_shield (결제 고객 스팸 자동 차단)
   return (
-    '<svg class="ib-svg-scene ib-svg-scene--shield" viewBox="0 0 260 104" fill="none" aria-hidden="true">' +
-      '<rect x="10" y="34" width="54" height="36" rx="10" fill="#1E293B" stroke="#38BDF8" stroke-width="1.4"/>' +
-      '<text x="37" y="50" text-anchor="middle" fill="#7DD3FC" font-size="7.8" font-weight="800" font-family="Pretendard,sans-serif">자동 발송</text>' +
-      '<text x="37" y="61" text-anchor="middle" fill="#FFFFFF" font-size="8.5" font-weight="800" font-family="Pretendard,sans-serif">필터링</text>' +
-      '<path d="M66 44L108 24" stroke="#64748B" stroke-width="1.8" stroke-dasharray="4 4"/>' +
-      '<g class="ib-svg-shield">' +
-        '<path d="M122 12L134 16V25C134 32 128.5 36.5 122 39C115.5 36.5 110 32 110 25V16L122 12Z" fill="#065F46" stroke="#34D399" stroke-width="1.8"/>' +
-        '<path d="M117.5 25L120.8 28.2L126.8 22" stroke="#6EE7B7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<svg class="ib-svg-scene ib-svg-scene--shield" viewBox="0 0 260 112" fill="none" aria-hidden="true">' +
+      '<defs>' +
+        '<linearGradient id="ib-ps-orb" x1="18" y1="36" x2="58" y2="76" gradientUnits="userSpaceOnUse"><stop stop-color="#38BDF8"/><stop offset="1" stop-color="#1D4ED8"/></linearGradient>' +
+        '<linearGradient id="ib-ps-shield" x1="104" y1="10" x2="146" y2="54" gradientUnits="userSpaceOnUse"><stop stop-color="#34D399" stop-opacity="0.42"/><stop offset="1" stop-color="#059669" stop-opacity="0.86"/></linearGradient>' +
+        '<linearGradient id="ib-ps-beam" x1="58" y1="62" x2="154" y2="82" gradientUnits="userSpaceOnUse"><stop stop-color="#38BDF8"/><stop offset="1" stop-color="#FEE500"/></linearGradient>' +
+        '<linearGradient id="ib-ps-warm" x1="156" y1="60" x2="246" y2="102" gradientUnits="userSpaceOnUse"><stop stop-color="#1E3A8A" stop-opacity="0.9"/><stop offset="1" stop-color="#172554" stop-opacity="0.94"/></linearGradient>' +
+      '</defs>' +
+      '<circle class="ib-svg-ripple" cx="38" cy="56" r="22" stroke="#38BDF8" stroke-opacity="0.42" stroke-width="1.5"/>' +
+      '<circle cx="38" cy="56" r="14" fill="url(#ib-ps-orb)" stroke="#7DD3FC" stroke-width="1.6"/>' +
+      '<path d="M33 56L44 50.5L41 62L38 57.5L33 56Z" fill="#FFFFFF"/>' +
+      '<path d="M52 48C72 36 86 32 102 32" stroke="#64748B" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 5"/>' +
+      '<path class="ib-svg-deflect" d="M104 20C96 27 96 37 104 44" stroke="#6EE7B7" stroke-width="2.2" stroke-linecap="round"/>' +
+      '<g class="ib-svg-shield-drop">' +
+        '<path d="M126 10L144 16.5V30.5C144 41.2 136.4 48.2 126 52C115.6 48.2 108 41.2 108 30.5V16.5L126 10Z" fill="url(#ib-ps-shield)" stroke="#34D399" stroke-width="1.8"/>' +
+        '<path d="M119.5 31L124.2 35.6L133 26.2" stroke="#A7F3D0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>' +
       '</g>' +
-      '<rect x="150" y="12" width="98" height="24" rx="7" fill="#0F172A" stroke="#334155" stroke-width="1.2"/>' +
-      '<path d="M157 24.2L159 26.2L162.5 22.3" stroke="#34D399" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>' +
-      '<text x="203" y="27" text-anchor="middle" fill="#94A3B8" font-size="8.4" font-weight="800" font-family="Pretendard,sans-serif">결제완료 · 발송 제외</text>' +
-      '<path class="ib-svg-flow" d="M66 53H144" stroke="#38BDF8" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="6 5"/>' +
-      '<path class="ib-svg-flow is-delay" d="M66 60L144 82" stroke="#FEE500" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="6 5"/>' +
-      '<g class="ib-svg-pop">' +
-        '<rect x="150" y="42" width="98" height="22" rx="7" fill="#1E3A8A" fill-opacity="0.68" stroke="#60A5FA" stroke-width="1.3"/>' +
-        '<text x="199" y="56" text-anchor="middle" fill="#FFFFFF" font-size="8.5" font-weight="800" font-family="Pretendard,sans-serif">관심 고객 A · 맞춤 도착</text>' +
+      '<g opacity="0.72">' +
+        '<rect x="164" y="12" width="82" height="38" rx="12" fill="#0F172A" stroke="#334155" stroke-width="1.3"/>' +
+        '<circle cx="182" cy="31" r="9.5" fill="#064E3B" stroke="#34D399" stroke-width="1.5"/>' +
+        '<path d="M178.5 31.2L181 33.8L185.8 28.5" stroke="#6EE7B7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<rect x="198" y="25" width="36" height="4.5" rx="2.2" fill="#475569"/>' +
+        '<rect x="198" y="34" width="24" height="4" rx="2" fill="#334155"/>' +
       '</g>' +
-      '<g class="ib-svg-pop is-delay">' +
-        '<rect x="150" y="70" width="98" height="22" rx="7" fill="#1E3A8A" fill-opacity="0.68" stroke="#FEE500" stroke-width="1.3"/>' +
-        '<text x="199" y="84" text-anchor="middle" fill="#FEF08A" font-size="8.5" font-weight="800" font-family="Pretendard,sans-serif">관심 고객 B · 맞춤 도착</text>' +
+      '<path class="ib-svg-beam" d="M52 63C82 72 110 82 152 82" stroke="url(#ib-ps-beam)" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="9 6"/>' +
+      '<g class="ib-svg-spring">' +
+        '<path d="M168 60H234C240.6 60 246 65.4 246 72V88C246 94.6 240.6 100 234 100H168L155 106L158 94C155.5 92 154 89.2 154 86V72C154 65.4 160.4 60 168 60Z" fill="url(#ib-ps-warm)" stroke="#FEE500" stroke-width="1.6"/>' +
+        '<circle cx="172" cy="80" r="8" fill="#FEE500" fill-opacity="0.24" stroke="#FEE500" stroke-width="1.4"/>' +
+        '<circle cx="172" cy="80" r="3" fill="#FEE500"/>' +
+        '<rect x="187" y="73" width="46" height="5.5" rx="2.75" fill="#FEF08A"/>' +
+        '<rect x="187" y="83" width="32" height="4.5" rx="2.25" fill="#7DD3FC" fill-opacity="0.85"/>' +
       '</g>' +
     '</svg>'
   );
@@ -7155,10 +7253,10 @@ function populatePartnerBriefingCardDom(tw, meta, mode) {
   const q = id => (typeof document !== 'undefined' ? document.getElementById(id) : null);
   const setTxt = (id, v) => { const el = q(id); if (el) el.textContent = v || ''; };
   const capEl = q('pe-series-tw-capsule');
-  if (capEl) capEl.innerHTML = gmtUiIcon(meta.capsuleIcon || 'clock', 13) + '<span>' + esc(meta.capsule || '') + '</span>';
+  if (capEl) capEl.innerHTML = gmtUiIcon(meta.capsuleIcon || 'clock', 14) + '<span>' + esc(meta.capsule || '') + '</span>';
   setTxt('pe-series-tw-headline', meta.headline);
   const badgeEl = q('pe-series-tw-scene-badge');
-  if (badgeEl) badgeEl.innerHTML = gmtUiIcon(meta.sceneIcon || 'shield', 13) + '<span>' + esc(meta.sceneBadge || '') + '</span>';
+  if (badgeEl) badgeEl.innerHTML = gmtUiIcon(meta.sceneIcon || 'shield', 14) + '<span>' + esc(meta.sceneBadge || '') + '</span>';
   setTxt('pe-series-tw-intent-title', meta.intentTitle);
   setTxt('pe-series-tw-witty', meta.effectDesc || meta.witty);
   const stage = q('pe-series-tw-svg-stage');
